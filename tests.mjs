@@ -578,3 +578,24 @@ test('garden, cooking and outdoor work have moving hands, renderable tools and n
    assert.notDeepEqual(frames[0],frames.at(-1))
  }
 })
+import {bank,crossing,shelter,bridges,riverZ} from './dist/valley.js'
+test('palisades exclude patrols, scouts leave via their gate and cross rivers on bridge decks',()=>{
+ for(const o of horde)for(let time=0;time<80;time+=.41){
+   const [x,z]=wander(o,time)
+   assert.equal(shelter(x,z,.77),-1)
+   assert.ok(bank(x,z)>.23)
+ }
+ for(const [i,path] of routes.entries()){
+   assert.equal(shelter(path[0].x,path[0].z),i)
+   for(let j=1;j<path.length;j++){
+     const p=path[j-1],q=path[j]
+     for(let u=0;u<=1;u+=.125){
+       const x=p.x+(q.x-p.x)*u,z=p.z+(q.z-p.z)*u
+       if(bank(x,z)<0)assert.ok(crossing(x,z))
+       const c=camps[shelter(x,z,.215)]
+       if(c)assert.ok(Math.abs(x-c.x)<.615&&z-c.z>1.6)
+     }
+   }
+   if(i>1)assert.ok(bridges.some(b=>path.some(p=>p.x===b&&Math.abs(p.z-riverZ(b))<.31)))
+ }
+})

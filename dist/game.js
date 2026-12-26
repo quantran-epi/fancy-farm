@@ -405,7 +405,7 @@ function show(name,keep=false){
    display(items[p.id][0],items[p.id][1],note(left?'Còn '+remaining(left)+' đủ ẩm · '+(p.wet?'Đất ẩm thêm '+remaining(p.wetUntil-t):'Đất khô, cây ngừng lớn'):'Đã chín!')+
     progress(p.grown/p.duration)+(left?(!p.wet?wide('Tưới ngay','oneWater'):''):wide('Thu hoạch','oneHarvest')))
  }else if(name==='map'){
-  display('Đỉnh An Yên',11,grid(locations.slice(0,9).map(([n,x,z,s,ic,txt],i)=>tile(ic,n,txt,'loc-'+i)).join(''))+'<h2>Các trại dưới chân núi</h2>'+campList()+wide('Trở về góc nhìn ban đầu','center',true))
+  display('Đỉnh An Yên',11,grid(locations.map(([n,x,z,s,ic,txt],i)=>tile(ic,n,txt,'loc-'+i)).join(''))+'<h2>Các trại dưới chân núi</h2>'+campList()+wide('Trở về góc nhìn ban đầu','center',true))
  }else if(name==='activities'){
   display('Một ngày trên núi',13,grid([
     ['📦',labelDrop(),'Chia sẻ với 5 trại','drop'],['🌿','Ngồi hóng mát','Ghế bên vách núi','bench'],
@@ -468,7 +468,7 @@ function show(name,keep=false){
  panel=name;$('title').textContent=title;$('headingIcon').innerHTML=icon(ico);content.innerHTML=body;$('veil').hidden=false;$('hud').inert=true;content.scrollTop=scroll
  document.querySelector('.close').hidden=false
 }
-const locations=[['Vườn rau',.31,2.14,1.64,4,'Gieo và thu hoạch'],['Nhà của Minh',0,0,1,12,'Vào trong nhà'],['Chuồng trại',-5.98,2.41,2.11,14,'Gà và bò sữa'],['Cối xay',4.16,-5.29,1.89,'🌾','Xay bột mì'],['Hồ trên núi',6.67,.87,1.98,13,'Câu cá'],['Nhà kho',-.31,-6.438,1.86,8,'Lương thực dự trữ'],['Vườn cây',-7.47,-1.52,1.874,'🍎','Hái táo và nhặt củi'],['Góc bếp',2.152,-2.433,1.653,16,'Lò, máy trộn, nồi'],['Dưới chân núi',3.48,12.373,1.81,'🔭','Quan sát zombie']]
+const locations=[['Vườn rau',.31,2.14,1.64,4,'Gieo và thu hoạch'],['Nhà của Minh',0,0,1,12,'Vào trong nhà'],['Chuồng trại',-5.98,2.41,2.11,14,'Gà và bò sữa'],['Cối xay',4.16,-5.29,1.89,'🌾','Xay bột mì'],['Hồ trên núi',6.67,.87,1.98,13,'Câu cá'],['Nhà kho',-.31,-6.438,1.86,8,'Lương thực dự trữ'],['Vườn cây',-7.47,-1.52,1.874,'🍎','Hái táo và nhặt củi'],['Góc bếp',2.152,-2.433,1.653,16,'Lò, máy trộn, nồi'],['Suối giữa rừng',1,11.96,1.269,'🌊','Ba cầu gỗ'],['Vực đá',-20,5.38,1.469,'⛰️','Vách núi phía tây'],['Rừng thông',19.1,15.378,1.376,'🌲','Sườn núi phía đông']]
 function switchMode(m){
  save()
  if(stale)return
@@ -563,7 +563,7 @@ function act(code,el){
  if(a==='resetcam'||a==='center'){close();World.go();return}
  if(a==='loc'||a==='visit'){
   let [x,z,f]=a==='loc'?locations[i].slice(1,4):[...structures[i].slice(4),1.44]
-  return travel(a==='loc'&&(i===1||i===7),()=>{if(a!=='loc'||i!==1)World.go(x,z,f)})
+  return travel(a==='loc'&&(i===1||i===7),()=>{if(a==='loc'&&i>=8)World.overlook(x,z,f);else if(a!=='loc'||i!==1)World.go(x,z,f)})
  }
  if(a==='seed'){selected=-1;openArea('seed');return}
  if(a==='water'||a==='harvest'){

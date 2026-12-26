@@ -1,5 +1,5 @@
 import {remaining} from './climate.js'
-import {floor,radius,edge,camps,campNear,winch,spawn,horde,wander,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
+import {riverZ,bridges,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,spawn,horde,wander,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
 import {smooth,fieldWork,companions,petSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
 import {warm} from './life.js'
 import {machines,animalState,items} from './farm.js'
@@ -57,7 +57,7 @@ function terrain(){
  // aspect ratio and of the direction in which the player is looking.
  grid('valley',16,16,(i,j)=>{
    const x=i-8,z=j-8,f=sin(x*2.1)+cos(z*2.763)
-   return [x*3,floor-.112,z*3,103+f*5,116+f*6,139+f*5]
+   return [x*3,floor-5.31,z*3,103+f*5,116+f*6,139+f*5]
  })
  // Clifftop, fishing pond and valley floor
  for(let k=0;k<4;k++)for(let l=0;l<4;l++){
@@ -73,7 +73,21 @@ function terrain(){
     let r=148+noise*1.45,g=206+noise,b=65+noise*.48
     if(dist>.979){
       const dust=sin(.783*x+cos(.45*z))*9+noise*.81
-      return [x,floor*clamp((dist-.979)*28,0,1),z,102+dust,113+dust*1.1,139+dust*.74]
+      const side=gully(x,z)+wave*.088,stream=abs(z-riverZ(x))+.065*smooth
+      if(side<1.858){
+        if(side<.703)return [x,floor-4.797,z,21+dust*.39,71+noise,96+noise*.83]
+        const cut=clamp((side-.703)/1.155,0,1),light=24+cut*54+9*cos(31*cut)+noise*.43
+        return [x,floor-4.797*(1-cut**3),z,light,light+11,light+23]
+      }
+      if(stream<1.022){
+        const foam=stream**3*34+14*cos(x*2.77-z*10)
+        const fall=clamp((2.315-side)/.49,0,1)
+        return [x,floor-.313-fall*2.9,z,31+foam+dust,151+foam,176+foam+noise*.726]
+      }
+      if(stream<1.389||side<2.22)return [x,floor-.292*clamp(1-(stream-1.022)/.367,0,1),z,182+noise,154+dust,108+noise]
+      const pine=grove(x,z),trail=roadNear(x,z,.54),yard=shelter(x,z,.06)>=0
+      const rgb=yard?[171,143,94]:trail?[168,147,108]:[94-12*pine,134-5*pine,78+5*pine]
+      return [x,floor*clamp((dist-.979)*28,0,1),z,rgb[0]+dust,rgb[1]+noise,rgb[2]+dust*.783]
     }
     if(edge<.062){
       let e=clamp(1+edge*1.42,0,1)
@@ -167,25 +181,46 @@ function world(){
    if(i%3===1)put('daisy',x,z,.977,a)
    for(let j=0;j<2;j++){
      const px=x+sin(a)*(1.277+j*.272),pz=z+cos(a)*(1.277+j*.315)
-     if(roadNear(px,pz,1.23)||horde.some(o=>hypot(px-o.x,pz-o.z)<1.513))continue
+     if(bank(px,pz)<.42||shelter(px,pz,.32)>=0||roadNear(px,pz,1.23)||horde.some(o=>hypot(px-o.x,pz-o.z)<1.513))continue
      peb(choice(['878e81','a5a48a']),px,floor,pz,between(.267,.691),between(.325,1.092),.52,rand()*6)
    }
  }
- for(let i=0;i<986;i++){
-   const x=between(-34,34),z=between(-7.4,33)
-   if(!valleyPoint(x,z)&&abs(x)<27&&z<27||campNear(x,z,4.328)>=0||roadNear(x,z,1.115))continue
-   const tall=abs(x)>25.79||z>26||i%7===0
-   if(tall){
-     if(horde.some(o=>hypot(x-o.x,z-o.z)<1.66))continue
-     put(choice(['fir','oak','fir','snag','tree']),x,z,between(.667,1.399),rand()*6,floor-.073)
-   }else peb(choice(['878e81','878e81','a5a48a']),x,floor,z,between(.114,.374),between(.042,.174),.238,i)
+ // The trail and each patrol's full sweep stay clear of tree trunks.
+ for(const x of bridges)put('footbridge',x,riverZ(x),1,0,floor+.023,1.049,1)
+ for(let i=0;i<1650;i++){
+   const x=between(-32,32),z=between(-7.4,31)
+   if((!valleyPoint(x,z)&&abs(x)<27&&z<27)||shelter(x,z,.932)>=0||roadNear(x,z,1.054))continue
+   const far=abs(x)>27.99||z>27.99,margin=bank(x,z)
+   if(!far&&margin<.067)continue
+   const forest=grove(x,z)>1.054
+   if(forest||far||i%11===0){
+     if(margin<.62||horde.some(o=>hypot(x-o.x,z-o.z)<1.341))continue
+     put(choice(['fir','fir','oak','fir','cherry','tree']),x,z,between(.6,forest?1.148:.908),rand()*6,floor-.073)
+   }else if(margin<.66){
+     peb(choice(['4c5367','878e81','a5a48a']),x,floor,z,between(.163,.451),between(.117,.342),.353,i)
+   }else if(i%3===0)put(choice(['grass','grass','bush','daisy']),x,z,between(.377,.729),rand()*6,floor)
  }
  for(const [i,c] of camps.entries()){
    const {x,z,coat}=c
+   // A palisade on four sides, with one opening 2 m across at the trailhead.
+   for(const n of [-2,0,2]){
+     put('stockWall',x+n,z-3.279,1.018,0,floor)
+     if(n)put('stockWall',x+n,z+2.711,1,0,floor,1,.794)
+     for(const side of [-1,1])put('stockWall',x+3*side,z-.28+n,1.014,-side*PI/2,floor)
+   }
+   put('lookout',x+(i%2?-2.176:2.176),z-2.381,.894,0,floor)
+   for(const side of [-1,1]){
+     put('lamp',x+side*1.119,z+2.69,.701,.42,floor)
+     lamps.push([x+side*1.119,floor+1.285,z+2.69])
+   }
+   for(let k=0;k<4;k++){
+     const x1=x-2.64+k*1.798,z1=z-4.066-.26*sin(k*3+i)
+     if(bank(x1,z1)>.338&&!roadNear(x1,z1,1.184))put(i%2?'fir':'oak',x1,z1,.756+.104*sin(i+k),k,floor)
+   }
    put('tent'+coat,x,z-1.66,1,.046*(i-2),floor)
    put('waterButt',x+2.285,z-.551,.943,.322,floor)
    put('logs',x-2.252,z-.823,1.027,-.17,floor)
-   put('crate',x+2.369,z-1.831,.737,.155,floor)
+   put('crate',x+(i%2?2.369:-2.372),z-1.831,.737,.155,floor)
    put('cookfire',x-.77,z+.39,.924,.07,floor)
    lamps.push([x-.77,floor+.446,z+.39])
    put('lamp',x-1.915,z-1.921,.846,0,floor)
@@ -444,6 +479,10 @@ function followCrate(progress){
  target.zoom=clamp(target.zoom*(3.165-1.635*k)/(3.165-1.635*descentView),.478,3.481)
  descentView=k
 }
+export function overlook(x,z,zoom){
+ focus(x,z,zoom,.055,.842)
+ valleyFocus(x,z)
+}
 export function observe(i){
  view=i
  if(i==='drop'){
@@ -451,7 +490,7 @@ export function observe(i){
    else {descentView=1;focus(1,10,1.53,.124,.739)}
  }else{
    const c=camps[i]
-   focus(c.x,c.z,2.179,.17,.659)
+   focus(c.x,c.z,W<600?1.833:2.229,.17,.806)
    valleyFocus(c.x,c.z)
  }
 }
@@ -568,6 +607,10 @@ function valley(t,pose,person,hoistState){
  liveActors.push(hoistState.crank)
  pose('rope',...winch,0,1,1.632,0,hoistState.rope)
  if(hoistState.attached)pose('supply',...winch,.018,.889,hoistState.height)
+ for(let i=0;i<54;i++){
+   const x=((i*2.443+t*.536)%38)-19,z=riverZ(x)+.646*sin(3*i+.633*t)
+   pose('oeffae0',x,z,-.24*cos(x*.47),.073+.018*sin(i+t*4),floor-.304,0,.012)
+ }
  for(const o of horde){
    const [u,v]=project(o.x,floor+.843,o.z)
    if(u< -scale||u>W+scale||v< -1.6*scale||v>H+1.6*scale)continue
@@ -586,6 +629,8 @@ function valley(t,pose,person,hoistState){
    person(x+.217,z+.113,floor,-1.213+.11*sin(f),.798,.043*cos(f),'scout'+(coat+1)%4,'boot')
    if(game.life.rescued?.[i])pose('supply',x+1.471,z-.322,0,.697,floor)
    const r=d?.runners[i],p=r&&r.d>0?runnerPosition(d,i):{x:spawn(i)[0],z:spawn(i)[1],yaw:PI-.39*sin(f*.699)}
+   const opening=d&&r.d<2.434&&(['approach','pickup','return'].includes(d.phase))&&(r.d>0||d.phase==='approach'&&d.age>=r.wait-.45)
+   pose('stockGate',x-1,z+2.711,opening?1.54:0,1,floor,0,.794)
    const lifting=d?.phase==='pickup'&&d.winner===i
    const lift=lifting?.145*sin(PI*d.age/.86):0
    const step=r&&r.d>0&&d.phase!=='pickup'?.849*sin(r.step):0

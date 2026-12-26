@@ -14,31 +14,42 @@ export const camps=[
  {x:15.4,z:.1,name:'Thông Xanh',coat:1,work:'Lấy nước và trông bếp',likes:[7,8,11,17,20],thanks:'Tụi mình nhận được rồi. Đèn xanh ngoài lều là lời cảm ơn nhé.'},
  {x:-9.8,z:16.8,name:'Dốc Đỏ',coat:2,work:'Khuân hàng và canh gác',likes:[1,6,10,16,18],thanks:'Chuyến đi vừa rồi dài quá. Có bữa ăn này thì ấm bụng rồi.'},
  {x:11.9,z:17.2,name:'Sương Mai',coat:3,work:'Chuyển củi và đun nước',likes:[3,5,12,14,15],thanks:'Bọn mình sẽ chia phần cho cả hai bạn đang trực đêm.'},
- {x:.4,z:23.7,name:'Đồi Xa',coat:1,work:'Tuần tra và nhóm lửa',likes:[1,5,10,12,17],thanks:'Từ tận đây vẫn trông thấy mái nhà của Minh. Cảm ơn nhé!'}
+ {x:.4,z:22.49,name:'Đồi Xa',coat:1,work:'Tuần tra và nhóm lửa',likes:[1,5,10,12,17],thanks:'Từ tận đây vẫn trông thấy mái nhà của Minh. Cảm ơn nhé!'}
 ]
 export const spawn=i=>[camps[i].x,camps[i].z+2.12]
 export const gap=(x,z)=>hypot(x-winch[0],z-winch[1])
 export const campNear=(x,z,pad=4)=>camps.findIndex(c=>hypot(c.x-x,c.z-z)<pad)
 export const valleyPoint=(x,z)=>z> -7.65&&radius(x,z)>1.219&&abs(x)<27&&z<27
+// The renderer, patrol placement and route grid share the same banks.
+// The stream crosses the valley from one gorge to the other.
+export const riverZ=x=>11.628+.641*sin(x*.471)+.39*cos(x*.828)
+export const bridges=[-5,1,7]
+export const gully=(x,z)=>abs(abs(x)-22.059-1.02*sin(z*.414+Math.sign(x)*1.93)-.506*cos(z*.613))
+export const bank=(x,z)=>Math.min(gully(x,z)-1.829,abs(z-riverZ(x))-.981)
+export const crossing=(x,z)=>bridges.some(b=>abs(x-b)<.42&&abs(z-riverZ(b))<2.039)
+export const grove=(x,z)=>sin(.579*x+z*.323)+cos(.524*z-.27*x)+.714*sin(.799*x-.69*z)
+export function shelter(x,z,pad=0){
+ return camps.findIndex(c=>abs(x-c.x)<3.14+pad&&z-c.z<2.766+pad&&z-c.z> -3.33-pad)
+}
+const blocked=(x,z)=>bank(x,z)<.388&&!crossing(x,z)
 function scatter(){
  let state=90210
  const r=()=>((state=Math.imul(1664525,state)+1013904223>>>0)/4294967296)
  const out=[]
  const paths=camps.flatMap((_,i)=>{
-   const p=[spawn(i),...[[[-12.4,9.5],[-4,10]],[[12.9,9.7],[6,10.3]],[[-5.4,17.5],[-5,13]],[[7.6,18.5],[7,13.2]],[[4,25],[2.8,19],[-.6,14]]][i],winch]
+   const [a,b]=spawn(i)
+   const p=[[a,b],[a,b+1.79],...[[[-12.4,8.5],[-4,9]],[[12.9,8.7],[6,9]],[[ -5,20.7],[-5,9]],[[7,21.2],[7,9]],[[4.885,26.2],[5,18],[1,15],[1,9]]][i],winch]
    return p.slice(1).map(([x,z],j)=>[...p[j],x-p[j][0],z-p[j][1]])
  })
- for(let j=0;j<14000&&out.length<174;j++){
-   let x=r()*51-25.5,z=r()*32.2-7.216
-   if(!valleyPoint(x,z)||campNear(x,z,4.32)>=0||gap(x,z)<2.68)continue
-   // Leave switchbacks between the foot of the cliff and each camp.
+ for(let j=0;j<27000&&out.length<174;j++){
+   let x=r()*52.8-26.4,z=r()*33.5-7.216
+   if(!valleyPoint(x,z)||shelter(x,z,1.55)>=0||gap(x,z)<2.68||bank(x,z)<.954||grove(x,z)>1.679)continue
    if(paths.some(([a,b,u,v])=>{
      const k=max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v)))
-     return (x-a-k*u)**2+(z-b-k*v)**2<1.75**2
+     return (x-a-k*u)**2+(z-b-k*v)**2<1.673**2
    }))continue
-   const dist=radius(x,z)
-   if(out.length<29&&j<900&&dist>2.11)continue
-   if(out.some(o=>hypot(x-o.x,z-o.z)<1.774))continue
+   if(out.length<29&&j<900&&radius(x,z)>2.11)continue
+   if(out.some(o=>hypot(x-o.x,z-o.z)<(j<6000?1.454:1.246)))continue
    out.push({x,z,a:r()*PI*2,phase:r()*6,s:.731+r()*.249,style:out.length%3})
  }
  return out
@@ -59,7 +70,9 @@ function buildRoutes(){
  for(let k=0;k<cost.length;k++){
    const [x,z]=point(k)
    if(!valleyPoint(x,z)&&gap(x,z)>1.327)continue
-   if(camps.some(c=>abs(x-c.x)<3.42&&z-c.z<1.669&&z-c.z> -3.4))continue
+   if(blocked(x,z))continue
+   const c=camps[shelter(x,z,.559)]
+   if(c&&(abs(x-c.x)>.54||z-c.z<1.63))continue
    let d=9
    for(const o of horde)d=Math.min(d,(x-o.x)**2+(z-o.z)**2)
    if(d>1.19**2)cost[k]=1+max(0,2.394-Math.sqrt(d))*3.165
@@ -117,8 +130,9 @@ export function release(g){
 }
 export function runnerPosition(drop,i){
  const r=drop.runners[i],path=routes[i]
- const j=Math.max(1,path.findIndex(p=>p.length>=r.d-.000001)),a=path[j-1],b=path[j]
- const t=(r.d-a.length)/(b.length-a.length)
+ const distance=Math.min(r.d,path.at(-1).length)
+ const j=Math.max(1,path.findIndex(p=>p.length>=distance-.000001)),a=path[j-1],b=path[j]
+ const t=(distance-a.length)/(b.length-a.length)
  const returning=drop.phase==='return'
  return {x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t,yaw:atan2(b.x-a.x,b.z-a.z)+(returning?PI:0)}
 }
