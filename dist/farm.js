@@ -1,4 +1,4 @@
-import {life} from './life.js'
+import {life,alignLife} from './life.js'
 // All deadlines are absolute. A single harvest or delivery is one transaction.
 export const items=[
  ['Cà rốt',15,7,12,18],['Lúa mì','🌾',4,6,12],['Bắp cải','🥬',10,16,26],
@@ -27,7 +27,7 @@ export const quests=[
 export const modes=['Trên núi','Tự do','Thu hoạch nhanh']
 export const speed=g=>[1,.18,.37][g.mode]
 export function start(mode=0,t=Date.now()){
- return {life:life(),mode,started:t,coins:mode===1?9999:1250,gems:mode===1?999:45,xp:35,level:1,counts:{welcome:1},claimed:[],inv:[0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0],
+ return {life:life(t),mode,started:t,coins:mode===1?9999:1250,gems:mode===1?999:45,xp:35,level:1,counts:{welcome:1},claimed:[],inv:[0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0],
  plots:[1,1,3,4,0,0,2,3,5,5,null,null].map(id=>id==null?null:{id,duration:1000,end:t-1,wet:false}),orders:[0,1,2],next:3,animals:[t-1,t-1],queues:[[],[],[],[]],fruit:0,build:[],drop:null,score:0,limit:mode===2?t+180000:0}
 }
 export function earn(g,xp,what){
@@ -74,8 +74,9 @@ export const machines=[
  ['Lò nướng','🔥',[0,2,4],.43,-3.31],
  ['Máy trộn','⚙️',[1,7,10],2.04,-3.31],
  ['Nồi nấu','🍲',[3,5,8,9],3.65,-3.31]]
-export function migrate(g){
- g.life??=life()
+export function migrate(g,t=Date.now()){
+ g.life??=life(t)
+ alignLife(g.life,t)
  g.drop??=null
  while(g.inv.length<items.length)g.inv.push(0)
  if(!g.queues){

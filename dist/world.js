@@ -368,12 +368,14 @@ export function enter(value,restore=false){
  trip=view=null;world();shadowDirty=changed=true
  weather(lightLevel,sky,sunset)
 }
-export function interact(key){
+export function interact(key,resume=false){
  const places=indoor?{sleep:[-3.7,-.2],nap:[-1.437,2.1],radio:[-1.368,1.267],coffee:[3.06,-1.851],novel:[-1.1,1.823],tidy:[5,-1.6],flame:[-4.021,.063],eat:[3.06,-1.851],pet:[-.17,2.13],treat:[-.17,2.13]}:{wood:[-7,-1.6],watch:[.34,5.833],pet:[.08,3.092],treat:[.08,3.092],fish:[6.634,3.728],animals:[-5.49,-1.092],fruit:[-6.85,-1.222]}
  if(places[key])walkTo(...places[key])
  activity=key
- actionTime=performance.now()+({sleep:4900,nap:4400,coffee:10500,eat:10500,pet:4600,treat:4600}[key]||0)
- if(actionTime>performance.now())actionTime+=route.length*92
+ actionTime=Infinity
+ if(resume&&route.length){[hero.x,hero.z]=route[0];route=[]}
+ const place={sleep:[-3.73,-2.64,2.28],watch:[1.189,8.933,1.684],flame:[-4.23,-.65,2.24],coffee:[3.02,-.83,2.48],eat:[3.02,-.83,2.48],novel:[-2.36,2.08,2.29],radio:[-2.24,1.336,2.29],wood:[-6.287,-2.414,2.47],tidy:[4.461,-1.21,2.62],nap:[-2.57,2.16,2.13],pet:indoor?[.225,2.953,2.382]:[.338,3.96,2.382],fruit:[-7.2,-1.16,2.36]}
+ go(...(place[key==='treat'?'pet':key]||[]))
 }
 function focus(x,z,zoom,yaw,pitch){
  const a=yaw+round((target.yaw-yaw)/(2*PI))*2*PI
@@ -410,6 +412,7 @@ export function observe(i){
  }
 }
 export function depart(){
+ if(activity){activity='';actionTime=0;route=[]}
  if(trip?.kind==='fish')route=[[6,4.25],[6.75,3.75],[6.895,2.726]]
  if(trip?.kind==='bench')route=[[-.875,5.875],[-.957,6.152]]
  trip=view=null;go()
@@ -880,7 +883,7 @@ function controls(){
  window.addEventListener('resize',()=>resize())
 }
 function hit(u,v){
- if(trip||view!=null)return
+ if(trip||game.life.activity||view!=null)return
  const [x,y,z]=unproject(u,v),near=(a,b,r)=>hypot(a-x,b-z)<r
  if(!Number.isFinite(x))return
  if(y< -12)return

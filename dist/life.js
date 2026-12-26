@@ -1,12 +1,22 @@
-// In-game time counts minutes spent here. Crops and livestock also mature offline.
-export function life(){
- return {minutes:450,hunger:74,rest:87,joy:65,wood:4,fire:660,bond:1,visits:{},story:0,
-   journal:[[450,'Đêm qua, Minh và Miso theo lối mòn lên đỉnh núi. Cầu thang dây đã kéo lên. Căn nhà vẫn còn thơm mùi gỗ.']]}
+import {minuteOf,localDay,clockText,HOUR,OFFSET} from './climate.js'
+export {clockText}
+export function life(t=Date.now()){
+ const minutes=minuteOf(t)
+ return {minutes,last:t,firstDay:localDay(t),activity:null,hunger:74,rest:87,joy:65,wood:4,fire:minutes+210,bond:1,visits:{},story:0,
+   journal:[[minutes,'Đêm qua, Minh và Miso theo lối mòn lên đỉnh núi. Cầu thang dây đã kéo lên. Căn nhà vẫn còn thơm mùi gỗ.']]}
 }
-export const dayOf=l=>1+Math.floor(l.minutes/1440)
+export const dayOf=l=>1+Math.floor(l.minutes/1440)-l.firstDay
 export const warm=l=>l.fire>l.minutes
 export const fresh=(l,key)=>l.visits[key]!==dayOf(l)
-export const clockText=m=>[Math.floor(m/60)%24,Math.floor(m)%60].map(v=>String(v).padStart(2,'0')).join(':')
+export function alignLife(l,t){
+ if(Number.isFinite(l.last))return
+ // Translate the old accelerated timeline once, preserving relative journal
+ // ages and remaining fire time. No guessed idle time on the first upgrade.
+ const delta=minuteOf(t)-l.minutes
+ l.firstDay=localDay(t)-Math.floor(l.minutes/1440)
+ l.minutes+=delta;l.fire+=delta;l.last=t;l.activity=null
+ for(const entry of l.journal)entry[0]+=delta
+}
 export const meals={0:8,2:8,3:7,5:8,7:12,8:10,10:25,11:34,12:46,13:52,14:45,15:19,17:28,18:33,19:49,20:23}
 export const chapters=[
  '“Trạm số 7 gọi các mái nhà trên cao. Đàn xác sống đi theo tiếng động. Tắt máy phát vào đêm nhé.” Hóa ra ngoài kia vẫn có người.',
@@ -31,12 +41,18 @@ function soothe(l,food,rest,joy){
 export function log(l,text){
  l.journal.unshift([Math.floor(l.minutes),text]);l.journal.length=Math.min(l.journal.length,48)
 }
-export function tick(g,minutes){
- if(!Number.isFinite(minutes)||minutes<=0)return
+export const sleeping=key=>key==='sleep'||key==='nap'
+export function syncLife(g,t=Date.now()){
  const l=g.life
- const heated=Math.max(0,Math.min(minutes,l.fire-l.minutes))
- l.minutes+=minutes
- soothe(l,-minutes/17,-minutes/14,heated/22-(minutes-heated)/35)
+ alignLife(l,t)
+ if(t<=l.last)return
+ const key=l.activity?.key,asleep=sleeping(key),resting=key==='bench'||key==='novel'
+ const hours=(t-l.last)/HOUR
+ const heated=Math.max(0,Math.min(hours,(l.fire*60000-OFFSET-l.last)/HOUR))
+ // Apply the warm period first, so clamping at 100 is independent of frame rate.
+ soothe(l,0,0,heated*(resting?5:1))
+ soothe(l,-hours*(asleep?1.35:4.1),hours*(asleep?12.5:resting?6:-4.4),(hours-heated)*(resting?3:-1.5))
+ l.minutes=minuteOf(t);l.last=t
 }
 export function eat(g,id,name){
  const l=g.life
@@ -56,24 +72,17 @@ export const rituals={
  wood:['🪵','Gom cành khô','+3 củi · tốn 4 sức lực','Minh xếp cành thông khô dưới mái hiên. Đủ nhóm lửa mấy lần rồi.',0,-4,3],
  watch:['🔭','Quan sát thung lũng','Kiểm tra lối lên núi · +6 niềm vui','Dưới vực, những bóng người lững thững đi. Thang dây vẫn cuộn gọn trên đỉnh.',0,0,6],
  tidy:['🫧','Rửa bát','Dọn bàn ăn · +6 niềm vui','Bát đĩa đã sạch. Ánh sáng in thành những đốm nhỏ trên bồn rửa.',0,0,6],
- nap:['🛋️','Chợp mắt','Nghỉ một giờ · +30 sức lực','Minh thiếp đi trên sofa. Khi tỉnh giấc, một cục lông vàng đang gối lên đôi dép.',0,30,5],
+ nap:['🛋️','Chợp mắt','Hồi sức đến khi bạn đánh thức','Minh chợp mắt trên sofa.',0,0,0],
  flame:['🔥','Thêm củi','1 củi · 6 giờ ấm áp','Lửa bén vào vỏ thông, tí tách. Căn phòng ấm dần lên.',0,0,6],
- sleep:['🛏️','Ngủ đến sáng','Thức dậy lúc 06:30 · hồi sức','Mở cửa đón nắng sớm. Miso đã chờ trước bếp tự bao giờ.',0,100,9]
+ sleep:['🛏️','Ngủ trên giường','Hồi sức theo giờ thực, chỉ dậy khi bạn gọi','Minh kéo chăn, lắng nghe gió ngoài hiên.',0,0,0]
 }
 export function can(g,key){
  const l=g.life
  if(key==='tidy')return l.plate!=null||l.cup
  if(key==='flame')return l.wood>0&&l.fire-l.minutes<=360
- if(key==='sleep')return true
+ if(sleeping(key))return true
  if(key==='coffee'&&!g.inv[7]||key==='treat'&&!g.inv[9])return false
  return fresh(l,key)
-}
-function skip(g,minutes){
- tick(g,minutes)
- for(const p of g.plots)if(p)p.end-=minutes*1000
- for(const jobs of g.queues)for(const job of jobs){job.start-=minutes*1000;job.end-=minutes*1000}
- g.animals=g.animals.map(end=>end?Math.max(1,end-minutes*1000):0)
- g.fruit=Math.max(0,g.fruit-minutes*1000)
 }
 export function enjoy(g,key){
  const l=g.life,r=rituals[key]
@@ -88,15 +97,38 @@ export function enjoy(g,key){
  if(key==='radio'){story=chapters[l.story++%chapters.length]}
  if(key==='novel'){l.book=(l.book??-1)+1;story=pages[l.book%pages.length]}
  if(key==='tidy'){l.cup=false;l.plate=null}
- if(key==='nap')skip(g,60)
- if(key==='sleep'){
-   let delta=390-Math.floor(l.minutes%1440)
-   if(delta<=0)delta+=1440
-   const beforeSleep=l.hunger
-   skip(g,delta)
-   l.hunger=Math.max(0,beforeSleep-Math.min(24,delta/38))
- }
  soothe(l,...r.slice(4))
  log(l,story)
  return story
+}
+
+// One durable activity per character. The animation can loop forever, while
+// a serving, piece of firewood or reward is applied only on the first start.
+export function beginActivity(g,key,options={},t=Date.now()){
+ syncLife(g,t)
+ const l=g.life
+ if(l.activity)return false
+ let story=''
+ if(key==='eat'){
+   if(!eat(g,options.id,options.name))return false
+ }else if(rituals[key]){
+   story=enjoy(g,key)
+   if(!story)return false
+ }
+ l.activity={...options,key,since:t,story}
+ return true
+}
+export function stopActivity(g,t=Date.now()){
+ syncLife(g,t)
+ const l=g.life,a=l.activity
+ if(!a)return false
+ if(sleeping(a.key))log(l,'Minh thức dậy sau '+elapsed(t-a.since)+' nghỉ ngơi.')
+ l.activity=null
+ return true
+}
+export function elapsed(ms){
+ const s=Math.max(0,Math.floor(ms/1000))
+ if(s<60)return s+' giây'
+ if(s<3600)return Math.floor(s/60)+' phút'
+ return Math.floor(s/3600)+' giờ '+Math.floor(s/60)%60+' phút'
 }

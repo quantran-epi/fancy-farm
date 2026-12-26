@@ -192,7 +192,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
  }finally{for(let [key,value] of previous){if(value===undefined)delete globalThis[key];else globalThis[key]=value}}
 })
 
-import {tick,meals,eat,enjoy,warm,can,fresh,dayOf,clockText} from './dist/life.js'
+import {beginActivity,stopActivity,syncLife,meals,eat,enjoy,warm,can,fresh,dayOf,clockText} from './dist/life.js'
 test('legacy save gains a diary without changing stocks, crops or machine queues',()=>{
  const g=f.start(0,t)
  assert.ok(f.produce(g,0,t))
@@ -225,28 +225,45 @@ test('one serving is deducted, dishes and cup persist until washed, fullness is 
  assert.equal(loaded.life.plate,null)
  assert.ok(!enjoy(loaded,'tidy'))
 })
-test('sleep reaches dawn, conserves energy and advances growing, fed animals and both jobs',()=>{
- const g=f.start(0,t)
- g.inv.fill(10)
- assert.ok(f.produce(g,0,t)&&f.produce(g,2,t)&&f.plant(g,10,5,t))
- f.milk(g,0,t);f.milk(g,1,t)
- assert.ok(f.feed(g,0,t))
- g.life.rest=0
- assert.ok(enjoy(g,'sleep'))
- assert.equal(dayOf(g.life),2)
- assert.equal(clockText(g.life.minutes),'06:30')
- assert.equal(g.life.rest,100)
- assert.equal(g.life.hunger,50)
- assert.ok(f.harvest(g,10,t))
- assert.equal(f.animalState(g,0,t).status,'ready')
- assert.equal(f.animalState(g,1,t).status,'hungry')
- assert.ok(f.collect(g,t,1)&&f.collect(g,t,1))
- assert.ok(!f.collect(g,t,1))
- g.life.minutes=1440+31
- enjoy(g,'sleep')
- assert.equal(dayOf(g.life),2)
- assert.equal(clockText(g.life.minutes),'06:30')
+test('sleep persists past sunrise and full rest until explicit wake, without advancing deadlines',()=>{
+ for(const key of ['sleep','nap']){
+   const t=Date.UTC(2026,11,1,16)
+   let g=f.start(0,t)
+   g.inv.fill(10);f.produce(g,0,t)
+   const deadline=g.queues[1][0].end
+   g.life.rest=0
+   assert.ok(beginActivity(g,key,{inside:true},t))
+   assert.equal(g.life.rest,0)
+   syncLife(g,t+4*HOUR)
+   assert.equal(g.life.rest,50)
+   assert.equal(dayOf(g.life),2)
+   g=f.migrate(JSON.parse(JSON.stringify(g)))
+   syncLife(g,t+2*DAY)
+   assert.equal(g.life.activity.key,key)
+   assert.equal(g.life.rest,100)
+   assert.equal(g.queues[1][0].end,deadline)
+   assert.ok(!beginActivity(g,'radio',{},t+2*DAY))
+   assert.ok(stopActivity(g,t+2*DAY))
+   assert.ok(!stopActivity(g,t+2*DAY))
+   syncLife(g,t+2*DAY+HOUR)
+   assert.equal(g.life.rest,95.6)
+ }
 })
+test('a meal stays active offline without charging again or reapplying its benefit',()=>{
+ const g=f.start(0,t)
+ g.inv[10]=3
+ assert.ok(beginActivity(g,'eat',{id:10,name:'Bánh mì'},t))
+ const loaded=f.migrate(JSON.parse(JSON.stringify(g)))
+ syncLife(loaded,t+2*HOUR)
+ assert.equal(loaded.inv[10],2)
+ assert.ok(!beginActivity(loaded,'eat',{id:10,name:'Bánh mì'},t+2*HOUR))
+ assert.equal(loaded.life.activity.key,'eat')
+ assert.equal(loaded.life.hunger,74+meals[10]-8.2)
+ assert.ok(stopActivity(loaded,t+2*HOUR))
+ assert.ok(beginActivity(loaded,'tidy',{},t+2*HOUR))
+ assert.equal(loaded.life.plate,null)
+})
+
 import {camps,pack,release,advance,runnerPosition,routes,winch,horde,radius,wander,loweringSeconds,floor} from './dist/valley.js'
 import {angler,crankArm,hoistPose,operator,fishingYaw} from './dist/rig.js'
 test('a crate requires real stock and is paid for once, no automatic supplies on a new day',()=>{
@@ -308,7 +325,7 @@ test('valley is open only on three sides and paths clear zombie patrols',()=>{
  }
 })
 test('cat friendship, broadcast, daily rituals, warmth and mood survive saves',()=>{
- const g=f.start(),l=g.life
+ const g=f.start(0,t),l=g.life
  assert.ok(enjoy(g,'pet'));assert.ok(!enjoy(g,'pet'))
  assert.ok(!enjoy(g,'treat'));g.inv[9]=1;assert.ok(enjoy(g,'treat'))
  assert.equal(l.bond,5);assert.equal(g.inv[9],0)
@@ -316,16 +333,16 @@ test('cat friendship, broadcast, daily rituals, warmth and mood survive saves',(
  assert.equal(g.inv[1],item)
  assert.ok(!enjoy(g,'radio'))
  assert.ok(warm(l))
- tick(g,211);assert.ok(!warm(l))
+ syncLife(g,t+211*60000);assert.ok(!warm(l))
  l.wood=0;assert.ok(!enjoy(g,'flame'))
  assert.ok(enjoy(g,'wood'));assert.equal(l.wood,3)
  assert.ok(enjoy(g,'flame')&&warm(l));assert.equal(l.wood,2)
  const saved=f.migrate(JSON.parse(JSON.stringify(g)))
  assert.ok(!fresh(saved.life,'pet'))
- enjoy(saved,'sleep')
+ syncLife(saved,t+DAY)
  assert.ok(fresh(saved.life,'pet'))
  assert.notEqual(enjoy(saved,'radio'),first)
- tick(saved,100000)
+ syncLife(saved,t+10*DAY)
  assert.equal(saved.life.rest,0);assert.equal(saved.life.hunger,0);assert.equal(saved.life.joy,0)
  assert.ok(f.harvest(saved,4,Date.now()))
  assert.ok(eat(saved,0,'Cà rốt'))
