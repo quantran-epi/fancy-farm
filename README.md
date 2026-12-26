@@ -36,8 +36,8 @@ Có thể triển khai toàn bộ nội dung trong `dist/` lên máy chủ web t
 
 - Đồng hồ lấy giờ thiết bị và hiển thị theo UTC+7 tại Sa Pa, Lào Cai. Mỗi giờ trong game dài đúng một giờ thật. Xuân từ tháng 2 đến 4, hạ từ 5 đến 7, thu từ 8 đến 10 và đông từ 11 đến tháng 1. Trò chơi ước tính bình minh và hoàng hôn theo ngày trong năm. Chạm đồng hồ để xem. Mưa, nắng, mây và sương mù được mô phỏng theo ngày, giờ và mùa, không cần kết nối dịch vụ thời tiết.
 - Chạm đường đất hoặc sàn gỗ để Minh đi tới. Kéo để xoay và nghiêng, chụm hai ngón để thu phóng, dùng hai ngón để di chuyển. Trên máy tính có thể cuộn, kéo bằng chuột phải, dùng phím trái, phải, cộng, trừ. Chạm la bàn để đặt lại góc nhìn.
-- Chạm ảnh Minh để xem độ no, sức lực và niềm vui. Minh vẫn đói dần khi bạn vắng mặt. Chọn **Sinh hoạt → Đi ngủ → Đi ngủ** hoặc chạm giường. Ngủ hồi 12,5% sức lực mỗi giờ và kéo dài đến khi bấm **Thức dậy**, kể cả lúc đầy sức. Bấm **Dừng**, **Rời bàn** hoặc **Đứng dậy** để kết thúc sinh hoạt khác. Các động tác lặp lại chỉ sử dụng một phần nguyên liệu mỗi lượt.
-- Chọn liềm để thu hoạch, chạm ô trống để gieo hoặc chọn dụng cụ làm nhiều ô cùng lúc. Mỗi ô cho ba nông sản. Giọt nước báo đất khô. Chọn bình tưới hoặc chờ mưa. Đất giữ ẩm 24 giờ sau khi tưới hoặc sau mưa. Khi khô, cây tạm ngừng lớn và giữ nguyên tiến độ. Chạm cây để xem thời gian đủ ẩm còn thiếu. Táo ra quả mới sau 24 giờ.
+- Chạm ảnh Minh để xem độ no, sức lực và niềm vui. Minh vẫn đói dần khi bạn vắng mặt. Chọn **Sinh hoạt → Đi ngủ → Đi ngủ** hoặc chạm giường. Ngủ hồi 12,5% sức lực mỗi giờ và kéo dài đến khi bấm **Thức dậy**, kể cả lúc đầy sức. Bấm **Dừng**, **Rời bàn** hoặc **Đứng dậy** để kết thúc các sinh hoạt kéo dài như đọc sách hay dùng bữa. Các động tác lặp lại chỉ sử dụng một phần nguyên liệu mỗi lượt.
+- Chọn liềm để thu hoạch, chạm ô trống để gieo hoặc chọn dụng cụ làm nhiều ô cùng lúc. Mỗi ô cho ba nông sản. Khi chạm cây chín hoặc chọn **Thu hoạch hết**, Minh đến luống rau, hái trong khoảng 1,65 giây rồi tự cất vào kho. Gieo, tưới, hái táo và cho ăn cũng tự kết thúc. Giọt nước báo đất khô. Chọn bình tưới hoặc chờ mưa. Đất giữ ẩm 24 giờ sau khi tưới hoặc sau mưa. Khi khô, cây tạm ngừng lớn và giữ nguyên tiến độ. Chạm cây để xem thời gian đủ ẩm còn thiếu. Táo ra quả mới sau 24 giờ.
 
 | Cây | Số ngày thật khi đủ ẩm |
 | --- | ---: |
@@ -48,8 +48,8 @@ Có thể triển khai toàn bộ nội dung trong `dist/` lên máy chủ web t
 | Dâu tây | 6 |
 | Bí ngô | 7 |
 
-- Cho gà ăn 2 lúa mì và bò ăn 2 cà rốt để bắt đầu một đợt 24 giờ. Mỗi đợt cho 3 trứng từ đàn gà và 2 bình sữa từ bò, gấp đôi sau khi nâng cấp. Chạm **Nhặt trứng** hoặc **Vắt sữa**, đợi Minh thực hiện thao tác tại chuồng rồi bấm **Cất trứng** hoặc **Cất sữa**. Nếu bấm **Dừng** trước khi cất, sản phẩm vẫn ở chuồng. Vườn mới có sẵn một đợt để thử.
-- Chạm nhà mái đỏ hoặc **Vào nhà** để chuyển sang phòng mở mái. Trên núi có cối xay bột, trong nhà có lò nướng, máy trộn và nồi nấu. Các máy chạy độc lập với 11 công thức, mỗi máy xếp tối đa hai món. Nguyên liệu bị trừ khi đặt món. Máy tiếp tục chạy khi Minh ngừng thao tác. Nhận thành phẩm vào kho rồi chọn **Dùng bữa**. Sau khi ăn, chạm bồn rửa để rửa bát.
+- Cho gà ăn 2 lúa mì và bò ăn 2 cà rốt để bắt đầu một đợt 24 giờ. Máng chỉ đầy khi Minh đã đến chuồng và rải thức ăn. Mỗi đợt cho 3 trứng từ đàn gà và 2 bình sữa từ bò, gấp đôi sau khi nâng cấp. Chạm **Nhặt trứng** hoặc **Vắt sữa**, đợi Minh thực hiện thao tác tại chuồng rồi bấm **Cất trứng** hoặc **Cất sữa**. Nếu bấm **Dừng** trước khi cất, sản phẩm vẫn ở chuồng. Vườn mới có sẵn một đợt để thử.
+- Chạm nhà mái đỏ hoặc **Vào nhà** để chuyển sang phòng mở mái. Trên núi có cối xay bột, trong nhà có lò nướng, máy trộn và nồi nấu. Các máy chạy độc lập với 11 công thức, mỗi máy xếp tối đa hai món. Khi Minh đến máy và cho nguyên liệu vào, kho mới trừ nguyên liệu và máy mới nhận món. Máy tiếp tục chạy khi Minh ngừng thao tác. Nhận thành phẩm vào kho rồi chọn **Dùng bữa**. Sau khi ăn, chạm bồn rửa để rửa bát.
 - **Sinh hoạt** mở các lựa chọn như xoa đầu chó Bắp, cho mèo Miso ăn cá, gom củi, nhóm lửa, pha cà phê sữa, đọc sách hay nghe bản tin. Tới Trạm 7 đổi đồ trong kho lấy thực phẩm và dùng củi để nâng cấp.
 - Chọn **Sinh hoạt → Thả đồ tiếp tế** để chia sẻ 1–6 món với 5 trại. Minh quay tời để hạ thùng. Bấm **Về vườn** để tiếp tục làm việc, chạm tời để theo dõi người mang thùng về hoặc xem lời cảm ơn trong nhật ký. **Bản đồ** đưa camera đến từng trại, suối, rừng và vực sâu.
 - Chạm ghế gỗ để hóng mát và cầu gỗ để câu cá. Đợi phao chìm rồi bấm **Giật cần**. Mỗi lần thành công thêm một cá hồ vào kho. Bấm **Thả lại** để câu tiếp hoặc **Đứng dậy** để làm việc khác.
@@ -60,6 +60,7 @@ Ba vườn lưu riêng trong localStorage trên trình duyệt hiện tại. Gam
 
 ## Phát triển
 
+- `dist/work.js` ghi lại lệnh của người chơi và áp dụng kết quả sau khi Minh tới nơi và thực hiện động tác.
 - `dist/defense.js` quản lý đổi ca, bẫy, tấn công, đạn và zombie. `dist/radio.js` quản lý liên lạc, câu chuyện và đề nghị riêng của năm trại.
 - `dist/rig.js` tính vị trí khớp tay, cán cần, dây câu và tay quay theo thời gian. Khi chỉnh mô hình trong Blender, giữ các điểm nối khớp với toạ độ trong tệp này và kiểm tra lại bằng `node --test tests.mjs`.
 - `dist/farm.js` quản lý vụ mùa, chăn nuôi, trao đổi và máy chế biến. `dist/climate.js` tính lịch, ánh sáng và thời tiết. `dist/life.js` quản lý bữa ăn, nhu cầu, sinh hoạt và nhật ký. `dist/valley.js` quản lý thùng tiếp tế, các trại và đường đi. `dist/game.js` xử lý điều khiển, lưu tiến độ và các màn hình. `dist/ambience.js` tạo hiệu ứng môi trường bằng Web Audio sau lần chạm đầu tiên.

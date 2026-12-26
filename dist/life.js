@@ -47,7 +47,7 @@ export function syncLife(g,t=Date.now()){
  const l=g.life
  alignLife(l,t)
  if(t<=l.last)return
- const key=l.activity?.key,asleep=sleeping(key),resting=key==='bench'||key==='novel'
+ const key=l.activity?.pending?null:l.activity?.key,asleep=sleeping(key),resting=key==='bench'||key==='novel'
  const hours=(t-l.last)/HOUR
  const heated=Math.max(0,Math.min(hours,(l.fire*60000-OFFSET-l.last)/HOUR))
  // Apply the warm period first, so clamping at 100 is independent of frame rate.
@@ -133,7 +133,7 @@ export function stopActivity(g,t=Date.now()){
  syncLife(g,t)
  const l=g.life,a=l.activity
  if(!a)return false
- if(sleeping(a.key))log(l,'Minh thức dậy sau '+elapsed(t-a.since)+' nghỉ ngơi.')
+ if(!a.pending&&sleeping(a.key))log(l,'Minh thức dậy sau '+elapsed(t-a.since)+' nghỉ ngơi.')
  l.activity=null
  return true
 }

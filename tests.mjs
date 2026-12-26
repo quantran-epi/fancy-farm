@@ -824,3 +824,114 @@ test('cliff, camp and gun props are built and fit the renderer, with both hands 
  assert.ok(arms.some(p=>p[0]==='rifle'))
  assert.ok(arms.every(([mesh,...v])=>spec.has(mesh)&&v.every(Number.isFinite)))
 })
+
+import {advanceWork,brief,eligiblePlot,planWork} from './dist/work.js'
+
+test('hens and cows wait for Minh to arrive and pour, even after a long walk or reload',()=>{
+ for(const id of [0,1]){
+   const g=f.start(0,t),key=id?'feedCow':'feedHen'
+   f.milk(g,id,t);g.inv[1-id]=4
+   assert.ok(planWork(g,key,{},t))
+   assert.equal(advanceWork(g,false,t+HOUR),undefined)
+   const copy=f.migrate(structuredClone(g),t+DAY)
+   const at=t+DAY+8000
+   assert.equal(advanceWork(copy,false,at-1),undefined)
+   assert.equal(advanceWork(copy,true,at),undefined)
+   assert.equal(advanceWork(copy,true,at+1049),undefined)
+   assert.equal(f.animalState(copy,id,at+1049).status,'hungry')
+   assert.equal(copy.inv[1-id],4)
+   assert.ok(advanceWork(copy,true,at+1050).message)
+   assert.equal(copy.inv[1-id],2)
+   assert.equal(copy.animals[id],at+1050+DAY)
+   assert.equal(f.animalState(copy,id,at+1050).status,'eating')
+   const loaded=f.migrate(structuredClone(copy),at+1500)
+   assert.equal(advanceWork(loaded,true,at+3000),undefined)
+   assert.equal(loaded.inv[1-id],2)
+   assert.equal(loaded.animals[id],copy.animals[id])
+ }
+})
+
+test('one tap harvests just the selected beds once, after the picking animation',()=>{
+ for(const n of [1,10]){
+   const g=f.start(0,t),total=()=>g.inv.reduce((sum,x)=>sum+x,0),before=total()
+   const fields=g.plots.flatMap((p,i)=>eligiblePlot(p,'reap')?[i]:[]).slice(0,n)
+   assert.ok(brief('reap'))
+   assert.ok(planWork(g,'reap',{fields,id:g.plots[0].id,field:0},t))
+   assert.ok(!planWork(g,'fruit',{},t))
+   assert.equal(advanceWork(g,false,t+60000),undefined)
+   const at=t+61000
+   advanceWork(g,true,at)
+   advanceWork(g,true,at+1649)
+   assert.equal(total(),before);assert.ok(fields.every(i=>g.plots[i]))
+   assert.match(advanceWork(g,true,at+1650).message,/vào kho/)
+   assert.equal(total(),before+n*3);assert.ok(fields.every(i=>!g.plots[i]))
+   assert.equal(advanceWork(g,true,at+5000),undefined)
+   assert.equal(total(),before+n*3)
+   const old=f.start(0,t)
+   beginActivity(old,'reap',{field:0,id:1},t)
+   assert.equal(advanceWork(old,true,at),undefined)
+   assert.ok(old.plots[0])
+ }
+})
+
+test('a cancelled walk changes nothing, and each outdoor job starts its own deadline on site',()=>{
+ const g=f.start(0,t)
+ const run=(key,options,at)=>{
+   const before=structuredClone([g.inv,g.queues,g.plots,g.fruit,g.orders,g.life.wood])
+   assert.ok(brief(key));assert.ok(planWork(g,key,options,at))
+   advanceWork(g,false,at+5000);advanceWork(g,true,at+6000)
+   assert.deepEqual([g.inv,g.queues,g.plots,g.fruit,g.orders,g.life.wood],before)
+   assert.ok(advanceWork(g,true,at+8000))
+   stopActivity(g,at+8100)
+ }
+ planWork(g,'fruit',{},t)
+ advanceWork(g,false,t+500)
+ stopActivity(g,t+800)
+ assert.equal(g.fruit,0);assert.equal(g.inv[8],0)
+ run('fruit',{},t+1000);assert.equal(g.fruit,t+9000+DAY);assert.equal(g.inv[8],3)
+ run('sow',{id:2,fields:[10,11]},t+10000)
+ assert.equal(g.plots[10].last,t+18000)
+ g.plots[10].wetUntil=0;g.plots[10].wet=false
+ run('water',{fields:[10]},t+20000)
+ assert.ok(g.plots[10].wet)
+ run('repair',{id:4},t+30000)
+ assert.equal(g.plots.length,14);assert.equal(g.life.wood,2)
+ g.inv[0]=3
+ run('trade',{id:0},t+40000);assert.equal(g.inv[0],0);assert.equal(g.inv[1],6)
+ run('cook',{recipe:6,machine:0},t+50000)
+ assert.equal(g.queues[0][0].start,t+58000);assert.equal(g.inv[1],3)
+ run('collect',{id:16,machine:0},t+HOUR);assert.equal(g.inv[16],2)
+})
+
+test('meals, story rewards, sleep and gathering cannot take effect on the way',()=>{
+ const g=f.start(0,t)
+ g.inv[10]=2
+ planWork(g,'eat',{id:10,name:'Bánh mì'},t)
+ advanceWork(g,false,t+10000);advanceWork(g,true,t+11000)
+ assert.equal(g.inv[10],2);assert.equal(g.life.plate,undefined)
+ advanceWork(g,true,t+12000)
+ assert.equal(g.inv[10],1);assert.equal(g.life.plate,10)
+ stopActivity(g,t+12500)
+ planWork(g,'radio',{},t+13000);advanceWork(g,false,t+17000)
+ assert.equal(g.life.story,0)
+ advanceWork(g,true,t+18000);advanceWork(g,true,t+19000)
+ assert.equal(g.life.story,1);assert.ok(g.life.activity.story)
+ stopActivity(g,t+20000)
+ planWork(g,'sleep',{},t+21000)
+ const rest=g.life.rest
+ syncLife(g,t+HOUR);assert.ok(g.life.rest<rest)
+ advanceWork(g,true,t+HOUR)
+ assert.equal(g.life.activity.since,t+HOUR)
+ syncLife(g,t+2*HOUR);assert.ok(g.life.rest>rest)
+ stopActivity(g,t+2*HOUR)
+ for(const id of [0,1]){
+   const at=t+3*HOUR+id*10000
+   planWork(g,id?'milk':'eggs',{id},at)
+   advanceWork(g,false,at+5000)
+   assert.equal(f.canGather(g,at+5000),false)
+   advanceWork(g,true,at+6000)
+   assert.equal(f.canGather(g,at+8999),false)
+   assert.equal(f.canGather(g,at+9000),true)
+   stopActivity(g,at+9000)
+ }
+})

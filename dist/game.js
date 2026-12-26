@@ -1,11 +1,12 @@
-import {climate,seasons,dateText,OFFSET,DAY,remaining} from './climate.js'
+import {climate,seasons,dateText,OFFSET,remaining} from './climate.js'
 import {atmosphere} from './ambience.js'
 import {channels,contact,request} from './radio.js'
 import {raidStatus,tickGuard,shoot,campWork,sectors,perimeter,mechanisms} from './defense.js'
 import {camps,count,capacity,quote,receipt,dispatch,pack,release,syncDelivery} from './valley.js'
-import {syncLife,dayOf,warm,fresh,revisit,meals,rituals,can,clockText,beginActivity,stopActivity,sleeping,elapsed} from './life.js'
+import {syncLife,dayOf,warm,fresh,revisit,meals,rituals,can,clockText,stopActivity,sleeping,elapsed} from './life.js'
+import {brief,planWork,advanceWork,eligiblePlot} from './work.js'
 import * as World from './world.js'
-import {animalState,canGather,machines,migrate,restoreMode,duration,station,items,crafts,villagers,requests,structures,modes,start,available,receive,deliver,grow,water,plant,harvest,produce,collect,feed,milk,build} from './farm.js'
+import {animalState,canGather,machines,migrate,restoreMode,duration,station,items,crafts,villagers,requests,structures,modes,start,available,receive,grow,milk} from './farm.js'
 const $=s=>document.getElementById(s),now=Date.now
 const pad=n=>String(n).padStart(2,'0')
 const icon=id=>typeof id==='number'?'<i aria-hidden="true" class="art i'+id+'"></i>':'<span class="emoji" aria-hidden="true">'+id+'</span>'
@@ -322,7 +323,11 @@ function tune(i){
  if(!channels[i])return
  stationIndex=i
  $('incoming').hidden=true
- if(indoors&&panel!=='channel')World.interact('radio')
+ if(indoors&&panel!=='channel'){
+   close()
+   strip('tuning','Minh đang đến máy radio',channels[i].name)
+   return World.interact('radio')
+ }
  show('channel')
 }
 function broadcast(t){
@@ -391,9 +396,40 @@ function travel(inside,done=()=>{}){
    },244)
  })
 }
-function routineStatus(t){
+function workTick(t){
  const a=g.life.activity
  if(!a)return
+ const here=World.atWork()
+ if(!a.pending){
+   if(brief(a.key)&&t-a.since>=850)leave()
+   return
+ }
+ const arrived=here&&a.workingAt==null
+ const result=advanceWork(g,here,t)
+ if(arrived)$('routineStats').textContent=({
+   reap:'Minh đang hái rau…',fruit:'Minh đang hái táo…',feedHen:'Đang rải thóc…',feedCow:'Đang cho bò ăn…',
+   sow:'Đang gieo hạt…',water:'Đang tưới cây…'
+ })[a.key]||'Minh đang làm việc…'
+ if(!result)return
+ if(result.failed){leave();return toast('Không thể thực hiện lúc này. Hãy kiểm tra lại.')}
+ const feeding=a.key==='feedHen'||a.key==='feedCow'
+ if(brief(a.key)&&!feeding){
+   // The new plot layout must be ready before syncing the extra beds.
+   if(a.key==='repair'||indoors)World.sync(true)
+   leave()
+   if(result.goods)toast('Trạm 7 gửi '+reqText(result.goods))
+   if(result.message)gain(result.message,innerWidth/2,innerHeight*.55)
+   return
+ }
+ update(indoors&&['coffee','eat','novel'].includes(a.key))
+ if(!stale){
+   if(feeding)$('routineStats').textContent=result.message
+   else routineBar()
+ }
+}
+function routineStatus(t){
+ const a=g.life.activity
+ if(!a||a.pending||brief(a.key))return
  const gather=$('outing').querySelector('[data-a="gather"]')
  if(gather){
    if(World.atWork()&&a.workingAt==null){a.workingAt=t;save()}
@@ -408,21 +444,34 @@ function routineStatus(t){
  const l=g.life,stats='No '+Math.round(l.hunger)+'% · Sức '+Math.round(l.rest)+'%'
  $('routineStats').textContent=elapsed(t-a.since)+' · '+stats
 }
-function playRoutine(resume=false){
+function routineBar(){
  const a=g.life.activity,key=a.key
  const title=a.title||(key==='eat'?'Dùng bữa · '+a.name:rituals[key][1])
+ if(a.pending||brief(key)){
+   strip('routine',title,'<span id="routineStats">Minh đang đi tới…</span>')
+   return
+ }
  const action=sleeping(key)?'Thức dậy':key==='eat'?'Rời bàn':'Dừng'
  const gather=['eggs','milk'].includes(key)?btn(key==='milk'?'Cất sữa':'Cất trứng','gather','',true):''
  strip('routine',title,'<span id="routineStats"></span>',gather+btn(action,'leave',gather?'alt':''))
  if(['novel','radio'].includes(key))$('outing').querySelector('strong').after(Object.assign(document.createElement('small'),{textContent:a.story}))
- World.interact(key,resume)
  routineStatus(now())
+}
+function playRoutine(resume=false){
+ const a=g.life.activity
+ // Reloading a saved walk starts it again. Only an actor already at the
+ // destination resumes there. Old saves have already applied their effects.
+ if(!a.pending&&brief(a.key)){stopActivity(g);update();return}
+ // A suspended tab must not skip the on-site animation on reload.
+ if(a.pending&&a.workingAt!=null)a.workingAt=now()
+ World.interact(a.key,resume&&(!a.pending||a.workingAt!=null))
+ routineBar()
 }
 function routine(key,inside,options={}){
  // Save the command before the door animation, including if the user
  // closes the browser on the very next frame. Scene changes rebuild props.
- if(!beginActivity(g,key,{...options,inside}))return toast('Hiện chưa thể thực hiện.')
- update(inside===indoors&&(key==='repair'||inside&&['tidy','coffee','eat','novel','flame'].includes(key)))
+ if(!planWork(g,key,{...options,inside}))return toast('Hiện chưa thể thực hiện.')
+ save()
  if(!stale)travel(inside,()=>playRoutine())
 }
 function resumeActivity(){
@@ -437,6 +486,7 @@ function startRest(kind){
  strip('walk',fish?'Ra cầu câu':'Ra ghế ngắm cảnh',fish?'Minh đang đi vòng qua vườn rau':'Gió đang lên ở mép núi')
  World.journey(kind,()=>{
    if(outing!=='walk')return
+   if(g.life.activity?.pending){advanceWork(g,true);save();if(stale)return}
    if(fish)return cast()
    strip('bench','Gió trên đỉnh núi','Đang hồi sức · '+Math.round(g.life.rest)+'%',btn('Đứng dậy','leave','alt'))
  })
@@ -480,6 +530,11 @@ function delivery(){
 function frame(dt){
  if(!active||stale)return
  outingTime+=dt
+ if(outing==='routine')workTick(now())
+ if(outing==='tuning'&&World.atWork()){
+   outing='';$('outing').hidden=true;document.body.classList.remove('outing')
+   show('channel')
+ }
  if(outing==='bench'){
    const n=Math.round(g.life.rest)
    $('outing').querySelector('small').textContent=n===100?'Đã nghỉ đủ · 100% sức lực':'Đang hồi sức · '+n+'%'
@@ -515,7 +570,7 @@ function deliveryTick(resume=false){
 
 function openArea(a){
  if(a==='fish'||a==='bench'){
-   if(!beginActivity(g,a,{inside:false}))return
+   if(!planWork(g,a,{inside:false}))return
    save()
    if(!stale)travel(false,()=>startRest(a))
    return
@@ -569,10 +624,10 @@ function show(name,keep=false){
   row(11,'Nông trại',modes[g.mode],btn('Chọn','modes','alt'))+row(8,'Tiến độ',transient?'Trình duyệt đang chặn lưu dữ liệu.':'Tự lưu trên trình duyệt này',btn('Lưu','save'))+wide('Hướng dẫn chơi','help',true))
  }else if(name==='help'){
   display('Sổ tay nông trại',10,
-  row(6,'Chạm vào cây đã chín','Mỗi ô cho 3 nông sản. Chọn liềm để thu hoạch nhanh toàn bộ.')+
+  row(6,'Chạm vào cây đã chín','Mỗi ô cho 3 nông sản. Chọn liềm rồi bấm Thu hoạch hết để hái cả vườn. Minh tự cất vào kho sau vài giây.')+
   row(4,'Chạm ô trống để chọn hạt','Cây cần từ 2 đến 7 ngày đủ ẩm. Đất khô thì cây ngừng lớn. Mỗi lần tưới hoặc mưa giữ ẩm 24 giờ.')+
   row(14,'Chạm vào chuồng hoặc vật nuôi','Cho gà ăn lúa mì và bò ăn cà rốt. Sau 24 giờ, đến chuồng nhặt trứng hoặc vắt sữa rồi bấm cất vào kho.')+
-  row('⏳','Thời gian thực','Đóng game vẫn tính thời gian. Bấm Dừng để kết thúc hoạt động. Khi Minh ngủ, chỉ nút Thức dậy mới đánh thức được Minh.')+
+  row('⏳','Thời gian thực','Đóng game vẫn tính thời gian. Minh tự làm xong việc ngắn. Khi đọc sách hoặc nghỉ ngơi, bấm Dừng để kết thúc. Khi Minh ngủ, chỉ nút Thức dậy mới đánh thức được Minh.')+
   row(12,'Vào nhà','Chạm nhà mái đỏ hoặc nút Vào nhà. Chạm giường để ngủ, radio để nghe tin, bếp để nấu, bàn để ăn.')+
   row(0,'Cuộc sống của Minh','Chạm nền đất để bước đi. Hái táo, câu cá ở hồ, gom củi và chơi cùng Miso và Bắp. Chạm ảnh Minh để xem mức no, sức lực và niềm vui.')+
   row('📦','Chia sẻ đồ ăn','Chạm tời bên mép đá. Chọn tối đa 6 món rồi thả xuống. Nhóm tới đầu tiên mang thùng về. Theo dõi tại tời hoặc đọc nhật ký để biết ai nhận được.')+
@@ -680,31 +735,29 @@ function switchMode(m){
 function setTool(k){
  tool=k;playing=true;mainUI()
 }
-function clickPlot(i,x=innerWidth/2,y=innerHeight/2){
- let p=g.plots[i]
- let key
+function clickPlot(i){
+ grow(g)
+ const p=g.plots[i]
  if(!p){
    if(tool!=='seed'||!playing){selected=i;show('seed');return}
-   if(!plant(g,i,seed))return toast('Ô này đã có cây.')
-   key='sow';gain('Đã gieo '+items[seed][0].toLowerCase(),x,y)
- }else if(harvest(g,i)){
-   key='reap';gain('+3 '+items[p.id][0].toLowerCase(),x,y)
- }else if(tool==='water'&&water(g,i)){
-   key='water';gain('Đã tưới!',x,y)
- }else{
-   selected=i;show('plot');return
+   return garden('sow',[i])
  }
- garden(key,i,p?.id??seed,1)
+ if(eligiblePlot(p,'reap'))return garden('reap',[i])
+ if(tool==='water'&&eligiblePlot(p,'water'))return garden('water',[i])
+ selected=i;show('plot')
 }
-function garden(key,field,id,count){
- const title=({sow:'Gieo ',water:'Tưới ',reap:'Thu hoạch '})[key]+(count>1?count+' ô':items[id][0].toLowerCase())
- routine(key,false,{field,id,title})
+function garden(key,fields){
+ // Work from a central ripe plot for a batch. Recheck exactly the selected
+ // beds on arrival, as a rain shower can water them during the walk.
+ const field=fields[Math.floor(fields.length/2)],id=g.plots[field]?.id??seed
+ const title=({sow:'Gieo ',water:'Tưới ',reap:'Thu hoạch '})[key]+(fields.length>1?fields.length+' ô':items[id][0].toLowerCase())
+ routine(key,false,{field,fields,id,title})
 }
 function tap(a,i,x,y){
  if(!stale&&active&&outing==='rim'&&a==='rim')return surveyRim(i)
  if(!stale&&outing==='aim'&&active)return fire(a,i)
  if(stale||panel||outing||!active||$('hud').hidden)return
- if(a==='plot')clickPlot(i,x,y)
+ if(a==='plot')clickPlot(i)
  else if(a==='home')travel(true)
  else if(a){if(a==='craft')focusMachine=0;openArea(a)}
  else if(playing){playing=false;mainUI()}
@@ -803,41 +856,35 @@ function act(code,el){
    selected=-1;return
  }
  if(a==='seedAll'||a==='waterAll'||a==='harvestAll'){
-   let count=0,field,id
-   for(let j=0;j<g.plots.length;j++){
-     const crop=g.plots[j]?.id??seed
-     if(a==='seedAll'?plant(g,j,seed,t):a==='waterAll'?water(g,j,t):harvest(g,j,t)){count++;field=j;id=crop}
-   }
-   if(!count)return toast(a==='seedAll'?'Hết ô trống':a==='waterAll'?'Không có cây cần tưới':'Chưa có cây chín')
+   const key=a==='seedAll'?'sow':a==='waterAll'?'water':'reap'
+   grow(g,t)
+   const fields=g.plots.flatMap((p,i)=>eligiblePlot(p,key)?[i]:[])
+   if(!fields.length)return toast(a==='seedAll'?'Hết ô trống':a==='waterAll'?'Không có cây cần tưới':'Chưa có cây chín')
    playing=false
-   return garden(a==='seedAll'?'sow':a==='waterAll'?'water':'reap',field,id,count)
+   return garden(key,fields)
  }else if(a==='oneHarvest'||a==='oneWater'){
     close();if(a==='oneWater')setTool('water');clickPlot(selected);return
  }else if(a==='deliver'){
-   const goods=deliver(g,i);if(!goods)return
-   toast('Trạm 7 gửi '+reqText(goods))
-   return routine('trade',false,{title:'Đổi hàng với Trạm 7'})
+   if(!available(g,requests[g.orders[i]]))return
+   return routine('trade',false,{id:i,title:'Đổi hàng với Trạm 7'})
  }else if(a==='buy'){
-   if(!build(g,i))return toast('Cần thêm củi để xây dựng')
    return routine('repair',false,{title:i===4?'Mở thêm 2 ô ruộng':'Nâng cấp '+structures[i][0].toLowerCase(),id:i})
  }else if(a==='pick'){
     if(g.fruit>t)return
-    let n=g.build[1]?5:3;g.inv[8]+=n;g.fruit=t+DAY
-    return routine('fruit',false,{title:'Hái táo · +'+n+' quả'})
+    return routine('fruit',false,{title:'Hái táo'})
  }else if(a==='animal'){
    if(!g.animals[i]){
-     if(!feed(g,i,t))return toast('Chưa đủ thức ăn. Hãy thu hoạch thêm!')
+     if(g.inv[1-i]<2)return toast('Chưa đủ thức ăn. Hãy thu hoạch thêm!')
      return routine(i?'feedCow':'feedHen',false,{title:i?'Cho bò ăn':'Rải thóc cho gà'})
    }
    if(g.animals[i]<=t)return routine(i?'milk':'eggs',false,{id:i,title:i?'Vắt sữa bò':'Nhặt trứng gà'})
    return
  }else if(a==='make'){
-    if(!produce(g,i))return
     const k=station(i)
-    return routine('cook',k!==0,{title:machines[k][0]+' · '+items[crafts[i][0]][0],id:k,machine:k})
+    return routine('cook',k!==0,{recipe:i,title:machines[k][0]+' · '+items[crafts[i][0]][0],id:k,machine:k})
  }else if(a==='collect'){
     const id=g.queues[i][0]?.id
-    if(!collect(g,t,i))return
+    if(id==null||g.queues[i][0].end>t)return
     return routine('collect',i!==0,{title:'Cất '+items[id][0].toLowerCase()+' vào kho',id,machine:i})
  }else openArea(a)
 }

@@ -130,7 +130,7 @@ function world(){
      const [,,,x,z]=machines[i]
      put(['','oven','mixer','kettle'][i],x,z,.86)
    }
-   const doing=game.life.activity?.key
+   const doing=game.life.activity?.pending?null:game.life.activity?.key
    if(game.life.cup&&doing!=='coffee')put('coffee',2.552,.019,1.193,.276,1.019)
    if(game.life.book!=null&&doing!=='novel')put('novel',-2.738,1.449,.958,-.18,.841)
    if(game.life.plate!=null){
@@ -444,8 +444,13 @@ export function interact(key,resume=false){
  }
  const pen={milk:[-5.14,1.19],feedCow:[-4.74,2.49],eggs:[-4.94,3.39],feedHen:[-5,3.47]}[key]
  if(pen){
-   walkTo(-4.75,-1.25)
-   route.unshift(pen,[-4.775,pen[1]],[-4.775,.27])
+   if(abs(hero.x+4.955)<.38&&hero.z>=.27&&hero.z<=3.51){
+     // Already beside the troughs. Follow the short aisle between them.
+     route=[pen,[-4.775,pen[1]],[-4.775,hero.z]]
+   }else{
+     walkTo(-4.75,-1.25)
+     route.unshift(pen,[-4.775,pen[1]],[-4.775,.27])
+   }
    activity=key
    if(resume){[hero.x,hero.z]=pen;route=[]}
    if(key==='milk')return focus(-5.826,1.223,W<600?3.714:3.003,1.162,.512)
@@ -941,8 +946,10 @@ function animate(t){
  pose(peck?'henEat':'hen',-6.824,3.181,peck?.289:.22+.512*sin(t*1.35),.851,.017+.019*sin(t*7))
  pose(peck?'henEat':'hen',-5.74,4.093,peck?-1.922:.822+.578*cos(t),.83,.022+.021*sin(t*(peck?9:3.396)))
  pose(peck?'henEat':'hen',-6.196,3.259,peck?-.376:-.7+.47*sin(t),.72,.018+.018*cos(t*(peck?10:3.527)))
- if(peck)pose('cornmeal',-6.57,3.835,.91,.876,.006,0,.86*(1-1.69*hens.done))
- if(chew)pose('fodder',-5.257,2.905,.587,1.01,.01,0,1.092*(1-1.84*cows.done))
+ // The animals approach as Minh pours. The new feed rises in the trough.
+ const fill=s=>.22+.78*smooth(s.done*86400/.68)
+ if(peck)pose('cornmeal',-6.57,3.835,.91,.876,.006,0,fill(hens)*.86*(1-1.69*hens.done))
+ if(chew)pose('fodder',-5.257,2.905,.587,1.01,.01,0,fill(cows)*1.092*(1-1.84*cows.done))
  if(hens.status==='ready')pose('eggs',-4.995,4.11,.22,.931)
 
  }else{

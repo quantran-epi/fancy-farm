@@ -4,6 +4,12 @@
 
 Lấy nhánh `main` mới nhất từ [quantran-epi/fancy-farm](https://github.com/quantran-epi/fancy-farm). Khi tiếp tục, kiểm tra cả các commit sau checkpoint này. Chạy kiểm thử, commit và push từng hạng mục ngay khi xong, xác nhận SHA trên GitHub trước khi chuyển mốc. Cập nhật lại checkpoint trước khi hết phiên.
 
+## Mốc thao tác tại chỗ
+
+- Tiếp tục từ `7df1bea`. Trong `work.js`, lệnh mới có `pending` và chỉ được tính khi `World.atWork()` xác nhận Minh đã tới. Bản lưu cũ không có cờ này đã trừ nguyên liệu hoặc nhận đồ nên không áp dụng lại. Thời gian đọc sách, ngủ và nghỉ bắt đầu tính tại chỗ.
+- Thu hoạch một ô hay cả vườn đều tự kết thúc sau động tác 1,65 giây. Rải thức ăn xong mới trừ hai phần và bắt đầu đợt 24 giờ. Nhặt trứng và vắt sữa vẫn cần cất sau ba giây ở chuồng.
+- Đã qua 47 bài kiểm thử. Thử ở 390 × 816 cho thấy máng còn trống lúc Minh đi tới, lúa mì từ 10 còn 8 khi gà ăn. Thu một ô và chín ô còn lại được 3 và 27 nông sản. Đã xem bẫy 13, 14 và 36 cùng toàn cảnh.
+
 ## Mốc vòng bẫy
 
 - Tiếp tục từ `ab4c555`. Trong `defense.js`, 45 vị trí dùng chung cho mô hình, bản đồ và 7 hướng leo. Giữ thứ tự ba hướng cũ để đọc các đợt đột nhập đã lưu. Các đoạn nối tạo thành vòng kín và chừa chỗ cho thùng hàng ở tời.
