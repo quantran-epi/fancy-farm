@@ -4,6 +4,11 @@
 
 Lấy nhánh `main` mới nhất từ [quantran-epi/fancy-farm](https://github.com/quantran-epi/fancy-farm). Khi tiếp tục, kiểm tra cả các commit sau checkpoint này. Chạy kiểm thử, commit và push từng hạng mục ngay khi xong, xác nhận SHA trên GitHub trước khi chuyển mốc. Cập nhật lại checkpoint trước khi hết phiên.
 
+## Mốc vòng bẫy
+
+- Tiếp tục từ `ab4c555`. Trong `defense.js`, 45 vị trí dùng chung cho mô hình, bản đồ và 7 hướng leo. Giữ thứ tự ba hướng cũ để đọc các đợt đột nhập đã lưu. Các đoạn nối tạo thành vòng kín và chừa chỗ cho thùng hàng ở tời.
+- Đã kiểm tra 43 bài kiểm thử, gồm vị trí của từng đoạn nối và 21 đường leo. Chọn **Bản đồ → Xem vòng bẫy** để kiểm tra trên điện thoại.
+
 ## Mốc canh gác, radio và GitHub Pages
 
 - Tiếp tục từ `0a2eed2`. Bản chơi công khai theo yêu cầu của chủ dự án dùng [GitHub Pages](https://quantran-epi.github.io/fancy-farm/), nguồn `main` ở thư mục gốc, chuyển đến `./dist/`. Giữ nguyên quyền của các trang riêng tư. Mỗi địa chỉ lưu tiến độ riêng trên thiết bị.

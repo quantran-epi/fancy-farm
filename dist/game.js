@@ -1,7 +1,7 @@
 import {climate,seasons,dateText,OFFSET,DAY,remaining} from './climate.js'
 import {atmosphere} from './ambience.js'
 import {channels,contact,request} from './radio.js'
-import {raidStatus,tickGuard,shoot,campWork,sectors} from './defense.js'
+import {raidStatus,tickGuard,shoot,campWork,sectors,perimeter,mechanisms} from './defense.js'
 import {camps,count,capacity,quote,receipt,dispatch,pack,release,syncDelivery} from './valley.js'
 import {syncLife,dayOf,warm,fresh,revisit,meals,rituals,can,clockText,beginActivity,stopActivity,sleeping,elapsed} from './life.js'
 import * as World from './world.js'
@@ -213,9 +213,25 @@ function guardMenu(){
  return note(guardStock())+
  (b.raid?row('🚩',breach()+' có kẻ đột nhập','Nhóm Khăn Đỏ đang leo lên để chiếm nhà Minh.',btn('Xem ngay','cliff')):'')+
  wide('Ngắm zombie · '+World.population()+' con','hunt')+wide(g.drop?labelDrop():'Đổi hàng bằng ròng rọc','barter',true)+
- '<h2>Phòng thủ tự động</h2><p>Vách Tây, Nam và Đông đều có lưới thả, tấm đẩy và thanh chắn. Không ai leo được tới đỉnh, kể cả khi Minh đang ngủ hoặc hết đạn.</p>'+
+ '<h2>Phòng thủ tự động</h2>'+
+ row('🛡️',perimeter.length+' bẫy quanh núi','Lưới, tấm đẩy và thanh chắn bảo vệ cả mép sau nhà.',btn('Xem vòng bẫy','rim','alt'))+
+ '<p>Bẫy tự đặt lại sau mỗi lần chặn. Đỉnh núi vẫn an toàn khi Minh ngủ hoặc hết đạn.</p>'+
  row('🛡️','Bẫy đã chặn '+b.trapped+' tên','Minh đẩy lui '+b.repelled+' tên và hạ '+b.zombies+' zombie.')+
  '<p>Chạm vòng ngắm để bắn một viên. Có súng dự phòng, Minh bắn tiếp nhanh gấp đôi. Sau 5 phút, zombie khác sẽ quay lại vị trí trống.</p>'
+}
+let rimIndex=-1
+function rimStatus(){
+ const mount=perimeter[rimIndex],n=perimeter.length
+ const title=mount?mechanisms[mount.id]+' · Bẫy '+(rimIndex+1)+'/'+n:'Vòng bảo vệ · '+n+' bẫy'
+ const detail=g.guard.raid?breach()+' đang có kẻ đột nhập':mount?'Tự động chặn và đặt lại':'Chạm chấm xanh để xem từng bẫy'
+ strip('rim',title,detail,
+   (g.guard.raid?btn('Xem đột nhập','cliff','danger'):'')+
+   (mount?btn('Toàn cảnh','rim','alt')+btn('Bẫy kế','rimNext','alt'):'')+btn('Về vườn','leave'))
+}
+function surveyRim(index=-1){
+ rimIndex=index
+ World.inspectRim(index)
+ rimStatus()
 }
 function watch(kind){
  targetKind=kind==='raider'&&g.guard.raid?'raider':'zombie'
@@ -257,6 +273,7 @@ function patrol(t){
    if(incoming||clear||targetKind==='raider')scopeStatus()
    if(!incoming&&!clear&&targetKind==='raider')toast(event+' đã chặn một tên!')
  }else if(incoming&&!panel&&!outing)ping()
+ if(outing==='rim'&&(incoming||clear))rimStatus()
  if(incoming)$('incoming').hidden=true
  if(panel==='guard')show('guard',true)
 }
@@ -342,6 +359,7 @@ function packingList(){
  '<div class="packbar"><strong>'+preview+'</strong>'+btn('Thả thùng · '+n+'/'+capacity,'send','wide',!n||!gift&&!offer)+'</div>'
 }
 function strip(kind,title,description,actions=''){
+ document.body.classList.toggle('survey',kind==='rim')
  $('scopeStock').hidden=kind!=='aim'
  outing=kind;outingTime=0
  $('outing').hidden=false;document.body.classList.add('outing')
@@ -354,7 +372,7 @@ function leave(){
  }
  $('scopeStock').hidden=true
  outing='';fishing=null;World.depart()
- $('outing').hidden=true;document.body.classList.remove('outing','crossing')
+ $('outing').hidden=true;document.body.classList.remove('outing','crossing','survey')
 }
 function travel(inside,done=()=>{}){
  close()
@@ -581,7 +599,7 @@ function show(name,keep=false){
    display(items[p.id][0],items[p.id][1],note(left?'Còn '+remaining(left)+' đủ ẩm · '+(p.wet?'Đất ẩm thêm '+remaining(p.wetUntil-t):'Đất khô, cây ngừng lớn'):'Đã chín!')+
     progress(p.grown/p.duration)+(left?(!p.wet?wide('Tưới ngay','oneWater'):''):wide('Thu hoạch','oneHarvest')))
  }else if(name==='map'){
-  display('Đỉnh An Yên',11,grid(locations.map(([n,x,z,s,ic,txt],i)=>tile(ic,n,txt,'loc-'+i)).join(''))+'<h2>Các trại dưới chân núi</h2>'+campList()+wide('Trở về góc nhìn ban đầu','center',true))
+  display('Đỉnh An Yên',11,row('🛡️','Vòng bảo vệ',perimeter.length+' bẫy tự động',btn('Xem vòng bẫy','rim'))+grid(locations.map(([n,x,z,s,ic,txt],i)=>tile(ic,n,txt,'loc-'+i)).join(''))+'<h2>Các trại dưới chân núi</h2>'+campList()+wide('Trở về góc nhìn ban đầu','center',true))
  }else if(name==='activities'){
   display('Một ngày trên núi',13,grid([
     ['🛡️','Canh gác',guardStock(),'guard'],['⚖️','Đổi súng, đạn','Gửi hàng qua tời','barter'],
@@ -683,6 +701,7 @@ function garden(key,field,id,count){
  routine(key,false,{field,id,title})
 }
 function tap(a,i,x,y){
+ if(!stale&&active&&outing==='rim'&&a==='rim')return surveyRim(i)
  if(!stale&&outing==='aim'&&active)return fire(a,i)
  if(stale||panel||outing||!active||$('hud').hidden)return
  if(a==='plot')clickPlot(i,x,y)
@@ -697,6 +716,11 @@ function act(code,el){
  if(stale||!active&&a!=='mode')return
  ping()
  if(outing){
+   if(outing==='rim'){
+     if(a==='rim')return surveyRim()
+     if(a==='rimNext')return surveyRim((rimIndex+1)%perimeter.length)
+     if(a==='cliff'&&g.guard.raid){leave();return startWatch('raider')}
+   }
    if(outing==='aim'){
      if(a==='hunt'||a==='cliff')return watch(a==='hunt'?'zombie':'raider')
      if(a==='barter'){leave();return openArea(a)}
@@ -729,6 +753,7 @@ function act(code,el){
    pending=null;update();if(!stale)travel(false,delivery)
    return
  }
+ if(a==='rim')return travel(false,()=>surveyRim())
  if(a==='cliff'&&!g.guard.raid)return show('guard')
  if(a==='cliff'||a==='hunt')return startWatch(a==='cliff'?'raider':'zombie')
  if(a==='deal'&&panel==='drop'){deal=num;return show('drop',true)}

@@ -1282,6 +1282,29 @@ for i,(cloth,flesh) in enumerate([('894569','90c887'),('417595','85c49b')]):
     spin(0,1.192,axis='X')
     finish('gnaw'+str(i),.134)
 
+# Each unit spans the gap between the centres of two trap mounts. Overlap
+# the ends slightly where the platform curves around the rim.
+B(0,-.075,-.474,1.075,.136,.752,wood,.026)
+B(0,-.079,-.124,1.069,.138,.091,teal,.021)
+for a in [-1,1]:
+    B(a*.211,-.064,-.446,.046,.161,.756,honey,.014)
+    C(a*.212,-.078,-.071,.026,.028,blue,1,0,7,(pi/2,0,0))
+# Two taut strands at the front pass through the brass guides.
+for y in [.139,.302]:
+    C(0,y,-.265,.026,1.02,wheat,1,0,7,(0,0,pi/2))
+B(0,.199,-.265,.083,.446,.116,timber,.021)
+B(0,.41,-.265,.126,.144,.175,blue,.026)
+B(0,.439,-.265,.079,.121,.192,'9cf5ce',.026)
+B(0,.519,-.265,.144,.062,.208,honey,.013)
+finish('rimLink',.087)
+# On the north boundary the mechanisms stand on the rock shelf.
+B(0,-.51,0,1.041,1.005,.517,timber,.047)
+for y in [-.832,-.184]:
+    B(0,y,0,1.058,.103,.567,cedar,.012)
+for a in [-1,1]:
+    B(a*.288,-.505,0,.074,1.019,.534,wood,.014)
+finish('rimBase',.137)
+
 import json
 with gzip.open('dist/village.bin.gz','wb',compresslevel=7) as file:file.write(buf)
 with open('dist/models.json','w') as file:json.dump(models,file)

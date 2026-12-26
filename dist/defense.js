@@ -1,20 +1,51 @@
-// The patrol is independent of Minh's current activity. Only three climbing
-// lanes on one face are active at a time. Heights are absolute world metres.
+// The shelf follows a curved southern edge, two straight flanks and the
+// rock wall behind the house. List mounts clockwise, including both rear
+// corners once. Combat, picking and the overview share these coordinates.
 import {log} from './life.js'
-import {edge,floor,horde} from './valley.js'
-const {sin,cos,min,max,floor:integer}=Math
+import {edge,floor,horde,winch} from './valley.js'
+const {sin,cos,min,max,PI,atan2,hypot,floor:integer}=Math
 const clamp=k=>max(0,min(1,k))
-export const sectors=[
- {name:'Vách Tây',angle:-.829},
- {name:'Vách Nam',angle:-.355},
- {name:'Vách Đông',angle:.98}
-]
 export const mechanisms=['Lưới thả','Tấm đẩy','Thanh chắn']
-export const lanes=sectors.map(({angle})=>[-1,0,1].map((side,id)=>{
- const a=angle+.158*side
- const [x,z]=edge(a,1.61)
- return {x,z,a,id}
-}))
+export const trapMeshes=['net','ram','stopBar']
+function buildRim(){
+ const points=[]
+ const add=(x,z,y=0)=>points.push({x,z,y})
+ for(let i=0;i<=23;i++){
+   const [x,z]=edge(PI*(i/23-.5),1.61)
+   // Bracket the moving crate. The connecting cables are behind its path.
+   if(i===12||i===13)add(winch[0]+(i===12?-.856:.856),z-.41)
+   else add(x,z)
+ }
+ const west=points[0].x,east=points.at(-1).x,rear=-8.58
+ const flank=[-3.78,-5.38,-6.98]
+ for(const z of flank)add(east,z)
+ for(let i=0;i<=14;i++)add(east+(west-east)*i/14,rear,.99)
+ for(const z of flank.reverse())add(west,z)
+ return points.map((p,index)=>{
+   const prev=points.at(index-1),next=points[(index+1)%points.length]
+   const a=atan2(prev.z-next.z,next.x-prev.x)
+   return {...p,index,a,id:index%3}
+ })
+}
+export const perimeter=buildRim()
+export const links=perimeter.map((p,i)=>{
+ const q=perimeter[(i+1)%perimeter.length]
+ const dx=q.x-p.x,dz=q.z-p.z,dy=q.y-p.y
+ return {x:(p.x+q.x)/2,z:(p.z+q.z)/2,y:(p.y+q.y)/2,
+   a:atan2(-dz,dx),length:hypot(dx,dz,dy),roll:atan2(dy,hypot(dx,dz)),base:p.y>0&&q.y>0}
+})
+// Retain the first three saved sector IDs. Attackers can climb on open
+// faces only, away from tents, the occupied lift and the solid north wall.
+export const sectors=[
+ {name:'Vách Tây',first:5},
+ {name:'Vách Nam',first:8},
+ {name:'Vách Đông',first:17},
+ {name:'Sườn Tây',first:43},
+ {name:'Sườn Đông',first:24},
+ {name:'Vách bên hồ',first:14},
+ {name:'Vách dưới ghế gỗ',first:9}
+]
+export const lanes=sectors.map(({first})=>[0,1,2].map(i=>perimeter[(first+i)%perimeter.length]))
 export function newGuard(t){
  return {guns:1,ammo:12,ready:0,down:{},trapped:0,repelled:0,zombies:0,
    next:t+18000,raid:null,seed:Math.floor(Math.random()*4294967296)}
@@ -59,7 +90,7 @@ export function tickGuard(g,t=Date.now(),random=Math.random){
  let event
  for(const r of raiders){
    if(r.hit==null&&!r.trapped&&t>=r.stop){
-     r.trapped=true;b.trapped++;event=mechanisms[r.lane]
+     r.trapped=true;b.trapped++;event=mechanisms[lanes[sector][r.lane].id]
    }
  }
  if(raiders.every(r=>t>=raidEnd(r))){

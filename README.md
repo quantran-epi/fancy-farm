@@ -6,7 +6,8 @@ Minh, mèo Miso và chó Bắp sống trên một mỏm núi có vườn rau, ch
 
 - Chạm khiên **Canh gác** để ngắm zombie, hoặc chạm cảnh báo **Đột nhập!** để theo dõi nhóm Khăn Đỏ. Vòng đỏ đánh dấu kẻ leo núi, vòng xanh đánh dấu zombie. Chạm vào vòng để bắn. Minh không thể bắn người trong trại. Dùng **Đổi góc** để tìm nhóm zombie khác. Zombie mới thay vị trí trống sau 5 phút.
 - Mỗi vườn có 1 súng và 12 viên đạn ban đầu. Súng dự phòng giảm thời gian chờ giữa hai phát từ 0,56 xuống 0,28 giây. Tại tời, chọn **Tặng**, **Đổi đạn** (2 viên mỗi món) hoặc **Đổi súng** (4 món lấy 1 súng và 4 viên, mỗi món thêm lấy 2 viên). Thùng xanh đi lên mang đồ trao đổi. Đồ được cộng khi thùng lên đỉnh.
-- Nhóm Khăn Đỏ tấn công theo đợt 2–3 tên. Mỗi vách Tây, Nam và Đông có lưới thả, tấm đẩy và thanh chắn tự hoạt động. Kẻ mắc bẫy sẽ rơi xuống và bị zombie ăn thịt dưới chân vách. Minh có thể tiếp tục làm việc hoặc ngủ. Sau mỗi đợt, nhật ký ghi lại kết quả.
+- Nhóm Khăn Đỏ tấn công theo đợt 2–3 tên. Cả 7 hướng leo đều có bẫy tự động. Kẻ mắc bẫy sẽ rơi xuống và bị zombie ăn thịt dưới chân vách. Minh có thể tiếp tục làm việc hoặc ngủ. Sau mỗi đợt, nhật ký ghi lại kết quả.
+- Mở **Bản đồ → Xem vòng bẫy** để xem 45 bẫy nối kín quanh khu đất, kể cả sau nhà. Chạm chấm xanh để xem từng bẫy. Chấm cam báo có kẻ đang leo. Dây tời đi giữa hai bẫy.
 - Chọn **Sinh hoạt → Radio** hoặc **Bản đồ → Xem → Gọi radio**. Mỗi trại có câu chuyện, đề nghị trao đổi và lời nhờ giúp riêng. Hai đề nghị thay đổi lúc 0 giờ Việt Nam, mỗi đề nghị hoàn thành một lần mỗi ngày. Chỉ trại đã hẹn cử người ra nhận hàng. Chuyến đang đi giữ nguyên giao kèo qua nửa đêm và khi tải lại. Đọc hồi âm trong nhật ký hoặc gọi lại để nghe phần tiếp theo. Trạm 7 vẫn có bản tin riêng.
 
 | Trại | Liên lạc | Việc của nhóm |

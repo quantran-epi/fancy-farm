@@ -228,6 +228,11 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   f.restoreMode(state,0,JSON.parse(saved));world.enter(false,true);await step()
   assert.ok(drawn('grip',1))
   assert.equal(state.inv[1],3)
+  world.inspectRim()
+  for(let i=0;i<30;i++)await step()
+  for(const mesh of ['rimGear','rimLink'])assert.ok(drawn(mesh,perimeter.length),mesh)
+  for(const mesh of trapMeshes)assert.ok(drawn(mesh,15),mesh)
+  assert.ok(drawn('rimBase',14))
  }finally{for(let [key,value] of previous){if(value===undefined)delete globalThis[key];else globalThis[key]=value}}
 })
 
@@ -633,7 +638,7 @@ test('restarting a quiet activity never duplicates daily rewards or chapters',()
  }
 })
 
-import {campWork,climber,fallTime,feastTime,lanes,raidEnd,raidStatus,shoot,tickGuard} from './dist/defense.js'
+import {campWork,climber,fallTime,feastTime,lanes,sectors,perimeter,links,mechanisms,trapMeshes,raidEnd,raidStatus,shoot,tickGuard} from './dist/defense.js'
 import {quote,dispatch,leading} from './dist/valley.js'
 import {request,contact,channels} from './dist/radio.js'
 import {marksman} from './dist/rig.js'
@@ -663,12 +668,31 @@ test('all camps shuffle twelve jobs per block and resume the same job on reload'
    assert.equal(seen.size,12)
  }
 })
+test('the entire rim forms one closed chain including the rear wall, both slopes and the winch',()=>{
+ assert.equal(perimeter.length,45)
+ assert.equal(links.length,perimeter.length)
+ for(const id of [0,1,2])assert.equal(perimeter.filter(p=>p.id===id).length,15)
+ assert.equal(perimeter.filter(p=>p.z===-8.58).length,15)
+ for(const side of [-1,1])assert.equal(perimeter.filter(p=>p.x*side>11&&p.z<-3&&p.z>-8.58).length,3)
+ for(const [i,l] of links.entries()){
+   assert.ok(l.length>1.19&&l.length<1.95)
+   const dx=Math.cos(l.a)*Math.cos(l.roll),dy=Math.sin(l.roll),dz=-Math.sin(l.a)*Math.cos(l.roll)
+   for(const sign of [-1,1]){
+     const p=perimeter[(i+(sign+1)/2)%perimeter.length],d=sign*l.length/2
+     assert.ok(Math.hypot(l.x+d*dx-p.x,l.y+d*dy-p.y,l.z+d*dz-p.z)<1e-8)
+     assert.ok(Number.isFinite(p.a))
+     if(Math.abs(p.x-winch[0])<1.1)assert.ok(p.z+.21+.49*Math.abs(Math.sin(p.a))<winch[1]-.4)
+   }
+ }
+ assert.equal(sectors.length,7)
+ for(const face of lanes)assert.deepEqual(face.map(p=>p.id).sort(),[0,1,2])
+})
 test('every trap blocks the climb below the rim, then the gang falls and the pack feeds',()=>{
- for(let sector=0;sector<3;sector++){
+ for(let sector=0;sector<sectors.length;sector++){
    const g=f.start(0,t)
    g.guard.ammo=0
    assert.ok(beginActivity(g,'sleep',{inside:true},t))
-   const seq=[(sector+.2)/3,.95,.41,.78,.36]
+   const seq=[(sector+.2)/sectors.length,.95,.41,.78,.36]
    assert.equal(tickGuard(g,t+17999),undefined)
    assert.equal(tickGuard(g,t+18000,()=>seq.shift()),'incoming')
    const raid=g.guard.raid
@@ -689,7 +713,9 @@ test('every trap blocks the climb below the rim, then the gang falls and the pac
      assert.ok(!shoot(g,'raider',r.lane,r.stop))
    }
    const last=Math.max(...raid.raiders.map(r=>r.stop))
-   tickGuard(g,last)
+   for(const r of [...raid.raiders].sort((a,b)=>a.stop-b.stop)){
+     assert.equal(tickGuard(g,r.stop),mechanisms[lanes[sector][r.lane].id])
+   }
    assert.equal(g.guard.trapped,3)
    assert.equal(raidStatus(raid,last+fallTime+100),'feeding')
    const copy=f.migrate(structuredClone(g),last+fallTime+500)

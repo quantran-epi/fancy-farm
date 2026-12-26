@@ -1,6 +1,6 @@
 import {remaining} from './climate.js'
 import {riverZ,bridges,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,spawn,horde,wander,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
-import {raidStatus,climber,lanes,campWork} from './defense.js'
+import {raidStatus,climber,lanes,campWork,perimeter,links,trapMeshes} from './defense.js'
 import {marksman,smooth,fieldWork,companions,petSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
 import {warm} from './life.js'
 import {machines,animalState,items} from './farm.js'
@@ -72,6 +72,12 @@ function terrain(){
     let t=clamp(.51-3.721*(onRoad(x,z)+.065*wave),0,1)
     let noise=between(-3.7,3.7)+wave*3+smooth*4.6
     let r=148+noise*1.45,g=206+noise,b=65+noise*.48
+    // Beyond the north wall, fade into the rocky valley instead of
+    // continuing the garden paths up to the edge of the terrain grid.
+    if(z<-9.2){
+      const depth=clamp((-9.2-z)/4,0,1)
+      return [x,floor*depth+smooth*.15,103+noise,116+noise,139+noise]
+    }
     if(dist>.979){
       const dust=sin(.783*x+cos(.45*z))*9+noise*.81
       const side=gully(x,z)+wave*.088,stream=abs(z-riverZ(x))+.065*smooth
@@ -145,7 +151,7 @@ function world(){
  tree(-8.16,-4.986,1.21,'apple');tree(-2.828,-6.864,.862,'apple')
  tree(5.963,-3.564,.808,'apple');tree(-7.87,-.44,.996,'apple')
  tree(-8.754,1.69,.769,'oak');tree(8.16,3.31,.686,'cherry')
- for(let [x,z,s,id] of [[-7.43,-7.14,1.27,'fir'],[-5.31,-7.95,1.2,'cherry'],[-3.94,-8.48,1.37,'fir'],[-1.92,-8.54,1.131,'tree'],[.34,-8.96,1.537,'fir'],[2.06,-7.83,1.41,'oak'],[3.34,-8.89,1.38,'fir'],[5.47,-7.42,.97,'tree'],[7.19,-6.093,1.43,'fir'],[7.864,-4.145,.92,'cherry'],[8.819,-3.572,.82,'fir'],[-8.69,-2.639,1.29,'fir'],[-8.255,3.337,.87,'fir']])tree(x,z,s,id)
+ for(let [x,z,s,id] of [[-7.43,-7.14,1.27,'fir'],[-5.31,-7.04,1.11,'cherry'],[-3.94,-7.14,1.15,'fir'],[-2.27,-7.09,.94,'tree'],[-8.95,-6.87,1.35,'fir'],[2.06,-6.97,1.13,'oak'],[3.34,-7.1,1.24,'fir'],[5.47,-7.42,.97,'tree'],[7.19,-6.093,1.43,'fir'],[7.864,-4.145,.92,'cherry'],[8.819,-3.572,.82,'fir'],[-8.69,-2.639,1.29,'fir'],[-8.255,3.337,.87,'fir']])tree(x,z,s,id)
  for(let [x,z] of [[-4.385,5.19],[4.874,5.563],[-7.377,-1.771],[5.478,2.711],[2.522,-2.797],[-1.472,-4.184],[-1.481,5.161]])lamp(x,z)
  fence(-3.241,5.29,2);fence(2.139,5.29,2)
  fence(-4.324,.297,3,-PI/2);fence(4.951,.28,3,-PI/2)
@@ -162,7 +168,11 @@ function world(){
  if(game.build[2])put('hay',-6.654,.794,.84,0,.579)
  if(game.build[3])put('crate',3.112,-3.681,.828,.284)
  for(let [x,z] of [[-8.28,1.18],[-7.98,2.64],[-7.22,4.53],[-5.5,5.3],[-5.116,5.532],[5.36,3.821],[5.424,3.172],[6.08,-2.73],[3.789,-2.8],[-7.77,-3.227],[-7.845,-2.628],[-2.424,-3.117],[-2.767,-3.47],[-4.071,-2.019],[1.88,-4.93],[2.645,-5.241],[1.437,-4.172]])bush(x,z,between(.87,1.51))
- for(const group of lanes)for(const {x,z,a} of group)put('rimGear',x,z,1,a,0)
+ for(const {x,z,y,a} of perimeter)put('rimGear',x,z,1,a,y)
+ for(const {x,z,y,a,length,roll,base} of links){
+   put('rimLink',x,z,length,a,y,1,1)[8]=roll
+   if(base)put('rimBase',x-.43*sin(a),z-.43*cos(a),length,a,y,1,1)
+ }
  put('winch',hoist.x,hoist.z,hoist.scale,0,0,1.783)
  put('dock',6.915,1.221,.947,.05)
  // A single cliff face fills the north. The flanks meet the shelf on
@@ -286,6 +296,7 @@ export function hardware(){return Boolean(gpu)}
 let highDensity=1,preview=false,slowFrame=false
 function resize(){
  W=innerWidth;H=innerHeight
+ if(view==='rim')inspectRim(selectedTrap)
  let budget=(gpu?[2350000,5400000,8600000]:[1350000,2850000,4260000])[qualityLevel]
  D=min((gpu?[max(1,devicePixelRatio*.76),max(1.5,devicePixelRatio),max(2,devicePixelRatio*1.25)]:[1,max(1.35,devicePixelRatio),max(1.6,devicePixelRatio)])[qualityLevel],sqrt(budget/W/H))
  highDensity=D;preview=false
@@ -609,25 +620,71 @@ function feast(p,pose,person){
  }
 }
 function cliff(raid,pose,person,now){
- for(const [sector,group] of lanes.entries()){
-   for(const {x,z,a,id} of group){
-     const index=sector===raid?.sector?raid.raiders.findIndex(r=>r.lane===id):-1
-     const p=index<0?null:climber(raid,raid.raiders[index],now)
-     const swing=p?.trap?sin(PI*Math.sqrt(p.fall)):0
-     const reach=id===1?.67*swing:0
-     const h=id===0?1.42*swing:id===2?.68*swing:0
-     pose(['net','ram','stopBar'][id],x+sin(a)*reach,z+cos(a)*reach,a,1,.042-h,id===2?swing*.9:0)
-     if(!p)continue
-     if(p.ground>=0){feast(p,pose,person);continue}
-     if(p.active)pose('rope',x-.25*sin(a),z-.25*cos(a),a,.9,.27,0,-p.y+.06)
-     person(p.x,p.z,p.y,a+PI+2*p.fall,.855,p.step,'raider','boot')
-     for(const side of [-1,1]){
-       const angle=a+PI+2*p.fall
-       pose('climbArm',p.x+.289*side*cos(angle),p.z-.289*side*sin(angle),angle-PI/2,.854,p.y+.675,.61+.724*p.step*side+p.fall)
-     }
-     if(view==='raider'&&p.active)mark(index,p.x,p.y+.791,p.z)
+ for(const mount of perimeter){
+   const {x,z,y,a,id}=mount
+   const index=raid?raid.raiders.findIndex(r=>lanes[raid.sector][r.lane]===mount):-1
+   const p=index<0?null:climber(raid,raid.raiders[index],now)
+   const swing=p?.trap?sin(PI*Math.sqrt(p.fall)):0
+   const reach=id===1?.67*swing:0
+   const h=id===0?1.42*swing:id===2?.68*swing:0
+   pose(trapMeshes[id],x+sin(a)*reach,z+cos(a)*reach,a,1,y+.042-h,id===2?swing*.9:0)
+   if(!p)continue
+   if(p.ground>=0){feast(p,pose,person);continue}
+   if(p.active)pose('rope',x-.25*sin(a),z-.25*cos(a),a,.9,.27,0,-p.y+.06)
+   person(p.x,p.z,p.y,a+PI+2*p.fall,.855,p.step,'raider','boot')
+   for(const side of [-1,1]){
+     const angle=a+PI+2*p.fall
+     pose('climbArm',p.x+.289*side*cos(angle),p.z-.289*side*sin(angle),angle-PI/2,.854,p.y+.675,.61+.724*p.step*side+p.fall)
    }
+   if(view==='raider'&&p.active)mark(index,p.x,p.y+.791,p.z)
  }
+}
+// Fit the entire ring above the controls, even on a portrait phone.
+// The line is a survey overlay, so the trees cannot hide the rear mounts.
+let selectedTrap=-1
+export function inspectRim(index=-1){
+ view='rim';selectedTrap=index
+ if(index<0){
+   const span=H<560?23.91:21.551
+   const baseScale=max(W/48,min(H/span,W/(W/H<.76?16.978:23.142)))
+   const fit=min((W-48)/24.2,(H-(W<600?155:116))/18.4)
+   focus(-.192,-.31+min(2.85,42/max(fit,1)),clamp(fit/baseScale,.478,1.2),0,1.14)
+ }else{
+   const {x,y,z,a}=perimeter[index]
+   // Look from outside the rim. The renderer hides the solid back wall
+   // when looking south so the row behind the trees stays inspectable.
+   focus(x,z,W<600?3.06:3.32,a,.623)
+   const d=(.86-y)/Math.tan(.623)
+   target.x+=d*sin(a);target.z+=d*cos(a)
+ }
+}
+function survey(t){
+ const raid=game.guard.raid,now=Date.now()
+ const atRisk=p=>raid&&raid.raiders.some(r=>lanes[raid.sector][r.lane]===p&&!r.trapped&&r.hit==null&&r.start<=now)
+ const dots=perimeter.map(p=>project(p.x,p.y+.66,p.z))
+ pen.save()
+ pen.lineJoin='round'
+ if(selectedTrap<0){
+   pen.beginPath()
+   for(const [x,y] of dots)pen.lineTo(x,y)
+   pen.closePath()
+   pen.lineWidth=5;pen.strokeStyle='#103c3acc';pen.stroke()
+   pen.lineWidth=2;pen.strokeStyle='#84fbd4';pen.stroke()
+ }
+ for(const p of perimeter){
+   if(selectedTrap!==-1&&selectedTrap!==p.index)continue
+   const [x,y]=dots[p.index],warning=atRisk(p)
+   const r=warning?6:clamp(scale*.16,3.6,5)
+   const k=(t*.19+1-p.index/perimeter.length)%1
+   pen.fillStyle=warning?'#ff8452':'#89ffd5'
+   pen.strokeStyle=warning?'#863424':'#0b523e';pen.lineWidth=1.6
+   if(k<.1||warning){
+     pen.beginPath();pen.arc(x,y,r+(warning?4+2*sin(6*t):k*64),0,2*PI)
+     pen.globalAlpha=warning?.48:.63-k*6;pen.fill();pen.globalAlpha=1
+   }
+   pen.beginPath();pen.arc(x,y,r,0,2*PI);pen.fill();pen.stroke()
+ }
+ pen.restore()
 }
 export function depart(){
  marks=[];flash=null
@@ -1001,6 +1058,7 @@ function effects(t){
    }
    return
  }
+ if(view==='rim')survey(t)
  if(view==='zombie'||view==='raider')reticles()
  if(view==='drop'&&game.drop&&['approach','pickup','return'].includes(game.drop.phase)){
    const d=game.drop,idx=d.winner<0?leading(d):d.winner,p=runnerPosition(d,idx)
@@ -1140,6 +1198,16 @@ function controls(){
  window.addEventListener('resize',()=>resize())
 }
 function hit(u,v){
+ if(view==='rim'){
+   let best=-1,d=clamp(scale*.94,21,65)
+   for(const p of perimeter){
+     const [x,y]=project(p.x,p.y+.66,p.z)
+     const dist=hypot(u-x,v-y)
+     if(dist<d){d=dist;best=p.index}
+   }
+   if(best>=0)tap('rim',best,u,v)
+   return
+ }
  if(view==='raider'||view==='zombie'){
    let best=null,d=clamp(.69*scale,25,52)
    for(const m of marks){
@@ -1168,8 +1236,8 @@ function hit(u,v){
    if(abs(x)<5.9&&abs(z)<4.34)walkTo(x,z)
    return
  }
- if(lanes.some(group=>group.some(p=>near(p.x,p.z,.79))))return tap('guard',-1,u,v)
  if(near(...winch,1)||near(hoist.x,hoist.z,.759))return tap('drop',-1,u,v)
+ if(y> -1.5&&perimeter.some(p=>near(p.x,p.z,.85)))return tap('guard',-1,u,v)
  if(near(-2.281,5.887,1.18))return tap('bench',-1,u,v)
  if(y<-.68||radius(x,z)>1.12){
    const j=campNear(x,z)

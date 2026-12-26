@@ -247,3 +247,6 @@ body:not(.inside)[data-season="3"] #world{filter:saturate(.84) hue-rotate(6deg)}
 .proposal .note{margin:10px 0 0}
 @media(max-width:810px){#incoming{top:calc(var(--top) + 105px);padding:8px 11px}}
 @media(max-height:500px){#incoming{top:calc(var(--top) + 59px);font-size:14px}}
+/* Leave both side runs exposed when inspecting the complete ring. */
+body.survey .camctrl{display:none}
+body.survey #world{cursor:pointer}
