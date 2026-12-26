@@ -1,0 +1,11 @@
+# GitHub Pages builds the root of main. Serve the entry point and built game.
+exclude:
+  - README.md
+  - CHECKPOINT.md
+  - Village.blend
+  - build.sh
+  - engine.ts
+  - models.py
+  - package.json
+  - package-lock.json
+  - tests.mjs

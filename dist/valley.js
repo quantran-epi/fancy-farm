@@ -1,5 +1,6 @@
 // World coordinates are in metres. The refuge is a ledge in a north wall,
 // never an island. Use the same boundary for terrain, agents and picking.
+import {channels,request,confirmRequest} from './radio.js'
 import {log} from './life.js'
 const {abs,max,hypot,atan2,sin,cos,PI}=Math
 export const floor=-5.86
@@ -10,12 +11,12 @@ export function edge(a,d=0){
  return [x*r-.192,z*r-1.835]
 }
 export const camps=[
- {x:-14.8,z:2.5,name:'Bếp Lửa',coat:0,work:'Nấu súp và gom củi',likes:[0,2,4,9,13,19],thanks:'Nồi súp tối nay đủ chia cho cả đội rồi.'},
- {x:15.4,z:.1,name:'Thông Xanh',coat:1,work:'Lấy nước và trông bếp',likes:[7,8,11,17,20],thanks:'Tụi mình nhận được rồi. Đèn xanh ngoài lều là lời cảm ơn nhé.'},
- {x:-9.8,z:16.8,name:'Dốc Đỏ',coat:2,work:'Khuân hàng và canh gác',likes:[1,6,10,16,18],thanks:'Chuyến đi vừa rồi dài quá. Có bữa ăn này thì ấm bụng rồi.'},
- {x:11.9,z:17.2,name:'Sương Mai',coat:3,work:'Chuyển củi và đun nước',likes:[3,5,12,14,15],thanks:'Bọn mình sẽ chia phần cho cả hai bạn đang trực đêm.'},
- {x:.4,z:22.49,name:'Đồi Xa',coat:1,work:'Tuần tra và nhóm lửa',likes:[1,5,10,12,17],thanks:'Từ tận đây vẫn trông thấy mái nhà của Minh. Cảm ơn nhé!'}
-]
+ {x:-14.8,z:2.5,coat:0,likes:[0,2,4,9,13,19],thanks:'Nồi súp tối nay đủ chia cho cả đội rồi.'},
+ {x:15.4,z:.1,coat:1,likes:[7,8,11,17,20],thanks:'Tụi mình nhận được rồi. Đèn xanh ngoài lều là lời cảm ơn nhé.'},
+ {x:-9.8,z:16.8,coat:2,likes:[1,6,10,16,18],thanks:'Chuyến đi vừa rồi dài quá. Có bữa ăn này thì ấm bụng rồi.'},
+ {x:11.9,z:17.2,coat:3,likes:[3,5,12,14,15],thanks:'Bọn mình sẽ chia phần cho cả hai bạn đang trực đêm.'},
+ {x:.4,z:22.49,coat:1,likes:[1,5,10,12,17],thanks:'Từ tận đây vẫn trông thấy mái nhà của Minh. Cảm ơn nhé!'}
+].map((c,i)=>({...c,name:channels[i].name}))
 export const spawn=i=>[camps[i].x,camps[i].z+2.12]
 export const gap=(x,z)=>hypot(x-winch[0],z-winch[1])
 export const campNear=(x,z,pad=4)=>camps.findIndex(c=>hypot(c.x-x,c.z-z)<pad)
@@ -109,17 +110,35 @@ export const routes=buildRoutes()
 export const roadNear=(x,z,d=.96)=>routes.some(path=>path.some(p=>abs(x-p.x)<d&&abs(z-p.z)<d))
 export const capacity=6
 export const count=cargo=>Object.values(cargo).reduce((n,v)=>n+v,0)
-export function pack(g,cargo,t=Date.now()){
+export function quote(n,deal){
+ if(!Number.isInteger(n)||n<1||n>capacity)return null
+ if(deal==='ammo')return {guns:0,ammo:n*2}
+ if(deal==='rifle'&&n>=4)return {guns:1,ammo:4+(n-4)*2}
+ return null
+}
+export const receipt=({guns,ammo})=>(guns?guns+' súng và ':'')+ammo+' viên đạn'
+export function pack(g,cargo,t=Date.now(),deal='gift'){
  const keys=Object.keys(cargo)
  if(g.drop||!keys.length||count(cargo)>capacity||keys.some(k=>String(+k)!==k||!Number.isInteger(+k)||!Number.isInteger(cargo[k])||cargo[k]<1||!(g.inv[k]>=cargo[k])))return false
+ const reward=quote(count(cargo),deal)
+ if(deal!=='gift'&&!reward)return false
  for(const k of keys)g.inv[k]-=cargo[k]
  const delivery=g.life.deliveries||0
- g.drop={last:t,cargo:{...cargo},phase:'loading',age:0,winner:-1,runners:camps.map((c,i)=>{
+ g.drop={last:t,reward,cargo:{...cargo},phase:'loading',age:0,winner:-1,runners:camps.map((c,i)=>{
    const needs=keys.some(k=>c.likes.includes(+k))
    const speed=(needs?2.788:1.936)*(1+.083*cos(delivery*5+i))
    const wait=((i+delivery)%camps.length)*1.02+(needs?0:1.62)+(g.life.lastCamp===i?5:0)
    return {d:0,wait,speed,step:0}
  })}
+ return true
+}
+// Only the camp that answered Minh's call sends a courier. Freeze the
+// quote before the walk, even if midnight passes on the way to the hoist.
+export function dispatch(g,i,kind,day,t=Date.now()){
+ const order=request(g,i,kind,t)
+ if(!order||order.done||order.day!==day||!pack(g,order.cargo,t))return false
+ g.drop.order=order;g.drop.reward=order.reward
+ g.drop.runners[i].wait=0
  return true
 }
 export const loweringSeconds=2.95
@@ -137,6 +156,7 @@ export function runnerPosition(drop,i){
  return {x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t,yaw:atan2(b.x-a.x,b.z-a.z)+(returning?PI:0)}
 }
 export function leading(drop){
+ if(drop.order)return drop.order.i
  // Once walking starts, follow actual progress along the route. Resolve
  // ties consistently so that the camera does not bounce between scouts.
  let best=Infinity,id=0
@@ -154,7 +174,16 @@ export function advance(g,dt){
  if(d.phase==='lowering'){d.phase='approach';d.age=0;return 'landed'}
  if(d.phase==='pickup'){
    if(d.age<.86)return
+   if(d.reward){d.phase='raising';d.age=0;return 'exchange'}
    d.phase='return';d.age=0;return 'carrying'
+ }
+ if(d.phase==='raising'){
+   if(d.age<loweringSeconds)return
+   // Persist payment and the phase transition together. A resumed return
+   // trip can never credit the same crate a second time.
+   g.guard.guns+=d.reward.guns;g.guard.ammo+=d.reward.ammo
+   log(g.life,camps[d.winner].name+' gửi lên '+receipt(d.reward)+' bằng ròng rọc.')
+   d.phase='return';d.age=0;return 'paid'
  }
  const back=d.phase==='return'
  // Inbound single-file traffic on a shared trail. Outbound runners
@@ -165,6 +194,7 @@ export function advance(g,dt){
  })
  const used=[]
  for(const i of runners){
+   if(d.order&&i!==d.order.i)continue
    const r=d.runners[i]
    if(!back&&d.age<r.wait)continue
    if(back&&r.d===0)continue
@@ -184,8 +214,9 @@ export function advance(g,dt){
    l.deliveries=(l.deliveries||0)+1;l.lastCamp=d.winner
    l.rescued??={};l.rescued[d.winner]=(l.rescued[d.winner]||0)+count(d.cargo)
    const c=camps[d.winner]
-   l.lastCargo={...d.cargo}
-   log(l,c.name+' nhận '+count(d.cargo)+' phần. “'+c.thanks+'”')
+   l.lastCargo={...d.cargo};l.lastReward=d.reward??null;l.lastReply=d.order?.reply??null
+   if(d.order)confirmRequest(l,d.order)
+   else log(l,c.name+' nhận '+count(d.cargo)+' phần. “'+c.thanks+'”')
    l.joy=Math.min(100,l.joy+10)
    g.drop=null
    return 'home'

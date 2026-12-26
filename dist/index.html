@@ -21,6 +21,9 @@
 <div class="left">
 <button class="round side" data-a="diary"><i class="art i10"></i><span>Nhật ký</span></button>
 <button class="round side" data-a="map"><i class="art i11"></i><span>Bản đồ</span></button>
+<button class="round side" id="sentry" data-a="guard" aria-label="Canh gác">
+<svg width="85%" height="85%" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 44 10 42 26Q39 38 24 45 9 38 6 26L4 10Z" fill="#ffb231" stroke="#864225" stroke-width="2.5"/><path d="M24 8 39 13 37 26Q34 34 24 39 14 34 11 26L9 13Z" fill="#278b8a" stroke="#fff0a0" stroke-width="2"/><path d="M24 11 37 15 35 25Q33 32 24 37Z" fill="#156574"/><g fill="none" stroke="#fff6c7" stroke-width="2.7" stroke-linecap="round"><circle cx="24" cy="23" r="7"/><path d="M24 13v5m0 10v5M14 23h5m10 0h5"/></g></svg>
+<span id="sentryLabel">Canh gác</span></button>
 </div>
 <div class="camctrl">
 <button aria-label="Phóng to" data-a="zoomIn" class="round">+</button>
@@ -36,8 +39,10 @@
 <button data-a="bag"><i class="art i8"></i><span>Kho đồ</span></button>
 </nav>
 <button class="corner round store" id="door" data-a="door"><i class="art i12"></i><span>Vào nhà</span></button>
+<button id="incoming" hidden></button>
 <button id="quick" hidden></button>
 </main>
+<div id="scopeStock" hidden></div>
 <aside id="outing" class="panel" hidden></aside><div id="curtain"></div>
 <button id="unhide" class="round" hidden data-a="unhide" aria-label="Hiện giao diện">☰</button>
 <div id="veil" hidden><section role="dialog" aria-modal="true" aria-labelledby="title" class="sheet"><header><span id="headingIcon"></span><h1 id="title"></h1><button data-a="close" aria-label="Đóng" class="close">×</button></header><div id="content"></div></section></div>

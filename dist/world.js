@@ -1,6 +1,7 @@
 import {remaining} from './climate.js'
 import {riverZ,bridges,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,spawn,horde,wander,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
-import {smooth,fieldWork,companions,petSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
+import {raidStatus,climber,lanes,campWork} from './defense.js'
+import {marksman,smooth,fieldWork,companions,petSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
 import {warm} from './life.js'
 import {machines,animalState,items} from './farm.js'
 import {gpuRenderer} from './gpu.js'
@@ -30,7 +31,7 @@ const base=()=>indoor?{x:-.37,z:-1.245,yaw:.304,pitch:.615,zoom:1}:{x:-.25,z:1.0
 const cam=base(),target={...cam}
 let scale=1,sy,cy,sp,cp,game,tap,drag,frameT=0,ready=false
 const trees=[],lamps=[],waves=[],sparks=[]
-export const population=()=>horde.length
+export const population=(now=Date.now())=>horde.length-Object.values(game.guard.down).filter(end=>end>now).length
 const pond=(x,z)=>hypot((x-6.91)*1.159,(z-.52)*.765)-1.93+.067*sin(4*x+z)
 const onRoad=(x,z)=>min(abs(x-.31+.088*sin(z*1.75))-.77,
   abs(z+1.65-.315*sin(x*.92))-.803,
@@ -161,6 +162,7 @@ function world(){
  if(game.build[2])put('hay',-6.654,.794,.84,0,.579)
  if(game.build[3])put('crate',3.112,-3.681,.828,.284)
  for(let [x,z] of [[-8.28,1.18],[-7.98,2.64],[-7.22,4.53],[-5.5,5.3],[-5.116,5.532],[5.36,3.821],[5.424,3.172],[6.08,-2.73],[3.789,-2.8],[-7.77,-3.227],[-7.845,-2.628],[-2.424,-3.117],[-2.767,-3.47],[-4.071,-2.019],[1.88,-4.93],[2.645,-5.241],[1.437,-4.172]])bush(x,z,between(.87,1.51))
+ for(const group of lanes)for(const {x,z,a} of group)put('rimGear',x,z,1,a,0)
  put('winch',hoist.x,hoist.z,hoist.scale,0,0,1.783)
  put('dock',6.915,1.221,.947,.05)
  // A single cliff face fills the north. The flanks meet the shelf on
@@ -495,14 +497,147 @@ export function observe(i){
    valleyFocus(c.x,c.z)
  }
 }
+// The scope stores screen positions from the rendered frame. Tapping a
+// marker selects that same moving actor, never a nearby friendly scout.
+let marks=[],flash=null,watchYaw=0,zone=0,feedingView=false
+export function scope(kind){
+ view=kind
+ marks=[];feedingView=false
+ if(kind==='raider'&&game.guard.raid){
+   const {x,z,a}=lanes[game.guard.raid.sector][1]
+   const shift=(3.41+(H<540?1:0))/Math.tan(.527)
+   watchYaw=atan(x-hero.x,z-hero.z)
+   focus(x+sin(a)*shift,z+cos(a)*shift,W<600?2.54:2.22,a,.527)
+ }else{
+   view='zombie'
+   const now=Date.now()
+   for(let j=0;j<horde.length;j++){
+     const id=zone++%horde.length
+     if(game.guard.down[id]>now)continue
+     const {x,z}=horde[id]
+     watchYaw=atan(x-hero.x,z-hero.z)
+     focus(x,z,W<600?2.56:2.28,.12,1.005)
+     valleyFocus(x,z)
+     break
+   }
+ }
+}
+export function shot(id){
+ const m=marks.find(o=>o.id===id)
+ if(!m)return
+ watchYaw=atan(m.x-hero.x,m.z-hero.z)
+ flash={...m,time:Date.now()}
+ marks=marks.filter(o=>o!==m)
+}
+function mark(id,x,y,z){
+ const [u,v,d]=project(x,y,z)
+ if(u<9||v<10||u>W-9||v>H-12)return
+ marks.push({id,x,y,z,u,v,d})
+}
+function reticles(){
+ const now=Date.now(),red=view==='raider'
+ // CPU depth is only current after live actors have been drawn. Allow
+ // clearance from the centre of each actor to its hat or backpack.
+ if(!gpu)marks=marks.filter(m=>!obscured(m.u,m.v,m.d+.91))
+ pen.save()
+ const shade=pen.createRadialGradient(W/2,H/2,0,W/2,H/2,hypot(W,H)*.52)
+ shade.addColorStop(.47,'#0e243100');shade.addColorStop(1,'#0e2431a6')
+ pen.fillStyle=shade;pen.fillRect(0,0,W,H)
+ const r=clamp(.48*scale,14,33)
+ for(const {u,v} of marks){
+   pen.beginPath()
+   for(let n=0;n<4;n++){
+     const a=n*PI/2
+     pen.moveTo(u+cos(a)*(r-4),v+sin(a)*(r-4))
+     pen.lineTo(u+cos(a)*(r+6),v+sin(a)*(r+6))
+     pen.moveTo(u+cos(a+.19)*r,v+sin(a+.19)*r)
+     pen.arc(u,v,r,a+.19,a+PI/2-.19)
+   }
+   pen.strokeStyle='#2e1d24cf';pen.lineWidth=4.5;pen.stroke()
+   pen.strokeStyle=red?'#ff8064':'#bcffe0';pen.lineWidth=2.3;pen.stroke()
+ }
+ if(flash){
+   const f=clamp((now-flash.time)/450)
+   const [x,y]=project(flash.x,flash.y,flash.z)
+   pen.globalAlpha=1-f
+   pen.strokeStyle='#fff1a6';pen.lineWidth=3
+   pen.beginPath()
+   if(f<.47){pen.moveTo(W*.54,H);pen.lineTo(x,y)}
+   for(let j=0;j<9;j++){
+     const a=j*PI*2/9,d=7+f*35
+     pen.moveTo(x+cos(a)*d,y+sin(a)*d);pen.lineTo(x+cos(a)*(d+9),y+sin(a)*(d+9))
+   }
+   pen.stroke()
+   if(f===1)flash=null
+ }
+ pen.restore()
+}
+// Scavengers emerge from the rocks only after a trap has fired. They are
+// part of this short encounter, separate from the 174 roaming patrols.
+function feast(p,pose,person){
+ const {x,z,a,ground}=p
+ const fade=smooth((ground-4.75)/1.15),s=.82*(1-fade)
+ const u=sin(a),v=cos(a)
+ if(s>.01){
+   const bx=x-u*.81*s,bz=z-v*.81*s
+   pose('raider',bx,bz,a-PI/2,s,floor+.319*s,-PI/2)
+   for(const side of [-1,1]){
+     pose('boot',bx+side*v*.165*s,bz-side*u*.165*s,a-PI/2,s,floor+.14*s,.98)
+     pose('climbArm',x+side*v*.256*s,z-side*u*.256*s,a-PI/2,s,floor+.15*s,-.2)
+   }
+ }
+ for(const side of [-1,1]){
+   const i=side===1?1:0,adult=.795
+   const time=ground-.28*i,approach=smooth(time/1.27),exit=smooth((time-5.82)/1.15)
+   const theta=a+side*1.42,dist=.694+1.49*(1-approach+exit)
+   const px=x+sin(theta)*dist,pz=z+cos(theta)*dist
+   const size=adult*smooth(time/.39)*(1-exit)
+   if(size<.01)continue
+   const yaw=theta+PI
+   if(approach<1||exit>0){
+     person(px,pz,floor,yaw+PI*smooth(exit*4),size,sin(time*15)*.86,'walker'+i,'shoe')
+   }else{
+     const bite=.5+.5*sin(time*9.1+side)
+     pose('kneel'+i,px,pz,yaw,size,floor)
+     pose('gnaw'+i,px+.348*sin(yaw),pz+.348*cos(yaw),yaw,size,floor+size*(.937-.244*bite),.09*sin(time*4.3))
+   }
+ }
+ for(let j=0;j<7&&ground<5.86;j++){
+   const f=(ground*1.13+j*.571)%1
+   const d=f*(ground<1?.96:.49)
+   pose('of7da98',x+sin(j*2.4)*d,z+cos(j*2.4)*d,0,.125*(1-f),floor+.22+f*.58)
+ }
+}
+function cliff(raid,pose,person,now){
+ for(const [sector,group] of lanes.entries()){
+   for(const {x,z,a,id} of group){
+     const index=sector===raid?.sector?raid.raiders.findIndex(r=>r.lane===id):-1
+     const p=index<0?null:climber(raid,raid.raiders[index],now)
+     const swing=p?.trap?sin(PI*Math.sqrt(p.fall)):0
+     const reach=id===1?.67*swing:0
+     const h=id===0?1.42*swing:id===2?.68*swing:0
+     pose(['net','ram','stopBar'][id],x+sin(a)*reach,z+cos(a)*reach,a,1,.042-h,id===2?swing*.9:0)
+     if(!p)continue
+     if(p.ground>=0){feast(p,pose,person);continue}
+     if(p.active)pose('rope',x-.25*sin(a),z-.25*cos(a),a,.9,.27,0,-p.y+.06)
+     person(p.x,p.z,p.y,a+PI+2*p.fall,.855,p.step,'raider','boot')
+     for(const side of [-1,1]){
+       const angle=a+PI+2*p.fall
+       pose('climbArm',p.x+.289*side*cos(angle),p.z-.289*side*sin(angle),angle-PI/2,.854,p.y+.675,.61+.724*p.step*side+p.fall)
+     }
+     if(view==='raider'&&p.active)mark(index,p.x,p.y+.791,p.z)
+   }
+ }
+}
 export function depart(){
+ marks=[];flash=null
  if(activity){activity='';route=[]}
  if(trip?.kind==='fish')route=[[6,4.25],[6.75,3.75],[6.895,2.726]]
  if(trip?.kind==='bench')route=[[-.875,5.875],[-.957,6.152]]
  trip=view=null;go()
 }
 export function journey(kind,ready){
- const dest={inside:[-4.941,-1.491],outside:[.051,3.45],bench:[-1,6],fish:[6.75,3.75],drop:[operator.x,operator.z]}[kind]
+ const dest={inside:[-4.941,-1.491],outside:[.051,3.45],bench:[-1,6],fish:[6.75,3.75],guard:[-.25,6],drop:[operator.x,operator.z]}[kind]
  walkTo(...dest)
  // A stopped walk can already round to the operator's grid cell. Finish
  // the last few centimetres too so the arm always reaches the handle.
@@ -523,16 +658,26 @@ export function fishingPhase(phase){
  if(trip?.kind==='fish'){trip.fish=phase;trip.fishAge=0}
 }
 function direct(dt){
+ if(view==='raider'&&game.guard.raid&&raidStatus(game.guard.raid)==='feeding'&&!feedingView){
+   feedingView=true
+   const {x,z,a}=lanes[game.guard.raid.sector][1]
+   focus(x,z,W<600?2.62:2.95,a,.827)
+   valleyFocus(x+.84*sin(a),z+.84*cos(a))
+ }
  if(view==='drop'){
    const d=game.drop
    if(d?.phase==='lowering'){
      followCrate(d.age/loweringSeconds)
+   }else if(d?.phase==='raising'){
+     const k=smooth(d.age/loweringSeconds)
+     focus(1.183,14.6-k*8.078,1.53+k*1.1,.124-.591*k,.739-.234*k)
    }else if(d?.phase==='approach'){
      if(descentView<1)followCrate(1)
      // Keep the first group in view as they approach, then track the carrier.
      const p=runnerPosition(d,leading(d)),k=smooth(d.age/1.321)
      valleyFocus(winch[0]+k*(p.x-winch[0])*.711,winch[1]+k*(p.z-winch[1])*.711)
    }else if(d?.phase==='return'||!d){
+     if(d?.reward&&d.age<.4)focus(1,10,1.53,.124,.739)
      const c=d?runnerPosition(d,d.winner):camps[game.life.lastCamp]
      if(c)valleyFocus(c.x,c.z)
    }else valleyFocus(...winch)
@@ -554,11 +699,12 @@ function direct(dt){
    if(k==='bench')focus(-2.251,5.31,2.644,.292,.521)
    if(k==='inside')focus(-4.99,-2.624,2.368,.178,.473)
    if(k==='drop')focusHoist()
+   if(k==='guard')focus(0,5.44,3.57,-.64,.52)
  }
  m.age+=dt
- const aim={inside:PI+.115,bench:0,fish:fishingYaw,drop:operator.a,outside:0}[k]
+ const aim={inside:PI+.115,bench:0,guard:.1,fish:fishingYaw,drop:operator.a,outside:0}[k]
  if(aim!==undefined)hero.a+=atan(sin(aim-hero.a),cos(aim-hero.a))*(1-Math.exp(-dt*6.6))
- const wait={inside:1.447,outside:.53,entered:.01,exited:.53,fish:.819,bench:.773,drop:.957}[k]
+ const wait={inside:1.447,outside:.53,entered:.01,exited:.53,fish:.819,bench:.773,guard:1.25,drop:.957}[k]
  if(k==='inside'){
    const p=smooth((m.age-.457)/.928)
    hero.x=m.x+(-4.96-m.x)*p;hero.z=m.z+(-2.497-m.z)*p
@@ -603,41 +749,47 @@ function fishing(t,pose){
  if(fish==='catch')pose('trout0',bx,bz,hero.a,.833,by-.308,1.286+.28*sin(t*17))
  if(by<.014)pose('ripple',bx,bz,t,.125+.277*((t*(fish==='bite'?3:1))%1),-.119,0,1)
 }
-function valley(t,pose,person,hoistState){
+function valley(t,pose,person,hoistState,now){
+ marks=[]
+ cliff(game.guard.raid,pose,person,now)
  const d=game.drop
  liveActors.push(hoistState.crank)
  pose('rope',...winch,0,1,1.632,0,hoistState.rope)
- if(hoistState.attached)pose('supply',...winch,.018,.889,hoistState.height)
+ if(hoistState.attached)pose(d.phase==='raising'?'armoryBox':'supply',...winch,.018,.889,hoistState.height)
  for(let i=0;i<54;i++){
    const x=((i*2.443+t*.536)%38)-19,z=riverZ(x)+.646*sin(3*i+.633*t)
    pose('oeffae0',x,z,-.24*cos(x*.47),.073+.018*sin(i+t*4),floor-.304,0,.012)
  }
- for(const o of horde){
+ for(const [id,o] of horde.entries()){
+   if(game.guard.down[id]>now)continue
    const [u,v]=project(o.x,floor+.843,o.z)
    if(u< -scale||u>W+scale||v< -1.6*scale||v>H+1.6*scale)continue
    const [px,pz,a,step]=wander(o,t)
    pose('o4c5367',px,pz,0,.369*o.s,floor+.014,0,.012)
    person(px,pz,floor,a,o.s,step,'walker'+o.style,'shoe')
+   if(view==='zombie')mark(id,px,floor+.85*o.s,pz)
  }
  for(const [i,c] of camps.entries()){
    const {x,z,coat}=c,f=t*(.612+i*.039)+i*3.61
    pose('fire',x-.77,z+.39,0,.764,floor+.242,.114*cos(f*9),.806+.151*sin(f*11))
-   const u=cos(f),a=-PI/2*Math.tanh(6*sin(f))
-   // A porter carries wood or water in front of the tent. A second
-   // person tends the fire while the scout is away from camp.
-   person(x+2.216*u,z+1.224,floor,a,.782,abs(sin(f))*.751*sin(14*u),'scout'+(coat+2)%4,'boot')
-   if(sin(f)>.012)pose(i%2?'box':'logs',x+2.216*u-.323,z+1.224,a,.441,floor+.335)
-   person(x+.217,z+.113,floor,-1.213+.11*sin(f),.798,.043*cos(f),'scout'+(coat+1)%4,'boot')
+   const w=campWork(game,i,now),px=x+w.x,pz=z+w.z
+   person(px,pz,floor,w.yaw,.782,w.step,'scout'+(coat+2)%4,'boot')
+   const size={logs:.398,box:.76,buns:.51,pail:.84}[w.prop]??.81
+   pose(w.prop,px+.355*sin(w.yaw),pz+.355*cos(w.yaw),w.yaw,size,floor+.319+w.bob,w.work?w.bob*5:0)
+   const tending=sin(f*.57)
+   person(x+.21,z+.111+.19*tending,floor-.066*abs(tending),-1.21+.31*tending,.798,.064*cos(f),'scout'+(coat+1)%4,'boot')
+   pose('spoon',x-.195,z+.231+.15*tending,0,.91,floor+.77+.055*sin(f*4),.277*sin(f*4))
    if(game.life.rescued?.[i])pose('supply',x+1.471,z-.322,0,.697,floor)
    const r=d?.runners[i],p=r&&r.d>0?runnerPosition(d,i):{x:spawn(i)[0],z:spawn(i)[1],yaw:PI-.39*sin(f*.699)}
-   const opening=d&&r.d<2.434&&(['approach','pickup','return'].includes(d.phase))&&(r.d>0||d.phase==='approach'&&d.age>=r.wait-.45)
+   const opening=d&&(!d.order||d.order.i===i)&&r.d<2.434&&(['approach','pickup','return'].includes(d.phase))&&(r.d>0||d.phase==='approach'&&d.age>=r.wait-.45)
    pose('stockGate',x-1,z+2.711,opening?1.54*smooth((2.434-r.d)/.74):0,1,floor,0,.794)
    const lifting=d?.phase==='pickup'&&d.winner===i
    const lift=lifting?.145*sin(PI*d.age/.86):0
-   const step=r&&r.d>0&&d.phase!=='pickup'?.849*sin(r.step):0
+   const step=r&&r.d>0&&!['pickup','raising'].includes(d.phase)?.849*sin(r.step):0
    pose('o4c5367',p.x,p.z,0,.326,floor+.012,0,.014)
    person(p.x,p.z,floor-lift,p.yaw,.892,step,'scout'+coat,'boot')
-   if(d?.phase==='return'&&d.winner===i)pose('supply',p.x+.473*sin(p.yaw),p.z+.473*cos(p.yaw),p.yaw,.727,floor+.312+.025*abs(step))
+   if(d?.reward&&d.winner<0&&r.d>0)pose('armoryBox',p.x+.473*sin(p.yaw),p.z+.473*cos(p.yaw),p.yaw,.638,floor+.334)
+   if(['raising','return'].includes(d?.phase)&&d.winner===i)pose('supply',p.x+.473*sin(p.yaw),p.z+.473*cos(p.yaw),p.yaw,.727,floor+.312+.025*abs(step))
  }
 }
 
@@ -671,11 +823,11 @@ function animate(t){
  let grip=0
  if(lift&&!route.length&&hypot(hero.x-operator.x,hero.z-operator.z)<.02){
    if(trip?.kind==='drop')grip=smooth((trip.age-.31)/.55)
-   else if(game.drop?.phase==='lowering')grip=1
+   else if(['lowering','raising'].includes(game.drop?.phase))grip=1
    else if(game.drop?.phase==='approach')grip=1-smooth(game.drop.age/.395)
  }
  if(!trip&&!route.length){
-   const aim=grip?operator.a:cam.yaw
+   const aim=['zombie','raider'].includes(view)?watchYaw:grip?operator.a:cam.yaw
    hero.a+=atan(sin(aim-hero.a),cos(aim-hero.a))*min(1,dt*2.08)
  }
  function person(x,z,y,a,s,step,name,boot){
@@ -693,7 +845,9 @@ function animate(t){
  const dock=!indoor&&abs(hero.x-6.9)<.824&&hero.z<3&&hero.z>1?.186:0
  const steps=!indoor&&abs(hero.x+4.98)<.736?.204*smooth((-hero.z-1.56)/.812):0
  const ritual=atWork()?activity:''
- if(ritual&&workTarget){
+ if(['zombie','raider'].includes(view)||trip?.kind==='guard'&&!route.length){
+   marksman(liveActors,hero,t,flash?1-smooth((Date.now()-flash.time)/240):0)
+ }else if(ritual&&workTarget){
    fieldWork(liveActors,game.life.activity??{key:ritual},...workTarget,t)
  }else if(['milk','eggs','feedCow','feedHen'].includes(ritual)){
    stableWork(liveActors,ritual,t)
@@ -720,7 +874,7 @@ function animate(t){
  const now=Date.now()
  const hens=animalState(game,0,now),cows=animalState(game,1,now)
  if(!indoor){
-  valley(t,pose,person,lift)
+  valley(t,pose,person,lift,now)
   fishing(t,pose)
   pose('blades',4.091,-3.797,-.046,1.098,3.419,.64-t*.226)
  const peck=hens.status==='eating',chew=cows.status==='eating'
@@ -847,6 +1001,7 @@ function effects(t){
    }
    return
  }
+ if(view==='zombie'||view==='raider')reticles()
  if(view==='drop'&&game.drop&&['approach','pickup','return'].includes(game.drop.phase)){
    const d=game.drop,idx=d.winner<0?leading(d):d.winner,p=runnerPosition(d,idx)
    const [x,y]=project(p.x,floor+2.211,p.z)
@@ -985,6 +1140,15 @@ function controls(){
  window.addEventListener('resize',()=>resize())
 }
 function hit(u,v){
+ if(view==='raider'||view==='zombie'){
+   let best=null,d=clamp(.69*scale,25,52)
+   for(const m of marks){
+     const r=hypot(u-m.u,v-m.v)
+     if(r<d){d=r;best=m}
+   }
+   if(best)tap(view,best.id,u,v)
+   return
+ }
  if(trip||game.life.activity||view!=null)return
  const [x,y,z]=unproject(u,v),near=(a,b,r)=>hypot(a-x,b-z)<r
  if(!Number.isFinite(x))return
@@ -1004,6 +1168,7 @@ function hit(u,v){
    if(abs(x)<5.9&&abs(z)<4.34)walkTo(x,z)
    return
  }
+ if(lanes.some(group=>group.some(p=>near(p.x,p.z,.79))))return tap('guard',-1,u,v)
  if(near(...winch,1)||near(hoist.x,hoist.z,.759))return tap('drop',-1,u,v)
  if(near(-2.281,5.887,1.18))return tap('bench',-1,u,v)
  if(y<-.68||radius(x,z)>1.12){

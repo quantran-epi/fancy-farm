@@ -4,6 +4,15 @@
 
 Lấy nhánh `main` mới nhất từ [quantran-epi/fancy-farm](https://github.com/quantran-epi/fancy-farm). Khi tiếp tục, kiểm tra cả các commit sau checkpoint này. Chạy kiểm thử, commit và push từng hạng mục ngay khi xong, xác nhận SHA trên GitHub trước khi chuyển mốc. Cập nhật lại checkpoint trước khi hết phiên.
 
+## Mốc canh gác, radio và GitHub Pages
+
+- Tiếp tục từ `0a2eed2`. Bản chơi công khai theo yêu cầu của chủ dự án dùng [GitHub Pages](https://quantran-epi.github.io/fancy-farm/), nguồn `main` ở thư mục gốc, chuyển đến `./dist/`. Giữ nguyên quyền của các trang riêng tư. Mỗi địa chỉ lưu tiến độ riêng trên thiết bị.
+- `defense.js` lưu trang bị, lịch đột nhập và thời hạn zombie trở lại trong `g.guard`. Hàm `climber` chặn độ cao trước khi tính hoạt ảnh rơi. Nhóm zombie ở chân vách diễn hoạt riêng sau khi bẫy kích hoạt. Năm trại đổi ca theo giờ thực với thứ tự riêng cho từng vườn.
+- `radio.js` có năm kênh ngoài Trạm 7. Mỗi kênh có hai loại đề nghị theo ngày, lời đáp và diễn biến tiếp theo trong `g.life.contacts`. `dispatch` giới hạn người đến nhận theo giao kèo. Giữ nguyên chỉ số trại khi chỉnh dữ liệu.
+- `valley.js` thêm chặng `raising` giữa `pickup` và `return` cho chuyến đổi hàng. Cộng đồ một lần khi thùng lên tới đỉnh, ghi xác nhận của trại khi người giao về lều. Chuyến tặng và chuyến giúp đỡ chỉ gửi một chiều.
+- Kiểm tra bằng `npm test` và `node --check` cho từng mô-đun. Đã thử bắn trên trình duyệt, đổi 4 lúa mì, xem 5 kênh radio và gửi bột mì cho Đồi Xa. Tại khung 390 × 816 đã thấy bẫy chặn cả nhóm, zombie vây ăn và nhật ký báo an toàn khi còn nguyên đạn.
+- Phần bên dưới ghi lại bản trước. Các chi tiết về tiến trình thùng, kích thước bộ mô hình và địa chỉ triển khai ở đó chỉ áp dụng cho mốc cũ.
+
 ## Mốc sinh tồn thời gian thực
 
 - `3220d99` dùng đồng hồ thiết bị, ngày và giờ UTC+7, ước tính bình minh và hoàng hôn Sa Pa, Lào Cai. Xuân tháng 2–4, hạ 5–7, thu 8–10, đông 11–1. Thời tiết ngẫu nhiên theo mùa và giờ, tính lại được khi ngoại tuyến. Không gọi dịch vụ thời tiết, không có nút đổi trời hay giờ.

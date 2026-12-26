@@ -1,3 +1,4 @@
+import {newGuard} from './defense.js'
 import {DAY,HOUR,skyAt} from './climate.js'
 import {life,alignLife} from './life.js'
 // All deadlines are absolute. A single harvest or delivery is one transaction.
@@ -20,7 +21,7 @@ export const structures=[
 // The three original save keys are retained. They now use identical rules.
 export const modes=['Nhà trên núi','Vườn thứ hai','Vườn thứ ba']
 export function start(mode=0,t=Date.now()){
- return {life:life(t),mode,started:t,inv:[0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0],
+ return {guard:newGuard(t),life:life(t),mode,started:t,inv:[0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0],
  plots:[1,1,3,4,0,0,2,3,5,5,null,null].map(id=>id==null?null:crop(id,t,1)),orders:[0,1,2],next:3,animals:[t-1,t-1],queues:[[],[],[],[]],fruit:0,build:[],drop:null}
 }
 export const available=(g,req)=>Object.entries(req).every(([id,n])=>g.inv[id]>=n)
@@ -82,6 +83,7 @@ export const machines=[
  ['Nồi nấu','🍲',[3,5,8,9],3.65,-3.31]]
 export function migrate(g,t=Date.now()){
  for(const key of ['coins','xp','gems','score','level','limit','finished','counts','claimed'])delete g[key]
+ g.guard??=newGuard(t)
  g.life??=life(t)
  alignLife(g.life,t)
  g.plots=g.plots.map(p=>{

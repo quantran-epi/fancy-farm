@@ -632,3 +632,169 @@ test('restarting a quiet activity never duplicates daily rewards or chapters',()
    assert.equal(l.visits[key],2)
  }
 })
+
+import {campWork,climber,fallTime,feastTime,lanes,raidEnd,raidStatus,shoot,tickGuard} from './dist/defense.js'
+import {quote,dispatch,leading} from './dist/valley.js'
+import {request,contact,channels} from './dist/radio.js'
+import {marksman} from './dist/rig.js'
+
+test('gear is granted once to legacy saves and independently in all three gardens',()=>{
+ const g=f.start(0,t);delete g.guard
+ f.migrate(g,t)
+ assert.equal(g.guard.ammo,12);assert.equal(g.guard.guns,1)
+ g.guard.ammo=0
+ const snapshot=structuredClone(g)
+ f.restoreMode(g,1,null,t)
+ assert.equal(g.guard.ammo,12)
+ f.restoreMode(g,0,snapshot,t+5000)
+ assert.equal(g.guard.ammo,0)
+ assert.equal(shoot(g,'zombie',0,t+5000),false)
+})
+test('all camps shuffle twelve jobs per block and resume the same job on reload',()=>{
+ const g=f.start(0,t),saved=structuredClone(g)
+ for(let i=0;i<camps.length;i++){
+   const seen=new Set()
+   for(let j=0;j<12;j++){
+     const time=(120000+j)*24000,w=campWork(g,i,time)
+     assert.deepEqual(w,campWork(saved,i,time))
+     assert.ok(Math.abs(w.x)<2.7&&Math.abs(w.z)<2)
+     seen.add(w.label)
+   }
+   assert.equal(seen.size,12)
+ }
+})
+test('every trap blocks the climb below the rim, then the gang falls and the pack feeds',()=>{
+ for(let sector=0;sector<3;sector++){
+   const g=f.start(0,t)
+   g.guard.ammo=0
+   assert.ok(beginActivity(g,'sleep',{inside:true},t))
+   const seq=[(sector+.2)/3,.95,.41,.78,.36]
+   assert.equal(tickGuard(g,t+17999),undefined)
+   assert.equal(tickGuard(g,t+18000,()=>seq.shift()),'incoming')
+   const raid=g.guard.raid
+   assert.equal(raid.sector,sector)
+   assert.equal(raid.raiders.length,3)
+   for(const r of raid.raiders){
+     assert.equal(climber(raid,r,r.start-1),null)
+     assert.ok(lanes[sector][r.lane])
+     for(let clock=r.start;clock<raidEnd(r);clock+=57){
+       const p=climber(raid,r,clock)
+       assert.ok(p.y<=-2.079&&p.y>=floor-.00001&&radius(p.x,p.z)>1.1)
+       assert.equal(p.active,clock<r.stop)
+     }
+     const p=climber(raid,r,r.stop+fallTime)
+     assert.equal(p.y,floor);assert.ok(p.trap)
+     assert.equal(shelter(p.x,p.z,.49),-1);assert.ok(bank(p.x,p.z)>.45)
+     assert.equal(climber(raid,r,r.stop+fallTime+feastTime),null)
+     assert.ok(!shoot(g,'raider',r.lane,r.stop))
+   }
+   const last=Math.max(...raid.raiders.map(r=>r.stop))
+   tickGuard(g,last)
+   assert.equal(g.guard.trapped,3)
+   assert.equal(raidStatus(raid,last+fallTime+100),'feeding')
+   const copy=f.migrate(structuredClone(g),last+fallTime+500)
+   assert.equal(tickGuard(copy,last+DAY),'clear')
+   assert.equal(copy.guard.trapped,3);assert.equal(copy.guard.raid,null)
+   assert.equal(copy.life.activity.key,'sleep')
+   assert.match(copy.life.journal[0][1],/Zombie đã ăn thịt/)
+   assert.equal(copy.guard.ammo,0)
+ }
+})
+test('sniping charges one shot per valid target, protects scouts and respects reload and respawn',()=>{
+ const g=f.start(0,t),now=t+18000
+ tickGuard(g,now,()=>.75)
+ assert.ok(!shoot(g,'raider',1,now));assert.ok(!shoot(g,'scout',0,now))
+ assert.ok(!shoot(g,'zombie',174,now));assert.ok(!shoot(g,'zombie',-1,now))
+ assert.ok(shoot(g,'raider',0,now+1))
+ assert.ok(!shoot(g,'zombie',0,now+2))
+ assert.ok(!shoot(g,'raider',0,now+800))
+ assert.ok(shoot(g,'zombie',0,now+801))
+ assert.equal(g.guard.ammo,10)
+ const b=f.migrate(structuredClone(g),now+2000)
+ assert.ok(!shoot(b,'zombie',0,now+2000))
+ assert.ok(shoot(b,'zombie',0,now+300801))
+ assert.equal(tickGuard(b,now+301000),'clear')
+ assert.equal(b.guard.trapped,2);assert.equal(b.guard.repelled,1)
+ assert.equal(b.guard.zombies,2);assert.equal(b.guard.ammo,9)
+})
+test('barter pays on ascent, never duplicates across reloads or pays for gifts',()=>{
+ const g=f.start(0,t)
+ assert.equal(quote(3,'rifle'),null);assert.equal(quote(7,'ammo'),null)
+ assert.ok(!pack(g,{1:2},t,'rifle'));assert.ok(!pack(g,{1:4},t,'unknown'))
+ assert.equal(g.inv[1],4)
+ assert.ok(pack(g,{1:4},t,'rifle'))
+ assert.ok(release(g,t))
+ let height=floor,frames=0
+ for(let ms=50;g.drop&&ms<80000;ms+=50){
+   syncDelivery(g,t+ms)
+   if(g.drop?.phase==='raising'){
+     const p=hoistPose(g.drop)
+     assert.ok(p.attached&&p.height>=height)
+     height=p.height;frames++
+     assert.equal(g.guard.guns,1);assert.equal(g.guard.ammo,12)
+   }
+   if(g.drop&&['raising','return'].includes(g.drop.phase)){
+     const b=f.migrate(structuredClone(g),t+ms)
+     syncDelivery(b,t+DAY,true);syncDelivery(b,t+2*DAY,true)
+     assert.equal(b.guard.guns,2);assert.equal(b.guard.ammo,16)
+     assert.equal(b.inv[1],0);assert.equal(b.life.deliveries,1)
+   }
+ }
+ assert.ok(frames>50&&height>.55)
+ assert.equal(g.drop,null)
+ assert.ok(pack(g,{16:1},t+DAY,'ammo'))
+ syncDelivery(g,t+2*DAY,true)
+ assert.equal(g.guard.ammo,18)
+ g.inv[1]=1;assert.ok(pack(g,{1:1},t+2*DAY))
+ syncDelivery(g,t+3*DAY,true)
+ assert.equal(g.guard.ammo,18)
+})
+test('all ten daily radio requests reserve a single courier and give unique replies and progress',()=>{
+ assert.equal(new Set(channels.map(c=>c.frequency)).size,5)
+ assert.equal(new Set(channels.map(c=>c.story)).size,5)
+ for(let i=0;i<camps.length;i++){
+   const g=f.start(0,t);g.inv.fill(60)
+   assert.equal(contact(g,i).n,0)
+   for(const kind of ['trade','aid']){
+     const q=request(g,i,kind,t)
+     const inv=g.inv.slice(),{ammo,guns}=g.guard
+     assert.ok(dispatch(g,i,kind,q.day,t))
+     assert.equal(leading(g.drop),i)
+     assert.ok(!dispatch(g,i,kind,q.day,t))
+     release(g,t)
+     syncDelivery(g,t+6100)
+     assert.ok(g.drop.runners.every((r,j)=>j===i?r.d>0:r.d===0))
+     f.restoreMode(g,0,structuredClone(g),t+6100)
+     syncDelivery(g,t+100000,true)
+     assert.equal(g.life.lastCamp,i);assert.equal(g.drop,null)
+     assert.equal(g.guard.guns,guns+(q.reward?.guns||0))
+     assert.equal(g.guard.ammo,ammo+(q.reward?.ammo||0))
+     assert.equal(contact(g,i).reply,q.reply)
+     assert.ok(request(g,i,kind,t).done)
+     assert.ok(!dispatch(g,i,kind,q.day,t+101000))
+     assert.ok(!dispatch(g,i,kind,q.day,t+DAY))
+     assert.deepEqual(g.inv,inv.map((n,j)=>n-(q.cargo[j]||0)))
+     assert.notDeepEqual(request(g,i,kind,t+DAY).cargo,q.cargo)
+   }
+   assert.equal(contact(g,i).n,2);assert.equal(contact(g,i).news,channels[i].updates[1])
+   assert.equal(contact(g,(i+1)%5).n,0)
+ }
+})
+test('an accepted radio offer crossing midnight pays its original quote, without blocking the new day',()=>{
+ const midnight=Date.parse('2026-12-27T00:00:00+07:00'),s=midnight-1500
+ const g=f.start(0,s),q=request(g,2,'trade',s)
+ assert.ok(dispatch(g,2,'trade',q.day,s))
+ syncDelivery(g,midnight+DAY,true)
+ assert.equal(g.guard.guns,2);assert.equal(g.guard.ammo,18)
+ assert.ok(!request(g,2,'trade',midnight).done)
+ assert.equal(g.life.lastCamp,2)
+})
+test('cliff, camp and gun props are built and fit the renderer, with both hands on the rifle',()=>{
+ const spec=new Set(JSON.parse(fs.readFileSync('dist/models.json')).map(([name])=>name))
+ for(const name of ['armoryBox','rimGear','net','ram','stopBar','raider','climbArm','lantern','medkit','hammer','rifle','kneel0','kneel1','gnaw0','gnaw1'])assert.ok(spec.has(name),name)
+ assert.ok(gunzipSync(fs.readFileSync('dist/village.bin.gz')).length+65536<4200000)
+ const arms=[];marksman(arms,{x:0,z:6,a:.28},3,.5)
+ assert.equal(arms.filter(p=>p[0]==='grip').length,2)
+ assert.ok(arms.some(p=>p[0]==='rifle'))
+ assert.ok(arms.every(([mesh,...v])=>spec.has(mesh)&&v.every(Number.isFinite)))
+})

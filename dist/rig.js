@@ -52,10 +52,10 @@ export const hoist={x:winch[0],z:6.024,scale:.903}
 export const operator={x:.25,z:5.75,a:PI/2}
 export function hoistPose(drop){
  const {x,z,scale:s}=hoist,y=.931*s
- const attached=['lowering','approach','pickup'].includes(drop?.phase)
- const descent=drop?.phase==='lowering'?smooth(drop.age/loweringSeconds):1
+ const attached=['lowering','approach','pickup','raising'].includes(drop?.phase)
+ const descent=drop?.phase==='lowering'?smooth(drop.age/loweringSeconds):drop?.phase==='raising'?1-smooth(drop.age/loweringSeconds):1
  const height=.566+(floor-.566)*descent
- const rewind=drop?.phase==='return'?1-smooth(drop.age/1.946):0
+ const rewind=drop?.phase==='return'&&!drop.reward?1-smooth(drop.age/1.946):0
  const rope=attached ? .768-height : (.768-floor)*rewind
  const turn=6*PI*(attached?descent:rewind)
  // Project the centre of the wooden grip through the same transform as the crank.
@@ -253,4 +253,12 @@ export function fieldWork(out,{key,id},x,z,a,t){
    object(key==='collect'&&id!==16?'dish'+id:key==='cook'?'grain':'box',[0,h,w],key==='trade'?.603:.88)
    for(const side of [-1,1])hold(side,[side*.193,h+.072,w])
  }
+}
+
+export function marksman(out,hero,t,recoil=0){
+ const {object,hold}=worker(out,hero.x,hero.z,hero.a,.019,1,t)
+ const r=-.32+recoil*.15,w=.245-recoil*.07
+ object('rifle',[.105,.903,w],1,-PI/2,r)
+ hold(1,[.105,.805,w])
+ hold(-1,[.105,.88+.352*sin(r),w+.352*cos(r)])
 }
