@@ -10,7 +10,7 @@ export const crafts=[[10,{16:1},10],[11,{0:1,2:1,3:1},14],[12,{16:1,5:1,6:1,7:1}
 export const villagers=['Bà An','Chú Nam','Chị Hạ','Bác Sáu','Cô Linh','Bé Mít','Anh Sơn','Dì Mai']
 export const requests=[{0:3},{1:3,6:1},{3:3,2:2},{7:2,4:1},{5:3},{10:1,8:1},{11:1,9:1},{13:1},{12:1},{14:1},{15:2},{1:2,2:2,4:2}]
 export const structures=[
- ['Điểm tiếp tế',9,260,'Trạm 7 trả thêm 20% khi đổi đồ.',-2.29,-2.69],
+ ['Điểm trao đổi',9,260,'Trạm 7 trả thêm 20% khi đổi đồ.',-2.29,-2.69],
  ['Vườn táo',12,340,'Mỗi lần hái thêm 2 quả.',-7.87,-.44],
  ['Trại chăn nuôi',14,480,'Sản lượng trứng và sữa tăng gấp đôi.',-6.14,2.26],
  ['Nâng cấp máy','🌾',620,'Giảm một nửa thời gian chế biến.',4.16,-5.29]]
@@ -28,7 +28,7 @@ export const modes=['Trên núi','Tự do','Thu hoạch nhanh']
 export const speed=g=>[1,.18,.37][g.mode]
 export function start(mode=0,t=Date.now()){
  return {life:life(),mode,started:t,coins:mode===1?9999:1250,gems:mode===1?999:45,xp:35,level:1,counts:{welcome:1},claimed:[],inv:[0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0],
- plots:[1,1,3,4,0,0,2,3,5,5,null,null].map(id=>id==null?null:{id,duration:1000,end:t-1,wet:false}),orders:[0,1,2],next:3,animals:[t-1,t-1],queues:[[],[],[],[]],fruit:0,build:[],gift:0,score:0,limit:mode===2?t+180000:0}
+ plots:[1,1,3,4,0,0,2,3,5,5,null,null].map(id=>id==null?null:{id,duration:1000,end:t-1,wet:false}),orders:[0,1,2],next:3,animals:[t-1,t-1],queues:[[],[],[],[]],fruit:0,build:[],drop:null,score:0,limit:mode===2?t+180000:0}
 }
 export function earn(g,xp,what){
  if(what)g.counts[what]=(g.counts[what]||0)+1
@@ -76,6 +76,7 @@ export const machines=[
  ['Nồi nấu','🍲',[3,5,8,9],3.65,-3.31]]
 export function migrate(g){
  g.life??=life()
+ g.drop??=null
  while(g.inv.length<items.length)g.inv.push(0)
  if(!g.queues){
    g.queues=[[],[],[],[]]

@@ -11,7 +11,7 @@ export const meals={0:8,2:8,3:7,5:8,7:12,8:10,10:25,11:34,12:46,13:52,14:45,15:1
 export const chapters=[
  '“Trạm số 7 gọi các mái nhà trên cao. Đàn xác sống đi theo tiếng động. Tắt máy phát vào đêm nhé.” Hóa ra ngoài kia vẫn có người.',
  '“Minh nghe rõ không? Hạ đây. Trạm gác phía đông đã thấy khói bếp nhà anh.” Miso ngẩng đầu khi nghe tiếng người.',
- '“Mình gửi ít hạt giống bằng drone. Nếu có táo, cho tụi nhỏ xin vài quả nhé.” Trong hộp thiếc còn kẹp một bức vẽ con mèo.',
+ '“Nếu hái được táo, anh thả cho tụi nhỏ vài quả nhé.” Ở đầu dây bên kia có tiếng mèo kêu.',
  '“Đêm qua bọn chúng đi khỏi con đường cũ. Cây lê sau trạm ra hoa rồi.” Minh ép một chiếc lá vào sổ để dành.',
  '“Có ai biết vì sao con gà ở đây cứ gáy lúc nửa đêm không?” Trên đài bỗng vang lên cả một tràng cười.',
  '“Tối nay nhớ nhìn về phía bắc.” Ba đốm đèn nhấp nháy bên kia thung lũng. Minh bật đèn đáp lại.',
@@ -50,7 +50,7 @@ export function eat(g,id,name){
 export const rituals={
  coffee:['☕','Pha cà phê sữa','1 sữa · +22 sức lực','Hơi cà phê bốc lên. Trên ngọn thông, mây còn chưa tan.',0,22,8],
  novel:['📖','Đọc vài trang','+12 sức lực · +15 niềm vui','',0,12,15],
- radio:['📻','Dò sóng trạm 7','Một mẩu tin mỗi ngày · +2 lúa mì','',0,0,8],
+ radio:['📻','Dò sóng trạm 7','Một mẩu tin mỗi ngày','',0,0,8],
  pet:['🐈','Vuốt ve Miso','+1 thân thiết · +12 niềm vui','Miso dụi đầu vào tay Minh rồi nằm ngửa, bốn chân chổng lên trời.',0,0,12],
  treat:['🐟','Cho Miso ăn cá','1 cá · +3 thân thiết','Miso tha cá về cạnh lò sưởi, cái đuôi ve vẩy.',0,0,9],
  wood:['🪵','Gom cành khô','+3 củi · tốn 4 sức lực','Minh xếp cành thông khô dưới mái hiên. Đủ nhóm lửa mấy lần rồi.',0,-4,3],
@@ -85,7 +85,7 @@ export function enjoy(g,key){
  if(key==='pet')l.bond++
  if(key==='flame'){l.wood--;l.fire=Math.max(l.fire,l.minutes)+360}
  if(key==='wood')l.wood+=3
- if(key==='radio'){g.inv[1]+=2;story=chapters[l.story++%chapters.length]}
+ if(key==='radio'){story=chapters[l.story++%chapters.length]}
  if(key==='novel'){l.book=(l.book??-1)+1;story=pages[l.book%pages.length]}
  if(key==='tidy'){l.cup=false;l.plate=null}
  if(key==='nap')skip(g,60)
@@ -99,17 +99,4 @@ export function enjoy(g,key){
  soothe(l,...r.slice(4))
  log(l,story)
  return story
-}
-
-// The evening patrol can leave one parcel at the base of the manual lift.
-const parcels=[{10:1,1:3},{9:2,8:3},{7:1,16:2},{6:3,4:2},{5:2,7:2},{13:1,0:2},{12:1,20:1}]
-export const parcel=l=>parcels[(dayOf(l)-1)%parcels.length]
-export function retrieve(g){
- const l=g.life
- if(fresh(l,'watch')||!fresh(l,'parcel'))return false
- const cargo=parcel(l)
- for(const [id,n] of Object.entries(cargo))g.inv[id]+=n
- l.visits.parcel=dayOf(l)
- log(l,'Minh quay tời kéo thùng của trạm 7 qua mép đá. Miso vồ lấy chiếc nơ buộc trên nắp.')
- return cargo
 }

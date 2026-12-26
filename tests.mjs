@@ -153,7 +153,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   for(const action of ['eat','sleep','coffee','nap','pet','flame']){
     world.interact(action);world.sync(true);loop(542)
   }
-  world.enter(false);world.interact('retrieve')
+  world.enter(false);world.interact('watch')
   state.build=[true,true,true,true];world.sync(true);world.go(1.189,8.933,1.684)
   for(let i=31;i<=60;i++)loop(i*16.66)
   assert.equal(canvas.width,2000)
@@ -161,7 +161,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
  }finally{for(let [key,value] of previous){if(value===undefined)delete globalThis[key];else globalThis[key]=value}}
 })
 
-import {tick,meals,eat,enjoy,warm,can,fresh,dayOf,clockText,retrieve,parcel} from './dist/life.js'
+import {tick,meals,eat,enjoy,warm,can,fresh,dayOf,clockText} from './dist/life.js'
 test('legacy save gains a diary without changing stocks, crops or machine queues',()=>{
  const g=f.start(0,t)
  assert.ok(f.produce(g,0,t))
@@ -216,18 +216,64 @@ test('sleep reaches dawn, conserves energy and advances growing, fed animals and
  assert.equal(dayOf(g.life),2)
  assert.equal(clockText(g.life.minutes),'06:30')
 })
-test('supplies require the lookout, can only be received once, and rotate each day',()=>{
- const g=f.start(0,t)
- assert.ok(!retrieve(g))
- const cargo=parcel(g.life),inv=g.inv.slice()
- assert.ok(enjoy(g,'watch'))
- assert.deepEqual(retrieve(g),cargo)
- assert.ok(!retrieve(g))
- for(const id in cargo)assert.equal(g.inv[id],inv[id]+cargo[id])
- enjoy(g,'sleep')
- assert.notDeepEqual(parcel(g.life),cargo)
- assert.ok(!retrieve(g))
- assert.ok(enjoy(g,'watch')&&retrieve(g))
+import {camps,pack,release,advance,runnerPosition,routes,winch,horde,radius,wander} from './dist/valley.js'
+test('a crate requires real stock and is paid for once, no automatic supplies on a new day',()=>{
+ const g=f.start(),inv=g.inv.slice()
+ for(const invalid of [{},{0:1},{1:-1},{1:2.5},{1:5},{16:2},{111:1},{'01':1}])assert.equal(pack(g,invalid),false)
+ assert.deepEqual(g.inv,inv)
+ assert.ok(enjoy(g,'watch'));enjoy(g,'radio');enjoy(g,'sleep')
+ assert.deepEqual(g.inv,inv)
+ g.inv[1]=10
+ assert.equal(pack(g,{1:6,16:1}),false)
+ assert.ok(pack(g,{1:5,16:1}))
+ assert.ok(!pack(g,{1:1}))
+ assert.equal(g.inv[1],5);assert.equal(g.inv[16],0)
+ assert.equal(advance(g,.5),undefined);assert.equal(g.drop.phase,'loading')
+ assert.equal(release(g),true);assert.equal(release(g),false)
+})
+test('all camps can reach the winch, one carrier returns, restored saves complete exactly once',()=>{
+ const winners=new Set()
+ for(let i=0;i<100;i++){
+   let g=f.start()
+   g.inv.fill(5)
+   g.life.deliveries=i;g.life.lastCamp=i%5
+   const id=i%21
+   assert.ok(pack(g,{[id]:2}))
+   assert.equal(release(g),true)
+   let events=[],winner=-1
+   for(let j=0;j<1600&&g.drop;j++){
+     const event=advance(g,1/30)
+     if(!event)continue
+     events.push(event)
+     if(event==='found'){
+       winner=g.drop.winner
+       const p=runnerPosition(g.drop,winner)
+       assert.ok(Math.hypot(p.x-winch[0],p.z-winch[1])<.714)
+     }
+     g=f.migrate(JSON.parse(JSON.stringify(g)))
+   }
+   assert.deepEqual(events,['landed','found','carrying','home'])
+   assert.equal(g.drop,null)
+   assert.equal(g.life.lastCamp,winner)
+   assert.equal(g.life.rescued[winner],2)
+   assert.equal(g.life.deliveries,i+1)
+   assert.equal(g.inv[id],3);assert.ok(g.life.journal[0][1].includes(camps[winner].name))
+   winners.add(winner)
+   assert.equal(advance(g,1),undefined)
+   assert.ok(pack(g,{[id]:1}))
+ }
+ assert.equal(winners.size,camps.length)
+})
+test('valley is open only on three sides and paths clear zombie patrols',()=>{
+ assert.equal(horde.length,174)
+ for(const o of horde)for(let t=0;t<21;t++){
+   const [x,z]=wander(o,t)
+   assert.ok(z> -8&&radius(x,z)>1.15)
+ }
+ for(const path of routes)for(const p of path){
+   assert.ok(p.z>0&&radius(p.x,p.z)>1.13)
+   for(const o of horde)assert.ok(Math.hypot(o.x-p.x,o.z-p.z)>1.18)
+ }
 })
 test('cat friendship, broadcast, daily rituals, warmth and mood survive saves',()=>{
  const g=f.start(),l=g.life
@@ -235,7 +281,7 @@ test('cat friendship, broadcast, daily rituals, warmth and mood survive saves',(
  assert.ok(!enjoy(g,'treat'));g.inv[9]=1;assert.ok(enjoy(g,'treat'))
  assert.equal(l.bond,5);assert.equal(g.inv[9],0)
  const item=g.inv[1],first=enjoy(g,'radio')
- assert.equal(g.inv[1],item+2)
+ assert.equal(g.inv[1],item)
  assert.ok(!enjoy(g,'radio'))
  assert.ok(warm(l))
  tick(g,211);assert.ok(!warm(l))
@@ -257,7 +303,7 @@ test('all foods and in-world poses are backed by complete Blender meshes',()=>{
  const spec=JSON.parse(fs.readFileSync('dist/models.json'))
  const names=new Set(spec.map(([name])=>name))
  for(const id of Object.keys(meals))assert.ok(names.has('dish'+id))
- for(const n of ['winch','rope','supply','farmer','boot','seated','sleepy','duvet','cabin','lounge','kitchen','miso','walker0','walker1','walker2','shoe'])assert.ok(names.has(n),n)
+ for(const n of ['winch','bench','rod','trout0','ripple','frontDoor','tent0','scout1','rope','supply','farmer','boot','seated','sleepy','duvet','cabin','lounge','kitchen','miso','walker0','walker1','walker2','shoe'])assert.ok(names.has(n),n)
  const size=gunzipSync(fs.readFileSync('dist/village.bin.gz')).length
  assert.ok(size+65536<3240000)
  assert.ok(3240000+16*(89*89*12+88*88*12)+(17*17+16*16)*12<7500000)

@@ -186,7 +186,11 @@ for sign in [-1,1]:
     line((sign*1.68,2.12,1.676),(sign*.89,2.821,1.676),.13,wood)
     for j in range(3):B(sign*(1.8-.18*j),.243,1.683,.171,.261,.141,'dcab82',.025)
 roundwin(0,2.775,1.63,.433)
-door(0,.12,1.706)
+# Recess, threshold and frame stay fixed as the front door swings.
+B(0,1.009,1.68,1.265,1.877,.174,timber,.085)
+B(0,.99,1.779,1.116,1.705,.054,'392836')
+B(0,.147,1.963,1.403,.187,.637,'bc9370',.055)
+B(0,.07,2.325,1.559,.129,.35,'ebcf9a',.05)
 for j in range(5):
     B((j-2)*.332,2.034,1.989,.344,.156,.957,pick(roof),.051,(.226,0,0))
 for a in [-1,1]:line((a*.675,1.53,1.67),(a*.675,1.966,2.249),.102,wood)
@@ -242,10 +246,13 @@ S(0,0,.221,.178,.178,.104,gold,14)
 finish('blades')
 # Minh, in a hand-knitted cap, with separate boot pivots for walking.
 skin='ffbd86';hair='482630';denim='375674';scarlet='e64d2a'
+arms=set()
 for a in [-1,1]:
+    beginArm=len(v)
     S(a*.328,.69,0,.149,.237,.149,'317365',12,(0,0,a*.35))
     S(a*.385,.53,.029,.145,.083,.143,'204559')
     S(a*.391,.459,.08,.118,.128,.125,skin)
+    arms.update(range(beginArm,len(v)))
     B(a*.173,.71,.208,.094,.478,.079,cedar,.029,(0,0,-a*.19))
     B(a*.173,.67,.249,.101,.083,.046,wheat,.014)
 B(0,.676,-.246,.675,.65,.345,'975532',.129,None,3)
@@ -657,9 +664,6 @@ for a in [-1,1]:
     for z in [0,1.45]:
         C(a*.79,.122,z,.113,.726,wood,1,.018)
         C(a*.79,.46,z,.122,.064,wheat)
-line((-.694,.42,.034),(-.611,1.546,-1.261),.04,timber)
-line((-.61,1.546,-1.26),(-.621,-.109,-1.392),.008,milk,b=0)
-S(-.618,-.098,-1.38,.077,.105,.077,red)
 finish('dock')
 # A dollhouse cutaway. Bevelled planks, peg joinery, daylight on the sill.
 def houseplant(x,y,z,s=1):
@@ -920,6 +924,140 @@ for a in [-1,1]:B(.301*a,.339,0,.081,.609,.822,blue,.019)
 B(0,.347,.377,.429,.367,.081,milk,.027)
 B(0,.347,.428,.209,.209,.035,teal,.01,(0,0,.785))
 finish('supply')
+
+# Reuse the same head and clothes when animating the arms.
+lookup={}
+for index,part in enumerate(body):
+    if index not in arms:lookup[index]=len(v);v.append(part)
+for a,b,c in triangles:
+    if a in lookup and b in lookup and c in lookup:f.append((lookup[a],lookup[b],lookup[c]))
+finish('torso',.214)
+# Hinged front door. The origin is the left jamb.
+B(.56,.991,0,1.103,1.728,.122,teal,.057)
+for i in range(6):B(.101+i*.182,.997,.058,.177,1.662,.052,['3dada3','31938b'][i%2],.014)
+roundwin(.571,1.369,.094,.226)
+S(.925,.881,.142,.078,.079,.079,gold)
+for y in [.461,1.562]:B(.094,y,.093,.211,.086,.043,blue,.014)
+finish('frontDoor')
+# Left and right arm rotate from the shoulder, along local X.
+S(.024,-.164,0,.147,.224,.145,'317365',10,(0,0,.19))
+S(.063,-.306,0,.143,.078,.143,'204559')
+S(.106,-.393,0,.119,.124,.122,skin)
+finish('sleeve',.114)
+# Bench by the drop
+for a in [-1,1]:
+    for b in [-1,1]:
+        B(.896*a,.259,.204*b,.117,.528,.142,timber)
+    B(.896*a,.659,-.253,.118,1.225,.109,wood,.023,(-.13,0,0))
+    B(a*1.003,.644,.031,.141,.394,.131,wood)
+    B(a*.996,.848,.026,.138,.091,.614,cedar)
+for j in [-1,0,1]:
+    B(0,.487,j*.199,2.221,.12,.196,pick([cedar,honey,'dd9859']),.027)
+    B(0,.947+j*.184,-.315-j*.028,2.193,.166,.086,pick([cedar,honey,'d98147']),.024,(-.13,0,0))
+    for a in [-1,1]:S(a*.883,.947+j*.184,-.261-j*.028,.032,.032,.02,blue,7)
+B(0,.568,0,1.831,.105,.583,'63b5a7',.046)
+finish('bench')
+# Fishing tackle, spool, line, bobber and splash
+for k in range(3):line((k*.676,-.044*k*k,0),((k+1)*.676,-.044*(k+1)**2,0),.047-.008*k,[timber,honey,cedar][k],b=.007)
+B(.031,0,0,.397,.078,.078,'6f4325',.023)
+C(.26,-.087,0,.117,.092,blue,1,.019,14,(pi/2,0,0))
+C(.26,-.087,.049,.082,.031,gold,1,.008,12,(pi/2,0,0))
+for j in range(4):B(.675*j,-.044*j*j,0,.06,.061,.056,red,.011)
+finish('rod',.09)
+C(.5,0,0,.011,1,'fffbe2',1,0,6,(0,0,pi/2))
+finish('line',0)
+S(0,.037,0,.101,.129,.101,milk)
+S(0,.113,0,.092,.087,.092,red)
+C(0,.213,0,.018,.182,red)
+finish('bobber')
+for j in range(28):
+    a=tau*j/28;b=tau*(j+1)/28
+    if j%9:line((sin(a),0,cos(a)),(sin(b),0,cos(b)),.026,'d2fbff',b=0)
+finish('ripple',0)
+for i in range(3):
+    skinFish=['f2812a','45b7c2','237fa0'][i]
+    fin=['ffb122','ee7d3a','44b8bf'][i]
+    S(0,0,0,.378,.173,.127,skinFish,14)
+    S(.052,-.054,0,.295,.137,.121,'fff1cf',12)
+    for a in [-1,1]:
+        S(.212,.056,a*.098,.047,.047,.019,dark,8)
+        S(.224,.072,a*.114,.012,.012,.009,milk,7)
+        S(-.063,-.016,a*.123,.135,.059,.028,fin,8,(0,0,.379))
+        S(-.393,a*.082,0,.143,.067,.042,fin,9,(0,0,-a*.621))
+    S(-.064,.151,0,.149,.086,.036,fin,9)
+    finish('trout'+str(i),.093)
+# Faceted cliff blocks with strata, chipped corners, shale and trailing plants
+for i in range(4):
+    stone=['706678','827581','6f7180','87757a'][i]
+    face=['95858b','9e8985','83818c','9f8d86'][i]
+    for j in range(4):
+        k=len(v)
+        C(R(-.072,.072),1.42+j*2.414,-.084,1.609,2.866,stone if j%2==0 else face,R(.911,1.003),.104,7,(0,R(0,.19),0))
+        for q in range(k,len(v)):
+            p,n,c=v[q];p.x*=1.13;p.z*=.832
+        B(R(-.376,.376),1.4+j*2.41,1.059,1.454,2.682,.586,face if j%2==0 else stone,.18,(0,R(-.16,.16),R(-.088,.088)))
+        B(R(-.54,.54),2.413+j*2.416,1.278,1.89,.197,.559,'aa9591',.072,(0,.057,.036))
+        if j==i or j==i-1:
+            B(.05,2.596+j*2.416,1.365,1.779,.197,.692,'749850',.084)
+            for h in range(4):
+                x=R(-.632,.685)
+                for u in range(random.randint(2,6)):
+                    S(x+.082*sin(u*1.97),2.564+j*2.416-.274*u,1.649,.139,.215,.123,pick([pine,'588946','8caa43']),7)
+    finish('crag'+str(i),.317)
+# Canvas tent, log fire, provisions and well
+for i,c in enumerate(['e39337','3a9299','cb5d3b','718f4b']):
+    prism([(-1.49,.016),(1.49,.016),(.0,1.956)],0,2.134,c)
+    prism([(-.803,.041),(.803,.041),(0,1.518)],1.093,.05,'483343')
+    for a in [-1,1]:
+        line((a*1.516,0,1.146),(0,2.064,1.146),.114,wheat)
+        line((a*.824,.028,1.141),(0,1.528,1.141),.079,honey)
+        line((a*.883,.921,1.128),(a*1.749,.08,1.541),.024,cream,b=0)
+        B(1.749*a,.123,1.541,.078,.256,.085,wood,.019)
+    B(0,2.024,0,.149,.121,2.514,timber)
+    B(-.03,.082,1.23,1.25,.138,.587,'b97046')
+    finish('tent'+str(i))
+for i in range(9):
+    a=tau*i/9;S(.585*cos(a),.103,.585*sin(a),.203,.147,.196,pick(['928891','aa9392','87869c']),7)
+for a in [-1,1]:
+    B(0,.164,.027,.855,.156,.145,wood,.041,(0,.67*a,0))
+    line((.652*a,0,0),(.592*a,1.161,0),.066,wood)
+B(0,1.093,0,1.553,.067,.074,wood)
+C(0,.741,0,.311,.359,'3c4550',1.269,.051)
+C(0,.928,0,.332,.053,'df9748')
+for a in [-1,1]:line((.349*a,.866,0),(.177*a,1.108,0),.027,blue)
+finish('cookfire')
+C(0,.398,0,.382,.785,'3895a8',1,.028)
+for y in [.065,.4,.746]:C(0,y,0,.417,.071,blue,1,.014,14)
+C(0,.806,0,.316,.046,'81d6dd')
+finish('waterButt')
+B(0,.206,0,.634,.409,.42,cedar,.036)
+for a in [-1,1]:B(a*.199,.227,0,.068,.451,.452,'815136')
+finish('box')
+# Backpackers wear the colour of their camp. Shoulder pivots and boots are separate.
+for j,shirt in enumerate(['e79525','28988d','d35444','65864b']):
+    coat=['ffbd36','3dd1c5','ff8263','a2cc53'][j]
+    skin2=['ffc284','d59067','ffbf93','944e34'][j]
+    B(0,.659,0,.582,.566,.403,shirt,.107)
+    B(0,.433,0,.557,.214,.429,'354769',.085)
+    B(0,.676,-.242,.621,.533,.349,'664434',.071)
+    B(0,.748,-.424,.425,.212,.067,honey,.02)
+    S(0,1.218,-.049,.485,.451,.434,hair,12)
+    S(0,1.171,.065,.471,.436,.43,skin2,14)
+    for a in [-1,1]:
+        S(.177*a,1.185,.457,.061,.081,.041,dark,9)
+        S(.187*a,1.211,.491,.022,.023,.011,milk,7)
+        S(.413*a,1.329,.19,.092,.195,.126,hair,9)
+        S(.314*a,.672,0,.127,.197,.155,coat,9,(0,0,a*.236))
+        S(.356*a,.487,.093,.103,.139,.134,skin2,8)
+        B(.175*a,.701,.178,.079,.489,.116,'663e29',.019,(0,0,-a*.21))
+        line((0,1.072,.482),(a*.069,1.091,.471),.021,'8a422f')
+    S(0,.892,.051,.347,.097,.284,wheat,10)
+    S(0,1.533,-.053,.507,.302,.489,shirt,13)
+    C(0,1.52,0,.536,.131,coat,.981,.025,16)
+    if j%2==0:S(0,1.487,.379,.476,.052,.312,shirt)
+    else:S(0,1.818,-.095,.117,.136,.12,cream)
+    B(0,1.568,.526,.152,.111,.029,milk,.017)
+    finish('scout'+str(j),.133)
 
 import json
 with gzip.open('dist/village.bin.gz','wb',compresslevel=7) as file:file.write(buf)

@@ -1,5 +1,6 @@
 import {atmosphere} from './ambience.js'
-import {retrieve,parcel,tick,dayOf,warm,fresh,meals,eat,enjoy,rituals,can,clockText} from './life.js'
+import {camps,count,capacity,pack,release,advance} from './valley.js'
+import {tick,dayOf,warm,fresh,meals,eat,enjoy,rituals,can,clockText} from './life.js'
 import * as World from './world.js'
 import {animalState,animalDuration,machines,migrate,duration,station,items,crafts,villagers,requests,structures,quests,modes,speed,start,earn,cost,price,available,reward,deliver,water,plant,harvest,produce,collect,feed,milk,claim,sell,buy} from './farm.js'
 const $=s=>document.getElementById(s),fmt=n=>n.toLocaleString('vi-VN'),now=Date.now
@@ -41,6 +42,7 @@ function newerSave(){
 }
 function pauseOldTab(){
  if(stale)return
+ if(outing)leave()
  stale=true;active=false;fishing=null
  $('hud').hidden=false;$('unhide').hidden=true
  $('veil').hidden=false;$('hud').inert=true
@@ -166,7 +168,7 @@ function corner(name){
  if(name==='wash')intro=l.cup||l.plate!=null?'Trên bàn còn '+[l.cup?'tách cà phê':'',l.plate!=null?'đĩa '+items[l.plate][0].toLowerCase():''].filter(Boolean).join(' và ')+'.':'Bát đĩa đã xếp gọn vào tủ.'
  if(name==='watch'){
    intro=World.population()+' zombie dưới chân núi. Vách đá dựng đứng giữ khu vườn an toàn.'
-   after=row('📦','Tiếp tế mỗi ngày',fresh(l,'parcel')?reqText(parcel(l))+(fresh(l,'watch')?'<br>Quan sát trước khi kéo thùng.':''):'Đã nhận hôm nay.',btn('Kéo lên','retrieve','',fresh(l,'watch')||!fresh(l,'parcel')))+wide('Nhìn xuống thung lũng','loc-8')+wide('Trở về sân nhà','center',true)
+   after=wide(labelDrop(),'drop')+wide('Nhìn xuống thung lũng','loc-8',true)+'<h2>Những trại dưới núi</h2>'+campList()+wide('Trở về sân nhà','center',true)
  }
  if(name==='radio')after=wide('Trao đổi với trạm 7','orders')+wide('Gửi nông sản','shop',true)
  if(name==='pet')after=wide('Ra hồ câu cá','fish',true)
@@ -192,9 +194,131 @@ function scene(inside,reset=true){
 }
 const outdoorTools=$('tools').innerHTML
 const indoorTools=[['station-3','Nấu ăn',16],['meal','Dùng bữa',17],['pet','Miso',18],['sofa','Thư giãn',19],['bag','Kho đồ',8]].map(([a,s,ic])=>'<button data-a="'+a+'">'+icon(ic)+'<span>'+s+'</span></button>').join('')
+// The packed box belongs to the save. Walking, camera and rod animation
+// are local to this view. A restored box never debits the pantry twice.
+let cargo={},outing='',outingTime=0,biteAt=0
+const labelDrop=()=>g.drop?'Theo dõi tiếp tế':'Thả đồ tiếp tế'
+function campList(){
+ return camps.map((c,i)=>row('⛺',c.name,c.work+' · Đã nhận '+(g.life.rescued?.[i]||0)+' phần',btn('Xem','camp-'+i,'alt'))).join('')
+}
+function packingList(){
+ const n=count(cargo)
+ const lines=items.map(([s,ic],i)=>{
+   const v=cargo[i]||0
+   if(!g.inv[i])return ''
+   return row(ic,s,'Kho còn '+(g.inv[i]-v),'<span class="portion">'+btn('−','less-'+i,'alt',!v)+'<b>'+v+'</b>'+btn('+','more-'+i,'',n===capacity||v===g.inv[i])+'</span>')
+ }).join('')
+ const last=g.life.lastCamp
+ return '<p>Chọn đồ từ kho của Minh. Cả 5 trại sẽ cử người đi lấy. Trại cần món đó sẽ lên đường sớm hơn.</p>'+
+ (lines||note('Kho đang trống. Hái vài quả táo hoặc thu hoạch rau để chia sẻ nhé.'))+
+ (last!=null?row('💌',camps[last].name,'“'+camps[last].thanks+'”',btn('Xem','camp-'+last,'alt')):'')+
+ '<div class="packbar">'+btn('Thả thùng · '+n+'/'+capacity,'send','wide',!n)+'</div>'
+}
+function strip(kind,title,description,actions=''){
+ outing=kind;outingTime=0
+ $('outing').hidden=false;document.body.classList.add('outing')
+ $('outing').innerHTML='<div aria-live="polite"><strong>'+title+'</strong><small>'+description+'</small></div><div class="choices">'+actions+'</div>'
+}
+function leave(){
+ outing='';fishing=null;World.depart()
+ $('outing').hidden=true;document.body.classList.remove('outing','crossing')
+}
+function travel(inside,done=()=>{}){
+ close()
+ if(inside===indoors)return done()
+ strip('walk',inside?'Minh đang về nhà':'Minh đang ra vườn',inside?'Đi qua lối nhỏ bên ruộng':'Bước qua hiên nhà')
+ World.journey(inside?'inside':'outside',()=>{
+   if(outing!=='walk')return
+   document.body.classList.add('crossing')
+   setTimeout(()=>{
+     if(outing!=='walk')return
+     scene(inside)
+     World.arrival(inside,()=>{
+       if(outing==='walk'){leave();done()}
+     })
+     requestAnimationFrame(()=>document.body.classList.remove('crossing'))
+   },244)
+ })
+}
+function startRest(kind){
+ const fish=kind==='fish'
+ strip('walk',fish?'Ra cầu câu':'Ra ghế ngắm cảnh',fish?'Minh đang đi vòng qua vườn rau':'Gió đang lên ở mép núi')
+ World.journey(kind,()=>{
+   if(outing!=='walk')return
+   if(fish)return cast()
+   strip('bench','Gió trên đỉnh núi','Đang hồi sức · '+Math.round(g.life.rest)+'%',btn('Đứng dậy','leave','alt'))
+ })
+}
+function fishState(phase){
+ fishing=phase;World.fishingPhase(phase)
+ const bite=phase==='bite',done=['catch','miss'].includes(phase)
+ const title={cast:'Đang thả câu…',wait:'Đợi phao chìm…',bite:'Cá cắn câu!',catch:'Câu được 1 cá hồ!',miss:'Cá tuột mất rồi'}[phase]
+ strip('fish',title,'Cá trong kho · '+g.inv[9],(bite?btn('Giật cần','hook'):done?btn('Thả lại','recast'):'')+btn('Đứng dậy','leave','alt'))
+}
+function cast(){
+ biteAt=2.4+Math.random()*3.39
+ fishState('cast')
+}
+function scout(i){
+ World.observe(i)
+ const c=camps[i]
+ strip('camp','Trại '+c.name,c.work+' · Cần '+c.likes.slice(0,3).map(j=>items[j][0].toLowerCase()).join(', '),
+   btn('Trại khác','nextCamp-'+((i+1)%camps.length),'alt')+btn(labelDrop(),'supply')+btn('Về vườn','leave','alt'))
+}
+function follow(){
+ const d=g.drop,c=camps[d?.winner??g.life.lastCamp]
+ const info={
+   lowering:['Đang hạ thùng',d&&reqText(d.cargo)],
+   approach:['Thùng đã chạm đất','Các nhóm đang tìm đường qua bầy zombie'],
+   pickup:[c?.name+' tới trước!','Đang tháo dây khỏi thùng'],
+   return:['Trở về trại '+c?.name,'Đang mang '+(d?count(d.cargo):0)+' phần về lều'],
+   home:['Trại '+c?.name+' đã nhận hàng',c?.thanks]
+ }[d?.phase||'home']
+ strip('follow',...info,(!d?btn('Thả thêm','supply'):'')+btn('Về vườn','leave','alt'))
+}
+function delivery(){
+ if(g.drop?.phase==='loading'){
+   strip('walk','Minh đang đến chỗ tời',reqText(g.drop.cargo))
+   World.journey('drop',()=>{
+     if(outing==='walk'&&release(g)){save();delivery()}
+   })
+ }else if(g.drop){World.observe('drop');follow()}
+}
+function frame(dt){
+ if(!active||stale)return
+ outingTime+=dt
+ if(outing==='bench'){
+   g.life.rest=Math.min(100,g.life.rest+dt*.629)
+   g.life.joy=Math.min(100,g.life.joy+dt*.495)
+   const n=Math.round(g.life.rest)
+   $('outing').querySelector('small').textContent=n===100?'Đã nghỉ đủ · 100% sức lực':'Đang hồi sức · '+n+'%'
+ }
+ if(outing==='fish'){
+   if(fishing==='cast'&&outingTime>.933)fishState('wait')
+   if(fishing==='wait'&&outingTime>biteAt){fishState('bite');ping(true)}
+   if(fishing==='bite'&&outingTime>2.382)fishState('miss')
+ }
+ // Bound the step size so a slow frame cannot take a runner through another.
+ while(dt>0&&g.drop&&g.drop.phase!=='loading'){
+   const step=Math.min(dt,1/30),event=advance(g,step);dt-=step
+   if(!event)continue
+   save()
+   if(outing==='follow')follow()
+   else if(event==='home'&&!panel)toast('💌 Trại '+camps[g.life.lastCamp].name+' đã nhận thùng. Xem nhật ký của Minh.')
+   if(event==='home')ping(true)
+ }
+}
+
 function openArea(a){
- if(['bed','hearth','meal','sofa','book','radio','wash'].includes(a)||a.startsWith('station-')&&a!=='station-0')scene(true,false)
- if(['watch','wood','animals','fish','fruit','build','seed','station-0'].includes(a))scene(false,false)
+ if(a==='fish'||a==='bench')return travel(false,()=>startRest(a))
+ if(a.startsWith('camp-'))return travel(false,()=>scout(+a.slice(5)))
+ if(a==='drop'){
+   if(g.drop)return travel(false,delivery)
+   cargo={}
+   return show(a)
+ }
+ if(['bed','hearth','meal','sofa','book','radio','wash'].includes(a)||a.startsWith('station-')&&a!=='station-0')return travel(true,()=>show(a))
+ if(['watch','wood','animals','fish','fruit','build','seed','station-0'].includes(a))return travel(false,()=>show(a))
  show(a)
 }
 
@@ -215,7 +339,7 @@ function show(name,keep=false){
    display('Minh · Đỉnh An Yên',0,note('Cấp '+g.level+' · '+g.xp+' / '+g.level*100+' XP · '+modes[g.mode])+
     needs()+'<p>Khi cả ba chỉ số đạt 60%, Minh nhận thêm 20% XP, làm tròn xuống. Nếu mệt, bạn vẫn có thể làm mọi việc.</p>'+
     row('🔥','Lò sưởi · '+g.life.wood+' củi',warm(g.life)?'Ấm đến '+clockText(g.life.fire):'Đã tắt',btn('Xem lò','hearth'))+
-    row(1,'Tiền tích trữ',fmt(g.coins)+' xu · '+fmt(g.gems)+' kim cương',btn('Mở quà','gems','alt'))+
+    row(1,'Tiền tích trữ',fmt(g.coins)+' xu · '+fmt(g.gems)+' kim cương',btn('Đổi xu','gems','alt'))+
     wide('Nhật ký của Minh','diary')+wide('Hướng dẫn chơi','help',true))
  }else if(name==='settings'){
   display('Cài đặt',12,row('🔊','Hiệu ứng âm thanh','Tiếng chạm và nhận thưởng',btn(pref.sound?'Đang bật':'Đang tắt','sound',pref.sound?'':'alt'))+
@@ -230,6 +354,8 @@ function show(name,keep=false){
   row(14,'Chạm vào chuồng hoặc vật nuôi','Gà ăn lúa mì, bò ăn cà rốt. Thu trứng và sữa để nấu ăn.')+
   row(12,'Vào nhà','Chạm nhà mái đỏ hoặc nút Vào nhà. Chạm giường để ngủ, radio để nghe tin, bếp để nấu, bàn để ăn.')+
   row(0,'Cuộc sống của Minh','Chạm nền đất để bước đi. Hái táo, câu cá ở hồ, gom củi và vuốt ve Miso. Chạm ảnh Minh để xem mức no, sức lực và niềm vui.')+
+  row('📦','Chia sẻ đồ ăn','Chạm tời bên mép đá. Chọn tối đa 6 món rồi thả xuống. Nhóm tới đầu tiên mang thùng về. Theo dõi tại tời hoặc đọc nhật ký để biết ai nhận được.')+
+  row('🎣','Ngồi bên ao','Chạm cầu gỗ, đợi phao chìm rồi giật cần. Chạm ghế cạnh tời để hóng gió và hồi sức.')+
   row('🔭','Trên cao an toàn','Zombie đi dưới chân núi. Trong Sinh hoạt, chọn Đài quan sát để nhìn xuống hoặc Radio để kết nối với trạm khác.')+
   row(11,'Điều khiển camera','Kéo để xoay và nghiêng. Chụm hai ngón để thu phóng, kéo hai ngón để di chuyển. Trên máy tính dùng con lăn và kéo chuột phải. Chạm la bàn để trở về.')+wide('Về ruộng','center'))
  }else if(name==='weather'){
@@ -255,15 +381,16 @@ function show(name,keep=false){
    display(items[p.id][0],items[p.id][1],note(seconds(p.end)?'Còn '+seconds(p.end)+' giây · '+(p.wet?'Đã tưới':'Đất khô'):'Đã chín!')+
     (seconds(p.end)?(!p.wet?wide('Tưới ngay','oneWater'):'')+wide(gem+' 1 · Chín ngay','fast',true):wide('Thu hoạch','oneHarvest')))
  }else if(name==='map'){
-  display('Đỉnh An Yên',11,grid(locations.slice(0,9).map(([n,x,z,s,ic,txt],i)=>tile(ic,n,txt,'loc-'+i)).join(''))+wide('Trở về góc nhìn ban đầu','center',true))
+  display('Đỉnh An Yên',11,grid(locations.slice(0,9).map(([n,x,z,s,ic,txt],i)=>tile(ic,n,txt,'loc-'+i)).join(''))+'<h2>Các trại dưới chân núi</h2>'+campList()+wide('Trở về góc nhìn ban đầu','center',true))
  }else if(name==='activities'){
   display('Một ngày trên núi',13,grid([
+    ['📦',labelDrop(),'Chia sẻ với 5 trại','drop'],['🌿','Ngồi hóng mát','Ghế bên vách núi','bench'],
     [16,'Vào bếp','Nấu và chế biến','station-3'],[17,'Dùng bữa','Ăn và pha cà phê','meal'],
     [14,'Chuồng trại','Trứng và sữa','animals'],[18,'Miso','Vuốt ve và cho ăn','pet'],
     [13,'Câu cá','Hồ trên núi','fish'],['🍎','Vườn táo','Hái quả','fruit'],
     ['🔥','Lò sưởi',g.life.wood+' củi','hearth'],[19,'Thư giãn','Đọc sách, ngủ','sofa'],
     ['📻','Radio','Nghe trạm 7','radio'],['🔭','Đài quan sát','Theo dõi zombie','watch'],
-    [9,'Tiếp tế','Đổi nông sản','shop'],[7,'Nâng cấp','Vườn và kho','build'],
+    [9,'Trao đổi','Bán nông sản','shop'],[7,'Nâng cấp','Vườn và kho','build'],
     [10,'Cột mốc','Nhận thưởng','quests'],['🫧','Dọn bếp','Rửa bát đĩa','wash'],
   ].map(a=>tile(...a)).join(''))+wide('Ngắm cảnh · Ẩn giao diện','photo',true))
  }else if(name==='animals'){
@@ -298,29 +425,25 @@ function show(name,keep=false){
  }else if(name==='shop'||name==='bag'){
    let shop=name==='shop'
    let rows=items.map(([s,ic],i)=>g.inv[i]?row(ic,s+' × '+g.inv[i],price(g,i)+' xu / món',shop?btn('Bán 1','sell-'+i,'alt')+btn('Bán hết','all-'+i):''):'').join('')
-   display(shop?'Gửi hàng tới trạm 7':'Kho đồ',shop?9:8,stock()+tabs(['Kho đồ','bag'],['Gửi đến trạm','shop'])+(rows||note('Kho trống. Ra ruộng thu hoạch nhé!'))+
-   (shop?wide('Đơn tiếp tế của trạm 7','orders',true):wide('Nấu ăn','station-3')+wide('Dùng bữa','meal',true))+wide('Chọn hạt giống','seed',true))
+   display(shop?'Gửi hàng tới trạm 7':'Kho đồ',shop?9:8,stock()+wide(labelDrop(),'drop')+tabs(['Kho đồ','bag'],['Gửi đến trạm','shop'])+(rows||note('Kho trống. Ra ruộng thu hoạch nhé!'))+
+   (shop?wide('Đơn hàng của trạm 7','orders',true):wide('Nấu ăn','station-3')+wide('Dùng bữa','meal',true))+wide('Chọn hạt giống','seed',true))
  }else if(name==='build'){
    let full=g.plots.length>=18
    display('Nâng cấp',7,stock()+row('🌱','Thêm 2 ô đất',g.plots.length+' / 18 ô đã mở',btn(full?'Đã đủ':g.mode===1?'Mở':coin+' 150','buy-4','',full))+
    structures.map(([n,ic,c,desc],i)=>row(ic,n,desc,g.build[i]?btn('Đến xem','visit-'+i,'alt'):btn(g.mode===1?'Nâng':coin+' '+c,'buy-'+i))).join(''))
  }else if(name==='quests'||name==='orders'){
    let orders=name==='orders'
-   display(orders?'Đơn tiếp tế':'Cột mốc',10,tabs(['Cột mốc','quests'],['Đơn hàng','orders'])+(orders?
+   display(orders?'Đơn hàng':'Cột mốc',10,tabs(['Cột mốc','quests'],['Đơn hàng','orders'])+(orders?
      g.orders.map((r,i)=>row(['👵','👨‍🌾','👩','👴','👩‍🍳','🧒','👨','👩‍🌾'][r%8],villagers[r%8]+' · '+reward(requests[r])+' xu',reqText(requests[r],true),btn('Giao','deliver-'+i,'',!available(g,requests[r])))).join('')+'<p>Giao mỗi đơn còn nhận 18 XP và 1 kim cương.</p>':
      quests.map(([n,key,q,c,d,ic],i)=>row(ic,n,Math.min(q,g.counts[key]||0)+'/'+q+' · '+c+' xu · '+d+' '+gem,btn(g.claimed[i]?'Đã nhận':'Nhận','claim-'+i,'',g.claimed[i]||!(g.counts[key]>=q)))).join('')))
  }else if(name==='gems'||name==='coins'){
-   const today=new Date().toDateString()
-   display('Quà và đổi xu',name==='gems'?2:1,stock()+row(2,'Quà hằng ngày','Nhận 5 kim cương mỗi ngày.',btn(g.gift===today?'Đã nhận':'Mở quà','gift','',g.gift===today))+
+   display('Đổi xu',name==='gems'?2:1,stock()+
     row(1,'Thêm 200 xu','Đổi 4 kim cương trong game.',btn('Đổi xu','exchange','alt',g.gems<4))+wide('Làm nhiệm vụ','quests'))
- }else if(name==='fish'){
-   display('Câu cá trên núi',13,'<p>Thả câu rồi kéo cần khi vạch đỏ nằm trong vùng xanh. Bạn có thể thử lại miễn phí.</p>'+
-   '<div class="track"><div class="zone" id="zone" style="left:38%"></div><div class="hook" id="hook" style="left:1%"></div></div>'+
-   '<div id="fishText">'+note('Trong kho có '+g.inv[9]+' cá hồ')+'</div>'+wide('Thả câu','cast'))
+ }else if(name==='drop'){
+   display('Thả đồ tiếp tế','📦',packingList())
  }
  if(!title||stale)return
  let content=$('content'),scroll=keep?content.scrollTop:0
- if(name!=='fish')fishing=null
  if(keep&&panel===name&&body===show.previous&&$('title').textContent===title)return
  show.previous=body
  panel=name;$('title').textContent=title;$('headingIcon').innerHTML=icon(ico);content.innerHTML=body;$('veil').hidden=false;$('hud').inert=true;content.scrollTop=scroll
@@ -332,9 +455,10 @@ function switchMode(m){
  let data=read(m,null)
  if(!data||data.finished||m===2&&data.limit<=now())data={...start(m),revision:data?.revision}
  Object.assign(g,migrate(data),{finished:false});pref.mode=m;active=true;weatherKey='';currentLevel=g.level
- scene(false);lastTick=now();playing=false;tool='harvest';selected=-1;World.go();update(true);time();toast('Chế độ '+modes[m])
+ scene(false);lastTick=now();playing=false;tool='harvest';selected=-1;World.go();update(true);time();toast('Chế độ '+modes[m]);if(g.drop?.phase==='loading')delivery()
 }
 function gameover(){
+ if(outing)leave()
  $('hud').hidden=false;$('unhide').hidden=true
  g.finished=true;active=false;pref.record=Math.max(pref.record,g.score);save();show('end')
 }
@@ -360,18 +484,11 @@ function clickPlot(i,x=innerWidth/2,y=innerHeight/2){
 }
 function tap(a,i,x,y){
  if(stale||panel||!active||$('hud').hidden)return
- if(a==='retrieve')return act('retrieve')
  if(a==='plot')clickPlot(i,x,y)
- else if(a==='home')scene(true)
+ else if(a==='home')travel(true)
  else if(a){if(a==='craft')focusMachine=0;openArea(a)}
  else if(playing){playing=false;mainUI()}
  else toast('Chạm cây để thu hoạch hoặc ô đất để gieo hạt')
-}
-function fishingLoop(){
- if(!fishing||panel!=='fish')return
- fishing.pos=50-48*Math.cos((performance.now()-fishing.start)*.0036)
- $('hook').style.left=fishing.pos+'%'
- requestAnimationFrame(fishingLoop)
 }
 function act(code,el){
  let [a,num]=code.split('-'),i=Number(num),msg='',rebuild=false,t=now()
@@ -379,13 +496,30 @@ function act(code,el){
  if(a==='refresh'){location.reload();return}
  if(stale||!active&&a!=='mode')return
  ping()
- if(a==='retrieve'){
-   const cargo=retrieve(g)
-   if(!cargo)return
-   scene(false);World.go(1.171,7.979,2.054);World.interact('retrieve')
-   update();toast('Đã kéo lên · '+reqText(cargo));return
+ if(outing){
+   if(a==='zoomIn'||a==='zoomOut')return World.magnify(a==='zoomIn'?1.18:.847)
+   if(a==='leave'&&outing!=='walk')return leave()
+   if(a==='nextCamp'&&outing==='camp')return scout(i)
+   if(a==='supply'&&['camp','follow'].includes(outing)){leave();return openArea('drop')}
+   if(a==='recast'&&['catch','miss'].includes(fishing))return cast()
+   if(a==='hook'&&fishing==='bite'){
+     g.inv[9]++;earn(g,8,'fish');fishState('catch');update();ping(true)
+   }
+   return
  }
- if(a==='door'||a==='home'){scene(!indoors);return}
+ if(a==='more'||a==='less'){
+   if(panel!=='drop')return
+   const n=(cargo[i]||0)+(a==='more'?1:-1)
+   if(n<0||n>g.inv[i]||a==='more'&&count(cargo)>=capacity)return
+   if(n)cargo[i]=n;else delete cargo[i]
+   return show('drop',true)
+ }
+ if(a==='send'){
+   if(panel!=='drop'||!pack(g,cargo))return
+   cargo={};update();return travel(false,delivery)
+ }
+ if(a==='camp')return openArea(code)
+ if(a==='door'||a==='home')return travel(!indoors)
  if(a==='photo'){close();$('hud').hidden=true;$('unhide').hidden=false;return}
  if(a==='unhide'){$('hud').hidden=false;$('unhide').hidden=true;return}
  if(a==='eat'){
@@ -403,11 +537,11 @@ function act(code,el){
    const place={sleep:[-3.551,-3.295,1.753],watch:[1.189,8.933,1.684],flame:[-3.595,.65,1.621],coffee:[2.916,-.987,1.831],novel:[-2.471,1.331,1.674],radio:[-2.241,1.469,1.825],wood:[-6.287,-2.414,1.647],tidy:[3.724,-.361,1.508],nap:[-2.57,1.541,1.424],pet:indoors?[.225,2.953,1.687]:[.338,3.96,2.382]}
    World.go(...(place[num==='treat'?'pet':num]||[]))
    update(true);time()
-   if(num==='watch')return toast('Đường an toàn · Chạm thùng tiếp tế để kéo lên')
+   if(num==='watch')return toast('Chạm tời bên ghế gỗ để thả đồ tiếp tế cho các trại.')
    if(['radio','novel'].includes(num)){
      show('diary')
      $('title').textContent=num==='radio'?'Trạm 7 · 87,6 MHz':'Trang sách hôm nay'
-     $('content').innerHTML='<article><p>'+story+'</p></article>'+note(event[2])+(num==='radio'?wide('Xem đơn tiếp tế','orders',true):'')+wide('Gấp sổ lại','close')
+     $('content').innerHTML='<article><p>'+story+'</p></article>'+note(event[2])+(num==='radio'?wide('Xem đơn hàng','orders',true):'')+wide('Gấp sổ lại','close')
    }else toast(story)
    return
  }
@@ -420,7 +554,7 @@ function act(code,el){
  if(a==='quality'){pref.quality=i;save();World.quality(i);show('settings',true);return}
  if(a==='station'){openArea(code);return}
  if(a==='see'){
-   scene(i>0);World.go(machines[i][3],machines[i][4]-.41,i===0?1.84:2.019);return
+   return travel(i>0,()=>World.go(machines[i][3],machines[i][4]-.41,i===0?1.84:2.019))
  }
  if(a==='sound'||a==='ambient'){pref[a]=!pref[a];unlock();syncAir();save();show('settings');return}
  if(a==='save'){save();toast(transient?'Trình duyệt đang chặn lưu dữ liệu':'Đã lưu trên thiết bị');return}
@@ -428,7 +562,7 @@ function act(code,el){
  if(a==='resetcam'||a==='center'){close();World.go();return}
  if(a==='loc'||a==='visit'){
   let [x,z,f]=a==='loc'?locations[i].slice(1,4):[...structures[i].slice(4),1.44]
-  scene(a==='loc'&&(i===1||i===7));if(a==='loc'&&i===1)return;World.go(x,z,f);return
+  return travel(a==='loc'&&(i===1||i===7),()=>{if(a!=='loc'||i!==1)World.go(x,z,f)})
  }
  if(a==='seed'){selected=-1;openArea('seed');return}
  if(a==='water'||a==='harvest'){
@@ -459,9 +593,6 @@ function act(code,el){
    msg='+'+quests[i][3]+' xu · +'+quests[i][4]+' kim cương'
  }else if(a==='deliver'){
    let r=deliver(g,i);if(!r)return;msg='Đã giao! +'+r+' xu và 1 kim cương'
- }else if(a==='gift'){
-    let today=new Date().toDateString();if(g.gift===today)return
-    g.gift=today;g.gems+=5;msg='+5 kim cương'
  }else if(a==='exchange'){
     if(g.gems<4)return;g.gems-=4;g.coins+=200;msg='+200 xu'
  }else if(a==='sell'||a==='all'){
@@ -485,19 +616,6 @@ function act(code,el){
     World.walkTo(machines[station(i)][3],indoors?-2.05:-2.28);msg='Đã đưa '+items[crafts[i][0]][0].toLowerCase()+' vào '+machines[station(i)][0].toLowerCase()
  }else if(a==='collect'){
     if(!collect(g,t,i))return;msg='Thành phẩm đã vào kho!'
- }else if(a==='cast'){
-    if(!fishing){
-      World.interact('fish')
-      fishing={start:performance.now(),pos:2,zone:16+Math.random()*44}
-      $('zone').style.left=fishing.zone+'%';el.textContent='Kéo cần!';$('fishText').innerHTML=note('Canh vạch đỏ vào vùng xanh')
-      fishingLoop()
-    }else{
-      let win=fishing.pos>=fishing.zone&&fishing.pos<=fishing.zone+26
-      if(win){g.inv[9]++;earn(g,8,'fish');update();ping(true)}
-      $('fishText').innerHTML=note(win?'Câu được 1 cá hồ! +8 XP':'Cá đã tuột mất. Thử lại nhé!')
-      el.textContent='Thả câu lần nữa';fishing=null
-    }
-    return
  }else{openArea(a);return}
  if(msg){toast(msg);ping(true)}
  update(rebuild)
@@ -510,6 +628,7 @@ document.addEventListener('click',e=>{
 })
 window.addEventListener('keydown',e=>{
  if(!active)return
+ if(e.key==='Escape'&&outing){if(outing!=='walk')leave();return}
  if(e.key==='Escape'){close();$('unhide').hidden=true;$('hud').hidden=false}
  if(panel)return
  if(e.key==='ArrowLeft'||e.key==='ArrowRight')World.swivel(e.key==='ArrowLeft'?-.137:.137)
@@ -517,9 +636,10 @@ window.addEventListener('keydown',e=>{
 })
 window.addEventListener('pagehide',save)
 try{
- await World.init(g,tap)
+ await World.init(g,tap,frame)
  $('hud').hidden=false;$('loading').hidden=true;mainUI();time();save()
  if(g.finished){active=false;show('end')}
+ else if(g.drop?.phase==='loading')delivery()
  setInterval(()=>{
   if(!active||stale||document.hidden)return
   time();World.sync()

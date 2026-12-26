@@ -1,4 +1,5 @@
-import {warm,fresh} from './life.js'
+import {floor,radius,edge,camps,campNear,winch,spawn,horde,wander,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
+import {warm} from './life.js'
 import {machines,animalState,items} from './farm.js'
 import {gpuRenderer} from './gpu.js'
 const {cos,sin,PI,abs,min,max,sqrt,hypot,round}=Math;
@@ -21,20 +22,14 @@ function layout(){
    for(let x of (wide?[-3.52,-2.18,-.84,1.43,2.77,4.11]:[-3.23,-1.37,1.97,3.83]))fields.push([x,z])
  }
 }
-let lifted=-10
+let trip=null,view=null,onFrame
 let indoor=false,hero,route=[],walkPhase=0,actionTime=0,lastFrame=0,activity='',appleReady=true
-const base=()=>indoor?{x:-.37,z:-1.245,yaw:.304,pitch:.615,zoom:1}:{x:-.25,z:1.0,yaw:.32,pitch:.68,zoom:1}
+const base=()=>indoor?{x:-.37,z:-1.245,yaw:.304,pitch:.615,zoom:1}:{x:-.25,z:1.0,yaw:.111,pitch:.643,zoom:1}
 const cam=base(),target={...cam}
 let scale=1,sy,cy,sp,cp,game,tap,drag,frameT=0,ready=false
-const trees=[],lamps=[],waves=[],sparks=[],horde=[]
-const floor=-4.26
+const trees=[],lamps=[],waves=[],sparks=[]
 export const population=()=>horde.length
 const pond=(x,z)=>hypot((x-6.91)*1.159,(z-.52)*.765)-1.93+.067*sin(4*x+z)
-const radius=(x,z)=>((abs(x+.192)/9.71)**3.15+(abs(z+1.835)/8.27)**3.15)**(1/3.15)
-const rim=(a,d=0)=>{
- let x=sin(a),z=cos(a),r=1/radius(x-.192,z-1.835)+d
- return [x*r-.192,z*r-1.835]
-}
 const onRoad=(x,z)=>min(abs(x-.31+.088*sin(z*1.75))-.77,
   abs(z+1.65-.315*sin(x*.92))-.803,
   z<-.71?abs(x+5.14)-.714:15,z<-.974?abs(x-4.195)-.681:15,
@@ -120,7 +115,6 @@ function world(){
    lamps.push([-2.544,1.55,-3.452],...[...Array(11)].map((_,i)=>[-5.425+(2*i+1)*.521,3.414-.421*abs(sin((2*i+1)*PI/7)),-3.973]))
    return
  }
- horde.length=0
  put('cottage',-5.182,-4.517,1.096,.115)
  put('barn',-.31,-6.438,1.071,.13)
  put('mill',4.16,-5.291,1.098,-.046)
@@ -132,9 +126,9 @@ function world(){
  for(let j of [-1,1]){put('rose',-5.061+j*1.749,-2.453,1.144);put('sunflower',-5.094+j*1.715,-2.239,.92)}
  tree(-8.16,-4.986,1.21,'apple');tree(-2.828,-6.864,.862,'apple')
  tree(5.963,-3.564,.808,'apple');tree(-7.87,-.44,.996,'apple')
- tree(-8.754,1.69,.769,'oak');tree(5.958,3.901,.733,'cherry')
- for(let [x,z,s,id] of [[-7.43,-7.14,1.27,'fir'],[-5.31,-7.95,1.2,'cherry'],[-3.94,-8.48,1.37,'fir'],[-1.92,-8.54,1.131,'tree'],[.34,-8.96,1.537,'fir'],[2.06,-7.83,1.41,'oak'],[3.34,-8.89,1.38,'fir'],[5.47,-7.42,.97,'tree'],[7.19,-6.093,1.43,'fir'],[7.864,-4.145,.92,'cherry'],[8.251,-2.211,1.15,'fir'],[-8.69,-2.639,1.29,'fir'],[-8.255,3.337,.87,'fir'],[7.19,3.563,.7,'fir']])tree(x,z,s,id)
- for(let [x,z] of [[-4.385,5.19],[4.979,5.106],[-7.377,-1.771],[5.478,2.711],[2.522,-2.797],[-1.472,-4.184],[-.687,5.215]])lamp(x,z)
+ tree(-8.754,1.69,.769,'oak');tree(8.16,3.31,.686,'cherry')
+ for(let [x,z,s,id] of [[-7.43,-7.14,1.27,'fir'],[-5.31,-7.95,1.2,'cherry'],[-3.94,-8.48,1.37,'fir'],[-1.92,-8.54,1.131,'tree'],[.34,-8.96,1.537,'fir'],[2.06,-7.83,1.41,'oak'],[3.34,-8.89,1.38,'fir'],[5.47,-7.42,.97,'tree'],[7.19,-6.093,1.43,'fir'],[7.864,-4.145,.92,'cherry'],[8.819,-3.572,.82,'fir'],[-8.69,-2.639,1.29,'fir'],[-8.255,3.337,.87,'fir']])tree(x,z,s,id)
+ for(let [x,z] of [[-4.385,5.19],[4.826,4.87],[-7.377,-1.771],[5.478,2.711],[2.522,-2.797],[-1.472,-4.184],[-.687,5.215]])lamp(x,z)
  fence(-3.241,5.29,2);fence(2.139,5.29,2)
  fence(-4.324,.297,3,-PI/2);fence(4.951,.28,3,-PI/2)
  fence(-3.187,-.669,2);fence(2.037,-.669,2)
@@ -142,44 +136,57 @@ function world(){
  fence(-5.05,-.065,1);fence(-5.05,5.314,1)
  fence(2.98,-2.692,2);fence(-1.294,-4.204,1)
  for(let [x,z] of [[-7.207,.511],[-7.195,1.174],[-6.346,.511]])put('hay',x,z,.82,.13)
- put('sunflower',-3.397,5.663,.877);put('sunflower',3.784,5.544,.886)
+ put('sunflower',-3.99,5.663,.791);put('sunflower',3.784,5.544,.886)
  put('sunflower',4.904,-2.848,1.091)
- put('crate',2.33,5.632,.764,-.331);put('crate',-2.189,5.55,.698,.214)
+ put('bench',-2.281,5.887,1)
  if(game.build[0])put('crate',-1.554,-2.843,.826,.24)
  if(game.build[1])tree(-8.356,-1.756,.702,'apple')
  if(game.build[2])put('hay',-6.654,.794,.84,0,.579)
  if(game.build[3])put('crate',3.112,-3.681,.828,.284)
- for(let [x,z] of [[-8.28,1.18],[-7.98,2.64],[-7.22,4.53],[-5.5,5.3],[-5.116,5.532],[4.82,5.702],[5.7,4.051],[5.424,3.172],[6.08,-2.73],[3.789,-2.8],[-7.77,-3.227],[-7.845,-2.628],[-2.424,-3.117],[-2.767,-3.47],[-4.071,-2.019],[1.88,-4.93],[2.645,-5.241],[1.437,-4.172]])bush(x,z,between(.87,1.51))
+ for(let [x,z] of [[-8.28,1.18],[-7.98,2.64],[-7.22,4.53],[-5.5,5.3],[-5.116,5.532],[5.36,3.821],[5.424,3.172],[6.08,-2.73],[3.789,-2.8],[-7.77,-3.227],[-7.845,-2.628],[-2.424,-3.117],[-2.767,-3.47],[-4.071,-2.019],[1.88,-4.93],[2.645,-5.241],[1.437,-4.172]])bush(x,z,between(.87,1.51))
  put('winch',1.183,6.024,.903,0,0,1.783)
  put('dock',6.915,1.221,.947,.05)
- for(let i=0;i<83;i++){
-   let a=i*2*PI/83,[x,z]=rim(a,between(-.18,.036))
-   let w=between(.875,1.137)
-   put('basalt'+(i%3),x,z,w,a,-rand()*.117,w,1.02)
-   if(i%4===0)bush(x,z,between(.447,1.017))
+ // A single cliff face fills the north. The flanks meet the shelf on
+ // both sides, then turn away into a crescent on the valley floor.
+ for(let i=-18;i<=18;i++){
+   const x=i*2.46,z=-10.54+.252*cos(i*1.351)
+   put('crag'+(i+20)%4,x,z,1.13,.134*sin(i*2),floor-.18,1.213,1.169)
+   put('crag'+(i+22)%4,x+1.345,z-1.13,1.264,.187*cos(i),3.18,1.18,1.218+.142*sin(i))
+   if(i%2===0)put('fir',x-.218,z+.42,1.02,.8,4.89)
+ }
+ for(let i=0;i<65;i++){
+   const a=clamp((i-10)*PI/44-PI/2,-PI/2,PI/2)
+   let [x,z]=edge(a,between(-.18,.036))
+   z-=max(0,abs(i-32)-22)*.789
+   let w=between(.929,1.169)
+   put('basalt'+(i%3),x,z,w,a,-rand()*.093,w,1.418)
+   if(z<5.5&&i%4===0)bush(x,z,between(.447,1.017))
    if(i%3===1)put('daisy',x,z,.977,a)
    for(let j=0;j<2;j++){
-     let [px,pz]=rim(a+j*.034,between(1.1,1.762))
-     if(hypot(px-1.183,pz-8.338)<1.16)continue
+     const px=x+sin(a)*(1.277+j*.272),pz=z+cos(a)*(1.277+j*.315)
+     if(roadNear(px,pz,1.23)||horde.some(o=>hypot(px-o.x,pz-o.z)<1.513))continue
      peb(choice(['878e81','a5a48a']),px,floor,pz,between(.267,.691),between(.325,1.092),.52,rand()*6)
    }
  }
- for(let i=0;i<120;i++){
-   const [x,z]=rim(i*2.4,between(6.4,14.1))
-   put(choice(['fir','oak','fir','tree']),x,z,between(.57,1.432),rand()*6,floor)
+ for(let i=0;i<986;i++){
+   const x=between(-34,34),z=between(-7.4,33)
+   if(!valleyPoint(x,z)&&abs(x)<27&&z<27||campNear(x,z,4.328)>=0||roadNear(x,z,1.115))continue
+   const tall=abs(x)>25.79||z>26||i%7===0
+   if(tall){
+     if(horde.some(o=>hypot(x-o.x,z-o.z)<1.66))continue
+     put(choice(['fir','oak','fir','snag','tree']),x,z,between(.667,1.399),rand()*6,floor-.073)
+   }else peb(choice(['878e81','878e81','a5a48a']),x,floor,z,between(.114,.374),between(.042,.174),.238,i)
  }
- for(let i=0;i<392;i++){
-   let [x,z]=rim(i*2.399,between(2.49,9.5))
-   if(i%12===0)put('snag',x,z,between(.71,1.37),rand()*6,floor)
-   else peb('878e81',x,floor,z,between(.087,.364),between(.052,.201),.24,i)
- }
- // Concentric lanes leave a clear gap to the rock face even mid-stride.
- for(let lane=0;lane<3;lane++)for(let j=0;j<58;j++){
-   const a=2*PI*(j+lane*.46+between(-.051,.051))/58
-   const dist=2.47+lane*1.52+between(-.152,.152),[x,z]=rim(a,dist)
-   const offset=abs(x-1.183)<1.72&&z>7?.796:0
-   horde.push({x,z:z+offset,a,phase:rand()*6,s:between(.768,1.022),style:(lane+j)%3,dir:rand()<.26?-1:1})
-
+ for(const [i,c] of camps.entries()){
+   const {x,z,coat}=c
+   put('tent'+coat,x,z-1.66,1,.046*(i-2),floor)
+   put('waterButt',x+2.285,z-.551,.943,.322,floor)
+   put('logs',x-2.252,z-.823,1.027,-.17,floor)
+   put('crate',x+2.369,z-1.831,.737,.155,floor)
+   put('cookfire',x-.77,z+.39,.924,.07,floor)
+   lamps.push([x-.77,floor+.446,z+.39])
+   put('lamp',x-1.915,z-1.921,.846,0,floor)
+   lamps.push([x-1.915,floor+1.491,z-1.921])
  }
  for(let i=0;i<94;i++){
    let a=i*2.399,x=6.91+1.836*sin(a),z=.52+2.616*cos(a)
@@ -209,10 +216,6 @@ function world(){
    }
    if(rand()<.04)put('daisy',x,z,between(.679,1.224))
  }
- for(let i=0;i<146;i++){
-   const [x,z]=rim(i*2.4,between(14.4,27.6))
-   put(choice(['fir','oak','fir','tree']),x,z,between(.73,1.767),rand()*6,floor-.112,1.18,1.19,false)
- }
  for(let i=0;i<81;i++)sparks.push([between(-9,9),between(.21,3.55),between(-8,6),rand()*9])
  updatePlots()
 }
@@ -240,10 +243,12 @@ export function quality(q){
  if(ready){gpu?.quality(q);resize()}
 }
 export function hardware(){return Boolean(gpu)}
+let highDensity=1,preview=false,slowFrame=false
 function resize(){
  W=innerWidth;H=innerHeight
  let budget=(gpu?[2350000,5400000,8600000]:[1350000,2850000,4260000])[qualityLevel]
  D=min((gpu?[max(1,devicePixelRatio*.76),max(1.5,devicePixelRatio),max(2,devicePixelRatio*1.25)]:[1,max(1.35,devicePixelRatio),max(1.6,devicePixelRatio)])[qualityLevel],sqrt(budget/W/H))
+ highDensity=D;preview=false
  canvas.width=round(W*D);canvas.height=round(H*D)
  F=min(max(devicePixelRatio,1.25),3)
  if(fx.width!=round(W*F)||fx.height!=round(H*F)){fx.width=round(W*F);fx.height=round(H*F);pen.setTransform(F,0,0,F,0,0)}
@@ -274,7 +279,8 @@ function unproject(x,y){
 function vector(obj,mode){
  let [name,x,y,z,r,s,h,t,q]=obj
  if(mode==0&&!indoor){
-   let [u,v]=project(x,y,z),m=s*scale*(s>=.7?4:2)
+   if(name.startsWith('crag')&&cy<-.06)return
+   let [u,v]=project(x,y,z),m=s*scale*(name.startsWith('crag')?11:s>=.7?4:2)
    if(u< -m||u>W+m||v< -m||v>H+m*1.62)return
 
  }
@@ -304,18 +310,28 @@ function fixed(){
    shadowDirty=false
  }
  eng.begin(0)
- if(!indoor)vector(['valley',0,0,0,0,4,1,4,0],2)
+ // Fill the software depth buffer front-to-back. Pixels hidden by
+ // buildings and the shelf do not need a second shadow calculation.
+ a.forEach(o=>vector(o,0))
  if(!indoor)objects.forEach(([name,x,z])=>{
    let p=project(x,0,z)
    if(p[0]>=-10.3*scale&&p[0]<=W+10.3*scale&&p[1]>=-14*scale&&p[1]<=H+9*scale)
     vector([name,0,0,0,0,1,1,1,0],2)
  })
- a.forEach(o=>vector(o,0))
+ if(!indoor){
+   const r=(H*.5/scale+(.4-floor)*cp)/sp,w=W*.5/scale
+   if(abs(cam.x)+abs(cy)*w+abs(sy)*r>27.85||abs(cam.z)+abs(sy)*w+abs(cy)*r>27.85)
+     vector(['valley',0,0,0,0,4,1,4,0],2)
+ }
  changed=false
 }
 function clearPath(x,z){
  if(indoor)return abs(x)<5.21&&z>-2.21&&z<3.57&&!(x<-2.44&&z<-.364)&&!(x<-4.145&&z<1.349)&&!(abs(x+2.674)<1.568&&abs(z-1.131)<.997)&&!(x<-.552&&z>2.024)&&!(abs(x-3.198)<1.497&&z>-1.619&&z<2.839)&&!(x>4.338&&z<1.061)
- return radius(x,z)<.915&&pond(x,z)>.628&&!(z>-.982&&z<5.689&&x> -8.04&&x<5.356&&(x<-.663||x>1.141))&&!(x< -2.618&&z< -1.991)&&!(abs(x+.315)<2.238&&z< -3.671)&&!(hypot(x-4.16,z+5.291)<2.414)&&!trees.some(([a,b,s])=>hypot(x-a,z-b)<s*.627)
+ if(z<=-8.64||radius(x,z)>.976)return false
+ if(z>=5.48&&z<5.8&&x>4.148&&x<=5.76)return true
+ if(z>=5.72&&z<=6.158&&x> -1.095&&x<4.75)return !(abs(x-1.183)<.32&&z>5.872)
+ if(x>=5.716&&x<=7.167&&z>=3.32&&z<5.262)return true
+ return pond(x,z)>.43&&!(z>-.982&&z<5.689&&x> -8.04&&x<5.356&&(x<-.663||x>1.141))&&!(x< -2.618&&z< -1.991)&&!(abs(x+.315)<2.238&&z< -3.671)&&!(hypot(x-4.16,z+5.291)<2.414)&&!trees.some(([a,b,s])=>hypot(x-a,z-b)<s*.627)
 }
 export function walkTo(x,z){
  activity='';actionTime=0
@@ -323,7 +339,10 @@ export function walkTo(x,z){
  // furniture from the closest free square instead of cutting corners.
  if(!hero)return
  const id=(x,z)=>x*128+z
- const nodes=[[round(hero.x*4),round(hero.z*4),-1]],seen=new Set([id(...nodes[0])])
+ const exit=indoor?[]:abs(hero.x-6.91)<.82&&hero.z<3.38&&hero.z>1?
+   [[6.895,max(2.726,hero.z)],[6.75,3.75]]:hero.x<-1.06&&hero.x> -3.45&&hero.z>=5.8?[[-.957,6.152],[-.875,5.875]]:[]
+ const [startX,startZ]=exit.at(-1)??[hero.x,hero.z]
+ const nodes=[[round(startX*4),round(startZ*4),-1]],seen=new Set([id(...nodes[0])])
  let best=0,error=Infinity
  for(let i=0;i<nodes.length;i++){
    const [a,b]=nodes[i],d=(a/4-x)**2+(b/4-z)**2
@@ -336,6 +355,7 @@ export function walkTo(x,z){
  }
  route=[]
  for(let i=best;i>0;i=nodes[i][2])route.push([nodes[i][0]/4,nodes[i][1]/4])
+ route.push(...exit.reverse())
 }
 export function enter(value){
  if(indoor===value&&hero)return
@@ -343,26 +363,189 @@ export function enter(value){
  hero=indoor?{x:.25,z:.5,a:.36}:{x:.31,z:2.1,a:.42}
  Object.assign(target,base());Object.assign(cam,target)
  route=[];actionTime=0;activity=''
- lifted=-10;world();shadowDirty=changed=true
+ trip=view=null;world();shadowDirty=changed=true
  weather(lightLevel,sky,sunset)
 }
 export function interact(key){
  const places=indoor?{sleep:[-3.7,-.2],nap:[-1.437,2.1],radio:[-1.368,1.267],coffee:[3.06,-1.851],novel:[-1.1,1.823],tidy:[5,-1.6],flame:[-4.021,.063],eat:[3.06,-1.851],pet:[-.17,2.13],treat:[-.17,2.13]}:{wood:[-7,-1.6],watch:[.34,5.833],pet:[.08,3.092],treat:[.08,3.092],fish:[6.634,3.728],animals:[-5.49,-1.092],fruit:[-6.85,-1.222]}
- if(key==='retrieve'){lifted=performance.now()*.001;walkTo(.281,5.85)}
  if(places[key])walkTo(...places[key])
  activity=key
  actionTime=performance.now()+({sleep:4900,nap:4400,coffee:10500,eat:10500,pet:4600,treat:4600}[key]||0)
- if(['coffee','eat','sleep','nap'].includes(key)){
-   hero.x=key==='sleep'?-3.5:key==='nap'?-.25:1.446
-   hero.z=key==='sleep'?0:key==='nap'?1.75:-.4
-   hero.a=0;route=[]
+ if(actionTime>performance.now())actionTime+=route.length*92
+}
+const smooth=f=>{f=clamp(f,0,1);return f*f*(3-2*f)}
+function focus(x,z,zoom,yaw,pitch){
+ const a=yaw+round((target.yaw-yaw)/(2*PI))*2*PI
+ Object.assign(target,{x,z,zoom,yaw:a,pitch})
+ changed=true
+}
+function valleyFocus(x,z){
+ const lift=(.4-floor-.74)/Math.tan(target.pitch)
+ target.x=x+lift*sin(target.yaw);target.z=z+lift*cos(target.yaw)
+}
+export function observe(i){
+ view=i
+ if(i==='drop'){
+   focus(1,10,1.53,.124,.739)
+ }else{
+   const c=camps[i]
+   focus(c.x,c.z,2.179,.17,.659)
+   valleyFocus(c.x,c.z)
  }
 }
+export function depart(){
+ if(trip?.kind==='fish')route=[[6,4.25],[6.75,3.75],[6.895,2.726]]
+ if(trip?.kind==='bench')route=[[-.875,5.875],[-.957,6.152]]
+ trip=view=null;go()
+}
+export function journey(kind,ready){
+ const dest={inside:[-4.941,-1.491],outside:[.051,3.45],bench:[-1,6],fish:[6.75,3.75],drop:[.398,5.797]}[kind]
+ walkTo(...dest)
+ if(kind==='fish')route.unshift([6.905,1.23],[6.894,2.778])
+ if(kind==='bench')route.unshift([-2.281,6.058],[-1.726,6.168])
+ trip={kind,ready,age:0,settled:false}
+ if(kind==='inside')focus(-3.289,-2.087,1.423,.167,.543)
+ else if(kind==='outside')focus(-.11,.669,1.157,.158,.646)
+ else go(kind==='fish'?3:0,3.478,1.315)
+}
+export function arrival(inside,ready){
+ Object.assign(hero,inside?{x:.1,z:3.72,a:PI}:{x:-4.945,z:-2.49,a:.115})
+ route=inside?[[.1,.65]]:[[-4.86,-1.275]]
+ trip={kind:inside?'entered':'exited',age:0,settled:false,ready}
+}
+export function fishingPhase(phase){
+ if(trip?.kind==='fish'){trip.fish=phase;trip.fishAge=0}
+}
+function direct(dt){
+ if(view==='drop'){
+   const d=game.drop
+   if(d?.phase==='lowering'){
+     const k=smooth(d.age/loweringSeconds)
+     target.z=7.05+k*7.78
+   }else if(d?.phase==='approach'){
+     // Keep the first group in view as they approach, then track the carrier.
+     const p=runnerPosition(d,leading(d)),k=smooth(d.age/1.321)
+     valleyFocus(winch[0]+k*(p.x-winch[0])*.711,winch[1]+k*(p.z-winch[1])*.711)
+   }else if(d?.phase==='return'||!d){
+     const c=d?runnerPosition(d,d.winner):camps[game.life.lastCamp]
+     if(c)valleyFocus(c.x,c.z)
+   }else valleyFocus(...winch)
+ }
+ if(!trip)return
+ const m=trip,k=m.kind
+ if(m.fish)m.fishAge+=dt
+ if(m.settled)return
+ if(route.length){
+   if(k==='fish'&&hero.x>3&&!m.close){
+     m.close=true
+     focus(6.16,2.434,1.763,.862,.674)
+   }
+   return
+ }
+ if(!m.age){
+   m.x=hero.x;m.z=hero.z
+   if(k==='fish')focus(6.965,.284,2.893,1.914,.493)
+   if(k==='bench')focus(-2.251,5.31,2.644,.292,.521)
+   if(k==='inside')focus(-4.99,-2.624,2.368,.178,.473)
+   if(k==='drop')focus(.706,6.27,1.925,.438,.529)
+ }
+ m.age+=dt
+ const aim={inside:PI+.115,bench:0,fish:PI-.211,drop:1.381,outside:0}[k]
+ if(aim!==undefined)hero.a+=atan(sin(aim-hero.a),cos(aim-hero.a))*(1-Math.exp(-dt*6.6))
+ const wait={inside:1.447,outside:.53,entered:.01,exited:.53,fish:.819,bench:.773,drop:.957}[k]
+ if(k==='inside'){
+   const p=smooth((m.age-.457)/.928)
+   hero.x=m.x+(-4.96-m.x)*p;hero.z=m.z+(-2.497-m.z)*p
+   walkPhase+=dt*7.2
+ }
+ if(m.age>=wait){
+   m.settled=true
+   if(!['bench','fish'].includes(k))trip=null
+   queueMicrotask(m.ready)
+ }
+}
+function fishing(t,pose){
+ // A fish breaks the surface at irregular intervals. The tangent of
+ // the parabola rotates its nose from take-off through the splash.
+ for(let i=0;i<3;i++){
+   const phase=(t+[8.6,3.7,.9][i])%[11.2,17.9,14.3][i]
+   const p=clamp(phase/1.064,0,1),dir=i===1?-1:1
+   const a=i===0?-.581:i===1?.764:-.19,z=[-.522,.398,-.87][i]
+   const u=(p-.5)*1.769*dir
+   const x=6.817+u*cos(a),w=z-u*sin(a)
+   if(phase<1.064){
+     const y=-.342+4.62*p*(1-p)
+     pose('trout'+i,x,w,a+(dir<0?PI:0),.782,y,atan(4.62-9.24*p,1.769))
+   }else{
+     const s=t*.814+2.347*i
+     pose('trout'+i,6.91+1.061*cos(s),z+.552*sin(s),atan(-cos(s),-2*sin(s)),.698,-.226+.016*sin(2*s),0,.574)
+   }
+   for(const start of [.048,1.015]){
+     const f=(phase-start)/.671
+     if(f<0||f>1)continue
+     const d=(start<.5?-.81:.81)*dir,px=6.817+d*cos(a),pz=z-d*sin(a)
+     pose('ripple',px,pz,t,.092+f*.557,-.118,0,1)
+     for(let j=0;j<6;j++)pose('oeffae0',px+.48*f*cos(j*5),pz+.43*f*sin(j*5),0,.043,-.17+1.576*f*(1-f),0,.073)
+   }
+ }
+ if(trip?.kind!=='fish'||!trip.settled)return
+ const {fish,fishAge:age}=trip,angle=PI-.211
+ const cast=fish==='cast'?smooth(age/.852):1
+ const haul=fish==='catch'||fish==='miss'?smooth(age/.791):0
+ const a=angle-PI/2,r=.458+.027*sin(t*3)+1.115*(1-cast)+.869*haul+(fish==='bite'?.103*sin(22*t):0)
+ const x=hero.x+.298*cos(angle)+.191*sin(angle),z=hero.z-.298*sin(angle)+.191*cos(angle)
+ pose('rod',x,z,a,1,.736,r)
+ const len=2.028*cos(r)+.396*sin(r),tx=x+len*sin(angle),tz=z+len*cos(angle),ty=.736+2.028*sin(r)-.396*cos(r)
+ const reach=2.452*cast*(1-haul)+.756*(1-cast+haul)
+ const bx=x+reach*sin(angle),bz=z+reach*cos(angle)
+ const by=-.117+.032*sin(t*3.7)+(fish==='bite'?.115*sin(t*22)-.046:0)+1.952*(1-cast+haul)+2.158*cast*(1-cast)
+ const dx=bx-tx,dy=by-ty,dz=bz-tz
+ liveActors.push(['line',tx,ty,tz,atan(-dz,dx),hypot(dx,dy,dz),1,1,atan(dy,hypot(dx,dz))])
+ pose('bobber',bx,bz,0,1,by)
+ if(fish==='catch')pose('trout0',bx,bz,angle,.833,by-.308,1.286+.28*sin(t*17))
+ if(by<.014)pose('ripple',bx,bz,t,.125+.277*((t*(fish==='bite'?3:1))%1),-.119,0,1)
+}
+function valley(t,pose,person){
+ const d=game.drop
+ const descent=d?.phase==='lowering'?smooth(d.age/loweringSeconds):1
+ const y=.566+(floor-.566)*descent
+ const attached=d&&['lowering','approach','pickup'].includes(d.phase)
+ const rope=attached?1.632-y-.864:d?.phase==='return'?(.768-floor)*(1-smooth(d.age/1.946)):.064
+ pose('rope',...winch,0,1,1.632,0,max(.064,rope))
+ if(attached)pose('supply',...winch,.018,.889,y)
+ for(const o of horde){
+   const [u,v]=project(o.x,floor+.843,o.z)
+   if(u< -scale||u>W+scale||v< -1.6*scale||v>H+1.6*scale)continue
+   const [px,pz,a,step]=wander(o,t)
+   pose('o4c5367',px,pz,0,.369*o.s,floor+.014,0,.012)
+   person(px,pz,floor,a,o.s,step,'walker'+o.style,'shoe')
+ }
+ for(const [i,c] of camps.entries()){
+   const {x,z,coat}=c,f=t*(.612+i*.039)+i*3.61
+   pose('fire',x-.77,z+.39,0,.764,floor+.242,.114*cos(f*9),.806+.151*sin(f*11))
+   const u=cos(f),a=-PI/2*Math.tanh(6*sin(f))
+   // A porter carries wood or water in front of the tent. A second
+   // person tends the fire while the scout is away from camp.
+   person(x+2.216*u,z+1.224,floor,a,.782,abs(sin(f))*.751*sin(14*u),'scout'+(coat+2)%4,'boot')
+   if(sin(f)>.012)pose(i%2?'box':'logs',x+2.216*u-.323,z+1.224,a,.441,floor+.335)
+   person(x+.217,z+.113,floor,-1.213+.11*sin(f),.798,.043*cos(f),'scout'+(coat+1)%4,'boot')
+   if(game.life.rescued?.[i])pose('supply',x+1.471,z-.322,0,.697,floor)
+   const r=d?.runners[i],p=r&&r.d>0?runnerPosition(d,i):{x:spawn(i)[0],z:spawn(i)[1],yaw:PI-.39*sin(f*.699)}
+   const lifting=d?.phase==='pickup'&&d.winner===i
+   const lift=lifting?.145*sin(PI*d.age/.86):0
+   const step=r&&r.d>0&&d.phase!=='pickup'?.849*sin(r.step):0
+   pose('o4c5367',p.x,p.z,0,.326,floor+.012,0,.014)
+   person(p.x,p.z,floor-lift,p.yaw,.892,step,'scout'+coat,'boot')
+   if(d?.phase==='return'&&d.winner===i)pose('supply',p.x+.473*sin(p.yaw),p.z+.473*cos(p.yaw),p.yaw,.727,floor+.312+.025*abs(step))
+ }
+}
+
 function animate(t){
  liveActors=[]
- const dt=min(.11,t-lastFrame);lastFrame=t
+ const dt=clamp(t-lastFrame,0,gpu?.234:.479);lastFrame=t
+ onFrame?.(dt)
  let pose=(name,x,z,a,s,y=0,roll=0,h=s)=>{
-  const [u,v]=project(x,y,z),pad=scale*2.47*s
+  const [u,v]=project(x,y,z),pad=scale*max(2.47*s,h)
   if(u< -pad||u>W+pad||v< -pad||v>H+pad)return
   liveActors.push([name,x,y,z,a,s,h,s,roll])
  }
@@ -381,14 +564,24 @@ function animate(t){
      remaining-=d
    }
    stride=sin(walkPhase)
- }else hero.a+=atan(sin(cam.yaw-hero.a),cos(cam.yaw-hero.a))*min(1,dt*2.08)
+ }else if(game.drop?.phase==='lowering'&&!indoor&&abs(hero.x-.5)<.28&&abs(hero.z-5.75)<.32)hero.a=1.38
+ else if(!trip)hero.a+=atan(sin(cam.yaw-hero.a),cos(cam.yaw-hero.a))*min(1,dt*2.08)
+ direct(dt)
  function person(x,z,y,a,s,step,name,boot){
    const w=boot==='boot'?.161:.136,up=(boot==='boot'?.464:.396)*s
    pose(name,x,z,a,s,y+.039*s*abs(step),-.037*step,s*(1+.006*sin(t*3.914+x)))
+   if(name==='torso')for(let k of [-1,1]){
+     const reach=(trip?.kind==='drop'&&!route.length||game.drop?.phase==='lowering'&&!indoor&&abs(hero.z-5.75)<.32)?.885+.267*cos(t*9):0
+     pose('sleeve',x+k*.363*cos(a)*s,z-k*.363*sin(a)*s,a-PI/2,s,y+.833*s,-k*step*.587+reach)
+   }
    for(let k of [-1,1])pose(boot,x+w*k*cos(a)*s,z-w*k*sin(a)*s,a-PI/2,s,y+up,k*step*.57)
  }
- const hs=indoor?.94:1.073
- const ritual=t*1000<actionTime?activity:''
+ const door=trip?.kind==='inside'?smooth(trip.age/.549):trip?.kind==='exited'?1-smooth(trip.age/.475):0
+ const hs=indoor?.94:1.073-.289*door
+ if(!indoor)pose('frontDoor',-5.554,-2.39,.115-1.47*door,1.096)
+ const dock=!indoor&&abs(hero.x-6.9)<.824&&hero.z<3&&hero.z>1?.186:0
+ const steps=!indoor&&abs(hero.x+4.98)<.736?.204*smooth((-hero.z-1.56)/.812):0
+ const ritual=!route.length&&t*1000<actionTime?activity:''
  if(ritual==='sleep'){
    pose('sleepy',-4.121,-3.109,0,.872,1.302+.015*sin(t*3))
    pose('duvet',-4.121,-1.973,0,1.082,1.081+.012*sin(t*3))
@@ -397,30 +590,23 @@ function animate(t){
    pose('duvet',-2.422,2.871,-1.571,.827,.902+.011*sin(t*3))
  }else if(ritual==='eat'||ritual==='coffee'){
    pose('seated',3.121,-.704,.088,.903,.396+.014*cos(t*4),.018*sin(t*3))
+ }else if(['bench','fish'].includes(trip?.kind)&&!route.length&&trip.age>.349){
+   const sitting=trip.kind==='bench'?.338:.005
+   pose('seated',hero.x,hero.z,hero.a,.928,sitting+.118*(1-smooth((trip.age-.349)/.4))+.015*cos(t*3),.016*sin(t*1.8))
  }else{
    const onRug=indoor&&((abs(hero.x+2.618)<2.326&&abs(hero.z-1.667)<1.98)||(abs(hero.x-3.367)<1.879&&abs(hero.z-.73)<2.02))
-   const y=onRug?.086:.013
+   const y=onRug?.086:.013+dock+steps
    pose('o7f5c42',hero.x,hero.z,0,.389,y+.009,0,.012)
-   person(hero.x,hero.z,y,hero.a,hs,stride,'farmer','boot')
+   person(hero.x,hero.z,y,hero.a,hs,door>.1?sin(walkPhase)*.517:stride,'torso','boot')
  }
- const mx=indoor?.442:.724,mz=indoor?2.815:3.817
+ const mx=indoor?.442:.796,mz=indoor?2.815:3.817
  pose('o7f5c42',mx,mz,0,.312,.033,0,.019)
  pose('miso',mx,mz,cam.yaw-.486+.392*sin(t*1.12),1.118,.024+.1*(['pet','treat'].includes(ritual)?abs(sin(t*5)):0))
  const now=Date.now()
  const hens=animalState(game,0,now),cows=animalState(game,1,now)
  if(!indoor){
-  const hoist=clamp((t-lifted)/2.65,0,1)
-  const receiving=!fresh(game.life,'parcel')
-  const cargoY=receiving?floor+(4.523*hoist*hoist*(3-2*hoist)):floor
-  pose('rope',1.183,8.338,0,1,1.632,0,.773-cargoY)
-  if(!receiving||lifted>=0&&t-lifted<3.018)pose('supply',1.183,8.338,.02,.889,cargoY)
-  for(const {x,z,a,s,phase,style,dir} of horde){
-   let f=t*.65+phase,w=.187*sin(f)+.283*sin(t*.48+a*4),px=x+cos(a)*w,pz=z-sin(a)*w
-   const [u,v]=project(px,floor+.843,pz)
-   if(u< -scale||u>W+scale||v< -1.6*scale||v>H+1.6*scale)continue
-   pose('o4c5367',px,pz,0,.369*s,floor+.014,0,.012)
-   person(px,pz,floor,a+(dir<0?PI:0)+.953*cos(f),s,.597*sin(f*3.72),'walker'+style,'shoe')
-  }
+  valley(t,pose,person)
+  fishing(t,pose)
   pose('blades',4.091,-3.797,-.046,1.098,3.419,.64-t*.226)
  const peck=hens.status==='eating',chew=cows.status==='eating'
  pose(chew?'cowEat':'cow',-5.954,1.976,chew?.644+.041*sin(t*5):.735+.195*sin(t*.815),.897,0,chew?.017*sin(6*t):0)
@@ -475,8 +661,7 @@ function updatePins(t,hens,cows){
     pin(i,...a,label,s.status==='ready'?'animal-'+i:'animals',(i?'Bò Sữa':'Gà Mơ')+' · '+(s.status==='ready'?'Thu ngay':s.status==='hungry'?'Cần cho ăn':'Đang sản xuất'),busy?'progress':s.status)
  })
  if(!indoor){
-    const waiting=!fresh(game.life,'watch')&&fresh(game.life,'parcel')
-    pin('lift',1.183,floor+1.171,8.338,waiting?'📦 Kéo lên':'','retrieve','Kéo thùng tiếp tế','ready')
+    pin('lift',1.183,1.563,8.338,game.drop?'📦 Theo dõi':'📦 Thả đồ','drop',game.drop?'Theo dõi tiếp tế':'Thả đồ tiếp tế','ready')
  }
  for(let i=0;i<4;i++){
    if(indoor!==(i>0))continue
@@ -551,6 +736,16 @@ function effects(t){
    }
    return
  }
+ if(view==='drop'&&game.drop&&['approach','pickup','return'].includes(game.drop.phase)){
+   const d=game.drop,idx=d.winner<0?leading(d):d.winner,p=runnerPosition(d,idx)
+   const [x,y]=project(p.x,floor+2.211,p.z)
+   const text=camps[idx].name
+   pen.save()
+   pen.font='900 14px Nun,system-ui';pen.textAlign='center'
+   const w=pen.measureText(text).width+24
+   pen.fillStyle='#462a24e8';pen.beginPath();pen.roundRect(x-w/2,y-23,w,26,13);pen.fill()
+   pen.fillStyle='#fff6d3';pen.fillText(text,x,y-5);pen.restore()
+ }
  if(sky===2){
    pen.strokeStyle='#d5eeffc9';pen.lineWidth=1.38;pen.beginPath()
    for(let i=0;i<round(W*H/3200);i++){
@@ -583,15 +778,27 @@ function render(ms){
  const delta=Math.max(1,ms-frameT)
  frameT=ms
  {
-   const ease=1-Math.exp(-Math.min(delta,64)/(gpu?(drag?31:68):32))
+   const ease=1-Math.exp(-Math.min(delta,gpu?104:360)/(drag?36:trip||view!=null?263:102))
    for(const key of ['yaw','zoom','x','z','pitch']){
      if(target[key]===cam[key])continue
      let diff=target[key]-cam[key]
-     cam[key]=abs(diff)<.00012?target[key]:cam[key]+ease*diff
+     cam[key]=abs(diff)<(gpu?.00012:.0016)?target[key]:cam[key]+ease*diff
      changed=true
    }
  }
- if(changed)fixed()
+ if(!gpu&&slowFrame){
+   const moving=changed&&!shadowDirty
+   if(moving!==preview){
+     preview=moving
+     D=moving?min(highDensity,sqrt(471000/W/H)):highDensity
+     canvas.width=round(W*D);canvas.height=round(H*D);changed=true
+   }
+ }
+ if(changed){
+   const start=performance.now()
+   fixed()
+   if(!gpu&&performance.now()-start>107)slowFrame=true
+ }
  animate(ms*.001);effects(ms*.001)
 }
 export function sync(rebuild=false){
@@ -608,7 +815,7 @@ function adjust(){
  if(indoor)target.yaw=clamp(target.yaw,-.135,1.234)
  changed=true
 }
-export function magnify(val){target.zoom=clamp(target.zoom*val,.691,indoor?2.962:3.481);adjust()}
+export function magnify(val){target.zoom=clamp(target.zoom*val,.478,indoor?2.962:3.481);adjust()}
 export function swivel(step){target.yaw+=step;adjust()}
 const points=new Map()
 function pinch(){
@@ -617,8 +824,8 @@ function pinch(){
 }
 const atan=Math.atan2
 function pan(dx,dy){
- target.x=clamp(target.x-(dx*cy+dy*sy/sp)/scale,indoor?-5:-11,indoor?5:11)
- target.z=clamp(target.z-(-dx*sy+dy*cy/sp)/scale,indoor?-4:-11,indoor?4:13)
+ target.x=clamp(target.x-(dx*cy+dy*sy/sp)/scale,indoor?-5:-27,indoor?5:27)
+ target.z=clamp(target.z-(-dx*sy+dy*cy/sp)/scale,indoor?-4:-8,indoor?4:34)
 }
 function controls(){
  canvas.oncontextmenu=e=>e.preventDefault()
@@ -655,6 +862,7 @@ function controls(){
  window.addEventListener('resize',()=>resize())
 }
 function hit(u,v){
+ if(trip||view!=null)return
  const [x,y,z]=unproject(u,v),near=(a,b,r)=>hypot(a-x,b-z)<r
  if(!Number.isFinite(x))return
  if(y< -12)return
@@ -673,8 +881,12 @@ function hit(u,v){
    if(abs(x)<5.9&&abs(z)<4.34)walkTo(x,z)
    return
  }
- if(near(1.183,8.338,.829)||near(1.183,6.024,.602))return tap(!fresh(game.life,'watch')&&fresh(game.life,'parcel')?'retrieve':'watch',-1,u,v)
- if(y<-.68||radius(x,z)>1.12)return tap('watch',-1,u,v)
+ if(near(1.183,8.338,1)||near(1.183,6.024,.759))return tap('drop',-1,u,v)
+ if(near(-2.281,5.887,1.18))return tap('bench',-1,u,v)
+ if(y<-.68||radius(x,z)>1.12){
+   const j=campNear(x,z)
+   return tap(j<0?'watch':'camp-'+j,-1,u,v)
+ }
  let pos=fields.findIndex(([a,b],i)=>i<game.plots.length&&abs(x-a)<.935*plotScale&&abs(z-b)<.935*plotScale)
  const apple=trees.some(t=>t[3]==='apple'&&near(t[0],t[1],t[2]*1.497))
  let action=pos>=0?'plot':near(-5.182,-4.517,2.613)?'home':near(-.31,-6.438,2.337)?'bag':
@@ -696,7 +908,8 @@ function portrait(){
    document.documentElement.style.setProperty('--'+id,'url('+small.toDataURL()+')')
  }
 }
-export async function init(state,onTap){
+export async function init(state,onTap,tick){
+ onFrame=tick
  game=state;tap=onTap
  const asset=url=>fetch(url,{cache:'no-cache'})
  const [wasm,spec,bin]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer())])

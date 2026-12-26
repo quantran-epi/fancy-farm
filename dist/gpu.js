@@ -24,7 +24,7 @@ void main(){
   vec3 p=origin+transformAxis(position*.001*size);
   norm=transformAxis(normal);
   color=paint;
-  vec3 sun=vec3((p.x-2.8+.56*p.y)/19.75,(-p.z+.29*p.y)/17.,.20-p.y*.14);
+  vec3 sun=vec3((p.x-2.8+.56*p.y)/19.75,(-p.z+.29*p.y)/17.,.092-p.y*.121);
   lightPos=sun*.5+.5;
   if(pass==1){gl_Position=vec4(sun,1.);return;}
   vec2 rel=p.xz-lens.xy;
@@ -140,8 +140,9 @@ export function gpuRenderer(canvas,geo,memory){
       let x=o[1],y=o[2],z=o[3],a=o[4],s=o[5],q=o[8]
       if(shadow&&(!o[9]||Math.abs(x)>20||Math.abs(z)>20))continue
       if(cam){
+        if(batch.name.startsWith('crag')&&cam.cy<-.06)continue
         let dx=x-cam.x,dz=z-cam.z
-        let m=s*(batch.name==='cottage'?3.39:batch.name==='bridge'?2.8:batch.name==='barn'?2.57:1.96)
+        let m=s*(batch.name.startsWith('crag')?5.1:batch.name==='cottage'?3.39:batch.name==='bridge'?2.8:batch.name==='barn'?2.57:1.96)
         if(Math.abs(cam.cy*dx-cam.sy*dz)>cam.hw+m||Math.abs((dx*cam.sy+dz*cam.cy)*cam.sp+(.4-y)*cam.cp)>cam.hh+m*2.95)continue
       }
       d[i++]=x;d[i++]=y;d[i++]=z;d[i++]=s;d[i++]=o[6];d[i++]=o[7];d[i++]=Math.sin(a);d[i++]=Math.cos(a);d[i++]=Math.sin(q);d[i++]=Math.cos(q)
@@ -183,7 +184,6 @@ export function gpuRenderer(canvas,geo,memory){
   ground.unshift(...assign([['valley',0,0,0,0,4,1,4,0]],2))
   ground.forEach(g=>upload(g))
   const water=drawGroup('oeffae0',185)
-  const moving=assign(['duvet','supply','rope','sleepy','seated','o7f5c42','o4c5367','miso','boot','shoe','walker0','walker1','walker2','o878e81','farmer','hen','cow','blades','henEat','cowEat','cornmeal','fodder','eggs','milk','gear','fire','buns'].map(s=>[s]),3)
   function setScene(all,feet){
     staticList=assign(all,0)
     shadows=assign(all.concat(feet),1)
@@ -218,10 +218,7 @@ export function gpuRenderer(canvas,geo,memory){
     gl.uniform1i(pass,0)
     for(const b of staticList)draw(b)
     gl.uniform1i(pass,3)
-    for(const b of moving){
-      const id=b.name
-      b.items=actors.filter(o=>o[0]===id);if(b.items.length){upload(b);draw(b)}
-    }
+    for(const b of assign(actors,3)){upload(b);draw(b)}
     gl.uniform1i(pass,4)
     water.items=waves.map(([x,z,a])=>['oeffae0',x,-.124,z+.09*Math.cos(t+a),0,.113+.066*Math.sin(t*1.9+a),.011,.021,0])
     upload(water);draw(water);gl.bindVertexArray(null)

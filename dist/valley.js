@@ -1,0 +1,179 @@
+// World coordinates are in metres. The refuge is a ledge in a north wall,
+// never an island. Use the same boundary for terrain, agents and picking.
+import {log} from './life.js'
+const {abs,max,hypot,atan2,sin,cos,PI}=Math
+export const floor=-5.86
+export const winch=[1.183,8.338]
+export const radius=(x,z)=>((abs(x+.192)/9.71)**3.15+(max(0,z+1.835)/8.27)**3.15)**(1/3.15)
+export function edge(a,d=0){
+ const x=sin(a),z=cos(a),r=1/radius(x-.192,z-1.835)+d
+ return [x*r-.192,z*r-1.835]
+}
+export const camps=[
+ {x:-14.8,z:2.5,name:'Bếp Lửa',coat:0,work:'Nấu súp và gom củi',likes:[0,2,4,9,13,19],thanks:'Nồi súp tối nay đủ chia cho cả đội rồi.'},
+ {x:15.4,z:.1,name:'Thông Xanh',coat:1,work:'Lấy nước và trông bếp',likes:[7,8,11,17,20],thanks:'Tụi mình nhận được rồi. Đèn xanh ngoài lều là lời cảm ơn nhé.'},
+ {x:-9.8,z:16.8,name:'Dốc Đỏ',coat:2,work:'Khuân hàng và canh gác',likes:[1,6,10,16,18],thanks:'Chuyến đi vừa rồi dài quá. Có bữa ăn này thì ấm bụng rồi.'},
+ {x:11.9,z:17.2,name:'Sương Mai',coat:3,work:'Chuyển củi và đun nước',likes:[3,5,12,14,15],thanks:'Bọn mình sẽ chia phần cho cả hai bạn đang trực đêm.'},
+ {x:.4,z:23.7,name:'Đồi Xa',coat:1,work:'Tuần tra và nhóm lửa',likes:[1,5,10,12,17],thanks:'Từ tận đây vẫn trông thấy mái nhà của Minh. Cảm ơn nhé!'}
+]
+export const spawn=i=>[camps[i].x,camps[i].z+2.12]
+export const gap=(x,z)=>hypot(x-winch[0],z-winch[1])
+export const campNear=(x,z,pad=4)=>camps.findIndex(c=>hypot(c.x-x,c.z-z)<pad)
+export const valleyPoint=(x,z)=>z> -7.65&&radius(x,z)>1.219&&abs(x)<27&&z<27
+function scatter(){
+ let state=90210
+ const r=()=>((state=Math.imul(1664525,state)+1013904223>>>0)/4294967296)
+ const out=[]
+ const paths=camps.flatMap((_,i)=>{
+   const p=[spawn(i),...[[[-12.4,9.5],[-4,10]],[[12.9,9.7],[6,10.3]],[[-5.4,17.5],[-5,13]],[[7.6,18.5],[7,13.2]],[[4,25],[2.8,19],[-.6,14]]][i],winch]
+   return p.slice(1).map(([x,z],j)=>[...p[j],x-p[j][0],z-p[j][1]])
+ })
+ for(let j=0;j<14000&&out.length<174;j++){
+   let x=r()*51-25.5,z=r()*32.2-7.216
+   if(!valleyPoint(x,z)||campNear(x,z,4.32)>=0||gap(x,z)<2.68)continue
+   // Leave switchbacks between the foot of the cliff and each camp.
+   if(paths.some(([a,b,u,v])=>{
+     const k=max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v)))
+     return (x-a-k*u)**2+(z-b-k*v)**2<1.75**2
+   }))continue
+   const dist=radius(x,z)
+   if(out.length<29&&j<900&&dist>2.11)continue
+   if(out.some(o=>hypot(x-o.x,z-o.z)<1.774))continue
+   out.push({x,z,a:r()*PI*2,phase:r()*6,s:.731+r()*.249,style:out.length%3})
+ }
+ return out
+}
+export const horde=scatter()
+export function wander(o,t){
+ const f=t*.578+o.phase
+ const w=.372*sin(f),a=o.a+.193*sin(.44*t+o.phase)
+ return [o.x+sin(a)*w,o.z+cos(a)*w,a+PI*(.5-.5*Math.tanh(4*cos(f))),.56*cos(f)*sin(f*4.86)]
+}
+// One route per camp. Occupied cells include tents, supplies and the
+// cliff. Higher costs near the complete zombie patrol arcs encourage detours.
+const stride=.5,width=109,rows=71
+const index=(x,z)=>Math.round((z+8)/stride)*width+Math.round((x+27)/stride)
+const point=k=>[(k%width)*stride-27,Math.floor(k/width)*stride-8]
+function buildRoutes(){
+ const cost=new Float32Array(rows*width).fill(Infinity)
+ for(let k=0;k<cost.length;k++){
+   const [x,z]=point(k)
+   if(!valleyPoint(x,z)&&gap(x,z)>1.327)continue
+   if(camps.some(c=>abs(x-c.x)<3.42&&z-c.z<1.669&&z-c.z> -3.4))continue
+   let d=9
+   for(const o of horde)d=Math.min(d,(x-o.x)**2+(z-o.z)**2)
+   if(d>1.19**2)cost[k]=1+max(0,2.394-Math.sqrt(d))*3.165
+ }
+ const goal=index(...winch),dist=new Float32Array(cost.length).fill(Infinity),parent=new Int32Array(cost.length).fill(-1)
+ const open=new Set([goal])
+ dist[goal]=0
+ while(open.size){
+   let k=-1
+   for(const i of open)if(k<0||dist[i]<dist[k])k=i
+   open.delete(k)
+   for(const dz of [-width,0,width])for(const dx of [-1,0,1]){
+     const n=k+dx+dz
+     if(!Number.isFinite(cost[n])||!Number.isFinite(cost[k+dx])||!Number.isFinite(cost[k+dz]))continue
+     const next=dist[k]+cost[n]*(dx&&dz?1.414:1)
+     if(next+.0001>=dist[n])continue
+     dist[n]=next;parent[n]=k;open.add(n)
+   }
+ }
+ return camps.map((_,i)=>{
+   const path=[spawn(i)]
+   let k=index(...path[0])
+   if(!Number.isFinite(dist[k]))throw Error('Không tìm được đường đến trại '+i)
+   while(k!==goal){k=parent[k];path.push(point(k))}
+   path.push(winch)
+   let length=0
+   return path.map(([x,z],j)=>{
+     if(j)length+=hypot(x-path[j-1][0],z-path[j-1][1])
+     return {x,z,length}
+   })
+ })
+}
+export const routes=buildRoutes()
+export const roadNear=(x,z,d=.96)=>routes.some(path=>path.some(p=>abs(x-p.x)<d&&abs(z-p.z)<d))
+export const capacity=6
+export const count=cargo=>Object.values(cargo).reduce((n,v)=>n+v,0)
+export function pack(g,cargo){
+ const keys=Object.keys(cargo)
+ if(g.drop||!keys.length||count(cargo)>capacity||keys.some(k=>String(+k)!==k||!Number.isInteger(+k)||!Number.isInteger(cargo[k])||cargo[k]<1||!(g.inv[k]>=cargo[k])))return false
+ for(const k of keys)g.inv[k]-=cargo[k]
+ const delivery=g.life.deliveries||0
+ g.drop={cargo:{...cargo},phase:'loading',age:0,winner:-1,runners:camps.map((c,i)=>{
+   const needs=keys.some(k=>c.likes.includes(+k))
+   const speed=(needs?2.788:1.936)*(1+.083*cos(delivery*5+i))
+   const wait=((i+delivery)%camps.length)*1.02+(needs?0:1.62)+(g.life.lastCamp===i?5:0)
+   return {d:0,wait,speed,step:0}
+ })}
+ return true
+}
+export const loweringSeconds=2.95
+export function release(g){
+ if(g.drop?.phase!=='loading')return false
+ g.drop.phase='lowering';g.drop.age=0
+ return true
+}
+export function runnerPosition(drop,i){
+ const r=drop.runners[i],path=routes[i]
+ const j=Math.max(1,path.findIndex(p=>p.length>=r.d-.000001)),a=path[j-1],b=path[j]
+ const t=(r.d-a.length)/(b.length-a.length)
+ const returning=drop.phase==='return'
+ return {x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t,yaw:atan2(b.x-a.x,b.z-a.z)+(returning?PI:0)}
+}
+export function leading(drop){
+ // Once walking starts, follow actual progress along the route. Resolve
+ // ties consistently so that the camera does not bounce between scouts.
+ let best=Infinity,id=0
+ for(const [i,r] of drop.runners.entries()){
+   const eta=max(0,r.wait-drop.age)+(routes[i].at(-1).length-r.d)/r.speed
+   if(eta<best){id=i;best=eta}
+ }
+ return id
+}
+export function advance(g,dt){
+ const d=g.drop
+ if(!d||d.phase==='loading'||!(dt>0))return
+ d.age+=dt
+ if(d.phase==='lowering'&&d.age<loweringSeconds)return
+ if(d.phase==='lowering'){d.phase='approach';d.age=0;return 'landed'}
+ if(d.phase==='pickup'){
+   if(d.age<.86)return
+   d.phase='return';d.age=0;return 'carrying'
+ }
+ const back=d.phase==='return'
+ // Inbound single-file traffic on a shared trail. Outbound runners
+ // reverse in the same order, with the handoff happening only once.
+ const runners=d.runners.map((_,i)=>i).sort((a,b)=>{
+   const left=i=>routes[i].at(-1).length-d.runners[i].d
+   return back?left(b)-left(a):left(a)-left(b)
+ })
+ const used=[]
+ for(const i of runners){
+   const r=d.runners[i]
+   if(!back&&d.age<r.wait)continue
+   if(back&&r.d===0)continue
+   const prev=r.d
+   r.d=back?max(0,r.d-r.speed*dt*.924):Math.min(routes[i].at(-1).length,r.d+r.speed*dt)
+   let p=runnerPosition(d,i)
+   if(used.some(o=>hypot(o.x-p.x,o.z-p.z)<.978)){
+     r.d=prev;p=runnerPosition(d,i)
+   }
+   used.push(p);r.step+=abs(prev-r.d)*6.42
+   if(!back&&gap(p.x,p.z)<.713){
+     d.winner=i;d.phase='pickup';d.age=0;return 'found'
+   }
+ }
+ if(back&&d.runners.every(r=>r.d===0)){
+   const l=g.life
+   l.deliveries=(l.deliveries||0)+1;l.lastCamp=d.winner
+   l.rescued??={};l.rescued[d.winner]=(l.rescued[d.winner]||0)+count(d.cargo)
+   const c=camps[d.winner]
+   l.lastCargo={...d.cargo}
+   log(l,c.name+' nhận '+count(d.cargo)+' phần. “'+c.thanks+'”')
+   l.joy=Math.min(100,l.joy+10)
+   g.drop=null
+   return 'home'
+ }
+}

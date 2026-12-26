@@ -200,3 +200,15 @@ article p{font-size:16px;margin:6px 0 0;line-height:1.56}
 body.inside.asleep #tint{animation:sleep 4.4s ease-in-out}
 @keyframes sleep{0%,100%{background-color:#363e7800}22%,60%{background-color:#2226537d}87%{background-color:#ffb6522b}}
 @media(max-width:630px){.name{margin-left:2px}.inside #tools button{font-size:clamp(10px,3vw,13px)}}
+body.outing #hud>:not(.camctrl),body.outing .compass{display:none}
+body.outing .camctrl{top:44%;bottom:auto;right:var(--gap);transform:translateY(-50%);grid-template-columns:1fr}
+#curtain{position:fixed;inset:0;background:#332432;opacity:0;transition:opacity .225s;pointer-events:none;z-index:8}
+.crossing #curtain{opacity:1}
+#outing{position:fixed;bottom:calc(var(--bottom) + 14px);left:50%;transform:translateX(-50%);width:max-content;max-width:95vw;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px;border-radius:23px;padding:12px 16px;text-align:center}
+#outing strong{font-size:18px;font-weight:950}
+#outing small{max-width:380px}
+.choices,.portion{display:flex;align-items:center;justify-content:center;gap:8px}
+.choices:empty{display:none}
+.portion .btn{width:42px;font-size:22px;padding:4px}.portion b{min-width:16px;text-align:center}
+.packbar{position:sticky;bottom:-5px;background:#ffedbf;padding:2px 0 5px;border-radius:15px}
+@media(max-width:480px){#outing{padding:10px 9px}#outing .btn{padding:7px;font-size:14px}.choices{gap:4px;flex-wrap:wrap}.portion{gap:4px}}
