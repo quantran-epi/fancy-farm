@@ -278,21 +278,35 @@ flowers(-.41,1.767,.441,1.15)
 spin(k,-.19,0,1.59,0,'X')
 spin(head,-.228,0,1.155,0,'X')
 finish('farmer',.245)
-S(0,.448,0,.369,.369,.45,milk,12);S(0,.695,.269,.291,.286,.291,milk,12)
+S(0,.448,0,.369,.369,.45,milk,12)
 for a in [-1,1]:
     S(a*.303,.459,-.032,.145,.202,.252,'ffe6b9')
-    S(a*.124,.734,.52,.042,.052,.037,dark)
     S(a*.152,.107,.079,.071,.115,.12,'f79a1c',8)
     S(a*.143,.565,-.373,.089,.197,.165,milk,8,(-.64,0,0))
+henStart=len(v)
+S(0,.695,.269,.291,.286,.291,milk,12)
+for a in [-1,1]:S(a*.124,.734,.52,.042,.052,.037,dark)
 for i in range(3):S(0,.99-i*.03,.298-i*.113,.084,.122,.086,red,8)
 S(0,.676,.561,.108,.054,.12,'ffa412',10);S(0,.582,.528,.056,.089,.055,red,8)
+normalV,normalF=v[:],f[:]
 finish('hen',.165)
+v.extend(normalV);f.extend(normalF)
+for j in range(len(v)):
+    point,no,cc=v[j]
+    if j>=henStart:
+        m=Matrix.Rotation(0.81,3,'X')
+        center=Vector((0,.49,.12))
+        v[j]=(center+m@(point-center),m@no,cc)
+finish('henEat',.175)
 S(0,.726,0,.589,.521,.853,milk,16)
 for a in [-1,1]:
     for b in [-1,1]:
         C(.332*a,.313,b*.465,.154,.435,cream)
         C(.332*a,.098,b*.465,.156,.183,'533736',1,.024)
     S(.489*a,.829,-.28,.12,.262,.278,'5a3933')
+S(-.073,1.184,-.378,.307,.079,.348,'6a4334')
+cowHead=len(v)
+for a in [-1,1]:
     S(.512*a,1.312,.649,.224,.121,.121,'673f33')
     S(.55*a,1.32,.714,.134,.074,.073,'ef9986')
     C(.305*a,1.476,.667,.094,.289,'ffc86a',.27,.02,10,(0,0,-a*.365))
@@ -304,8 +318,16 @@ for a in [-1,1]:
     S(a*.241,1.219,1.189,.019,.019,.016,milk,8)
     S(a*.16,.934,1.275,.044,.054,.034,'a95446')
 S(.056,1.515,.855,.19,.109,.121,'9c5c32')
-S(-.073,1.184,-.378,.307,.079,.348,'6a4334')
+normalV,normalF=v[:],f[:]
 finish('cow')
+v.extend(normalV);f.extend(normalF)
+for j in range(len(v)):
+    point,no,cc=v[j]
+    if j>=cowHead:
+        m=Matrix.Rotation(0.667,3,'X')
+        center=Vector((0,.91,.29))
+        v[j]=(center+m@(point-center),m@no,cc)
+finish('cowEat',.175)
 # Little fruit shop
 for a in [-1,1]:
     for z in [-.61,.61]:B(a*1.13,1.07,z,.118,2.166,.118,wood)
@@ -456,6 +478,83 @@ for crop in range(7):
         for j in range(4):
             k=len(v);S(.091,.152,0,.123,.064,.132,pine,6);S(.112,.234,.071,.103,.119,.1,'f92e50',7);S(.115,.331,.071,.087,.038,.089,leaf,6);spin(k,j*1.57)
     finish(['carrot','grain','cabbage','tomato','pumpkin','sprout','berry'][crop],.141)
+# Feeding props, product crates and three independent production machines
+def tub():
+    B(0,.063,0,.939,.095,.512,wood)
+    for a in [-1,1]:
+        B(0,.158,a*.237,.98,.23,.058,cedar,.018,(a*.148,0,0))
+        B(a*.458,.152,0,.068,.239,.47,wood)
+        B(0,.287,a*.255,1,.059,.071,honey,.015)
+        for sign in [-1,1]:B(a*.418,.147,sign*.262,.066,.262,.066,timber)
+tub();finish('trough')
+for i in range(18):
+    S(R(-.396,.396),R(.179,.293),R(-.152,.152),.119,.075,.081,pick([gold,'ffdd59',wheat]),7)
+finish('cornmeal')
+for i in range(17):
+    S(R(-.365,.365),R(.217,.314),R(-.153,.153),.121,.096,.093,pick([leaf,'a5c92d','ff9518']),7)
+finish('fodder')
+C(0,.156,0,.327,.273,cedar,1.218,.018,14)
+for j in range(3):C(0,.075+.104*j,0,.349+j*.035,.032,honey,1,.006,14)
+for a in range(5):S(.22*sin(tau*a/5),.336,.22*cos(tau*a/5),.136,.194,.136,milk,10)
+S(0,.436,0,.148,.195,.148,cream)
+finish('eggs')
+for x in [-.189,.189]:
+    C(x,.26,0,.171,.41,'dae8e8',1,.027,12)
+    C(x,.47,0,.17,.119,'a0bace',.663,.021)
+    C(x,.56,0,.125,.107,cream,1,.015)
+    C(x,.619,0,.151,.048,teal,1,.016)
+    C(x,.286,0,.174,.084,'70b7cb')
+finish('milk')
+def stationBase(color):
+    for a in [-1,1]:
+        for b in [-1,1]:B(.691*a,.216,.454*b,.201,.412,.202,timber,.041)
+    B(0,.394,0,1.746,.362,1.298,color,.114,None,2)
+    B(0,.611,0,1.846,.132,1.413,honey,.056)
+    B(0,.366,.658,1.331,.16,.066,wood)
+    for a in [-1,1]:S(a*.537,.362,.696,.054,.053,.022,gold,8)
+stationBase('bf5738')
+S(0,.741,-.059,.836,.873,.652,'d9572b',22)
+C(.485,1.469,-.308,.188,.777,wood,1,.042,14)
+C(.485,1.88,-.308,.239,.158,'fdc67d',1,.026,14)
+C(.485,1.96,-.308,.127,.012,timber)
+for j in range(9):
+    a=j*pi/8
+    B(.511*cos(a),.77+.504*sin(a),.49,.266,.185,.237,'f19548',.047,(0,0,a))
+B(0,.81,.552,.777,.295,.16,dark)
+C(0,.848,.565,.401,.136,dark,1,.023,18,(pi/2,0,0))
+B(0,.696,.692,1.225,.101,.42,blue)
+finish('oven')
+stationBase('4d9d85')
+C(0,1.069,0,.578,.791,'54afaa',1.121,.113,20)
+for y in [.781,1.4]:C(0,y,0,.671,.107,teal,1,.018,22)
+S(0,1.513,0,.682,.183,.681,'ffbe43',18)
+for a in [-1,1]:
+    B(a*.723,1.268,0,.348,.124,.252,wood)
+C(0,1.723,0,.14,.173,timber,1,.041,12)
+roundwin(0,1.076,.618,.219)
+finish('kettle')
+stationBase('4896b3')
+B(0,1.221,-.344,.531,1.287,.392,'328eac',.134,None,2)
+B(0,1.824,0,.774,.468,1.094,'52bbc1',.145,None,3)
+C(0,1.408,.19,.064,.551,blue)
+C(0,.959,.163,.39,.59,'d7e8e5',1.524,.077,20)
+C(0,1.245,.163,.622,.086,'6b99a5',1,.016,22)
+for a in [-1,1]:
+    S(a*.692,.781,.241,.124,.121,.131,red)
+    S(a*.73,.865,.225,.082,.046,.123,leaf)
+finish('mixer')
+for i in range(8):
+    k=len(v);B(.183,0,0,.104,.109,.083,'f4b92d',.017);spin(k,i*tau/8,axis='Z')
+C(0,0,0,.182,.105,gold,1,.03,12,(pi/2,0,0))
+C(0,0,.054,.081,.067,wood,1,.026,12,(pi/2,0,0))
+finish('gear')
+for i in range(4):
+    S((i-1.5)*.16,.073,.025,.137,.211,.083,pick([gold,'ff6023']),8,(0,0,.32))
+finish('fire')
+B(0,.091,0,.984,.15,.671,cedar,.067)
+for i in [-1,0,1]:S(i*.237,.229,.0,.148,.182,.255,wheat,9)
+finish('buns')
+
 import json
 with gzip.open('dist/village.bin.gz','wb',compresslevel=7) as file:file.write(buf)
 with open('dist/models.json','w') as file:json.dump(models,file)

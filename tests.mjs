@@ -62,9 +62,9 @@ test('all recipes consume once, block parallel jobs and produce one item',()=>{
   let g=f.start(0,t),[id,req,sec]=f.crafts[i];g.inv.fill(0)
   assert.equal(f.produce(g,i,t),false)
   Object.assign(g.inv,req);assert.ok(f.produce(g,i,t))
-  assert.equal(f.produce(g,i,t),false);assert.equal(f.collect(g,t+1),false)
-  assert.ok(f.collect(g,t+sec*1000));assert.equal(g.inv[id],1)
-  assert.equal(f.collect(g,t+sec*2000),false)
+  assert.equal(f.produce(g,i,t),false);assert.equal(f.collect(g,t+1,f.station(i)),false)
+  assert.ok(f.collect(g,t+sec*1000,f.station(i)));assert.equal(g.inv[id],1)
+  assert.equal(f.collect(g,t+sec*2000,f.station(i)),false)
  }
 })
 test('all exported model indices fit their buffers',()=>{
@@ -83,4 +83,27 @@ test('renderer depth buffer survives four viewpoints and three resolutions',asyn
    let [,p,n,f]=spec[0];e.draw(65536+p,n,f,0,0,0,0,0,1,1,1,0);e.begin(3)
    assert.ok(e.pick(w/2,h/2)>0);assert.equal(e.pick(-1,-1),-50)
  }
+})
+test('two jobs per machine run in order, independent machines run together',()=>{
+ const g=f.start(0,t);g.inv.fill(90)
+ assert.equal(g.inv.length,f.items.length)
+ assert.ok(f.produce(g,0,t));assert.ok(f.produce(g,2,t));let saved=g.inv.slice()
+ assert.equal(f.produce(g,4,t),false);assert.deepEqual(g.inv,saved)
+ assert.ok(f.produce(g,3,t));assert.equal(g.queues[3][0].start,t)
+ assert.equal(g.queues[1][1].start,g.queues[1][0].end)
+ assert.ok(f.collect(g,t+11000,1));assert.equal(f.collect(g,t+12000,1),false)
+ assert.ok(f.collect(g,t+18000,3));assert.ok(f.collect(g,t+34000,1))
+})
+test('eating, producing, collection, hunger and restored saved deadlines',()=>{
+ for(let i=0;i<=1;i++){
+   const g=f.start(0,t);g.inv[1-i]=2;let state=at=>f.animalState(g,i,at).status
+   assert.equal(state(t),'ready');f.milk(g,i,t);assert.equal(state(t),'hungry')
+   assert.ok(f.feed(g,i,t));assert.equal(state(t+10),'eating')
+   assert.equal(state(t+f.animalDuration(g,i)*.6),'working')
+   assert.equal(state(g.animals[i]),'ready')
+ }
+})
+test('existing saves retain pending produce and inventory',()=>{
+ const g=f.start(0,t);delete g.queues;g.craft={id:10,end:t+2000};g.inv.length=16
+ f.migrate(g);assert.equal(g.inv.length,18);assert.equal(g.queues[1].length,1);assert.ok(f.collect(g,t+2100,1))
 })

@@ -3,9 +3,9 @@ export const items=[
  ['Cà rốt',15,7,12,18],['Lúa mì','🌾',4,6,12],['Bắp cải','🥬',10,16,26],
  ['Cà chua','🍅',12,19,36],['Bí ngô','🎃',16,26,45],['Dâu tây','🍓',19,32,55],
  ['Trứng gà','🥚',16],['Sữa bò','🥛',24],['Táo đỏ','🍎',13],['Cá sông','🐟',22],
- ['Bánh mì','🍞',31],['Salad','🥗',49],['Bánh dâu','🍰',104],['Súp bí','🥣',73],['Cá nướng','🍢',62],['Mứt táo','🍯',57]
+ ['Bánh mì','🍞',31],['Salad','🥗',49],['Bánh dâu','🍰',104],['Súp bí','🥣',73],['Cá nướng','🍢',62],['Mứt táo','🍯',57],['Bột mì','🥣',16],['Sữa dâu','🍓',78]
 ]
-export const crafts=[[10,{1:3},10],[11,{0:1,2:1,3:1},14],[12,{1:2,5:1,6:1,7:1},24],[13,{4:2,7:1},17],[14,{9:2,3:1},18],[15,{8:3},16]]
+export const crafts=[[10,{16:1},10],[11,{0:1,2:1,3:1},14],[12,{16:1,5:1,6:1,7:1},24],[13,{4:2,7:1},17],[14,{9:2,3:1},18],[15,{8:3},16],[16,{1:3},8],[17,{7:1,5:1},12]]
 export const villagers=['Bà An','Chú Nam','Chị Hạ','Bác Sáu','Cô Linh','Bé Mít','Anh Sơn','Dì Mai']
 export const requests=[{0:3},{1:3,6:1},{3:3,2:2},{7:2,4:1},{5:3},{10:1,8:1},{11:1,9:1},{13:1},{12:1},{14:1},{15:2},{1:2,2:2,4:2}]
 export const structures=[
@@ -26,8 +26,8 @@ export const quests=[
 export const modes=['Làng quê','Tự do','Hội mùa']
 export const speed=g=>[1,.18,.37][g.mode]
 export function start(mode=0,t=Date.now()){
- return {mode,started:t,coins:mode===1?9999:1250,gems:mode===1?999:45,xp:35,level:1,counts:{welcome:1},claimed:[],inv:[0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
- plots:[1,1,3,4,0,0,2,3,5,5,null,null].map(id=>id==null?null:{id,duration:1000,end:t-1,wet:false}),orders:[0,1,2],next:3,animals:[t-1,t-1],craft:null,fruit:0,build:[],gift:0,score:0,limit:mode===2?t+180000:0}
+ return {mode,started:t,coins:mode===1?9999:1250,gems:mode===1?999:45,xp:35,level:1,counts:{welcome:1},claimed:[],inv:[0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0],
+ plots:[1,1,3,4,0,0,2,3,5,5,null,null].map(id=>id==null?null:{id,duration:1000,end:t-1,wet:false}),orders:[0,1,2],next:3,animals:[t-1,t-1],queues:[[],[],[],[]],fruit:0,build:[],gift:0,score:0,limit:mode===2?t+180000:0}
 }
 export function earn(g,xp,what){
  if(what)g.counts[what]=(g.counts[what]||0)+1
@@ -67,25 +67,56 @@ export function harvest(g,i,t=Date.now()){
  g.inv[p.id]+=3;g.plots[i]=null;earn(g,5,'harvest')
  return true
 }
+export const machines=[
+ ['Cối xay bột','🌾',[6],4.16,-5.291],
+ ['Lò nướng','🔥',[0,2,4],12.04,-.68],
+ ['Máy trộn','⚙️',[1,7],14.983,-.68],
+ ['Nồi nấu','🍲',[3,5],17.92,-.68]]
+export function migrate(g){
+ while(g.inv.length<items.length)g.inv.push(0)
+ if(!g.queues){
+   g.queues=[[],[],[],[]]
+   if(g.craft){
+     let j=crafts.findIndex(c=>c[0]===g.craft.id)
+     g.queues[station(j)].push({...g.craft,start:g.craft.end-crafts[j][2]*1000})
+   }
+   delete g.craft
+ }
+ return g
+}
+export const station=i=>machines.findIndex(m=>m[2].includes(i))
+export const duration=(g,i)=>Math.round(crafts[i][2]*speed(g)*(g.build[3]?.5:1)*1000)
 export function produce(g,i,t=Date.now()){
- if(g.craft)return false
- const [id,req,seconds]=crafts[i]
+ const q=g.queues[station(i)]
+ if(!q||q.length>=2)return false
+ const [id,req]=crafts[i]
  if(!consume(g,req))return false
- g.craft={id,end:t+seconds*speed(g)*1000*(g.build[3]?.5:1)}
+ const begin=Math.max(t,q.at(-1)?.end||0)
+ q.push({id,start:begin,end:begin+duration(g,i)})
  return true
 }
-export function collect(g,t=Date.now()){
- if(!g.craft||g.craft.end>t)return false
- g.inv[g.craft.id]++;g.craft=null;earn(g,12,'craft');return true
+export function collect(g,t=Date.now(),machine=0){
+ const q=g.queues[machine]
+ if(!q?.length||q[0].end>t)return false
+ const item=q.shift()
+ g.inv[item.id]++;earn(g,12,'craft');return true
+}
+export const animalDuration=(g,i)=>Math.round((i===1?38000:22000)*speed(g))
+export const animalYield=(g,i)=>(i===0?3:2)*(g.build[2]?2:1)
+export function animalState(g,i,t=Date.now()){
+ const end=g.animals[i],span=animalDuration(g,i),remaining=end-t
+ let done=end?Math.max(0,Math.min(1,1-remaining/span)):0
+ const status=!end?'hungry':remaining<=0?'ready':done<.34?'eating':'working'
+ return {status,done,end,amount:animalYield(g,i)}
 }
 export function feed(g,i,t=Date.now()){
  if(g.animals[i]||!consume(g,{[1-i]:2}))return false
- g.animals[i]=t+(i===1?38000:22000)*speed(g)
+ g.animals[i]=t+animalDuration(g,i)
  return true
 }
 export function milk(g,i,t=Date.now()){
  if(!g.animals[i]||g.animals[i]>t)return false
- const amount=(i===0?3:2)*(g.build[2]?2:1)
+ const amount=animalYield(g,i)
  g.inv[6+i]+=amount;g.animals[i]=0;earn(g,9,'animals');return amount
 }
 export function claim(g,i){

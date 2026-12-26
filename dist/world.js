@@ -1,16 +1,19 @@
+import {machines,animalState,items} from './farm.js'
+import {gpuRenderer} from './gpu.js'
 const {cos,sin,PI,abs,min,max,sqrt,hypot,round}=Math;
 let seed=19758
 const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
 const between=(a,b)=>a+(b-a)*rand(), choice=a=>a[Math.floor(rand()*a.length)]
 export const clamp=(v,a,b)=>Math.min(b,Math.max(v,a))
-const canvas=document.querySelector('#world'),ctx=canvas.getContext('2d',{alpha:false})
+let canvas=document.querySelector('#world'),ctx=null,gpu=null,qualityLevel=1,visible=[],liveActors=[]
 const fx=document.querySelector('#fx'),pen=fx.getContext('2d')
 let W,H,D,F,eng,frame,geo={},scene=[],objects=[],plots=[],animals=[],shadowDirty=true,changed=true,ratio=1
 const kinds=['carrot','grain','cabbage','tomato','pumpkin','berry']
 export const fields=Array.from({length:18},(_,i)=>[[-3.23,-1.37,1.97,3.83][i%4],.4+1.86*Math.floor(i/4)])
 fields[16]=[-1.37,7.84];fields[17]=[1.97,7.84]
 const cam={x:-.26,z:-.86,yaw:.32,pitch:.70,zoom:1}
-let scale=1,sy,cy,sp,cp,screen,game,tap,drag,frameT=0,low=false,lastEdit=0,ready=false
+const target={...cam}
+let scale=1,sy,cy,sp,cp,game,tap,drag,frameT=0,ready=false
 export const river=z=>8.07+1.14*sin(z*.481+.9)-.4*sin(z*.225)
 const width=z=>1.545+.396*sin(z*.815-1.3)
 const markers=[],trees=[],lamps=[],waves=[],sparks=[]
@@ -22,7 +25,7 @@ const onRoad=(x,z)=>min(
   z>4.7?abs(z-5.9-.362*sin(x*.62))-.605:15,
   z<-6?abs(z+7.1-.466*cos(x*.661))-.652:15)
 function terrain(){
- let ptr=1250000
+ let ptr=2100000
  const data=new DataView(eng.memory.buffer)
  const grid=(name,n,m,pos)=>{
     let start=ptr
@@ -50,7 +53,8 @@ function terrain(){
     let noise=between(-3.7,3.7)+wave*3+smooth*4.6
     let r=149+noise*1.45,g=204+noise,b=65+noise*.48
     let h=clamp((max(abs(x),abs(z))-10)*.35,0,1)*(.55+.24*smooth)
-    if(edge<.55)h=0
+    if(edge<.55||x>10&&x<20&&abs(z)<2.9||hypot(x-12.917,z-4.07)<2.8||hypot(x-2.72,z-10.81)<2.2)h=0
+    if(x>10&&x<19.53&&abs(z)<2.02)t=max(t,clamp((2.02-abs(z))/.32,0,1))
     if(edge<0){
       let e=clamp(1+edge*1.52,0,1)
       return [x,-.37,z,43+e*58+noise*.35,181+e*40+noise*.43,207+e*15+noise*.484]
@@ -79,6 +83,16 @@ function bush(x,z,s=1){put(choice(['rose','bush','hedge','bush']),x,z,s,rand()*6
 function world(){
  seed=458487;scene=[];markers.length=trees.length=lamps.length=waves.length=sparks.length=0
  put('cottage',-5.52,-4.27,1.085,.09)
+ put('trough',-6.57,3.835,.927,.042)
+ put('trough',-5.257,2.905,1.04,.587)
+ for(let i=1;i<4;i++){
+   const [,,,x,z]=machines[i]
+   put(['','oven','mixer','kettle'][i],x,z,1.32,0)
+   put('crate',x-1.02,z+1.419,.64,.179)
+   put('rose',x+1.028,z+1.405,.753)
+ }
+ fence(12.18,-2.063,5)
+ for(const x of [11.09,13.567,16.385,19.17])lamp(x,-1.776)
  put('barn',-.73,-7.78,1.055,.22)
  put('mill',4.16,-5.291,1.098,-.046)
  put('bridge',river(0),0,1.021,-.015,-.055)
@@ -121,11 +135,12 @@ function world(){
  for(let j=0;j<425;j++){
    let x=between(-21,21),z=between(-21,21)
    if((x>-12.8&&x<11.8&&z>-9.76&&z<10.64)||abs(x-river(z))<width(z)+.664||onRoad(x,z)<.11)continue
+   if(x>10.3&&x<20.2&&abs(z)<3.55)continue
    if(trees.some(t=>hypot(x-t[0],z-t[1])<1.408))continue
    if([[12.917,4.07],[2.722,10.811],[-5.813,11.71],[12.67,-3.96],[1.73,-11.72],[-10.422,-7.535]].some(([a,b])=>hypot(x-a,z-b)<3.31))continue
    tree(x,z,between(.835,1.767),choice(['tree','oak','cherry','fir','fir','tree']))
  }
- for(let [x,z,id] of [[-11.26,-.192,'oak'],[-10.827,1.266,'fir'],[-8.633,-6.55,'fir'],[-6.943,-7.113,'tree'],[-3.555,-8.549,'cherry'],[2.526,-8.442,'fir'],[5.443,-8.771,'fir'],[6.632,-7.872,'oak'],[11.684,-1.831,'oak'],[11.82,1.722,'cherry'],[10.9,4.15,'tree'],[-7.251,10.096,'apple'],[6.047,10.048,'apple'],[-8.885,6.525,'cherry'],[8.822,6.52,'fir']])tree(x,z,between(.922,1.26),id)
+ for(let [x,z,id] of [[-11.26,-.192,'oak'],[-10.827,1.266,'fir'],[-8.633,-6.55,'fir'],[-6.943,-7.113,'tree'],[-3.555,-8.549,'cherry'],[2.526,-8.442,'fir'],[5.443,-8.771,'fir'],[6.632,-7.872,'oak'],[11.684,-1.831,'oak'],[11.82,1.722,'cherry'],[10.9,4.15,'tree'],[-7.251,10.096,'apple'],[6.047,10.048,'apple'],[-8.885,6.525,'cherry'],[8.822,6.52,'fir']]){let size=between(.922,1.26);if(x<10||abs(z)>2.52)tree(x,z,size,id)}
  for(let i=0;i<170;i++){
    let z=between(-12,13),x=river(z)+choice([-1,1])*(width(z)+between(.148,.681))
    if(abs(z)<1.096)continue
@@ -180,11 +195,17 @@ function updatePlots(){
  })
  if(diff){shadowDirty=changed=true}
 }
-function resize(moving=false){
- low=moving;W=innerWidth;H=innerHeight
- D=Math.min(moving?.83:max(1.42,devicePixelRatio),sqrt((moving?680000:2980000)/W/H))
+export function quality(q){
+ qualityLevel=q
+ if(ready){gpu?.quality(q);resize()}
+}
+export function hardware(){return Boolean(gpu)}
+function resize(){
+ W=innerWidth;H=innerHeight
+ let budget=(gpu?[2350000,5400000,8600000]:[1350000,2850000,4260000])[qualityLevel]
+ D=min((gpu?[max(1,devicePixelRatio*.76),max(1.5,devicePixelRatio),max(2,devicePixelRatio*1.25)]:[1,max(1.35,devicePixelRatio),max(1.6,devicePixelRatio)])[qualityLevel],sqrt(budget/W/H))
  canvas.width=round(W*D);canvas.height=round(H*D)
- F=min(devicePixelRatio,2)
+ F=min(max(devicePixelRatio,1.25),3)
  if(fx.width!=round(W*F)||fx.height!=round(H*F)){fx.width=round(W*F);fx.height=round(H*F);pen.setTransform(F,0,0,F,0,0)}
  changed=true
 }
@@ -193,7 +214,21 @@ function project(x,y,z){
  return [W/2+scale*(cy*(x-cam.x)-sy*(z-cam.z)),H/2+scale*(sp*b+cp*(.4-y)),sp*(y-.4)+cp*b]
 }
 function unproject(x,y){
- const d=eng.pick(round(x*D),round(y*D)),dx=(x-W/2)/scale,dy=(y-H/2)/scale,dz=dy*sp+d*cp
+ const dx=(x-W/2)/scale,dy=(y-H/2)/scale
+ let d
+ if(gpu){
+   const plane=dy/sp
+   eng.camera(4,4,scale,cam.yaw,cam.pitch,cam.x+dx*cy+plane*sy,cam.z+plane*cy-dx*sy)
+   eng.begin(0)
+   for(const o of visible.concat(liveActors)){
+    let [a,b]=project(o[1],o[2],o[3])
+    if(Math.abs(a-x)<scale*o[5]*3.9&&Math.abs(b-y)<scale*o[5]*6.5)vector(o,3)
+   }
+   eng.begin(3)
+   d=eng.pick(2,2)
+   d=(d===-50?-.4/sp:d)+plane*cp
+ }else d=eng.pick(round(x*D),round(y*D))
+ const dz=dy*sp+d*cp
  return [cam.x+dx*cy+dz*sy,.4+d*sp-dy*cp,cam.z+dz*cy-dx*sy]
 }
 function vector(obj,mode){
@@ -201,7 +236,7 @@ function vector(obj,mode){
  if(mode==0){
    let [u,v]=project(x,y,z),m=s*scale*(s>=.7?4:2)
    if(u< -m||u>W+m||v< -m||v>H+m*1.62)return
-   if(low&&(name[0]=='o'&&name.length==7||name==='grass'||name==='daisy'))return
+
  }
  let g=geo[name]
  eng.draw(g[0],g[1],g[2],mode,x,y,z,r,s,h,t,q)
@@ -213,13 +248,20 @@ function fixed(){
  const fitX=(abs(cy)*W+abs(sy)*H/sp)*.5
  const fitZ=(abs(sy)*W+abs(cy)*H/sp)*.5
  scale=max(fitX/(27.48-abs(cam.x)),fitZ/(27.48-abs(cam.z)),max(W/33,min(H/15.88,W/(ratio<.76?12.44:17.93)))*cam.zoom)
+ const feet=[[.32,2.1,.48],[-5.954,1.976,.785],[-6.824,3.181,.301],[-5.74,4.093,.308],[-6.196,3.259,.286]].map(([x,z,s])=>['o878e81',x,.049,z,0,s,.038,s,0,true])
+ if(shadowDirty)visible=scene.concat(...plots.map(p=>p.list))
+ if(gpu){
+   if(shadowDirty){gpu.setScene(visible,feet);shadowDirty=false}
+   gpu.camera({...cam,sy,cy,sp,cp,hw:W/(2*scale),hh:H/(2*scale)})
+   changed=false;return
+ }
  let buf=eng.camera(canvas.width,canvas.height,D*scale,cam.yaw,cam.pitch,cam.x,cam.z)
  frame=new ImageData(new Uint8ClampedArray(eng.memory.buffer,buf,canvas.width*canvas.height*4),canvas.width,canvas.height)
- let a=scene.concat(...plots.map(p=>p.list))
+ let a=visible
  if(shadowDirty){
    eng.begin(1)
    a.forEach(o=>{if(o[9]&&abs(o[1])<17&&abs(o[3])<17)vector(o,1)})
-   for(let [x,z,s] of [[.32,2.1,.48],[-5.954,1.976,.785],[-6.69,3.116,.301],[-5.194,3.487,.308],[-5.112,.84,.286]])vector(['o878e81',x,.051,z,0,s,.038,s,0],1)
+   for(let o of feet)vector(o,1)
    shadowDirty=false
  }
  eng.begin(0)
@@ -232,16 +274,70 @@ function fixed(){
  changed=false
 }
 function animate(t){
- eng.begin(3)
- let pose=(name,x,z,a,s,y=0,roll=0)=>vector([name,x,y,z,a,s,s,s,roll],3)
+ liveActors=[]
+ let pose=(name,x,z,a,s,y=0,roll=0,h=s)=>{
+  const [u,v]=project(x,y,z),pad=scale*2.47*s
+  if(u< -pad||u>W+pad||v< -pad||v>H+pad)return
+  liveActors.push([name,x,y,z,a,s,h,s,roll])
+ }
  pose('blades',4.091,-3.797,-.046,1.098,3.419,.64-t*.226)
  pose('farmer',.32,2.1,.407+.108*sin(t*.951),1.07+.009*sin(t*3.7),.017)
- pose('cow',-5.954,1.976,.717+.22*sin(t*.815),.897)
- pose('hen',-6.69,3.116,-.26+.512*sin(t*1.35),.928,.019+.034*abs(sin(t*3.8)))
- pose('hen',-5.194,3.487,.882+.578*cos(t),.92,.029+.029*sin(t*3.396))
- pose('hen',-5.112,.84,-.7+.47*sin(t),.72,.021+.018*cos(t*3.527))
+ const now=Date.now()
+ const hens=animalState(game,0,now),cows=animalState(game,1,now)
+ const peck=hens.status==='eating',chew=cows.status==='eating'
+ pose(chew?'cowEat':'cow',-5.954,1.976,chew?.644+.041*sin(t*5):.735+.195*sin(t*.815),.897,0,chew?.017*sin(6*t):0)
+ pose(peck?'henEat':'hen',-6.824,3.181,peck?.289:.22+.512*sin(t*1.35),.851,.017+.019*sin(t*7))
+ pose(peck?'henEat':'hen',-5.74,4.093,peck?-1.922:.822+.578*cos(t),.83,.022+.021*sin(t*(peck?9:3.396)))
+ pose(peck?'henEat':'hen',-6.196,3.259,peck?-.376:-.7+.47*sin(t),.72,.018+.018*cos(t*(peck?10:3.527)))
+ if(peck)pose('cornmeal',-6.57,3.835,.91,.876,.006,0,.86*(1-1.69*hens.done))
+ if(chew)pose('fodder',-5.257,2.905,.587,1.01,.01,0,1.092*(1-1.84*cows.done))
+ if(hens.status==='ready')pose('eggs',-4.995,4.11,.22,.931)
+ if(cows.status==='ready')pose('milk',-4.966,1.354,.29,1.157)
+ for(let i=1;i<4;i++){
+   const [,,,x,z]=machines[i],q=game.queues[i]
+   let running=q.some(job=>job.start<=now&&job.end>now)
+   if(i===2)pose('gear',x,z+.735,.0,1.17,2.414,running?t*3.5:.35)
+   if(i===1&&running)pose('fire',x,z+.997,0,1.019,1.03,.06*sin(t*7),.831+.15*sin(t*13))
+   if(i===1&&q[0]?.end<=now)pose('buns',x,z+1.254,0,1.027)
+ }
+ updatePins(now,hens,cows)
  if(game.build[1])pose('farmer',-8.79,6.528,1.938,.843+.013*cos(t*3))
+ if(gpu){gpu.render(liveActors,waves,t);return}
+ eng.begin(3);for(let o of liveActors)vector(o,3)
  ctx.putImageData(frame,0,0)
+}
+const mapPins=new Map()
+let pinsTime=0
+function updatePins(t,hens,cows){
+ const layer=document.querySelector('#pins')
+ if(!layer||!layer.append)return
+ let taken=[]
+ function pin(key,x,y,z,txt,action,title,kind){
+  let el=mapPins.get(key)
+  if(!el){
+    el=document.createElement('button');el.className='pin';layer.append(el);mapPins.set(key,el)
+  }
+  const [u,v,d]=project(x,y,z),radius=W<620?23:28
+  const blocked=u<radius+2||u>W-radius-2||v<92||v>H-(W<620?158:95)||(!gpu&&eng.pick(round(u*D),round(v*D))>d+.48)||taken.some(([l,b])=>abs(l-u)<radius*2&&abs(b-v)<38)
+  el.hidden=blocked||!txt
+  if(el.hidden)return
+  taken.push([u,v]);el.style.transform='translate3d('+Math.round(u)+'px,'+Math.round(v)+'px,0) translate(-50%,-100%)'
+  if(el.dataset.a!==action||el.dataset.label!==txt){
+    el.dataset.a=action;el.dataset.label=txt;el.setAttribute('aria-label',title)
+    el.textContent=txt;el.className='pin '+kind
+  }
+ }
+ ;[hens,cows].forEach((s,i)=>{
+    let food=i?'🥕':'🌾',prod=i?'🥛':'🥚',busy=s.status==='eating'||s.status==='working'
+    let label=busy?(s.status==='eating'?food:'⏱')+' '+Math.ceil((s.end-t)/1000)+'s':s.status==='ready'?prod+' ×'+s.amount:food
+    const a=i?[-6.18,1.808,1.553]:[-5.736,1.122,4.068]
+    pin(i,...a,label,s.status==='ready'?'animal-'+i:'animals',(i?'Bò Sữa':'Gà Mơ')+' · '+(s.status==='ready'?'Thu ngay':s.status==='hungry'?'Cần cho ăn':'Đang sản xuất'),busy?'progress':s.status)
+ })
+ for(let i=0;i<4;i++){
+   let q=game.queues[i],job=q[0],ready=job&&job.end<=t,[machine,,,x,z]=machines[i]
+   let txt=job?(ready?items[job.id][1]+' ✓':'⏱ '+Math.ceil((job.end-t)/1000)+'s'):i?machine:''
+   pin('m'+i,x,i?3.06:5.473,z,txt,ready?'collect-'+i:'station-'+i,machine+' · '+(ready?'Nhận thành phẩm':'Chế biến'),ready?'ready':job?'progress':'station')
+ }
 }
 let lightLevel=0,sky=0
 export function weather(night,weatherId,dusk=0){
@@ -249,10 +345,11 @@ export function weather(night,weatherId,dusk=0){
  let bg=document.querySelector('#tint')
  bg.style.backgroundColor=night>.03?'rgba(27,33,104,'+night*.574+')':dusk>.05?'rgba(255,117,31,'+dusk*.222+')':sky===2?'#375d883b':sky===1?'#507caa21':'transparent'
 }
+const obscured=(u,v,d)=>!gpu&&eng.pick(round(u*D),round(v*D))>d
 function effects(t){
  pen.clearRect(0,0,W,H)
  const oval=(x,y,w,h,c)=>{pen.fillStyle=c;pen.beginPath();pen.ellipse(x,y,w,h,0,0,PI*2);pen.fill()}
- for(let [x,z,a] of waves){
+ if(!gpu)for(let [x,z,a] of waves){
   if(abs(z)<1.1)continue
   let [u,v,d]=project(x,-.346,z+.086*cos(a+t))
   if(u<0||v<0||u>W||v>H||eng.pick(round(u*D),round(v*D))>d+.064)continue
@@ -262,12 +359,21 @@ function effects(t){
  for(let j=0;j<5;j++){
   let f=(t*.273+j*.2)%1
   let [x,y,d]=project(-4.525-.574*f*f,4.649+1.812*f,-5.182)
-  if(eng.pick(round(x*D),round(y*D))<=d+.259)oval(x,y,(.122+f*.22)*scale,(.126+f*.213)*scale,'rgba(255,255,246,'+(1-f)*.69+')')
+  if(!obscured(x,y,d+.259))oval(x,y,(.122+f*.22)*scale,(.126+f*.213)*scale,'rgba(255,255,246,'+(1-f)*.69+')')
+ }
+ for(let i=1;i<=3;i+=2){
+  if(!game.queues[i].some(job=>job.start<=Date.now()&&job.end>Date.now()))continue
+  const [,,,mx,mz]=machines[i]
+  for(let j=0;j<5;j++){
+    let a=(t*.745+j*.2)%1
+    const [x,y]=project(mx+(i===1?.642:0)+.178*sin(j+t)*a,2.33+a*.948,mz-(i===1?.405:0))
+    oval(x,y,(.094+a*.106)*scale,(.136+a*.096)*scale,'rgba(255,255,255,'+(1-a)*.73+')')
+  }
  }
  if(lightLevel>.038){
   for(let l of [...lamps,[-5.38,2.959,-2.334],[-6.594,1.47,-2.343],[-3.989,1.47,-2.827],[4.082,1.25,-3.798],[-.11,2.635,-6.109]]){
     let [x,y,d]=project(...l)
-    if(eng.pick(round(x*D),round(y*D))>d+.399)continue
+    if(obscured(x,y,d+.399))continue
     let g=pen.createRadialGradient(x,y,1,x,y,scale*1.123)
     g.addColorStop(0,'rgba(255,237,116,'+lightLevel+')');g.addColorStop(.263,'rgba(255,173,43,'+lightLevel*.533+')');g.addColorStop(1,'#ff802300')
     oval(x,y,scale*1.13,scale*1.13,g)
@@ -284,14 +390,14 @@ function effects(t){
   for(let [x,y,z,a] of sparks){
    let [u,v,d]=project(x+.45*sin(t*.52+a),y+.242*cos(a+t),z)
    let bright=.45+.49*sin(t*2+a)
-   if(eng.pick(round(u*D),round(v*D))<d+.021)oval(u,v,1.6,1.6,'rgba(255,254,180,'+bright+')')
+   if(!obscured(u,v,d+.021))oval(u,v,1.6,1.6,'rgba(255,254,180,'+bright+')')
   }
  }
  for(let i=0;i<game.plots.length;i++){
   let p=game.plots[i]
   if(!p||p.end>Date.now())continue
   let [x,z]=fields[i],[u,v,d]=project(x+.417,.997+.083*sin(t*3+i),z-.28)
-  if(eng.pick(round(u*D),round(v*D))>d+.008)continue
+  if(obscured(u,v,d+.008))continue
   let s=(1+sin(t*3.13+i*5))*.059*scale
   pen.fillStyle='#fffde1';pen.beginPath()
   for(let j=0;j<8;j++){let r=j%2?s*.326:s;pen.lineTo(u+cos(j*PI/4)*r,v+sin(j*PI/4)*r*1.3)}
@@ -301,9 +407,18 @@ function effects(t){
 function render(ms){
  if(!ready)return
  requestAnimationFrame(render)
- if(low&&ms-lastEdit>221)resize(false)
- if(document.hidden||ms-frameT<(document.getElementById('veil')?.hidden===false?96:38)&&!changed)return
+ if(document.hidden||ms-frameT<(document.getElementById('veil')?.hidden===false?80:gpu?0:30)&&!changed)return
+ const delta=Math.max(1,ms-frameT)
  frameT=ms
+ if(gpu){
+   const ease=1-Math.exp(-Math.min(delta,64)/(drag?31:68))
+   for(const key of ['yaw','zoom','x','z','pitch']){
+     if(target[key]===cam[key])continue
+     let diff=target[key]-cam[key]
+     cam[key]=abs(diff)<.00012?target[key]:cam[key]+ease*diff
+     changed=true
+   }
+ }else Object.assign(cam,target)
  if(changed)fixed()
  animate(ms*.001);effects(ms*.001)
 }
@@ -312,15 +427,15 @@ export function sync(rebuild=false){
  if(rebuild){world();shadowDirty=changed=true}else updatePlots()
 }
 export function go(x=-.26,z=-.86,zoom=1){
- Object.assign(cam,{x,z,yaw:.32,zoom,pitch:.70})
+ let yaw=.32+round((target.yaw-.32)/(PI*2))*2*PI
+ Object.assign(target,{x,z,yaw,zoom,pitch:.70})
  changed=true
 }
 function adjust(){
- if(!low)resize(true)
- changed=true;lastEdit=performance.now()
+ changed=true
 }
-export function magnify(val){cam.zoom=clamp(cam.zoom*val,.694,2.35);adjust()}
-export function swivel(step){cam.yaw+=step;adjust()}
+export function magnify(val){target.zoom=clamp(target.zoom*val,.694,2.35);adjust()}
+export function swivel(step){target.yaw+=step;adjust()}
 const points=new Map()
 function pinch(){
  let [p,q]=[...points.values()]
@@ -328,8 +443,8 @@ function pinch(){
 }
 const atan=Math.atan2
 function pan(dx,dy){
- cam.x=clamp(cam.x-(dx*cy+dy*sy/sp)/scale,-11,13)
- cam.z=clamp(cam.z-(-dx*sy+dy*cy/sp)/scale,-9,10)
+ target.x=clamp(target.x-(dx*cy+dy*sy/sp)/scale,-11,13)
+ target.z=clamp(target.z-(-dx*sy+dy*cy/sp)/scale,-9,10)
 }
 function controls(){
  canvas.oncontextmenu=e=>e.preventDefault()
@@ -349,10 +464,10 @@ function controls(){
      let [d,a,c,b]=pinch()
      p.x=x;p.y=y
      let [d1,a1,c1,b1]=pinch()
-     cam.yaw+=a1-a;pan(c1-c,b1-b);magnify(d1/max(4,d))
+     target.yaw+=atan(sin(a1-a),cos(a1-a));pan(c1-c,b1-b);magnify(d1/max(4,d))
    }else{
      if(drag.pan)pan(dx,dy)
-     else {cam.yaw-=dx*.0058;cam.pitch=clamp(cam.pitch+dy*.0033,.43,1.159)}
+     else {target.yaw-=dx*.0051;target.pitch=clamp(target.pitch+dy*.0028,.43,1.159)}
      p.x=x;p.y=y;adjust()
    }
  }
@@ -370,6 +485,8 @@ function hit(u,v){
  const near=(a,b,r)=>hypot(a-x,b-z)<r
  let pos=fields.findIndex(([a,b],i)=>i<game.plots.length&&abs(x-a)<.932&&abs(z-b)<.932)
  let action=pos>=0?'plot':near(.32,2.1,.758)?'profile':near(-5.539,-4.292,2.666)?'home':near(-.73,-7.78,2.535)||x< -4.32&&x> -7.91&&z>-.111&&z<5.374?'animals':near(-3.085,-2.334,.579)?'orders':near(4.16,-5.291,2.34)?'craft':near(-9.38,-2.46,1.763)?'shop':abs(x-river(z))<width(z)+.555?'fish':trees.find(t=>t[3]==='apple'&&near(t[0],t[1],t[2]*1.539))?'fruit':null
+ const machineIndex=machines.findIndex((m,i)=>i&&near(m[3],m[4],1.325))
+ if(machineIndex>0)action='station-'+machineIndex
  if(!action&&game.build[0]&&near(-5.13,8.09,1.432))action='shop'
  if(!action&&game.build[1]&&near(-9.51,8.6,2.197))action='village'
  if(!action&&game.build[2]&&near(12.91,4.07,2.246))action='animals'
@@ -386,6 +503,17 @@ export async function init(state,onTap){
  if(data.length<1080000)throw Error('Thiếu mô hình')
  new Uint8Array(eng.memory.buffer,65536,data.length).set(data)
  for(let [n,p,l,f] of spec)geo[n]=[p+65536,l,f]
- terrain();world();controls();resize()
+ terrain()
+ try{gpu=gpuRenderer(canvas,geo,eng.memory);gpu?.quality(qualityLevel)}
+ catch(error){
+   console.warn('GPU fallback',error.message)
+   const fresh=canvas.cloneNode(false);canvas.replaceWith(fresh);canvas=fresh;gpu=null
+ }
+ if(!gpu)ctx=canvas.getContext('2d',{alpha:false})
+ else {
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false})
+  canvas.addEventListener('webglcontextrestored',()=>{gpu=gpuRenderer(canvas,geo,eng.memory);gpu.quality(qualityLevel);shadowDirty=changed=ready=true;resize();requestAnimationFrame(render)})
+ }
+ world();controls();resize()
  ready=true;render(1)
 }
