@@ -1,0 +1,14 @@
+{
+  "name": "lang-nang",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/nunito": "6.0.0",
+    "assemblyscript": "0.28.8"
+  },
+  "scripts": {
+    "build": "bash build.sh",
+    "test": "node --test tests.mjs",
+    "start": "python3 -m http.server 8080 --directory dist"
+  }
+}

@@ -1,0 +1,86 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import {gunzipSync} from 'node:zlib'
+import * as f from './dist/farm.js'
+const t=1700000000000
+test('each crop costs seeds exactly once and yields 3 only at maturity',()=>{
+ for(let id=0;id<6;id++){
+  const g=f.start(0,t),coins=g.coins,n=g.inv[id]
+  assert.equal(f.plant(g,0,id,t),false)
+  assert.ok(f.plant(g,10,id,t));assert.equal(g.coins,coins-f.items[id][3])
+  assert.equal(f.plant(g,10,id,t),false)
+  let end=g.plots[10].end
+  assert.equal(f.harvest(g,10,end-1),false);assert.ok(f.harvest(g,10,end))
+  assert.equal(f.harvest(g,10,end+1),false);assert.equal(g.inv[id],n+3)
+ }
+})
+test('watering and rain advance remaining time only once',()=>{
+ for(const rain of [true,false]){
+  let g=f.start(0,t);f.plant(g,10,0,t);let xp=g.xp
+  assert.ok(f.water(g,10,t+8000,rain))
+  assert.equal(g.plots[10].end,t+13200)
+  assert.equal(f.water(g,10,t+8100,!rain),false);assert.equal(g.xp,xp+(rain?0:2))
+  assert.equal(f.water(g,11,t),false);assert.equal(f.water(g,0,t),false)
+ }
+})
+test('no money, repeat building and expansion beyond 18 plots cannot debit',()=>{
+ let g=f.start(0,t);g.coins=0
+ assert.equal(f.buy(g,0),false);assert.equal(f.plant(g,10,0,t),false)
+ g.coins=5000
+ for(let i=0;i<4;i++){assert.ok(f.buy(g,i));let balance=g.coins;assert.equal(f.buy(g,i),false);assert.equal(g.coins,balance)}
+ for(let i=0;i<3;i++)assert.ok(f.buy(g,4))
+ assert.equal(g.plots.length,18);assert.equal(f.buy(g,4),false)
+})
+test('new game, sandbox and 3 minute contest remain independent',()=>{
+ let normal=f.start(0,t),free=f.start(1,t),timed=f.start(2,t)
+ free.coins=0;assert.ok(f.buy(free,1));assert.ok(f.plant(free,10,0,t))
+ assert.equal(timed.limit,t+180000);assert.equal(normal.build.length,0)
+ assert.equal(timed.plots[10],null);assert.equal(free.coins,0)
+})
+test('inventory, rewards and delivery transactions reject missing goods',()=>{
+ let g=f.start(0,t),snap=JSON.stringify(g)
+ assert.equal(f.deliver(g,1),false);assert.equal(JSON.stringify(g),snap)
+ assert.equal(f.sell(g,1,-1),false);assert.equal(f.sell(g,1,9),false)
+ assert.equal(f.sell(g,1,4),16);assert.equal(g.inv[1],0)
+ assert.equal(f.claim(g,1),false);assert.ok(f.claim(g,0));assert.equal(f.claim(g,0),false)
+ g.inv.fill(999)
+ for(let n=0;n<30;n++){assert.ok(f.deliver(g,1)>0);assert.equal(new Set(g.orders).size,3)}
+})
+test('animals and upgrades work across a saved game reload',()=>{
+ let g=f.start(0,t)
+ for(let i=0;i<2;i++){
+  assert.equal(f.milk(g,i,t),3-i);assert.equal(f.milk(g,i,t),false)
+  g.inv[1-i]=2;assert.ok(f.feed(g,i,t));assert.equal(g.inv[1-i],0)
+  assert.equal(f.feed(g,i,t),false);assert.equal(f.milk(g,i,t+1500),false)
+ }
+ f.buy(g,2);g=JSON.parse(JSON.stringify(g))
+ for(let i=0;i<2;i++)assert.equal(f.milk(g,i,t+40000),(3-i)*2)
+})
+test('all recipes consume once, block parallel jobs and produce one item',()=>{
+ for(let i=0;i<f.crafts.length;i++){
+  let g=f.start(0,t),[id,req,sec]=f.crafts[i];g.inv.fill(0)
+  assert.equal(f.produce(g,i,t),false)
+  Object.assign(g.inv,req);assert.ok(f.produce(g,i,t))
+  assert.equal(f.produce(g,i,t),false);assert.equal(f.collect(g,t+1),false)
+  assert.ok(f.collect(g,t+sec*1000));assert.equal(g.inv[id],1)
+  assert.equal(f.collect(g,t+sec*2000),false)
+ }
+})
+test('all exported model indices fit their buffers',()=>{
+ const data=gunzipSync(fs.readFileSync('dist/village.bin.gz'))
+ for(let [name,p,v,f] of JSON.parse(fs.readFileSync('dist/models.json'))){
+   assert.ok(v>0&&f>0)
+   for(let j=0;j<f*3;j++)assert.ok(data.readUInt16LE(p+12*v+j*2)<v,name)
+ }
+})
+test('renderer depth buffer survives four viewpoints and three resolutions',async()=>{
+ let data=gunzipSync(fs.readFileSync('dist/village.bin.gz')),spec=JSON.parse(fs.readFileSync('dist/models.json'))
+ let {instance:{exports:e}}=await WebAssembly.instantiate(fs.readFileSync('dist/engine.wasm'),{env:{abort(){throw Error('aborted')}}})
+ new Uint8Array(e.memory.buffer,65536,data.length).set(data)
+ for(let [w,h] of [[360,780],[844,390],[1456,900]])for(let yaw of [-3.14,-1.57,.32,1.57]){
+   e.camera(w,h,60,yaw,.7,0,0);e.begin(1);e.begin(0)
+   let [,p,n,f]=spec[0];e.draw(65536+p,n,f,0,0,0,0,0,1,1,1,0);e.begin(3)
+   assert.ok(e.pick(w/2,h/2)>0);assert.equal(e.pick(-1,-1),-50)
+ }
+})

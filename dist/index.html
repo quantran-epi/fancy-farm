@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#8bc948">
+<title>Làng Nắng • Nông trại 3D</title>
+<link rel="stylesheet" href="style.css"><link rel="preload" href="icons.webp" as="image">
+</head>
+<body>
+<canvas id="world" aria-label="Nông trại 3D. Kéo để xoay, chụm hai ngón để thu phóng."></canvas>
+<div id="tint"></div><canvas id="fx"></canvas><div class="edges"></div>
+<main id="hud" hidden>
+<button class="panel profile" data-a="profile" aria-label="Hồ sơ Làng Nắng"><span class="portrait"><i class="art i0"></i><span id="level">1</span></span><span class="name">Làng Nắng</span><span class="bar"><b id="xpfill"></b><em id="xptxt"></em></span></button>
+<button class="panel clock" data-a="weather" aria-label="Thời gian và thời tiết"><i class="art i3" id="sky"></i><span id="day"></span><span class="divide"></span><span id="time"></span></button>
+<div class="resources">
+<button class="panel meter" data-a="coins" aria-label="Đổi xu"><i class="art i1"></i><b id="coins"></b><span class="add">+</span></button>
+<button class="panel meter" data-a="gems" aria-label="Nhận kim cương"><i class="art i2"></i><b id="gems"></b><span class="add">+</span></button>
+<button class="round setting" data-a="settings" aria-label="Cài đặt"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M10 2h4l.7 2.6 2.1.9 2.4-1.1 2.3 3.2-1.7 2.2.2 2.6 2 1.7-1.4 3.8-2.8-.3-2 1.6-.3 2.6-4.2.3-1-2.5-2.3-.9-2.4 1.1-2.5-3.2 1.7-2.2-.3-2.5-2.4-1.8 1.5-3.8 2.8.4 2-1.5Z"/><circle cx="12" cy="12" r="3.5"/></svg></button>
+</div>
+<div class="left">
+<button class="round side" data-a="quests"><i class="art i10"></i><b class="badge" id="alert">!</b><span>Nhiệm vụ</span></button>
+<button class="round side" data-a="map"><i class="art i11"></i><span>Bản đồ</span></button>
+</div>
+<div class="camctrl">
+<button aria-label="Phóng to" data-a="zoomIn" class="round">+</button>
+<button aria-label="Góc nhìn ban đầu" data-a="resetcam" class="round compass"><svg viewBox="0 0 40 40" width="90%" height="90%"><circle cx="20" cy="20" r="17.1" fill="#fcf5ce" stroke="#ae6d31" stroke-width="1.6"/><path stroke="#ad8251" stroke-width="2" d="M20 4v4m0 24v4M4 20h4m24 0h4"/><g transform="rotate(32 20 20)"><path d="M20 4L14 20H26Z" fill="#ed4d31" stroke="#9b3723"/><path d="M20 36L14 20H26Z" fill="#458d98" stroke="#31637a"/><circle fill="#ffcd52" stroke="#985939" cx="20" cy="20" r="3"/></g></svg></button>
+<button aria-label="Thu nhỏ" data-a="zoomOut" class="round">−</button>
+</div>
+<button class="corner round play" data-a="activities"><i class="art i13"></i><span>Hoạt động</span></button>
+<nav id="tools" aria-label="Dụng cụ">
+<button data-a="seed"><i class="art i4"></i><span>Gieo hạt</span></button>
+<button data-a="water"><i class="art i5"></i><span>Tưới cây</span></button>
+<button data-a="harvest" class="active"><i class="art i6"></i><span>Thu hoạch</span></button>
+<button data-a="build"><i class="art i7"></i><span>Xây dựng</span></button>
+<button data-a="bag"><i class="art i8"></i><span>Kho đồ</span></button>
+</nav>
+<button class="corner round store" data-a="shop"><i class="art i9"></i><span>Cửa hàng</span></button>
+<div id="status" hidden></div><button id="quick" hidden></button>
+</main>
+<div id="veil" hidden><section role="dialog" aria-modal="true" aria-labelledby="title" class="sheet"><header><span id="headingIcon"></span><h1 id="title"></h1><button data-a="close" aria-label="Đóng" class="close">×</button></header><div id="content"></div></section></div>
+<div id="toast" role="status" hidden></div>
+<div id="loading"><i class="art i12"></i><b>Làng Nắng</b><span>Đang mở cổng làng…</span></div>
+<script type="module" src="game.js"></script>
+</body></html>
