@@ -692,7 +692,7 @@ let lightLevel=0,sky=0,sunset=0
 export function weather(night,weatherId,dusk=0){
  lightLevel=night;sky=weatherId;sunset=dusk
  let bg=document.querySelector('#tint')
- bg.style.backgroundColor=indoor?'rgba(56,28,84,'+night*.246+')':night>.03?'rgba(27,33,104,'+night*.574+')':dusk>.05?'rgba(255,117,31,'+dusk*.222+')':sky===2?'#375d883b':sky===1?'#507caa21':'transparent'
+ bg.style.backgroundColor=indoor?'rgba(56,28,84,'+night*.246+')':night>.03?'rgba(27,33,104,'+night*.574+')':dusk>.05?'rgba(255,117,31,'+dusk*.222+')':sky===3?'#bedbea55':sky===2?'#375d883b':sky===1?'#507caa21':'transparent'
 }
 const obscured=(u,v,d)=>!gpu&&eng.pick(round(u*D),round(v*D))>d
 const glow=()=>lightLevel

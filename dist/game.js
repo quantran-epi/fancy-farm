@@ -1,3 +1,4 @@
+import {climate,seasons} from './climate.js'
 import {atmosphere} from './ambience.js'
 import {camps,count,capacity,pack,release,advance} from './valley.js'
 import {tick,dayOf,warm,fresh,meals,eat,enjoy,rituals,can,clockText} from './life.js'
@@ -16,9 +17,9 @@ const reqText=(req,stock=false)=>Object.entries(req).map(([k,n])=>'<span style="
 let transient=false
 function read(key,fallback){try{return JSON.parse(localStorage.getItem('nang-v1-'+key))??fallback}catch{return fallback}}
 function write(k,v){try{localStorage.setItem('nang-v1-'+k,JSON.stringify(v))}catch{transient=true}}
-const pref=read('settings',{sound:true,clock:0,weather:0,mode:0,record:0})
+const pref=read('settings',{sound:true,mode:0,record:0})
 const previous=read(pref.mode,null)
-if(previous&&!previous.life){pref.clock=0;pref.weather=0}
+delete pref.clock;delete pref.weather
 const g=migrate(previous??start(pref.mode))
 pref.quality??=1;World.quality(pref.quality)
 let focusMachine=0,indoors=false,ambient
@@ -95,34 +96,31 @@ function mainUI(){
 function update(rebuild=false){
  save();World.sync(rebuild);mainUI()
 }
-const skies=['Nắng nhẹ','Nhiều mây','Mưa rào']
+let air=climate(now())
 let lastTick=now(),lastSave=0
 document.addEventListener('visibilitychange',()=>{lastTick=now();syncAir();if(document.hidden)save()})
 function time(){
- const t=now(),d=new Date(t),l=g.life
+ const t=now(),l=g.life
  const lit=warm(l)
- if(!document.hidden)tick(g,Math.max(0,Math.min(5,(t-lastTick)/1000)))
+ if(!document.hidden)tick(g,Math.max(0,(t-lastTick)/60000))
  lastTick=t
  if(t-lastSave>10000){lastSave=t;save()}
  if(lit!==warm(l))World.sync(true)
  mainUI()
- const diff=Math.max(0,l.minutes-450)*1000
- let minutes=Math.floor(l.minutes)
- const day=dayOf(l)
- if(pref.clock===1)minutes=d.getHours()*60+d.getMinutes()
- if(pref.clock>1)minutes=[0,0,540,1065,1260][pref.clock]
- minutes=minutes%1440
- const hh=minutes/60
- const dusk=Math.max(0,1-Math.abs(hh-17.75)/1.75,1-Math.abs(hh-6.25)/1.75)
- const night=World.clamp(Math.max((6.25-hh)/1.34,(hh-18)/1.345),0,1)
- sky=pref.weather?pref.weather-1:[0,0,1,2,0,1,0,2][Math.floor(diff/112000)%8]
- $('day').textContent='Ngày '+day;$('time').textContent=pad(Math.floor(hh))+':'+pad(minutes%60)
- let key=[minutes,sky].join('/')
- if(key!==weatherKey){
-  weatherKey=key;let glyph=$('sky');glyph.textContent=sky===2?'🌧️':sky===1?'☁️':night>.48?'🌙':''
-  glyph.className=glyph.textContent?'weatherIcon':'art i3'
-  document.body.classList.toggle('night',night>.37);document.body.classList.toggle('rain',sky===2)
+ air=climate(t)
+ const {minutes,night,dusk,season}=air
+ sky=air.sky
+ if(minutes!==weatherKey){
+  weatherKey=minutes
+  $('day').textContent=air.date+' · '+seasons[season]
+  $('time').textContent=air.clock
+  $('sky').textContent=night>.48&&sky===0?'🌙':air.icon
+  $('sky').className='weatherIcon'
+  document.body.classList.toggle('night',night>.37)
+  document.body.classList.toggle('rain',sky===2)
+  document.body.dataset.season=season
   World.weather(night,sky,dusk)
+  if(panel==='weather')show(panel,true)
  }
  if(sky===2&&g.plots.map((_,i)=>water(g,i,t,true)).some(Boolean))update()
  syncAir()
@@ -345,7 +343,7 @@ function show(name,keep=false){
   display('Cài đặt',12,row('🔊','Hiệu ứng âm thanh','Tiếng chạm và nhận thưởng',btn(pref.sound?'Đang bật':'Đang tắt','sound',pref.sound?'':'alt'))+
   row('🌬️','Âm thanh thiên nhiên','Gió núi, mưa và tiếng củi nổ',btn(pref.ambient?'Đang bật':'Đang tắt','ambient',pref.ambient?'':'alt'))+
   '<h2>Hình ảnh · '+(World.hardware()?'WebGL 2':'Chế độ tương thích')+'</h2><div class="group">'+['Tiết kiệm','Cao','Siêu nét'].map((q,j)=>btn(q,'quality-'+j,pref.quality===j?'':'alt')).join('')+'</div>'+
-  row(3,'Đồng hồ và thời tiết',skies[sky]+' · '+$('time').textContent,btn('Thay đổi','weather','alt'))+
+  row(3,'Sa Pa · Lào Cai',air.label+' · '+air.clock,btn('Xem','weather','alt'))+
   row(11,'Chế độ chơi',modes[g.mode],btn('Chọn','modes','alt'))+row(8,'Tiến độ',transient?'Trình duyệt đang chặn lưu dữ liệu.':'Tự lưu trên trình duyệt này',btn('Lưu','save'))+wide('Hướng dẫn chơi','help',true))
  }else if(name==='help'){
   display('Sổ tay nông trại',10,
@@ -359,11 +357,10 @@ function show(name,keep=false){
   row('🔭','Trên cao an toàn','Zombie đi dưới chân núi. Trong Sinh hoạt, chọn Đài quan sát để nhìn xuống hoặc Radio để kết nối với trạm khác.')+
   row(11,'Điều khiển camera','Kéo để xoay và nghiêng. Chụm hai ngón để thu phóng, kéo hai ngón để di chuyển. Trên máy tính dùng con lăn và kéo chuột phải. Chạm la bàn để trở về.')+wide('Về ruộng','center'))
  }else if(name==='weather'){
-  const choose=(key,labels)=>'<div class="group">'+labels.map((n,i)=>btn(n,key+'-'+i,i===pref[key]?'':'alt')).join('')+'</div>'
-  display('Trời và đất',3,note($('day').textContent+' · '+$('time').textContent+' · '+skies[sky])+
-   '<h2>Thời gian</h2>'+choose('clock',['Giờ trên núi','Giờ máy','Ban ngày','Hoàng hôn','Ban đêm'])+
-   '<p>Mỗi giây chơi tương ứng một phút trên núi. Giờ máy và các buổi cố định chỉ đổi ánh sáng và đồng hồ hiển thị.</p><h2>Thời tiết</h2>'+choose('weather',['Tự đổi','Nắng','Mây','Mưa'])+
-   '<p>Trời mưa tự tưới mọi ô đang trồng. Khi tự đổi, thời tiết thay đổi theo chu kỳ trên núi.</p>'+wide('Xong','close'))
+  display('Sa Pa · Lào Cai',3,note(air.date+' · Mùa '+seasons[air.season].toLowerCase()+' · '+air.clock+' (UTC+7)')+
+    row(air.icon,air.label,'Thời tiết mô phỏng theo mùa và từng giờ, kể cả khi vắng mặt.')+
+    row('🌄','Bình minh '+air.sunrise+' · Hoàng hôn '+air.sunset,'Ước tính theo ngày trong năm tại Sa Pa.')+
+    '<p>Đồng hồ chạy theo giờ Việt Nam. Trời mưa tự tưới cây, kể cả khi bạn đóng trò chơi.</p>'+wide('Xong','close'))
  }else if(name==='modes'){
   display('Chế độ chơi',11,'<p>Mỗi chế độ có tiến độ riêng. Bạn có thể quay lại bất cứ lúc nào.</p>'+[
    ['Trên núi','Chăm vườn, nấu ăn và sinh tồn bình yên cùng Miso.',12],
@@ -532,7 +529,7 @@ function act(code,el){
  if(a==='do'){
    const event=rituals[num],story=enjoy(g,num)
    if(!story)return
-   if(num==='sleep'){pref.clock=0;document.body.classList.add('asleep');setTimeout(()=>document.body.classList.remove('asleep'),4500)}
+   if(num==='sleep'){document.body.classList.add('asleep');setTimeout(()=>document.body.classList.remove('asleep'),4500)}
    if(num==='pet'||num==='treat')scene(indoors,false)
    else scene(!['wood','watch'].includes(num),false)
    World.interact(num)
@@ -549,10 +546,6 @@ function act(code,el){
  }
  if(a==='close'){close();return}
  if(a==='mode')return switchMode(i)
- if(a==='weather'||a==='clock'){
-   if(!isNaN(i)){pref[a]=i;time();save()}
-   show('weather');return
- }
  if(a==='quality'){pref.quality=i;save();World.quality(i);show('settings',true);return}
  if(a==='station'){openArea(code);return}
  if(a==='see'){

@@ -424,3 +424,23 @@ test('switching slots and reloading partway through each phase preserves the pai
  assert.equal(g.score,0)
  assert.equal(g.life.deliveries,undefined)
 })
+
+import {HOUR,DAY,season,climate,skyAt,localDay} from './dist/climate.js'
+test('Sa Pa uses Vietnam date boundaries and the same weather after a reload',()=>{
+ const midnight=Date.UTC(2026,0,31,17)
+ assert.equal(climate(midnight-1).clock,'23:59')
+ assert.equal(climate(midnight).clock,'00:00')
+ assert.equal(climate(midnight).date,'01/02')
+ assert.equal(localDay(midnight)-localDay(midnight-1),1)
+ assert.equal(season(midnight-1),3)
+ for(let m=0;m<12;m++)assert.equal(season(Date.UTC(2026,m,15)),[3,0,0,0,1,1,1,2,2,2,3,3][m])
+ const types=new Set()
+ for(let i=0;i<365*24;i++){
+   const t=midnight+i*HOUR
+   assert.equal(skyAt(t),skyAt(t+HOUR-1))
+   types.add(skyAt(t))
+ }
+ assert.equal(types.size,4)
+ assert.ok(climate(midnight+11*HOUR).night<.01)
+ assert.equal(climate(midnight).night,1)
+})

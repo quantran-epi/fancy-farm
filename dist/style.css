@@ -212,3 +212,9 @@ body.outing .camctrl{top:44%;bottom:auto;right:var(--gap);transform:translateY(-
 .portion .btn{width:42px;font-size:22px;padding:4px}.portion b{min-width:16px;text-align:center}
 .packbar{position:sticky;bottom:-5px;background:#ffedbf;padding:2px 0 5px;border-radius:15px}
 @media(max-width:480px){#outing{padding:10px 9px}#outing .btn{padding:7px;font-size:14px}.choices{gap:4px;flex-wrap:wrap}.portion{gap:4px}}
+/* Seasonal colour grading leaves the HUD and the warm cabin unchanged. */
+body:not(.inside) #world{transition:filter 1.2s}
+body:not(.inside)[data-season="0"] #world{filter:saturate(1.08) brightness(1.025)}
+body:not(.inside)[data-season="2"] #world{filter:sepia(.17) saturate(1.15) hue-rotate(-8deg)}
+body:not(.inside)[data-season="3"] #world{filter:saturate(.84) hue-rotate(6deg)}
+@media(max-width:390px){.clock{font-size:13px;gap:5px;padding-right:9px}}
