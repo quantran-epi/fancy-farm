@@ -2,7 +2,7 @@
 
 ## Bắt đầu phiên mới
 
-Mở [quantran-epi/fancy-farm](https://github.com/quantran-epi/fancy-farm) và lấy nhánh `main` mới nhất. [Commit game 677a8d9](https://github.com/quantran-epi/fancy-farm/commit/677a8d95f50b21176fcc4066d723aebc1af0cc75) chứa các thay đổi gameplay và mô hình. Commit sau đó bổ sung tệp này. Dùng lịch sử GitHub làm mốc, tránh ghi đè bằng bản cũ trên trang chơi.
+Lấy nhánh `main` mới nhất từ [quantran-epi/fancy-farm](https://github.com/quantran-epi/fancy-farm). [Bản game bf93852](https://github.com/quantran-epi/fancy-farm/commit/bf9385283f5354ab7f3c64062343db68375c760d) bổ sung chuyển động khi câu cá và quay tời trên nền [bản tiếp tế 677a8d9](https://github.com/quantran-epi/fancy-farm/commit/677a8d95f50b21176fcc4066d723aebc1af0cc75). Dùng GitHub làm nguồn mã chính. Có thể có commit tài liệu sau bản game.
 
 ```sh
 git pull --ff-only origin main
@@ -28,14 +28,20 @@ Minh ra tời, hạ thùng. Các trại cử người đi theo đường tránh 
 ## Mã cần đọc
 
 - `dist/valley.js` quản lý địa hình, đường đi theo lưới, trại, zombie và tiến trình thùng. Trạng thái lưu ở `g.drop` lần lượt là `loading → lowering → approach → pickup → return → null`. Dữ liệu kết quả nằm trong `g.life.deliveries`, `lastCamp`, `rescued`, `lastCargo`. Đường đi tính sẵn theo vùng tuần tra. Chưa có AI truy đuổi động.
+- `dist/rig.js` tính vị trí khuỷu tay và bàn tay theo điểm nắm. Khi câu, hai tay bám vào cùng một cán cần. Dây nối từ đầu cần tới phao trong cả năm trạng thái. Khi tiếp tế, `hoistPose` lấy góc tay quay và chiều dài dây từ chặng và thời gian của thùng, kể cả khi tải lại. Dùng đúng hệ trục trong `models.py` khi thay điểm nắm.
 - `dist/world.js` dựng cảnh, điều khiển camera, di chuyển, cửa, ghế, cá và diễn hoạt dưới núi. `dist/gpu.js` là WebGL 2 tự viết. `engine.ts` và `dist/engine.wasm` dùng cho chọn đối tượng và chế độ dự phòng bằng CPU. Game không dùng Three.js.
 - `dist/game.js` xử lý điều khiển, bảng chọn, chuyển cảnh và lưu. `dist/life.js` xử lý nhu cầu và nhật ký. `dist/farm.js` xử lý kho, sản xuất và nâng cấp bản lưu cũ. Giữ dữ liệu localStorage theo chế độ và cơ chế ngăn hai thẻ ghi đè nhau.
 - `models.py` sinh `Village.blend`, `dist/models.json`, `dist/village.bin.gz`. Commit đồng bộ cả bốn tệp khi sửa mô hình. Không sửa riêng tệp nhị phân. Theo dõi giới hạn bộ nhớ mesh trong world.js và tests.mjs khi thêm tài nguyên.
 
-## Kết quả kiểm tra và việc ưu tiên
+## Đã hoàn thành ngày 26/12/2026
 
-1. Bộ 21 kiểm thử đã đạt trong quá trình phát triển, gồm 100 chuyến với lưu và tải lại ở từng chặng. Đã chơi thử trình duyệt ở màn hình lớn và khung 390 × 816. Trại Thông Xanh nhận táo và bánh, Bếp Lửa nhận cá vừa câu trong cùng ngày. Đã kiểm tra ghế, câu trượt và thành công, vào nhà, nhật ký và tồn kho.
-2. Kiểm tra lại góc câu cá ở 390 × 816 sau khi dời cây thông trong commit game. Tinh chỉnh bàn tay ôm cần và tay quay tời. Bản trên GitHub dùng tư thế ngồi chung và tay quay cố định. Có thể tạo mesh angler từ thân không tay cộng chân ngồi, nối sleeve ở vai và tách crank khỏi winch trong models.py. Chỉnh tên Đỉnh An Yên trên màn hình hẹp nếu xuống dòng.
-3. Chạy thử trên GPU thật và điện thoại thật. Chế độ CPU trên máy thử chậm khi xoay camera. Đã giảm độ phân giải tạm thời khi di chuyển ở chế độ CPU chậm và khôi phục sau khi dừng. Chưa đo FPS trên thiết bị người chơi. Kiểm tra tình huống rời ghế hoặc cầu câu rồi lập tức chọn hoạt động khác, thoát giữa chuyến, đổi chế độ và tải lại.
-4. Chưa triển khai commit game mới lên [trang chơi riêng tư](https://lang-nang-farm.caringbookmark16.chatgpt.site). Khi tiếp tục, đồng bộ mã GitHub vào dự án Sites hiện có `appgprj_6b2f761902fc81919f14bc785f593b41`, giữ cấu hình và quyền riêng tư, chạy thử rồi cập nhật phiên bản. Không đưa tệp thử nghiệm check.html vào bản phát hành. Kiểm tra trạng thái triển khai trước khi báo đã cập nhật link chơi.
-5. Sau mỗi mốc quan trọng, push tiến độ lên GitHub theo yêu cầu của người chơi, kiểm tra SHA trên main và cập nhật tệp này.
+- Tạo lại cả bộ mô hình bằng Blender 4.3.2. Tư thế `angler` có chân ngồi và tay tách rời. Tay quay `crank` nằm phía Minh đứng. Camera lấy cận cảnh lúc quay tời rồi theo thùng xuống núi. Mô hình giải nén chiếm 3.016.320 byte trước khi cộng offset 65.536 byte, giới hạn hiện tại là 3.240.000 byte.
+- Chỉnh góc máy để phao nằm trong vùng nước thoáng. Đã thử trên trình duyệt ở 390 × 816, xem tên game trên một dòng ở chiều rộng 320, 360 và 390 px, thử khung ngang 1040 × 680.
+- Kiểm tra câu trượt, thả lại, câu thành công, rời cầu ra ghế, rời ghế đi tới tời và vào nhà. Đã tải lại khi đang đi ra tời và khi trại mang thùng về, chuyển sang Tự do giữa lúc hạ thùng rồi về Trên núi. Ba chuyến trong ngày ghi nhận Dốc Đỏ, Đồi Xa và Bếp Lửa, mỗi chuyến trừ kho một lần.
+- `node --test tests.mjs` đạt 24/24, gồm 100 chuyến tiếp tế, đổi chế độ ở từng chặng, các điểm nối trên cần và tay quay, chuyển hoạt động và khôi phục tư thế. Bộ kiểm thử WebGL dùng mô phỏng. Trình duyệt thử nghiệm dùng bộ vẽ CPU.
+
+## Trang chơi và việc tiếp theo
+
+1. Đã phát hành riêng tư bản game `bf93852` trên Sites với tên **Đỉnh An Yên • Fancy Farm**. Lần phát hành này đã trả về `succeeded`. Tìm đúng dự án theo tên trong danh sách Sites của chủ sở hữu, kiểm tra quyền và phiên bản trước khi cập nhật. Giữ URL riêng tư ngoài repo công khai. Dự án Làng Nắng trước đây không tìm thấy trong tài khoản triển khai và không bị sửa. Dữ liệu localStorage không tự chuyển giữa hai địa chỉ.
+2. Ưu tiên kiểm tra trên điện thoại và GPU thật. Chưa đo FPS trên thiết bị người chơi. Thử xoay, chụm để zoom khi chờ cá, hạ thùng và bám theo người mang thùng. Đo riêng WebGL 2 và chế độ CPU, đặc biệt lúc thay đổi góc máy.
+3. Sau mỗi mốc, chạy kiểm thử, đẩy tiến độ lên GitHub và xác nhận SHA trên `main`. Đồng bộ bản game đã kiểm tra vào Sites, giữ cấu hình và quyền riêng tư, loại trang thử nghiệm khỏi `dist/`. Kiểm tra kết quả triển khai và cập nhật tệp này.
