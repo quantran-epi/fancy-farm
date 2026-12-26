@@ -290,9 +290,11 @@ spin(head,-.206,0,1.245,0,'X')
 # Poses are separate meshes with baked occlusion. Keep faces readable in close-ups.
 body=list(v);triangles=list(f)
 finish('farmer',.227)
-for seat in [True,False]:
+for pose in ['seated','angler','sleepy']:
+    seat=pose!='sleepy'
     selected={}
     for idx,(p,n,c) in enumerate(body):
+        if pose=='angler' and idx in arms:continue
         if not seat and idx<head:continue
         if not seat and c in [col('271d25'),col(milk)]:continue
         selected[idx]=len(v)
@@ -300,11 +302,12 @@ for seat in [True,False]:
     for a,b,d in triangles:
         if a in selected and b in selected and d in selected:f.append((selected[a],selected[b],selected[d]))
     if seat:
+        if pose=='angler':spin(selected[head],.315,0,1.245,0,'X')
         for a in [-1,1]:
             S(.168*a,.352,.196,.154,.138,.264,denim)
             S(.178*a,.24,.388,.142,.208,.136,denim)
             B(.18*a,.066,.455,.286,.201,.392,'75402d',.076,None,2)
-        finish('seated',.21)
+        finish(pose,.21)
     else:
         for a in [-1,1]:
             for j in [-1,1]:line((a*.201,1.254,.528),(a*.201+j*.069,1.274,.524),.024,'42273a')
@@ -909,9 +912,15 @@ for y,z in [(1.822,1.298),(.931,0)]:
     C(0,y,z,.196,.376,blue,1,.023,14,(0,0,pi/2))
     C(0,y,z,.129,.412,wheat,1,.01,14,(0,0,pi/2))
     C(0,y,z,.071,.431,timber,1,.01,14,(0,0,pi/2))
-B(.252,1.088,0,.074,.381,.086,blue)
-B(.348,1.256,0,.274,.069,.077,cedar)
+line((.112,.945,.117),(.112,1.955,1.298),.041,wheat,b=.008)
 finish('winch')
+# Local Z is the axle. The handle faces Minh on the west side.
+C(0,0,.244,.083,.102,blue,1,.012,16,(pi/2,0,0))
+B(0,.117,.266,.086,.302,.082,blue,.024)
+C(0,0,.302,.047,.032,gold,1,.01,12,(pi/2,0,0))
+C(0,.234,.407,.054,.302,cedar,1,.012,14,(pi/2,0,0))
+for z in [.321,.543]:C(0,.234,z,.065,.038,gold,1,.008,14,(pi/2,0,0))
+finish('crank',.09)
 C(0,-.5,0,.028,1,wheat,1,0,7)
 finish('rope',0)
 for i in [-1,1]:
@@ -944,6 +953,15 @@ S(.024,-.164,0,.147,.224,.145,'317365',10,(0,0,.19))
 S(.063,-.306,0,.143,.078,.143,'204559')
 S(.106,-.393,0,.119,.124,.122,skin)
 finish('sleeve',.114)
+# Unit lengths along X. The renderer stretches each link between joints.
+S(.45,0,0,.817,.143,.143,'317365',14)
+finish('upperArm',.09)
+S(.39,0,0,.731,.119,.119,'318875',14)
+S(.687,0,0,.213,.132,.132,'204559',12)
+finish('forearm',.09)
+S(0,0,0,.117,.119,.115,skin,14)
+S(.021,.051,.082,.082,.076,.059,skin,12)
+finish('grip',.065)
 # Bench by the drop
 for a in [-1,1]:
     for b in [-1,1]:
@@ -959,9 +977,10 @@ B(0,.568,0,1.831,.105,.583,'63b5a7',.046)
 finish('bench')
 # Fishing tackle, spool, line, bobber and splash
 for k in range(3):line((k*.676,-.044*k*k,0),((k+1)*.676,-.044*(k+1)**2,0),.047-.008*k,[timber,honey,cedar][k],b=.007)
-B(.031,0,0,.397,.078,.078,'6f4325',.023)
-C(.26,-.087,0,.117,.092,blue,1,.019,14,(pi/2,0,0))
-C(.26,-.087,.049,.082,.031,gold,1,.008,12,(pi/2,0,0))
+B(.012,0,0,.598,.078,.078,'6f4325',.023)
+for x in [-.277,.293]:C(x,0,0,.053,.038,gold,1,.008,14,(0,0,pi/2))
+C(.377,-.087,0,.117,.092,blue,1,.019,14,(pi/2,0,0))
+C(.377,-.087,.049,.082,.031,gold,1,.008,12,(pi/2,0,0))
 for j in range(4):B(.675*j,-.044*j*j,0,.06,.061,.056,red,.011)
 finish('rod',.09)
 C(.5,0,0,.011,1,'fffbe2',1,0,6,(0,0,pi/2))

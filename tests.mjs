@@ -111,11 +111,17 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
  const previous=new Map(),noop=()=>{},commands=[],ctx=new Proxy({},{get:(_,key)=>key==='createRadialGradient'?()=>({addColorStop:noop}):noop})
  function mock(key,value){previous.set(key,globalThis[key]);globalThis[key]=value}
  try{
+  const spec=JSON.parse(fs.readFileSync('dist/models.json'))
+  const meshes=new Map(spec.map(([name,offset])=>[65536+offset,name]))
+  let vao
   const gl=new Proxy({FRAMEBUFFER_COMPLETE:1},{get:(o,n)=>{
    if(n in o)return o[n]
+   if(n==='createVertexArray')return ()=>({})
+   if(n==='bindVertexArray')return v=>{vao=v}
+   if(n==='bufferData')return (_,data)=>{if(data instanceof Uint8Array)vao.name=meshes.get(data.byteOffset)}
    if(n==='getParameter')return ()=>8192
    if(n==='checkFramebufferStatus'||n==='getShaderParameter'||n==='getProgramParameter')return ()=>1
-   if(n==='drawElementsInstanced')return (...args)=>{commands.push(args[4]);assert.ok(args[1]>0&&args[4]>0)}
+   if(n==='drawElementsInstanced')return (...args)=>{commands.push([vao.name,args[4]]);assert.ok(args[1]>0&&args[4]>0)}
    return noop
   }})
   const canvas={style:{},setPointerCapture:noop,getContext(kind){return kind==='2d'?ctx:gl},addEventListener:noop}
@@ -158,6 +164,31 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   for(let i=31;i<=60;i++)loop(i*16.66)
   assert.equal(canvas.width,2000)
   assert.ok(commands.length>200)
+  // Change the destination before Minh has stepped off the dock or bench.
+  const drawn=(name,count)=>commands.some(([mesh,n])=>mesh===name&&n===count)
+  let ms=1000
+  const step=async()=>{commands.length=0;loop(ms+=150);await Promise.resolve()}
+  for(const kind of ['bench','fish','bench','drop']){
+    if(kind==='drop')assert.ok(pack(state,{1:1}))
+    let arrived=0
+    world.journey(kind,()=>{arrived++})
+    for(let i=0;i<80&&!arrived;i++)await step()
+    assert.equal(arrived,1,kind)
+    if(kind==='fish')world.fishingPhase('cast')
+    if(kind==='drop')assert.ok(release(state))
+    await step()
+    if(kind==='fish')assert.ok(drawn('angler',1)&&drawn('grip',2))
+    if(kind==='bench')assert.ok(drawn('seated',1))
+    if(kind==='drop')assert.ok(drawn('crank',1)&&drawn('grip',1))
+    world.depart()
+  }
+  // Switching modes resets the outdoor pose, then restores a pending descent.
+  const saved=JSON.stringify(state)
+  f.restoreMode(state,1,null);world.enter(false,true);await step()
+  assert.ok(!commands.some(([mesh])=>mesh==='grip'))
+  f.restoreMode(state,0,JSON.parse(saved));world.enter(false,true);await step()
+  assert.ok(drawn('grip',1))
+  assert.equal(state.inv[1],3)
  }finally{for(let [key,value] of previous){if(value===undefined)delete globalThis[key];else globalThis[key]=value}}
 })
 
@@ -216,7 +247,8 @@ test('sleep reaches dawn, conserves energy and advances growing, fed animals and
  assert.equal(dayOf(g.life),2)
  assert.equal(clockText(g.life.minutes),'06:30')
 })
-import {camps,pack,release,advance,runnerPosition,routes,winch,horde,radius,wander} from './dist/valley.js'
+import {camps,pack,release,advance,runnerPosition,routes,winch,horde,radius,wander,loweringSeconds,floor} from './dist/valley.js'
+import {angler,crankArm,hoistPose,operator,fishingYaw} from './dist/rig.js'
 test('a crate requires real stock and is paid for once, no automatic supplies on a new day',()=>{
  const g=f.start(),inv=g.inv.slice()
  for(const invalid of [{},{0:1},{1:-1},{1:2.5},{1:5},{16:2},{111:1},{'01':1}])assert.equal(pack(g,invalid),false)
@@ -303,8 +335,92 @@ test('all foods and in-world poses are backed by complete Blender meshes',()=>{
  const spec=JSON.parse(fs.readFileSync('dist/models.json'))
  const names=new Set(spec.map(([name])=>name))
  for(const id of Object.keys(meals))assert.ok(names.has('dish'+id))
+ for(const part of ['angler','upperArm','forearm','grip','crank','line','bobber'])assert.ok(names.has(part),part)
  for(const n of ['winch','bench','rod','trout0','ripple','frontDoor','tent0','scout1','rope','supply','farmer','boot','seated','sleepy','duvet','cabin','lounge','kitchen','miso','walker0','walker1','walker2','shoe'])assert.ok(names.has(n),n)
  const size=gunzipSync(fs.readFileSync('dist/village.bin.gz')).length
  assert.ok(size+65536<3240000)
  assert.ok(3240000+16*(89*89*12+88*88*12)+(17*17+16*16)*12<7500000)
+})
+
+// Evaluate a local attachment point using the renderer's scale, roll and yaw.
+function transform([,x,y,z,a,sx,sy,sz,r],u=0,v=0,w=0){
+ const h=u*sx*Math.cos(r)-v*sy*Math.sin(r)
+ return [x+h*Math.cos(a)+w*sz*Math.sin(a),y+u*sx*Math.sin(r)+v*sy*Math.cos(r),z+w*sz*Math.cos(a)-h*Math.sin(a)]
+}
+function coincident(a,b){
+ assert.ok(Math.hypot(...a.map((v,i)=>v-b[i]))<.00001,JSON.stringify({a,b}))
+}
+function checkArms(parts,targets){
+ const all=name=>parts.filter(([n])=>name===n)
+ assert.equal(all('grip').length,targets.length)
+ for(const [i,hand] of targets.entries()){
+   coincident(transform(all('upperArm')[i],1),transform(all('forearm')[i]))
+   coincident(transform(all('forearm')[i],1),hand)
+   coincident(transform(all('grip')[i]),hand)
+ }
+}
+test('both hands hold the rod and the line joins the tip to the float through every fishing phase',()=>{
+ const hero={x:6.905,z:1.23,a:fishingYaw}
+ for(const phase of ['cast','wait','bite','catch','miss'])for(let i=0;i<=60;i++){
+   const actors=[],age=i/60
+   angler(actors,hero,.005,phase,age,age+1)
+   const get=name=>actors.find(([n])=>n===name)
+   const rod=get('rod')
+   checkArms(actors,[-.124,.124].map(x=>transform(rod,x)))
+   coincident(transform(get('line')),transform(rod,2.028,-.396))
+   coincident(transform(get('line'),1),transform(get('bobber')))
+   if(phase==='wait')assert.ok(get('bobber')[2]<0&&get('bobber')[2]>-.149)
+ }
+})
+test('crank, wrist, rope and crate stay aligned during descent and rewind after pickup',()=>{
+ let old=0
+ for(let i=0;i<=120;i++){
+   const age=loweringSeconds*i/120
+   const {handle,crank,rope,height,attached}=hoistPose({phase:'lowering',age})
+   assert.ok(attached&&rope>old)
+   old=rope
+   coincident([1.632-rope],[height+.864])
+   const arm=[]
+   crankArm(arm,operator,.013,1.073,handle,1)
+   checkArms(arm,[transform(crank,0,.234,.422)])
+ }
+ const landed=hoistPose({phase:'pickup',age:.2})
+ assert.equal(landed.height,floor)
+ assert.equal(landed.rope,old)
+ assert.equal(hoistPose({phase:'return',age:0}).rope,old)
+ assert.deepEqual(hoistPose({phase:'return',age:2}),hoistPose(null))
+})
+test('switching slots and reloading partway through each phase preserves the paid cargo and single receipt',()=>{
+ const g=f.start()
+ assert.ok(pack(g,{1:1}))
+ const free=JSON.stringify({...f.start(1),revision:'free'})
+ const seen=new Set()
+ for(let i=0;i<1500&&g.drop;i++){
+   const d=g.drop
+   if(!seen.has(d.phase)&&(d.phase==='loading'||d.age>.33)){
+     seen.add(d.phase)
+     g.revision='normal-'+i
+     const saved=JSON.stringify(g)
+     f.restoreMode(g,1,JSON.parse(free))
+     assert.equal(g.drop,null)
+     assert.equal(g.inv[1],4)
+     assert.equal(g.revision,'free')
+     f.restoreMode(g,0,JSON.parse(saved))
+     assert.equal(g.revision,'normal-'+i)
+     assert.equal(g.inv[1],3)
+     assert.deepEqual(g.drop,d)
+     assert.ok(!pack(g,{1:1}))
+   }
+   if(d.phase==='loading')assert.ok(release(g))
+   else advance(g,1/30)
+ }
+ assert.deepEqual([...seen],['loading','lowering','approach','pickup','return'])
+ assert.equal(g.life.deliveries,1)
+ assert.equal(g.inv[1],3)
+ const expired={...f.start(2,t),revision:'timed',score:87}
+ f.restoreMode(g,2,expired,t+180000)
+ assert.equal(g.revision,'timed')
+ assert.equal(g.limit,t+360000)
+ assert.equal(g.score,0)
+ assert.equal(g.life.deliveries,undefined)
 })

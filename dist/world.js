@@ -1,4 +1,5 @@
 import {floor,radius,edge,camps,campNear,winch,spawn,horde,wander,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
+import {smooth,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
 import {warm} from './life.js'
 import {machines,animalState,items} from './farm.js'
 import {gpuRenderer} from './gpu.js'
@@ -144,7 +145,7 @@ function world(){
  if(game.build[2])put('hay',-6.654,.794,.84,0,.579)
  if(game.build[3])put('crate',3.112,-3.681,.828,.284)
  for(let [x,z] of [[-8.28,1.18],[-7.98,2.64],[-7.22,4.53],[-5.5,5.3],[-5.116,5.532],[5.36,3.821],[5.424,3.172],[6.08,-2.73],[3.789,-2.8],[-7.77,-3.227],[-7.845,-2.628],[-2.424,-3.117],[-2.767,-3.47],[-4.071,-2.019],[1.88,-4.93],[2.645,-5.241],[1.437,-4.172]])bush(x,z,between(.87,1.51))
- put('winch',1.183,6.024,.903,0,0,1.783)
+ put('winch',hoist.x,hoist.z,hoist.scale,0,0,1.783)
  put('dock',6.915,1.221,.947,.05)
  // A single cliff face fills the north. The flanks meet the shelf on
  // both sides, then turn away into a crescent on the valley floor.
@@ -357,10 +358,11 @@ export function walkTo(x,z){
  for(let i=best;i>0;i=nodes[i][2])route.push([nodes[i][0]/4,nodes[i][1]/4])
  route.push(...exit.reverse())
 }
-export function enter(value){
- if(indoor===value&&hero)return
+export function enter(value,restore=false){
+ if(!restore&&indoor===value&&hero)return
  indoor=value
  hero=indoor?{x:.25,z:.5,a:.36}:{x:.31,z:2.1,a:.42}
+ if(restore&&!indoor&&game.drop?.phase==='lowering')Object.assign(hero,operator)
  Object.assign(target,base());Object.assign(cam,target)
  route=[];actionTime=0;activity=''
  trip=view=null;world();shadowDirty=changed=true
@@ -373,7 +375,6 @@ export function interact(key){
  actionTime=performance.now()+({sleep:4900,nap:4400,coffee:10500,eat:10500,pet:4600,treat:4600}[key]||0)
  if(actionTime>performance.now())actionTime+=route.length*92
 }
-const smooth=f=>{f=clamp(f,0,1);return f*f*(3-2*f)}
 function focus(x,z,zoom,yaw,pitch){
  const a=yaw+round((target.yaw-yaw)/(2*PI))*2*PI
  Object.assign(target,{x,z,zoom,yaw:a,pitch})
@@ -383,10 +384,25 @@ function valleyFocus(x,z){
  const lift=(.4-floor-.74)/Math.tan(target.pitch)
  target.x=x+lift*sin(target.yaw);target.z=z+lift*cos(target.yaw)
 }
+let descentView=0
+function focusHoist(){
+ descentView=0
+ focus(1.077,6.522,3.165,-.467,.505)
+}
+function followCrate(progress){
+ // Apply the camera move incrementally so zoom and rotation still work.
+ const k=smooth((progress-.22)/.78),delta=k-descentView
+ target.z+=8.085*delta
+ target.pitch=clamp(target.pitch+.234*delta,.43,1.159)
+ target.yaw+=.591*delta
+ target.zoom=clamp(target.zoom*(3.165-1.635*k)/(3.165-1.635*descentView),.478,3.481)
+ descentView=k
+}
 export function observe(i){
  view=i
  if(i==='drop'){
-   focus(1,10,1.53,.124,.739)
+   if(game.drop?.phase==='lowering')focusHoist()
+   else {descentView=1;focus(1,10,1.53,.124,.739)}
  }else{
    const c=camps[i]
    focus(c.x,c.z,2.179,.17,.659)
@@ -399,8 +415,11 @@ export function depart(){
  trip=view=null;go()
 }
 export function journey(kind,ready){
- const dest={inside:[-4.941,-1.491],outside:[.051,3.45],bench:[-1,6],fish:[6.75,3.75],drop:[.398,5.797]}[kind]
+ const dest={inside:[-4.941,-1.491],outside:[.051,3.45],bench:[-1,6],fish:[6.75,3.75],drop:[operator.x,operator.z]}[kind]
  walkTo(...dest)
+ // A stopped walk can already round to the operator's grid cell. Finish
+ // the last few centimetres too so the arm always reaches the handle.
+ if(kind==='drop'&&!route.length)route.push(dest)
  if(kind==='fish')route.unshift([6.905,1.23],[6.894,2.778])
  if(kind==='bench')route.unshift([-2.281,6.058],[-1.726,6.168])
  trip={kind,ready,age:0,settled:false}
@@ -420,9 +439,9 @@ function direct(dt){
  if(view==='drop'){
    const d=game.drop
    if(d?.phase==='lowering'){
-     const k=smooth(d.age/loweringSeconds)
-     target.z=7.05+k*7.78
+     followCrate(d.age/loweringSeconds)
    }else if(d?.phase==='approach'){
+     if(descentView<1)followCrate(1)
      // Keep the first group in view as they approach, then track the carrier.
      const p=runnerPosition(d,leading(d)),k=smooth(d.age/1.321)
      valleyFocus(winch[0]+k*(p.x-winch[0])*.711,winch[1]+k*(p.z-winch[1])*.711)
@@ -438,19 +457,19 @@ function direct(dt){
  if(route.length){
    if(k==='fish'&&hero.x>3&&!m.close){
      m.close=true
-     focus(6.16,2.434,1.763,.862,.674)
+     focus(6.16,2.434,1.763,.292,.849)
    }
    return
  }
  if(!m.age){
    m.x=hero.x;m.z=hero.z
-   if(k==='fish')focus(6.965,.284,2.893,1.914,.493)
+   if(k==='fish')focus(6.79,.03,3.325,2.081,.582)
    if(k==='bench')focus(-2.251,5.31,2.644,.292,.521)
    if(k==='inside')focus(-4.99,-2.624,2.368,.178,.473)
-   if(k==='drop')focus(.706,6.27,1.925,.438,.529)
+   if(k==='drop')focusHoist()
  }
  m.age+=dt
- const aim={inside:PI+.115,bench:0,fish:PI-.211,drop:1.381,outside:0}[k]
+ const aim={inside:PI+.115,bench:0,fish:fishingYaw,drop:operator.a,outside:0}[k]
  if(aim!==undefined)hero.a+=atan(sin(aim-hero.a),cos(aim-hero.a))*(1-Math.exp(-dt*6.6))
  const wait={inside:1.447,outside:.53,entered:.01,exited:.53,fish:.819,bench:.773,drop:.957}[k]
  if(k==='inside'){
@@ -460,8 +479,11 @@ function direct(dt){
  }
  if(m.age>=wait){
    m.settled=true
-   if(!['bench','fish'].includes(k))trip=null
-   queueMicrotask(m.ready)
+   queueMicrotask(()=>{
+     if(trip!==m)return
+     if(k!=='bench'&&k!=='fish')trip=null
+     m.ready()
+   })
  }
 }
 function fishing(t,pose){
@@ -488,31 +510,17 @@ function fishing(t,pose){
      for(let j=0;j<6;j++)pose('oeffae0',px+.48*f*cos(j*5),pz+.43*f*sin(j*5),0,.043,-.17+1.576*f*(1-f),0,.073)
    }
  }
- if(trip?.kind!=='fish'||!trip.settled)return
- const {fish,fishAge:age}=trip,angle=PI-.211
- const cast=fish==='cast'?smooth(age/.852):1
- const haul=fish==='catch'||fish==='miss'?smooth(age/.791):0
- const a=angle-PI/2,r=.458+.027*sin(t*3)+1.115*(1-cast)+.869*haul+(fish==='bite'?.103*sin(22*t):0)
- const x=hero.x+.298*cos(angle)+.191*sin(angle),z=hero.z-.298*sin(angle)+.191*cos(angle)
- pose('rod',x,z,a,1,.736,r)
- const len=2.028*cos(r)+.396*sin(r),tx=x+len*sin(angle),tz=z+len*cos(angle),ty=.736+2.028*sin(r)-.396*cos(r)
- const reach=2.452*cast*(1-haul)+.756*(1-cast+haul)
- const bx=x+reach*sin(angle),bz=z+reach*cos(angle)
- const by=-.117+.032*sin(t*3.7)+(fish==='bite'?.115*sin(t*22)-.046:0)+1.952*(1-cast+haul)+2.158*cast*(1-cast)
- const dx=bx-tx,dy=by-ty,dz=bz-tz
- liveActors.push(['line',tx,ty,tz,atan(-dz,dx),hypot(dx,dy,dz),1,1,atan(dy,hypot(dx,dz))])
- pose('bobber',bx,bz,0,1,by)
- if(fish==='catch')pose('trout0',bx,bz,angle,.833,by-.308,1.286+.28*sin(t*17))
+ if(trip?.kind!=='fish'||!trip.fish)return
+ const {fish,fishAge}=trip
+ const [bx,by,bz]=angler(liveActors,hero,.005+.011*cos(t*3),fish,fishAge,t)
+ if(fish==='catch')pose('trout0',bx,bz,hero.a,.833,by-.308,1.286+.28*sin(t*17))
  if(by<.014)pose('ripple',bx,bz,t,.125+.277*((t*(fish==='bite'?3:1))%1),-.119,0,1)
 }
-function valley(t,pose,person){
+function valley(t,pose,person,hoistState){
  const d=game.drop
- const descent=d?.phase==='lowering'?smooth(d.age/loweringSeconds):1
- const y=.566+(floor-.566)*descent
- const attached=d&&['lowering','approach','pickup'].includes(d.phase)
- const rope=attached?1.632-y-.864:d?.phase==='return'?(.768-floor)*(1-smooth(d.age/1.946)):.064
- pose('rope',...winch,0,1,1.632,0,max(.064,rope))
- if(attached)pose('supply',...winch,.018,.889,y)
+ liveActors.push(hoistState.crank)
+ pose('rope',...winch,0,1,1.632,0,hoistState.rope)
+ if(hoistState.attached)pose('supply',...winch,.018,.889,hoistState.height)
  for(const o of horde){
    const [u,v]=project(o.x,floor+.843,o.z)
    if(u< -scale||u>W+scale||v< -1.6*scale||v>H+1.6*scale)continue
@@ -549,6 +557,7 @@ function animate(t){
   if(u< -pad||u>W+pad||v< -pad||v>H+pad)return
   liveActors.push([name,x,y,z,a,s,h,s,roll])
  }
+ const lift=indoor?null:hoistPose(game.drop)
  let stride=0
  if(route.length){
    let remaining=dt*2.973
@@ -564,15 +573,24 @@ function animate(t){
      remaining-=d
    }
    stride=sin(walkPhase)
- }else if(game.drop?.phase==='lowering'&&!indoor&&abs(hero.x-.5)<.28&&abs(hero.z-5.75)<.32)hero.a=1.38
- else if(!trip)hero.a+=atan(sin(cam.yaw-hero.a),cos(cam.yaw-hero.a))*min(1,dt*2.08)
+ }
  direct(dt)
+ let grip=0
+ if(lift&&!route.length&&hypot(hero.x-operator.x,hero.z-operator.z)<.02){
+   if(trip?.kind==='drop')grip=smooth((trip.age-.31)/.55)
+   else if(game.drop?.phase==='lowering')grip=1
+   else if(game.drop?.phase==='approach')grip=1-smooth(game.drop.age/.395)
+ }
+ if(!trip&&!route.length){
+   const aim=grip?operator.a:cam.yaw
+   hero.a+=atan(sin(aim-hero.a),cos(aim-hero.a))*min(1,dt*2.08)
+ }
  function person(x,z,y,a,s,step,name,boot){
    const w=boot==='boot'?.161:.136,up=(boot==='boot'?.464:.396)*s
    pose(name,x,z,a,s,y+.039*s*abs(step),-.037*step,s*(1+.006*sin(t*3.914+x)))
    if(name==='torso')for(let k of [-1,1]){
-     const reach=(trip?.kind==='drop'&&!route.length||game.drop?.phase==='lowering'&&!indoor&&abs(hero.z-5.75)<.32)?.885+.267*cos(t*9):0
-     pose('sleeve',x+k*.363*cos(a)*s,z-k*.363*sin(a)*s,a-PI/2,s,y+.833*s,-k*step*.587+reach)
+     if(k===-1&&grip)crankArm(liveActors,hero,y,s,lift.handle,grip)
+     else pose('sleeve',x+k*.363*cos(a)*s,z-k*.363*sin(a)*s,a-PI/2,s,y+.833*s,-k*step*.587)
    }
    for(let k of [-1,1])pose(boot,x+w*k*cos(a)*s,z-w*k*sin(a)*s,a-PI/2,s,y+up,k*step*.57)
  }
@@ -592,7 +610,7 @@ function animate(t){
    pose('seated',3.121,-.704,.088,.903,.396+.014*cos(t*4),.018*sin(t*3))
  }else if(['bench','fish'].includes(trip?.kind)&&!route.length&&trip.age>.349){
    const sitting=trip.kind==='bench'?.338:.005
-   pose('seated',hero.x,hero.z,hero.a,.928,sitting+.118*(1-smooth((trip.age-.349)/.4))+.015*cos(t*3),.016*sin(t*1.8))
+   if(!trip.fish)pose('seated',hero.x,hero.z,hero.a,.928,sitting+.118*(1-smooth((trip.age-.349)/.4))+.015*cos(t*3),.016*sin(t*1.8))
  }else{
    const onRug=indoor&&((abs(hero.x+2.618)<2.326&&abs(hero.z-1.667)<1.98)||(abs(hero.x-3.367)<1.879&&abs(hero.z-.73)<2.02))
    const y=onRug?.086:.013+dock+steps
@@ -605,7 +623,7 @@ function animate(t){
  const now=Date.now()
  const hens=animalState(game,0,now),cows=animalState(game,1,now)
  if(!indoor){
-  valley(t,pose,person)
+  valley(t,pose,person,lift)
   fishing(t,pose)
   pose('blades',4.091,-3.797,-.046,1.098,3.419,.64-t*.226)
  const peck=hens.status==='eating',chew=cows.status==='eating'
@@ -661,7 +679,7 @@ function updatePins(t,hens,cows){
     pin(i,...a,label,s.status==='ready'?'animal-'+i:'animals',(i?'Bò Sữa':'Gà Mơ')+' · '+(s.status==='ready'?'Thu ngay':s.status==='hungry'?'Cần cho ăn':'Đang sản xuất'),busy?'progress':s.status)
  })
  if(!indoor){
-    pin('lift',1.183,1.563,8.338,game.drop?'📦 Theo dõi':'📦 Thả đồ','drop',game.drop?'Theo dõi tiếp tế':'Thả đồ tiếp tế','ready')
+    pin('lift',winch[0],1.563,winch[1],game.drop?'📦 Theo dõi':'📦 Thả đồ','drop',game.drop?'Theo dõi tiếp tế':'Thả đồ tiếp tế','ready')
  }
  for(let i=0;i<4;i++){
    if(indoor!==(i>0))continue
@@ -881,7 +899,7 @@ function hit(u,v){
    if(abs(x)<5.9&&abs(z)<4.34)walkTo(x,z)
    return
  }
- if(near(1.183,8.338,1)||near(1.183,6.024,.759))return tap('drop',-1,u,v)
+ if(near(...winch,1)||near(hoist.x,hoist.z,.759))return tap('drop',-1,u,v)
  if(near(-2.281,5.887,1.18))return tap('bench',-1,u,v)
  if(y<-.68||radius(x,z)>1.12){
    const j=campNear(x,z)
@@ -930,6 +948,6 @@ export async function init(state,onTap,tick){
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false})
   canvas.addEventListener('webglcontextrestored',()=>{gpu=gpuRenderer(canvas,geo,eng.memory);gpu.quality(qualityLevel);shadowDirty=changed=ready=true;resize();requestAnimationFrame(render)})
  }
- portrait();enter(false);controls();resize()
+ portrait();enter(false,true);controls();resize()
  ready=true;render(1)
 }

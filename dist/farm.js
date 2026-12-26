@@ -88,6 +88,13 @@ export function migrate(g){
  }
  return g
 }
+// The renderer holds a reference to the active game. Swap the slot contents
+// in place, including the saved revision used to detect another tab's writes.
+export function restoreMode(g,mode,data,t=Date.now()){
+ const restart=!data||data.finished||(mode===2&&data.limit<=t)
+ const next=restart?start(mode,t):migrate(data)
+ Object.assign(g,next,{revision:data?.revision,finished:false})
+}
 export const station=i=>machines.findIndex(m=>m[2].includes(i))
 export const duration=(g,i)=>Math.round(crafts[i][2]*speed(g)*(g.build[3]?.5:1)*1000)
 export function produce(g,i,t=Date.now()){

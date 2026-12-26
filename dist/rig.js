@@ -1,0 +1,68 @@
+// Both renderers use [mesh, x, y, z, yaw, sx, sy, sz, roll].
+// In Blender the rod and arm links run along X, the crank turns around Z.
+import {winch,floor,loweringSeconds} from './valley.js'
+const {atan2,cos,sin,hypot,PI,sqrt,max,min}=Math
+export const smooth=v=>{v=max(0,min(1,v));return v*v*(3-2*v)}
+const mix=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t)
+function link(out,name,p,q,s){
+ const [x,y,z]=q.map((v,i)=>v-p[i])
+ out.push([name,...p,atan2(-z,x),hypot(x,y,z),s,s,atan2(y,hypot(x,z))])
+}
+// Two equal links meet on the perpendicular bisector. Project the elbow
+// hint into that plane to keep the elbows down and out through a full turn.
+function reach(out,hero,y,s,side,hand,yaw,roll,length){
+ const right=side*cos(hero.a),back=-side*sin(hero.a)
+ const shoulder=[hero.x+.327*s*right,y+.796*s,hero.z+.327*s*back]
+ const d=hand.map((v,i)=>v-shoulder[i]),span=hypot(...d)
+ const pole=[.62*right,-1,.62*back]
+ const dot=pole.reduce((a,v,i)=>a+v*d[i],0)/max(1e-8,span*span)
+ const bend=pole.map((v,i)=>v-dot*d[i])
+ const k=sqrt(max(0,length*length-span*span/4))/max(1e-6,hypot(...bend))
+ const elbow=mix(shoulder,hand,.5).map((v,i)=>v+k*bend[i])
+ link(out,'upperArm',shoulder,elbow,s)
+ link(out,'forearm',elbow,hand,s)
+ out.push(['grip',...hand,yaw,s,s,s,roll])
+}
+export const fishingYaw=PI+.047
+export function angler(out,hero,seat,phase,age,t){
+ const a=hero.a,s=.928,dx=sin(a),dz=cos(a)
+ const cast=phase==='cast'?smooth(age/.852):1
+ const haul=phase==='catch'||phase==='miss'?smooth(age/.791):0
+ const lift=1-cast+haul,bite=phase==='bite'?sin(t*22):0
+ const r=.35+.026*sin(t*3)+.992*lift+.088*bite
+ const forward=.447+.135*lift
+ const point=(along,up=0)=>{
+   const z=forward+along*cos(r)-up*sin(r)
+   return [hero.x+dx*z,seat+.661+.115*lift+along*sin(r)+up*cos(r),hero.z+dz*z]
+ }
+ out.push(['angler',hero.x,seat,hero.z,a,s,s,s,0])
+ out.push(['rod',...point(0),a-PI/2,1,1,1,r])
+ for(const side of [-1,1])reach(out,hero,seat,s,side,point(side*.124),a-PI/2,r,.354)
+ // The end eye is the final point on the curved rod in models.py.
+ const tip=point(2.028,-.396)
+ const distance=2.21-1.03*lift
+ const by=-.105+.024*sin(t*3.7)+bite*.116-(phase==='bite'?.058:0)+1.908*lift+2.158*cast*(1-cast)
+ const bobber=[hero.x+dx*distance,by,hero.z+dz*distance]
+ link(out,'line',tip,bobber,1)
+ out.push(['bobber',...bobber,0,1,1,1,0])
+ return bobber
+}
+
+export const hoist={x:winch[0],z:6.024,scale:.903}
+export const operator={x:.25,z:5.75,a:PI/2}
+export function hoistPose(drop){
+ const {x,z,scale:s}=hoist,y=.931*s
+ const attached=['lowering','approach','pickup'].includes(drop?.phase)
+ const descent=drop?.phase==='lowering'?smooth(drop.age/loweringSeconds):1
+ const height=.566+(floor-.566)*descent
+ const rewind=drop?.phase==='return'?1-smooth(drop.age/1.946):0
+ const rope=attached ? .768-height : (.768-floor)*rewind
+ const turn=6*PI*(attached?descent:rewind)
+ // Project the centre of the wooden grip through the same transform as the crank.
+ const handle=[x-.422*s,y+.234*s*cos(turn),z-.234*s*sin(turn)]
+ return {crank:['crank',x,y,z,-PI/2,s,s,s,turn],handle,rope:max(.064,rope),height,attached}
+}
+export function crankArm(out,hero,y,s,handle,weight){
+ const rest=[hero.x+.106*s*sin(hero.a)-.363*s*cos(hero.a),y+.44*s,hero.z+.106*s*cos(hero.a)+.363*s*sin(hero.a)]
+ reach(out,hero,y,s,-1,mix(rest,handle,weight),0,0,.338)
+}

@@ -2,7 +2,7 @@ import {atmosphere} from './ambience.js'
 import {camps,count,capacity,pack,release,advance} from './valley.js'
 import {tick,dayOf,warm,fresh,meals,eat,enjoy,rituals,can,clockText} from './life.js'
 import * as World from './world.js'
-import {animalState,animalDuration,machines,migrate,duration,station,items,crafts,villagers,requests,structures,quests,modes,speed,start,earn,cost,price,available,reward,deliver,water,plant,harvest,produce,collect,feed,milk,claim,sell,buy} from './farm.js'
+import {animalState,animalDuration,machines,migrate,restoreMode,duration,station,items,crafts,villagers,requests,structures,quests,modes,speed,start,earn,cost,price,available,reward,deliver,water,plant,harvest,produce,collect,feed,milk,claim,sell,buy} from './farm.js'
 const $=s=>document.getElementById(s),fmt=n=>n.toLocaleString('vi-VN'),now=Date.now
 const pad=n=>String(n).padStart(2,'0'),seconds=t=>Math.max(0,Math.ceil((t-now())/1000))
 const icon=id=>typeof id==='number'?'<i aria-hidden="true" class="art i'+id+'"></i>':'<span class="emoji" aria-hidden="true">'+id+'</span>'
@@ -179,15 +179,15 @@ function corner(name){
  }
  return [title,ic,note(intro)+keys.map(ritual).join('')+after]
 }
-function scene(inside,reset=true){
+function scene(inside,reset=true,restore=false){
  close()
- if(inside!==indoors){
+ if(restore||inside!==indoors){
    document.body.classList.remove('asleep')
    indoors=inside;weatherKey='';playing=false;selected=-1
    document.body.classList.toggle('inside',inside)
    $('tools').innerHTML=inside?indoorTools:outdoorTools
    $('door').innerHTML=icon(inside?4:12)+'<span>'+(inside?'Ra vườn':'Vào nhà')+'</span>'
-   World.enter(inside)
+   World.enter(inside,restore)
  }
  if(reset)World.go()
  mainUI()
@@ -452,10 +452,12 @@ function show(name,keep=false){
 const locations=[['Vườn rau',.31,2.14,1.64,4,'Gieo và thu hoạch'],['Nhà của Minh',0,0,1,12,'Vào trong nhà'],['Chuồng trại',-5.98,2.41,2.11,14,'Gà và bò sữa'],['Cối xay',4.16,-5.29,1.89,'🌾','Xay bột mì'],['Hồ trên núi',6.67,.87,1.98,13,'Câu cá'],['Nhà kho',-.31,-6.438,1.86,8,'Lương thực dự trữ'],['Vườn cây',-7.47,-1.52,1.874,'🍎','Hái táo và nhặt củi'],['Góc bếp',2.152,-2.433,1.653,16,'Lò, máy trộn, nồi'],['Dưới chân núi',3.48,12.373,1.81,'🔭','Quan sát zombie']]
 function switchMode(m){
  save()
- let data=read(m,null)
- if(!data||data.finished||m===2&&data.limit<=now())data={...start(m),revision:data?.revision}
- Object.assign(g,migrate(data),{finished:false});pref.mode=m;active=true;weatherKey='';currentLevel=g.level
- scene(false);lastTick=now();playing=false;tool='harvest';selected=-1;World.go();update(true);time();toast('Chế độ '+modes[m]);if(g.drop?.phase==='loading')delivery()
+ if(stale)return
+ restoreMode(g,m,read(m,null))
+ pref.mode=m;active=true;weatherKey='';currentLevel=g.level
+ tool='harvest';lastTick=now()
+ scene(false,true,true);update();time();toast('Chế độ '+modes[m])
+ if(g.drop?.phase==='loading')delivery()
 }
 function gameover(){
  if(outing)leave()
