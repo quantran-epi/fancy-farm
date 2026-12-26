@@ -11,15 +11,15 @@
 <canvas id="world" aria-label="Sống giữa mùa zombie. Kéo để xoay, chụm hai ngón để thu phóng."></canvas>
 <div id="tint"></div><canvas id="fx"></canvas><div class="edges"></div>
 <main id="hud" hidden><div id="pins"></div>
-<button class="panel profile" data-a="profile" aria-label="Hồ sơ Đỉnh An Yên"><span class="portrait"><i class="art i0"></i><span id="level">1</span></span><span class="name">Đỉnh An Yên</span><span class="bar"><b id="xpfill"></b><em id="xptxt"></em></span></button>
+<button class="panel profile" data-a="profile" aria-label="Hồ sơ Đỉnh An Yên"><span class="portrait"><i class="art i0"></i></span><span class="name">Đỉnh An Yên</span><span class="bar"><b id="joyfill"></b><em id="joytxt"></em></span></button>
 <button class="panel clock" data-a="weather" aria-label="Thời gian và thời tiết"><i class="art i3" id="sky"></i><span id="day"></span><span class="divide"></span><span id="time"></span></button>
 <div class="resources">
-<button class="panel meter" data-a="meal" aria-label="No bụng và dùng bữa"><i class="art i15"></i><b id="coins"></b></button>
-<button class="panel meter" data-a="sofa" aria-label="Sức lực và nghỉ ngơi"><i class="art i19"></i><b id="gems"></b></button>
+<button class="panel meter" data-a="meal" aria-label="No bụng và dùng bữa"><i class="art i15"></i><b id="hunger"></b></button>
+<button class="panel meter" data-a="sofa" aria-label="Sức lực và nghỉ ngơi"><i class="art i19"></i><b id="rest"></b></button>
 <button class="round setting" data-a="settings" aria-label="Cài đặt"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M10 2h4l.7 2.6 2.1.9 2.4-1.1 2.3 3.2-1.7 2.2.2 2.6 2 1.7-1.4 3.8-2.8-.3-2 1.6-.3 2.6-4.2.3-1-2.5-2.3-.9-2.4 1.1-2.5-3.2 1.7-2.2-.3-2.5-2.4-1.8 1.5-3.8 2.8.4 2-1.5Z"/><circle cx="12" cy="12" r="3.5"/></svg></button>
 </div>
 <div class="left">
-<button class="round side" data-a="diary"><i class="art i10"></i><b class="badge" id="alert">!</b><span>Nhật ký</span></button>
+<button class="round side" data-a="diary"><i class="art i10"></i><span>Nhật ký</span></button>
 <button class="round side" data-a="map"><i class="art i11"></i><span>Bản đồ</span></button>
 </div>
 <div class="camctrl">
@@ -36,7 +36,7 @@
 <button data-a="bag"><i class="art i8"></i><span>Kho đồ</span></button>
 </nav>
 <button class="corner round store" id="door" data-a="door"><i class="art i12"></i><span>Vào nhà</span></button>
-<div id="status" hidden></div><button id="quick" hidden></button>
+<button id="quick" hidden></button>
 </main>
 <aside id="outing" class="panel" hidden></aside><div id="curtain"></div>
 <button id="unhide" class="round" hidden data-a="unhide" aria-label="Hiện giao diện">☰</button>

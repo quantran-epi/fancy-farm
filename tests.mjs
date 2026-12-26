@@ -4,11 +4,11 @@ import fs from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import * as f from './dist/farm.js'
 const t=1700000000000
-test('each crop costs seeds exactly once and yields 3 only at maturity',()=>{
+test('each crop can be planted once and yields 3 only at maturity',()=>{
  for(let id=0;id<6;id++){
-  const g=f.start(0,t),coins=g.coins,n=g.inv[id]
+  const g=f.start(0,t),n=g.inv[id]
   assert.equal(f.plant(g,0,id,t),false)
-  assert.ok(f.plant(g,10,id,t));assert.equal(g.coins,coins-f.items[id][3])
+  assert.ok(f.plant(g,10,id,t))
   assert.equal(f.plant(g,10,id,t),false)
   let end=g.plots[10].end
   assert.equal(f.harvest(g,10,end-1),false);assert.ok(f.harvest(g,10,end))
@@ -17,35 +17,45 @@ test('each crop costs seeds exactly once and yields 3 only at maturity',()=>{
 })
 test('watering and rain advance remaining time only once',()=>{
  for(const rain of [true,false]){
-  let g=f.start(0,t);f.plant(g,10,0,t);let xp=g.xp
+  let g=f.start(0,t);f.plant(g,10,0,t)
   assert.ok(f.water(g,10,t+8000,rain))
   assert.equal(g.plots[10].end,t+13200)
-  assert.equal(f.water(g,10,t+8100,!rain),false);assert.equal(g.xp,xp+(rain?0:2))
+  assert.equal(f.water(g,10,t+8100,!rain),false)
   assert.equal(f.water(g,11,t),false);assert.equal(f.water(g,0,t),false)
  }
 })
-test('no money, repeat building and expansion beyond 18 plots cannot debit',()=>{
- let g=f.start(0,t);g.coins=0
- assert.equal(f.buy(g,0),false);assert.equal(f.plant(g,10,0,t),false)
- g.coins=5000
- for(let i=0;i<4;i++){assert.ok(f.buy(g,i));let balance=g.coins;assert.equal(f.buy(g,i),false);assert.equal(g.coins,balance)}
- for(let i=0;i<3;i++)assert.ok(f.buy(g,4))
- assert.equal(g.plots.length,18);assert.equal(f.buy(g,4),false)
+test('wood is consumed once per upgrade with an 18-plot limit',()=>{
+ const g=f.start(0,t);g.life.wood=0
+ assert.equal(f.build(g,0),false);assert.ok(f.plant(g,10,0,t))
+ g.life.wood=30
+ for(let i=0;i<4;i++){
+  const old=g.life.wood
+  assert.ok(f.build(g,i));assert.ok(!f.build(g,i))
+  assert.equal(g.life.wood,old-f.structures[i][2])
+ }
+ for(let i=0;i<3;i++)assert.ok(f.build(g,4))
+ assert.equal(g.plots.length,18);assert.ok(!f.build(g,4));assert.equal(g.life.wood,6)
 })
-test('new game, sandbox and 3 minute contest remain independent',()=>{
- let normal=f.start(0,t),free=f.start(1,t),timed=f.start(2,t)
- free.coins=0;assert.ok(f.buy(free,1));assert.ok(f.plant(free,10,0,t))
- assert.equal(timed.limit,t+180000);assert.equal(normal.build.length,0)
- assert.equal(timed.plots[10],null);assert.equal(free.coins,0)
+test('three saves preserve goods, retire currency and have identical survival rules',()=>{
+ const saves=[0,1,2].map(mode=>f.start(mode,t))
+ for(const g of saves){
+   Object.assign(g,{xp:81,coins:500,gems:8,limit:1,finished:true,level:3,score:11})
+   f.migrate(g,t)
+   for(const k of ['xp','coins','gems','limit','finished','level','score'])assert.ok(!(k in g))
+   assert.ok(f.plant(g,10,0,t))
+   assert.equal(g.plots[10].duration,saves[0].plots[10].duration)
+ }
+ saves[0].inv[1]--
+ assert.equal(saves[2].inv[1],4)
 })
-test('inventory, rewards and delivery transactions reject missing goods',()=>{
- let g=f.start(0,t),snap=JSON.stringify(g)
+test('Station 7 swaps real stock atomically without paying out currency',()=>{
+ const g=f.start(0,t),snap=JSON.stringify(g)
  assert.equal(f.deliver(g,1),false);assert.equal(JSON.stringify(g),snap)
- assert.equal(f.sell(g,1,-1),false);assert.equal(f.sell(g,1,9),false)
- assert.equal(f.sell(g,1,4),16);assert.equal(g.inv[1],0)
- assert.equal(f.claim(g,1),false);assert.ok(f.claim(g,0));assert.equal(f.claim(g,0),false)
+ g.inv[0]=3
+ assert.deepEqual(f.deliver(g,0),{1:2})
+ assert.equal(g.inv[0],0);assert.equal(g.inv[1],6)
  g.inv.fill(999)
- for(let n=0;n<30;n++){assert.ok(f.deliver(g,1)>0);assert.equal(new Set(g.orders).size,3)}
+ for(let n=0;n<30;n++){assert.ok(f.deliver(g,1));assert.equal(new Set(g.orders).size,3)}
 })
 test('animals and upgrades work across a saved game reload',()=>{
  let g=f.start(0,t)
@@ -54,7 +64,7 @@ test('animals and upgrades work across a saved game reload',()=>{
   g.inv[1-i]=2;assert.ok(f.feed(g,i,t));assert.equal(g.inv[1-i],0)
   assert.equal(f.feed(g,i,t),false);assert.equal(f.milk(g,i,t+1500),false)
  }
- f.buy(g,2);g=JSON.parse(JSON.stringify(g))
+ g.life.wood=5;f.build(g,2);g=JSON.parse(JSON.stringify(g))
  for(let i=0;i<2;i++)assert.equal(f.milk(g,i,t+40000),(3-i)*2)
 })
 test('all recipes consume once, block parallel jobs and produce one item',()=>{
@@ -437,8 +447,8 @@ test('switching slots and reloading partway through each phase preserves the pai
  const expired={...f.start(2,t),revision:'timed',score:87}
  f.restoreMode(g,2,expired,t+180000)
  assert.equal(g.revision,'timed')
- assert.equal(g.limit,t+360000)
- assert.equal(g.score,0)
+ assert.equal(g.limit,undefined)
+ assert.equal(g.score,undefined)
  assert.equal(g.life.deliveries,undefined)
 })
 
