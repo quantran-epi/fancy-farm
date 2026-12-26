@@ -1,6 +1,6 @@
 import {remaining} from './climate.js'
 import {floor,radius,edge,camps,campNear,winch,spawn,horde,wander,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
-import {smooth,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
+import {smooth,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
 import {warm} from './life.js'
 import {machines,animalState,items} from './farm.js'
 import {gpuRenderer} from './gpu.js'
@@ -107,11 +107,12 @@ function world(){
      const [,,,x,z]=machines[i]
      put(['','oven','mixer','kettle'][i],x,z,.86)
    }
-   if(game.life.cup)put('coffee',2.552,.019,1.193,.276,1.019)
-   if(game.life.book!=null)put('novel',-2.738,1.449,.958,-.18,.841)
+   const doing=game.life.activity?.key
+   if(game.life.cup&&doing!=='coffee')put('coffee',2.552,.019,1.193,.276,1.019)
+   if(game.life.book!=null&&doing!=='novel')put('novel',-2.738,1.449,.958,-.18,.841)
    if(game.life.plate!=null){
      put('serving',3.126,.085,1,0,1.033)
-     put('dish'+game.life.plate,3.126,.085,1,.075,1.131)
+     if(doing!=='eat')put('dish'+game.life.plate,3.126,.085,1,.075,1.131)
    }
    if(game.life.wood)put('logs',-4.992,-1.221,.854,1.156)
    lamps.push([-2.544,1.55,-3.452],...[...Array(11)].map((_,i)=>[-5.425+(2*i+1)*.521,3.414-.421*abs(sin((2*i+1)*PI/7)),-3.973]))
@@ -380,10 +381,16 @@ export function interact(key,resume=false){
    return focus(-5.52,pen[1]+.15,2.61,-.19,.563)
  }
 
- const places=indoor?{sleep:[-3.7,-.2],nap:[-1.437,2.1],radio:[-1.368,1.267],coffee:[3.06,-1.851],novel:[-1.1,1.823],tidy:[5,-1.6],flame:[-4.021,.063],eat:[3.06,-1.851],pet:[-.17,2.13],treat:[-.17,2.13]}:{wood:[-7,-1.6],watch:[.34,5.833],pet:[.08,3.092],treat:[.08,3.092],fish:[6.634,3.728],animals:[-5.49,-1.092],fruit:[-6.85,-1.222]}
+ const places=indoor?{sleep:[-3.7,-.2],nap:[-1.437,2.1],radio:[-2.145,1.994],coffee:[3.06,-1.851],novel:[-1.261,1.965],tidy:[4.33,-.985],flame:[-4.021,.063],eat:[3.06,-1.851],pet:[-.17,2.13],treat:[-.17,2.13]}:{wood:[-7,-1.6],watch:[.34,5.833],pet:[.08,3.092],treat:[.08,3.092],fish:[6.634,3.728],animals:[-5.49,-1.092],fruit:[-6.85,-1.222]}
  if(places[key])walkTo(...places[key])
  activity=key
  if(resume&&route.length){[hero.x,hero.z]=route[0];route=[]}
+ if(indoor){
+   const shot={tidy:[4.681,-1.957,.143,.463],eat:[2.7,-1.186,.6,.446],coffee:[2.7,-1.186,.6,.446],
+     radio:[-2.784,1.294,1.171,.741],novel:[-1.345,1.676,.3,.585],flame:[-4.61,-.317,.25,.5],
+     sleep:[-4.23,-3.146,.203,.805],nap:[-2.812,2.328,.253,.775]}[key]
+   if(shot)return focus(shot[0],shot[1],W<600?3.56:2.95,shot[2],shot[3])
+ }
  const place={sleep:[-3.73,-2.64,2.28],watch:[1.189,8.933,1.684],flame:[-4.23,-.65,2.24],coffee:[3.02,-.83,2.48],eat:[3.02,-.83,2.48],novel:[-2.36,2.08,2.29],radio:[-2.24,1.336,2.29],wood:[-6.287,-2.414,2.47],tidy:[4.461,-1.21,2.62],nap:[-2.57,2.16,2.13],pet:indoor?[.225,2.953,2.382]:[.338,3.96,2.382],fruit:[-7.2,-1.16,2.36]}
  go(...(place[key==='treat'?'pet':key]||[]))
 }
@@ -616,13 +623,13 @@ function animate(t){
  if(['milk','eggs','feedCow','feedHen'].includes(ritual)){
    stableWork(liveActors,ritual,t)
  }else if(ritual==='sleep'){
-   pose('sleepy',-4.121,-3.109,0,.872,1.302+.015*sin(t*3))
-   pose('duvet',-4.121,-1.973,0,1.082,1.081+.012*sin(t*3))
+   pose('sleepy',-4.121,-3.109,0,.872,1.302+.018*sin(t*1.56))
+   pose('duvet',-4.121,-1.973,0,1.082,1.081+.032*sin(t*1.56))
  }else if(ritual==='nap'){
-   pose('sleepy',-3.446,2.832,1.51,.776,1.192+.013*sin(t*3))
-   pose('duvet',-2.422,2.871,-1.571,.827,.902+.011*sin(t*3))
- }else if(ritual==='eat'||ritual==='coffee'){
-   pose('seated',3.121,-.704,.088,.903,.396+.014*cos(t*4),.018*sin(t*3))
+   pose('sleepy',-3.446,2.832,1.51,.776,1.192+.019*sin(t*1.56))
+   pose('duvet',-2.422,2.871,-1.571,.827,.902+.029*sin(t*1.56))
+ }else if(['eat','coffee','novel','tidy','radio','flame'].includes(ritual)){
+   houseWork(liveActors,game.life.activity,t)
  }else if(['bench','fish'].includes(trip?.kind)&&!route.length&&trip.age>.349){
    const sitting=trip.kind==='bench'?.338:.005
    if(!trip.fish)pose('seated',hero.x,hero.z,hero.a,.928,sitting+.118*(1-smooth((trip.age-.349)/.4))+.015*cos(t*3),.016*sin(t*1.8))
@@ -762,11 +769,6 @@ function effects(t){
      }
      pen.stroke()
    }
-   if(activity==='coffee'&&atWork()&&game.life.cup)for(let i=0;i<4;i++){
-     const h=(t*.742+i*.25)%1
-     const [u,v]=project(2.553+sin(h*6)*.047,1.332+h*.559,.037)
-     oval(u,v,scale*(.032+.042*h),scale*.061,'rgba(255,255,243,'+(.658*(1-h))+')')
-   }
    return
  }
  if(view==='drop'&&game.drop&&['approach','pickup','return'].includes(game.drop.phase)){
@@ -848,7 +850,7 @@ function adjust(){
  if(indoor)target.yaw=clamp(target.yaw,-.135,1.234)
  changed=true
 }
-export function magnify(val){target.zoom=clamp(target.zoom*val,.478,indoor?2.962:3.481);adjust()}
+export function magnify(val){target.zoom=clamp(target.zoom*val,.478,indoor?4.37:4.17);adjust()}
 export function swivel(step){target.yaw+=step;adjust()}
 const points=new Map()
 function pinch(){

@@ -109,3 +109,64 @@ export function stableWork(out,key,t){
    }
  }
 }
+
+export function houseWork(out,action,t){
+ const {key,id}=action
+ if(key==='eat'||key==='coffee'){
+   const cup=key==='coffee',drink=cup||[7,17,20].includes(id),bowl=[2,11,13,15,19].includes(id)
+   const lift=smooth(.53-.75*cos(2.31*t)),bite=lift*sin(11*t)
+   const {object,hold}=worker(out,3.121,-.704,0,.407+.022*bite,.903,t,true)
+   const food=cup?'coffee':'dish'+id
+   const u=.112-.081*lift,z=.734-.145*lift
+   const y=.666+(drink?.056:.159)*lift+.016*bite
+   if(bowl){
+     object(food,[0,.716,.783],.914)
+     const spoon=[.222+.015*sin(t*3),.991+.012*bite,.747-.211*lift]
+     hold(1,spoon)
+     object('spoon',spoon,1,0,.39-.293*lift)
+     object('of1b36a',[spoon[0]-.198,spoon[1]-.052+.054*lift,spoon[2]+.021],.064,0,0,.038)
+     hold(-1,[-.236,.807,.648])
+   }else{
+     const height=drink?.155:id===12?.122:.093
+     object(food,[u,y,z],cup?1.078:.854,drink?-PI/2:.081,drink?-.427*lift:.043*bite)
+     hold(1,[u+.163,y+height,z-.023])
+     hold(-1,[u-.17,y+height,z-.017])
+     if(cup)for(let i=0;i<3;i++){
+       const f=(t*.76+i/3)%1
+       object('oeffae0',[u+.027*sin(f*8),y+.277+.274*f,z+.033*i],.026*(1-f),0,0,.053*(1-f))
+     }
+   }
+ }else if(key==='tidy'){
+   const {object,hold}=worker(out,4.432,-.985,PI/2,.032,.971,t)
+   const plate=[.018*cos(2*t),1.237+.027*sin(3*t),.639+.063*cos(2*t)]
+   const scrub=[plate[0]+.139*sin(7*t),plate[1]+.096,plate[2]+.111*cos(7*t)]
+   object('plate',plate,.874,0,.112*sin(t*3))
+   object('sponge',scrub,1,0,-.124*cos(t*7))
+   hold(-1,[plate[0]-.216,plate[1]+.032,plate[2]-.052])
+   hold(1,[scrub[0]+.058,scrub[1]+.049,scrub[2]-.052])
+   object('o49c8cf',[-.044,1.398,.785],.026,0,0,.156)
+   for(let i=0;i<14;i++){
+     const f=(t*1.19+i/14)%1,k=6.28*i*.618
+     object(i%3?'offffff':'oeffae0',[scrub[0]+sin(k)*.175,plate[1]+.097+.177*f*f,plate[2]+cos(k)*.17],.061*(1-f)+.007)
+   }
+ }else if(key==='novel'){
+   const turn=smooth((t%3.5-2.42)/.875),h=.657+.021*sin(t*2.91)
+   const {object,hold}=worker(out,-1.261,1.965,-.51,.089,.931,t)
+   object('novel',[0,h,.527],1.204)
+   const r=.204+turn*(PI-.408)
+   object('page',[0,h+.065,.53],1.139,0,r)
+   hold(1,[.32*cos(r),h+.11+.317*sin(r),.451])
+   hold(-1,[-.342,h+.048,.47])
+ }else if(key==='radio'){
+   const {object,hold}=worker(out,-2.145,1.994,PI,.092,.948,t)
+   const tune=sin(t*4.13)
+   hold(1,[.16+.049*tune,.946+.067*cos(t*4.13),.667])
+   hold(-1,[-.526,1.079+.049*sin(t*2),.072])
+   object('offd939',[.105+.116*tune,1.117,.754],.023,0,0,.046)
+ }else if(key==='flame'){
+   const {object,hold}=worker(out,-4.087,.064,-PI/2,.037,.927,t,true)
+   const z=.586+.167*sin(t*2.5),h=.512+.082*cos(t*2.5)
+   object('kindling',[0,h,z],1,0,.149*sin(3*t))
+   for(const side of [-1,1])hold(side,[side*.248,h,z-.047])
+ }
+}

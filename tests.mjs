@@ -519,3 +519,25 @@ test('collect at the pen only after hand work, cancel without payout, milk once'
    assert.equal(hands[0].length,2);assert.notDeepEqual(...hands)
  }
 })
+import {houseWork} from './dist/rig.js'
+test('chores move both hands and dishes, utensils and foam exist in the rendered meshes',()=>{
+ const meshes=new Set(JSON.parse(fs.readFileSync('dist/models.json')).map(([n])=>n))
+ for(const key of ['tidy','coffee','radio','flame','novel','eat']){
+   for(const id of key==='eat'?Object.keys(meals).map(Number):[null]){
+     const hands=[]
+     for(const t of [0,.84,1.344,2.792]){
+       const a=[]
+       houseWork(a,{key,id},t)
+       for(const [mesh,...pos] of a){
+         assert.ok(meshes.has(mesh),mesh)
+         assert.ok(pos.every(Number.isFinite))
+       }
+       hands.push(a.filter(p=>p[0]==='grip'))
+       if(key==='tidy')assert.ok(a.some(p=>p[0]==='sponge'))
+       if(key==='eat')assert.ok(a.some(p=>p[0]==='dish'+id))
+     }
+     assert.equal(hands[0].length,2)
+     for(const i of [0,1])assert.notDeepEqual(hands[0][i],hands[1][i])
+   }
+ }
+})
