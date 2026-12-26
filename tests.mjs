@@ -559,3 +559,22 @@ test('Bắp and Miso have independent bonds, animate in both scenes and never re
    assert.equal(a.filter(m=>m[0]==='pupPaw').length,4)
  }
 })
+import {fieldWork} from './dist/rig.js'
+test('garden, cooking and outdoor work have moving hands, renderable tools and no automatic repeat',()=>{
+ const names=new Set(JSON.parse(fs.readFileSync('dist/models.json')).map(([n])=>n))
+ for(const key of ['water','sow','reap','cook','collect','watch','fruit','wood','repair','trade']){
+   const id=key==='collect'?12:2
+   const g=f.start(0,t),before=structuredClone(g.inv)
+   assert.ok(beginActivity(g,key,{id},t))
+   syncLife(g,t+DAY)
+   assert.equal(g.life.activity.key,key);assert.deepEqual(g.inv,before)
+   const frames=[0,.6,1.5,2.72].map(time=>{
+     const a=[]
+     fieldWork(a,{key,id},1.3,2.6,.753,time)
+     assert.equal(a.filter(v=>v[0]==='grip').length,2)
+     for(const [mesh,...data] of a)assert.ok(names.has(mesh)&&data.every(Number.isFinite),mesh)
+     return a.filter(v=>v[0]==='grip')
+   })
+   assert.notDeepEqual(frames[0],frames.at(-1))
+ }
+})

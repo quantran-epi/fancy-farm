@@ -484,19 +484,23 @@ function setTool(k){
 }
 function clickPlot(i,x=innerWidth/2,y=innerHeight/2){
  let p=g.plots[i]
- World.walkTo(.25,World.fields[i][1])
+ let key
  if(!p){
    if(tool!=='seed'||!playing){selected=i;show('seed');return}
    if(!plant(g,i,seed))return toast('Ô này đã có cây.')
-   gain('Đã gieo '+items[seed][0].toLowerCase(),x,y)
+   key='sow';gain('Đã gieo '+items[seed][0].toLowerCase(),x,y)
  }else if(harvest(g,i)){
-   gain('+3 '+items[p.id][0].toLowerCase(),x,y)
+   key='reap';gain('+3 '+items[p.id][0].toLowerCase(),x,y)
  }else if(tool==='water'&&water(g,i)){
-   gain('Đã tưới!',x,y)
+   key='water';gain('Đã tưới!',x,y)
  }else{
    selected=i;show('plot');return
  }
- update()
+ garden(key,i,p?.id??seed,1)
+}
+function garden(key,field,id,count){
+ const title=({sow:'Gieo ',water:'Tưới ',reap:'Thu hoạch '})[key]+(count>1?count+' ô':items[id][0].toLowerCase())
+ routine(key,false,{field,id,title})
 }
 function tap(a,i,x,y){
  if(stale||panel||outing||!active||$('hud').hidden)return
@@ -507,7 +511,7 @@ function tap(a,i,x,y){
  else toast('Chạm cây để thu hoạch hoặc ô đất để gieo hạt')
 }
 function act(code,el){
- let [a,num]=code.split('-'),i=Number(num),msg='',rebuild=false,t=now()
+ let [a,num]=code.split('-'),i=Number(num),t=now()
  if(a==='refresh'){location.reload();return}
  if(stale||!active&&a!=='mode')return
  ping()
@@ -572,26 +576,27 @@ function act(code,el){
    selected=-1;return
  }
  if(a==='seedAll'||a==='waterAll'||a==='harvestAll'){
-   let count=0
+   let count=0,field,id
    for(let j=0;j<g.plots.length;j++){
-     if(a==='seedAll'?plant(g,j,seed,t):a==='waterAll'?water(g,j,t):harvest(g,j,t))count++
+     const crop=g.plots[j]?.id??seed
+     if(a==='seedAll'?plant(g,j,seed,t):a==='waterAll'?water(g,j,t):harvest(g,j,t)){count++;field=j;id=crop}
    }
    if(!count)return toast(a==='seedAll'?'Hết ô trống':a==='waterAll'?'Không có cây cần tưới':'Chưa có cây chín')
-   msg=(a==='seedAll'?'Đã gieo ':a==='waterAll'?'Đã tưới ':'Đã thu hoạch ')+count+' ô';playing=false
+   playing=false
+   return garden(a==='seedAll'?'sow':a==='waterAll'?'water':'reap',field,id,count)
  }else if(a==='oneHarvest'||a==='oneWater'){
     close();if(a==='oneWater')setTool('water');clickPlot(selected);return
  }else if(a==='deliver'){
    const goods=deliver(g,i);if(!goods)return
-   msg='Trạm 7 gửi '+reqText(goods)
+   update();toast('Trạm 7 gửi '+reqText(goods))
+   return routine('trade',false,{title:'Đổi hàng với Trạm 7'})
  }else if(a==='buy'){
    if(!build(g,i))return toast('Cần thêm củi để xây dựng')
-   close();rebuild=true
-   if(i===4){World.go(.36,2.38,1.36);msg='Đã mở thêm 2 ô ruộng'}
-   else {let [n,,,desc,x,z]=structures[i];World.go(x,z,1.36);msg='Đã nâng cấp '+n.toLowerCase()+'! '+desc}
+   return routine('repair',false,{title:i===4?'Mở thêm 2 ô ruộng':'Nâng cấp '+structures[i][0].toLowerCase(),id:i})
  }else if(a==='pick'){
     if(g.fruit>t)return
-    World.interact('fruit')
-    let n=g.build[1]?5:3;g.inv[8]+=n;g.fruit=t+DAY;msg='Đã hái '+n+' quả táo'
+    let n=g.build[1]?5:3;g.inv[8]+=n;g.fruit=t+DAY
+    return routine('fruit',false,{title:'Hái táo · +'+n+' quả'})
  }else if(a==='animal'){
    if(!g.animals[i]){
      if(!feed(g,i,t))return toast('Chưa đủ thức ăn. Hãy thu hoạch thêm!')
@@ -601,13 +606,15 @@ function act(code,el){
    return
  }else if(a==='make'){
     if(!produce(g,i))return
-    World.walkTo(machines[station(i)][3],indoors?-2.05:-2.28);msg='Đã đưa '+items[crafts[i][0]][0].toLowerCase()+' vào '+machines[station(i)][0].toLowerCase()
+    const k=station(i)
+    update()
+    return routine('cook',k!==0,{title:machines[k][0]+' · '+items[crafts[i][0]][0],id:k,machine:k})
  }else if(a==='collect'){
-    if(!collect(g,t,i))return;msg='Thành phẩm đã vào kho!'
- }else{openArea(a);return}
- if(msg){toast(msg);ping(true)}
- update(rebuild)
- if(panel)show(panel,true)
+    const id=g.queues[i][0]?.id
+    if(!collect(g,t,i))return
+    update()
+    return routine('collect',i!==0,{title:'Cất '+items[id][0].toLowerCase()+' vào kho',id,machine:i})
+ }else openArea(a)
 }
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-a]')

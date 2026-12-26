@@ -203,3 +203,51 @@ export function companions(out,inside,key,t){
  hold(-1,[-.311,.452+.04*sin(t*3),.433])
  if(treat)object(dog?'dish10':'trout0',[.034,h+.003,forward+.118],dog?.589:.33,PI/2,.135*bob)
 }
+
+export function fieldWork(out,{key,id},x,z,a,t){
+ const plot=['sow','water','reap'].includes(key)
+ const down=.5+.5*sin(t*3.83)
+ const {object,hold}=worker(out,x,z,a,plot?.234:.027,.965,t,plot||key==='wood')
+ if(key==='watch'){
+   const lift=smooth(1.32+cos(t*1.12)),y=.719+.487*lift
+   object('binoculars',[0,y,.659],1)
+   for(const side of [-1,1])hold(side,[side*.259,y-.062,.589])
+ }else if(key==='water'){
+   const u=.145*sin(t*2.6),h=.654+.074*down,z=.482
+   object('wateringCan',[u,h,z],1)
+   hold(1,[u+.055,h+.249,z]);hold(-1,[u-.18,h,z])
+   for(let i=0;i<13;i++){
+     const r=(t*2.36+i/13)%1
+     object(i%2?'o49c8cf':'oeffae0',[u+.13*sin(i*5)*r,h+.111-.734*r*r,z+.506+.304*r],.022,0,0,.064)
+   }
+ }else if(key==='sow'||key==='reap'){
+   const take=key==='reap',u=.195*cos(t*3.83),y=.191+.418*down,w=.695-.262*down
+   hold(1,[u+.08,y,w]);hold(-1,[-.291,.553,.416])
+   object('cornmeal',[-.281,.49,.427],.356)
+   if(take)object(['carrot','grain','cabbage','tomato','pumpkin','berry'][id],[u,y-.12,w+.075],.604,0,.37*down)
+   else for(let i=0;i<5;i++){
+     const r=(2*t+i/5)%1
+     object('offd939',[u+.179*sin(i*4)*r,y*(1-r*r),w+.31*r],.032)
+   }
+ }else if(key==='wood'||key==='repair'){
+   const y=(key==='wood'?.163:.457)+.379*down,z=.737-.295*down
+   object('kindling',[0,y,z],1,0,.21*sin(2.5*t))
+   for(const side of [-1,1])hold(side,[side*.219,y+.063*side,z])
+   if(key==='wood')object('logs',[.077,0,.987],.62)
+ }else if(key==='fruit'){
+   const rise=smooth(.52+.56*sin(t*2.49)),y=.672+.72*rise,z=.414+.171*rise
+   hold(1,[.237,y,z]);hold(-1,[-.168,.615,.49])
+   object('dish8',[.179,y+.034,z+.079],1.137)
+   object('dish8',[-.167,.691,.518],.958)
+ }else if(key==='cook'&&id!==0){
+   const u=.182*sin(t*4.16),v=.546+.108*cos(t*4.16)
+   object('dish13',[0,.812,.591],1.155)
+   hold(-1,[-.229,.937,.554])
+   hold(1,[u+.18,1.146,v])
+   object('spoon',[u+.18,1.146,v],1.175,0,.726)
+ }else{
+   const h=.641+.118*down,w=.489+.158*down
+   object(key==='collect'&&id!==16?'dish'+id:key==='cook'?'grain':'box',[0,h,w],key==='trade'?.603:.88)
+   for(const side of [-1,1])hold(side,[side*.193,h+.072,w])
+ }
+}

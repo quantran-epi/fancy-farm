@@ -1,6 +1,6 @@
 import {remaining} from './climate.js'
 import {floor,radius,edge,camps,campNear,winch,spawn,horde,wander,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
-import {smooth,companions,petSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
+import {smooth,fieldWork,companions,petSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
 import {warm} from './life.js'
 import {machines,animalState,items} from './farm.js'
 import {gpuRenderer} from './gpu.js'
@@ -24,7 +24,7 @@ function layout(){
    for(let x of (wide?[-3.52,-2.18,-.84,1.43,2.77,4.11]:[-3.23,-1.37,1.97,3.83]))fields.push([x,z])
  }
 }
-let trip=null,view=null,onFrame
+let trip=null,view=null,onFrame,workTarget=null
 let indoor=false,hero,route=[],walkPhase=0,lastFrame=0,activity='',appleReady=true
 const base=()=>indoor?{x:-.37,z:-1.245,yaw:.304,pitch:.615,zoom:1}:{x:-.25,z:1.0,yaw:.111,pitch:.643,zoom:1}
 const cam=base(),target={...cam}
@@ -124,7 +124,7 @@ function world(){
  put('trough',-6.57,3.835,.927,.042)
  put('trough',-5.257,2.905,1.04,.587)
  put('post',-2.303,-2.842,.93,.238)
- put('crate',-4.672,-.548,.87,.09)
+ put('crate',-5.883,-.548,.87,.09)
  put('hay',-2.594,-5.628,1,-.31);put('hay',-2.147,-4.69,.87,.21);put('hay',-2.61,-5.565,.81,.051,.693)
  for(let j of [-1,1]){put('rose',-5.061+j*1.749,-2.453,1.144);put('sunflower',-5.094+j*1.715,-2.239,.92)}
  tree(-8.16,-4.986,1.21,'apple');tree(-2.828,-6.864,.862,'apple')
@@ -342,7 +342,8 @@ export function walkTo(x,z){
  // furniture from the closest free square instead of cutting corners.
  if(!hero)return
  const id=(x,z)=>x*128+z
- const exit=indoor?[]:hero.x< -4.345&&hero.z>-.96&&hero.z<5.32?[[-4.775,hero.z],[-4.775,-1.25]]:abs(hero.x-6.91)<.82&&hero.z<3.38&&hero.z>1?
+ const fieldExit=!indoor&&hero.z>-.982&&hero.z<5.18&&hero.x> -4.2&&hero.x<4.92&&(hero.x<-.663||hero.x>1.141)
+ const exit=indoor?[]:fieldExit?[[.25,hero.z]]:hero.x< -4.345&&hero.z>-.96&&hero.z<5.32?[[-4.775,hero.z],[-4.775,-1.25]]:abs(hero.x-6.91)<.82&&hero.z<3.38&&hero.z>1?
    [[6.895,max(2.726,hero.z)],[6.75,3.75]]:hero.x<-1.06&&hero.x> -3.45&&hero.z>=5.8?[[-.957,6.152],[-.875,5.875]]:[]
  const [startX,startZ]=exit.at(-1)??[hero.x,hero.z]
  const nodes=[[round(startX*4),round(startZ*4),-1]],seen=new Set([id(...nodes[0])])
@@ -372,6 +373,25 @@ export function enter(value,restore=false){
 }
 export const atWork=()=>!!activity&&!route.length
 export function interact(key,resume=false){
+ workTarget=null
+ const {field,id,machine}=game.life.activity??{}
+ const bed=fields[field],station=machines[machine]
+ const garden=bed&&['water','sow','reap'].includes(key)
+ const table=station&&['cook','collect'].includes(key)
+ const upgrades=[[-2.33,-1.72,PI],[-6.92,-1.183,-1.22],[-5.52,-1.128,0],[4.25,-2.223,PI],[.25,2.16,-PI/2]]
+ const point=garden?[bed[0]-Math.sign(bed[0])*.743*plotScale,bed[1],Math.sign(bed[0])*PI/2]:
+   table?[station[3],indoor?-2.182:-2.36,PI]:
+   {wood:[-6.647,-1.675,-1.358],watch:[.253,5.784,.13],fruit:[-7.064,-1.069,-.916],trade:upgrades[0],repair:upgrades[id]}[key]
+ if(point){
+   const [x,z,yaw]=point
+   if(garden){
+     walkTo(.25,z)
+     route.unshift([x,z],[.25,z])
+   }else walkTo(x,z)
+   activity=key;workTarget=point
+   if(resume){hero.x=x;hero.z=z;route=[]}
+   return focus(x+.253*sin(yaw),z-.413,W<600?3.227:2.464,table?1.134:garden?-.116:.241,table?.723:.556)
+ }
  const pen={milk:[-5.14,1.19],feedCow:[-4.74,2.49],eggs:[-4.94,3.39],feedHen:[-5,3.47]}[key]
  if(pen){
    walkTo(-4.75,-1.25)
@@ -389,7 +409,7 @@ export function interact(key,resume=false){
    if(resume&&route.length){[hero.x,hero.z]=route[0];route=[]}
    return focus(x-.45*sign,z-.56,W<600?3.91:2.86,.04,.44)
  }
- const places=indoor?{sleep:[-3.7,-.2],nap:[-1.437,2.1],radio:[-2.145,1.994],coffee:[3.06,-1.851],novel:[-1.261,1.965],tidy:[4.33,-.985],flame:[-4.021,.063],eat:[3.06,-1.851],pet:[-.17,2.13],treat:[-.17,2.13]}:{wood:[-7,-1.6],watch:[.34,5.833],pet:[.08,3.092],treat:[.08,3.092],fish:[6.634,3.728],animals:[-5.49,-1.092],fruit:[-6.85,-1.222]}
+ const places={sleep:[-3.7,-.2],nap:[-1.437,2.1],radio:[-2.145,1.994],coffee:[3.06,-1.851],novel:[-1.261,1.965],tidy:[4.33,-.985],flame:[-4.021,.063],eat:[3.06,-1.851]}
  if(places[key])walkTo(...places[key])
  activity=key
  if(resume&&route.length){[hero.x,hero.z]=route[0];route=[]}
@@ -399,8 +419,7 @@ export function interact(key,resume=false){
      sleep:[-4.23,-3.146,.203,.805],nap:[-2.812,2.328,.253,.775]}[key]
    if(shot)return focus(shot[0],shot[1],W<600?3.56:2.95,shot[2],shot[3])
  }
- const place={sleep:[-3.73,-2.64,2.28],watch:[1.189,8.933,1.684],flame:[-4.23,-.65,2.24],coffee:[3.02,-.83,2.48],eat:[3.02,-.83,2.48],novel:[-2.36,2.08,2.29],radio:[-2.24,1.336,2.29],wood:[-6.287,-2.414,2.47],tidy:[4.461,-1.21,2.62],nap:[-2.57,2.16,2.13],pet:indoor?[.225,2.953,2.382]:[.338,3.96,2.382],fruit:[-7.2,-1.16,2.36]}
- go(...(place[key==='treat'?'pet':key]||[]))
+ go()
 }
 function focus(x,z,zoom,yaw,pitch){
  const a=yaw+round((target.yaw-yaw)/(2*PI))*2*PI
@@ -628,7 +647,9 @@ function animate(t){
  const dock=!indoor&&abs(hero.x-6.9)<.824&&hero.z<3&&hero.z>1?.186:0
  const steps=!indoor&&abs(hero.x+4.98)<.736?.204*smooth((-hero.z-1.56)/.812):0
  const ritual=atWork()?activity:''
- if(['milk','eggs','feedCow','feedHen'].includes(ritual)){
+ if(ritual&&workTarget){
+   fieldWork(liveActors,game.life.activity??{key:ritual},...workTarget,t)
+ }else if(['milk','eggs','feedCow','feedHen'].includes(ritual)){
    stableWork(liveActors,ritual,t)
  }else if(ritual==='sleep'){
    pose('sleepy',-4.121,-3.109,0,.872,1.302+.018*sin(t*1.56))
@@ -637,7 +658,7 @@ function animate(t){
    pose('sleepy',-3.446,2.832,1.51,.776,1.192+.019*sin(t*1.56))
    pose('duvet',-2.422,2.871,-1.571,.827,.902+.029*sin(t*1.56))
  }else if(['eat','coffee','novel','tidy','radio','flame'].includes(ritual)){
-   houseWork(liveActors,game.life.activity,t)
+   houseWork(liveActors,game.life.activity??{key:ritual,id:10},t)
  }else if(['dog','dogTreat','pet','treat'].includes(ritual)){
    // Both characters and the hand target share the companion transform below.
  }else if(['bench','fish'].includes(trip?.kind)&&!route.length&&trip.age>.349){
