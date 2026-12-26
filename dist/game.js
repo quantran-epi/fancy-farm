@@ -1,6 +1,6 @@
 import {climate,seasons,dateText,OFFSET,DAY,remaining} from './climate.js'
 import {atmosphere} from './ambience.js'
-import {camps,count,capacity,pack,release,advance} from './valley.js'
+import {camps,count,capacity,pack,release,syncDelivery} from './valley.js'
 import {syncLife,dayOf,warm,fresh,meals,rituals,can,clockText,beginActivity,stopActivity,sleeping,elapsed} from './life.js'
 import * as World from './world.js'
 import {animalState,canGather,machines,migrate,restoreMode,duration,station,items,crafts,villagers,requests,structures,modes,start,available,receive,deliver,grow,water,plant,harvest,produce,collect,feed,milk,build} from './farm.js'
@@ -95,7 +95,7 @@ function update(rebuild=false){
 }
 let air=climate(now())
 let lastSave=0
-document.addEventListener('visibilitychange',()=>{if(stale)return;time();syncAir();if(document.hidden)save()})
+document.addEventListener('visibilitychange',()=>{if(stale)return;time();deliveryTick(!document.hidden);syncAir();if(document.hidden)save()})
 function time(){
  const t=now(),l=g.life
  const lit=warm(l)
@@ -332,10 +332,16 @@ function frame(dt){
    if(fishing==='wait'&&outingTime>biteAt){fishState('bite');ping(true)}
    if(fishing==='bite'&&outingTime>2.382)fishState('miss')
  }
- // Bound the step size so a slow frame cannot take a runner through another.
- while(dt>0&&g.drop&&g.drop.phase!=='loading'){
-   const step=Math.min(dt,1/30),event=advance(g,step);dt-=step
-   if(!event)continue
+ if(g.drop)deliveryTick()
+}
+function deliveryTick(resume=false){
+ const loading=g.drop?.phase==='loading'
+ const event=syncDelivery(g,now(),resume)
+ if(loading&&g.drop?.phase!=='loading'&&outing==='walk'){
+   leave()
+   if(g.drop)delivery()
+ }
+ if(event){
    save()
    if(outing==='follow')follow()
    else if(event==='home'&&!panel)toast('💌 Trại '+camps[g.life.lastCamp].name+' đã nhận thùng. Xem nhật ký của Minh.')
@@ -481,6 +487,7 @@ function switchMode(m){
  pref.mode=m;active=true;weatherKey=''
  tool='harvest'
  scene(false,true,true);update();time();toast(modes[m])
+ deliveryTick(true)
  if(g.drop?.phase==='loading')delivery()
  else if(g.life.activity)resumeActivity()
 }
@@ -638,6 +645,7 @@ window.addEventListener('pagehide',save)
 try{
  await World.init(g,tap,frame)
  $('hud').hidden=false;$('loading').hidden=true;mainUI();time();save()
+ deliveryTick(true)
  if(g.drop?.phase==='loading')delivery()
  else if(g.life.activity)resumeActivity()
  setInterval(()=>{

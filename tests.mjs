@@ -599,3 +599,23 @@ test('palisades exclude patrols, scouts leave via their gate and cross rivers on
    if(i>1)assert.ok(bridges.some(b=>path.some(p=>p.x===b&&Math.abs(p.z-riverZ(b))<.31)))
  }
 })
+import {syncDelivery} from './dist/valley.js'
+test('delivery progresses offline even if closed before the winch, and is only received once',()=>{
+ const a=f.start(0,t)
+ assert.ok(pack(a,{1:2},t))
+ const b=structuredClone(a)
+ release(b,t+9000)
+ for(let k=9000;k<15000;k+=97)syncDelivery(b,t+k)
+ syncDelivery(b,t+15000)
+ syncDelivery(a,t+15000,true)
+ assert.deepEqual(a.drop,b.drop)
+ const c=structuredClone(a)
+ syncDelivery(c,t+13000)
+ assert.deepEqual(c.drop,b.drop)
+ assert.equal(syncDelivery(c,t+90*DAY,true),'home')
+ syncDelivery(c,t+91*DAY,true)
+ assert.equal(c.life.deliveries,1)
+ assert.equal(c.inv[1],2)
+ for(let k=15000;k<65000;k+=63)syncDelivery(b,t+k)
+ assert.equal(c.life.lastCamp,b.life.lastCamp)
+})

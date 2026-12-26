@@ -109,12 +109,12 @@ export const routes=buildRoutes()
 export const roadNear=(x,z,d=.96)=>routes.some(path=>path.some(p=>abs(x-p.x)<d&&abs(z-p.z)<d))
 export const capacity=6
 export const count=cargo=>Object.values(cargo).reduce((n,v)=>n+v,0)
-export function pack(g,cargo){
+export function pack(g,cargo,t=Date.now()){
  const keys=Object.keys(cargo)
  if(g.drop||!keys.length||count(cargo)>capacity||keys.some(k=>String(+k)!==k||!Number.isInteger(+k)||!Number.isInteger(cargo[k])||cargo[k]<1||!(g.inv[k]>=cargo[k])))return false
  for(const k of keys)g.inv[k]-=cargo[k]
  const delivery=g.life.deliveries||0
- g.drop={cargo:{...cargo},phase:'loading',age:0,winner:-1,runners:camps.map((c,i)=>{
+ g.drop={last:t,cargo:{...cargo},phase:'loading',age:0,winner:-1,runners:camps.map((c,i)=>{
    const needs=keys.some(k=>c.likes.includes(+k))
    const speed=(needs?2.788:1.936)*(1+.083*cos(delivery*5+i))
    const wait=((i+delivery)%camps.length)*1.02+(needs?0:1.62)+(g.life.lastCamp===i?5:0)
@@ -123,9 +123,9 @@ export function pack(g,cargo){
  return true
 }
 export const loweringSeconds=2.95
-export function release(g){
+export function release(g,t=Date.now()){
  if(g.drop?.phase!=='loading')return false
- g.drop.phase='lowering';g.drop.age=0
+ g.drop.phase='lowering';g.drop.age=0;g.drop.last=t
  return true
 }
 export function runnerPosition(drop,i){
@@ -190,4 +190,25 @@ export function advance(g,dt){
    g.drop=null
    return 'home'
  }
+}
+
+// Step courier traffic at 30 Hz on both slow and fast screens. Retain the
+// fractional tick across saves. A completed shipment stops the loop even if
+// the player was away for months. A saved walk gets time to reach the winch.
+export function syncDelivery(g,t=Date.now(),resume=false){
+ const d=g.drop
+ if(!d)return
+ d.last??=t
+ if(d.phase==='loading'){
+   if(!resume||t-d.last<9000)return
+   release(g,d.last+9000)
+ }
+ if(t<=d.last)return
+ const elapsed=(d.remainder||0)+(t-d.last)*30
+ d.last=t;d.remainder=elapsed%1000
+ let event
+ for(let i=0,steps=Math.min(Math.floor(elapsed/1000),3600);i<steps&&g.drop;i++){
+   event=advance(g,1/30)||event
+ }
+ return event
 }
