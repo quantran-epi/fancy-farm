@@ -245,6 +245,10 @@ function routineStatus(t){
    $('routineStats').textContent=!World.atWork()?'Đang đến chuồng':gather.disabled?'Minh đang làm việc…':'Chọn cất để mang về kho'
    return
  }
+ if(!World.atWork()){
+   $('routineStats').textContent='Minh đang đi tới…'
+   return
+ }
  const l=g.life,stats='No '+Math.round(l.hunger)+'% · Sức '+Math.round(l.rest)+'%'
  $('routineStats').textContent=elapsed(t-a.since)+' · '+stats
 }
@@ -379,8 +383,9 @@ function show(name,keep=false){
  }else if(name==='help'){
   display('Sổ tay nông trại',10,
   row(6,'Chạm vào cây đã chín','Mỗi ô cho 3 nông sản. Chọn liềm để thu hoạch nhanh toàn bộ.')+
-  row(4,'Chạm ô trống để chọn hạt','Chạm lại các ô trống để gieo cùng loại. Tưới nước giúp cây chín sớm hơn.')+
-  row(14,'Chạm vào chuồng hoặc vật nuôi','Gà ăn lúa mì, bò ăn cà rốt. Thu trứng và sữa để nấu ăn.')+
+  row(4,'Chạm ô trống để chọn hạt','Cây cần từ 2 đến 7 ngày đủ ẩm. Đất khô thì cây ngừng lớn. Mỗi lần tưới hoặc mưa giữ ẩm 24 giờ.')+
+  row(14,'Chạm vào chuồng hoặc vật nuôi','Cho gà ăn lúa mì và bò ăn cà rốt. Sau 24 giờ, đến chuồng nhặt trứng hoặc vắt sữa rồi bấm cất vào kho.')+
+  row('⏳','Thời gian thực','Đóng game vẫn tính thời gian. Bấm Dừng để kết thúc hoạt động. Khi Minh ngủ, chỉ nút Thức dậy mới đánh thức được Minh.')+
   row(12,'Vào nhà','Chạm nhà mái đỏ hoặc nút Vào nhà. Chạm giường để ngủ, radio để nghe tin, bếp để nấu, bàn để ăn.')+
   row(0,'Cuộc sống của Minh','Chạm nền đất để bước đi. Hái táo, câu cá ở hồ, gom củi và chơi cùng Miso và Bắp. Chạm ảnh Minh để xem mức no, sức lực và niềm vui.')+
   row('📦','Chia sẻ đồ ăn','Chạm tời bên mép đá. Chọn tối đa 6 món rồi thả xuống. Nhóm tới đầu tiên mang thùng về. Theo dõi tại tời hoặc đọc nhật ký để biết ai nhận được.')+

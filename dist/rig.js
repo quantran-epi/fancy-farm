@@ -117,8 +117,8 @@ export function houseWork(out,action,t){
    const lift=smooth(.53-.75*cos(2.31*t)),bite=lift*sin(11*t)
    const {object,hold}=worker(out,3.121,-.704,0,.407+.022*bite,.903,t,true)
    const food=cup?'coffee':'dish'+id
-   const u=.112-.081*lift,z=.734-.145*lift
-   const y=.666+(drink?.056:.159)*lift+.016*bite
+   const u=.164-.133*lift,z=.788-.199*lift
+   const y=.651+(drink?.103:.214)*lift+.016*bite
    if(bowl){
      object(food,[0,.716,.783],.914)
      const spoon=[.222+.015*sin(t*3),.991+.012*bite,.747-.211*lift]
@@ -137,14 +137,17 @@ export function houseWork(out,action,t){
      }
    }
  }else if(key==='tidy'){
-   const {object,hold}=worker(out,4.432,-.985,PI/2,.032,.971,t)
-   const plate=[.018*cos(2*t),1.237+.027*sin(3*t),.639+.063*cos(2*t)]
+   // The basin lip is high relative to Minh's arms. A wooden step keeps
+   // his chin above the rim while both hands reach the washing surface.
+   out.push(['box',4.337,0,-.985,PI/2,1.436,.719,1.51,0])
+   const {object,hold}=worker(out,4.337,-.985,PI/2,.331,.971,t)
+   const plate=[.018*cos(2*t),.938+.027*sin(3*t),.717+.063*cos(2*t)]
    const scrub=[plate[0]+.139*sin(7*t),plate[1]+.096,plate[2]+.111*cos(7*t)]
    object('plate',plate,.874,0,.112*sin(t*3))
    object('sponge',scrub,1,0,-.124*cos(t*7))
    hold(-1,[plate[0]-.216,plate[1]+.032,plate[2]-.052])
    hold(1,[scrub[0]+.058,scrub[1]+.049,scrub[2]-.052])
-   object('o49c8cf',[-.044,1.398,.785],.026,0,0,.156)
+   object('o49c8cf',[-.044,1.079,.88],.026,0,0,.156)
    for(let i=0;i<14;i++){
      const f=(t*1.19+i/14)%1,k=6.28*i*.618
      object(i%3?'offffff':'oeffae0',[scrub[0]+sin(k)*.175,plate[1]+.097+.177*f*f,plate[2]+cos(k)*.17],.061*(1-f)+.007)
@@ -171,7 +174,7 @@ export function houseWork(out,action,t){
  }
 }
 
-export const petSpot=(inside,dog)=>dog?(inside?[1.25,1.61]:[-.251,4.691]):(inside?[.442,2.815]:[.796,3.817])
+export const petSpot=(inside,dog)=>dog?(inside?[1.25,1.61]:[-.241,3.036]):(inside?[.442,2.815]:[.796,3.817])
 export function companions(out,inside,key,t){
  const dog=['dog','dogTreat'].includes(key),cat=['pet','treat'].includes(key)
  const treat=['treat','dogTreat'].includes(key)
@@ -213,8 +216,8 @@ export function fieldWork(out,{key,id},x,z,a,t){
    object('binoculars',[0,y,.659],1)
    for(const side of [-1,1])hold(side,[side*.259,y-.062,.589])
  }else if(key==='water'){
-   const u=.145*sin(t*2.6),h=.654+.074*down,z=.482
-   object('wateringCan',[u,h,z],1)
+   const u=.145*sin(t*2.6),h=.694+.074*down,z=.578
+   object('wateringCan',[u,h,z],1.126,0,.132*sin(t*2.6))
    hold(1,[u+.055,h+.249,z]);hold(-1,[u-.18,h,z])
    for(let i=0;i<13;i++){
      const r=(t*2.36+i/13)%1

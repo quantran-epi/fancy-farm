@@ -145,7 +145,7 @@ function world(){
  tree(5.963,-3.564,.808,'apple');tree(-7.87,-.44,.996,'apple')
  tree(-8.754,1.69,.769,'oak');tree(8.16,3.31,.686,'cherry')
  for(let [x,z,s,id] of [[-7.43,-7.14,1.27,'fir'],[-5.31,-7.95,1.2,'cherry'],[-3.94,-8.48,1.37,'fir'],[-1.92,-8.54,1.131,'tree'],[.34,-8.96,1.537,'fir'],[2.06,-7.83,1.41,'oak'],[3.34,-8.89,1.38,'fir'],[5.47,-7.42,.97,'tree'],[7.19,-6.093,1.43,'fir'],[7.864,-4.145,.92,'cherry'],[8.819,-3.572,.82,'fir'],[-8.69,-2.639,1.29,'fir'],[-8.255,3.337,.87,'fir']])tree(x,z,s,id)
- for(let [x,z] of [[-4.385,5.19],[4.826,4.87],[-7.377,-1.771],[5.478,2.711],[2.522,-2.797],[-1.472,-4.184],[-.687,5.215]])lamp(x,z)
+ for(let [x,z] of [[-4.385,5.19],[4.874,5.563],[-7.377,-1.771],[5.478,2.711],[2.522,-2.797],[-1.472,-4.184],[-1.481,5.161]])lamp(x,z)
  fence(-3.241,5.29,2);fence(2.139,5.29,2)
  fence(-4.324,.297,3,-PI/2);fence(4.951,.28,3,-PI/2)
  fence(-3.187,-.669,2);fence(2.037,-.669,2)
@@ -191,7 +191,7 @@ function world(){
    const x=between(-32,32),z=between(-7.4,31)
    if((!valleyPoint(x,z)&&abs(x)<27&&z<27)||shelter(x,z,.932)>=0||roadNear(x,z,1.054))continue
    const far=abs(x)>27.99||z>27.99,margin=bank(x,z)
-   if(!far&&margin<.067)continue
+   if(!far&&(margin<.067||bridges.some(a=>abs(x-a)<1.288&&abs(z-riverZ(a))<2.284)))continue
    const forest=grove(x,z)>1.054
    if(forest||far||i%11===0){
      if(margin<.62||horde.some(o=>hypot(x-o.x,z-o.z)<1.341))continue
@@ -215,7 +215,7 @@ function world(){
    }
    for(let k=0;k<4;k++){
      const x1=x-2.64+k*1.798,z1=z-4.066-.26*sin(k*3+i)
-     if(bank(x1,z1)>.338&&!roadNear(x1,z1,1.184))put(i%2?'fir':'oak',x1,z1,.756+.104*sin(i+k),k,floor)
+     if(bank(x1,z1)>.338&&!roadNear(x1,z1,1.184)&&!horde.some(o=>hypot(x1-o.x,z1-o.z)<1.237))put(i%2?'fir':'oak',x1,z1,.756+.104*sin(i+k),k,floor)
    }
    put('tent'+coat,x,z-1.66,1,.046*(i-2),floor)
    put('waterButt',x+2.285,z-.551,.943,.322,floor)
@@ -425,7 +425,7 @@ export function interact(key,resume=false){
    }else walkTo(x,z)
    activity=key;workTarget=point
    if(resume){hero.x=x;hero.z=z;route=[]}
-   return focus(x+.253*sin(yaw),z-.413,W<600?3.227:2.464,table?1.134:garden?-.116:.241,table?.723:.556)
+   return focus(x+(garden?.133:.253)*sin(yaw),z-.413,W<600?3.227:2.464,table?1.134:garden?Math.sign(x)*.546:.241,table?.723:garden?.728:.556)
  }
  const pen={milk:[-5.14,1.19],feedCow:[-4.74,2.49],eggs:[-4.94,3.39],feedHen:[-5,3.47]}[key]
  if(pen){
@@ -433,7 +433,8 @@ export function interact(key,resume=false){
    route.unshift(pen,[-4.775,pen[1]],[-4.775,.27])
    activity=key
    if(resume){[hero.x,hero.z]=pen;route=[]}
-   return focus(-5.52,pen[1]+.15,2.61,-.19,.563)
+   if(key==='milk')return focus(-5.826,1.223,W<600?3.714:3.003,1.162,.512)
+   return focus(-5.463,pen[1]-.23,W<600?3.09:2.647,.397,.73)
  }
 
  const puppy=['dog','dogTreat'].includes(key)
@@ -449,7 +450,7 @@ export function interact(key,resume=false){
  activity=key
  if(resume&&route.length){[hero.x,hero.z]=route[0];route=[]}
  if(indoor){
-   const shot={tidy:[4.681,-1.957,.143,.463],eat:[2.7,-1.186,.6,.446],coffee:[2.7,-1.186,.6,.446],
+   const shot={tidy:[4.193,-1.527,.853,.728],eat:[2.7,-1.186,.6,.446],coffee:[2.7,-1.186,.6,.446],
      radio:[-2.784,1.294,1.171,.741],novel:[-1.345,1.676,.3,.585],flame:[-4.61,-.317,.25,.5],
      sleep:[-4.23,-3.146,.203,.805],nap:[-2.812,2.328,.253,.775]}[key]
    if(shot)return focus(shot[0],shot[1],W<600?3.56:2.95,shot[2],shot[3])
@@ -630,7 +631,7 @@ function valley(t,pose,person,hoistState){
    if(game.life.rescued?.[i])pose('supply',x+1.471,z-.322,0,.697,floor)
    const r=d?.runners[i],p=r&&r.d>0?runnerPosition(d,i):{x:spawn(i)[0],z:spawn(i)[1],yaw:PI-.39*sin(f*.699)}
    const opening=d&&r.d<2.434&&(['approach','pickup','return'].includes(d.phase))&&(r.d>0||d.phase==='approach'&&d.age>=r.wait-.45)
-   pose('stockGate',x-1,z+2.711,opening?1.54:0,1,floor,0,.794)
+   pose('stockGate',x-1,z+2.711,opening?1.54*smooth((2.434-r.d)/.74):0,1,floor,0,.794)
    const lifting=d?.phase==='pickup'&&d.winner===i
    const lift=lifting?.145*sin(PI*d.age/.86):0
    const step=r&&r.d>0&&d.phase!=='pickup'?.849*sin(r.step):0
@@ -788,7 +789,7 @@ let lightLevel=0,sky=0,sunset=0
 export function weather(night,weatherId,dusk=0){
  lightLevel=night;sky=weatherId;sunset=dusk
  let bg=document.querySelector('#tint')
- bg.style.backgroundColor=indoor?'rgba(56,28,84,'+night*.246+')':night>.03?'rgba(27,33,104,'+night*.574+')':dusk>.05?'rgba(255,117,31,'+dusk*.222+')':sky===3?'#bedbea55':sky===2?'#375d883b':sky===1?'#507caa21':'transparent'
+ bg.style.backgroundColor=indoor?'rgba(56,28,84,'+night*.246+')':night>.03?'rgba(27,33,104,'+night*.468+')':dusk>.05?'rgba(255,117,31,'+dusk*.222+')':sky===3?'#bedbea55':sky===2?'#375d883b':sky===1?'#507caa21':'transparent'
 }
 const obscured=(u,v,d)=>!gpu&&eng.pick(round(u*D),round(v*D))>d
 const glow=()=>lightLevel
