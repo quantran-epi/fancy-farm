@@ -167,3 +167,14 @@ h2{font-size:17px;margin:15px 3px 8px;font-weight:950}
  #quick{bottom:calc(83px + var(--bottom))}#status{top:54px}
 }
 @media(max-height:365px) and (orientation:landscape){.left,.corner,.resources,.profile,.clock,.camctrl{zoom:.73}.left{top:78px;gap:20px}}
+#pins{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pin{position:absolute;left:0;top:0;display:grid;place-items:center;white-space:nowrap;font-size:14px;line-height:1.15;background:linear-gradient(#fffef5,#fff5d4);border:2px solid #b67636;border-radius:16px;padding:6px 9px;box-shadow:0 3px 5px #4521084f,inset 0 -2px 0 #edd8ae;will-change:transform}
+.pin:after{content:"";position:absolute;bottom:-5px;width:7px;height:7px;transform:rotate(45deg);background:#fff4cd;border-bottom:2px solid #b67636;border-right:2px solid #b67636}
+.pin:before{position:absolute;content:"";inset:-8px}
+.pin.progress{background:#ffecab}.pin.hungry{background:#ffebc9}.pin.station{font-size:13px}
+.progressbar{background:#d0aa71;box-shadow:inset 0 2px 2px #76432455;border-radius:9px;overflow:hidden;height:9px;margin:6px 0 0}
+.progressbar div{background:linear-gradient(#abe748,#63ac21);border-radius:9px;height:100%}
+.machineTabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px}
+.machineTabs .btn{font-size:15px;min-height:39px}
+@media(max-width:640px){.pin{font-size:12px;padding:4px 6px}.machineTabs .btn{font-size:14px;padding:6px}}
+.pin:active{scale:1;filter:brightness(.91)}

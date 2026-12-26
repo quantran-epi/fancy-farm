@@ -7,7 +7,7 @@ const between=(a,b)=>a+(b-a)*rand(), choice=a=>a[Math.floor(rand()*a.length)]
 export const clamp=(v,a,b)=>Math.min(b,Math.max(v,a))
 let canvas=document.querySelector('#world'),ctx=null,gpu=null,qualityLevel=1,visible=[],liveActors=[]
 const fx=document.querySelector('#fx'),pen=fx.getContext('2d')
-let W,H,D,F,eng,frame,geo={},scene=[],objects=[],plots=[],animals=[],shadowDirty=true,changed=true,ratio=1
+let W,H,D,F,eng,frame,geo={},scene=[],objects=[],plots=[],shadowDirty=true,changed=true
 const kinds=['carrot','grain','cabbage','tomato','pumpkin','berry']
 export const fields=Array.from({length:18},(_,i)=>[[-3.23,-1.37,1.97,3.83][i%4],.4+1.86*Math.floor(i/4)])
 fields[16]=[-1.37,7.84];fields[17]=[1.97,7.84]
@@ -16,7 +16,7 @@ const target={...cam}
 let scale=1,sy,cy,sp,cp,game,tap,drag,frameT=0,ready=false
 export const river=z=>8.07+1.14*sin(z*.481+.9)-.4*sin(z*.225)
 const width=z=>1.545+.396*sin(z*.815-1.3)
-const markers=[],trees=[],lamps=[],waves=[],sparks=[]
+const trees=[],lamps=[],waves=[],sparks=[]
 const onRoad=(x,z)=>min(
   abs(x-.31+.088*sin(z*1.75))-.799-max(0,.15*(z-7)),
   x>-6.4&&x<7.3?abs(z+1.65-.315*sin(x*.92))-.85:15,
@@ -77,11 +77,12 @@ function fence(x,z,num,angle=0){
 }
 function lamp(x,z){put('lamp',x,z,.88);lamps.push([x,1.58,z])}
 function tree(x,z,s=1,id=choice(['apple','tree','oak'])){
+ if(x>12.8&&x<21.3&&z>-.95&&z<9.65){rand();return}
  put(id,x,z,s,rand()*6,-.015);trees.push([x,z,s,id])
 }
 function bush(x,z,s=1){put(choice(['rose','bush','hedge','bush']),x,z,s,rand()*6)}
 function world(){
- seed=458487;scene=[];markers.length=trees.length=lamps.length=waves.length=sparks.length=0
+ seed=458487;scene=[];trees.length=lamps.length=waves.length=sparks.length=0
  put('cottage',-5.52,-4.27,1.085,.09)
  put('trough',-6.57,3.835,.927,.042)
  put('trough',-5.257,2.905,1.04,.587)
@@ -116,7 +117,7 @@ function world(){
   let x=river(0)+a*(2.631+j*.319)
   bush(x,1.209+rand()*.48,between(.663,1.177));bush(x,-1.158-rand()*.48,between(.635,1.105))
  }
- for(let [x,z] of [[-7.26,4.817],[-7.181,4.089],[-6.44,4.716]])put('hay',x,z,.82,.13)
+ for(let [x,z] of [[-7.207,.511],[-7.195,1.174],[-6.346,.511]])put('hay',x,z,.82,.13)
  if(game.plots.length<=12)put('sunflower',-3.397,5.663,.877);if(game.plots.length<=14)put('sunflower',3.784,5.544,.886)
  put('sunflower',4.904,-2.848,1.091)
  if(game.plots.length<=14)put('crate',2.33,5.632,.764,-.331)
@@ -298,7 +299,7 @@ function animate(t){
    let running=q.some(job=>job.start<=now&&job.end>now)
    if(i===2)pose('gear',x,z+.735,.0,1.17,2.414,running?t*3.5:.35)
    if(i===1&&running)pose('fire',x,z+.997,0,1.019,1.03,.06*sin(t*7),.831+.15*sin(t*13))
-   if(i===1&&q[0]?.end<=now)pose('buns',x,z+1.254,0,1.027)
+   if(i===1&&q[0]?.end<=now&&q[0].id===10)pose('buns',x,z+1.254,0,1.027)
  }
  updatePins(now,hens,cows)
  if(game.build[1])pose('farmer',-8.79,6.528,1.938,.843+.013*cos(t*3))
@@ -307,7 +308,7 @@ function animate(t){
  ctx.putImageData(frame,0,0)
 }
 const mapPins=new Map()
-let pinsTime=0
+
 function updatePins(t,hens,cows){
  const layer=document.querySelector('#pins')
  if(!layer||!layer.append)return
@@ -318,7 +319,7 @@ function updatePins(t,hens,cows){
     el=document.createElement('button');el.className='pin';layer.append(el);mapPins.set(key,el)
   }
   const [u,v,d]=project(x,y,z),radius=W<620?23:28
-  const blocked=u<radius+2||u>W-radius-2||v<92||v>H-(W<620?158:95)||(!gpu&&eng.pick(round(u*D),round(v*D))>d+.48)||taken.some(([l,b])=>abs(l-u)<radius*2&&abs(b-v)<38)
+  const blocked=u<radius+9||u>W-radius-9||(W>630&&u>W-109&&abs(v-H*.48)<122)||(u<102&&v<294)||v<(H<550?76:108)||v>H-(W<620&&H>W?173:95)||(!gpu&&eng.pick(round(u*D),round(v*D))>d+.48)||taken.some(([l,b])=>abs(l-u)<radius*2&&abs(b-v)<38)
   el.hidden=blocked||!txt
   if(el.hidden)return
   taken.push([u,v]);el.style.transform='translate3d('+Math.round(u)+'px,'+Math.round(v)+'px,0) translate(-50%,-100%)'
@@ -336,7 +337,7 @@ function updatePins(t,hens,cows){
  for(let i=0;i<4;i++){
    let q=game.queues[i],job=q[0],ready=job&&job.end<=t,[machine,,,x,z]=machines[i]
    let txt=job?(ready?items[job.id][1]+' ✓':'⏱ '+Math.ceil((job.end-t)/1000)+'s'):i?machine:''
-   pin('m'+i,x,i?3.06:5.473,z,txt,ready?'collect-'+i:'station-'+i,machine+' · '+(ready?'Nhận thành phẩm':'Chế biến'),ready?'ready':job?'progress':'station')
+   pin('m'+i,x,i?2.93:5.473,z,txt,ready?'collect-'+i:'station-'+i,machine+' · '+(ready?'Nhận thành phẩm':'Chế biến'),ready?'ready':job?'progress':'station')
  }
 }
 let lightLevel=0,sky=0
@@ -443,7 +444,7 @@ function pinch(){
 }
 const atan=Math.atan2
 function pan(dx,dy){
- target.x=clamp(target.x-(dx*cy+dy*sy/sp)/scale,-11,13)
+ target.x=clamp(target.x-(dx*cy+dy*sy/sp)/scale,-11,18.5)
  target.z=clamp(target.z-(-dx*sy+dy*cy/sp)/scale,-9,10)
 }
 function controls(){
@@ -456,7 +457,7 @@ function controls(){
  }
  canvas.onpointermove=e=>{
    const p=points.get(e.pointerId)
-   if(!p||!drag)return
+   if(!p||!drag||points.size>2)return
    let x=e.clientX,y=e.clientY,dx=x-p.x,dy=y-p.y
    if(hypot(x-drag.x,y-drag.y)>6)drag.moved=true
    if(!drag.moved)return
@@ -496,11 +497,12 @@ function hit(u,v){
 }
 export async function init(state,onTap){
  game=state;tap=onTap
- const [wasm,spec,bin]=await Promise.all([fetch('engine.wasm').then(r=>r.arrayBuffer()),fetch('models.json').then(r=>r.json()),fetch('village.bin.gz').then(r=>r.arrayBuffer())])
+ const asset=url=>fetch(url,{cache:'no-cache'})
+ const [wasm,spec,bin]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer())])
  eng=(await WebAssembly.instantiate(wasm,{env:{abort(){throw Error('Bộ nhớ 3D')}}})).instance.exports
  let data=new Uint8Array(bin)
  if(data[0]==31&&data[1]==139)data=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
- if(data.length<1080000)throw Error('Thiếu mô hình')
+ if(data.length+65536>=2100000||data.length!==spec.at(-1)[1]+spec.at(-1)[2]*12+spec.at(-1)[3]*6)throw Error('Thiếu mô hình')
  new Uint8Array(eng.memory.buffer,65536,data.length).set(data)
  for(let [n,p,l,f] of spec)geo[n]=[p+65536,l,f]
  terrain()

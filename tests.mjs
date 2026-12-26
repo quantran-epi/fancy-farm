@@ -107,3 +107,40 @@ test('existing saves retain pending produce and inventory',()=>{
  const g=f.start(0,t);delete g.queues;g.craft={id:10,end:t+2000};g.inv.length=16
  f.migrate(g);assert.equal(g.inv.length,18);assert.equal(g.queues[1].length,1);assert.ok(f.collect(g,t+2100,1))
 })
+test('WebGL camera keeps pixel density while moving, resolves crops and updates visible models',async()=>{
+ const previous=new Map(),noop=()=>{},commands=[],ctx=new Proxy({},{get:()=>noop})
+ function mock(key,value){previous.set(key,globalThis[key]);globalThis[key]=value}
+ try{
+  const gl=new Proxy({FRAMEBUFFER_COMPLETE:1},{get:(o,n)=>{
+   if(n in o)return o[n]
+   if(n==='getParameter')return ()=>8192
+   if(n==='checkFramebufferStatus'||n==='getShaderParameter'||n==='getProgramParameter')return ()=>1
+   if(n==='drawElementsInstanced')return (...args)=>{commands.push(args[4]);assert.ok(args[1]>0&&args[4]>0)}
+   return noop
+  }})
+  const canvas={style:{},setPointerCapture:noop,getContext(kind){return kind==='2d'?ctx:gl},addEventListener:noop}
+  mock('fetch',async url=>new Response(fs.readFileSync('dist/'+url)))
+  mock('document',{hidden:false,querySelector:q=>q==='#world'?canvas:{...canvas},getElementById:q=>({hidden:true})})
+  mock('window',globalThis);mock('addEventListener',noop)
+  mock('innerWidth',1000);mock('innerHeight',700);mock('devicePixelRatio',2)
+  let loop=()=>{},taps=[]
+  mock('requestAnimationFrame',cb=>{loop=cb})
+  const world=await import('./dist/world.js')
+  const state=f.start()
+  await world.init(state,(a,i)=>taps.push([a,i]))
+  assert.equal(world.hardware(),true)
+  assert.equal(canvas.width,2000)
+  assert.ok(commands.length>10)
+  const tap=(x,y)=>{const e={pointerId:1,clientX:x,clientY:y,type:'pointerup',button:0};canvas.onpointerdown(e);canvas.onpointerup(e)}
+  tap(415,413);tap(324,211);tap(210,404);tap(710,252)
+  assert.deepEqual(taps,[['plot',5],['home',-1],['animals',-1],['craft',-1]])
+  world.magnify(1.5);world.swivel(.44)
+  f.harvest(state,5);world.sync()
+  for(let i=1;i<=30;i++)loop(i*16.66)
+  assert.equal(canvas.width,2000)
+  state.build=[true,true,true,true];world.sync(true);world.go(15,-.4,1.4)
+  for(let i=31;i<=60;i++)loop(i*16.66)
+  assert.equal(canvas.width,2000)
+  assert.ok(commands.length>200)
+ }finally{for(let [key,value] of previous){if(value===undefined)delete globalThis[key];else globalThis[key]=value}}
+})

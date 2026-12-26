@@ -1,5 +1,5 @@
 import * as World from './world.js'
-import {items,crafts,villagers,requests,structures,quests,modes,speed,start,earn,cost,price,available,reward,deliver,water,plant,harvest,produce,collect,feed,milk,claim,sell,buy} from './farm.js'
+import {animalState,animalDuration,machines,migrate,duration,station,items,crafts,villagers,requests,structures,quests,modes,speed,start,earn,cost,price,available,reward,deliver,water,plant,harvest,produce,collect,feed,milk,claim,sell,buy} from './farm.js'
 const $=s=>document.getElementById(s),fmt=n=>n.toLocaleString('vi-VN'),now=Date.now
 const pad=n=>String(n).padStart(2,'0'),seconds=t=>Math.max(0,Math.ceil((t-now())/1000))
 const icon=id=>typeof id==='number'?'<i aria-hidden="true" class="art i'+id+'"></i>':'<span class="emoji" aria-hidden="true">'+id+'</span>'
@@ -14,7 +14,9 @@ let transient=false
 function read(key,fallback){try{return JSON.parse(localStorage.getItem('nang-v1-'+key))??fallback}catch{return fallback}}
 function write(k,v){try{localStorage.setItem('nang-v1-'+k,JSON.stringify(v))}catch{transient=true}}
 const pref=read('settings',{sound:true,clock:0,weather:0,mode:0,record:0})
-const g=read(pref.mode,null)??start(pref.mode)
+const g=migrate(read(pref.mode,null)??start(pref.mode))
+pref.quality??=1;World.quality(pref.quality)
+let focusMachine=0
 let panel='',tool='harvest',seed=0,selected=-1,sky=0,playing=false,fishing=null,weatherKey='',toastTimer,ctx,currentLevel=g.level,active=true
 function save(){write(g.mode,g);write('settings',pref)}
 function ping(gain=false){
@@ -78,7 +80,10 @@ function time(){
    if(!n&&!g.finished){gameover()}
  }
 }
+const progress=f=>'<div class="progressbar"><div style="width:'+Math.min(100,Math.max(0,100*f))+'%"></div></div>'
 function show(name,keep=false){
+ if(name.startsWith('station-')){focusMachine=Number(name.slice(8));name='craft'}
+ if(name==='craft'&&!keep&&focusMachine>3)focusMachine=0
  let title='',ico=12,body='',t=now()
  const display=(s,i,html)=>{title=s;ico=i;body=html}
  const tabs=(a,b)=>'<div class="group">'+[a,b].map(([label,q])=>btn(label,q,name===q?'':'alt')).join('')+'</div>'
@@ -91,6 +96,7 @@ function show(name,keep=false){
    wide('Hướng dẫn chơi','help',true))
  }else if(name==='settings'){
   display('Cài đặt',12,row('🔊','Hiệu ứng âm thanh','Tiếng chạm và nhận thưởng',btn(pref.sound?'Đang bật':'Đang tắt','sound',pref.sound?'':'alt'))+
+  '<h2>Hình ảnh · '+(World.hardware()?'WebGL 2':'Chế độ tương thích')+'</h2><div class="group">'+['Tiết kiệm','Cao','Siêu nét'].map((q,j)=>btn(q,'quality-'+j,pref.quality===j?'':'alt')).join('')+'</div>'+
   row(3,'Đồng hồ và thời tiết',skies[sky]+' · '+$('time').textContent,btn('Thay đổi','weather','alt'))+
   row(11,'Chế độ chơi',modes[g.mode],btn('Chọn','modes','alt'))+row(8,'Tiến độ',transient?'Trình duyệt đang chặn lưu dữ liệu.':'Tự lưu trên trình duyệt này',btn('Lưu','save'))+wide('Hướng dẫn chơi','help',true))
  }else if(name==='help'){
@@ -123,22 +129,40 @@ function show(name,keep=false){
    display(items[p.id][0],items[p.id][1],note(seconds(p.end)?'Còn '+seconds(p.end)+' giây · '+(p.wet?'Đã tưới':'Đất khô'):'Đã chín!')+
     (seconds(p.end)?(!p.wet?wide('Tưới ngay','oneWater'):'')+wide(gem+' 1 · Chín ngay','fast',true):wide('Thu hoạch','oneHarvest')))
  }else if(name==='map'){
-  display('Bản đồ làng',11,grid(locations.slice(0,8).map(([n,x,z,s,ic,txt],i)=>tile(ic,n,txt,'loc-'+i)).join(''))+wide('Trở về góc nhìn ban đầu','center',true))
+  display('Bản đồ làng',11,grid(locations.slice(0,9).map(([n,x,z,s,ic,txt],i)=>tile(ic,n,txt,'loc-'+i)).join(''))+wide('Trở về góc nhìn ban đầu','center',true))
  }else if(name==='activities'||name==='village'){
   display(name==='village'?'Quản lý làng':'Hoạt động',name==='village'?12:13,
-  grid([[14,'Chăn nuôi','Thu trứng và sữa','animals'],[13,'Câu cá','Thử tài kéo cần','fish'],['🍞','Chế biến','6 công thức','craft'],['🍎','Vườn táo','Hái quả','fruit'],[10,'Đơn hàng','Giao cho dân làng','orders'],[7,'Xây dựng','Phát triển làng','build']].map(a=>tile(...a)).join(''))+
+  grid([[14,'Chăn nuôi','Thu trứng và sữa','animals'],[13,'Câu cá','Thử tài kéo cần','fish'],['🍞','Chế biến','4 máy · 8 món','craft'],['🍎','Vườn táo','Hái quả','fruit'],[10,'Đơn hàng','Giao cho dân làng','orders'],[7,'Xây dựng','Phát triển làng','build']].map(a=>tile(...a)).join(''))+
   wide('Đổi chế độ chơi','modes',true))
  }else if(name==='animals'){
   display('Chuồng trại',14,[0,1].map(i=>{
-    let end=g.animals[i],ready=end&&end<=t
-    return row(i?'🐮':14,i?'Bò Sữa':'Gà Mơ',!end?'Cần '+reqText({[1-i]:2},true):ready?(i?'Có sữa rồi!':'Có trứng rồi!'):'Còn '+seconds(end)+' giây',btn(!end?'Cho ăn':ready?'Thu ngay':'Đang ăn','animal-'+i,'',!!end&&!ready))
-   }).join('')+wide('Xem kho đồ','bag',true))
+    const {status,done,end,amount}=animalState(g,i,t)
+    const ready=status==='ready',hungry=status==='hungry'
+    const desc=hungry?'Đói · Cần 2 '+items[1-i][0].toLowerCase()+' (có '+g.inv[1-i]+')':ready?'Sẵn sàng thu '+amount+(i?' bình sữa':' trứng gà'):(status==='eating'?'Đang ăn':i?'Đang tạo sữa':'Đang đẻ trứng')+' · '+seconds(end)+' giây'
+    return row(i?'🐮':14,i?'Bò Sữa':'Đàn gà Mơ',desc+(hungry?'<br>'+amount+(i?' bình sữa':' trứng gà')+' sau '+Math.ceil(animalDuration(g,i)/1000)+' giây':ready?'':progress(done)),btn(hungry?'Cho ăn':ready?'Thu ngay':Math.floor(done*100)+'%','animal-'+i,'',!hungry&&!ready))
+   }).join('')+wide('Xem tại chuồng','loc-2')+wide('Xem kho đồ','bag',true))
  }else if(name==='fruit'){
    display('Vườn táo','🍎',note(g.fruit>t?'Táo sẽ chín sau '+seconds(g.fruit)+' giây':'Táo đã chín đỏ!')+
    '<p>Mỗi lần hái được '+(g.build[1]?5:3)+' quả. Cả vườn sẽ ra quả mới sau '+Math.ceil(60*speed(g))+' giây.</p>'+btn('Hái táo','pick','wide',g.fruit>t))
  }else if(name==='craft'){
-   display('Cối xay & bếp','🍞',(g.craft?row(items[g.craft.id][1],items[g.craft.id][0],g.craft.end<=t?'Đã xong!':'Còn '+seconds(g.craft.end)+' giây',btn('Nhận','collect','',g.craft.end>t)):'<p>Chọn món để bắt đầu chế biến.</p>')+
-    crafts.map(([id,req,sec],i)=>row(items[id][1],items[id][0],reqText(req,true),btn(Math.ceil(sec*speed(g)*(g.build[3]?.5:1))+' giây','make-'+i,'',!!g.craft||!available(g,req)))).join('')+wide('Xem kho đồ','bag',true))
+   const j=focusMachine,q=g.queues[j],[machine,ic,recipes]=machines[j]
+   const machineTabs='<div class="machineTabs">'+machines.map(([s,ic],k)=>{
+     const jobs=g.queues[k],ready=jobs[0]?.end<=t
+     return btn(s+(ready?' ✓':jobs.length?' · '+jobs.length:''),'station-'+k,j===k?'':'alt')
+   }).join('')+'</div>'
+   let jobs=q.map(({id,start,end},k)=>{
+     let done=end<=t,wait=start>t
+     return row(items[id][1],items[id][0],done?'Đã xong · Nhận vào kho':wait?'Chờ máy · '+seconds(start)+' giây':('Đang chạy · '+seconds(end)+' giây'+progress((t-start)/(end-start))),!k&&done?btn('Nhận','collect-'+j):'')
+   }).join('')
+   let entry=recipes.map(i=>{
+     let [id,req]=crafts[i],enough=available(g,req)
+     let label=enough?'Làm món':'Thiếu'
+     if(id===16)label='Xay bột'
+     const flour=!enough&&req[16]&&g.inv[16]<req[16]
+     return row(items[id][1],items[id][0]+' · '+Math.ceil(duration(g,i)/1000)+'s',reqText(req,true),flour?btn('Xay bột','station-0','alt'):btn(q.length>=2?'Đã đủ':enough?label:'Thiếu', 'make-'+i,'',q.length>=2||!enough))
+   }).join('')
+   display(machine,ic,machineTabs+note('Hàng chờ '+q.length+'/2 · '+(q.length?'Đã trừ nguyên liệu':'Máy đang rảnh'))+jobs+
+     '<h2>Công thức · Trong kho / Cần dùng</h2>'+entry+wide('Xem máy tại làng','see-'+j)+wide('Kho nguyên liệu','bag',true))
  }else if(name==='shop'||name==='bag'){
    let shop=name==='shop'
    let rows=items.map(([s,ic],i)=>g.inv[i]?row(ic,s+' × '+g.inv[i],price(g,i)+' xu / món',shop?btn('Bán 1','sell-'+i,'alt')+btn('Bán hết','all-'+i):''):'').join('')
@@ -165,15 +189,17 @@ function show(name,keep=false){
  if(!title)return
  let content=$('content'),scroll=keep?content.scrollTop:0
  if(name!=='fish')fishing=null
+ if(keep&&panel===name&&body===show.previous&&$('title').textContent===title)return
+ show.previous=body
  panel=name;$('title').textContent=title;$('headingIcon').innerHTML=icon(ico);content.innerHTML=body;$('veil').hidden=false;$('hud').inert=true;content.scrollTop=scroll
  document.querySelector('.close').hidden=name==='end'
 }
-const locations=[['Nông trại',.31,2.14,1.45,4,'Gieo và thu hoạch'],['Nhà chính',-5.52,-4.27,1.72,12,'Hồ sơ và quản lý'],['Chuồng trại',-5.98,2.41,1.76,14,'Gà và bò sữa'],['Cối xay',4.16,-5.29,1.54,'🍞','Bếp của làng'],['Cầu gỗ',8.49,0,1.64,13,'Câu cá'],['Chợ phiên',-9.38,-2.46,1.6,9,'Bán nông sản'],['Vườn cây',-8.08,-4.98,1.55,'🍎','Thu táo'],['Bưu điện',-3.085,-2.334,1.81,10,'Giao đơn hàng']]
+const locations=[['Nông trại',.31,2.14,1.45,4,'Gieo và thu hoạch'],['Nhà chính',-5.52,-4.27,1.72,12,'Hồ sơ và quản lý'],['Chuồng trại',-5.98,2.41,1.76,14,'Gà và bò sữa'],['Cối xay',4.16,-5.29,1.54,'🌾','Xay bột mì'],['Cầu gỗ',8.49,0,1.64,13,'Câu cá'],['Chợ phiên',-9.38,-2.46,1.6,9,'Bán nông sản'],['Vườn cây',-8.08,-4.98,1.55,'🍎','Thu táo'],['Hòm thư',-3.085,-2.334,1.81,10,'Giao đơn hàng'],['Xưởng chế biến',14.99,-.4,1.21,'⚙️','Lò, máy trộn, nồi']]
 function switchMode(m){
  save()
  let data=read(m,null)
  if(!data||data.finished||m===2&&data.limit<=now())data=start(m)
- Object.assign(g,data,{finished:false});pref.mode=m;active=true;weatherKey='';currentLevel=g.level
+ Object.assign(g,migrate(data),{finished:false});pref.mode=m;active=true;weatherKey='';currentLevel=g.level
  close();playing=false;tool='harvest';selected=-1;World.go();update(true);time();toast('Chế độ '+modes[m])
 }
 function gameover(){
@@ -201,7 +227,7 @@ function clickPlot(i,x=innerWidth/2,y=innerHeight/2){
 function tap(a,i,x,y){
  if(panel||!active)return
  if(a==='plot')clickPlot(i,x,y)
- else if(a)show(a)
+ else if(a){if(a==='craft')focusMachine=0;show(a)}
  else if(playing){playing=false;mainUI()}
  else toast('Chạm cây để thu hoạch hoặc ô đất để gieo hạt')
 }
@@ -221,6 +247,11 @@ function act(code,el){
  if(a==='weather'||a==='clock'){
    if(!isNaN(i)){pref[a]=i;time();save()}
    show('weather');return
+ }
+ if(a==='quality'){pref.quality=i;save();World.quality(i);show('settings',true);return}
+ if(a==='station'){focusMachine=i;show('craft');return}
+ if(a==='see'){
+   close();World.go(machines[i][3],machines[i][4],i===0?1.51:2.12);return
  }
  if(a==='sound'){pref.sound=!pref.sound;save();show('settings');return}
  if(a==='save'){save();toast(transient?'Trình duyệt đang chặn lưu dữ liệu':'Đã lưu trên thiết bị');return}
@@ -279,9 +310,9 @@ function act(code,el){
    if(!g.animals[i]){if(!feed(g,i))return toast('Chưa đủ thức ăn. Hãy thu hoạch thêm!');msg='Đã cho ăn'}
    else{let n=milk(g,i);if(!n)return;msg='+'+n+' '+items[i+6][0].toLowerCase()}
  }else if(a==='make'){
-    if(!produce(g,i))return;msg='Bắt đầu chế biến '+items[crafts[i][0]][0].toLowerCase()
+    if(!produce(g,i))return;msg='Đã đưa '+items[crafts[i][0]][0].toLowerCase()+' vào '+machines[station(i)][0].toLowerCase()
  }else if(a==='collect'){
-    if(!collect(g))return;msg='Món mới đã vào kho!'
+    if(!collect(g,t,i))return;msg='Thành phẩm đã vào kho!'
  }else if(a==='cast'){
     if(!fishing){
       fishing={start:performance.now(),pos:2,zone:16+Math.random()*44}

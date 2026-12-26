@@ -24,7 +24,7 @@ void main(){
   vec3 p=origin+transformAxis(position*.001*size);
   norm=transformAxis(normal);
   color=paint;
-  vec3 sun=vec3((p.x+.56*p.y)/17.,(-p.z+.29*p.y)/17.,.75-p.y*.1875);
+  vec3 sun=vec3((p.x-2.8+.56*p.y)/19.75,(-p.z+.29*p.y)/17.,.75-p.y*.1875);
   lightPos=sun*.5+.5;
   if(pass==1){gl_Position=vec4(sun,1.);return;}
   vec2 rel=p.xz-lens.xy;
@@ -141,8 +141,8 @@ export function gpuRenderer(canvas,geo,memory){
       if(shadow&&(!o[9]||Math.abs(x)>20||Math.abs(z)>20))continue
       if(cam){
         let dx=x-cam.x,dz=z-cam.z
-        let m=s*(s>.7?4.25:3.5)
-        if(Math.abs(cam.cy*dx-cam.sy*dz)>cam.hw+m||Math.abs((dx*cam.sy+dz*cam.cy)*cam.sp+(.4-y)*cam.cp)>cam.hh+m*1.5)continue
+        let m=s*(batch.name==='cottage'?3.39:batch.name==='bridge'?2.8:batch.name==='barn'?2.57:1.76)
+        if(Math.abs(cam.cy*dx-cam.sy*dz)>cam.hw+m||Math.abs((dx*cam.sy+dz*cam.cy)*cam.sp+(.4-y)*cam.cp)>cam.hh+m*2.95)continue
       }
       d[i++]=x;d[i++]=y;d[i++]=z;d[i++]=s;d[i++]=o[6];d[i++]=o[7];d[i++]=Math.sin(a);d[i++]=Math.cos(a);d[i++]=Math.sin(q);d[i++]=Math.cos(q)
     }
@@ -155,6 +155,11 @@ export function gpuRenderer(canvas,geo,memory){
     gl.drawElementsInstanced(gl.TRIANGLES,batch.count,gl.UNSIGNED_SHORT,0,batch.n)
   }
   const shadow=gl.createFramebuffer()
+  const dummy=gl.createTexture()
+  gl.bindTexture(gl.TEXTURE_2D,dummy)
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,1,1,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null)
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST)
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE)
   let depth=null
   function quality(mode){
     const dim=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),[1536,2048,3072][mode])
@@ -185,7 +190,7 @@ export function gpuRenderer(canvas,geo,memory){
   }
   function camera(cam){
     if(dirty){
-      gl.bindTexture(gl.TEXTURE_2D,null)
+      gl.bindTexture(gl.TEXTURE_2D,dummy)
       gl.bindFramebuffer(gl.FRAMEBUFFER,shadow)
       gl.viewport(0,0,res,res);gl.clear(gl.DEPTH_BUFFER_BIT)
       gl.uniform1i(pass,1)
