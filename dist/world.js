@@ -43,7 +43,9 @@ function terrain(){
  const grid=(name,n,m,pos)=>{
     let start=ptr
     for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){
-      let [x,y,z,r,g,b]=pos(i,j)
+      const vertex=pos(i,j)
+      if(vertex.length!==6)throw Error('Invalid terrain vertex in '+name)
+      let [x,y,z,r,g,b]=vertex
       for(let q of [x,y,z]){data.setInt16(ptr,round(q*1000),true);ptr+=2}
       ptr+=3
       for(let q of [r,g,b])data.setUint8(ptr++,clamp(round(q),0,255))
@@ -76,7 +78,7 @@ function terrain(){
     // continuing the garden paths up to the edge of the terrain grid.
     if(z<-9.2){
       const depth=clamp((-9.2-z)/4,0,1)
-      return [x,floor*depth+smooth*.15,103+noise,116+noise,139+noise]
+      return [x,floor*depth+smooth*.15,z,103+noise,116+noise,139+noise]
     }
     if(dist>.979){
       const dust=sin(.783*x+cos(.45*z))*9+noise*.81
