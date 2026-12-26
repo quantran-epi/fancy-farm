@@ -45,3 +45,11 @@ export function climate(t){
    sunrise:clockText(Math.round(60*(noon-half))),sunset:clockText(Math.round(60*(noon+half))),
    label:sky===0&&night<.4?'Nắng':skies[sky],icon:['☀️','☁️','🌧️','🌫️'][sky]}
 }
+
+export function remaining(ms){
+ const m=Math.max(1,Math.ceil(ms/60000))
+ if(m<60)return m+' phút'
+ if(m<1440)return Math.floor(m/60)+' giờ'+(m%60?' '+m%60+' phút':'')
+ const h=Math.floor(m/60)%24
+ return Math.floor(m/1440)+' ngày'+(h?' '+h+' giờ':'')
+}

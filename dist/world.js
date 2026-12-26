@@ -1,3 +1,4 @@
+import {remaining} from './climate.js'
 import {floor,radius,edge,camps,campNear,winch,spawn,horde,wander,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
 import {smooth,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
 import {warm} from './life.js'
@@ -222,9 +223,9 @@ function world(){
 }
 function updatePlots(){
  if(indoor)return
- let now=Date.now(),diff=plots.length!=game.plots.length
+ let diff=plots.length!=game.plots.length
  game.plots.forEach((p,i)=>{
-  let stage=p?clamp(Math.floor(5*(1-(p.end-now)/p.duration)),0,5):-1
+  let stage=p?clamp(Math.floor(5*p.grown/p.duration),0,5):-1
   let key=p?[p.id,p.wet,stage].join('_'):''
   if(plots[i]?.key===key)return
   diff=true
@@ -687,7 +688,7 @@ function updatePins(t,hens,cows){
  for(let i=0;i<4;i++){
    if(indoor!==(i>0))continue
    let q=game.queues[i],job=q[0],ready=job&&job.end<=t,[machine,,,x,z]=machines[i]
-   let txt=job?(ready?items[job.id][1]+' ✓':'⏱ '+Math.ceil((job.end-t)/1000)+'s'):''
+   let txt=job?(ready?items[job.id][1]+' ✓':'⏱ '+remaining(job.end-t)):''
    pin('m'+i,x,i?1.82:5.473,z,txt,ready?'collect-'+i:'station-'+i,machine+' · '+(ready?'Nhận thành phẩm':'Chế biến'),ready?'ready':job?'progress':'station')
  }
 }
@@ -783,7 +784,7 @@ function effects(t){
  }
  for(let i=0;i<game.plots.length;i++){
   let p=game.plots[i]
-  if(!p||p.end>Date.now())continue
+  if(!p||p.grown<p.duration)continue
   let [x,z]=fields[i],[u,v,d]=project(x+.417,.997+.083*sin(t*3+i),z-.28)
   if(obscured(u,v,d+.008))continue
   let s=(1+sin(t*3.13+i*5))*.059*scale

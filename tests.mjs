@@ -10,19 +10,41 @@ test('each crop can be planted once and yields 3 only at maturity',()=>{
   assert.equal(f.plant(g,0,id,t),false)
   assert.ok(f.plant(g,10,id,t))
   assert.equal(f.plant(g,10,id,t),false)
-  let end=g.plots[10].end
+  const p=g.plots[10],end=t+p.duration
+  for(let at=t;at<end;at=p.wetUntil)f.water(g,10,at)
+  assert.ok(p.duration>=2*DAY&&p.duration<=7*DAY)
   assert.equal(f.harvest(g,10,end-1),false);assert.ok(f.harvest(g,10,end))
   assert.equal(f.harvest(g,10,end+1),false);assert.equal(g.inv[id],n+3)
  }
 })
-test('watering and rain advance remaining time only once',()=>{
- for(const rain of [true,false]){
-  let g=f.start(0,t);f.plant(g,10,0,t)
-  assert.ok(f.water(g,10,t+8000,rain))
-  assert.equal(g.plots[10].end,t+13200)
-  assert.equal(f.water(g,10,t+8100,!rain),false)
-  assert.equal(f.water(g,11,t),false);assert.equal(f.water(g,0,t),false)
- }
+test('dry plots pause, water lasts a day, historical rain counts only after it starts',()=>{
+ const g=f.start(0,t),dry=()=>0
+ const at=Math.floor(t/HOUR)*HOUR
+ f.plant(g,10,4,at)
+ const p=g.plots[10]
+ assert.equal(skyAt(at)===2||f.water(g,10,at),true)
+ assert.ok(!f.water(g,10,at+1))
+ f.advancePlot(p,at+2*DAY,dry)
+ assert.equal(p.grown,DAY);assert.ok(!p.wet)
+ const shower=x=>x>=at+3*DAY&&x<at+3*DAY+HOUR?2:1
+ f.advancePlot(p,at+6*DAY,shower)
+ assert.equal(p.grown,2*DAY+HOUR)
+ f.advancePlot(p,at+2*DAY,shower)
+ assert.equal(p.grown,2*DAY+HOUR)
+ assert.ok(!f.harvest(g,10,at+6*DAY))
+})
+test('offline crop growth matches hourly play and preserves old crop progress',()=>{
+ const g=f.start(0,t)
+ f.plant(g,10,4,t)
+ const copy=structuredClone(g),until=t+12*DAY+3400
+ for(let x=t;x<until;x+=1534213)f.grow(g,x)
+ f.grow(g,until);f.migrate(copy,until)
+ assert.deepEqual(g.plots,copy.plots)
+ assert.ok(g.plots[10].grown>0)
+ g.plots[11]={id:1,end:t+6000,duration:12000,wet:true}
+ f.migrate(g,t)
+ assert.equal(g.plots[11].grown,DAY)
+ assert.equal(g.plots[11].wetUntil,t+DAY)
 })
 test('wood is consumed once per upgrade with an 18-plot limit',()=>{
  const g=f.start(0,t);g.life.wood=0
@@ -73,8 +95,8 @@ test('all recipes consume once, block parallel jobs and produce one item',()=>{
   assert.equal(f.produce(g,i,t),false)
   Object.assign(g.inv,req);assert.ok(f.produce(g,i,t))
   assert.equal(f.produce(g,i,t),false);assert.equal(f.collect(g,t+1,f.station(i)),false)
-  assert.ok(f.collect(g,t+sec*1000,f.station(i)));assert.equal(g.inv[id],1)
-  assert.equal(f.collect(g,t+sec*2000,f.station(i)),false)
+  assert.ok(f.collect(g,t+sec*60000,f.station(i)));assert.equal(g.inv[id],1)
+  assert.equal(f.collect(g,t+sec*120000,f.station(i)),false)
  }
 })
 test('all exported model indices fit their buffers',()=>{
@@ -101,8 +123,8 @@ test('two jobs per machine run in order, independent machines run together',()=>
  assert.equal(f.produce(g,4,t),false);assert.deepEqual(g.inv,saved)
  assert.ok(f.produce(g,3,t));assert.equal(g.queues[3][0].start,t)
  assert.equal(g.queues[1][1].start,g.queues[1][0].end)
- assert.ok(f.collect(g,t+11000,1));assert.equal(f.collect(g,t+12000,1),false)
- assert.ok(f.collect(g,t+18000,3));assert.ok(f.collect(g,t+34000,1))
+ assert.ok(f.collect(g,t+11*60000,1));assert.equal(f.collect(g,t+12*60000,1),false)
+ assert.ok(f.collect(g,t+18*60000,3));assert.ok(f.collect(g,t+34*60000,1))
 })
 test('eating, producing, collection, hunger and restored saved deadlines',()=>{
  for(let i=0;i<=1;i++){

@@ -1,8 +1,9 @@
+import {DAY,HOUR,skyAt} from './climate.js'
 import {life,alignLife} from './life.js'
 // All deadlines are absolute. A single harvest or delivery is one transaction.
 export const items=[
- ['Cà rốt',15,18],['Lúa mì','🌾',12],['Bắp cải','🥬',26],
- ['Cà chua','🍅',36],['Bí ngô','🎃',45],['Dâu tây','🍓',55],
+ ['Cà rốt',15,3],['Lúa mì','🌾',2],['Bắp cải','🥬',4],
+ ['Cà chua','🍅',5],['Bí ngô','🎃',7],['Dâu tây','🍓',6],
  ['Trứng gà','🥚'],['Sữa bò','🥛'],['Táo đỏ','🍎'],['Cá hồ','🐟'],
  ['Bánh mì','🍞'],['Salad','🥗'],['Bánh dâu','🍰'],['Súp bí','🥣'],['Cá nướng','🍢'],['Mứt táo','🍯'],['Bột mì','🥣'],['Sữa dâu','🍓'],['Trứng cuộn','🍳'],['Canh rau trứng','🍲'],['Nước táo','🧃']
 ]
@@ -20,7 +21,7 @@ export const structures=[
 export const modes=['Nhà trên núi','Vườn thứ hai','Vườn thứ ba']
 export function start(mode=0,t=Date.now()){
  return {life:life(t),mode,started:t,inv:[0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0],
- plots:[1,1,3,4,0,0,2,3,5,5,null,null].map(id=>id==null?null:{id,duration:1000,end:t-1,wet:false}),orders:[0,1,2],next:3,animals:[t-1,t-1],queues:[[],[],[],[]],fruit:0,build:[],drop:null}
+ plots:[1,1,3,4,0,0,2,3,5,5,null,null].map(id=>id==null?null:crop(id,t,1)),orders:[0,1,2],next:3,animals:[t-1,t-1],queues:[[],[],[],[]],fruit:0,build:[],drop:null}
 }
 export const available=(g,req)=>Object.entries(req).every(([id,n])=>g.inv[id]>=n)
 export const consume=(g,req)=>{if(!available(g,req))return false;for(let id in req)g.inv[id]-=req[id];return true}
@@ -33,20 +34,44 @@ export function deliver(g,i){
  g.orders[i]=g.next;g.next=(g.next+1)%requests.length
  return parcel
 }
-export function water(g,i,t=Date.now(),rain=false){
- let p=g.plots[i]
- if(!p||p.wet||p.end<=t)return false
- p.wet=true;p.end=t+(p.end-t)*.52;p.duration*=.52
+// A day in the seed catalogue means 24 hydrated hours. Grow only during
+// the intersection of the elapsed interval and wet soil, even after reload.
+function crop(id,t,fraction=0){
+ const duration=items[id][2]*DAY
+ return {id,duration,grown:Math.round(duration*fraction),last:t,wetUntil:0,wet:false}
+}
+export function advancePlot(p,t,weather=skyAt){
+ if(!p||p.grown>=p.duration||t<p.last)return
+ while(p.last<t){
+   const next=Math.min(t,(Math.floor(p.last/HOUR)+1)*HOUR)
+   if(weather(p.last)===2)p.wetUntil=Math.max(p.wetUntil,next+DAY)
+   p.grown+=Math.max(0,Math.min(next,p.wetUntil)-p.last)
+   p.last=next
+   if(p.grown>=p.duration){p.grown=p.duration;p.wet=false;return}
+ }
+ if(weather(t)===2)p.wetUntil=Math.max(p.wetUntil,t+DAY)
+ p.wet=p.wetUntil>t
+}
+export function grow(g,t=Date.now()){
+ for(const p of g.plots)advancePlot(p,t)
+}
+export function water(g,i,t=Date.now()){
+ const p=g.plots[i]
+ advancePlot(p,t)
+ if(!p||t<p.last||p.wet||p.grown>=p.duration)return false
+ p.wetUntil=t+DAY;p.wet=true
  return true
 }
 export function plant(g,i,id,t=Date.now()){
  if(g.plots[i]!==null||!(id>=0&&id<6)||!Number.isInteger(id))return false
- let duration=items[id][2]*1000
- g.plots[i]={id,duration,end:t+duration,wet:false};return true
+ const p=g.plots[i]=crop(id,t)
+ advancePlot(p,t)
+ return true
 }
 export function harvest(g,i,t=Date.now()){
- let p=g.plots[i]
- if(!p||p.end>t)return false
+ const p=g.plots[i]
+ advancePlot(p,t)
+ if(!p||p.grown<p.duration||t<p.last)return false
  g.inv[p.id]+=3;g.plots[i]=null
  return true
 }
@@ -59,6 +84,13 @@ export function migrate(g,t=Date.now()){
  for(const key of ['coins','xp','gems','score','level','limit','finished','counts','claimed'])delete g[key]
  g.life??=life(t)
  alignLife(g.life,t)
+ g.plots=g.plots.map(p=>{
+   if(!p||p.grown!=null)return p
+   const next=crop(p.id,t,Math.max(0,Math.min(1,1-(p.end-t)/p.duration)))
+   if(p.wet)next.wetUntil=t+DAY
+   return next
+ })
+ grow(g,t)
  g.drop??=null
  while(g.inv.length<items.length)g.inv.push(0)
  if(!g.queues){
@@ -78,7 +110,7 @@ export function restoreMode(g,mode,data,t=Date.now()){
  Object.assign(g,next,{revision:data?.revision})
 }
 export const station=i=>machines.findIndex(m=>m[2].includes(i))
-export const duration=(g,i)=>Math.round(crafts[i][2]*(g.build[3]?.5:1)*1000)
+export const duration=(g,i)=>Math.round(crafts[i][2]*(g.build[3]?.5:1)*60000)
 export function produce(g,i,t=Date.now()){
  const q=g.queues[station(i)]
  if(!q||q.length>=2)return false
