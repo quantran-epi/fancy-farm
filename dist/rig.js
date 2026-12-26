@@ -87,9 +87,7 @@ export function stableWork(out,key,t){
  const [x,z,a]=milking?[-5.14,1.19,-.81]:cow?[-4.74,2.49,-.84]:gather?[-4.94,3.39,3.065]:[-5,3.47,-1.19]
  const {object,hold}=worker(out,x,z,a,.025,.925,t,true)
  if(milking){
-   object('o4c5367',[0,.12,.755],.207,0,0,.139)
-   object('o878e81',[0,.195,.755],.22,0,0,.059)
-   object('offffff',[0,.226,.755],.183,0,0,.036)
+   object('pail',[0,0,.755],.95)
    for(const side of [-1,1]){
      const pull=(1+side*sin(t*6))*.5
      hold(side,[side*.129,.461-.134*pull,.718-.047*pull])

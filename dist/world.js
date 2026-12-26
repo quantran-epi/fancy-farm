@@ -37,7 +37,7 @@ const onRoad=(x,z)=>min(abs(x-.31+.088*sin(z*1.75))-.77,
   z<-.71?abs(x+5.14)-.714:15,z<-.974?abs(x-4.195)-.681:15,
   z>4.7?abs(z-5.9-.12*sin(x*.62))-.513:15)
 function terrain(){
- let ptr=3240000
+ let ptr=4200000
  const data=new DataView(eng.memory.buffer)
  const grid=(name,n,m,pos)=>{
     let start=ptr
@@ -949,7 +949,7 @@ export async function init(state,onTap,tick){
  eng=(await WebAssembly.instantiate(wasm,{env:{abort(){throw Error('Bộ nhớ 3D')}}})).instance.exports
  let data=new Uint8Array(bin)
  if(data[0]==31&&data[1]==139)data=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
- if(data.length+65536>=3240000||data.length!==spec.at(-1)[1]+spec.at(-1)[2]*12+spec.at(-1)[3]*6)throw Error('Thiếu mô hình')
+ if(data.length+65536>=4200000||data.length!==spec.at(-1)[1]+spec.at(-1)[2]*12+spec.at(-1)[3]*6)throw Error('Thiếu mô hình')
  new Uint8Array(eng.memory.buffer,65536,data.length).set(data)
  for(let [n,p,l,f] of spec)geo[n]=[p+65536,l,f]
  terrain()

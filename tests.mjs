@@ -394,8 +394,8 @@ test('all foods and in-world poses are backed by complete Blender meshes',()=>{
  for(const part of ['angler','upperArm','forearm','grip','crank','line','bobber'])assert.ok(names.has(part),part)
  for(const n of ['winch','bench','rod','trout0','ripple','frontDoor','tent0','scout1','rope','supply','farmer','boot','seated','sleepy','duvet','cabin','lounge','kitchen','miso','walker0','walker1','walker2','shoe'])assert.ok(names.has(n),n)
  const size=gunzipSync(fs.readFileSync('dist/village.bin.gz')).length
- assert.ok(size+65536<3240000)
- assert.ok(3240000+16*(89*89*12+88*88*12)+(17*17+16*16)*12<7500000)
+ assert.ok(size+65536<4200000)
+ assert.ok(4200000+16*(89*89*12+88*88*12)+(17*17+16*16)*12<7500000)
 })
 
 // Evaluate a local attachment point using the renderer's scale, roll and yaw.

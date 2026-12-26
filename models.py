@@ -1078,6 +1078,101 @@ for j,shirt in enumerate(['e79525','28988d','d35444','65864b']):
     B(0,1.568,.526,.152,.111,.029,milk,.017)
     finish('scout'+str(j),.133)
 
+# Small props for hand animation. Plate, spoon and page each have their own pivot.
+C(0,.01,0,.282,.055,teal,1.13,.02,24)
+C(0,.045,0,.283,.027,milk,1.018,.011,24)
+finish('plate')
+B(0,0,0,.167,.072,.132,gold,.03)
+B(0,.036,0,.166,.023,.134,pine,.01)
+finish('sponge')
+line((0,0,0),(-.187,.017,.028),.021,blue)
+S(-.202,.024,.031,.069,.032,.053,'acdee3',10)
+finish('spoon')
+B(.157,0,0,.304,.014,.403,cream)
+for j in range(4):B(.156,.009,-.129+j*.083,.219,.006,.017,cedar)
+finish('page')
+C(0,.136,0,.166,.268,'6d8ca2',1.292,.019,18)
+for y in [.029,.244]:C(0,y,0,.177+.2*y,.023,'b5d4e3')
+C(0,.265,0,.204,.017,milk)
+finish('pail')
+C(0,0,0,.165,.339,teal,1.16,.017)
+C(0,.154,0,.202,.056,light)
+line((0,-.089,.097),(0,.134,.469),.058,teal)
+S(0,.129,.46,.109,.11,.072,gold)
+for i in range(7):
+    a=pi*i/7
+    line((0,.109+.167*sin(a),.147*cos(a)),(0,.109+.167*sin(a+pi/7),.147*cos(a+pi/7)),.029,honey)
+finish('wateringCan')
+for side in [-1,1]:
+    for z,r,c in [(0,.122,blue),(.153,.149,dark),(.231,.118,light),(-.182,.096,timber)]:
+        C(side*.157,0,z,r,.25 if z==0 else .119,c,1,.012,12,(pi/2,0,0))
+B(0,0,0,.36,.125,.19,blue)
+finish('binoculars')
+line((-.354,0,0),(.354,0,0),.084,timber)
+for a in [-1,1]:S(a*.354,0,0,.019,.072,.069,honey)
+finish('kindling')
+# Bắp, a small golden mountain dog with a blue scarf.
+fur='d88032'
+S(0,.371,0,.276,.261,.431,fur,14)
+S(0,.34,.198,.238,.238,.244,cream,12)
+C(0,.541,.209,.261,.118,'168799',.95,.027,16)
+S(0,.459,.427,.068,.073,.038,gold,9)
+finish('pupBody',.114)
+S(0,-.13,0,.088,.177,.094,fur)
+S(0,-.266,.028,.093,.076,.123,cream)
+finish('pupPaw',.074)
+S(0,.179,-.105,.1,.228,.109,fur,10,(-.486,0,0))
+S(0,.332,-.122,.097,.113,.143,cream,10)
+finish('pupTail',.087)
+S(0,0,0,.351,.306,.318,fur,18)
+S(0,-.107,.194,.301,.16,.139,cream,14)
+S(0,-.164,.306,.106,.077,.039,dark,12)
+S(0,-.214,.331,.071,.091,.032,'fa7879',10)
+S(0,.078,.276,.071,.18,.048,cream)
+for a in [-1,1]:
+    S(a*.234,.223,-.036,.124,.216,.091,'874728',10,(0,0,-a*.351))
+    S(a*.247,.257,.028,.069,.136,.039,'f29b86',9,(0,0,-a*.351))
+    S(a*.149,.023,.283,.049,.066,.037,'332134',12)
+    S(a*.139,.049,.314,.016,.018,.011,milk,7)
+    S(a*.089,-.099,.306,.116,.094,.091,milk,12)
+    S(a*.222,-.06,.238,.064,.031,.031,pink,8)
+    S(a*.149,.13,.252,.061,.03,.026,cream,8)
+S(0,-.058,.39,.067,.054,.048,dark,11)
+finish('pupHead',.152)
+# Fortified refuges. Sections run along X. The gate folds about the left post.
+for gate in [False,True]:
+    for i in range(8):
+        x=(i-3.5)*.246
+        h=1.32+.126*sin(i*13.15)
+        C(x,h*.5,0,.138,h,[wood,cedar,timber,wood][i%4],1,0,7)
+        C(x,h+.092,0,.135,.226,honey,.09,0,7)
+    for y in [.313,.938]:
+        B(0,y,.116,2,.116,.095,'674333')
+        for x in [-.84,.84]:S(x,y,.167,.047,.047,.028,blue,6)
+    if gate:
+        B(0,.68,.179,2,.116,.103,wood,0,(0,0,.387))
+        shift(0,1,0,0)
+    finish('stockGate' if gate else 'stockWall',.139)
+for a in [-1,1]:
+    for b in [-1,1]:
+        x,z=a*.576,b*.531
+        C(x,1.275,z,.088,2.55,wood)
+        line((x,.184,z),(-x,1.62,z),.048,cedar)
+    B(0,2.27,a*.536,1.337,.088,.104,honey)
+    B(.376*a,2.847,0,.969,.123,1.776,teal,.031,(0,0,-a*.441))
+B(0,1.663,0,1.498,.17,1.491,cedar)
+B(0,3.082,0,.162,.139,1.802,'195860')
+C(0,2.097,0,.226,.672,'ffcc51',.876,.034)
+finish('lookout')
+for i in range(12):
+    z=(i-5.5)*.321
+    B(0,-.073,z,1.978,.167,.314,[wood,cedar,honey,cedar][i%4],.029)
+for a in [-1,1]:
+    for i in range(4):C(a*.966,.172,-1.787+i*1.193,.086,1.069,timber,1,0,8)
+    B(a*.966,.604,0,.103,.118,3.837,cedar)
+    B(a*.609,-.197,0,.174,.203,4.02,timber)
+finish('footbridge')
+
 import json
 with gzip.open('dist/village.bin.gz','wb',compresslevel=7) as file:file.write(buf)
 with open('dist/models.json','w') as file:json.dump(models,file)
