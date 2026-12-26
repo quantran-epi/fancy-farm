@@ -541,3 +541,21 @@ test('chores move both hands and dishes, utensils and foam exist in the rendered
    }
  }
 })
+import {companions} from './dist/rig.js'
+test('Bắp and Miso have independent bonds, animate in both scenes and never repeat a serving on reload',()=>{
+ const g=f.start(0,t)
+ delete g.life.dogBond;f.migrate(g,t)
+ assert.equal(g.life.dogBond,1);assert.ok(!can(g,'dogTreat'))
+ g.inv[10]=2
+ assert.ok(beginActivity(g,'dogTreat',{inside:false},t))
+ const copy=f.migrate(structuredClone(g),t+DAY)
+ assert.equal(copy.life.activity.key,'dogTreat')
+ assert.equal(copy.life.dogBond,4);assert.equal(copy.life.bond,1)
+ assert.equal(copy.inv[10],1)
+ for(const inside of [true,false])for(const key of ['dog','dogTreat','pet','treat']){
+   const a=[],b=[]
+   companions(a,inside,key,.114);companions(b,inside,key,.453)
+   for(const mesh of ['miso','pupHead','pupTail','grip'])assert.notDeepEqual(a.find(m=>m[0]===mesh),b.find(m=>m[0]===mesh))
+   assert.equal(a.filter(m=>m[0]==='pupPaw').length,4)
+ }
+})

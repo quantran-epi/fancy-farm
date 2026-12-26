@@ -126,6 +126,7 @@ const spots={
  bed:['Giường cạnh cửa sổ','🛏️',['sleep','nap'],'Minh ngủ đến khi bạn bấm Thức dậy. Một giờ thực hồi 12,5% sức lực, kể cả lúc đóng trò chơi.'],
  sofa:['Góc nghỉ ngơi','🛋️',['novel','nap','coffee','sleep'],'Gối mềm, chăn ấm và một cuốn sách còn đọc dở.'],
  hearth:['Lò sưởi','🔥',['flame','wood'],''],
+ dog:['Bắp','🐕',['dog','dogTreat'],''],
  pet:['Miso','🐈',['pet','treat'],''],
  wood:['Gốc thông già','🌲',['wood'],'Mỗi ngày gom một bó cành rụng để giữ ấm căn nhà.'],
  book:['Kệ sách','📚',['novel'],'Một cuốn truyện kẹp giữa những sổ tay làm vườn.'],
@@ -144,9 +145,9 @@ function needs(){
 function ritual(key){
  const [ic,label,desc]=rituals[key],l=g.life
  const used=!fresh(l,key)&&!['sleep','nap','flame','tidy'].includes(key)
- const reason=used?'Mai nhé':key==='flame'?(l.wood?'Đủ ấm':'Hết củi'):key==='coffee'?'Hết sữa':key==='treat'?'Hết cá':'Đã sạch'
- const hint=key==='coffee'?' · có '+g.inv[7]:key==='treat'?' · có '+g.inv[9]:''
- return row(ic,label,desc+hint,btn(can(g,key)?({sleep:'Đi ngủ',nap:'Nghỉ',novel:'Đọc',pet:'Vuốt ve',wood:'Gom củi',coffee:'Pha',radio:'Nghe',watch:'Xem',treat:'Cho ăn',flame:'Nhóm lửa',tidy:'Rửa'})[key]:reason,'do-'+key,'',!can(g,key)))
+ const reason=used?'Mai nhé':key==='flame'?(l.wood?'Đủ ấm':'Hết củi'):key==='coffee'?'Hết sữa':key==='dogTreat'?'Hết bánh':key==='treat'?'Hết cá':'Đã sạch'
+ const hint=key==='coffee'?' · có '+g.inv[7]:key==='dogTreat'?' · có '+g.inv[10]:key==='treat'?' · có '+g.inv[9]:''
+ return row(ic,label,desc+hint,btn(can(g,key)?({sleep:'Đi ngủ',nap:'Nghỉ',novel:'Đọc',pet:'Vuốt ve',dog:'Xoa đầu',dogTreat:'Cho ăn',wood:'Gom củi',coffee:'Pha',radio:'Nghe',watch:'Xem',treat:'Cho ăn',flame:'Nhóm lửa',tidy:'Rửa'})[key]:reason,'do-'+key,'',!can(g,key)))
 }
 function corner(name){
  let [title,ic,keys,intro]=spots[name],l=g.life,after=''
@@ -158,7 +159,11 @@ function corner(name){
    after=wide(labelDrop(),'drop')+wide('Nhìn xuống thung lũng','loc-8',true)+'<h2>Những trại dưới núi</h2>'+campList()+wide('Trở về sân nhà','center',true)
  }
  if(name==='radio')after=wide('Trao đổi với trạm 7','orders')
- if(name==='pet')after=wide('Ra hồ câu cá','fish',true)
+ if(name==='pet')after=wide('Gặp Bắp','dog')+wide('Ra hồ câu cá','fish',true)
+ if(name==='dog'){
+   intro='Thân thiết '+l.dogBond+' ♥ · '+(l.dogBond>=5?'Bắp đã quen hơi Minh, thấy bạn là quẫy đuôi.':'Chú chó vàng đeo khăn xanh thích được xoa đầu.')
+   after=wide('Gặp Miso','pet')+wide('Nướng bánh mì','station-1',true)
+ }
  if(name==='meal'){
    intro='No bụng '+Math.round(l.hunger)+'% · Sức lực '+Math.round(l.rest)+'%'
    const dishes=Object.keys(meals).reverse().filter(id=>g.inv[id]>0)
@@ -358,7 +363,7 @@ function show(name,keep=false){
    display(...corner(name))
  }else if(name==='diary'){
    display('Nhật ký của Minh',10,
-    note('Ngày '+dayOf(g.life)+' · '+g.life.bond+' ♥ Miso')+
+    note('Ngày '+dayOf(g.life)+' · '+g.life.bond+' ♥ Miso · '+g.life.dogBond+' ♥ Bắp')+
     g.life.journal.map(([m,text])=>'<article><strong>'+dateText(m*60000-OFFSET)+' · '+clockText(m)+'</strong><p>'+text+'</p></article>').join(''))
  }else if(name==='profile'){
    display('Minh · Đỉnh An Yên',0,note('Ngày '+dayOf(g.life)+' · '+modes[g.mode])+
@@ -377,7 +382,7 @@ function show(name,keep=false){
   row(4,'Chạm ô trống để chọn hạt','Chạm lại các ô trống để gieo cùng loại. Tưới nước giúp cây chín sớm hơn.')+
   row(14,'Chạm vào chuồng hoặc vật nuôi','Gà ăn lúa mì, bò ăn cà rốt. Thu trứng và sữa để nấu ăn.')+
   row(12,'Vào nhà','Chạm nhà mái đỏ hoặc nút Vào nhà. Chạm giường để ngủ, radio để nghe tin, bếp để nấu, bàn để ăn.')+
-  row(0,'Cuộc sống của Minh','Chạm nền đất để bước đi. Hái táo, câu cá ở hồ, gom củi và vuốt ve Miso. Chạm ảnh Minh để xem mức no, sức lực và niềm vui.')+
+  row(0,'Cuộc sống của Minh','Chạm nền đất để bước đi. Hái táo, câu cá ở hồ, gom củi và chơi cùng Miso và Bắp. Chạm ảnh Minh để xem mức no, sức lực và niềm vui.')+
   row('📦','Chia sẻ đồ ăn','Chạm tời bên mép đá. Chọn tối đa 6 món rồi thả xuống. Nhóm tới đầu tiên mang thùng về. Theo dõi tại tời hoặc đọc nhật ký để biết ai nhận được.')+
   row('🎣','Ngồi bên ao','Chạm cầu gỗ, đợi phao chìm rồi giật cần. Chạm ghế cạnh tời để hóng gió và hồi sức.')+
   row('🔭','Trên cao an toàn','Zombie đi dưới chân núi. Trong Sinh hoạt, chọn Đài quan sát để nhìn xuống hoặc Radio để kết nối với trạm khác.')+
@@ -406,7 +411,7 @@ function show(name,keep=false){
     ['📦',labelDrop(),'Chia sẻ với 5 trại','drop'],['🌿','Ngồi hóng mát','Ghế bên vách núi','bench'],
     [16,'Vào bếp','Nấu và chế biến','station-3'],[17,'Dùng bữa','Ăn và pha cà phê','meal'],
     [14,'Chuồng trại','Trứng và sữa','animals'],[18,'Miso','Vuốt ve và cho ăn','pet'],
-    [13,'Câu cá','Hồ trên núi','fish'],['🍎','Vườn táo','Hái quả','fruit'],
+    ['🐕','Bắp','Xoa đầu và cho ăn','dog'],['🛏️','Đi ngủ','Ngủ đến khi bạn gọi','bed'],[13,'Câu cá','Hồ trên núi','fish'],['🍎','Vườn táo','Hái quả','fruit'],
     ['🔥','Lò sưởi',g.life.wood+' củi','hearth'],[19,'Thư giãn','Đọc sách, ngủ','sofa'],
     ['📻','Radio','Nghe trạm 7','radio'],['🔭','Đài quan sát','Theo dõi zombie','watch'],
     [9,'Trao đổi','Đổi đồ với Trạm 7','orders'],[7,'Nâng cấp','Vườn và kho','build'],
@@ -538,7 +543,7 @@ function act(code,el){
  if(a==='unhide'){$('hud').hidden=false;$('unhide').hidden=true;return}
  if(a==='eat')return routine('eat',true,{id:i,name:items[i][0]})
  if(a==='do'){
-   const inside=['pet','treat'].includes(num)?indoors:!['wood','watch'].includes(num)
+   const inside=['pet','treat','dog','dogTreat'].includes(num)?indoors:!['wood','watch'].includes(num)
    return routine(num,inside)
  }
  if(a==='close'){close();return}
@@ -626,6 +631,6 @@ try{
  setInterval(()=>{
   if(!active||stale||document.hidden)return
   time();World.sync()
-  if(['animals','craft','plot','fruit','watch','hearth','sofa','meal','pet','profile','bed','radio','wash','wood','book'].includes(panel)&&!document.querySelector('#content button:active'))show(panel,true)
+  if(['animals','craft','plot','fruit','watch','hearth','sofa','meal','pet','dog','profile','bed','radio','wash','wood','book'].includes(panel)&&!document.querySelector('#content button:active'))show(panel,true)
  },500)
 }catch(err){console.error(err);$('loading').innerHTML='<b>Chưa mở được nông trại</b><p>Hãy tải lại trên trình duyệt hỗ trợ WebAssembly.</p><button class="btn" onclick="location.reload()">Tải lại</button>'}

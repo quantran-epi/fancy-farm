@@ -2,13 +2,14 @@ import {minuteOf,localDay,clockText,HOUR,OFFSET} from './climate.js'
 export {clockText}
 export function life(t=Date.now()){
  const minutes=minuteOf(t)
- return {minutes,last:t,firstDay:localDay(t),activity:null,hunger:74,rest:87,joy:65,wood:4,fire:minutes+210,bond:1,visits:{},story:0,
-   journal:[[minutes,'Đêm qua, Minh và Miso theo lối mòn lên đỉnh núi. Cầu thang dây đã kéo lên. Căn nhà vẫn còn thơm mùi gỗ.']]}
+ return {minutes,last:t,firstDay:localDay(t),activity:null,hunger:74,rest:87,joy:65,wood:4,fire:minutes+210,bond:1,dogBond:1,visits:{},story:0,
+   journal:[[minutes,'Đêm qua, Minh, Miso và Bắp theo lối mòn lên đỉnh núi. Cầu thang dây đã kéo lên. Căn nhà vẫn còn thơm mùi gỗ.']]}
 }
 export const dayOf=l=>1+Math.floor(l.minutes/1440)-l.firstDay
 export const warm=l=>l.fire>l.minutes
 export const fresh=(l,key)=>l.visits[key]!==dayOf(l)
 export function alignLife(l,t){
+ l.dogBond??=1
  if(Number.isFinite(l.last))return
  // Translate the old accelerated timeline once, preserving relative journal
  // ages and remaining fire time. No guessed idle time on the first upgrade.
@@ -67,6 +68,8 @@ export const rituals={
  coffee:['☕','Pha cà phê sữa','1 sữa · +22 sức lực','Hơi cà phê bốc lên. Trên ngọn thông, mây còn chưa tan.',0,22,8],
  novel:['📖','Đọc vài trang','+12 sức lực · +15 niềm vui','',0,12,15],
  radio:['📻','Dò sóng trạm 7','Một mẩu tin mỗi ngày','',0,0,8],
+ dog:['🐕','Xoa đầu Bắp','+1 thân thiết · +12 niềm vui','Bắp vẫy đuôi, nghiêng đầu chờ Minh gãi tai.',0,0,12],
+ dogTreat:['🍞','Cho Bắp ăn','1 bánh mì · +3 thân thiết','Bắp ngồi ngoan chờ Minh đưa bánh, rồi chạy một vòng quanh sân.',0,0,9],
  pet:['🐈','Vuốt ve Miso','+1 thân thiết · +12 niềm vui','Miso dụi đầu vào tay Minh rồi nằm ngửa, bốn chân chổng lên trời.',0,0,12],
  treat:['🐟','Cho Miso ăn cá','1 cá · +3 thân thiết','Miso tha cá về cạnh lò sưởi, cái đuôi ve vẩy.',0,0,9],
  wood:['🪵','Gom cành khô','+3 củi · tốn 4 sức lực','Minh xếp cành thông khô dưới mái hiên. Đủ nhóm lửa mấy lần rồi.',0,-4,3],
@@ -81,6 +84,7 @@ export function can(g,key){
  if(key==='tidy')return l.plate!=null||l.cup
  if(key==='flame')return l.wood>0&&l.fire-l.minutes<=360
  if(sleeping(key))return true
+ if(key==='dogTreat'&&!g.inv[10])return false
  if(key==='coffee'&&!g.inv[7]||key==='treat'&&!g.inv[9])return false
  return fresh(l,key)
 }
@@ -92,6 +96,8 @@ export function enjoy(g,key){
  if(key==='coffee'){g.inv[7]--;l.cup=true}
  if(key==='treat'){g.inv[9]--;l.bond+=3}
  if(key==='pet')l.bond++
+ if(key==='dog')l.dogBond++
+ if(key==='dogTreat'){g.inv[10]--;l.dogBond+=3}
  if(key==='flame'){l.wood--;l.fire=Math.max(l.fire,l.minutes)+360}
  if(key==='wood')l.wood+=3
  if(key==='radio'){story=chapters[l.story++%chapters.length]}

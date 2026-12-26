@@ -170,3 +170,36 @@ export function houseWork(out,action,t){
    for(const side of [-1,1])hold(side,[side*.248,h,z-.047])
  }
 }
+
+export const petSpot=(inside,dog)=>dog?(inside?[1.25,1.61]:[-.251,4.691]):(inside?[.442,2.815]:[.796,3.817])
+export function companions(out,inside,key,t){
+ const dog=['dog','dogTreat'].includes(key),cat=['pet','treat'].includes(key)
+ const treat=['treat','dogTreat'].includes(key)
+ const [mx,mz]=petSpot(inside,false),[dx,dz]=petSpot(inside,true)
+ const bob=sin(t*5.23)
+ const sitting=dog||cos(.41*t)<-.44
+ const gait=sitting?0:sin(t*8.3),pace=sitting?0:.34*(cos(.41*t)+.44)
+ const x=dx,z=dz-pace,y=.028+.032*Math.abs(gait)
+ const a=dog?(inside?-1.77:1.674):.85*sin(.79*t)+.27
+ const c=cos(a),d=sin(a)
+ function part(name,u,v,w,yaw=0,roll=0,scale=1){
+   out.push([name,x+c*u+d*w,y+v,z-d*u+c*w,a+yaw,scale,scale,scale,roll])
+ }
+ out.push(['o7f5c42',mx,.033,mz,0,.312,.019,.312,0],['o7f5c42',x,.035,z,0,.336,.023,.402,0])
+ out.push(['miso',mx,.024+(cat?.057*(1+bob):0),mz,cat?-1.573:-.486+.392*sin(t*1.12),1.118,1.118,1.118,cat?.053*bob:0])
+ part('pupBody',0,sitting?-.059:.018,0)
+ part('pupTail',0,sitting?.249:.396,-.364,(dog?1.193:.77)*sin(t*(dog?13:6)),.129*sin(8*t))
+ part('pupHead',0,(sitting?.687:.761)+(dog?.046*bob:.02*cos(4*t))-(dog&&treat?.149:0),.27,.17*sin(2*t),.136*sin(2.57*t))
+ for(const side of [-1,1])for(const front of [-1,1]){
+   const step=side*front*gait,folded=front<0&&sitting
+   part('pupPaw',side*.167,(folded?.254:.323)+.067*max(0,step),front*(folded?.089:.229)+.117*step,PI/2,folded?-.937:step*.33)
+ }
+ if(!dog&&!cat)return
+ const [px,pz]=petSpot(inside,dog),sign=dog&&!inside?-1:1
+ const {object,hold}=worker(out,px-sign*1.023,pz-.176,sign*1.352,.04,.9,t,true)
+ const h=treat?.482+.067*bob:(dog?.949:.817)+.059*bob
+ const forward=treat?.515+.06*sin(t*3):.779+.113*sin(t*4)
+ hold(1,[.028,h,forward])
+ hold(-1,[-.311,.452+.04*sin(t*3),.433])
+ if(treat)object(dog?'dish10':'trout0',[.034,h+.003,forward+.118],dog?.589:.33,PI/2,.135*bob)
+}

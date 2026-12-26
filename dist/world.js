@@ -1,6 +1,6 @@
 import {remaining} from './climate.js'
 import {floor,radius,edge,camps,campNear,winch,spawn,horde,wander,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
-import {smooth,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
+import {smooth,companions,petSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
 import {warm} from './life.js'
 import {machines,animalState,items} from './farm.js'
 import {gpuRenderer} from './gpu.js'
@@ -381,6 +381,14 @@ export function interact(key,resume=false){
    return focus(-5.52,pen[1]+.15,2.61,-.19,.563)
  }
 
+ const puppy=['dog','dogTreat'].includes(key)
+ if(puppy||['pet','treat'].includes(key)){
+   const [x,z]=petSpot(indoor,puppy),sign=puppy&&!indoor?-1:1
+   walkTo(x-sign*1.023,z-.176)
+   activity=key
+   if(resume&&route.length){[hero.x,hero.z]=route[0];route=[]}
+   return focus(x-.45*sign,z-.56,W<600?3.91:2.86,.04,.44)
+ }
  const places=indoor?{sleep:[-3.7,-.2],nap:[-1.437,2.1],radio:[-2.145,1.994],coffee:[3.06,-1.851],novel:[-1.261,1.965],tidy:[4.33,-.985],flame:[-4.021,.063],eat:[3.06,-1.851],pet:[-.17,2.13],treat:[-.17,2.13]}:{wood:[-7,-1.6],watch:[.34,5.833],pet:[.08,3.092],treat:[.08,3.092],fish:[6.634,3.728],animals:[-5.49,-1.092],fruit:[-6.85,-1.222]}
  if(places[key])walkTo(...places[key])
  activity=key
@@ -630,6 +638,8 @@ function animate(t){
    pose('duvet',-2.422,2.871,-1.571,.827,.902+.029*sin(t*1.56))
  }else if(['eat','coffee','novel','tidy','radio','flame'].includes(ritual)){
    houseWork(liveActors,game.life.activity,t)
+ }else if(['dog','dogTreat','pet','treat'].includes(ritual)){
+   // Both characters and the hand target share the companion transform below.
  }else if(['bench','fish'].includes(trip?.kind)&&!route.length&&trip.age>.349){
    const sitting=trip.kind==='bench'?.338:.005
    if(!trip.fish)pose('seated',hero.x,hero.z,hero.a,.928,sitting+.118*(1-smooth((trip.age-.349)/.4))+.015*cos(t*3),.016*sin(t*1.8))
@@ -639,9 +649,7 @@ function animate(t){
    pose('o7f5c42',hero.x,hero.z,0,.389,y+.009,0,.012)
    person(hero.x,hero.z,y,hero.a,hs,door>.1?sin(walkPhase)*.517:stride,'torso','boot')
  }
- const mx=indoor?.442:.796,mz=indoor?2.815:3.817
- pose('o7f5c42',mx,mz,0,.312,.033,0,.019)
- pose('miso',mx,mz,cam.yaw-.486+.392*sin(t*1.12),1.118,.024+.1*(['pet','treat'].includes(ritual)?abs(sin(t*5)):0))
+ companions(liveActors,indoor,ritual,t)
  const now=Date.now()
  const hens=animalState(game,0,now),cows=animalState(game,1,now)
  if(!indoor){
@@ -753,8 +761,9 @@ function effects(t){
     oval(x,y,scale*1.13,scale*1.13,g)
   }
  }
- if(atWork()&&['pet','treat'].includes(activity)){
-   const [x,y]=project(indoor?.442:.724,1.164,indoor?2.815:3.817)
+ if(atWork()&&['pet','treat','dog','dogTreat'].includes(activity)){
+   const [px,pz]=petSpot(indoor,activity.startsWith('dog'))
+   const [x,y]=project(px,1.384,pz)
    pen.fillStyle='#ff6380';pen.font='bold '+max(16,round(scale*.346))+'px system-ui'
    pen.fillText('♥',x,y+4*sin(t*5))
  }
@@ -901,8 +910,8 @@ function hit(u,v){
  const [x,y,z]=unproject(u,v),near=(a,b,r)=>hypot(a-x,b-z)<r
  if(!Number.isFinite(x))return
  if(y< -12)return
- const pet=indoor?near(.442,2.815,.613):near(.724,3.817,.643)
- if(pet)return tap('pet',-1,u,v)
+ if(near(...petSpot(indoor,true),.645))return tap('dog',-1,u,v)
+ if(near(...petSpot(indoor,false),.598))return tap('pet',-1,u,v)
  if(near(hero.x,hero.z,.633)&&y>.27&&!activity)return tap('profile',-1,u,v)
  if(indoor){
    const machineIndex=machines.findIndex((m,i)=>i&&abs(x-m[3])<.802&&abs(z-m[4])<.906)
