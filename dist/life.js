@@ -79,6 +79,9 @@ export const rituals={
  flame:['🔥','Thêm củi','1 củi · 6 giờ ấm áp','Lửa bén vào vỏ thông, tí tách. Căn phòng ấm dần lên.',0,0,6],
  sleep:['🛏️','Ngủ trên giường','Hồi sức theo giờ thực, chỉ dậy khi bạn gọi','Minh kéo chăn, lắng nghe gió ngoài hiên.',0,0,0]
 }
+// You can always return to a quiet activity. Only the first visit of
+// the day gives a bonus or advances the book / radio story.
+export const revisit=(l,key)=>['dog','pet','novel','radio','watch'].includes(key)&&!fresh(l,key)
 export function can(g,key){
  const l=g.life
  if(key==='tidy')return l.plate!=null||l.cup
@@ -117,6 +120,8 @@ export function beginActivity(g,key,options={},t=Date.now()){
  let story=''
  if(key==='eat'){
    if(!eat(g,options.id,options.name))return false
+ }else if(revisit(l,key)){
+   story=key==='novel'?pages[l.book??0]:key==='radio'?chapters[(l.story-1+chapters.length)%chapters.length]:rituals[key][3]
  }else if(rituals[key]){
    story=enjoy(g,key)
    if(!story)return false

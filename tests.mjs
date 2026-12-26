@@ -619,3 +619,16 @@ test('delivery progresses offline even if closed before the winch, and is only r
  for(let k=15000;k<65000;k+=63)syncDelivery(b,t+k)
  assert.equal(c.life.lastCamp,b.life.lastCamp)
 })
+test('restarting a quiet activity never duplicates daily rewards or chapters',()=>{
+ for(const key of ['dog','pet','watch','radio','novel']){
+   const g=f.start(0,t)
+   beginActivity(g,key,{},t)
+   const l=g.life,first=structuredClone(l)
+   stopActivity(g,t)
+   assert.ok(beginActivity(g,key,{},t))
+   assert.deepEqual(l,first)
+   stopActivity(g,t)
+   assert.ok(beginActivity(g,key,{},t+DAY))
+   assert.equal(l.visits[key],2)
+ }
+})

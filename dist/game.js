@@ -1,7 +1,7 @@
 import {climate,seasons,dateText,OFFSET,DAY,remaining} from './climate.js'
 import {atmosphere} from './ambience.js'
 import {camps,count,capacity,pack,release,syncDelivery} from './valley.js'
-import {syncLife,dayOf,warm,fresh,meals,rituals,can,clockText,beginActivity,stopActivity,sleeping,elapsed} from './life.js'
+import {syncLife,dayOf,warm,fresh,revisit,meals,rituals,can,clockText,beginActivity,stopActivity,sleeping,elapsed} from './life.js'
 import * as World from './world.js'
 import {animalState,canGather,machines,migrate,restoreMode,duration,station,items,crafts,villagers,requests,structures,modes,start,available,receive,deliver,grow,water,plant,harvest,produce,collect,feed,milk,build} from './farm.js'
 const $=s=>document.getElementById(s),now=Date.now
@@ -144,10 +144,11 @@ function needs(){
 }
 function ritual(key){
  const [ic,label,desc]=rituals[key],l=g.life
+ const again=revisit(l,key),allowed=again||can(g,key)
  const used=!fresh(l,key)&&!['sleep','nap','flame','tidy'].includes(key)
  const reason=used?'Mai nhé':key==='flame'?(l.wood?'Đủ ấm':'Hết củi'):key==='coffee'?'Hết sữa':key==='dogTreat'?'Hết bánh':key==='treat'?'Hết cá':'Đã sạch'
  const hint=key==='coffee'?' · có '+g.inv[7]:key==='dogTreat'?' · có '+g.inv[10]:key==='treat'?' · có '+g.inv[9]:''
- return row(ic,label,desc+hint,btn(can(g,key)?({sleep:'Đi ngủ',nap:'Nghỉ',novel:'Đọc',pet:'Vuốt ve',dog:'Xoa đầu',dogTreat:'Cho ăn',wood:'Gom củi',coffee:'Pha',radio:'Nghe',watch:'Xem',treat:'Cho ăn',flame:'Nhóm lửa',tidy:'Rửa'})[key]:reason,'do-'+key,'',!can(g,key)))
+ return row(ic,label,again?(key==='radio'?'Nghe lại bản tin hôm nay':key==='novel'?'Đọc lại trang đang mở':'Đã được cộng niềm vui hôm nay'):desc+hint,btn(allowed?({sleep:'Đi ngủ',nap:'Nghỉ',novel:'Đọc',pet:'Vuốt ve',dog:'Xoa đầu',dogTreat:'Cho ăn',wood:'Gom củi',coffee:'Pha',radio:'Nghe',watch:'Xem',treat:'Cho ăn',flame:'Nhóm lửa',tidy:'Rửa'})[key]:reason,'do-'+key,'',!allowed))
 }
 function corner(name){
  let [title,ic,keys,intro]=spots[name],l=g.life,after=''
@@ -213,7 +214,8 @@ function strip(kind,title,description,actions=''){
 }
 function leave(){
  if(!stale&&['routine','bench','fish'].includes(outing)){
-   stopActivity(g);update(true)
+   const restoreProps=indoors&&['novel','eat','coffee'].includes(g.life.activity?.key)
+   stopActivity(g);update(restoreProps)
  }
  outing='';fishing=null;World.depart()
  $('outing').hidden=true;document.body.classList.remove('outing','crossing')
@@ -263,24 +265,24 @@ function playRoutine(resume=false){
  routineStatus(now())
 }
 function routine(key,inside,options={}){
- travel(inside,()=>{
-   if(!beginActivity(g,key,{...options,inside}))return toast('Hiện chưa thể thực hiện.')
-   update(true);playRoutine()
- })
+ // Save the command before the door animation, including if the user
+ // closes the browser on the very next frame. Scene changes rebuild props.
+ if(!beginActivity(g,key,{...options,inside}))return toast('Hiện chưa thể thực hiện.')
+ update(inside===indoors&&(key==='repair'||inside&&['tidy','coffee','eat','novel','flame'].includes(key)))
+ if(!stale)travel(inside,()=>playRoutine())
 }
 function resumeActivity(){
  const a=g.life.activity
  if(!a)return
  scene(Boolean(a.inside),true,true)
- if(['fish','bench'].includes(a.key))startRest(a.key,true)
+ if(['fish','bench'].includes(a.key))startRest(a.key)
  else playRoutine(true)
 }
-function startRest(kind,resume=false){
+function startRest(kind){
  const fish=kind==='fish'
  strip('walk',fish?'Ra cầu câu':'Ra ghế ngắm cảnh',fish?'Minh đang đi vòng qua vườn rau':'Gió đang lên ở mép núi')
  World.journey(kind,()=>{
    if(outing!=='walk')return
-   if(!resume){beginActivity(g,kind);save()}
    if(fish)return cast()
    strip('bench','Gió trên đỉnh núi','Đang hồi sức · '+Math.round(g.life.rest)+'%',btn('Đứng dậy','leave','alt'))
  })
@@ -350,7 +352,12 @@ function deliveryTick(resume=false){
 }
 
 function openArea(a){
- if(a==='fish'||a==='bench')return travel(false,()=>startRest(a))
+ if(a==='fish'||a==='bench'){
+   if(!beginActivity(g,a,{inside:false}))return
+   save()
+   if(!stale)travel(false,()=>startRest(a))
+   return
+ }
  if(a.startsWith('camp-'))return travel(false,()=>scout(+a.slice(5)))
  if(a==='drop'){
    if(g.drop)return travel(false,delivery)
@@ -600,7 +607,7 @@ function act(code,el){
     close();if(a==='oneWater')setTool('water');clickPlot(selected);return
  }else if(a==='deliver'){
    const goods=deliver(g,i);if(!goods)return
-   update();toast('Trạm 7 gửi '+reqText(goods))
+   toast('Trạm 7 gửi '+reqText(goods))
    return routine('trade',false,{title:'Đổi hàng với Trạm 7'})
  }else if(a==='buy'){
    if(!build(g,i))return toast('Cần thêm củi để xây dựng')
@@ -619,12 +626,10 @@ function act(code,el){
  }else if(a==='make'){
     if(!produce(g,i))return
     const k=station(i)
-    update()
     return routine('cook',k!==0,{title:machines[k][0]+' · '+items[crafts[i][0]][0],id:k,machine:k})
  }else if(a==='collect'){
     const id=g.queues[i][0]?.id
     if(!collect(g,t,i))return
-    update()
     return routine('collect',i!==0,{title:'Cất '+items[id][0].toLowerCase()+' vào kho',id,machine:i})
  }else openArea(a)
 }

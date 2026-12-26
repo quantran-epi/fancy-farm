@@ -126,7 +126,7 @@ function world(){
    if(game.life.book!=null&&doing!=='novel')put('novel',-2.738,1.449,.958,-.18,.841)
    if(game.life.plate!=null){
      put('serving',3.126,.085,1,0,1.033)
-     if(doing!=='eat')put('dish'+game.life.plate,3.126,.085,1,.075,1.131)
+     if(doing!=='eat')for(let i=0;i<4;i++)peb('f6c983',3.126+.138*sin(5*i),1.137,.085+.165*cos(4*i),.025,.018,.024,i)
    }
    if(game.life.wood)put('logs',-4.992,-1.221,.854,1.156)
    lamps.push([-2.544,1.55,-3.452],...[...Array(11)].map((_,i)=>[-5.425+(2*i+1)*.521,3.414-.421*abs(sin((2*i+1)*PI/7)),-3.973]))
@@ -873,7 +873,19 @@ function effects(t){
  }
  for(let i=0;i<game.plots.length;i++){
   let p=game.plots[i]
-  if(!p||p.grown<p.duration)continue
+  if(!p)continue
+  if(p.grown<p.duration){
+    if(!p.wet&&!activity&&!trip&&view==null){
+      const [x,z]=fields[i],[u,v,d]=project(x,.994+.062*sin(t*2),z)
+      if(!obscured(u,v,d+.02)){
+        const w=clamp(.143*scale,3.6,7)
+        pen.fillStyle='#a1f3ff';pen.strokeStyle='#25628e';pen.lineWidth=1.4
+        pen.beginPath();pen.arc(u,v,w,0,PI);pen.lineTo(u,v-1.763*w);pen.closePath()
+        pen.fill();pen.stroke()
+      }
+    }
+    continue
+  }
   let [x,z]=fields[i],[u,v,d]=project(x+.417,.997+.083*sin(t*3+i),z-.28)
   if(obscured(u,v,d+.008))continue
   let s=(1+sin(t*3.13+i*5))*.059*scale
