@@ -1,20 +1,21 @@
+import {life} from './life.js'
 // All deadlines are absolute. A single harvest or delivery is one transaction.
 export const items=[
  ['Cà rốt',15,7,12,18],['Lúa mì','🌾',4,6,12],['Bắp cải','🥬',10,16,26],
  ['Cà chua','🍅',12,19,36],['Bí ngô','🎃',16,26,45],['Dâu tây','🍓',19,32,55],
- ['Trứng gà','🥚',16],['Sữa bò','🥛',24],['Táo đỏ','🍎',13],['Cá sông','🐟',22],
- ['Bánh mì','🍞',31],['Salad','🥗',49],['Bánh dâu','🍰',104],['Súp bí','🥣',73],['Cá nướng','🍢',62],['Mứt táo','🍯',57],['Bột mì','🥣',16],['Sữa dâu','🍓',78]
+ ['Trứng gà','🥚',16],['Sữa bò','🥛',24],['Táo đỏ','🍎',13],['Cá hồ','🐟',22],
+ ['Bánh mì','🍞',31],['Salad','🥗',49],['Bánh dâu','🍰',104],['Súp bí','🥣',73],['Cá nướng','🍢',62],['Mứt táo','🍯',57],['Bột mì','🥣',16],['Sữa dâu','🍓',78],['Trứng cuộn','🍳',52],['Canh rau trứng','🍲',68],['Nước táo','🧃',33]
 ]
-export const crafts=[[10,{16:1},10],[11,{0:1,2:1,3:1},14],[12,{16:1,5:1,6:1,7:1},24],[13,{4:2,7:1},17],[14,{9:2,3:1},18],[15,{8:3},16],[16,{1:3},8],[17,{7:1,5:1},12]]
+export const crafts=[[10,{16:1},10],[11,{0:1,2:1,3:1},14],[12,{16:1,5:1,6:1,7:1},24],[13,{4:2,7:1},17],[14,{9:2,3:1},18],[15,{8:3},16],[16,{1:3},8],[17,{7:1,5:1},12],[18,{6:2,7:1},9],[19,{2:1,0:1,6:1},16],[20,{8:2},7]]
 export const villagers=['Bà An','Chú Nam','Chị Hạ','Bác Sáu','Cô Linh','Bé Mít','Anh Sơn','Dì Mai']
 export const requests=[{0:3},{1:3,6:1},{3:3,2:2},{7:2,4:1},{5:3},{10:1,8:1},{11:1,9:1},{13:1},{12:1},{14:1},{15:2},{1:2,2:2,4:2}]
 export const structures=[
- ['Quầy nông sản',9,260,'Giá bán tại chợ tăng 20%.',-5.13,8.09],
- ['Nhà vườn',12,340,'Gia đình Mai tới ở. Mỗi lần hái thêm 2 táo.',-9.51,8.6],
- ['Trại chăn nuôi',14,480,'Sản lượng trứng và sữa tăng gấp đôi.',12.92,4.07],
- ['Cối xay thứ hai','🌾',620,'Thời gian chế biến giảm một nửa.',2.72,10.81]]
+ ['Điểm tiếp tế',9,260,'Trạm 7 trả thêm 20% khi đổi đồ.',-2.29,-2.69],
+ ['Vườn táo',12,340,'Mỗi lần hái thêm 2 quả.',-7.87,-.44],
+ ['Trại chăn nuôi',14,480,'Sản lượng trứng và sữa tăng gấp đôi.',-6.14,2.26],
+ ['Nâng cấp máy','🌾',620,'Giảm một nửa thời gian chế biến.',4.16,-5.29]]
 export const quests=[
- ['Mừng ngày về làng','welcome',1,50,2,12],
+ ['Ngày đầu trên núi','welcome',1,50,2,12],
  ['Thu hoạch 3 ô ruộng','harvest',3,75,2,6],
  ['Gieo 5 ô mới','seed',5,90,3,4],
  ['Tưới 3 ô ruộng','water',3,60,2,5],
@@ -23,14 +24,15 @@ export const quests=[
  ['Chế biến 2 món','craft',2,110,3,10],
  ['Câu 3 lần thành công','fish',3,95,3,13],
  ['Xây 2 công trình hoặc mở đất','build',2,100,4,7]]
-export const modes=['Làng quê','Tự do','Hội mùa']
+export const modes=['Trên núi','Tự do','Thu hoạch nhanh']
 export const speed=g=>[1,.18,.37][g.mode]
 export function start(mode=0,t=Date.now()){
- return {mode,started:t,coins:mode===1?9999:1250,gems:mode===1?999:45,xp:35,level:1,counts:{welcome:1},claimed:[],inv:[0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0],
+ return {life:life(),mode,started:t,coins:mode===1?9999:1250,gems:mode===1?999:45,xp:35,level:1,counts:{welcome:1},claimed:[],inv:[0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0],
  plots:[1,1,3,4,0,0,2,3,5,5,null,null].map(id=>id==null?null:{id,duration:1000,end:t-1,wet:false}),orders:[0,1,2],next:3,animals:[t-1,t-1],queues:[[],[],[],[]],fruit:0,build:[],gift:0,score:0,limit:mode===2?t+180000:0}
 }
 export function earn(g,xp,what){
  if(what)g.counts[what]=(g.counts[what]||0)+1
+ if(g.life.hunger>=60&&g.life.rest>=60&&g.life.joy>=60)xp+=Math.floor(xp*.2)
  g.score+=xp;g.xp+=xp
  if(g.xp>=g.level*100){g.xp-=100*g.level;g.level++;g.coins+=50;g.gems+=3}
 }
@@ -69,10 +71,11 @@ export function harvest(g,i,t=Date.now()){
 }
 export const machines=[
  ['Cối xay bột','🌾',[6],4.16,-5.291],
- ['Lò nướng','🔥',[0,2,4],12.04,-.68],
- ['Máy trộn','⚙️',[1,7],14.983,-.68],
- ['Nồi nấu','🍲',[3,5],17.92,-.68]]
+ ['Lò nướng','🔥',[0,2,4],.43,-3.31],
+ ['Máy trộn','⚙️',[1,7,10],2.04,-3.31],
+ ['Nồi nấu','🍲',[3,5,8,9],3.65,-3.31]]
 export function migrate(g){
+ g.life??=life()
  while(g.inv.length<items.length)g.inv.push(0)
  if(!g.queues){
    g.queues=[[],[],[],[]]

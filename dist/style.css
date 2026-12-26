@@ -178,3 +178,25 @@ h2{font-size:17px;margin:15px 3px 8px;font-weight:950}
 .machineTabs .btn{font-size:15px;min-height:39px}
 @media(max-width:640px){.pin{font-size:12px;padding:4px 6px}.machineTabs .btn{font-size:14px;padding:6px}}
 .pin:active{scale:1;filter:brightness(.91)}
+.art.i0,.art.i16,.art.i17,.art.i18,.art.i19{background-image:var(--minh);background-size:contain;background-position:center}
+.art.i16{background-image:var(--kettle)}.art.i17{background-image:var(--supper)}.art.i18{background-image:var(--miso)}.art.i19{background-image:var(--novel)}
+body{background:radial-gradient(ellipse at 53% 43%,#75879e,#484b66)}
+body.inside{background:radial-gradient(ellipse at 50% 44%,#437376,#263f4b 57%,#182a37 96%)}
+body.inside.night{background:radial-gradient(ellipse at 55% 52%,#52415a,#253047 60%,#181c2e)}
+body.inside .store{background:linear-gradient(#fffebe,#aeda66)}
+body.inside #tools{background:linear-gradient(#faad65,#a4512c)}
+.meter,.meter:nth-child(2){padding-right:12px;min-width:96px}
+.resources .meter i{left:-12px;font-size:50px}
+#unhide{position:absolute;width:44px;top:var(--top);right:var(--gap);font-size:24px;opacity:.66}
+article{margin:0 2px 13px;padding:8px 10px 6px;border-bottom:1.5px dashed #ca905d}
+article strong{font-size:14px;color:#996135}
+article p{font-size:16px;margin:6px 0 0;line-height:1.56}
+#content .row>div{min-width:0}
+#headingIcon{line-height:1}
+@media(max-width:1050px){.meter,.meter:nth-child(2){min-width:77px}.resources .meter i{font-size:43px}}
+@media(max-width:630px){.resources .meter,.resources .meter:nth-child(2){min-width:65px;padding:0 7px 2px 23px}.resources .meter i{font-size:34px}}
+@media(max-width:389px){.resources .meter,.resources .meter:nth-child(2){min-width:57px;padding:0 6px 2px 20px;font-size:13px}.resources .meter i{font-size:31px}}
+@media(max-width:350px){.resources .meter,.resources .meter:nth-child(2){min-width:52px;padding-left:16px;font-size:12px}.resources .meter i{font-size:29px}.resources{gap:6px}.setting{width:32px}}
+body.inside.asleep #tint{animation:sleep 4.4s ease-in-out}
+@keyframes sleep{0%,100%{background-color:#363e7800}22%,60%{background-color:#2226537d}87%{background-color:#ffb6522b}}
+@media(max-width:630px){.name{margin-left:2px}.inside #tools button{font-size:clamp(10px,3vw,13px)}}

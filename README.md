@@ -1,36 +1,32 @@
-# Làng Nắng · Fancy Farm
+# Đỉnh An Yên · Fancy Farm
 
-Game quản lý nông trại 3D cho trình duyệt. Dữ liệu và tiến độ được lưu trên thiết bị bằng localStorage. Không cần tài khoản trong game hoặc máy chủ cơ sở dữ liệu.
+Minh và mèo Miso sống trên một mỏm núi có vườn rau, chuồng trại, kho và hồ câu. 174 zombie lang thang dưới thung lũng. Vách đá giữ cho căn nhà an toàn suốt đêm. Người chơi có thể trồng trọt, nấu ăn và giúp những người sống sót ở trạm 7 mà không cần chiến đấu.
 
 ## Chạy bản có sẵn
 
-Từ thư mục gốc chạy lệnh sau, rồi mở http://localhost:8080.
+Từ thư mục gốc, chạy lệnh sau rồi mở http://localhost:8080.
 
 ```sh
 python3 -m http.server 8080 --directory dist
 ```
 
-Có thể triển khai toàn bộ nội dung trong `dist/` trên máy chủ web tĩnh qua HTTPS. Game dùng JavaScript module, WebAssembly và DecompressionStream nên cần trình duyệt hiện đại. Mở file HTML trực tiếp qua file:// có thể bị chặn tải module.
+Có thể triển khai toàn bộ nội dung trong `dist/` lên máy chủ web tĩnh qua HTTPS. Game cần trình duyệt hiện đại hỗ trợ JavaScript module, WebAssembly và DecompressionStream. Mở HTML trực tiếp qua file:// có thể bị chặn tải module.
 
-## Chơi
+## Một ngày trên núi
 
-- Chạm một ô đã chín để thu, sau đó chạm ô trống để gieo. Chạm dụng cụ để dùng thao tác hàng loạt. Tưới hoặc chờ mưa để giảm 48% thời gian còn lại.
-- Chạm chuồng hoặc vật nuôi để thu trứng và sữa. Lúa mì dùng nuôi gà, cà rốt dùng nuôi bò. Biểu tượng trên chuồng cho biết con vật cần ăn, đang sản xuất hay có thể thu sản phẩm.
-- Chạm cối xay để làm bột. Vào Bản đồ rồi chọn Xưởng chế biến để tới lò nướng, máy trộn và nồi nấu. Mỗi máy có hàng đợi hai món và chạy độc lập. Nguyên liệu bị trừ khi đặt món. Bấm biểu tượng thành phẩm để nhận vào kho.
-- Chạm hòm thư để giao đơn, cây táo để hái hoặc mặt sông để câu. Kéo cần khi vạch đỏ nằm trong vùng xanh.
-- Mở Xây dựng để thêm ô ruộng, quầy bán, nhà vườn, trại nuôi hoặc cối xay. Công trình có vị trí định sẵn.
-- Hoạt động mở các khu chức năng và ba chế độ. Làng quê là chế độ quản lý. Tự do cho phép xây và gieo miễn phí. Hội mùa tính điểm trong 180 giây thực, kể cả lúc chuyển sang chế độ khác.
-- Kéo một ngón để xoay và nghiêng. Dùng hai ngón để thu phóng và dịch chuyển. Chuột hỗ trợ kéo, cuộn và kéo bằng nút phải. Bàn phím hỗ trợ phím trái, phải, cộng, trừ và Escape. Chạm la bàn để đặt lại góc nhìn.
-- Chạm đồng hồ để chọn giờ thiết bị, giờ làng tăng tốc hay một buổi cố định. Thời tiết được mô phỏng trong game.
-- Tiến độ riêng cho từng chế độ, lưu tại trình duyệt hiện tại. Giữ một thẻ chơi chính để tránh ghi đè giữa các thẻ. Không đồng bộ lên đám mây.
+- Chạm đường đất hoặc sàn gỗ để Minh đi tới. Kéo để xoay và nghiêng, chụm hai ngón để thu phóng, dùng hai ngón để di chuyển. Trên máy tính có thể cuộn, kéo bằng chuột phải, dùng phím trái, phải, cộng, trừ. Chạm la bàn để đặt lại góc nhìn.
+- Chạm rau chín để thu, chạm ô đất trống để gieo. Chọn dụng cụ để làm nhiều ô cùng lúc. Tưới nước hoặc chờ mưa để rút ngắn 48% thời gian trồng còn lại.
+- Gà ăn lúa mì và cho trứng, bò ăn cà rốt và cho sữa. Nhãn tại chuồng hiển thị thức ăn, thời gian chờ và sản lượng. Khi chuồng đã có sản phẩm, cần thu trước khi cho ăn tiếp.
+- Chạm nhà mái đỏ hoặc **Vào nhà** để chuyển sang phòng mở mái. Chạm đồ đạc để tương tác. Trên núi có cối xay bột, trong nhà có lò nướng, máy trộn và nồi nấu. Các máy chạy độc lập với 11 công thức, mỗi máy xếp tối đa hai món. Nguyên liệu bị trừ khi đặt món. Nhận thành phẩm vào kho rồi chọn **Dùng bữa**.
+- **Sinh hoạt** mở các hoạt động như hái táo, câu cá, cho Miso ăn, nhóm lửa, pha cà phê sữa, đọc sách, nghe bản tin qua radio, rửa bát, chợp mắt và ngủ đến 06:30. Có thể ẩn giao diện để ngắm cảnh. Chạm ảnh Minh để xem độ no, sức lực, niềm vui và thưởng kinh nghiệm.
+- Mỗi ngày chọn **Sinh hoạt → Đài quan sát → Xem** rồi chạm **Kéo lên** để nhận thùng tiếp tế. Dùng radio hoặc hòm thư để đổi nông sản với trạm 7. Nhật ký giữ 48 kỷ niệm gần nhất.
+- Đồng hồ trên núi chạy một phút mỗi giây chơi. Giờ thiết bị và các buổi cố định chỉ đổi ánh sáng và giờ hiển thị. Thời tiết được mô phỏng. Vào cài đặt để đổi âm thanh, chất lượng hình ảnh hoặc chế độ. Chế độ chính không giới hạn thời gian. Tự do miễn phí trồng và nâng cấp. Thu hoạch nhanh là thử thách 180 giây thực.
+- Tiến độ lưu riêng cho mỗi chế độ qua localStorage trên trình duyệt hiện tại. Bản lưu Làng Nắng được bổ sung nhật ký và thông tin sinh hoạt khi mở. Khi đóng trang, cây, vật nuôi và máy vẫn tiến triển, còn các nhu cầu của Minh tạm dừng. Chơi trong một thẻ để tránh xung đột. Dữ liệu không đồng bộ giữa thiết bị.
 
 ## Phát triển
 
-Trên máy hỗ trợ WebGL 2, game dùng GPU để vẽ mô hình theo nhóm, lưu bản đồ bóng đổ và làm mượt camera theo thời gian. Cài đặt có ba mức chất lượng ảnh. Chuyển động camera không làm thay đổi độ phân giải. Nếu không có WebGL 2, game dùng bộ vẽ WebAssembly và Canvas 2D. Ở chế độ tương thích này, tốc độ xoay có thể giảm khi có nhiều vật thể.
-
-Ba tệp `dist/farm.js`, `dist/world.js` và `dist/game.js` lần lượt chứa logic kinh tế, dựng cảnh 3D và điều khiển giao diện. `engine.ts` là bộ vẽ tam giác có bộ đệm độ sâu, bản đồ bóng và bộ nhớ đệm cảnh tĩnh.
-
-- Node.js 22 hoặc mới hơn. Chạy `npm ci` rồi `npm run build` để biên dịch lại WebAssembly. Chạy `npm test` để kiểm tra logic, mô hình và kết xuất.
-- Mở `Village.blend` bằng Blender 4.3 để xem thư viện mô hình. Đây là tệp nguồn dựng hình, mỗi mô hình là một mesh có màu đỉnh.
-- Để tạo lại thư viện từ quy tắc hình học, chỉnh `models.py` và chạy `blender -b -t 4 -P models.py` tại thư mục gốc. Lệnh này tạo lại `Village.blend`, `dist/models.json` và `dist/village.bin.gz`. Sao lưu chỉnh sửa bằng tay trước khi tạo lại.
-- Biểu tượng vẽ riêng cho trò chơi, phông Nunito kèm giấy phép OFL trong `dist/OFL.txt`.
+- `dist/farm.js` quản lý vụ mùa, chăn nuôi và kinh tế. `dist/life.js` quản lý bữa ăn, nhu cầu, sinh hoạt, quà tiếp tế và nhật ký. `dist/game.js` xử lý điều khiển, lưu tiến độ và các màn hình. `dist/ambience.js` tạo hiệu ứng môi trường bằng Web Audio sau lần chạm đầu tiên.
+- `dist/world.js` dựng địa hình, chọn đối tượng và tìm đường trên lưới. `dist/gpu.js` dùng WebGL 2, instancing và bản đồ bóng. Bộ vẽ WebAssembly trong `engine.ts` xử lý chọn đối tượng và dự phòng khi thiếu WebGL 2. Tốc độ khung hình phụ thuộc thiết bị, đặc biệt ở chế độ tương thích.
+- Dùng Node.js 22 trở lên. Chạy `npm ci` và `npm run build` để biên dịch lại WebAssembly. Chạy `npm test` để kiểm tra trạng thái, dữ liệu mô hình, bộ vẽ và các vùng tương tác. Kiểm thử WebGL tự động dùng giao diện mô phỏng, cần kiểm tra thêm trên GPU thật.
+- Mở `Village.blend` bằng Blender 4.3 để xem thư viện mesh có màu đỉnh. Chỉnh `models.py` rồi chạy `blender -b -t 4 --python-exit-code 1 -P models.py` từ thư mục gốc để tạo lại `Village.blend`, `dist/models.json` và `dist/village.bin.gz`. Sao lưu trước nếu từng chỉnh tệp Blender bằng tay.
+- Biểu tượng vẽ riêng cho trò chơi. Phông Nunito kèm giấy phép OFL trong `dist/OFL.txt`.

@@ -105,10 +105,10 @@ test('eating, producing, collection, hunger and restored saved deadlines',()=>{
 })
 test('existing saves retain pending produce and inventory',()=>{
  const g=f.start(0,t);delete g.queues;g.craft={id:10,end:t+2000};g.inv.length=16
- f.migrate(g);assert.equal(g.inv.length,18);assert.equal(g.queues[1].length,1);assert.ok(f.collect(g,t+2100,1))
+ f.migrate(g);assert.equal(g.inv.length,f.items.length);assert.equal(g.queues[1].length,1);assert.ok(f.collect(g,t+2100,1))
 })
 test('WebGL camera keeps pixel density while moving, resolves crops and updates visible models',async()=>{
- const previous=new Map(),noop=()=>{},commands=[],ctx=new Proxy({},{get:()=>noop})
+ const previous=new Map(),noop=()=>{},commands=[],ctx=new Proxy({},{get:(_,key)=>key==='createRadialGradient'?()=>({addColorStop:noop}):noop})
  function mock(key,value){previous.set(key,globalThis[key]);globalThis[key]=value}
  try{
   const gl=new Proxy({FRAMEBUFFER_COMPLETE:1},{get:(o,n)=>{
@@ -132,15 +132,133 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   assert.equal(canvas.width,2000)
   assert.ok(commands.length>10)
   const tap=(x,y)=>{const e={pointerId:1,clientX:x,clientY:y,type:'pointerup',button:0};canvas.onpointerdown(e);canvas.onpointerup(e)}
-  tap(415,413);tap(324,211);tap(210,404);tap(710,252)
+  tap(452,366);tap(405,171);tap(313,317);tap(697,194)
   assert.deepEqual(taps,[['plot',5],['home',-1],['animals',-1],['craft',-1]])
   world.magnify(1.5);world.swivel(.44)
   f.harvest(state,5);world.sync()
   for(let i=1;i<=30;i++)loop(i*16.66)
   assert.equal(canvas.width,2000)
-  state.build=[true,true,true,true];world.sync(true);world.go(15,-.4,1.4)
+  assert.equal(world.population(),174)
+  world.enter(true)
+  loop(519)
+  const touch=(x,y,z)=>{
+    const a=.304,b=.615,s=700/12.889
+    tap(500+s*((x+.37)*Math.cos(a)-(z+1.245)*Math.sin(a)),
+        350+s*(Math.sin(b)*((x+.37)*Math.sin(a)+(z+1.245)*Math.cos(a))+Math.cos(b)*(.4-y)))
+  }
+  taps=[]
+  touch(3.65,1.28,-3.31);touch(-4,1,-2.24)
+  touch(3.17,1,.56);touch(-2.469,1.07,1.08)
+  assert.deepEqual(taps.map(a=>a[0]),['station-3','bed','meal','radio'])
+  for(const action of ['eat','sleep','coffee','nap','pet','flame']){
+    world.interact(action);world.sync(true);loop(542)
+  }
+  world.enter(false);world.interact('retrieve')
+  state.build=[true,true,true,true];world.sync(true);world.go(1.189,8.933,1.684)
   for(let i=31;i<=60;i++)loop(i*16.66)
   assert.equal(canvas.width,2000)
   assert.ok(commands.length>200)
  }finally{for(let [key,value] of previous){if(value===undefined)delete globalThis[key];else globalThis[key]=value}}
+})
+
+import {tick,meals,eat,enjoy,warm,can,fresh,dayOf,clockText,retrieve,parcel} from './dist/life.js'
+test('legacy save gains a diary without changing stocks, crops or machine queues',()=>{
+ const g=f.start(0,t)
+ assert.ok(f.produce(g,0,t))
+ const original=g.queues[1][0].end
+ delete g.life;g.inv=g.inv.slice(0,18)
+ const loaded=f.migrate(JSON.parse(JSON.stringify(g)))
+ assert.equal(loaded.inv[1],4)
+ assert.equal(loaded.inv.length,f.items.length)
+ assert.equal(loaded.queues[1][0].end,original)
+ assert.equal(loaded.plots[2].id,3)
+ assert.equal(loaded.life.journal.length,1)
+ assert.equal(dayOf(loaded.life),1)
+})
+test('one serving is deducted, dishes and cup persist until washed, fullness is capped',()=>{
+ const g=f.start(0,t)
+ assert.ok(!can(g,'coffee'))
+ f.milk(g,1,t)
+ assert.ok(enjoy(g,'coffee'))
+ assert.ok(!enjoy(g,'coffee'))
+ assert.equal(g.inv[7],1)
+ assert.ok(!eat(g,6,'egg'))
+ g.inv[18]=2
+ assert.ok(eat(g,18,f.items[18][0]));assert.equal(g.life.hunger,100)
+ assert.ok(!eat(g,18,f.items[18][0]))
+ assert.equal(g.inv[18],1)
+ const loaded=f.migrate(JSON.parse(JSON.stringify(g)))
+ assert.equal(loaded.life.plate,18)
+ assert.ok(enjoy(loaded,'tidy'))
+ assert.equal(loaded.life.cup,false)
+ assert.equal(loaded.life.plate,null)
+ assert.ok(!enjoy(loaded,'tidy'))
+})
+test('sleep reaches dawn, conserves energy and advances growing, fed animals and both jobs',()=>{
+ const g=f.start(0,t)
+ g.inv.fill(10)
+ assert.ok(f.produce(g,0,t)&&f.produce(g,2,t)&&f.plant(g,10,5,t))
+ f.milk(g,0,t);f.milk(g,1,t)
+ assert.ok(f.feed(g,0,t))
+ g.life.rest=0
+ assert.ok(enjoy(g,'sleep'))
+ assert.equal(dayOf(g.life),2)
+ assert.equal(clockText(g.life.minutes),'06:30')
+ assert.equal(g.life.rest,100)
+ assert.equal(g.life.hunger,50)
+ assert.ok(f.harvest(g,10,t))
+ assert.equal(f.animalState(g,0,t).status,'ready')
+ assert.equal(f.animalState(g,1,t).status,'hungry')
+ assert.ok(f.collect(g,t,1)&&f.collect(g,t,1))
+ assert.ok(!f.collect(g,t,1))
+ g.life.minutes=1440+31
+ enjoy(g,'sleep')
+ assert.equal(dayOf(g.life),2)
+ assert.equal(clockText(g.life.minutes),'06:30')
+})
+test('supplies require the lookout, can only be received once, and rotate each day',()=>{
+ const g=f.start(0,t)
+ assert.ok(!retrieve(g))
+ const cargo=parcel(g.life),inv=g.inv.slice()
+ assert.ok(enjoy(g,'watch'))
+ assert.deepEqual(retrieve(g),cargo)
+ assert.ok(!retrieve(g))
+ for(const id in cargo)assert.equal(g.inv[id],inv[id]+cargo[id])
+ enjoy(g,'sleep')
+ assert.notDeepEqual(parcel(g.life),cargo)
+ assert.ok(!retrieve(g))
+ assert.ok(enjoy(g,'watch')&&retrieve(g))
+})
+test('cat friendship, broadcast, daily rituals, warmth and mood survive saves',()=>{
+ const g=f.start(),l=g.life
+ assert.ok(enjoy(g,'pet'));assert.ok(!enjoy(g,'pet'))
+ assert.ok(!enjoy(g,'treat'));g.inv[9]=1;assert.ok(enjoy(g,'treat'))
+ assert.equal(l.bond,5);assert.equal(g.inv[9],0)
+ const item=g.inv[1],first=enjoy(g,'radio')
+ assert.equal(g.inv[1],item+2)
+ assert.ok(!enjoy(g,'radio'))
+ assert.ok(warm(l))
+ tick(g,211);assert.ok(!warm(l))
+ l.wood=0;assert.ok(!enjoy(g,'flame'))
+ assert.ok(enjoy(g,'wood'));assert.equal(l.wood,3)
+ assert.ok(enjoy(g,'flame')&&warm(l));assert.equal(l.wood,2)
+ const saved=f.migrate(JSON.parse(JSON.stringify(g)))
+ assert.ok(!fresh(saved.life,'pet'))
+ enjoy(saved,'sleep')
+ assert.ok(fresh(saved.life,'pet'))
+ assert.notEqual(enjoy(saved,'radio'),first)
+ tick(saved,100000)
+ assert.equal(saved.life.rest,0);assert.equal(saved.life.hunger,0);assert.equal(saved.life.joy,0)
+ assert.ok(f.harvest(saved,4,Date.now()))
+ assert.ok(eat(saved,0,'Cà rốt'))
+ assert.ok(saved.life.hunger>0)
+})
+test('all foods and in-world poses are backed by complete Blender meshes',()=>{
+ const spec=JSON.parse(fs.readFileSync('dist/models.json'))
+ const names=new Set(spec.map(([name])=>name))
+ for(const id of Object.keys(meals))assert.ok(names.has('dish'+id))
+ for(const n of ['winch','rope','supply','farmer','boot','seated','sleepy','duvet','cabin','lounge','kitchen','miso','walker0','walker1','walker2','shoe'])assert.ok(names.has(n),n)
+ const size=gunzipSync(fs.readFileSync('dist/village.bin.gz')).length
+ assert.ok(size+65536<3240000)
+ assert.ok(3240000+16*(89*89*12+88*88*12)+(17*17+16*16)*12<7500000)
 })

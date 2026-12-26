@@ -24,7 +24,7 @@ void main(){
   vec3 p=origin+transformAxis(position*.001*size);
   norm=transformAxis(normal);
   color=paint;
-  vec3 sun=vec3((p.x-2.8+.56*p.y)/19.75,(-p.z+.29*p.y)/17.,.75-p.y*.1875);
+  vec3 sun=vec3((p.x-2.8+.56*p.y)/19.75,(-p.z+.29*p.y)/17.,.20-p.y*.14);
   lightPos=sun*.5+.5;
   if(pass==1){gl_Position=vec4(sun,1.);return;}
   vec2 rel=p.xz-lens.xy;
@@ -86,7 +86,7 @@ function program(gl){
   return p
 }
 export function gpuRenderer(canvas,geo,memory){
-  const gl=canvas.getContext('webgl2',{antialias:true,alpha:false,depth:true,stencil:false,powerPreference:'high-performance',preserveDrawingBuffer:false})
+  const gl=canvas.getContext('webgl2',{antialias:true,alpha:true,depth:true,stencil:false,powerPreference:'high-performance',preserveDrawingBuffer:false})
   if(!gl)return null
   const p=program(gl)
   gl.useProgram(p)
@@ -141,7 +141,7 @@ export function gpuRenderer(canvas,geo,memory){
       if(shadow&&(!o[9]||Math.abs(x)>20||Math.abs(z)>20))continue
       if(cam){
         let dx=x-cam.x,dz=z-cam.z
-        let m=s*(batch.name==='cottage'?3.39:batch.name==='bridge'?2.8:batch.name==='barn'?2.57:1.76)
+        let m=s*(batch.name==='cottage'?3.39:batch.name==='bridge'?2.8:batch.name==='barn'?2.57:1.96)
         if(Math.abs(cam.cy*dx-cam.sy*dz)>cam.hw+m||Math.abs((dx*cam.sy+dz*cam.cy)*cam.sp+(.4-y)*cam.cp)>cam.hh+m*2.95)continue
       }
       d[i++]=x;d[i++]=y;d[i++]=z;d[i++]=s;d[i++]=o[6];d[i++]=o[7];d[i++]=Math.sin(a);d[i++]=Math.cos(a);d[i++]=Math.sin(q);d[i++]=Math.cos(q)
@@ -180,9 +180,10 @@ export function gpuRenderer(canvas,geo,memory){
   gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK)
   gl.clearColor(.53,.78,.32,1.)
   const ground=assign(Object.keys(geo).filter(x=>x.startsWith('ground')).map(name=>[name,0,0,0,0,1,1,1,0]),2)
+  ground.unshift(...assign([['valley',0,0,0,0,4,1,4,0]],2))
   ground.forEach(g=>upload(g))
   const water=drawGroup('oeffae0',185)
-  const moving=assign(['farmer','hen','cow','blades','henEat','cowEat','cornmeal','fodder','eggs','milk','gear','fire','buns'].map(s=>[s]),3)
+  const moving=assign(['duvet','supply','rope','sleepy','seated','o7f5c42','o4c5367','miso','boot','shoe','walker0','walker1','walker2','o878e81','farmer','hen','cow','blades','henEat','cowEat','cornmeal','fodder','eggs','milk','gear','fire','buns'].map(s=>[s]),3)
   function setScene(all,feet){
     staticList=assign(all,0)
     shadows=assign(all.concat(feet),1)
@@ -202,11 +203,13 @@ export function gpuRenderer(canvas,geo,memory){
     gl.viewport(0,0,canvas.width,canvas.height)
     gl.uniform4f(orbit,cam.sy,cam.cy,cam.sp,cam.cp)
     gl.uniform4f(lens,cam.x,cam.z,1/cam.hw,1/cam.hh)
-    liveList=ground.filter(g=>{
+    gl.clearColor(0,0,0,0)
+    liveList=cam.indoor?[]:ground.filter(g=>{
+      if(g.name==='valley')return true
       const k=g.items[0][0].slice(6),dx=+k[0]*14-21-cam.x,dz=+k[1]*14-21-cam.z
       return Math.abs(dx*cam.cy-dz*cam.sy)<cam.hw+10.15&&Math.abs((dx*cam.sy+dz*cam.cy)*cam.sp)<cam.hh+11.2
     })
-    for(const b of staticList)upload(b,cam)
+    for(const b of staticList)upload(b,cam.indoor?null:cam)
   }
   function render(actors,waves,t){
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
@@ -220,7 +223,7 @@ export function gpuRenderer(canvas,geo,memory){
       b.items=actors.filter(o=>o[0]===id);if(b.items.length){upload(b);draw(b)}
     }
     gl.uniform1i(pass,4)
-    water.items=waves.map(([x,z,a])=>['oeffae0',x,-.34,z+.09*Math.cos(t+a),0,.113+.066*Math.sin(t*1.9+a),.011,.021,0])
+    water.items=waves.map(([x,z,a])=>['oeffae0',x,-.124,z+.09*Math.cos(t+a),0,.113+.066*Math.sin(t*1.9+a),.011,.021,0])
     upload(water);draw(water);gl.bindVertexArray(null)
   }
   return {setScene,camera,render,quality}
