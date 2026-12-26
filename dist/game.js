@@ -3,9 +3,9 @@ import {atmosphere} from './ambience.js'
 import {camps,count,capacity,pack,release,advance} from './valley.js'
 import {syncLife,dayOf,warm,fresh,meals,rituals,can,clockText,beginActivity,stopActivity,sleeping,elapsed} from './life.js'
 import * as World from './world.js'
-import {animalState,animalDuration,machines,migrate,restoreMode,duration,station,items,crafts,villagers,requests,structures,modes,start,available,receive,deliver,grow,water,plant,harvest,produce,collect,feed,milk,build} from './farm.js'
+import {animalState,canGather,machines,migrate,restoreMode,duration,station,items,crafts,villagers,requests,structures,modes,start,available,receive,deliver,grow,water,plant,harvest,produce,collect,feed,milk,build} from './farm.js'
 const $=s=>document.getElementById(s),now=Date.now
-const pad=n=>String(n).padStart(2,'0'),seconds=t=>Math.max(0,Math.ceil((t-now())/1000))
+const pad=n=>String(n).padStart(2,'0')
 const icon=id=>typeof id==='number'?'<i aria-hidden="true" class="art i'+id+'"></i>':'<span class="emoji" aria-hidden="true">'+id+'</span>'
 const btn=(label,a,extra='',disabled=false)=>'<button class="btn '+extra+'" data-a="'+a+'" '+(disabled?'disabled':'')+'>'+label+'</button>'
 const row=(ico,name,desc,action='')=>'<div class="row">'+icon(ico)+'<div><strong>'+name+'</strong>'+(desc?'<small>'+desc+'</small>':'')+'</div>'+action+'</div>'
@@ -233,6 +233,13 @@ function travel(inside,done=()=>{}){
 function routineStatus(t){
  const a=g.life.activity
  if(!a)return
+ const gather=$('outing').querySelector('[data-a="gather"]')
+ if(gather){
+   if(World.atWork()&&a.workingAt==null){a.workingAt=t;save()}
+   gather.disabled=!canGather(g,t)
+   $('routineStats').textContent=!World.atWork()?'Đang đến chuồng':gather.disabled?'Minh đang làm việc…':'Chọn cất để mang về kho'
+   return
+ }
  const l=g.life,stats='No '+Math.round(l.hunger)+'% · Sức '+Math.round(l.rest)+'%'
  $('routineStats').textContent=elapsed(t-a.since)+' · '+stats
 }
@@ -240,10 +247,11 @@ function playRoutine(resume=false){
  const a=g.life.activity,key=a.key
  const title=a.title||(key==='eat'?'Dùng bữa · '+a.name:rituals[key][1])
  const action=sleeping(key)?'Thức dậy':key==='eat'?'Rời bàn':'Dừng'
- strip('routine',title,'<span id="routineStats"></span>',btn(action,'leave'))
+ const gather=['eggs','milk'].includes(key)?btn(key==='milk'?'Cất sữa':'Cất trứng','gather','',true):''
+ strip('routine',title,'<span id="routineStats"></span>',gather+btn(action,'leave',gather?'alt':''))
  if(['novel','radio'].includes(key))$('outing').querySelector('strong').after(Object.assign(document.createElement('small'),{textContent:a.story}))
- routineStatus(now())
  World.interact(key,resume)
+ routineStatus(now())
 }
 function routine(key,inside,options={}){
  travel(inside,()=>{
@@ -409,7 +417,7 @@ function show(name,keep=false){
     const {status,done,end,amount}=animalState(g,i,t)
     const ready=status==='ready',hungry=status==='hungry'
     const desc=hungry?'Đói · Cần 2 '+items[1-i][0].toLowerCase()+' (có '+g.inv[1-i]+')':ready?'Sẵn sàng thu '+amount+(i?' bình sữa':' trứng gà'):(status==='eating'?'Đang ăn':i?'Đang tạo sữa':'Đang đẻ trứng')+' · '+remaining(end-t)
-    return row(i?'🐮':14,i?'Bò Sữa':'Đàn gà Mơ',desc+(hungry?'<br>'+amount+(i?' bình sữa':' trứng gà')+' sau '+Math.ceil(animalDuration(g,i)/1000)+' giây':ready?'':progress(done)),btn(hungry?'Cho ăn':ready?'Thu ngay':Math.floor(done*100)+'%','animal-'+i,'',!hungry&&!ready))
+    return row(i?'🐮':14,i?'Bò Sữa':'Đàn gà Mơ',desc+(hungry?'<br>'+amount+(i?' bình sữa':' trứng gà')+' sau 24 giờ':ready?'':progress(done)),btn(hungry?'Cho ăn':ready?(i?'Vắt sữa':'Nhặt trứng'):Math.floor(done*100)+'%','animal-'+i,'',!hungry&&!ready))
    }).join('')+wide('Xem tại chuồng','loc-2')+wide('Xem kho đồ','bag',true))
  }else if(name==='fruit'){
    display('Vườn táo','🍎',note(g.fruit>t?'Táo sẽ chín sau '+remaining(g.fruit-t):'Táo đã chín đỏ!')+
@@ -500,6 +508,10 @@ function act(code,el){
  ping()
  if(outing){
    if(a==='zoomIn'||a==='zoomOut')return World.magnify(a==='zoomIn'?1.18:.847)
+   if(a==='gather'&&World.atWork()&&canGather(g,t)){
+     const id=g.life.activity.id,n=milk(g,id,t)
+     leave();ping(true);return toast('Đã cất '+n+' '+items[6+id][0].toLowerCase())
+   }
    if(a==='leave'&&outing!=='walk')return leave()
    if(a==='nextCamp'&&outing==='camp')return scout(i)
    if(a==='supply'&&['camp','follow'].includes(outing)){leave();return openArea('drop')}
@@ -576,9 +588,12 @@ function act(code,el){
     World.interact('fruit')
     let n=g.build[1]?5:3;g.inv[8]+=n;g.fruit=t+DAY;msg='Đã hái '+n+' quả táo'
  }else if(a==='animal'){
-   World.interact('animals')
-   if(!g.animals[i]){if(!feed(g,i))return toast('Chưa đủ thức ăn. Hãy thu hoạch thêm!');msg='Đã cho ăn'}
-   else{let n=milk(g,i);if(!n)return;msg='+'+n+' '+items[i+6][0].toLowerCase()}
+   if(!g.animals[i]){
+     if(!feed(g,i,t))return toast('Chưa đủ thức ăn. Hãy thu hoạch thêm!')
+     return routine(i?'feedCow':'feedHen',false,{title:i?'Cho bò ăn':'Rải thóc cho gà'})
+   }
+   if(g.animals[i]<=t)return routine(i?'milk':'eggs',false,{id:i,title:i?'Vắt sữa bò':'Nhặt trứng gà'})
+   return
  }else if(a==='make'){
     if(!produce(g,i))return
     World.walkTo(machines[station(i)][3],indoors?-2.05:-2.28);msg='Đã đưa '+items[crafts[i][0]][0].toLowerCase()+' vào '+machines[station(i)][0].toLowerCase()

@@ -126,12 +126,12 @@ export function collect(g,t=Date.now(),machine=0){
  const item=q.shift()
  g.inv[item.id]++;return true
 }
-export const animalDuration=(g,i)=>Math.round((i===1?38000:22000))
+export const animalDuration=(g,i)=>DAY
 export const animalYield=(g,i)=>(i===0?3:2)*(g.build[2]?2:1)
 export function animalState(g,i,t=Date.now()){
  const end=g.animals[i],span=animalDuration(g,i),remaining=end-t
  let done=end?Math.max(0,Math.min(1,1-remaining/span)):0
- const status=!end?'hungry':remaining<=0?'ready':done<.34?'eating':'working'
+ const status=!end?'hungry':remaining<=0?'ready':done<1/144?'eating':'working'
  return {status,done,end,amount:animalYield(g,i)}
 }
 export function feed(g,i,t=Date.now()){
@@ -143,6 +143,10 @@ export function milk(g,i,t=Date.now()){
  if(!g.animals[i]||g.animals[i]>t)return false
  const amount=animalYield(g,i)
  g.inv[6+i]+=amount;g.animals[i]=0;return amount
+}
+export function canGather(g,t){
+ const a=g.life.activity
+ return !!a&&a.key===['eggs','milk'][a.id]&&a.workingAt!=null&&t-a.workingAt>=3000&&animalState(g,a.id,t).status==='ready'
 }
 export function build(g,i){
  const wood=i===4?2:structures[i]?.[2]

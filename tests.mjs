@@ -87,7 +87,14 @@ test('animals and upgrades work across a saved game reload',()=>{
   assert.equal(f.feed(g,i,t),false);assert.equal(f.milk(g,i,t+1500),false)
  }
  g.life.wood=5;f.build(g,2);g=JSON.parse(JSON.stringify(g))
- for(let i=0;i<2;i++)assert.equal(f.milk(g,i,t+40000),(3-i)*2)
+ for(let i=0;i<2;i++){
+   assert.equal(f.milk(g,i,t+DAY-1),false)
+   assert.equal(f.animalState(g,i,t+DAY).status,'ready')
+   assert.equal(f.animalState(g,i,t+7*DAY).status,'ready')
+   assert.equal(g.inv[6+i],3-i)
+   assert.equal(f.milk(g,i,t+7*DAY),(3-i)*2)
+   assert.equal(f.milk(g,i,t+8*DAY),false)
+ }
 })
 test('all recipes consume once, block parallel jobs and produce one item',()=>{
  for(let i=0;i<f.crafts.length;i++){
@@ -492,4 +499,23 @@ test('Sa Pa uses Vietnam date boundaries and the same weather after a reload',()
  assert.equal(types.size,4)
  assert.ok(climate(midnight+11*HOUR).night<.01)
  assert.equal(climate(midnight).night,1)
+})
+
+import {stableWork} from './dist/rig.js'
+test('collect at the pen only after hand work, cancel without payout, milk once',()=>{
+ const g=f.start(0,t)
+ assert.ok(beginActivity(g,'milk',{id:1},t))
+ assert.ok(!f.canGather(g,t+50000))
+ stopActivity(g,t+50000)
+ assert.ok(!g.inv[7])
+ beginActivity(g,'milk',{id:1},t+60000)
+ g.life.activity.workingAt=t+65000
+ assert.ok(!f.canGather(g,t+67999));assert.ok(f.canGather(g,t+68000))
+ f.milk(g,1,t+68000);assert.ok(!f.canGather(g,t+68001))
+ for(const key of ['milk','eggs','feedHen','feedCow']){
+   const poses=[[],[]]
+   poses.forEach((a,i)=>stableWork(a,key,.27*i))
+   const hands=poses.map(a=>a.filter(v=>v[0]==='grip'))
+   assert.equal(hands[0].length,2);assert.notDeepEqual(...hands)
+ }
 })

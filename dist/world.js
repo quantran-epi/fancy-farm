@@ -1,6 +1,6 @@
 import {remaining} from './climate.js'
 import {floor,radius,edge,camps,campNear,winch,spawn,horde,wander,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
-import {smooth,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
+import {smooth,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
 import {warm} from './life.js'
 import {machines,animalState,items} from './farm.js'
 import {gpuRenderer} from './gpu.js'
@@ -25,7 +25,7 @@ function layout(){
  }
 }
 let trip=null,view=null,onFrame
-let indoor=false,hero,route=[],walkPhase=0,actionTime=0,lastFrame=0,activity='',appleReady=true
+let indoor=false,hero,route=[],walkPhase=0,lastFrame=0,activity='',appleReady=true
 const base=()=>indoor?{x:-.37,z:-1.245,yaw:.304,pitch:.615,zoom:1}:{x:-.25,z:1.0,yaw:.111,pitch:.643,zoom:1}
 const cam=base(),target={...cam}
 let scale=1,sy,cy,sp,cp,game,tap,drag,frameT=0,ready=false
@@ -135,7 +135,7 @@ function world(){
  fence(-4.324,.297,3,-PI/2);fence(4.951,.28,3,-PI/2)
  fence(-3.187,-.669,2);fence(2.037,-.669,2)
  fence(-7.726,.859,3,-PI/2);fence(-6.824,-.065,1);fence(-6.827,5.314,1)
- fence(-5.05,-.065,1);fence(-5.05,5.314,1)
+ fence(-5.05,5.314,1)
  fence(2.98,-2.692,2);fence(-1.294,-4.204,1)
  for(let [x,z] of [[-7.207,.511],[-7.195,1.174],[-6.346,.511]])put('hay',x,z,.82,.13)
  put('sunflower',-3.99,5.663,.791);put('sunflower',3.784,5.544,.886)
@@ -336,12 +336,12 @@ function clearPath(x,z){
  return pond(x,z)>.43&&!(z>-.982&&z<5.689&&x> -8.04&&x<5.356&&(x<-.663||x>1.141))&&!(x< -2.618&&z< -1.991)&&!(abs(x+.315)<2.238&&z< -3.671)&&!(hypot(x-4.16,z+5.291)<2.414)&&!trees.some(([a,b,s])=>hypot(x-a,z-b)<s*.627)
 }
 export function walkTo(x,z){
- activity='';actionTime=0
+ activity=''
  // Flood the reachable floor on a quarter-metre grid. Approach occupied
  // furniture from the closest free square instead of cutting corners.
  if(!hero)return
  const id=(x,z)=>x*128+z
- const exit=indoor?[]:abs(hero.x-6.91)<.82&&hero.z<3.38&&hero.z>1?
+ const exit=indoor?[]:hero.x< -4.345&&hero.z>-.96&&hero.z<5.32?[[-4.775,hero.z],[-4.775,-1.25]]:abs(hero.x-6.91)<.82&&hero.z<3.38&&hero.z>1?
    [[6.895,max(2.726,hero.z)],[6.75,3.75]]:hero.x<-1.06&&hero.x> -3.45&&hero.z>=5.8?[[-.957,6.152],[-.875,5.875]]:[]
  const [startX,startZ]=exit.at(-1)??[hero.x,hero.z]
  const nodes=[[round(startX*4),round(startZ*4),-1]],seen=new Set([id(...nodes[0])])
@@ -365,15 +365,24 @@ export function enter(value,restore=false){
  hero=indoor?{x:.25,z:.5,a:.36}:{x:.31,z:2.1,a:.42}
  if(restore&&!indoor&&game.drop?.phase==='lowering')Object.assign(hero,operator)
  Object.assign(target,base());Object.assign(cam,target)
- route=[];actionTime=0;activity=''
+ route=[];activity=''
  trip=view=null;world();shadowDirty=changed=true
  weather(lightLevel,sky,sunset)
 }
+export const atWork=()=>!!activity&&!route.length
 export function interact(key,resume=false){
+ const pen={milk:[-5.14,1.19],feedCow:[-4.74,2.49],eggs:[-4.94,3.39],feedHen:[-5,3.47]}[key]
+ if(pen){
+   walkTo(-4.75,-1.25)
+   route.unshift(pen,[-4.775,pen[1]],[-4.775,.27])
+   activity=key
+   if(resume){[hero.x,hero.z]=pen;route=[]}
+   return focus(-5.52,pen[1]+.15,2.61,-.19,.563)
+ }
+
  const places=indoor?{sleep:[-3.7,-.2],nap:[-1.437,2.1],radio:[-1.368,1.267],coffee:[3.06,-1.851],novel:[-1.1,1.823],tidy:[5,-1.6],flame:[-4.021,.063],eat:[3.06,-1.851],pet:[-.17,2.13],treat:[-.17,2.13]}:{wood:[-7,-1.6],watch:[.34,5.833],pet:[.08,3.092],treat:[.08,3.092],fish:[6.634,3.728],animals:[-5.49,-1.092],fruit:[-6.85,-1.222]}
  if(places[key])walkTo(...places[key])
  activity=key
- actionTime=Infinity
  if(resume&&route.length){[hero.x,hero.z]=route[0];route=[]}
  const place={sleep:[-3.73,-2.64,2.28],watch:[1.189,8.933,1.684],flame:[-4.23,-.65,2.24],coffee:[3.02,-.83,2.48],eat:[3.02,-.83,2.48],novel:[-2.36,2.08,2.29],radio:[-2.24,1.336,2.29],wood:[-6.287,-2.414,2.47],tidy:[4.461,-1.21,2.62],nap:[-2.57,2.16,2.13],pet:indoor?[.225,2.953,2.382]:[.338,3.96,2.382],fruit:[-7.2,-1.16,2.36]}
  go(...(place[key==='treat'?'pet':key]||[]))
@@ -413,7 +422,7 @@ export function observe(i){
  }
 }
 export function depart(){
- if(activity){activity='';actionTime=0;route=[]}
+ if(activity){activity='';route=[]}
  if(trip?.kind==='fish')route=[[6,4.25],[6.75,3.75],[6.895,2.726]]
  if(trip?.kind==='bench')route=[[-.875,5.875],[-.957,6.152]]
  trip=view=null;go()
@@ -603,8 +612,10 @@ function animate(t){
  if(!indoor)pose('frontDoor',-5.554,-2.39,.115-1.47*door,1.096)
  const dock=!indoor&&abs(hero.x-6.9)<.824&&hero.z<3&&hero.z>1?.186:0
  const steps=!indoor&&abs(hero.x+4.98)<.736?.204*smooth((-hero.z-1.56)/.812):0
- const ritual=!route.length&&t*1000<actionTime?activity:''
- if(ritual==='sleep'){
+ const ritual=atWork()?activity:''
+ if(['milk','eggs','feedCow','feedHen'].includes(ritual)){
+   stableWork(liveActors,ritual,t)
+ }else if(ritual==='sleep'){
    pose('sleepy',-4.121,-3.109,0,.872,1.302+.015*sin(t*3))
    pose('duvet',-4.121,-1.973,0,1.082,1.081+.012*sin(t*3))
  }else if(ritual==='nap'){
@@ -631,14 +642,14 @@ function animate(t){
   fishing(t,pose)
   pose('blades',4.091,-3.797,-.046,1.098,3.419,.64-t*.226)
  const peck=hens.status==='eating',chew=cows.status==='eating'
- pose(chew?'cowEat':'cow',-5.954,1.976,chew?.644+.041*sin(t*5):.735+.195*sin(t*.815),.897,0,chew?.017*sin(6*t):0)
+ pose(chew?'cowEat':'cow',-5.954,1.976,ritual==='milk'?.735:chew?.644+.041*sin(t*5):.735+.195*sin(t*.815),.897,0,chew?.017*sin(6*t):0)
  pose(peck?'henEat':'hen',-6.824,3.181,peck?.289:.22+.512*sin(t*1.35),.851,.017+.019*sin(t*7))
  pose(peck?'henEat':'hen',-5.74,4.093,peck?-1.922:.822+.578*cos(t),.83,.022+.021*sin(t*(peck?9:3.396)))
  pose(peck?'henEat':'hen',-6.196,3.259,peck?-.376:-.7+.47*sin(t),.72,.018+.018*cos(t*(peck?10:3.527)))
  if(peck)pose('cornmeal',-6.57,3.835,.91,.876,.006,0,.86*(1-1.69*hens.done))
  if(chew)pose('fodder',-5.257,2.905,.587,1.01,.01,0,1.092*(1-1.84*cows.done))
  if(hens.status==='ready')pose('eggs',-4.995,4.11,.22,.931)
- if(cows.status==='ready')pose('milk',-4.966,1.354,.29,1.157)
+
  }else{
    if(warm(game.life))pose('fire',-4.742,.02,PI/2,1.46,.472,.067*sin(6*t),1.239+.248*sin(t*12))
    for(let i=1;i<4;i++){
@@ -678,9 +689,9 @@ function updatePins(t,hens,cows){
  }
  if(!indoor)[hens,cows].forEach((s,i)=>{
     let food=i?'🥕':'🌾',prod=i?'🥛':'🥚',busy=s.status==='eating'||s.status==='working'
-    let label=busy?(s.status==='eating'?food:'⏱')+' '+Math.ceil((s.end-t)/1000)+'s':s.status==='ready'?prod+' ×'+s.amount:food
+    let label=busy?(s.status==='eating'?food:'⏱')+' '+remaining(s.end-t):s.status==='ready'?prod+' ×'+s.amount:food
     const a=i?[-6.18,1.808,1.553]:[-5.736,1.122,4.068]
-    pin(i,...a,label,s.status==='ready'?'animal-'+i:'animals',(i?'Bò Sữa':'Gà Mơ')+' · '+(s.status==='ready'?'Thu ngay':s.status==='hungry'?'Cần cho ăn':'Đang sản xuất'),busy?'progress':s.status)
+    pin(i,...a,label,s.status==='ready'?'animal-'+i:'animals',(i?'Bò Sữa':'Gà Mơ')+' · '+(s.status==='ready'?(i?'Vắt sữa':'Nhặt trứng'):s.status==='hungry'?'Cần cho ăn':'Đang sản xuất'),busy?'progress':s.status)
  })
  if(!indoor){
     pin('lift',winch[0],1.563,winch[1],game.drop?'📦 Theo dõi':'📦 Thả đồ','drop',game.drop?'Theo dõi tiếp tế':'Thả đồ tiếp tế','ready')
@@ -735,7 +746,7 @@ function effects(t){
     oval(x,y,scale*1.13,scale*1.13,g)
   }
  }
- if(actionTime>t*1000&&['pet','treat'].includes(activity)){
+ if(atWork()&&['pet','treat'].includes(activity)){
    const [x,y]=project(indoor?.442:.724,1.164,indoor?2.815:3.817)
    pen.fillStyle='#ff6380';pen.font='bold '+max(16,round(scale*.346))+'px system-ui'
    pen.fillText('♥',x,y+4*sin(t*5))
@@ -751,7 +762,7 @@ function effects(t){
      }
      pen.stroke()
    }
-   if(activity==='coffee'&&actionTime>t*1000&&game.life.cup)for(let i=0;i<4;i++){
+   if(activity==='coffee'&&atWork()&&game.life.cup)for(let i=0;i<4;i++){
      const h=(t*.742+i*.25)%1
      const [u,v]=project(2.553+sin(h*6)*.047,1.332+h*.559,.037)
      oval(u,v,scale*(.032+.042*h),scale*.061,'rgba(255,255,243,'+(.658*(1-h))+')')
@@ -890,7 +901,7 @@ function hit(u,v){
  if(y< -12)return
  const pet=indoor?near(.442,2.815,.613):near(.724,3.817,.643)
  if(pet)return tap('pet',-1,u,v)
- if(near(hero.x,hero.z,.633)&&y>.27&&actionTime<performance.now())return tap('profile',-1,u,v)
+ if(near(hero.x,hero.z,.633)&&y>.27&&!activity)return tap('profile',-1,u,v)
  if(indoor){
    const machineIndex=machines.findIndex((m,i)=>i&&abs(x-m[3])<.802&&abs(z-m[4])<.906)
    const a=machineIndex>0?'station-'+machineIndex:

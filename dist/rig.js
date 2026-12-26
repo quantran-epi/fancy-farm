@@ -66,3 +66,48 @@ export function crankArm(out,hero,y,s,handle,weight){
  const rest=[hero.x+.106*s*sin(hero.a)-.363*s*cos(hero.a),y+.44*s,hero.z+.106*s*cos(hero.a)+.363*s*sin(hero.a)]
  reach(out,hero,y,s,-1,mix(rest,handle,weight),0,0,.338)
 }
+
+// Work in local lateral, vertical and forward coordinates. Each prop shares
+// the animated hand target, so camera rotation never separates them.
+function worker(out,x,z,a,y,s,t,sit=false){
+ const hero={x,z,a},c=cos(a),d=sin(a)
+ y+=.012*sin(t*3.4)
+ const point=(u,v,w)=>[x+c*u+d*w,y+v,z-d*u+c*w]
+ const object=(name,pos,size=1,yaw=0,roll=0,h=size,depth=size)=>{
+   out.push([name,...point(...pos),a+yaw,size,h,depth,roll])
+ }
+ const hold=(side,pos)=>reach(out,hero,y,s,side,point(...pos),a,0,s*.357)
+ object(sit?'angler':'torso',[0,0,0],s)
+ if(!sit)for(const side of [-1,1])object('boot',[side*.161*s,.464*s,0],s,-PI/2)
+ return {point,object,hold}
+}
+export function stableWork(out,key,t){
+ const cow=key==='milk'||key==='feedCow'
+ const milking=key==='milk',gather=key==='eggs'
+ const [x,z,a]=milking?[-5.14,1.19,-.81]:cow?[-4.74,2.49,-.84]:gather?[-4.94,3.39,3.065]:[-5,3.47,-1.19]
+ const {object,hold}=worker(out,x,z,a,.025,.925,t,true)
+ if(milking){
+   object('o4c5367',[0,.12,.755],.207,0,0,.139)
+   object('o878e81',[0,.195,.755],.22,0,0,.059)
+   object('offffff',[0,.226,.755],.183,0,0,.036)
+   for(const side of [-1,1]){
+     const pull=(1+side*sin(t*6))*.5
+     hold(side,[side*.129,.461-.134*pull,.718-.047*pull])
+     object('offf7ca',[side*.094,.32,.754],.015+.012*pull,0,side*.18,.079+.028*pull)
+     object('offffff',[side*.093,.268,.763],.042,0,0,.03+.031*pull)
+   }
+ }else{
+   const rise=.5+.5*sin(t*3.2),u=.084+.206*rise
+   const food=gather?'offf7ca':cow?'carrot':'grain'
+   hold(1,[u,.432+.299*rise,.62-.218*rise])
+   object(food,[u-.065,.431+.321*rise,.704-.218*rise],gather?.097:.55,0,.6*rise,gather?.136:.55)
+   hold(-1,[-.302,.552+.056*cos(t*3),.465])
+   if(!gather){
+     object('cornmeal',[-.268,.535,.479],.473)
+     for(let i=0;i<6;i++){
+       const r=(t*1.45+i/6)%1
+       object(cow?'o87c935':'offd939',[u-.065+.1*sin(i*5)*r,.55-.42*r*r,.68+.392*r],.039)
+     }
+   }
+ }
+}
