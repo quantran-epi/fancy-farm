@@ -2,6 +2,17 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Đàn vật nuôi và bí ẩn dưới chân núi
+
+- [x] Dựng năm nền trại, đồng cỏ, thềm đá, đồi và thung lũng suối. Cập nhật độ cao của người, cây, tâm ngắm, đường tiếp tế và camera.
+- [x] Kiểm tra đường qua cầu, các điểm rơi dưới bẫy và việc tiếp tế trên sườn dốc. Đã qua 61 bài kiểm thử.
+- [ ] Thêm dê, cừu, trâu, vịt, ngỗng, chim cút và mô hình 3D riêng.
+- [ ] Thêm thao tác tại chuồng, thức ăn và sản phẩm riêng. Bảo toàn vườn cũ.
+- [ ] Dùng sản phẩm mới trong bếp và tiếp tế.
+- [ ] Thêm hoạt động riêng của năm nhóm và các cảnh điều tra có chuyển động.
+- [ ] Cho Minh nghe tín hiệu, quyết định qua radio, ghép manh mối và xem kết cục. Lưu tiến độ riêng từng vườn.
+- [ ] Thử trên khung điện thoại, cập nhật hướng dẫn, xác nhận bản GitHub Pages.
+
 ## Đồ đạc trong nhà
 
 - [x] Dùng một lần chạm để mở bảng. Bỏ qua thao tác kéo, hủy chạm và sự kiện bấm lặp. [7ae2520](https://github.com/quantran-epi/fancy-farm/commit/7ae25205877b30d4072ac32007cd0ca652f96559)

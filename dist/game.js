@@ -5,7 +5,7 @@ import {climate,seasons,dateText,OFFSET,remaining,DAY} from './climate.js'
 import {atmosphere} from './ambience.js'
 import {channels,contact,request} from './radio.js'
 import {raidStatus,tickGuard,shoot,campWork,sectors,perimeter,mechanisms} from './defense.js'
-import {camps,count,capacity,quote,receipt,dispatch,pack,release,syncDelivery} from './valley.js'
+import {camps,terraces,count,capacity,quote,receipt,dispatch,pack,release,syncDelivery} from './valley.js'
 import {syncLife,log,dayOf,warm,fresh,revisit,petGames,withPet,meals,isDrink,rituals,can,clockText,stopActivity,sleeping,elapsed} from './life.js'
 import {brief,planWork,advanceWork,eligiblePlot,gardenRoute,harvestRoute} from './work.js'
 import * as World from './world.js'
@@ -368,7 +368,7 @@ function broadcast(t){
  setTimeout(()=>alert.hidden=true,12500)
 }
 function campList(){
- return camps.map((c,i)=>row('⛺',c.name,campWork(g,i).label+' · Đã nhận '+(g.life.rescued?.[i]||0)+' phần',btn('Xem','camp-'+i,'alt'))).join('')
+ return camps.map((c,i)=>row(channels[i].icon,c.name,terraces[i][0]+' · +'+terraces[i][1].toFixed(1).replace('.',',')+' m<br>'+campWork(g,i).label,btn('Xem','camp-'+i,'alt'))).join('')
 }
 function packingList(){
  const n=count(cargo)
@@ -854,7 +854,9 @@ function show(name,keep=false){
  panel=name;$('veil').dataset.panel=name;$('title').textContent=title;$('headingIcon').innerHTML=icon(ico);content.innerHTML=body;$('veil').hidden=false;$('hud').inert=true;content.scrollTop=scroll
  document.querySelector('.close').hidden=false
 }
-const locations=[['Vườn rau',.31,2.14,1.64,4,'Gieo và thu hoạch'],['Nhà của Minh',0,0,1,12,'Vào trong nhà'],['Chuồng trại',-5.98,2.41,2.11,14,'Gà và bò sữa'],['Cối xay',4.16,-5.29,1.89,'🌾','Xay bột mì'],['Hồ trên núi',6.67,.87,1.98,13,'Câu cá'],['Nhà kho',-.31,-6.438,1.86,8,'Lương thực dự trữ'],['Vườn cây',-7.47,-1.52,1.874,'🍎','Hái táo và nhặt củi'],['Góc bếp',2.152,-2.433,1.653,16,'Lò, máy trộn, nồi'],['Suối giữa rừng',1,11.96,1.269,'🌊','Ba cầu gỗ'],['Vực đá',-20,5.38,1.469,'⛰️','Vách núi phía tây'],['Rừng thông',19.1,15.378,1.376,'🌲','Sườn núi phía đông']]
+const locations=[['Vườn rau',.31,2.14,1.64,4,'Gieo và thu hoạch'],['Nhà của Minh',0,0,1,12,'Vào trong nhà'],['Chuồng trại',-5.98,2.41,2.11,14,'Gà và bò sữa'],['Cối xay',4.16,-5.29,1.89,'🌾','Xay bột mì'],['Hồ trên núi',6.67,.87,1.98,13,'Câu cá'],['Nhà kho',-.31,-6.438,1.86,8,'Lương thực dự trữ'],['Vườn cây',-7.47,-1.52,1.874,'🍎','Hái táo và nhặt củi'],['Góc bếp',2.152,-2.433,1.653,16,'Lò, máy trộn, nồi'],['Suối giữa rừng',1,11.96,1.269,'🌊','Ba cầu gỗ'],['Vực đá',-20,5.38,1.469,'⛰️','Vách núi phía tây'],['Rừng thông',19.1,15.378,1.376,'🌲','Sườn núi phía đông'],
+ ['Thềm đất đỏ',-12.3,18.9,1.037,'🪨','Đường đèo phía tây'],['Đồng lau',12.5,19.3,1.067,'🌾','Ven trạm xá'],
+ ['Đồi ăng-ten',.4,22.49,1.12,'📡','Cao hơn suối 2,7 m']]
 function switchMode(m){
  save()
  if(stale)return

@@ -1219,3 +1219,39 @@ test('rice can be milled twice, baked with scallions and eaten across reloads',(
  assert.equal(g.life.hunger,25+meals[111])
  assert.ok(g.inv.every(n=>n===0))
 })
+
+import {elevation,groundY,terraces} from './dist/valley.js'
+test('five level camp yards rise above the stream and all three bridges meet level banks',()=>{
+ assert.equal(new Set(terraces.map(([,height])=>height)).size,5)
+ assert.ok(Math.max(...terraces.map(([,height])=>height))>2.5)
+ for(const [i,c] of camps.entries()){
+   for(let dx=-3.1;dx<=3.1;dx+=.1)for(let dz=-3.32;dz<2.79;dz+=.2){
+     assert.ok(Math.abs(elevation(c.x+dx,c.z+dz)-terraces[i][1])<.001,'yard '+i)
+   }
+ }
+ for(const x of bridges)for(let dz=-2;dz<=2;dz+=.1)assert.equal(groundY(x,riverZ(x)+dz),floor)
+ assert.equal(groundY(...winch),floor)
+ for(const arr of lanes)for(const {x,z,a} of arr){
+   assert.equal(groundY(x+.85*Math.sin(a),z+.85*Math.cos(a)),floor)
+ }
+})
+test('scouts follow the slope in both directions and travel distance accounts for climbing',()=>{
+ for(const [i,path] of routes.entries()){
+   const r={d:0},d={runners:{[i]:r}}
+   let rise=0
+   for(let j=1;j<path.length;j++){
+     const a=path[j-1],b=path[j]
+     const dy=groundY(b.x,b.z)-groundY(a.x,a.z)
+     assert.ok(Math.abs(dy)<.61*Math.hypot(b.x-a.x,b.z-a.z))
+     assert.ok(Math.abs(b.length-a.length-Math.hypot(b.x-a.x,b.z-a.z,dy))<1e-6)
+     rise+=Math.abs(dy)
+     r.d=(a.length+b.length)/2
+     for(d.phase of ['approach','return']){
+       const p=runnerPosition(d,i)
+       assert.equal(p.y,groundY(p.x,p.z))
+     }
+   }
+   assert.ok(rise>=terraces[i][1]-.001)
+ }
+ for(const o of horde)assert.equal(o.y,groundY(o.x,o.z))
+})

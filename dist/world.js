@@ -1,6 +1,6 @@
 import {fishIds} from './lake.js'
 import {remaining} from './climate.js'
-import {riverZ,bridges,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,spawn,horde,wander,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
+import {elevation,groundY,riverZ,bridges,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,spawn,horde,wander,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
 import {raidStatus,climber,lanes,campWork,perimeter,links,trapMeshes} from './defense.js'
 import {marksman,smooth,fieldWork,companions,petSpot,playSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
 import {warm,withPet,isDrink} from './life.js'
@@ -93,8 +93,13 @@ function terrain(){
       }
       if(stream<1.389||side<2.22)return [x,floor-.292*clamp(1-(stream-1.022)/.367,0,1),z,182+noise,154+dust,108+noise]
       const pine=grove(x,z),trail=roadNear(x,z,.54),yard=shelter(x,z,.06)>=0
-      const rgb=yard?[171,143,94]:trail?[168,147,108]:[94-12*pine,134-5*pine,78+5*pine]
-      return [x,floor*clamp((dist-.979)*28,0,1),z,rgb[0]+dust,rgb[1]+noise,rgb[2]+dust*.783]
+      const hill=elevation(x,z)
+      const meadow=z<riverZ(x)?(x<0?[128,163,76]:[67,125,97]):
+        x< -4?[170,108,73]:x>6?[173,164,90]:[104,137,106]
+      const grass=meadow.map((v,i)=>v+[-9,-6,6][i]*pine+hill*5)
+      const steep=hill>.1&&abs(hill-elevation(x+.23,z+.2))>.17
+      const rgb=yard?[177,143,92]:trail?[199,164,110]:steep?[113,98,86]:grass
+      return [x,(floor+hill)*clamp((dist-.979)*28,0,1),z,rgb[0]+dust,rgb[1]+noise,rgb[2]+dust*.783]
     }
     if(edge<.062){
       let e=clamp(1+edge*1.42,0,1)
@@ -190,7 +195,7 @@ function world(){
    for(let j=0;j<2;j++){
      const px=x+sin(a)*(1.277+j*.272),pz=z+cos(a)*(1.277+j*.315)
      if(bank(px,pz)<.42||shelter(px,pz,.32)>=0||roadNear(px,pz,1.23)||horde.some(o=>hypot(px-o.x,pz-o.z)<1.513))continue
-     peb(choice(['878e81','a5a48a']),px,floor,pz,between(.267,.691),between(.325,1.092),.52,rand()*6)
+     peb(choice(['878e81','a5a48a']),px,groundY(px,pz),pz,between(.267,.691),between(.325,1.092),.52,rand()*6)
    }
  }
  // The trail and each patrol's full sweep stay clear of tree trunks.
@@ -201,15 +206,18 @@ function world(){
    const far=abs(x)>27.99||z>27.99,margin=bank(x,z)
    if(!far&&(margin<.067||bridges.some(a=>abs(x-a)<1.288&&abs(z-riverZ(a))<2.284)))continue
    const forest=grove(x,z)>1.054
-   if(forest||far||i%11===0){
+   const east=x>7&&z>riverZ(x)&&x<19&&z<23
+   if(east&&margin>.4&&i%3){
+     put('grain',x,z,.66,i,groundY(x,z)-.037,.62,.84)
+   }else if(forest||far||i%11===0){
      if(margin<.62||horde.some(o=>hypot(x-o.x,z-o.z)<1.341))continue
-     put(choice(['fir','fir','oak','fir','cherry','tree']),x,z,between(.6,forest?1.148:.908),rand()*6,floor-.073)
+     put(x>10&&z<11?'fir':choice(['fir','fir','oak','fir','cherry','tree']),x,z,between(.6,forest?1.148:.908),rand()*6,groundY(x,z)-.099)
    }else if(margin<.66){
-     peb(choice(['4c5367','878e81','a5a48a']),x,floor,z,between(.163,.451),between(.117,.342),.353,i)
-   }else if(i%3===0)put(choice(['grass','grass','bush','daisy']),x,z,between(.377,.729),rand()*6,floor)
+     peb(choice(['4c5367','878e81','a5a48a']),x,groundY(x,z),z,between(.163,.451),between(.117,.342),.353,i)
+   }else if(i%3===0)put(choice(['grass','grass','bush','daisy']),x,z,between(.377,.729),rand()*6,groundY(x,z))
  }
  for(const [i,c] of camps.entries()){
-   const {x,z,coat}=c
+   const {x,z,coat}=c,floor=groundY(x,z)
    // A palisade on four sides, with one opening 2 m across at the trailhead.
    for(const n of [-2,0,2]){
      put('stockWall',x+n,z-3.279,1.018,0,floor)
@@ -223,7 +231,7 @@ function world(){
    }
    for(let k=0;k<4;k++){
      const x1=x-2.64+k*1.798,z1=z-4.066-.26*sin(k*3+i)
-     if(bank(x1,z1)>.338&&!roadNear(x1,z1,1.184)&&!horde.some(o=>hypot(x1-o.x,z1-o.z)<1.237))put(i%2?'fir':'oak',x1,z1,.756+.104*sin(i+k),k,floor)
+     if(bank(x1,z1)>.338&&!roadNear(x1,z1,1.184)&&!horde.some(o=>hypot(x1-o.x,z1-o.z)<1.237))put(i%2?'fir':'oak',x1,z1,.756+.104*sin(i+k),k,groundY(x1,z1)-.07)
    }
    put('tent'+coat,x,z-1.66,1,.046*(i-2),floor)
    put('waterButt',x+2.285,z-.551,.943,.322,floor)
@@ -483,7 +491,7 @@ function focus(x,z,zoom,yaw,pitch){
  changed=true
 }
 function valleyFocus(x,z){
- const lift=(.4-floor-.74)/Math.tan(target.pitch)
+ const lift=(.4-groundY(x,z)-.74)/Math.tan(target.pitch)
  target.x=x+lift*sin(target.yaw);target.z=z+lift*cos(target.yaw)
 }
 let descentView=0
@@ -827,15 +835,16 @@ function valley(t,pose,person,hoistState,now){
  }
  for(const [id,o] of horde.entries()){
    if(game.guard.down[id]>now)continue
-   const [u,v]=project(o.x,floor+.843,o.z)
+   const [u,v]=project(o.x,o.y+.843,o.z)
    if(u< -scale||u>W+scale||v< -1.6*scale||v>H+1.6*scale)continue
    const [px,pz,a,step]=wander(o,t)
+   const floor=groundY(px,pz)
    pose('o4c5367',px,pz,0,.369*o.s,floor+.014,0,.012)
    person(px,pz,floor,a,o.s,step,'walker'+o.style,'shoe')
    if(view==='zombie')mark(id,px,floor+.85*o.s,pz)
  }
  for(const [i,c] of camps.entries()){
-   const {x,z,coat}=c,f=t*(.612+i*.039)+i*3.61
+   const {x,z,coat}=c,floor=groundY(x,z),f=t*(.612+i*.039)+i*3.61
    pose('fire',x-.77,z+.39,0,.764,floor+.242,.114*cos(f*9),.806+.151*sin(f*11))
    const w=campWork(game,i,now),px=x+w.x,pz=z+w.z
    person(px,pz,floor,w.yaw,.782,w.step,'scout'+(coat+2)%4,'boot')
@@ -851,10 +860,11 @@ function valley(t,pose,person,hoistState,now){
    const lifting=d?.phase==='pickup'&&d.winner===i
    const lift=lifting?.145*sin(PI*d.age/.86):0
    const step=r&&r.d>0&&!['pickup','raising'].includes(d.phase)?.849*sin(r.step):0
-   pose('o4c5367',p.x,p.z,0,.326,floor+.012,0,.014)
-   person(p.x,p.z,floor-lift,p.yaw,.892,step,'scout'+coat,'boot')
-   if(d?.reward&&d.winner<0&&r.d>0)pose('armoryBox',p.x+.473*sin(p.yaw),p.z+.473*cos(p.yaw),p.yaw,.638,floor+.334)
-   if(['raising','return'].includes(d?.phase)&&d.winner===i)pose('supply',p.x+.473*sin(p.yaw),p.z+.473*cos(p.yaw),p.yaw,.727,floor+.312+.025*abs(step))
+   const trailY=p.y??floor
+   pose('o4c5367',p.x,p.z,0,.326,trailY+.012,0,.014)
+   person(p.x,p.z,trailY-lift,p.yaw,.892,step,'scout'+coat,'boot')
+   if(d?.reward&&d.winner<0&&r.d>0)pose('armoryBox',p.x+.473*sin(p.yaw),p.z+.473*cos(p.yaw),p.yaw,.638,trailY+.334)
+   if(['raising','return'].includes(d?.phase)&&d.winner===i)pose('supply',p.x+.473*sin(p.yaw),p.z+.473*cos(p.yaw),p.yaw,.727,trailY+.312+.025*abs(step))
  }
 }
 
@@ -1081,7 +1091,7 @@ function effects(t){
  if(view==='zombie'||view==='raider')reticles()
  if(view==='drop'&&game.drop&&['approach','pickup','return'].includes(game.drop.phase)){
    const d=game.drop,idx=d.winner<0?leading(d):d.winner,p=runnerPosition(d,idx)
-   const [x,y]=project(p.x,floor+2.211,p.z)
+   const [x,y]=project(p.x,p.y+2.211,p.z)
    const text=camps[idx].name
    pen.save()
    pen.font='900 14px Nun,system-ui';pen.textAlign='center'

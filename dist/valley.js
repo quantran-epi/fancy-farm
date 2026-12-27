@@ -13,8 +13,8 @@ export function edge(a,d=0){
 export const camps=[
  {x:-14.8,z:2.5,coat:0,likes:[0,2,4,9,13,19],thanks:'Nồi súp tối nay đủ chia cho cả đội rồi.'},
  {x:15.4,z:.1,coat:1,likes:[7,8,11,17,20],thanks:'Tụi mình nhận được rồi. Đèn xanh ngoài lều là lời cảm ơn nhé.'},
- {x:-9.8,z:16.8,coat:2,likes:[1,6,10,16,18],thanks:'Chuyến đi vừa rồi dài quá. Có bữa ăn này thì ấm bụng rồi.'},
- {x:11.9,z:17.2,coat:3,likes:[3,5,12,14,15],thanks:'Bọn mình sẽ chia phần cho cả hai bạn đang trực đêm.'},
+ {x:-9.8,z:18,coat:2,likes:[1,6,10,16,18],thanks:'Chuyến đi vừa rồi dài quá. Có bữa ăn này thì ấm bụng rồi.'},
+ {x:11.9,z:18.1,coat:3,likes:[3,5,12,14,15],thanks:'Bọn mình sẽ chia phần cho cả hai bạn đang trực đêm.'},
  {x:.4,z:22.49,coat:1,likes:[1,5,10,12,17],thanks:'Từ tận đây vẫn trông thấy mái nhà của Minh. Cảm ơn nhé!'}
 ].map((c,i)=>({...c,name:channels[i].name}))
 export const spawn=i=>[camps[i].x,camps[i].z+2.12]
@@ -29,6 +29,44 @@ export const gully=(x,z)=>abs(abs(x)-22.059-1.02*sin(z*.414+Math.sign(x)*1.93)-.
 export const bank=(x,z)=>Math.min(gully(x,z)-1.829,abs(z-riverZ(x))-.981)
 export const crossing=(x,z)=>bridges.some(b=>abs(x-b)<.42&&abs(z-riverZ(b))<2.039)
 export const grove=(x,z)=>sin(.579*x+z*.323)+cos(.524*z-.27*x)+.714*sin(.799*x-.69*z)
+// Elevation relative to the river. The yard of each camp is a level
+// terrace. The three bridge decks and the ledge under the lift stay level.
+export const terraces=[
+ ['Bãi cỏ ven khe',.42],['Đồi thông',1.04],['Thềm đất đỏ',.91],
+ ['Đồng lau',.56],['Đồi ăng-ten',2.72]
+]
+function ramp(x){
+ const t=Math.min(1,max(0,x))
+ return t*t*(3-2*t)
+}
+export function elevation(x,z){
+ const river=riverZ(x),shore=abs(z-river)
+ if(shore<1.32)return 0
+ const flank=abs(x),side=gully(x,z)
+ if(z<river&&flank<10.86)return 0
+ const foot=z<river?ramp((flank-10.86)/.69)*ramp((z+(x<0?1.81:3.77))/.41):1
+ if(!foot)return 0
+ const bankRise=ramp((shore-1.32)/2.83)
+ const wave=.12*sin(x*.9+z*.42)+.11*cos(z*.82-.56*x)
+ // Terraced scree, a high eastern spine, and an isolated hill with a mast.
+ const ridge=ramp((flank-13+wave)/6)
+ const hill=ramp((10.1-hypot(x-.4,z-22.5)+wave)/5.7)
+ const ledge=ramp((z-16+1.63*sin(x*.47))/1.12)
+ let h=bankRise*(.4+wave+ridge*(x<0?1.78:2.66)+(z>river?.3*ledge+1.28*hill:0))
+ for(let i=0;i<camps.length;i++){
+   const c=camps[i],dx=abs(x-c.x)-3.31,dz=abs(z-c.z+.28)-3.2
+   if(dx>=3.64||dz>=3.64)continue
+   const blend=ramp(1-hypot(max(0,dx),max(0,dz))/3.64)
+   h+=(terraces[i][1]-h)*blend
+ }
+ for(const b of bridges){
+   const d=hypot(max(0,abs(x-b)-.72),max(0,abs(z-riverZ(b))-2.02))
+   h=Math.min(h,d*.57)
+ }
+ return h*foot*ramp((side-1.84)/1.24)*ramp((shore-1.32)/.56)
+}
+export const groundY=(x,z)=>floor+elevation(x,z)
+
 export function shelter(x,z,pad=0){
  return camps.findIndex(c=>abs(x-c.x)<3.14+pad&&z-c.z<2.766+pad&&z-c.z> -3.33-pad)
 }
@@ -51,7 +89,7 @@ function scatter(){
    }))continue
    if(out.length<29&&j<900&&radius(x,z)>2.11)continue
    if(out.some(o=>hypot(x-o.x,z-o.z)<(j<6000?1.454:1.246)))continue
-   out.push({x,z,a:r()*PI*2,phase:r()*6,s:.731+r()*.249,style:out.length%3})
+   out.push({x,z,y:groundY(x,z),a:r()*PI*2,phase:r()*6,s:.731+r()*.249,style:out.length%3})
  }
  return out
 }
@@ -101,7 +139,7 @@ function buildRoutes(){
    path.push(winch)
    let length=0
    return path.map(([x,z],j)=>{
-     if(j)length+=hypot(x-path[j-1][0],z-path[j-1][1])
+     if(j)length+=hypot(x-path[j-1][0],z-path[j-1][1],groundY(x,z)-groundY(...path[j-1]))
      return {x,z,length}
    })
  })
@@ -153,7 +191,8 @@ export function runnerPosition(drop,i){
  const j=Math.max(1,path.findIndex(p=>p.length>=distance-.000001)),a=path[j-1],b=path[j]
  const t=(distance-a.length)/(b.length-a.length)
  const returning=drop.phase==='return'
- return {x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t,yaw:atan2(b.x-a.x,b.z-a.z)+(returning?PI:0)}
+ const x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t
+ return {x,z,y:groundY(x,z),yaw:atan2(b.x-a.x,b.z-a.z)+(returning?PI:0)}
 }
 export function leading(drop){
  if(drop.order)return drop.order.i
