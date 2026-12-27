@@ -2,6 +2,10 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Bản phát hành mới nhất · 27/12/2026
+
+- [x] Triển khai mã `98b8ced`, so khớp 35/35 tệp GitHub Pages, xác nhận bản riêng tư đã phát hành. 99/99 kiểm thử đạt.
+
 ## Kiểm tra trên màn hình dọc · 27/12/2026
 
 - [x] Thử luống khô, tưới, kho và tủ lạnh, bảng điện và hướng dẫn trên màn hình dọc. Chỉnh nhãn sát biên và rút gọn thời gian. Kiểm thử 99/99.

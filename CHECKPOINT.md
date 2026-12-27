@@ -1,5 +1,11 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Bản phát hành mới nhất · 27/12/2026
+
+- Mã game [98b8ced](https://github.com/quantran-epi/fancy-farm/commit/98b8cede0ef92ce7cb28c39abb2d70c0130d6e1f) đã lên [GitHub Pages](https://quantran-epi.github.io/fancy-farm/). Đã đối chiếu 35/35 tệp khớp từng byte. Bản riêng tư cũng đã triển khai thành công, giữ nguyên quyền truy cập.
+- Cả 99 bài kiểm thử và kiểm tra hướng dẫn đều đạt. Bản lưu theo trình duyệt và địa chỉ chơi. Vụ đã gieo giữ thời lượng cũ, lứa mới áp dụng lịch theo ngày.
+- Phiên tiếp theo đọc [AGENTS.md](AGENTS.md) và mục **Đề xuất mỹ thuật cho phiên tới**. Ưu tiên đo độ mượt và làm thử góc vườn 3D. Tham khảo độ hoàn thiện của Township, giữ mô hình và phong cách riêng của Đỉnh An Yên. Chưa có kết quả đo trên điện thoại thật.
+
 ## Kiểm tra trên màn hình dọc · 27/12/2026
 
 - Sau `eaef56a`, đã thử bảng điện ở 390 và 320 px, mở hướng dẫn W và Wh, chuyển kho khô sang tủ lạnh và thấy cá, trứng, sữa, cà rốt, táo và bánh mì đúng ngăn. Gieo xà lách ở ô 5, chạm cây khô, tưới tại chỗ rồi mở lại thấy tưới sau 24 giờ và dự kiến thu sau 3 ngày.
