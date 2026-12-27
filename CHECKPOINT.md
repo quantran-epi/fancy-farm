@@ -1,5 +1,11 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Đã kiểm tra bản chơi sau khi cập nhật · 27/12/2026
+
+- [22eece3](https://github.com/quantran-epi/fancy-farm/commit/22eece36ab501c96581e8b11bf2b87ff3ac241e3) đã [triển khai thành công](https://github.com/quantran-epi/fancy-farm/actions/runs/52126216594). Đối chiếu nội dung [GitHub Pages](https://quantran-epi.github.io/fancy-farm/) khớp 59/59 tệp, mã ngoại tuyến `6328fe2013e9ea414a7f`. Trang riêng đã triển khai cùng bộ tệp, giữ quyền truy cập riêng tư.
+- Đã mở trang công khai từ phiên cũ, dùng Cài đặt → Bản mới → Lưu và mở bản mới. Phiên thử đã tải sẵn một bản trung gian nên cần làm thêm lần nữa. Dấu hiệu nhận biết bản mới nhất là nút Nhặt trứng cạnh Gà Mơ khi có trứng, chạm tên đàn sẽ mở chi tiết ngay tại dòng. Chơi tiếp ở địa chỉ cũ vì dữ liệu lưu theo từng trang.
+- Cả 133 kiểm thử đều đạt. Đã thử thao tác dọc và ngang trong trình duyệt. Chưa đo FPS hoặc thử đa điểm trên điện thoại thật. Lần sau nên kiểm tra độ mượt trên máy thật, khoảng cách ngón tay khi chọn luống và độ dễ đọc trên nền sáng tối. Giữ ưu tiên thao tác tại chỗ, khoảng cách vừa phải và tránh thêm tầng điều hướng.
+
 ## Chăm cả bảy đàn trên một bảng · 27/12/2026
 
 - Sau `9457eba`, `dist/care.js` và `dist/game.js` đưa hành động thường dùng ra từng dòng Vật nuôi. Có sẵn thì ghi rõ món, lượng cần dùng và tồn kho. Thiếu thức ăn thì gợi ý thu hoạch, tưới, gieo hoặc thời gian chờ. Mở tên đàn để chọn khẩu phần khác, xem con non, sinh sản hoặc xác nhận làm thịt tại chỗ. Số trên nút đếm đàn đói và đàn có sản phẩm.

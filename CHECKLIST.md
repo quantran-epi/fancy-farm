@@ -2,6 +2,11 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Đã kiểm tra bản chơi sau khi cập nhật · 27/12/2026
+
+- [x] Xác nhận GitHub Pages khớp 59/59 tệp, trang riêng triển khai thành công và phiên cũ nhận được bảng Vật nuôi mới.
+- [ ] Đo độ mượt, kiểm tra xoay và thu phóng đa điểm trên điện thoại thật.
+
 ## Chăm cả bảy đàn trên một bảng · 27/12/2026
 
 - [x] Xem bảy đàn, cho ăn, lấy sản phẩm, đổi khẩu phần và quản lý đàn tại chỗ. Kiểm tra trực quan trên hai cỡ màn dọc, xác nhận 133/133 kiểm thử đạt và làm mới gói ngoại tuyến.
