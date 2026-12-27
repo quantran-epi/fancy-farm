@@ -331,15 +331,15 @@ export function marksman(out,hero,t,recoil=0){
 
 // Local +X points toward the feeding rail. Each hoof and the neck have
 // separate pivots so the animal can look around, graze or take short steps.
-export function livestock(out,h,side,z,t,feeding,ready,working){
+export function livestock(out,h,side,z,t,feeding,ready,working,adults=h.count){
  const {model,size,item}=h,bird=side>0
- const count=bird?(model==='quail'?4:2):1
+ const count=min(adults,bird?6:4)
  for(let j=0;j<count;j++){
-   const s=size*(j===0?1:.82),phase=t*(bird?1.87:.89)+item+j*2.76
+   const s=size*(bird?.89:.79)*(j===0?1:.954),phase=t*(bird?1.87:.89)+(item??h.meat)+j*2.76
    const f=working?0:sin(phase*.72),walk=working?0:cos(phase*.72)
    const a=(side>0?PI:0)+(working?0:.26*f)+side*.16
-   const x=side*((bird?2.1:2.45)+(j>1?1.11:0)+(feeding||working?-.22:.135*f))
-   const pz=z+(bird?(j%2?-.59:.59):0)+.073*walk
+   const x=side*((bird?2.08:2.37)+(j>=(bird&&count>4?3:2)?1.065:0)+(feeding||working?-.077:.094*f))
+   const pz=z+(bird&&count>4?((j%3)-1)*.743:j%2?-.545:.545)+.073*walk
    const cs=cos(a),sn=sin(a),step=sin(phase*5)*walk
    function part(name,u,v,w,roll=0,scale=s,height=scale){
      out.push([name,x+(cs*u+sn*w)*s,.047+v*s,pz+(-sn*u+cs*w)*s,a,scale,height,scale,roll])
@@ -358,10 +358,19 @@ export function livestock(out,h,side,z,t,feeding,ready,working){
  if(ready&&bird)for(let j=-1;j<=1;j++)out.push(['produce'+item,1.584+.116*j,.096,z+.918+.119*cos(4*j),0,.908,.91,.88,.13*j])
 }
 
-export function barnWork(out,h,side,z,t,feed){
- const {object,hold}=worker(out,side*.756,z,side*PI/2,.025,.936,t,true)
+export function barnWork(out,h,side,z,t,key,spot){
+ const [x,pz,yaw]=spot??[side*.756,z,side*PI/2]
+ const {object,hold}=worker(out,x,pz,yaw,.025,.936,t,true)
  const up=.5+.5*sin(t*5.2)
- if(feed){
+ if(key==='butcher'||key==='incubate'){
+   // Pack the portion or line a nest. The inventory changes after this motion.
+   object(key==='butcher'?'box':'hay',[0,.08,.636],.432)
+   hold(-1,[-.227,.46,.564])
+   const pos=[.13,.366+.216*up,.596]
+   hold(1,pos)
+   if(key==='incubate')object('offf7ca',pos,.078,0,0,.103)
+   else object('page',pos,.318,0,.31*up)
+ }else if(key==='barnFeed'){
    hold(-1,[-.276,.544,.415]);object('pail',[-.276,.219,.415],.78)
    hold(1,[.127,.414+up*.269,.473+up*.237])
    object(cropMeshes[h.feed],[.127,.438+up*.273,.516+up*.238],.42)

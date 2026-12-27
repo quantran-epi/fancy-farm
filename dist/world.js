@@ -1,4 +1,4 @@
-import {herds,barnHerds,stall} from './herds.js'
+import {herds,barnIds,stall,pondId,herdJob,atBarn,meatSource} from './herds.js'
 import {fishIds} from './lake.js'
 import {remaining} from './climate.js'
 import {elevation,groundY,riverZ,bridges,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,spawn,horde,wander,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
@@ -130,12 +130,13 @@ function world(){
  appleReady=Date.now()>=game.fruit
  if(barn){
    put('stable',0,0)
-   for(let i=2;i<herds.length;i++){
+   for(const i of barnIds){
      const {side,z}=stall(i)
      put('trough',side*1.617,z,.832,PI/2,.049)
-     put(i<5?'hay':'crate',side*3.784,z-.872,.606,.29,.044)
-     if(i<5)put('waterButt',side*3.761,z+.839,.58,0,.044)
+     put(i<4?'hay':'crate',side*3.784,z-.872,.606,.29,.044)
+     if(i<4)put('waterButt',side*3.761,z+.839,.58,0,.044)
    }
+   for(const side of [-1,1])for(let i=0;i<3;i++)put('hay',side*(2.096+.791*i),3.718,.619,i,.051)
    return
  }
  if(indoor){
@@ -174,7 +175,8 @@ function world(){
  fence(-7.726,.859,3,-PI/2);fence(-6.824,-.065,1);fence(-6.827,5.314,1)
  fence(-5.05,5.314,1)
  fence(2.98,-2.692,2);fence(-1.294,-4.204,1)
- for(let [x,z] of [[-7.207,.511],[-7.195,1.174],[-6.346,.511]])put('hay',x,z,.82,.13)
+ put('hay',-5.284,.536,.683,.13)
+ put('hay',6.083,2.705,.647,.12)
  put('sunflower',-3.99,5.663,.791);put('sunflower',3.784,5.544,.886)
  put('sunflower',4.904,-2.848,1.091)
  put('bench',-2.281,5.887,1)
@@ -462,7 +464,14 @@ export const atWork=()=>!!activity&&!route.length
 export function interact(key,resume=false,nextBed=false){
  workTarget=null
  const {field,id,machine,tour}=game.life.activity??{}
- if(key==='barnFeed'||key==='barnCollect'){
+ if(herdJob(key)&&id===pondId){
+   walkTo(6.75,3.75)
+   route.unshift([6.624,2.919],[6.75,3.75])
+   activity=key
+   if(resume){hero.x=6.624;hero.z=2.919;route=[]}
+   return focus(6.79,1.416,2.938,.118,.868)
+ }
+ if(herdJob(key)&&atBarn(id)){
    if(resume||barn)return barnScene(key,resume)
    return journey('barn',()=>barnScene(key))
  }
@@ -487,7 +496,7 @@ export function interact(key,resume=false,nextBed=false){
    if(tour)return focus(.28,2.56,W/H<.76?1.67:2.18,0,.88)
    return focus(x+(garden?.133:.253)*sin(yaw),z-.413,W<600?3.227:2.464,table?1.134:garden?Math.sign(x)*.546:.241,table?.723:garden?.728:.556)
  }
- const pen={milk:[-5.14,1.19],feedCow:[-4.74,2.49],eggs:[-4.94,3.39],feedHen:[-5,3.47]}[key]
+ const pen=herdJob(key)?(id===1?[-5.14,1.19]:[-4.94,3.39]):{milk:[-5.14,1.19],feedCow:[-4.74,2.49],eggs:[-4.94,3.39],feedHen:[-5,3.47]}[key]
  if(pen){
    if(abs(hero.x+4.955)<.38&&hero.z>=.27&&hero.z<=3.51){
      // Already beside the troughs. Follow the short aisle between them.
@@ -837,6 +846,25 @@ function direct(dt){
    })
  }
 }
+const swimming=[]
+function waterfowl(t,pose){
+ const f=game.flocks[pondId],adults=min(6,f.adults),n=adults+min(5,f.young.length)
+ swimming.length=0
+ const feeding=animalState(game,pondId).status==='eating'
+ for(let i=0;i<n;i++){
+   const baby=i>=adults,s=baby?.278:.49
+   const phase=t*.318+i*PI*2/n,r=baby?.466:.978
+   const x=6.915+r*cos(phase),z=-.252+.76*r*sin(phase)
+   const a=atan(-.76*cos(phase),-sin(phase))
+   const y=-.331+.012*sin(t*4+i)+(baby?.092:0)
+   pose('duck',x,z,a,s,y)
+   pose('duckHead',x+.178*s*cos(a),z-.178*s*sin(a),a,s,y+.456*s,feeding?-.774+.287*sin(t*4+i):-.095+.127*sin(t*2+i))
+   if(i%2===0)pose('ripple',x-.187*cos(a),z+.187*sin(a),a,.212+.075*sin(t*2+i),-.132)
+   swimming.push([x,z])
+ }
+ if(game.animals[pondId]&&game.animals[pondId]<=Date.now())pose('produce154',6.08,2.681,.31,1.13,.461)
+ if(feeding)for(let j=0;j<6;j++)pose('offd939',6.91+.43*cos(j),.33+.183*sin(t+j),0,.041,-.119)
+}
 function fishing(t,pose){
  // A fish breaks the surface at irregular intervals. The tangent of
  // the parabola rotates its nose from take-off through the splash.
@@ -847,7 +875,7 @@ function fishing(t,pose){
    const a=i===0?-.581:i===1?.764:-.19,z=[-.522,.398,-.87][i]
    const u=(p-.5)*1.769*dir
    const x=6.817+u*cos(a),w=z-u*sin(a)
-   if(phase<1.064){
+   if(phase<1.064&&!swimming.some(([a,b])=>hypot(x-a,w-b)<.49)){
      const y=-.342+4.62*p*(1-p)
      pose(model,x,w,a+(dir<0?PI:0),.782,y,atan(4.62-9.24*p,1.769))
    }else{
@@ -963,13 +991,20 @@ function animate(t){
  }
  if(barn){
    const now=Date.now(),action=game.life.activity
-   for(let i=2;i<herds.length;i++){
+   for(const i of barnIds){
      const {side,z}=stall(i),state=animalState(game,i,now)
-     livestock(liveActors,herds[i],side,z,t,state.status==='eating',state.status==='ready',atWork()&&action?.id===i)
+     livestock(liveActors,herds[i],side,z,t,state.status==='eating',state.status==='ready',atWork()&&action?.id===i,game.flocks[i].adults)
+     const young=game.flocks[i].young
+     for(let j=0;j<min(young.length,4);j++){
+       const h=herds[i],s=h.size*.489,x=side*(2.113+(j%2)*1.113),pz=2.316+Math.floor(j/2)*.82+(i===3||i===6?.319:0)
+       const a=side>0?PI:0
+       pose(h.model,x,pz,a,s,.14)
+       pose(h.model+'Head',x-side*(side>0?.178:.409)*s,pz,a,s,.14+(side>0?.456:.803)*s,-.31+.25*sin(t*4+j))
+     }
    }
    if(atWork()){
      const {side,z}=stall(action.id)
-     barnWork(liveActors,herds[action.id],side,z,t,action.key==='barnFeed')
+     barnWork(liveActors,herds[action.id],side,z,t,action.key)
    }else if(activity)person(hero.x,hero.z,.013,hero.a,.952,stride,'torso','boot')
    return drawLive(t)
  }
@@ -983,6 +1018,9 @@ function animate(t){
    marksman(liveActors,hero,t,flash?1-smooth((Date.now()-flash.time)/240):0)
  }else if(ritual&&workTarget){
    fieldWork(liveActors,game.life.activity??{key:ritual},...workTarget,t)
+ }else if(herdJob(ritual)){
+   const id=game.life.activity.id
+   barnWork(liveActors,herds[id],1,hero.z,t,ritual,[hero.x,hero.z,id===1?-.81:PI])
  }else if(['milk','eggs','feedCow','feedHen'].includes(ritual)){
    stableWork(liveActors,ritual,t)
  }else if(ritual==='sleep'){
@@ -1010,13 +1048,18 @@ function animate(t){
  const hens=animalState(game,0,now),cows=animalState(game,1,now)
  if(!indoor){
   valley(t,pose,person,lift,now)
+  waterfowl(t,pose)
   fishing(t,pose)
   pose('blades',4.091,-3.797,-.046,1.098,3.419,.64-t*.226)
  const peck=hens.status==='eating',chew=cows.status==='eating'
+ for(let j=1;j<min(3,game.flocks[1].adults);j++)pose('cow',-7.042+1.123*(j-1),.686,.86+.126*sin(t+j),.537)
+ for(let j=0;j<min(2,game.flocks[1].young.length);j++)pose('cow',-7.152,1.692+.682*j,1.65,.363)
+ for(let j=0;j<min(4,game.flocks[0].young.length);j++)pose('hen',-7.19+.384*j,4.726,.816+sin(t*1.96+j),.332,.036)
  pose(chew?'cowEat':'cow',-5.954,1.976,ritual==='milk'?.735:chew?.644+.041*sin(t*5):.735+.195*sin(t*.815),.897,0,chew?.017*sin(6*t):0)
  pose(peck?'henEat':'hen',-6.824,3.181,peck?.289:.22+.512*sin(t*1.35),.851,.017+.019*sin(t*7))
  pose(peck?'henEat':'hen',-5.74,4.093,peck?-1.922:.822+.578*cos(t),.83,.022+.021*sin(t*(peck?9:3.396)))
- pose(peck?'henEat':'hen',-6.196,3.259,peck?-.376:-.7+.47*sin(t),.72,.018+.018*cos(t*(peck?10:3.527)))
+ if(game.flocks[0].adults>2)pose(peck?'henEat':'hen',-6.196,3.259,peck?-.376:-.7+.47*sin(t),.72,.018+.018*cos(t*(peck?10:3.527)))
+ for(let j=3;j<min(6,game.flocks[0].adults);j++)pose('hen',-7.025+.516*(j-3),4.24,.262+sin(t*.94+j),.61,.015)
  // The animals approach as Minh pours. The new feed rises in the trough.
  const fill=s=>.22+.78*smooth(s.done*86400/.68)
  if(peck)pose('cornmeal',-6.57,3.835,.91,.876,.006,0,fill(hens)*.86*(1-1.69*hens.done))
@@ -1100,12 +1143,18 @@ function effects(t){
  if(barn){
    if(!activity){
      pen.save();pen.textAlign='center';pen.font='900 13px Nun,system-ui'
-     for(let i=2;i<herds.length;i++){
+     for(const i of barnIds){
        const {side,z}=stall(i),[u,v]=project(side*2.639,1.12,z-.906)
-       const state=animalState(game,i),caption=herds[i].name+(state.status==='ready'?' ✓':state.status==='hungry'?' · Đói':'')
+       const state=animalState(game,i),caption=herds[i].name+' ×'+game.flocks[i].adults+(state.status==='ready'?' ✓':state.status==='hungry'?' · Đói':'')
        const w=pen.measureText(caption).width+16
        pen.fillStyle='#40261fe8';pen.beginPath();pen.roundRect(u-w/2,v-14,w,24,11);pen.fill()
        pen.fillStyle=state.status==='ready'?'#c5ff95':'#fff4ce';pen.fillText(caption,u,v+3)
+     }
+     for(const side of [-1,1]){
+       const n=barnIds.filter(i=>stall(i).side===side).reduce((sum,i)=>sum+game.flocks[i].young.length,0)
+       const [x,y]=project(side*2.704,.321,2.86)
+       pen.fillStyle='#422416db';pen.beginPath();pen.roundRect(x-47,y-18,94,26,12);pen.fill()
+       pen.fillStyle='#fff2c3';pen.fillText((side<0?'Con non':'Chim non')+' · '+n,x,y)
      }
      pen.restore()
    }
@@ -1315,7 +1364,7 @@ function hit(u,v){
  if(barn){
    if(activity)return
    let best=-1,distance=Infinity
-   for(let i=2;i<herds.length;i++){
+   for(const i of barnIds){
      const {side,z}=stall(i)
      const [x,y]=project(side*2.639,.741,z-.16)
      const d=hypot(x-u,y-v)
@@ -1362,6 +1411,7 @@ function hit(u,v){
    if(abs(x)<5.9&&abs(z)<4.34)walkTo(x,z)
    return
  }
+ if(swimming.some(([a,b])=>near(a,b,.392)))return tap('duck',pondId,u,v)
  if(near(...winch,1)||near(hoist.x,hoist.z,.759))return tap('drop',-1,u,v)
  if(y> -1.5&&perimeter.some(p=>near(p.x,p.z,.85)))return tap('guard',-1,u,v)
  if(near(-2.281,5.887,1.18))return tap('bench',-1,u,v)
@@ -1384,14 +1434,14 @@ function portrait(){
  small.width=small.height=192
  const thumbnails=[['minh','farmer',123,-.889,.126],['kettle','kettle',91,-.52,.426],['miso','miso',192,.015,.21],['novel','novel',211,.398,.911],['supper','dish18',385,.348,.741]]
  // Use the same geometry and colours as the garden and dining table.
- for(const h of barnHerds)thumbnails.push(['item'+h.item,'produce'+h.item,355,.24,.32])
+ for(const id of [...meatSource.keys(),152,154,155,156])thumbnails.push(['item'+id,'produce'+id,355,.24,.32])
  for(const i of fishIds)thumbnails.push(['item'+i,'fish'+i,182,.39,.14])
  for(const i of seeds){
    const tall=[21,3,52,55,71].includes(i)
    thumbnails.push(['item'+i,cropMeshes[i],i===1?189:tall?242:284,i===1?-.043:tall?.06:.16,.41])
  }
  for(const [i] of crafts)if(i!==16)thumbnails.push(['item'+i,'dish'+i,isDrink(i)?285:318,.257,.62])
- for(let i=2;i<herds.length;i++)thumbnails.push(['itemPet'+i,herds[i].model,116,i<5?-.393:-.151,.258])
+ for(let i=2;i<herds.length;i++)thumbnails.push(['itemPet'+i,herds[i].model,116,i<4?-.393:-.151,.258])
  for(const [id,model,size,offset,pitch] of thumbnails){
    // A phone tray never needs full scene resolution. Keep the big profile sharp.
    const edge=id.startsWith('item')?112:192
@@ -1399,7 +1449,7 @@ function portrait(){
    let buf=eng.camera(edge,edge,size*edge/192,.27,pitch,0,0)
    eng.begin(0);eng.begin(3)
    if(id.startsWith('itemPet')){
-     const h=herds[Number(id.slice(7))],bird=h.item>=154
+     const h=herds[Number(id.slice(7))],bird=!!h.hatch
      const angle=-.82,dx=bird?.178:.409
      vector([model,0,offset,0,angle,1,1,1,0],3)
      vector([model+'Head',cos(angle)*dx,offset+(bird?.456:.803),-sin(angle)*dx,angle,1,1,1,0],3)

@@ -1,4 +1,4 @@
-import {herds,barnHerds,stall} from "./dist/herds.js"
+import {herds,barnIds,stall,syncFlocks,incubate,butcher} from "./dist/herds.js"
 import {barnWork,livestock} from "./dist/rig.js"
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -1004,7 +1004,7 @@ test('all 36 seeds use distinct meshes, mature once and fit the expanded recipe 
  const meshes=new Set(JSON.parse(fs.readFileSync('dist/models.json')).map(([name])=>name))
  assert.equal(f.seeds.length,36)
  assert.equal(new Set(Object.values(f.cropMeshes)).size,36)
- assert.equal(f.crafts.length,110)
+ assert.equal(f.crafts.length,120)
  assert.deepEqual(f.machines.flatMap(m=>m[2]).sort((a,b)=>a-b),f.crafts.map((_,i)=>i))
  for(const id of f.seeds){
    const g=f.start(0,t)
@@ -1142,8 +1142,8 @@ test('mixed common fish work for cooking, Miso and the tower without spending ra
 })
 
 test('all ingredients can be sourced, every recipe has a unique result and every species has its own dish',()=>{
- const known=new Set([...f.seeds,...fishIds,...herds.map(h=>h.item),8])
- assert.equal(f.recipeIndex.size,110)
+ const known=new Set([...f.seeds,...fishIds,...herds.flatMap(h=>[h.item,h.meat]).filter(Number.isInteger),8])
+ assert.equal(f.recipeIndex.size,120)
  assert.equal(ingredients.size,11)
  for(let pass=0;pass<10;pass++)for(const [id,req] of f.crafts){
    if(Object.keys(req).every(k=>known.has(+k)))known.add(id)
@@ -1157,13 +1157,13 @@ test('all ingredients can be sourced, every recipe has a unique result and every
    assert.equal(f.produce(g,index,t),false)
  }
 })
-test('a pending legacy recipe, mill queue and old fish survive widening a save to 167 items',()=>{
+test('a pending legacy recipe, mill queue and old fish survive widening a save to 182 items',()=>{
  const g=f.start(0,t)
  g.inv.length=41;g.inv[9]=3
  g.queues[0]=[{id:16,start:t-10,end:t+5000}]
  planWork(g,'cook',{recipe:0,machine:1,id:1},t)
  f.migrate(g,t)
- assert.equal(g.inv.length,167);assert.equal(g.inv[9],3)
+ assert.equal(g.inv.length,182);assert.equal(g.inv[9],3)
  advanceWork(g,true,t+1000);advanceWork(g,true,t+3000)
  assert.equal(g.queues[1][0].id,10)
  assert.ok(f.collect(g,t+6000,0));assert.equal(g.inv[16],1)
@@ -1173,7 +1173,7 @@ import {findRecipes,sourceFor} from './dist/cookbook.js'
 test('cookbook finds ingredient names without accents, filters dishes and explains every source',()=>{
  const g=f.start(0,t)
  const results=(query,k)=>findRecipes(g,query,k).map(i=>f.crafts[i][0])
- assert.equal(results('').length,110)
+ assert.equal(results('').length,120)
  assert.deepEqual(results('  PIZZA  Nam '),[107])
  assert.equal(results('ca tam')[0],146)
  assert.equal(results('bo dau phong')[0],85)
@@ -1260,14 +1260,16 @@ test('scouts follow the slope in both directions and travel distance accounts fo
 
 test('each barn pen waits for arrival, pays once, and starts an independent feeding cycle',()=>{
  const legacy=f.start(0,t)
+ delete legacy.flocks
  legacy.animals=[t+1500,0]
  legacy.inv.length=151
  const g=f.migrate(legacy,t)
  assert.deepEqual(g.animals.slice(0,2),[t+1500,0])
- assert.equal(g.animals.length,8)
+ assert.equal(g.animals.length,7)
  assert.deepEqual(f.migrate(structuredClone(g),t+1000).animals,g.animals)
  for(let id=2;id<herds.length;id++){
    const h=herds[id],before=g.inv[h.item]
+   if(h.item==null)continue
    assert.ok(sourceFor(h.item).includes(h.name))
    const at=t+id*80000
    planWork(g,'barnCollect',{id},at)
@@ -1303,33 +1305,104 @@ test('each barn pen waits for arrival, pays once, and starts an independent feed
 test('barn bodies, neck pivots, legs, products and hand props resolve to Blender meshes',()=>{
  const names=new Set(JSON.parse(fs.readFileSync('dist/models.json')).map(([name])=>name))
  assert.ok(names.has('stable'))
- for(const [j,h] of barnHerds.entries()){
-   const {side,z}=stall(j+2),frames=new Set()
+ for(const id of barnIds){
+   const h=herds[id],{side,z}=stall(id),frames=new Set()
    for(let n=0;n<30;n++){
      const frame=[]
      livestock(frame,h,side,z,n*.13,n>15,n<=15,n>24)
-     barnWork(frame,h,side,z,n*.13,n>15)
+     barnWork(frame,h,side,z,n*.13,n>15?'barnFeed':h.item==null?'butcher':'barnCollect')
      assert.ok(frame.every(([name,...p])=>names.has(name)&&p.every(Number.isFinite)))
      assert.equal(frame.filter(([name])=>name==='grip').length,2)
      frames.add(JSON.stringify(frame.find(([name])=>name===h.model+'Head')))
    }
    assert.ok(frames.size>15)
-   assert.ok(names.has('produce'+h.item))
+   assert.ok(names.has('produce'+(h.item??h.meat)))
  }
 })
 test('every new food from the barn can go from pen to stove and wool can reach the valley',()=>{
  const g=f.start(0,t)
- for(let i=2;i<8;i++)assert.ok(f.milk(g,i,t))
+ for(let i=2;i<herds.length;i++)if(herds[i].item!=null)assert.ok(f.milk(g,i,t))
  assert.ok(pack(g,{152:2},t))
  assert.equal(g.inv[152],1)
- for(const {item} of barnHerds.filter(h=>h.item!==152)){
+ for(const item of [154,155,156,...herds.map(h=>h.meat)]){
    const recipes=f.crafts.filter(([,req])=>req[item])
-   assert.equal(recipes.length,2)
+   assert.ok(recipes.length>=1)
    for(const [id] of recipes){
      const i=f.recipeIndex.get(id)
      g.inv.fill(10)
      assert.ok(f.produce(g,i,t));assert.ok(f.collect(g,t+DAY,f.station(i)))
      assert.ok(meals[id]>0)
    }
+ }
+})
+
+test('first barn saves keep compatible timers, milk, eggs and pending work exactly once',()=>{
+ const old=f.start(0,t)
+ delete old.flocks
+ old.animals=[0,0,t+11,t+12,t+13,t+14,t+15,t+16]
+ old.inv.length=167
+ Object.assign(old.inv,{7:1,151:4,152:2,153:2,154:2})
+ planWork(old,'barnCollect',{id:5},t)
+ const g=f.migrate(old,t)
+ assert.equal(g.inv[7],7)
+ assert.deepEqual(g.inv.slice(151,155),[0,2,0,2])
+ assert.equal(g.life.activity.id,4)
+ assert.deepEqual(g.animals,[0,0,0,t+12,t+14,t+15,t+16])
+ g.inv[151]=9
+ f.migrate(g,t+1500)
+ assert.equal(g.inv[7],7);assert.equal(g.inv[151],9)
+ assert.deepEqual(herds.map(h=>h.kind),['gà','bò','heo','cừu','vịt','ngỗng','chim cút'])
+ assert.ok(!barnIds.includes(4))
+})
+test('eggs are consumed only at the nest, hatch once and mature offline for every bird',()=>{
+ for(const [id,h] of herds.entries()){
+   if(!h.hatch)continue
+   const g=f.start(0,t)
+   assert.equal(incubate(g,id,t),false)
+   assert.ok(f.milk(g,id,t))
+   const n=g.inv[h.item]
+   planWork(g,'incubate',{id},t)
+   advanceWork(g,false,t+8000)
+   assert.equal(g.inv[h.item],n)
+   advanceWork(g,true,t+8000)
+   assert.ok(advanceWork(g,true,t+9750).message)
+   assert.equal(g.inv[h.item],n-1)
+   assert.equal(incubate(g,id,t+10000),false)
+   const due=t+9750+h.hatch*60000
+   const loaded=f.migrate(structuredClone(g),due-1)
+   assert.equal(loaded.flocks[id].young.length,0)
+   syncFlocks(loaded,due)
+   syncFlocks(loaded,due)
+   assert.equal(loaded.flocks[id].young.length,1)
+   const end=due+h.grow*60000
+   f.migrate(loaded,end);f.migrate(loaded,end+DAY)
+   assert.deepEqual(loaded.flocks[id],{adults:h.count+1,young:[],due:0})
+   assert.deepEqual(f.migrate(g,end).flocks,loaded.flocks)
+ }
+})
+test('feeding starts one litter per pair, never supplies free pork and protects breeding adults',()=>{
+ for(const [id,h] of herds.entries()){
+   const g=f.start(0,t)
+   if(h.birth){
+     if(h.item!=null)f.milk(g,id,t)
+     g.inv[h.feed]=h.qty
+     assert.ok(f.feed(g,id,t))
+     const due=t+h.birth*60000
+     assert.equal(g.flocks[id].due,due)
+     syncFlocks(g,due);syncFlocks(g,due)
+     assert.equal(g.flocks[id].young.length,h.litter??1)
+     if(id===2)assert.equal(f.milk(g,id,t+DAY),false)
+   }
+   assert.equal(g.inv[h.meat],0)
+   planWork(g,'butcher',{id},t+HOUR)
+   advanceWork(g,false,t+HOUR+12000)
+   assert.equal(g.flocks[id].adults,h.count)
+   advanceWork(g,true,t+HOUR+12000)
+   assert.ok(advanceWork(g,true,t+HOUR+14280).message)
+   assert.equal(g.inv[h.meat],h.portions)
+   assert.equal(g.flocks[id].adults,h.count-1)
+   while(g.flocks[id].adults>2)assert.ok(butcher(g,id))
+   assert.equal(butcher(g,id),false)
+   assert.equal(g.inv[h.meat],h.portions*(h.count-2))
  }
 })

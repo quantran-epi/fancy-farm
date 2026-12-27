@@ -11,9 +11,9 @@ export function edge(a,d=0){
  return [x*r-.192,z*r-1.835]
 }
 export const camps=[
- {x:-14.8,z:2.5,coat:0,likes:[0,2,4,9,13,19,153,155,156],thanks:'Nồi súp tối nay đủ chia cho cả đội rồi.'},
+ {x:-14.8,z:2.5,coat:0,likes:[0,2,4,9,13,19,153,155,156,167],thanks:'Nồi súp tối nay đủ chia cho cả đội rồi.'},
  {x:15.4,z:.1,coat:1,likes:[7,8,11,17,20,151,154],thanks:'Tụi mình nhận được rồi. Đèn xanh ngoài lều là lời cảm ơn nhé.'},
- {x:-9.8,z:18,coat:2,likes:[1,6,10,16,18],thanks:'Chuyến đi vừa rồi dài quá. Có bữa ăn này thì ấm bụng rồi.'},
+ {x:-9.8,z:18,coat:2,likes:[1,6,10,16,18,168,169,170,171],thanks:'Chuyến đi vừa rồi dài quá. Có bữa ăn này thì ấm bụng rồi.'},
  {x:11.9,z:18.1,coat:3,likes:[3,5,12,14,15,152],thanks:'Bọn mình sẽ chia phần cho cả hai bạn đang trực đêm.'},
  {x:.4,z:22.49,coat:1,likes:[1,5,10,12,17],thanks:'Từ tận đây vẫn trông thấy mái nhà của Minh. Cảm ơn nhé!'}
 ].map((c,i)=>({...c,name:channels[i].name}))

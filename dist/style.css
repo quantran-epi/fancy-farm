@@ -392,3 +392,8 @@ body:has(.tourBar) .camctrl{display:none}
 }
 
 body.barnview #hud .camctrl{display:none}
+.flock{margin:9px 0;border:1px solid #dda86c;border-radius:18px;background:#fff9e9;box-shadow:0 2px #e4b875}
+.flock .row{background:none;box-shadow:none;border:0;margin:0}
+.flock>div:last-child{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 9px;padding:5px 0 8px;border-top:1px dashed #e8c897}
+.flock>div:last-child small{font-size:13px;text-align:left}
+#veil[data-panel=herd] .wide{margin-top:8px}

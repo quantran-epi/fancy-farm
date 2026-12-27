@@ -6,10 +6,14 @@
 
 - [x] Dựng năm nền trại, đồng cỏ, thềm đá, đồi và thung lũng suối. Cập nhật độ cao của người, cây, tâm ngắm, đường tiếp tế và camera.
 - [x] Kiểm tra đường qua cầu, các điểm rơi dưới bẫy và việc tiếp tế trên sườn dốc. Đã qua 61 bài kiểm thử. [397d751](https://github.com/quantran-epi/fancy-farm/commit/397d751616d2b5a3fb89ed0391d57dcbbe580434)
-- [x] Thêm dê, cừu, trâu, vịt, ngỗng, chim cút và mô hình 3D riêng.
+- [x] Dựng chuồng mái đỏ và mô hình 3D. [cbe5d23](https://github.com/quantran-epi/fancy-farm/commit/cbe5d23dc63f44253ba09e86454dd3c48c8b14c9)
 - [x] Thêm thao tác tại chuồng, thức ăn và sản phẩm riêng. Bảo toàn vườn cũ.
-- [x] Dùng sản phẩm mới trong bếp và tiếp tế. Sổ công thức có 110 mục.
+- [x] Dùng sản phẩm mới trong bếp và tiếp tế. Sổ công thức tăng từ 100 lên 110 mục.
 - [x] Thử chạm đủ sáu ô chuồng trên màn hình mô phỏng 390 × 816, thu sản phẩm và cho cút ăn. Đã qua 64 bài kiểm thử.
+- [x] Bỏ trâu và dê theo yêu cầu mới. Giữ bò, heo, cừu, gà, vịt, ngỗng và chim cút. Vịt bơi ở hồ và không ở chuồng.
+- [x] Thêm số lượng, sinh con, ấp trứng và trưởng thành khi ngoại tuyến. Giữ một cặp bố mẹ mỗi đàn.
+- [x] Thêm bước xác nhận làm thịt, 7 loại thịt và các món ăn mới. Sổ công thức có 120 mục.
+- [x] Thử ấp một trứng vịt, sau đó làm thịt một con. Còn 3 con trưởng thành, một trứng trong ổ ấp, 2 trứng trong kho và 2 phần thịt. Sữa cũ được giữ đủ 4 bình. 67 bài kiểm thử đạt.
 - [ ] Thêm hoạt động riêng của năm nhóm và các cảnh điều tra có chuyển động.
 - [ ] Cho Minh nghe tín hiệu, quyết định qua radio, ghép manh mối và xem kết cục. Lưu tiến độ riêng từng vườn.
 - [ ] Thử trên khung điện thoại, cập nhật hướng dẫn, xác nhận bản GitHub Pages.

@@ -1,4 +1,4 @@
-import {productSource} from './herds.js'
+import {productSource,meatSource} from './herds.js'
 import {crafts,recipeNeeds,available,items,seeds,recipeIndex,machines,station} from './farm.js'
 import {flexibleFish,ingredients} from './catalog.js'
 import {species} from './lake.js'
@@ -35,6 +35,7 @@ export function findRecipes(g,query='',category=0){
 export function sourceFor(id){
  if(seeds.includes(id))return 'Gieo hạt · '+remaining(items[id][2]*DAY)+' đủ ẩm'
  if(species[id])return 'Câu ở hồ · '+species[id][2]
+ if(meatSource.has(id))return 'Vật nuôi → Quản lý · '+meatSource.get(id).name
  const h=productSource.get(id)
  if(h)return h.verb+' · '+h.name
  if(id===8)return 'Hái ở vườn táo'

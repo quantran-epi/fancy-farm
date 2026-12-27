@@ -1584,8 +1584,8 @@ for key,(_,_,_,_,_,shape,req,c) in catalog['additions'].items():
 
 # Barn animals face local +X. Heads and feet pivot separately, allowing
 # the neck to lower towards the feed without tipping the whole body.
-for name,coat,mask in [('goat','dfac6b','f8e6ba'),('sheep',milk,'674746'),('buffalo','47516a','30394f')]:
-    wool=name=='sheep';ox=name=='buffalo'
+for name,coat,mask in [('pig','ffacaa','ffb9ae'),('sheep',milk,'674746')]:
+    wool=name=='sheep'
     S(0,.715,0,.665,.398,.383,coat,11)
     if wool:
         for n in range(16):
@@ -1593,14 +1593,14 @@ for name,coat,mask in [('goat','dfac6b','f8e6ba'),('sheep',milk,'674746'),('buff
     else:
         S(-.602,.828,0,.088,.19,.071,mask,7,(0,0,-.418))
         S(.328,.775,0,.319,.387,.37,coat,9)
-        if not ox:S(-.201,.719,0,.162,.406,.372,cream,9)
+        for j in range(6):S(-.673-.05*cos(j),.875+.067*sin(j),.025*j,.041,.041,.041,'ee837e',5)
     finish(name,.13)
     C(0,-.15,0,.092,.392,mask if wool else coat,.87,0,8)
     B(.026,-.343,0,.224,.147,.198,dark,.032)
     finish(name+'Leg',.04)
     S(.109,.134,0,.203,.284,.218,coat,9,(0,0,-.48))
     S(.251,.291,0,.321,.317,.3,mask,10)
-    S(.492,.193,0,.177,.153,.212,'a99ba3' if ox else 'd69487' if wool else cream,8)
+    S(.492,.193,0,.177,.153,.212,'d69487' if wool else 'f17786',8)
     C(.069,.119,0,.23,.078,teal if wool else red,1,0,11)
     S(.283,.079,0,.076,.092,.073,gold,6)
     for side in (-1,1):
@@ -1608,14 +1608,10 @@ for name,coat,mask in [('goat','dfac6b','f8e6ba'),('sheep',milk,'674746'),('buff
         S(.396,.351,side*.244,.063,.063,.044,dark,7)
         S(.426,.378,side*.273,.018,.021,.016,milk,5)
         S(.641,.199,side*.078,.024,.023,.029,dark,6)
-        if ox:
-            line((.17,.49,.168*side),(.099,.501,.585*side),.129,'c5ad93',b=0)
-            line((.099,.501,.585*side),(-.016,.715,.764*side),.086,cream,b=0)
-        elif not wool:
-            C(.08,.661,.14*side,.074,.352,'8e6549',.145,0,7,(.16*side,0,.4))
+        if not wool:
+            C(.104,.602,.154*side,.128,.256,'ec8285',.091,0,6,(.367*side,0,.254))
     if wool:
         for n in (-1,0,1):S(.254,.544,n*.15,.161,.116,.124,milk,7)
-    if name=='goat':C(.427,-.001,0,.022,.248,cream,4,0,7)
     finish(name+'Head',.084)
 for name,body,wing,cap in [('duck','bf7442','846048','17645e'),('goose',milk,'ebdbc4',milk),('quail','a66642','744133','9c5b39')]:
     goose=name=='goose';quail=name=='quail'
@@ -1637,13 +1633,12 @@ for name,body,wing,cap in [('duck','bf7442','846048','17645e'),('goose',milk,'eb
         S(.187,a+.035,side*.183,.043,.046,.031,dark,7)
         S(.205,a+.046,side*.205,.013,.014,.011,milk,5)
     finish(name+'Head',.065)
-for i,c in enumerate(['ffeed3',milk,'e6ece7','a3dcca','fff9ea','d4b582'],151):
+for i,c in enumerate(['f6aa8c',milk,'e28278','a3dcca','fff9ea','d4b582'],151):
     if i in (151,153):
-        C(0,.163,0,.129,.279,c,1,0,10)
-        C(0,.317,0,.129,.073,c,.58,0,10)
-        C(0,.375,0,.087,.062,teal if i==151 else blue,1,0,10)
-        C(0,.179,0,.133,.124,teal if i==151 else blue,1,0,10)
-        S(0,.176,.139,.044,.042,.018,cream,6)
+        C(0,.037,0,.221,.065,teal,1.14,0,10)
+        for j in (-1,1):
+            S(.073*j,.115,.039*j,.089,.104,.162,c,8,(0,.312,0))
+            S(.075*j,.178,.071*j,.086,.061,.086,'ffdfbd',7)
     elif i==152:
         for n in range(6):S(.062*cos(n),.162,.062*sin(n),.118,.173,.121,milk,7)
         C(0,.151,0,.192,.084,red,1,0,10)
@@ -1653,6 +1648,12 @@ for i,c in enumerate(['ffeed3',milk,'e6ece7','a3dcca','fff9ea','d4b582'],151):
             if i==156:
                 for k in range(6):S(.084*cos(k)+n*.093,.168+.041*sin(k*3),.084*sin(k)+n*.042,.026,.03,.025,timber,5)
     finish('produce'+str(i),.045)
+for i,c in enumerate(['e7a389','bf5653','c0716a','e7997c','ffb78b'],167):
+    C(0,.037,0,.221,.065,cream,1.14,0,10)
+    for j in (-1,1):
+        S(.064*j,.093,.069*j,.141,.076,.084,c,8,(0,.29,0))
+        B(.059*j,.158,.074*j,.129,.014,.018,wheat,0,(0,.49,0))
+    finish('produce'+str(i),.05)
 for side in (-1,1):
     line((-.084,.071,0),(.182,.074*side+.071,0),.035,'a5bbc9',b=0)
     S(-.088,.071+side*.049,0,.065,.047,.037,red,6)
