@@ -1,40 +1,55 @@
 // The shelf follows a curved southern edge, two straight flanks and the
-// rock wall behind the house. List mounts clockwise, including both rear
+// rock wall behind the house. List vertices clockwise, including both rear
 // corners once. Combat, picking and the overview share these coordinates.
+import {initWatch,duty,posts} from './watch.js'
+import {securityLoad} from './power.js'
 import {issueStock} from './armory.js'
 import {log} from './life.js'
 import {edge,floor,horde,winch,leading} from './valley.js'
 const {sin,cos,min,max,PI,atan2,hypot,floor:integer}=Math
 const clamp=k=>max(0,min(1,k))
-export const mechanisms=['Lưới thả','Tấm đẩy','Thanh chắn']
-export const trapMeshes=['net','ram','stopBar']
 function buildRim(){
  const points=[]
  const add=(x,z,y=0)=>points.push({x,z,y})
  for(let i=0;i<=23;i++){
    const [x,z]=edge(PI*(i/23-.5),1.61)
-   // Bracket the moving crate. The connecting cables are behind its path.
-   if(i===12||i===13)add(winch[0]+(i===12?-.856:.856),z-.41)
+   // Keep the winch's cable clear above the path.
+   if(i===12||i===13)add(winch[0]+(i===12?-.856:.856),7.99)
    else add(x,z)
  }
- const west=points[0].x,east=points.at(-1).x,rear=-8.58
- const flank=[-3.78,-5.38,-6.98]
+ const west=points[0].x,east=points.at(-1).x,rear=-11.2
+ const flank=[-4.04,-6.32,-8.73]
  for(const z of flank)add(east,z)
- for(let i=0;i<=14;i++)add(east+(west-east)*i/14,rear,.99)
+ for(let i=0;i<=14;i++)add(east+(west-east)*i/14-(i>0&&i<14?.761*(7-i)/6:0),rear)
  for(const z of flank.reverse())add(west,z)
  return points.map((p,index)=>{
    const prev=points.at(index-1),next=points[(index+1)%points.length]
    const a=atan2(prev.z-next.z,next.x-prev.x)
-   return {...p,index,a,id:index%3}
+   return {...p,index,a}
  })
 }
 export const perimeter=buildRim()
-export const links=perimeter.map((p,i)=>{
- const q=perimeter[(i+1)%perimeter.length]
- const dx=q.x-p.x,dz=q.z-p.z,dy=q.y-p.y
- return {x:(p.x+q.x)/2,z:(p.z+q.z)/2,y:(p.y+q.y)/2,
-   a:atan2(-dz,dx),length:hypot(dx,dz,dy),roll:atan2(dy,hypot(dx,dz)),base:p.y>0&&q.y>0}
-})
+// Intersect adjacent parallel offsets. Corners stay joined even at 90 degrees.
+export function inward(depth){
+ return perimeter.map((p,i)=>{
+   const prev=perimeter.at(i-1),next=perimeter[(i+1)%perimeter.length]
+   const turn=atan2(p.z-next.z,next.x-p.x),last=atan2(prev.z-p.z,p.x-prev.x)
+   const k=depth/(1+cos(last-turn))
+   return {...p,x:p.x-k*(sin(last)+sin(turn)),z:p.z-k*(cos(last)+cos(turn))}
+ })
+}
+export function segments(points){
+ let start=0
+ return points.map((p,i)=>{
+   const q=points[(i+1)%points.length],dx=q.x-p.x,dz=q.z-p.z,length=hypot(dx,dz)
+   const l={x:(q.x+p.x)/2,z:(q.z+p.z)/2,a:atan2(-dz,dx),length,start}
+   start+=length
+   return l
+ })
+}
+export const links=segments(perimeter),track=inward(.824),wire=inward(1.678)
+export const towers=[43,21,7].map(i=>track[i])
+export const postFor=sector=>[0,2,1,0,1,1,2][sector]
 // Retain the first three saved sector IDs. Attackers can climb on open
 // faces only, away from tents, the occupied lift and the solid north wall.
 export const sectors=[
@@ -48,30 +63,29 @@ export const sectors=[
 ]
 export const lanes=sectors.map(({first})=>[0,1,2].map(i=>perimeter[(first+i)%perimeter.length]))
 export function newGuard(t){
- return {armory:issueStock({}),guns:1,ammo:12,ready:0,down:{},trapped:0,repelled:0,zombies:0,
-   next:t+18000,raid:null,seed:Math.floor(Math.random()*4294967296)}
+ return initWatch({armory:issueStock({}),guns:1,ammo:12,ready:0,down:{},repelled:0,zombies:0,
+   next:t+18000,raid:null,seed:Math.floor(Math.random()*4294967296)},t)
 }
 export const fallTime=1350,feastTime=7300
-const limit=-2.08
-export const raidEnd=r=>(r.hit??r.stop)+fallTime+(r.hit==null?feastTime:0)
+const endAt=r=>r.hit??r.stop
+export const raidEnd=r=>endAt(r)+fallTime+(r.hit==null?feastTime:0)
 export function raidStatus(raid,t=Date.now()){
  if(!raid)return 'clear'
  if(raid.raiders.some(r=>r.hit==null&&t<r.stop))return 'climbing'
  return raid.raiders.some(r=>r.hit==null&&t>=r.stop+fallTime&&t<raidEnd(r))?'feeding':'falling'
 }
 export function climber(raid,r,t){
- if(t<r.start)return null
+ if(t<r.start||t>=raidEnd(r))return null
  const lane=lanes[raid.sector][r.lane],{x,z,a}=lane
- // The climb itself ends below the lip. Even a suspended tab, missed
- // animation or a very large time step cannot put a runner on the farm.
- const end=min(r.hit??Infinity,r.stop)
- const up=clamp((min(t,end)-r.start)/(r.stop-r.start))
- const fall=clamp((t-end)/fallTime)
- if(t>=raidEnd(r))return null
- const step=sin(up*66)
- const y=max(floor,min(limit,floor+(limit-floor)*up+.044*step))*(1-fall*fall)+floor*fall*fall
- const out=fall*.85
- return {x:x+sin(a)*out,z:z+cos(a)*out,a,y,step,fall,ground:(t-end-fallTime)/1000,active:t<end,trap:r.hit==null&&t>=r.stop}
+ const end=endAt(r),up=clamp((min(t,end)-r.start)/(r.stop-r.start))
+ const fall=clamp((t-end)/fallTime),step=sin(up*66)
+ const y=max(floor,floor+(-1.48-floor)*up+.044*step)*(1-fall*fall)+floor*fall*fall
+ return {x:x+sin(a)*fall*.85,z:z+cos(a)*fall*.85,a,y,step,fall,ground:(t-end-fallTime)/1000,active:t<end}
+}
+export const stopLabel={tower:'Chòi gác',stakes:'Chông nhọn',dogs:'Đội tuần chó',wire:'Rào điện',breach:'Lọt vào sân',legacy:'Vách núi'}
+export function threat(b,i,t){
+ if(!b.raid||postFor(b.raid.sector)!==i)return
+ return b.raid.raiders.find(r=>r.hit==null&&!r.result&&t>=r.start&&t<r.stop)
 }
 export function tickGuard(g,t=Date.now(),random=Math.random){
  const b=g.guard
@@ -87,20 +101,28 @@ export function tickGuard(g,t=Date.now(),random=Math.random){
    b.raid={sector,raiders}
    return 'incoming'
  }
- const {raiders,sector}=b.raid
+ const {raiders,sector}=b.raid,post=postFor(sector)
  let event
  for(const r of raiders){
-   if(r.hit==null&&!r.trapped&&t>=r.stop){
-     r.trapped=true;b.trapped++;event=mechanisms[lanes[sector][r.lane].id]
+   if(r.hit!=null||r.result||t<r.start)continue
+   const light=securityLoad(g.power,t)
+   const detect=r.start+(light.spots?5400:8900)
+   const onDuty=duty(b,post,t).active
+   if(t>=detect&&onDuty&&r.seen==null){r.seen=detect;event=posts[post]+' phát hiện kẻ leo vách'}
+   if(onDuty&&b.armory.watch&&r.seen!=null&&t>=r.seen+1600&&r.seen+1600<r.stop){
+     r.hit=r.seen+1600;r.result='tower';b.stops.tower++;b.armory.watch--
+     event=posts[post]+' đã bắn hạ một tên'
+   }else if(t>=r.stop){
+     r.result=r.lane===0?'stakes':duty(b,3,t).active?'dogs':light.fence?'wire':'breach'
+     b.stops[r.result]++
+     event=r.result==='breach'?'Có kẻ lọt vào sân rồi bỏ chạy':stopLabel[r.result]+' đã chặn một tên'
    }
  }
  if(raiders.every(r=>t>=raidEnd(r))){
-   const n=raiders.filter(r=>r.trapped).length
-   const summary=[]
-   if(n)summary.push('Bẫy chặn '+n+' tên. Zombie đã ăn thịt '+(n===1?'hắn':'chúng')+' dưới chân vách.')
-   if(raiders.length>n)summary.push('Minh đã đẩy lui '+(raiders.length-n)+' tên.')
-   log(g.life,sectors[sector].name+' an toàn. '+summary.join(' ')+' Không ai lên được đỉnh.')
-   b.raid=null;b.next=t+90000+integer(random()*90001)
+   const reason=raiders.map(r=>r.result?stopLabel[r.result]:'Minh')
+   const summary=[...new Set(reason)].map(s=>s+' ×'+reason.filter(k=>k===s).length).join(' · ')
+   log(g.life,sectors[sector].name+' · '+summary+'.')
+   b.raid=null;b.next=t+3600000+integer(random()*3600001)
    return 'clear'
  }
  return event
@@ -110,7 +132,7 @@ export function shoot(g,kind,id,t=Date.now()){
  if(!Number.isInteger(id)||id<0||!b.guns||b.ammo<1||t<b.ready)return false
  if(kind==='raider'){
    const r=b.raid?.raiders[id]
-   if(!r||r.hit!=null||r.trapped||t<r.start||t>=r.stop)return false
+   if(!r||r.hit!=null||r.result||t<r.start||t>=r.stop)return false
    r.hit=t;b.repelled++
  }else if(kind==='zombie'){
    if(!horde[id]||b.down[id]>t)return false

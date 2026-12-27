@@ -8,7 +8,7 @@ export const lighting=[
 ]
 const full=capacityWh*HOUR,reserve=restartWh*HOUR
 export function newPower(t){
- return {last:t,charge:full*3/4,cut:false,lights:lighting.map(()=>0),radioUntil:0,
+ return {last:t,defense:true,search:true,charge:full*3/4,cut:false,lights:lighting.map(()=>0),radioUntil:0,
    generated:0,used:0,spilled:0,today:0,interruptions:0}
 }
 
@@ -18,8 +18,8 @@ let calendar
 function daylight(t){
  const day=localDay(t)
  if(calendar?.day!==day){
-   const midnight=day*DAY-OFFSET,{rise}=sunTimes(t)
-   calendar={day,rise:midnight+rise*60000,midnight:midnight+DAY}
+   const midnight=day*DAY-OFFSET,{rise,set}=sunTimes(t)
+   calendar={day,rise:midnight+rise*60000,set:midnight+set*60000,midnight:midnight+DAY}
  }
  return calendar
 }
@@ -33,13 +33,18 @@ export function nextLightsOff(t){
 export function machineRunning(g,i,t){
  return !g.power.cut&&g.queues[i].some(job=>job.start<=t&&t<job.end)
 }
+export function securityLoad(p,t=p.last){
+ const {rise,set}=daylight(t)
+ return {fence:!p.cut&&p.defense?16:0,spots:!p.cut&&p.search&&(t<rise||t>=set)?18:0}
+}
 export function meter(g){
  const p=g.power,t=p.last
  const lights=lighting.map(([,w],i)=>lightOn(g,i)?w:0)
  const appliances=machineWatts.map((w,i)=>machineRunning(g,i,t)?w:0)
  const fridge=p.cut?0:30,radio=p.cut?0:t<p.radioUntil?16:4
- const draw=fridge+radio+[...lights,...appliances].reduce((a,b)=>a+b,0)
- return {lights,appliances,fridge,radio,draw,net:hydroWatts-draw,
+ const {fence,spots}=securityLoad(p)
+ const draw=fence+spots+fridge+radio+[...lights,...appliances].reduce((a,b)=>a+b,0)
+ return {fence,spots,lights,appliances,fridge,radio,draw,net:hydroWatts-draw,
    wh:p.charge/HOUR,today:p.today/HOUR,used:p.used/HOUR,generated:p.generated/HOUR,
    wait:p.cut?Math.ceil((reserve-p.charge)/hydroWatts):0}
 }
@@ -69,9 +74,9 @@ export function syncPower(g,t=Date.now()){
  if(t<p.last)return p
  if(!p.cut&&p.charge<=0)trip(p)
  while(p.last<t){
-   const at=p.last,{rise,midnight}=daylight(at)
+   const at=p.last,{rise,set,midnight}=daylight(at)
    const {draw,net,wait}=meter(g)
-   let until=Math.min(t,midnight,at<rise?rise:Infinity)
+   let until=Math.min(t,midnight,at<rise?rise:at<set?set:Infinity)
    if(p.cut){
      until=Math.min(until,at+wait)
      // Shift unfinished jobs together, preserving both progress and FIFO.
@@ -97,6 +102,8 @@ export function syncPower(g,t=Date.now()){
    if(until===midnight)p.today=0
    p.last=until
  }
+ // Enable new circuits only after accounting for a pre-upgrade save.
+ p.defense??=true;p.search??=true
  return p
 }
 

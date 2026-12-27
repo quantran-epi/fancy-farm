@@ -149,7 +149,7 @@ test('existing saves retain pending produce and inventory',()=>{
  f.migrate(g);assert.equal(g.inv.length,f.items.length);assert.equal(g.queues[1].length,1);assert.ok(f.collect(g,t+2100,1))
 })
 test('WebGL camera keeps pixel density while moving, resolves crops and updates visible models',async()=>{
- const previous=new Map(),noop=()=>{},commands=[],halos=[],ctx=new Proxy({},{get:(_,key)=>key==='measureText'?s=>({width:s.length*7}):key==='createRadialGradient'?(x,y,inner)=>{
+ const previous=new Map(),noop=()=>{},commands=[],halos=[],ctx=new Proxy({},{get:(_,key)=>key==='measureText'?s=>({width:s.length*7}):key==='createLinearGradient'?()=>({addColorStop:noop}):key==='createRadialGradient'?(x,y,inner)=>{
    if(inner===1)halos.push([Math.round(x),Math.round(y)])
    return {addColorStop:noop}
  }:noop})
@@ -161,6 +161,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync("dist/hydro.bin.gz")),hydroBase).spec)meshes.set(hydroBase+offset,name)
   for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync('dist/distance.bin.gz')),distanceBase).spec)meshes.set(distanceBase+offset,name)
   for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync("dist/armory.bin.gz")),armoryBase).spec)meshes.set(armoryBase+offset,name)
+  for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync('dist/watch.bin.gz')),watchBase).spec)meshes.set(watchBase+offset,name)
   for(const [name,offset] of gardenPack.spec)meshes.set(gardenBase+offset,name)
   let vao,bound,uploaded=0
   const gl=new Proxy({FRAMEBUFFER_COMPLETE:1},{get:(o,n)=>{
@@ -245,9 +246,9 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
     if(kind==='fish')world.fishingPhase('cast')
     if(kind==='drop')assert.ok(release(state))
     await step()
-    if(kind==='fish')assert.ok(drawn('angler',1)&&drawn('grip',2))
+    if(kind==='fish')assert.ok(drawn('angler',1)&&drawn('grip',10))
     if(kind==='bench')assert.ok(drawn('seated',1))
-    if(kind==='drop')assert.ok(drawn('crank',1)&&drawn('grip',1))
+    if(kind==='drop')assert.ok(drawn('crank',1)&&drawn('grip',9))
     world.depart()
   }
   world.journey('warehouse',()=>world.visitStore())
@@ -296,15 +297,17 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   // Switching modes resets the outdoor pose, then restores a pending descent.
   const saved=JSON.stringify(state)
   f.restoreMode(state,1,null);world.enter(false,true);await step()
-  assert.ok(!commands.some(([mesh])=>mesh==='grip'))
+  assert.ok(drawn('grip',8)) // Four guards, no hand on the crank.
   f.restoreMode(state,0,JSON.parse(saved));world.enter(false,true);await step()
-  assert.ok(drawn('grip',1))
+  assert.ok(drawn('grip',9))
   assert.equal(state.inv[1],3)
   world.inspectRim()
   for(let i=0;i<30;i++)await step()
-  for(const mesh of ['rimGear','rimLink'])assert.ok(drawn(mesh,perimeter.length),mesh)
-  for(const mesh of trapMeshes)assert.ok(drawn(mesh,15),mesh)
-  assert.ok(drawn('rimBase',14))
+  for(const mesh of ['stakeRow','razorWire','insulator'])assert.ok(drawn(mesh,perimeter.length),mesh)
+  for(const mesh of ['watchFrame','watchRoof','sweepLamp','hound'])assert.ok(drawn(mesh,3),mesh)
+  for(let j=0;j<4;j++)assert.ok(drawn('ranger'+j,1))
+  assert.ok(drawn('lead',6))
+  assert.ok(!commands.some(([name])=>['net','ram','stopBar','rimGear','rimLink'].includes(name)))
  }finally{for(let [key,value] of previous){if(value===undefined)delete globalThis[key];else globalThis[key]=value}}
 })
 
@@ -712,7 +715,7 @@ test('restarting a quiet activity never duplicates daily rewards or chapters',()
  }
 })
 
-import {campWork,climber,fallTime,feastTime,lanes,sectors,perimeter,links,mechanisms,trapMeshes,raidEnd,raidStatus,shoot,tickGuard} from './dist/defense.js'
+import {campWork,climber,fallTime,feastTime,lanes,sectors,perimeter,links,towers,wire,track,segments,postFor,raidEnd,raidStatus,shoot,tickGuard} from './dist/defense.js'
 import {quote,dispatch,leading} from './dist/valley.js'
 import {request,contact,channels} from './dist/radio.js'
 import {marksman} from './dist/rig.js'
@@ -745,59 +748,70 @@ test('all camps shuffle twelve jobs per block and resume the same job on reload'
 test('the entire rim forms one closed chain including the rear wall, both slopes and the winch',()=>{
  assert.equal(perimeter.length,45)
  assert.equal(links.length,perimeter.length)
- for(const id of [0,1,2])assert.equal(perimeter.filter(p=>p.id===id).length,15)
- assert.equal(perimeter.filter(p=>p.z===-8.58).length,15)
- for(const side of [-1,1])assert.equal(perimeter.filter(p=>p.x*side>11&&p.z<-3&&p.z>-8.58).length,3)
- for(const [i,l] of links.entries()){
-   assert.ok(l.length>1.19&&l.length<1.95)
-   const dx=Math.cos(l.a)*Math.cos(l.roll),dy=Math.sin(l.roll),dz=-Math.sin(l.a)*Math.cos(l.roll)
-   for(const sign of [-1,1]){
-     const p=perimeter[(i+(sign+1)/2)%perimeter.length],d=sign*l.length/2
-     assert.ok(Math.hypot(l.x+d*dx-p.x,l.y+d*dy-p.y,l.z+d*dz-p.z)<1e-8)
-     assert.ok(Number.isFinite(p.a))
-     if(Math.abs(p.x-winch[0])<1.1)assert.ok(p.z+.21+.49*Math.abs(Math.sin(p.a))<winch[1]-.4)
+ assert.equal(towers.length,3)
+ assert.equal(perimeter.filter(p=>p.z===-11.2).length,15)
+ assert.ok(towers[0].x< -10&&towers[1].x>10&&towers[2].z>6)
+ for(const ring of [perimeter,track,wire]){
+   for(const [i,l] of segments(ring).entries()){
+     assert.ok(l.length>.6&&l.length<2.6)
+     for(const sign of [-1,1]){
+       const p=ring[(i+(sign+1)/2)%ring.length],d=sign*l.length/2
+       assert.ok(Math.hypot(l.x+d*Math.cos(l.a)-p.x,l.z-d*Math.sin(l.a)-p.z)<1e-8)
+     }
    }
  }
+ for(const [i,p] of perimeter.entries()){
+   assert.ok(Math.hypot(p.x-wire[i].x,p.z-wire[i].z)>1.62)
+   if(Math.abs(p.x-winch[0])<1.1)assert.ok(p.z<winch[1]-.28)
+ }
  assert.equal(sectors.length,7)
- for(const face of lanes)assert.deepEqual(face.map(p=>p.id).sort(),[0,1,2])
+ for(const face of lanes)assert.equal(new Set(face).size,3)
 })
-test('every trap blocks the climb below the rim, then the gang falls and the pack feeds',()=>{
+test('all seven faces have a lookout who detects first and spends issued ammo only once',()=>{
  for(let sector=0;sector<sectors.length;sector++){
-   const g=f.start(0,t)
-   g.guard.ammo=0
+   const g=f.start(0,t),b=g.guard
+   b.ammo=0
    assert.ok(beginActivity(g,'sleep',{inside:true},t))
    const seq=[(sector+.2)/sectors.length,.95,.41,.78,.36]
    assert.equal(tickGuard(g,t+17999),undefined)
    assert.equal(tickGuard(g,t+18000,()=>seq.shift()),'incoming')
-   const raid=g.guard.raid
+   const raid=b.raid
    assert.equal(raid.sector,sector)
    assert.equal(raid.raiders.length,3)
    for(const r of raid.raiders){
      assert.equal(climber(raid,r,r.start-1),null)
-     assert.ok(lanes[sector][r.lane])
-     for(let clock=r.start;clock<raidEnd(r);clock+=57){
-       const p=climber(raid,r,clock)
-       assert.ok(p.y<=-2.079&&p.y>=floor-.00001&&radius(p.x,p.z)>1.1)
-       assert.equal(p.active,clock<r.stop)
-     }
-     const p=climber(raid,r,r.stop+fallTime)
-     assert.equal(p.y,floor);assert.ok(p.trap)
-     assert.equal(shelter(p.x,p.z,.49),-1);assert.ok(bank(p.x,p.z)>.45)
-     assert.equal(climber(raid,r,r.stop+fallTime+feastTime),null)
-     assert.ok(!shoot(g,'raider',r.lane,r.stop))
+     const p=climber(raid,r,r.start+5000)
+     assert.ok(p.y< -1&&p.y>=floor&&radius(p.x,p.z)>1.1)
    }
-   const last=Math.max(...raid.raiders.map(r=>r.stop))
-   for(const r of [...raid.raiders].sort((a,b)=>a.stop-b.stop)){
-     assert.equal(tickGuard(g,r.stop),mechanisms[lanes[sector][r.lane].id])
+   for(let at=t+18000;at<=t+34000;at+=100)tickGuard(g,at)
+   assert.equal(b.stops.tower,3)
+   for(const r of raid.raiders){
+     assert.ok(r.hit>r.seen)
+     assert.ok(!shoot(g,'raider',r.lane,r.hit))
+     assert.equal(climber(raid,r,raidEnd(r)),null)
    }
-   assert.equal(g.guard.trapped,3)
-   assert.equal(raidStatus(raid,last+fallTime+100),'feeding')
-   const copy=f.migrate(structuredClone(g),last+fallTime+500)
-   assert.equal(tickGuard(copy,last+DAY),'clear')
-   assert.equal(copy.guard.trapped,3);assert.equal(copy.guard.raid,null)
+   const copy=f.migrate(structuredClone(g),t+DAY)
+   tickGuard(copy,t+DAY)
+   assert.equal(copy.guard.armory.watch,177)
    assert.equal(copy.life.activity.key,'sleep')
-   assert.match(copy.life.journal[0][1],/Zombie đã ăn thịt/)
    assert.equal(copy.guard.ammo,0)
+ }
+})
+test('an unattended approach reaches the dogs then the fence, with no free automatic traps',()=>{
+ for(const [dogs,powered,reason] of [[1,1,'dogs'],[0,1,'wire'],[0,0,'breach']]){
+   const g=f.start(0,t),b=g.guard
+   b.armory.watch=0
+   if(!dogs)b.team[3].fed=t
+   g.power.cut=!powered
+   tickGuard(g,t+18000,()=>.98)
+   const raid=b.raid
+   const last=Math.max(...raid.raiders.map(r=>r.stop))
+   tickGuard(g,last)
+   assert.equal(b.stops.stakes,1)
+   assert.equal(b.stops[reason],2)
+   assert.equal(raidStatus(raid,last+fallTime+100),'feeding')
+   assert.equal(tickGuard(g,last+DAY),'clear')
+   assert.equal(b.stops[reason],2)
  }
 })
 test('sniping charges one shot per valid target, protects scouts and respects reload and respawn',()=>{
@@ -814,7 +828,7 @@ test('sniping charges one shot per valid target, protects scouts and respects re
  assert.ok(!shoot(b,'zombie',0,now+2000))
  assert.ok(shoot(b,'zombie',0,now+300801))
  assert.equal(tickGuard(b,now+301000),'clear')
- assert.equal(b.guard.trapped,2);assert.equal(b.guard.repelled,1)
+ assert.equal(b.guard.stops.tower,2);assert.equal(b.guard.repelled,1)
  assert.equal(b.guard.zombies,2);assert.equal(b.guard.ammo,9)
 })
 test('barter pays on ascent, never duplicates across reloads or pays for gifts',()=>{
@@ -1713,7 +1727,7 @@ test('a translated CPU viewport preserves screen positions, pick depth and paddi
 })
 test('CPU renderer reuses the padded frame on pan, resamples after a turn and keeps farm taps aligned',async()=>{
  const previous=new Map(),noop=()=>{},draws=[]
- const ctx=new Proxy({createRadialGradient:()=>({addColorStop:noop}),putImageData:(...args)=>draws.push(args)},{get:(o,k)=>o[k]??noop})
+ const ctx=new Proxy({createLinearGradient:()=>({addColorStop:noop}),createRadialGradient:()=>({addColorStop:noop}),putImageData:(...args)=>draws.push(args)},{get:(o,k)=>o[k]??noop})
  const canvas={style:{},setPointerCapture:noop,getContext:k=>k==='2d'?ctx:null,addEventListener:noop}
  let loop
  const api={window:globalThis,addEventListener:noop,innerWidth:390,innerHeight:816,devicePixelRatio:1,
@@ -1830,16 +1844,16 @@ import {sunTimes,sunlight} from './dist/climate.js'
 const noonVN=Date.UTC(2026,11,27,5)
 test('the turbine feeds the fridge and receiver 24/7, caps the battery and never auto-enables lighting at sundown',()=>{
  const g=f.start(0,noonVN),p=g.power
- assert.equal(meter(g).draw,34)
+ assert.equal(meter(g).draw,50)
  const midnight=noonVN+12*HOUR
  const {set}=sunTimes(noonVN),dusk=noonVN+(set-720)*60000
  syncPower(g,dusk-1)
  assert.equal(meter(g).lights.reduce((a,b)=>a+b),0)
  syncPower(g,dusk)
- assert.equal(meter(g).draw,34)
+ assert.equal(meter(g).draw,68)
  syncPower(g,midnight)
  assert.equal(meter(g).today,0)
- assert.equal(p.used,34*(midnight-noonVN))
+ assert.equal(p.used,50*(midnight-noonVN)+18*(midnight-dusk))
  syncPower(g,noonVN+DAY)
  assert.equal(meter(g).wh,capacityWh)
  assert.equal(meter(g).generated,24*hydroWatts)
@@ -1850,16 +1864,16 @@ test('the turbine feeds the fridge and receiver 24/7, caps the battery and never
 test('toggling lamps and tuning radio charge only for powered intervals',()=>{
  const g=f.start(0,noonVN)
  cycleLight(g,0,noonVN)
- assert.equal(meter(g).draw,58)
+ assert.equal(meter(g).draw,74)
  assert.ok(useRadio(g,true,noonVN+500))
  assert.equal(meter(g).radio,16)
  cycleLight(g,0,noonVN+2500)
- assert.equal(g.power.used,58*2500+2000*12)
- assert.equal(meter(g).draw,34)
+ assert.equal(g.power.used,74*2500+2000*12)
+ assert.equal(meter(g).draw,50)
 })
 test('a brownout freezes the FIFO and blocks new work without taking ingredients, then resumes automatically',()=>{
  const g=f.start(0,noonVN);g.inv.fill(10)
- g.power.charge=(600+34-hydroWatts)*1000
+ g.power.charge=(600+50-hydroWatts)*1000
  assert.ok(f.produce(g,0,noonVN));assert.ok(f.produce(g,2,noonVN))
  const q=g.queues[1],end=q[0].end,inv=g.inv.slice()
  assert.equal(meter(g).appliances[1],machineWatts[1])
@@ -1940,27 +1954,27 @@ test('four private switches, all on and all off debit real watts and reset once 
  const g=f.start(0,noonVN),rise=nextLightsOff(noonVN)
  assert.equal(rise,noonVN+12*HOUR+sunTimes(noonVN+DAY).rise*60000)
  assert.equal(lighting.length,4)
- assert.equal(meter(g).draw,34)
+ assert.equal(meter(g).draw,50)
  for(const [i,[,watts]] of lighting.entries()){
    cycleLight(g,i,noonVN)
-   assert.equal(meter(g).draw,34+watts)
+   assert.equal(meter(g).draw,50+watts)
    cycleLight(g,i,noonVN)
  }
  switchAll(g,true,noonVN)
- assert.equal(meter(g).draw,86)
+ assert.equal(meter(g).draw,102)
  cycleLight(g,1,noonVN+HOUR)
- assert.equal(meter(g).draw,72)
+ assert.equal(meter(g).draw,88)
  const save=f.migrate(structuredClone(g),rise-1)
- assert.equal(meter(save).draw,72)
+ assert.equal(meter(save).draw,106)
  syncPower(save,rise)
- assert.equal(meter(save).draw,34)
- assert.equal(save.power.used,86*HOUR+72*(rise-noonVN-HOUR))
- syncPower(g,rise+2*DAY)
- assert.equal(meter(g).draw,34)
- assert.equal(g.power.used,save.power.used+34*2*DAY)
+ assert.equal(meter(save).draw,50)
+ assert.equal(save.power.used,102*HOUR+88*(rise-noonVN-HOUR)+18*(rise-noonVN-(sunTimes(noonVN).set-720)*60000))
+ syncPower(g,nextLightsOff(noonVN+2*DAY))
+ assert.equal(meter(g).draw,50)
+ assert.equal(g.power.used,save.power.used+50*(g.power.last-rise)+18*[1,2].reduce((sum,d)=>sum+(1440-sunTimes(noonVN+d*DAY).set+sunTimes(noonVN+(d+1)*DAY).rise)*60000,0))
  switchAll(g,true,g.power.last)
  switchAll(g,false,g.power.last)
- assert.equal(meter(g).draw,34)
+ assert.equal(meter(g).draw,50)
 })
 test('the dawn cutoff still works while the grid is down and no new lamp can bypass an outage',()=>{
  const at=nextLightsOff(noonVN)-5000,g=f.start(0,at)
@@ -1973,7 +1987,7 @@ test('the dawn cutoff still works while the grid is down and no new lamp can byp
  assert.equal(cycleLight(g,0,at),false)
  syncPower(g,at+360000)
  assert.equal(g.power.cut,false)
- assert.equal(meter(g).draw,34)
+ assert.equal(meter(g).draw,50)
 })
 
 test('hydropower meshes fit after the warehouse, with independent pivots and the lower buckets in the current',()=>{
@@ -1999,13 +2013,13 @@ test('only Minh owns the grid, including while migrating a saved nine-zone farm 
  const g=f.migrate(structuredClone(old),noonVN+HOUR)
  assert.deepEqual(lighting.map(([name])=>name),['Nhà ở','Sân vườn','Chuồng trại','Nhà kho'])
  assert.deepEqual(meter(g).lights,[24,0,6,0])
- assert.equal(meter(g).used,64)
+ assert.equal(meter(g).used,80)
  for(let i=4;i<9;i++)assert.equal(cycleLight(g,i,noonVN+HOUR),false)
  switchAll(g,true,noonVN+HOUR)
  assert.deepEqual(meter(g).lights,[24,14,6,8])
- assert.equal(meter(g).draw,86)
+ assert.equal(meter(g).draw,102)
  switchAll(g,false,noonVN+HOUR)
- assert.equal(meter(g).draw,34)
+ assert.equal(meter(g).draw,50)
 })
 
 import {inPlant,runHydro,turbineX,turbineZ,turbineScale} from './dist/hydro.js'
@@ -2090,15 +2104,15 @@ test('the power board explains the live surplus, deficit, balance, full battery 
  const g=f.start(0,noonVN)
  const summary=()=>powerSummary(meter(g))
  assert.equal(summary().mode,'charging')
- assert.match(summary().text,/116 W/)
- assert.equal(summary().eta,Math.ceil(150*HOUR/116))
+ assert.match(summary().text,/100 W/)
+ assert.equal(summary().eta,Math.ceil(150*HOUR/100))
  switchAll(g,true,noonVN)
- assert.match(summary().text,/64 W/)
+ assert.match(summary().text,/48 W/)
  switchAll(g,false,noonVN)
  g.queues[1]=[{id:10,start:noonVN,end:noonVN+HOUR}]
  assert.equal(summary().mode,'draining')
- assert.match(summary().text,/484 W/)
- assert.equal(summary().eta,Math.ceil(450*HOUR/484))
+ assert.match(summary().text,/500 W/)
+ assert.equal(summary().eta,Math.ceil(450*HOUR/500))
  assert.equal(powerSummary({wh:310,net:0,wait:0}).mode,'balanced')
  g.power.charge=0
  syncPower(g,noonVN+1)
@@ -2884,7 +2898,7 @@ test('on-site gathering stores eggs and milk once after the animation, including
  }
 })
 
-import {armoryBase} from './dist/warehouse.js'
+import {watchBase,armoryBase} from './dist/warehouse.js'
 import {atCabinet,cabinet,rearm} from './dist/armory.js'
 test('indoor cabinet preserves old kits and transfers stock once without changing food or camps',()=>{
  const g=f.start(0,t),b=g.guard,inv=g.inv.slice()
@@ -2902,4 +2916,26 @@ test('indoor cabinet preserves old kits and transfers stock once without changin
  assert.ok(rearm(loaded,'watch'));assert.equal(loaded.armory.watch,169)
  assert.equal(f.migrate(structuredClone(g),t).guard.armory.rounds,0)
  assert.deepEqual(g.inv,inv)
+})
+
+import {duty,serve,rationPlan} from './dist/watch.js'
+import {walkRing} from './dist/watch-scene.js'
+test('a four-person staggered watch eats only food explicitly shared by Minh',()=>{
+ const g=f.start(0,t),b=g.guard
+ assert.equal(b.team.length,4)
+ for(let j=0;j<24;j++)assert.ok(b.team.filter((_,i)=>duty(b,i,t+j*HOUR).resting).length<=1)
+ g.inv[10]=2
+ const at=t+9*HOUR
+ assert.equal(rationPlan(g,at).needs.length,4)
+ assert.equal(serve(g,10,at),2)
+ assert.equal(g.inv[10],0)
+ assert.ok(duty(b,0,at).eating)
+ assert.equal(serve(g,10,at),false)
+ const restored=f.migrate(structuredClone(g),at+25000)
+ assert.ok(duty(restored.guard,0,at+25000).active)
+ assert.ok(duty(restored.guard,3,at+25000).hungry)
+ for(let i=0;i<900;i++){
+   const p=walkRing(i*.1),q=walkRing(i*.1+.05)
+   assert.ok(Math.hypot(p.x-q.x,p.z-q.z)<.051&&Number.isFinite(p.a))
+ }
 })

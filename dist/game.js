@@ -1,3 +1,4 @@
+import {names as teamNames,posts,duty,rationPlan,serve} from './watch.js'
 import {rearm} from './armory.js'
 import {careList,attention,careChoice,gatherAtPen} from './care.js'
 import {plantingSelection,bindPlanting} from './planting.js'
@@ -18,7 +19,7 @@ import {flexibleFish,seedGroups,ingredients} from './catalog.js'
 import {appointment,countdown,climate,seasons,dateText,OFFSET,remaining,DAY} from './climate.js'
 import {atmosphere} from './ambience.js'
 import {channels,contact,request} from './radio.js'
-import {coverShot,raidStatus,tickGuard,shoot,campWork,sectors,perimeter,mechanisms} from './defense.js'
+import {coverShot,raidStatus,tickGuard,shoot,campWork,sectors} from './defense.js'
 import {leading,bus,camps,terraces,count,capacity,quote,receipt,dispatch,pack,release,syncDelivery} from './valley.js'
 import {syncLife,log,dayOf,warm,fresh,revisit,petGames,withPet,meals,isDrink,rituals,can,clockText,stopActivity,sleeping,elapsed} from './life.js'
 import {brief,planWork,advanceWork,eligiblePlot,gardenRoute,harvestRoute} from './work.js'
@@ -366,27 +367,38 @@ const guardStock=()=>g.guard.guns+' súng · '+g.guard.ammo+' viên đạn'
 const breach=()=>g.guard.raid?sectors[g.guard.raid.sector].name:''
 let targetKind='',campIndex=0,lastRaidState=''
 function guardMenu(){
- const b=g.guard
- return (b.raid?row('🚩','Có kẻ leo lên '+breach(),'Bẫy đã sẵn sàng',btn('Xem ngay','cliff')):
-   note('Đỉnh núi an toàn · '+perimeter.length+' bẫy tự động'))+
-   '<h2>'+guardStock()+'</h2>'+link('🧰','Kho súng trong nhà','armory',b.armory.rounds+' viên dự trữ')+
+ const b=g.guard,t=now(),m=meter(g),{stock,needs}=rationPlan(g,t)
+ const crew=teamNames.map((name,i)=>{
+   const s=duty(b,i,t)
+   const state=s.eating?'Đang ăn '+items[b.team[i].meal][0].toLowerCase():s.hungry?'Đang đói · Cần ăn':s.resting?'Nghỉ thêm '+remaining(s.next-t):i===3?'Đang tuần tra':!b.armory.watch?'Hết đạn':'Đang trực'
+   return row(i===3?'🐕':'🛡️',name+' · '+posts[i],state+(s.hungry?'':' · No '+remaining(s.fed-t)),btn('Xem','post-'+i,'alt'))
+ }).join('')
+ const portions=needs.length?'<h2>Đến bữa · '+needs.length+' người</h2>'+
+   (stock.length?stock.slice(0,2).map(id=>row(itemIcon(id),items[id][0],'Có '+g.inv[id]+' · Ưu tiên người đói nhất',btn('Chia '+Math.min(g.inv[id],needs.length)+' phần','serve-'+id))).join(''):note('Hết phần ăn. Hái rau, táo hoặc nấu món ở bếp để chia cho đội.')):''
+ return (b.raid?row('🚩','Đột nhập · '+breach(),'Chòi đang theo dõi',btn('Xem ngay','cliff')):'')+
+   wide('Xem ba lớp bảo vệ','rim')+
+   '<h2>Đội gác · '+b.armory.watch+' viên</h2>'+crew+portions+
+   row('🧰','Kho súng trong nhà',b.armory.rounds+' viên dự trữ',btn('Mở kho','armory','alt'))+
+   '<h2>Điện bảo vệ · '+(m.fence+m.spots)+' W</h2>'+
+   row('⚡','Rào thép gai',m.fence?'Đang có điện · 16 W':g.power.defense?'Mất điện':'Đã ngắt',btn(g.power.defense?'Ngắt':'Bật','defense','alt'))+
+   row('🔦','Đèn rọi',m.spots?'Đang quét · 18 W':!g.power.search?'Đã tắt':g.power.cut?'Mất điện':'Tự bật lúc tối',btn(g.power.search?'Tắt':'Tự động','search','alt'))+
+   '<h2>Minh · '+guardStock()+'</h2>'+
    (b.ammo&&b.guns?wide('Ngắm zombie · '+World.population()+' con','hunt'):'')+
    link('📦',g.drop?labelDrop():'Đổi hàng lấy súng và đạn','barter')+
-   link('🛡️','Xem vòng bẫy','rim','Đã chặn '+b.trapped+' tên')+
-   sheets.fold('guard','Thành tích và cách ngắm',()=>note('Minh đẩy lui '+b.repelled+' tên · Hạ '+b.zombies+' zombie')+
-    '<p>Chạm vòng ngắm để bắn một viên. Có súng dự phòng, Minh bắn tiếp nhanh gấp đôi. Sau 5 phút zombie khác sẽ quay lại.</p>'+
-    '<p>Bẫy tự đặt lại sau mỗi lần chặn, kể cả khi Minh ngủ hoặc hết đạn.</p>')
+   sheets.fold('guard','Nhật ký phòng thủ',()=>note('Minh đẩy lui '+b.repelled+' tên · Hạ '+b.zombies+' zombie')+
+    '<p>Đội gác hạ '+b.stops.tower+' · Chông chặn '+b.stops.stakes+' · Chó đuổi '+b.stops.dogs+' · Rào điện chặn '+b.stops.wire+' · Lọt vào sân '+b.stops.breach+'.</p>')
 }
 let rimIndex=-1
 function rimStatus(){
- const mount=perimeter[rimIndex],n=perimeter.length
- const title=mount?mechanisms[mount.id]+' · Bẫy '+(rimIndex+1)+'/'+n:'Vòng bảo vệ · '+n+' bẫy'
- const detail=g.guard.raid?breach()+' đang có kẻ đột nhập':mount?'Tự động chặn và đặt lại':'Chạm chấm xanh để xem từng bẫy'
+ const i=rimIndex
+ const title=i<0?'Ba lớp bảo vệ':teamNames[i]+' · '+posts[i]
+ const detail=g.guard.raid?breach()+' đang có kẻ đột nhập':i<0?'Chông và chòi gác · Đường tuần chó · Rào điện':i===3?'Theo chân đội tuần tra':'Đội gác còn '+g.guard.armory.watch+' viên'
  strip('rim',title,detail,
    (g.guard.raid?btn('Xem đột nhập','cliff','danger'):'')+
-   (mount?btn('Toàn cảnh','rim','alt')+btn('Bẫy kế','rimNext','alt'):'')+btn('Về vườn','leave'))
+   (i>=0?btn('Toàn cảnh','rim','alt'):'')+btn(i<0?'Xem chòi':'Vị trí kế','postNext','alt')+btn('Về vườn','leave'))
 }
 function surveyRim(index=-1){
+ if(!Number.isInteger(index)||index< -1||index>3)return
  rimIndex=index
  World.inspectRim(index)
  rimStatus()
@@ -400,7 +412,7 @@ function scopeStatus(){
  const raid=targetKind==='raider',b=g.guard
  lastRaidState=raidStatus(b.raid)
  const title=raid?(b.raid?breach()+' · Nhóm Khăn Đỏ':'Vách núi đã an toàn'):'Ngắm zombie · '+World.population()+' con'
- const hint=raid&&lastRaidState==='feeding'?'Zombie đang ăn thịt kẻ mắc bẫy dưới chân vách':raid&&lastRaidState==='falling'?'Kẻ đột nhập đang rơi…':!b.ammo?'Hết đạn · Đổi hàng tại tời':raid&&!b.raid?'Bẫy vẫn hoạt động':raid?'Chạm vòng đỏ hoặc để bẫy tự chặn':'Chạm vòng xanh để bắn'
+ const hint=raid&&lastRaidState==='feeding'?'Dưới chân vách núi':raid&&lastRaidState==='falling'?'Kẻ đột nhập đang rơi…':!b.ammo?'Hết đạn · Đổi hàng tại tời':raid&&!b.raid?'Đợt đột nhập đã kết thúc':raid?'Chạm vòng đỏ để hỗ trợ đội gác':'Chạm vòng xanh để bắn'
  strip('aim',title,hint,
    (!raid&&b.raid?btn('Kẻ leo núi','cliff','danger'):'')+
    btn(raid?'Zombie':'Đổi góc','hunt','alt')+
@@ -412,7 +424,7 @@ function startWatch(kind){
    strip('walk','Minh ra chốt gác','Đang chuẩn bị súng')
    World.journey('guard',()=>{
      if(outing!=='walk')return
-     if(kind==='raider'&&!g.guard.raid){leave();return toast('Bẫy đã chặn hết kẻ đột nhập.')}
+     if(kind==='raider'&&!g.guard.raid){leave();return toast('Đợt đột nhập đã kết thúc.')}
      watch(kind)
    })
  })
@@ -429,9 +441,9 @@ function patrol(t){
  if(outing==='aim'){
    if(incoming&&targetKind==='raider')World.scope('raider')
    if(incoming||clear||targetKind==='raider')scopeStatus()
-   if(!incoming&&!clear&&targetKind==='raider')toast(event+' đã chặn một tên!')
+   if(!incoming&&!clear&&targetKind==='raider')toast(event)
  }else if(incoming&&!panel&&!outing)ping()
- if(outing==='rim'&&(incoming||clear))rimStatus()
+ if(outing==='rim')rimStatus()
  if(incoming)$('incoming').hidden=true
  if(panel==='guard')show('guard',true)
 }
@@ -1020,7 +1032,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
  const display=(s,i,html)=>{title=s;ico=i;body=html}
  if(name==='power'){
    const p=syncPower(g,t),m=meter(g)
-   const devices=[['Tủ lạnh',m.fridge],['Radio'+(m.radio===4?' chờ':''),m.radio],
+   const devices=[['Tủ lạnh',m.fridge],['Radio'+(m.radio===4?' chờ':''),m.radio],['Hàng rào điện',m.fence],['Đèn rọi chòi gác',m.spots],
      ...machines.map(([label],i)=>[label,m.appliances[i]])]
    common=powerReadout(m)
    display('Bảng điện','⚡',powerControls(p,m,t,devices,sheets,outing?'':link('💧','Xem guồng nước','hydro')))
@@ -1079,7 +1091,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
   row(0,'Cuộc sống của Minh','Chạm nền đất để bước đi. Hái táo, câu cá ở hồ, gom củi và chơi cùng Miso và Bắp. Chạm ảnh Minh để xem mức no, sức lực và niềm vui.'))+
   sheets.fold('radioHelp','Radio, tiếp tế và phòng thủ',()=>row('📦','Chia sẻ đồ ăn','Chạm tời bên mép đá. Chọn tối đa 6 món rồi thả xuống. Nhóm tới đầu tiên mang thùng về. Theo dõi tại tời hoặc đọc nhật ký để biết ai nhận được.')+
   row('📻','Radio của các trại','Chạm tên trại để nghe câu chuyện, xem đề nghị và gửi hàng cho đúng trại. Đọc nhật ký để xem hồi âm.')+
-  row('🛡️','Canh gác','Chạm khiên để ngắm zombie hoặc xem nhóm Khăn Đỏ leo núi. Bẫy tự chặn chúng. Tại tời, chọn Đổi đạn hoặc Đổi súng trước khi thả thùng.'))+
+  row('🛡️','Canh gác','Chạm khiên để ngắm zombie hoặc xem nhóm Khăn Đỏ leo núi. Chòi gác phát hiện và bắn khi còn đạn. Chia đồ ăn cho cả đội tại Canh gác. Tại tời, chọn Đổi đạn hoặc Đổi súng trước khi thả thùng.'))+
   sheets.fold('lakeHelp','Câu cá, thú cưng và ngắm cảnh',()=>row('🎣','Ngồi bên ao','Chạm cầu gỗ, đợi phao chìm rồi giật cần. Mở Kho đồ → Tủ lạnh → Sổ câu cá để xem 12 loài và kỷ lục.')+
   row('🔭','Trên cao an toàn','Zombie đi dưới chân núi. Trong Sinh hoạt → Bên vách núi, chọn Quan sát để nhìn xuống hoặc Radio để kết nối với 5 trại.')+
   row('🐾','Chơi với thú cưng','Trong Sinh hoạt → Quanh vườn, chọn Miso hoặc Bắp. Minh có thể tung bóng, bắt tay, hướng dẫn Bắp xoay vòng hoặc chơi với Miso bằng len và lông vũ.')+
@@ -1127,7 +1139,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
   const all=locations.concat(scenicOverlooks)
   const places=ids=>grid(ids.map(i=>tile(all[i][4],all[i][0],all[i][5],'loc-'+i)).join(''))
   display('Bản đồ',11,page===0?campMap()+caseLink()+sheets.fold('camps','Hoạt động của năm trại',campList):
-   page===1?link('🛡️','Xem vòng bẫy','rim',perimeter.length+' bẫy')+
+   page===1?link('🛡️','Ba lớp bảo vệ','rim','Chòi gác · Đường tuần · Rào điện')+
      link('⚡','Trạm thủy điện','hydro','Xem guồng')+
      places([0,1,2,3,4,5,6,7,15]):
    places(scenicOverlooks.map((_,i)=>i+locations.length))+
@@ -1370,7 +1382,7 @@ function act(code,el){
    if(outing==='barn'&&a==='choosePen'){leave();openHerd();$('herdBarn').scrollIntoView({block:'start'});return}
    if(outing==='rim'){
      if(a==='rim')return surveyRim()
-     if(a==='rimNext')return surveyRim((rimIndex+1)%perimeter.length)
+     if(a==='postNext')return surveyRim((rimIndex+1)%4)
      if(a==='cliff'&&g.guard.raid){leave();return startWatch('raider')}
    }
    if(outing==='aim'){
@@ -1408,6 +1420,20 @@ function act(code,el){
    }
    pending=null;update();if(!stale)travel(false,delivery)
    return
+ }
+ if(panel==='guard'){
+   if(a==='post')return travel(false,()=>surveyRim(i))
+   if(a==='serve'||a==='defense'||a==='search'){
+     if(a==='serve'){
+       if(!serve(g,i,t))return show('guard',true)
+     }else{
+       const p=syncPower(g,t)
+       p[a]=!p[a]
+     }
+     save()
+     if(!stale){powerBadge();show('guard',true)}
+     return
+   }
  }
  if(a==='rearm'&&panel==='armory'&&indoors){
    const msg=rearm(g.guard,num)

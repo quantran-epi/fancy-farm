@@ -1,5 +1,12 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Ba lớp phòng thủ và đội gác của Minh · 27/12/2026
+
+- Đã bỏ vòng bẫy. Ngoài cùng là chông và ba chòi có lính canh, súng và đèn rọi. Hải dẫn ba chó tuần tra ở giữa. Trong cùng là hàng rào thép gai có điện.
+- Mở Canh gác để xem từng chòi, theo dõi đường tuần, chia đồ ăn và xem ca nghỉ của bốn người. Đạn tiếp từ kho súng trong nhà Minh ở commit 904dc47. Đèn rọi và rào điện có công tắc riêng.
+- Mô hình Blender trong tools/watch.py, dữ liệu trong dist/watch.bin.gz. Đã cập nhật bản ngoại tuyến. npm test đạt 136/136.
+- Dừng theo yêu cầu. Phiên sau làm tháp ngắm riêng cho Minh và ống nhòm. Kiểm tra hoạt cảnh zombie vượt từng lớp, vị trí đội tuần khi nghỉ hoặc ăn, xử lý đợt tấn công khi mở lại game và thử UI trên điện thoại thật. Chưa xác minh bản triển khai sau lần push này.
+
 ## Kho súng trong nhà đã hoạt động · 27/12/2026
 
 - Sau `d22eeb7`, tủ gỗ bọc kim loại ở bên phải bàn ăn có súng và hòm đạn, dựng từ `tools/armory.py`. Mở trực tiếp trong nhà hoặc qua Canh gác. Có 12 súng, 2.400 viên dự trữ riêng, ba súng và 180 viên ở đội gác. Minh nạp đến 60 viên hoặc lấy súng dự phòng, đội nạp đến 180. Chỉ trừ phần thực nhận, không tự lấy từ kho nông sản.

@@ -2,6 +2,11 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Ba lớp phòng thủ và đội gác của Minh · 27/12/2026
+
+- [x] Bỏ vòng bẫy, thêm ba chòi gác, chông, tuần tra cùng chó và rào điện. Bổ sung ca nghỉ, khẩu phần, đạn và công tắc điện.
+- [ ] Tháp ngắm riêng cho Minh, ống nhòm và kiểm tra hoạt cảnh từng lớp trên điện thoại.
+
 ## Kho súng trong nhà đã hoạt động · 27/12/2026
 
 - [x] Tủ súng 3D trong nhà, dự trữ, cấp phát và chuyển đổi bản lưu đã qua kiểm thử riêng.

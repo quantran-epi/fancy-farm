@@ -1,3 +1,4 @@
+import {ramparts,watchParty,watchLight,walkRing,patrolDistance} from './watch-scene.js'
 import {cabinetScene,cabinet,atCabinet} from './armory.js'
 import {plantingView} from './planting.js'
 import {withSettlements,settlements,drawLocal} from './settlements.js'
@@ -6,7 +7,7 @@ import {gardenScene,gardenLife,groundLight} from './garden.js'
 import {gardenBase,distanceBase,distantSet,distantObject,farView} from './detail.js'
 import {turbineX,turbineZ,turbineScale,inPlant,runHydro} from './hydro.js'
 import {machineRunning,lightOn} from './power.js'
-import {storeBase,hydroBase,armoryBase,unpackStore,storeX,storeZ,shelves,arrangeStore} from './warehouse.js'
+import {storeBase,hydroBase,armoryBase,watchBase,unpackStore,storeX,storeZ,shelves,arrangeStore} from './warehouse.js'
 import {anchoredMove,frameMeter,frameStats,viewport} from './camera.js'
 import {stage,filmSite,answers,finale} from './nightbus.js'
 import {campProps,expedition,drawExpedition,patrolLight} from './expeditions.js'
@@ -14,7 +15,7 @@ import {herds,barnIds,stall,pondId,herdJob,atBarn,meatSource} from './herds.js'
 import {fishIds} from './lake.js'
 import {remaining,sunlight} from './climate.js'
 import {bus,nearBus,groundY,riverZ,bridges,spans,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,spawn,horde,walkerPose,chaseSpace,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
-import {escortTarget,raidStatus,climber,lanes,campWork,perimeter,links,trapMeshes} from './defense.js'
+import {escortTarget,raidStatus,climber,lanes,campWork,perimeter,towers} from './defense.js'
 import {livestock,barnWork,marksman,smooth,fieldWork,companions,petSpot,playSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
 import {warm,withPet,isDrink} from './life.js'
 import {machines,animalState,items,seeds,cropMeshes,crafts} from './farm.js'
@@ -94,8 +95,8 @@ function terrain(){
     let r=139+noise*1.49,g=207+noise,b=74+noise*.47
     // Beyond the north wall, fade into the rocky valley instead of
     // continuing the garden paths up to the edge of the terrain grid.
-    if(z<-9.2){
-      const depth=clamp((-9.2-z)/4,0,1)
+    if(z<-11.53){
+      const depth=clamp((-11.53-z)/4,0,1)
       return [x,floor*depth+smooth*.15,z,103+noise,116+noise,139+noise]
     }
     if(dist>.979){
@@ -194,8 +195,8 @@ function world(){
  for(let j of [-1,1]){put('rose',-5.061+j*1.749,-2.453,1.144);put('sunflower',-5.094+j*1.715,-2.239,.92)}
  tree(-8.16,-4.986,1.21,'apple');tree(-2.828,-6.864,.862,'apple')
  tree(9.002,-3.481,.596,'apple');tree(-7.87,-.44,.996,'apple')
- tree(-8.754,1.69,.769,'oak');tree(8.16,3.31,.686,'cherry')
- for(let [x,z,s,id] of [[-7.43,-7.14,1.27,'fir'],[-5.31,-7.04,1.11,'cherry'],[-3.94,-7.14,1.15,'fir'],[-2.27,-7.09,.94,'tree'],[-8.95,-6.87,1.35,'fir'],[2.06,-6.97,1.13,'oak'],[3.34,-7.1,1.24,'fir'],[5.47,-7.42,.97,'tree'],[6.18,-7.761,1.14,'fir'],[7.864,-7.795,.92,'cherry'],[8.877,-6.434,.62,'fir'],[-8.69,-2.639,1.29,'fir'],[-8.255,3.337,.87,'fir']])tree(x,z,s,id)
+ tree(-8.453,1.437,.584,'oak');tree(8.16,3.31,.686,'cherry')
+ for(let [x,z,s,id] of [[-7.43,-7.14,1.27,'fir'],[-5.31,-7.04,1.11,'cherry'],[-3.94,-7.14,1.15,'fir'],[-2.27,-7.09,.94,'tree'],[-8.95,-6.87,1.35,'fir'],[2.06,-6.97,1.13,'oak'],[3.34,-7.1,1.24,'fir'],[5.47,-7.42,.97,'tree'],[6.18,-7.761,1.14,'fir'],[7.864,-7.795,.92,'cherry'],[8.877,-6.434,.62,'fir'],[-8.32,-3.687,.714,'fir'],[-8.255,3.337,.574,'fir']])tree(x,z,s,id)
  for(let [x,z] of [[-4.385,5.19],[4.874,5.563],[-7.377,-1.771],[5.478,2.711],[2.522,-2.797],[-1.932,-4.053],[-1.481,5.161]])lamp(x,z)
  fence(-3.241,5.29,2);fence(2.139,5.29,2)
  fence(-4.324,.297,3,-PI/2);fence(4.951,.28,3,-PI/2)
@@ -210,18 +211,14 @@ function world(){
  put('bench',-2.281,5.887,1)
  if(game.fastMachines)put('crate',3.112,-3.681,.828,.284)
  for(let [x,z] of [[-8.28,1.18],[-7.98,2.64],[-7.855,4.295],[-5.5,5.622],[-5.116,5.532],[5.36,3.821],[5.424,3.172],[5.58,-2.73],[3.789,-2.8],[-7.77,-3.227],[-7.845,-2.628],[-2.424,-3.117],[-2.767,-3.47],[-4.071,-2.019],[1.88,-4.93],[2.645,-5.241],[1.437,-4.172]])bush(x,z,between(.87,1.51))
- for(const {x,z,y,a} of perimeter)put('rimGear',x,z,1,a,y)
- for(const {x,z,y,a,length,roll,base} of links){
-   put('rimLink',x,z,length,a,y,1,1)[8]=roll
-   if(base)put('rimBase',x-.43*sin(a),z-.43*cos(a),length,a,y,1,1)
- }
+ ramparts(put)
  put('winch',hoist.x,hoist.z,hoist.scale,0,0,1.783)
  put('dock',6.915,1.221,.947,.05)
  put('riverPlant',turbineX,turbineZ,turbineScale)
  // A single cliff face fills the north. The flanks meet the shelf on
  // both sides, then turn away into a crescent on the valley floor.
  for(let i=-18;i<=18;i++){
-   const x=i*2.46,z=-10.54+.252*cos(i*1.351)
+   const x=i*2.46,z=-13.51+.252*cos(i*1.351)
    put('crag'+(i+20)%4,x,z,1.13,.134*sin(i*2),floor-.18,1.213,1.169)
    put('crag'+(i+22)%4,x+1.345,z-1.13,1.264,.187*cos(i),3.18,1.18,1.218+.142*sin(i))
    if(i%2===0)put('fir',x-.218,z+.42,1.02,.8,4.89)
@@ -366,7 +363,7 @@ function resize(){
  if(view==='hydro')hydroView()
  if(barn)barnCamera()
  if(view==='warehouse')storeCamera()
- if(view==='rim')inspectRim(selectedTrap)
+ if(view==='rim')inspectRim(selectedPost)
  let budget=(gpu?[2350000,5400000,8600000]:[1350000,2850000,4260000])[qualityLevel]
  D=min((gpu?[max(1,devicePixelRatio*.76),max(1.5,devicePixelRatio),max(2,devicePixelRatio*1.25)]:[1,max(1.35,devicePixelRatio),max(1.6,devicePixelRatio)])[qualityLevel],sqrt(budget/W/H))
  highDensity=D;preview=false
@@ -785,7 +782,7 @@ function reticles(){
  }
  pen.restore()
 }
-// Scavengers emerge from the rocks only after a trap has fired. They are
+// Scavengers emerge from the rocks only after a fall. They are
 // part of this short encounter, separate from the 174 roaming patrols.
 function feast(p,pose,person){
  const {x,z,a,ground}=p
@@ -822,14 +819,10 @@ function feast(p,pose,person){
  }
 }
 function cliff(raid,pose,person,now){
- for(const mount of perimeter){
-   const {x,z,y,a,id}=mount
-   const index=raid?raid.raiders.findIndex(r=>lanes[raid.sector][r.lane]===mount):-1
-   const p=index<0?null:climber(raid,raid.raiders[index],now)
-   const swing=p?.trap?sin(PI*Math.sqrt(p.fall)):0
-   const reach=id===1?.67*swing:0
-   const h=id===0?1.42*swing:id===2?.68*swing:0
-   pose(trapMeshes[id],x+sin(a)*reach,z+cos(a)*reach,a,1,y+.042-h,id===2?swing*.9:0)
+ if(!raid)return
+ for(const [index,r] of raid.raiders.entries()){
+   const {x,z,a}=lanes[raid.sector][r.lane]
+   const p=climber(raid,r,now)
    if(!p)continue
    if(p.ground>=0){feast(p,pose,person);continue}
    if(p.active)pose('rope',x-.25*sin(a),z-.25*cos(a),a,.9,.27,0,-p.y+.06)
@@ -841,52 +834,21 @@ function cliff(raid,pose,person,now){
    if(view==='raider'&&p.active)mark(index,p.x,p.y+.791,p.z)
  }
 }
-// Fit the entire ring above the controls, even on a portrait phone.
-// The line is a survey overlay, so the trees cannot hide the rear mounts.
-let selectedTrap=-1
+// Full perimeter or a close view of a sentry or the moving patrol.
+let selectedPost=-1
 export function inspectRim(index=-1){
- view='rim';selectedTrap=index
+ view='rim';selectedPost=index
  if(index<0){
-   const span=H<560?23.91:21.551
-   const baseScale=max(W/48,min(H/span,W/(W/H<.76?18.97:23.142)))
-   const fit=min((W-48)/24.2,(H-(W<600?155:116))/18.4)
-   focus(-.192,-.31+min(2.85,42/max(fit,1)),clamp(fit/baseScale,.478,1.2),0,1.14)
+   const fit=min((W-36)/25,(H-(W<600?180:126))/21)
+   focus(-.192,-1.65+min(2,25/max(1,fit)),clamp(fit/baseScale(),.31,1.22),0,1.036)
+ }else if(index===3){
+   const {x,z}=walkRing(patrolDistance(game.guard,Date.now())+1)
+   focus(x,z,2.48,.164,.976)
  }else{
-   const {x,y,z,a}=perimeter[index]
-   // Look from outside the rim. The renderer hides the solid back wall
-   // when looking south so the row behind the trees stays inspectable.
-   focus(x,z,W<600?3.06:3.32,a,.623)
-   const d=(.86-y)/Math.tan(.623)
-   target.x+=d*sin(a);target.z+=d*cos(a)
+   const {x,z,a}=towers[index]
+   const lift=(.4-2.278)/Math.tan(.446)
+   focus(x+lift*sin(a+.28),z+lift*cos(a+.28),W<600?3.3:2.82,a+.28,.446)
  }
-}
-function survey(t){
- const raid=game.guard.raid,now=Date.now()
- const atRisk=p=>raid&&raid.raiders.some(r=>lanes[raid.sector][r.lane]===p&&!r.trapped&&r.hit==null&&r.start<=now)
- const dots=perimeter.map(p=>project(p.x,p.y+.66,p.z))
- pen.save()
- pen.lineJoin='round'
- if(selectedTrap<0){
-   pen.beginPath()
-   for(const [x,y] of dots)pen.lineTo(x,y)
-   pen.closePath()
-   pen.lineWidth=5;pen.strokeStyle='#103c3acc';pen.stroke()
-   pen.lineWidth=2;pen.strokeStyle='#84fbd4';pen.stroke()
- }
- for(const p of perimeter){
-   if(selectedTrap!==-1&&selectedTrap!==p.index)continue
-   const [x,y]=dots[p.index],warning=atRisk(p)
-   const r=warning?6:clamp(scale*.16,3.6,5)
-   const k=(t*.19+1-p.index/perimeter.length)%1
-   pen.fillStyle=warning?'#ff8452':'#89ffd5'
-   pen.strokeStyle=warning?'#863424':'#0b523e';pen.lineWidth=1.6
-   if(k<.1||warning){
-     pen.beginPath();pen.arc(x,y,r+(warning?4+2*sin(6*t):k*64),0,2*PI)
-     pen.globalAlpha=warning?.48:.63-k*6;pen.fill();pen.globalAlpha=1
-   }
-   pen.beginPath();pen.arc(x,y,r,0,2*PI);pen.fill();pen.stroke()
- }
- pen.restore()
 }
 export function depart(){
  cover=false;film=null
@@ -935,6 +897,10 @@ function direct(dt){
  if(view==='patrol'){
    const p=expedition(game,patrolCamp)
    valleyFocus(p.x,p.z)
+ }
+ if(view==='rim'&&selectedPost===3){
+   const p=walkRing(patrolDistance(game.guard,Date.now())+1)
+   target.x=p.x;target.z=p.z
  }
  if(view==='raider'&&game.guard.raid&&raidStatus(game.guard.raid)==='feeding'&&!feedingView){
    feedingView=true
@@ -1230,6 +1196,7 @@ function animate(t){
  companions(liveActors,indoor,ritual,t,petTime,game.life.activity?.treatId)
  const hens=animalState(game,0,now),cows=animalState(game,1,now)
  if(!indoor){
+  watchParty(liveActors,game,t,now)
   gardenLife(pose,now,t,sky,lightLevel,reducedMotion?.matches)
   runHydro(pose,now)
   valley(t,pose,person,lift,now)
@@ -1469,7 +1436,7 @@ function effects(t){
    pen.save();pen.lineWidth=3;pen.strokeStyle='#ffeb93';pen.beginPath()
    pen.moveTo(x-6,y-6);pen.lineTo(x,y);pen.lineTo(x+6,y-6);pen.stroke();pen.restore()
  }
- if(view==='rim')survey(t)
+ if(!indoor&&view!=='warehouse')watchLight(pen,project,scale,game,t,Date.now())
  if(cover||view==='zombie'||view==='raider')reticles()
  if(view==='drop'&&game.drop&&['approach','pickup','return'].includes(game.drop.phase)){
    const d=game.drop,idx=d.winner<0?leading(d):d.winner,p=runnerPosition(d,idx)
@@ -1705,13 +1672,12 @@ function hit(u,v){
    return
  }
  if(view==='rim'){
-   let best=-1,d=clamp(scale*.94,21,65)
-   for(const p of perimeter){
-     const [x,y]=project(p.x,p.y+.66,p.z)
-     const dist=hypot(u-x,v-y)
-     if(dist<d){d=dist;best=p.index}
-   }
-   if(best>=0)tap('rim',best,u,v)
+   const patrol=walkRing(patrolDistance(game.guard,Date.now()))
+   const i=[...towers,patrol].findIndex(({x,z},j)=>{
+     const [px,py]=project(x,j===3?.754:2.63,z)
+     return hypot(px-u,py-v)<max(23,scale*1.26)
+   })
+   if(i>=0)tap('rim',i,u,v)
    return
  }
  if(cover||view==='raider'||view==='zombie'){
@@ -1745,7 +1711,7 @@ function hit(u,v){
  }
  if(swimming.some(([a,b])=>near(a,b,.392)))return tap('duck',pondId,u,v)
  if(near(...winch,1)||near(hoist.x,hoist.z,.759))return tap('drop',-1,u,v)
- if(y> -1.5&&perimeter.some(p=>near(p.x,p.z,.85)))return tap('guard',-1,u,v)
+ if(y> -1.5&&(towers.some(p=>near(p.x,p.z,1.18))||perimeter.some(p=>near(p.x,p.z,1.24))))return tap('guard',-1,u,v)
  if(near(-2.281,5.887,1.18))return tap('bench',-1,u,v)
  if(inPlant(x,z))return tap('hydro',-1,u,v)
  if(y<-.68||radius(x,z)>1.12){
@@ -1798,20 +1764,20 @@ export async function init(state,onTap,tick){
  onFrame=tick
  game=state;tap=onTap
  const asset=url=>fetch(url,{cache:'no-cache'})
- const [wasm,spec,bin,store,hydro,far,garden,cache,wildRaw]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer()),asset('warehouse.bin.gz').then(r=>r.arrayBuffer()),asset('hydro.bin.gz').then(r=>r.arrayBuffer()),asset('distance.bin.gz').then(r=>r.arrayBuffer()),asset('garden.bin.gz').then(r=>r.arrayBuffer()),asset('armory.bin.gz').then(r=>r.arrayBuffer()),asset('wilds.bin.gz').then(r=>r.arrayBuffer()).catch(()=>null)])
+ const [wasm,spec,bin,store,hydro,far,garden,cache,watch,wildRaw]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer()),asset('warehouse.bin.gz').then(r=>r.arrayBuffer()),asset('hydro.bin.gz').then(r=>r.arrayBuffer()),asset('distance.bin.gz').then(r=>r.arrayBuffer()),asset('garden.bin.gz').then(r=>r.arrayBuffer()),asset('armory.bin.gz').then(r=>r.arrayBuffer()),asset('watch.bin.gz').then(r=>r.arrayBuffer()),asset('wilds.bin.gz').then(r=>r.arrayBuffer()).catch(()=>null)])
  eng=(await WebAssembly.instantiate(wasm,{env:{abort(){throw Error('Bộ nhớ 3D')}}})).instance.exports
  const decode=async src=>{
    const bytes=new Uint8Array(src)
    return bytes[0]===31&&bytes[1]===139?new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()):bytes
  }
- const [data,shop,plant,lod,art,cacheData]=await Promise.all([decode(bin),decode(store),decode(hydro),decode(far),decode(garden),decode(cache)])
+ const [data,shop,plant,lod,art,cacheData,watchData]=await Promise.all([decode(bin),decode(store),decode(hydro),decode(far),decode(garden),decode(cache),decode(watch)])
  // Procedural meshes remain usable if an older offline copy lacks the pack.
  let wilds=null
  if(wildRaw)try{wilds=unpackWilds(await decode(wildRaw))}
  catch(error){console.warn('Dùng mô hình dự phòng',error.message)}
  outerWorld=withSettlements(createLandscape(wilds))
  wildWorld=createWildlife(wilds)
- for(const [bytes,base] of [[shop,storeBase],[plant,hydroBase],[lod,distanceBase],[art,gardenBase],[cacheData,armoryBase]]){
+ for(const [bytes,base] of [[shop,storeBase],[plant,hydroBase],[lod,distanceBase],[art,gardenBase],[cacheData,armoryBase],[watchData,watchBase]]){
    const pack=unpackStore(bytes,base)
    new Uint8Array(eng.memory.buffer,base,pack.data.length).set(pack.data)
    for(const [name,p,l,f] of pack.spec)geo[name]=[base+p,l,f]
