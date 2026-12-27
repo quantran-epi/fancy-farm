@@ -1,5 +1,13 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Đề xuất mỹ thuật cho phiên tới · 27/12/2026
+
+- Mục tiêu là cảm giác mượt, dễ đọc và chỉn chu như Township. Giữ bản sắc Đỉnh An Yên với kiến trúc vùng cao và tài sản tự làm. Phần này là đề xuất, chưa triển khai hoặc đo trên máy thật.
+- Làm thử một góc vườn gồm hai luống, chuồng mái đỏ và Minh. Dựng lại bằng Blender với cạnh bo đón sáng, mái ngói dày so le, thớ gỗ, bụi hoa cạnh hàng rào, bóng tiếp xúc dưới chân. Dùng bộ màu xanh lá, kem và đỏ gạch cho nhà trên núi, giảm độ bão hòa ở thung lũng để dễ nhìn nhân vật.
+- Chạm cây mở thẻ nhỏ neo gần luống, có hình cây tự dựng, vòng tiến độ, giờ chín và một nút tưới hoặc thu hoạch. Trên màn hình hẹp chuyển thẻ xuống sát đáy, tránh che cây. Khi hái, vật phẩm bay vào biểu tượng đúng nơi cất sau khi giao dịch thành công. Tắt hiệu ứng khi người chơi giảm chuyển động.
+- Cho gà mổ thức ăn, bò nhai và vịt rỉa lông theo trạng thái thật. Minh cúi hái, xách giỏ và mở cửa tủ khi cất đồ. Đèn cửa sổ và hơi nước bếp thay đổi theo điện và hoạt động nấu.
+- Trước khi nhân rộng, đo cùng cảnh xoay và zoom 30 giây trên điện thoại thật. Mục tiêu 60 khung hình/giây trên máy mới, theo dõi thời gian khung hình p95, độ trễ khi chạm và độ nét ở cả hai mức zoom. Ưu tiên giảm độ chi tiết ở xa và số lượt vẽ trước khi giảm độ phân giải. Giữ chữ và biểu tượng luôn nét.
+
 ## Lịch thu hoạch và sinh sản · 27/12/2026
 
 - Chạm luống đang trồng để xem tiến độ, thời gian còn lại, giờ chín dự kiến và lần tưới tiếp theo theo giờ Việt Nam. Khi khô, thời gian còn lại dừng và giờ chín dịch theo lúc tưới.

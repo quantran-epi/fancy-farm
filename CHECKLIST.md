@@ -2,6 +2,11 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Đề xuất mỹ thuật cho phiên tới · 27/12/2026
+
+- [x] Ghi định hướng UI và mô hình 3D riêng theo yêu cầu tham khảo độ hoàn thiện của Township.
+- [ ] Làm thử một góc vườn, thẻ thông tin neo theo cây và hoạt ảnh cất đồ. Đo trên điện thoại trước khi nhân rộng.
+
 ## Lịch thu hoạch và sinh sản · 27/12/2026
 
 - [x] Xem giờ chín và lịch tưới trực tiếp trên luống, xử lý đất khô và mưa.
