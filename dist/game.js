@@ -3,7 +3,7 @@ import {atmosphere} from './ambience.js'
 import {channels,contact,request} from './radio.js'
 import {raidStatus,tickGuard,shoot,campWork,sectors,perimeter,mechanisms} from './defense.js'
 import {camps,count,capacity,quote,receipt,dispatch,pack,release,syncDelivery} from './valley.js'
-import {syncLife,dayOf,warm,fresh,revisit,meals,isDrink,rituals,can,clockText,stopActivity,sleeping,elapsed} from './life.js'
+import {syncLife,dayOf,warm,fresh,revisit,petGames,withPet,meals,isDrink,rituals,can,clockText,stopActivity,sleeping,elapsed} from './life.js'
 import {brief,planWork,advanceWork,eligiblePlot,harvestRoute} from './work.js'
 import * as World from './world.js'
 import {animalState,canGather,machines,migrate,restoreMode,duration,station,items,seeds,crafts,modes,start,available,grow,milk} from './farm.js'
@@ -149,8 +149,8 @@ const spots={
  bed:['Giường cạnh cửa sổ','🛏️',['sleep','nap'],'Minh ngủ đến khi bạn bấm Thức dậy. Một giờ thực hồi 12,5% sức lực, kể cả lúc đóng trò chơi.'],
  sofa:['Góc nghỉ ngơi','🛋️',['novel','nap','coffee','sleep'],'Gối mềm, chăn ấm và một cuốn sách còn đọc dở.'],
  hearth:['Lò sưởi','🔥',['flame','wood'],''],
- dog:['Bắp','🐕',['dog','dogTreat'],''],
- pet:['Miso','🐈',['pet','treat'],''],
+ dog:['Bắp','🐕',['dog','dogPaw','dogBall','dogSpin','dogTreat'],''],
+ pet:['Miso','🐈',['pet','yarn','feather','treat'],''],
  wood:['Gốc thông già','🌲',['wood'],'Mỗi ngày gom một bó cành rụng để giữ ấm căn nhà.'],
  book:['Kệ sách','📚',['novel'],'Một cuốn truyện kẹp giữa những sổ tay làm vườn.'],
  radio:['Radio sóng ngắn','📻',[],''],
@@ -171,7 +171,7 @@ function ritual(key){
  const used=!fresh(l,key)&&!['sleep','nap','flame','tidy'].includes(key)
  const reason=used?'Mai nhé':key==='flame'?(l.wood?'Đủ ấm':'Hết củi'):key==='coffee'?'Hết sữa':key==='dogTreat'?'Hết bánh':key==='treat'?'Hết cá':'Đã sạch'
  const hint=key==='coffee'?' · có '+g.inv[7]:key==='dogTreat'?' · có '+g.inv[10]:key==='treat'?' · có '+g.inv[9]:''
- return row(ic,label,again?(key==='novel'?'Đọc lại trang đang mở':'Đã được cộng niềm vui hôm nay'):desc+hint,btn(allowed?({sleep:'Đi ngủ',nap:'Nghỉ',novel:'Đọc',pet:'Vuốt ve',dog:'Xoa đầu',dogTreat:'Cho ăn',wood:'Gom củi',coffee:'Pha',watch:'Xem',treat:'Cho ăn',flame:'Nhóm lửa',tidy:'Rửa'})[key]:reason,'do-'+key,'',!allowed))
+ return row(ic,label,again?(key==='novel'?'Đọc lại trang đang mở':'Đã được cộng niềm vui hôm nay'):desc+hint,btn(allowed?petGames.includes(key)?'Chơi':({sleep:'Đi ngủ',nap:'Nghỉ',novel:'Đọc',pet:'Vuốt ve',dog:'Xoa đầu',dogTreat:'Cho ăn',wood:'Gom củi',coffee:'Pha',watch:'Xem',treat:'Cho ăn',flame:'Nhóm lửa',tidy:'Rửa'})[key]:reason,'do-'+key,'',!allowed))
 }
 function corner(name){
  let [title,ic,keys,intro]=spots[name],l=g.life,after=''
@@ -454,6 +454,11 @@ function routineStatus(t){
    $('routineStats').textContent='Minh đang đi tới…'
    return
  }
+ if(withPet(a.key)){
+   const pup=a.key.startsWith('dog')
+   $('routineStats').textContent=(pup?'Bắp · '+g.life.dogBond:'Miso · '+g.life.bond)+' ♥ thân thiết'
+   return
+ }
  const l=g.life,stats='No '+Math.round(l.hunger)+'% · Sức '+Math.round(l.rest)+'%'
  $('routineStats').textContent=elapsed(t-a.since)+' · '+stats
 }
@@ -473,7 +478,7 @@ function routineBar(){
    strip('routine',title,'<span id="routineStats">Minh đang đi tới…</span>')
    return
  }
- const action=sleeping(key)?'Thức dậy':key==='eat'?'Rời bàn':'Dừng'
+ const action=sleeping(key)?'Thức dậy':key==='eat'?'Rời bàn':withPet(key)?'Chơi xong':'Dừng'
  const gather=['eggs','milk'].includes(key)?btn(key==='milk'?'Cất sữa':'Cất trứng','gather','',true):''
  strip('routine',title,'<span id="routineStats"></span>',gather+btn(action,'leave',gather?'alt':''))
  if(key==='novel')$('outing').querySelector('strong').after(Object.assign(document.createElement('small'),{textContent:a.story}))
@@ -681,8 +686,8 @@ function show(name,keep=false){
     ['🛡️','Canh gác',guardStock(),'guard'],['⚖️','Đổi súng, đạn','Gửi hàng qua tời','barter'],
     ['📻','Radio','Liên lạc với 5 trại','radio'],['📦',labelDrop(),'Chia sẻ với 5 trại','drop'],
     [16,'Vào bếp','Nấu và chế biến','station-3'],[17,'Dùng bữa','Ăn và pha cà phê','meal'],
-    [14,'Chuồng trại','Trứng và sữa','animals'],[18,'Miso','Vuốt ve và cho ăn','pet'],
-    ['🐕','Bắp','Xoa đầu và cho ăn','dog'],['🛏️','Đi ngủ','Ngủ đến khi bạn gọi','bed'],[13,'Câu cá','Hồ trên núi','fish'],['🍎','Vườn táo','Hái quả','fruit'],
+    [14,'Chuồng trại','Trứng và sữa','animals'],[18,'Miso','Cuộn len, lông vũ','pet'],
+    ['🐕','Bắp','Bắt tay, tung bóng','dog'],['🛏️','Đi ngủ','Ngủ đến khi bạn gọi','bed'],[13,'Câu cá','Hồ trên núi','fish'],['🍎','Vườn táo','Hái quả','fruit'],
     ['🔥','Lò sưởi',g.life.wood+' củi','hearth'],[19,'Thư giãn','Đọc sách, ngủ','sofa'],
     ['🌿','Ngồi hóng mát','Ghế bên vách núi','bench'],['🔭','Đài quan sát','Theo dõi zombie','watch'],
     [10,'Nhật ký','Chuyện trên núi','diary'],['🫧','Dọn bếp','Rửa bát đĩa','wash'],
@@ -840,7 +845,7 @@ function act(code,el){
  if(a==='unhide'){$('hud').hidden=false;$('unhide').hidden=true;return}
  if(a==='eat')return routine('eat',true,{id:i,name:items[i][0]})
  if(a==='do'){
-   const inside=['pet','treat','dog','dogTreat'].includes(num)?indoors:!['wood','watch'].includes(num)
+   const inside=withPet(num)?indoors:!['wood','watch'].includes(num)
    return routine(num,inside)
  }
  if(a==='close'){close();return}

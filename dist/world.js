@@ -1,8 +1,8 @@
 import {remaining} from './climate.js'
 import {riverZ,bridges,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,spawn,horde,wander,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
 import {raidStatus,climber,lanes,campWork,perimeter,links,trapMeshes} from './defense.js'
-import {marksman,smooth,fieldWork,companions,petSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
-import {warm} from './life.js'
+import {marksman,smooth,fieldWork,companions,petSpot,playSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
+import {warm,withPet} from './life.js'
 import {machines,animalState,items,seeds,cropMeshes,crafts} from './farm.js'
 import {gpuRenderer} from './gpu.js'
 const {cos,sin,PI,abs,min,max,sqrt,hypot,round}=Math;
@@ -454,12 +454,14 @@ export function interact(key,resume=false,nextBed=false){
    return focus(-5.463,pen[1]-.23,W<600?3.09:2.647,.397,.73)
  }
 
- const puppy=['dog','dogTreat'].includes(key)
- if(puppy||['pet','treat'].includes(key)){
+ if(withPet(key)){
+   const puppy=key.startsWith('dog')
    const [x,z]=petSpot(indoor,puppy),sign=puppy&&!indoor?-1:1
-   walkTo(x-sign*1.023,z-.176)
+   const spot=playSpot(indoor,key)
+   walkTo(spot.x,spot.z)
    activity=key
    if(resume&&route.length){[hero.x,hero.z]=route[0];route=[]}
+   if(key==='dogBall')return focus(x-.51*sign,spot.goal+.372,W<600?3.58:2.68,sign*.911,.526)
    return focus(x-.45*sign,z-.56,W<600?3.91:2.86,.04,.44)
  }
  const places={sleep:[-3.7,-.2],nap:[-1.437,2.1],radio:[-2.145,1.994],coffee:[3.06,-1.851],novel:[-1.261,1.965],tidy:[4.33,-.985],flame:[-4.021,.063],eat:[3.06,-1.851]}
@@ -854,6 +856,7 @@ function valley(t,pose,person,hoistState,now){
  }
 }
 
+function playTime(now){return max(0,now-(game.life.activity?.workingAt??now))/1000}
 function animate(t){
  liveActors=[]
  const dt=clamp(t-lastFrame,0,gpu?.234:.479);lastFrame=t
@@ -920,7 +923,7 @@ function animate(t){
    pose('duvet',-2.422,2.871,-1.571,.827,.902+.029*sin(t*1.56))
  }else if(['eat','coffee','novel','tidy','radio','flame'].includes(ritual)){
    houseWork(liveActors,game.life.activity??{key:ritual,id:10},t)
- }else if(['dog','dogTreat','pet','treat'].includes(ritual)){
+ }else if(withPet(ritual)){
    // Both characters and the hand target share the companion transform below.
  }else if(['bench','fish'].includes(trip?.kind)&&!route.length&&trip.age>.349){
    const sitting=trip.kind==='bench'?.338:.005
@@ -931,8 +934,9 @@ function animate(t){
    pose('o7f5c42',hero.x,hero.z,0,.389,y+.009,0,.012)
    person(hero.x,hero.z,y,hero.a,hs,door>.1?sin(walkPhase)*.517:stride,'torso','boot')
  }
- companions(liveActors,indoor,ritual,t)
  const now=Date.now()
+ const petTime=withPet(ritual)?playTime(now):t
+ companions(liveActors,indoor,ritual,t,petTime)
  const hens=animalState(game,0,now),cows=animalState(game,1,now)
  if(!indoor){
   valley(t,pose,person,lift,now)
@@ -1045,9 +1049,9 @@ function effects(t){
     oval(x,y,scale*1.13,scale*1.13,g)
   }
  }
- if(atWork()&&['pet','treat','dog','dogTreat'].includes(activity)){
+ if(atWork()&&withPet(activity)){
    const [px,pz]=petSpot(indoor,activity.startsWith('dog'))
-   const [x,y]=project(px,1.384,pz)
+   const [x,y]=project(px,1.746,pz-(activity==='dogBall'?1.12*smooth(playTime(Date.now())/.68):0))
    pen.fillStyle='#ff6380';pen.font='bold '+max(16,round(scale*.346))+'px system-ui'
    pen.fillText('♥',x,y+4*sin(t*5))
  }
@@ -1271,7 +1275,7 @@ function portrait(){
  small.width=small.height=192
  const thumbnails=[['minh','farmer',123,-.889,.126],['kettle','kettle',91,-.52,.426],['miso','miso',192,.015,.21],['novel','novel',211,.398,.911],['supper','dish18',385,.348,.741]]
  // Use the same geometry and colours as the garden and dining table.
- for(const i of seeds)thumbnails.push(['item'+i,cropMeshes[i],i===21?242:284,i===21?.06:.16,.41])
+ for(const i of seeds)thumbnails.push(['item'+i,cropMeshes[i],i===1?189:i===21||i===3?242:284,i===1?-.043:i===21||i===3?.06:.16,.41])
  for(const [i] of crafts)if(i!==16)thumbnails.push(['item'+i,'dish'+i,[17,20,32,33,34].includes(i)?285:318,.257,.62])
  for(const [id,model,size,offset,pitch] of thumbnails){
    let buf=eng.camera(192,192,size,.27,pitch,0,0)

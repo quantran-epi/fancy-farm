@@ -56,7 +56,14 @@ export function eat(g,id,name){
  log(l,'Minh '+(isDrink(id)?'uống ':'ăn ')+name.toLowerCase()+(warm(l)?' bên lò sưởi.':' trong căn bếp nhỏ.'))
  return true
 }
+export const petGames=['yarn','feather','dogBall','dogPaw','dogSpin']
+export const withPet=key=>petGames.includes(key)||['pet','dog','treat','dogTreat'].includes(key)
 export const rituals={
+ yarn:['🧶','Vờn cuộn len','+1 thân thiết · +8 niềm vui','Miso khều cuộn len qua lại, rồi chặn nó bằng cả hai chân trước.',0,0,8],
+ feather:['🪶','Bắt lông vũ','+1 thân thiết · +10 niềm vui','Miso bật lên tóm chiếc lông vũ. Minh vừa kịp nhấc tay lên.',0,0,10],
+ dogBall:['🎾','Tung bóng','+1 thân thiết · +10 niềm vui','Bắp nhảy đón bóng, hất trả vào tay Minh rồi chờ lượt nữa.',0,0,10],
+ dogPaw:['🐾','Bắt tay','+1 thân thiết · +8 niềm vui','Bắp đặt chân lên tay Minh. Cái đuôi vẫn chưa chịu yên.',0,0,8],
+ dogSpin:['🌀','Xoay vòng','+1 thân thiết · +8 niềm vui','Minh xoay ngón tay. Bắp quay một vòng, ngẩng mặt chờ khen.',0,0,8],
  coffee:['☕','Pha cà phê sữa','1 sữa · +22 sức lực','Hơi cà phê bốc lên. Trên ngọn thông, mây còn chưa tan.',0,22,8],
  novel:['📖','Đọc vài trang','+12 sức lực · +15 niềm vui','',0,12,15],
  dog:['🐕','Xoa đầu Bắp','+1 thân thiết · +12 niềm vui','Bắp vẫy đuôi, nghiêng đầu chờ Minh gãi tai.',0,0,12],
@@ -72,7 +79,7 @@ export const rituals={
 }
 // You can always return to a quiet activity. Only the first visit of
 // the day gives a bonus or advances the book.
-export const revisit=(l,key)=>['dog','pet','novel','watch'].includes(key)&&!fresh(l,key)
+export const revisit=(l,key)=>(petGames.includes(key)||['dog','pet','novel','watch'].includes(key))&&!fresh(l,key)
 export function can(g,key){
  const l=g.life
  if(key==='tidy')return l.plate!=null||l.cup
@@ -89,6 +96,7 @@ export function enjoy(g,key){
  let story=r[3]
  if(key==='coffee'){g.inv[7]--;l.cup=true}
  if(key==='treat'){g.inv[9]--;l.bond+=3}
+ if(petGames.includes(key))l[key.startsWith('dog')?'dogBond':'bond']++
  if(key==='pet')l.bond++
  if(key==='dog')l.dogBond++
  if(key==='dogTreat'){g.inv[10]--;l.dogBond+=3}

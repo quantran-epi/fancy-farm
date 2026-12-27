@@ -195,7 +195,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   touch(3.65,1.28,-3.31);touch(-4,1,-2.24)
   touch(3.17,1,.56);touch(-2.469,1.07,1.08)
   assert.deepEqual(taps.map(a=>a[0]),['station-3','bed','meal','radio'])
-  for(const action of ['eat','sleep','coffee','nap','pet','flame']){
+  for(const action of ['eat','sleep','coffee','nap','pet','flame',...petGames]){
     world.interact(action);world.sync(true);loop(542)
   }
   world.enter(false);world.interact('watch')
@@ -236,7 +236,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
  }finally{for(let [key,value] of previous){if(value===undefined)delete globalThis[key];else globalThis[key]=value}}
 })
 
-import {beginActivity,stopActivity,syncLife,meals,eat,enjoy,warm,can,fresh,dayOf,clockText} from './dist/life.js'
+import {beginActivity,stopActivity,petGames,syncLife,meals,eat,enjoy,warm,can,fresh,dayOf,clockText} from './dist/life.js'
 test('legacy save gains a diary without changing stocks, crops or machine queues',()=>{
  const g=f.start(0,t)
  assert.ok(f.produce(g,0,t))
@@ -560,7 +560,7 @@ test('Bắp and Miso have independent bonds, animate in both scenes and never re
  for(const inside of [true,false])for(const key of ['dog','dogTreat','pet','treat']){
    const a=[],b=[]
    companions(a,inside,key,.114);companions(b,inside,key,.453)
-   for(const mesh of ['miso','pupHead','pupTail','grip'])assert.notDeepEqual(a.find(m=>m[0]===mesh),b.find(m=>m[0]===mesh))
+   for(const mesh of ['catHead','pupHead','pupTail','grip'])assert.notDeepEqual(a.find(m=>m[0]===mesh),b.find(m=>m[0]===mesh))
    assert.equal(a.filter(m=>m[0]==='pupPaw').length,4)
  }
 })
@@ -625,7 +625,7 @@ test('delivery progresses offline even if closed before the winch, and is only r
  assert.equal(c.life.lastCamp,b.life.lastCamp)
 })
 test('restarting a quiet activity never duplicates daily rewards or chapters',()=>{
- for(const key of ['dog','pet','watch','novel']){
+ for(const key of ['dog','pet','watch','novel',...petGames]){
    const g=f.start(0,t)
    beginActivity(g,key,{},t)
    const l=g.life,first=structuredClone(l)
@@ -1010,4 +1010,33 @@ test('all twelve seeds use distinct meshes, mature once and fit the expanded rec
  assert.deepEqual(loaded.inv.slice(0,21),old.inv)
  assert.ok(loaded.inv.slice(21).every(n=>n===0))
  assert.equal(f.plant(loaded,10,10,t),false)
+})
+
+test('companion games begin on site, affect only that pet and animate indoors and out',()=>{
+ const toys={dogBall:'fetchBall',dogPaw:'pupPaw',dogSpin:'pupBody',yarn:'yarn',feather:'featherToy'}
+ for(const inside of [true,false])for(const key of petGames){
+   const g=f.start(0,t),pup=key.startsWith('dog'),before=g.inv.slice()
+   planWork(g,key,{inside},t)
+   advanceWork(g,false,t+10000)
+   assert.equal(g.life.bond+g.life.dogBond,2)
+   advanceWork(g,true,t+10000)
+   assert.equal(g.life.bond+g.life.dogBond,2)
+   advanceWork(g,true,t+11000)
+   assert.equal(g.life[pup?'dogBond':'bond'],2)
+   assert.equal(g.life[pup?'bond':'dogBond'],1)
+   assert.deepEqual(g.inv,before)
+   const poses=[]
+   for(let n=0;n<60;n++){
+     const a=[]
+     companions(a,inside,key,30,n*.05)
+     assert.ok(a.every(m=>m.slice(1).every(Number.isFinite)))
+     assert.equal(a.filter(m=>m[0]==='catPaw').length,4)
+     assert.equal(a.filter(m=>m[0]==='grip').length,2)
+     poses.push(JSON.stringify(a.filter(m=>m[0]===toys[key])))
+   }
+   assert.ok(new Set(poses).size>10,key)
+ }
+ const idle=[]
+ companions(idle,false,'',10.6)
+ assert.ok(idle.some(m=>m[0]==='catNap'))
 })

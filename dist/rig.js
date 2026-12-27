@@ -1,7 +1,7 @@
 // Both renderers use [mesh, x, y, z, yaw, sx, sy, sz, roll].
 // In Blender the rod and arm links run along X, the crank turns around Z.
 import {cropMeshes} from './farm.js'
-import {isDrink} from './life.js'
+import {isDrink,withPet} from './life.js'
 import {winch,floor,loweringSeconds} from './valley.js'
 const {atan2,cos,sin,hypot,PI,sqrt,max,min}=Math
 export const smooth=v=>{v=max(0,min(1,v));return v*v*(3-2*v)}
@@ -177,36 +177,100 @@ export function houseWork(out,action,t){
 }
 
 export const petSpot=(inside,dog)=>dog?(inside?[1.25,1.61]:[-.241,3.036]):(inside?[.442,2.815]:[.796,3.817])
-export function companions(out,inside,key,t){
- const dog=['dog','dogTreat'].includes(key),cat=['pet','treat'].includes(key)
- const treat=['treat','dogTreat'].includes(key)
+// Give the throw room along the path between the beds.
+export function playSpot(inside,key){
+ const dog=key.startsWith('dog'),sign=dog&&!inside?-1:1
+ const [px,pz]=petSpot(inside,dog),ball=key==='dogBall'
+ const x=px-sign*1.023,z=pz+(ball?.509:-.176)
+ return {x,z,a:ball?atan2(px-x,pz-1.12-z):sign*1.352,goal:pz-(ball?1.12:0)}
+}
+// Keep all joints, toys and shadows in the same frame as the animal.
+// The idle clock is continuous. Games use time since Minh reached the pet.
+export function companions(out,inside,key,t,age=t){
+ const dog=withPet(key)&&key.startsWith('dog'),cat=withPet(key)&&!dog
  const [mx,mz]=petSpot(inside,false),[dx,dz]=petSpot(inside,true)
- const bob=sin(t*5.23)
- const sitting=dog||cos(.41*t)<-.44
- const gait=sitting?0:sin(t*8.3),pace=sitting?0:.34*(cos(.41*t)+.44)
- const x=dx,z=dz-pace,y=.028+.032*Math.abs(gait)
- const a=dog?(inside?-1.77:1.674):.85*sin(.79*t)+.27
- const c=cos(a),d=sin(a)
- function part(name,u,v,w,yaw=0,roll=0,scale=1){
-   out.push([name,x+c*u+d*w,y+v,z-d*u+c*w,a+yaw,scale,scale,scale,roll])
+ const ball=key==='dogBall',spin=key==='dogSpin',paw=key==='dogPaw'
+ const feather=key==='feather',yarn=key==='yarn',treat=['treat','dogTreat'].includes(key)
+ const bob=sin(age*5.23),cycle=age%2.8
+ const arc=u=>max(0,4*u*(1-u))
+ function joints(x,y,z,a,r){
+   const c=cos(a),d=sin(a)
+   out.push(['o7f5c42',x,.028,z,0,r,.019,r*1.11,0])
+   return (name,u,v,w,yaw=0,roll=0)=>{
+     const p=[x+c*u+d*w,y+v,z-d*u+c*w]
+     if(name)out.push([name,...p,a+yaw,1,1,1,roll])
+     return p
+   }
  }
- out.push(['o7f5c42',mx,.033,mz,0,.312,.019,.312,0],['o7f5c42',x,.035,z,0,.336,.023,.402,0])
- out.push(['miso',mx,.024+(cat?.057*(1+bob):0),mz,cat?-1.573:-.486+.392*sin(t*1.12),1.118,1.118,1.118,cat?.053*bob:0])
- part('pupBody',0,sitting?-.059:.018,0)
- part('pupTail',0,sitting?.249:.396,-.364,(dog?1.193:.77)*sin(t*(dog?13:6)),.129*sin(8*t))
- part('pupHead',0,(sitting?.687:.761)+(dog?.046*bob:.02*cos(4*t))-(dog&&treat?.149:0),.27,.17*sin(2*t),.136*sin(2.57*t))
+ // Bắp follows the ball, bounds up at the catch, and flicks it back.
+ const sniff=dog?0:smooth((cos(.41*t)-.27)*3),sitting=dog?!ball&&!spin:cos(.41*t)<-.44
+ const gait=sitting?0:sin((dog?age:t)*(spin?16:8.3))
+ const pace=dog?0:.34*max(0,cos(.41*t)+.44)
+ const leap=ball?.266*arc((cycle-.67)/.89):0
+ const away=ball?smooth(age/.68):0
+ const turn=spin?2*PI*smooth((cycle-.4)/1.71):0
+ const yaw=dog?(inside?-1:1)*(1.738-1.184*away)+turn:.85*sin(.79*t)+.27
+ const pup=joints(dx,.028+.032*Math.abs(gait)+leap,dz-pace-1.12*away-(cat&&!inside?.29:0),yaw,.336)
+ pup('pupBody',0,sitting?-.059:.018,0)
+ pup('pupTail',0,sitting?.249:.396,-.364,(dog?1.193:.77)*sin(t*(dog?13:6)),.129*sin(8*t))
+ const head=(sitting?.687:.761)+(dog?.046*bob:.02*cos(4*t))-(dog&&treat?.149:0)-.282*sniff
+ pup('pupHead',0,head,.27+.121*sniff,.17*sin(2*t),.136*sin(2.57*t))
+ const shake=paw?smooth((.48-cos(3*age))*1.78):0
+ let pawTip
  for(const side of [-1,1])for(const front of [-1,1]){
    const step=side*front*gait,folded=front<0&&sitting
-   part('pupPaw',side*.167,(folded?.254:.323)+.067*max(0,step),front*(folded?.089:.229)+.117*step,PI/2,folded?-.937:step*.33)
+   const reachOut=front>0&&side===1?shake:0
+   const h=(folded?.254:.323)+.067*max(0,step)+reachOut*(.112+.04*bob)
+   const z=front*(folded?.089:.229)+.117*step
+   const angle=folded?-.937:step*.33-1.34*reachOut
+   pup('pupPaw',side*.167,h,z,PI/2,angle)
+   if(reachOut)pawTip=pup('',.167,h-.266*cos(angle)-.059,z-.266*sin(angle))
  }
+
+ // Miso pads along the path, curls up for a nap and wakes to play.
+ const nap=cat?0:smooth((-cos(.296*t)-.42)*3.2)
+ const roam=cat?0:max(0,sin(t*.296))**2
+ const stride=roam*sin(t*9.1),bat=yarn?sin(age*3.52):0
+ const spring=feather?arc((age%1.92-.415)/.796):0
+ const angle=cat?-1.73:-.486+.392*sin(t*1.12)
+ const kitty=joints(mx-.197*roam,.027+.039*Math.abs(stride)+.444*spring,mz+.306*roam,angle,.312)
+ kitty('catBody',0,-.061*nap+.015*sin(3*t),0)
+ kitty('catTail',0,.343-.21*nap,-.357,(cat?1.15:.76)*sin(4*t),.23*sin(5*t)-1.39*nap)
+ const look=.504-.184*nap+(cat?.041*bob:.019*cos(4*t))-(cat&&treat?.114:0)
+ kitty(nap>.82?'catNap':'catHead',0,look,.205,bat*.36+.13*sin(t*2),.124*sin(2.6*t)+.17*nap)
+ for(const side of [-1,1])for(const front of [-1,1]){
+   const step=side*front*stride,swipe=front>0?max(spring,max(0,side*bat)):0
+   kitty('catPaw',side*.133,.234+.053*max(0,step)+.19*spring,front*.175+.096*step+.096*swipe,PI/2,step*.3-1.62*swipe-.81*nap)
+ }
+ if(yarn)kitty('yarn',bat*.24,.126,.473+.112*cos(7.04*age),0,-bat*2)
  if(!dog&&!cat)return
- const [px,pz]=petSpot(inside,dog),sign=dog&&!inside?-1:1
- const {object,hold}=worker(out,px-sign*1.023,pz-.176,sign*1.352,.04,.9,t,true)
- const h=treat?.482+.067*bob:(dog?.949:.817)+.059*bob
- const forward=treat?.515+.06*sin(t*3):.779+.113*sin(t*4)
- hold(1,[.028,h,forward])
- hold(-1,[-.311,.452+.04*sin(t*3),.433])
- if(treat)object(dog?'dish10':'trout0',[.034,h+.003,forward+.118],dog?.589:.33,PI/2,.135*bob)
+
+ const {x,z,a}=playSpot(inside,key)
+ const {object,hold,point}=worker(out,x,z,a,.04,.9,age,true)
+ hold(-1,[-.311,.452+.04*sin(age*3),.433])
+ if(ball){
+   const hand=[.253,.569+.193*max(0,sin((cycle+.16)*3.48)),.425]
+   hold(1,hand)
+   const u=cycle<1.12?min(1,max(0,(cycle-.285)/.835)):max(0,1-(cycle-1.12)/.835)
+   const p=mix(point(...hand),pup('',0,head-.083,.683),u)
+   p[1]+=.495*arc(u)
+   out.push(['fetchBall',...p,0,1,1,1,u*7])
+ }else if(paw){
+   const rest=[.192,.256,.454]
+   const p=pawTip?mix(point(...rest),pawTip,shake):point(...rest)
+   reach(out,{x,z,a},point(0,0,0)[1],.9,1,p,a,0,.322)
+ }else if(feather){
+   const hand=[.105+.148*sin(age*3.27),.728+.503*spring+.039*bob,.545]
+   hold(1,hand)
+   object('featherToy',[hand[0],hand[1]+.11,.59],1.16,-a,.39*bob)
+ }else if(spin)hold(1,[.13+.188*cos(turn),.96+.19*sin(turn),.413])
+ else if(yarn)hold(1,[.117+.17*bat,.247+.06*bob,.383+.075*sin(7.04*age)])
+ else{
+   const h=treat?.482+.067*bob:(dog?.949:.817)+.059*bob
+   const forward=treat?.515+.06*sin(age*3):.779+.113*sin(age*4)
+   hold(1,[.028,h,forward])
+   if(treat)object(dog?'dish10':'trout0',[.034,h+.003,forward+.118],dog?.589:.33,PI/2,.135*bob)
+ }
 }
 
 export function fieldWork(out,{key,id},x,z,a,t){
