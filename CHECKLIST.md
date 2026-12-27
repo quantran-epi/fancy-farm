@@ -2,6 +2,10 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Đồ họa 2 · Chuồng mái đỏ và 12 luống · 27/12/2026
+
+- [x] Dựng chuồng mái ngói đỏ, hai đèn, đồng hồ, gà gió, luống gỗ, hoa, bướm và giỏ cho Minh. Kiểm tra hai khoảng zoom và 102/102 bài kiểm thử.
+
 ## Đồ họa 1 · Mô hình nhìn xa và chi phí vẽ · 27/12/2026
 
 - [x] Dựng 45 mô hình nhìn xa, dùng chung bộ đệm WebGL, giữ mật độ điểm ảnh và thêm P95. Đạt 101/101 kiểm thử.

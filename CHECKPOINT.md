@@ -1,5 +1,11 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Đồ họa 2 · Chuồng mái đỏ và 12 luống · 27/12/2026
+
+- Tiếp nối `5fb0b09`, đã dựng chuồng mái đỏ trong Blender, có ngói xếp lệch hàng, cửa xanh ngọc, đồng hồ kim theo giờ Việt Nam và gà trống đón gió. Hai đèn cạnh cửa theo đúng công tắc chuồng. Đã dời một đoạn rào khỏi lối vào.
+- Luống có viền gỗ, cọc, đầu đinh, hai màu đất khô và ẩm, bóng sát chân. Minh cầm giỏ khi hái. Bướm có hai khớp cánh riêng, nghỉ ở hàng hoa, ẩn khi tối, mưa, sương mù hoặc giảm chuyển động. Đã giảm độ bão hòa của nền thung lũng.
+- 102/102 kiểm thử đạt. Đã xem khung hình CPU ở cả góc rộng và gần. Nguồn `Garden.blend`, `tools/garden.py` và `tools/reduce_mesh.py`. Bước tiếp theo là thẻ chạm luống cùng hiệu ứng cất nông sản.
+
 ## Đồ họa 1 · Mô hình nhìn xa và chi phí vẽ · 27/12/2026
 
 - Blender đã tạo 45 mô hình cho góc nhìn xa. Đóng gói bằng `tools/distance.py` thành `dist/distance.bin.gz`. Bộ nhớ từ 9.100.000 đến trước 9.550.000, sau vùng đỉnh tạm của WebAssembly. WebGL dùng chung dữ liệu đỉnh và chỉ mục giữa lượt vẽ cảnh và bóng.

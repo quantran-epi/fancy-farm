@@ -292,7 +292,10 @@ export function fieldWork(out,{key,id},x,z,a,t){
  }else if(key==='sow'||key==='reap'){
    const take=key==='reap',u=.195*cos(t*3.83),y=.191+.418*down,w=.695-.262*down
    hold(1,[u+.08,y,w]);hold(-1,[-.291,.553,.416])
-   object('cornmeal',[-.281,.49,.427],.356)
+   if(take){
+     object('harvestBasket',[-.291,.211,.416],.91)
+     object(cropMeshes[id],[-.291,.366,.416],.363)
+   }else object('cornmeal',[-.281,.49,.427],.356)
    if(take)object(cropMeshes[id],[u,y-.12,w+.075],.604,0,.37*down)
    else for(let i=0;i<5;i++){
      const r=(2*t+i/5)%1

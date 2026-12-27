@@ -154,7 +154,7 @@ export function gpuRenderer(canvas,geo,memory){
       if(cam){
         if(name.startsWith('crag')&&cam.cy<-.06)continue
         let dx=x-cam.x,dz=z-cam.z
-        let m=s*(name.startsWith('crag')?5.1:batch.name==='cottage'?3.39:batch.name==='bridge'?2.8:batch.name==='barn'?2.57:1.96)
+        let m=s*(name.startsWith('crag')?5.1:batch.name==='cottage'?3.39:batch.name==='bridge'?2.8:name==='redBarn'?2.63:1.96)
         if(Math.abs(cam.cy*dx-cam.sy*dz)>cam.hw+m||Math.abs((dx*cam.sy+dz*cam.cy)*cam.sp+(.4-y)*cam.cp)>cam.hh+m*2.95)continue
       }
       d[i++]=x;d[i++]=y;d[i++]=z;d[i++]=s;d[i++]=o[6];d[i++]=o[7];d[i++]=Math.sin(a);d[i++]=Math.cos(a);d[i++]=Math.sin(q);d[i++]=Math.cos(q)

@@ -1,4 +1,5 @@
-import {distanceBase,distantSet,distantObject,farView} from './detail.js'
+import {gardenScene,gardenLife,groundLight} from './garden.js'
+import {gardenBase,distanceBase,distantSet,distantObject,farView} from './detail.js'
 import {turbineX,turbineZ,turbineScale,inPlant,runHydro} from './hydro.js'
 import {machineRunning,lightOn} from './power.js'
 import {storeBase,hydroBase,unpackStore,storeX,storeZ,shelves,arrangeStore} from './warehouse.js'
@@ -80,7 +81,7 @@ function terrain(){
     const dist=radius(x,z)
     let t=clamp(.51-3.721*(onRoad(x,z)+.065*wave),0,1)
     let noise=between(-3.7,3.7)+wave*3+smooth*4.6
-    let r=148+noise*1.45,g=206+noise,b=65+noise*.48
+    let r=139+noise*1.49,g=207+noise,b=74+noise*.47
     // Beyond the north wall, fade into the rocky valley instead of
     // continuing the garden paths up to the edge of the terrain grid.
     if(z<-9.2){
@@ -108,14 +109,15 @@ function terrain(){
       const grass=meadow.map((v,i)=>v+[-9,-6,6][i]*pine+hill*5)
       const steep=hill>.1&&abs(hill-elevation(x+.23,z+.2))>.17
       const rgb=yard?[177,143,92]:trail?[199,164,110]:steep?[113,98,86]:grass
-      return [x,(floor+hill)*clamp((dist-.979)*28,0,1),z,rgb[0]+dust,rgb[1]+noise,rgb[2]+dust*.783]
+      return [x,(floor+hill)*clamp((dist-.979)*28,0,1),z,12+.87*(rgb[0]+dust),18+.87*(rgb[1]+noise),28+.87*(rgb[2]+dust*.783)]
     }
     if(edge<.062){
       let e=clamp(1+edge*1.42,0,1)
       return [x,-.149,z,30+e*52+noise*.35,166+e*52+noise*.43,195+e*24+noise*.484]
     }
     if(edge<.309)return [x,-.149+(.149*(edge-.062)/.247),z,222+noise,185+noise,102]
-    return [x,0,z,r+(242+noise*.61-r)*t,g+(193+noise*.81-g)*t,b+(119+noise*.63-b)*t]
+    const shade=groundLight(x,z)
+    return [x,0,z,shade*(r+(242+noise*.61-r)*t),shade*(g+(193+noise*.81-g)*t),shade*(b+(119+noise*.63-b)*t)]
   })
   objects.push([name,-21+14*k,-21+14*l])
  }
@@ -170,7 +172,7 @@ function world(){
    return
  }
  put('cottage',-5.182,-4.517,1.096,.115)
- put('barn',-.31,-6.438,1.071,.13)
+ gardenScene(put,lamps)
  put('warehouse',storeX,storeZ)
  lamps.push([storeX-.95,1.46,storeZ+1.4,3],[storeX+.95,1.46,storeZ+1.4,3])
  put('mill',4.16,-5.291,1.098,-.046)
@@ -183,13 +185,13 @@ function world(){
  tree(9.002,-3.481,.596,'apple');tree(-7.87,-.44,.996,'apple')
  tree(-8.754,1.69,.769,'oak');tree(8.16,3.31,.686,'cherry')
  for(let [x,z,s,id] of [[-7.43,-7.14,1.27,'fir'],[-5.31,-7.04,1.11,'cherry'],[-3.94,-7.14,1.15,'fir'],[-2.27,-7.09,.94,'tree'],[-8.95,-6.87,1.35,'fir'],[2.06,-6.97,1.13,'oak'],[3.34,-7.1,1.24,'fir'],[5.47,-7.42,.97,'tree'],[6.18,-7.761,1.14,'fir'],[7.864,-7.795,.92,'cherry'],[8.877,-6.434,.62,'fir'],[-8.69,-2.639,1.29,'fir'],[-8.255,3.337,.87,'fir']])tree(x,z,s,id)
- for(let [x,z] of [[-4.385,5.19],[4.874,5.563],[-7.377,-1.771],[5.478,2.711],[2.522,-2.797],[-1.472,-4.184],[-1.481,5.161]])lamp(x,z)
+ for(let [x,z] of [[-4.385,5.19],[4.874,5.563],[-7.377,-1.771],[5.478,2.711],[2.522,-2.797],[-1.932,-4.053],[-1.481,5.161]])lamp(x,z)
  fence(-3.241,5.29,2);fence(2.139,5.29,2)
  fence(-4.324,.297,3,-PI/2);fence(4.951,.28,3,-PI/2)
  fence(-3.187,-.669,2);fence(2.037,-.669,2)
  fence(-7.726,.859,3,-PI/2);fence(-6.824,-.065,1);fence(-6.827,5.314,1)
  fence(-5.05,5.314,1)
- fence(2.98,-2.692,2);fence(-1.294,-4.204,1)
+ fence(2.98,-2.692,2);put('fence',-2.513,-4.249,.618)
  put('hay',-5.284,.536,.683,.13)
  put('hay',6.083,2.705,.647,.12)
  put('sunflower',-3.99,5.663,.791);put('sunflower',3.784,5.544,.886)
@@ -313,7 +315,7 @@ function updatePlots(){
   let key=p?[p.id,p.wet,stage].join('_'):''
   if(plots[i]?.key===key)return
   diff=true
-  let [x,z]=fields[i],list=[[p?.wet&&stage<5?'watered':'plot',x,0,z,0,plotScale,1,plotScale,0,true]]
+  let [x,z]=fields[i],list=[[p?.wet&&stage<5?'rainBed':'cedarBed',x,0,z,0,plotScale,1,plotScale,0,true]]
   if(p){
     for(let j=0;j<9;j++){
       let size=stage===5?1:stage<2?.65+.28*stage:.42+.109*stage
@@ -947,6 +949,7 @@ function direct(dt){
    })
  }
 }
+const reducedMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
 const swimming=[]
 function waterfowl(t,pose){
  const f=game.flocks[pondId],adults=min(6,f.adults),n=adults+min(5,f.young.length)
@@ -1173,6 +1176,7 @@ function animate(t){
  companions(liveActors,indoor,ritual,t,petTime,game.life.activity?.treatId)
  const hens=animalState(game,0,now),cows=animalState(game,1,now)
  if(!indoor){
+  gardenLife(pose,now,t,sky,lightLevel,reducedMotion?.matches)
   runHydro(pose,now)
   valley(t,pose,person,lift,now)
   waterfowl(t,pose)
@@ -1333,7 +1337,7 @@ function effects(t){
   }
  }
  {
-  const lights=indoor?[...lamps,...(warm(game.life)?[[-4.621,.697,0,'fire']]:[])]:[...lamps,[-4.94,3.032,-2.524],[-6.36,1.47,-2.583],[-3.67,1.47,-2.827],[4.082,1.25,-3.798,1],[.05,2.635,-4.78,2]]
+  const lights=indoor?[...lamps,...(warm(game.life)?[[-4.621,.697,0,'fire']]:[])]:[...lamps,[-4.94,3.032,-2.524],[-6.36,1.47,-2.583],[-3.67,1.47,-2.827],[4.082,1.25,-3.798,1]]
   for(let l of lights){
     const [lx,ly,lz,zone=0]=l
     if(zone==='camp'?glow()<=.038:zone!=='fire'&&!lightOn(game,zone))continue
@@ -1693,14 +1697,14 @@ export async function init(state,onTap,tick){
  onFrame=tick
  game=state;tap=onTap
  const asset=url=>fetch(url,{cache:'no-cache'})
- const [wasm,spec,bin,store,hydro,far]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer()),asset('warehouse.bin.gz').then(r=>r.arrayBuffer()),asset('hydro.bin.gz').then(r=>r.arrayBuffer()),asset('distance.bin.gz').then(r=>r.arrayBuffer())])
+ const [wasm,spec,bin,store,hydro,far,garden]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer()),asset('warehouse.bin.gz').then(r=>r.arrayBuffer()),asset('hydro.bin.gz').then(r=>r.arrayBuffer()),asset('distance.bin.gz').then(r=>r.arrayBuffer()),asset('garden.bin.gz').then(r=>r.arrayBuffer())])
  eng=(await WebAssembly.instantiate(wasm,{env:{abort(){throw Error('Bộ nhớ 3D')}}})).instance.exports
  const decode=async src=>{
    const bytes=new Uint8Array(src)
    return bytes[0]===31&&bytes[1]===139?new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()):bytes
  }
- const [data,shop,plant,lod]=await Promise.all([decode(bin),decode(store),decode(hydro),decode(far)])
- for(const [bytes,base] of [[shop,storeBase],[plant,hydroBase],[lod,distanceBase]]){
+ const [data,shop,plant,lod,art]=await Promise.all([decode(bin),decode(store),decode(hydro),decode(far),decode(garden)])
+ for(const [bytes,base] of [[shop,storeBase],[plant,hydroBase],[lod,distanceBase],[art,gardenBase]]){
    const pack=unpackStore(bytes,base)
    new Uint8Array(eng.memory.buffer,base,pack.data.length).set(pack.data)
    for(const [name,p,l,f] of pack.spec)geo[name]=[base+p,l,f]

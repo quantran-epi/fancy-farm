@@ -160,6 +160,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync("dist/warehouse.bin.gz"))).spec)meshes.set(storeBase+offset,name)
   for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync("dist/hydro.bin.gz")),hydroBase).spec)meshes.set(hydroBase+offset,name)
   for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync('dist/distance.bin.gz')),distanceBase).spec)meshes.set(distanceBase+offset,name)
+  for(const [name,offset] of gardenPack.spec)meshes.set(gardenBase+offset,name)
   let vao,bound,uploaded=0
   const gl=new Proxy({FRAMEBUFFER_COMPLETE:1},{get:(o,n)=>{
    if(n in o)return o[n]
@@ -186,6 +187,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   assert.equal(world.hardware(),true)
   assert.equal(canvas.width,2000)
   assert.ok(commands.length>10)
+  for(const name of ['redBarn','barnHour','barnMinute','weatherCock','cedarBed'])assert.ok(commands.some(([k])=>k===name),name)
   assert.ok(uploaded<commands.length, "the sunlight and scenery passes share vertex storage")
   const tap=(x,y)=>{const e={pointerId:1,clientX:x,clientY:y,type:'pointerup',button:0};canvas.onpointerdown(e);canvas.onpointerup(e);canvas.onclick(e)}
   const e={pointerId:8,clientX:452,clientY:366,button:0,type:'pointerup'}
@@ -633,6 +635,7 @@ test('Bắp and Miso have independent bonds, animate in both scenes and never re
 import {fieldWork} from './dist/rig.js'
 test('garden, cooking and outdoor work have moving hands, renderable tools and no automatic repeat',()=>{
  const names=new Set(JSON.parse(fs.readFileSync('dist/models.json')).map(([n])=>n))
+ for(const [name] of gardenPack.spec)names.add(name)
  for(const key of ['water','sow','reap','cook','collect','watch','fruit','wood','repair']){
    const id=key==='collect'?12:2
    const g=f.start(0,t),before=structuredClone(g.inv)
@@ -642,6 +645,7 @@ test('garden, cooking and outdoor work have moving hands, renderable tools and n
    const frames=[0,.6,1.5,2.72].map(time=>{
      const a=[]
      fieldWork(a,{key,id},1.3,2.6,.753,time)
+     if(key==='reap')assert.ok(a.some(v=>v[0]==='harvestBasket'))
      assert.equal(a.filter(v=>v[0]==='grip').length,2)
      for(const [mesh,...data] of a)assert.ok(names.has(mesh)&&data.every(Number.isFinite),mesh)
      return a.filter(v=>v[0]==='grip')
@@ -2132,4 +2136,28 @@ test('p95 excludes menu time and keeps a bounded sample of frame intervals',()=>
  assert.equal(stats(384,true),32)
  stats(null);stats(89000)
  assert.equal(stats(89024,true),24)
+})
+
+import {gardenScene,gardenLife,groundLight} from './dist/garden.js'
+const gardenPack=unpackStore(gunzipSync(fs.readFileSync('dist/garden.bin.gz')),gardenBase)
+test('the garden pack is bounds checked, the clock follows UTC+7 and barn lamps have their own switch',()=>{
+ const {spec,data}=gardenPack
+ assert.ok(gardenBase+data.length<=10000000)
+ const names=new Set(spec.map(m=>m[0]))
+ for(const [name,p,v,f] of spec)for(let i=0;i<f*3;i++)assert.ok(data.readUInt16LE(p+12*v+i*2)<v,name)
+ const placed=[],lamps=[]
+ gardenScene((...a)=>placed.push(a),lamps)
+ assert.deepEqual(lamps.map(l=>l[3]),[2,2])
+ const draw=(weather,night,reduce)=>{
+   const parts=[]
+   gardenLife((...a)=>parts.push(a),Date.UTC(2026,11,26,20,30),15,weather,night,reduce)
+   for(const [name,...xyz] of parts.concat(placed))assert.ok(names.has(name)&&xyz.every(Number.isFinite),name)
+   return parts
+ }
+ const scene=draw(0,0,false)
+ assert.ok(Math.abs(scene[0][6]+3.5*Math.PI/6)<1e-8)
+ assert.ok(Math.abs(scene[1][6]+Math.PI)<1e-8)
+ assert.equal(scene.filter(([name])=>name==='wingLeft').length,3)
+ for(const parts of [draw(2,0,false),draw(0,1,false),draw(0,0,true)])assert.equal(parts.length,3)
+ assert.ok(groundLight(-.491,2.26)<groundLight(.316,2.26))
 })

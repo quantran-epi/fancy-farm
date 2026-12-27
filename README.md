@@ -359,3 +359,9 @@ Ba vườn lưu riêng trong localStorage trên trình duyệt hiện tại. Gam
 Trong **Cài đặt → Hiện FPS**, P95 cho biết 95% khung hình gần nhất hoàn thành trong bao nhiêu mili giây. Khi mở bảng hoặc ẩn trang, phép đo tạm dừng. Khi so sánh hai bản, dùng cùng một máy, góc vườn và mức chất lượng. Xoay và zoom trong 30 giây, ghi lại chế độ WebGL 2 hoặc CPU, FPS và P95.
 
 Khi đổi mô hình trong Village.blend, chạy `blender --factory-startup -b Village.blend --python-exit-code 1 -P tools/distance.py` để tạo lại 45 mô hình nhìn xa. Mức chi tiết phụ thuộc kích thước trên màn hình. Bóng và điểm chạm vẫn dùng hình học gốc.
+
+### Chuồng mái đỏ và vườn trên núi
+
+Đồng hồ trên gác chuồng chạy theo giờ Việt Nam. Gà trống trên mái xoay theo gió. Khi bật điện chuồng, hai đèn cạnh cửa cùng sáng. Bướm đậu ở hàng hoa rồi bay qua luống lúc trời sáng và khô. Bật tùy chọn giảm chuyển động trên thiết bị để ẩn bướm và giữ cánh gió đứng yên.
+
+Chỉnh hình học trong `tools/garden.py`. Chạy `blender --factory-startup -b --python-exit-code 1 -P tools/garden.py` để tạo lại `Garden.blend` và `dist/garden.bin.gz`. Tệp nén gồm các mô hình chi tiết và bốn phiên bản nhẹ. Đơn vị là mét, trục Y hướng lên trong game. Dữ liệu giải nén nằm trong khoảng 9.550.000 đến trước 10.000.000 byte của bộ nhớ WebAssembly.

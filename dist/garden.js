@@ -1,0 +1,49 @@
+import {minuteOf} from './climate.js'
+const {PI,sin,cos,abs,max,min}=Math
+const rootX=-.31,rootZ=-6.438,size=1.071,yaw=.13
+function joint(x,z){
+ return [rootX+size*(x*cos(yaw)+z*sin(yaw)),rootZ+size*(z*cos(yaw)-x*sin(yaw))]
+}
+const pivot=joint(0,-.308),hour=joint(0,1.811),minute=joint(0,1.832)
+export function gardenScene(put,lamps){
+ put('redBarn',rootX,rootZ,size,yaw)
+ for(const side of [-1,1]){
+   const [x,z]=joint(side*1.276,1.807)
+   lamps.push([x,1.276*size,z,2])
+ }
+ for(const [x,z,angle,s] of [[-3.46,5.48,0,.86],[-1.14,5.45,0,.66],[2.37,5.465,0,.86],[4.411,5.48,.23,.72],
+    [-4.568,.413,-PI/2,.76],[5.18,1.929,PI/2,.731],[-1.443,-.907,PI,.73],[3.26,-.922,PI,.82]]){
+   put('borderFlowers',x,z,s,angle)
+ }
+}
+export function gardenLife(pose,now,t,sky,dark,reduced){
+ const m=minuteOf(now)
+ pose('barnHour',...hour,yaw,size,2.544*size,-(m%720)*PI/360)
+ pose('barnMinute',...minute,yaw,size,2.544*size,-(m%60)*PI/30)
+ const breeze=.42*sin(t*.343)+.113*sin(t*1.502)+.21*cos(t*.215)
+ pose('weatherCock',...pivot,yaw+(reduced?0:breeze*(sky===2?1.61:1)),size,4.969*size)
+ if(reduced||dark>.38||sky===2||sky===3)return
+ for(const [index,x0,z0] of [[0,-3.44,5.48],[1,2.44,5.465],[2,3.26,-.922]]){
+   const phase=t*(.73+.088*index)+index*4
+   // A smooth take-off, loop above the bed and a pause on the flowers.
+   const flying=min(1,max(0,.69+1.08*sin(phase*.465)))
+   const lift=flying*flying*(3-2*flying)
+   const x=x0+lift*(.846*sin(phase)+.172*sin(phase*3))
+   const z=z0+(index===2?1:-1)*lift*(.9-.882*cos(phase))
+   const y=.512+lift*(.716+.192*sin(phase*2)+.078*sin(phase*4))
+   const flap=.38+.159*sin(4*t)+lift*(.208+.598*sin(22*t+index))
+   const a=(index===2?-1:1)*phase+PI/2
+   pose('butterfly',x,z,a,.74,y)
+   pose('wingLeft',x,z,a,.74,y,-flap)
+   pose('wingRight',x,z,a,.74,y,flap)
+ }
+}
+// Weighted edge shade is computed once, when building the terrain. It
+// follows the raised beds and walls even when the sun is behind a cloud.
+export function groundLight(x,z){
+ const box=(cx,cz,w,d)=>max(abs(x-cx)-w,abs(z-cz)-d)
+ const gap=min(box(-2.3,2.26,1.811,2.74),box(2.9,2.26,1.811,2.74),
+   box(-5.182,-4.517,2.124,1.745),box(rootX,rootZ,1.597,1.59),box(7.34,-5.47,1.298,1.285))
+ const shade=max(0,1-max(0,gap)/.422)
+ return 1-.264*shade*shade
+}
