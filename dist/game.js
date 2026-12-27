@@ -1,3 +1,4 @@
+import {answers,decide,episodes,finale} from './nightbus.js'
 import {expedition} from './expeditions.js'
 import {herds,barnIds,pondId,herdJob,syncFlocks} from './herds.js'
 import {categories,findRecipes,sourceFor} from './cookbook.js'
@@ -323,7 +324,7 @@ function fire(kind,id){
 }
 let stationIndex=0,pending=null
 function radioList(t){
- return '<h2>Liên lạc với 5 trại</h2>'+channels.map((c,i)=>{
+ return caseLink()+'<h2>Liên lạc với 5 trại</h2>'+channels.map((c,i)=>{
    const aid=request(g,i,'aid',t),trade=request(g,i,'trade',t)
    const text=aid.done?(trade.done?'Đã xong hôm nay':'Đổi lấy '+receipt(trade.reward)):'Cần '+reqText(aid.cargo)
    return row(c.icon,c.name+' · '+c.frequency+' MHz',c.speaker+' · '+c.role+'<br>'+text,btn('Gọi','call-'+i))
@@ -343,6 +344,7 @@ function channelView(i,t){
  }
  return '<div class="transceiver"><span class="vu" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span> '+c.frequency+' MHz · '+c.speaker+' · '+c.role+'</div>'+
   '<p>'+c.story+'</p>'+
+  (i<=answers(g).length?wide((i===answers(g).length?'Tín hiệu lạ · ':'Xem lại · ')+episodes[i].title,'chapter-'+i,true):'')+
   (c.news?'<article><strong>Tin từ '+c.name+'</strong><p>“'+c.news+'”</p></article>':'')+
   (c.reply?'<p><b>Lời nhắn gần nhất</b> · “'+c.reply+'”</p>':'')+
   line('trade')+line('aid')+
@@ -360,6 +362,54 @@ function tune(i){
  }
  show('channel')
 }
+function caseLink(){
+ const list=answers(g)
+ return '<button class="caseLink" data-a="casebook"><span>📻 &nbsp; Chuyến xe 04:17</span><b>'+list.length+'/5</b><small>'+
+    (finale(g)?'Đã khép hồ sơ · '+finale(g)[0]:channels[list.length].name+' · '+episodes[list.length].title)+'</small></button>'
+}
+function casebook(){
+ const list=answers(g),end=finale(g)
+ return '<article class="caseIntro">Xe khách đã tháo ắc quy. Vì sao đèn vẫn chớp ba lần mỗi đêm?</article>'+
+  (end?wide('Xem kết cục · '+end[0],'ending'):wide('Theo tín hiệu · '+channels[list.length].name,'chapter-'+list.length))+
+  episodes.map(({title,options},i)=>{
+    const c=channels[i],choice=list[i]
+    return row(c.icon,(i+1)+'. '+title,c.name+' · '+c.frequency+' MHz'+
+       (choice==null?'':'<br>✓ '+options[choice][2]),i>list.length?'':btn(choice==null?'Xem':'Xem lại','chapter-'+i,'alt'))
+  }).join('')+
+  '<p>Mỗi lần trả lời qua radio sẽ lưu một manh mối. Có ba kết cục. Xem lại không thay đổi lựa chọn cũ.</p>'
+}
+let chapter=0,cut=0
+function beginChapter(i,part=0){
+ if(!episodes[i]||i>answers(g).length||part===3&&!finale(g))return
+ $('incoming').hidden=true
+ travel(false,()=>playCut(i,part))
+}
+function playCut(i,part){
+ chapter=i;cut=part
+ const e=episodes[i],choice=answers(g)[i],end=finale(g),c=channels[i]
+ const replay=choice!=null,ending=part===3
+ const heading=ending?end[0]:part===0?e.title:part===1?c.speaker+' · '+c.frequency+' MHz':e.options[choice][2]
+ const text=ending?end[1]:part===0?e.wide:part===1?e.close:e.options[choice][1]
+ const next=ending?btn('Mở hồ sơ','caseExit'):part===0?btn('Nghe radio','listen'):
+   part===1?(replay?btn('Đã chọn · '+e.options[choice][0],'recall'):
+     e.options.map(([name],j)=>btn(name,'answer-'+j,j?'alt':'')).join('')):
+     btn(i===4?'Xem kết cục':'Đến '+channels[i+1].name,'forwardCase')
+ World.screening(i,part,choice)
+ strip('story',heading,text,next)
+ $('caseBar').hidden=false
+ $('caseLabel').textContent=ending?'04:17   /   ĐOẠN KẾ':'04:17   /   '+(i+1)+' · '+c.name.toUpperCase()
+ $('caseBar').dataset.cut=String(part)
+ if(part===1)radioNoise()
+}
+function radioNoise(){
+ if(!pref.sound||!ctx)return
+ const t=ctx.currentTime,noise=ctx.createBuffer(1,Math.round(ctx.sampleRate*.45),ctx.sampleRate)
+ const data=noise.getChannelData(0)
+ for(let j=0;j<data.length;j++)data[j]=(Math.random()*2-1)*.076*(1-j/data.length)
+ const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter()
+ filter.type='bandpass';filter.frequency.value=1270
+ src.buffer=noise;src.connect(filter).connect(ctx.destination);src.start(t)
+}
 function broadcast(t){
  const l=g.life
  l.nextCall??=t+57000
@@ -368,6 +418,14 @@ function broadcast(t){
  l.caller=i%channels.length;l.nextCall=t+180000
  const c=channels[l.caller],alert=$('incoming')
  const aid=request(g,l.caller,'aid',t),trade=request(g,l.caller,'trade',t)
+ const next=answers(g).length
+ if(next<5&&l.signalHeard!==next){
+   l.signalHeard=next
+   alert.dataset.a='chapter-'+next
+   alert.innerHTML='📻 Chuyến xe 04:17 · '+channels[next].name+'<small>'+episodes[next].title+' · Nghe tín hiệu</small>'
+   alert.hidden=false;ping();setTimeout(()=>alert.hidden=true,12500)
+   return
+ }
  if(aid.done&&trade.done)return
  alert.dataset.a='call-'+l.caller
  alert.innerHTML='📻 '+c.name+' · '+c.speaker+' gọi Minh<small>'+(aid.done?'Đề nghị đổi lấy '+receipt(trade.reward):'Cần '+reqText(aid.cargo))+'</small>'
@@ -394,6 +452,7 @@ function packingList(){
  '<div class="packbar"><strong>'+preview+'</strong>'+btn('Thả thùng · '+n+'/'+capacity,'send','wide',!n||!gift&&!offer)+'</div>'
 }
 function strip(kind,title,description,actions=''){
+ document.body.classList.toggle('cinema',kind==='story')
  document.body.classList.toggle('survey',kind==='rim')
  document.body.classList.toggle('barnview',kind==='barn')
  $('scopeStock').hidden=kind!=='aim'
@@ -406,7 +465,8 @@ function leave(){
    const restoreProps=indoors&&['novel','eat','coffee'].includes(g.life.activity?.key)
    stopActivity(g);update(restoreProps)
  }
- $('scopeStock').hidden=true
+ $('scopeStock').hidden=true;$('caseBar').hidden=true
+ document.body.classList.remove('cinema')
  outing='';fishing=null;World.depart()
  $('outing').hidden=true;document.body.classList.remove('outing','crossing','survey','barnview')
 }
@@ -810,8 +870,10 @@ function show(name,keep=false){
    const left=p.duration-p.grown
    display(items[p.id][0],itemIcon(p.id),note(left?'Còn '+remaining(left)+' đủ ẩm · '+(p.wet?'Đất ẩm thêm '+remaining(p.wetUntil-t):'Đất khô, cây ngừng lớn'):'Đã chín!')+
     progress(p.grown/p.duration)+(left?(!p.wet?wide('Tưới ngay','oneWater'):''):wide('Thu hoạch','oneHarvest')))
+ }else if(name==='casebook'){
+  display('Chuyến xe 04:17','📻',casebook())
  }else if(name==='map'){
-  display('Đỉnh An Yên',11,row('🛡️','Vòng bảo vệ',perimeter.length+' bẫy tự động',btn('Xem vòng bẫy','rim'))+grid(locations.map(([n,x,z,s,ic,txt],i)=>tile(ic,n,txt,'loc-'+i)).join(''))+'<h2>Các trại dưới chân núi</h2>'+campList()+wide('Trở về góc nhìn ban đầu','center',true))
+  display('Đỉnh An Yên',11,caseLink()+row('🛡️','Vòng bảo vệ',perimeter.length+' bẫy tự động',btn('Xem vòng bẫy','rim'))+grid(locations.map(([n,x,z,s,ic,txt],i)=>tile(ic,n,txt,'loc-'+i)).join(''))+'<h2>Các trại dưới chân núi</h2>'+campList()+wide('Trở về góc nhìn ban đầu','center',true))
  }else if(name==='activities'){
   // Single tap access to all activities, including pets and radio on small phones.
   const choices=[
@@ -898,7 +960,8 @@ function show(name,keep=false){
  if(name==='cookbook')syncKeyboard()
  if(!browsing)cookPath.length=0
  if(panel!==name&&!keep){
-   if(['activities','bag','map','settings','animals','herd'].includes(panel))backPanel=panel
+   if(name==='animals'&&panel==='herd')backPanel=''
+   else if(['activities','bag','map','settings','animals','herd','radio'].includes(panel))backPanel=panel
    if(name===backPanel)backPanel=''
  }
  $('back').hidden=!cookPath.length&&!backPanel
@@ -958,6 +1021,16 @@ function act(code,el){
  if(stale||!active&&a!=='mode')return
  ping()
  if(outing){
+   if(outing==='story'){
+     if(a==='caseExit'){leave();return show('casebook')}
+     if(a==='listen'&&cut===0)return playCut(chapter,1)
+     if(a==='answer'&&cut===1&&decide(g,chapter,i)){
+       save();if(!stale)playCut(chapter,2)
+       return
+     }
+     if(a==='recall'&&cut===1&&answers(g)[chapter]!=null)return playCut(chapter,2)
+     if(a==='forwardCase'&&cut===2)return chapter<4?playCut(chapter+1,0):playCut(4,3)
+   }
    if(outing==='pond'&&a==='duckPanel'){leave();herdIndex=pondId;return show('herd')}
    if(outing==='barn'&&a==='choosePen'){leave();return show('animals')}
    if(outing==='rim'){
@@ -986,6 +1059,9 @@ function act(code,el){
    }
    return
  }
+ if(a==='chapter')return beginChapter(i)
+ if(a==='ending')return beginChapter(4,3)
+ if(a==='casebook')return show('casebook')
  if(a==='call')return tune(i)
  if(a==='promise'&&panel==='channel'){
    pending=request(g,stationIndex,num,t)

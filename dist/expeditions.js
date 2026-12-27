@@ -38,8 +38,13 @@ const reach=[6.93,8.36,13.8,13.7,11.55]
 export function expedition(g,i,t=Date.now()){
  const period=42000,offset=(g.guard.seed>>>0)%period
  const local=t+offset+i*8143,index=Math.floor(local/period),s=local%period/1000
- // A rotating permutation gives all four patrols before a repeat.
- const n=(((g.guard.seed>>>(i*3))&3)+index*(i%2?3:1))%4
+ // Shuffle the other three jobs each round. Keeping the first job fixed
+ // prevents adjacent repeats across rounds, even after time offline.
+ const first=(g.guard.seed>>>(i*3))&3
+ let key=Math.imul((index>>>2)^g.guard.seed^i,0x45d9f3b)
+ key=Math.imul(key^(key>>>16),0x45d9f3b)
+ const pos=index%4,offsetInRound=pos===0?0:1+((key>>>1)+pos*(1+(key&1)))%3
+ const n=(first+offsetInRound)%4
  const [title,task,report,out,back,type]=missions[i][n]
  const distance=min(reach[i],routes[i].at(-1).length-2)
  const time=distance/1.42,start=13-time,end=23+time

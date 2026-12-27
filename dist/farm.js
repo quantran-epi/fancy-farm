@@ -187,7 +187,7 @@ export const animalYield=(g,i)=>herds[i].amount??0
 export function animalState(g,i,t=Date.now()){
  const end=g.animals[i],span=animalDuration(g,i),remaining=end-t
  let done=end?Math.max(0,Math.min(1,1-remaining/span)):0
- const status=!end?'hungry':remaining<=0?'ready':done<1/144?'eating':'working'
+ const status=!end||herds[i].item==null&&remaining<=0?'hungry':remaining<=0?'ready':done<1/144?'eating':'working'
  return {status,done,end,amount:animalYield(g,i)}
 }
 export function feed(g,i,t=Date.now()){

@@ -14,10 +14,12 @@
 - [x] Thêm số lượng, sinh con, ấp trứng và trưởng thành khi ngoại tuyến. Giữ một cặp bố mẹ mỗi đàn.
 - [x] Thêm bước xác nhận làm thịt, 7 loại thịt và các món ăn mới. Sổ công thức có 120 mục.
 - [x] Thử ấp một trứng vịt, sau đó làm thịt một con. Còn 3 con trưởng thành, một trứng trong ổ ấp, 2 trứng trong kho và 2 phần thịt. Sữa cũ được giữ đủ 4 bình. 67 bài kiểm thử đạt. [bd4566f](https://github.com/quantran-epi/fancy-farm/commit/bd4566f36621a69b64357aa8351c70b7af5f8777)
-- [x] Thêm 20 chuyến đi riêng của năm trại và nút **Theo chân**. Thử cả năm giai đoạn của mỗi chuyến và kiểm tra lưu lại. 68 bài kiểm thử đạt.
-- [ ] Dựng các cảnh điều tra có chuyển động, lời thoại và lựa chọn theo từng trại.
-- [ ] Cho Minh nghe tín hiệu, quyết định qua radio, ghép manh mối và xem kết cục. Lưu tiến độ riêng từng vườn.
-- [ ] Thử trên khung điện thoại, cập nhật hướng dẫn, xác nhận bản GitHub Pages.
+- [x] Thêm 20 chuyến đi riêng của năm trại và nút **Theo chân**. Thử cả năm giai đoạn của mỗi chuyến và kiểm tra lưu lại. 68 bài kiểm thử đạt. [d5198ef](https://github.com/quantran-epi/fancy-farm/commit/d5198efcf40285fd07b8f1bb614c13123d4bfb82)
+- [x] Dựng các cảnh điều tra có chuyển động, lời thoại và lựa chọn theo từng trại.
+- [x] Cho Minh nghe tín hiệu, quyết định qua radio, ghép manh mối và xem kết cục. Lưu tiến độ riêng từng vườn.
+- [x] Kiểm thử cả 32 chuỗi quyết định và ba kết cục, gồm vé xe, đường đèn và bát cơm. 72 bài kiểm thử đạt.
+- [x] Thử chơi năm chương trên khung 390 × 816 và 320 × 568, tải lại khi có 3/5 manh mối, xem lại 5/5 ở 844 × 390. Cập nhật hướng dẫn.
+- [ ] Kiểm tra lại góc quay sau khi dọn tiền cảnh và xác nhận bản GitHub Pages.
 
 ## Đồ đạc trong nhà
 

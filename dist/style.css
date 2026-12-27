@@ -397,3 +397,24 @@ body.barnview #hud .camctrl{display:none}
 .flock>div:last-child{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 9px;padding:5px 0 8px;border-top:1px dashed #e8c897}
 .flock>div:last-child small{font-size:13px;text-align:left}
 #veil[data-panel=herd] .wide{margin-top:8px}
+.caseLink{display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:center;width:100%;text-align:left;margin:3px 0 13px;padding:13px;border:2px solid #57453a;border-radius:17px;background:linear-gradient(120deg,#213842,#23595b);box-shadow:0 3px #604534;color:#fff5ce;font:900 17px Nun,system-ui}
+.caseLink small{color:#bdebd7;grid-column:1/3;font-size:14px}
+.caseLink b{color:#ffdf8a}
+.caseIntro{margin:7px 0}
+body.cinema #hud .camctrl{display:none}
+body.cinema .edges{background:linear-gradient(#0c182996,transparent 25%,transparent 50%,#0b182873 86%,#091924cc)}
+#caseBar{position:fixed;display:flex;align-items:center;gap:9px;top:max(9px,env(safe-area-inset-top));left:3vw;right:3vw;color:#fff7d0;font-size:13px;font-weight:950;letter-spacing:.04em;text-shadow:0 1px 4px #111}
+#caseBar span{margin-right:auto;background:#162d39ea;border-radius:12px;padding:10px 12px;border-left:3px solid #ffd06d}
+#caseBar button{color:#fff3cc;background:#172d38ed;border:1px solid #f1cf8e7d;border-radius:15px;font:900 15px Nun,system-ui;min-width:44px;min-height:44px}
+#caseBar button:last-child{font-size:25px}
+body.cinema #outing{background:#102931f5;border:1px solid #83bcb5;box-shadow:0 4px 25px #0006;color:#ffdd91;width:430px;padding:15px;gap:12px}
+body.cinema #outing>div:first-child{text-align:left;width:100%}
+body.cinema #outing small{display:block;color:#f6f3e7;line-height:1.36;font-size:15px;margin-top:6px;max-width:none}
+body.cinema .choices{width:100%}
+body.cinema .choices .btn{flex:1 1 110px;line-height:1.17;white-space:normal}
+@media(max-height:525px) and (orientation:landscape){
+ body.cinema #outing{width:94vw;flex-wrap:nowrap;padding:8px 13px}
+ body.cinema #outing small{font-size:14px;margin-top:2px}
+ body.cinema #outing .choices{width:36%;flex-shrink:0}
+ body.cinema #outing strong{font-size:16px}
+}

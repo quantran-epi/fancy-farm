@@ -1,3 +1,4 @@
+import {stage,filmSite,answers,finale} from './nightbus.js'
 import {campProps,expedition,drawExpedition,patrolLight} from './expeditions.js'
 import {herds,barnIds,stall,pondId,herdJob,atBarn,meatSource} from './herds.js'
 import {fishIds} from './lake.js'
@@ -316,6 +317,7 @@ export function hardware(){return Boolean(gpu)}
 let highDensity=1,preview=false,slowFrame=false
 function resize(){
  W=innerWidth;H=innerHeight
+ if(film)composeShot()
  if(barn)barnCamera()
  if(view==='rim')inspectRim(selectedTrap)
  let budget=(gpu?[2350000,5400000,8600000]:[1350000,2850000,4260000])[qualityLevel]
@@ -432,7 +434,7 @@ export function walkTo(x,z){
 }
 export function enter(value,restore=false){
  if(!restore&&indoor===value&&hero)return
- barn=false;indoor=value
+ film=null;barn=false;indoor=value
  hero=indoor?{x:.25,z:.5,a:.36}:{x:.31,z:2.1,a:.42}
  if(restore&&!indoor&&game.drop?.phase==='lowering')Object.assign(hero,operator)
  Object.assign(target,base());Object.assign(cam,target)
@@ -562,6 +564,19 @@ function followCrate(progress){
 export function overlook(x,z,zoom){
  focus(x,z,zoom,.055,.842)
  valleyFocus(x,z)
+}
+let film=null
+export function screening(i,cut,choice){
+ view='film'
+ film={i,cut,choice,start:Date.now(),site:filmSite(i,cut)}
+ composeShot()
+}
+function composeShot(){
+ const {x,z,yaw,zoom}=film.site
+ const pitch=film.cut===0?.889:.658
+ const px=max(W/48,min(H/(H<560?23.91:21.551),W/(W/H<.76?16.978:23.142)))*zoom
+ const lift=(.4-groundY(x,z)-.79)/Math.tan(pitch)+min(78,H*.116)/(px*sin(pitch))
+ focus(x+lift*sin(yaw),z+lift*cos(yaw),zoom,yaw,pitch)
 }
 let patrolCamp=0
 export function trailView(i){
@@ -760,6 +775,7 @@ function survey(t){
  pen.restore()
 }
 export function depart(){
+ film=null
  if(barn){
    enter(false,true)
    Object.assign(hero,{x:-.31,z:-3.5,a:0})
@@ -913,6 +929,7 @@ function fishing(t,pose){
 function valley(t,pose,person,hoistState,now){
  marks=[]
  cliff(game.guard.raid,pose,person,now)
+ if(film)stage(game,film,pose,person,now)
  const d=game.drop,dim=patrolLight(now)
  liveActors.push(hoistState.crank)
  pose('rope',...winch,0,1,1.632,0,hoistState.rope)
@@ -923,6 +940,9 @@ function valley(t,pose,person,hoistState,now){
  }
  for(const [id,o] of horde.entries()){
    if(game.guard.down[id]>now)continue
+   // These shots replay earlier events. Leave the live horde and aim IDs
+   // unchanged, but keep foreground walkers out of the recorded action.
+   if(film&&hypot(o.x-film.site.x,o.z-film.site.z)<4.92)continue
    const [u,v]=project(o.x,o.y+.843,o.z)
    if(u< -scale||u>W+scale||v< -1.6*scale||v>H+1.6*scale)continue
    const [px,pz,a,step]=wander(o,t)
@@ -934,6 +954,9 @@ function valley(t,pose,person,hoistState,now){
  for(const [i,c] of camps.entries()){
    const {x,z,coat}=c,floor=groundY(x,z),f=t*(.612+i*.039)+i*3.61
    pose('fire',x-.77,z+.39,0,.764,floor+.242,.114*cos(f*9),.806+.151*sin(f*11))
+   const clue=answers(game)[i]
+   if(clue!=null)pose(clue===1?'lantern':'page',x-1.425,z+1.872,.44,.661,floor+.048)
+   if(film?.i===i&&film.cut!==3)pose('lantern',x+.586,z+.723,.173,.718,floor)
    const w=campWork(game,i,now),px=x+w.x,pz=z+w.z
    person(px,pz,floor,w.yaw,.782,w.step,'scout'+(coat+2)%4,'boot')
    const size={logs:.398,box:.76,buns:.51,pail:.84}[w.prop]??.81
@@ -950,9 +973,10 @@ function valley(t,pose,person,hoistState,now){
    pose('stockGate',x-1,z+2.711,1.54*gate,1,floor,0,.794)
    // The courier and the patrol are distinct people. Keep the courier
    // behind the sentry while the gate is in use.
-   if(!r?.d&&tour.d<1.11)p.x-=.693
+   if(!r?.d&&(tour.d<1.11||film?.i===i))p.x-=.693
    const [tx,ty]=project(tour.x,tour.y+.8,tour.z)
-   if(tx> -scale*2&&tx<W+scale*2&&ty> -scale*2&&ty<H+scale*2)drawExpedition(tour,pose,person,dim)
+   const inFrame=tx> -scale*2&&tx<W+scale*2&&ty> -scale*2&&ty<H+scale*2
+   if(inFrame&&(!film||hypot(tour.x-film.site.x,tour.z-film.site.z)>4.92))drawExpedition(tour,pose,person,dim)
    const lifting=d?.phase==='pickup'&&d.winner===i
    const lift=lifting?.145*sin(PI*d.age/.86):0
    const step=r&&r.d>0&&!['pickup','raising'].includes(d.phase)?.849*sin(r.step):0
@@ -1232,6 +1256,25 @@ function effects(t){
    pen.save();pen.beginPath();pen.ellipse(u,v,.91*scale*plotScale,.91*scale*sp*plotScale,0,0,2*PI)
    pen.strokeStyle='#ffed84';pen.lineWidth=2.6;pen.stroke()
    pen.restore()
+ }
+ if(!indoor&&(film||view==='patrol'||view==null||typeof view==='number')){
+   const pulse=(Date.now()%5400)/1000
+   function beacon(x,y,z,r,amber=true){
+     const [u,v]=project(x,y,z),radius=scale*r
+     if(u< -radius||u>W+radius||v< -radius||v>H+radius)return
+     const halo=pen.createRadialGradient(u,v,0,u,v,radius)
+     halo.addColorStop(0,'#fffef2');halo.addColorStop(.24,amber?'#ffeb82bd':'#82ffeaba');halo.addColorStop(1,'#ffe58d00')
+     oval(u,v,radius,radius,halo)
+   }
+   if(pulse<1.4&&pulse%.5<.28)for(const side of [-1,1]){
+     beacon(bus[0]-1.642+.165*side,groundY(...bus)+.597,bus[1]+.531+.484*side,.697)
+   }
+   if(film||finale(game)){
+     for(const [i,c] of camps.entries())if(answers(game)[i]===1||finale(game)){
+       beacon(c.x-1.119,groundY(c.x,c.z)+1.282,c.z+2.69,.727,false)
+     }
+     if(film?.i===4||finale(game))beacon(camps[4].x+1.982,groundY(camps[4].x,camps[4].z)+4.318,camps[4].z+1.397,.64)
+   }
  }
  if(view==='patrol'){
    const p=expedition(game,patrolCamp)

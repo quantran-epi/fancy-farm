@@ -1438,3 +1438,74 @@ test('each camp sends four distinct teams out along safe trails and recovers the
  assert.equal(missions.flat().length,20)
  assert.deepEqual(g,copy)
 })
+
+import {episodes,answers,decide,finale,filmSite,stage as caseStage} from './dist/nightbus.js'
+test('the 04:17 mystery keeps every decision after reload, reaches all three endings and isolates gardens',()=>{
+ const names=new Set()
+ for(let path=0;path<32;path++){
+   let g=f.start(0,t)
+   const list=[]
+   for(let i=0;i<5;i++){
+     const answer=(path>>i)&1
+     assert.deepEqual(answers(g),list)
+     assert.equal(finale(g),null)
+     assert.equal(decide(g,i+1,answer),false)
+     assert.equal(decide(g,i,2),false)
+     assert.ok(decide(g,i,answer))
+     list.push(answer)
+     const journal=structuredClone(g.life.journal)
+     assert.ok(journal.some(([,entry])=>entry.includes(episodes[i].options[answer][2].toLowerCase())))
+     g=f.migrate(JSON.parse(JSON.stringify(g)),t+i)
+     assert.equal(decide(g,i,1-answer),false)
+     assert.deepEqual(g.life.journal,journal)
+     assert.deepEqual(answers(g),list)
+   }
+   assert.ok(g.life.journal[0][1].includes(finale(g)[0]))
+   names.add(finale(g)[0])
+   f.restoreMode(g,1,null,t)
+   assert.deepEqual(answers(g),[])
+   assert.equal(finale(g),null)
+ }
+ assert.equal(names.size,3)
+})
+test('all story camera cuts can draw either choice with available actors, props and finite coordinates',()=>{
+ const models=new Set(JSON.parse(fs.readFileSync('dist/models.json')).map(([name])=>name))
+ const g=f.start(0,t),copy=structuredClone(g)
+ for(let i=0;i<5;i++)for(let cut=0;cut<=(i===4?3:2);cut++){
+   assert.ok(Object.values(filmSite(i,cut)).every(Number.isFinite))
+   for(const choice of [0,1])for(const ms of [0,1500,3200,8000]){
+     let cast=0
+     const pose=(mesh,...nums)=>{assert.ok(models.has(mesh),mesh);assert.ok(nums.every(Number.isFinite))}
+     const person=(x,z,y,a,s,step,name,boot)=>{pose(name,x,z,y,a,s,step);pose(boot);cast++}
+     caseStage(g,{i,cut,choice,start:t},pose,person,t+ms)
+     assert.ok(cast)
+   }
+ }
+ assert.deepEqual(g,copy)
+})
+test('patrol order varies without back-to-back repeats or rerolling on reload',()=>{
+ const g=f.start(0,t)
+ for(let i=0;i<5;i++){
+   const start=42000000-(g.guard.seed>>>0)%42000-i*8143,rounds=new Set()
+   let last
+   for(let r=0;r<20;r++){
+     const round=[]
+     for(let k=0;k<4;k++){
+       const {title}=expedition(g,i,start+(r*4+k)*42000)
+       assert.notEqual(title,last)
+       last=title;round.push(title)
+     }
+     assert.equal(new Set(round).size,4)
+     rounds.add(round.join('/'))
+   }
+   assert.ok(rounds.size>1)
+ }
+})
+test('the three finales stage a ticket, a path of lanterns or a bowl on the bridge',()=>{
+ for(const [picks,signature] of [[[0,0,0,0,0],'page'],[[1,1,1,1,1],'lantern'],[[1,1,0,0,0],'plate']]){
+   const g=f.start(0,t),props=[]
+   picks.forEach((v,i)=>decide(g,i,v))
+   caseStage(g,{i:4,cut:3,start:t},mesh=>props.push(mesh),()=>{},t+8000)
+   assert.equal(props.filter(m=>m===signature).length,signature==='lantern'?7:1)
+ }
+})

@@ -20,11 +20,17 @@ Minh, mèo Miso và chó Bắp sống trên một mỏm núi có vườn rau, ch
 | Sương Mai | 96,4 MHz · Bác sĩ Hà | Chăm sóc bệnh nhân ở trạm xá dã chiến |
 | Đồi Xa | 101,7 MHz · Tuấn | Nối sóng để tìm người thân |
 
+## Chuyến xe 04:17
+
+Một chiếc xe không có ắc quy vẫn nháy đèn trên đèo. Cô Mận nghe thấy tiếng một đứa trẻ gọi lên xe, lần nào cũng ho đúng lúc ấy. Chạm **Bản đồ → Chuyến xe 04:17 → Theo tín hiệu** hoặc vào **Sinh hoạt → Radio**. Chạm **Nghe radio** để nghe nhiễu sóng và đọc lời kể, rồi chọn cách đáp lại.
+
+Có năm chương nối tiếp nhau ở năm trại. Mỗi câu trả lời mở một manh mối, thay đổi cảnh sau đó và được ghi vào hồ sơ của vườn hiện tại. Có ba kết cục tùy cách Minh điều tra. Bạn có thể rời đi giữa chừng, tiếp tục từ trại kế tiếp hoặc xem lại các cảnh cũ. Xem lại giữ nguyên câu trả lời. Tín hiệu xuất hiện cả khi không có hàng để trao đổi.
+
 ## Theo chân đội sinh tồn
 
 Mở **Bản đồ**, cuộn đến các trại và chọn **Xem → Theo chân**. Mũi tên vàng chỉ người dẫn đường. Chạm **Đội khác** để chuyển sang nhóm tiếp theo. Người đi tuần và người ra nhận thùng là hai thành viên khác nhau. Tổ tuần có đèn vào ban đêm, khi mưa hoặc lúc sương mù.
 
-Ngoài 12 việc trong trại, mỗi nhóm có bốn chuyến đi riêng. Bếp Lửa đưa cơm và tìm người, Thông Xanh kiểm tra dấu chân và nguồn nước, Dốc Đỏ sửa đường đèo, Sương Mai chuyển cáng và đồ ấm, Đồi Xa dò sóng và chuyển thư. Mỗi chuyến dài 42 giây, gồm chuẩn bị, lên đường, làm việc, quay về và báo tin. Năm trại ở cao độ khác nhau so với mặt đường qua suối. Người giao hàng tính cả quãng đường lên dốc và xuống dốc.
+Ngoài 12 việc trong trại, mỗi nhóm có bốn chuyến đi riêng. Bếp Lửa đưa cơm và tìm người, Thông Xanh kiểm tra dấu chân và nguồn nước, Dốc Đỏ sửa đường đèo, Sương Mai chuyển cáng và đồ ấm, Đồi Xa dò sóng và chuyển thư. Thứ tự được xáo trộn mỗi lượt bốn chuyến. Mỗi chuyến dài 42 giây, gồm chuẩn bị, lên đường, làm việc, quay về và báo tin. Năm trại ở cao độ khác nhau so với mặt đường qua suối. Người giao hàng tính cả quãng đường lên dốc và xuống dốc.
 
 ## GitHub Pages
 
