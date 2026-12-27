@@ -197,12 +197,71 @@ for side,name in [(-1,'wingLeft'),(1,'wingRight')]:
 S(0,0,0,.028,.031,.119,'543042',7)
 finish('butterfly',0)
 
+# The four hinged meshes face +X so neck flexion uses the same local
+# Z axis as Minh's elbows. Origin of each head is the base of the neck.
+coffee='663b36'
+for side in [-1,1]:
+    for end in [-1,1]:
+        C(.429*end,.32,.309*side,.142,.491,cream,1.06,.021,10)
+        C(.429*end,.095,.309*side,.151,.185,'4c3036',1,.026,10)
+S(0,.74,0,.834,.523,.576,milk,18)
+S(-.342,1.159,-.092,.34,.126,.31,coffee,12)
+for side in [-1,1]:
+    S(-.218,.828,side*.492,.321,.319,.109,coffee,12)
+    S(.112,.966,side*.514,.128,.148,.061,coffee,9)
+    S(-.431,.608,side*.358,.145,.136,.096,coffee,8)
+S(-.179,.342,0,.257,.143,.259,'ffb2aa',9)
+line((-.71,.963,0),(-.926,.47,.071),.087,cream,b=.02)
+S(-.935,.426,.069,.079,.15,.073,coffee,8)
+S(.495,.862,0,.362,.413,.456,'1b9794',12)
+C(.712,.577,0,.085,.135,gold,.74,.014,8)
+finish('dairyBody',.168)
+for side in [-1,1]:
+    S(.294,.386,side*.506,.143,.116,.219,coffee,10,(side*.28,0,0))
+    S(.389,.382,side*.533,.076,.071,.151,'ffac98',9,(side*.28,0,0))
+    C(.331,.57,side*.285,.103,.292,'ffcd78',.27,.022,10,(side*.424,0,0))
+S(.399,.16,0,.477,.494,.535,milk,18)
+S(.742,.272,-.213,.151,.249,.228,coffee,12)
+S(.575,.625,-.04,.142,.097,.211,coffee,10)
+for side in [-1,1]:
+    S(.826,.291,side*.224,.054,.079,.056,dark,10)
+    S(.872,.313,side*.215,.019,.021,.021,milk,7)
+    S(.773,.151,side*.338,.032,.043,.086,'ffad92',7)
+S(.815,.008,0,.218,.213,.424,'ffa597',14)
+for side in [-1,1]:
+    S(1.011,.041,side*.159,.035,.059,.05,'ac5249',9)
+    S(1.013,.114,side*.122,.018,.02,.038,'ffd0ad',6)
+finish('dairyHead',.138)
+S(0,0,0,.169,.086,.28,'ee7970',12)
+S(.137,.035,0,.042,.024,.114,'813c45',8)
+finish('dairyJaw',.049)
+S(0,.442,0,.439,.354,.366,milk,13)
+for side in [-1,1]:
+    S(.047,.116,side*.129,.074,.113,.066,'f7941c',8)
+    S(.119,.041,side*.129,.127,.041,.079,'ffb41f',8)
+    S(-.352,.602,side*.133,.165,.218,.087,cream,8,(0,0,.696))
+    S(-.069,.463,side*.295,.239,.188,.134,'ffdaa0',10,(0,0,.268))
+    for j in range(3):
+        S(-.17+j*.082,.454+.046*j,side*.421,.029,.021,.012,'c17839',6)
+finish('pulletBody',.121)
+S(.146,.212,0,.303,.302,.296,milk,14)
+for side in [-1,1]:
+    S(.413,.236,side*.126,.051,.061,.043,dark,9)
+    S(.451,.258,side*.133,.014,.017,.016,milk,6)
+    S(.367,.156,side*.197,.033,.035,.057,'ffab97',7)
+for i in range(3):
+    S(.167-i*.103,.503-.022*i,0,.089,.116,.074,'f04226',9,(0,0,.246))
+S(.431,.181,0,.14,.059,.102,'ffb317',9)
+S(.412,.079,0,.041,.086,.056,red,8)
+finish('pulletHead',.093)
+
 from reduce_mesh import append_variants
-append_variants({'redBarn':7250,'cedarBed':357,'rainBed':357,'borderFlowers':365},buf,models)
+append_variants({'redBarn':7250,'cedarBed':357,'rainBed':357,'borderFlowers':365,
+                 'dairyBody':417,'dairyHead':578,'pulletBody':211,'pulletHead':256},buf,models)
 index=json.dumps(models,separators=(',',':')).encode()
 index+=b' '*(-len(index)%4)
 print('Garden size',len(buf))
-assert len(buf)<=450000
+assert len(buf)<=660000
 with open('dist/garden.bin.gz','wb') as file:
     file.write(gzip.compress(struct.pack('<I',len(index))+index+buf,compresslevel=8,mtime=0))
 for name,z in [('barnHour',1.811),('barnMinute',1.832)]:
@@ -210,4 +269,7 @@ for name,z in [('barnHour',1.811),('barnMinute',1.832)]:
 bpy.data.objects['weatherCock'].location=(0,.308,4.969)
 for j,name in enumerate(['cedarBed','rainBed','borderFlowers','harvestBasket','wingLeft','wingRight','butterfly']):
     bpy.data.objects[name].location=(-1.1+min(j,1)*2.17,-3.8,0) if j<2 else (j-3 if j<4 else 1,-5.1,0 if j<4 else .31)
+for name,x,y,z in [('dairyBody',0,0,0),('dairyHead',.331,.91,0),('dairyJaw',1.121,.715,0),
+                   ('pulletBody',1.01,0,1),('pulletHead',1.13,.49,1)]:
+    bpy.data.objects[name].location=(-1.28+x,-6.64-z,y)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath('Garden.blend'),compress=True)

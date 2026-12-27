@@ -194,11 +194,12 @@ export function collect(g,t=Date.now(),machine=0){
 }
 export const animalDuration=(g,i)=>herds[i].hours*HOUR
 export const animalYield=(g,i)=>herds[i].amount??0
+export const mealLength=600
 export function animalState(g,i,t=Date.now()){
  const end=g.animals[i],span=animalDuration(g,i),remaining=end-t
  let done=end?Math.max(0,Math.min(1,1-remaining/span)):0
- const status=!end||herds[i].item==null&&remaining<=0?'hungry':remaining<=0?'ready':span-remaining<600000?'eating':'working'
- return {status,done,end,amount:animalYield(g,i)}
+ const status=!end||herds[i].item==null&&remaining<=0?'hungry':remaining<=0?'ready':span-remaining<mealLength*1000?'eating':'working'
+ return {status,done,end,amount:animalYield(g,i),mealSeconds:status==='eating'?Math.max(0,(span-remaining)/1000):0}
 }
 export function feed(g,i,t=Date.now(),food=herds[i]?.feed){
  syncFlocks(g,t)

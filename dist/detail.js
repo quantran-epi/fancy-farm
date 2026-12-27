@@ -1,6 +1,6 @@
 // TEMP ends at 7,500,000 + 65,535 * 24 in engine.ts. The sun map starts
 // at 10,000,000. These two libraries have their own address ranges.
-export const distanceBase=9100000,gardenBase=9550000
+export const distanceBase=9100000,gardenBase=9340000
 // Orthographic projection has constant scale across the screen. Use CSS
 // pixels, with separate thresholds for entering and leaving the close view.
 export function farView(previous,scale,quality,indoor){

@@ -2,6 +2,10 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Đồ họa 4 · Vật nuôi ở sân · 27/12/2026
+
+- [x] Thử thẻ luống 320/390 px và thu một luống trên bản thử. Dựng lại gà, bò và khớp hàm. Kiểm tra hoạt cảnh ăn, trứng và vịt rỉa lông.
+
 ## Đồ họa 3 · Thẻ luống và thu hoạch · 27/12/2026
 
 - [x] Thẻ tiến độ, điểm chạm theo camera, nút tưới và hiệu ứng cất nông sản. Kiểm thử 103/103.

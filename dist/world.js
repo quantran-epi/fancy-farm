@@ -1,3 +1,4 @@
+import {yard,duckNeck} from './yard.js'
 import {gardenScene,gardenLife,groundLight} from './garden.js'
 import {gardenBase,distanceBase,distantSet,distantObject,farView} from './detail.js'
 import {turbineX,turbineZ,turbineScale,inPlant,runHydro} from './hydro.js'
@@ -198,7 +199,7 @@ function world(){
  put('sunflower',4.904,-2.848,1.091)
  put('bench',-2.281,5.887,1)
  if(game.fastMachines)put('crate',3.112,-3.681,.828,.284)
- for(let [x,z] of [[-8.28,1.18],[-7.98,2.64],[-7.22,4.53],[-5.5,5.3],[-5.116,5.532],[5.36,3.821],[5.424,3.172],[5.58,-2.73],[3.789,-2.8],[-7.77,-3.227],[-7.845,-2.628],[-2.424,-3.117],[-2.767,-3.47],[-4.071,-2.019],[1.88,-4.93],[2.645,-5.241],[1.437,-4.172]])bush(x,z,between(.87,1.51))
+ for(let [x,z] of [[-8.28,1.18],[-7.98,2.64],[-7.855,4.295],[-5.5,5.622],[-5.116,5.532],[5.36,3.821],[5.424,3.172],[5.58,-2.73],[3.789,-2.8],[-7.77,-3.227],[-7.845,-2.628],[-2.424,-3.117],[-2.767,-3.47],[-4.071,-2.019],[1.88,-4.93],[2.645,-5.241],[1.437,-4.172]])bush(x,z,between(.87,1.51))
  for(const {x,z,y,a} of perimeter)put('rimGear',x,z,1,a,y)
  for(const {x,z,y,a,length,roll,base} of links){
    put('rimLink',x,z,length,a,y,1,1)[8]=roll
@@ -302,7 +303,10 @@ function world(){
     let c=choice(['ffd939','fff7ca','ff7680'])
     for(let j=0;j<4;j++)peb(c,x+between(-.179,.179),.09,z+between(-.126,.15),.051,.056,.056)
    }
-   if(rand()<.04)put('daisy',x,z,between(.679,1.224))
+   if(rand()<.04){
+     const s=between(.679,1.224)
+     if(x< -7.56||x> -4.51||z<.24||z>5.11)put('daisy',x,z,s)
+   }
  }
  for(let i=0;i<81;i++)sparks.push([between(-9,9),between(.21,3.55),between(-8,6),rand()*9])
  updatePlots()
@@ -399,7 +403,7 @@ function fixed(){
 
  const span=indoor?(H<560?14.43:12.889):(H<560?23.91:21.551)
  scale=max(W/48,min(H/span,W/(indoor?15.46:ratio<.76?18.97:23.142)))*cam.zoom
- const feet=indoor?[]:[[-5.954,1.976,.785],[-6.824,3.181,.301],[-5.74,4.093,.308],[-6.196,3.259,.286]].map(([x,z,s])=>['o878e81',x,.049,z,0,s,.038,s,0,true])
+ const feet=indoor?[]:[[-5.954,1.976,.785],[-6.84,3.219,.301],[-5.866,4.218,.308],[-6.184,3.239,.286]].filter((_,i)=>i?game.flocks[0].adults>=i:game.flocks[1].adults>0).map(([x,z,s])=>['o878e81',x,.049,z,0,s,.038,s,0,true])
  const low=farView(distant,scale,qualityLevel,indoor||barn||view==='warehouse'||view==='rim')
  if(shadowDirty)visible=scene.concat(...plots.map(p=>p.list))
  if(shadowDirty||low!==distant){
@@ -969,7 +973,8 @@ function waterfowl(t,pose){
    const a=atan(-.654*cos(phase),-sin(phase))
    const y=-.331+.012*sin(t*4+i)+(baby?.092:0)
    pose('duck',x,z,a,s,y)
-   pose('duckHead',x+.178*s*cos(a),z-.178*s*sin(a),a,s,y+.456*s,feeding?-.774+.287*sin(t*4+i):-.095+.127*sin(t*2+i))
+   const [turn,dip]=duckNeck(t,i,baby,feeding,reducedMotion?.matches)
+   pose('duckHead',x+.178*s*cos(a),z-.178*s*sin(a),a+turn,s,y+.456*s,dip)
    if(i%2===0)pose('ripple',x-.187*cos(a),z+.187*sin(a),a,.212+.075*sin(t*2+i),-.132)
    swimming.push([x,z])
  }
@@ -1193,20 +1198,7 @@ function animate(t){
   pose('storeRight',storeX+.609*slide,storeZ+1.255,0,1)
   if(machineRunning(game,0,Date.now()))millAngle-=dt*.65
   pose('blades',4.091,-3.797,-.046,1.098,3.419,millAngle)
- const peck=hens.status==='eating',chew=cows.status==='eating'
- for(let j=1;j<min(3,game.flocks[1].adults);j++)pose('cow',-7.042+1.123*(j-1),.686,.86+.126*sin(t+j),.537)
- for(let j=0;j<min(2,game.flocks[1].young.length);j++)pose('cow',-7.152,1.692+.682*j,1.65,.363)
- for(let j=0;j<min(4,game.flocks[0].young.length);j++)pose('hen',-7.19+.384*j,4.726,.816+sin(t*1.96+j),.332,.036)
- pose(chew?'cowEat':'cow',-5.954,1.976,ritual==='milk'?.735:chew?.644+.041*sin(t*5):.735+.195*sin(t*.815),.897,0,chew?.017*sin(6*t):0)
- pose(peck?'henEat':'hen',-6.824,3.181,peck?.289:.22+.512*sin(t*1.35),.851,.017+.019*sin(t*7))
- pose(peck?'henEat':'hen',-5.74,4.093,peck?-1.922:.822+.578*cos(t),.83,.022+.021*sin(t*(peck?9:3.396)))
- if(game.flocks[0].adults>2)pose(peck?'henEat':'hen',-6.196,3.259,peck?-.376:-.7+.47*sin(t),.72,.018+.018*cos(t*(peck?10:3.527)))
- for(let j=3;j<min(6,game.flocks[0].adults);j++)pose('hen',-7.025+.516*(j-3),4.24,.262+sin(t*.94+j),.61,.015)
- // The animals approach as Minh pours. The new feed rises in the trough.
- const fill=s=>.22+.78*smooth(s.done*86400/.68)
- if(peck)pose('cornmeal',-6.57,3.835,.91,.876,.006,0,fill(hens)*.86*(1-1.69*hens.done))
- if(chew)pose('fodder',-5.257,2.905,.587,1.01,.01,0,fill(cows)*1.092*(1-1.84*cows.done))
- if(hens.status==='ready')pose('eggs',-4.995,4.11,.22,.931)
+  yard(pose,t,game.flocks,hens,cows,ritual==='milk',reducedMotion?.matches)
 
  }else{
    if(warm(game.life))pose('fire',-4.742,.02,PI/2,1.46,.472,.067*sin(6*t),1.239+.248*sin(t*12))

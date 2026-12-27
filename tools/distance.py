@@ -21,7 +21,7 @@ payload = bytearray()
 table = []
 append_variants(budget,payload,table)
 print(len(table),'models',len(payload),'bytes')
-assert len(payload) <= 450000
+assert len(payload) <= 240000
 index = json.dumps(table,separators=(',',':')).encode()
 index += b' '*(-len(index)%4)
 with open('dist/distance.bin.gz','wb') as file:

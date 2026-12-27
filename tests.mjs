@@ -2178,3 +2178,32 @@ test('a plot card leaves room for the plant and stays within the portrait and la
  assert.match(path.at(-1).transform,/311px,125px/)
  assert.equal(path.at(-1).opacity,0)
 })
+
+import {yard,duckNeck} from './dist/yard.js'
+test('feeding moves heads and jaw with fixed feet, portions shrink and eggs only appear when ready',()=>{
+ const g=f.start(0,t)
+ for(const i of [0,1])g.animals[i]=t+f.animalDuration(g,i)
+ const models=new Set([...gardenPack.spec,...JSON.parse(fs.readFileSync('dist/models.json'))].map(m=>m[0]))
+ const draw=(ms,sec,still=false)=>{
+   const parts=[]
+   yard((...a)=>parts.push(a),sec,g.flocks,f.animalState(g,0,t+ms),f.animalState(g,1,t+ms),false,still)
+   for(const [name,...fields] of parts)assert.ok(models.has(name)&&fields.every(Number.isFinite),name)
+   return name=>parts.find(a=>a[0]===name)
+ }
+ const early=draw(2000,0),later=draw(557000,.218)
+ for(const key of ['dairyBody','pulletBody'])assert.deepEqual(early(key),later(key))
+ for(const key of ['dairyHead','dairyJaw','pulletHead'])assert.notDeepEqual(early(key),later(key))
+ for(const key of ['fodder','cornmeal']){
+   assert.ok(early(key)[7]>later(key)[7])
+   assert.ok(!draw(600000,.3)(key))
+ }
+ assert.equal(early('eggs'),undefined)
+ assert.ok(draw(2*DAY,1)('eggs'))
+ for(const key of ['dairyJaw','pulletHead'])assert.deepEqual(draw(3000,0,true)(key),draw(3000,3,true)(key))
+ const preen=Math.PI/(2*.478)
+ assert.ok(duckNeck(preen,0,false,false,false)[0]<-2)
+ assert.ok(duckNeck(preen-2.17/.478,1,false,false,false)[0]>2)
+ assert.equal(duckNeck(preen,0,true,false,false)[0],0)
+ assert.ok(Math.abs(duckNeck(preen,0,false,true,false)[0])<.1)
+ assert.equal(duckNeck(preen,0,false,false,true)[0],0)
+})

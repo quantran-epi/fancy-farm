@@ -1,5 +1,11 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Đồ họa 4 · Vật nuôi ở sân · 27/12/2026
+
+- Sau `b04c426` đã thử thẻ xà lách ở 390 và 320 px, xác nhận không che cây. Thu một ô bắp cải trên bản thử, số ô chín giảm từ 8 xuống 7.
+- `Garden.blend` bổ sung thân, đầu, hàm dưới của bò và thân, đầu gà. `dist/yard.js` điều khiển cúi mổ, ngừng nuốt và nhai theo bữa, giữ chân tại chỗ. Vịt trưởng thành rỉa lông khi rảnh. Máng cạn dần theo thời gian ăn, trứng chỉ hiện khi sẵn sàng. Đã chỉnh bụi cây, hoa và hướng máng khi xem gần.
+- 104/104 kiểm thử đạt. Thư viện vườn hiện bắt đầu tại 9.340.000 và dùng 529.296 byte. Đã sửa giới hạn tạo gói nhìn xa tương ứng. Bước tiếp theo là ánh sáng và mặt nước WebGL.
+
 ## Đồ họa 3 · Thẻ luống và thu hoạch · 27/12/2026
 
 - Sau mô hình `5ee2920`, chạm luống đang lớn để xem thẻ có hình cây, vòng tiến độ, dự kiến chín, nơi cất và nút tưới khi khô. Khung vàng bám vào bốn góc viền gỗ. Thẻ cạnh cây trên màn rộng, lên trên hoặc xuống đáy trên điện thoại tùy vị trí luống.
