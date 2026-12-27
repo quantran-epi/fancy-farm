@@ -256,7 +256,7 @@ function time(){
   document.body.classList.toggle('night',night>.37)
   document.body.classList.toggle('rain',sky===2)
   document.body.dataset.season=season
-  World.weather(night,sky,dusk)
+  World.weather(night,sky,dusk,t)
   if(panel==='weather')show(panel,true)
  }
  syncAir()

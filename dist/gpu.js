@@ -1,6 +1,34 @@
 // Same Blender vertex and transform formats as the offline renderer.
-// Each visible model is one instanced draw. A fixed sun map is regenerated
-// when a crop changes stage or a new building is placed.
+// Reuse the shadow texture until geometry or the minute's sun direction changes.
+// Both the farm and extended valley shade the same world-space water surface.
+const lighting=`
+uniform vec4 sunlight;
+uniform vec2 water; // seconds, rain intensity
+vec3 sunDirection(){return normalize(vec3(sunlight.x,1.,sunlight.y));}
+vec3 sunColor(){return mix(vec3(1.),vec3(1.24,.94,.71),sunlight.w);}
+vec3 surface(vec3 base,vec2 p,float stream,float bank,float exposure){
+  float t=water.x;
+  vec2 q=p-vec2(t*(.085+.42*stream),.026*t);
+  float a=sin(6.*q.x+2.2*q.y+sin(q.y*4.+t));
+  float b=sin(18.*q.y+1.7*q.x+t*1.2+a*.72);
+  float wave=a*b;
+  vec3 tint=mix(vec3(.65,.89,.99),vec3(1.,.79,.51),sunlight.w);
+  float glint=smoothstep(.68,.99,wave)*(.18+.32*sunlight.z);
+  float foam=smoothstep(.65,1.,bank)*smoothstep(.33,.93,b)*(.08+.16*stream);
+  if(water.y>0.){
+    // One ring per wet cell. Stagger both the impact point and its age.
+    vec2 coord=p*2.35;
+    vec2 cell=floor(coord);
+    float seed=fract(sin(dot(cell,vec2(12.71,31.43)))*4375.3);
+    float age=fract(t*1.32+seed);
+    vec2 center=.35+.3*fract(vec2(seed*13.,seed*37.));
+    float d=abs(length(fract(coord)-center)-.34*age);
+    foam+=(1.-smoothstep(.014,.058,d))*(1.-age)*.54*water.y;
+  }
+  vec3 c=base*(.97+.049*b+.032*a);
+  return mix(c,tint,clamp((glint+foam+.05)*exposure,0.,.85));
+}
+`
 export const vertexSource=`#version 300 es
 precision highp float;
 precision highp int;
@@ -13,6 +41,8 @@ layout(location=5) in vec4 turn;
 uniform vec4 orbit;
 uniform vec4 lens;
 uniform int pass;
+uniform vec4 sunlight;
+out vec2 groundPos;
 out vec3 color;
 out vec3 lightPos;
 out vec3 norm;
@@ -24,7 +54,8 @@ void main(){
   vec3 p=origin+transformAxis(position*.001*size);
   norm=transformAxis(normal);
   color=paint;
-  vec3 sun=vec3((p.x-2.8+.56*p.y)/19.75,(-p.z+.29*p.y)/17.,.092-p.y*.121);
+  groundPos=p.xz;
+  vec3 sun=vec3((p.x-2.8-sunlight.x*p.y)/19.75,(-p.z+sunlight.y*p.y)/17.,.092-p.y*.121);
   lightPos=sun*.5+.5;
   if(pass==1){gl_Position=vec4(sun,1.);return;}
   vec2 rel=p.xz-lens.xy;
@@ -44,6 +75,8 @@ in vec3 norm;
 uniform int pass;
 uniform sampler2DShadow sunDepth;
 uniform float texel;
+in vec2 groundPos;
+${lighting}
 out vec4 outputColor;
 float visibility(vec3 v, float bias){
   if(min(v.x,v.y)<0.||max(v.x,v.y)>1.)return 1.;
@@ -58,19 +91,20 @@ void main(){
   if(pass==1){outputColor=vec4(1.);return;}
   vec3 c=color;
   if(pass==2){
-    float a=1.-visibility(lightPos,.0018);
+    float a=(1.-visibility(lightPos,.0018))*sunlight.z;
+    if(norm.x>.5)c=surface(c,groundPos,norm.y,norm.z,1.-a*.8);
     c=c*(1.-a*vec3(.302,.208,.121))+vec3(0.,0.,.031)*a;
-  }else if(pass==4){
-    c=vec3(.62,.923,1.);
+    c*=mix(vec3(1.),sunColor(),.36*(1.-a));
   }else{
     vec3 N=normalize(norm);
-    float lit=max(0.,dot(N,vec3(-.49,.833,.26)));
+    float lit=max(0.,dot(N,sunDirection()));
     float vis=pass==3?1.:visibility(lightPos,.0026+.003*(1.-lit));
-    float s=lit*vis;
+    vis=mix(1.,vis,sunlight.z);
+    float s=mix(.26,lit*vis,sunlight.z);
     float b=.844+.074*N.y+.242*s-.033*(1.-vis);
     c=c*(b+vec3(.033*s,0.,.06-.09*s))+vec3(0.,0.,.02353)*(1.-s);
     float sheen=pow(max(0.,dot(N,normalize(vec3(-.32,.83,.54)))),15.);
-    c+=.037*sheen*s;
+    c=(c+.037*sheen*s)*mix(vec3(1.),sunColor(),s);
   }
   outputColor=vec4(c,1.);
 }`
@@ -135,14 +169,15 @@ uniform float uTime;
 uniform vec3 uFogColor;
 uniform vec4 lens;
 uniform vec2 uFogRange;
-uniform float uDim;
+${lighting}
 out vec4 outputColor;
 void main(){
   vec3 N=normalize(norm);
-  float lit=max(0.,dot(N,vec3(-.49,.833,.26)));
-  float s=lit;
+  float lit=max(0.,dot(N,sunDirection()));
+  float s=mix(.26,lit,sunlight.z);
   float b=.84+.08*N.y+.24*s;
   vec3 c=color*(b+vec3(.032*s,0.,.055-.085*s))+vec3(0.,0.,.022)*(1.-s);
+  c*=mix(vec3(1.),sunColor(),s);
   float alpha=1.;
   if(uKind==1){
     // Animated water shimmer, flowing rapids foam and waterfall sheen
@@ -151,7 +186,12 @@ void main(){
     float ripple=smoothstep(.58,.96,flow);
     c=mix(c,vec3(.88,.97,1.),ripple*.24+steepWater*(.22+.18*sin(worldPos.y*2.4+uTime*6.2)));
     float sheen=pow(max(0.,dot(N,normalize(vec3(-.32,.83,.54)))),22.);
-    c+=.16*sheen*(1.-uDim*.6);
+    c+=.16*sheen*sunlight.z;
+    if(steepWater<.3)c=surface(c,worldPos.xz,.29,.0,.72);
+    else {
+      float strands=sin((worldPos.x+worldPos.z)*15.+sin(worldPos.y*2.+uTime*5.));
+      c+=vec3(.1,.08,.06)*strands*steepWater;
+    }
     alpha=.91;
   }else if(uKind==3){
     // Soft valley and mountain clouds
@@ -279,7 +319,9 @@ export function gpuRenderer(canvas,geo,memory){
   const ground=assign(Object.keys(geo).filter(x=>x.startsWith('ground')).map(name=>[name,0,0,0,0,1,1,1,0]),2)
   ground.unshift(...assign([['valley',0,0,0,0,4,1,4,0]],2))
   ground.forEach(g=>upload(g))
-  const water=drawGroup('oeffae0',185)
+  const sunLoc=loc('sunlight'),waterLoc=loc('water')
+  const roomLight=[-.56,.29,1,0]
+  let daylight=roomLight,previousSun=null
   // --- Outer vast natural world & wildlife pipeline (WebGL 2 only) ---
   let outerProg=null,outerU=null,outerChunks=[],outerWater=null
   let outerPropGroups=new Map(),outerWildlifeGroups=new Map()
@@ -302,7 +344,8 @@ export function gpuRenderer(canvas,geo,memory){
     atmo.fog=fog;atmo.range=[start,end]
   }
   computeFog()
-  function setAtmosphere(night=0,sky=0,dusk=0){
+  function setAtmosphere(night,sky,dusk,light){
+    daylight=light
     atmo.night=night;atmo.sky=sky;atmo.dusk=dusk;computeFog()
   }
   function makeOuterGroup(mesh,initialCap=16){
@@ -350,7 +393,7 @@ export function gpuRenderer(canvas,geo,memory){
       outerProg=makeProgram(gl,outerVertexSource,outerFragmentSource)
       gl.useProgram(outerProg)
       const ul=n=>gl.getUniformLocation(outerProg,n)
-      outerU={orbit:ul('orbit'),lens:ul('lens'),time:ul('uTime'),kind:ul('uKind'),fog:ul('uFogColor'),range:ul('uFogRange'),dim:ul('uDim')}
+      outerU={orbit:ul('orbit'),lens:ul('lens'),time:ul('uTime'),kind:ul('uKind'),fog:ul('uFogColor'),range:ul('uFogRange'),sun:ul('sunlight'),water:ul('water')}
     }
     outerChunks=landscape.terrainChunks.map(ch=>{
       const g=makeOuterGroup(ch,1)
@@ -390,6 +433,10 @@ export function gpuRenderer(canvas,geo,memory){
   }
   function camera(cam){
     lastCam=cam
+    const light=cam.indoor?roomLight:daylight
+    if(!previousSun||light[0]!==previousSun[0]||light[1]!==previousSun[1])dirty=true
+    previousSun=light
+    gl.uniform4f(sunLoc,...light)
     if(dirty){
       gl.bindTexture(gl.TEXTURE_2D,dummy)
       gl.bindFramebuffer(gl.FRAMEBUFFER,shadow)
@@ -427,7 +474,8 @@ export function gpuRenderer(canvas,geo,memory){
     gl.uniform1f(outerU.time,t)
     gl.uniform3f(outerU.fog,atmo.fog[0],atmo.fog[1],atmo.fog[2])
     gl.uniform2f(outerU.range,atmo.range[0],atmo.range[1])
-    gl.uniform1f(outerU.dim,atmo.night)
+    gl.uniform4f(outerU.sun,...daylight)
+    gl.uniform2f(outerU.water,t,atmo.sky===2?1:0)
     // 1) Outer chunked terrain (culled per chunk for high FPS)
     gl.uniform1i(outerU.kind,0)
     for(const ch of outerChunks){
@@ -479,21 +527,20 @@ export function gpuRenderer(canvas,geo,memory){
     gl.disable(gl.BLEND)
     gl.useProgram(p)
   }
-  function render(actors,waves,t,wildActors,clouds){
+  function render(actors,t,wildActors,clouds){
     if(outerActive&&lastCam&&!lastCam.indoor){
       gl.clearColor(atmo.fog[0],atmo.fog[1],atmo.fog[2],1.)
     }else gl.clearColor(0,0,0,0)
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
     renderOuter(t,wildActors,clouds)
+    gl.uniform2f(waterLoc,t,atmo.sky===2?1:0)
     gl.uniform1i(pass,2)
     for(const b of liveList)draw(b)
     gl.uniform1i(pass,0)
     for(const b of staticList)draw(b)
     gl.uniform1i(pass,3)
     for(const b of assign(actors,3)){upload(b);draw(b)}
-    gl.uniform1i(pass,4)
-    water.items=waves.map(([x,z,a])=>['oeffae0',x,-.124,z+.09*Math.cos(t+a),0,.113+.066*Math.sin(t*1.9+a),.011,.021,0])
-    upload(water);draw(water);gl.bindVertexArray(null)
+    gl.bindVertexArray(null)
   }
   return {setScene,camera,render,quality,setOuter,setAtmosphere}
 }

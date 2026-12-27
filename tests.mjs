@@ -1822,7 +1822,7 @@ test('each item has one home and only dry items draw on the five warehouse shelv
 })
 
 import {powerSummary,cycleLight,lighting,switchAll,nextLightsOff,hydroWatts,capacityWh,restartWh,machineWatts,machineRunning,meter,syncPower,useRadio} from './dist/power.js'
-import {sunTimes} from './dist/climate.js'
+import {sunTimes,sunlight} from './dist/climate.js'
 const noonVN=Date.UTC(2026,11,27,5)
 test('the turbine feeds the fridge and receiver 24/7, caps the battery and never auto-enables lighting at sundown',()=>{
  const g=f.start(0,noonVN),p=g.power
@@ -2512,4 +2512,53 @@ test('skipping offscreen wildlife leaves visible motion and simulation clocks un
   assert.equal(empty.length,0)
   assert.deepEqual(wild.sample(t,{across:()=>true,sees:()=>true}),all)
  }
+})
+
+test('Sa Pa solar lighting tracks sunrise and sunset, softens in rain and settles at night',()=>{
+ for(let month=0;month<12;month++){
+  const noon=Date.UTC(2026,month,15,5)
+  const {rise,set}=sunTimes(noon)
+  const at=m=>noon+(m-720)*60000
+  const light=(m,sky=0)=>{
+   const t=at(m),{night,dusk}=climate(t)
+   return sunlight(t,night,sky,dusk)
+  }
+  assert.ok(light(rise+45)[0]>.7&&light(set-45)[0]<-.7)
+  assert.ok(Math.abs(light(720)[0])<.14)
+  assert.ok(light(set)[3]>light(720)[3])
+  assert.ok(light(720)[2]>light(720,1)[2]&&light(720,1)[2]>light(720,2)[2])
+  assert.deepEqual(light(0),light(1440))
+  assert.deepEqual(light(720),sunlight(noon+59999,0,0,0))
+ }
+})
+
+import {gpuRenderer} from './dist/gpu.js'
+test('changing the sun refreshes shadow depth once and the water shader follows weather',()=>{
+ let shadows=0
+ const uniforms=new Map()
+ const uniform=(key,...v)=>uniforms.set(key,v)
+ const gl=new Proxy({FRAMEBUFFER_COMPLETE:1,DEPTH_BUFFER_BIT:256,COLOR_BUFFER_BIT:16384,
+  getShaderParameter:()=>true,getProgramParameter:()=>true,checkFramebufferStatus:()=>1,
+  getParameter:()=>2048,getUniformLocation:(_,key)=>key,uniform4f:uniform,uniform2f:uniform,
+  clear:mask=>{if(mask===256)shadows++}
+ },{get:(obj,key)=>obj[key]??(()=>{})})
+ const renderer=gpuRenderer({width:640,height:480,getContext:()=>gl},{valley:[0,3,1]},{buffer:new ArrayBuffer(48)})
+ const cam={indoor:false,x:0,z:1,sy:0,cy:1,sp:.6,cp:.8,hw:10,hh:8}
+ const frame=(t,sky)=>{
+  renderer.setAtmosphere(0,sky,0,sunlight(t,0,sky,0))
+  renderer.camera(cam)
+  renderer.render([],12,null,null)
+ }
+ frame(noonVN,0)
+ assert.deepEqual(uniforms.get('water'),[12,0])
+ frame(noonVN+30000,2)
+ assert.deepEqual(uniforms.get('water'),[12,1])
+ assert.equal(shadows,1)
+ frame(noonVN+HOUR,0)
+ assert.equal(shadows,2)
+ assert.deepEqual(uniforms.get('sunlight'),sunlight(noonVN+HOUR,0,0,0))
+ cam.indoor=true
+ frame(noonVN+2*HOUR,0)
+ frame(noonVN+3*HOUR,2)
+ assert.equal(shadows,3)
 })

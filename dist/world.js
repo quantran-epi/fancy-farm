@@ -9,7 +9,7 @@ import {stage,filmSite,answers,finale} from './nightbus.js'
 import {campProps,expedition,drawExpedition,patrolLight} from './expeditions.js'
 import {herds,barnIds,stall,pondId,herdJob,atBarn,meatSource} from './herds.js'
 import {fishIds} from './lake.js'
-import {remaining} from './climate.js'
+import {remaining,sunlight} from './climate.js'
 import {bus,nearBus,elevation,groundY,riverZ,bridges,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,spawn,horde,walkerPose,chaseSpace,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
 import {escortTarget,raidStatus,climber,lanes,campWork,perimeter,links,trapMeshes} from './defense.js'
 import {livestock,barnWork,marksman,smooth,fieldWork,companions,petSpot,playSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
@@ -56,10 +56,12 @@ function terrain(){
     let start=ptr
     for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){
       const vertex=pos(i,j)
-      if(vertex.length!==6)throw Error('Invalid terrain vertex in '+name)
+      if(vertex.length!==6&&vertex.length!==9)throw Error('Invalid terrain vertex in '+name)
       let [x,y,z,r,g,b]=vertex
       for(let q of [x,y,z]){data.setInt16(ptr,round(q*1000),true);ptr+=2}
-      ptr+=3
+      // Ground has baked colours. Its spare normal bytes encode water,
+      // stream current and proximity to shore for WebGL only.
+      for(let k=6;k<9;k++)data.setInt8(ptr++,vertex[k]??0)
       for(let q of [r,g,b])data.setUint8(ptr++,clamp(round(q),0,255))
     }
     for(let j=0;j<m;j++)for(let i=0;i<n;i++){
@@ -103,7 +105,7 @@ function terrain(){
       if(stream<1.022){
         const foam=stream**3*34+14*cos(x*2.77-z*10)
         const fall=clamp((2.315-side)/.49,0,1)
-        return [x,floor-.313-fall*2.9,z,31+foam+dust,151+foam,176+foam+noise*.726]
+        return [x,floor-.313-fall*2.9,z,31+foam+dust,151+foam,176+foam+noise*.726,127,127,round(127*clamp(stream,0,1))]
       }
       if(stream<1.389||side<2.22)return [x,floor-.292*clamp(1-(stream-1.022)/.367,0,1),z,182+noise,154+dust,108+noise]
       const pine=grove(x,z),trail=roadNear(x,z,.54),yard=shelter(x,z,.06)>=0
@@ -117,7 +119,7 @@ function terrain(){
     }
     if(edge<.062){
       let e=clamp(1+edge*1.42,0,1)
-      return [x,-.149,z,30+e*52+noise*.35,166+e*52+noise*.43,195+e*24+noise*.484]
+      return [x,-.149,z,30+e*52+noise*.35,166+e*52+noise*.43,195+e*24+noise*.484,127,0,round(127*e)]
     }
     if(edge<.309)return [x,-.149+(.149*(edge-.062)/.247),z,222+noise,185+noise,102]
     const shade=groundLight(x,z)
@@ -1036,7 +1038,7 @@ function valley(t,pose,person,hoistState,now){
  liveActors.push(hoistState.crank)
  pose('rope',...winch,0,1,1.632,0,hoistState.rope)
  if(hoistState.attached)pose(d.phase==='raising'?'armoryBox':'supply',...winch,.018,.889,hoistState.height)
- for(let i=0;i<54;i++){
+ if(!gpu)for(let i=0;i<54;i++){
    const x=((i*2.443+t*.536)%38)-19,z=riverZ(x)+.646*sin(3*i+.633*t)
    pose('oeffae0',x,z,-.24*cos(x*.47),.073+.018*sin(i+t*4),floor-.304,0,.012)
  }
@@ -1236,7 +1238,8 @@ function drawLive(t){
  }
  if(gpu){
   const outside=!indoor&&outerWorld
-  gpu.render(liveActors,waves,t,outside?wildWorld.sample(t,frustum):null,outside?outerWorld.sampleClouds(t):null)
+  const waterTime=reducedMotion?.matches?0:t
+  gpu.render(liveActors,waterTime,outside?wildWorld.sample(t,frustum):null,outside?outerWorld.sampleClouds(waterTime):null)
   return
  }
  eng.begin(3);for(let o of liveActors)vector(o,3)
@@ -1293,9 +1296,12 @@ function updatePins(t,hens,cows){
  }
 }
 let lightLevel=0,sky=0,sunset=0
-export function weather(night,weatherId,dusk=0){
+export function weather(night,weatherId,dusk=0,time=Date.now()){
  lightLevel=night;sky=weatherId;sunset=dusk
- gpu?.setAtmosphere(night,weatherId,dusk)
+ if(gpu){
+  gpu.setAtmosphere(night,weatherId,dusk,sunlight(time,night,weatherId,dusk))
+  changed=true
+ }
  let bg=document.querySelector('#tint')
  const inside=indoor||barn||view==='warehouse',on=lightOn(game,barn?2:view==='warehouse'?3:0)
  bg.style.backgroundColor=inside?(on?'rgba(56,28,84,'+night*.21+')':'rgba(23,29,83,'+night*.559+')'):night>.03?'rgba(27,33,104,'+night*.468+')':dusk>.05?'rgba(255,117,31,'+dusk*.222+')':sky===3?'#bedbea55':sky===2?'#375d883b':sky===1?'#507caa21':'transparent'
@@ -1795,7 +1801,7 @@ export async function init(state,onTap,tick){
  }
  else {
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false})
-  canvas.addEventListener('webglcontextrestored',()=>{gpu=gpuRenderer(canvas,geo,eng.memory);gpu.quality(qualityLevel);gpu.setOuter(outerWorld,wildWorld);gpu.setAtmosphere(lightLevel,sky,sunset);shadowDirty=changed=ready=true;resize();requestAnimationFrame(render)})
+  canvas.addEventListener('webglcontextrestored',()=>{gpu=gpuRenderer(canvas,geo,eng.memory);gpu.quality(qualityLevel);gpu.setOuter(outerWorld,wildWorld);weather(lightLevel,sky,sunset);shadowDirty=changed=ready=true;resize();requestAnimationFrame(render)})
  }
  portrait();enter(false,true);controls();resize()
  ready=true;render(1)

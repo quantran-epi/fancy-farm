@@ -1,5 +1,11 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Đồ họa 5 · Nắng và mặt nước WebGL · 27/12/2026
+
+- Tiếp nối bản ghép `4ae0e4a`. Hướng nắng ngoài trời và bóng đổ trên sân thay đổi theo phút dựa trên giờ mặt trời ở Sa Pa. Mây, mưa và sương giảm độ tương phản. Cảnh trong nhà giữ nguồn sáng cũ. Khi xoay camera, chỉ vẽ lại bản đồ bóng nếu hình học hoặc hướng nắng thay đổi.
+- Hồ nhà Minh và suối dùng dữ liệu mặt nước trong ba byte trống của lưới địa hình. WebGL tính gợn, phản chiếu nắng và vòng mưa trên bề mặt, dùng chung hiệu ứng với hồ và sông ngoài thung lũng. CPU giữ hiệu ứng nhẹ. Không thay mô phỏng, cách tính điện hay dữ liệu lưu.
+- 119/119 kiểm thử và kiểm tra bảng hướng dẫn đạt. Xem khung hình sáng sớm, chiều, mưa, hồ, suối, Thác Bạc và toàn cảnh bằng Mesa GLES 3.2. Bước tiếp theo là xác nhận bản phát hành và đo thời gian khung hình trên điện thoại thật khi có thiết bị.
+
 ## Ghép thung lũng mở rộng · 27/12/2026
 
 - Tích hợp 5 commit của `feat/vast-valley-landscape` đến `4b2975f` vào `main` sau `554a920`, giải quyết xung đột cuối tests.mjs bằng cách giữ cả hai bộ kiểm thử. Bản đồ có 8 góc ngắm cảnh và 34 mô hình mới. Các điểm chỉ đổi camera. Zombie, thú rừng và cảnh xa độc lập với Minh, 174 zombie cũ, năm trại và điện trên núi.

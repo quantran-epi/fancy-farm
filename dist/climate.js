@@ -69,3 +69,15 @@ export function countdown(ms){
  const days=Math.floor(m/1440),hours=Math.floor(m/60)%24,minutes=m%60
  return [days&&days+' ngày',hours&&hours+' giờ',minutes&&minutes+' phút'].filter(Boolean).join(' ')
 }
+
+// Projected direction of the light over Sa Pa, direct intensity and warmth.
+// Keep shadows finite near the horizon. The clock already advances in minutes.
+export function sunlight(t,night,sky,dusk){
+ const {noon,half}=sunTimes(t)
+ const phase=Math.max(-1,Math.min(1,(minuteOf(t)%1440/60-noon)/half))
+ const day=1-night
+ const east=-Math.sin(phase*Math.PI/2)*1.23*day-.38*night
+ const south=.22+.26*(1-phase*phase)*day
+ const direct=[1,.59,.27,.2][sky]*day+.12*night
+ return [east,south,direct,dusk*direct]
+}
