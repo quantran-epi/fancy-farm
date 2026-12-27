@@ -1,4 +1,4 @@
-import {machineRunning} from './power.js'
+import {machineRunning,lightOn} from './power.js'
 import {storeBase,unpackStore,storeX,storeZ,shelves,arrangeStore} from './warehouse.js'
 import {anchoredMove,frameMeter,viewport} from './camera.js'
 import {stage,filmSite,answers,finale} from './nightbus.js'
@@ -125,12 +125,12 @@ const peb=(c,x,y,z,w,h,d,a=0,casts=false)=>put('o'+c,x,z,w,a,y,d,h,casts)
 function fence(x,z,num,angle=0){
  for(let i=0;i<num;i++)put('fence',x+1.803*i*cos(angle),z-1.803*i*sin(angle),1,angle)
 }
-function lamp(x,z){put('lamp',x,z,.88);lamps.push([x,1.58,z])}
+function lamp(x,z){put('lamp',x,z,.88);lamps.push([x,1.58,z,1])}
 function tree(x,z,s=1,id=choice(['apple','tree','oak'])){
  put(id==="apple"&&!appleReady?"oak":id,x,z,s,rand()*6,-.015);trees.push([x,z,s,id])
 }
 function bush(x,z,s=1){put(choice(['rose','bush','hedge','bush']),x,z,s,rand()*6)}
-let shelfCounts=[]
+let shelfCounts=[],millAngle=.64
 function world(){
  seed=458487;scene=[];plots=[];trees.length=lamps.length=waves.length=sparks.length=0
  layout()
@@ -170,7 +170,7 @@ function world(){
  put('cottage',-5.182,-4.517,1.096,.115)
  put('barn',-.31,-6.438,1.071,.13)
  put('warehouse',storeX,storeZ)
- lamps.push([storeX-.95,1.46,storeZ+1.4],[storeX+.95,1.46,storeZ+1.4])
+ lamps.push([storeX-.95,1.46,storeZ+1.4,3],[storeX+.95,1.46,storeZ+1.4,3])
  put('mill',4.16,-5.291,1.098,-.046)
  put('trough',-6.57,3.835,.927,.042)
  put('trough',-5.257,2.905,1.04,.587)
@@ -254,7 +254,7 @@ function world(){
    put('lookout',x+(i%2?-2.176:2.176),z-2.381,.894,0,floor)
    for(const side of [-1,1]){
      put('lamp',x+side*1.119,z+2.69,.701,.42,floor)
-     lamps.push([x+side*1.119,floor+1.285,z+2.69])
+     lamps.push([x+side*1.119,floor+1.285,z+2.69,4+i])
    }
    for(let k=0;k<4;k++){
      const x1=x-2.64+k*1.798,z1=z-4.066-.26*sin(k*3+i)
@@ -266,9 +266,9 @@ function world(){
    put('crate',x+(i%2?2.369:-2.372),z-1.831,.737,.155,floor)
    put(campProps[i],x+1.982,z+1.397,i===4?.917:.844,-.453,floor)
    put('cookfire',x-.77,z+.39,.924,.07,floor)
-   lamps.push([x-.77,floor+.446,z+.39])
+   lamps.push([x-.77,floor+.446,z+.39,-1])
    put('lamp',x-1.915,z-1.921,.846,0,floor)
-   lamps.push([x-1.915,floor+1.491,z-1.921])
+   lamps.push([x-1.915,floor+1.491,z-1.921,4+i])
  }
  for(let i=0;i<94;i++){
    let a=i*2.399,x=6.91+1.836*sin(a),z=.52+2.616*cos(a)
@@ -1031,7 +1031,7 @@ function valley(t,pose,person,hoistState,now){
    if(!r?.d&&(tour.d<1.11||film?.i===i))p.x-=.693
    const [tx,ty]=project(tour.x,tour.y+.8,tour.z)
    const inFrame=tx> -scale*2&&tx<W+scale*2&&ty> -scale*2&&ty<H+scale*2
-   if(inFrame&&(!film||hypot(tour.x-film.site.x,tour.z-film.site.z)>4.92))drawExpedition(tour,pose,person,dim)
+   if(inFrame&&(!film||hypot(tour.x-film.site.x,tour.z-film.site.z)>4.92))drawExpedition(tour,pose,person,dim&&lightOn(game,4+i))
    const lifting=d?.phase==='pickup'&&d.winner===i
    const lift=lifting?.145*sin(PI*d.age/.86):0
    const step=r&&r.d>0&&!['pickup','raising'].includes(d.phase)?.849*sin(r.step):0
@@ -1162,7 +1162,8 @@ function animate(t){
   const slide=trip?.kind==='warehouse'?smooth(trip.age/.4):smooth((2.56-hypot(hero.x-storeX,hero.z-storeZ))/.89)
   pose('storeLeft',storeX-.609*slide,storeZ+1.255,0,1)
   pose('storeRight',storeX+.609*slide,storeZ+1.255,0,1)
-  pose('blades',4.091,-3.797,-.046,1.098,3.419,.64-t*.226)
+  if(machineRunning(game,0,Date.now()))millAngle-=dt*.65
+  pose('blades',4.091,-3.797,-.046,1.098,3.419,millAngle)
  const peck=hens.status==='eating',chew=cows.status==='eating'
  for(let j=1;j<min(3,game.flocks[1].adults);j++)pose('cow',-7.042+1.123*(j-1),.686,.86+.126*sin(t+j),.537)
  for(let j=0;j<min(2,game.flocks[1].young.length);j++)pose('cow',-7.152,1.692+.682*j,1.65,.363)
@@ -1239,7 +1240,8 @@ let lightLevel=0,sky=0,sunset=0
 export function weather(night,weatherId,dusk=0){
  lightLevel=night;sky=weatherId;sunset=dusk
  let bg=document.querySelector('#tint')
- bg.style.backgroundColor=indoor?'rgba(56,28,84,'+night*.246+')':night>.03?'rgba(27,33,104,'+night*.468+')':dusk>.05?'rgba(255,117,31,'+dusk*.222+')':sky===3?'#bedbea55':sky===2?'#375d883b':sky===1?'#507caa21':'transparent'
+ const inside=indoor||barn||view==='warehouse',on=lightOn(game,barn?2:view==='warehouse'?3:0)
+ bg.style.backgroundColor=inside?(on?'rgba(56,28,84,'+night*.21+')':'rgba(23,29,83,'+night*.559+')'):night>.03?'rgba(27,33,104,'+night*.468+')':dusk>.05?'rgba(255,117,31,'+dusk*.222+')':sky===3?'#bedbea55':sky===2?'#375d883b':sky===1?'#507caa21':'transparent'
 }
 const obscured=(u,v,d)=>!gpu&&depthAt(u,v)>d
 const glow=()=>lightLevel
@@ -1298,12 +1300,14 @@ function effects(t){
     oval(x,y,(.094+a*.106)*scale,(.136+a*.096)*scale,'rgba(255,255,255,'+(1-a)*.73+')')
   }
  }
- if(lightLevel>.038||indoor){
-  const lights=indoor?[...lamps,...(warm(game.life)?[[-4.621,.697,0]]:[])]:[...lamps,[-4.94,3.032,-2.524],[-6.36,1.47,-2.583],[-3.67,1.47,-2.827],[4.082,1.25,-3.798],[.05,2.635,-4.78]]
+ {
+  const lights=indoor?[...lamps,...(warm(game.life)?[[-4.621,.697,0,-1]]:[])]:[...lamps,[-4.94,3.032,-2.524],[-6.36,1.47,-2.583],[-3.67,1.47,-2.827],[4.082,1.25,-3.798,1],[.05,2.635,-4.78,2]]
   for(let l of lights){
-    const lightLevel=indoor?(.41+.45*glow()):glow()
-    let [x,y,d]=project(...l)
-    if(obscured(x,y,d+.399))continue
+    const [lx,ly,lz,zone=0]=l
+    if(zone!==-1&&!lightOn(game,zone))continue
+    const lightLevel=indoor?(.41+.45*glow()):.33+.67*glow()
+    let [x,y,d]=project(lx,ly,lz)
+    if(x< -scale*1.13||x>W+scale*1.13||y< -scale*1.13||y>H+scale*1.13||obscured(x,y,d+.399))continue
     let g=pen.createRadialGradient(x,y,1,x,y,scale*1.123)
     g.addColorStop(0,'rgba(255,237,116,'+lightLevel+')');g.addColorStop(.263,'rgba(255,173,43,'+lightLevel*.533+')');g.addColorStop(1,'#ff802300')
     oval(x,y,scale*1.13,scale*1.13,g)
@@ -1348,10 +1352,10 @@ function effects(t){
      beacon(bus[0]-1.642+.165*side,groundY(...bus)+.597,bus[1]+.531+.484*side,.697)
    }
    if(film||finale(game)){
-     for(const [i,c] of camps.entries())if(answers(game)[i]===1||finale(game)){
+     for(const [i,c] of camps.entries())if(lightOn(game,i+4)&&(answers(game)[i]===1||finale(game))){
        beacon(c.x-1.119,groundY(c.x,c.z)+1.282,c.z+2.69,.727,false)
      }
-     if(film?.i===4||finale(game))beacon(camps[4].x+1.982,groundY(camps[4].x,camps[4].z)+4.318,camps[4].z+1.397,.64)
+     if(lightOn(game,8)&&(film?.i===4||finale(game)))beacon(camps[4].x+1.982,groundY(camps[4].x,camps[4].z)+4.318,camps[4].z+1.397,.64)
    }
  }
  if(view==='patrol'){

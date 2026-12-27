@@ -1661,7 +1661,7 @@ test('a translated CPU viewport preserves screen positions, pick depth and paddi
 })
 test('CPU renderer reuses the padded frame on pan, resamples after a turn and keeps farm taps aligned',async()=>{
  const previous=new Map(),noop=()=>{},draws=[]
- const ctx=new Proxy({putImageData:(...args)=>draws.push(args)},{get:(o,k)=>o[k]??noop})
+ const ctx=new Proxy({createRadialGradient:()=>({addColorStop:noop}),putImageData:(...args)=>draws.push(args)},{get:(o,k)=>o[k]??noop})
  const canvas={style:{},setPointerCapture:noop,getContext:k=>k==='2d'?ctx:null,addEventListener:noop}
  let loop
  const api={window:globalThis,addEventListener:noop,innerWidth:390,innerHeight:816,devicePixelRatio:1,
@@ -1767,21 +1767,21 @@ test('all stock belongs to one shelf, draws an existing mesh and changes with re
  assert.equal(shelfStock(g.inv)[0].count,5)
 })
 
-import {cycleLight,hydroWatts,capacityWh,restartWh,machineWatts,machineRunning,meter,syncPower,useRadio} from './dist/power.js'
+import {cycleLight,lighting,switchAll,nextLightsOff,hydroWatts,capacityWh,restartWh,machineWatts,machineRunning,meter,syncPower,useRadio} from './dist/power.js'
 import {sunTimes} from './dist/climate.js'
 const noonVN=Date.UTC(2026,11,27,5)
-test('the turbine feeds the fridge and receiver 24/7, caps the battery and reconciles solar lighting by Vietnam time',()=>{
+test('the turbine feeds the fridge and receiver 24/7, caps the battery and never auto-enables lighting at sundown',()=>{
  const g=f.start(0,noonVN),p=g.power
  assert.equal(meter(g).draw,34)
  const midnight=noonVN+12*HOUR
  const {set}=sunTimes(noonVN),dusk=noonVN+(set-720)*60000
  syncPower(g,dusk-1)
- assert.deepEqual(meter(g).lights,[0,0,0])
+ assert.equal(meter(g).lights.reduce((a,b)=>a+b),0)
  syncPower(g,dusk)
- assert.deepEqual(meter(g).lights,[24,28,30])
+ assert.equal(meter(g).draw,34)
  syncPower(g,midnight)
  assert.equal(meter(g).today,0)
- assert.equal(p.used,34*(midnight-noonVN)+82*(midnight-dusk))
+ assert.equal(p.used,34*(midnight-noonVN))
  syncPower(g,noonVN+DAY)
  assert.equal(meter(g).wh,capacityWh)
  assert.equal(meter(g).generated,24*hydroWatts)
@@ -1840,7 +1840,7 @@ test('legacy farms get one independent battery per slot with no retrospective ch
  const saved=structuredClone(g)
  f.restoreMode(g,1,null,t+DAY);cycleLight(g,0,t+DAY)
  f.restoreMode(g,0,saved,t+DAY)
- assert.deepEqual(g.power.lights,[0,0,0])
+ assert.deepEqual(g.power.lights,lighting.map(()=>0))
  assert.ok(f.collect(g,t+DAY,1))
 })
 
@@ -1876,4 +1876,44 @@ test('all 28 ration choices survive travel and reload, render the selected crop 
    assert.equal(feedPlot(g,id,6),null)
    assert.equal(g.inv[6],9)
  }
+})
+
+test('nine switches, all on and all off debit real watts and reset once at the next sunrise even offline',()=>{
+ const g=f.start(0,noonVN),rise=nextLightsOff(noonVN)
+ assert.equal(rise,noonVN+12*HOUR+sunTimes(noonVN+DAY).rise*60000)
+ assert.equal(lighting.length,9)
+ assert.equal(meter(g).draw,34)
+ for(const [i,[,watts]] of lighting.entries()){
+   cycleLight(g,i,noonVN)
+   assert.equal(meter(g).draw,34+watts)
+   cycleLight(g,i,noonVN)
+ }
+ switchAll(g,true,noonVN)
+ assert.equal(meter(g).draw,116)
+ cycleLight(g,1,noonVN+HOUR)
+ assert.equal(meter(g).draw,102)
+ const save=f.migrate(structuredClone(g),rise-1)
+ assert.equal(meter(save).draw,102)
+ syncPower(save,rise)
+ assert.equal(meter(save).draw,34)
+ assert.equal(save.power.used,116*HOUR+102*(rise-noonVN-HOUR))
+ syncPower(g,rise+2*DAY)
+ assert.equal(meter(g).draw,34)
+ assert.equal(g.power.used,save.power.used+34*2*DAY)
+ switchAll(g,true,g.power.last)
+ switchAll(g,false,g.power.last)
+ assert.equal(meter(g).draw,34)
+})
+test('the dawn cutoff still works while the grid is down and no new lamp can bypass an outage',()=>{
+ const at=nextLightsOff(noonVN)-5000,g=f.start(0,at)
+ switchAll(g,true,at)
+ g.power.charge=0
+ syncPower(g,at)
+ assert.equal(meter(g).draw,0)
+ assert.equal(switchAll(g,true,at),false)
+ assert.ok(cycleLight(g,0,at))
+ assert.equal(cycleLight(g,0,at),false)
+ syncPower(g,at+360000)
+ assert.equal(g.power.cut,false)
+ assert.equal(meter(g).draw,34)
 })

@@ -1,14 +1,16 @@
 // Electrical energy is stored as integer watt-milliseconds. A 1 W load for
 // HOUR ms uses 1 Wh. Both live play and offline catch-up use the same clock.
+import {channels} from './radio.js'
 import {DAY,HOUR,OFFSET,localDay,sunTimes} from './climate.js'
 export const hydroWatts=150,capacityWh=600,restartWh=15
 export const machineWatts=[275,600,200,425]
 export const lighting=[
- ['Nhà ở',24],['Sân, chuồng và kho',28],['Năm trại dưới núi',30]
+ ['Nhà ở',24],['Sân vườn',14],['Chuồng trại',6],['Nhà kho',8],
+ ...channels.map(c=>['Trại '+c.name,6])
 ]
 const full=capacityWh*HOUR,reserve=restartWh*HOUR
 export function newPower(t){
- return {last:t,charge:full*3/4,cut:false,lights:[0,0,0],radioUntil:0,
+ return {last:t,charge:full*3/4,cut:false,lights:lighting.map(()=>0),radioUntil:0,
    generated:0,used:0,spilled:0,today:0,interruptions:0}
 }
 
@@ -18,22 +20,24 @@ let calendar
 function daylight(t){
  const day=localDay(t)
  if(calendar?.day!==day){
-   const midnight=day*DAY-OFFSET,{rise,set}=sunTimes(t)
-   calendar={day,rise:midnight+rise*60000,set:midnight+set*60000,midnight:midnight+DAY}
+   const midnight=day*DAY-OFFSET,{rise}=sunTimes(t)
+   calendar={day,rise:midnight+rise*60000,midnight:midnight+DAY}
  }
  return calendar
 }
-function lightsAt(p,t){
- const {rise,set}=daylight(t)
- const dark=t<rise||t>=set
- return lighting.map(([,w],i)=>p.lights[i]===1||p.lights[i]===0&&dark?w:0)
+export function lightOn(g,i){
+ return !g.power.cut&&g.power.lights[i]===1
+}
+export function nextLightsOff(t){
+ const {rise,midnight}=daylight(t)
+ return t<rise?rise:daylight(midnight).rise
 }
 export function machineRunning(g,i,t){
  return !g.power.cut&&g.queues[i].some(job=>job.start<=t&&t<job.end)
 }
 export function meter(g){
  const p=g.power,t=p.last
- const lights=p.cut?[0,0,0]:lightsAt(p,t)
+ const lights=lighting.map(([,w],i)=>lightOn(g,i)?w:0)
  const appliances=machineWatts.map((w,i)=>machineRunning(g,i,t)?w:0)
  const fridge=p.cut?0:30,radio=p.cut?0:t<p.radioUntil?16:4
  const draw=fridge+radio+[...lights,...appliances].reduce((a,b)=>a+b,0)
@@ -46,12 +50,14 @@ function trip(p){
 }
 export function syncPower(g,t=Date.now()){
  const p=g.power??=newPower(t)
+ // The original three automatic circuits become manual, initially off.
+ if(p.lights?.length!==lighting.length)p.lights=lighting.map(()=>0)
  if(t<p.last)return p
  if(!p.cut&&p.charge<=0)trip(p)
  while(p.last<t){
-   const at=p.last,{rise,set,midnight}=daylight(at)
+   const at=p.last,{rise,midnight}=daylight(at)
    const {draw,net,wait}=meter(g)
-   let until=Math.min(t,midnight)
+   let until=Math.min(t,midnight,at<rise?rise:Infinity)
    if(p.cut){
      until=Math.min(until,at+wait)
      // Shift unfinished jobs together, preserving both progress and FIFO.
@@ -60,8 +66,6 @@ export function syncPower(g,t=Date.now()){
        job.start+=until-at;job.end+=until-at
      }
    }else{
-     if(at<rise)until=Math.min(until,rise)
-     else if(at<set)until=Math.min(until,set)
      if(p.radioUntil>at)until=Math.min(until,p.radioUntil)
      for(const q of g.queues)for(const job of q){
        if(job.start>at)until=Math.min(until,job.start)
@@ -75,6 +79,7 @@ export function syncPower(g,t=Date.now()){
    if(p.charge>full){p.spilled+=p.charge-full;p.charge=full}
    if(p.cut&&p.charge>=reserve)p.cut=false
    else if(!p.cut&&!p.charge)trip(p)
+   if(until===rise)p.lights.fill(0)
    if(until===midnight)p.today=0
    p.last=until
  }
@@ -83,8 +88,14 @@ export function syncPower(g,t=Date.now()){
 
 export function cycleLight(g,i,t=Date.now()){
  const p=syncPower(g,t)
- if(!lighting[i])return false
- p.lights[i]=(p.lights[i]+1)%3 // automatic, always on, off
+ if(!Number.isInteger(i)||!lighting[i]||p.cut&&!p.lights[i])return false
+ p.lights[i]=1-p.lights[i]
+ return true
+}
+export function switchAll(g,on,t=Date.now()){
+ const p=syncPower(g,t)
+ if(on&&p.cut)return false
+ p.lights.fill(on?1:0)
  return true
 }
 export function useRadio(g,active,t=Date.now()){

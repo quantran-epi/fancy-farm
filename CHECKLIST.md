@@ -2,6 +2,10 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Bảng điện và chín công tắc · 27/12/2026
+
+- [x] Chín khu đèn mặc định tắt, tự tắt lúc bình minh, bật tắt nhanh và riêng lẻ. Bảng điện báo tải thực và thời gian chờ điện.
+
 ## Bốn món cho mỗi đàn · 27/12/2026
 
 - [x] Gà, bò, heo, cừu, vịt, ngỗng, cút có bốn lựa chọn mỗi bữa, kèm hướng dẫn trồng và kiểm tra khi tải lại.

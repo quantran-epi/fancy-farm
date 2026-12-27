@@ -4,6 +4,11 @@
 
 Lấy nhánh `main` mới nhất từ [quantran-epi/fancy-farm](https://github.com/quantran-epi/fancy-farm). Khi tiếp tục, kiểm tra cả các commit sau checkpoint này. Cập nhật [CHECKLIST.md](CHECKLIST.md) theo từng hạng mục. Chạy kiểm thử, commit và push checklist cùng mã ngay khi xong, xác nhận SHA trên GitHub trước khi chuyển mốc. Cập nhật cả checkpoint trong từng lần push.
 
+## Bảng điện và chín công tắc · 27/12/2026
+
+- Từ `2db7562`, thay lịch tự bật cũ bằng mặc định tắt và tự ngắt lúc mặt trời mọc tiếp theo ở Sa Pa. Nút bóng đèn bật nhanh toàn bộ hoặc tắt toàn bộ. Tia sét mở bảng pin, công suất và điện năng. Tách nhà, sân, chuồng, kho và từng trại. Hiệu ứng sáng và radio theo nguồn điện.
+- npm test 92/92. Thử giao diện 390 và 320 px, tải 34 W khi tắt, 116 W khi bật hết, 78 W sau khi tắt nhà và sân. Tiếp tục gắn mô hình thủy điện dưới suối rồi triển khai.
+
 ## Bốn món cho mỗi đàn · 27/12/2026
 
 - Từ Vật nuôi chọn đàn đói rồi chọn một trong bốn món. Món đủ kho lên đầu. Tìm trồng theo đúng nguyên liệu và ô đất. Hoạt ảnh và giao dịch giữ nguyên lựa chọn sau tải lại.

@@ -1,4 +1,4 @@
-import {syncPower,meter,machineWatts} from './power.js'
+import {syncPower,meter,machineWatts,hydroWatts,capacityWh,restartWh,lighting,cycleLight,switchAll,useRadio,nextLightsOff} from './power.js'
 import {storeX,storeZ,shelves,shelfStock} from './warehouse.js'
 import {answers,decide,episodes,finale} from './nightbus.js'
 import {expedition} from './expeditions.js'
@@ -100,7 +100,45 @@ function gain(text,x,y){
  document.body.append(el);setTimeout(()=>el.remove(),1150)
 }
 function close(){cookPath.length=0;backPanel='';if(indoors&&['channel','confirm'].includes(panel))World.depart();panel='';fishing=null;$('veil').hidden=true;$('hud').inert=false;$('content').innerHTML='';$('toast').hidden=true}
+const percent=wh=>Math.floor(100*wh/capacityWh)
+const whText=n=>n.toFixed(1).replace('.',',')+' Wh'
+function powerBadge(){
+ const {wh,draw,net}=meter(g),cut=g.power.cut,all=g.power.lights.every(Boolean)
+ $('charge').textContent=percent(wh)+'%'
+ $('energy').classList.toggle('flat',cut||wh<capacityWh*.1)
+ $('energy').title='Bảng điện · '+whText(wh)+' · Đang dùng '+draw+' W'
+ $('flow').textContent=cut?'!':net<0?'↓':wh<capacityWh?'↑':''
+ const b=$('master')
+ b.setAttribute('aria-label',b.title=all?'Tắt tất cả đèn':'Bật tất cả đèn')
+ b.classList.toggle('lit',!cut&&g.power.lights.some(Boolean))
+ b.disabled=cut&&!all
+}
+function powerBoard(t){
+ const p=syncPower(g,t),m=meter(g),{wh,net,draw}=m
+ const state=p.cut?'Chờ sạc đến '+restartWh+' Wh · '+remaining(m.wait):
+   net<0?'Đang dùng pin · '+(-net)+' W':wh>=capacityWh?'Pin đầy · Dư '+net+' W':'Đang sạc · +'+net+' W'
+ const lamps=m.lights.reduce((a,b)=>a+b,0)
+ const circuits=lighting.map(([label,w],i)=>{
+   const on=!!p.lights[i]
+   return '<button class="circuit" role="switch" aria-checked="'+on+'" data-a="light-'+i+'" '+(p.cut&&!on?'disabled':'')+'>'+
+    '<span>'+label+'</span><small>'+(p.cut&&on?'Chờ điện':on?'Bật':'Tắt')+' · '+w+' W</small><i></i></button>'
+ }).join('')
+ const devices=[['Tủ lạnh',m.fridge],['Radio'+(m.radio===4?' chờ':''),m.radio],
+    ...machines.map(([name],i)=>[name,m.appliances[i]])]
+ return '<section class="battery'+(p.cut?' outage':'')+'"><div><strong>'+percent(wh)+'%</strong><span>'+whText(wh)+' / '+capacityWh+' Wh</span></div>'+
+   '<div class="chargeBar"><b style="width:'+100*wh/capacityWh+'%"></b></div>'+
+   '<div><span>Thủy điện <b>'+hydroWatts+' W</b></span><span>Đang dùng <b>'+draw+' W</b></span></div>'+
+   '<div><b>'+state+'</b></div></section>'+
+   '<div class="electricTotal">Đã dùng hôm nay <b>'+whText(m.today)+'</b></div>'+
+   '<h2>Đèn · '+lamps+' W</h2><div class="allLights">'+btn('Bật tất cả','allOn','',p.cut||p.lights.every(Boolean))+
+   btn('Tắt tất cả','allOff','alt',!p.lights.some(Boolean))+'</div>'+
+   '<div class="electricTotal">Đèn tự tắt lúc bình minh · '+climate(nextLightsOff(t)).sunrise+'</div>'+
+   '<div class="circuits">'+circuits+'</div><h2>Thiết bị · '+(draw-lamps)+' W</h2>'+
+   '<div class="consumers">'+devices.map(([name,w])=>'<div>'+name+'<b>'+w+' W</b></div>').join('')+'</div>'+
+   note('Máy phát chạy 24/7, kể cả khi đóng game. Hết pin, thiết bị tạm dừng đến khi sạc đủ '+restartWh+' Wh.')
+}
 function mainUI(){
+ powerBadge()
  const warning=Boolean(g.guard.raid)
  $('sentry').classList.toggle('warning',warning)
  $('sentry').dataset.a=warning?'cliff':'guard'
@@ -135,8 +173,12 @@ function time(){
  const t=now(),l=g.life
  const lit=warm(l)
  syncLife(g,t);syncFlocks(g,t);grow(g,t)
- const cut=g.power.cut
- if(syncPower(g,t).cut!==cut){
+ const wasCut=g.power.cut
+ useRadio(g,!document.hidden&&(['radio','channel','confirm'].includes(panel)||outing==='tuning'||outing==='story'&&cut===1),t)
+ if(g.power.cut!==wasCut){
+   weatherKey=''
+   if(g.power.cut)$('incoming').hidden=true
+   if(['cookbook','detail'].includes(panel))show(panel,true)
    save()
    toast(g.power.cut?'Cạn điện · Máy tạm dừng để sạc pin':'Đã có điện · Máy tiếp tục chạy')
  }
@@ -360,6 +402,7 @@ function channelView(i,t){
 }
 function tune(i){
  if(!channels[i])return
+ if(!useRadio(g,true))return show('radio')
  stationIndex=i
  $('incoming').hidden=true
  if(indoors&&panel!=='channel'){
@@ -418,6 +461,7 @@ function radioNoise(){
  src.buffer=noise;src.connect(filter).connect(ctx.destination);src.start(t)
 }
 function broadcast(t){
+ if(g.power.cut)return
  const l=g.life
  l.nextCall??=t+57000
  if(t<l.nextCall||outing||panel||document.hidden||$('hud').hidden||g.guard.raid||g.drop)return
@@ -521,7 +565,7 @@ function workTick(t){
    tourStatus(a)
    return
  }
- if(result.failed){leave();return toast('Không thể thực hiện lúc này. Hãy kiểm tra lại.')}
+ if(result.failed){leave();return toast(a.key==='cook'&&g.power.cut?'Máy đang chờ điện · Nguyên liệu còn trong kho':'Không thể thực hiện lúc này. Hãy kiểm tra lại.')}
  const feeding=herdJob(a.key)||['feedHen','feedCow'].includes(a.key)
  if(brief(a.key)&&!feeding){
    if(a.key==='repair'||indoors)World.sync(true)
@@ -792,6 +836,7 @@ function prepTime(i){
  return remaining(duration(g,i))+(meals[id]?' · +'+meals[id]+' no':' · Sơ chế')
 }
 function makeButton(i){
+ if(g.power.cut)return btn('Chờ điện','power','alt')
  const k=station(i),[id]=crafts[i]
  return btn(g.queues[k].length>=2?'Đầy máy':ingredients.has(id)?'Làm':'Làm món','make-'+i,'',g.queues[k].length>=2)
 }
@@ -872,7 +917,11 @@ function show(name,keep=false){
  let title='',ico=12,body='',t=now()
  const display=(s,i,html)=>{title=s;ico=i;body=html}
  let stock=()=>note('🪵 '+g.life.wood+' củi · '+g.inv.reduce((a,b)=>a+b,0)+' món trong kho')
- if(spots[name]){
+ if(name==='power'){
+   display('Bảng điện','⚡',powerBoard(t))
+ }else if(['channel','radio','confirm'].includes(name)&&!useRadio(g,true,t)){
+   display('Radio','📻',note('Mất điện · Chờ sạc '+remaining(meter(g).wait))+wide('Xem bảng điện','power'))
+ }else if(spots[name]){
    display(...corner(name))
  }else if(name==='channel'){
    const c=channels[stationIndex]
@@ -941,7 +990,7 @@ function show(name,keep=false){
  }else if(name==='casebook'){
   display('Chuyến xe 04:17','📻',casebook())
  }else if(name==='map'){
-  display('Đỉnh An Yên',11,caseLink()+row('🛡️','Vòng bảo vệ',perimeter.length+' bẫy tự động',btn('Xem vòng bẫy','rim'))+grid(locations.map(([n,x,z,s,ic,txt],i)=>tile(ic,n,txt,'loc-'+i)).join(''))+'<h2>Các trại dưới chân núi</h2>'+campList()+wide('Trở về góc nhìn ban đầu','center',true))
+  display('Đỉnh An Yên',11,caseLink()+row('⚡','Thủy điện','Máy phát 24/7',btn('Bảng điện','power'))+row('🛡️','Vòng bảo vệ',perimeter.length+' bẫy tự động',btn('Xem vòng bẫy','rim'))+grid(locations.map(([n,x,z,s,ic,txt],i)=>tile(ic,n,txt,'loc-'+i)).join(''))+'<h2>Các trại dưới chân núi</h2>'+campList()+wide('Trở về góc nhìn ban đầu','center',true))
  }else if(name==='activities'){
   // Single tap access to all activities, including pets and radio on small phones.
   const choices=[
@@ -952,7 +1001,7 @@ function show(name,keep=false){
     [19,'Thư giãn','sofa'],['🔥','Lò sưởi','hearth'],['🛏️','Đi ngủ','bed'],
     ['🌿','Hóng mát','bench'],['🔭','Quan sát','watch'],[10,'Nhật ký','diary']
   ]
-  display('Sinh hoạt',13,'<div class="activities">'+choices.map(([ic,label,code])=>tile(ic,label,'',code)).join('')+'</div>'+wide('Ngắm cảnh · Ẩn giao diện','photo',true))
+  display('Sinh hoạt',13,wide('⚡ Bảng điện và công tắc đèn','power',true)+'<div class="activities">'+choices.map(([ic,label,code])=>tile(ic,label,'',code)).join('')+'</div>'+wide('Ngắm cảnh · Ẩn giao diện','photo',true))
  }else if(name==='feed'||name==='forage'){
    const h=herds[herdIndex]
    display(h.name,h.model?'itemPet'+herdIndex:h.icon,name==='feed'?mealChoices(h):
@@ -1108,6 +1157,18 @@ function act(code,el){
  if(a==='refresh'){location.reload();return}
  if(stale||!active&&a!=='mode')return
  ping()
+ if(a==='master'||panel==='power'&&['light','allOn','allOff'].includes(a)){
+   const ok=a==='light'?cycleLight(g,i,t):switchAll(g,a==='master'?!g.power.lights.every(Boolean):a==='allOn',t)
+   if(!ok)return toast('Chờ sạc · '+remaining(meter(g).wait))
+   save();powerBadge();World.weather(air.night,sky,air.dusk)
+   if(panel==='power')show('power',true)
+   else toast(g.power.lights.every(Boolean)?'Đã bật tất cả đèn · '+meter(g).draw+' W tổng':'Đã tắt tất cả đèn')
+   return
+ }
+ if(a==='power')return show('power')
+ if(panel==='power'&&a==='close')return close()
+ if(['promise','dispatch','listen','answer','recall'].includes(a)&&!useRadio(g,true,t))
+   return toast('Radio đang chờ điện · '+remaining(meter(g).wait))
  if(outing){
    if(outing==='warehouse'){
      if(a==='close')return close()
@@ -1345,7 +1406,7 @@ document.addEventListener('click',e=>{
 })
 window.addEventListener('keydown',e=>{
  if(!active)return
- if(e.key==='Escape'&&panel==='shelf')return close()
+ if(e.key==='Escape'&&['shelf','power'].includes(panel))return close()
  if(outing==='warehouse'&&e.key!=='Escape')return
  if(e.key==='Escape'&&outing){if(outing!=='walk'&&!sleeping(g.life.activity?.key))leave();return}
  if(e.key==='Escape'){close();$('unhide').hidden=true;$('hud').hidden=false}
@@ -1364,6 +1425,6 @@ try{
  setInterval(()=>{
   if(!active||stale||document.hidden)return
   time();World.sync()
-  if(['channel','guard','map','animals','herd','feed','forage','craft','plot','fruit','watch','hearth','sofa','meal','pet','dog','profile','bed','radio','wash','wood','book'].includes(panel)&&!document.querySelector('#content button:active'))show(panel,true)
+  if(['power','radio','channel','confirm','guard','map','animals','herd','feed','forage','craft','plot','fruit','watch','hearth','sofa','meal','pet','dog','profile','bed','wash','wood','book'].includes(panel)&&!document.querySelector('#content button:active'))show(panel,true)
  },500)
 }catch(err){console.error(err);$('loading').innerHTML='<b>Chưa mở được nông trại</b><p>Hãy tải lại trên trình duyệt hỗ trợ WebAssembly.</p><button class="btn" onclick="location.reload()">Tải lại</button>'}
