@@ -1533,3 +1533,62 @@ test('FPS samples reset after a pause and measure only rendered intervals',()=>{
  for(let i=1;i<25;i++)frame(720000+40*i)
  assert.equal(frame(721000),25)
 })
+
+import {walkerPose,bank as riverBank,shelter as campBounds} from './dist/valley.js'
+test('walkers pursue moving couriers from every camp but avoid the road, water, cliff and stockades',()=>{
+ for(let i=0;i<camps.length;i++){
+   const g=f.start(0,t)
+   pack(g,{1:1},t);release(g,t)
+   const d=g.drop
+   d.runners.forEach((r,k)=>r.wait=k===i?0:100)
+   let pursued=false,moved=false,returning=false
+   for(let step=0;step<1500&&g.drop;step++){
+     advance(g,1/30)
+     const p=runnerPosition(d,i)
+     for(const [id,a] of Object.entries(d.pursuit.actors)){
+       if(a.target<0)continue
+       assert.equal(a.target,i)
+       const home=horde[id]
+       if(Math.hypot(a.x-home.x,a.z-home.z)>1)moved=true
+       assert.ok(riverBank(a.x,a.z)>.38&&radius(a.x,a.z)>1.2)
+       assert.equal(campBounds(a.x,a.z,.39),-1)
+       assert.ok(Math.hypot(p.x-a.x,p.z-a.z)>.96)
+       const frame=walkerPose(d,+id,step/30)
+       assert.ok(frame.every(Number.isFinite))
+       if(d.phase==='approach')pursued=true
+       if(d.phase==='return')returning=true
+     }
+   }
+   assert.ok(pursued&&returning&&moved,'both journeys '+i)
+   assert.equal(g.life.lastCamp,i)
+   assert.equal(g.life.deliveries,1)
+   assert.equal(g.drop,null)
+ }
+})
+test('a pursuit resumes identically across frame rates and cannot reuse a downed walker',()=>{
+ const g=f.start(0,t)
+ pack(g,{1:1},t);release(g,t)
+ syncDelivery(g,t+6400)
+ const saved=JSON.parse(JSON.stringify(g))
+ const first=Object.entries(g.drop.pursuit.actors).find(([,a])=>a.target>=0)
+ assert.ok(first)
+ const id=+first[0]
+ for(const game of [g,saved])assert.ok(shoot(game,'zombie',id,t+6400))
+ for(let i=1;i<=40;i++)syncDelivery(g,t+6400+i*97)
+ syncDelivery(saved,t+10280,true)
+ assert.deepEqual(saved.drop,g.drop)
+ assert.equal(g.drop.pursuit.actors[id],undefined)
+ syncDelivery(g,t+3*DAY,true)
+ assert.equal(g.life.deliveries,1)
+ assert.equal(g.guard.ammo,11)
+})
+test('a shipment saved before pursuit was added finishes on its original timetable',()=>{
+ const g=f.start(0,t)
+ pack(g,{1:1},t);release(g,t)
+ delete g.drop.pursuit
+ syncDelivery(g,t+8200)
+ assert.equal(g.drop.pursuit,undefined)
+ assert.ok(g.drop.runners.every(r=>r.pressure==null))
+ assert.equal(syncDelivery(g,t+DAY,true),'home')
+ assert.equal(g.life.deliveries,1)
+})

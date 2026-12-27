@@ -4,11 +4,17 @@
 
 Lấy nhánh `main` mới nhất từ [quantran-epi/fancy-farm](https://github.com/quantran-epi/fancy-farm). Khi tiếp tục, kiểm tra cả các commit sau checkpoint này. Cập nhật [CHECKLIST.md](CHECKLIST.md) theo từng hạng mục. Chạy kiểm thử, commit và push checklist cùng mã ngay khi xong, xác nhận SHA trên GitHub trước khi chuyển mốc. Cập nhật lại checkpoint trước khi hết phiên.
 
+## Truy đuổi khi tiếp tế
+
+- Mốc camera `c261ed2` đã lên main. Chuyến mới khởi tạo `drop.pursuit` khi hạ thùng. Trong `dist/pursuit.js` chỉ zombie đủ gần mới tìm mục tiêu theo vị trí hiện tại của người giao. Chúng chạy theo, đổi hướng, rồi về vị trí tuần tra khi mất dấu. Người bị đuổi chạy nhanh hơn 14%. Đội đi tuần, các chương truyện và đợt leo vách vẫn độc lập.
+- `advance` và `syncDelivery` dùng chung bước 1/30 giây, kể cả lúc tải lại và khi vắng mặt. Không thêm chi phí hoặc thương vong. Giữ nguyên thứ tự `horde` để trạng thái canh gác tiếp tục khớp. Chuyến đã hạ thùng từ bản cũ vẫn đi theo lịch cũ.
+- 77/77 bài kiểm thử đạt. Đã mô phỏng cả hai chiều ở năm trại, vùng an toàn sát suối, bờ vách và cổng, tải lại giữa cuộc đuổi, bắn trúng và khôi phục thùng cũ. Cần thử giao diện theo dõi, kiểm tra phát hành và đo trên thiết bị thật.
+
 ## Camera và đo khung hình
 
 - Tiếp tục từ `6097e2e`. Xoay và chụm giữ cùng điểm trên mặt phẳng ngắm. Nhấc ngón thứ hai không gây chạm nhầm. WebGL tái sử dụng vùng nhớ của các nhóm đối tượng đông. Bộ vẽ CPU chờ hết chuyển động trước khi phục hồi độ phân giải.
 - Chọn **Cài đặt → Hiện FPS**, đóng bảng rồi thử tại rừng, chuồng và khi theo thùng. Chỉ đo khung game đang hiển thị, tạm dừng khi đóng thẻ hoặc mở bảng. Chưa đo trên GPU và điện thoại thật. Đã đạt 74/74 kiểm thử, kiểm tra cú pháp và bảng tra.
-- Tiếp theo là truy đuổi trong chuyến tiếp tế, kiểm tra giao diện trên trình duyệt và đối chiếu bản phát hành.
+- Xem các mốc mới hơn ở đầu tệp.
 
 ## Mốc bảy đàn và Chuyến xe 04:17
 
@@ -99,7 +105,7 @@ Minh ra tời, hạ thùng. Các trại cử người đi theo đường tránh 
 
 ## Mã cần đọc
 
-- `dist/valley.js` quản lý địa hình, đường đi theo lưới, trại, zombie và tiến trình thùng. Trạng thái lưu ở `g.drop` lần lượt là `loading → lowering → approach → pickup → return → null`. Dữ liệu kết quả nằm trong `g.life.deliveries`, `lastCamp`, `rescued`, `lastCargo`. Đường đi tính sẵn theo vùng tuần tra. Chưa có AI truy đuổi động.
+- `dist/valley.js` quản lý địa hình, đường đi theo lưới, trại, zombie và tiến trình thùng. Trạng thái lưu ở `g.drop` lần lượt là `loading → lowering → approach → pickup → return → null`. Dữ liệu kết quả nằm trong `g.life.deliveries`, `lastCamp`, `rescued`, `lastCargo`. Đường đi tính sẵn theo vùng tuần tra. Zombie phản ứng với người giao theo cơ chế mới ở đầu tệp.
 - `dist/rig.js` tính vị trí khuỷu tay và bàn tay theo điểm nắm. Khi câu, hai tay bám vào cùng một cán cần. Dây nối từ đầu cần tới phao trong cả năm trạng thái. Khi tiếp tế, `hoistPose` lấy góc tay quay và chiều dài dây từ chặng và thời gian của thùng, kể cả khi tải lại. Dùng đúng hệ trục trong `models.py` khi thay điểm nắm.
 - `dist/world.js` dựng cảnh, điều khiển camera, di chuyển, cửa, ghế, cá và diễn hoạt dưới núi. `dist/gpu.js` là WebGL 2 tự viết. `engine.ts` và `dist/engine.wasm` dùng cho chọn đối tượng và chế độ dự phòng bằng CPU. Game không dùng Three.js.
 - `dist/game.js` xử lý điều khiển, bảng chọn, chuyển cảnh và lưu. `dist/life.js` xử lý nhu cầu và nhật ký. `dist/farm.js` xử lý kho, sản xuất và nâng cấp bản lưu cũ. Giữ dữ liệu localStorage theo ô lưu và cơ chế ngăn hai thẻ ghi đè nhau.
@@ -108,5 +114,5 @@ Minh ra tời, hạ thùng. Các trại cử người đi theo đường tránh 
 ## Trang chơi và việc tiếp theo
 
 1. Đã cập nhật trang riêng tư **Đỉnh An Yên • Fancy Farm** ngày 27/12/2026. Sites xác nhận `succeeded`. Nội dung phát hành khớp `dist/` tại GitHub `42721ae`. Giữ quyền riêng tư và không đưa địa chỉ chơi vào repo công khai. Tiến độ lưu trong trình duyệt theo địa chỉ trang, không tự đồng bộ giữa thiết bị. Lần sau kiểm tra đúng tên và quyền của dự án trước khi triển khai.
-2. Khi có thiết bị thật, ưu tiên thử xoay, chụm để zoom và đo WebGL 2 ở khu vực rừng, chuồng và khi đuổi theo thùng. Hiện các nhóm tránh vùng tuần tra cố định, zombie chưa có AI truy đuổi động.
+2. Khi có thiết bị thật, ưu tiên thử xoay, chụm để zoom và đo WebGL 2 ở khu vực rừng, chuồng và khi đuổi theo thùng. Kiểm tra cả khi zombie đổi hướng đuổi theo người giao.
 3. Các mốc mới cần chạy kiểm thử, push sớm và cập nhật tệp này. Đồng bộ bản game đã kiểm tra vào Sites, chỉ phát hành tài nguyên trong `dist/`. Tránh lẫn trang thử nghiệm, báo cáo hoặc thông tin tài khoản vào gói phát hành.

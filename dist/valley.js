@@ -1,6 +1,7 @@
 // World coordinates are in metres. The refuge is a ledge in a north wall,
 // never an island. Use the same boundary for terrain, agents and picking.
 import {channels,request,confirmRequest} from './radio.js'
+import {buildPursuit} from './pursuit.js'
 import {log} from './life.js'
 const {abs,max,hypot,atan2,sin,cos,PI}=Math
 export const bus=[-16.4,15.5]
@@ -152,6 +153,29 @@ function buildRoutes(){
  })
 }
 export const routes=buildRoutes()
+const pursuit=buildPursuit(horde,routes,groundY,(x,z)=>
+ valleyPoint(x,z)&&bank(x,z)>.45&&shelter(x,z,.55)<0&&!nearBus(x,z)&&gap(x,z)>2.08)
+export const chaseSpace=pursuit.reserved
+export function walkerPose(drop,id,t){
+ const o=horde[id],a=drop?.pursuit?.actors[id]
+ const [x,z,yaw,step]=wander(o,t)
+ if(!a)return [x,z,yaw,step]
+ const k=a.blend,delta=a.yaw-yaw
+ return [x+(a.x-x)*k,z+(a.z-z)*k,yaw+atan2(sin(delta),cos(delta))*k,
+   step*(1-k)+(a.walking?.8*sin(a.step):0)*k]
+}
+function track(g,d,dt){
+ const positions=new Map()
+ if(d.phase==='approach'||d.phase==='return'){
+   for(const [i,r] of d.runners.entries()){
+     // Return to wandering before the courier reaches the gate.
+     if(r.d<=1.78||d.order&&d.order.i!==i)continue
+     const p=runnerPosition(d,i)
+     if(shelter(p.x,p.z,.69)<0&&gap(p.x,p.z)>1.65)positions.set(i,p)
+   }
+ }
+ pursuit.step(d,positions,g.guard.down,dt)
+}
 export const roadNear=(x,z,d=.96)=>routes.some(path=>path.some(p=>abs(x-p.x)<d&&abs(z-p.z)<d))
 export const capacity=6
 export const count=cargo=>Object.values(cargo).reduce((n,v)=>n+v,0)
@@ -190,6 +214,7 @@ export const loweringSeconds=2.95
 export function release(g,t=Date.now()){
  if(g.drop?.phase!=='loading')return false
  g.drop.phase='lowering';g.drop.age=0;g.drop.last=t
+ g.drop.pursuit={start:t,elapsed:0,actors:{}}
  return true
 }
 export function runnerPosition(drop,i){
@@ -216,6 +241,8 @@ export function leading(drop){
 export function advance(g,dt){
  const d=g.drop
  if(!d||d.phase==='loading'||!(dt>0))return
+ // Legacy shipments finish with their original timing and route.
+ if(d.pursuit)track(g,d,dt)
  d.age+=dt
  if(d.phase==='lowering'&&d.age<loweringSeconds)return
  if(d.phase==='lowering'){d.phase='approach';d.age=0;return 'landed'}
@@ -246,7 +273,8 @@ export function advance(g,dt){
    if(!back&&d.age<r.wait)continue
    if(back&&r.d===0)continue
    const prev=r.d
-   r.d=back?max(0,r.d-r.speed*dt*.924):Math.min(routes[i].at(-1).length,r.d+r.speed*dt)
+   const stride=r.speed*dt*(r.pressure?1.14:1)
+   r.d=back?max(0,r.d-stride*.924):Math.min(routes[i].at(-1).length,r.d+stride)
    let p=runnerPosition(d,i)
    if(used.some(o=>hypot(o.x-p.x,o.z-p.z)<.978)){
      r.d=prev;p=runnerPosition(d,i)

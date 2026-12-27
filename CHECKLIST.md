@@ -4,8 +4,8 @@
 
 ## Camera và hoạt cảnh dưới núi
 
-- [x] Giữ tâm chụm hai ngón và tâm zoom bằng chuột, ổn định lúc nhấc ngón và tái dùng bộ đệm WebGL. Thêm **Cài đặt → Hiện FPS**. Đạt 74 bài kiểm thử.
-- [ ] Cho zombie phát hiện người nhận hàng, đuổi và trở lại khi mất dấu. Bảo toàn kho, lượt trao đổi, lưu ngoại tuyến và an toàn trên đỉnh.
+- [x] Giữ tâm chụm hai ngón và tâm zoom bằng chuột, ổn định lúc nhấc ngón và tái dùng bộ đệm WebGL. Thêm **Cài đặt → Hiện FPS**. Đạt 74 bài kiểm thử. [c261ed2](https://github.com/quantran-epi/fancy-farm/commit/c261ed2b9aff9913a65f31f0f1fe9a1364ab3ab6)
+- [x] Cho zombie phát hiện người nhận hàng, đuổi và trở lại khi mất dấu. Bảo toàn kho, lượt trao đổi, lưu ngoại tuyến và an toàn trên đỉnh. Đã đạt 77 bài kiểm thử.
 - [ ] Kiểm tra màn hình dọc, ngang và bản phát hành.
 - [ ] Đo FPS trên điện thoại có GPU thật khi có thiết bị.
 

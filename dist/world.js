@@ -4,7 +4,7 @@ import {campProps,expedition,drawExpedition,patrolLight} from './expeditions.js'
 import {herds,barnIds,stall,pondId,herdJob,atBarn,meatSource} from './herds.js'
 import {fishIds} from './lake.js'
 import {remaining} from './climate.js'
-import {bus,nearBus,elevation,groundY,riverZ,bridges,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,spawn,horde,wander,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
+import {bus,nearBus,elevation,groundY,riverZ,bridges,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,spawn,horde,walkerPose,chaseSpace,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
 import {raidStatus,climber,lanes,campWork,perimeter,links,trapMeshes} from './defense.js'
 import {livestock,barnWork,marksman,smooth,fieldWork,companions,petSpot,playSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
 import {warm,withPet,isDrink} from './life.js'
@@ -210,7 +210,7 @@ function world(){
    if(i%3===1)put('daisy',x,z,.977,a)
    for(let j=0;j<2;j++){
      const px=x+sin(a)*(1.277+j*.272),pz=z+cos(a)*(1.277+j*.315)
-     if(bank(px,pz)<.42||shelter(px,pz,.32)>=0||roadNear(px,pz,1.23)||horde.some(o=>hypot(px-o.x,pz-o.z)<1.513))continue
+     if(bank(px,pz)<.42||chaseSpace(px,pz)||shelter(px,pz,.32)>=0||roadNear(px,pz,1.23)||horde.some(o=>hypot(px-o.x,pz-o.z)<1.513))continue
      peb(choice(['878e81','a5a48a']),px,groundY(px,pz),pz,between(.267,.691),between(.325,1.092),.52,rand()*6)
    }
  }
@@ -227,7 +227,7 @@ function world(){
    if(east&&margin>.4&&i%3){
      put('grain',x,z,.66,i,groundY(x,z)-.037,.62,.84)
    }else if(forest||far||i%11===0){
-     if(margin<.62||horde.some(o=>hypot(x-o.x,z-o.z)<1.341))continue
+     if(margin<.62||chaseSpace(x,z)||horde.some(o=>hypot(x-o.x,z-o.z)<1.341))continue
      put(x>10&&z<11?'fir':choice(['fir','fir','oak','fir','cherry','tree']),x,z,between(.6,forest?1.148:.908),rand()*6,groundY(x,z)-.099)
    }else if(margin<.66){
      peb(choice(['4c5367','878e81','a5a48a']),x,groundY(x,z),z,between(.163,.451),between(.117,.342),.353,i)
@@ -248,7 +248,7 @@ function world(){
    }
    for(let k=0;k<4;k++){
      const x1=x-2.64+k*1.798,z1=z-4.066-.26*sin(k*3+i)
-     if(bank(x1,z1)>.338&&!roadNear(x1,z1,1.184)&&!horde.some(o=>hypot(x1-o.x,z1-o.z)<1.237))put(i%2?'fir':'oak',x1,z1,.756+.104*sin(i+k),k,groundY(x1,z1)-.07)
+     if(bank(x1,z1)>.338&&!chaseSpace(x1,z1)&&!roadNear(x1,z1,1.184)&&!horde.some(o=>hypot(x1-o.x,z1-o.z)<1.237))put(i%2?'fir':'oak',x1,z1,.756+.104*sin(i+k),k,groundY(x1,z1)-.07)
    }
    put('tent'+coat,x,z-1.66,1,.046*(i-2),floor)
    put('waterButt',x+2.285,z-.551,.943,.322,floor)
@@ -614,7 +614,7 @@ export function scope(kind){
    for(let j=0;j<horde.length;j++){
      const id=zone++%horde.length
      if(game.guard.down[id]>now)continue
-     const {x,z}=horde[id]
+     const {x,z}=game.drop?.pursuit?.actors[id]||horde[id]
      watchYaw=atan(x-hero.x,z-hero.z)
      focus(x,z,W<600?2.56:2.28,.12,1.005)
      valleyFocus(x,z)
@@ -833,7 +833,7 @@ function direct(dt){
      if(descentView<1)followCrate(1)
      // Keep the first group in view as they approach, then track the carrier.
      const p=runnerPosition(d,leading(d)),k=smooth(d.age/1.321)
-     valleyFocus(winch[0]+k*(p.x-winch[0])*.711,winch[1]+k*(p.z-winch[1])*.711)
+     valleyFocus(winch[0]+k*(p.x-winch[0])*.932,winch[1]+k*(p.z-winch[1])*.932)
    }else if(d?.phase==='return'||!d){
      if(d?.reward&&d.age<.4)focus(1,10,1.53,.124,.739)
      const c=d?runnerPosition(d,d.winner):camps[game.life.lastCamp]
@@ -943,10 +943,11 @@ function valley(t,pose,person,hoistState,now){
    if(game.guard.down[id]>now)continue
    // These shots replay earlier events. Leave the live horde and aim IDs
    // unchanged, but keep foreground walkers out of the recorded action.
-   if(film&&hypot(o.x-film.site.x,o.z-film.site.z)<4.92)continue
-   const [u,v]=project(o.x,o.y+.843,o.z)
+   const current=d?.pursuit?.actors[id]||o
+   if(film&&hypot(current.x-film.site.x,current.z-film.site.z)<4.92)continue
+   const [u,v]=project(current.x,current.y+.843,current.z)
    if(u< -scale||u>W+scale||v< -1.6*scale||v>H+1.6*scale)continue
-   const [px,pz,a,step]=wander(o,t)
+   const [px,pz,a,step]=walkerPose(d,id,t)
    const floor=groundY(px,pz)
    pose('o4c5367',px,pz,0,.369*o.s,floor+.014,0,.012)
    person(px,pz,floor,a,o.s,step,'walker'+o.style,'shoe')

@@ -4,6 +4,10 @@
 
 Minh, mèo Miso và chó Bắp sống trên một mỏm núi có vườn rau, chuồng trại, kho và hồ câu. 174 zombie lang thang dưới thung lũng. Vách đá giữ cho căn nhà an toàn suốt đêm. Người chơi có thể trồng trọt, nấu ăn và giúp những người sống sót ở năm trại mà không cần chiến đấu.
 
+## Chuyến tiếp tế
+
+Chạm tời hoặc chọn **Kho đồ → Thả đồ tiếp tế**. Khi người từ các trại chạy đến lấy thùng, zombie gần đường sẽ quay lại đuổi theo. Người giao tự tăng tốc. Zombie không thể vào trại, leo lên vườn hay lấy mất hàng. Minh có thể theo dõi hoặc trở về chăm vườn. Chuyến đi vẫn tiếp tục khi đóng trang.
+
 ## Canh gác và radio
 
 - Chạm khiên **Canh gác** để ngắm zombie, hoặc chạm cảnh báo **Đột nhập!** để theo dõi nhóm Khăn Đỏ. Vòng đỏ đánh dấu kẻ leo núi, vòng xanh đánh dấu zombie. Chạm vào vòng để bắn. Minh không thể bắn người trong trại. Dùng **Đổi góc** để tìm nhóm zombie khác. Zombie mới thay vị trí trống sau 5 phút.
