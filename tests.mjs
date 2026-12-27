@@ -162,6 +162,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync('dist/distance.bin.gz')),distanceBase).spec)meshes.set(distanceBase+offset,name)
   for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync("dist/armory.bin.gz")),armoryBase).spec)meshes.set(armoryBase+offset,name)
   for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync('dist/watch.bin.gz')),watchBase).spec)meshes.set(watchBase+offset,name)
+  for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync('dist/raiders.bin.gz')),raiderBase).spec)meshes.set(raiderBase+offset,name)
   for(const [name,offset] of gardenPack.spec)meshes.set(gardenBase+offset,name)
   let vao,bound,uploaded=0
   const gl=new Proxy({FRAMEBUFFER_COMPLETE:1},{get:(o,n)=>{
@@ -2918,7 +2919,7 @@ test('on-site gathering stores eggs and milk once after the animation, including
  }
 })
 
-import {watchBase,armoryBase} from './dist/warehouse.js'
+import {watchBase,armoryBase,raiderBase} from './dist/warehouse.js'
 import {atCabinet,cabinet,rearm} from './dist/armory.js'
 test('indoor cabinet preserves old kits and transfers stock once without changing food or camps',()=>{
  const g=f.start(0,t),b=g.guard,inv=g.inv.slice()
@@ -3136,4 +3137,28 @@ test('quiet start, eight to twelve hours between raids and no rerolls or stacked
  const saved=structuredClone(old.guard.raid.raiders)
  f.migrate(old,old.guard.next+100)
  assert.deepEqual(old.guard.raid.raiders,saved)
+})
+
+import {outfits,raiderLook} from './dist/defense.js'
+test('seven Red Scarf models have unique silhouettes, separate arms, stable identities and no duplicates per raid',()=>{
+ const {spec,data}=unpackStore(gunzipSync(fs.readFileSync('dist/raiders.bin.gz')),raiderBase)
+ assert.ok(raiderBase+data.length<=20000000)
+ const available=new Set([...spec,...JSON.parse(fs.readFileSync('dist/models.json'))].map(p=>p[0]))
+ const ids=new Set()
+ for(let i=0;i<100;i++){
+   const g=f.start(0,t),b=g.guard
+   b.seed=24681*i;b.next=t+3600000*i
+   syncGuard(g,b.next)
+   const raid=b.raid
+   assert.equal(new Set(raid.raiders.map(r=>r.outfit)).size,raid.raiders.length)
+   const copy=JSON.parse(JSON.stringify(raid))
+   for(const [j,r] of raid.raiders.entries()){
+     const [body,arm,scale,label]=raiderLook(raid,r)
+     assert.ok(available.has(body)&&available.has(arm)&&scale>.7&&scale<1&&label)
+     assert.deepEqual(raiderLook(copy,copy.raiders[j]),raiderLook(raid,r))
+     ids.add(body)
+   }
+ }
+ assert.equal(ids.size,7)
+ assert.ok(outfits.includes(raiderLook({sector:2},{lane:1})))
 })

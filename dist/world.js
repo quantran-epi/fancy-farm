@@ -9,7 +9,7 @@ import {gardenScene,gardenLife,groundLight} from './garden.js'
 import {gardenBase,distanceBase,distantSet,distantObject,farView} from './detail.js'
 import {turbineX,turbineZ,turbineScale,inPlant,runHydro} from './hydro.js'
 import {machineRunning,lightOn} from './power.js'
-import {storeBase,hydroBase,armoryBase,watchBase,unpackStore,storeX,storeZ,shelves,arrangeStore} from './warehouse.js'
+import {storeBase,hydroBase,armoryBase,watchBase,raiderBase,unpackStore,storeX,storeZ,shelves,arrangeStore} from './warehouse.js'
 import {anchoredMove,frameMeter,frameStats,viewport} from './camera.js'
 import {stage,filmSite,answers,finale} from './nightbus.js'
 import {campProps,expedition,drawExpedition,patrolLight} from './expeditions.js'
@@ -17,7 +17,7 @@ import {herds,barnIds,stall,pondId,herdJob,atBarn,meatSource} from './herds.js'
 import {fishIds} from './lake.js'
 import {remaining,sunlight} from './climate.js'
 import {bus,nearBus,groundY,riverZ,bridges,spans,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,spawn,horde,walkerPose,chaseSpace,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
-import {escortTarget,raidStatus,climber,lanes,campWork,perimeter,towers} from './defense.js'
+import {escortTarget,raidStatus,climber,raiderLook,lanes,campWork,perimeter,towers} from './defense.js'
 import {livestock,barnWork,marksman,smooth,fieldWork,companions,petSpot,playSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
 import {warm,withPet,isDrink} from './life.js'
 import {machines,animalState,items,seeds,cropMeshes,crafts} from './farm.js'
@@ -796,16 +796,16 @@ function reticles(){
 }
 // Scavengers emerge from the rocks only after a fall. They are
 // part of this short encounter, separate from the 174 roaming patrols.
-function feast(p,pose,person){
+function feast(p,pose,person,[body,arm,size]){
  const {x,z,a,ground}=p
- const fade=smooth((ground-4.75)/1.15),s=.82*(1-fade)
+ const fade=smooth((ground-4.75)/1.15),s=size*(1-fade)
  const u=sin(a),v=cos(a)
  if(s>.01){
    const bx=x-u*.81*s,bz=z-v*.81*s
-   pose('raider',bx,bz,a-PI/2,s,floor+.319*s,-PI/2)
+   pose(body,bx,bz,a-PI/2,s,floor+.319*s,-PI/2)
    for(const side of [-1,1]){
      pose('boot',bx+side*v*.165*s,bz-side*u*.165*s,a-PI/2,s,floor+.14*s,.98)
-     pose('climbArm',x+side*v*.256*s,z-side*u*.256*s,a-PI/2,s,floor+.15*s,-.2)
+     pose(arm,x+side*v*.256*s,z-side*u*.256*s,a-PI/2,s,floor+.15*s,-.2)
    }
  }
  for(const side of [-1,1]){
@@ -836,12 +836,13 @@ function cliff(raid,pose,person,now){
    const {x,z,a}=lanes[raid.sector][r.lane]
    const p=climber(raid,r,now)
    if(!p)continue
-   if(p.ground>=0){feast(p,pose,person);continue}
+   const look=raiderLook(raid,r),[body,arm,size]=look
+   if(p.ground>=0){feast(p,pose,person,look);continue}
    if(p.active)pose('rope',x-.25*sin(a),z-.25*cos(a),a,.9,.27,0,-p.y+.06)
-   person(p.x,p.z,p.y,a+PI+2*p.fall,.855,p.step,'raider','boot')
+   person(p.x,p.z,p.y,a+PI+2*p.fall,size,p.step,body,'boot')
    for(const side of [-1,1]){
      const angle=a+PI+2*p.fall
-     pose('climbArm',p.x+.289*side*cos(angle),p.z-.289*side*sin(angle),angle-PI/2,.854,p.y+.675,.61+.724*p.step*side+p.fall)
+     pose(arm,p.x+.337*size*side*cos(angle),p.z-.337*size*side*sin(angle),angle-PI/2,size,p.y+.79*size,.61+.724*p.step*side+p.fall)
    }
    if(view==='raider'&&p.active)mark(index,p.x,p.y+.791,p.z)
  }
@@ -1819,20 +1820,20 @@ export async function init(state,onTap,tick){
  onFrame=tick
  game=state;tap=onTap
  const asset=url=>fetch(url,{cache:'no-cache'})
- const [wasm,spec,bin,store,hydro,far,garden,cache,watch,wildRaw]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer()),asset('warehouse.bin.gz').then(r=>r.arrayBuffer()),asset('hydro.bin.gz').then(r=>r.arrayBuffer()),asset('distance.bin.gz').then(r=>r.arrayBuffer()),asset('garden.bin.gz').then(r=>r.arrayBuffer()),asset('armory.bin.gz').then(r=>r.arrayBuffer()),asset('watch.bin.gz').then(r=>r.arrayBuffer()),asset('wilds.bin.gz').then(r=>r.arrayBuffer()).catch(()=>null)])
+ const [wasm,spec,bin,store,hydro,far,garden,cache,watch,raidModels,wildRaw]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer()),asset('warehouse.bin.gz').then(r=>r.arrayBuffer()),asset('hydro.bin.gz').then(r=>r.arrayBuffer()),asset('distance.bin.gz').then(r=>r.arrayBuffer()),asset('garden.bin.gz').then(r=>r.arrayBuffer()),asset('armory.bin.gz').then(r=>r.arrayBuffer()),asset('watch.bin.gz').then(r=>r.arrayBuffer()),asset('raiders.bin.gz').then(r=>r.arrayBuffer()),asset('wilds.bin.gz').then(r=>r.arrayBuffer()).catch(()=>null)])
  eng=(await WebAssembly.instantiate(wasm,{env:{abort(){throw Error('Bộ nhớ 3D')}}})).instance.exports
  const decode=async src=>{
    const bytes=new Uint8Array(src)
    return bytes[0]===31&&bytes[1]===139?new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()):bytes
  }
- const [data,shop,plant,lod,art,cacheData,watchData]=await Promise.all([decode(bin),decode(store),decode(hydro),decode(far),decode(garden),decode(cache),decode(watch)])
+ const [data,shop,plant,lod,art,cacheData,watchData,raidData]=await Promise.all([decode(bin),decode(store),decode(hydro),decode(far),decode(garden),decode(cache),decode(watch),decode(raidModels)])
  // Procedural meshes remain usable if an older offline copy lacks the pack.
  let wilds=null
  if(wildRaw)try{wilds=unpackWilds(await decode(wildRaw))}
  catch(error){console.warn('Dùng mô hình dự phòng',error.message)}
  outerWorld=withSettlements(createLandscape(wilds))
  wildWorld=createWildlife(wilds)
- for(const [bytes,base] of [[shop,storeBase],[plant,hydroBase],[lod,distanceBase],[art,gardenBase],[cacheData,armoryBase],[watchData,watchBase]]){
+ for(const [bytes,base] of [[shop,storeBase],[plant,hydroBase],[lod,distanceBase],[art,gardenBase],[cacheData,armoryBase],[watchData,watchBase],[raidData,raiderBase]]){
    const pack=unpackStore(bytes,base)
    new Uint8Array(eng.memory.buffer,base,pack.data.length).set(pack.data)
    for(const [name,p,l,f] of pack.spec)geo[name]=[base+p,l,f]

@@ -103,13 +103,23 @@ function waveRandom(b,at){
    return x/4294967296
  }
 }
+// Shared identity from the first foothold to the end of the encounter.
+// Draw without replacement, independently of wave size and combat rolls.
+export const outfits=[['raider','climbArm',.855,'Trùm đen'],
+ ...['Thợ mỏ','Trinh sát','Thợ hàn','Điện đài','Mũ lông','Thợ săn'].map((name,i)=>
+   ['intruder'+i,'sleeveRaid'+i,[.924,.788,.964,.836,.803,.883][i],name])]
+export function raiderLook(raid,r){
+ return outfits[r.outfit]??outfits[(raid.sector+r.lane)%outfits.length]
+}
 function startRaid(b,at,random){
+ const looks=outfits.map((_,i)=>i),pick=waveRandom(b,at+41743)
  const sector=integer(random()*sectors.length),skip=random()<.45?integer(random()*3):-1
  const raiders=[]
  for(let lane=0;lane<3;lane++){
    if(lane===skip)continue
    const start=at+raiders.length*1850
-   raiders.push({lane,start,stop:start+18000+integer(random()*9500)})
+   const [outfit]=looks.splice(integer(pick()*looks.length),1)
+   raiders.push({lane,outfit,start,stop:start+18000+integer(random()*9500)})
  }
  b.raid={sector,raiders}
 }

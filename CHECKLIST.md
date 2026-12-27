@@ -2,6 +2,11 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Bảy tạo hình của nhóm Khăn Đỏ · 27/12/2026
+
+- [x] Bảy tạo hình tấn công, không lặp trong một nhóm, giữ nguyên qua bản lưu.
+- [ ] Kiểm tra hoạt cảnh khi lọt qua từng lớp và bản triển khai.
+
 ## Giãn lịch đột nhập · 27/12/2026
 
 - [x] Giảm tần suất tấn công, giữ lịch qua lần tải lại, giữ đợt đang diễn ra.

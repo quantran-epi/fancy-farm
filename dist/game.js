@@ -19,7 +19,7 @@ import {flexibleFish,seedGroups,ingredients} from './catalog.js'
 import {appointment,countdown,climate,seasons,dateText,OFFSET,remaining,DAY} from './climate.js'
 import {atmosphere} from './ambience.js'
 import {channels,contact,request} from './radio.js'
-import {coverShot,raidStatus,syncGuard,shoot,campWork,sectors} from './defense.js'
+import {coverShot,raidStatus,syncGuard,raiderLook,shoot,campWork,sectors} from './defense.js'
 import {leading,bus,camps,terraces,count,capacity,quote,receipt,dispatch,pack,release,syncDelivery} from './valley.js'
 import {syncLife,log,dayOf,warm,fresh,revisit,petGames,withPet,meals,isDrink,rituals,can,clockText,stopActivity,sleeping,elapsed} from './life.js'
 import {brief,planWork,advanceWork,eligiblePlot,gardenRoute,harvestRoute} from './work.js'
@@ -453,7 +453,7 @@ function scopeStatus(){
  const raid=targetKind==='raider',b=g.guard
  lastRaidState=raidStatus(b.raid)
  const title=raid?(b.raid?breach()+' · Nhóm Khăn Đỏ':'Vách núi đã an toàn'):'Ngắm zombie · '+World.population()+' con'
- const hint=raid&&lastRaidState==='feeding'?'Dưới chân vách núi':raid&&lastRaidState==='falling'?'Kẻ đột nhập đang rơi…':!b.ammo?'Hết đạn · Đổi hàng tại tời':raid&&!b.raid?'Đợt đột nhập đã kết thúc':raid?'Chạm vòng đỏ để hỗ trợ đội gác':'Chạm vòng xanh để bắn'
+ const hint=raid&&lastRaidState==='feeding'?'Dưới chân vách núi':raid&&lastRaidState==='falling'?'Kẻ đột nhập đang rơi…':!b.ammo?'Hết đạn · Đổi hàng tại tời':raid&&!b.raid?'Đợt đột nhập đã kết thúc':raid?b.raid.raiders.map(r=>raiderLook(b.raid,r)[3]).join(' · ')+'<br>Chạm vòng đỏ để hỗ trợ đội gác':'Chạm vòng xanh để bắn'
  strip('aim',title,hint,
    (!raid&&b.raid?btn('Kẻ leo núi','cliff','danger'):'')+
    btn(raid?'Zombie':'Đổi góc','hunt','alt')+

@@ -35,6 +35,6 @@ for x in [-.078,0,.078]:
 finish('ammoCase',.1)
 index=json.dumps(models,separators=(',',':')).encode()
 index+=b' '*(-len(index)%4)
-assert len(buf)<=126000
+assert len(buf)<=30000
 with open('dist/armory.bin.gz','wb') as file:
     file.write(gzip.compress(struct.pack('<I',len(index))+index+buf,mtime=0))

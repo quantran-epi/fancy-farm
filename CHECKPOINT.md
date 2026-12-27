@@ -1,5 +1,11 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Bảy tạo hình của nhóm Khăn Đỏ · 27/12/2026
+
+- Thêm sáu mô hình Blender từ tools/raiders.py bên cạnh mẫu trùm đen. Có thợ mỏ, trinh sát, thợ hàn, người đeo điện đài, mũ lông và thợ săn. Từng người có phụ kiện, tỷ lệ thân và tay riêng. Mỗi nhóm 2–3 người không trùng mẫu. Giữ nhận dạng trong lúc leo, rơi và sau tải lại game.
+- dist/raiders.bin.gz giải nén 85.848 byte ở 19.904.000, kiểm tra biên với kho súng. Kiểm tra ảnh trước sau bằng Mesa, 146/146 bài đạt, bản ngoại tuyến a7f7f5d001385edf3273.
+- Tiếp theo kiểm tra từng lớp phòng thủ, giao diện trên màn hình nhỏ và xác minh triển khai.
+
 ## Giãn lịch đột nhập · 27/12/2026
 
 - Thay lịch 18 giây đầu và 1–2 giờ mỗi đợt. Vườn mới hoặc nâng cấp được nghỉ 2–4 giờ thực, sau mỗi đợt nghỉ 8–12 giờ thực. Đợt đang xảy ra vẫn tiếp diễn, không dồn đợt cũ. Mốc tiếp theo được lưu và không bốc lại khi mở app.
