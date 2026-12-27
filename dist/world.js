@@ -1181,9 +1181,19 @@ function pan(dx,dy){
  target.z=clamp(target.z-(-dx*sy+dy*cy/sp)/scale,indoor?-4:-8,indoor?4:34)
 }
 function controls(){
+ // A mobile tap sends a click after pointerup. Wait for that same click
+ // before mounting any sheet over the world, or it can click the backdrop
+ // or a button on the sheet it just opened.
+ let pendingTap=null
+ canvas.onclick=()=>{
+   const point=pendingTap
+   pendingTap=null
+   if(point)hit(...point)
+ }
  canvas.oncontextmenu=e=>e.preventDefault()
  canvas.onwheel=e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.0011))}
  canvas.onpointerdown=e=>{
+   pendingTap=null
    canvas.setPointerCapture(e.pointerId)
    points.set(e.pointerId,{x:e.clientX,y:e.clientY})
    drag={x:e.clientX,y:e.clientY,moved:points.size>1,pan:e.button==2||e.shiftKey}
@@ -1192,7 +1202,7 @@ function controls(){
    const p=points.get(e.pointerId)
    if(!p||!drag||points.size>2)return
    let x=e.clientX,y=e.clientY,dx=x-p.x,dy=y-p.y
-   if(hypot(x-drag.x,y-drag.y)>6)drag.moved=true
+   if(hypot(x-drag.x,y-drag.y)>8)drag.moved=true
    if(!drag.moved)return
    if(points.size===2){
      let [d,a,c,b]=pinch()
@@ -1208,7 +1218,7 @@ function controls(){
  function end(e){
    if(!points.has(e.pointerId))return
    points.delete(e.pointerId)
-   if(drag&&!drag.moved&&e.type=='pointerup'&&e.button===0)hit(e.clientX,e.clientY)
+   if(drag&&!drag.moved&&e.type==='pointerup'&&e.button===0&&hypot(e.clientX-drag.x,e.clientY-drag.y)<=8)pendingTap=[e.clientX,e.clientY]
    if(!points.size)drag=null
  }
  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=end
@@ -1242,12 +1252,12 @@ function hit(u,v){
  if(near(...petSpot(indoor,false),.598))return tap('pet',-1,u,v)
  if(near(hero.x,hero.z,.633)&&y>.27&&!activity)return tap('profile',-1,u,v)
  if(indoor){
-   const machineIndex=machines.findIndex((m,i)=>i&&abs(x-m[3])<.802&&abs(z-m[4])<.906)
+   const machineIndex=machines.findIndex((m,i)=>i&&abs(x-m[3])<.81&&abs(z-m[4])<1.04)
    const a=machineIndex>0?'station-'+machineIndex:
-    x>4.39&&z<-2.55?'bag':x>4.45&&z<.75?'wash':
-    x<-2.36&&z<-.723?'bed':x< -4.494&&abs(z)<1.112?'hearth':
-    x<-.36&&z<-2.74?'book':x<-.902&&z>2.304?'sofa':
-    near(-2.454,1.08,.629)?'radio':near(-2.65,1.15,1.121)?'book':
+    x>4.39&&z<-2.41?'bag':x>4.37&&z<.79?'wash':
+    x< -4.49&&z> -1.62&&z<1.19?'hearth':x<-2.21&&z<-.62?'bed':
+    x<-.23&&z<-2.67?'book':x<-.83&&z>2.22?'sofa':
+    near(-2.454,1.08,.715)?'radio':near(-2.65,1.15,1.25)?'book':
     abs(x-3.16)<1.39&&abs(z-.59)<1.967?'meal':null
    if(a)return tap(a,-1,u,v)
    if(abs(x)<5.9&&abs(z)<4.34)walkTo(x,z)

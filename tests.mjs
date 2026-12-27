@@ -176,7 +176,16 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   assert.equal(world.hardware(),true)
   assert.equal(canvas.width,2000)
   assert.ok(commands.length>10)
-  const tap=(x,y)=>{const e={pointerId:1,clientX:x,clientY:y,type:'pointerup',button:0};canvas.onpointerdown(e);canvas.onpointerup(e)}
+  const tap=(x,y)=>{const e={pointerId:1,clientX:x,clientY:y,type:'pointerup',button:0};canvas.onpointerdown(e);canvas.onpointerup(e);canvas.onclick(e)}
+  const e={pointerId:8,clientX:452,clientY:366,button:0,type:'pointerup'}
+  canvas.onpointerdown(e);canvas.onpointerup(e)
+  assert.equal(taps.length,0,'sheet stays closed until the gesture click')
+  canvas.onclick(e);canvas.onclick(e)
+  assert.deepEqual(taps,[['plot',5]])
+  taps=[]
+  canvas.onpointerdown(e);canvas.onpointerup({...e,type:'pointercancel'});canvas.onclick(e)
+  canvas.onpointerdown(e);canvas.onpointerup({...e,clientY:430});canvas.onclick(e)
+  assert.deepEqual(taps,[])
   tap(452,366);tap(405,171);tap(313,317);tap(697,194)
   assert.deepEqual(taps,[['plot',5],['home',-1],['animals',-1],['craft',-1]])
   world.magnify(1.5);world.swivel(.44)
@@ -195,6 +204,10 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   touch(3.65,1.28,-3.31);touch(-4,1,-2.24)
   touch(3.17,1,.56);touch(-2.469,1.07,1.08)
   assert.deepEqual(taps.map(a=>a[0]),['station-3','bed','meal','radio'])
+  taps=[]
+  touch(.43,1.04,-3.31);touch(2.04,1.17,-3.31);touch(5.096,1.81,-2.917)
+  touch(5.161,1.16,-.985);touch(-1.05,1.3,-3.65);touch(-2.69,.85,3.06);touch(-5.12,.79,0)
+  assert.deepEqual(taps.map(a=>a[0]),['station-1','station-2','bag','wash','book','sofa','hearth'])
   for(const action of ['eat','sleep','coffee','nap','pet','flame',...petGames]){
     world.interact(action);world.sync(true);loop(542)
   }
