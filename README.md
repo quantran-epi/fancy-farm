@@ -55,6 +55,7 @@ Nếu muốn giúp, chọn **Yểm trợ** khi người giao đang đi. Chạm v
 
 - Mở **Sinh hoạt → Quản gia Tâm** để xem công việc gần nhất, theo dõi Tâm đi từ sân vào chuồng, giao việc hoặc tạm dừng tự động. Lệnh của Minh được ưu tiên. Minh có thể ngủ hoặc tiếp tục việc riêng.
 - Tâm tự tưới, thu hoạch, hái táo, gieo lại, cho ăn, nhặt trứng, vắt sữa và xén lông. Khi mở lại game, thời gian đã qua được tính theo đồng hồ thực. Nếu hết thức ăn phù hợp trong kho của Minh, đàn phải chờ có thêm thức ăn.
+- Tâm tính chung nhu cầu của các đàn ăn cùng loại cây. Tâm trồng dưa leo cho Minh, ưu tiên cây cho thức ăn kịp vụ rồi mới bổ sung rau củ nấu bếp. Khi thấy **Thiếu thức ăn**, chạm vào đàn để xem còn bao lâu cây chín hoặc ô nào cần tưới.
 - Muốn làm thịt, vào **Chăm đàn và làm thịt → chọn đàn → Làm thịt 1 con → Xác nhận làm thịt**. Mỗi lệnh chỉ áp dụng cho một con, giữ lại ít nhất hai con trưởng thành. Có thể hủy trước khi Tâm hoàn tất thao tác. Tâm không tự làm thịt.
 - Kiên mang súng tuần tra trong sân nhà. Chạm Kiên hoặc mở **Canh gác** để theo dõi. Người của Minh gọi Minh là “lão đại” và luôn trung thành với Minh.
 
@@ -163,8 +164,8 @@ Mở **Vật nuôi** để xem bảy đàn. Số trên nút là số đàn đang
 | Đàn | Ban đầu | Mỗi bữa | Mỗi đợt | Sinh hoặc nở | Lớn sau | Thịt mỗi con |
 | --- | ---: | --- | --- | --- | --- | ---: |
 | Gà Mơ | 4 | 2 × (Lúa mì / Ngô ngọt / Lúa tẻ / Đậu Hà Lan) | Trứng gà × 3 sau 1 ngày 12 giờ | Ấp 1 trứng sau 21 ngày | 126 ngày | 2 phần |
-| Bò Sữa | 3 | 2 × (Cà rốt / Bắp cải / Bí ngô / Ngô ngọt) | Sữa bò × 2 sau 1 ngày | Sinh 1 con sau 280 ngày | 540 ngày | 6 phần |
-| Heo Hồng | 3 | 2 × (Ngô ngọt / Khoai lang / Bí ngô / Cà rốt) | Ăn lại sau 1 ngày | Sinh 3 con sau 114 ngày | 180 ngày | 4 phần |
+| Bò Sữa | 3 | 2 × (Cà rốt / Bắp cải / Bí ngô / Ngô ngọt / Xà lách) | Sữa bò × 2 sau 1 ngày | Sinh 1 con sau 280 ngày | 540 ngày | 6 phần |
+| Heo Hồng | 3 | 2 × (Ngô ngọt / Khoai lang / Bí ngô / Cà rốt / Củ cải trắng) | Ăn lại sau 1 ngày | Sinh 3 con sau 114 ngày | 180 ngày | 4 phần |
 | Cừu Bông | 3 | 2 × (Xà lách / Bắp cải / Cà rốt / Bí ngô) | Len cừu × 3 sau 90 ngày | Sinh 1 con sau 150 ngày | 210 ngày | 3 phần |
 | Vịt Cỏ | 4 | 1 × (Lúa tẻ / Ngô ngọt / Đậu Hà Lan / Xà lách) | Trứng vịt × 3 sau 1 ngày 12 giờ | Ấp 1 trứng sau 28 ngày | 150 ngày | 2 phần |
 | Ngỗng Tuyết | 3 | 2 × (Cải bó xôi / Xà lách / Bắp cải / Lúa mì) | Trứng ngỗng × 2 sau 2 ngày | Ấp 1 trứng sau 30 ngày | 240 ngày | 3 phần |

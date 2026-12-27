@@ -1939,9 +1939,9 @@ test('legacy farms get one independent battery per slot with no retrospective ch
  assert.ok(f.collect(g,t+DAY,1))
 })
 
-test('all 28 ration choices survive travel and reload, render the selected crop and consume it exactly once',()=>{
+test('all 30 ration choices survive travel and reload, render the selected crop and consume it exactly once',()=>{
  for(const [id,h] of herds.entries()){
-   assert.equal(new Set(h.foods).size,4)
+   assert.equal(new Set(h.foods).size,id===1||id===2?5:4)
    for(const food of h.foods){
      const g=f.start(0,t),key=id===0?'feedHen':id===1?'feedCow':'barnFeed'
      g.animals[id]=0
@@ -2884,7 +2884,7 @@ test('one animal list exposes named rations and ready produce without navigating
  assert.match(view(0),/Cần 2/)
  for(let i=0;i<herds.length;i++){
    const meals=rations(g,i)
-   assert.equal(meals.length,4)
+   assert.equal(meals.length,herds[i].foods.length)
    for(const r of meals){
      if(r.action)assert.deepEqual(careChoice(g,i,r.code,t),r)
      else assert.equal(careChoice(g,i,r.code,t),undefined)
@@ -3214,7 +3214,7 @@ test('automatic steward works the garden and all pens while Minh sleeps and neve
  const g=f.start(0,t),inv=g.inv.slice()
  beginActivity(g,'sleep',{inside:true},t)
  const initial=structuredClone(g.life.activity)
- // Cover all four ration alternatives without touching a camp.
+ // Cover alternative rations without touching a camp.
  for(const h of herds)g.inv[h.foods.at(-1)]+=38
  assert.ok(enlist(g,t))
  assert.equal(g.steward.key,'reap')
@@ -3296,4 +3296,23 @@ test('steward has his own body, both moving hands and valid props for every chor
    for(const key of ['feed','butcher',...(h.hatch?['incubate']:[]),...(h.item?['collect']:[])])
      checkPose({id,key,food:h.feed,barn:barnIds.includes(id)})
  }
+})
+
+test('twelve beds sustain shared rations after the first crops and restock edible produce without an inventory grant',()=>{
+ const g=f.start(0,t)
+ enlist(g,t)
+ const away=structuredClone(g)
+ let short=0
+ for(let hours=6;hours<=60*24;hours+=6){
+   const now=t+hours*HOUR+600000
+   syncSteward(g,now);f.grow(g,now)
+   if(hours>10*24)for(const i of herds.keys())if(f.animalState(g,i,now).status==='hungry')short++
+ }
+ assert.ok(short<=10,'missed meals in six-hour samples after day 10: '+short)
+ assert.ok(g.inv[23]>=3&&g.inv[6]>=100&&g.inv[7]>=100)
+ assert.ok(g.inv.every(n=>n>=0))
+ const loaded=f.migrate(away,t+60*DAY+600000)
+ assert.deepEqual(loaded.inv,g.inv)
+ assert.deepEqual(loaded.animals,g.animals)
+ assert.deepEqual(loaded.plots,g.plots)
 })

@@ -2,7 +2,7 @@ import {enlist,orderSteward,setAutomatic,cancelOrder,availableBeds} from './stew
 import {bodyguardPost,household,salute} from './household.js'
 import {names as teamNames,posts,duty,isHandler,rationPlan,serve} from './watch.js'
 import {rearm} from './armory.js'
-import {careList,attention,careChoice,gatherAtPen} from './care.js'
+import {careList,attention,careChoice,gatherAtPen,rations} from './care.js'
 import {plantingSelection,bindPlanting} from './planting.js'
 import {settlements} from './settlements.js'
 import {sections,activities,trailTo,switcher,shortcut,sectionState} from './sheets.js'
@@ -372,18 +372,21 @@ let meatOrder=-1
 const staffLink=()=>link('👒','Quản gia Tâm','steward',g.steward?.title??(g.estate?.enabled?'Tự chăm trại':'Chờ lệnh'))
 function staffStatus(t){
  const j=g.steward
- if(!j)return g.estate.enabled?'Đang kiểm tra vườn và vật nuôi':'Đang chờ lệnh của lão đại'
+ if(!j)return g.estate.enabled?'Đang trông trại':'Đang chờ lệnh của lão đại'
  if(j.cancelled)return g.estate.priority?'Đang về nhận lệnh của lão đại':'Đang trở về sân'
- return j.title+' · '+(j.done+j.skipped)+'/'+j.total+' · '+remaining(Math.max(0,j.end-t))
+ const left=Math.max(0,j.end-t)
+ return j.title+' · '+(j.done+j.skipped)+'/'+j.total+' · '+(left<60000?Math.ceil(left/1000)+' giây':remaining(left))
 }
 function staffMenu(t){
  const {enabled,last,priority}=g.estate,j=g.steward
  const busy=priority||j&&!j.auto
+ const shortage=herds.filter((h,i)=>animalState(g,i,t).status==='hungry'&&h.foods.every(id=>g.inv[id]<h.qty))
  const header=note(salute(enabled?'tôi sẽ lo vườn và đàn vật nuôi.':'tôi đang chờ lệnh.')+' Chỉ làm thịt khi lão đại xác nhận.')+
    row('👒',enabled?'Tự chăm trại · Bật':'Tự chăm trại · Tắt',staffStatus(t),btn(enabled?'Tạm dừng':'Bật lại','staffAuto','alt'))+
    '<div class="choices">'+btn('Theo dõi Tâm','staffView')+
    (busy?btn('Hủy lệnh','staffCancel','alt'):'')+'</div>'+
-   (last?'<small>Gần nhất · '+last+'</small>':'')
+   (last?'<small>Gần nhất · '+last+'</small>':'')+
+   (shortage.length?note('Thiếu thức ăn cho '+shortage.map(h=>h.name).join(', ')+'. Mở từng đàn để xem vụ gần nhất.'):'')
  if(busy)return header+note('Tâm đang ưu tiên lệnh của lão đại.')
  const field=(label,action)=>{
    const n=availableBeds(g,action).length
@@ -394,14 +397,17 @@ function staffMenu(t){
      grid(seeds.map(id=>tile(itemIcon(id),items[id][0],items[id][2]+' ngày','staffDo-sow-'+id)).join('')):note('Vườn chưa có ô trống.'))+
    '<h2>Chăm đàn và làm thịt</h2>'+herds.map((h,i)=>{
      const f=g.flocks[i],state=animalState(g,i,t)
-     const status=state.status==='hungry'?'Đói':state.status==='ready'?h.verb:'Đang nuôi'
+     const status=shortage.includes(h)?'Thiếu thức ăn':state.status==='hungry'?'Đói':state.status==='ready'?h.verb:'Đang nuôi'
      return sheets.fold('staffpen'+i,h.icon+' '+h.name+' · '+f.adults+' con · '+status,()=>{
        const portions=state.status==='hungry'?h.foods.map(food=>row(itemIcon(food),items[food][0],'Có '+g.inv[food]+' · Cần '+h.qty,btn('Cho ăn','staffDo-feed-'+i+'-'+food,'alt',g.inv[food]<h.qty))).join(''):''
        const slaughter=meatOrder===i?
         note('Làm thịt 1 '+h.kind+' để lấy '+h.portions+' phần thịt. Còn '+(f.adults-1)+' con trưởng thành.')+
         '<div class="choices">'+btn('Hủy','staffMeat','alt')+btn('Xác nhận làm thịt','staffDo-butcher-'+i,'danger',f.adults<=2)+'</div>':
         btn(f.adults<=2?'Giữ lại hai con giống':'Làm thịt 1 con','staffMeat-'+i,'wide alt',f.adults<=2)
-       return portions+(state.status==='ready'?wide(h.verb,'staffDo-collect-'+i):'')+
+       const next=shortage.includes(h)&&rations(g,i)[0]
+       const hint=next?note(next.key==='full'?'Chưa có cây phù hợp. Cần đợi một ô trống.':
+         items[next.food][0]+' · '+({water:'Cần tưới ô '+(next.field+1),reap:'Có thể thu hoạch',sow:'Có thể gieo ngay',wait:'Còn '+remaining(next.left)+' nếu đủ ẩm'})[next.key]):''
+       return hint+portions+(state.status==='ready'?wide(h.verb,'staffDo-collect-'+i):'')+
          (h.hatch&&!f.due&&g.inv[h.item]?wide('Ấp 1 trứng','staffDo-incubate-'+i,true):'')+slaughter
      })
    }).join('')

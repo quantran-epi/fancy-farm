@@ -5,8 +5,8 @@ import {log} from './life.js'
 // Production is in hours. Incubation, gestation and maturity use real days.
 export const herds=[
  {name:'Gà Mơ',icon:'🐔',kind:'gà',count:4,foods:[1,21,52,56],qty:2,hours:36,item:6,amount:3,verb:'Nhặt trứng',hatch:21,grow:126,meat:151,portions:2},
- {name:'Bò Sữa',icon:'🐄',kind:'bò',count:3,foods:[0,2,4,21],qty:2,hours:24,item:7,amount:2,verb:'Vắt sữa',birth:280,grow:540,meat:168,portions:6},
- {name:'Heo Hồng',model:'pig',icon:'🐖',kind:'heo',count:3,foods:[21,57,4,0],qty:2,hours:24,birth:114,litter:3,grow:180,meat:153,portions:4,size:.88},
+ {name:'Bò Sữa',icon:'🐄',kind:'bò',count:3,foods:[0,2,4,21,63],qty:2,hours:24,item:7,amount:2,verb:'Vắt sữa',birth:280,grow:540,meat:168,portions:6},
+ {name:'Heo Hồng',model:'pig',icon:'🐖',kind:'heo',count:3,foods:[21,57,4,0,58],qty:2,hours:24,birth:114,litter:3,grow:180,meat:153,portions:4,size:.88},
  {name:'Cừu Bông',model:'sheep',icon:'🐑',kind:'cừu',count:3,foods:[63,2,0,4],qty:2,hours:2160,item:152,product:'Len cừu',amount:3,verb:'Xén lông',birth:150,grow:210,meat:169,portions:3,size:.84},
  {name:'Vịt Cỏ',model:'duck',icon:'🦆',kind:'vịt',count:4,foods:[52,21,56,63],qty:1,hours:36,item:154,product:'Trứng vịt',amount:3,verb:'Nhặt trứng',hatch:28,grow:150,meat:167,portions:2,size:.75},
  {name:'Ngỗng Tuyết',model:'goose',icon:'🪿',kind:'ngỗng',count:3,foods:[64,63,2,1],qty:2,hours:48,item:155,product:'Trứng ngỗng',amount:2,verb:'Nhặt trứng',hatch:30,grow:240,meat:170,portions:3,size:.81},

@@ -178,14 +178,24 @@ function pickSeed(g,steps){
  for(const p of g.plots)if(p)projected[p.id]+=3
  for(const s of steps)if(s.key==='sow')projected[s.crop]+=3
  // One short-cycle food crop for Minh, even when all the pens need feed.
- if(projected[24]<3)return 24
- let seed=63,least=Infinity
+ if(projected[23]<3)return 23
+ // Budget a common crop once, including all mouths that rely on it.
+ // Older, slower alternatives remain available to eat, not guaranteed supply.
+ const demand=new Map()
  for(const h of herds){
-   const coverage=h.foods.reduce((sum,id)=>sum+projected[id],0)*h.hours/h.qty
-   if(coverage<least){
-     least=coverage
-     seed=h.foods.reduce((a,b)=>items[b][2]<items[a][2]?b:a)
-   }
+   const seed=h.foods.reduce((a,b)=>items[b][2]<items[a][2]?b:a)
+   const daily=h.qty*24/h.hours
+   demand.set(seed,(demand.get(seed)??0)+daily)
+ }
+ let seed,least=Infinity
+ for(const [id,daily] of demand){
+   // Start slower crops earlier. Multiple beds can be sown in one visit.
+   const slack=projected[id]/daily-items[id][2]
+   if(slack<least){least=slack;seed=id}
+ }
+ // With three spare days beyond every next harvest, stock the kitchen.
+ if(least>=3){
+   for(const id of [1,5,24,3,2,4,21,0,26,23])if(projected[id]<3)return id
  }
  return seed
 }

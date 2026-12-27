@@ -1,5 +1,11 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Dự trữ thức ăn và kiểm tra bản chơi · 27/12/2026
+
+- Sau 712f1bb, Tâm gộp nhu cầu của các đàn ăn cùng loại, chọn cây kịp vụ, dự trữ dưa leo cho Minh và bổ sung nguyên liệu bếp khi đủ thức ăn. Bò có thêm xà lách, heo có thêm củ cải trắng. Có 30 lựa chọn cho bảy đàn. Bảng quản gia báo thiếu thức ăn và gợi ý theo luống. Vẫn có thể thiếu trong thời gian chờ vụ đầu. Không cấp thêm đồ, không liên quan đến trại dưới núi.
+- Ba bài kiểm tra khẩu phần, giao diện và mô phỏng 60 ngày đều đạt. Tải lại cho cùng kho, lịch vật nuôi và tiến độ cây như khi mở vườn mỗi sáu giờ. Bản PWA c3fcd7ec5190a61937ac. Đã thử cập nhật có giữ bản lưu ở 320 × 640, biểu tượng đủ cả bảy đàn. Tắt chòi Đông Bắc, tắt hết, bật lại cho kết quả 24 → 18 → 0 → 24 W.
+- Phiên sau lấy main mới nhất, đối chiếu kết quả npm test, kiểm tra GitHub Pages và bản riêng nếu chưa xác nhận. Chưa đo hiệu năng trên điện thoại thật. Giữ nguyên quy tắc Tâm chỉ làm thịt khi lão đại xác nhận.
+
 ## Ra lệnh và theo dõi quản gia · 27/12/2026
 
 - Mở Sinh hoạt, Vật nuôi hoặc Canh gác → Quản gia Tâm. Nút tạm dừng chỉ ngắt tự chăm. Theo dõi chuyển góc nhìn giữa sân và chuồng. Lệnh của Minh ưu tiên hơn việc tự động. Lệnh làm thịt có bước xác nhận riêng và hủy được trước khi thực hiện.

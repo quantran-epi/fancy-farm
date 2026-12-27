@@ -2,6 +2,12 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Dự trữ thức ăn và kiểm tra bản chơi · 27/12/2026
+
+- [x] Khẩu phần bò, heo, gieo theo lượng tiêu thụ, báo thiếu thức ăn và kiểm tra 60 ngày.
+- [x] Thử PWA và công tắc từng chòi ở 320 × 640, bảng Quản gia ở 390 × 844.
+- [ ] Xác minh bản triển khai và thử trên điện thoại thật khi có thiết bị.
+
 ## Ra lệnh và theo dõi quản gia · 27/12/2026
 
 - [x] Bảng ra lệnh, xác nhận và hủy, theo dõi Tâm trong sân và chuồng, hoạt cảnh bảy đàn.
