@@ -1,4 +1,4 @@
-import {names as teamNames,posts,duty,rationPlan,serve} from './watch.js'
+import {names as teamNames,posts,duty,isHandler,rationPlan,serve} from './watch.js'
 import {rearm} from './armory.js'
 import {careList,attention,careChoice,gatherAtPen} from './care.js'
 import {plantingSelection,bindPlanting} from './planting.js'
@@ -6,8 +6,8 @@ import {settlements} from './settlements.js'
 import {sections,activities,trailTo,switcher,shortcut,sectionState} from './sheets.js'
 import {campMap} from './atlas.js'
 import {cardPosition,flightPath} from './bed.js'
-import {percent,whText,powerReadout,powerControls} from './electric-panel.js'
-import {syncPower,meter,machineWatts,hydroWatts,capacityWh,cycleLight,switchAll,useRadio} from './power.js'
+import {percent,whText,powerReadout,powerControls,beamControls} from './electric-panel.js'
+import {syncPower,meter,switchBeam,machineWatts,hydroWatts,capacityWh,cycleLight,switchAll,useRadio} from './power.js'
 import {storeX,storeZ,shelves,shelfStock,fridgeStock,storageFor} from './warehouse.js'
 import {setupPwa,installSteps} from './pwa.js'
 import {answers,decide,episodes,finale} from './nightbus.js'
@@ -254,6 +254,7 @@ function time(){
  }
  patrol(t);broadcast(t)
  if(outing==='hydro')$('hydroLoad').textContent=hydroLoad()
+ if(outing==='rim'&&rimIndex>=0&&$('postStatus'))$('postStatus').textContent=postStatus(rimIndex,t)
  if(outing==='camp')$('campWork').textContent=campWork(g,campIndex,t).label
  if(outing==='patrol'){
    const e=expedition(g,campIndex,t)
@@ -365,18 +366,18 @@ function guardMenu(){
  const b=g.guard,t=now(),m=meter(g),{stock,needs}=rationPlan(g,t)
  const crew=teamNames.map((name,i)=>{
    const s=duty(b,i,t)
-   const state=s.eating?'Đang ăn '+items[b.team[i].meal][0].toLowerCase():s.hungry?'Đang đói · Cần ăn':s.resting?'Nghỉ thêm '+remaining(s.next-t):i===3?'Đang tuần tra':!b.armory.watch?'Hết đạn':'Đang trực'
-   return row(i===3?'🐕':'🛡️',name+' · '+posts[i],state+(s.hungry?'':' · No '+remaining(s.fed-t)),btn('Xem','post-'+i,'alt'))
+   const state=s.eating?'Đang ăn '+items[b.team[i].meal][0].toLowerCase():s.hungry?'Đang đói · Cần ăn':s.resting?'Nghỉ thêm '+remaining(s.next-t):isHandler(i)?'Đang tuần tra':!b.armory.watch?'Hết đạn':'Đang trực'
+   return row(isHandler(i)?'🐕':'🛡️',name+' · '+posts[i],state+(s.hungry?'':' · No '+remaining(s.fed-t)),btn('Xem','post-'+i,'alt'))
  }).join('')
  const portions=needs.length?'<h2>Đến bữa · '+needs.length+' người</h2>'+
    (stock.length?stock.slice(0,2).map(id=>row(itemIcon(id),items[id][0],'Có '+g.inv[id]+' · Ưu tiên người đói nhất',btn('Chia '+Math.min(g.inv[id],needs.length)+' phần','serve-'+id))).join(''):note('Hết phần ăn. Hái rau, táo hoặc nấu món ở bếp để chia cho đội.')):''
  return (b.raid?row('🚩','Đột nhập · '+breach(),'Chòi đang theo dõi',btn('Xem ngay','cliff')):'')+
    wide('Xem ba lớp bảo vệ','rim')+summitLink()+
+   beamControls(g.power,m,sheets)+
    '<h2>Đội gác · '+b.armory.watch+' viên</h2>'+crew+portions+
    row('🧰','Kho súng trong nhà',b.armory.rounds+' viên dự trữ',btn('Mở kho','armory','alt'))+
    '<h2>Điện bảo vệ · '+(m.fence+m.spots)+' W</h2>'+
    row('⚡','Rào thép gai',m.fence?'Đang có điện · 16 W':g.power.defense?'Mất điện':'Đã ngắt',btn(g.power.defense?'Ngắt':'Bật','defense','alt'))+
-   row('🔦','Đèn rọi',m.spots?'Đang quét · 18 W':!g.power.search?'Đã tắt':g.power.cut?'Mất điện':'Tự bật lúc tối',btn(g.power.search?'Tắt':'Tự động','search','alt'))+
    '<h2>Minh · '+guardStock()+'</h2>'+
    (b.ammo&&b.guns?wide('Ngắm zombie · '+World.population()+' con','hunt'):'')+
    link('📦',g.drop?labelDrop():'Đổi hàng lấy súng và đạn','barter')+
@@ -384,16 +385,23 @@ function guardMenu(){
     '<p>Đội gác hạ '+b.stops.tower+' · Chông chặn '+b.stops.stakes+' · Chó đuổi '+b.stops.dogs+' · Rào điện chặn '+b.stops.wire+' · Lọt vào sân '+b.stops.breach+'.</p>')
 }
 let rimIndex=-1
+function postStatus(i,t){
+ const state=duty(g.guard,i,t)
+ if(state.eating)return 'Đang ăn '+items[g.guard.team[i].meal][0].toLowerCase()
+ if(state.hungry)return 'Đang đói · Chờ Minh chia phần ăn'
+ if(state.resting)return 'Nghỉ thêm '+remaining(state.next-t)
+ return isHandler(i)?teamNames[i]+' và ba chó đang tuần tra':'Đội gác còn '+g.guard.armory.watch+' viên'
+}
 function rimStatus(){
  const i=rimIndex
  const title=i<0?'Ba lớp bảo vệ':teamNames[i]+' · '+posts[i]
- const detail=g.guard.raid?breach()+' đang có kẻ đột nhập':i<0?'Chông và chòi gác · Đường tuần chó · Rào điện':i===3?'Theo chân đội tuần tra':'Đội gác còn '+g.guard.armory.watch+' viên'
+ const detail=g.guard.raid?breach()+' đang có kẻ đột nhập':i<0?'Chông và chòi gác · Đường tuần chó · Rào điện':'<span id="postStatus">'+postStatus(i,now())+'</span>'
  strip('rim',title,detail,
    (g.guard.raid?btn('Xem đột nhập','cliff','danger'):'')+
    (i>=0?btn('Toàn cảnh','rim','alt'):'')+btn(i<0?'Xem chòi':'Vị trí kế','postNext','alt')+btn('Về vườn','leave'))
 }
 function surveyRim(index=-1){
- if(!Number.isInteger(index)||index< -1||index>3)return
+ if(!Number.isInteger(index)||index< -1||index>=teamNames.length)return
  rimIndex=index
  World.inspectRim(index)
  rimStatus()
@@ -1358,6 +1366,14 @@ function act(code,el){
  if(a==='refresh'){location.reload();return}
  if(stale||!active&&a!=='mode')return
  ping()
+ if(['guard','power'].includes(panel)&&['beam','beamsOn','beamsOff'].includes(a)){
+   const index=a==='beam'?i:null
+   if(!switchBeam(g,index,a==='beam'?!g.power.spotlights[i]:a==='beamsOn',t))
+     return toast('Chờ thủy điện sạc pin')
+   save()
+   if(!stale){powerBadge();show(panel,true)}
+   return
+ }
  if(a==='master'||panel==='power'&&['light','allOn','allOff'].includes(a)){
    const ok=a==='light'?cycleLight(g,i,t):switchAll(g,a==='master'?!g.power.lights.every(Boolean):a==='allOn',t)
    if(!ok)return toast('Chờ sạc · '+remaining(meter(g).wait))
@@ -1419,7 +1435,7 @@ function act(code,el){
    }
    if(outing==='rim'){
      if(a==='rim')return surveyRim()
-     if(a==='postNext')return surveyRim((rimIndex+1)%4)
+     if(a==='postNext')return surveyRim((rimIndex+1)%teamNames.length)
      if(a==='cliff'&&g.guard.raid){leave();return startWatch('raider')}
    }
    if(outing==='aim'){
@@ -1460,7 +1476,7 @@ function act(code,el){
  }
  if(panel==='guard'){
    if(a==='post')return travel(false,()=>surveyRim(i))
-   if(a==='serve'||a==='defense'||a==='search'){
+   if(a==='serve'||a==='defense'){
      if(a==='serve'){
        if(!serve(g,i,t))return show('guard',true)
      }else{

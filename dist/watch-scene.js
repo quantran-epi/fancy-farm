@@ -1,5 +1,5 @@
 import {links,track,wire,towers,segments,lanes,threat,postFor,climber} from './defense.js'
-import {duty} from './watch.js'
+import {duty,walked,sentries,handlers,isHandler} from './watch.js'
 import {securityLoad} from './power.js'
 import {reach} from './rig.js'
 const {sin,cos,atan2,PI,hypot,min,max}=Math
@@ -31,31 +31,37 @@ export function walkRing(d,side=0){
  return {x:x+side*cos(a),z:z-side*sin(a),a}
 }
 function teamMember(out,i,p,base,step,rest,eating,t){
- const {x,z,a}=p,s=.796,y=base+(rest?-.202:.024*Math.abs(step)),c=cos(a),d=sin(a)
+ const {x,z,a}=p,s=.796,y=base+(rest?-.086:.024*Math.abs(step)),c=cos(a),d=sin(a)
  const xyz=(u,v,w)=>[x+s*(c*u+d*w),y+s*v,z+s*(c*w-d*u)]
  const body=(name,u,v,w,r=0,roll=0,k=1)=>out.push([name,...xyz(u,v,w),a+r,s*k,s*k,s*k,roll])
- body('ranger'+i,0,0,0)
- const handler=i===3
+ if(rest)body('campStool',0,.107,-.071)
+ body('ranger'+[0,1,2,3,2,1][i],0,0,0)
+ if(i>=4)body('watchBadge',0,1.571,.464)
+ const handler=isHandler(i)
+ const bite=.5+.5*sin(t*3.1)
+ const tray=.649+.266*bite,forward=.612-.066*bite
+ const lead=rest?xyz(.266,.42,.254):xyz(.39,.73,.356)
  const lift=.935+.011*sin(t*3)
  for(const sign of [-1,1]){
-   body('boot',sign*.161,.464,0,-PI/2,rest?1.18:sign*step*.64)
-   const pos=eating?[sign*.14,.933+.062*sin(t*4),.353]:rest?[sign*.29,.599,.325]:handler?
+   body('boot',sign*.161,.464,0,-PI/2,rest?1.06:sign*step*.64)
+   const pos=eating?[sign*.231,tray+.054,forward-.041]:rest?[sign*.29,.529,.329]:handler?
      [sign*.39,.73,sign>0?.356:-.013+.25*step]:[.105,sign>0?.846:.939,sign>0?.234:.63]
    reach(out,p,y,s,sign,xyz(...pos),a,0,s*.372)
  }
- if(eating)body('buns',0,.964+.062*sin(t*4),.477,0,0,.52)
+ if(eating)body('buns',0,tray,forward,0,0,.474)
  else if(!handler&&!rest)body('rifle',.105,lift,.241,-PI/2,-.09,1.14)
- return xyz(.39,.73,.356)
+ return lead
 }
 function hound(out,p,t,moving,grip){
  const {x,z,a}=p,c=cos(a),d=sin(a),stride=moving?sin(t*11):0
- const y=.025+.024*Math.abs(stride),s=.736
+ const s=.736,y=moving?.025+.024*Math.abs(stride):-.139+.005*sin(t*2.6)
  const xyz=(u,v,w)=>[x+s*(c*u+d*w),y+s*v,z+s*(c*w-d*u)]
  const part=(name,u,v,w,yaw=0,r=0)=>out.push([name,...xyz(u,v,w),a+yaw,s,s,s,r])
- part('hound',0,0,0);part('houndHead',0,.799+.028*sin(t*4),.365,.148*sin(t*2))
- part('houndTail',0,.534,-.347,.445*sin(t*7))
- for(const side of [-1,1])for(const end of [-1,1])part('houndLeg',side*.132,.372,end*.26,-PI/2,side*end*stride*.625)
- const collar=xyz(0,.711,.312),mid=collar.map((v,i)=>(v+grip[i])/2-(i===1?.119:0))
+ part('hound',0,0,0)
+ part('houndHead',0,moving?.799+.028*sin(t*4):.644+.018*sin(t*2),moving?.365:.462,.148*sin(t*2))
+ part('houndTail',0,.534,-.347,moving?.445*sin(t*7):.15*sin(t*2))
+ for(const side of [-1,1])for(const end of [-1,1])part('houndLeg',side*.132,.372,end*.26,-PI/2,moving?side*end*stride*.625:end*1.264)
+ const collar=xyz(0,.711,.312),mid=collar.map((v,i)=>(v+grip[i])/2-(i===1?(moving?.119:.046):0))
  for(const [from,to] of [[grip,mid],[mid,collar]]){
    const [x,y,z]=to.map((v,i)=>v-from[i])
    out.push(['lead',...from,atan2(-z,x),hypot(x,y,z),1,1,atan2(y,hypot(x,z))])
@@ -63,27 +69,30 @@ function hound(out,p,t,moving,grip){
 }
 // The clock follows time on duty. A meal or a break must not make the
 // handler teleport ahead when returning to the same boardwalk.
-export function patrolDistance(b,t){
- const m=b.team[3]
- const until=min(t,m.fed),off=max(0,until-m.breakAt)
- const rests=Math.floor(off/28800000)*7200000+min(7200000,off%28800000)
- return 11+max(0,until-b.watchStart-rests-(m.paused||0)+max(0,(m.eatingUntil||0)-t))*.00086
+export function patrolDistance(b,t,i=3){
+ return 11+(i===5?circuit/2:0)+walked(b,t,i)*.00086
 }
-export function watchParty(out,g,t,now){
- const b=g.guard,raid=b.raid
+export function watchParty(out,g,t,now,cutaway=-1){
+ const b=g.guard,raid=b.raid,{lamps}=securityLoad(g.power,now)
  for(const [i,p] of towers.entries()){
-   const state=duty(b,i,now),target=threat(b,i,now)
+   if(i===cutaway)continue
+   const id=sentries[i],state=duty(b,id,now),target=threat(b,i,now)
    const aim=target&&state.active?lanes[raid.sector][target.lane]:null
-   const a=aim?atan2(aim.x-p.x,aim.z-p.z):p.a+.451*sin(t*.638+i)
-   teamMember(out,i,{...p,a},2.125,0,!state.active,state.eating,t)
-   out.push(['sweepLamp',p.x+.803*sin(p.a),2.766,p.z+.803*cos(p.a),a,1,1,1,0])
+   const a=aim?atan2(aim.x-p.x,aim.z-p.z):state.active?p.a+.451*sin(t*.638+i):p.a-.35
+   teamMember(out,id,{...p,a},2.125,0,!state.active,state.eating,t)
+   const sweep=state.active?a:p.a+.451*sin(t*.638+i)
+   const lamp=[p.x+.803*sin(p.a),2.766,p.z+.803*cos(p.a),lamps[i]?sweep:p.a,1,1,1,0]
+   out.push(['sweepLamp',...lamp])
+   if(lamps[i])out.push(['beamLens',...lamp])
  }
- const d=patrolDistance(b,now),p=walkRing(d),s=duty(b,3,now)
- const grip=teamMember(out,3,p,.045,s.active?sin(t*8.3):0,!s.active,s.eating,t)
- for(const [i,delta] of [1.19,1.54,2.33].entries())hound(out,walkRing(d+delta,[-.265,.265,0][i]),t+i,s.active,grip)
+ for(const id of handlers){
+   const d=patrolDistance(b,now,id),p=walkRing(d),s=duty(b,id,now)
+   const grip=teamMember(out,id,p,.045,s.active?sin(t*8.3+id):0,!s.active,s.eating,t)
+   for(const [i,delta] of [1.19,1.54,2.33].entries())hound(out,walkRing(d+delta,[-.265,.265,0][i]),t+i+id,s.active,grip)
+ }
 }
-export function watchLight(pen,project,scale,g,t,now){
- const {fence,spots}=securityLoad(g.power)
+export function watchLight(pen,project,scale,g,t,now,cutaway=-1){
+ const {fence,lamps}=securityLoad(g.power,now)
  const b=g.guard,raid=b.raid
  pen.save()
  if(fence){
@@ -95,11 +104,12 @@ export function watchLight(pen,project,scale,g,t,now){
    }
  }
  for(const [i,p] of towers.entries()){
+   if(i===cutaway)continue
    const target=threat(b,i,now)
-   const aim=target&&duty(b,i,now).active?lanes[raid.sector][target.lane]:null
+   const aim=target&&duty(b,sentries[i],now).active?lanes[raid.sector][target.lane]:null
    const a=aim?atan2(aim.x-p.x,aim.z-p.z):p.a+.451*sin(t*.638+i)
    const x=p.x+.803*sin(p.a),z=p.z+.803*cos(p.a)
-   if(spots){
+   if(lamps[i]){
      const [u,v]=project(x+.28*sin(a),2.98,z+.28*cos(a))
      const [dx,dy]=project(x+5.8*sin(a),-5.7,z+5.8*cos(a))
      const k=atan2(dy-v,dx-u),r=scale*1.04

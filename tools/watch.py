@@ -92,9 +92,11 @@ pin(0,1.095,0,.095,.162,stripe,top=.42)
 finish('watchRoof',.139)
 # Searchlight local +Z.
 plank(0,.05,0,.185,.19,.183,iron)
-for z,r,d,c in [(0,.194,.428,blue),(.213,.205,.086,cream),(.259,.163,.029,'fff498'),(-.216,.161,.06,iron)]:
+for z,r,d,c in [(0,.194,.428,blue),(.213,.205,.086,cream),(.259,.163,.029,'304354'),(-.216,.161,.06,iron)]:
     pin(0,.224,z,r,d,c,(pi/2,0,0))
 finish('sweepLamp',.073)
+pin(0,.224,.277,.161,.014,'fff498',(pi/2,0,0))
+finish('beamLens',0)
 # Friendly crew with four scarf colours and matching mountain ranger caps.
 skin='edac71';cap='225451'
 for i,scarf in enumerate(['f28638','61c5cb','d45241','ead354']):
@@ -117,6 +119,19 @@ for i,scarf in enumerate(['f28638','61c5cb','d45241','ead354']):
     S(0,1.451,.342,.422,.048,.323,'1a4346',10)
     B(0,1.563,.459,.096,.096,.048,stripe,.01,(0,0,.785))
     finish('ranger'+str(i),.103)
+# Twin chevrons distinguish the new recruits.
+for side in [-1,1]:
+    bar((0,.058,.048),(side*.116,-.046,.048),.038,sand)
+    bar((0,.008,.048),(side*.116,-.096,.048),.028,iron)
+finish('watchBadge',0)
+# Folding stool. Feet at the deck, seat meets the base of the jacket.
+for side in [-1,1]:
+    for sign in [-1,1]:
+        bar((side*.213,0,sign*.174),(side*.213,.286,-sign*.174),.048,iron)
+    plank(side*.244,.155,0,.049,.06,.06,copper)
+plank(0,.287,0,.57,.067,.419,cedar)
+plank(0,.332,0,.511,.033,.371,jade)
+finish('campStool',.08)
 # Sable shepherd, +Z forward. Separate head, legs and tail.
 fur='34343c';tan='bc723b'
 S(0,.458,0,.222,.235,.474,tan,10)

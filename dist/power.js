@@ -1,6 +1,8 @@
 // Electrical energy is stored as integer watt-milliseconds. A 1 W load for
 // HOUR ms uses 1 Wh. Both live play and offline catch-up use the same clock.
 import {DAY,HOUR,OFFSET,localDay,sunTimes} from './climate.js'
+import {sentries} from './watch.js'
+export const beamWatts=6
 export const hydroWatts=150,capacityWh=600,restartWh=15
 export const machineWatts=[275,600,200,425]
 export const lighting=[
@@ -8,7 +10,7 @@ export const lighting=[
 ]
 const full=capacityWh*HOUR,reserve=restartWh*HOUR
 export function newPower(t){
- return {last:t,defense:true,search:true,charge:full*3/4,cut:false,lights:lighting.map(()=>0),radioUntil:0,
+ return {last:t,defense:true,spotlights:sentries.map(()=>true),charge:full*3/4,cut:false,lights:lighting.map(()=>0),radioUntil:0,
    generated:0,used:0,spilled:0,today:0,interruptions:0}
 }
 
@@ -35,7 +37,12 @@ export function machineRunning(g,i,t){
 }
 export function securityLoad(p,t=p.last){
  const {rise,set}=daylight(t)
- return {fence:!p.cut&&p.defense?16:0,spots:!p.cut&&p.search&&(t<rise||t>=set)?18:0}
+ // Old saves had three lamps controlled by a single switch. Settle
+ // that interval at its old wattage before installing the fourth lamp.
+ const enabled=p.spotlights??[p.search,p.search,p.search,false]
+ const night=t<rise||t>=set
+ const lamps=enabled.map((on,i)=>!p.cut&&on&&(night||p.dayBeams?.[i])?beamWatts:0)
+ return {fence:!p.cut&&p.defense?16:0,lamps,spots:lamps.reduce((sum,w)=>sum+w,0)}
 }
 export function meter(g){
  const p=g.power,t=p.last
@@ -98,15 +105,30 @@ export function syncPower(g,t=Date.now()){
    if(p.charge>full){p.spilled+=p.charge-full;p.charge=full}
    if(p.cut&&p.charge>=reserve)p.cut=false
    else if(!p.cut&&!p.charge)trip(p)
-   if(until===rise)p.lights.fill(0)
+   if(until===rise){p.lights.fill(0);delete p.dayBeams}
    if(until===midnight)p.today=0
    p.last=until
  }
  // Enable new circuits only after accounting for a pre-upgrade save.
- p.defense??=true;p.search??=true
+ p.defense??=true
+ if(!p.spotlights){p.spotlights=sentries.map(()=>p.search??true);delete p.search}
  return p
 }
 
+// A manual daytime start takes effect immediately. Sunrise resets it to
+// evening operation. A disabled switch stays disabled until re-enabled.
+export function switchBeam(g,index,on,t=Date.now()){
+ if(index!==null&&(!Number.isInteger(index)||index<0||index>=sentries.length))return false
+ const p=syncPower(g,t)
+ if(on&&p.cut)return false
+ const {rise,set}=daylight(t)
+ p.dayBeams??=sentries.map(()=>false)
+ for(let i=0;i<sentries.length;i++)if(index===null||index===i){
+   p.spotlights[i]=on
+   p.dayBeams[i]=on&&t>=rise&&t<set
+ }
+ return true
+}
 export function cycleLight(g,i,t=Date.now()){
  const p=syncPower(g,t)
  if(!Number.isInteger(i)||!lighting[i]||p.cut&&!p.lights[i])return false

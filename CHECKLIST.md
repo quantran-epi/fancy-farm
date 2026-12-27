@@ -2,6 +2,12 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Chòi Đông Bắc, hai đội tuần và bốn công tắc đèn rọi · 27/12/2026
+
+- [x] Chòi Đông Bắc, hai người dẫn sáu chó, ngồi ăn và nghỉ tại chỗ, sáu vị trí có thể theo dõi.
+- [x] Công tắc từng đèn rọi và cả bốn, tính tải riêng, tương thích bản lưu và lúc tắt app.
+- [ ] Hoạt cảnh đột nhập, tính bù các đợt cũ, thử màn hình điện thoại và xác minh bản phát hành.
+
 ## Đưa hoạt động ngắm cảnh lên tháp · 27/12/2026
 
 - [x] Bỏ ghế, đưa ngắm cảnh lên tháp và giữ hoạt động khi mở lại game.

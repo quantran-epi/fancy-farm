@@ -1,6 +1,7 @@
+import {sentries,posts} from './watch.js'
 // One readout for the whole panel. Keep the four switches available even
 // while inspecting the breakdown or recovering from a flat battery.
-import {capacityWh,hydroWatts,restartWh,lighting,powerSummary,nextLightsOff} from './power.js'
+import {beamWatts,securityLoad,capacityWh,hydroWatts,restartWh,lighting,powerSummary,nextLightsOff} from './power.js'
 import {climate,remaining} from './climate.js'
 
 export const percent=wh=>Math.floor(100*wh/capacityWh)
@@ -24,6 +25,21 @@ export function powerReadout(m){
    '<div class="estimate">'+message+'</div></section>'
 }
 
+export function beamControls(p,m,sheets){
+ const {lamps}=securityLoad(p)
+ return sheets.fold('beams','Đèn rọi · '+lamps.filter(Boolean).length+'/'+lamps.length+' sáng · '+m.spots+' W',()=>{
+   const switches=sentries.map((id,i)=>{
+     const on=p.spotlights[i]
+     const label=!on?'Tắt':p.cut?'Chờ điện':lamps[i]?'Sáng · '+beamWatts+' W':'Tự bật lúc tối'
+     return '<button class="circuit" role="switch" aria-checked="'+on+'" data-a="beam-'+i+'" '+(p.cut&&!on?'disabled':'')+'>'+
+       '<span>'+posts[id]+'</span><small>'+label+'</small><i aria-hidden="true"></i></button>'
+   }).join('')
+   return '<div class="circuits">'+switches+'</div><div class="choices">'+
+    '<button class="btn" data-a="beamsOn" '+(p.cut?'disabled':'')+'>Bật cả bốn</button>'+
+    '<button class="btn alt" data-a="beamsOff">Tắt cả bốn</button></div>'+
+    '<small class="dawn">Mỗi đèn '+beamWatts+' W. Tự tắt khi trời sáng. Đèn bạn tắt sẽ không tự bật lại.</small>'
+ })
+}
 export function powerControls(p,m,t,devices,sheets,hydro){
  const enabled=p.lights.filter(Boolean).length
  const lamps=m.lights.reduce((a,b)=>a+b,0)
@@ -37,6 +53,7 @@ export function powerControls(p,m,t,devices,sheets,hydro){
  return '<div class="lampGroup"><h2>Đèn · '+lamps+' W</h2>'+controls+'</div>'+
    '<div class="circuits">'+switches+'</div>'+
    '<small class="dawn">Tự tắt đèn lúc '+climate(nextLightsOff(t)).sunrise+'</small>'+
+   beamControls(p,m,sheets)+
    sheets.fold('devices','Thiết bị · '+(m.draw-lamps)+' W',()=>'<div class="consumers">'+
      devices.map(([name,w])=>'<div>'+name+'<b>'+w+' W</b></div>').join('')+'</div>'+hydro)+
    sheets.fold('energy','Điện hôm nay · '+whText(m.today),()=>'<div class="powerGuide">'+

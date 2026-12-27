@@ -1,5 +1,12 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Chòi Đông Bắc, hai đội tuần và bốn công tắc đèn rọi · 27/12/2026
+
+- Tuấn gác chòi mới ở góc phải sát vách. Hải và Dũng mỗi người dẫn ba chó, xuất phát cách nhau nửa vòng và nghỉ lệch bốn giờ. Giữ nguyên ID bốn người cũ, kho, đạn và khẩu phần cũ. Cả hai đội đều có thể chặn đột nhập.
+- Canh gác và Bảng điện → Đèn rọi có công tắc từng chòi, Bật cả bốn và Tắt cả bốn. Mỗi đèn sáng làm tăng 6 W trong lưới riêng của Minh. Đèn tắt ngừng quét, ngừng chiếu và không giúp phát hiện sớm. Bật tay ban ngày sáng ngay. Bình minh tự ngắt. Tắt tay giữ qua đêm. Tệp cũ tính bù ba bóng trước khi lắp bóng thứ tư.
+- Khi ăn hoặc nghỉ, đội ngồi lại cùng chó. Lưu quãng đường trước bữa ăn để tránh trừ hai lần khi trùng ca nghỉ. Đổi góc máy chòi Đông Bắc để tránh vách che và ẩn phần chòi trên đầu khi theo chân đội tuần.
+- Đã dựng lại tools/watch.py, kiểm tra ảnh Mesa, npm test đạt 141/141. Tiếp theo hoàn thiện hoạt cảnh từng lớp, xử lý các đợt khi mở lại và kiểm tra UI di động.
+
 ## Đưa hoạt động ngắm cảnh lên tháp · 27/12/2026
 
 - Bỏ ghế ngắm cảnh, nút Hóng mát và lộ trình ra ghế. Bản lưu đang ngồi ghế được giải phóng khi mở lại, câu cá vẫn dùng cầu gỗ.

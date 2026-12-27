@@ -246,8 +246,8 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
     if(kind==='fish')world.fishingPhase('cast')
     if(kind==='drop')assert.ok(release(state))
     await step()
-    if(kind==='fish')assert.ok(drawn('angler',1)&&drawn('grip',10))
-    if(kind==='drop')assert.ok(drawn('crank',1)&&drawn('grip',9))
+    if(kind==='fish')assert.ok(drawn('angler',1)&&drawn('grip',14))
+    if(kind==='drop')assert.ok(drawn('crank',1)&&drawn('grip',13))
     world.depart()
   }
   assert.ok(!commands.some(([mesh])=>mesh==='bench'))
@@ -311,16 +311,17 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   // Switching modes resets the outdoor pose, then restores a pending descent.
   const saved=JSON.stringify(state)
   f.restoreMode(state,1,null);world.enter(false,true);await step()
-  assert.ok(drawn('grip',8)) // Four guards, no hand on the crank.
+  assert.ok(drawn('grip',12)) // Six guards, no hand on the crank.
   f.restoreMode(state,0,JSON.parse(saved));world.enter(false,true);await step()
-  assert.ok(drawn('grip',9))
+  assert.ok(drawn('grip',13))
   assert.equal(state.inv[1],3)
   world.inspectRim()
   for(let i=0;i<30;i++)await step()
   for(const mesh of ['stakeRow','razorWire','insulator'])assert.ok(drawn(mesh,perimeter.length),mesh)
-  for(const mesh of ['watchFrame','watchRoof','sweepLamp','hound'])assert.ok(drawn(mesh,3),mesh)
-  for(let j=0;j<4;j++)assert.ok(drawn('ranger'+j,1))
-  assert.ok(drawn('lead',6))
+  for(const mesh of ['watchFrame','watchRoof','sweepLamp'])assert.ok(drawn(mesh,4),mesh)
+  assert.ok(drawn('hound',6)&&drawn('watchBadge',2))
+  for(let j=0;j<4;j++)assert.ok(drawn('ranger'+j,[1,2,2,1][j]))
+  assert.ok(drawn('lead',12))
   assert.ok(!commands.some(([name])=>['net','ram','stopBar','rimGear','rimLink'].includes(name)))
  }finally{for(let [key,value] of previous){if(value===undefined)delete globalThis[key];else globalThis[key]=value}}
 })
@@ -762,7 +763,8 @@ test('all camps shuffle twelve jobs per block and resume the same job on reload'
 test('the entire rim forms one closed chain including the rear wall, both slopes and the winch',()=>{
  assert.equal(perimeter.length,45)
  assert.equal(links.length,perimeter.length)
- assert.equal(towers.length,3)
+ assert.equal(towers.length,4)
+ assert.ok(towers[3].x>10&&towers[3].z< -10)
  assert.equal(perimeter.filter(p=>p.z===-11.2).length,15)
  assert.ok(towers[0].x< -10&&towers[1].x>10&&towers[2].z>6)
  for(const ring of [perimeter,track,wire]){
@@ -815,7 +817,7 @@ test('an unattended approach reaches the dogs then the fence, with no free autom
  for(const [dogs,powered,reason] of [[1,1,'dogs'],[0,1,'wire'],[0,0,'breach']]){
    const g=f.start(0,t),b=g.guard
    b.armory.watch=0
-   if(!dogs)b.team[3].fed=t
+   if(!dogs)for(const i of handlers)b.team[i].fed=t
    g.power.cut=!powered
    tickGuard(g,t+18000,()=>.98)
    const raid=b.raid
@@ -1864,10 +1866,10 @@ test('the turbine feeds the fridge and receiver 24/7, caps the battery and never
  syncPower(g,dusk-1)
  assert.equal(meter(g).lights.reduce((a,b)=>a+b),0)
  syncPower(g,dusk)
- assert.equal(meter(g).draw,68)
+ assert.equal(meter(g).draw,74)
  syncPower(g,midnight)
  assert.equal(meter(g).today,0)
- assert.equal(p.used,50*(midnight-noonVN)+18*(midnight-dusk))
+ assert.equal(p.used,50*(midnight-noonVN)+24*(midnight-dusk))
  syncPower(g,noonVN+DAY)
  assert.equal(meter(g).wh,capacityWh)
  assert.equal(meter(g).generated,24*hydroWatts)
@@ -1979,13 +1981,13 @@ test('four private switches, all on and all off debit real watts and reset once 
  cycleLight(g,1,noonVN+HOUR)
  assert.equal(meter(g).draw,88)
  const save=f.migrate(structuredClone(g),rise-1)
- assert.equal(meter(save).draw,106)
+ assert.equal(meter(save).draw,112)
  syncPower(save,rise)
  assert.equal(meter(save).draw,50)
- assert.equal(save.power.used,102*HOUR+88*(rise-noonVN-HOUR)+18*(rise-noonVN-(sunTimes(noonVN).set-720)*60000))
+ assert.equal(save.power.used,102*HOUR+88*(rise-noonVN-HOUR)+24*(rise-noonVN-(sunTimes(noonVN).set-720)*60000))
  syncPower(g,nextLightsOff(noonVN+2*DAY))
  assert.equal(meter(g).draw,50)
- assert.equal(g.power.used,save.power.used+50*(g.power.last-rise)+18*[1,2].reduce((sum,d)=>sum+(1440-sunTimes(noonVN+d*DAY).set+sunTimes(noonVN+(d+1)*DAY).rise)*60000,0))
+ assert.equal(g.power.used,save.power.used+50*(g.power.last-rise)+24*[1,2].reduce((sum,d)=>sum+(1440-sunTimes(noonVN+d*DAY).set+sunTimes(noonVN+(d+1)*DAY).rise)*60000,0))
  switchAll(g,true,g.power.last)
  switchAll(g,false,g.power.last)
  assert.equal(meter(g).draw,50)
@@ -2934,13 +2936,13 @@ test('indoor cabinet preserves old kits and transfers stock once without changin
 
 import {duty,serve,rationPlan} from './dist/watch.js'
 import {walkRing} from './dist/watch-scene.js'
-test('a four-person staggered watch eats only food explicitly shared by Minh',()=>{
+test('a six-person staggered watch eats only food explicitly shared by Minh',()=>{
  const g=f.start(0,t),b=g.guard
- assert.equal(b.team.length,4)
- for(let j=0;j<24;j++)assert.ok(b.team.filter((_,i)=>duty(b,i,t+j*HOUR).resting).length<=1)
+ assert.equal(b.team.length,6)
+ for(let j=0;j<24;j++)for(const group of [sentries,handlers])assert.ok(group.filter(i=>duty(b,i,t+j*HOUR).resting).length<=1)
  g.inv[10]=2
  const at=t+9*HOUR
- assert.equal(rationPlan(g,at).needs.length,4)
+ assert.equal(rationPlan(g,at).needs.length,6)
  assert.equal(serve(g,10,at),2)
  assert.equal(g.inv[10],0)
  assert.ok(duty(b,0,at).eating)
@@ -2989,4 +2991,69 @@ test('old bench saves release Minh while tower observation survives a reload wit
  assert.equal(copy.life.activity.sight,2)
  assert.equal(copy.life.joy,loaded.life.joy)
  assert.equal(advanceWork(copy,true,t+5000),undefined)
+})
+
+import {handlers,sentries} from './dist/watch.js'
+import {patrolDistance,watchParty} from './dist/watch-scene.js'
+import {switchBeam,securityLoad} from './dist/power.js'
+test('two patrols keep their own positions through overlapping hunger, meals, breaks and reloads',()=>{
+ const g=f.start(0,t),b=g.guard
+ const at=t+9*HOUR
+ assert.ok(patrolDistance(b,t,5)-patrolDistance(b,t,3)>30)
+ const distance=q=>handlers.map(i=>patrolDistance(b,q,i))
+ const halted=distance(at)
+ g.inv[10]=6
+ assert.equal(serve(g,10,at),6)
+ for(const ms of [0,3000,19999,20000])assert.deepEqual(distance(at+ms),halted)
+ const copy=f.migrate(structuredClone(g),at+19000)
+ assert.deepEqual(handlers.map(i=>patrolDistance(copy.guard,at+19000,i)),halted)
+ assert.equal(distance(at+HOUR)[0],halted[0])
+ assert.ok(Math.abs(distance(at+HOUR+1000)[0]-halted[0]-.86)<1e-8)
+ assert.ok(Math.abs(distance(at+21000)[1]-halted[1]-.86)<1e-8)
+ const scene=[]
+ watchParty(scene,g,0,at+1000)
+ for(const [name,n] of [['campStool',6],['buns',6],['hound',6],['lead',12]])assert.equal(scene.filter(p=>p[0]===name).length,n)
+ assert.ok(scene.every(p=>p.slice(1).every(Number.isFinite)))
+})
+test('individual tower beams drive light, detection, live load and offline watt-hours together',()=>{
+ const night=noonVN+9*HOUR,g=f.start(0,night),p=g.power
+ assert.equal(meter(g).spots,24)
+ assert.ok(switchBeam(g,3,false,night+HOUR))
+ assert.deepEqual(securityLoad(p).lamps,[6,6,6,0])
+ const visible=[]
+ watchParty(visible,g,0,night+HOUR)
+ assert.equal(visible.filter(p=>p[0]==='beamLens').length,3)
+ assert.equal(meter(g).draw,68)
+ assert.ok(switchBeam(g,null,false,night+2*HOUR))
+ assert.equal(meter(g).draw,50)
+ const copy=f.migrate(structuredClone(g),night+3*HOUR)
+ assert.equal(copy.power.used,(74+68+50)*HOUR)
+ assert.deepEqual(copy.power.spotlights,[false,false,false,false])
+ assert.ok(switchBeam(copy,null,true,night+3*HOUR))
+ assert.equal(meter(copy).spots,24)
+ copy.power.cut=true
+ assert.equal(meter(copy).spots,0)
+ assert.equal(switchBeam(copy,1,true,night+3*HOUR),false)
+ const ui=sectionState();ui.toggle('beams')
+ const html=powerControls(p,meter(g),night,[],ui,'')
+ for(const key of ['beamsOff','beamsOn',...sentries.map((_,i)=>'beam-'+i)])assert.ok(html.includes('data-a="'+key+'"'))
+ const day=f.start(0,noonVN)
+ assert.ok(switchBeam(day,0,true,noonVN))
+ assert.equal(meter(day).spots,6)
+ syncPower(day,nextLightsOff(noonVN))
+ assert.equal(meter(day).spots,0)
+})
+test('existing watch keeps stocks, four old identities and historic three-lamp cost',()=>{
+ const night=noonVN+9*HOUR,g=f.start(0,night)
+ g.guard.team.length=4;g.guard.armory.issued=3
+ g.power.search=true;delete g.power.spotlights
+ const old=structuredClone(g.guard.team),stock=g.inv.slice()
+ f.migrate(g,night+HOUR)
+ assert.deepEqual(g.guard.team.slice(0,4),old)
+ assert.deepEqual(g.inv,stock)
+ assert.equal(g.guard.team.length,6);assert.equal(g.guard.armory.issued,4)
+ assert.equal(g.power.used,68*HOUR)
+ f.migrate(g,night+2*HOUR)
+ assert.equal(g.power.used,(68+74)*HOUR)
+ assert.equal(g.guard.team.length,6)
 })

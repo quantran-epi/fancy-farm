@@ -1,7 +1,7 @@
 // The shelf follows a curved southern edge, two straight flanks and the
 // rock wall behind the house. List vertices clockwise, including both rear
 // corners once. Combat, picking and the overview share these coordinates.
-import {initWatch,duty,posts} from './watch.js'
+import {initWatch,duty,posts,sentries,handlers} from './watch.js'
 import {securityLoad} from './power.js'
 import {issueStock} from './armory.js'
 import {log} from './life.js'
@@ -48,8 +48,8 @@ export function segments(points){
  })
 }
 export const links=segments(perimeter),track=inward(.824),wire=inward(1.678)
-export const towers=[43,21,7].map(i=>track[i])
-export const postFor=sector=>[0,2,1,0,1,1,2][sector]
+export const towers=[track[43],track[21],track[7],{...track[27],a:1.31}]
+export const postFor=sector=>[0,2,1,0,3,1,2][sector]
 // Retain the first three saved sector IDs. Attackers can climb on open
 // faces only, away from tents, the occupied lift and the solid north wall.
 export const sectors=[
@@ -101,19 +101,19 @@ export function tickGuard(g,t=Date.now(),random=Math.random){
    b.raid={sector,raiders}
    return 'incoming'
  }
- const {raiders,sector}=b.raid,post=postFor(sector)
+ const {raiders,sector}=b.raid,station=postFor(sector),post=sentries[station]
  let event
  for(const r of raiders){
    if(r.hit!=null||r.result||t<r.start)continue
    const light=securityLoad(g.power,t)
-   const detect=r.start+(light.spots?5400:8900)
+   const detect=r.start+(light.lamps[station]?5400:8900)
    const onDuty=duty(b,post,t).active
    if(t>=detect&&onDuty&&r.seen==null){r.seen=detect;event=posts[post]+' phát hiện kẻ leo vách'}
    if(onDuty&&b.armory.watch&&r.seen!=null&&t>=r.seen+1600&&r.seen+1600<r.stop){
      r.hit=r.seen+1600;r.result='tower';b.stops.tower++;b.armory.watch--
      event=posts[post]+' đã bắn hạ một tên'
    }else if(t>=r.stop){
-     r.result=r.lane===0?'stakes':duty(b,3,t).active?'dogs':light.fence?'wire':'breach'
+     r.result=r.lane===0?'stakes':handlers.some(i=>duty(b,i,t).active)?'dogs':light.fence?'wire':'breach'
      b.stops[r.result]++
      event=r.result==='breach'?'Có kẻ lọt vào sân rồi bỏ chạy':stopLabel[r.result]+' đã chặn một tên'
    }

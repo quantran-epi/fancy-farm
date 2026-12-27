@@ -1,7 +1,7 @@
 // The cabinet belongs to Minh. Personal trade rewards stay in his field kit.
 // An old slot receives the reserve once, even if its existing kit is empty.
 export function issueStock(b){
- return b.armory??={guns:12,rounds:2400,issued:3,watch:180}
+ return b.armory??={guns:12,rounds:2400,issued:4,watch:180}
 }
 export function rearm(b,who){
  const store=issueStock(b)

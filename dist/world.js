@@ -1,3 +1,4 @@
+import {sentries,handlers,isHandler} from './watch.js'
 import {summit,ladder,ascent,onLadder} from './summit.js'
 import {ramparts,watchParty,watchLight,walkRing,patrolDistance} from './watch-scene.js'
 import {cabinetScene,cabinet,atCabinet} from './armory.js'
@@ -442,7 +443,14 @@ function fixed(){
  scale=baseScale()*cam.zoom
  const feet=indoor?[]:[[-5.954,1.976,.785],[-6.84,3.219,.301],[-5.866,4.218,.308],[-6.184,3.239,.286]].filter((_,i)=>i?game.flocks[0].adults>=i:game.flocks[1].adults>0).map(([x,z,s])=>['o878e81',x,.049,z,0,s,.038,s,0,true])
  const low=farView(distant,scale,qualityLevel,indoor||barn||view==='warehouse'||view==='rim')
- if(shadowDirty)visible=scene.concat(...plots.map(p=>p.list))
+ if(shadowDirty){
+   visible=scene.concat(...plots.map(p=>p.list))
+   // In the patrol camera only, cut through the post directly overhead.
+   if(cutaway>=0){
+     const {x,z}=towers[cutaway]
+     visible=visible.filter(o=>o[1]!==x||o[3]!==z||!['watchRoof','watchFrame'].includes(o[0]))
+   }
+ }
  if(shadowDirty||low!==distant){
    distant=low
    scenery=low?visible.map(item=>distantObject(item,reduced)):visible
@@ -839,17 +847,17 @@ function cliff(raid,pose,person,now){
  }
 }
 // Full perimeter or a close view of a sentry or the moving patrol.
-let selectedPost=-1
+let selectedPost=-1,cutaway=-1
 export function inspectRim(index=-1){
  view='rim';selectedPost=index
  if(index<0){
    const fit=min((W-36)/25,(H-(W<600?180:126))/21)
    focus(-.192,-1.65+min(2,25/max(1,fit)),clamp(fit/baseScale(),.31,1.22),0,1.036)
- }else if(index===3){
-   const {x,z}=walkRing(patrolDistance(game.guard,Date.now())+1)
-   focus(x,z,2.48,.164,.976)
+ }else if(isHandler(index)){
+   const {x,z}=walkRing(patrolDistance(game.guard,Date.now(),index)+1)
+   focus(x,z,W<600?3.82:3.23,.164,1.115)
  }else{
-   const {x,z,a}=towers[index]
+   const {x,z,a}=towers[sentries.indexOf(index)]
    const lift=(.4-2.278)/Math.tan(.446)
    focus(x+lift*sin(a+.28),z+lift*cos(a+.28),W<600?3.3:2.82,a+.28,.446)
  }
@@ -930,8 +938,8 @@ function direct(dt){
    const p=expedition(game,patrolCamp)
    valleyFocus(p.x,p.z)
  }
- if(view==='rim'&&selectedPost===3){
-   const p=walkRing(patrolDistance(game.guard,Date.now())+1)
+ if(view==='rim'&&isHandler(selectedPost)){
+   const p=walkRing(patrolDistance(game.guard,Date.now(),selectedPost)+1)
    target.x=p.x;target.z=p.z
  }
  if(view==='raider'&&game.guard.raid&&raidStatus(game.guard.raid)==='feeding'&&!feedingView){
@@ -1230,7 +1238,7 @@ function animate(t){
  companions(liveActors,indoor,ritual,t,petTime,game.life.activity?.treatId)
  const hens=animalState(game,0,now),cows=animalState(game,1,now)
  if(!indoor){
-  watchParty(liveActors,game,t,now)
+  watchParty(liveActors,game,t,now,cutaway)
   gardenLife(pose,now,t,sky,lightLevel,reducedMotion?.matches)
   runHydro(pose,now)
   valley(t,pose,person,lift,now)
@@ -1470,7 +1478,7 @@ function effects(t){
    pen.save();pen.lineWidth=3;pen.strokeStyle='#ffeb93';pen.beginPath()
    pen.moveTo(x-6,y-6);pen.lineTo(x,y);pen.lineTo(x+6,y-6);pen.stroke();pen.restore()
  }
- if(!indoor&&view!=='warehouse')watchLight(pen,project,scale,game,t,Date.now())
+ if(!indoor&&view!=='warehouse')watchLight(pen,project,scale,game,t,Date.now(),cutaway)
  if(cover||view==='zombie'||view==='raider')reticles()
  if(view==='drop'&&game.drop&&['approach','pickup','return'].includes(game.drop.phase)){
    const d=game.drop,idx=d.winner<0?leading(d):d.winner,p=runnerPosition(d,idx)
@@ -1577,6 +1585,9 @@ function render(ms){
      changed=true
    }
  }
+ const covered=view==='rim'&&isHandler(selectedPost)?
+   towers.findIndex(p=>hypot(target.x-p.x,target.z-p.z)<3.72):-1
+ if(covered!==cutaway){cutaway=covered;shadowDirty=changed=true}
  if(!gpu&&slowFrame){
    // Do not bounce between two framebuffers on a short pause between
    // touch samples or when a plot is rebuilt during a camera move.
@@ -1706,12 +1717,21 @@ function hit(u,v){
    return
  }
  if(view==='rim'){
-   const patrol=walkRing(patrolDistance(game.guard,Date.now()))
-   const i=[...towers,patrol].findIndex(({x,z},j)=>{
-     const [px,py]=project(x,j===3?.754:2.63,z)
-     return hypot(px-u,py-v)<max(23,scale*1.26)
-   })
-   if(i>=0)tap('rim',i,u,v)
+   const now=Date.now()
+   let best=Infinity,id=-1
+   const consider=(i,x,y,z)=>{
+     const [px,py]=project(x,y,z),distance=hypot(px-u,py-v)
+     if(distance<max(22,scale*1.18)&&distance<best){id=i;best=distance}
+   }
+   towers.forEach(({x,z},i)=>consider(sentries[i],x,2.63,z))
+   for(const i of handlers){
+     const d=patrolDistance(game.guard,now,i)
+     for(const offset of [0,1.3,2.33]){
+       const p=walkRing(d+offset)
+       consider(i,p.x,.65,p.z)
+     }
+   }
+   if(id>=0)tap('rim',id,u,v)
    return
  }
  if(cover||view==='raider'||view==='zombie'){
