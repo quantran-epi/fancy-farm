@@ -2,6 +2,13 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Kiên xuống núi theo lệnh Minh · 27/12/2026
+
+- [x] Canh gác → Giao việc cho Kiên. Mỗi ngày có hai cuộc hẹn luân phiên giữa năm trại. Tổ bị kẹt gặp Kiên trên đường mòn, trại chính vẫn có thể giao dịch thường qua tời. Minh có thể chọn tìm thuốc hoặc vật liệu riêng.
+- [x] Camera theo Kiên qua sân, dây xuống vách, đường núi, điểm hẹn và lượt về. Bộ đàm báo vị trí, quãng đường còn lại, hàng đang mang và thời gian trở về. Kho đồ → Tủ vật tư để hồi sức, chế tạo bộ dụng cụ và sửa súng hỏng.
+- [x] 159/159 kiểm thử đạt, gồm chống trừ hai lần, qua nửa đêm, tải lại, đổi bản lưu và đủ năm tuyến. Thử 390 × 844 ban đêm với cuộc hẹn Đồi Xa, gọi Kiên, theo camera, gọi Hải và xem đèn.
+- [ ] kiểm tra màn hình 320 × 640, đối chiếu hướng dẫn và xác nhận bản phát hành trên hai trang.
+
 ## Bộ đàm nội bộ · 27/12/2026
 
 - [x] Canh gác hoặc Radio → Bộ đàm → Gọi. Cả tám người báo cáo theo ca trực, góc quan sát, báo động, đạn, đèn, bữa ăn hoặc việc Tâm đang làm. Có thể theo dõi ngay từ cuộc gọi. Chỉ tính điện máy radio của Minh.

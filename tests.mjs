@@ -3363,3 +3363,92 @@ test('all eight members report current duties to Minh without consuming or shari
  assert.match(reportFrom(g,7,noonVN).voice,/tưới rau · 3\/5/)
  assert.equal(reportFrom(g,8,noonVN),null)
 })
+
+import {orders,fieldOffer,sendKien,settleErrand,useSupplies,fieldPose,traderPose,missionState} from './dist/errands.js'
+test('Kiên reserves only confirmed goods, does not take a second order and delivers once after midnight',()=>{
+ const at=noonVN+12*HOUR-10000,g=f.start(0,at),b=g.guard
+ const offer=fieldOffer(g,2,at),initial=structuredClone(g)
+ assert.equal(sendKien(g,'meet3',offer.day,at),false)
+ assert.equal(sendKien(g,'meet2',offer.day-1,at),false)
+ assert.equal(sendKien(g,'meet0',offer.day,at),false)
+ assert.deepEqual(g,initial)
+ assert.ok(sendKien(g,'meet2',offer.day,at))
+ const j=b.errand
+ assert.equal(g.inv[1],2)
+ assert.equal(sendKien(g,'salvage',offer.day,at),false)
+ assert.equal(sendKien(g,'meet2',offer.day,at),false)
+ assert.equal(g.drop,null)
+ assert.equal(b.materials,undefined)
+ assert.equal(fieldOffer(g,2,at).done,true)
+ assert.equal(fieldOffer(g,2,j.end),null)
+ assert.equal(traderPose(j,at),undefined)
+ assert.ok(traderPose(j,j.arrival))
+ assert.equal(settleErrand(g,j.end-1),false)
+ assert.equal(b.ammo,initial.guard.ammo)
+ const resumed=f.migrate(JSON.parse(JSON.stringify(g)),j.end+10000)
+ assert.equal(resumed.guard.ammo,b.ammo+offer.reward.ammo)
+ assert.equal(resumed.guard.errand,null)
+ assert.equal(resumed.guard.materials.broken,1)
+ assert.equal(settleErrand(resumed,j.end+20000),false)
+ assert.equal(f.migrate(resumed,j.end+30000).guard.materials.broken,1)
+ assert.equal(resumed.life.journal.filter(([,s])=>s.includes('Kiên trở về')).length,1)
+ assert.deepEqual(resumed.life.contacts,initial.life.contacts)
+ assert.equal(resumed.inv[1],2)
+})
+test('field positions track the yard, cliff, route and meeting on both legs without jumps or early returns',()=>{
+ const seen=new Set()
+ for(let n=0;n<5;n++){
+   const at=noonVN+n*DAY+5081
+   for(const o of orders(f.start(0,noonVN),at)){
+     const g=f.start(0,noonVN),b=g.guard
+     g.inv.fill(10)
+     if(o.cargo)seen.add(o.i)
+     assert.ok(sendKien(g,o.key,o.day,at))
+     const j=b.errand,prev=escortPose(b,at)
+     const stages=new Set()
+     let p={...prev,y:0}
+     for(let time=at;time<=j.end;time+=100){
+       const q=fieldPose(j,time)
+       assert.ok(Math.hypot(q.x-p.x,q.z-p.z,q.y-p.y)<.3)
+       assert.ok(Number.isFinite(q.a))
+       stages.add(q.stage)
+       p=q
+     }
+     assert.deepEqual([...stages],['yard','rope','trail','work'])
+     assert.match(reportFrom(g,6,j.gateAt+1).state,/xuống vách/)
+     assert.equal(reportFrom(g,6,j.arrival+1000).state,o.work)
+     assert.match(reportFrom(g,6,j.back+1000).voice,/mang về/)
+     assert.match(reportFrom(g,6,j.back+1000).extra,/Về sau/)
+     assert.ok(missionState(j,j.back).returning)
+     assert.ok(settleErrand(g,j.end))
+     assert.deepEqual(escortPose(b,j.end),prev)
+     if(o.cargo)assert.equal(sendKien(g,o.key,o.day,j.end+2500),false)
+   }
+ }
+ assert.equal(seen.size,5)
+})
+test('medicine, crafted tools and repairs use only recovered stock and survive a slot change',()=>{
+ const g=f.start(0,t),day=orders(g,t)[0].day
+ assert.ok(sendKien(g,'medicine',day,t))
+ const end=g.guard.errand.end
+ assert.ok(settleErrand(g,end))
+ g.life.rest=90
+ assert.ok(useSupplies(g,'medicine',end))
+ assert.equal(g.life.rest,100)
+ assert.equal(useSupplies(g,'medicine',end),false)
+ assert.equal(g.guard.materials.medicine,1)
+ assert.ok(sendKien(g,'salvage',day,end))
+ const saved=structuredClone(g),due=g.guard.errand.end
+ f.restoreMode(g,1,null,end)
+ assert.ok(!g.guard.errand&&!g.guard.materials)
+ f.restoreMode(g,0,saved,due)
+ const before=g.guard.guns
+ assert.equal(useSupplies(g,'repair',due),false)
+ assert.ok(useSupplies(g,'kit',due))
+ assert.equal(useSupplies(g,'kit',due),false)
+ assert.ok(useSupplies(g,'repair',due))
+ assert.equal(useSupplies(g,'repair',due),false)
+ assert.equal(g.guard.guns,before+1)
+ assert.equal(g.guard.materials.metal,1)
+ assert.equal(g.guard.materials.broken,0)
+})

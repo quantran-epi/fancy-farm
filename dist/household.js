@@ -25,15 +25,24 @@ function point(d){
  return [l.x+k*l.dx,l.z+k*l.dz]
 }
 export function escortPose(b,now){
- const {travel,watching,scan,phase,cycle}=lookout((now-b.watchStart)/1000,39,[[8,4],[21,3],[33,5]])
+ const {travel,watching,scan,phase,cycle}=lookout((now-b.watchStart-(b.awayMs||0))/1000,39,[[8,4],[21,3],[33,5]])
  const d=travel*1.13,turn=(phase<13||phase>30?1:-1)*(cycle%2?-1:1)
  const [x,z]=point(d),p=point(d-.33),q=point(d+.33)
- return {x,z,a:atan2(q[0]-p[0],q[1]-p[1])+turn*scan,watching,step:watching?0:sin(d*7.1)}
+ return {x,z,d:d%loop,a:atan2(q[0]-p[0],q[1]-p[1])+turn*scan,watching,step:watching?0:sin(d*7.1)}
+}
+// Leave the patrol by the shortest stretch of the existing paved loop.
+export function toGate(b,t){
+ const {x,z,d}=escortPose(b,t),gate=legs[6],delta=(gate.start-d+loop)%loop
+ const sign=delta<=loop/2?1:-1
+ const distance=sign===1?delta:loop-delta
+ const via=legs.map(p=>({x:p.x,z:p.z,d:((p.start-d)*sign+loop)%loop}))
+   .filter(p=>p.d>1e-6&&p.d<distance-1e-6).sort((a,b)=>a.d-b.d)
+ return [{x,z,d:0},...via,{x:gate.x,z:gate.z,d:distance}]
 }
 // Boots, shoulders, hands and the carried object use the same basis.
 export function walkingStaff(out,p,armed,t){
  const {x,z,a,step}=p,s=armed?.929:.872,c=cos(a),d=sin(a)
- const y=.02+.026*Math.abs(step)
+ const y=(p.y??0)+.02+.026*Math.abs(step)
  const xyz=(u,v,w)=>[x+s*(c*u+d*w),y+s*v,z+s*(c*w-d*u)]
  const part=(name,u,v,w,angle=0,roll=0)=>out.push([name,...xyz(u,v,w),a+angle,s,s,s,roll])
  part(armed?'bodyguard':'steward',0,0,0)

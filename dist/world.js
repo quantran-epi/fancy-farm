@@ -1,3 +1,4 @@
+import {fieldPose,traderPose} from './errands.js'
 import {stewardPose,bedCenter} from './steward.js'
 import {bodyguardPost,escortPose,walkingStaff,stewardActor} from './household.js'
 import {sentries,handlers,isHandler} from './watch.js'
@@ -851,6 +852,16 @@ function cliff(raid,pose,person,now){
  }
 }
 // Full perimeter or a close view of a sentry or the moving patrol.
+function kienPosition(t){
+ const b=game.guard
+ return b.errand?fieldPose(b.errand,t):escortPose(b,t)
+}
+function followKien(){
+ const {x,z,y=0,stage}=kienPosition(Date.now())
+ const lift=-y/Math.tan(target.pitch)
+ target.x=x+lift*sin(target.yaw);target.z=z+lift*cos(target.yaw)
+ target.zoom=stage&&stage!=='yard'?2.68:W<600?3.93:3.52
+}
 let selectedPost=-1,cutaway=-1
 export function inspectRim(index=-1){
  view='rim';selectedPost=index
@@ -858,8 +869,8 @@ export function inspectRim(index=-1){
    const fit=min((W-36)/25,(H-(W<600?180:126))/21)
    focus(-.192,-1.65+min(2,25/max(1,fit)),clamp(fit/baseScale(),.31,1.22),0,1.036)
  }else if(index===bodyguardPost){
-   const {x,z}=escortPose(game.guard,Date.now())
-   focus(x,z,W<600?3.93:3.52,.219,.927)
+   focus(0,0,1,.219,.927)
+   followKien()
  }else if(isHandler(index)){
    const {x,z}=patrolFocus(game.guard,Date.now(),index)
    focus(x,z,W<600?3.82:3.23,.164,1.115)
@@ -962,10 +973,7 @@ function direct(dt){
    const p=expedition(game,patrolCamp)
    valleyFocus(p.x,p.z)
  }
- if(view==='rim'&&selectedPost===bodyguardPost){
-   const {x,z}=escortPose(game.guard,Date.now())
-   target.x=x;target.z=z
- }
+ if(view==='rim'&&selectedPost===bodyguardPost)followKien()
  if(view==='rim'&&isHandler(selectedPost)){
    const p=patrolFocus(game.guard,Date.now(),selectedPost)
    target.x=p.x;target.z=p.z
@@ -1280,7 +1288,19 @@ function animate(t){
  if(!indoor){
   const worker=stewardPose(game,now)
   if(!worker.barn)stewardActor(liveActors,worker,t)
-  walkingStaff(liveActors,escortPose(game.guard,now),true,t)
+  const kien=kienPosition(now),job=game.guard.errand
+  walkingStaff(liveActors,kien,true,t)
+  if(job){
+    const {x,y,z,a,stage,returning}=kien
+    if(stage==='rope')pose('rope',x,z+.17,0,1,.64,0,.64-y)
+    if(job.cargo||returning)pose('supply',x-.34*sin(a),z-.34*cos(a),a,.53,y+.62)
+    const peer=traderPose(job,now)
+    if(peer)person(peer.x,peer.z,peer.y,peer.yaw,.84,peer.step,'scout'+peer.coat,'boot')
+    if(stage==='work'){
+      const u=x+.78*sin(a),v=z+.78*cos(a)
+      pose(job.key==='salvage'?'crate':'supply',u,v,a,.73,groundY(u,v))
+    }
+  }
   watchParty(liveActors,game,t,now,cutaway)
   gardenLife(pose,now,t,sky,lightLevel,reducedMotion?.matches)
   runHydro(pose,now)
@@ -1766,8 +1786,8 @@ function hit(u,v){
      const [px,py]=project(x,y,z),distance=hypot(px-u,py-v)
      if(distance<max(22,scale*1.18)&&distance<best){id=i;best=distance}
    }
-   const guard=escortPose(game.guard,now)
-   consider(bodyguardPost,guard.x,.75,guard.z)
+   const guard=kienPosition(now)
+   consider(bodyguardPost,guard.x,(guard.y??0)+.75,guard.z)
    towers.forEach(({x,z},i)=>consider(sentries[i],x,2.63,z))
    for(const i of handlers){
      const {d,dir}=patrolPose(game.guard,now,i)
@@ -1810,8 +1830,8 @@ function hit(u,v){
  }
  const worker=stewardPose(game,Date.now())
  if(!worker.barn&&y>.23&&near(worker.x,worker.z,.466))return tap('steward',-1,u,v)
- const guard=escortPose(game.guard,Date.now())
- if(y>.13&&near(guard.x,guard.z,.472))return tap('bodyguard',-1,u,v)
+ const guard=kienPosition(Date.now())
+ if(y>(guard.y??0)+.13&&near(guard.x,guard.z,.472))return tap('bodyguard',-1,u,v)
  if(y>=0&&near(summit.x,summit.z,1.104))return tap('summit',-1,u,v)
  if(swimming.some(([a,b])=>near(a,b,.392)))return tap('duck',pondId,u,v)
  if(near(...winch,1)||near(hoist.x,hoist.z,.759))return tap('drop',-1,u,v)

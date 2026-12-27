@@ -1,3 +1,4 @@
+import {missionState,supplies} from './errands.js'
 // The portable set shares Minh's radio power lease. Its channels belong
 // only to the household. No tuning or walking to a camp radio is required.
 import {names,posts,duty,isHandler,sentries} from './watch.js'
@@ -29,6 +30,12 @@ export function reportFrom(g,i,t){
  }
  const raid=b.raid,warning=raid?'Báo động tại '+sectors[raid.sector].name+'.':''
  if(i===bodyguardPost){
+   if(b.errand){
+     const j=b.errand,p=missionState(j,t)
+     const goods=p.returning?'Tôi mang về '+supplies(j.reward)+'.':j.cargo?'Tôi đang giữ hàng của lão đại.':''
+     return reply(p.state,p.detail[0].toLowerCase()+p.detail.slice(1)+(goods?' '+goods:''),j.title+' · Về sau '+p.eta+' giây')
+   }
+   if(b.lastTrip&&t-b.lastTrip.at<30000)return reply('Đã về sân','tôi đã về từ '+b.lastTrip.place+'.','Đã cất '+supplies(b.lastTrip.reward))
    const stop=escortPose(b,t).watching
    return reply(stop?'Quan sát sân':'Tuần tra trong sân',stop?'tôi dừng kiểm tra lối đi trong sân.':'tôi đang tuần tra trong sân.',warning||'Sân nhà yên tĩnh.')
  }

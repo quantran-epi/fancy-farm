@@ -1,3 +1,4 @@
+import {settleErrand} from './errands.js'
 import {syncSteward} from './steward.js'
 import {migrateTrails} from './valley.js'
 import {newPower,syncPower} from './power.js'
@@ -174,6 +175,7 @@ export function migrate(g,t=Date.now()){
  const legacy=g.power.search
  if(legacy!=null&&!g.power.spotlights)g.power.spotlights=[legacy,legacy,legacy,false]
  syncGuard(g,t)
+ settleErrand(g,t)
  const p=syncPower(g,t)
  if(legacy!=null){p.spotlights[3]=legacy;delete p.search}
  return g

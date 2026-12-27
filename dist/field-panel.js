@@ -1,0 +1,55 @@
+import {orders,fieldOffer,supplies,missionState} from './errands.js'
+import {available} from './farm.js'
+import {clockText,minuteOf} from './climate.js'
+
+const clock=seconds=>Math.floor(seconds/60)+' phút '+seconds%60+' giây'
+const eta=n=>n<60?n+' giây':clock(n)
+export function fieldPanels({note,row,link,wide,btn,reqText}){
+ function missionCard(g,t){
+   const j=g.guard.errand,p=missionState(j,t)
+   const detail=p.returning?'Đang mang về':j.cargo?'Sẽ đổi lấy':'Dự kiến tìm được'
+   return '<section class="proposal"><strong>'+j.title+' · '+j.place+'</strong>'+
+     '<p>'+p.state+' · Về sau '+eta(p.eta)+'</p>'+
+     '<progress aria-label="Hành trình của Kiên" max="'+(j.end-j.start)+'" value="'+Math.max(0,t-j.start)+'"></progress>'+
+     '<small>'+detail+' · '+supplies(j.reward)+'</small></section>'+
+     wide('Gọi Kiên qua bộ đàm','contact-6')+wide('Theo dõi Kiên','post-6',true)
+ }
+ function invitation(g,o){
+   const active=g.guard.errand?.key===o.key&&g.guard.errand.day===o.day
+   if(active)return link('📻',o.title,'errands','Kiên đang đi')
+   if(o.done)return note('✓ Đã đổi với '+o.title.slice(4)+' hôm nay')
+   return '<section class="proposal"><strong>'+o.title+' · '+o.place+'</strong>'+
+     '<p>'+o.reason+'</p><small>Gửi · '+reqText(o.cargo)+'</small><small>Nhận · '+supplies(o.reward)+'</small>'+
+     btn('Xem cuộc hẹn','task-'+o.key,'wide',!!g.guard.errand)+'</section>'
+ }
+ function meet(g,i,t){
+   const offer=fieldOffer(g,i,t)
+   return offer?invitation(g,offer):''
+ }
+ function desk(g,t){
+   const b=g.guard,last=b.lastTrip
+   if(b.errand)return missionCard(g,t)
+   const list=orders(g,t)
+   return list.filter(o=>!o.cargo).map(o=>link(o.key==='medicine'?'🩹':'🧰',o.title,'task-'+o.key,o.place)).join('')+
+     '<h2>Hẹn riêng hôm nay</h2>'+list.filter(o=>o.cargo).map(o=>invitation(g,o)).join('')+
+     (last?note('Chuyến gần nhất · '+last.place+' · '+clockText(minuteOf(last.at))+'<br>'+supplies(last.reward)):'')+
+     link('🧰','Tủ vật tư','supplies','Chế tạo và sửa chữa')
+ }
+ function check(g,j){
+   const ready=!j.cargo||available(g,j.cargo)
+   return note(j.place+' · Khoảng '+eta(Math.ceil((j.end-j.start)/1000)))+
+     (j.cargo?row('📦','Hàng gửi · Có / cần',reqText(j.cargo,true)): '')+
+     row('🎒','Khi Kiên về',supplies(j.reward))+
+     '<p>Kiên sẽ rời sân. Minh có thể gọi bộ đàm suốt chuyến đi.'+(j.cargo?' Trừ hàng khi xác nhận.':'')+'</p>'+
+     btn(ready?'Xác nhận cử Kiên đi':'Chưa đủ hàng','sendKien','wide',!ready)
+ }
+ function cabinet(g){
+   const s=g.guard.materials??{}
+   return note(supplies(s)||'Chưa có vật tư. Cử Kiên đi tìm thuốc hoặc vật liệu.')+
+     row('🩹','Túi thuốc · '+(s.medicine||0),'Hồi 25 sức lực · Hiện có '+Math.round(g.life.rest)+'/100',btn('Dùng','stock-medicine','',!s.medicine||g.life.rest>=100))+
+     row('🧰','Bộ dụng cụ · '+(s.kit||0),'Cần 2 sắt vụn và 1 vải',btn('Chế tạo','stock-kit','',!(s.metal>=2&&s.cloth>=1)))+
+     row('🔧','Sửa súng hỏng','Cần 1 súng hỏng và 1 bộ dụng cụ',btn('Sửa','stock-repair','',!s.broken||!s.kit))+
+     link('🎒',g.guard.errand?'Chuyến đi của Kiên':'Giao việc cho Kiên','errands')
+ }
+ return {desk,meet,check,cabinet}
+}
