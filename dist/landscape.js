@@ -770,12 +770,64 @@ function scatterWorld(){
  return {items,clouds}
 }
 
-let cached=null
-export function createLandscape(){
- if(cached)return cached
+// Unpack Blender-format wilds.bin.gz (<I indexLen><json index><buf>) into Float32/Uint16 meshes
+// matching the outerProgram shader attributes without touching WASM linear memory.
+export function unpackWilds(bytes){
+ const u8=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes)
+ const view=new DataView(u8.buffer,u8.byteOffset,u8.byteLength)
+ if(u8.byteLength<4)throw Error('Thiếu dữ liệu wilds.bin')
+ const len=view.getUint32(0,true)
+ if(len%4||4+len>u8.byteLength)throw Error('Mục lục wilds.bin không hợp lệ')
+ const spec=JSON.parse(new TextDecoder().decode(u8.subarray(4,4+len)))
+ const bodyOff=4+len
+ const bodyLen=u8.byteLength-bodyOff
+ const out={}
+ for(const [name,offset,vertCount,faceCount] of spec){
+  if(vertCount<=0||faceCount<=0)throw Error(`Mô hình ${name} rỗng`)
+  const end=offset+vertCount*12+faceCount*6
+  if(offset<0||end>bodyLen)throw Error(`Mô hình ${name} vượt phạm vi`)
+  const positions=new Float32Array(vertCount*3)
+  const normals=new Float32Array(vertCount*3)
+  const colors=new Float32Array(vertCount*3)
+  let p=bodyOff+offset
+  for(let i=0;i<vertCount;i++){
+   const k=i*3
+   positions[k]=view.getInt16(p,true)*.001
+   positions[k+1]=view.getInt16(p+2,true)*.001
+   positions[k+2]=view.getInt16(p+4,true)*.001
+   normals[k]=view.getInt8(p+6)/127
+   normals[k+1]=view.getInt8(p+7)/127
+   normals[k+2]=view.getInt8(p+8)/127
+   colors[k]=u8[p+9]/255
+   colors[k+1]=u8[p+10]/255
+   colors[k+2]=u8[p+11]/255
+   p+=12
+  }
+  const idxCount=faceCount*3
+  const indices=new Uint16Array(idxCount)
+  for(let i=0;i<idxCount;i++){
+   const idx=view.getUint16(p,true)
+   if(idx>=vertCount)throw Error(`Chỉ số đỉnh ${name} lỗi`)
+   indices[i]=idx
+   p+=2
+  }
+  out[name]={name,positions,normals,colors,indices}
+ }
+ return out
+}
+
+let cached=null,cachedPacked=false
+export function createLandscape(packed=null){
+ const hasPacked=Boolean(packed&&Object.keys(packed).length)
+ if(cached&&(!hasPacked||cachedPacked))return cached
  const terrainChunks=buildOuterTerrain()
  const waterMesh=buildOuterWater()
  const props=buildPropLibrary()
+ if(hasPacked){
+  for(const k of Object.keys(props)){
+   if(packed[k])props[k]=packed[k]
+  }
+ }
  const {items,clouds}=scatterWorld()
  cached={terrainChunks,waterMesh,props,items,clouds,
   sampleClouds(t){
@@ -786,6 +838,7 @@ export function createLandscape(){
    })
   }
  }
+ cachedPacked=hasPacked
  return cached
 }
 

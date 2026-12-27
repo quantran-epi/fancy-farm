@@ -15,7 +15,7 @@ import {livestock,barnWork,marksman,smooth,fieldWork,companions,petSpot,playSpot
 import {warm,withPet,isDrink} from './life.js'
 import {machines,animalState,items,seeds,cropMeshes,crafts} from './farm.js'
 import {gpuRenderer} from './gpu.js'
-import {createLandscape,outerHeight,waterfalls} from './landscape.js'
+import {createLandscape,outerHeight,waterfalls,unpackWilds} from './landscape.js'
 import {createWildlife} from './wildlife.js'
 const {cos,sin,PI,abs,min,max,sqrt,hypot,round}=Math;
 let seed=19758
@@ -1755,13 +1755,14 @@ export async function init(state,onTap,tick){
  onFrame=tick
  game=state;tap=onTap
  const asset=url=>fetch(url,{cache:'no-cache'})
- const [wasm,spec,bin,store,hydro,far,garden]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer()),asset('warehouse.bin.gz').then(r=>r.arrayBuffer()),asset('hydro.bin.gz').then(r=>r.arrayBuffer()),asset('distance.bin.gz').then(r=>r.arrayBuffer()),asset('garden.bin.gz').then(r=>r.arrayBuffer())])
+ const [wasm,spec,bin,store,hydro,far,garden,wildRaw]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer()),asset('warehouse.bin.gz').then(r=>r.arrayBuffer()),asset('hydro.bin.gz').then(r=>r.arrayBuffer()),asset('distance.bin.gz').then(r=>r.arrayBuffer()),asset('garden.bin.gz').then(r=>r.arrayBuffer()),asset('wilds.bin.gz').then(r=>r.arrayBuffer())])
  eng=(await WebAssembly.instantiate(wasm,{env:{abort(){throw Error('Bộ nhớ 3D')}}})).instance.exports
  const decode=async src=>{
    const bytes=new Uint8Array(src)
    return bytes[0]===31&&bytes[1]===139?new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()):bytes
  }
- const [data,shop,plant,lod,art]=await Promise.all([decode(bin),decode(store),decode(hydro),decode(far),decode(garden)])
+ const [data,shop,plant,lod,art,wildBytes]=await Promise.all([decode(bin),decode(store),decode(hydro),decode(far),decode(garden),decode(wildRaw)])
+ const wilds=unpackWilds(wildBytes)
  for(const [bytes,base] of [[shop,storeBase],[plant,hydroBase],[lod,distanceBase],[art,gardenBase]]){
    const pack=unpackStore(bytes,base)
    new Uint8Array(eng.memory.buffer,base,pack.data.length).set(pack.data)
@@ -1772,7 +1773,7 @@ export async function init(state,onTap,tick){
  for(let [n,p,l,f] of spec)geo[n]=[p+65536,l,f]
  reduced=distantSet(geo)
  terrain()
- try{gpu=gpuRenderer(canvas,geo,eng.memory);gpu?.quality(qualityLevel);if(gpu){outerWorld=createLandscape();wildWorld=createWildlife();gpu.setOuter(outerWorld,wildWorld)}}
+ try{gpu=gpuRenderer(canvas,geo,eng.memory);gpu?.quality(qualityLevel);if(gpu){outerWorld=createLandscape(wilds);wildWorld=createWildlife(wilds);gpu.setOuter(outerWorld,wildWorld)}}
  catch(error){
    console.warn('GPU fallback',error.message)
    const fresh=canvas.cloneNode(false);canvas.replaceWith(fresh);canvas=fresh;gpu=null

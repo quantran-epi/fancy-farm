@@ -311,10 +311,16 @@ function createPopulations(){
  return {groundCritters,eagles,birdFlocks,lakeFish,insects}
 }
 
-let cached=null
-export function createWildlife(){
- if(cached)return cached
+let cached=null,cachedPacked=false
+export function createWildlife(packed=null){
+ const hasPacked=Boolean(packed&&Object.keys(packed).length)
+ if(cached&&(!hasPacked||cachedPacked))return cached
  const meshes=buildWildlifeMeshes()
+ if(hasPacked){
+  for(const k of Object.keys(meshes)){
+   if(packed[k])meshes[k]=packed[k]
+  }
+ }
  const pops=createPopulations()
 
  function sample(t){
@@ -346,7 +352,7 @@ export function createWildlife(){
    const flap=sin(t*2.1+e.phase)>.45?sin(t*6.5+e.phase)*.48:.08*sin(t*1.2+e.phase)
    list.push(['eagleBody',x,y,z,yaw,e.scale,e.scale,e.scale,0])
    list.push(['eagleWing',x,y+.05*e.scale,z,yaw,e.scale,e.scale,e.scale,flap])
-   list.push(['eagleWing',x,y+.05*e.scale,z,yaw+PI,e.scale,e.scale,e.scale,-flap])
+   list.push(['eagleWing',x,y+.05*e.scale,z,yaw+PI,e.scale,e.scale,e.scale,flap])
   }
 
   // Flocks of mountain birds flying in V-formation
@@ -364,7 +370,7 @@ export function createWildlife(){
     const flap=sin(t*8.4+j*.9+f.phase)*.58
     list.push(['birdBody',bx,by,bz,yaw,1.0,1.0,1.0,0])
     list.push(['birdWing',bx,by+.03,bz,yaw,1.0,1.0,1.0,flap])
-    list.push(['birdWing',bx,by+.03,bz,yaw+PI,1.0,1.0,1.0,-flap])
+    list.push(['birdWing',bx,by+.03,bz,yaw+PI,1.0,1.0,1.0,flap])
    }
   }
 
@@ -390,5 +396,6 @@ export function createWildlife(){
  }
 
  cached={meshes,pops,sample}
+ cachedPacked=hasPacked
  return cached
 }

@@ -2178,7 +2178,7 @@ test('a plot card leaves room for the plant and stays within the portrait and la
  assert.match(path.at(-1).transform,/311px,125px/)
  assert.equal(path.at(-1).opacity,0)
 })
-import {createLandscape,outerHeight,lakes,peaks,waterfalls,scenicOverlooks,stoneArch} from './dist/landscape.js'
+import {createLandscape,outerHeight,lakes,peaks,waterfalls,scenicOverlooks,stoneArch,unpackWilds} from './dist/landscape.js'
 import {createWildlife} from './dist/wildlife.js'
 test('vast outer landscape stitches cleanly around the core, has deep chasms, alpine peaks, lakes, waterfalls and valid indices',()=>{
  const world=createLandscape()
@@ -2241,3 +2241,34 @@ test('living wildlife ecosystem renders valid meshes and animates grounded herds
  wild.sample(15)
  assert.deepEqual(g.power,powerBefore)
 })
+test('sculpted wilds.bin.gz unpacks all 21 Blender-compatible models and swaps cleanly into landscape and wildlife',()=>{
+ const wilds=unpackWilds(gunzipSync(fs.readFileSync('dist/wilds.bin.gz')))
+ const props=['outerPine','outerFrostPine','outerOak','outerMaple','outerBlossom','outerBamboo','outerBoulder','outerFern','outerArch','outerCloud']
+ const animals=['wildStag','wildDoe','wildFawn','wildGoat','wildBoar','wildFox','eagleBody','eagleWing','birdBody','birdWing','riverFish']
+ for(const name of [...props,...animals]){
+  const m=wilds[name]
+  assert.ok(m,'missing wilds model '+name)
+  const verts=m.positions.length/3
+  assert.ok(verts>50&&verts<65535&&m.indices.length>0,name)
+  assert.equal(m.normals.length,m.positions.length,name)
+  assert.equal(m.colors.length,m.positions.length,name)
+  for(let i=0;i<m.positions.length;i++){
+   assert.ok(Number.isFinite(m.positions[i])&&Number.isFinite(m.normals[i]),name)
+   assert.ok(m.colors[i]>=0&&m.colors[i]<=1,name)
+  }
+  for(const idx of m.indices)assert.ok(idx<verts,name)
+ }
+ const world=createLandscape(wilds)
+ for(const name of props)assert.deepEqual(world.props[name].indices,wilds[name].indices,'landscape did not use packed '+name)
+ const wild=createWildlife(wilds)
+ for(const name of animals)assert.deepEqual(wild.meshes[name].indices,wilds[name].indices,'wildlife did not use packed '+name)
+ // Paired left/right eagle & bird wings flap with identical roll sign so both rise together
+ const frame=wild.sample(3.7)
+ const eagleWings=frame.filter(a=>a[0]==='eagleWing')
+ assert.ok(eagleWings.length>=2&&eagleWings.length%2===0)
+ for(let i=0;i<eagleWings.length;i+=2)assert.equal(eagleWings[i][8],eagleWings[i+1][8])
+ const birdWings=frame.filter(a=>a[0]==='birdWing')
+ assert.ok(birdWings.length>=2&&birdWings.length%2===0)
+ for(let i=0;i<birdWings.length;i+=2)assert.equal(birdWings[i][8],birdWings[i+1][8])
+})
+
