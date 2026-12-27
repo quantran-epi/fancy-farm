@@ -38,7 +38,7 @@ function unlock(){
  }catch{}
 }
 document.addEventListener('pointerdown',unlock,{once:true})
-let panel='',tool='harvest',seed=0,selected=-1,sky=0,playing=false,fishing=null,weatherKey='',toastTimer,ctx,active=true
+let panel='',backPanel='',tool='harvest',seed=0,selected=-1,sky=0,playing=false,fishing=null,weatherKey='',toastTimer,ctx,active=true
 let stale=false
 function newerSave(){
  const copy=read(g.mode,null)
@@ -53,6 +53,7 @@ function pauseOldTab(){
  $('title').textContent='Tiến độ mới ở thẻ khác'
  $('headingIcon').innerHTML=icon(8)
  $('content').innerHTML='<p>Thẻ này đã dừng lưu để bảo vệ nông trại. Mở lại bản vừa lưu để tiếp tục chơi tại đây.</p>'+wide('Mở bản mới nhất','refresh')
+ $('back').hidden=true
  document.querySelector('.close').hidden=true
  syncAir()
 }
@@ -80,7 +81,7 @@ function gain(text,x,y){
  ping(true);const el=document.createElement('div');el.className='gain';el.innerText=text;el.style.left=World.clamp(x,85,innerWidth-85)+'px';el.style.top=Math.max(128,y)+'px'
  document.body.append(el);setTimeout(()=>el.remove(),1150)
 }
-function close(){if(indoors&&['channel','confirm'].includes(panel))World.depart();panel='';fishing=null;$('veil').hidden=true;$('hud').inert=false;$('content').innerHTML='';$('toast').hidden=true}
+function close(){backPanel='';if(indoors&&['channel','confirm'].includes(panel))World.depart();panel='';fishing=null;$('veil').hidden=true;$('hud').inert=false;$('content').innerHTML='';$('toast').hidden=true}
 function mainUI(){
  const warning=Boolean(g.guard.raid)
  $('sentry').classList.toggle('warning',warning)
@@ -357,10 +358,10 @@ function campList(){
 }
 function packingList(){
  const n=count(cargo)
- const lines=items.map(([s,ic],i)=>{
+ const lines=items.map(([s],i)=>{
    const v=cargo[i]||0
    if(!g.inv[i])return ''
-   return row(ic,s,'Kho còn '+(g.inv[i]-v),'<span class="portion">'+btn('−','less-'+i,'alt',!v)+'<b>'+v+'</b>'+btn('+','more-'+i,'',n===capacity||v===g.inv[i])+'</span>')
+   return row(itemIcon(i),s,'Kho còn '+(g.inv[i]-v),'<span class="portion">'+btn('−','less-'+i,'alt',!v)+'<b>'+v+'</b>'+btn('+','more-'+i,'',n===capacity||v===g.inv[i])+'</span>')
  }).join('')
  const last=g.life.lastCamp
  const offer=quote(n,deal),gift=deal==='gift'
@@ -608,8 +609,10 @@ function openArea(a){
    cargo={};deal=a==='barter'?'ammo':'gift'
    return show('drop')
  }
- if(['bed','hearth','meal','sofa','book','radio','wash'].includes(a)||a.startsWith('station-')&&a!=='station-0')return travel(true,()=>show(a))
- if(['watch','wood','animals','fish','fruit','seed','station-0'].includes(a))return travel(false,()=>show(a))
+ const origin=['activities','bag','map'].includes(panel)?panel:backPanel
+ const open=()=>{backPanel=origin;show(a)}
+ if(['bed','hearth','meal','sofa','book','radio','wash'].includes(a)||a.startsWith('station-')&&a!=='station-0')return travel(true,open)
+ if(['watch','wood','animals','fish','fruit','seed','station-0'].includes(a))return travel(false,open)
  show(a)
 }
 
@@ -660,7 +663,8 @@ function show(name,keep=false){
   row('📻','Radio của các trại','Chọn tần số để nghe câu chuyện, xem đề nghị và gửi hàng cho đúng trại. Đọc nhật ký để xem hồi âm.')+
   row('🛡️','Canh gác','Chạm khiên để ngắm zombie hoặc xem nhóm Khăn Đỏ leo núi. Bẫy tự chặn chúng. Tại tời, chọn Đổi đạn hoặc Đổi súng trước khi thả thùng.')+
   row('🎣','Ngồi bên ao','Chạm cầu gỗ, đợi phao chìm rồi giật cần. Chạm ghế cạnh tời để hóng gió và hồi sức.')+
-  row('🔭','Trên cao an toàn','Zombie đi dưới chân núi. Trong Sinh hoạt, chọn Đài quan sát để nhìn xuống hoặc Radio để kết nối với 5 trại.')+
+  row('🔭','Trên cao an toàn','Zombie đi dưới chân núi. Trong Sinh hoạt, chọn Quan sát để nhìn xuống hoặc Radio để kết nối với 5 trại.')+
+  row('🐾','Chơi với thú cưng','Trong Sinh hoạt, chọn Miso hoặc Bắp. Minh có thể tung bóng, bắt tay, hướng dẫn Bắp xoay vòng hoặc chơi với Miso bằng len và lông vũ.')+
   row(11,'Điều khiển camera','Kéo để xoay và nghiêng. Chụm hai ngón để thu phóng, kéo hai ngón để di chuyển. Chạm la bàn để trở về.')+wide('Về ruộng','center'))
  }else if(name==='weather'){
   display('Sa Pa · Lào Cai',3,note(air.date+' · Mùa '+seasons[air.season].toLowerCase()+' · '+air.clock+' (UTC+7)')+
@@ -677,21 +681,21 @@ function show(name,keep=false){
  }else if(name==='plot'){
    const p=g.plots[selected];if(!p){close();return}
    const left=p.duration-p.grown
-   display(items[p.id][0],items[p.id][1],note(left?'Còn '+remaining(left)+' đủ ẩm · '+(p.wet?'Đất ẩm thêm '+remaining(p.wetUntil-t):'Đất khô, cây ngừng lớn'):'Đã chín!')+
+   display(items[p.id][0],itemIcon(p.id),note(left?'Còn '+remaining(left)+' đủ ẩm · '+(p.wet?'Đất ẩm thêm '+remaining(p.wetUntil-t):'Đất khô, cây ngừng lớn'):'Đã chín!')+
     progress(p.grown/p.duration)+(left?(!p.wet?wide('Tưới ngay','oneWater'):''):wide('Thu hoạch','oneHarvest')))
  }else if(name==='map'){
   display('Đỉnh An Yên',11,row('🛡️','Vòng bảo vệ',perimeter.length+' bẫy tự động',btn('Xem vòng bẫy','rim'))+grid(locations.map(([n,x,z,s,ic,txt],i)=>tile(ic,n,txt,'loc-'+i)).join(''))+'<h2>Các trại dưới chân núi</h2>'+campList()+wide('Trở về góc nhìn ban đầu','center',true))
  }else if(name==='activities'){
-  display('Một ngày trên núi',13,grid([
-    ['🛡️','Canh gác',guardStock(),'guard'],['⚖️','Đổi súng, đạn','Gửi hàng qua tời','barter'],
-    ['📻','Radio','Liên lạc với 5 trại','radio'],['📦',labelDrop(),'Chia sẻ với 5 trại','drop'],
-    [16,'Vào bếp','Nấu và chế biến','station-3'],[17,'Dùng bữa','Ăn và pha cà phê','meal'],
-    [14,'Chuồng trại','Trứng và sữa','animals'],[18,'Miso','Cuộn len, lông vũ','pet'],
-    ['🐕','Bắp','Bắt tay, tung bóng','dog'],['🛏️','Đi ngủ','Ngủ đến khi bạn gọi','bed'],[13,'Câu cá','Hồ trên núi','fish'],['🍎','Vườn táo','Hái quả','fruit'],
-    ['🔥','Lò sưởi',g.life.wood+' củi','hearth'],[19,'Thư giãn','Đọc sách, ngủ','sofa'],
-    ['🌿','Ngồi hóng mát','Ghế bên vách núi','bench'],['🔭','Đài quan sát','Theo dõi zombie','watch'],
-    [10,'Nhật ký','Chuyện trên núi','diary'],['🫧','Dọn bếp','Rửa bát đĩa','wash'],
-  ].map(a=>tile(...a)).join(''))+wide('Ngắm cảnh · Ẩn giao diện','photo',true))
+  // Single tap access to all activities, including pets and radio on small phones.
+  const choices=[
+    [18,'Miso','pet'],['🐕','Bắp','dog'],['📻','Radio','radio'],
+    [16,'Vào bếp','station-3'],[17,'Dùng bữa','meal'],['🫧','Dọn bếp','wash'],
+    [14,'Chuồng trại','animals'],[13,'Câu cá','fish'],['🍎','Vườn táo','fruit'],
+    ['🛡️','Canh gác','guard'],['⚖️','Đổi đồ','barter'],['📦',g.drop?'Theo dõi':'Tiếp tế','drop'],
+    [19,'Thư giãn','sofa'],['🔥','Lò sưởi','hearth'],['🛏️','Đi ngủ','bed'],
+    ['🌿','Hóng mát','bench'],['🔭','Quan sát','watch'],[10,'Nhật ký','diary']
+  ]
+  display('Sinh hoạt',13,'<div class="activities">'+choices.map(([ic,label,code])=>tile(ic,label,'',code)).join('')+'</div>'+wide('Ngắm cảnh · Ẩn giao diện','photo',true))
  }else if(name==='animals'){
   display('Chuồng trại',14,[0,1].map(i=>{
     const {status,done,end,amount}=animalState(g,i,t)
@@ -726,9 +730,12 @@ function show(name,keep=false){
      '<h2>'+readyCount+'/'+recipes.length+' công thức đủ nguyên liệu</h2><small>Trong kho / cần dùng</small>'+entry+wide('Đến chỗ máy','see-'+j)+wide('Dùng bữa','meal')+wide('Kho nguyên liệu','bag',true)+
      (g.fastMachines?note('Máy đã chạy nhanh gấp đôi'):row('⚙️','Nâng cấp máy','Giảm một nửa thời gian chế biến · Có '+g.life.wood+' củi',btn('6 củi','upgradeMachine','alt',g.life.wood<6))))
  }else if(name==='bag'){
-   let rows=items.map(([s,ic],i)=>g.inv[i]?row(itemIcon(i),s+' × '+g.inv[i],''):'').join('')
-   display('Kho đồ',8,stock()+row('🛡️','Trang bị',guardStock(),btn('Canh gác','guard'))+wide(labelDrop(),'drop')+(rows||note('Kho trống. Ra ruộng thu hoạch nhé!'))+
-    wide('Nấu ăn','station-3')+wide('Dùng bữa','meal',true)+wide('Chọn hạt giống','seed',true))
+   const rows=items.map(([s],i)=>g.inv[i]?'<li>'+icon(itemIcon(i))+'<span>'+s+'</span><b>×'+g.inv[i]+'</b></li>':'').join('')
+   display('Kho đồ',8,stock()+
+     '<div class="bagActions">'+btn(icon(16)+'Nấu ăn','station-3')+btn(icon(17)+'Dùng bữa','meal','alt')+'</div>'+
+     row('🛡️','Trang bị',guardStock(),btn('Canh gác','guard','alt'))+
+     (rows?'<ul class="stock">'+rows+'</ul>':note('Kho trống. Ra ruộng thu hoạch nhé!'))+
+     wide(labelDrop(),'drop')+wide('Chọn hạt giống','seed',true))
  }else if(name==='drop'){
    display('Ròng rọc tiếp tế','📦',packingList())
  }
@@ -737,6 +744,11 @@ function show(name,keep=false){
  if(indoors&&['channel','confirm'].includes(panel)&&!['channel','confirm'].includes(name))World.depart()
  let content=$('content'),scroll=keep?content.scrollTop:0
  if(keep&&panel===name&&body===show.previous&&$('title').textContent===title)return
+ if(panel!==name&&!keep){
+   if(['activities','bag','map','settings'].includes(panel))backPanel=panel
+   if(name===backPanel)backPanel=''
+   $('back').hidden=!backPanel
+ }
  show.previous=body
  panel=name;$('veil').dataset.panel=name;$('title').textContent=title;$('headingIcon').innerHTML=icon(ico);content.innerHTML=body;$('veil').hidden=false;$('hud').inert=true;content.scrollTop=scroll
  document.querySelector('.close').hidden=false
@@ -846,6 +858,11 @@ function act(code,el){
    const inside=withPet(num)?indoors:!['wood','watch'].includes(num)
    return routine(num,inside)
  }
+ if(a==='back'&&backPanel){
+   const target=backPanel
+   backPanel='';panel=''
+   return show(target)
+ }
  if(a==='close'){close();return}
  if(a==='mode')return switchMode(i)
  if(a==='quality'){pref.quality=i;save();World.quality(i);show('settings',true);return}
@@ -906,6 +923,25 @@ function act(code,el){
     return routine('collect',i!==0,{title:'Cất '+items[id][0].toLowerCase()+' vào kho',id,machine:i})
  }else openArea(a)
 }
+// Drag the heading to dismiss a sheet. Scrolling its content stays native.
+const handle=document.querySelector('.sheet header')
+let drag=null
+handle.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||!active||stale||e.target.closest('button'))return
+ drag={id:e.pointerId,y:e.clientY}
+ handle.setPointerCapture(e.pointerId)
+})
+handle.addEventListener('pointermove',e=>{
+ if(e.pointerId===drag?.id)handle.parentElement.style.translate='0 '+Math.max(0,e.clientY-drag.y)+'px'
+})
+function endDrag(e){
+ if(e.pointerId!==drag?.id)return
+ const dismiss=e.type==='pointerup'&&e.clientY-drag.y>66
+ handle.parentElement.style.translate=''
+ drag=null
+ if(dismiss&&active&&!stale)close()
+}
+for(const event of ['pointerup','lostpointercapture','pointercancel'])handle.addEventListener(event,endDrag)
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-a]')
  if(el&&!el.disabled)act(el.dataset.a,el)

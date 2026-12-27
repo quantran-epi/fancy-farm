@@ -1,8 +1,16 @@
-# Đỉnh An Yên · Điểm tiếp tục ngày 26/12/2026
+# Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
 ## Bắt đầu phiên mới
 
 Lấy nhánh `main` mới nhất từ [quantran-epi/fancy-farm](https://github.com/quantran-epi/fancy-farm). Khi tiếp tục, kiểm tra cả các commit sau checkpoint này. Chạy kiểm thử, commit và push từng hạng mục ngay khi xong, xác nhận SHA trên GitHub trước khi chuyển mốc. Cập nhật lại checkpoint trước khi hết phiên.
+
+## Mốc điện thoại và vườn 12 ô
+
+- `9ccef43` và `0b95327` cho Minh tự đi qua từng luống. Chỉ một ô được tính khi Minh đến và hoàn thành động tác. Hái một ô mất 1,65 giây, làm hàng loạt mất 0,54 giây mỗi ô cộng thời gian di chuyển. `gardenRoute` chốt lộ trình từ khi bấm, `workTick` lưu từng bước và khôi phục vị trí khi tải lại.
+- `e541dc8` bỏ Trạm 7, đơn hàng cũ và nâng cấp vườn, kho, chuồng. `migrate` hoàn củi và nông sản từ các ô vượt quá 12 đúng một lần. Giữ máy chế biến, năm kênh radio và tời.
+- `eadd97b` có 12 loại hạt và 25 công thức, gồm cả bột mì. Đọc danh sách `seeds` và `cropMeshes` theo ID vì cây mới được thêm sau các món cũ. Dùng `models.py` để tạo lại cả `Village.blend`, `dist/models.json` và `dist/village.bin.gz`.
+- `0af9712` thêm năm trò chơi cho Bắp và Miso. `withPet` điều phối vị trí và cử động, điểm thưởng mỗi trò chỉ tính lần đầu mỗi ngày.
+- Bảng Sinh hoạt có 18 lối tắt. Kéo tiêu đề xuống để đóng. Đã chạy 52 bài kiểm thử và thử giao diện ở 320 × 568, 390 × 816, 568 × 320 và 844 × 390 trên trình duyệt. Các mục bên dưới là lịch sử của các phiên bản trước.
 
 ## Mốc thao tác tại chỗ
 

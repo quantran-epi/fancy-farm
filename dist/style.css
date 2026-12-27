@@ -268,3 +268,80 @@ body:has(.tourBar) .camctrl{display:none}
  .seedTray .tile{min-height:70px;font-size:13px;padding:2px}
  .seedTray .art{font-size:36px}
 }
+
+/* Phone sheets keep the close and back controls outside the scrolling list. */
+.sheet header{touch-action:none;position:relative}
+.sheet header button{flex:none;width:44px;height:44px;touch-action:manipulation}
+#back{font:900 34px/1 Nun,system-ui;background:#ffe1a1;border:2px solid #c3813b;box-shadow:0 2px #a35828;padding-bottom:7px}
+#back:not([hidden])+#headingIcon{display:none}
+#veil .btn,#outing .btn{min-height:44px}
+#veil .row>.btn{flex-shrink:0}
+#content{touch-action:pan-y;overflow-x:hidden;overflow-wrap:anywhere}
+.activities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.activities .tile{min-height:clamp(59px,10dvh,91px);padding:4px 1px;gap:3px;font-size:clamp(13px,3.8vw,16px);border-radius:16px}
+.activities .tile .emoji,.activities .tile .art{font-size:clamp(30px,5.45dvh,45px);line-height:1}
+.activities .tile small{display:none}
+.activities .tile:nth-child(-n+3){background:linear-gradient(#fffef0,#ffefbf);border-color:#d49a48}
+.bagActions,.stock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 10px;padding:0}
+.bagActions .btn{padding:6px}
+.bagActions .art{font-size:30px}
+.stock li{display:flex;align-items:center;gap:5px;background:#fff9e9;padding:7px 6px;border:1px solid #dfb978;border-radius:15px;line-height:1.16;font-size:14px}
+.stock b{margin-left:auto;color:#6a481c;font-weight:1000}
+.stock .emoji,.stock .art{flex:none;font-size:31px}
+@media(max-width:630px) and (orientation:portrait){
+ #veil{padding:0;align-items:end}
+ .sheet{border-radius:26px 26px 0 0;border-bottom:none;max-height:calc(100dvh - var(--top) - 9px);padding:0 9px max(12px,env(safe-area-inset-bottom))}
+ .sheet header{height:73px;padding-top:12px}
+ .sheet header:before{content:"";position:absolute;width:40px;height:5px;background:#d09b5d;border-radius:6px;left:50%;top:7px;transform:translateX(-50%)}
+ #headingIcon{font-size:42px}
+ .sheet h1{font-size:clamp(18px,5.4vw,22px)}
+ .meter:after,.setting:after,.clock:after{content:"";position:absolute;inset:-6px 0}
+ .setting:after{inset:-6px}
+ .row{font-size:15px}
+ #tools button{font-size:clamp(11px,3.21vw,13px);letter-spacing:-.31px}
+ .machineTabs{gap:6px;margin-bottom:6px}
+ .stock li{font-size:clamp(12px,3.58vw,15px);gap:4px}
+ .stock .art,.stock .emoji{font-size:clamp(26px,8vw,34px)}
+ .activities .tile{min-height:clamp(56px,10dvh,91px)}
+ #veil:is([data-panel="dog"],[data-panel="pet"]) .row small{font-size:13px}
+}
+@media(max-height:685px) and (orientation:portrait){
+ .sheet header{height:64px}
+ .sheet .note{font-size:14px;padding:8px}
+ .seedTray,.activities{gap:6px}
+ .seedTray .tile{min-height:75px;padding:2px}
+ .seedTray .art{font-size:clamp(32px,6.45dvh,41px)}
+ .seedTray small{margin:0}
+ .activities .tile{padding:3px 1px;gap:1px}
+ .left{top:calc(var(--top) + 66px);gap:19px}
+ .left .side{width:44px}
+ .left .side i{font-size:36px}
+ #tools button{height:63px}
+ #tools .art{font-size:38px}
+ .corner{bottom:calc(var(--bottom) + 94px)}
+ body:not(.outing) .camctrl{bottom:calc(var(--bottom) + 101px);gap:9px}
+ #quick{bottom:calc(var(--bottom) + 100px)}
+ .row{padding:7px 6px;gap:5px}
+ .row small{font-size:13px}
+ .row>.art,.row>.emoji{font-size:28px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #veil{padding:env(safe-area-inset-top) max(10px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(10px,env(safe-area-inset-left))}
+ .sheet{max-height:calc(100dvh - env(safe-area-inset-bottom) - env(safe-area-inset-top) - 12px);padding:0 8px 6px}
+ #veil:is([data-panel="activities"],[data-panel="craft"],[data-panel="bag"]) .sheet{width:min(95vw,724px);max-width:100%}
+ .activities{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+ .activities .tile{font-size:13px;min-height:clamp(55px,17.8dvh,80px);gap:1px}
+ .activities .tile .emoji,.activities .tile .art{font-size:clamp(28px,10dvh,42px)}
+ .machineTabs{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:3px}
+ .machineTabs .btn{padding:4px;font-size:14px}
+ .stock{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #outing{bottom:max(9px,env(safe-area-inset-bottom))}
+}
+@media(max-height:550px) and (max-width:655px) and (orientation:landscape){
+ .activities{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .seedTray .tile{font-size:12px}
+ #tools{bottom:max(10px,env(safe-area-inset-bottom))}
+ .corner{width:59px;bottom:calc(var(--bottom) + 16px)}
+ .corner i{font-size:52px}
+}
+#quick{min-height:44px}

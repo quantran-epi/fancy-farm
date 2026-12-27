@@ -32,6 +32,12 @@ python3 -m http.server 8080 --directory dist
 
 Có thể triển khai toàn bộ nội dung trong `dist/` lên máy chủ web tĩnh qua HTTPS. Game cần trình duyệt hiện đại hỗ trợ JavaScript module, WebAssembly và DecompressionStream. Mở HTML trực tiếp qua file:// có thể bị chặn tải module.
 
+## Điều khiển trên điện thoại
+
+- Chạm **Sinh hoạt** để chọn một trong 18 hoạt động. Miso, Bắp và Radio ở hàng đầu. Vuốt tiêu đề bảng xuống để đóng, bấm mũi tên để quay lại khi mở bảng con.
+- Chạm ô trống và chọn hạt để gieo đúng ô đó. Muốn gieo cả vườn, chọn **Gieo hạt**, chọn loại cây rồi **Gieo hết**. Chọn **Tưới cây → Tưới tất cả** để tưới những ô khô. Minh đi lần lượt từng ô, kể cả sau khi tải lại giữa chừng.
+- Mở **Kho đồ** để xem số lượng từng món, nấu ăn hoặc dùng bữa. Các vườn đã nâng cấp kho, vườn hoặc chuồng được hoàn lại củi khi chuyển sang bản mới. Tốc độ máy chế biến và quan hệ với năm trại vẫn được giữ.
+
 ## Một ngày trên núi
 
 - Đồng hồ lấy giờ thiết bị và hiển thị theo UTC+7 tại Sa Pa, Lào Cai. Mỗi giờ trong game dài đúng một giờ thật. Xuân từ tháng 2 đến 4, hạ từ 5 đến 7, thu từ 8 đến 10 và đông từ 11 đến tháng 1. Trò chơi ước tính bình minh và hoàng hôn theo ngày trong năm. Chạm đồng hồ để xem. Mưa, nắng, mây và sương mù được mô phỏng theo ngày, giờ và mùa, không cần kết nối dịch vụ thời tiết.
@@ -58,7 +64,7 @@ Có thể triển khai toàn bộ nội dung trong `dist/` lên máy chủ web t
 - Chạm nhà mái đỏ hoặc **Vào nhà** để chuyển sang phòng mở mái. Trên núi có cối xay bột, trong nhà có lò nướng, máy trộn và nồi nấu. Các máy chạy độc lập với 25 công thức (bột mì và 24 món ăn, thức uống). Mỗi máy xếp tối đa hai món. Món đủ nguyên liệu hiện trước cùng thời gian chế biến và số điểm hồi no. Khi Minh đến máy và cho nguyên liệu vào, kho mới trừ nguyên liệu và máy mới nhận món. Máy tiếp tục chạy khi Minh ngừng thao tác. Nhận thành phẩm vào kho rồi chọn **Dùng bữa**. Sau khi ăn, chạm bồn rửa để rửa bát.
 - Chạm Miso để vờn len hoặc nhảy bắt lông vũ, chạm Bắp để bắt tay, tung bóng hoặc xoay vòng. Cả hai đều chơi được trong nhà và ngoài vườn. Lượt đầu của mỗi trò trong ngày tăng một điểm thân thiết và hồi niềm vui. Chơi lại tùy thích rồi bấm **Chơi xong**.
 - **Sinh hoạt** mở các lựa chọn như xoa đầu chó Bắp, cho mèo Miso ăn cá, gom củi, nhóm lửa, pha cà phê sữa, đọc sách hay gọi các trại. Có thể dùng 6 củi để tăng gấp đôi tốc độ máy trong bếp.
-- Chọn **Sinh hoạt → Thả đồ tiếp tế** để chia sẻ 1–6 món với 5 trại. Minh quay tời để hạ thùng. Bấm **Về vườn** để tiếp tục làm việc, chạm tời để theo dõi người mang thùng về hoặc xem lời cảm ơn trong nhật ký. **Bản đồ** đưa camera đến từng trại, suối, rừng và vực sâu.
+- Chọn **Sinh hoạt → Tiếp tế** để chia sẻ 1–6 món với 5 trại. Minh quay tời để hạ thùng. Bấm **Về vườn** để tiếp tục làm việc, chạm tời để theo dõi người mang thùng về hoặc xem lời cảm ơn trong nhật ký. **Bản đồ** đưa camera đến từng trại, suối, rừng và vực sâu.
 - Chạm ghế gỗ để hóng mát và cầu gỗ để câu cá. Đợi phao chìm rồi bấm **Giật cần**. Mỗi lần thành công thêm một cá hồ vào kho. Bấm **Thả lại** để câu tiếp hoặc **Đứng dậy** để làm việc khác.
 
 ## Lưu và mở lại
