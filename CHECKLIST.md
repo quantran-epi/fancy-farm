@@ -2,6 +2,10 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Chọn trại trên sơ đồ · 27/12/2026
+
+- [x] Bản đồ có sơ đồ chọn trại và nút về nhà. Thử trên Chrome, kiểm tra nhãn trên hai bề rộng nhỏ và 122/122 bài kiểm thử.
+
 ## Năm trại trên bản đồ rộng · 27/12/2026
 
 - [x] Rải 5 trại trên cả bản đồ, 5 cầu mới, bảo vệ cổng trại, tuyến tuần tra và tiếp tế, tương thích bản lưu. 121/121 kiểm thử đạt.

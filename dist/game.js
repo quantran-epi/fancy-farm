@@ -1,3 +1,4 @@
+import {campMap} from './atlas.js'
 import {cardPosition,flightPath} from './bed.js'
 import {syncPower,meter,powerSummary,machineWatts,hydroWatts,capacityWh,restartWh,lighting,cycleLight,switchAll,useRadio,nextLightsOff} from './power.js'
 import {storeX,storeZ,shelves,shelfStock,fridgeStock,storageFor} from './warehouse.js'
@@ -1061,7 +1062,7 @@ function show(name,keep=false){
   display('Chuyến xe 04:17','📻',casebook())
  }else if(name==='map'){
   const spots=(list,offset=0)=>grid(list.map(([n,,,,icon,txt],i)=>tile(icon,n,txt,'loc-'+(i+offset))).join(''))
-  display('Đỉnh An Yên',11,caseLink()+row('⚡','Trạm thủy điện','Hồ nhà Minh · 24/7',btn('Xem guồng','hydro'))+row('🛡️','Vòng bảo vệ',perimeter.length+' bẫy tự động',btn('Xem vòng bẫy','rim'))+spots(locations)+'<h2>Ngắm cảnh dưới chân núi</h2>'+spots(scenicOverlooks,locations.length)+'<h2>Các trại dưới chân núi</h2>'+campList()+wide('Trở về góc nhìn ban đầu','center',true))
+  display('Đỉnh An Yên',11,campMap()+caseLink()+row('⚡','Trạm thủy điện','Hồ nhà Minh · 24/7',btn('Xem guồng','hydro'))+row('🛡️','Vòng bảo vệ',perimeter.length+' bẫy tự động',btn('Xem vòng bẫy','rim'))+spots(locations)+'<h2>Ngắm cảnh dưới chân núi</h2>'+spots(scenicOverlooks,locations.length)+'<h2>Các trại dưới chân núi</h2>'+campList()+wide('Trở về góc nhìn ban đầu','center',true))
  }else if(name==='activities'){
   // Single tap access to all activities, including pets and radio on small phones.
   const choices=[
@@ -1447,6 +1448,7 @@ function act(code,el){
  if(a==='sound'||a==='ambient'){pref[a]=!pref[a];unlock();syncAir();save();show('settings');return}
  if(a==='save'){save();toast(transient?'Trình duyệt đang chặn lưu dữ liệu':'Đã lưu trên thiết bị');return}
  if(a==='zoomIn'||a==='zoomOut'){World.magnify(a==='zoomIn'?1.18:.847);return}
+ if(a==='homeView')return travel(false,()=>World.go())
  if(a==='resetcam'||a==='center'){close();World.go();return}
  if(a==='loc'){
    if(i===15)return visitStore()

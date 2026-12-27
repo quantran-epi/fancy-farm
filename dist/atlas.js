@@ -1,0 +1,69 @@
+// North is up. Use world coordinates throughout so a moved gate or bridge
+// also moves on the map. Buttons remain native, focusable touch targets.
+import {camps,routes,spans,bridges,riverZ} from './valley.js'
+import {lakes,mainRiverZ,southRiverZ,eastStreamX,westStreamX} from './landscape.js'
+
+const line=points=>points.map(([x,z])=>x.toFixed(1)+','+z.toFixed(1)).join(' ')
+function curve(from,to,fn){
+ const points=[]
+ for(let i=from;i<=to;i+=2)points.push(fn(i))
+ return line(points)
+}
+function water(points,width){
+ return `<polyline points="${points}" stroke="#387e82" stroke-width="${width+1.7}"/>
+ <polyline points="${points}" stroke="#73d9e7" stroke-width="${width}"/>
+ <polyline points="${points}" stroke="#cefbff" stroke-width=".6" stroke-dasharray="3 5 1 8"/>`
+}
+function riverNetwork(){
+ const south=water(curve(-100,100,x=>[x,southRiverZ(x)]),5.4)
+ const stream=water(curve(-100,100,x=>[x,mainRiverZ(x)]),2.7)
+ const falls=[-1,1].map(sign=>water(curve(-4,southRiverZ(24*sign)+2,z=>[
+  sign*(22.059+Math.max(0,z-27)*.061+1.02*Math.sin(z*.414+sign*1.93)+.506*Math.cos(z*.613)),z]),2.3))
+ const creeks=[eastStreamX,westStreamX].map(fn=>water(curve(48,74,z=>[fn(z),z]),1.8))
+ const pools=lakes.map(({x,z,rx,rz})=>`<g transform="translate(${x} ${z}) scale(${rx} ${rz})">
+ <path d="M-.97 -.1Q-1 -.8 -.3 -.94C.46 -1.15 .88 -.7 .98 -.25Q1.16 .23 .5 .77C.1 .96 -.83 1.08 -.97 -.1Z" fill="#68cce0" stroke="#398789" stroke-width=".12"/>
+ <path d="M-.65 -.03h.54M.13 .21h.45" stroke="#bbf3f5" stroke-width=".12"/></g>`)
+ return [south,stream,...falls,...creeks,...pools].join('')
+}
+
+function landmarks(){
+ const ridges=[[-95,-3,1.3],[-58,-13,1.5],[-41,-18,1.4],[-22,-12,1.6],[-3,-15,1.3],[16,-11,1.7],[37,-19,1.3],[52,-9,1.2],[91,-4,1.6],[-87,91,1.45],[-69,99,1.1],[74,111,1.8],[95,98,1.5]]
+ const pines=[[-88,1],[-43,6],[39,3],[86,4],[-86,46],[-71,62],[-44,57],[-12,38],[12,51],[36,46],[73,53],[84,34],[-48,81],[-31,104],[34,95],[58,105]]
+ return ridges.map(([x,z,s])=>`<use href="#peak" transform="translate(${x} ${z}) scale(${s})"/>`).join('')+
+ pines.map(([x,z])=>`<g transform="translate(${x} ${z})"><use href="#pine" x="-4" y="2"/><use href="#pine" x="4" y="3"/><use href="#pine" y="-2"/></g>`).join('')
+}
+function paths(){
+ const trails=routes.map(path=>{
+  const points=path.filter((_,i)=>i%3===0||i===path.length-1).map(p=>[p.x,p.z])
+  return `<polyline points="${line(points)}"/>`
+ }).join('')
+ const decks=[...spans,...bridges.map(x=>({x,z:riverZ(x),length:5,yaw:0}))].map(({x,z,length,yaw})=>
+  `<g transform="translate(${x} ${z}) rotate(${yaw?90:0})"><path d="M0 ${-length/2}v${length}" stroke="#834827" stroke-width="3.5"/><path d="M0 ${-length/2}v${length}" stroke="#f3c386" stroke-width="2.2" stroke-dasharray=".9 .65"/></g>`
+ ).join('')
+ return `<g stroke="#93633d" stroke-width="2.45">${trails}</g>
+ <g stroke="#ffebac" stroke-width="1.45" stroke-dasharray="2 2">${trails}</g>${decks}`
+}
+function marker(x,z,title,action,home=false){
+ return `<button class="atlasMark${home?' atlasHome':''}" style="left:${(x+100)/2}%;top:${(z+40)/1.55}%" data-a="${action}" aria-label="${home?'Về sân nhà Minh':'Đến trại '+title}">${title}</button>`
+}
+let cached
+export function campMap(){
+ if(cached)return cached
+ cached=`<div class="atlas" role="group" aria-label="Vị trí năm trại và nhà Minh">
+ <svg viewBox="-100 -40 200 155" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+   <linearGradient id="hills" x2=".2" y2="1"><stop stop-color="#72b380"/><stop offset=".42" stop-color="#bfdb7a"/><stop offset=".78" stop-color="#dfcf77"/><stop offset="1" stop-color="#8fbd74"/></linearGradient>
+   <g id="pine"><ellipse rx="3.5" ry="1.4" fill="#51784d" opacity=".4"/><path d="M-3.6 -1L-2 -5H-3L0 -11 3 -5H2L3.6 -1Z" fill="#387f59"/><path d="M0 -11L0 -1H-3.6L-2 -5H-3Z" fill="#589a55"/></g>
+   <g id="peak"><path d="M-11 0L0 -18 11 0Q-1 3 -11 0" fill="#69938a"/><path d="M0 -18L11 0Q6 1.4 1 1L-2 -6Z" fill="#457775"/><path d="M-5 -10L0 -18 5 -10 1 -12 0 -9 -2 -12Z" fill="#fffce2"/></g>
+  </defs>
+  <path fill="url(#hills)" d="M-100 -40H100V115H-100Z"/>
+  <path fill="#80b773" d="M-100 32Q-53 2 -14 39T100 21V-40H-100ZM-100 88Q-58 66 -28 95T100 90V115H-100Z"/>
+  <path fill="#b1d278" d="M-100 35Q-58 18 -30 40T32 24Q56 5 100 30V48Q63 32 29 56T-41 52Q-66 36 -100 63Z"/>
+  ${landmarks()}${riverNetwork()}${paths()}
+  <text x="-55" y="73" text-anchor="middle" fill="#286061" font-size="6" font-style="italic" font-weight="900">Sông Mây</text>
+ </svg>
+ ${camps.map((c,i)=>marker(c.x,c.z,c.name,'camp-'+i)).join('')}
+ ${marker(0,0,'Nhà Minh','homeView',true)}
+ </div>`
+ return cached
+}

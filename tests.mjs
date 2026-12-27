@@ -2620,3 +2620,17 @@ test('a pre-expansion saved delivery retains cargo, route fraction and recipient
   assert.equal(saved.guard.guns,1+q.reward.guns)
  }
 })
+
+import {campMap} from './dist/atlas.js'
+test('the north-up map exposes all five actual camp positions and a separate home button',()=>{
+ const html=campMap()
+ assert.equal((html.match(/data-a="camp-/g)||[]).length,5)
+ assert.ok(html.includes('data-a="homeView"'))
+ for(const [i,c] of camps.entries()){
+  const button=html.split('<button').find(piece=>piece.includes('data-a="camp-'+i+'"'))
+  assert.ok(button.includes('Đến trại '+c.name))
+  const [,left,top]=button.match(/left:([.\d]+)%;top:([.\d]+)%/)
+  assert.ok(Math.abs(left*2-100-c.x)<.001)
+  assert.ok(Math.abs(top*1.55-40-c.z)<.001)
+ }
+})

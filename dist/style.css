@@ -548,3 +548,18 @@ body:not(.outing) #fps{top:calc(var(--top) + 80px);right:calc(var(--gap) + 148px
 .appGuide li+li{border-top:1px solid #e9c78b}
 .appGuide li:before{content:counter(step);display:grid;place-items:center;border-radius:50%;width:29px;height:29px;flex:none;background:#306954;color:#fff6ce}
 @media(max-width:359px){.appRow img{width:38px;height:38px}.appRow small{font-size:12px}}
+
+/* The map uses the same north-up coordinate system as the five trails. */
+.atlas{position:relative;isolation:isolate;overflow:hidden;container-type:inline-size;border:2px solid #a86835;border-radius:19px;margin:1px 0 12px;background:#a4cb79;box-shadow:0 2px 0 #dda766}
+.atlas svg{display:block;width:100%;height:auto;pointer-events:none}
+.atlasMark{position:absolute;transform:translate(-50%,-100%);transform-origin:center bottom;white-space:nowrap;border:1.6px solid #754225;border-radius:20px;box-shadow:0 2px 0 #71452477,inset 0 1px 0 #fffde6;background:linear-gradient(#fffce6,#ffe69c);color:#593419;padding:4px clamp(5px,2cqw,9px);font-size:clamp(11px,3.65cqw,14px);line-height:1.16}
+.atlasMark:before{content:"";position:absolute;inset:-4px -2px -11px}
+.atlasMark:after{content:"";width:7px;height:7px;position:absolute;left:50%;bottom:0;transform:translate(-50%,75%) rotate(45deg);border-bottom:1.7px solid #754225;border-right:1.7px solid #754225;background:#ffe69c}
+.atlasHome{background:linear-gradient(#ca502e,#a53321);color:white;box-shadow:0 2px 0 #71332277,inset 0 1px 0 #ffa56e}
+.atlasHome:after{background:#a53321}
+.atlasMark:hover,.atlasMark:focus-visible{filter:brightness(1.09)}
+@container (width < 340px){
+ .atlasMark{font-size:clamp(10.5px,3.55cqw,12px);padding-inline:5px}
+ .atlasMark[data-a="camp-1"]{margin-left:-6px}
+ .atlasMark[data-a="camp-1"]:after{left:calc(50% + 6px)}
+}

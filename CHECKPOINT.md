@@ -1,5 +1,10 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Chọn trại trên sơ đồ · 27/12/2026
+
+- Sau `260d5b8`, đầu bảng Bản đồ có sơ đồ địa hình hướng bắc với 5 nút đến trại và 1 nút về sân Minh. Sơ đồ lấy tọa độ, đường mòn, cầu và sông từ dữ liệu cảnh 3D. Không thêm tệp ảnh tải ngoài.
+- Đã mở Đồi Xa, theo chân đội tuần tra, đổi qua 4 trại còn lại trên Chrome và đo 6 nhãn vừa khung rộng 258 và 332 px. 122/122 kiểm thử và bảng hướng dẫn đạt. Kiểm tra Pages và Sites sau khi xuất bản.
+
 ## Năm trại trên bản đồ rộng · 27/12/2026
 
 - Chuyển cả năm trại thật ra ngoài vùng trung tâm. Bếp Lửa ở sườn tây bắc, Thông Xanh ở rừng đông bắc, Dốc Đỏ bên Hồ Tây, Sương Mai ven Hồ Sương, Đồi Xa ở phía nam sông Mây. Giữ nguyên chỉ số radio, câu chuyện, giao dịch, thiết bị và quyền sở hữu riêng của từng nhóm.
