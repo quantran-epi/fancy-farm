@@ -1,5 +1,11 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Giải thích bảng điện · 27/12/2026
+
+- Bấm tia sét để xem pin còn bao nhiêu, guồng phát, nhà dùng và phần dư hoặc thiếu. Bảng giải thích pin đang sạc, đang bù, đầy, cân bằng hoặc chờ khởi động lại. Ước lượng thời gian chỉ đúng khi công suất không đổi.
+- Mở **Cách đọc bảng điện** để xem ví dụ W, Wh, phần trăm, mũi tên và tổng từ 0 giờ Việt Nam. Công tắc tắt hiện 0 W. Chỉ bốn khu của Minh dùng điện.
+- 99/99 kiểm thử và bảng hướng dẫn đều đạt. Bản kho khô và tủ lạnh ở `a3e0cfa`. Còn xác minh hiển thị và triển khai. Xem mục đề xuất mỹ thuật bên dưới cho phiên tiếp theo.
+
 ## Nhà kho và tủ lạnh · 27/12/2026
 
 - Sau lịch mùa vụ `1c5b608` và định hướng hình ảnh `d61e4a3`, đã tách hai nơi cất đồ. Chạm tủ trong bếp, nút Tủ lạnh trong nhà hoặc chuyển ngăn ở Kho đồ. Tủ báo điện thực, không làm hỏng thức ăn khi cúp điện.

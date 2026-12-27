@@ -10,6 +10,8 @@ Minh, mèo Miso và chó Bắp sống trên một mỏm núi có vườn rau, ch
 
 - Mở **Bản đồ → Trạm thủy điện → Xem guồng** hoặc chạm máy bên bờ hồ câu cá trên núi, ngay trước kho của Minh. Guồng chạy nhờ nước từ khe đá chảy xuống hồ và kéo máy phát bằng dây đai. Tại đây bạn có thể mở bảng điện hoặc về vườn.
 - Chạm biểu tượng **tia sét** để xem pin còn bao nhiêu Wh, công suất đang phát và đang dùng theo W, tổng điện tiêu thụ hôm nay và công suất từng thiết bị. Thủy điện phát 150 W suốt ngày đêm. Pin chứa 600 Wh, ban đầu có 450 Wh. Đóng game vẫn tính cả điện phát và điện tiêu thụ theo giờ thực.
+- Phần đầu bảng giải thích dòng điện ngay lúc xem. Ví dụ guồng phát 150 W, tủ lạnh và radio dùng 34 W, còn dư 116 W để sạc. Bật thêm lò nướng 600 W thì nhà dùng 634 W và pin phải bù 484 W. Thời gian đến khi đầy hoặc cạn là ước tính nếu mức dùng giữ nguyên.
+- Mở **Cách đọc bảng điện** để phân biệt W và Wh. Tủ lạnh có công suất 30 W, chạy 2 giờ tiêu thụ 60 Wh. Pin còn 75% tức là còn 450 trong 600 Wh. Tổng đã dùng tính từ 0 giờ Việt Nam.
 - Chạm **bóng đèn** cạnh pin để bật nhanh tất cả, chạm lại để tắt. Trong **Bảng điện**, chọn **Bật tất cả**, **Tắt tất cả** hoặc chạm từng công tắc cho nhà, sân, chuồng và kho của Minh. Mặc định đèn tắt. Đèn đã bật tự tắt lúc bình minh ở Sa Pa. Toàn bộ đèn dùng 52 W, kể cả khi bật ban ngày.
 - Tủ lạnh dùng 30 W, radio chờ 4 W hoặc 16 W lúc liên lạc. Khi hoạt động, cối xay dùng 275 W, lò nướng 600 W, máy trộn 200 W và nồi nấu 425 W. Khi pin cạn, máy ngừng và giữ nguyên tiến độ. Sau 6 phút máy phát sạc được 15 Wh và tự cấp điện lại. Trong lúc chờ vẫn tắt bớt đèn và nhận được món đã hoàn tất.
 

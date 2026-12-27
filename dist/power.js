@@ -43,6 +43,18 @@ export function meter(g){
    wh:p.charge/HOUR,today:p.today/HOUR,used:p.used/HOUR,generated:p.generated/HOUR,
    wait:p.cut?Math.ceil((reserve-p.charge)/hydroWatts):0}
 }
+// Forecast at the current draw. Appliance queues and sunrise can change it.
+export function powerSummary({wh,net,wait}){
+ if(wait>0)return {mode:'outage',flow:'Sạc lại',
+   text:'Thiết bị tạm dừng. Có điện lại khi pin đạt '+restartWh+' Wh.',eta:wait}
+ if(net===0)return {mode:'balanced',flow:'Cân bằng',text:'Guồng nước cấp vừa đủ điện. Mức pin giữ nguyên.',eta:0}
+ if(net<0)return {mode:'draining',flow:'Thiếu',
+   text:'Pin đang bù '+(-net)+' W cho các thiết bị.',eta:Math.ceil(wh*HOUR/-net)}
+ if(wh>=capacityWh)return {mode:'full',flow:'Dư',
+   text:'Pin đã đầy. '+net+' W còn dư không được tích thêm.',eta:0}
+ return {mode:'charging',flow:'Dư',
+   text:'Guồng nước đủ cấp cho nhà. '+net+' W còn lại đang sạc pin.',eta:Math.ceil((capacityWh-wh)*HOUR/net)}
+}
 function trip(p){
  p.charge=0;p.cut=true;p.interruptions++
 }

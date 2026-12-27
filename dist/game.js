@@ -1,4 +1,4 @@
-import {syncPower,meter,machineWatts,hydroWatts,capacityWh,restartWh,lighting,cycleLight,switchAll,useRadio,nextLightsOff} from './power.js'
+import {syncPower,meter,powerSummary,machineWatts,hydroWatts,capacityWh,restartWh,lighting,cycleLight,switchAll,useRadio,nextLightsOff} from './power.js'
 import {storeX,storeZ,shelves,shelfStock,fridgeStock,storageFor} from './warehouse.js'
 import {answers,decide,episodes,finale} from './nightbus.js'
 import {expedition} from './expeditions.js'
@@ -107,29 +107,38 @@ function powerBadge(){
  $('charge').textContent=percent(wh)+'%'
  $('energy').classList.toggle('flat',cut||wh<capacityWh*.1)
  $('energy').title='Bảng điện · '+whText(wh)+' · Đang dùng '+draw+' W'
- $('flow').textContent=cut?'!':net<0?'↓':wh<capacityWh?'↑':''
+ $('flow').textContent=cut?'!':net<0?'↓':net>0&&wh<capacityWh?'↑':''
  const b=$('master')
  b.setAttribute('aria-label',b.title=all?'Tắt tất cả đèn':'Bật tất cả đèn')
  b.classList.toggle('lit',!cut&&g.power.lights.some(Boolean))
  b.disabled=cut&&!all
 }
+let powerHelp=false
 function powerBoard(t){
- const p=syncPower(g,t),m=meter(g),{wh,net,draw}=m
- const state=p.cut?'Chờ sạc đến '+restartWh+' Wh · '+remaining(m.wait):
-   net<0?'Đang dùng pin · '+(-net)+' W':wh>=capacityWh?'Pin đầy · Dư '+net+' W':'Đang sạc · +'+net+' W'
+ const p=syncPower(g,t),m=meter(g),{wh,draw}=m
+ const {mode,flow,text,eta}=powerSummary(m)
+ const forecast=mode==='outage'?'Có điện lại sau '+remaining(eta)+'.':
+   eta?'Nếu dùng như hiện tại, pin sẽ '+(mode==='draining'?'cạn':'đầy')+' sau khoảng '+remaining(eta)+'.':''
+ const explain=powerHelp?'<div class="powerGuide">'+
+   '<p><b>W là công suất lúc này.</b> Lấy số guồng nước phát trừ số nhà đang dùng. Dư thì sạc pin, thiếu thì lấy điện từ pin.</p>'+
+   '<p><b>Wh là lượng điện.</b> Tủ lạnh dùng 30 W liên tục trong 2 giờ sẽ tiêu thụ 60 Wh.</p>'+
+   '<p><b>Pin còn</b> cho biết điện đang dự trữ trên tổng '+capacityWh+' Wh. Ví dụ, 75% là 450 Wh. Mũi tên ↑ là đang sạc, ↓ là đang dùng pin.</p>'+
+   '<p><b>Đã dùng hôm nay</b> tính cả điện từ guồng và pin từ 0 giờ Việt Nam. Khi pin cạn, máy tạm dừng và tự chạy lại khi pin đạt '+restartWh+' Wh.</p></div>':''
  const lamps=m.lights.reduce((a,b)=>a+b,0)
- const circuits=lighting.map(([label,w],i)=>{
+ const circuits=lighting.map(([label],i)=>{
    const on=!!p.lights[i]
    return '<button class="circuit" role="switch" aria-checked="'+on+'" data-a="light-'+i+'" '+(p.cut&&!on?'disabled':'')+'>'+
-    '<span>'+label+'</span><small>'+(p.cut&&on?'Chờ điện':on?'Bật':'Tắt')+' · '+w+' W</small><i></i></button>'
+    '<span>'+label+'</span><small>'+(p.cut&&on?'Chờ điện':on?'Bật':'Tắt')+' · '+m.lights[i]+' W</small><i></i></button>'
  }).join('')
  const devices=[['Tủ lạnh',m.fridge],['Radio'+(m.radio===4?' chờ':''),m.radio],
     ...machines.map(([name],i)=>[name,m.appliances[i]])]
- return '<section class="battery'+(p.cut?' outage':'')+'"><div><strong>'+percent(wh)+'%</strong><span>'+whText(wh)+' / '+capacityWh+' Wh</span></div>'+
+ return '<section class="battery '+mode+'"><div><strong>Pin còn '+percent(wh)+'%</strong><span>'+whText(wh)+' / '+capacityWh+' Wh</span></div>'+
    '<div class="chargeBar"><b style="width:'+100*wh/capacityWh+'%"></b></div>'+
-   '<div><span>Thủy điện <b>'+hydroWatts+' W</b></span><span>Đang dùng <b>'+draw+' W</b></span></div>'+
-   '<div><b>'+state+'</b></div></section>'+
-   '<div class="electricTotal">Đã dùng hôm nay <b>'+whText(m.today)+'</b></div>'+
+   '<div class="powerFlow"><span>Guồng phát<b>'+hydroWatts+' W</b></span><span>Nhà dùng<b>'+draw+' W</b></span>'+
+   '<span>'+flow+'<b>'+Math.abs(m.net)+' W</b></span></div>'+
+   '<div class="powerReason">'+text+'</div>'+(forecast?'<div class="estimate">'+forecast+'</div>':'')+'</section>'+
+   '<div class="electricTotal">Đã dùng từ 0 giờ hôm nay <b>'+whText(m.today)+'</b></div>'+
+   '<button class="powerToggle" data-a="powerHelp" aria-expanded="'+powerHelp+'">'+(powerHelp?'Thu gọn hướng dẫn ▴':'Cách đọc bảng điện · W và Wh là gì? ▾')+'</button>'+explain+
    (!outing?wide('Xem guồng nước bên hồ','hydro',true):'')+
    '<h2>Đèn · '+lamps+' W</h2><div class="allLights">'+btn('Bật tất cả','allOn','',p.cut||p.lights.every(Boolean))+
    btn('Tắt tất cả','allOff','alt',!p.lights.some(Boolean))+'</div>'+
@@ -1194,7 +1203,11 @@ function act(code,el){
    else toast(g.power.lights.every(Boolean)?'Đã bật tất cả đèn · '+meter(g).draw+' W tổng':'Đã tắt tất cả đèn')
    return
  }
- if(a==='power')return show('power')
+ if(a==='powerHelp'&&panel==='power'){
+   powerHelp=!powerHelp
+   return show('power',true)
+ }
+ if(a==='power'){powerHelp=false;return show('power')}
  if(panel==='power'&&a==='close')return close()
  if(['promise','dispatch','listen','answer','recall'].includes(a)&&!useRadio(g,true,t))
    return toast('Radio đang chờ điện · '+remaining(meter(g).wait))

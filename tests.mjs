@@ -1813,7 +1813,7 @@ test('each item has one home and only dry items draw on the five warehouse shelv
  assert.equal(shelfStock(g.inv)[0].count,5)
 })
 
-import {cycleLight,lighting,switchAll,nextLightsOff,hydroWatts,capacityWh,restartWh,machineWatts,machineRunning,meter,syncPower,useRadio} from './dist/power.js'
+import {powerSummary,cycleLight,lighting,switchAll,nextLightsOff,hydroWatts,capacityWh,restartWh,machineWatts,machineRunning,meter,syncPower,useRadio} from './dist/power.js'
 import {sunTimes} from './dist/climate.js'
 const noonVN=Date.UTC(2026,11,27,5)
 test('the turbine feeds the fridge and receiver 24/7, caps the battery and never auto-enables lighting at sundown',()=>{
@@ -2070,4 +2070,31 @@ test('the fridge survives reload and outages, and cooking consumes each stored i
  assert.equal(f.collect(copy,end,machine),false)
  assert.ok(fridgeStock(copy.inv)[4].ids.includes(12))
  assert.equal(copy.inv[12],1)
+})
+
+test('the power board explains the live surplus, deficit, balance, full battery and restart',()=>{
+ const g=f.start(0,noonVN)
+ const summary=()=>powerSummary(meter(g))
+ assert.equal(summary().mode,'charging')
+ assert.match(summary().text,/116 W/)
+ assert.equal(summary().eta,Math.ceil(150*HOUR/116))
+ switchAll(g,true,noonVN)
+ assert.match(summary().text,/64 W/)
+ switchAll(g,false,noonVN)
+ g.queues[1]=[{id:10,start:noonVN,end:noonVN+HOUR}]
+ assert.equal(summary().mode,'draining')
+ assert.match(summary().text,/484 W/)
+ assert.equal(summary().eta,Math.ceil(450*HOUR/484))
+ assert.equal(powerSummary({wh:310,net:0,wait:0}).mode,'balanced')
+ g.power.charge=0
+ syncPower(g,noonVN+1)
+ assert.equal(summary().mode,'outage')
+ assert.equal(summary().eta,6*60000-1)
+ assert.equal(meter(g).draw,0)
+ syncPower(g,noonVN+6*60000)
+ assert.equal(summary().mode,'draining')
+ g.queues[1]=[]
+ syncPower(g,noonVN+8*HOUR)
+ assert.equal(summary().mode,'full')
+ assert.equal(summary().eta,0)
 })
