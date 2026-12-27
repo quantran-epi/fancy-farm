@@ -3,6 +3,7 @@ import {newPower,syncPower} from './power.js'
 import {herds,breed,upgradeSeasons,restoreFlocks,newFlocks,syncFlocks} from './herds.js'
 import {species,fishIds,chooseFish} from './lake.js'
 import {flexibleFish,plants,additions} from './catalog.js'
+import {issueStock} from './armory.js'
 import {newGuard} from './defense.js'
 import {DAY,HOUR,skyAt} from './climate.js'
 import {life,alignLife,log} from './life.js'
@@ -108,6 +109,7 @@ export const recipeIndex=new Map(crafts.map(([id],i)=>[id,i]))
 export function migrate(g,t=Date.now()){
  for(const key of ['coins','xp','gems','score','level','limit','finished','counts','claimed'])delete g[key]
  g.guard??=newGuard(t)
+ issueStock(g.guard)
  g.life??=life(t)
  alignLife(g.life,t)
  while(g.inv.length<items.length)g.inv.push(0)

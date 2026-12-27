@@ -1,6 +1,7 @@
 // The shelf follows a curved southern edge, two straight flanks and the
 // rock wall behind the house. List mounts clockwise, including both rear
 // corners once. Combat, picking and the overview share these coordinates.
+import {issueStock} from './armory.js'
 import {log} from './life.js'
 import {edge,floor,horde,winch,leading} from './valley.js'
 const {sin,cos,min,max,PI,atan2,hypot,floor:integer}=Math
@@ -47,7 +48,7 @@ export const sectors=[
 ]
 export const lanes=sectors.map(({first})=>[0,1,2].map(i=>perimeter[(first+i)%perimeter.length]))
 export function newGuard(t){
- return {guns:1,ammo:12,ready:0,down:{},trapped:0,repelled:0,zombies:0,
+ return {armory:issueStock({}),guns:1,ammo:12,ready:0,down:{},trapped:0,repelled:0,zombies:0,
    next:t+18000,raid:null,seed:Math.floor(Math.random()*4294967296)}
 }
 export const fallTime=1350,feastTime=7300

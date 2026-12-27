@@ -1,5 +1,10 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Kho súng trong nhà đã hoạt động · 27/12/2026
+
+- Sau `d22eeb7`, tủ gỗ bọc kim loại ở bên phải bàn ăn có súng và hòm đạn, dựng từ `tools/armory.py`. Mở trực tiếp trong nhà hoặc qua Canh gác. Có 12 súng, 2.400 viên dự trữ riêng, ba súng và 180 viên ở đội gác. Minh nạp đến 60 viên hoặc lấy súng dự phòng, đội nạp đến 180. Chỉ trừ phần thực nhận, không tự lấy từ kho nông sản.
+- Đã thử dựng cảnh WebGL và cấp phát, giữ tiến độ cũ, không tạo lại đạn sau khi tải lại. Bản ngoại tuyến `959543c3f4234ca83115`. Mốc này mới xong kho, tiếp tục thay toàn bộ bẫy bằng ba lớp phòng thủ.
+
 ## Chốt ba lớp bảo vệ và kho vũ khí trong nhà · 27/12/2026
 
 - Yêu cầu mới thay phần bẫy trong kế hoạch `3cd2016`. Bỏ hẳn vòng bẫy tự động, hình bẫy và giao diện xem bẫy. Lớp đầu là chông nhọn và người trực chòi phát hiện, bắn hạ kẻ đột nhập. Lớp hai là một người dẫn đàn chó dữ tuần quanh. Lớp cuối là hàng rào thép gai có điện trước khu nhà.

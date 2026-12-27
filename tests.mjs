@@ -160,6 +160,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync("dist/warehouse.bin.gz"))).spec)meshes.set(storeBase+offset,name)
   for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync("dist/hydro.bin.gz")),hydroBase).spec)meshes.set(hydroBase+offset,name)
   for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync('dist/distance.bin.gz')),distanceBase).spec)meshes.set(distanceBase+offset,name)
+  for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync("dist/armory.bin.gz")),armoryBase).spec)meshes.set(armoryBase+offset,name)
   for(const [name,offset] of gardenPack.spec)meshes.set(gardenBase+offset,name)
   let vao,bound,uploaded=0
   const gl=new Proxy({FRAMEBUFFER_COMPLETE:1},{get:(o,n)=>{
@@ -208,6 +209,8 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   assert.equal(world.population(),174)
   world.enter(true)
   loop(519)
+  assert.ok(commands.some(([name])=>name==='gunCabinet'))
+  assert.ok(commands.some(([name,n])=>name==='ammoCase'&&n===2))
   const touch=(x,y,z)=>{
     const a=.304,b=.615,s=700/12.889
     tap(500+s*((x+.37)*Math.cos(a)-(z+1.245)*Math.sin(a)),
@@ -2879,4 +2882,24 @@ test('on-site gathering stores eggs and milk once after the animation, including
    assert.equal(g.inv[6+id],old+herds[id].amount)
    stopActivity(g,at+8200)
  }
+})
+
+import {armoryBase} from './dist/warehouse.js'
+import {atCabinet,cabinet,rearm} from './dist/armory.js'
+test('indoor cabinet preserves old kits and transfers stock once without changing food or camps',()=>{
+ const g=f.start(0,t),b=g.guard,inv=g.inv.slice()
+ delete b.armory;b.ammo=19
+ const loaded=f.migrate(g,t).guard
+ assert.equal(loaded.ammo,19)
+ assert.equal(loaded.armory.rounds,2400)
+ assert.ok(atCabinet(cabinet.x,cabinet.z))
+ assert.ok(!atCabinet(5.161,-.985))
+ assert.ok(rearm(loaded,'minh'));assert.equal(loaded.ammo,60)
+ assert.equal(loaded.armory.rounds,2359);assert.equal(rearm(loaded,'minh'),false)
+ assert.ok(rearm(loaded,'spare'));assert.equal(loaded.guns,2);assert.equal(loaded.armory.guns,11)
+ assert.equal(rearm(loaded,'spare'),false)
+ loaded.armory.rounds=3;loaded.armory.watch=166
+ assert.ok(rearm(loaded,'watch'));assert.equal(loaded.armory.watch,169)
+ assert.equal(f.migrate(structuredClone(g),t).guard.armory.rounds,0)
+ assert.deepEqual(g.inv,inv)
 })

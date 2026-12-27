@@ -1,3 +1,4 @@
+import {cabinetScene,cabinet,atCabinet} from './armory.js'
 import {plantingView} from './planting.js'
 import {withSettlements,settlements,drawLocal} from './settlements.js'
 import {yard,duckNeck} from './yard.js'
@@ -5,7 +6,7 @@ import {gardenScene,gardenLife,groundLight} from './garden.js'
 import {gardenBase,distanceBase,distantSet,distantObject,farView} from './detail.js'
 import {turbineX,turbineZ,turbineScale,inPlant,runHydro} from './hydro.js'
 import {machineRunning,lightOn} from './power.js'
-import {storeBase,hydroBase,unpackStore,storeX,storeZ,shelves,arrangeStore} from './warehouse.js'
+import {storeBase,hydroBase,armoryBase,unpackStore,storeX,storeZ,shelves,arrangeStore} from './warehouse.js'
 import {anchoredMove,frameMeter,frameStats,viewport} from './camera.js'
 import {stage,filmSite,answers,finale} from './nightbus.js'
 import {campProps,expedition,drawExpedition,patrolLight} from './expeditions.js'
@@ -164,6 +165,7 @@ function world(){
    return
  }
  if(indoor){
+   cabinetScene(put,game.guard.armory)
    for(const name of ['cabin','kitchen','lounge'])put(name,0,0)
    for(let i=1;i<4;i++){
      const [,,,x,z]=machines[i]
@@ -486,7 +488,7 @@ function fixed(){
  changed=false
 }
 function clearPath(x,z){
- if(indoor)return abs(x)<5.21&&z>-2.21&&z<3.57&&!(x<-2.44&&z<-.364)&&!(x<-4.145&&z<1.349)&&!(abs(x+2.674)<1.568&&abs(z-1.131)<.997)&&!(x<-.552&&z>2.024)&&!(abs(x-3.198)<1.497&&z>-1.619&&z<2.839)&&!(x>4.338&&z<1.061)
+ if(indoor)return !atCabinet(x,z)&&abs(x)<5.21&&z>-2.21&&z<3.57&&!(x<-2.44&&z<-.364)&&!(x<-4.145&&z<1.349)&&!(abs(x+2.674)<1.568&&abs(z-1.131)<.997)&&!(x<-.552&&z>2.024)&&!(abs(x-3.198)<1.497&&z>-1.619&&z<2.839)&&!(x>4.338&&z<1.061)
  if(inPlant(x,z)||z<=-8.64||radius(x,z)>.976||abs(x-storeX)<1.622&&abs(z-storeZ)<1.623)return false
  if(z>=5.48&&z<5.8&&x>4.148&&x<=5.76)return true
  if(z>=5.72&&z<=6.158&&x> -1.095&&x<4.75)return !(abs(x-1.183)<.32&&z>5.872)
@@ -1300,6 +1302,7 @@ function updatePins(t,hens,cows){
     el.textContent=txt;el.className='pin '+kind
   }
  }
+ if(indoor&&!barn&&view!=='warehouse')pin('armory',cabinet.x,2.48,cabinet.z,'Kho súng','armory','Kho súng và đạn','station')
  if(!indoor)[hens,cows].forEach((s,i)=>{
     let food=i?'🥕':'🌾',prod=i?'🥛':'🥚',busy=s.status==='eating'||s.status==='working'
     let label=busy?(s.status==='eating'?food:'⏱')+' '+remaining(s.end-t):s.status==='ready'?prod+' ×'+s.amount:food
@@ -1728,6 +1731,7 @@ function hit(u,v){
  if(near(...petSpot(indoor,false),.598))return tap('pet',-1,u,v)
  if(near(hero.x,hero.z,.633)&&y>.27&&!activity)return tap('profile',-1,u,v)
  if(indoor){
+   if(atCabinet(x,z))return tap('armory',-1,u,v)
    const machineIndex=machines.findIndex((m,i)=>i&&abs(x-m[3])<.81&&abs(z-m[4])<1.04)
    const a=machineIndex>0?'station-'+machineIndex:
     x>4.39&&z<-2.41?'fridge':x>4.37&&z<.79?'wash':
@@ -1794,20 +1798,20 @@ export async function init(state,onTap,tick){
  onFrame=tick
  game=state;tap=onTap
  const asset=url=>fetch(url,{cache:'no-cache'})
- const [wasm,spec,bin,store,hydro,far,garden,wildRaw]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer()),asset('warehouse.bin.gz').then(r=>r.arrayBuffer()),asset('hydro.bin.gz').then(r=>r.arrayBuffer()),asset('distance.bin.gz').then(r=>r.arrayBuffer()),asset('garden.bin.gz').then(r=>r.arrayBuffer()),asset('wilds.bin.gz').then(r=>r.arrayBuffer()).catch(()=>null)])
+ const [wasm,spec,bin,store,hydro,far,garden,cache,wildRaw]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer()),asset('warehouse.bin.gz').then(r=>r.arrayBuffer()),asset('hydro.bin.gz').then(r=>r.arrayBuffer()),asset('distance.bin.gz').then(r=>r.arrayBuffer()),asset('garden.bin.gz').then(r=>r.arrayBuffer()),asset('armory.bin.gz').then(r=>r.arrayBuffer()),asset('wilds.bin.gz').then(r=>r.arrayBuffer()).catch(()=>null)])
  eng=(await WebAssembly.instantiate(wasm,{env:{abort(){throw Error('Bộ nhớ 3D')}}})).instance.exports
  const decode=async src=>{
    const bytes=new Uint8Array(src)
    return bytes[0]===31&&bytes[1]===139?new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()):bytes
  }
- const [data,shop,plant,lod,art]=await Promise.all([decode(bin),decode(store),decode(hydro),decode(far),decode(garden)])
+ const [data,shop,plant,lod,art,cacheData]=await Promise.all([decode(bin),decode(store),decode(hydro),decode(far),decode(garden),decode(cache)])
  // Procedural meshes remain usable if an older offline copy lacks the pack.
  let wilds=null
  if(wildRaw)try{wilds=unpackWilds(await decode(wildRaw))}
  catch(error){console.warn('Dùng mô hình dự phòng',error.message)}
  outerWorld=withSettlements(createLandscape(wilds))
  wildWorld=createWildlife(wilds)
- for(const [bytes,base] of [[shop,storeBase],[plant,hydroBase],[lod,distanceBase],[art,gardenBase]]){
+ for(const [bytes,base] of [[shop,storeBase],[plant,hydroBase],[lod,distanceBase],[art,gardenBase],[cacheData,armoryBase]]){
    const pack=unpackStore(bytes,base)
    new Uint8Array(eng.memory.buffer,base,pack.data.length).set(pack.data)
    for(const [name,p,l,f] of pack.spec)geo[name]=[base+p,l,f]

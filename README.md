@@ -54,6 +54,7 @@ Nếu muốn giúp, chọn **Yểm trợ** khi người giao đang đi. Chạm v
 ## Canh gác và radio
 
 - Chạm khiên **Canh gác** để ngắm zombie, hoặc chạm cảnh báo **Đột nhập!** để theo dõi nhóm Khăn Đỏ. Vòng đỏ đánh dấu kẻ leo núi, vòng xanh đánh dấu zombie. Chạm vào vòng để bắn. Minh không thể bắn người trong trại. Dùng **Đổi góc** để tìm nhóm zombie khác. Zombie mới thay vị trí trống sau 5 phút.
+- Trong nhà, chạm tủ **Kho súng** bên phải bàn ăn. Tủ có 12 súng và 2.400 viên dự trữ, ngoài trang bị cá nhân và 3 súng cùng 180 viên đã cấp cho đội gác. Chỉ phần thiếu được lấy ra khi nạp.
 - Mỗi vườn có 1 súng và 12 viên đạn ban đầu. Súng dự phòng giảm thời gian chờ giữa hai phát từ 0,56 xuống 0,28 giây. Tại tời, chọn **Tặng**, **Đổi đạn** (2 viên mỗi món) hoặc **Đổi súng** (4 món lấy 1 súng và 4 viên, mỗi món thêm lấy 2 viên). Thùng xanh đi lên mang đồ trao đổi. Đồ được cộng khi thùng lên đỉnh.
 - Nhóm Khăn Đỏ tấn công theo đợt 2–3 tên. Cả 7 hướng leo đều có bẫy tự động. Kẻ mắc bẫy sẽ rơi xuống và bị zombie ăn thịt dưới chân vách. Minh có thể tiếp tục làm việc hoặc ngủ. Sau mỗi đợt, nhật ký ghi lại kết quả.
 - Mở **Bản đồ → Nhà Minh → Xem vòng bẫy** để xem 45 bẫy nối kín quanh khu đất, kể cả sau nhà. Chạm chấm xanh để xem từng bẫy. Chấm cam báo có kẻ đang leo. Dây tời đi giữa hai bẫy.

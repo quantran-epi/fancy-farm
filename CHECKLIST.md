@@ -2,6 +2,10 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Kho súng trong nhà đã hoạt động · 27/12/2026
+
+- [x] Tủ súng 3D trong nhà, dự trữ, cấp phát và chuyển đổi bản lưu đã qua kiểm thử riêng.
+
 ## Chốt ba lớp bảo vệ và kho vũ khí trong nhà · 27/12/2026
 
 - [ ] Bỏ vòng bẫy cũ. Triển khai chông và lính gác, tuần chó, rào thép gai chạy điện theo thứ tự từ ngoài vào.

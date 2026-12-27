@@ -1,3 +1,4 @@
+import {rearm} from './armory.js'
 import {careList,attention,careChoice,gatherAtPen} from './care.js'
 import {plantingSelection,bindPlanting} from './planting.js'
 import {settlements} from './settlements.js'
@@ -368,7 +369,7 @@ function guardMenu(){
  const b=g.guard
  return (b.raid?row('🚩','Có kẻ leo lên '+breach(),'Bẫy đã sẵn sàng',btn('Xem ngay','cliff')):
    note('Đỉnh núi an toàn · '+perimeter.length+' bẫy tự động'))+
-   '<h2>'+guardStock()+'</h2>'+
+   '<h2>'+guardStock()+'</h2>'+link('🧰','Kho súng trong nhà','armory',b.armory.rounds+' viên dự trữ')+
    (b.ammo&&b.guns?wide('Ngắm zombie · '+World.population()+' con','hunt'):'')+
    link('📦',g.drop?labelDrop():'Đổi hàng lấy súng và đạn','barter')+
    link('🛡️','Xem vòng bẫy','rim','Đã chặn '+b.trapped+' tên')+
@@ -900,7 +901,7 @@ function openArea(a){
  }
  const history=trailTo(trail,currentPage(),a.startsWith('station-')?'craft':a)
  const open=()=>{trail=history;show(a)}
- if(['bed','hearth','meal','sofa','book','radio','wash'].includes(a)||a.startsWith('station-')&&a!=='station-0')return travel(true,open)
+ if(['armory','bed','hearth','meal','sofa','book','radio','wash'].includes(a)||a.startsWith('station-')&&a!=='station-0')return travel(true,open)
  if(['watch','wood','fish','fruit','seed','station-0'].includes(a))return travel(false,open)
  show(a)
 }
@@ -1037,6 +1038,12 @@ function show(name,keep=false,from=keep?null:currentPage()){
      row('📦','Gửi riêng cho '+c.name,reqText(pending.cargo))+
      (pending.reward?row('⚖️','Kéo lên',receipt(pending.reward)):note('Chuyến giúp đỡ này không đổi vật phẩm.'))+
      wide('Xác nhận và thả thùng','dispatch'))
+ }else if(name==='armory'){
+   const b=g.guard,s=b.armory
+   display('Kho súng trong nhà','🧰',note('Dự trữ · '+s.guns+' súng · '+s.rounds+' viên')+
+     row('🎒','Minh',guardStock(),btn('Nạp đến 60','rearm-minh','',!s.rounds||b.ammo>=60))+
+     row('🛡️','Đội gác',s.issued+' súng · '+s.watch+' viên',btn('Cấp đến 180','rearm-watch','',!s.rounds||s.watch>=180))+
+     (b.guns<2?row('📦','Súng dự phòng','Rút ngắn thời gian giữa hai lần bắn',btn('Lấy 1 súng','rearm-spare','alt',!s.guns)):note('Minh đã có súng dự phòng.')))
  }else if(name==='guard'){
    display('Canh gác','🛡️',guardMenu())
  }else if(name==='diary'){
@@ -1400,6 +1407,11 @@ function act(code,el){
      goBack();return toast('Đề nghị đã đổi hoặc thiếu hàng. Hãy xem lại.')
    }
    pending=null;update();if(!stale)travel(false,delivery)
+   return
+ }
+ if(a==='rearm'&&panel==='armory'&&indoors){
+   const msg=rearm(g.guard,num)
+   if(msg){save();if(!stale){World.sync(true);show('armory',true);toast(msg)}}
    return
  }
  if(a==='rim')return travel(false,()=>surveyRim())
