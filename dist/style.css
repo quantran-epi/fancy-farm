@@ -345,3 +345,10 @@ body:has(.tourBar) .camctrl{display:none}
  .corner i{font-size:52px}
 }
 #quick{min-height:44px}
+.seedFilters,.cookFilters{display:flex;gap:5px;background:#fff0c6;padding:4px 0 8px}
+.seedFilters{position:sticky;top:0;z-index:2}
+.seedFilters .btn,.cookFilters .btn{flex:1;padding:5px 2px;font-size:clamp(13px,3.55vw,15px);border-radius:13px;white-space:nowrap}
+.seedFilters .btn:first-child{flex:1.37}
+.guide{font-size:14px;margin-top:13px}
+#veil[data-panel="fishbook"] .row .art{font-size:48px}
+@media(max-width:350px){.seedFilters,.cookFilters{gap:3px}}

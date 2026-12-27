@@ -1,5 +1,5 @@
 import {species,fishIds,chooseFish} from './lake.js'
-import {flexibleFish} from './catalog.js'
+import {flexibleFish,plants,additions} from './catalog.js'
 import {newGuard} from './defense.js'
 import {DAY,HOUR,skyAt} from './climate.js'
 import {life,alignLife,log} from './life.js'
@@ -25,6 +25,10 @@ export const crafts=[[10,{16:1},10],[11,{0:1,2:1,3:1},14],[12,{16:1,5:1,6:1,7:1}
  [39,{5:1,3:1},4],[40,{4:1,16:1},15]]
 export const cropMeshes={0:'carrot',1:'grain',2:'cabbage',3:'tomato',4:'pumpkin',5:'berry',
  21:'sweetcorn',22:'tater',23:'cuke',24:'shiitake',25:'bellPepper',26:'melon'}
+for(const [id,[name,icon,hours]] of Object.entries(plants)){
+ items[id]=[name,icon,hours/24]
+ cropMeshes[id]='garden'+id
+}
 export const seeds=Object.keys(cropMeshes).map(Number).sort((a,b)=>items[a][2]-items[b][2])
 // The three original save keys are retained. They now use identical rules.
 export const plotLimit=12
@@ -77,10 +81,17 @@ export function harvest(g,i,t=Date.now()){
  return true
 }
 export const machines=[
- ['Cối xay bột','🌾',[6],4.16,-5.291],
+ ['Cối xay','🌾',[6],4.16,-5.291],
  ['Lò nướng','🔥',[0,2,4,11,12,13,14,24],.43,-3.31],
  ['Máy trộn','⚙️',[1,7,10,15,16,17,18,23],2.04,-3.31],
  ['Nồi nấu','🍲',[3,5,8,9,19,20,21,22],3.65,-3.31]]
+// Append recipes only. A save made on the way to a stove holds an index.
+for(const [key,[name,icon,machine,minutes,,,req]] of Object.entries(additions)){
+ items[key]=[name,icon]
+ machines[machine][2].push(crafts.length)
+ crafts.push([Number(key),req,minutes])
+}
+export const recipeIndex=new Map(crafts.map(([id],i)=>[id,i]))
 export function migrate(g,t=Date.now()){
  for(const key of ['coins','xp','gems','score','level','limit','finished','counts','claimed'])delete g[key]
  g.guard??=newGuard(t)

@@ -1,3 +1,4 @@
+import {additions} from './catalog.js'
 import {fishCount,chooseFish} from './lake.js'
 import {minuteOf,localDay,clockText,HOUR,OFFSET} from './climate.js'
 export {clockText}
@@ -21,7 +22,9 @@ export function alignLife(l,t){
 }
 export const meals={0:8,2:8,3:7,5:8,7:12,8:10,10:25,11:34,12:46,13:52,14:45,15:19,17:28,18:33,19:49,20:23,
  23:6,26:10,27:22,28:37,29:43,30:46,31:25,32:18,33:27,34:17,35:39,36:36,37:33,38:61,39:21,40:38}
-export const isDrink=id=>[7,17,20,32,33,34].includes(id)
+for(const [id,entry] of Object.entries(additions))if(entry[4])meals[id]=entry[4]
+export const isDrink=id=>[7,17,20,32,33,34].includes(id)||additions[id]?.[5]==='drink'
+export const isBowl=id=>[2,11,13,15,19,31,35,36,38,39].includes(id)||['soup','rice','noodle','bowl'].includes(additions[id]?.[5])
 export const pages=[
  'Có một giống đậu phải nghe đủ ba cơn mưa mới chịu nảy mầm. Minh gấp mép trang sách, ngày mai sẽ thử xem.',
  'Cuốn sổ nấu ăn của mẹ có một dòng bé xíu bên lề. “Đợi súp nguội một chút rồi mới cho sữa.”',

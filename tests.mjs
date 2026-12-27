@@ -997,11 +997,12 @@ test('retire extra plots once including immature crops and unfinished land purch
  }
 })
 
-test('all twelve seeds use distinct meshes, mature once and fit the expanded recipe book',()=>{
+import {ingredients,seedGroups,flexibleFish} from './dist/catalog.js'
+test('all 36 seeds use distinct meshes, mature once and fit the expanded recipe book',()=>{
  const meshes=new Set(JSON.parse(fs.readFileSync('dist/models.json')).map(([name])=>name))
- assert.equal(f.seeds.length,12)
- assert.equal(new Set(Object.values(f.cropMeshes)).size,12)
- assert.equal(f.crafts.length,25)
+ assert.equal(f.seeds.length,36)
+ assert.equal(new Set(Object.values(f.cropMeshes)).size,36)
+ assert.equal(f.crafts.length,100)
  assert.deepEqual(f.machines.flatMap(m=>m[2]).sort((a,b)=>a-b),f.crafts.map((_,i)=>i))
  for(const id of f.seeds){
    const g=f.start(0,t)
@@ -1017,7 +1018,11 @@ test('all twelve seeds use distinct meshes, mature once and fit the expanded rec
    assert.ok(arms.some(m=>m[0]===f.cropMeshes[id]))
    assert.ok(f.crafts.some(([,req])=>req[id]))
  }
- for(const [id] of f.crafts)if(id!==16)assert.ok(meals[id]&&meshes.has('dish'+id))
+ for(const [id] of f.crafts){
+   if(id!==16)assert.ok(meshes.has('dish'+id))
+   assert.equal(Boolean(meals[id]),!ingredients.has(id))
+ }
+ assert.deepEqual(Object.values(seedGroups).flat().sort((a,b)=>a-b),[...f.seeds].sort((a,b)=>a-b))
  const old=f.start(0,t);old.inv=old.inv.slice(0,21)
  const loaded=f.migrate(structuredClone(old),t)
  assert.deepEqual(loaded.inv.slice(0,21),old.inv)
@@ -1132,4 +1137,32 @@ test('mixed common fish work for cooking, Miso and the tower without spending ra
  assert.deepEqual(q.cargo,{9:1,42:1})
  assert.ok(dispatch(g,4,'trade',q.day,t))
  assert.equal(fishCount(g),2);assert.equal(g.inv[51],2)
+})
+
+test('all ingredients can be sourced, every recipe has a unique result and every species has its own dish',()=>{
+ const known=new Set([...f.seeds,...fishIds,6,7,8])
+ assert.equal(f.recipeIndex.size,100)
+ assert.equal(ingredients.size,11)
+ for(let pass=0;pass<10;pass++)for(const [id,req] of f.crafts){
+   if(Object.keys(req).every(k=>known.has(+k)))known.add(id)
+ }
+ assert.deepEqual([...known].sort((a,b)=>a-b),f.items.map((_,i)=>i))
+ assert.ok([...ingredients].every(id=>f.crafts.some(([,req])=>req[id])))
+ for(const id of fishIds){
+   const index=f.crafts.findIndex(([dish,req])=>req[id]&&!flexibleFish.has(dish))
+   assert.ok(index>=0)
+   const g=f.start(0,t);g.inv.fill(10);g.inv[id]=0
+   assert.equal(f.produce(g,index,t),false)
+ }
+})
+test('a pending legacy recipe, mill queue and old fish survive widening a save to 151 items',()=>{
+ const g=f.start(0,t)
+ g.inv.length=41;g.inv[9]=3
+ g.queues[0]=[{id:16,start:t-10,end:t+5000}]
+ planWork(g,'cook',{recipe:0,machine:1,id:1},t)
+ f.migrate(g,t)
+ assert.equal(g.inv.length,151);assert.equal(g.inv[9],3)
+ advanceWork(g,true,t+1000);advanceWork(g,true,t+3000)
+ assert.equal(g.queues[1][0].id,10)
+ assert.ok(f.collect(g,t+6000,0));assert.equal(g.inv[16],1)
 })

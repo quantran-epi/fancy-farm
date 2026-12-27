@@ -3,7 +3,7 @@ import {remaining} from './climate.js'
 import {riverZ,bridges,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,spawn,horde,wander,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
 import {raidStatus,climber,lanes,campWork,perimeter,links,trapMeshes} from './defense.js'
 import {marksman,smooth,fieldWork,companions,petSpot,playSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
-import {warm,withPet} from './life.js'
+import {warm,withPet,isDrink} from './life.js'
 import {machines,animalState,items,seeds,cropMeshes,crafts} from './farm.js'
 import {gpuRenderer} from './gpu.js'
 const {cos,sin,PI,abs,min,max,sqrt,hypot,round}=Math;
@@ -1288,13 +1288,19 @@ function portrait(){
  const thumbnails=[['minh','farmer',123,-.889,.126],['kettle','kettle',91,-.52,.426],['miso','miso',192,.015,.21],['novel','novel',211,.398,.911],['supper','dish18',385,.348,.741]]
  // Use the same geometry and colours as the garden and dining table.
  for(const i of fishIds)thumbnails.push(['item'+i,'fish'+i,182,.39,.14])
- for(const i of seeds)thumbnails.push(['item'+i,cropMeshes[i],i===1?189:i===21||i===3?242:284,i===1?-.043:i===21||i===3?.06:.16,.41])
- for(const [i] of crafts)if(i!==16)thumbnails.push(['item'+i,'dish'+i,[17,20,32,33,34].includes(i)?285:318,.257,.62])
+ for(const i of seeds){
+   const tall=[21,3,52,55,71].includes(i)
+   thumbnails.push(['item'+i,cropMeshes[i],i===1?189:tall?242:284,i===1?-.043:tall?.06:.16,.41])
+ }
+ for(const [i] of crafts)if(i!==16)thumbnails.push(['item'+i,'dish'+i,isDrink(i)?285:318,.257,.62])
  for(const [id,model,size,offset,pitch] of thumbnails){
-   let buf=eng.camera(192,192,size,.27,pitch,0,0)
+   // A phone tray never needs full scene resolution. Keep the big profile sharp.
+   const edge=id.startsWith('item')?112:192
+   if(small.width!==edge)small.width=small.height=edge
+   let buf=eng.camera(edge,edge,size*edge/192,.27,pitch,0,0)
    eng.begin(0);eng.begin(3)
    vector([model,0,offset,0,0,1,1,1,0],3)
-   small.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(eng.memory.buffer,buf,192*192*4),192,192),0,0)
+   small.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(eng.memory.buffer,buf,edge*edge*4),edge,edge),0,0)
    document.documentElement.style.setProperty('--'+id,'url('+small.toDataURL()+')')
  }
 }
