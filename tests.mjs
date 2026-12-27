@@ -149,11 +149,12 @@ test('existing saves retain pending produce and inventory',()=>{
  f.migrate(g);assert.equal(g.inv.length,f.items.length);assert.equal(g.queues[1].length,1);assert.ok(f.collect(g,t+2100,1))
 })
 test('WebGL camera keeps pixel density while moving, resolves crops and updates visible models',async()=>{
- const previous=new Map(),noop=()=>{},commands=[],ctx=new Proxy({},{get:(_,key)=>key==='createRadialGradient'?()=>({addColorStop:noop}):noop})
+ const previous=new Map(),noop=()=>{},commands=[],ctx=new Proxy({},{get:(_,key)=>key==='measureText'?s=>({width:s.length*7}):key==='createRadialGradient'?()=>({addColorStop:noop}):noop})
  function mock(key,value){previous.set(key,globalThis[key]);globalThis[key]=value}
  try{
   const spec=JSON.parse(fs.readFileSync('dist/models.json'))
   const meshes=new Map(spec.map(([name,offset])=>[65536+offset,name]))
+  for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync("dist/warehouse.bin.gz"))).spec)meshes.set(storeBase+offset,name)
   let vao
   const gl=new Proxy({FRAMEBUFFER_COMPLETE:1},{get:(o,n)=>{
    if(n in o)return o[n]
@@ -236,6 +237,12 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
     if(kind==='drop')assert.ok(drawn('crank',1)&&drawn('grip',1))
     world.depart()
   }
+  world.journey('warehouse',()=>world.visitStore())
+  for(let i=0;i<58;i++)await step()
+  assert.ok(drawn('storeRoom',1)&&drawn('storeRack',3)&&drawn('storeBin',2))
+  assert.ok(!drawn('stable',1))
+  world.depart();await step()
+  assert.ok(drawn('warehouse',1)&&drawn('storeLeft',1)&&drawn('storeRight',1))
   // Switching modes resets the outdoor pose, then restores a pending descent.
   const saved=JSON.stringify(state)
   f.restoreMode(state,1,null);world.enter(false,true);await step()
@@ -1738,4 +1745,24 @@ test('the Blender storehouse pack has separate doors, shelves and valid indices 
    for(let j=0;j<f*3;j++)assert.ok(data.readUInt16LE(p+12*v+j*2)<v,name)
  }
  assert.throws(()=>unpackStore(bytes.subarray(0,-1)))
+})
+
+import {shelfStock,arrangeStore} from './dist/warehouse.js'
+test('all stock belongs to one shelf, draws an existing mesh and changes with real inventory',()=>{
+ const spec=unpackStore(gunzipSync(fs.readFileSync('dist/warehouse.bin.gz'))).spec
+ const names=new Set([...spec,...JSON.parse(fs.readFileSync('dist/models.json'))].map(m=>m[0]))
+ const inv=f.items.map((_,i)=>i+1),before=inv.slice(),stock=shelfStock(inv)
+ assert.deepEqual(stock.flatMap(s=>s.ids).sort((a,b)=>a-b),inv.map((_,i)=>i))
+ assert.equal(stock.reduce((a,s)=>a+s.count,0),inv.reduce((a,b)=>a+b,0))
+ assert.deepEqual(before,inv)
+ for(const id of inv.keys()){
+   const one=inv.map((_,i)=>i===id?1:0)
+   arrangeStore(one,3,name=>assert.ok(names.has(name),name))
+ }
+ const g=f.start(0,t)
+ assert.deepEqual(shelfStock(g.inv).map(s=>s.count),[4,0,0,0,1])
+ assert.ok(f.harvest(g,0,t))
+ assert.equal(shelfStock(g.inv)[0].count,7)
+ assert.ok(pack(g,{1:2},t))
+ assert.equal(shelfStock(g.inv)[0].count,5)
 })

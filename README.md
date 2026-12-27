@@ -56,6 +56,7 @@ Có thể triển khai toàn bộ nội dung trong `dist/` lên máy chủ web t
 
 - Chạm **Sinh hoạt** để chọn một trong 18 hoạt động. Miso, Bắp và Radio ở hàng đầu. Vuốt tiêu đề bảng xuống để đóng, bấm mũi tên để quay lại khi mở bảng con.
 - Chạm ô trống và chọn hạt để gieo đúng ô đó. Muốn gieo cả vườn, chọn **Gieo hạt**, chọn loại cây rồi **Gieo hết**. Chọn **Tưới cây → Tưới tất cả** để tưới những ô khô. Minh đi lần lượt từng ô, kể cả sau khi tải lại giữa chừng.
+- **Nhà kho** ở bên phải cối xay, sau hồ. Chạm nhà gỗ có biển bông lúa, chọn **Bản đồ → Nhà kho** hoặc **Kho đồ → Vào nhà kho**. Chạm kệ hoặc thùng để xem số lượng theo nhóm. Chạm nhà đỏ giữa vườn để vào chuồng vật nuôi.
 - Mở **Kho đồ** để xem số lượng từng món, nấu ăn hoặc dùng bữa. Các vườn đã nâng cấp kho, vườn hoặc chuồng được hoàn lại củi khi chuyển sang bản mới. Tốc độ máy chế biến và quan hệ với năm trại vẫn được giữ.
 
 ## Một ngày trên núi
@@ -339,5 +340,6 @@ Ba vườn lưu riêng trong localStorage trên trình duyệt hiện tại. Gam
 - `dist/farm.js` quản lý vụ mùa, chăn nuôi, trao đổi và máy chế biến. `dist/climate.js` tính lịch, ánh sáng và thời tiết. `dist/life.js` quản lý bữa ăn, nhu cầu, sinh hoạt và nhật ký. `dist/valley.js` quản lý thùng tiếp tế, các trại và đường đi. `dist/game.js` xử lý điều khiển, lưu tiến độ và các màn hình. `dist/ambience.js` tạo hiệu ứng môi trường bằng Web Audio sau lần chạm đầu tiên.
 - `dist/world.js` dựng địa hình, chọn đối tượng và tìm đường trên lưới. `dist/gpu.js` dùng WebGL 2, instancing và bản đồ bóng. Bộ vẽ WebAssembly trong `engine.ts` xử lý chọn đối tượng và dự phòng khi thiếu WebGL 2. Tốc độ khung hình phụ thuộc thiết bị, đặc biệt ở chế độ tương thích.
 - Dùng Node.js 22 trở lên. Chạy `npm ci` và `npm run build` để biên dịch lại WebAssembly. Chạy `npm test` để kiểm tra trạng thái, dữ liệu mô hình, bộ vẽ và các vùng tương tác. Kiểm thử WebGL tự động dùng giao diện mô phỏng, cần kiểm tra thêm trên GPU thật.
+- Nhà kho dùng `Warehouse.blend`. Chạy `blender -b -t 4 --python-exit-code 1 -P tools/warehouse.py` để tạo lại thư viện và `dist/warehouse.bin.gz`. Cả hai bộ mô hình dùng chung `tools/meshlib.py`.
 - Mở `Village.blend` bằng Blender 4.3 để xem thư viện mesh có màu đỉnh. Đảm bảo Blender gọi được `node` trong PATH để đọc danh mục. Chỉnh `models.py` rồi chạy `blender -b -t 4 --python-exit-code 1 -P models.py` từ thư mục gốc để tạo lại `Village.blend`, `dist/models.json` và `dist/village.bin.gz`. Sao lưu trước nếu từng chỉnh tệp Blender bằng tay.
 - Biểu tượng vẽ riêng cho trò chơi. Phông Nunito kèm giấy phép OFL trong `dist/OFL.txt`.

@@ -4,8 +4,8 @@
 
 ## Nhà kho riêng
 
-- [x] Dựng tám mô hình trong Blender và kiểm tra chỉ mục, vùng nhớ.
-- [ ] Đặt kho cạnh cối xay, tách cửa kho và cửa chuồng, cho Minh vào và xem từng kệ.
+- [x] Dựng tám mô hình trong Blender và kiểm tra chỉ mục, vùng nhớ. [77f3fb6](https://github.com/quantran-epi/fancy-farm/commit/77f3fb6aae1f7dc868f89775c4a750c11771eb14)
+- [x] Đặt kho cạnh cối xay, tách cửa kho và cửa chuồng, cho Minh vào và xem từng kệ.
 - [ ] Thử trên màn hình hẹp và ngang, kiểm tra kho dùng chung, cập nhật bản chơi.
 
 ## Camera và hoạt cảnh dưới núi

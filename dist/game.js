@@ -1,3 +1,4 @@
+import {storeX,storeZ,shelves,shelfStock} from './warehouse.js'
 import {answers,decide,episodes,finale} from './nightbus.js'
 import {expedition} from './expeditions.js'
 import {herds,barnIds,pondId,herdJob,syncFlocks} from './herds.js'
@@ -454,7 +455,7 @@ function packingList(){
 function strip(kind,title,description,actions=''){
  document.body.classList.toggle('cinema',kind==='story')
  document.body.classList.toggle('survey',kind==='rim')
- document.body.classList.toggle('barnview',kind==='barn')
+ document.body.classList.toggle('barnview',kind==='barn'||kind==='warehouse')
  $('scopeStock').hidden=kind!=='aim'
  outing=kind;outingTime=0
  $('outing').hidden=false;document.body.classList.add('outing')
@@ -729,7 +730,20 @@ function deliveryTick(resume=false){
  }
 }
 
+function visitStore(){
+ return travel(false,()=>{
+   strip('walk','Minh đang đến nhà kho','Theo đường mòn sau hồ')
+   World.journey('warehouse',()=>{
+     if(outing!=='walk')return
+     World.visitStore()
+     strip('warehouse','Nhà kho','Chạm kệ để xem hàng',btn('Kho đồ','allGoods')+btn('Ra sân','leave','alt'))
+   })
+ })
+}
+let shelfIndex=0
 function openArea(a){
+ if(a==='warehouse')return visitStore()
+ if(a==='visitBarn')return act('visitBarn')
  if(a==='fish'||a==='bench'){
    if(!planWork(g,a,{inside:false}))return
    save()
@@ -982,9 +996,13 @@ function show(name,keep=false){
    display(items[id][0],itemIcon(id),recipePage(detailIndex))
  }else if(name==='fishbook'){
    display('Sổ câu cá',13,fishBook())
+ }else if(name==='shelf'){
+   const {count,ids}=shelfStock(g.inv)[shelfIndex]
+   display(shelves[shelfIndex][0],8,note(count?ids.length+' loại · '+count+' món':'Kệ đang trống')+
+     ids.map(id=>row(itemIcon(id),items[id][0],'Trong kho × '+g.inv[id])).join('')+wide('Quay lại nhà kho','close',true))
  }else if(name==='bag'){
    const rows=items.map(([s],i)=>g.inv[i]?'<li><button data-a="'+(recipeIndex.has(i)&&!ingredients.has(i)?'detail-'+recipeIndex.get(i):'uses-'+i)+'">'+icon(itemIcon(i))+'<span>'+s+'</span><b>×'+g.inv[i]+'</b></button></li>':'').join('')
-   display('Kho đồ',8,stock()+
+   display('Kho đồ',8,stock()+wide('Vào nhà kho','warehouse',true)+
      '<div class="bagActions">'+btn(icon(16)+'Nấu ăn','station-3')+btn(icon(17)+'Dùng bữa','meal','alt')+'</div>'+
      btn('Sổ công thức ('+crafts.length+')','cookbook','wide libraryBtn')+
      row('🛡️','Trang bị',guardStock(),btn('Canh gác','guard','alt'))+
@@ -1015,7 +1033,7 @@ function show(name,keep=false){
 }
 const locations=[['Vườn rau',.31,2.14,1.64,4,'Gieo và thu hoạch'],['Nhà của Minh',0,0,1,12,'Vào trong nhà'],['Chuồng trại',-5.98,2.41,2.11,14,'Gà và bò sữa'],['Cối xay',4.16,-5.29,1.89,'🌾','Xay bột mì'],['Hồ trên núi',6.67,.87,1.98,13,'Câu cá'],['Chuồng mái đỏ',-.31,-6.438,1.86,8,'Heo, cừu, ngỗng, cút'],['Vườn cây',-7.47,-1.52,1.874,'🍎','Hái táo và nhặt củi'],['Góc bếp',2.152,-2.433,1.653,16,'Lò, máy trộn, nồi'],['Suối giữa rừng',1,11.96,1.269,'🌊','Ba cầu gỗ'],['Vực đá',-20,5.38,1.469,'⛰️','Vách núi phía tây'],['Rừng thông',19.1,15.378,1.376,'🌲','Sườn núi phía đông'],
  ['Thềm đất đỏ',-12.3,18.9,1.037,'🪨','Đường đèo phía tây'],['Đồng lau',12.5,19.3,1.067,'🌾','Ven trạm xá'],
- ['Đồi ăng-ten',.4,22.49,1.12,'📡','Cao hơn suối 2,7 m'],['Xe khách bỏ lại',...bus,1.971,'🚌','Bên đèo đất đỏ']]
+ ['Đồi ăng-ten',.4,22.49,1.12,'📡','Cao hơn suối 2,7 m'],['Xe khách bỏ lại',...bus,1.971,'🚌','Bên đèo đất đỏ'],['Nhà kho',storeX,storeZ,2,8,'Sau hồ, cạnh cối xay']]
 function switchMode(m){
  save()
  if(stale)return
@@ -1044,6 +1062,9 @@ function garden(key,fields,crop=seed){
  routine(key,false,{field,fields,id,title,...(fields.length>1?{tour:true,done:0}:{})})
 }
 function tap(a,i,x,y){
+ if(!stale&&active&&!panel&&outing==='warehouse'&&a==='shelf'){
+   shelfIndex=i;return show('shelf')
+ }
  if(!stale&&active&&!panel&&!outing&&a==='duck'){herdIndex=pondId;return show('herd')}
  if(!stale&&active&&outing==='barn'&&a==='stall'){
    leave()
@@ -1073,6 +1094,10 @@ function act(code,el){
  if(stale||!active&&a!=='mode')return
  ping()
  if(outing){
+   if(outing==='warehouse'){
+     if(a==='close')return close()
+     if(a==='allGoods'){leave();return show('bag')}
+   }
    if(outing==='story'){
      if(a==='caseExit'){leave();return show('casebook')}
      if(a==='listen'&&cut===0)return playCut(chapter,1)
@@ -1205,6 +1230,7 @@ function act(code,el){
  if(a==='zoomIn'||a==='zoomOut'){World.magnify(a==='zoomIn'?1.18:.847);return}
  if(a==='resetcam'||a==='center'){close();World.go();return}
  if(a==='loc'){
+   if(i===15)return visitStore()
    if(i===5)return act('visitBarn')
   let [x,z,f]=locations[i].slice(1,4)
   return travel(i===1||i===7,()=>{if(i>=8)World.overlook(x,z,f);else if(i!==1)World.go(x,z,f)})
@@ -1299,6 +1325,8 @@ document.addEventListener('click',e=>{
 })
 window.addEventListener('keydown',e=>{
  if(!active)return
+ if(e.key==='Escape'&&panel==='shelf')return close()
+ if(outing==='warehouse'&&e.key!=='Escape')return
  if(e.key==='Escape'&&outing){if(outing!=='walk'&&!sleeping(g.life.activity?.key))leave();return}
  if(e.key==='Escape'){close();$('unhide').hidden=true;$('hud').hidden=false}
  if(panel)return

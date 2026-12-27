@@ -4,10 +4,16 @@
 
 Lấy nhánh `main` mới nhất từ [quantran-epi/fancy-farm](https://github.com/quantran-epi/fancy-farm). Khi tiếp tục, kiểm tra cả các commit sau checkpoint này. Cập nhật [CHECKLIST.md](CHECKLIST.md) theo từng hạng mục. Chạy kiểm thử, commit và push checklist cùng mã ngay khi xong, xác nhận SHA trên GitHub trước khi chuyển mốc. Cập nhật cả checkpoint trong từng lần push.
 
+## Nhà kho riêng · Vào kho và xem hàng
+
+- Mô hình đã lên main ở `77f3fb6`. Kho gỗ mái xanh có huy hiệu bông lúa, nằm sau hồ bên phải cối xay. Chạm trực tiếp nhà kho, chọn **Bản đồ → Nhà kho** hoặc **Kho đồ → Vào nhà kho**. Minh đi đến kho, hai cánh cửa trượt mở. Chạm kệ xem số lượng từng mặt hàng, **Ra sân** để quay lại. Nút **Kho đồ** vẫn mở nhanh danh sách cũ.
+- Năm nhóm gồm rau quả, chăn nuôi, món ăn, cá và sơ chế. Tất cả cùng đọc `g.inv`, không nhân đôi hàng hay thay đổi định dạng bản lưu. Kệ và thùng trưng bày một số mẫu, nhãn ghi tổng thực tế. Chạm nhà đỏ ở giữa sân vào thẳng chuồng, sân gà bò vẫn mở quản lý vật nuôi.
+- Đã đạt 84/84 bài khi chạy `npm test`, gồm mô phỏng đi vào và ra kho, 182 loại hàng, thu hoạch và thả đồ. Bước kế tiếp là thử trên màn hình hẹp, kiểm tra Pages và trang chơi riêng tư. Vẫn cần đo FPS trên GPU điện thoại thật.
+
 ## Nhà kho riêng · Mô hình
 
 - Tiếp tục từ `be2ded3`. Thư viện `Warehouse.blend` có tám mô hình, gồm nhà kho, hai cánh cửa trượt, gian trong, kệ, thùng, quả táo và túi bột. Dựng lại bằng `blender -b -t 4 --python-exit-code 1 -P tools/warehouse.py`. Gói `dist/warehouse.bin.gz` chứa cả chỉ mục. Dùng chung các hàm Blender trong `tools/meshlib.py`, giữ nguyên gói mô hình vườn.
-- Đã kiểm tra chỉ mục và biên bộ nhớ. Bước tiếp theo là đặt nhà kho phía sau hồ, cho Minh đi qua cửa, hiển thị kho theo số đồ thật, kiểm tra lối vào chuồng và bản phát hành.
+- Đã kiểm tra chỉ mục và biên bộ nhớ. Xem phần vào kho ở đầu tệp.
 
 ## Bản chơi đã đối chiếu
 
