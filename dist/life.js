@@ -43,7 +43,7 @@ export function syncLife(g,t=Date.now()){
  const l=g.life
  alignLife(l,t)
  if(t<=l.last)return
- const key=l.activity?.pending?null:l.activity?.key,asleep=sleeping(key),resting=key==='bench'||key==='novel'
+ const key=l.activity?.pending?null:l.activity?.key,asleep=sleeping(key),resting=key==='novel'
  const hours=(t-l.last)/HOUR
  const heated=Math.max(0,Math.min(hours,(l.fire*60000-OFFSET-l.last)/HOUR))
  // Apply the warm period first, so clamping at 100 is independent of frame rate.
@@ -75,7 +75,7 @@ export const rituals={
  pet:['🐈','Vuốt ve Miso','+1 thân thiết · +12 niềm vui','Miso dụi đầu vào tay Minh rồi nằm ngửa, bốn chân chổng lên trời.',0,0,12],
  treat:['🐟','Cho Miso ăn cá','1 cá · +3 thân thiết','Miso tha cá về cạnh lò sưởi, cái đuôi ve vẩy.',0,0,9],
  wood:['🪵','Gom cành khô','+3 củi · tốn 4 sức lực','Minh xếp cành thông khô dưới mái hiên. Đủ nhóm lửa mấy lần rồi.',0,-4,3],
- watch:['🔭','Quan sát thung lũng','Kiểm tra lối lên núi · +6 niềm vui','Dưới vực, những bóng người lững thững đi. Thang dây vẫn cuộn gọn trên đỉnh.',0,0,6],
+ watch:['🔭','Quan sát thung lũng','Kiểm tra lối lên núi · +6 niềm vui','Từ tháp ngắm, Minh nhìn qua ống nhòm dọc thung lũng.',0,0,6],
  tidy:['🫧','Rửa bát','Dọn bàn ăn · +6 niềm vui','Bát đĩa đã sạch. Ánh sáng in thành những đốm nhỏ trên bồn rửa.',0,0,6],
  nap:['🛋️','Chợp mắt','Hồi sức đến khi bạn đánh thức','Minh chợp mắt trên sofa.',0,0,0],
  flame:['🔥','Thêm củi','1 củi · 6 giờ ấm áp','Lửa bén vào vỏ thông, tí tách. Căn phòng ấm dần lên.',0,0,6],

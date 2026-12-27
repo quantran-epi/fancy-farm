@@ -209,7 +209,7 @@ function world(){
  put('hay',6.083,2.705,.647,.12)
  put('sunflower',-3.99,5.663,.791);put('sunflower',3.784,5.544,.886)
  put('sunflower',4.904,-2.848,1.091)
- put('bench',-2.281,5.887,1)
+
  if(game.fastMachines)put('crate',3.112,-3.681,.828,.284)
  for(let [x,z] of [[-8.28,1.18],[-7.98,2.64],[-7.855,4.295],[-5.5,5.622],[-5.116,5.532],[5.36,3.821],[5.424,3.172],[5.58,-2.73],[3.789,-2.8],[-7.77,-3.227],[-7.845,-2.628],[-4.071,-2.019],[1.88,-4.93],[2.645,-5.241],[1.437,-4.172]])bush(x,z,between(.87,1.51))
  ramparts(put)
@@ -585,7 +585,7 @@ export function interact(key,resume=false,nextBed=false){
  const table=station&&['cook','collect'].includes(key)
  const point=garden?[bed[0]-Math.sign(bed[0])*.743*plotScale,bed[1],Math.sign(bed[0])*PI/2]:
    table?[station[3],indoor?-2.182:-2.36,PI]:
-   {wood:[-6.647,-1.675,-1.358],watch:[.253,5.784,.13],fruit:[-7.064,-1.069,-.916],repair:[4.25,-2.223,PI]}[key]
+   {wood:[-6.647,-1.675,-1.358],fruit:[-7.064,-1.069,-.916],repair:[4.25,-2.223,PI]}[key]
  if(point){
    const [x,z,yaw]=point
    if(nextBed){
@@ -891,17 +891,24 @@ export function depart(){
  marks=[];flash=null
  if(activity){activity='';route=[]}
  if(trip?.kind==='fish')route=[[6,4.25],[6.75,3.75],[6.895,2.726]]
- if(trip?.kind==='bench')route=[[-.875,5.875],[-.957,6.152]]
+
  trip=view=null;go()
 }
-export function journey(kind,ready){
- const dest={summit:ladder,warehouse:[storeX,-3.25],barn:[-.31,-3.52],inside:[-4.941,-1.491],outside:[.051,3.45],bench:[-1,6],fish:[6.75,3.75],guard:[-.25,6],drop:[operator.x,operator.z]}[kind]
+export function journey(kind,ready,resume=false){
+ if(kind==='summit'&&resume){
+   route=[];activity=''
+   Object.assign(hero,{x:ladder[0],z:ladder[1]})
+   trip={kind,ready,age:ascent,settled:true}
+   ready()
+   return
+ }
+ const dest={summit:ladder,warehouse:[storeX,-3.25],barn:[-.31,-3.52],inside:[-4.941,-1.491],outside:[.051,3.45],fish:[6.75,3.75],guard:[-.25,6],drop:[operator.x,operator.z]}[kind]
  walkTo(...dest)
  // A stopped walk can already round to the operator's grid cell. Finish
  // the last few centimetres too so the arm always reaches the handle.
  if(kind==='drop'&&!route.length)route.push(dest)
  if(kind==='fish')route.unshift([6.905,1.23],[6.894,2.778])
- if(kind==='bench')route.unshift([-2.281,6.058],[-1.726,6.168])
+
  trip={kind,ready,age:0,settled:false}
  if(kind==='summit')focus(-1,-1.7,1.54,.19,.695)
  else if(kind==='warehouse')focus(storeX-.42,-4.064,2.174,-.18,.596)
@@ -966,15 +973,15 @@ function direct(dt){
    m.x=hero.x;m.z=hero.z
    if(k==='summit')summitView(false)
    if(k==='fish')focus(6.79,.03,3.325,2.081,.582)
-   if(k==='bench')focus(-2.251,5.31,2.644,.292,.521)
+
    if(k==='inside')focus(-4.99,-2.624,2.368,.178,.473)
    if(k==='drop')focusHoist()
    if(k==='guard')focus(0,5.44,3.57,-.64,.52)
  }
  m.age+=dt
- const aim={warehouse:PI,inside:PI+.115,bench:0,guard:.1,fish:fishingYaw,drop:operator.a,outside:0}[k]
+ const aim={warehouse:PI,inside:PI+.115,guard:.1,fish:fishingYaw,drop:operator.a,outside:0}[k]
  if(aim!==undefined)hero.a+=atan(sin(aim-hero.a),cos(aim-hero.a))*(1-Math.exp(-dt*6.6))
- const wait={summit:ascent,descend:ascent,warehouse:.88,barn:.32,inside:1.447,outside:.53,entered:.01,exited:.53,fish:.819,bench:.773,guard:1.25,drop:.957}[k]
+ const wait={summit:ascent,descend:ascent,warehouse:.88,barn:.32,inside:1.447,outside:.53,entered:.01,exited:.53,fish:.819,guard:1.25,drop:.957}[k]
  if(k==='warehouse'){
    const p=smooth((m.age-.21)/.67)
    hero.x=m.x+(storeX-m.x)*p;hero.z=m.z+(storeZ+1.29-m.z)*p
@@ -989,7 +996,7 @@ function direct(dt){
    m.settled=true
    queueMicrotask(()=>{
      if(trip!==m)return
-     if(k!=='bench'&&k!=='fish'&&k!=='summit')trip=null
+     if(k!=='fish'&&k!=='summit')trip=null
      m.ready()
    })
  }
@@ -1210,9 +1217,8 @@ function animate(t){
    houseWork(liveActors,game.life.activity??{key:ritual,id:10},t)
  }else if(withPet(ritual)){
    // Both characters and the hand target share the companion transform below.
- }else if(['bench','fish'].includes(trip?.kind)&&!route.length&&trip.age>.349){
-   const sitting=trip.kind==='bench'?.338:.005
-   if(!trip.fish)pose('seated',hero.x,hero.z,hero.a,.928,sitting+.118*(1-smooth((trip.age-.349)/.4))+.015*cos(t*3),.016*sin(t*1.8))
+ }else if(trip?.kind==='fish'&&!route.length&&trip.age>.349){
+   if(!trip.fish)pose('seated',hero.x,hero.z,hero.a,.928,.005+.118*(1-smooth((trip.age-.349)/.4))+.015*cos(t*3),.016*sin(t*1.8))
  }else{
    const onRug=indoor&&((abs(hero.x+2.618)<2.326&&abs(hero.z-1.667)<1.98)||(abs(hero.x-3.367)<1.879&&abs(hero.z-.73)<2.02))
    const y=onRug?.086:.013+dock+steps
@@ -1741,12 +1747,12 @@ function hit(u,v){
  if(swimming.some(([a,b])=>near(a,b,.392)))return tap('duck',pondId,u,v)
  if(near(...winch,1)||near(hoist.x,hoist.z,.759))return tap('drop',-1,u,v)
  if(y> -1.5&&(towers.some(p=>near(p.x,p.z,1.18))||perimeter.some(p=>near(p.x,p.z,1.24))))return tap('guard',-1,u,v)
- if(near(-2.281,5.887,1.18))return tap('bench',-1,u,v)
+
  if(inPlant(x,z))return tap('hydro',-1,u,v)
  if(y<-.68||radius(x,z)>1.12){
    const j=campNear(x,z)
    if(j>=0)return tap('camp-'+j,-1,u,v)
-   if(abs(x)<=28.5&&z<=28.5&&z>=-12)return tap('watch',-1,u,v)
+   if(abs(x)<=28.5&&z<=28.5&&z>=-12)return tap('summit',-1,u,v)
    return
  }
  let pos=fields.findIndex(([a,b],i)=>i<game.plots.length&&abs(x-a)<.935&&abs(z-b)<.935)

@@ -2,6 +2,11 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Đưa hoạt động ngắm cảnh lên tháp · 27/12/2026
+
+- [x] Bỏ ghế, đưa ngắm cảnh lên tháp và giữ hoạt động khi mở lại game.
+- [ ] Thêm chòi đông bắc và đội tuần thứ hai. Tách từng đèn rọi, kiểm tra công suất, hoạt cảnh và tính bù.
+
 ## Tháp ngắm riêng và ống nhòm của Minh · 27/12/2026
 
 - [x] Tháp riêng của Minh, leo và xuống thang, ống nhòm với 13 điểm quan sát. Kiểm thử lộ trình, tay cầm ống nhòm, mô hình và điều khiển.

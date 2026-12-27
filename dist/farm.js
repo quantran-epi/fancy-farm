@@ -144,7 +144,7 @@ export function migrate(g,t=Date.now()){
  }
  delete g.orders;delete g.next;delete g.life.story;delete g.life.visits.radio
  const activity=g.life.activity
- if(['trade','radio'].includes(activity?.key)||activity?.key==='repair'&&activity.id!==3)g.life.activity=null
+ if(['trade','radio','bench'].includes(activity?.key)||activity?.key==='repair'&&activity.id!==3)g.life.activity=null
  g.plots=g.plots.map(p=>{
    if(!p||p.grown!=null)return p
    const next=crop(p.id,t,Math.max(0,Math.min(1,1-(p.end-t)/p.duration)))

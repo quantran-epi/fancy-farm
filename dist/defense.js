@@ -59,7 +59,7 @@ export const sectors=[
  {name:'Sườn Tây',first:43},
  {name:'Sườn Đông',first:24},
  {name:'Vách bên hồ',first:14},
- {name:'Vách dưới ghế gỗ',first:9}
+ {name:'Vách cạnh tời',first:9}
 ]
 export const lanes=sectors.map(({first})=>[0,1,2].map(i=>perimeter[(first+i)%perimeter.length]))
 export function newGuard(t){

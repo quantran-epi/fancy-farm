@@ -1,5 +1,11 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Đưa hoạt động ngắm cảnh lên tháp · 27/12/2026
+
+- Bỏ ghế ngắm cảnh, nút Hóng mát và lộ trình ra ghế. Bản lưu đang ngồi ghế được giải phóng khi mở lại, câu cá vẫn dùng cầu gỗ.
+- Sinh hoạt → Tháp ngắm, chạm tháp hoặc chọn điểm ngắm trên bản đồ đều đưa Minh lên tháp. Có 20 điểm, giữ hoạt động qua lần tải lại và chỉ cộng niềm vui một lần mỗi ngày. 138/138 kiểm thử đạt.
+- Theo yêu cầu mới, tiếp tục thêm chòi phía đông bắc, một người dẫn ba chó nữa, công tắc từng đèn rọi và cộng đúng 6 W mỗi bóng. Sau đó kiểm tra hoạt cảnh phòng thủ và tính bù khi mở game.
+
 ## Tháp ngắm riêng và ống nhòm của Minh · 27/12/2026
 
 - Từ main 0963ad6, thêm tháp gỗ trong sân giữa nhà và chuồng. Chạm tháp, vào Canh gác hoặc Bản đồ → Nhà Minh. Minh đi tới thang, leo 12 bậc, cầm ống nhòm và chờ người chơi cho xuống.

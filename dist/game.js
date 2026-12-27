@@ -297,7 +297,6 @@ const spots={
  book:['Kệ sách','📚',['novel'],'Một cuốn truyện kẹp giữa những sổ tay làm vườn.'],
  radio:['Radio sóng ngắn','📻',[],''],
  wash:['Bồn rửa','🫧',['tidy'],''],
- watch:['Trên mép vực','🔭',['watch'],''],
  meal:['Ăn uống','🍽️',[],''],
 }
 function needs(){
@@ -314,7 +313,7 @@ function ritual(key){
  const reason=used?'Mai nhé':key==='flame'?(l.wood?'Đủ ấm':'Hết củi'):key==='coffee'?'Hết sữa':key==='dogTreat'?'Hết bánh':key==='treat'?'Hết cá':'Đã sạch'
  const fish=key==='treat'?chooseFish(g,1):null
  const hint=key==='coffee'?' · có '+g.inv[7]:key==='dogTreat'?' · có '+g.inv[10]:key==='treat'?fish?' · '+items[Object.keys(fish)[0]][0]:' · Hết cá':''
- return row(ic,label,again?(key==='novel'?'Đọc lại trang đang mở':'Đã được cộng niềm vui hôm nay'):desc+hint,btn(allowed?petGames.includes(key)?'Chơi':({sleep:'Đi ngủ',nap:'Nghỉ',novel:'Đọc',pet:'Vuốt ve',dog:'Xoa đầu',dogTreat:'Cho ăn',wood:'Gom củi',coffee:'Pha',watch:'Xem',treat:'Cho ăn',flame:'Nhóm lửa',tidy:'Rửa'})[key]:reason,'do-'+key,'',!allowed))
+ return row(ic,label,again?(key==='novel'?'Đọc lại trang đang mở':'Đã được cộng niềm vui hôm nay'):desc+hint,btn(allowed?petGames.includes(key)?'Chơi':({sleep:'Đi ngủ',nap:'Nghỉ',novel:'Đọc',pet:'Vuốt ve',dog:'Xoa đầu',dogTreat:'Cho ăn',wood:'Gom củi',coffee:'Pha',treat:'Cho ăn',flame:'Nhóm lửa',tidy:'Rửa'})[key]:reason,'do-'+key,'',!allowed))
 }
 function corner(name){
  let [title,ic,keys,intro]=spots[name],l=g.life,after=''
@@ -322,10 +321,6 @@ function corner(name){
  if(name==='hearth')intro='Còn '+l.wood+' củi · '+(warm(l)?'Lửa cháy đến '+clockText(l.fire)+'. Khi ấm, Minh thấy vui hơn.':'Lò đã nguội, thêm củi để sưởi ấm.')
  if(name==='pet')intro='Thân thiết '+l.bond+' ♥ · '+(l.bond>=9?'Miso cuộn tròn sát bên Minh.':l.bond>=4?'Miso nhận ra tiếng chân của Minh.':'Một chú mèo mướp vàng đi lạc đã chọn ở lại.')
  if(name==='wash')intro=l.cup||l.plate!=null?'Trên bàn còn '+[l.cup?'tách cà phê':'',l.plate!=null?'đĩa '+items[l.plate][0].toLowerCase():''].filter(Boolean).join(' và ')+'.':'Bát đĩa đã xếp gọn vào tủ.'
- if(name==='watch'){
-   intro=World.population()+' zombie dưới chân núi. Vách đá dựng đứng giữ khu vườn an toàn.'
-   after=link('🛡️','Canh gác','guard',guardStock())+link(11,'Xem bản đồ','map')
- }
  if(name==='radio')return [title,ic,radioList(now())]
  if(name==='pet'&&!fishCount(g))after=link(13,'Câu cá cho Miso','fish')
  if(name==='dog'){
@@ -404,27 +399,39 @@ function surveyRim(index=-1){
  rimStatus()
 }
 const summitLink=()=>link('🔭','Tháp ngắm của Minh','summit','Lên tháp dùng ống nhòm')
-const sights=[scenicOverlooks.at(-1),...camps.map(c=>[c.name,c.x,c.z,1.92]),...scenicOverlooks.slice(0,-1)]
 let sight=0
 function showSummit(){
+ if(g.life.activity?.key==='watch')delete g.life.activity.sight
  World.vista()
  strip('summit','Tháp ngắm của Minh','Kéo để xoay quanh tháp',
    btn('Dùng ống nhòm','lenses')+btn('Xuống tháp','descend','alt'))
 }
 function viewSight(index){
  sight=(index+sights.length)%sights.length
+ if(g.life.activity?.key==='watch')g.life.activity.sight=sight
  World.vista(sights[sight])
  strip('lenses',sights[sight][0]+' · '+(sight+1)+'/'+sights.length,'Kéo để rà cảnh · Chụm hai ngón để thu phóng',
    btn('‹ Trước','prevSight','alt')+btn('Tiếp ›','nextSight')+btn('Hạ ống','lower','alt'))
 }
-function climb(){
- travel(false,()=>{
-   sight=0
-   strip('walk','Minh lên tháp','Đang trèo lên sàn ngắm cảnh')
-   World.journey('summit',showSummit)
- })
+function climb(spot){
+ const index=sights.indexOf(spot)
+ if(!planWork(g,'watch',{inside:false,sight:index<0?null:index}))return
+ save()
+ if(!stale)travel(false,ascend)
+}
+function ascend(){
+ const a=g.life.activity
+ sight=a.sight??0
+ strip('walk','Minh lên tháp','Đang trèo lên sàn ngắm cảnh')
+ World.journey('summit',()=>{
+   if(a.pending){advanceWork(g,true);save();if(stale)return}
+   if(a.sight!=null)viewSight(a.sight)
+   else showSummit()
+ },!a.pending)
 }
 function downLadder(){
+ stopActivity(g);save()
+ if(stale)return
  strip('walk','Minh xuống tháp','Đang trở lại sân nhà')
  World.descend(leave)
 }
@@ -630,7 +637,7 @@ function strip(kind,title,description,actions=''){
 function leave(){
  careReturn=null
  escorting=false
- if(!stale&&['routine','bench','fish'].includes(outing)){
+ if(!stale&&(['routine','fish'].includes(outing)||g.life.activity?.key==='watch')){
    const restoreProps=indoors&&['novel','eat','coffee'].includes(g.life.activity?.key)
    stopActivity(g);update(restoreProps)
  }
@@ -763,17 +770,16 @@ function resumeActivity(){
  const a=g.life.activity
  if(!a)return
  scene(Boolean(a.inside),true,true)
- if(['fish','bench'].includes(a.key))startRest(a.key)
+ if(a.key==='watch')ascend()
+ else if(a.key==='fish')startFishing()
  else playRoutine(true)
 }
-function startRest(kind){
- const fish=kind==='fish'
- strip('walk',fish?'Ra cầu câu':'Ra ghế ngắm cảnh',fish?'Minh đang đi vòng qua vườn rau':'Gió đang lên ở mép núi')
- World.journey(kind,()=>{
+function startFishing(){
+ strip('walk','Ra cầu câu','Minh đang đi vòng qua vườn rau')
+ World.journey('fish',()=>{
    if(outing!=='walk')return
    if(g.life.activity?.pending){advanceWork(g,true);save();if(stale)return}
-   if(fish)return cast()
-   strip('bench','Gió trên đỉnh núi','Đang hồi sức · '+Math.round(g.life.rest)+'%',btn('Đứng dậy','leave','alt'))
+   cast()
  })
 }
 function fishState(phase,catchInfo){
@@ -867,10 +873,6 @@ function frame(dt){
    outing='';$('outing').hidden=true;document.body.classList.remove('outing')
    show('channel')
  }
- if(outing==='bench'){
-   const n=Math.round(g.life.rest)
-   $('outing').querySelector('small').textContent=n===100?'Đã nghỉ đủ · 100% sức lực':'Đang hồi sức · '+n+'%'
- }
  if(outing==='fish'){
    if(fishing==='cast'&&outingTime>.933)fishState('wait')
    if(fishing==='wait'&&outingTime>biteAt){fishState('bite');ping(true)}
@@ -925,10 +927,10 @@ function openArea(a){
  })
  if(a==='warehouse')return visitStore()
  if(a==='visitBarn')return act('visitBarn')
- if(a==='fish'||a==='bench'){
+ if(a==='fish'){
    if(!planWork(g,a,{inside:false}))return
    save()
-   if(!stale)travel(false,()=>startRest(a))
+   if(!stale)travel(false,startFishing)
    return
  }
  if(a.startsWith('camp-'))return travel(false,()=>scout(+a.slice(5)))
@@ -940,7 +942,7 @@ function openArea(a){
  const history=trailTo(trail,currentPage(),a.startsWith('station-')?'craft':a)
  const open=()=>{trail=history;show(a)}
  if(['armory','bed','hearth','meal','sofa','book','radio','wash'].includes(a)||a.startsWith('station-')&&a!=='station-0')return travel(true,open)
- if(['watch','wood','fish','fruit','seed','station-0'].includes(a))return travel(false,open)
+ if(['wood','fish','fruit','seed','station-0'].includes(a))return travel(false,open)
  show(a)
 }
 
@@ -1119,7 +1121,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
   row('📻','Radio của các trại','Chạm tên trại để nghe câu chuyện, xem đề nghị và gửi hàng cho đúng trại. Đọc nhật ký để xem hồi âm.')+
   row('🛡️','Canh gác','Chạm khiên để ngắm zombie hoặc xem nhóm Khăn Đỏ leo núi. Chòi gác phát hiện và bắn khi còn đạn. Chia đồ ăn cho cả đội tại Canh gác. Tại tời, chọn Đổi đạn hoặc Đổi súng trước khi thả thùng.'))+
   sheets.fold('lakeHelp','Câu cá, thú cưng và ngắm cảnh',()=>row('🎣','Ngồi bên ao','Chạm cầu gỗ, đợi phao chìm rồi giật cần. Mở Kho đồ → Tủ lạnh → Sổ câu cá để xem 12 loài và kỷ lục.')+
-  row('🔭','Trên cao an toàn','Zombie đi dưới chân núi. Trong Sinh hoạt → Bên vách núi, chọn Quan sát để nhìn xuống hoặc Radio để kết nối với 5 trại.')+
+  row('🔭','Trên cao an toàn','Zombie đi dưới chân núi. Trong Sinh hoạt → Bên vách núi, chọn Tháp ngắm để dùng ống nhòm hoặc Radio để kết nối với 5 trại.')+
   row('🐾','Chơi với thú cưng','Trong Sinh hoạt → Quanh vườn, chọn Miso hoặc Bắp. Minh có thể tung bóng, bắt tay, hướng dẫn Bắp xoay vòng hoặc chơi với Miso bằng len và lông vũ.')+
   row(11,'Điều khiển camera','Kéo để xoay và nghiêng. Chụm hai ngón để thu phóng, kéo hai ngón để di chuyển. Chạm la bàn để trở về.')))
  }else if(name==='weather'){
@@ -1256,6 +1258,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
 const locations=[['Vườn rau',.31,2.14,1.64,4,'Gieo và thu hoạch'],['Nhà của Minh',0,0,1,12,'Vào trong nhà'],['Chuồng trại',-5.98,2.41,2.11,14,'Gà và bò sữa'],['Cối xay',4.16,-5.29,1.89,'🌾','Xay bột mì'],['Hồ trên núi',6.67,.87,1.98,13,'Câu cá'],['Chuồng mái đỏ',-.31,-6.438,1.86,8,'Heo, cừu, ngỗng, cút'],['Vườn cây',-7.47,-1.52,1.874,'🍎','Hái táo và nhặt củi'],['Góc bếp',2.152,-2.433,1.653,16,'Lò, máy trộn, nồi'],['Suối giữa rừng',1,11.96,1.269,'🌊','Ba cầu gỗ'],['Vực đá',-20,5.38,1.469,'⛰️','Vách núi phía tây'],['Rừng thông',19.1,15.378,1.376,'🌲','Sườn núi phía đông'],
  ['Thềm đất đỏ',-12.3,18.9,1.037,'🪨','Đường đèo phía tây'],['Đồng lau',12.5,19.3,1.067,'🌾','Lối lên Hồ Sương'],
  ['Đồi cỏ',.4,22.49,1.12,'🌿','Lối mòn đi về phía nam'],['Xe khách bỏ lại',...bus,1.971,'🚌','Bên đèo đất đỏ'],['Nhà kho',storeX,storeZ,2,8,'Sau hồ, cạnh cối xay']]
+const sights=[scenicOverlooks.at(-1),...camps.map(c=>[c.name,c.x,c.z,1.92]),...scenicOverlooks.slice(0,-1),...locations.slice(8,15)]
 function switchMode(m){
  save()
  if(stale)return
@@ -1522,7 +1525,7 @@ function act(code,el){
  if(a==='unhide'){$('hud').hidden=false;$('unhide').hidden=true;return}
  if(a==='eat')return routine('eat',true,{id:i,name:items[i][0]})
  if(a==='do'){
-   const inside=withPet(num)?indoors:!['wood','watch'].includes(num)
+   const inside=withPet(num)?indoors:num!=='wood'
    return routine(num,inside,num==='treat'?{treatId:+Object.keys(chooseFish(g,1)??{})[0]}:{})
  }
  if(a==='uses'&&i===152)return openArea('drop')
@@ -1554,8 +1557,9 @@ function act(code,el){
    if(i===5)return act('visitBarn')
   const spot=locations[i]??scenicOverlooks[i-locations.length]
   if(!spot)return
+  if(i>=8)return climb(spot)
   const [,x,z,f]=spot
-  return travel(i===1||i===7,()=>{if(i>=8)World.overlook(x,z,f,...spot.slice(6));else if(i!==1)World.go(x,z,f)})
+  return travel(i===1||i===7,()=>{if(i!==1)World.go(x,z,f)})
  }
  if(a==='family'&&panel==='seed'&&groups[i]){seedTab=i;return show('seed')}
  if(a==='seed'){selected=-1;return openArea('seed')}
@@ -1662,6 +1666,6 @@ try{
  setInterval(()=>{
   if(!active||stale||document.hidden)return
   time();World.sync()
-  if(['power','activities','fridge','radio','channel','confirm','guard','map','animals','craft','plot','fruit','watch','hearth','sofa','meal','pet','dog','profile','bed','wash','wood','book'].includes(panel)&&!document.querySelector('#veil button:active'))show(panel,true)
+  if(['power','activities','fridge','radio','channel','confirm','guard','map','animals','craft','plot','fruit','hearth','sofa','meal','pet','dog','profile','bed','wash','wood','book'].includes(panel)&&!document.querySelector('#veil button:active'))show(panel,true)
  },500)
 }catch(err){console.error(err);$('loading').innerHTML='<b>Chưa mở được nông trại</b><p>Hãy tải lại trên trình duyệt hỗ trợ WebAssembly.</p><button class="btn" onclick="location.reload()">Tải lại</button>'}

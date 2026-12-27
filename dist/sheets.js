@@ -8,7 +8,7 @@ export const sections={
 export const activities=[
  ['Trong nhà',[[16,'Nấu ăn','station-3'],[17,'Ăn uống','meal'],[19,'Nghỉ ngơi','sofa'],['🔥','Lò sưởi','hearth']]],
  ['Quanh vườn',[[18,'Miso','pet'],['🐕','Bắp','dog'],['🍎','Hái táo','fruit'],[13,'Câu cá','fish']]],
- ['Bên vách núi',[['📻','Radio','radio'],['📦','Tiếp tế','drop'],['🔭','Quan sát','watch'],['🌿','Hóng mát','bench']]]
+ ['Bên vách núi',[['📻','Radio','radio'],['📦','Tiếp tế','drop'],['🔭','Tháp ngắm','summit'],['🛡️','Canh gác','guard']]]
 ]
 
 // Sections, storage drawers and machine selectors are siblings. Only

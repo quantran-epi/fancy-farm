@@ -228,16 +228,16 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   for(const action of ['eat','sleep','coffee','nap','pet','flame',...petGames]){
     world.interact(action);world.sync(true);loop(542)
   }
-  world.enter(false);world.interact('watch')
+  world.enter(false)
   state.fastMachines=true;world.sync(true);world.go(1.189,8.933,1.684)
   for(let i=31;i<=60;i++)loop(i*16.66)
   assert.equal(canvas.width,2000)
   assert.ok(commands.length>200)
-  // Change the destination before Minh has stepped off the dock or bench.
+  // Change the destination before Minh has stepped off the dock.
   const drawn=(name,count)=>commands.some(([mesh,n])=>mesh===name&&n===count)
   let ms=1000
   const step=async()=>{commands.length=0;loop(ms+=150);await Promise.resolve()}
-  for(const kind of ['bench','fish','bench','drop']){
+  for(const kind of ['fish','drop']){
     if(kind==='drop')assert.ok(pack(state,{1:1}))
     let arrived=0
     world.journey(kind,()=>{arrived++})
@@ -247,10 +247,10 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
     if(kind==='drop')assert.ok(release(state))
     await step()
     if(kind==='fish')assert.ok(drawn('angler',1)&&drawn('grip',10))
-    if(kind==='bench')assert.ok(drawn('seated',1))
     if(kind==='drop')assert.ok(drawn('crank',1)&&drawn('grip',9))
     world.depart()
   }
+  assert.ok(!commands.some(([mesh])=>mesh==='bench'))
   let climbed=0,down=0
   world.journey('summit',()=>{climbed++;world.vista()})
   for(let i=0;i<65&&!climbed;i++)await step()
@@ -2670,7 +2670,7 @@ test('the north-up map exposes all five actual camp positions and a separate hom
 import {sections,activities,trailTo,sectionState,switcher,shortcut} from './dist/sheets.js'
 test('twelve activity shortcuts are visible without navigating tabs or duplicating the outdoor toolbar',()=>{
  const commands=activities.flatMap(([,choices])=>choices.map(c=>c[2]))
- assert.deepEqual(commands.sort(),['station-3','meal','sofa','hearth','pet','dog','fruit','fish','bench','watch','drop','radio'].sort())
+ assert.deepEqual(commands.sort(),['station-3','meal','sofa','hearth','pet','dog','fruit','fish','guard','summit','drop','radio'].sort())
  assert.deepEqual(Object.keys(sections),['map'])
  for(const [key,labels] of Object.entries(sections))for(const [i,label] of labels.entries()){
    const html=switcher(key,labels,i)
@@ -2974,4 +2974,19 @@ test('Minh climbs inside the wire, holds the binoculars and descends the same la
    assert.ok(Math.abs(next[0][2]-pos[0][2])<.15)
    if(i<34)assert.ok(!pos.some(p=>p[0]==='binoculars'))
  }
+})
+
+test('old bench saves release Minh while tower observation survives a reload without another daily reward',()=>{
+ const g=f.start(0,t)
+ g.life.activity={key:'bench',inside:false,since:t}
+ const loaded=f.migrate(structuredClone(g),t+1000)
+ assert.equal(loaded.life.activity,null)
+ assert.ok(planWork(loaded,'watch',{inside:false,sight:2},t+2000))
+ assert.equal(advanceWork(loaded,false,t+2500),undefined)
+ assert.ok(advanceWork(loaded,true,t+4000))
+ const copy=f.migrate(structuredClone(loaded),t+5000)
+ assert.equal(copy.life.activity.key,'watch')
+ assert.equal(copy.life.activity.sight,2)
+ assert.equal(copy.life.joy,loaded.life.joy)
+ assert.equal(advanceWork(copy,true,t+5000),undefined)
 })

@@ -6,7 +6,7 @@ Minh, mèo Miso và chó Bắp sống trên một mỏm núi có vườn rau, ch
 
 ## Ngắm cảnh dưới chân núi
 
-Mở **Bản đồ → Ngắm cảnh**, chọn một trong tám góc nhìn rồi kéo, xoay hoặc thu phóng. Bạn có thể theo dõi đàn hươu trên ruộng bậc thang, ngắm Thác Bạc và nhìn xuống vòm đá bên sông Mây. Chọn **Trở về góc nhìn ban đầu** để quay lại sân. Các điểm này chỉ di chuyển camera. Thú rừng và zombie ở xa hoạt động độc lập với năm trại và vùng phòng thủ của Minh.
+Mở **Sinh hoạt → Tháp ngắm** hoặc chọn cảnh trong **Bản đồ → Ngắm cảnh**. Minh lên tháp riêng, dùng ống nhòm để rà cảnh và thu phóng. Chọn **Hạ ống** rồi **Xuống tháp** để về sân. Bạn có thể theo dõi đàn hươu trên ruộng bậc thang, ngắm Thác Bạc và nhìn xuống vòm đá bên sông Mây. Chọn **Trở về góc nhìn ban đầu** để quay lại sân. Các điểm này chỉ di chuyển camera. Thú rừng và zombie ở xa hoạt động độc lập với năm trại và vùng phòng thủ của Minh.
 
 WebGL 2 có gió, mây và hiệu ứng mặt nước. Máy dùng CPU vẫn xem được các góc và đàn thú. Dữ liệu dùng chung trong `dist/wilds.bin.gz` được tạo từ `tools/wilds.py`.
 
@@ -175,7 +175,7 @@ Chạm sữa hoặc trứng trong **Tủ lạnh** để tra công thức. Chạm
 
 ### 12 loài cá ở hồ
 
-Chạm ghế gỗ để hóng mát hoặc chạm cầu gỗ để câu. Đợi phao chìm rồi bấm **Giật cần**. Cá vừa câu vào tủ lạnh ngay. Bấm **Câu tiếp** để thả cần lần nữa hoặc **Đứng dậy** để rời hồ.
+Chạm cầu gỗ để câu. Đợi phao chìm rồi bấm **Giật cần**. Cá vừa câu vào tủ lạnh ngay. Bấm **Câu tiếp** để thả cần lần nữa hoặc **Đứng dậy** để rời hồ.
 
 Mở **Kho đồ → Tủ lạnh → Sổ câu cá** để tra số lần câu, cân nặng kỷ lục và số cá còn trong tủ lạnh. Mỗi loài đều có thể xuất hiện cả ngày. Trọng số của loài đó tăng gấp ba khi đúng điều kiện. Theo giờ Việt Nam, bình minh tính từ 5 đến trước 8 giờ, ban ngày từ 8 đến trước 17 giờ, hoàng hôn từ 17 đến trước 19 giờ và ban đêm từ 19 đến trước 5 giờ hôm sau.
 
