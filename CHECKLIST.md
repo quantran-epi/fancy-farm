@@ -2,6 +2,11 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Kiểm tra trên màn hình dọc · 27/12/2026
+
+- [x] Thử luống khô, tưới, kho và tủ lạnh, bảng điện và hướng dẫn trên màn hình dọc. Chỉnh nhãn sát biên và rút gọn thời gian. Kiểm thử 99/99.
+- [ ] So sánh WebGL 2 và CPU trên thiết bị thực, kiểm tra lại nhãn khi quay camera.
+
 ## Giải thích bảng điện · 27/12/2026
 
 - [x] Diễn giải dòng điện, đơn vị, mốc đầy hoặc cạn và thời gian chờ cấp điện. Thử các trạng thái pin cùng kiểm tra tách trại. Đạt 99/99.

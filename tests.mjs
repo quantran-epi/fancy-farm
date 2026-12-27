@@ -2017,6 +2017,8 @@ test('the only generator stands inside the garden on the fishing pond and the be
 test('crop ETA pauses in dry soil and shows the next watering and Vietnam date',()=>{
  const at=Date.UTC(2026,11,31,16,59,15)
  assert.equal(appointment(at),'00:00 ngày 01/01/2027')
+ assert.equal(countdown(3*DAY),'3 ngày')
+ assert.equal(countdown(59000),'1 phút')
  assert.equal(countdown(DAY+HOUR+1),'1 ngày 1 giờ 1 phút')
  const p={grown:0,duration:3*DAY,last:t,wetUntil:t+DAY,wet:true}
  f.advancePlot(p,t+12*HOUR,()=>0)

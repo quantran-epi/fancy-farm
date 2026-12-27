@@ -1,5 +1,11 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Kiểm tra trên màn hình dọc · 27/12/2026
+
+- Sau `eaef56a`, đã thử bảng điện ở 390 và 320 px, mở hướng dẫn W và Wh, chuyển kho khô sang tủ lạnh và thấy cá, trứng, sữa, cà rốt, táo và bánh mì đúng ngăn. Gieo xà lách ở ô 5, chạm cây khô, tưới tại chỗ rồi mở lại thấy tưới sau 24 giờ và dự kiến thu sau 3 ngày.
+- Khi thử thấy nhãn Thủy điện sát mép phải. Đã giới hạn vị trí theo độ rộng từng nhãn, bỏ giờ và phút bằng 0 khỏi đếm ngược và làm rõ chữ trên tab tủ lạnh. 99/99 kiểm thử đạt.
+- Trình duyệt thử dùng CPU, chỉ thấy 1–2 FPS khi quan sát cảnh. Chưa có số đo WebGL trên máy thật. Hướng làm tiếp ở mục **Đề xuất mỹ thuật cho phiên tới**. Ưu tiên đo máy thật trước khi tăng độ phức tạp của mô hình.
+
 ## Giải thích bảng điện · 27/12/2026
 
 - Bấm tia sét để xem pin còn bao nhiêu, guồng phát, nhà dùng và phần dư hoặc thiếu. Bảng giải thích pin đang sạc, đang bù, đầy, cân bằng hoặc chờ khởi động lại. Ước lượng thời gian chỉ đúng khi công suất không đổi.

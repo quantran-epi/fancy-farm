@@ -66,5 +66,6 @@ export function appointment(t){
 export function countdown(ms){
  const m=Math.ceil(ms/60000)
  if(m<=0)return 'Đã đến lúc'
- return [m>=1440?Math.floor(m/1440)+' ngày':'',Math.floor(m/60)%24+' giờ',m%60+' phút'].filter(Boolean).join(' ')
+ const days=Math.floor(m/1440),hours=Math.floor(m/60)%24,minutes=m%60
+ return [days&&days+' ngày',hours&&hours+' giờ',minutes&&minutes+' phút'].filter(Boolean).join(' ')
 }

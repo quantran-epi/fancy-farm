@@ -1219,11 +1219,20 @@ function updatePins(t,hens,cows){
   if(!el){
     el=document.createElement('button');el.className='pin';layer.append(el);mapPins.set(key,el)
   }
-  const [u,v,d]=project(x,y,z),radius=W<620?23:28
-  const blocked=u<radius+9||u>W-radius-9||(W>630&&u>W-109&&abs(v-H*.48)<122)||(u<102&&v<294)||v<(H<550?76:108)||v>H-(W<620&&H>W?173:95)||(!gpu&&depthAt(u,v)>d+.48)||taken.some(([l,b])=>abs(l-u)<radius*2&&abs(b-v)<38)
+  const [u,v,d]=project(x,y,z),compact=W<=640
+  // Measure only when a label changes. Layout reads in the camera loop cause stutter.
+  if(el.pinText!==txt||el.compact!==compact){
+    pen.save()
+    pen.font='900 '+(compact?13:14)+'px Nun,system-ui'
+    el.half=Math.ceil(pen.measureText(txt).width/2)+(compact?10:13)
+    pen.restore()
+    el.pinText=txt;el.compact=compact
+  }
+  const half=el.half,left=clamp(u,half+6,W-half-6),radius=compact?23:28
+  const blocked=u<radius+9||u>W-radius-9||(W>630&&u>W-109&&abs(v-H*.48)<122)||(u<102&&v<294)||v<(H<550?76:108)||v>H-(W<620&&H>W?173:95)||(!gpu&&depthAt(u,v)>d+.48)||taken.some(([l,b,w])=>abs(l-left)<half+w+4&&abs(b-v)<38)
   if(el.hidden!==Boolean(blocked||!txt))el.hidden=blocked||!txt
   if(el.hidden)return
-  taken.push([u,v]);el.style.transform='translate3d('+Math.round(u)+'px,'+Math.round(v)+'px,0) translate(-50%,-100%)'
+  taken.push([left,v,half]);el.style.transform='translate3d('+Math.round(left)+'px,'+Math.round(v)+'px,0) translate(-50%,-100%)'
   if(el.dataset.a!==action||el.dataset.label!==txt){
     el.dataset.a=action;el.dataset.label=txt;el.setAttribute('aria-label',title)
     el.textContent=txt;el.className='pin '+kind

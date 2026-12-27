@@ -499,6 +499,6 @@ body:not(.outing) #fps{top:calc(var(--top) + 80px);right:calc(var(--gap) + 148px
 
 .storageTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px}
 .storageTabs .btn{font-size:clamp(13px,3.8vw,16px);padding:7px 3px;min-height:44px}
-.storageTabs .btn:disabled{opacity:1;filter:none}
+.storageTabs .btn:disabled{opacity:1;filter:none;text-shadow:none}
 .storageTabs [data-a="fridge"]:disabled{background:linear-gradient(#a9eee8,#6ed4e1);color:#174f5d;border-color:#528c9a;box-shadow:0 3px #42798a}
 .stock li button span{overflow-wrap:anywhere}
