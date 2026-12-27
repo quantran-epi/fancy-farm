@@ -1,5 +1,11 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Bản phát hành thung lũng · 27/12/2026
+
+- [Bản chơi 264f77c](https://github.com/quantran-epi/fancy-farm/commit/264f77cb699d830602ae5a75e30b21550fb58c34) đã lên [GitHub Pages](https://quantran-epi.github.io/fancy-farm/dist/), đối chiếu 52/52 tệp khớp từng byte. Sites phiên bản 4 đã triển khai, quyền truy cập chỉ dành cho chủ sở hữu. Không đổi địa chỉ hoặc khóa lưu tiến độ.
+- Đã kiểm tra trực tiếp trên Chrome. Bản đồ → Ngắm cảnh dưới chân núi có 8 điểm, mở được Thác Bạc và Toàn cảnh. Cài đặt hiển thị Sẵn sàng chơi ngoại tuyến. Nhánh `feat/vast-valley-landscape` đến `4b2975f` đã nằm trong lịch sử `main` qua `4ae0e4a`.
+- 119/119 kiểm thử đạt. Việc còn lại khi có điện thoại thật là cài PWA, thử ngoại tuyến và đo FPS, p95 trong 30 giây xoay và thu phóng ở sân, rừng trúc và toàn cảnh. Chưa xác nhận 60 FPS trên thiết bị. Khi thêm dữ liệu mới, đọc AGENTS.md và chạy lại `node tools/pwa.mjs`.
+
 ## Đồ họa 5 · Nắng và mặt nước WebGL · 27/12/2026
 
 - Tiếp nối bản ghép `4ae0e4a`. Hướng nắng ngoài trời và bóng đổ trên sân thay đổi theo phút dựa trên giờ mặt trời ở Sa Pa. Mây, mưa và sương giảm độ tương phản. Cảnh trong nhà giữ nguồn sáng cũ. Khi xoay camera, chỉ vẽ lại bản đồ bóng nếu hình học hoặc hướng nắng thay đổi.

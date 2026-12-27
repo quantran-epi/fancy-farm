@@ -2,6 +2,11 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Bản phát hành thung lũng · 27/12/2026
+
+- [x] GitHub Pages khớp 52/52 tệp của `264f77c`. Sites riêng tư phiên bản 4. Đã mở Thác Bạc và Toàn cảnh, kiểm tra trạng thái ngoại tuyến trên bản phát hành.
+- [ ] Cài trên điện thoại thật và đo FPS, p95 ở sân, rừng trúc và toàn cảnh.
+
 ## Đồ họa 5 · Nắng và mặt nước WebGL · 27/12/2026
 
 - [x] Nắng Sa Pa và mặt nước WebGL trong sân, suối, hồ và sông. Xác minh thay đổi thời tiết, tái sử dụng bản đồ bóng và kiểm thử 119/119.
