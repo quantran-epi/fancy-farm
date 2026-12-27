@@ -1509,3 +1509,27 @@ test('the three finales stage a ticket, a path of lanterns or a bowl on the brid
    assert.equal(props.filter(m=>m===signature).length,signature==='lantern'?7:1)
  }
 })
+
+import {anchoredMove,frameMeter} from './dist/camera.js'
+test('zoom and two-finger rotation keep the ground under the gesture midpoint, independent of frame rate',()=>{
+ const origin={x:2.7,z:4.1,yaw:-.321,pitch:.643,zoom:1.4}
+ const move=(c,x,y,u,v,yaw,zoom)=>({...c,...anchoredMove(c,26,x,y,u,v,yaw,zoom)})
+ const a=move(origin,84,56,122,-40,.39,2.7)
+ const b=move(move(origin,84,56,64,5,.1,2),64,5,122,-40,.39,2.7)
+ const restored=move(a,122,-40,84,56,origin.yaw,origin.zoom)
+ assert.ok(Math.hypot(a.x-b.x,a.z-b.z)<1e-10)
+ assert.ok(Math.hypot(origin.x-restored.x,origin.z-restored.z)<1e-10)
+ const flat={...origin,yaw:0,zoom:1}
+ const zoom=move(flat,78,0,78,0,0,2)
+ assert.equal(zoom.x,flat.x+1.5)
+ assert.equal(zoom.z,flat.z)
+})
+test('FPS samples reset after a pause and measure only rendered intervals',()=>{
+ const frame=frameMeter()
+ for(let i=0;i<50;i++)assert.equal(frame(i*20),undefined)
+ assert.equal(frame(1000),50)
+ frame(1060);frame(null)
+ assert.equal(frame(720000),undefined)
+ for(let i=1;i<25;i++)frame(720000+40*i)
+ assert.equal(frame(721000),25)
+})

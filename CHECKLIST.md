@@ -2,6 +2,13 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Camera và hoạt cảnh dưới núi
+
+- [x] Giữ tâm chụm hai ngón và tâm zoom bằng chuột, ổn định lúc nhấc ngón và tái dùng bộ đệm WebGL. Thêm **Cài đặt → Hiện FPS**. Đạt 74 bài kiểm thử.
+- [ ] Cho zombie phát hiện người nhận hàng, đuổi và trở lại khi mất dấu. Bảo toàn kho, lượt trao đổi, lưu ngoại tuyến và an toàn trên đỉnh.
+- [ ] Kiểm tra màn hình dọc, ngang và bản phát hành.
+- [ ] Đo FPS trên điện thoại có GPU thật khi có thiết bị.
+
 ## Đàn vật nuôi và bí ẩn dưới chân núi
 
 - [x] Dựng năm nền trại, đồng cỏ, thềm đá, đồi và thung lũng suối. Cập nhật độ cao của người, cây, tâm ngắm, đường tiếp tế và camera.

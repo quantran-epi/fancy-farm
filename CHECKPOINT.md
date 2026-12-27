@@ -4,6 +4,12 @@
 
 Lấy nhánh `main` mới nhất từ [quantran-epi/fancy-farm](https://github.com/quantran-epi/fancy-farm). Khi tiếp tục, kiểm tra cả các commit sau checkpoint này. Cập nhật [CHECKLIST.md](CHECKLIST.md) theo từng hạng mục. Chạy kiểm thử, commit và push checklist cùng mã ngay khi xong, xác nhận SHA trên GitHub trước khi chuyển mốc. Cập nhật lại checkpoint trước khi hết phiên.
 
+## Camera và đo khung hình
+
+- Tiếp tục từ `6097e2e`. Xoay và chụm giữ cùng điểm trên mặt phẳng ngắm. Nhấc ngón thứ hai không gây chạm nhầm. WebGL tái sử dụng vùng nhớ của các nhóm đối tượng đông. Bộ vẽ CPU chờ hết chuyển động trước khi phục hồi độ phân giải.
+- Chọn **Cài đặt → Hiện FPS**, đóng bảng rồi thử tại rừng, chuồng và khi theo thùng. Chỉ đo khung game đang hiển thị, tạm dừng khi đóng thẻ hoặc mở bảng. Chưa đo trên GPU và điện thoại thật. Đã đạt 74/74 kiểm thử, kiểm tra cú pháp và bảng tra.
+- Tiếp theo là truy đuổi trong chuyến tiếp tế, kiểm tra giao diện trên trình duyệt và đối chiếu bản phát hành.
+
 ## Mốc bảy đàn và Chuyến xe 04:17
 
 - `397d751` thêm địa hình năm cao độ, ba cầu và đường mòn. `groundY` trong `dist/valley.js` cho độ cao của người, trại, đồ vật và tâm ngắm. Thử lại đường đi, các vị trí rơi từ bẫy và trao đổi qua tời khi sửa địa hình.

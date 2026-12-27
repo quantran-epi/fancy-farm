@@ -418,3 +418,7 @@ body.cinema .choices .btn{flex:1 1 110px;line-height:1.17;white-space:normal}
  body.cinema #outing .choices{width:36%;flex-shrink:0}
  body.cinema #outing strong{font-size:16px}
 }
+#fps{position:fixed;pointer-events:none;right:var(--gap);top:calc(var(--top) + 74px);color:#e3fff3;background:#143c36df;padding:5px 10px;border-radius:12px;font:700 12px/1.2 Nun,system-ui;font-variant-numeric:tabular-nums}
+@media(max-width:810px){#fps{top:calc(var(--top) + 91px)}}
+body.outing #fps{top:var(--top);right:auto;left:var(--gap)}
+body.cinema #fps,#hud[hidden]~#fps{display:none}

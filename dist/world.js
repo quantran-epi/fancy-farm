@@ -1,3 +1,4 @@
+import {anchoredMove,frameMeter} from './camera.js'
 import {stage,filmSite,answers,finale} from './nightbus.js'
 import {campProps,expedition,drawExpedition,patrolLight} from './expeditions.js'
 import {herds,barnIds,stall,pondId,herdJob,atBarn,meatSource} from './herds.js'
@@ -314,7 +315,7 @@ export function quality(q){
  if(ready){gpu?.quality(q);resize()}
 }
 export function hardware(){return Boolean(gpu)}
-let highDensity=1,preview=false,slowFrame=false
+let highDensity=1,preview=false,slowFrame=false,lastMotion=0
 function resize(){
  W=innerWidth;H=innerHeight
  if(film)composeShot()
@@ -1331,10 +1332,24 @@ function effects(t){
   pen.fill()
  }
 }
+let counter=null
+const measure=frameMeter()
+export function showFPS(enabled){
+ const el=document.getElementById('fps')
+ el.hidden=!enabled
+ counter=enabled?el:null
+ el.textContent='Đang đo…'
+ measure(null)
+}
 function render(ms){
  if(!ready)return
  requestAnimationFrame(render)
- if(document.hidden||ms-frameT<(document.getElementById('veil')?.hidden===false?80:gpu?0:30)&&!changed)return
+ const paused=document.hidden||document.getElementById('veil')?.hidden===false
+ if(counter){
+   counter.hidden=paused
+   if(paused)measure(null)
+ }
+ if(document.hidden||ms-frameT<(paused?80:gpu?0:30)&&!changed)return
  const delta=Math.max(1,ms-frameT)
  frameT=ms
  {
@@ -1347,7 +1362,10 @@ function render(ms){
    }
  }
  if(!gpu&&slowFrame){
-   const moving=changed&&!shadowDirty
+   // Do not bounce between two framebuffers on a short pause between
+   // touch samples or when a plot is rebuilt during a camera move.
+   if(changed&&!shadowDirty)lastMotion=ms
+   const moving=highDensity*highDensity*W*H>471000&&(ms-lastMotion<144&&lastMotion>0)
    if(moving!==preview){
      preview=moving
      D=moving?min(highDensity,sqrt(471000/W/H)):highDensity
@@ -1360,6 +1378,10 @@ function render(ms){
    if(!gpu&&performance.now()-start>107)slowFrame=true
  }
  animate(ms*.001);effects(ms*.001)
+ if(counter&&!paused){
+   const fps=measure(ms)
+   if(fps!=null)counter.textContent=(gpu?'WebGL 2':'CPU')+' · '+fps+' FPS'
+ }
 }
 export function sync(rebuild=false){
  if(!ready)return
@@ -1383,9 +1405,16 @@ function pinch(){
  return [hypot(p.x-q.x,p.y-q.y),atan(q.y-p.y,q.x-p.x),(p.x+q.x)/2,(p.y+q.y)/2]
 }
 const atan=Math.atan2
-function pan(dx,dy){
- target.x=clamp(target.x-(dx*cy+dy*sy/sp)/scale,indoor?-5:-27,indoor?5:27)
- target.z=clamp(target.z-(-dx*sy+dy*cy/sp)/scale,indoor?-4:-8,indoor?4:34)
+function gesture(x0,y0,x,y,angle=0,ratio=1){
+ const zoom=clamp(target.zoom*ratio,.478,indoor?4.37:4.17)
+ const yaw=indoor?clamp(target.yaw+angle,-.135,1.234):target.yaw+angle
+ const move=anchoredMove(target,scale/cam.zoom,x0-W/2,y0-H/2,x-W/2,y-H/2,yaw,zoom)
+ // A guided shot owns its tracking position. Keep its subject centred.
+ if(!['drop','patrol','film'].includes(view)){
+   target.x=clamp(move.x,indoor?-5:-27,indoor?5:27)
+   target.z=clamp(move.z,indoor?-4:-8,indoor?4:34)
+ }
+ target.yaw=yaw;target.zoom=zoom;changed=true
 }
 function controls(){
  // A mobile tap sends a click after pointerup. Wait for that same click
@@ -1398,7 +1427,11 @@ function controls(){
    if(point)hit(...point)
  }
  canvas.oncontextmenu=e=>e.preventDefault()
- canvas.onwheel=e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.0011))}
+ canvas.onwheel=e=>{
+   e.preventDefault()
+   const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?H:1)
+   gesture(e.clientX,e.clientY,e.clientX,e.clientY,0,Math.exp(-pixels*.0011))
+ }
  canvas.onpointerdown=e=>{
    pendingTap=null
    canvas.setPointerCapture(e.pointerId)
@@ -1415,9 +1448,9 @@ function controls(){
      let [d,a,c,b]=pinch()
      p.x=x;p.y=y
      let [d1,a1,c1,b1]=pinch()
-     target.yaw+=atan(sin(a1-a),cos(a1-a));pan(c1-c,b1-b);magnify(d1/max(4,d))
+     if(min(d,d1)>12)gesture(c,b,c1,b1,atan(sin(a1-a),cos(a1-a)),d1/d)
    }else{
-     if(drag.pan)pan(dx,dy)
+     if(drag.pan)gesture(p.x,p.y,x,y)
      else {target.yaw-=dx*.0051;target.pitch=clamp(target.pitch+dy*.0028,.43,1.159)}
      p.x=x;p.y=y;adjust()
    }
@@ -1425,8 +1458,12 @@ function controls(){
  function end(e){
    if(!points.has(e.pointerId))return
    points.delete(e.pointerId)
-   if(drag&&!drag.moved&&e.type==='pointerup'&&e.button===0&&hypot(e.clientX-drag.x,e.clientY-drag.y)<=8)pendingTap=[e.clientX,e.clientY]
+   if(drag&&!drag.afterPinch&&!drag.moved&&e.type==='pointerup'&&e.button===0&&hypot(e.clientX-drag.x,e.clientY-drag.y)<=8)pendingTap=[e.clientX,e.clientY]
    if(!points.size)drag=null
+   else if(points.size===1){
+     const p=points.values().next().value
+     drag={...p,pan:false,moved:false,afterPinch:true}
+   }
  }
  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=end
  window.addEventListener('resize',()=>resize())

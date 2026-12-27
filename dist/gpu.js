@@ -120,8 +120,11 @@ export function gpuRenderer(canvas,geo,memory){
       let group=result.get(name)
       if(!group){
         const id=flag+name
-        if(!groups.has(id))groups.set(id,drawGroup(name,64))
-        group={...groups.get(id),items:[],flag,name}
+        // Reuse the instance list and its resized buffers. A forest or
+        // horde batch can exceed the initial 64 instances on every frame.
+        if(!groups.has(id))groups.set(id,{...drawGroup(name,64),items:[],flag,name})
+        group=groups.get(id)
+        group.items.length=0
         result.set(name,group)
       }
       group.items.push(item)
