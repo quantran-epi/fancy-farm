@@ -2,6 +2,10 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Bố cục thoáng hơn trên điện thoại · 27/12/2026
+
+- [x] Dồn lối tắt thành hàng dưới trên điện thoại, giãn nút và luống. Kiểm tra thao tác vuốt gieo, đổi chiều màn hình, lưu và cập nhật PWA. 131/131 kiểm thử đạt.
+
 ## Làm vườn trực tiếp trên luống · 27/12/2026
 
 - [x] Từ `c1707f1`, gieo nhiều ô ngay trên vườn 3D. Tưới sau gieo có lựa chọn, tưới hết bằng một chạm, hiện số việc và cho dừng giữa lượt. 131/131 kiểm thử đạt, đã tạo lại bộ đệm.

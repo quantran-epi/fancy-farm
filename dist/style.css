@@ -736,3 +736,62 @@ body:has(#veil[data-panel=seed]:not([hidden])) #hud{visibility:hidden}
  #veil[data-panel=seed] .seedTray .tile{min-height:82px}
  #seedStage span{font-size:13px}
 }
+
+/* Let the centre of the screen belong to Minh. Two rows of controls
+   share column centres, with the usual path home on the right. */
+#tools{gap:9px;padding:8px}
+#tools button{letter-spacing:0}
+#tools .active{translate:0 -4px}
+#veil[data-panel=seed] .seedTray{gap:10px}
+#veil[data-panel=seed] .seedTray .tile{padding:7px 3px 9px;gap:3px}
+#veil[data-panel=seed] .seedTray b{right:4px;top:4px}
+#veil[data-panel=seed] :is(#sheetTop,#sheetTabs){margin-bottom:9px}
+#veil[data-panel=seed] .switcher{gap:5px}
+#veil[data-panel=seed] .sowOptions{gap:10px}
+@media(max-width:630px) and (orientation:portrait){
+ #hud{--rail:min(96vw,436px);--dock:clamp(64px,8.9dvh,75px);--row:calc(var(--bottom) + var(--dock) + 56px)}
+ #hud #tools{width:var(--rail);gap:clamp(5px,1.8vw,9px);padding:6px;border-radius:24px}
+ #hud #tools button{height:var(--dock);font-size:clamp(11.5px,3.24vw,14px);letter-spacing:-.26px;border-width:1.5px;gap:2px;padding:1px 0 4px}
+ #hud #tools i{font-size:clamp(35px,10.6vw,45px)}
+ #tools button>b{top:-7px;right:-4px}
+ .left{top:auto;bottom:var(--row);left:50%;transform:translateX(-50%);grid-template-columns:repeat(3,1fr);width:calc(var(--rail)*.6);justify-items:center;gap:0}
+ #hud :is(.left .side,.corner){width:clamp(44px,12.6vw,55px);border:2px solid #884a28;box-shadow:inset 0 2px 1px #fff,0 2px #8e4924,0 4px 6px #5c321660}
+ #hud :is(.left .side,.corner) i{font-size:clamp(36px,10.3vw,46px);translate:0 -1px}
+ #hud :is(.side,.corner) span{font-size:clamp(12px,3.33vw,14px);bottom:-20px;letter-spacing:-.3px;-webkit-text-stroke:3px #522e1d;line-height:1.2;text-shadow:0 2px #3e2317}
+ #hud #sentry.warning span{left:auto;background:#9d301f;color:white;padding:2px 4px;bottom:-22px;-webkit-text-stroke:0}
+ #hud .corner{bottom:var(--row)}
+ #hud .play{left:calc(50% - var(--rail)*.4);transform:translateX(-50%)}
+ #hud .store{right:calc(50% - var(--rail)*.4);transform:translateX(50%)}
+ #hud .clock{top:calc(var(--top) + 63px);left:var(--gap);right:auto;gap:6px;height:37px;max-width:calc(100% - 155px);padding:0 9px 2px 31px;font-size:clamp(12px,3.5vw,15px)}
+ #hud .clock .weatherIcon{left:4px}
+ body:not(.outing) #hud #electric{top:calc(var(--top) + 62px);right:var(--gap)}
+ #hud .resources{gap:clamp(9px,3.3vw,17px);top:calc(var(--top) + 4px)}
+ #hud .resources .meter{padding:0 7px 2px 19px;min-width:clamp(49px,14.7vw,64px);height:35px}
+ #hud .meter i{font-size:32px;left:-12px}
+ #hud .profile{height:49px;left:calc(var(--gap) + 10px);padding:5px 9px 6px 41px;gap:2px;width:clamp(128px,36vw,156px)}
+ #hud .profile .name{font-size:clamp(13px,3.65vw,16px)}
+ #hud .portrait{top:-3px;width:52px;height:52px}
+ #hud .portrait i{font-size:48px}
+ body:not(.outing) #hud .camctrl{top:calc(var(--top) + 114px);bottom:auto;right:var(--gap);transform:none;gap:6px;grid-template-columns:repeat(3,1fr)}
+ body:not(.outing) #hud .camctrl button{display:flex;width:44px;height:44px;border:1.5px solid #fff5d3a6;color:#fff8e2;background:#283730b8;box-shadow:0 2px 3px #26110d55;align-items:center;font-size:25px}
+ body:not(.outing) #hud .camctrl svg{width:34px;height:34px}
+ body:not(.outing) #fps{left:var(--gap);right:auto;top:calc(var(--top) + 116px)}
+ body:not(.outing):has(#incoming:not([hidden])) #fps{display:none}
+ #incoming{left:var(--gap);top:calc(var(--top) + 114px);transform:none;width:max-content;max-width:calc(100% - 172px);font-size:13px;line-height:1.18;padding:6px 7px}
+ #incoming small{font-size:12px}
+ #veil[data-panel=seed] .sheet{padding-inline:clamp(8px,2.7vw,14px)}
+}
+@media(max-width:355px) and (orientation:portrait){
+ #hud .profile{padding-left:34px;width:117px}
+ #hud .portrait{width:45px;height:45px;top:0}
+ #hud .portrait i{font-size:42px}
+ #hud .resources .meter{font-size:12px;min-width:45px;padding:0 4px 1px 15px}
+ #hud .meter i{font-size:28px}
+ #hud .clock{gap:4px;font-size:12px;padding-left:28px}
+ #veil[data-panel=seed] .seedTray{gap:8px}
+}
+@media(orientation:landscape) and (max-height:550px){
+ #tools{gap:7px;padding:6px}
+ #veil[data-panel=seed] .seedTray{gap:8px}
+ #veil[data-panel=seed] :is(#sheetTop,#sheetTabs){margin-bottom:6px}
+}

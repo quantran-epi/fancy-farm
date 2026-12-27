@@ -1,5 +1,11 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Bố cục thoáng hơn trên điện thoại · 27/12/2026
+
+- Sau `472a23c`, đã thử vuốt thêm hai ô, xoay ngang và gieo hành lá trên ba luống. Sau lượt, cả ba đủ ẩm. Đã cập nhật bản ngoại tuyến trong trình duyệt thử và giữ tiến độ.
+- Trên màn dọc, gom giờ và điện thành một hàng, đưa lối tắt xuống gần ngón cái, chừa giữa màn cho vườn. Thu gọn nhãn ở góc rộng, hiện lại khi zoom. Tăng khoảng cách giữa luống nhưng giữ nguyên vùng chạm, thêm khoảng cách trong khay giống. Đã xem ở 320 × 568, 390 × 816 và 568 × 320. Cần thu gọn nhãn nhà kho khi máy nằm ngang.
+- 131/131 kiểm thử đạt. Tiếp tục bảng Vật nuôi, gộp cho ăn và chăm đàn, tránh mở nhiều bảng nối tiếp.
+
 ## Làm vườn trực tiếp trên luống · 27/12/2026
 
 - Kéo `main` đến `c1707f1`. Ưu tiên làm việc ngay trên vườn, tránh chuỗi bảng. Tham khảo cách chọn nhiều ô trong [Township](https://playrix.helpshift.com/hc/en/3-township/faq/152-farming-fields-crops-and-animals/) và [FarmVille 3](https://zyngasupport.helpshift.com/hc/en/91-farmville-3/faq/14485-how-do-i-plant-and-harvest-crops/).
