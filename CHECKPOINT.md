@@ -1,5 +1,12 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Hai đội tuần chó và chòi hướng 5 giờ · 27/12/2026
+
+- Kéo main tại 4059d54. Chòi Đông Nam ở hướng 5 giờ. Mỗi vách trong bảy vách báo động cho chòi gần nhất. Giữ ID chòi, giờ gác, bữa ăn và công tắc cũ.
+- Hải và Dũng đi hai cung đối diện, mỗi người dắt ba chó, mang súng lục bên hông và bật đèn pin cá nhân khi trực đêm. Cả hai và Kiên dừng quan sát, đổi hướng rồi đi tiếp. Camera theo đúng chiều đi.
+- 155/155 kiểm thử đạt, gồm khoảng cách trên 8 m kể cả khi lệch ca, dừng quan sát và đèn pin ban đêm lúc nhà mất điện.
+- Tiếp theo, thêm bộ đàm cho cả tám người, giao nhiệm vụ xuống núi cho Kiên, kiểm tra di động và triển khai.
+
 ## Dự trữ thức ăn và kiểm tra bản chơi · 27/12/2026
 
 - Sau 712f1bb, Tâm gộp nhu cầu của các đàn ăn cùng loại, chọn cây kịp vụ, dự trữ dưa leo cho Minh và bổ sung nguyên liệu bếp khi đủ thức ăn. Bò có thêm xà lách, heo có thêm củ cải trắng. Có 30 lựa chọn cho bảy đàn. Bảng quản gia báo thiếu thức ăn và gợi ý theo luống. Vẫn có thể thiếu trong thời gian chờ vụ đầu. Không cấp thêm đồ, không liên quan đến trại dưới núi.

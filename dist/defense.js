@@ -49,8 +49,7 @@ export function segments(points){
  })
 }
 export const links=segments(perimeter),track=inward(.824),wire=inward(1.678)
-export const towers=[track[43],track[21],track[7],{...track[27],a:1.31}]
-export const postFor=sector=>[0,2,1,0,3,1,2][sector]
+export const towers=[track[43],track[15],track[7],{...track[27],a:1.31}]
 // Retain the first three saved sector IDs. Attackers can climb on open
 // faces only, away from tents, the occupied lift and the solid north wall.
 export const sectors=[
@@ -63,6 +62,12 @@ export const sectors=[
  {name:'Vách cạnh tời',first:9}
 ]
 export const lanes=sectors.map(({first})=>[0,1,2].map(i=>perimeter[(first+i)%perimeter.length]))
+// Select the closest post to the middle lane, retaining saved tower IDs.
+const postsByFace=lanes.map(([,p])=>{
+ const distances=towers.map(q=>hypot(q.x-p.x,q.z-p.z))
+ return distances.indexOf(min(...distances))
+})
+export const postFor=sector=>postsByFace[sector]
 // Give new and upgraded farms a quiet start. Persist the actual deadline,
 // not a countdown, so reloading never rolls it again.
 export function scheduleWatch(b,t){

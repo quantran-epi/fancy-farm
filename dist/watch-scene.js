@@ -1,6 +1,7 @@
 import {links,track,wire,towers,segments,lanes,threat,postFor,climber} from './defense.js'
 import {duty,walked,sentries,handlers,isHandler} from './watch.js'
-import {securityLoad} from './power.js'
+import {lookout} from './patrol.js'
+import {afterDark,securityLoad} from './power.js'
 import {reach} from './rig.js'
 const {sin,cos,atan2,PI,hypot,min,max}=Math
 const road=segments(track),fence=segments(wire)
@@ -40,27 +41,33 @@ function teamMember(out,i,p,base,step,rest,eating,t){
  const handler=isHandler(i)
  const bite=.5+.5*sin(t*3.1)
  const tray=.649+.266*bite,forward=.612-.066*bite
- const lead=rest?xyz(.266,.42,.254):xyz(.39,.73,.356)
+ if(handler){
+   body('sidearm',-.313,.597,-.062)
+   const torch=rest?[-.337,.523,.341]:[-.39,.814,.327]
+   body('handTorch',...torch)
+   if(p.lit)body('torchGlass',...torch)
+ }
+ const lead=eating?xyz(.231,tray+.054,forward-.041):rest?xyz(.266,.42,.254):xyz(.39,.73,.356)
  const lift=.935+.011*sin(t*3)
  for(const sign of [-1,1]){
    body('boot',sign*.161,.464,0,-PI/2,rest?1.06:sign*step*.64)
    const pos=eating?[sign*.231,tray+.054,forward-.041]:rest?[sign*.29,.529,.329]:handler?
-     [sign*.39,.73,sign>0?.356:-.013+.25*step]:[.105,sign>0?.846:.939,sign>0?.234:.63]
+     [sign*.39,sign>0?.73:.814,sign>0?.356:.327]:[.105,sign>0?.846:.939,sign>0?.234:.63]
    reach(out,p,y,s,sign,xyz(...pos),a,0,s*.372)
  }
  if(eating)body('buns',0,tray,forward,0,0,.474)
  else if(!handler&&!rest)body('rifle',.105,lift,.241,-PI/2,-.09,1.14)
  return lead
 }
-function hound(out,p,t,moving,grip){
+function hound(out,p,t,moving,grip,alert=moving){
  const {x,z,a}=p,c=cos(a),d=sin(a),stride=moving?sin(t*11):0
- const s=.736,y=moving?.025+.024*Math.abs(stride):-.139+.005*sin(t*2.6)
+ const s=.736,y=alert?.025+.024*Math.abs(stride):-.139+.005*sin(t*2.6)
  const xyz=(u,v,w)=>[x+s*(c*u+d*w),y+s*v,z+s*(c*w-d*u)]
  const part=(name,u,v,w,yaw=0,r=0)=>out.push([name,...xyz(u,v,w),a+yaw,s,s,s,r])
  part('hound',0,0,0)
- part('houndHead',0,moving?.799+.028*sin(t*4):.644+.018*sin(t*2),moving?.365:.462,.148*sin(t*2))
+ part('houndHead',0,alert?.799+.028*sin(t*4):.644+.018*sin(t*2),alert?.365:.462,(alert&&!moving?.61:.148)*sin(t*2))
  part('houndTail',0,.534,-.347,moving?.445*sin(t*7):.15*sin(t*2))
- for(const side of [-1,1])for(const end of [-1,1])part('houndLeg',side*.132,.372,end*.26,-PI/2,moving?side*end*stride*.625:end*1.264)
+ for(const side of [-1,1])for(const end of [-1,1])part('houndLeg',side*.132,.372,end*.26,-PI/2,alert?side*end*stride*.625:end*1.264)
  if(!grip)return
  const collar=xyz(0,.711,.312),mid=collar.map((v,i)=>(v+grip[i])/2-(i===1?(moving?.119:.046):0))
  for(const [from,to] of [[grip,mid],[mid,collar]]){
@@ -70,8 +77,34 @@ function hound(out,p,t,moving,grip){
 }
 // The clock follows time on duty. A meal or a break must not make the
 // handler teleport ahead when returning to the same boardwalk.
-export function patrolDistance(b,t,i=3){
- return 11+(i===5?circuit/2:0)+walked(b,t,i)*.00086
+// Opposite arcs leave at least nine metres between handlers, even if
+// only one has been fed. Each team turns outward at both ends.
+const span=circuit/2-9,pace=.86,turnAt=span/pace+5.7
+const pauses=[[[6,2.6],[21,3.1]],[[10,2.6],[25,3.1]]]
+export function patrolPose(b,t,i=3){
+ const east=i===5,clock=lookout(walked(b,t,i)/1000,40,pauses[+east])
+ const sign=clock.cycle%2?-1:1
+ const progress=min(span,clock.moving*pace)
+ const d=(east?circuit/2:0)-.9+sign*(progress-span/2)
+ const u=max(0,(clock.phase-turnAt)/(40-turnAt)),turn=u*u*(3-2*u)
+ const p=walkRing(d),active=duty(b,i,t).active
+ p.a+=(sign<0?PI:0)-sign*(turn*PI+clock.scan)
+ const walking=active&&!clock.watching&&!u
+ return {...p,d,sign,turn,walking,lit:active&&afterDark(t),
+   step:walking?sin(progress*9.6):0,dir:sign*cos(PI*turn)}
+}
+export const patrolDistance=(b,t,i)=>patrolPose(b,t,i).d
+export function patrolFocus(b,t,i){
+ const p=patrolPose(b,t,i)
+ return walkRing(p.d+p.dir)
+}
+function dogPose(p,i){
+ const u=min(1,max(0,(p.turn-[0,.17,.34][i])/.66))
+ const d=p.d+p.sign*[1.19,1.54,2.33][i]*cos(PI*u)
+ const side=[-.29,.29,0][i]+[-.31,.31,-.54][i]*sin(PI*u)
+ const q=walkRing(d,side)
+ q.a+=(p.sign<0?PI:0)+p.sign*(i===1?1:-1)*u*PI
+ return {...q,d}
 }
 // Run along the planks, not across the fields. A dispatched dog stays
 // attached to its original patrol roster, then rejoins the moving lead.
@@ -104,11 +137,11 @@ export function watchParty(out,g,t,now,cutaway=-1){
    if(lamps[i])out.push(['beamLens',...lamp])
  }
  for(const id of handlers){
-   const d=patrolDistance(b,now,id),p=walkRing(d),s=duty(b,id,now)
-   const grip=teamMember(out,id,p,.045,s.active?sin(t*8.3+id):0,!s.active,s.eating,t)
-   for(const [i,delta] of [1.19,1.54,2.33].entries()){
-     const sent=intercept(raid,id,i,now,d+delta)
-     hound(out,sent??walkRing(d+delta,[-.265,.265,0][i]),t+i+id,s.active||!!sent,sent?null:grip)
+   const p=patrolPose(b,now,id),s=duty(b,id,now)
+   const grip=teamMember(out,id,p,.045,p.step,!s.active,s.eating,t)
+   for(let i=0;i<3;i++){
+     const dog=dogPose(p,i),sent=intercept(raid,id,i,now,dog.d)
+     hound(out,sent??dog,t+i+id,p.walking||!!(s.active&&p.turn)||!!sent,sent?null:grip,s.active||!!sent)
    }
  }
 }
@@ -150,6 +183,20 @@ export function watchLight(pen,project,scale,g,t,now,cutaway=-1){
        pen.strokeStyle='#ffd568';pen.lineWidth=2;pen.beginPath();pen.moveTo(u,v);pen.lineTo(dx,dy);pen.stroke()
      }
    }
+ }
+ if(afterDark(now))for(const id of handlers){
+   const p=patrolPose(b,now,id)
+   if(!p.lit)continue
+   const c=cos(p.a),d=sin(p.a),x=p.x+.796*(.608*d-.39*c),z=p.z+.796*(.608*c+.39*d)
+   const [u,v]=project(x,.693+.024*Math.abs(p.step),z)
+   const [dx,dy]=project(x+3.46*d,.06,z+3.46*c)
+   const k=atan2(dy-v,dx-u),r=scale*.54
+   const light=pen.createLinearGradient(u,v,dx,dy)
+   light.addColorStop(0,'#fffbc2aa');light.addColorStop(1,'#fff9ac26')
+   pen.fillStyle=light;pen.beginPath();pen.moveTo(u,v)
+   pen.lineTo(dx-r*sin(k),dy+r*cos(k));pen.lineTo(dx+r*sin(k),dy-r*cos(k));pen.fill()
+   pen.fillStyle='#fff5a757';pen.beginPath();pen.ellipse(dx,dy,r,r*.56,0,0,2*PI);pen.fill()
+   pen.fillStyle='#fffed7';pen.beginPath();pen.arc(u,v,max(1.7,scale*.085),0,2*PI);pen.fill()
  }
  pen.restore()
 }

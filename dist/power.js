@@ -35,12 +35,15 @@ export function nextLightsOff(t){
 export function machineRunning(g,i,t){
  return !g.power.cut&&g.queues[i].some(job=>job.start<=t&&t<job.end)
 }
-export function securityLoad(p,t=p.last){
+export function afterDark(t){
  const {rise,set}=daylight(t)
+ return t<rise||t>=set
+}
+export function securityLoad(p,t=p.last){
  // Old saves had three lamps controlled by a single switch. Settle
  // that interval at its old wattage before installing the fourth lamp.
  const enabled=p.spotlights??[p.search,p.search,p.search,false]
- const night=t<rise||t>=set
+ const night=afterDark(t)
  const lamps=enabled.map((on,i)=>!p.cut&&on&&(night||p.dayBeams?.[i])?beamWatts:0)
  return {fence:!p.cut&&p.defense?16:0,lamps,spots:lamps.reduce((sum,w)=>sum+w,0)}
 }

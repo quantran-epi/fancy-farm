@@ -2,6 +2,13 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Hai đội tuần chó và chòi hướng 5 giờ · 27/12/2026
+
+- [x] Kéo main tại 4059d54. Chòi Đông Nam ở hướng 5 giờ. Mỗi vách trong bảy vách báo động cho chòi gần nhất. Giữ ID chòi, giờ gác, bữa ăn và công tắc cũ.
+- [x] Hải và Dũng đi hai cung đối diện, mỗi người dắt ba chó, mang súng lục bên hông và bật đèn pin cá nhân khi trực đêm. Cả hai và Kiên dừng quan sát, đổi hướng rồi đi tiếp. Camera theo đúng chiều đi.
+- [x] 155/155 kiểm thử đạt, gồm khoảng cách trên 8 m kể cả khi lệch ca, dừng quan sát và đèn pin ban đêm lúc nhà mất điện.
+- [ ] thêm bộ đàm cho cả tám người, giao nhiệm vụ xuống núi cho Kiên, kiểm tra di động và triển khai.
+
 ## Dự trữ thức ăn và kiểm tra bản chơi · 27/12/2026
 
 - [x] Khẩu phần bò, heo, gieo theo lượng tiêu thụ, báo thiếu thức ăn và kiểm tra 60 ngày.

@@ -769,7 +769,8 @@ test('the entire rim forms one closed chain including the rear wall, both slopes
  assert.equal(towers.length,4)
  assert.ok(towers[3].x>10&&towers[3].z< -10)
  assert.equal(perimeter.filter(p=>p.z===-11.2).length,15)
- assert.ok(towers[0].x< -10&&towers[1].x>10&&towers[2].z>6)
+ assert.ok(towers[0].x< -10&&towers[1].x>4&&towers[2].z>6)
+ assert.ok(Math.abs(Math.atan2(towers[1].x+.192,towers[1].z+1.835)-Math.PI/6)<.03)
  for(const ring of [perimeter,track,wire]){
    for(const [i,l] of segments(ring).entries()){
      assert.ok(l.length>.6&&l.length<2.6)
@@ -3315,4 +3316,33 @@ test('twelve beds sustain shared rations after the first crops and restock edibl
  assert.deepEqual(loaded.inv,g.inv)
  assert.deepEqual(loaded.animals,g.animals)
  assert.deepEqual(loaded.plots,g.plots)
+})
+
+import {patrolPose} from './dist/watch-scene.js'
+test('opposite patrol arcs stay separated even if either handler stops for a whole lap',()=>{
+ const b=f.start(0,t).guard
+ const poses=handlers.map(id=>Array.from({length:321},(_,j)=>patrolPose(b,t+j*250,id)))
+ for(const a of poses[0])for(const p of poses[1])assert.ok(Math.hypot(a.x-p.x,a.z-p.z)>8)
+ for(const path of poses){
+   for(let i=1;i<path.length;i++)assert.ok(Math.abs(path[i].d-path[i-1].d)<.216)
+   assert.ok(path.some(p=>p.turn>0))
+   assert.ok(path.some((p,j)=>j&&!p.walking&&p.step===0&&p.d===path[j-1].d&&p.a!==path[j-1].a))
+ }
+ const a=escortPose(b,t+9000),c=escortPose(b,t+11000)
+ assert.ok(a.watching&&a.step===0&&a.x===c.x&&a.z===c.z&&a.a!==c.a)
+ assert.equal(new Set(sectors.map((_,i)=>postFor(i))).size,4)
+ for(const [i,[,p]] of lanes.entries()){
+   const dist=q=>Math.hypot(q.x-p.x,q.z-p.z)
+   assert.equal(dist(towers[postFor(i)]),Math.min(...towers.map(dist)))
+ }
+})
+test('both handlers carry sidearms and personal torches that illuminate only after dark on duty',()=>{
+ for(const [at,n] of [[noonVN,0],[noonVN+9*HOUR,2]]){
+   const g=f.start(0,at),scene=[]
+   g.power.cut=true
+   watchParty(scene,g,0,at+7000)
+   for(const [key,count] of [['handTorch',2],['sidearm',2],['torchGlass',n],['beamLens',0],['hound',6]]){
+     assert.equal(scene.filter(o=>o[0]===key).length,count)
+   }
+ }
 })

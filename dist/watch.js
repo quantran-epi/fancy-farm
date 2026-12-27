@@ -3,7 +3,7 @@
 import {HOUR} from './climate.js'
 import {meals,isDrink,log} from './life.js'
 export const names=['Khải','Lâm','Sơn','Hải','Tuấn','Dũng']
-export const posts=['Chòi Tây','Chòi Đông','Chòi trước','Đội tuần 1 · 3 chó','Chòi Đông Bắc','Đội tuần 2 · 3 chó']
+export const posts=['Chòi Tây','Chòi Đông Nam','Chòi Tây Nam','Đội tuần 1 · 3 chó','Chòi Đông Bắc','Đội tuần 2 · 3 chó']
 // Original save IDs 0–3 are permanent. Tower order is a separate index.
 export const sentries=[0,1,2,4],handlers=[3,5]
 export const isHandler=i=>handlers.includes(i)

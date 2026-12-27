@@ -1,5 +1,6 @@
 // The household is permanently loyal to Minh. None of these posts belong
 // to the valley settlements or have access to their inventories.
+import {lookout} from './patrol.js'
 import {reach,barnWork,stableWork,fieldWork} from './rig.js'
 import {stall,herds} from './herds.js'
 const {sin,cos,atan2,PI,hypot}=Math
@@ -24,9 +25,10 @@ function point(d){
  return [l.x+k*l.dx,l.z+k*l.dz]
 }
 export function escortPose(b,now){
- const d=(now-b.watchStart)*.00113
+ const {travel,watching,scan,phase,cycle}=lookout((now-b.watchStart)/1000,39,[[8,4],[21,3],[33,5]])
+ const d=travel*1.13,turn=(phase<13||phase>30?1:-1)*(cycle%2?-1:1)
  const [x,z]=point(d),p=point(d-.33),q=point(d+.33)
- return {x,z,a:atan2(q[0]-p[0],q[1]-p[1]),step:sin(d*7.1)}
+ return {x,z,a:atan2(q[0]-p[0],q[1]-p[1])+turn*scan,watching,step:watching?0:sin(d*7.1)}
 }
 // Boots, shoulders, hands and the carried object use the same basis.
 export function walkingStaff(out,p,armed,t){

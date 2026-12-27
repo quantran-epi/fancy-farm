@@ -2,7 +2,7 @@ import {stewardPose,bedCenter} from './steward.js'
 import {bodyguardPost,escortPose,walkingStaff,stewardActor} from './household.js'
 import {sentries,handlers,isHandler} from './watch.js'
 import {summit,ladder,ascent,onLadder} from './summit.js'
-import {ramparts,watchParty,watchLight,walkRing,patrolDistance} from './watch-scene.js'
+import {ramparts,watchParty,watchLight,walkRing,patrolPose,patrolFocus} from './watch-scene.js'
 import {cabinetScene,cabinet,atCabinet} from './armory.js'
 import {plantingView} from './planting.js'
 import {withSettlements,settlements,drawLocal} from './settlements.js'
@@ -861,7 +861,7 @@ export function inspectRim(index=-1){
    const {x,z}=escortPose(game.guard,Date.now())
    focus(x,z,W<600?3.93:3.52,.219,.927)
  }else if(isHandler(index)){
-   const {x,z}=walkRing(patrolDistance(game.guard,Date.now(),index)+1)
+   const {x,z}=patrolFocus(game.guard,Date.now(),index)
    focus(x,z,W<600?3.82:3.23,.164,1.115)
  }else{
    const {x,z,a}=towers[sentries.indexOf(index)]
@@ -967,7 +967,7 @@ function direct(dt){
    target.x=x;target.z=z
  }
  if(view==='rim'&&isHandler(selectedPost)){
-   const p=walkRing(patrolDistance(game.guard,Date.now(),selectedPost)+1)
+   const p=patrolFocus(game.guard,Date.now(),selectedPost)
    target.x=p.x;target.z=p.z
  }
  if(view==='raider'&&game.guard.raid&&!feedingView){
@@ -1770,9 +1770,9 @@ function hit(u,v){
    consider(bodyguardPost,guard.x,.75,guard.z)
    towers.forEach(({x,z},i)=>consider(sentries[i],x,2.63,z))
    for(const i of handlers){
-     const d=patrolDistance(game.guard,now,i)
+     const {d,dir}=patrolPose(game.guard,now,i)
      for(const offset of [0,1.3,2.33]){
-       const p=walkRing(d+offset)
+       const p=walkRing(d+dir*offset)
        consider(i,p.x,.65,p.z)
      }
    }

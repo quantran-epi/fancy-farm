@@ -1,5 +1,6 @@
 import {enlist,orderSteward,setAutomatic,cancelOrder,availableBeds} from './steward.js'
-import {bodyguardPost,household,salute} from './household.js'
+import {patrolPose} from './watch-scene.js'
+import {bodyguardPost,household,salute,escortPose} from './household.js'
 import {names as teamNames,posts,duty,isHandler,rationPlan,serve} from './watch.js'
 import {rearm} from './armory.js'
 import {careList,attention,careChoice,gatherAtPen,rations} from './care.js'
@@ -412,11 +413,15 @@ function staffMenu(t){
      })
    }).join('')
 }
+function patrolLabel(i,t){
+ const p=patrolPose(g.guard,t,i)
+ return p.walking?'Đang tuần tra':p.turn?'Đang đổi hướng':'Dừng quan sát'
+}
 function guardMenu(){
  const b=g.guard,t=now(),m=meter(g),{stock,needs}=rationPlan(g,t)
  const crew=teamNames.map((name,i)=>{
    const s=duty(b,i,t)
-   const state=s.eating?'Đang ăn '+items[b.team[i].meal][0].toLowerCase():s.hungry?'Đang đói · Cần ăn':s.resting?'Nghỉ thêm '+remaining(s.next-t):isHandler(i)?'Đang tuần tra':!b.armory.watch?'Hết đạn':'Đang trực'
+   const state=s.eating?'Đang ăn '+items[b.team[i].meal][0].toLowerCase():s.hungry?'Đang đói · Cần ăn':s.resting?'Nghỉ thêm '+remaining(s.next-t):isHandler(i)?patrolLabel(i,t):!b.armory.watch?'Hết đạn':'Đang trực'
    return row(isHandler(i)?'🐕':'🛡️',name+' · '+posts[i],state+(s.hungry?'':' · No '+remaining(s.fed-t)),btn('Xem','post-'+i,'alt'))
  }).join('')
  const portions=needs.length?'<h2>Đến bữa · '+needs.length+' người</h2>'+
@@ -424,7 +429,7 @@ function guardMenu(){
  return (b.raid?row('🚩','Đột nhập · '+breach(),'Chòi đang theo dõi',btn('Xem ngay','cliff')):'')+
    wide('Xem ba lớp bảo vệ','rim')+summitLink()+
    staffLink()+
-   row('🛡️',household[0]+' · Vệ sĩ',salute('tôi đang tuần tra trong sân.'),btn('Theo dõi','post-'+bodyguardPost,'alt'))+
+   row('🛡️',household[0]+' · Vệ sĩ',postStatus(bodyguardPost,t),btn('Theo dõi','post-'+bodyguardPost,'alt'))+
    beamControls(g.power,m,sheets)+
    '<h2>Đội gác · '+b.armory.watch+' viên</h2>'+crew+portions+
    row('🧰','Kho súng trong nhà',b.armory.rounds+' viên dự trữ',btn('Mở kho','armory','alt'))+
@@ -438,12 +443,12 @@ function guardMenu(){
 }
 let rimIndex=-1
 function postStatus(i,t){
- if(i===bodyguardPost)return salute('tôi sẽ luôn bảo vệ lão đại.')
+ if(i===bodyguardPost)return salute(escortPose(g.guard,t).watching?'tôi đang quan sát sân.':'tôi đang tuần tra trong sân.')
  const state=duty(g.guard,i,t)
  if(state.eating)return salute('tôi đang ăn '+items[g.guard.team[i].meal][0].toLowerCase()+'.')
  if(state.hungry)return salute('tôi đang chờ phần ăn.')
  if(state.resting)return salute('tôi sẽ trở lại sau '+remaining(state.next-t)+'.')
- return salute(isHandler(i)?'tôi đang tuần tra cùng ba chó.':'đội gác còn '+g.guard.armory.watch+' viên đạn.')
+ return salute(isHandler(i)?patrolLabel(i,t).toLowerCase()+' · Súng lục · Đèn pin '+(patrolPose(g.guard,t,i).lit?'bật':'tắt'):'đội gác còn '+g.guard.armory.watch+' viên đạn.')
 }
 function rimStatus(){
  const i=rimIndex
