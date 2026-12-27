@@ -7,11 +7,11 @@
 - [x] Kéo main đến `6e99a9d`. Xác nhận 122 bài kiểm thử cũ đều đạt.
 - [x] Tách Sinh hoạt, Bản đồ, Đàn vật nuôi, Bảng điện và Cài đặt thành các thẻ. Rút gọn Kho đồ và các máy trong bếp. Dùng khoảng cách chung giữa các nhóm lệnh.
 - [x] Chạm thử bảng điện, chuyển thẻ, quay lại, mở nhà kho 3D và quản lý đàn ở 320 × 568. Thử bếp và mở rộng danh sách món ở 844 × 390. 124 bài kiểm thử đạt.
-- [x] Đã đẩy [giao diện điện thoại](https://github.com/quantran-epi/fancy-farm/commit/bf2dc8048f7413f1628516ce537dfe249b811fd6). Bảng điện và công tắc đèn có khoảng cách riêng. Nút Vào nhà kho nằm trên một hàng riêng ở Kho khô.
+- [x] Đã đẩy [giao diện điện thoại](https://github.com/quantran-epi/fancy-farm/commit/bf2dc8048f7413f1628516ce537dfe249b811fd6). Nút “Bảng điện và công tắc đèn” nằm tách khỏi sáu lệnh ở nhà. Nút Vào nhà kho nằm trên một hàng riêng ở Kho khô.
 - [x] Dựng bếp trường, chòi kiểm lâm, xưởng cứu hộ, trạm xá nhà sàn và đài tiếp sóng. Mỗi trại có góc máy, dụng cụ và tám việc riêng bên cạnh bốn ca chung.
 - [x] Xem cả năm trại ở 390 × 816, mở radio ở 320 × 568 và thử góc ngang 844 × 390. Chỉnh mái xưởng và mái bếp để thấy cabin và đồng hồ.
 - [x] Tạo lại bộ nhớ đệm ngoại tuyến. 126/126 kiểm thử đạt, gồm lối ra cổng, vật tư và đèn riêng của cả năm trại khi Minh tắt điện hoặc cạn pin.
-- [ ] Đối chiếu bản phát hành với mã trò chơi đã kiểm thử.
+- [x] [GitHub Pages](https://github.com/quantran-epi/fancy-farm/actions/runs/52101120909) khớp 56/56 tệp của [ac04608](https://github.com/quantran-epi/fancy-farm/commit/ac046082cbcd794bb4edc66ca41b480bf7e0c120). Bản riêng đã lên phiên bản 6. Thử cập nhật PWA từ bản cũ qua “Lưu và mở bản mới”, vào lại vườn và đến đài tiếp sóng Đồi Xa.
 
 ## Phát hành năm trại · 27/12/2026
 
@@ -115,7 +115,7 @@
 - [x] Dựng tám mô hình trong Blender và kiểm tra chỉ mục, vùng nhớ. [77f3fb6](https://github.com/quantran-epi/fancy-farm/commit/77f3fb6aae1f7dc868f89775c4a750c11771eb14)
 - [x] Đặt kho cạnh cối xay, tách cửa kho và cửa chuồng, cho Minh vào và xem từng kệ.
 - [x] 84/84 kiểm thử đạt. Kho dùng chung 182 loại hàng. 32/32 tệp trên Pages khớp. Đã cập nhật trang riêng tư. [37036bc](https://github.com/quantran-epi/fancy-farm/commit/37036bc9f8f13cea0ff3d911f4a592a6623e39d8)
-- [ ] Thử trực quan nhà kho trên màn hình hẹp và ngang.
+- [x] Thử vào nhà kho ở 320 × 568 và 844 × 390 trong trình duyệt. Ở chiều ngang thấy đủ năm kệ, chạm Ngũ cốc hiện đúng 9 lúa mì, quay lại kho và ra sân được.
 
 ## Camera và hoạt cảnh dưới núi
 
