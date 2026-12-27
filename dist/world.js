@@ -873,7 +873,7 @@ export function inspectRim(index=-1){
    followKien()
  }else if(isHandler(index)){
    const {x,z}=patrolFocus(game.guard,Date.now(),index)
-   focus(x,z,W<600?3.82:3.23,.164,1.115)
+   focus(x,z,W<600?3.15:3.23,.164,1.115)
  }else{
    const {x,z,a}=towers[sentries.indexOf(index)]
    const lift=(.4-2.278)/Math.tan(.446)

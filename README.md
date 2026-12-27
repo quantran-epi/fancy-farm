@@ -57,7 +57,14 @@ Nếu muốn giúp, chọn **Yểm trợ** khi người giao đang đi. Chạm v
 - Tâm tự tưới, thu hoạch, hái táo, gieo lại, cho ăn, nhặt trứng, vắt sữa và xén lông. Khi mở lại game, thời gian đã qua được tính theo đồng hồ thực. Nếu hết thức ăn phù hợp trong kho của Minh, đàn phải chờ có thêm thức ăn.
 - Tâm tính chung nhu cầu của các đàn ăn cùng loại cây. Tâm trồng dưa leo cho Minh, ưu tiên cây cho thức ăn kịp vụ rồi mới bổ sung rau củ nấu bếp. Khi thấy **Thiếu thức ăn**, chạm vào đàn để xem còn bao lâu cây chín hoặc ô nào cần tưới.
 - Muốn làm thịt, vào **Chăm đàn và làm thịt → chọn đàn → Làm thịt 1 con → Xác nhận làm thịt**. Mỗi lệnh chỉ áp dụng cho một con, giữ lại ít nhất hai con trưởng thành. Có thể hủy trước khi Tâm hoàn tất thao tác. Tâm không tự làm thịt.
-- Kiên mang súng tuần tra trong sân nhà. Chạm Kiên hoặc mở **Canh gác** để theo dõi. Người của Minh gọi Minh là “lão đại” và luôn trung thành với Minh.
+- Kiên mang súng tuần tra trong sân nhà. Chạm Kiên hoặc mở **Canh gác → Giao việc cho Kiên** để theo dõi hoặc ra lệnh. Người của Minh gọi Minh là “lão đại” và luôn trung thành với Minh.
+
+## Bộ đàm và các chuyến xuống núi
+
+- Mở **Canh gác → Bộ đàm** hoặc **Sinh hoạt → Radio → Bộ đàm**. Chạm tên một trong tám người để nghe báo cáo trực tiếp. Hải tuần phía tây, Dũng tuần phía đông. Cả hai có súng lục, bật đèn pin cá nhân khi trực đêm và thỉnh thoảng dừng quan sát như Kiên. Chòi Đông Nam ở hướng 5 giờ. Đèn rọi quét các lối leo thuộc từng chòi.
+- Vào **Canh gác → Giao việc cho Kiên** để tìm thuốc, tìm vật liệu hoặc xem hai cuộc hẹn riêng trong ngày. Mỗi tổ bị kẹt báo rõ địa điểm, hàng cần và hàng đổi. Khi Minh xác nhận, Kiên giữ hàng và rời sân. Các giao dịch thông thường của trại qua tời vẫn độc lập.
+- Dùng **Theo dõi Kiên** để xem hành trình hoặc **Gọi Kiên qua bộ đàm** để hỏi vị trí, thời gian về và hàng mang theo. Khi đang ở màn hình vườn, chạm thông báo **Kiên gọi** để nghe tin từ điểm hẹn và lúc trở về. Kiên nhận một việc mỗi lần. Tắt game giữa chuyến vẫn giữ lại thỏa thuận. Kho chỉ nhận hàng khi Kiên về sân.
+- Mở **Kho đồ → Tủ vật tư**. Một túi thuốc hồi tối đa 25 sức lực. Hai sắt vụn và một vải chế thành một bộ dụng cụ. Dùng một bộ để sửa một khẩu súng hỏng. Đạn và củi nhận từ chuyến đi được cộng thẳng vào dự trữ của Minh.
 
 ## Canh gác và radio
 

@@ -3360,7 +3360,7 @@ test('all eight members report current duties to Minh without consuming or shari
  assert.match(reportFrom(g,0,noonVN+2*HOUR).state,/Nghỉ/)
  assert.match(reportFrom(g,5,noonVN+9*HOUR).state,/phần ăn/)
  g.steward={title:'Tưới rau',total:5,done:2,skipped:1,end:noonVN+10000}
- assert.match(reportFrom(g,7,noonVN).voice,/tưới rau · 3\/5/)
+ assert.match(reportFrom(g,7,noonVN).voice,/tưới rau.*Đã xong 2 trên 5/)
  assert.equal(reportFrom(g,8,noonVN),null)
 })
 
@@ -3451,4 +3451,15 @@ test('medicine, crafted tools and repairs use only recovered stock and survive a
  assert.equal(g.guard.guns,before+1)
  assert.equal(g.guard.materials.metal,1)
  assert.equal(g.guard.materials.broken,0)
+})
+
+import {sightlines} from './dist/watch-scene.js'
+test('every assigned climbing lane is covered by its tower sweep',()=>{
+ for(const [s,group] of lanes.entries()){
+   const i=postFor(s),tower=towers[i],[lo,hi]=sightlines[i]
+   for(const p of group){
+     const a=Math.atan2(p.x-tower.x,p.z-tower.z)
+     assert.ok(lo<=a&&a<=hi)
+   }
+ }
 })

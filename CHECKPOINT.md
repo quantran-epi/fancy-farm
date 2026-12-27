@@ -1,5 +1,11 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Báo tin từ đường núi và kiểm tra trên di động · 27/12/2026
+
+- Kiên chủ động gọi khi đến nơi và khi trở về nếu Minh đang ở màn hình vườn. Đèn rọi quét đủ 21 lối. Góc theo dõi hai đội chó rộng hơn. Đã cập nhật README và Sổ tay trong game.
+- 160/160 kiểm thử đạt. Đã kiểm tra 320 × 640 ban ngày, tải lại chuyến trước, cả hai tin Kiên gọi và camera dây leo. Kho còn 0 túi thuốc khi Kiên đang đi, tăng lên 2 khi về sân. Thử hồi 25 sức lực, chế tạo và sửa đồ thành công. Pages của 53dac1f đã chạy.
+- Tiếp theo, chỉnh thông báo trên màn hình hẹp, lúc Kiên leo dây và kiểm tra triển khai cuối.
+
 ## Kiên xuống núi theo lệnh Minh · 27/12/2026
 
 - Canh gác → Giao việc cho Kiên. Mỗi ngày có hai cuộc hẹn luân phiên giữa năm trại. Tổ bị kẹt gặp Kiên trên đường mòn, trại chính vẫn có thể giao dịch thường qua tời. Minh có thể chọn tìm thuốc hoặc vật liệu riêng.

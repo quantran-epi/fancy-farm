@@ -16,6 +16,7 @@ const searches={
  medicine:{i:3,title:'Tìm thuốc men',place:'Tủ cứu thương cũ',work:'Kiểm tra túi thuốc',reward:{medicine:2,cloth:1}},
  salvage:{i:2,title:'Tìm vật liệu',place:'Bãi xe bỏ lại',work:'Tháo phụ tùng',reward:{metal:3,cloth:2,broken:1}}
 }
+export const tripTime=n=>n<60?n+' giây':Math.floor(n/60)+' phút '+n%60+' giây'
 const labels={metal:'sắt vụn',cloth:'vải',broken:'súng hỏng',kit:'bộ dụng cụ',medicine:'túi thuốc',ammo:'viên đạn',wood:'củi'}
 export const supplies=stock=>Object.entries(stock).filter(([,n])=>n>0).map(([k,n])=>n+' '+labels[k]).join(' · ')
 export function fieldOffer(g,i,t){
@@ -37,7 +38,7 @@ function plan(b,offer,t){
  approach.push({...anchor,d:gate.d+Math.hypot(anchor.x-gate.x,anchor.z-gate.z)})
  const gateAt=t+Math.ceil(approach.at(-1).d*720),footAt=gateAt+climb
  const length=routes[offer.i].at(-1).length
- const distance=length*(offer.cargo?.54:.39)
+ const distance=length*(offer.cargo ? .54 : .39)
  const arrival=footAt+Math.ceil(distance*750),back=arrival+wait
  return {...offer,approach,length,distance,start:t,gateAt,footAt,arrival,back,end:back+arrival-t}
 }
@@ -96,10 +97,10 @@ export function missionState(j,t){
  const at=Math.max(j.start,returning?j.start+j.end-t:t)
  const stage=work?'work':at<j.gateAt?'yard':at<j.footAt?'rope':'trail'
  const state=work?j.work:stage==='yard'?returning?'Về tới sân':'Ra lối xuống núi':
-   stage==='rope'?returning?'Đang lên vách':'Đang xuống vách':returning?'Đang mang hàng về':'Đến '+j.place
+   stage==='rope'?returning?'Đang lên vách':'Đang xuống vách':returning?'Đang mang hàng về':'Đang đi tới '+j.place
  const progress=clamp((at-j.footAt)/(j.arrival-j.footAt))
  const detail=stage==='trail'?'Còn '+Math.ceil(j.distance*(returning?progress:1-progress))+' m tới '+(returning?'chân núi':j.place)+'.':
-   work?'Tôi đã tới '+j.place+'.':returning?'Tôi sắp về tới sân.':'Tôi đang đi '+j.place+'.'
+   work?'Tôi đã tới '+j.place+'.':returning?'Tôi sắp về tới sân.':'Tôi đang tới '+j.place+'.'
  return {state,stage,at,returning,work,progress,detail,eta:Math.max(0,Math.ceil((j.end-t)/1000))}
 }
 // Reverse exactly the same paths and use terrain heights on both legs.
@@ -117,7 +118,7 @@ export function fieldPose(j,t){
  const pos=trailPoint(j.i,j.length-progress*j.distance,!returning)
  const blend=clamp(1-progress*j.distance/2)
  const x=pos.x+(anchor.x-winch[0])*blend,z=pos.z+(anchor.z-winch[1])*blend
- const a=pos.yaw+(work&&!j.cargo?.65*Math.sin((t-j.arrival)/800):0)
+ const a=pos.yaw+(work&&!j.cargo ? .65*Math.sin((t-j.arrival)/800) : 0)
  return {x,y:groundY(x,z),z,a,step,stage,returning}
 }
 export function traderPose(j,t){

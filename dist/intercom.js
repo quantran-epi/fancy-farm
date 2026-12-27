@@ -1,4 +1,4 @@
-import {missionState,supplies} from './errands.js'
+import {missionState,supplies,tripTime} from './errands.js'
 // The portable set shares Minh's radio power lease. Its channels belong
 // only to the household. No tuning or walking to a camp radio is required.
 import {names,posts,duty,isHandler,sentries} from './watch.js'
@@ -24,16 +24,17 @@ export function reportFrom(g,i,t){
  if(!roster.includes(i))return null
  const reply=(state,detail,extra='')=>({state,voice:salute(detail),extra})
  if(i===stewardPost){
-   const state=staffProgress(g,t)
+   const j=g.steward,state=staffProgress(g,t)
    const ripe=g.plots.filter(p=>p&&p.grown>=p.duration).length
-   return reply(state,'tôi '+state.toLowerCase()+'.',ripe?'Có '+ripe+' luống đã chín.':'Chưa có luống nào chín.')
+   return reply(state,j&&!j.cancelled?'tôi đang '+j.title.toLowerCase()+'. Đã xong '+j.done+' trên '+j.total+' việc.':'tôi '+state.toLowerCase()+'.',ripe?'Có '+ripe+' luống đã chín.':'Chưa có luống nào chín.')
  }
  const raid=b.raid,warning=raid?'Báo động tại '+sectors[raid.sector].name+'.':''
  if(i===bodyguardPost){
    if(b.errand){
      const j=b.errand,p=missionState(j,t)
-     const goods=p.returning?'Tôi mang về '+supplies(j.reward)+'.':j.cargo?'Tôi đang giữ hàng của lão đại.':''
-     return reply(p.state,p.detail[0].toLowerCase()+p.detail.slice(1)+(goods?' '+goods:''),j.title+' · Về sau '+p.eta+' giây')
+     const goods=p.returning?'Tôi mang về '+supplies(j.reward)+'.':p.work?
+       j.cargo?'Tôi đang kiểm hàng với họ.':'Tôi đang lục tìm trong các thùng đồ.':j.cargo?'Tôi đang giữ hàng của lão đại.':''
+     return reply(p.state,p.detail[0].toLowerCase()+p.detail.slice(1)+(goods?' '+goods:''),j.title+' · Về sau '+tripTime(p.eta))
    }
    if(b.lastTrip&&t-b.lastTrip.at<30000)return reply('Đã về sân','tôi đã về từ '+b.lastTrip.place+'.','Đã cất '+supplies(b.lastTrip.reward))
    const stop=escortPose(b,t).watching

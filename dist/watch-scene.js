@@ -123,15 +123,27 @@ export function intercept(raid,id,dog,at,d){
  else if((elapsed>2300)===(path>0))p.a+=PI
  return p
 }
+// Sweep between the outermost assigned lanes, then track a detected
+// climber. The lookout, lamp mesh and projected beam share one bearing.
+export const sightlines=towers.map((p,i)=>{
+ const angles=lanes.filter((_,s)=>postFor(s)===i).flat().map(q=>atan2(q.x-p.x,q.z-p.z))
+ return [min(p.a-.45,...angles),max(p.a+.45,...angles)]
+})
+function bearing(b,i,t,now){
+ const p=towers[i],target=threat(b,i,now)
+ if(target&&duty(b,sentries[i],now).active){
+   const aim=lanes[b.raid.sector][target.lane]
+   return atan2(aim.x-p.x,aim.z-p.z)
+ }
+ const [lo,hi]=sightlines[i]
+ return lo+(hi-lo)*(.5+.5*sin(t*.338+i))
+}
 export function watchParty(out,g,t,now,cutaway=-1){
  const b=g.guard,raid=b.raid,{lamps}=securityLoad(g.power,now)
  for(const [i,p] of towers.entries()){
    if(i===cutaway)continue
-   const id=sentries[i],state=duty(b,id,now),target=threat(b,i,now)
-   const aim=target&&state.active?lanes[raid.sector][target.lane]:null
-   const a=aim?atan2(aim.x-p.x,aim.z-p.z):state.active?p.a+.451*sin(t*.638+i):p.a-.35
-   teamMember(out,id,{...p,a},2.125,0,!state.active,state.eating,t)
-   const sweep=state.active?a:p.a+.451*sin(t*.638+i)
+   const id=sentries[i],state=duty(b,id,now),sweep=bearing(b,i,t,now)
+   teamMember(out,id,{...p,a:state.active?sweep:p.a-.35},2.125,0,!state.active,state.eating,t)
    const lamp=[p.x+.803*sin(p.a),2.766,p.z+.803*cos(p.a),lamps[i]?sweep:p.a,1,1,1,0]
    out.push(['sweepLamp',...lamp])
    if(lamps[i])out.push(['beamLens',...lamp])
@@ -159,9 +171,7 @@ export function watchLight(pen,project,scale,g,t,now,cutaway=-1){
  }
  for(const [i,p] of towers.entries()){
    if(i===cutaway)continue
-   const target=threat(b,i,now)
-   const aim=target&&duty(b,sentries[i],now).active?lanes[raid.sector][target.lane]:null
-   const a=aim?atan2(aim.x-p.x,aim.z-p.z):p.a+.451*sin(t*.638+i)
+   const a=bearing(b,i,t,now)
    const x=p.x+.803*sin(p.a),z=p.z+.803*cos(p.a)
    if(lamps[i]){
      const [u,v]=project(x+.28*sin(a),2.98,z+.28*cos(a))
