@@ -2,6 +2,7 @@
 
 ## Điều hướng nhanh trên điện thoại · 27/12/2026
 
+- Bản [e9b9409](https://github.com/quantran-epi/fancy-farm/commit/e9b9409145ea60783d5368c7cd16376b960d05ef) đã lên [GitHub Pages](https://github.com/quantran-epi/fancy-farm/actions/runs/52107628223). 57/57 tệp khớp, mã ngoại tuyến `68837dbceb37a7309743`. Trang riêng ở phiên bản 7, quyền truy cập giữ nguyên. Đã thử Cài đặt → Bản mới → Lưu và mở bản mới trên bản cũ rồi xem được ba nhóm Sinh hoạt và bốn công tắc điện.
 - Sau `1343367`, commit `acd5225` bỏ ba thẻ của Bảng điện. `dist/electric-panel.js` tách phần pin chung khỏi các công tắc. Giữ cách tính điện nhà Minh độc lập với cả năm trại.
 - Trong `dist/game.js`, dùng `sheetTop` cho khối chung, `sheetTabs` cho bộ chọn và `content` cho phần thay đổi. Lịch sử bảng trong `dist/sheets.js` chỉ giữ từng bước mở tính năng, không lưu các lần đổi ngăn và đổi máy. Thao tác quay lại giữ trạng thái tra cứu. Không thay định dạng bản lưu.
 - Sinh hoạt có ba hàng, không có thẻ con. Đi ngủ nằm trong Nghỉ ngơi, rửa bát nằm trong Ăn uống, Sổ câu cá nằm ở Tủ lạnh. Bản đồ ngang có bộ chọn dọc để chừa chỗ cho Đồi Xa.

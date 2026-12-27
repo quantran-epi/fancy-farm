@@ -10,7 +10,7 @@
 - [x] Sinh hoạt hiện thẳng 12 lối tắt. Vật nuôi có một danh sách bảy đàn. Radio đưa lời nhờ và đề nghị lên trên. Cài đặt và sổ tay mở chi tiết theo nhu cầu.
 - [x] Kho đồ và bếp tách lệnh chung khỏi bộ chọn ngăn hoặc máy. Xem máy không buộc Minh di chuyển. Quay lại giữ từ khóa, bộ lọc, ngăn, máy và vị trí cuộn.
 - [x] 128/128 kiểm thử đạt. Trên Chrome đã thử quay lại từ Phô mai qua Pizza nấm húng quế tới kết quả “pizza nam”, từ trại về danh bạ radio và từ công thức về đúng Tủ lạnh. Khung 568 × 320 nhìn thấy đủ năm trại.
-- [ ] Kiểm tra bố cục dọc, ngang, cập nhật ngoại tuyến và đối chiếu bản phát hành.
+- [x] Kiểm tra bố cục ở 320 × 568, 390 × 816, 568 × 320 và 844 × 390 trên trình duyệt. Bản [e9b9409](https://github.com/quantran-epi/fancy-farm/commit/e9b9409145ea60783d5368c7cd16376b960d05ef) khớp 57/57 tệp trên [GitHub Pages](https://github.com/quantran-epi/fancy-farm/actions/runs/52107628223). Đã cập nhật từ bản PWA cũ, mở Sinh hoạt và Bảng điện trên trang công khai. Trang riêng lên phiên bản 7.
 
 ## Bản sắc năm trại và thao tác trên điện thoại
 
