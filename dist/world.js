@@ -5,7 +5,7 @@ import {herds,barnIds,stall,pondId,herdJob,atBarn,meatSource} from './herds.js'
 import {fishIds} from './lake.js'
 import {remaining} from './climate.js'
 import {bus,nearBus,elevation,groundY,riverZ,bridges,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,spawn,horde,walkerPose,chaseSpace,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
-import {raidStatus,climber,lanes,campWork,perimeter,links,trapMeshes} from './defense.js'
+import {escortTarget,raidStatus,climber,lanes,campWork,perimeter,links,trapMeshes} from './defense.js'
 import {livestock,barnWork,marksman,smooth,fieldWork,companions,petSpot,playSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
 import {warm,withPet,isDrink} from './life.js'
 import {machines,animalState,items,seeds,cropMeshes,crafts} from './farm.js'
@@ -599,7 +599,11 @@ export function observe(i){
 }
 // The scope stores screen positions from the rendered frame. Tapping a
 // marker selects that same moving actor, never a nearby friendly scout.
-let marks=[],flash=null,watchYaw=0,zone=0,feedingView=false
+let marks=[],flash=null,watchYaw=0,zone=0,feedingView=false,cover=false
+export function escort(enabled){
+ cover=enabled
+ marks=[];flash=null
+}
 export function scope(kind){
  view=kind
  marks=[];feedingView=false
@@ -654,7 +658,7 @@ function reticles(){
      pen.arc(u,v,r,a+.19,a+PI/2-.19)
    }
    pen.strokeStyle='#2e1d24cf';pen.lineWidth=4.5;pen.stroke()
-   pen.strokeStyle=red?'#ff8064':'#bcffe0';pen.lineWidth=2.3;pen.stroke()
+   pen.strokeStyle=red?'#ff8064':cover?'#ffc64a':'#bcffe0';pen.lineWidth=2.3;pen.stroke()
  }
  if(flash){
    const f=clamp((now-flash.time)/450)
@@ -776,7 +780,7 @@ function survey(t){
  pen.restore()
 }
 export function depart(){
- film=null
+ cover=false;film=null
  if(barn){
    enter(false,true)
    Object.assign(hero,{x:-.31,z:-3.5,a:0})
@@ -951,7 +955,7 @@ function valley(t,pose,person,hoistState,now){
    const floor=groundY(px,pz)
    pose('o4c5367',px,pz,0,.369*o.s,floor+.014,0,.012)
    person(px,pz,floor,a,o.s,step,'walker'+o.style,'shoe')
-   if(view==='zombie')mark(id,px,floor+.85*o.s,pz)
+   if(view==='zombie'||cover&&escortTarget(d,id))mark(id,px,floor+.85*o.s,pz)
  }
  for(const [i,c] of camps.entries()){
    const {x,z,coat}=c,floor=groundY(x,z),f=t*(.612+i*.039)+i*3.61
@@ -1001,6 +1005,10 @@ function animate(t){
   liveActors.push([name,x,y,z,a,s,h,s,roll])
  }
  const lift=indoor?null:hoistPose(game.drop)
+ if(cover&&game.drop){
+   const d=game.drop,p=runnerPosition(d,d.winner<0?leading(d):d.winner)
+   if(!flash||Date.now()-flash.time>360)watchYaw=atan(p.x-hero.x,p.z-hero.z)
+ }
  let stride=0
  if(route.length){
    let remaining=dt*(game.life.activity?.tour?4.05:2.973)
@@ -1025,7 +1033,7 @@ function animate(t){
    else if(game.drop?.phase==='approach')grip=1-smooth(game.drop.age/.395)
  }
  if(!trip&&!route.length){
-   const aim=['zombie','raider'].includes(view)?watchYaw:grip?operator.a:cam.yaw
+   const aim=grip?operator.a:cover||['zombie','raider'].includes(view)?watchYaw:cam.yaw
    hero.a+=atan(sin(aim-hero.a),cos(aim-hero.a))*min(1,dt*2.08)
  }
  function person(x,z,y,a,s,step,name,boot){
@@ -1062,7 +1070,7 @@ function animate(t){
  const dock=!indoor&&abs(hero.x-6.9)<.824&&hero.z<3&&hero.z>1?.186:0
  const steps=!indoor&&abs(hero.x+4.98)<.736?.204*smooth((-hero.z-1.56)/.812):0
  const ritual=atWork()?activity:''
- if(['zombie','raider'].includes(view)||trip?.kind==='guard'&&!route.length){
+ if(cover&&!grip||['zombie','raider'].includes(view)||trip?.kind==='guard'&&!route.length){
    marksman(liveActors,hero,t,flash?1-smooth((Date.now()-flash.time)/240):0)
  }else if(ritual&&workTarget){
    fieldWork(liveActors,game.life.activity??{key:ritual},...workTarget,t)
@@ -1285,7 +1293,7 @@ function effects(t){
    pen.moveTo(x-6,y-6);pen.lineTo(x,y);pen.lineTo(x+6,y-6);pen.stroke();pen.restore()
  }
  if(view==='rim')survey(t)
- if(view==='zombie'||view==='raider')reticles()
+ if(cover||view==='zombie'||view==='raider')reticles()
  if(view==='drop'&&game.drop&&['approach','pickup','return'].includes(game.drop.phase)){
    const d=game.drop,idx=d.winner<0?leading(d):d.winner,p=runnerPosition(d,idx)
    const [x,y]=project(p.x,p.y+2.211,p.z)
@@ -1492,13 +1500,13 @@ function hit(u,v){
    if(best>=0)tap('rim',best,u,v)
    return
  }
- if(view==='raider'||view==='zombie'){
-   let best=null,d=clamp(.69*scale,25,52)
+ if(cover||view==='raider'||view==='zombie'){
+   let best=null,d=cover?clamp(.48*scale,18,33):clamp(.69*scale,25,52)
    for(const m of marks){
      const r=hypot(u-m.u,v-m.v)
      if(r<d){d=r;best=m}
    }
-   if(best)tap(view,best.id,u,v)
+   if(best)tap(cover?'escort':view,best.id,u,v)
    return
  }
  if(trip||game.life.activity||view!=null)return

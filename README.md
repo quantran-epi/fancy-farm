@@ -8,6 +8,8 @@ Minh, mèo Miso và chó Bắp sống trên một mỏm núi có vườn rau, ch
 
 Chạm tời hoặc chọn **Kho đồ → Thả đồ tiếp tế**. Khi người từ các trại chạy đến lấy thùng, zombie gần đường sẽ quay lại đuổi theo. Người giao tự tăng tốc. Zombie không thể vào trại, leo lên vườn hay lấy mất hàng. Minh có thể theo dõi hoặc trở về chăm vườn. Chuyến đi vẫn tiếp tục khi đóng trang.
 
+Nếu muốn giúp, chọn **Yểm trợ** khi người giao đang đi. Chạm vòng vàng trên zombie bám đuôi để bắn, rồi chọn **Ngừng ngắm** hoặc **Về vườn**. Mỗi phát dùng một viên đạn từ kho canh gác. Tắt yểm trợ hoặc về vườn sẽ không tiêu thêm đạn.
+
 ## Canh gác và radio
 
 - Chạm khiên **Canh gác** để ngắm zombie, hoặc chạm cảnh báo **Đột nhập!** để theo dõi nhóm Khăn Đỏ. Vòng đỏ đánh dấu kẻ leo núi, vòng xanh đánh dấu zombie. Chạm vào vòng để bắn. Minh không thể bắn người trong trại. Dùng **Đổi góc** để tìm nhóm zombie khác. Zombie mới thay vị trí trống sau 5 phút.

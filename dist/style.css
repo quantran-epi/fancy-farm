@@ -422,3 +422,5 @@ body.cinema .choices .btn{flex:1 1 110px;line-height:1.17;white-space:normal}
 @media(max-width:810px){#fps{top:calc(var(--top) + 91px)}}
 body.outing #fps{top:var(--top);right:auto;left:var(--gap)}
 body.cinema #fps,#hud[hidden]~#fps{display:none}
+@media(max-width:530px){body.outing:has(#scopeStock:not([hidden])) #fps{top:calc(var(--top) + 47px)}}
+#courierStatus{display:block;min-width:min(254px,78vw)}

@@ -7,8 +7,8 @@ import {flexibleFish,seedGroups,ingredients} from './catalog.js'
 import {climate,seasons,dateText,OFFSET,remaining,DAY} from './climate.js'
 import {atmosphere} from './ambience.js'
 import {channels,contact,request} from './radio.js'
-import {raidStatus,tickGuard,shoot,campWork,sectors,perimeter,mechanisms} from './defense.js'
-import {bus,camps,terraces,count,capacity,quote,receipt,dispatch,pack,release,syncDelivery} from './valley.js'
+import {coverShot,raidStatus,tickGuard,shoot,campWork,sectors,perimeter,mechanisms} from './defense.js'
+import {leading,bus,camps,terraces,count,capacity,quote,receipt,dispatch,pack,release,syncDelivery} from './valley.js'
 import {syncLife,log,dayOf,warm,fresh,revisit,petGames,withPet,meals,isDrink,rituals,can,clockText,stopActivity,sleeping,elapsed} from './life.js'
 import {brief,planWork,advanceWork,eligiblePlot,gardenRoute,harvestRoute} from './work.js'
 import * as World from './world.js'
@@ -446,7 +446,7 @@ function packingList(){
  const offer=quote(n,deal),gift=deal==='gift'
  const options='<div class="group deals">'+[['gift','Tặng'],['ammo','Đổi đạn'],['rifle','Đổi súng']].map(([id,title])=>btn(title,'deal-'+id,deal===id?'':'alt')).join('')+'</div>'
  const preview=gift?'Tặng '+n+' phần cho trại':offer?'Nhận '+receipt(offer):deal==='rifle'?'Cần ít nhất 4 món để đổi súng':'Chọn ít nhất 1 món để đổi đạn'
- return options+note(gift?'Tặng đồ cho nhóm đến trước.':deal==='ammo'?'Mỗi món đổi được 2 viên đạn.':'4 món đổi 1 súng và 4 viên đạn. Mỗi món thêm được 2 viên.')+ '<p>Chọn đồ từ kho của Minh. Cả 5 trại sẽ cử người đi lấy. Trại cần món đó sẽ lên đường sớm hơn.</p>'+
+ return options+note(gift?'Tặng đồ cho nhóm đến trước.':deal==='ammo'?'Mỗi món đổi được 2 viên đạn.':'4 món đổi 1 súng và 4 viên đạn. Mỗi món thêm được 2 viên.')+ '<p>Chọn đồ từ kho của Minh. Cả 5 trại sẽ cử người đi lấy. Trại cần món đó sẽ lên đường sớm hơn. Nếu muốn giúp, chọn Yểm trợ và chạm vòng vàng. Người giao vẫn tự chạy thoát khi bạn về vườn.</p>'+
  (lines||note('Kho đang trống. Hái vài quả táo hoặc thu hoạch rau để chia sẻ nhé.'))+
  (last!=null?row('💌',camps[last].name,'“'+(g.life.lastReply||camps[last].thanks)+'”',btn('Xem','camp-'+last,'alt')):'')+
  '<div class="packbar"><strong>'+preview+'</strong>'+btn('Thả thùng · '+n+'/'+capacity,'send','wide',!n||!gift&&!offer)+'</div>'
@@ -461,6 +461,7 @@ function strip(kind,title,description,actions=''){
  $('outing').innerHTML='<div aria-live="polite"><strong>'+title+'</strong><small>'+description+'</small></div><div class="choices">'+actions+'</div>'
 }
 function leave(){
+ escorting=false
  if(!stale&&['routine','bench','fish'].includes(outing)){
    const restoreProps=indoors&&['novel','eat','coffee'].includes(g.life.activity?.key)
    stopActivity(g);update(restoreProps)
@@ -645,6 +646,19 @@ function scout(i){
  strip('camp','Trại '+c.name,channels[i].speaker+' · <span id="campWork">'+campWork(g,i).label+'</span>',
    btn('Theo chân','followTeam-'+i)+btn('Trại khác','nextCamp-'+((i+1)%camps.length),'alt')+btn('Gọi radio','call-'+i)+btn(labelDrop(),'supply','alt')+btn('Về vườn','leave','alt'))
 }
+let escorting=false
+function pursuitStatus(){
+ const d=g.drop,el=$('courierStatus')
+ if(!el||!d)return
+ const i=d.winner<0?leading(d):d.winner,n=d.runners[i].pressure
+ const text=n?camps[i].name+' tăng tốc · '+n+' zombie bám theo':
+   (d.winner<0?camps[i].name+' đang đến lấy thùng':'Đang mang '+count(d.cargo)+' phần về lều')
+ if(el.textContent!==text)el.textContent=text
+ if(escorting){
+   const hint=(n?'Chạm vòng vàng':'Đang quan sát')+' · '+g.guard.ammo+' đạn'
+   if($('scopeStock').textContent!==hint)$('scopeStock').textContent=hint
+ }
+}
 function follow(){
  const d=g.drop,c=camps[d?.winner??g.life.lastCamp]
  const info={
@@ -655,7 +669,15 @@ function follow(){
    return:[d?.reward?'Đã nhận '+receipt(d.reward):'Trở về trại '+c?.name,'Đang mang '+(d?count(d.cargo):0)+' phần về lều'],
    home:['Trại '+c?.name+' đã nhận hàng',g.life.lastReply||(g.life.lastReward?'Minh nhận '+receipt(g.life.lastReward):c?.thanks)]
  }[d?.phase||'home']
- strip('follow',...info,(!d?btn('Thả thêm','supply'):'')+btn('Về vườn','leave','alt'))
+ const walking=['approach','return'].includes(d?.phase)
+ if(!d||!g.guard.ammo)escorting=false
+ const scope=walking&&escorting
+ World.escort(scope)
+ const assist=walking&&d.pursuit&&g.guard.guns?btn(scope?'Ngừng ngắm':g.guard.ammo?'Yểm trợ':'Hết đạn','escort',scope?'alt':'',!g.guard.ammo):''
+ strip('follow',info[0],walking?'<span id="courierStatus"></span>':info[1],
+   (!d?btn('Thả thêm','supply'):assist)+btn('Về vườn','leave','alt'))
+ $('scopeStock').hidden=!scope
+ pursuitStatus()
 }
 function delivery(){
  if(g.drop?.phase==='loading'){
@@ -683,6 +705,7 @@ function frame(dt){
    if(fishing==='bite'&&outingTime>2.382)fishState('miss')
  }
  if(g.drop)deliveryTick()
+ if(outing==='follow')pursuitStatus()
 }
 function deliveryTick(resume=false){
  const loading=g.drop?.phase==='loading'
@@ -1008,6 +1031,14 @@ function tap(a,i,x,y){
    return show('herd')
  }
  if(!stale&&active&&outing==='rim'&&a==='rim')return surveyRim(i)
+ if(!stale&&active&&outing==='follow'&&escorting&&a==='escort'){
+   if(coverShot(g,i)){
+     World.shot(i);report();save()
+     if(!stale&&g.guard.ammo)pursuitStatus()
+     else if(!stale)follow()
+   }
+   return
+ }
  if(!stale&&outing==='aim'&&active)return fire(a,i)
  if(stale||panel||outing||!active||$('hud').hidden)return
  if(a==='plot')clickPlot(i)
@@ -1042,6 +1073,9 @@ function act(code,el){
    if(outing==='aim'){
      if(a==='hunt'||a==='cliff')return watch(a==='hunt'?'zombie':'raider')
      if(a==='barter'){leave();return openArea(a)}
+   }
+   if(a==='escort'&&outing==='follow'&&g.guard.ammo&&['approach','return'].includes(g.drop?.phase)){
+     escorting=!escorting;follow();return
    }
    if(a==='zoomIn'||a==='zoomOut')return World.magnify(a==='zoomIn'?1.18:.847)
    if(a==='gather'&&World.atWork()&&canGather(g,t)){

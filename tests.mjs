@@ -1592,3 +1592,32 @@ test('a shipment saved before pursuit was added finishes on its original timetab
  assert.equal(syncDelivery(g,t+DAY,true),'home')
  assert.equal(g.life.deliveries,1)
 })
+
+import {escortTarget,coverShot} from './dist/defense.js'
+test('escort only targets the followed courier’s current pursuers, with shared ammo, cooldown and respawn',()=>{
+ const g=f.start(0,t)
+ pack(g,{1:1},t);release(g,t)
+ assert.equal(coverShot(g,0,t+500),false)
+ syncDelivery(g,t+6400)
+ const d=g.drop
+ const active=horde.map((_,i)=>i).filter(i=>escortTarget(d,i))
+ assert.ok(active.length>1)
+ const [a,b]=active
+ const r=d.runners[d.pursuit.actors[a].target],n=r.pressure
+ const ammo=g.guard.ammo
+ const other=horde.findIndex((_,id)=>!escortTarget(d,id))
+ assert.equal(coverShot(g,other,t+6400),false)
+ assert.equal(coverShot(g,a,t+6400),true)
+ assert.equal(g.guard.down[a],t+306400)
+ assert.equal(escortTarget(d,a),false)
+ assert.equal(r.pressure,n-1)
+ assert.equal(coverShot(g,b,t+6401),false)
+ assert.equal(g.guard.ammo,ammo-1)
+ const saved=JSON.parse(JSON.stringify(g))
+ syncDelivery(saved,t+6600)
+ assert.equal(escortTarget(saved.drop,a),false)
+ syncDelivery(saved,t+DAY,true)
+ assert.equal(coverShot(saved,b,t+DAY),false)
+ assert.equal(saved.guard.ammo,ammo-1)
+ assert.equal(saved.life.deliveries,1)
+})

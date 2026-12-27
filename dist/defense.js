@@ -2,7 +2,7 @@
 // rock wall behind the house. List mounts clockwise, including both rear
 // corners once. Combat, picking and the overview share these coordinates.
 import {log} from './life.js'
-import {edge,floor,horde,winch} from './valley.js'
+import {edge,floor,horde,winch,leading} from './valley.js'
 const {sin,cos,min,max,PI,atan2,hypot,floor:integer}=Math
 const clamp=k=>max(0,min(1,k))
 export const mechanisms=['Lưới thả','Tấm đẩy','Thanh chắn']
@@ -116,6 +116,21 @@ export function shoot(g,kind,id,t=Date.now()){
    b.down[id]=t+300000;b.zombies++
  }else return false
  b.ammo--;b.ready=t+(b.guns>1?280:560)
+ return true
+}
+
+// The escort scope only accepts walkers still chasing the courier in
+// this shot. All three views share the existing ammo and cooldown ledger.
+export function escortTarget(drop,id){
+ if(!['approach','return'].includes(drop?.phase))return false
+ const i=drop.phase==='return'?drop.winner:leading(drop)
+ return i>=0&&drop.pursuit?.actors[id]?.target===i
+}
+export function coverShot(g,id,t=Date.now()){
+ if(!escortTarget(g.drop,id)||!shoot(g,'zombie',id,t))return false
+ const d=g.drop,r=d.runners[d.pursuit.actors[id].target]
+ r.pressure=max(0,r.pressure-1)
+ delete d.pursuit.actors[id]
  return true
 }
 

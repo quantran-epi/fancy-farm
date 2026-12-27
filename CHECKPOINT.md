@@ -4,6 +4,12 @@
 
 Lấy nhánh `main` mới nhất từ [quantran-epi/fancy-farm](https://github.com/quantran-epi/fancy-farm). Khi tiếp tục, kiểm tra cả các commit sau checkpoint này. Cập nhật [CHECKLIST.md](CHECKLIST.md) theo từng hạng mục. Chạy kiểm thử, commit và push checklist cùng mã ngay khi xong, xác nhận SHA trên GitHub trước khi chuyển mốc. Cập nhật lại checkpoint trước khi hết phiên.
 
+## Yểm trợ tự chọn
+
+- Tiếp tục từ `461dabf`. Khi camera đang theo thùng ở lượt đi hoặc lượt về, dùng **Yểm trợ** rồi chạm vòng vàng. **Ngừng ngắm** trở về quan sát. Rời cảnh hoặc hết chuyến tắt yểm trợ. Người chơi không cần can thiệp để hoàn thành chuyến.
+- `escortTarget` và `coverShot` trong `dist/defense.js` chỉ cho chọn zombie đang bám theo người giao được theo dõi. Dùng chung số đạn, thời gian giữa hai phát và thời hạn xuất hiện lại với canh gác. Tải lại không tự bật ngắm.
+- 78/78 bài kiểm thử đạt. Cần kiểm tra lượt tiếp tế trên màn hình dọc, ngang, đối chiếu Pages và cập nhật bản chơi riêng tư.
+
 ## Truy đuổi khi tiếp tế
 
 - Mốc camera `c261ed2` đã lên main. Chuyến mới khởi tạo `drop.pursuit` khi hạ thùng. Trong `dist/pursuit.js` chỉ zombie đủ gần mới tìm mục tiêu theo vị trí hiện tại của người giao. Chúng chạy theo, đổi hướng, rồi về vị trí tuần tra khi mất dấu. Người bị đuổi chạy nhanh hơn 14%. Đội đi tuần, các chương truyện và đợt leo vách vẫn độc lập.
