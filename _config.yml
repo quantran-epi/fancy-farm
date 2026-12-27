@@ -4,6 +4,7 @@ exclude:
   - CHECKPOINT.md
   - CHECKLIST.md
   - Village.blend
+  - Warehouse.blend
   - build.sh
   - engine.ts
   - models.py

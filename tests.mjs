@@ -1726,3 +1726,16 @@ test('the feed guide never clears a full garden or awards food before Minh finis
  assert.equal(feedPlot(g,1),null)
  assert.equal(g.plots[plan.field],null)
 })
+
+import {storeBase,unpackStore} from './dist/warehouse.js'
+test('the Blender storehouse pack has separate doors, shelves and valid indices outside the shadow buffer',()=>{
+ const bytes=gunzipSync(fs.readFileSync('dist/warehouse.bin.gz'))
+ const {data,spec}=unpackStore(bytes)
+ assert.ok(storeBase>=10000000+1536*1536*4&&storeBase+data.length<=20000000)
+ const names=spec.map(([name])=>name)
+ assert.deepEqual(names,['warehouse','storeLeft','storeRight','storeRoom','storeRack','storeBin','storeApple','flourSack'])
+ for(const [name,p,v,f] of spec){
+   for(let j=0;j<f*3;j++)assert.ok(data.readUInt16LE(p+12*v+j*2)<v,name)
+ }
+ assert.throws(()=>unpackStore(bytes.subarray(0,-1)))
+})

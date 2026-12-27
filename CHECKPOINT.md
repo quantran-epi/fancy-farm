@@ -4,6 +4,11 @@
 
 Lấy nhánh `main` mới nhất từ [quantran-epi/fancy-farm](https://github.com/quantran-epi/fancy-farm). Khi tiếp tục, kiểm tra cả các commit sau checkpoint này. Cập nhật [CHECKLIST.md](CHECKLIST.md) theo từng hạng mục. Chạy kiểm thử, commit và push checklist cùng mã ngay khi xong, xác nhận SHA trên GitHub trước khi chuyển mốc. Cập nhật cả checkpoint trong từng lần push.
 
+## Nhà kho riêng · Mô hình
+
+- Tiếp tục từ `be2ded3`. Thư viện `Warehouse.blend` có tám mô hình, gồm nhà kho, hai cánh cửa trượt, gian trong, kệ, thùng, quả táo và túi bột. Dựng lại bằng `blender -b -t 4 --python-exit-code 1 -P tools/warehouse.py`. Gói `dist/warehouse.bin.gz` chứa cả chỉ mục. Dùng chung các hàm Blender trong `tools/meshlib.py`, giữ nguyên gói mô hình vườn.
+- Đã kiểm tra chỉ mục và biên bộ nhớ. Bước tiếp theo là đặt nhà kho phía sau hồ, cho Minh đi qua cửa, hiển thị kho theo số đồ thật, kiểm tra lối vào chuồng và bản phát hành.
+
 ## Bản chơi đã đối chiếu
 
 - Mã game tại [d4d9b35](https://github.com/quantran-epi/fancy-farm/commit/d4d9b359c3cea1f4f7be4e064aec4749acb1d34d) đã lên [GitHub Pages](https://quantran-epi.github.io/fancy-farm/). Kiểm tra 30/30 tệp trùng từng byte, gồm trang chuyển hướng và 29 tệp trong `dist/`. Bản chơi riêng tư cũng đã cập nhật. Các commit tài liệu sau mốc này không đổi mã chạy.

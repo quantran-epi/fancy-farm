@@ -2,6 +2,12 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Nhà kho riêng
+
+- [x] Dựng tám mô hình trong Blender và kiểm tra chỉ mục, vùng nhớ.
+- [ ] Đặt kho cạnh cối xay, tách cửa kho và cửa chuồng, cho Minh vào và xem từng kệ.
+- [ ] Thử trên màn hình hẹp và ngang, kiểm tra kho dùng chung, cập nhật bản chơi.
+
 ## Camera và hoạt cảnh dưới núi
 
 - [x] Giữ tâm chụm hai ngón và tâm zoom bằng chuột, ổn định lúc nhấc ngón và tái dùng bộ đệm WebGL. Thêm **Cài đặt → Hiện FPS**. Đạt 74 bài kiểm thử. [c261ed2](https://github.com/quantran-epi/fancy-farm/commit/c261ed2b9aff9913a65f31f0f1fe9a1364ab3ab6)
