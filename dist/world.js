@@ -254,7 +254,7 @@ function world(){
    put('lookout',x+(i%2?-2.176:2.176),z-2.381,.894,0,floor)
    for(const side of [-1,1]){
      put('lamp',x+side*1.119,z+2.69,.701,.42,floor)
-     lamps.push([x+side*1.119,floor+1.285,z+2.69,4+i])
+     lamps.push([x+side*1.119,floor+1.285,z+2.69,'camp'])
    }
    for(let k=0;k<4;k++){
      const x1=x-2.64+k*1.798,z1=z-4.066-.26*sin(k*3+i)
@@ -266,9 +266,9 @@ function world(){
    put('crate',x+(i%2?2.369:-2.372),z-1.831,.737,.155,floor)
    put(campProps[i],x+1.982,z+1.397,i===4?.917:.844,-.453,floor)
    put('cookfire',x-.77,z+.39,.924,.07,floor)
-   lamps.push([x-.77,floor+.446,z+.39,-1])
+   lamps.push([x-.77,floor+.446,z+.39,'fire'])
    put('lamp',x-1.915,z-1.921,.846,0,floor)
-   lamps.push([x-1.915,floor+1.491,z-1.921,4+i])
+   lamps.push([x-1.915,floor+1.491,z-1.921,'camp'])
  }
  for(let i=0;i<94;i++){
    let a=i*2.399,x=6.91+1.836*sin(a),z=.52+2.616*cos(a)
@@ -1031,7 +1031,7 @@ function valley(t,pose,person,hoistState,now){
    if(!r?.d&&(tour.d<1.11||film?.i===i))p.x-=.693
    const [tx,ty]=project(tour.x,tour.y+.8,tour.z)
    const inFrame=tx> -scale*2&&tx<W+scale*2&&ty> -scale*2&&ty<H+scale*2
-   if(inFrame&&(!film||hypot(tour.x-film.site.x,tour.z-film.site.z)>4.92))drawExpedition(tour,pose,person,dim&&lightOn(game,4+i))
+   if(inFrame&&(!film||hypot(tour.x-film.site.x,tour.z-film.site.z)>4.92))drawExpedition(tour,pose,person,dim)
    const lifting=d?.phase==='pickup'&&d.winner===i
    const lift=lifting?.145*sin(PI*d.age/.86):0
    const step=r&&r.d>0&&!['pickup','raising'].includes(d.phase)?.849*sin(r.step):0
@@ -1301,10 +1301,10 @@ function effects(t){
   }
  }
  {
-  const lights=indoor?[...lamps,...(warm(game.life)?[[-4.621,.697,0,-1]]:[])]:[...lamps,[-4.94,3.032,-2.524],[-6.36,1.47,-2.583],[-3.67,1.47,-2.827],[4.082,1.25,-3.798,1],[.05,2.635,-4.78,2]]
+  const lights=indoor?[...lamps,...(warm(game.life)?[[-4.621,.697,0,'fire']]:[])]:[...lamps,[-4.94,3.032,-2.524],[-6.36,1.47,-2.583],[-3.67,1.47,-2.827],[4.082,1.25,-3.798,1],[.05,2.635,-4.78,2]]
   for(let l of lights){
     const [lx,ly,lz,zone=0]=l
-    if(zone!==-1&&!lightOn(game,zone))continue
+    if(zone==='camp'?glow()<=.038:zone!=='fire'&&!lightOn(game,zone))continue
     const lightLevel=indoor?(.41+.45*glow()):.33+.67*glow()
     let [x,y,d]=project(lx,ly,lz)
     if(x< -scale*1.13||x>W+scale*1.13||y< -scale*1.13||y>H+scale*1.13||obscured(x,y,d+.399))continue
@@ -1352,10 +1352,10 @@ function effects(t){
      beacon(bus[0]-1.642+.165*side,groundY(...bus)+.597,bus[1]+.531+.484*side,.697)
    }
    if(film||finale(game)){
-     for(const [i,c] of camps.entries())if(lightOn(game,i+4)&&(answers(game)[i]===1||finale(game))){
+     for(const [i,c] of camps.entries())if(answers(game)[i]===1||finale(game)){
        beacon(c.x-1.119,groundY(c.x,c.z)+1.282,c.z+2.69,.727,false)
      }
-     if(lightOn(game,8)&&(film?.i===4||finale(game)))beacon(camps[4].x+1.982,groundY(camps[4].x,camps[4].z)+4.318,camps[4].z+1.397,.64)
+     if(film?.i===4||finale(game))beacon(camps[4].x+1.982,groundY(camps[4].x,camps[4].z)+4.318,camps[4].z+1.397,.64)
    }
  }
  if(view==='patrol'){

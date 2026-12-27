@@ -1,12 +1,10 @@
 // Electrical energy is stored as integer watt-milliseconds. A 1 W load for
 // HOUR ms uses 1 Wh. Both live play and offline catch-up use the same clock.
-import {channels} from './radio.js'
 import {DAY,HOUR,OFFSET,localDay,sunTimes} from './climate.js'
 export const hydroWatts=150,capacityWh=600,restartWh=15
 export const machineWatts=[275,600,200,425]
 export const lighting=[
- ['Nhà ở',24],['Sân vườn',14],['Chuồng trại',6],['Nhà kho',8],
- ...channels.map(c=>['Trại '+c.name,6])
+ ['Nhà ở',24],['Sân vườn',14],['Chuồng trại',6],['Nhà kho',8]
 ]
 const full=capacityWh*HOUR,reserve=restartWh*HOUR
 export function newPower(t){
@@ -50,8 +48,12 @@ function trip(p){
 }
 export function syncPower(g,t=Date.now()){
  const p=g.power??=newPower(t)
- // The original three automatic circuits become manual, initially off.
- if(p.lights?.length!==lighting.length)p.lights=lighting.map(()=>0)
+ // Preserve Minh's four switches from the short-lived nine-zone save.
+ // Drop outsiders before computing any offline consumption.
+ if(p.lights?.length!==lighting.length){
+   const old=p.lights
+   p.lights=lighting.map((_,i)=>old?.length===9&&old[i]===1?1:0)
+ }
  if(t<p.last)return p
  if(!p.cut&&p.charge<=0)trip(p)
  while(p.last<t){

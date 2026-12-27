@@ -1878,10 +1878,10 @@ test('all 28 ration choices survive travel and reload, render the selected crop 
  }
 })
 
-test('nine switches, all on and all off debit real watts and reset once at the next sunrise even offline',()=>{
+test('four private switches, all on and all off debit real watts and reset once at the next sunrise even offline',()=>{
  const g=f.start(0,noonVN),rise=nextLightsOff(noonVN)
  assert.equal(rise,noonVN+12*HOUR+sunTimes(noonVN+DAY).rise*60000)
- assert.equal(lighting.length,9)
+ assert.equal(lighting.length,4)
  assert.equal(meter(g).draw,34)
  for(const [i,[,watts]] of lighting.entries()){
    cycleLight(g,i,noonVN)
@@ -1889,14 +1889,14 @@ test('nine switches, all on and all off debit real watts and reset once at the n
    cycleLight(g,i,noonVN)
  }
  switchAll(g,true,noonVN)
- assert.equal(meter(g).draw,116)
+ assert.equal(meter(g).draw,86)
  cycleLight(g,1,noonVN+HOUR)
- assert.equal(meter(g).draw,102)
+ assert.equal(meter(g).draw,72)
  const save=f.migrate(structuredClone(g),rise-1)
- assert.equal(meter(save).draw,102)
+ assert.equal(meter(save).draw,72)
  syncPower(save,rise)
  assert.equal(meter(save).draw,34)
- assert.equal(save.power.used,116*HOUR+102*(rise-noonVN-HOUR))
+ assert.equal(save.power.used,86*HOUR+72*(rise-noonVN-HOUR))
  syncPower(g,rise+2*DAY)
  assert.equal(meter(g).draw,34)
  assert.equal(g.power.used,save.power.used+34*2*DAY)
@@ -1915,5 +1915,21 @@ test('the dawn cutoff still works while the grid is down and no new lamp can byp
  assert.equal(cycleLight(g,0,at),false)
  syncPower(g,at+360000)
  assert.equal(g.power.cut,false)
+ assert.equal(meter(g).draw,34)
+})
+
+
+test('only Minh owns the grid, including while migrating a saved nine-zone farm offline',()=>{
+ const old=f.start(0,noonVN)
+ old.power.lights=[1,0,1,0,1,1,1,1,1]
+ const g=f.migrate(structuredClone(old),noonVN+HOUR)
+ assert.deepEqual(lighting.map(([name])=>name),['Nhà ở','Sân vườn','Chuồng trại','Nhà kho'])
+ assert.deepEqual(meter(g).lights,[24,0,6,0])
+ assert.equal(meter(g).used,64)
+ for(let i=4;i<9;i++)assert.equal(cycleLight(g,i,noonVN+HOUR),false)
+ switchAll(g,true,noonVN+HOUR)
+ assert.deepEqual(meter(g).lights,[24,14,6,8])
+ assert.equal(meter(g).draw,86)
+ switchAll(g,false,noonVN+HOUR)
  assert.equal(meter(g).draw,34)
 })

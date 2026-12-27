@@ -2,9 +2,13 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
-## Bảng điện và chín công tắc · 27/12/2026
+## Điện thuộc riêng Minh · Quy tắc bắt buộc
 
-- [x] Chín khu đèn mặc định tắt, tự tắt lúc bình minh, bật tắt nhanh và riêng lẻ. Bảng điện báo tải thực và thời gian chờ điện.
+- [x] Quy tắc trong AGENTS.md. Nhà, sân, chuồng, kho là bốn khu của Minh. Trại tự lo tài nguyên, độc lập với pin và công tắc của Minh.
+
+## Lịch sử đã thay thế · Bảng điện và chín công tắc · 27/12/2026
+
+- [x] Đã thay cấu hình thử chín khu bằng bốn khu thuộc riêng Minh. Không khôi phục các công tắc trại.
 
 ## Bốn món cho mỗi đàn · 27/12/2026
 

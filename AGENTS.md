@@ -1,0 +1,11 @@
+# Quy tắc dự án Đỉnh An Yên
+
+Áp dụng cho toàn bộ kho mã. Đọc cùng CHECKPOINT.md và CHECKLIST.md trước khi tiếp tục công việc.
+
+## Minh và các trại là những bên độc lập
+
+- Các trại dưới núi là người ngoài. Họ không thuộc hộ gia đình của Minh. Mỗi trại tự lo sinh hoạt, điện, chiếu sáng, thiết bị, kho và các tài nguyên của mình.
+- Trạm thủy điện nằm trên núi, trong khuôn viên nhà Minh. Toàn bộ điện phát ra và pin lưu trữ thuộc riêng Minh. Chỉ đèn và thiết bị trong khuôn viên của Minh được tính vào bảng điện của Minh.
+- Các lệnh bật, tắt, tự ngắt lúc bình minh và sự cố hết pin của Minh chỉ tác động đến nhà, sân vườn, chuồng và kho của Minh. Không nối đèn trại, đèn tuần tra, đèn hiệu, radio hay thiết bị của người ngoài vào lưới điện này. Khi Minh liên lạc, chỉ tính điện cho máy radio của Minh.
+- Không tự động lấy hoặc chia sẻ vật tư, thức ăn hoặc đồ trong kho của Minh cho trại. Trao đổi và tiếp tế chỉ diễn ra khi người chơi chủ động chọn và xác nhận theo cơ chế trong game. Giao dịch không tạo quyền dùng chung tài nguyên.
+- Khi sửa mô phỏng, giao diện, cảnh 3D, tính bù thời gian hoặc chuyển bản lưu cũ, kiểm thử tính độc lập ở cả hai chiều. Thay đổi trạng thái trại không làm đổi lượng điện của Minh. Mất điện hay tắt đèn ở nhà không làm tối các trại.

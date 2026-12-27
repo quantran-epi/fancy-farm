@@ -6,8 +6,10 @@ Minh, mèo Miso và chó Bắp sống trên một mỏm núi có vườn rau, ch
 
 ## Thủy điện và đèn
 
+Điện thuộc riêng Minh. Các trại dưới núi tự lo điện và tài nguyên của họ. Bật, tắt hoặc hết điện ở nhà không ảnh hưởng đến các trại. Xem [quy tắc dự án](AGENTS.md).
+
 - Chạm biểu tượng **tia sét** để xem pin còn bao nhiêu Wh, công suất đang phát và đang dùng theo W, tổng điện tiêu thụ hôm nay và công suất từng thiết bị. Thủy điện phát 150 W suốt ngày đêm. Pin chứa 600 Wh, ban đầu có 450 Wh. Đóng game vẫn tính cả điện phát và điện tiêu thụ theo giờ thực.
-- Chạm **bóng đèn** cạnh pin để bật nhanh tất cả, chạm lại để tắt. Trong **Bảng điện**, chọn **Bật tất cả**, **Tắt tất cả** hoặc chạm từng công tắc cho nhà, sân, chuồng, kho và năm trại. Mặc định đèn tắt. Đèn đã bật tự tắt lúc bình minh ở Sa Pa. Toàn bộ đèn dùng 82 W, kể cả khi bật ban ngày.
+- Chạm **bóng đèn** cạnh pin để bật nhanh tất cả, chạm lại để tắt. Trong **Bảng điện**, chọn **Bật tất cả**, **Tắt tất cả** hoặc chạm từng công tắc cho nhà, sân, chuồng và kho của Minh. Mặc định đèn tắt. Đèn đã bật tự tắt lúc bình minh ở Sa Pa. Toàn bộ đèn dùng 52 W, kể cả khi bật ban ngày.
 - Tủ lạnh dùng 30 W, radio chờ 4 W hoặc 16 W lúc liên lạc. Khi hoạt động, cối xay dùng 275 W, lò nướng 600 W, máy trộn 200 W và nồi nấu 425 W. Khi pin cạn, máy ngừng và giữ nguyên tiến độ. Sau 6 phút máy phát sạc được 15 Wh và tự cấp điện lại. Trong lúc chờ vẫn tắt bớt đèn và nhận được món đã hoàn tất.
 
 ## Chuyến tiếp tế
