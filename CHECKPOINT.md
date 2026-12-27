@@ -4,6 +4,11 @@
 
 Lấy nhánh `main` mới nhất từ [quantran-epi/fancy-farm](https://github.com/quantran-epi/fancy-farm). Đọc [AGENTS.md](AGENTS.md) để nắm quy tắc sở hữu của Minh. Khi tiếp tục, kiểm tra cả các commit sau checkpoint này. Cập nhật [CHECKLIST.md](CHECKLIST.md) theo từng hạng mục. Chạy kiểm thử, commit và push checklist cùng mã ngay khi xong, xác nhận SHA trên GitHub trước khi chuyển mốc. Cập nhật cả checkpoint trong từng lần push.
 
+## Guồng nước trên núi · 27/12/2026
+
+- Trạm duy nhất nằm ở bờ bắc hồ câu của Minh, trước kho trên núi. Khe nước đổ qua máng vào guồng, truyền động tới máy phát. Bản đồ và bảng điện đều có nút xem guồng. Đã kèm Hydro.blend và mã dựng mô hình.
+- 95/95 kiểm thử đạt, gồm vị trí trạm, chọn bằng cách chạm, tỉ số truyền, lối đi vào kho và điện của riêng Minh. Bản thử trên điện thoại hiển thị đúng 86 W khi bật hết, 62 W khi tắt nhà và 34 W khi tắt hết. Bước tiếp theo là kiểm tra bản triển khai.
+
 ## Điện thuộc riêng Minh · Quy tắc bắt buộc
 
 - Đã ghi [AGENTS.md](AGENTS.md). Các trại là người ngoài và tự lo tài nguyên. Đã gỡ năm trại khỏi bảng điện, tải, đèn và lệnh điều khiển của Minh. Mọi mốc mô tả chín công tắc dưới đây đã hết hiệu lực.

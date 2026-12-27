@@ -135,7 +135,7 @@ finish('flourSack')
 # A little-endian index length and padded JSON precede the vertex data.
 index=json.dumps(models,separators=(',',':')).encode()
 index+=b' '*(-len(index)%4)
-assert len(buf)<20000000-19440000
+assert len(buf)<19700000-19440000
 with open('dist/warehouse.bin.gz','wb') as file:
     file.write(gzip.compress(struct.pack('<I',len(index))+index+buf,compresslevel=8,mtime=0))
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath('Warehouse.blend'),compress=True)

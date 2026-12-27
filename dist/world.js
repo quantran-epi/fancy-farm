@@ -1,5 +1,6 @@
+import {turbineX,turbineZ,turbineScale,inPlant,runHydro} from './hydro.js'
 import {machineRunning,lightOn} from './power.js'
-import {storeBase,unpackStore,storeX,storeZ,shelves,arrangeStore} from './warehouse.js'
+import {storeBase,hydroBase,unpackStore,storeX,storeZ,shelves,arrangeStore} from './warehouse.js'
 import {anchoredMove,frameMeter,viewport} from './camera.js'
 import {stage,filmSite,answers,finale} from './nightbus.js'
 import {campProps,expedition,drawExpedition,patrolLight} from './expeditions.js'
@@ -178,7 +179,7 @@ function world(){
  put('hay',-2.594,-5.628,1,-.31);put('hay',-2.147,-4.69,.87,.21);put('hay',-2.61,-5.565,.81,.051,.693)
  for(let j of [-1,1]){put('rose',-5.061+j*1.749,-2.453,1.144);put('sunflower',-5.094+j*1.715,-2.239,.92)}
  tree(-8.16,-4.986,1.21,'apple');tree(-2.828,-6.864,.862,'apple')
- tree(8.677,-2.782,.691,'apple');tree(-7.87,-.44,.996,'apple')
+ tree(9.002,-3.481,.596,'apple');tree(-7.87,-.44,.996,'apple')
  tree(-8.754,1.69,.769,'oak');tree(8.16,3.31,.686,'cherry')
  for(let [x,z,s,id] of [[-7.43,-7.14,1.27,'fir'],[-5.31,-7.04,1.11,'cherry'],[-3.94,-7.14,1.15,'fir'],[-2.27,-7.09,.94,'tree'],[-8.95,-6.87,1.35,'fir'],[2.06,-6.97,1.13,'oak'],[3.34,-7.1,1.24,'fir'],[5.47,-7.42,.97,'tree'],[6.18,-7.761,1.14,'fir'],[7.864,-7.795,.92,'cherry'],[8.877,-6.434,.62,'fir'],[-8.69,-2.639,1.29,'fir'],[-8.255,3.337,.87,'fir']])tree(x,z,s,id)
  for(let [x,z] of [[-4.385,5.19],[4.874,5.563],[-7.377,-1.771],[5.478,2.711],[2.522,-2.797],[-1.472,-4.184],[-1.481,5.161]])lamp(x,z)
@@ -202,6 +203,7 @@ function world(){
  }
  put('winch',hoist.x,hoist.z,hoist.scale,0,0,1.783)
  put('dock',6.915,1.221,.947,.05)
+ put('riverPlant',turbineX,turbineZ,turbineScale)
  // A single cliff face fills the north. The flanks meet the shelf on
  // both sides, then turn away into a crescent on the valley floor.
  for(let i=-18;i<=18;i++){
@@ -272,7 +274,7 @@ function world(){
  }
  for(let i=0;i<94;i++){
    let a=i*2.399,x=6.91+1.836*sin(a),z=.52+2.616*cos(a)
-   if(z>2.472&&abs(x-6.91)<.963)continue
+   if(z>2.472&&abs(x-6.91)<.963||inPlant(x,z))continue
    if(i%4===0)bush(x,z,between(.487,.741))
    else peb(choice(['a5a48a','878e81']),x,-.072,z,.217,.231,.316,a,true)
  }
@@ -335,6 +337,7 @@ function depthAt(x,y){
 function resize(){
  W=innerWidth;H=innerHeight
  if(film)composeShot()
+ if(view==='hydro')hydroView()
  if(barn)barnCamera()
  if(view==='warehouse')storeCamera()
  if(view==='rim')inspectRim(selectedTrap)
@@ -428,7 +431,7 @@ function fixed(){
 }
 function clearPath(x,z){
  if(indoor)return abs(x)<5.21&&z>-2.21&&z<3.57&&!(x<-2.44&&z<-.364)&&!(x<-4.145&&z<1.349)&&!(abs(x+2.674)<1.568&&abs(z-1.131)<.997)&&!(x<-.552&&z>2.024)&&!(abs(x-3.198)<1.497&&z>-1.619&&z<2.839)&&!(x>4.338&&z<1.061)
- if(z<=-8.64||radius(x,z)>.976||abs(x-storeX)<1.622&&abs(z-storeZ)<1.623)return false
+ if(inPlant(x,z)||z<=-8.64||radius(x,z)>.976||abs(x-storeX)<1.622&&abs(z-storeZ)<1.623)return false
  if(z>=5.48&&z<5.8&&x>4.148&&x<=5.76)return true
  if(z>=5.72&&z<=6.158&&x> -1.095&&x<4.75)return !(abs(x-1.183)<.32&&z>5.872)
  if(x>=5.716&&x<=7.167&&z>=3.32&&z<5.262)return true
@@ -598,6 +601,12 @@ function followCrate(progress){
  target.yaw+=.591*delta
  target.zoom=clamp(target.zoom*(3.165-1.635*k)/(3.165-1.635*descentView),.478,3.481)
  descentView=k
+}
+export function hydroView(){
+ view='hydro'
+ const unit=max(W/48,min(H/(H<560?23.91:21.551),W/(W/H<.76?18.97:23.142)))
+ const fit=min(W/5.12,(H-(W>H?105:158))/3.69)
+ focus(turbineX-.04,turbineZ-.32+(W>H?.26:0),clamp(fit/unit,1.75,4.07),-.189,.605)
 }
 export function overlook(x,z,zoom){
  focus(x,z,zoom,.055,.842)
@@ -938,8 +947,8 @@ function waterfowl(t,pose){
  for(let i=0;i<n;i++){
    const baby=i>=adults,s=baby?.278:.49
    const phase=t*.318+i*PI*2/n,r=baby?.466:.978
-   const x=6.915+r*cos(phase),z=-.252+.76*r*sin(phase)
-   const a=atan(-.76*cos(phase),-sin(phase))
+   const x=6.915+r*cos(phase),z=-.044+.654*r*sin(phase)
+   const a=atan(-.654*cos(phase),-sin(phase))
    const y=-.331+.012*sin(t*4+i)+(baby?.092:0)
    pose('duck',x,z,a,s,y)
    pose('duckHead',x+.178*s*cos(a),z-.178*s*sin(a),a,s,y+.456*s,feeding?-.774+.287*sin(t*4+i):-.095+.127*sin(t*2+i))
@@ -956,7 +965,7 @@ function fishing(t,pose){
    const clock=t+[8.6,3.7,.9][i],interval=[11.2,17.9,14.3][i],phase=clock%interval
    const model='fish'+fishIds[3*(Math.floor(clock/interval)%4)+i]
    const p=clamp(phase/1.064,0,1),dir=i===1?-1:1
-   const a=i===0?-.581:i===1?.764:-.19,z=[-.522,.398,-.87][i]
+   const a=i===0?-.581:i===1?.764:-.19,z=[-.105,.398,-.534][i]
    const u=(p-.5)*1.769*dir
    const x=6.817+u*cos(a),w=z-u*sin(a)
    if(phase<1.064&&!swimming.some(([a,b])=>hypot(x-a,w-b)<.49)){
@@ -1156,6 +1165,7 @@ function animate(t){
  companions(liveActors,indoor,ritual,t,petTime,game.life.activity?.treatId)
  const hens=animalState(game,0,now),cows=animalState(game,1,now)
  if(!indoor){
+  runHydro(pose,now)
   valley(t,pose,person,lift,now)
   waterfowl(t,pose)
   fishing(t,pose)
@@ -1203,7 +1213,7 @@ function updatePins(t,hens,cows){
  const layer=document.querySelector('#pins')
  if(!layer||!layer.append)return
  let taken=[]
- for(const [id,el] of mapPins)if(indoor!==(typeof id==='string'&&id!=='m0'&&id!=='lift'&&id!=='warehouse'))el.hidden=true
+ for(const [id,el] of mapPins)if(indoor!==(typeof id==='string'&&id!=='m0'&&id!=='lift'&&id!=='warehouse'&&id!=='hydro'))el.hidden=true
  function pin(key,x,y,z,txt,action,title,kind){
   let el=mapPins.get(key)
   if(!el){
@@ -1226,6 +1236,7 @@ function updatePins(t,hens,cows){
     pin(i,...a,label,s.status==='ready'?'animal-'+i:'animals',(i?'Bò Sữa':'Gà Mơ')+' · '+(s.status==='ready'?(i?'Vắt sữa':'Nhặt trứng'):s.status==='hungry'?'Cần cho ăn':'Đang sản xuất'),busy?'progress':s.status)
  })
  if(!indoor){
+    pin('hydro',turbineX,1.768,turbineZ-.779,'⚡ Thủy điện','hydro','Xem trạm thủy điện của Minh','station')
     pin('warehouse',storeX,3.64,storeZ,'Nhà kho','warehouse','Vào nhà kho','station')
     pin('lift',winch[0],1.563,winch[1],game.drop?'📦 Theo dõi':'📦 Thả đồ','drop',game.drop?'Theo dõi tiếp tế':'Thả đồ tiếp tế','ready')
  }
@@ -1588,7 +1599,7 @@ function hit(u,v){
    if(best)tap(cover?'escort':view,best.id,u,v)
    return
  }
- if(trip||game.life.activity||view!=null)return
+ if(trip||game.life.activity||view!=null&&view!=='hydro')return
  const [x,y,z]=unproject(u,v),near=(a,b,r)=>hypot(a-x,b-z)<r
  if(!Number.isFinite(x))return
  if(y< -12)return
@@ -1611,6 +1622,7 @@ function hit(u,v){
  if(near(...winch,1)||near(hoist.x,hoist.z,.759))return tap('drop',-1,u,v)
  if(y> -1.5&&perimeter.some(p=>near(p.x,p.z,.85)))return tap('guard',-1,u,v)
  if(near(-2.281,5.887,1.18))return tap('bench',-1,u,v)
+ if(inPlant(x,z))return tap('hydro',-1,u,v)
  if(y<-.68||radius(x,z)>1.12){
    const j=campNear(x,z)
    return tap(j<0?'watch':'camp-'+j,-1,u,v)
@@ -1659,15 +1671,18 @@ export async function init(state,onTap,tick){
  onFrame=tick
  game=state;tap=onTap
  const asset=url=>fetch(url,{cache:'no-cache'})
- const [wasm,spec,bin,store]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer()),asset('warehouse.bin.gz').then(r=>r.arrayBuffer())])
+ const [wasm,spec,bin,store,hydro]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer()),asset('warehouse.bin.gz').then(r=>r.arrayBuffer()),asset('hydro.bin.gz').then(r=>r.arrayBuffer())])
  eng=(await WebAssembly.instantiate(wasm,{env:{abort(){throw Error('Bộ nhớ 3D')}}})).instance.exports
  const decode=async src=>{
    const bytes=new Uint8Array(src)
    return bytes[0]===31&&bytes[1]===139?new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()):bytes
  }
- const [data,pack]=await Promise.all([decode(bin),decode(store).then(unpackStore)])
- new Uint8Array(eng.memory.buffer,storeBase,pack.data.length).set(pack.data)
- for(const [name,p,l,f] of pack.spec)geo[name]=[storeBase+p,l,f]
+ const [data,shop,plant]=await Promise.all([decode(bin),decode(store),decode(hydro)])
+ for(const [bytes,base] of [[shop,storeBase],[plant,hydroBase]]){
+   const pack=unpackStore(bytes,base)
+   new Uint8Array(eng.memory.buffer,base,pack.data.length).set(pack.data)
+   for(const [name,p,l,f] of pack.spec)geo[name]=[base+p,l,f]
+ }
  if(data.length+65536>=4390000||data.length!==spec.at(-1)[1]+spec.at(-1)[2]*12+spec.at(-1)[3]*6)throw Error('Thiếu mô hình')
  new Uint8Array(eng.memory.buffer,65536,data.length).set(data)
  for(let [n,p,l,f] of spec)geo[n]=[p+65536,l,f]

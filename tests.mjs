@@ -155,6 +155,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   const spec=JSON.parse(fs.readFileSync('dist/models.json'))
   const meshes=new Map(spec.map(([name,offset])=>[65536+offset,name]))
   for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync("dist/warehouse.bin.gz"))).spec)meshes.set(storeBase+offset,name)
+  for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync("dist/hydro.bin.gz")),hydroBase).spec)meshes.set(hydroBase+offset,name)
   let vao
   const gl=new Proxy({FRAMEBUFFER_COMPLETE:1},{get:(o,n)=>{
    if(n in o)return o[n]
@@ -243,6 +244,12 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   assert.ok(!drawn('stable',1))
   world.depart();await step()
   assert.ok(drawn('warehouse',1)&&drawn('storeLeft',1)&&drawn('storeRight',1))
+  world.hydroView()
+  for(let i=0;i<29;i++)await step()
+  for(const part of ['riverPlant','riverWheel','riverPulley'])assert.ok(drawn(part,1),part)
+  taps=[];tap(500,350)
+  assert.equal(taps[0]?.[0],'hydro')
+  world.depart()
   // Switching modes resets the outdoor pose, then restores a pending descent.
   const saved=JSON.stringify(state)
   f.restoreMode(state,1,null);world.enter(false,true);await step()
@@ -1734,7 +1741,7 @@ test('the feed guide never clears a full garden or awards food before Minh finis
  assert.equal(g.plots[plan.field],null)
 })
 
-import {storeBase,unpackStore} from './dist/warehouse.js'
+import {storeBase,hydroBase,unpackStore} from './dist/warehouse.js'
 test('the Blender storehouse pack has separate doors, shelves and valid indices outside the shadow buffer',()=>{
  const bytes=gunzipSync(fs.readFileSync('dist/warehouse.bin.gz'))
  const {data,spec}=unpackStore(bytes)
@@ -1918,6 +1925,22 @@ test('the dawn cutoff still works while the grid is down and no new lamp can byp
  assert.equal(meter(g).draw,34)
 })
 
+test('hydropower meshes fit after the warehouse, with independent pivots and the lower buckets in the current',()=>{
+ const store=unpackStore(gunzipSync(fs.readFileSync('dist/warehouse.bin.gz')))
+ const bytes=gunzipSync(fs.readFileSync('dist/hydro.bin.gz'))
+ const {spec,data}=unpackStore(bytes,hydroBase)
+ assert.ok(storeBase+store.data.length<=hydroBase&&hydroBase+data.length<=20000000)
+ assert.deepEqual(spec.map(([name])=>name),['riverWheel','riverPulley','riverPlant'])
+ for(const [name,p,v,n] of spec){
+   for(let j=0;j<n*3;j++)assert.ok(data.readUInt16LE(p+12*v+j*2)<v,name)
+   if(name==='riverWheel'){
+     const lowest=Math.min(...Array.from({length:v},(_,i)=>data.readInt16LE(p+12*i+2)/1000))
+     assert.ok((.58+lowest)*turbineScale<-.149)
+   }
+ }
+ assert.throws(()=>unpackStore(bytes.subarray(0,-1),hydroBase))
+})
+
 
 test('only Minh owns the grid, including while migrating a saved nine-zone farm offline',()=>{
  const old=f.start(0,noonVN)
@@ -1932,4 +1955,22 @@ test('only Minh owns the grid, including while migrating a saved nine-zone farm 
  assert.equal(meter(g).draw,86)
  switchAll(g,false,noonVN+HOUR)
  assert.equal(meter(g).draw,34)
+})
+
+import {inPlant,runHydro,turbineX,turbineZ,turbineScale} from './dist/hydro.js'
+test('the only generator stands inside the garden on the fishing pond and the belt turns at 2:1',()=>{
+ const poses=[]
+ runHydro((...args)=>poses.push(args),1000)
+ const [wheel,pulley]=poses
+ assert.equal(wheel[0],'riverWheel')
+ assert.equal(wheel[6],Math.PI/4)
+ assert.equal(pulley[0],'riverPulley')
+ assert.equal(pulley[6],2*wheel[6])
+ assert.equal(wheel[1],turbineX)
+ assert.equal(wheel[2],turbineZ)
+ assert.ok(inPlant(turbineX,turbineZ))
+ assert.ok(Math.hypot((turbineX-6.91)*1.159,(turbineZ-.52)*.765)<1.93)
+ assert.ok(wheel[5]-1.09*turbineScale<-.149)
+ for(const p of poses)assert.ok(p.slice(1).every(Number.isFinite))
+ for(const [x,z] of [[7.34,-3.25],[6.915,1.221],[4.16,-5.291],[6.75,3.75],[-9.1,12.3]])assert.equal(inPlant(x,z),false)
 })

@@ -130,6 +130,7 @@ function powerBoard(t){
    '<div><span>Thủy điện <b>'+hydroWatts+' W</b></span><span>Đang dùng <b>'+draw+' W</b></span></div>'+
    '<div><b>'+state+'</b></div></section>'+
    '<div class="electricTotal">Đã dùng hôm nay <b>'+whText(m.today)+'</b></div>'+
+   (!outing?wide('Xem guồng nước bên hồ','hydro',true):'')+
    '<h2>Đèn · '+lamps+' W</h2><div class="allLights">'+btn('Bật tất cả','allOn','',p.cut||p.lights.every(Boolean))+
    btn('Tắt tất cả','allOff','alt',!p.lights.some(Boolean))+'</div>'+
    '<div class="electricTotal">Đèn tự tắt lúc bình minh · '+climate(nextLightsOff(t)).sunrise+'</div>'+
@@ -183,6 +184,7 @@ function time(){
    toast(g.power.cut?'Cạn điện · Máy tạm dừng để sạc pin':'Đã có điện · Máy tiếp tục chạy')
  }
  patrol(t);broadcast(t)
+ if(outing==='hydro')$('hydroLoad').textContent=hydroLoad()
  if(outing==='camp')$('campWork').textContent=campWork(g,campIndex,t).label
  if(outing==='patrol'){
    const e=expedition(g,campIndex,t)
@@ -791,7 +793,16 @@ function visitStore(){
  })
 }
 let shelfIndex=0
+function hydroLoad(){
+ const {draw,wh}=meter(g)
+ return 'Phát '+hydroWatts+' W · Dùng '+draw+' W · Pin '+whText(wh)
+}
 function openArea(a){
+ if(a==='hydro')return travel(false,()=>{
+   World.hydroView()
+   strip('hydro','Trạm thủy điện','<span id="hydroLoad">'+hydroLoad()+'</span>',
+     btn('Bảng điện','power')+btn('Về vườn','leave','alt'))
+ })
  if(a==='warehouse')return visitStore()
  if(a==='visitBarn')return act('visitBarn')
  if(a==='fish'||a==='bench'){
@@ -918,7 +929,7 @@ function show(name,keep=false){
  const display=(s,i,html)=>{title=s;ico=i;body=html}
  let stock=()=>note('🪵 '+g.life.wood+' củi · '+g.inv.reduce((a,b)=>a+b,0)+' món trong kho')
  if(name==='power'){
-   display('Bảng điện','⚡',powerBoard(t))
+   display('Bảng điện của Minh','⚡',powerBoard(t))
  }else if(['channel','radio','confirm'].includes(name)&&!useRadio(g,true,t)){
    display('Radio','📻',note('Mất điện · Chờ sạc '+remaining(meter(g).wait))+wide('Xem bảng điện','power'))
  }else if(spots[name]){
@@ -990,7 +1001,7 @@ function show(name,keep=false){
  }else if(name==='casebook'){
   display('Chuyến xe 04:17','📻',casebook())
  }else if(name==='map'){
-  display('Đỉnh An Yên',11,caseLink()+row('⚡','Thủy điện','Máy phát 24/7',btn('Bảng điện','power'))+row('🛡️','Vòng bảo vệ',perimeter.length+' bẫy tự động',btn('Xem vòng bẫy','rim'))+grid(locations.map(([n,x,z,s,ic,txt],i)=>tile(ic,n,txt,'loc-'+i)).join(''))+'<h2>Các trại dưới chân núi</h2>'+campList()+wide('Trở về góc nhìn ban đầu','center',true))
+  display('Đỉnh An Yên',11,caseLink()+row('⚡','Trạm thủy điện','Hồ nhà Minh · 24/7',btn('Xem guồng','hydro'))+row('🛡️','Vòng bảo vệ',perimeter.length+' bẫy tự động',btn('Xem vòng bẫy','rim'))+grid(locations.map(([n,x,z,s,ic,txt],i)=>tile(ic,n,txt,'loc-'+i)).join(''))+'<h2>Các trại dưới chân núi</h2>'+campList()+wide('Trở về góc nhìn ban đầu','center',true))
  }else if(name==='activities'){
   // Single tap access to all activities, including pets and radio on small phones.
   const choices=[
@@ -1126,6 +1137,7 @@ function garden(key,fields,crop=seed){
  routine(key,false,{field,fields,id,title,...(fields.length>1?{tour:true,done:0}:{})})
 }
 function tap(a,i,x,y){
+ if(!stale&&active&&!panel&&outing==='hydro'&&a==='hydro')return show('power')
  if(!stale&&active&&!panel&&outing==='warehouse'&&a==='shelf'){
    shelfIndex=i;return show('shelf')
  }
@@ -1160,6 +1172,7 @@ function act(code,el){
  if(a==='master'||panel==='power'&&['light','allOn','allOff'].includes(a)){
    const ok=a==='light'?cycleLight(g,i,t):switchAll(g,a==='master'?!g.power.lights.every(Boolean):a==='allOn',t)
    if(!ok)return toast('Chờ sạc · '+remaining(meter(g).wait))
+   if(outing==='hydro')$('hydroLoad').textContent=hydroLoad()
    save();powerBadge();World.weather(air.night,sky,air.dusk)
    if(panel==='power')show('power',true)
    else toast(g.power.lights.every(Boolean)?'Đã bật tất cả đèn · '+meter(g).draw+' W tổng':'Đã tắt tất cả đèn')

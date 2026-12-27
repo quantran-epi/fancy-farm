@@ -2,6 +2,10 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Guồng nước trên núi · 27/12/2026
+
+- [x] Guồng nước bên hồ trên đỉnh núi, dòng chảy qua máng, dây đai và puly. Chạm trạm hoặc vào từ bản đồ và bảng điện. Trạm thuộc riêng Minh.
+
 ## Điện thuộc riêng Minh · Quy tắc bắt buộc
 
 - [x] Quy tắc trong AGENTS.md. Nhà, sân, chuồng, kho là bốn khu của Minh. Trại tự lo tài nguyên, độc lập với pin và công tắc của Minh.
