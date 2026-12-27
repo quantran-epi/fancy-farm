@@ -4,11 +4,17 @@
 
 Lấy nhánh `main` mới nhất từ [quantran-epi/fancy-farm](https://github.com/quantran-epi/fancy-farm). Khi tiếp tục, kiểm tra cả các commit sau checkpoint này. Cập nhật [CHECKLIST.md](CHECKLIST.md) theo từng hạng mục. Chạy kiểm thử, commit và push checklist cùng mã ngay khi xong, xác nhận SHA trên GitHub trước khi chuyển mốc. Cập nhật cả checkpoint trong từng lần push.
 
+## Từ chuồng ra ruộng
+
+- Tiếp tục từ `fe01a83`. Cả bảy đàn đều dùng **Tìm thức ăn** khi thiếu. `feedPlot` trong `dist/work.js` chọn ô đúng giống gần chín nhất, hoặc gợi ý gieo một ô trống. Chỉ thực hiện khi người chơi chọn và Minh đã đến ô. Không tự nhổ cây khi vườn đầy.
+- Thẻ vật nuôi ghi lượng thức ăn trong kho và lượng cần cho một bữa. Khi đang ăn, thời gian còn lại gắn với sản phẩm hoặc bữa kế tiếp. Các nút ấp trứng, sinh sản và chế biến giữ nguyên.
+- 82/82 bài kiểm thử đạt. Đã thử trên 844 × 390 với trại Đồi Xa, xoay và phóng gần rừng, vào chuồng và chọn heo. Trình duyệt thử dùng CPU, có lúc chỉ đạt 1–4 FPS. Cần thử luồng tìm thức ăn mới trên màn hình hẹp, đối chiếu Pages và cập nhật trang chơi riêng tư.
+
 ## Camera khi đi theo người giao
 
 - Tiếp tục từ `ef9a3d7`. Khi bộ vẽ CPU chỉ dịch chuyển camera, `viewport` trong `dist/camera.js` dùng lại màu và độ sâu của cảnh tĩnh. Nhân vật vẫn được vẽ mỗi khung. Đổi góc, thu phóng, vượt lề, đổi độ phân giải hay thay đổi khu vườn đều dựng lại cảnh. WebGL 2 giữ độ phân giải đã chọn.
 - 80/80 bài kiểm thử đạt, gồm thử chạm ruộng sau khi di chuyển trên bộ vẽ WASM. Thử cục bộ bằng Node ở 390 × 816, 14 khung liên tiếp trong vùng lưu sẵn mất 16–32 ms/khung. Dựng vùng mới vẫn có thể chậm. Đây là thời gian chạy mã trong mẫu thử, chưa phải số đo trên điện thoại.
-- Đã thử tặng một phần lúa mì, mở ngắm, kiểm tra vòng vàng và thấy trại Dốc Đỏ nhận thùng trên khung dọc. Cần kiểm tra lại bản tối ưu trên trình duyệt, màn hình ngang và bản phát hành.
+- Đã thử tặng một phần lúa mì, mở ngắm, kiểm tra vòng vàng và thấy trại Dốc Đỏ nhận thùng trên khung dọc. Xem kết quả thử ở đầu tệp.
 
 ## Yểm trợ tự chọn
 

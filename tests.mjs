@@ -1683,3 +1683,46 @@ test('CPU renderer reuses the padded frame on pan, resamples after a turn and ke
    for(const [k,v] of previous)if(v===undefined)delete globalThis[k];else globalThis[k]=v
  }
 })
+
+import {feedPlot} from './dist/work.js'
+test('feed guidance chooses the correct crop and respects current stock, moisture and harvest time for all seven herds',()=>{
+ for(const [i,h] of herds.entries()){
+   const g=f.start(0,t)
+   g.inv[h.feed]=h.qty-1
+   g.plots.fill(null)
+   assert.ok(f.seeds.includes(h.feed))
+   assert.deepEqual(feedPlot(g,i),{field:0,key:'sow'})
+   assert.ok(f.plant(g,2,h.feed,t)&&f.plant(g,6,h.feed,t))
+   g.plots[6].grown=g.plots[6].duration-1
+   g.plots[6].wet=false
+   assert.deepEqual(feedPlot(g,i),{field:6,key:'water'})
+   g.plots[6].wet=true
+   assert.deepEqual(feedPlot(g,i),{field:6,key:'wait'})
+   g.plots[2].grown=g.plots[2].duration
+   assert.deepEqual(feedPlot(g,i),{field:2,key:'reap'})
+   assert.equal(g.inv[h.feed],h.qty-1)
+   assert.ok(f.harvest(g,2,t))
+   assert.equal(feedPlot(g,i),null)
+   g.animals[i]=0
+   assert.ok(f.feed(g,i,t))
+   assert.equal(g.inv[h.feed],2)
+   assert.equal(f.feed(g,i,t+1),false)
+ }
+})
+test('the feed guide never clears a full garden or awards food before Minh finishes harvesting',()=>{
+ const g=f.start(0,t)
+ g.plots[10]=structuredClone(g.plots[1]);g.plots[11]=structuredClone(g.plots[0])
+ const before=structuredClone(g)
+ assert.deepEqual(feedPlot(g,2),{key:'full',field:-1})
+ assert.deepEqual(g,before)
+ const plan=feedPlot(g,1)
+ const id=herds[1].feed
+ assert.equal(plan.key,'reap')
+ assert.ok(planWork(g,plan.key,{field:plan.field,fields:[plan.field],id},t))
+ advanceWork(g,false,t+5000);advanceWork(g,true,t+6000)
+ assert.equal(g.inv[id],0)
+ advanceWork(g,true,t+7650)
+ assert.equal(g.inv[id],3)
+ assert.equal(feedPlot(g,1),null)
+ assert.equal(g.plots[plan.field],null)
+})

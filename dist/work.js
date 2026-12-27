@@ -38,6 +38,23 @@ export function gardenRoute(plots,key){
 
 export const harvestRoute=plots=>gardenRoute(plots,'reap')
 
+// A single bed yields three units, enough for any one feeding. Prefer
+// the crop closest to harvest, without changing stock or queuing work.
+export function feedPlot(g,i){
+ const h=herds[i]
+ if(!h||g.inv[h.feed]>=h.qty)return null
+ let field=-1,left=Infinity
+ for(const [j,p] of g.plots.entries()){
+   if(p?.id!==h.feed||p.duration-p.grown>=left)continue
+   left=p.duration-p.grown;field=j
+ }
+ if(field===-1){
+   field=g.plots.indexOf(null)
+   return {field,key:field<0?'full':'sow'}
+ }
+ return {field,key:left<=0?'reap':g.plots[field].wet?'wait':'water'}
+}
+
 function apply(g,a,t){
  const {key,id}=a
  switch(key){
@@ -84,7 +101,7 @@ function apply(g,a,t){
    return n&&{message:'+'+n+' '+herds[id].product.toLowerCase()+' vào kho'}
  }
  case 'feedHen':case 'feedCow':
-   return feed(g,key==='feedHen'?0:1,t)&&{message:key==='feedHen'?'Gà đang ăn thóc':'Bò đang ăn cà rốt'}
+   return feed(g,key==='feedHen'?0:1,t)&&{message:key==='feedHen'?'Gà đang ăn lúa mì':'Bò đang ăn cà rốt'}
  case 'cook':return produce(g,a.recipe,t)&&{message:'Đã thêm vào hàng chờ'}
  case 'collect':return collect(g,t,a.machine)&&{message:'+1 '+items[id][0].toLowerCase()+' vào kho'}
  case 'repair':return improveMachines(g)&&{message:'Máy chạy nhanh gấp đôi'}

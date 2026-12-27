@@ -10,7 +10,7 @@ import {channels,contact,request} from './radio.js'
 import {coverShot,raidStatus,tickGuard,shoot,campWork,sectors,perimeter,mechanisms} from './defense.js'
 import {leading,bus,camps,terraces,count,capacity,quote,receipt,dispatch,pack,release,syncDelivery} from './valley.js'
 import {syncLife,log,dayOf,warm,fresh,revisit,petGames,withPet,meals,isDrink,rituals,can,clockText,stopActivity,sleeping,elapsed} from './life.js'
-import {brief,planWork,advanceWork,eligiblePlot,gardenRoute,harvestRoute} from './work.js'
+import {feedPlot,brief,planWork,advanceWork,eligiblePlot,gardenRoute,harvestRoute} from './work.js'
 import * as World from './world.js'
 import {animalState,canGather,machines,migrate,restoreMode,duration,station,items,seeds,crafts,modes,start,available,recipeNeeds,recipeIndex,grow,milk} from './farm.js'
 const $=s=>document.getElementById(s),now=Date.now
@@ -503,7 +503,7 @@ function workTick(t){
  const arrived=here&&a.workingAt==null
  const result=advanceWork(g,here,t)
  if(arrived&&!a.tour)$('routineStats').textContent=({
-   reap:'Minh đang hái rau…',fruit:'Minh đang hái táo…',feedHen:'Đang rải thóc…',feedCow:'Đang cho bò ăn…',
+   reap:'Minh đang hái rau…',fruit:'Minh đang hái táo…',feedHen:'Đang rải lúa mì…',feedCow:'Đang cho bò ăn…',
    incubate:'Minh đang lót ổ ấp…',butcher:'Minh đang chuẩn bị thịt…',barnFeed:'Đang rải thức ăn…',barnCollect:'Minh đang làm việc tại chuồng…',sow:'Đang gieo hạt…',water:'Đang tưới cây…'
  })[a.key]||'Minh đang làm việc…'
  if(!result)return
@@ -816,11 +816,28 @@ function flockText(i,t){
 function animalCard(i,t){
  const h=herds[i],{status,done,end,amount}=animalState(g,i,t)
  const ready=status==='ready',hungry=status==='hungry'
- const desc=hungry?'Cần '+h.qty+' '+items[h.feed][0].toLowerCase()+' · Có '+g.inv[h.feed]:
-   ready?amount+' '+items[h.item][0].toLowerCase()+' · Sẵn sàng':(status==='eating'?'Đang ăn':i===2?'Bữa kế tiếp':items[h.item][0])+' · '+remaining(end-t)+progress(done)
- const action=hungry?'Cho ăn':ready?h.verb:Math.floor(done*100)+'%'
+ const missing=hungry&&g.inv[h.feed]<h.qty
+ const product=h.item==null?'Bữa kế tiếp':amount+' '+items[h.item][0].toLowerCase()
+ const desc=hungry?items[h.feed][0]+' · Có '+g.inv[h.feed]+'/'+h.qty:
+   ready?product+' · Sẵn sàng':(status==='eating'?'Đang ăn<br>':'')+product+' sau '+remaining(end-t)+progress(done)
+ const action=missing?'Tìm thức ăn':hungry?'Cho ăn':ready?h.verb:Math.floor(done*100)+'%'
  return row(h.model?'itemPet'+i:h.icon,h.name+' · '+(g.flocks[i].adults+g.flocks[i].young.length)+' con',desc,
-   btn(action,'animal-'+i,'',!hungry&&!ready))
+   btn(action,(missing?'forage-':'animal-')+i,missing?'alt':'',!hungry&&!ready))
+}
+function feedGuide(i){
+ const h=herds[i],id=h.feed,name=items[id][0].toLowerCase(),plan=feedPlot(g,i)
+ if(!plan)return wide('Đủ thức ăn · Cho ăn','animal-'+i)
+ const {field,key}=plan,n=field+1
+ const heading=row(itemIcon(id),items[id][0]+' · '+g.inv[id]+'/'+h.qty,'Còn thiếu '+(h.qty-g.inv[id])+' cho một bữa')
+ if(key==='full')return heading+note('Cả 12 ô đã có cây. Thu hoạch một ô chín để trồng '+name+'.')+wide('Xem vườn rau','loc-0')
+ const p=g.plots[field],left=remaining(p?p.duration-p.grown:items[id][2]*DAY)
+ const details={
+   reap:['Ô '+n+' đã chín. Minh sẽ cất 3 '+name+' vào kho.','Thu hoạch ô '+n],
+   sow:['Ô '+n+' đang trống. Sau '+left+' đủ ẩm, ô này cho 3 '+name+'. Nhớ tưới sau khi gieo nhé.','Gieo '+name+' ở ô '+n],
+   water:['Đất ở ô '+n+' đang khô. Cây cần thêm '+left+' đủ ẩm để chín.','Tưới ô '+n],
+   wait:['Ô '+n+' đang đủ ẩm. Cây cần thêm '+left+' đủ ẩm để chín.','Xem ô '+n]
+ }[key]
+ return heading+'<p>'+details[0]+'</p>'+wide(details[1],key==='wait'?'seePlot-'+field:'fodder-'+field+'-'+key)
 }
 function show(name,keep=false){
  if(name.startsWith('station-')){focusMachine=Number(name.slice(8));name='craft'}
@@ -909,6 +926,9 @@ function show(name,keep=false){
     ['🌿','Hóng mát','bench'],['🔭','Quan sát','watch'],[10,'Nhật ký','diary']
   ]
   display('Sinh hoạt',13,'<div class="activities">'+choices.map(([ic,label,code])=>tile(ic,label,'',code)).join('')+'</div>'+wide('Ngắm cảnh · Ẩn giao diện','photo',true))
+ }else if(name==='forage'){
+   const h=herds[herdIndex]
+   display(h.name,h.model?'itemPet'+herdIndex:h.icon,feedGuide(herdIndex))
  }else if(name==='animals'){
    const cards=ids=>ids.map(i=>'<section class="flock">'+animalCard(i,t)+
      '<div><small>'+flockText(i,t)+'</small>'+btn('Quản lý','herd-'+i,'alt')+'</div></section>').join('')
@@ -1018,8 +1038,8 @@ function clickPlot(i){
  if(tool==='water'&&eligiblePlot(p,'water'))return garden('water',[i])
  selected=i;show('plot')
 }
-function garden(key,fields){
- const field=fields[0],id=g.plots[field]?.id??seed
+function garden(key,fields,crop=seed){
+ const field=fields[0],id=g.plots[field]?.id??crop
  const title=({sow:'Gieo ',water:'Tưới ',reap:'Thu hoạch '})[key]+(fields.length>1?fields.length+' ô':items[id][0].toLowerCase())
  routine(key,false,{field,fields,id,title,...(fields.length>1?{tour:true,done:0}:{})})
 }
@@ -1130,6 +1150,17 @@ function act(code,el){
    World.go(6.91,.42,3.34)
  })
  if(a==='herd'){herdIndex=i;return show('herd')}
+ if(a==='forage'&&herds[i]){herdIndex=i;grow(g,t);return show('forage')}
+ if(a==='seePlot'&&panel==='forage'&&g.plots[i]?.id===herds[herdIndex].feed)
+   return travel(false,()=>World.go(...World.fields[i],2.44))
+ if(a==='fodder'&&panel==='forage'){
+   grow(g,t)
+   const plan=feedPlot(g,herdIndex)
+   if(!plan||plan.field!==i||code!=='fodder-'+i+'-'+plan.key||!eligiblePlot(g.plots[i],plan.key))
+     return show('forage',true)
+   playing=false
+   return garden(plan.key,[i],herds[herdIndex].feed)
+ }
  if(a==='prepareMeat'&&panel==='herd')return show('confirmMeat')
  if(a==='butcher'&&panel==='confirmMeat'&&i===herdIndex&&g.flocks[i].adults>2)
    return routine('butcher',false,{id:i,title:'Làm thịt · '+herds[i].name})
@@ -1214,7 +1245,7 @@ function act(code,el){
    const h=herds[i]
    if(!h)return
    if(!g.animals[i]){
-     if(g.inv[h.feed]<h.qty)return toast('Cần '+h.qty+' '+items[h.feed][0].toLowerCase()+' cho '+h.name)
+     if(g.inv[h.feed]<h.qty){herdIndex=i;return show('forage')}
      return routine(i>1?'barnFeed':i?'feedCow':'feedHen',false,{id:i,title:'Cho '+h.name+' ăn'})
    }
    if(h.item!=null&&g.animals[i]<=t)return routine(i>1?'barnCollect':i?'milk':'eggs',false,{id:i,title:h.verb+' · '+h.name})
@@ -1285,6 +1316,6 @@ try{
  setInterval(()=>{
   if(!active||stale||document.hidden)return
   time();World.sync()
-  if(['channel','guard','map','animals','herd','craft','plot','fruit','watch','hearth','sofa','meal','pet','dog','profile','bed','radio','wash','wood','book'].includes(panel)&&!document.querySelector('#content button:active'))show(panel,true)
+  if(['channel','guard','map','animals','herd','forage','craft','plot','fruit','watch','hearth','sofa','meal','pet','dog','profile','bed','radio','wash','wood','book'].includes(panel)&&!document.querySelector('#content button:active'))show(panel,true)
  },500)
 }catch(err){console.error(err);$('loading').innerHTML='<b>Chưa mở được nông trại</b><p>Hãy tải lại trên trình duyệt hỗ trợ WebAssembly.</p><button class="btn" onclick="location.reload()">Tải lại</button>'}

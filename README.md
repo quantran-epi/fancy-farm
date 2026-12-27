@@ -98,6 +98,8 @@ Chạm một ô trống để mở **Chọn hạt giống**. Chọn nhóm **Rau*
 
 ### Bảy đàn vật nuôi
 
+Khi đàn đói và kho thiếu nguyên liệu, chọn **Tìm thức ăn** để xem số lượng còn thiếu và luống cây thích hợp. Minh có thể gieo một ô, tưới hoặc thu hoạch theo lựa chọn của bạn. Khi đủ thức ăn, quay lại đàn rồi chọn **Cho ăn**.
+
 Mở **Vật nuôi → Quản lý** để xem số con trưởng thành và con non. Gà và bò ở sân rào. Vịt bơi dưới hồ. Heo, cừu, ngỗng và cút ở chuồng mái đỏ. Chạm **Xem vịt bơi ở hồ → Chăm vịt** hoặc chạm trực tiếp con vịt.
 
 - **Gia cầm** đẻ trứng. Nhặt và cất trứng, sau đó chọn **Ấp 1 trứng**. Trứng đã đặt trong ổ được trừ khỏi kho. Trứng còn lại vẫn dùng để nấu ăn được.
