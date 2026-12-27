@@ -163,6 +163,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync("dist/armory.bin.gz")),armoryBase).spec)meshes.set(armoryBase+offset,name)
   for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync('dist/watch.bin.gz')),watchBase).spec)meshes.set(watchBase+offset,name)
   for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync('dist/raiders.bin.gz')),raiderBase).spec)meshes.set(raiderBase+offset,name)
+  for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync('dist/household.bin.gz')),householdBase).spec)meshes.set(householdBase+offset,name)
   for(const [name,offset] of gardenPack.spec)meshes.set(gardenBase+offset,name)
   let vao,bound,uploaded=0
   const gl=new Proxy({FRAMEBUFFER_COMPLETE:1},{get:(o,n)=>{
@@ -247,8 +248,8 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
     if(kind==='fish')world.fishingPhase('cast')
     if(kind==='drop')assert.ok(release(state))
     await step()
-    if(kind==='fish')assert.ok(drawn('angler',1)&&drawn('grip',14))
-    if(kind==='drop')assert.ok(drawn('crank',1)&&drawn('grip',13))
+    if(kind==='fish')assert.ok(drawn('angler',1)&&drawn('grip',16))
+    if(kind==='drop')assert.ok(drawn('crank',1)&&drawn('grip',15))
     world.depart()
   }
   assert.ok(!commands.some(([mesh])=>mesh==='bench'))
@@ -312,14 +313,15 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   // Switching modes resets the outdoor pose, then restores a pending descent.
   const saved=JSON.stringify(state)
   f.restoreMode(state,1,null);world.enter(false,true);await step()
-  assert.ok(drawn('grip',12)) // Six guards, no hand on the crank.
+  assert.ok(drawn('grip',14)) // Seven guards, no hand on the crank.
   f.restoreMode(state,0,JSON.parse(saved));world.enter(false,true);await step()
-  assert.ok(drawn('grip',13))
+  assert.ok(drawn('grip',15))
   assert.equal(state.inv[1],3)
   world.inspectRim()
   for(let i=0;i<30;i++)await step()
   for(const mesh of ['stakeRow','razorWire','insulator'])assert.ok(drawn(mesh,perimeter.length),mesh)
   for(const mesh of ['watchFrame','watchRoof','sweepLamp'])assert.ok(drawn(mesh,4),mesh)
+  assert.ok(drawn('bodyguard',1))
   assert.ok(drawn('hound',6)&&drawn('watchBadge',2))
   for(let j=0;j<4;j++)assert.ok(drawn('ranger'+j,[1,2,2,1][j]))
   assert.ok(drawn('lead',12))
@@ -2919,7 +2921,7 @@ test('on-site gathering stores eggs and milk once after the animation, including
  }
 })
 
-import {watchBase,armoryBase,raiderBase} from './dist/warehouse.js'
+import {watchBase,armoryBase,raiderBase,householdBase} from './dist/warehouse.js'
 import {atCabinet,cabinet,rearm} from './dist/armory.js'
 test('indoor cabinet preserves old kits and transfers stock once without changing food or camps',()=>{
  const g=f.start(0,t),b=g.guard,inv=g.inv.slice()
@@ -3186,4 +3188,23 @@ test('vaults, canine interception, wire sparks and breaches meet the actual thre
      assert.ok(climber(raid,r,r.stop+fallTime).ground>=0)
    }
  }
+})
+
+import {escortPose,walkingStaff,salute} from './dist/household.js'
+test('the armed personal guard keeps to the inner yard and carries the rifle in both hands',()=>{
+ const g=f.start(0,t),b=g.guard
+ assert.match(salute('tôi đang tuần tra.'),/lão đại/)
+ const saved=JSON.stringify(b)
+ let prev=escortPose(b,t)
+ for(let j=1;j<760;j++){
+   const p=escortPose(b,t+j*100),out=[]
+   assert.ok(Math.hypot(p.x-prev.x,p.z-prev.z)<.115)
+   assert.ok(radius(p.x,p.z)<.97)
+   assert.ok(p.z<-.98||p.x>=-.66&&p.x<=1.14)
+   walkingStaff(out,p,true,j*.1)
+   for(const [name,n] of [['bodyguard',1],['rifle',1],['grip',2],['boot',2]])assert.equal(out.filter(o=>o[0]===name).length,n)
+   assert.ok(out.every(o=>o.slice(1).every(Number.isFinite)))
+   prev=p
+ }
+ assert.equal(JSON.stringify(b),saved)
 })

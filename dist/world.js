@@ -1,3 +1,4 @@
+import {bodyguardPost,escortPose,walkingStaff} from './household.js'
 import {sentries,handlers,isHandler} from './watch.js'
 import {summit,ladder,ascent,onLadder} from './summit.js'
 import {ramparts,watchParty,watchLight,walkRing,patrolDistance} from './watch-scene.js'
@@ -9,7 +10,7 @@ import {gardenScene,gardenLife,groundLight} from './garden.js'
 import {gardenBase,distanceBase,distantSet,distantObject,farView} from './detail.js'
 import {turbineX,turbineZ,turbineScale,inPlant,runHydro} from './hydro.js'
 import {machineRunning,lightOn} from './power.js'
-import {storeBase,hydroBase,armoryBase,watchBase,raiderBase,unpackStore,storeX,storeZ,shelves,arrangeStore} from './warehouse.js'
+import {storeBase,hydroBase,armoryBase,watchBase,raiderBase,householdBase,unpackStore,storeX,storeZ,shelves,arrangeStore} from './warehouse.js'
 import {anchoredMove,frameMeter,frameStats,viewport} from './camera.js'
 import {stage,filmSite,answers,finale} from './nightbus.js'
 import {campProps,expedition,drawExpedition,patrolLight} from './expeditions.js'
@@ -858,6 +859,9 @@ export function inspectRim(index=-1){
  if(index<0){
    const fit=min((W-36)/25,(H-(W<600?180:126))/21)
    focus(-.192,-1.65+min(2,25/max(1,fit)),clamp(fit/baseScale(),.31,1.22),0,1.036)
+ }else if(index===bodyguardPost){
+   const {x,z}=escortPose(game.guard,Date.now())
+   focus(x,z,W<600?3.93:3.52,.219,.927)
  }else if(isHandler(index)){
    const {x,z}=walkRing(patrolDistance(game.guard,Date.now(),index)+1)
    focus(x,z,W<600?3.82:3.23,.164,1.115)
@@ -942,6 +946,10 @@ function direct(dt){
  if(view==='patrol'){
    const p=expedition(game,patrolCamp)
    valleyFocus(p.x,p.z)
+ }
+ if(view==='rim'&&selectedPost===bodyguardPost){
+   const {x,z}=escortPose(game.guard,Date.now())
+   target.x=x;target.z=z
  }
  if(view==='rim'&&isHandler(selectedPost)){
    const p=walkRing(patrolDistance(game.guard,Date.now(),selectedPost)+1)
@@ -1254,6 +1262,7 @@ function animate(t){
  companions(liveActors,indoor,ritual,t,petTime,game.life.activity?.treatId)
  const hens=animalState(game,0,now),cows=animalState(game,1,now)
  if(!indoor){
+  walkingStaff(liveActors,escortPose(game.guard,now),true,t)
   watchParty(liveActors,game,t,now,cutaway)
   gardenLife(pose,now,t,sky,lightLevel,reducedMotion?.matches)
   runHydro(pose,now)
@@ -1739,6 +1748,8 @@ function hit(u,v){
      const [px,py]=project(x,y,z),distance=hypot(px-u,py-v)
      if(distance<max(22,scale*1.18)&&distance<best){id=i;best=distance}
    }
+   const guard=escortPose(game.guard,now)
+   consider(bodyguardPost,guard.x,.75,guard.z)
    towers.forEach(({x,z},i)=>consider(sentries[i],x,2.63,z))
    for(const i of handlers){
      const d=patrolDistance(game.guard,now,i)
@@ -1779,6 +1790,8 @@ function hit(u,v){
    if(abs(x)<5.9&&abs(z)<4.34)walkTo(x,z)
    return
  }
+ const guard=escortPose(game.guard,Date.now())
+ if(y>.13&&near(guard.x,guard.z,.472))return tap('bodyguard',-1,u,v)
  if(y>=0&&near(summit.x,summit.z,1.104))return tap('summit',-1,u,v)
  if(swimming.some(([a,b])=>near(a,b,.392)))return tap('duck',pondId,u,v)
  if(near(...winch,1)||near(hoist.x,hoist.z,.759))return tap('drop',-1,u,v)
@@ -1835,20 +1848,20 @@ export async function init(state,onTap,tick){
  onFrame=tick
  game=state;tap=onTap
  const asset=url=>fetch(url,{cache:'no-cache'})
- const [wasm,spec,bin,store,hydro,far,garden,cache,watch,raidModels,wildRaw]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer()),asset('warehouse.bin.gz').then(r=>r.arrayBuffer()),asset('hydro.bin.gz').then(r=>r.arrayBuffer()),asset('distance.bin.gz').then(r=>r.arrayBuffer()),asset('garden.bin.gz').then(r=>r.arrayBuffer()),asset('armory.bin.gz').then(r=>r.arrayBuffer()),asset('watch.bin.gz').then(r=>r.arrayBuffer()),asset('raiders.bin.gz').then(r=>r.arrayBuffer()),asset('wilds.bin.gz').then(r=>r.arrayBuffer()).catch(()=>null)])
+ const [wasm,spec,bin,store,hydro,far,garden,cache,watch,raidModels,staffModels,wildRaw]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer()),asset('warehouse.bin.gz').then(r=>r.arrayBuffer()),asset('hydro.bin.gz').then(r=>r.arrayBuffer()),asset('distance.bin.gz').then(r=>r.arrayBuffer()),asset('garden.bin.gz').then(r=>r.arrayBuffer()),asset('armory.bin.gz').then(r=>r.arrayBuffer()),asset('watch.bin.gz').then(r=>r.arrayBuffer()),asset('raiders.bin.gz').then(r=>r.arrayBuffer()),asset('household.bin.gz').then(r=>r.arrayBuffer()),asset('wilds.bin.gz').then(r=>r.arrayBuffer()).catch(()=>null)])
  eng=(await WebAssembly.instantiate(wasm,{env:{abort(){throw Error('Bộ nhớ 3D')}}})).instance.exports
  const decode=async src=>{
    const bytes=new Uint8Array(src)
    return bytes[0]===31&&bytes[1]===139?new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()):bytes
  }
- const [data,shop,plant,lod,art,cacheData,watchData,raidData]=await Promise.all([decode(bin),decode(store),decode(hydro),decode(far),decode(garden),decode(cache),decode(watch),decode(raidModels)])
+ const [data,shop,plant,lod,art,cacheData,watchData,raidData,staffData]=await Promise.all([decode(bin),decode(store),decode(hydro),decode(far),decode(garden),decode(cache),decode(watch),decode(raidModels),decode(staffModels)])
  // Procedural meshes remain usable if an older offline copy lacks the pack.
  let wilds=null
  if(wildRaw)try{wilds=unpackWilds(await decode(wildRaw))}
  catch(error){console.warn('Dùng mô hình dự phòng',error.message)}
  outerWorld=withSettlements(createLandscape(wilds))
  wildWorld=createWildlife(wilds)
- for(const [bytes,base] of [[shop,storeBase],[plant,hydroBase],[lod,distanceBase],[art,gardenBase],[cacheData,armoryBase],[watchData,watchBase],[raidData,raiderBase]]){
+ for(const [bytes,base] of [[shop,storeBase],[plant,hydroBase],[lod,distanceBase],[art,gardenBase],[cacheData,armoryBase],[watchData,watchBase],[raidData,raiderBase],[staffData,householdBase]]){
    const pack=unpackStore(bytes,base)
    new Uint8Array(eng.memory.buffer,base,pack.data.length).set(pack.data)
    for(const [name,p,l,f] of pack.spec)geo[name]=[base+p,l,f]

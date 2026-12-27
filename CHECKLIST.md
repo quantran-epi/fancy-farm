@@ -2,6 +2,11 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Kiên tuần tra trong khuôn viên · 27/12/2026
+
+- [x] Kiên tuần tra trong sân, góc theo dõi, cách xưng hô và quy tắc của người nhà.
+- [ ] Quản gia Tâm nhận lệnh, kiểm tra giao diện và phát hành.
+
 ## Hoạt cảnh ba lớp phòng thủ · 27/12/2026
 
 - [x] Kiểm tra hoạt cảnh đột nhập từ vách lên chông, sàn tuần, rào và sân.

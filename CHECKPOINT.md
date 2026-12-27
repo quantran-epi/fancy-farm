@@ -1,5 +1,11 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Kiên tuần tra trong khuôn viên · 27/12/2026
+
+- Thêm vệ sĩ Kiên mang súng, có tuyến tuần riêng trong sân, không đi trên sàn của hai đội chó. Chạm Kiên hoặc vào Canh gác → Theo dõi để xem trực tiếp, bật toàn cảnh để xem trong tương quan với bốn chòi.
+- Ghi quy tắc xưng hô “lão đại” và trung thành vào AGENTS.md. Phạm vi là người của Minh. Mô hình Blender Kiên và hai tư thế của Tâm trong tools/household.py. Kiên giữ súng bằng hai tay khi đi tuần, không trừ đạn chỉ vì đi tuần.
+- Kiểm tra Mesa, 148/148 bài đạt. Tiếp theo nối quản gia Tâm với lệnh làm vườn, quản lý đàn, làm thịt có xác nhận, hoạt cảnh và lưu tiến độ.
+
 ## Hoạt cảnh ba lớp phòng thủ · 27/12/2026
 
 - Kẻ chưa bị bắn leo đến mép đá, vượt chông, gặp chó, chạm rào tóe điện hoặc lọt sân rồi quay đầu. Đạn trên vách vẫn hạ đúng tại vị trí trúng. Chó chạy theo sàn tuần, trở về với người dẫn. Camera nâng lên theo diễn biến.

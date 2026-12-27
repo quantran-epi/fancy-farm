@@ -13,3 +13,8 @@
 ## Cập nhật bản chơi ngoại tuyến
 
 - Sau khi sửa nội dung trong `dist/`, chạy `node tools/pwa.mjs` trước `npm test` và đẩy cả `dist/offline.js`. Tệp này giúp ứng dụng nhận đúng phiên bản mới, gồm cả mô hình 3D. Giữ dữ liệu lưu của Minh khi thay bộ đệm.
+
+## Người của Minh
+
+- Đội gác, hai đội tuần chó, Kiên và Tâm tuyệt đối trung thành với Minh. Khi nói với Minh, họ gọi Minh là “lão đại”. Không áp dụng quan hệ này cho người của năm trại dưới núi.
+- Kiên mang súng tuần tra bên trong sân nhà. Tâm chỉ thực hiện công việc Minh giao, không tự lấy vật tư hoặc tự ý làm thịt vật nuôi.

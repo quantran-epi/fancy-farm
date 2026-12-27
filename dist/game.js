@@ -1,3 +1,4 @@
+import {bodyguardPost,household,salute} from './household.js'
 import {names as teamNames,posts,duty,isHandler,rationPlan,serve} from './watch.js'
 import {rearm} from './armory.js'
 import {careList,attention,careChoice,gatherAtPen} from './care.js'
@@ -374,6 +375,7 @@ function guardMenu(){
    (stock.length?stock.slice(0,2).map(id=>row(itemIcon(id),items[id][0],'Có '+g.inv[id]+' · Ưu tiên người đói nhất',btn('Chia '+Math.min(g.inv[id],needs.length)+' phần','serve-'+id))).join(''):note('Hết phần ăn. Hái rau, táo hoặc nấu món ở bếp để chia cho đội.')):''
  return (b.raid?row('🚩','Đột nhập · '+breach(),'Chòi đang theo dõi',btn('Xem ngay','cliff')):'')+
    wide('Xem ba lớp bảo vệ','rim')+summitLink()+
+   row('🛡️',household[0]+' · Vệ sĩ',salute('tôi đang tuần tra trong sân.'),btn('Theo dõi','post-'+bodyguardPost,'alt'))+
    beamControls(g.power,m,sheets)+
    '<h2>Đội gác · '+b.armory.watch+' viên</h2>'+crew+portions+
    row('🧰','Kho súng trong nhà',b.armory.rounds+' viên dự trữ',btn('Mở kho','armory','alt'))+
@@ -387,22 +389,23 @@ function guardMenu(){
 }
 let rimIndex=-1
 function postStatus(i,t){
+ if(i===bodyguardPost)return salute('tôi sẽ luôn bảo vệ lão đại.')
  const state=duty(g.guard,i,t)
- if(state.eating)return 'Đang ăn '+items[g.guard.team[i].meal][0].toLowerCase()
- if(state.hungry)return 'Đang đói · Chờ Minh chia phần ăn'
- if(state.resting)return 'Nghỉ thêm '+remaining(state.next-t)
- return isHandler(i)?teamNames[i]+' và ba chó đang tuần tra':'Đội gác còn '+g.guard.armory.watch+' viên'
+ if(state.eating)return salute('tôi đang ăn '+items[g.guard.team[i].meal][0].toLowerCase()+'.')
+ if(state.hungry)return salute('tôi đang chờ phần ăn.')
+ if(state.resting)return salute('tôi sẽ trở lại sau '+remaining(state.next-t)+'.')
+ return salute(isHandler(i)?'tôi đang tuần tra cùng ba chó.':'đội gác còn '+g.guard.armory.watch+' viên đạn.')
 }
 function rimStatus(){
  const i=rimIndex
- const title=i<0?'Ba lớp bảo vệ':teamNames[i]+' · '+posts[i]
+ const title=i<0?'Ba lớp bảo vệ':i===bodyguardPost?household[0]+' · Vệ sĩ':teamNames[i]+' · '+posts[i]
  const detail=g.guard.raid?breach()+' đang có kẻ đột nhập':i<0?'Chông và chòi gác · Đường tuần chó · Rào điện':'<span id="postStatus">'+postStatus(i,now())+'</span>'
  strip('rim',title,detail,
    (g.guard.raid?btn('Xem đột nhập','cliff','danger'):'')+
    (i>=0?btn('Toàn cảnh','rim','alt'):'')+btn(i<0?'Xem chòi':'Vị trí kế','postNext','alt')+btn('Về vườn','leave'))
 }
 function surveyRim(index=-1){
- if(!Number.isInteger(index)||index< -1||index>=teamNames.length)return
+ if(!Number.isInteger(index)||index< -1||index>bodyguardPost)return
  rimIndex=index
  World.inspectRim(index)
  rimStatus()
@@ -928,6 +931,7 @@ function hydroLoad(){
  return 'Phát '+hydroWatts+' W · Dùng '+draw+' W · Pin '+whText(wh)
 }
 function openArea(a){
+ if(a==='bodyguard')return travel(false,()=>surveyRim(bodyguardPost))
  if(a==='summit')return climb()
  if(a==='hydro')return travel(false,()=>{
    World.hydroView()
@@ -1436,7 +1440,7 @@ function act(code,el){
    }
    if(outing==='rim'){
      if(a==='rim')return surveyRim()
-     if(a==='postNext')return surveyRim((rimIndex+1)%teamNames.length)
+     if(a==='postNext')return surveyRim((rimIndex+1)%(bodyguardPost+1))
      if(a==='cliff'&&g.guard.raid){leave();return startWatch('raider')}
    }
    if(outing==='aim'){
