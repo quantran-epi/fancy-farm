@@ -1273,7 +1273,7 @@ const mapPins=new Map()
 function updatePins(t,hens,cows){
  const layer=document.querySelector('#pins')
  if(!layer||!layer.append)return
- const portrait=W<=630&&H>W,overview=portrait&&scale<.084*W
+ const portrait=W<=630&&H>W,overview=(portrait&&scale<.084*W)||(H<=500&&scale<H/15)
  let taken=[]
  for(const [id,el] of mapPins)if(indoor!==(typeof id==='string'&&id!=='m0'&&id!=='lift'&&id!=='warehouse'&&id!=='hydro'))el.hidden=true
  function pin(key,x,y,z,txt,action,title,kind){
@@ -1304,7 +1304,7 @@ function updatePins(t,hens,cows){
     let food=i?'🥕':'🌾',prod=i?'🥛':'🥚',busy=s.status==='eating'||s.status==='working'
     let label=busy?(s.status==='eating'?food:'⏱')+' '+remaining(s.end-t):s.status==='ready'?prod+' ×'+s.amount:food
     const a=i?[-6.18,1.808,1.553]:[-5.736,1.122,4.068]
-    pin(i,...a,busy&&overview?'':label,s.status==='ready'?'animal-'+i:'animals',(i?'Bò Sữa':'Gà Mơ')+' · '+(s.status==='ready'?(i?'Vắt sữa':'Nhặt trứng'):s.status==='hungry'?'Cần cho ăn':'Đang sản xuất'),busy?'progress':s.status)
+    pin(i,...a,busy&&overview?'':label,s.status==='ready'?'animal-'+i:'care-'+i,(i?'Bò Sữa':'Gà Mơ')+' · '+(s.status==='ready'?(i?'Vắt sữa':'Nhặt trứng'):s.status==='hungry'?'Cần cho ăn':'Đang sản xuất'),busy?'progress':s.status)
  })
  if(!indoor){
     for(const [i,c] of camps.entries()){

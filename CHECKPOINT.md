@@ -1,5 +1,11 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Chăm cả bảy đàn trên một bảng · 27/12/2026
+
+- Sau `9457eba`, `dist/care.js` và `dist/game.js` đưa hành động thường dùng ra từng dòng Vật nuôi. Có sẵn thì ghi rõ món, lượng cần dùng và tồn kho. Thiếu thức ăn thì gợi ý thu hoạch, tưới, gieo hoặc thời gian chờ. Mở tên đàn để chọn khẩu phần khác, xem con non, sinh sản hoặc xác nhận làm thịt tại chỗ. Số trên nút đếm đàn đói và đàn có sản phẩm.
+- Minh đi đến đàn mới làm việc. Nhặt trứng và vắt sữa tự cất sau hoạt cảnh, giữ đúng nơi lưu và tránh nhận hai lần. Việc khởi động từ danh sách xong sẽ quay về đúng vị trí. Đã thu gọn nhãn kho khi nhìn toàn cảnh trên màn ngang thấp.
+- Đã thử 390 × 816 và 320 × 568. Nhặt 3 trứng Gà Mơ, mở các khẩu phần ngay bên dưới và cho ăn 2 lúa mì. Dòng trạng thái báo đang ăn và còn 1 ngày 12 giờ đến lứa mới. 133/133 kiểm thử đạt, gồm tải lại khi đang thu sản phẩm. Kiểm tra tiếp bản triển khai và độ mượt trên thiết bị thật.
+
 ## Bố cục thoáng hơn trên điện thoại · 27/12/2026
 
 - Sau `472a23c`, đã thử vuốt thêm hai ô, xoay ngang và gieo hành lá trên ba luống. Sau lượt, cả ba đủ ẩm. Đã cập nhật bản ngoại tuyến trong trình duyệt thử và giữ tiến độ.

@@ -552,9 +552,6 @@ body:not(.outing) #fps{top:calc(var(--top) + 80px);right:calc(var(--gap) + 148px
 #content .fold:after{content:'+';font-size:22px;margin-left:auto;line-height:1}
 #content .fold[aria-expanded=true]:after{content:'−'}
 #content .dishLink{flex:1;min-width:0;min-height:44px;text-align:left;justify-content:flex-start;gap:8px;line-height:1.18}
-#content .herdRow{gap:7px}
-#content .herdRow .manage{color:#266445;font-weight:900;font-size:13px}
-#content .herdRow .btn{max-width:33%}
 #content .dishRow:has(.dishLink:only-child){background:#fff7df;box-shadow:none}
 #veil .circuits,#veil .choices,#veil .stock{gap:10px}
 #veil .group{gap:9px}
@@ -563,9 +560,6 @@ body:not(.outing) #fps{top:calc(var(--top) + 80px);right:calc(var(--gap) + 148px
 #veil .cookFilters .btn{min-width:max-content;padding-inline:5px}
 #veil .switcher button:focus-visible{outline-offset:-3px}
 @media(max-width:359px){
- #content .herdRow .dishLink{gap:4px}
- #content .herdRow .dishLink>:first-child{font-size:30px}
- #content .herdRow .btn{padding-inline:4px}
  #content .shortcut,#content .fold{padding:9px;gap:7px;font-size:15px}
 }
 @media(max-height:525px) and (orientation:landscape){
@@ -631,12 +625,6 @@ body:not(.outing) #fps{top:calc(var(--top) + 80px);right:calc(var(--gap) + 148px
 .kitchenStrip .btn{min-width:40%}
 #veil[data-panel=craft] #sheetTabs button{font-size:14px}
 #veil[data-panel=craft] .switcher{gap:4px}
-#veil .herdRow .dishLink>span:not(.emoji){min-width:0}
-#veil .herdRow .dishLink>span>small{font-size:13px}
-#veil .herdRow .btn{font-size:14px;padding:6px}
-#content .herdRow .manage{font-size:13px}
-#veil .herdRow .dishLink .progressbar{margin-top:4px}
-#veil .herdRow .dishLink .emoji{font-size:32px;flex:none}
 .soundSettings,.settingToggle,.radioEntry{background:#fff9e8;border:1px solid #dfb97e;border-radius:15px}
 .settingToggle{width:100%;padding:7px 12px;font-size:15px;min-height:52px;text-align:left}
 .settingToggle i{flex:none}
@@ -653,7 +641,6 @@ body:not(.outing) #fps{top:calc(var(--top) + 80px);right:calc(var(--gap) + 148px
  .activities{gap:6px}
  .activities .tile{min-height:73px;font-size:13px}
  .activities .tile :is(.emoji,.art){font-size:31px}
- #veil .herdRow .btn{font-size:13px}
  #veil[data-panel=craft] #sheetTabs button{font-size:13px}
 }
 @media(orientation:landscape) and (max-height:500px){
@@ -670,8 +657,6 @@ body:not(.outing) #fps{top:calc(var(--top) + 80px);right:calc(var(--gap) + 148px
 }
 #veil .stockHint{font-size:14px}
 #veil[data-panel=craft] .machineState span{font-size:13px}
-#veil .herdRow .dishLink .harvestIcon{font-size:39px}
-#veil[data-panel=herd] .row>.harvestIcon{font-size:44px}
 #master{min-width:44px}
 #energy:after,#master:after{content:"";position:absolute;inset:-5px 0}
 @media(pointer:coarse){
@@ -794,4 +779,54 @@ body:has(#veil[data-panel=seed]:not([hidden])) #hud{visibility:hidden}
  #tools{gap:7px;padding:6px}
  #veil[data-panel=seed] .seedTray{gap:8px}
  #veil[data-panel=seed] :is(#sheetTop,#sheetTabs){margin-bottom:6px}
+}
+
+/* A single list. The basic action stays next to the animal, with room
+   for a two-line ingredient name and a full-width disclosure below. */
+#tools #careCount{background:#266c60}
+#veil[data-panel=animals] .sheet{width:min(100%,498px)}
+#veil[data-panel=animals] #content{gap:12px;padding-bottom:9px}
+#veil[data-panel=animals] h2{font-size:16px;display:flex;align-items:center;gap:14px;padding:4px 2px 0}
+#veil[data-panel=animals] h2::after{content:"";height:1px;flex:1;background:#d7b778}
+.careCard{padding:9px 10px;background:#fffaf0;border-radius:19px;border:1px solid #dbb275;box-shadow:0 2px #dbac69}
+.careCard:has([aria-expanded=true]){border-color:#44805d;box-shadow:0 2px #4a8059}
+.careMain,.careToggle{display:flex;align-items:center;gap:9px;min-width:0}
+.careToggle{text-align:left;justify-content:flex-start;flex:1;min-height:54px;line-height:1.28}
+.careToggle>span:not(.emoji){min-width:0;flex:1}
+.careToggle strong{display:block;color:#5b3118;font-size:16px}
+.careToggle>span small{font-size:14px;margin-top:4px}
+.careToggle :is(.art,.emoji){font-size:41px;flex:none;line-height:1}
+.careToggle:after{content:"";width:8px;height:8px;flex:none;transform:rotate(45deg);border:solid #8f5e35;border-width:0 2.5px 2.5px;margin:0 4px 4px 0}
+.careToggle[aria-expanded=true]:after{transform:rotate(225deg);margin-top:7px}
+.careBar{height:6px;border-radius:5px;background:#efdbaf;display:block;margin-top:7px;overflow:hidden}
+.careBar i{display:block;height:100%;background:#499962;border-radius:inherit}
+.careMain .careAction{flex-direction:column;flex:none;width:clamp(108px,32%,140px);gap:3px;min-height:54px;padding:7px 4px;font-size:15px;line-height:1.22}
+.careAction span{font-size:14px;font-weight:850}
+.careExtra{border-top:1px solid #e8d3ae;margin-top:12px;padding-top:13px;display:grid;gap:12px}
+.careExtra>strong,.herdFacts strong{font-size:15px;color:#275d4a}
+.careExtra .btn{width:100%;margin:0}
+.rations{display:grid;gap:7px}
+.ration{display:flex;gap:10px;padding:7px;min-height:54px;text-align:left;background:#ecf5db;border:1px solid #c3d7aa;border-radius:14px;font-size:15px}
+.ration .art{font-size:34px}
+.ration span{flex:1;min-width:0}
+.ration small{font-size:13px}
+.ration b{font-size:14px;max-width:40%;color:#185136;text-align:right}
+.ration:disabled{opacity:1;background:#f9ebd8;border-color:#ecdbbf}
+.ration:disabled b{color:#8d582d}
+.herdFacts{padding:2px 4px}
+.herdFacts small{font-size:14px;line-height:1.35}
+.meatLink{min-height:44px;color:#98482a;font-size:14px}
+.meatCheck{padding:12px;border-radius:15px;background:#ffe3c9}
+.meatCheck p{font-size:15px;margin:6px 0 12px}
+.meatCheck>div{display:flex;gap:10px}
+#veil .careCard .danger:not(.alt){background:#b44029;border-color:#952d17;box-shadow:0 2px #752611}
+@media(max-width:365px){
+ .careMain,.careToggle{gap:6px}
+ .careCard{padding:9px 7px}
+ .careMain .careAction{width:94px;font-size:14px}
+ .careAction span,.careToggle>span small{font-size:13px}
+ .careToggle strong{font-size:15px}
+ .careToggle :is(.art,.emoji){font-size:32px}
+ .ration{gap:6px;font-size:14px}
+ .ration b{font-size:13px}
 }

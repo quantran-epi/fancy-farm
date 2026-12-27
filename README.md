@@ -139,11 +139,11 @@ Chạm một ô trống để chọn sẵn ô đó. Chữ **Có** trên mỗi th
 
 ### Bảy đàn vật nuôi
 
-Khi đàn đói và kho thiếu nguyên liệu, chọn **Tìm thức ăn** để xem số lượng còn thiếu và luống cây thích hợp. Minh có thể gieo một ô, tưới hoặc thu hoạch theo lựa chọn của bạn. Khi đủ thức ăn, quay lại đàn rồi chọn **Cho ăn**.
+Mở **Vật nuôi** để xem bảy đàn. Số trên nút là số đàn đang đói hoặc có sản phẩm. Gà và bò ở sân rào, vịt bơi dưới hồ. Heo, cừu, ngỗng và cút ở chuồng mái đỏ. Chạm tên đàn để mở hoặc gấp phần chăm sóc tại chỗ, xem con non, lịch sinh, chọn thức ăn khác hoặc ấp trứng. Chạm vịt trên hồ hay ô chuồng trong nhà mái đỏ để mở đúng dòng.
 
-Mở **Vật nuôi** để xem cả bảy đàn. Chạm tên đàn để xem số con trưởng thành và con non. Gà và bò ở sân rào. Vịt bơi dưới hồ. Heo, cừu, ngỗng và cút ở chuồng mái đỏ. Chạm **Vịt Cỏ → Xem vịt bơi → Chăm vịt** hoặc chạm trực tiếp con vịt.
-
-- Chạm **Cho ăn** khi đàn đói hoặc **Tìm thức ăn** khi chưa có món thích hợp. Mỗi đàn có bốn món, chọn một cho cả bữa. Món đủ số lượng hiện trước. Chạm **Tìm trồng** ở món thiếu để gieo, tưới hoặc thu hoạch đúng cây. Kho chỉ trừ món đã chọn sau khi Minh đến nơi và cho ăn.
+- **Cho ăn** ghi rõ món và lượng dùng cho cả đàn. Khi có nhiều lựa chọn, món dư nhiều nhất được đưa lên trước. Kho chỉ trừ món bạn đã chọn khi Minh đến nơi và cho ăn.
+- **Thiếu thức ăn** thì dòng của đàn gợi ý thu hoạch, tưới đúng luống hoặc gieo và tưới một ô trống. Nếu phải đợi, thời gian còn lại nằm ngay cạnh tên cây. Sau khi lấy được nông sản, bấm **Cho ăn** để dùng cho đàn.
+- **Lấy sản phẩm** bằng một chạm. Minh đi đến đúng đàn và làm việc xong mới cất nông sản. Nếu bắt đầu từ danh sách, bạn trở về đúng vị trí đang xem.
 - **Gia cầm** đẻ trứng. Nhặt và cất trứng, sau đó chọn **Ấp 1 trứng**. Trứng đã đặt trong ổ được trừ khỏi kho. Trứng còn lại vẫn dùng để nấu ăn được.
 - **Gia súc** sinh con sau khi được cho ăn. Heo sinh ba con mỗi lứa, bò và cừu sinh một con. Ấp trứng, mang thai và trưởng thành tính theo ngày thực. Lứa đang dở trong bản lưu cũ giữ tỷ lệ tiến độ khi chuyển sang lịch mới. Trứng vẫn nở và con non vẫn lớn khi bạn đóng game.
 - **Làm thịt** có bước xác nhận. Minh đi đến đúng nơi rồi mới cất thịt vào tủ lạnh. Mỗi đàn giữ lại hai con trưởng thành để sinh sản. Chạm thịt trong kho để xem công thức.
@@ -167,7 +167,7 @@ Chạm sữa hoặc trứng trong **Tủ lạnh** để tra công thức. Chạm
 
 ### Sân rào, thú cưng và tiếp tế
 
-- Cho gà ăn 2 lúa mì để thu trứng sau 36 giờ và bò ăn 2 cà rốt để vắt sữa sau 24 giờ. Máng chỉ đầy khi Minh đã đến chuồng và rải thức ăn. Mỗi đợt cho 3 trứng từ đàn gà và 2 bình sữa từ bò. Chạm **Nhặt trứng** hoặc **Vắt sữa**, đợi Minh thực hiện thao tác tại chuồng rồi bấm **Cất trứng** hoặc **Cất sữa**. Nếu bấm **Dừng** trước khi cất, sản phẩm vẫn ở chuồng. Vườn mới có sẵn một đợt để thử.
+- Cho gà ăn 2 lúa mì để thu trứng sau 36 giờ và bò ăn 2 cà rốt để vắt sữa sau 24 giờ. Máng chỉ đầy khi Minh đã đến chuồng và rải thức ăn. Mỗi đợt cho 3 trứng từ đàn gà và 2 bình sữa từ bò. Chạm **Nhặt trứng** hoặc **Vắt sữa**, Minh sẽ làm việc tại chuồng 3 giây rồi tự cất vào tủ lạnh. Nếu bấm **Dừng** trước khi cất, sản phẩm vẫn ở chuồng. Vườn mới có sẵn một đợt để thử.
 - Chạm Miso để vờn len hoặc nhảy bắt lông vũ, chạm Bắp để bắt tay, tung bóng hoặc xoay vòng. Cả hai đều chơi được trong nhà và ngoài vườn. Lượt đầu của mỗi trò trong ngày tăng một điểm thân thiết và hồi niềm vui. Chơi lại tùy thích rồi bấm **Chơi xong**.
 - **Sinh hoạt** mở các lựa chọn như xoa đầu chó Bắp, cho mèo Miso ăn cá, gom củi, nhóm lửa, pha cà phê sữa, đọc sách hay gọi các trại. Có thể dùng 6 củi để tăng gấp đôi tốc độ máy trong bếp.
 - Chọn **Sinh hoạt → Tiếp tế** để chia sẻ 1–6 món với 5 trại. Minh quay tời để hạ thùng. Bấm **Về vườn** để tiếp tục làm việc, chạm tời để theo dõi người mang thùng về hoặc xem lời cảm ơn trong nhật ký. **Bản đồ** đưa camera đến từng trại, suối, rừng và vực sâu.

@@ -2825,3 +2825,58 @@ test('sow then water is resumable per bed, respects rain and stops before untouc
  assert.equal(p.wetUntil,dry+DAY+2000)
  assert.equal(g.life.activity.pending,undefined)
 })
+
+import {attention,careChoice,careList,rations,gatherAtPen} from './dist/care.js'
+test('one animal list exposes named rations and ready produce without navigating or spending',()=>{
+ const g=f.start(0,t)
+ const before=structuredClone(g)
+ assert.deepEqual(attention(g,t),{ready:6,hungry:1})
+ const view=(index=-1,ask=false)=>careList(g,t,index,ask,String)
+ const first=view()
+ assert.equal((first.match(/data-flock=/g)||[]).length,7)
+ assert.equal((first.match(/data-a="animal-/g)||[]).length,6)
+ assert.ok(!first.includes('butcher-')&&!first.includes('prepareMeat'))
+ assert.ok(!view(0).includes('butcher-')&&view(0,true).includes('butcher-0'))
+ assert.deepEqual(g,before)
+ g.animals.fill(0)
+ g.inv[1]=5
+ assert.match(view(),/Cho ăn 2 lúa mì/)
+ assert.match(view(0),/Cần 2/)
+ for(let i=0;i<herds.length;i++){
+   const meals=rations(g,i)
+   assert.equal(meals.length,4)
+   for(const r of meals){
+     if(r.action)assert.deepEqual(careChoice(g,i,r.code,t),r)
+     else assert.equal(careChoice(g,i,r.code,t),undefined)
+   }
+ }
+ const r=rations(g,0)[0]
+ assert.equal(r.key,'feed')
+ assert.equal(careChoice(g,4,r.code,t),undefined)
+ g.inv[1]=0
+ assert.equal(careChoice(g,0,r.code,t),undefined)
+ const pick=rations(g,0)[0]
+ assert.equal(pick.key,'reap')
+ assert.equal(f.harvest(g,pick.field,t),true)
+ assert.equal(careChoice(g,0,pick.code,t),undefined)
+ const feed=rations(g,0)[0]
+ assert.ok(f.feed(g,0,t,feed.food))
+ assert.equal(careChoice(g,0,feed.code,t),undefined)
+})
+test('on-site gathering stores eggs and milk once after the animation, including restored saves',()=>{
+ let g=f.start(0,t)
+ for(const id of [0,1]){
+   const key=id?'milk':'eggs',at=t+id*15000
+   planWork(g,key,{id},at)
+   const old=g.inv[6+id]
+   assert.equal(gatherAtPen(g,true,at+5000),undefined)
+   advanceWork(g,true,at+5100)
+   assert.equal(gatherAtPen(g,true,at+8099),undefined)
+   g=f.migrate(structuredClone(g),at+8100)
+   assert.equal(gatherAtPen(g,false,at+8101),undefined)
+   assert.ok(gatherAtPen(g,true,at+8102).includes('tủ lạnh'))
+   assert.equal(gatherAtPen(g,true,at+8103),undefined)
+   assert.equal(g.inv[6+id],old+herds[id].amount)
+   stopActivity(g,at+8200)
+ }
+})

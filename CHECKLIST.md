@@ -2,6 +2,10 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Chăm cả bảy đàn trên một bảng · 27/12/2026
+
+- [x] Xem bảy đàn, cho ăn, lấy sản phẩm, đổi khẩu phần và quản lý đàn tại chỗ. Kiểm tra trực quan trên hai cỡ màn dọc, xác nhận 133/133 kiểm thử đạt và làm mới gói ngoại tuyến.
+
 ## Bố cục thoáng hơn trên điện thoại · 27/12/2026
 
 - [x] Dồn lối tắt thành hàng dưới trên điện thoại, giãn nút và luống. Kiểm tra thao tác vuốt gieo, đổi chiều màn hình, lưu và cập nhật PWA. 131/131 kiểm thử đạt.
