@@ -722,49 +722,143 @@ finish('outerCloud', 0.0)
 # Additional handcrafted mountain, river, waterfall & forest models
 # =====================================================================
 
-# --- Towering stratified mountain spire (matching crag0..3 & basalt0..2) ---
-# Extends below Y=0 (-2.2m) so it seats solidly into steep mountain ridges
-C(0, 1.6, 0, 3.85, 7.6, '706678', top=.72, b=.28, n=7, rot=(0, .18, 0))
-C(.18, 5.4, -.12, 2.75, 4.6, '827581', top=.64, b=.22, n=7, rot=(0, .52, 0))
-C(-.1, 8.2, .08, 1.72, 3.4, '95858b', top=.32, b=.18, n=6, rot=(0, .9, 0))
-# Sandstone geological strata bands
-C(0, 2.2, 0, 3.92, .72, 'a5735b', top=.96, b=.12, n=7, rot=(0, .2, 0))
-C(.1, 4.5, -.05, 3.05, .58, 'cca160', top=.95, b=.10, n=7, rot=(0, .48, 0))
-# Chipped rocky flank buttresses
-for ang, rad, h, yy, col_b in [
-    (0.4, 2.8, 4.6, .6, '6f7180'),
-    (2.1, 2.6, 5.2, .9, '87757a'),
-    (3.9, 2.9, 3.9, .3, '706678'),
-    (5.2, 2.3, 4.2, .7, '9e8985'),
-]:
-    bx, bz = cos(ang) * rad, sin(ang) * rad
-    C(bx, yy, bz, 1.48, h, col_b, top=.74, b=.18, n=6, rot=(sin(ang)*.08, ang, -cos(ang)*.08))
-    S(bx * .95, yy + h * .52, bz * .95, 1.15, .36, 1.05, '80b936', 7)
-# Lush mid-cliff mossy ledges + trailing vine beads
-for ang in (.9, 3.1, 4.8):
-    lx, lz = cos(ang) * 2.45, sin(ang) * 2.45
-    S(lx, 5.2, lz, 1.05, .30, .92, '91be41', 7)
-    for u in range(3):
-        S(lx * 1.04 + sin(u * 2.0) * .16, 4.85 - u * .48, lz * 1.04, .28, .36, .24, pick([pine, '588946', '8caa43']), 6)
-# Cozy alpine snow/mist cap near the peak spire
-S(-.08, 9.25, .06, 1.18, .64, 1.12, 'e7f4f7', 9)
-S(.28, 9.68, -.16, .74, .46, .70, 'fffef6', 8)
-S(.52, 7.62, .48, .88, .30, .82, 'd7ecf0', 7)
-finish('outerPeakCrag', .34)
+# --- Natural sculpted mountain rock outcrop (replaces stacked cone tower) ---
+def _mix_rgb(a, b, t):
+    t = max(0.0, min(1.0, t))
+    return tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(3))
+
+def _hex_rgb(s):
+    return (int(s[0:2], 16), int(s[2:4], 16), int(s[4:6], 16))
+
+def _ridge_disp(x, y, z, seed_off):
+    # Layered sharp-creased angular rock facets (zero cylinder/cake bands)
+    n1 = abs(sin(x * 1.15 + z * 0.85 + seed_off))
+    n2 = abs(cos(z * 1.35 - y * 0.72 + seed_off * 1.7))
+    n3 = sin(x * 2.1 - y * 1.5 + z * 1.8 + seed_off * 0.6)
+    return 1.0 + (n1 - 0.52) * 0.24 + (n2 - 0.50) * 0.18 + n3 * 0.08
+
+def sculpted_rock(cx, cy, cz, rx, ry, rz, base_hex, seed_off=0.0, tilt=(0.0, 0.0, 0.0),
+                  moss_max_y=None, snow_min_y=None, u_segs=9, v_segs=6, ridge_sharp=0.35):
+    base_c = _hex_rgb(base_hex)
+    hi_c = _hex_rgb('a89698')
+    dark_c = _hex_rgb('55495c')
+    moss_c = _hex_rgb('70a63e')
+    snow_c = _hex_rgb('eef5f8')
+    tx, ty, tz = tilt
+    cxr, sxr = cos(tx), sin(tx)
+    cyr, syr = cos(ty), sin(ty)
+    czr, szr = cos(tz), sin(tz)
+    def xform(x, y, z):
+        # Rz -> Rx -> Ry
+        x1, y1, z1 = x*czr - y*szr, x*szr + y*czr, z
+        x2, y2, z2 = x1, y1*cxr - z1*sxr, y1*sxr + z1*cxr
+        return (cx + x2*cyr + z2*syr, cy + y2, cz - x2*syr + z2*cyr)
+    # Build displaced vertex grid
+    grid = []
+    for j in range(v_segs + 1):
+        v_t = j / v_segs
+        phi = (v_t - 0.5) * pi
+        cp, sp = cos(phi), sin(phi)
+        # Broad grounded skirt, tapered chiseled summit crest
+        taper = 1.24 - 0.72 * max(0.0, sp) if sp > 0 else 1.24 + 0.12 * sp
+        row = []
+        for i in range(u_segs):
+            th = i / u_segs * tau
+            lx = cp * cos(th) * rx * taper
+            ly = sp * ry
+            lz = cp * sin(th) * rz * taper
+            # Slight asymmetric ridge pinch near the top
+            if sp > 0.15:
+                lz *= (1.0 - ridge_sharp * sp)
+                lx += sp * rx * 0.14 * sin(seed_off + 1.2)
+            d = _ridge_disp(lx / max(rx, .1), ly / max(ry, .1), lz / max(rz, .1), seed_off)
+            if sp < -0.55:
+                # Flatten deeply buried underside slightly
+                ly *= 0.78
+            px, py, pz = xform(lx * d, ly * (0.94 + 0.10 * d), lz * d)
+            row.append((px, py, pz))
+        grid.append(row)
+    # Emit faceted rock triangles with natural flat-weighted normals & slope vertex paint
+    def add_rock_tri(p0, p1, p2):
+        ux, uy, uz = p1[0]-p0[0], p1[1]-p0[1], p1[2]-p0[2]
+        vx, vy, vz = p2[0]-p0[0], p2[1]-p0[1], p2[2]-p0[2]
+        nx, ny, nz = uy*vz - uz*vy, uz*vx - ux*vz, ux*vy - uy*vx
+        nl = sqrt(nx*nx + ny*ny + nz*nz)
+        if nl < 1e-6:
+            return
+        nx, ny, nz = nx/nl, ny/nl, nz/nl
+        # Ensure outward orientation relative to rock center
+        mx = (p0[0]+p1[0]+p2[0])/3 - cx
+        my = (p0[1]+p1[1]+p2[1])/3 - cy
+        mz = (p0[2]+p1[2]+p2[2])/3 - cz
+        if nx*mx + ny*my + nz*mz < 0:
+            p1, p2 = p2, p1
+            nx, ny, nz = -nx, -ny, -nz
+        avg_y = (p0[1]+p1[1]+p2[1])/3
+        # Warm stone tone variation + upward face moss / high-altitude snow wisps
+        lit_t = max(0.0, min(1.0, ny * 0.5 + 0.35 + (sin(avg_y * 0.9 + seed_off) * 0.12)))
+        rgb = _mix_rgb(dark_c, base_c, min(1.0, 0.32 + lit_t * 0.85))
+        if ny > 0.35 and (p0[0]*0.3 + p0[2]*0.2) < 1.8:
+            rgb = _mix_rgb(rgb, hi_c, (ny - 0.35) * 0.45)
+        if moss_max_y is not None and ny > 0.56 and avg_y < moss_max_y:
+            mt = min(1.0, (ny - 0.56) * 2.4) * (1.0 - max(0.0, avg_y - (moss_max_y - 1.2)) / 1.2)
+            rgb = _mix_rgb(rgb, moss_c, mt * 0.82)
+        if snow_min_y is not None and ny > 0.50 and avg_y > snow_min_y:
+            st = min(1.0, (ny - 0.50) * 2.5) * min(1.0, (avg_y - snow_min_y) / 1.6)
+            rgb = _mix_rgb(rgb, snow_c, st * 0.88)
+        k = len(v)
+        if USE_BLENDER:
+            from mathutils import Vector
+            nv = Vector((nx, ny, nz))
+            for pt in (p0, p1, p2):
+                v.append((Vector(pt), nv, rgb))
+        else:
+            nv = Vec(nx, ny, nz)
+            for pt in (p0, p1, p2):
+                v.append((Vec(*pt), nv, rgb))
+        f.append((k, k + 1, k + 2))
+    for j in range(v_segs):
+        for i in range(u_segs):
+            i2 = (i + 1) % u_segs
+            a, b1 = grid[j][i], grid[j][i2]
+            c1, d1 = grid[j+1][i2], grid[j+1][i]
+            if j > 0:
+                add_rock_tri(a, b1, c1)
+            if j < v_segs - 1:
+                add_rock_tri(a, c1, d1)
+
+# Broad asymmetric interlocking natural mountain outcrop (zero cake layers!)
+sculpted_rock(0.0, 2.2, 0.0, 4.6, 5.2, 3.8, '7a6f82', seed_off=0.7, tilt=(0.06, 0.3, -0.05),
+              moss_max_y=3.4, snow_min_y=4.8, u_segs=9, v_segs=6, ridge_sharp=0.45)
+# Sweeping left & right diagonal shoulder ridges anchored into the hillside
+sculpted_rock(-3.3, 0.9, 0.6, 3.4, 3.1, 2.9, '827684', seed_off=2.1, tilt=(0.1, 0.5, 0.36),
+              moss_max_y=2.8, snow_min_y=None, u_segs=8, v_segs=5, ridge_sharp=0.35)
+sculpted_rock(3.1, 1.0, -0.8, 3.1, 3.4, 2.8, '6e6478', seed_off=3.8, tilt=(-0.08, -0.4, -0.34),
+              moss_max_y=2.9, snow_min_y=None, u_segs=8, v_segs=5, ridge_sharp=0.38)
+# Rear shaded cliff buttress for rich 3D mountain depth
+sculpted_rock(0.8, 1.7, -2.5, 3.3, 4.1, 2.6, '665c70', seed_off=5.2, tilt=(-0.2, 0.2, -0.1),
+              moss_max_y=2.6, snow_min_y=4.6, u_segs=8, v_segs=5, ridge_sharp=0.40)
+# Lower angular talus boulders flanking the front skirt
+sculpted_rock(-1.8, -0.3, 2.6, 2.1, 1.7, 1.8, '8f7f86', seed_off=6.6, tilt=(0.12, 0.9, 0.14),
+              moss_max_y=1.8, snow_min_y=None, u_segs=7, v_segs=4, ridge_sharp=0.22)
+sculpted_rock(2.1, -0.2, 2.2, 1.9, 1.5, 1.7, '7d707f', seed_off=7.9, tilt=(0.1, -0.7, -0.12),
+              moss_max_y=1.7, snow_min_y=None, u_segs=7, v_segs=4, ridge_sharp=0.22)
+finish('outerPeakCrag', 0.12)
 
 # --- Smooth river rapids boulder cluster with wet base & foaming collar ---
-C(0, .14, 0, 1.45, .58, '56495c', top=.86, b=.12, n=7, rot=(0, .3, 0))
-C(.12, .56, -.08, 1.08, .76, '827581', top=.78, b=.14, n=7, rot=(.08, .7, -.05))
-C(-.76, .34, .44, .74, .56, '95858b', top=.82, b=.11, n=6, rot=(-.06, -.4, .1))
-C(.78, .28, .38, .64, .48, 'a5735b', top=.80, b=.10, n=6, rot=(.05, 1.1, .08))
-S(.12, .94, -.10, .68, .18, .58, '80b936', 8)
-# White bubbling foam pillows hugging the rapids base
+sculpted_rock(0.0, 0.25, 0.0, 1.25, 0.85, 0.98, '7e7282', seed_off=1.4, tilt=(0.06, 0.4, -0.05),
+              moss_max_y=1.1, snow_min_y=None, u_segs=8, v_segs=5, ridge_sharp=0.18)
+sculpted_rock(-0.88, 0.14, 0.48, 0.72, 0.56, 0.62, '8d7f88', seed_off=2.9, tilt=(-0.08, -0.5, 0.12),
+              moss_max_y=0.72, snow_min_y=None, u_segs=7, v_segs=4, ridge_sharp=0.16)
+sculpted_rock(0.84, 0.10, 0.36, 0.66, 0.48, 0.58, '6e6375', seed_off=4.1, tilt=(0.05, 1.1, -0.1),
+              moss_max_y=0.65, snow_min_y=None, u_segs=7, v_segs=4, ridge_sharp=0.16)
+# Soft white water foam collars hugging the submerged rapids base
 for fx, fz, rx, rz in [
-    (0, 1.05, .86, .38), (.88, .82, .62, .34), (-.92, .78, .66, .36),
-    (.55, -.95, .74, .36), (-.72, -.85, .64, .32),
+    (0, 1.02, .88, .36), (.90, .80, .60, .32), (-.96, .78, .64, .34),
+    (.52, -.92, .72, .34), (-.70, -.82, .62, .30),
 ]:
-    S(fx, .09, fz, rx, .14, rz, 'eafafe', 7)
-finish('outerRiverRock', .26)
+    S(fx, .07, fz, rx, .11, rz, 'eafafe', 7)
+finish('outerRiverRock', .18)
 
 # --- Mossy basalt waterfall lip ledge with sandstone band & vines ---
 B(0, -.32, 0, 5.2, 1.45, 2.7, '706678', .22)

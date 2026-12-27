@@ -729,22 +729,23 @@ function scatterWorld(){
   items.push(['outerWaterfallLedge',wx,wf.topY-.35,wz,wf.yaw,wf.width/4.2,1.0,1.0,0])
  }
 
- // Place dramatic stratified mountain crag spires around peaks & north range
+ // Place broad sculpted mountain rock outcrops fused organically into peak ridges
  for(const p of peaks){
-  for(let i=0;i<3;i++){
-   const a=i/3*PI*2+p.x*.07
-   const dist=i===0?p.r*.16:p.r*.42
+  for(let i=0;i<2;i++){
+   const a=i*PI+p.x*.13
+   const dist=i===0?p.r*.08:p.r*.34
    const px=p.x+cos(a)*dist,pz=p.z+sin(a)*dist
    if(abs(px)<29.2&&pz>-14.5&&pz<29.2)continue
    const py=outerHeight(px,pz)
-   const s=i===0?between(1.45,1.95):between(1.05,1.45)
-   items.push(['outerPeakCrag',px,py-1.8,pz,rng()*PI*2,s,s*between(.88,1.22),s,0])
+   const sx=i===0?between(1.65,2.25):between(1.2,1.6)
+   const sy=sx*between(.68,.92)
+   items.push(['outerPeakCrag',px,py-2.6,pz,rng()*PI*2,sx,sy,sx*between(.9,1.15),0])
   }
  }
- // Flanking chasm cliff spires along the northern mountain wall
- for(const [sx,sz,sc] of [[-46,-28,1.25],[-18,-32,1.35],[20,-31,1.4],[48,-26,1.22],[-40,72,1.12],[36,74,1.15]]){
+ // Flanking broad granite outcrops along the northern mountain wall
+ for(const [sx,sz,sc] of [[-46,-28,1.35],[-18,-32,1.45],[20,-31,1.5],[48,-26,1.3],[-40,72,1.15],[36,74,1.18]]){
   const sy=outerHeight(sx,sz)
-  items.push(['outerPeakCrag',sx,sy-1.6,sz,rng()*PI*2,sc,sc*between(.9,1.15),sc,0])
+  items.push(['outerPeakCrag',sx,sy-2.4,sz,rng()*PI*2,sc*1.12,sc*between(.72,.92),sc,0])
  }
 
  // Place foaming river rapids rocks along Sông Mây & below plunge pools
