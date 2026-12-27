@@ -198,6 +198,28 @@ function buildWildlifeMeshes(){
   meshes.riverFish=m.build('riverFish')
  }
 
+ // Lightweight fallback stubs for outer zombies & prey carcass (swapped by wilds.bin.gz)
+ for(const [i,cloth,flesh] of [[0,[133,73,101],[144,200,135]],[1,[65,110,131],[133,196,155]],[2,[143,104,79],[176,200,120]]]){
+  const m=new CreatureBuilder()
+  m.box(0,.68,0,.54,.6,.36,cloth)
+  m.box(0,1.2,.1,.76,.68,.68,flesh)
+  m.box(-.17,.22,0,.18,.44,.2,cloth)
+  m.box(.17,.22,0,.18,.44,.2,cloth)
+  meshes['wildZombie'+i]=m.build('wildZombie'+i)
+ }
+ {
+  const m=new CreatureBuilder()
+  m.box(0,.42,.08,.56,.46,.52,[137,69,105],.5)
+  m.box(0,.68,.42,.74,.62,.68,[144,200,135],.6)
+  meshes.wildZombieFeed=m.build('wildZombieFeed')
+ }
+ {
+  const m=new CreatureBuilder()
+  m.box(0,.22,0,.85,.34,.52,[168,107,66])
+  m.box(0,.34,0,.46,.14,.28,[184,76,72])
+  meshes.wildCarcass=m.build('wildCarcass')
+ }
+
  return meshes
 }
 
@@ -308,7 +330,80 @@ function createPopulations(){
   })
  }
 
- return {groundCritters,eagles,birdFlocks,lakeFish,insects}
+ // Helper ensuring outer zombies never enter Minh's playable ±29.2m core
+ const outsideCore=(x,z)=>!(abs(x)<30.2&&z>-15.5&&z<30.2)
+ const pushOutCore=(x,z)=>{
+  if(outsideCore(x,z))return [x,z]
+  const dL=x+30.2,dR=30.2-x,dB=30.2-z,dT=z+15.5
+  const m=Math.min(dL,dR,dB,dT)
+  if(m===dB)return [x,31.2]
+  if(m===dT)return [x,-16.5]
+  return [m===dL?-31.2:31.2,z]
+ }
+
+ // Outer wild zombies: dense hordes, medium packs & sparse stragglers ("chỗ đông chỗ thưa")
+ const outerZombies=[]
+ const hordeSpecs=[
+  // Dense hordes (8–10 walkers)
+  {cx:-24,cz:62,r:9.5,n:9,density:'dense'},
+  {cx:68,cz:16,r:10.5,n:8,density:'dense'},
+  {cx:-76,cz:36,r:11.0,n:8,density:'dense'},
+  {cx:24,cz:96,r:12.0,n:10,density:'dense'},
+  // Medium roving packs (4–5 walkers)
+  {cx:-44,cz:54,r:7.5,n:5,density:'medium'},
+  {cx:64,cz:58,r:8.0,n:5,density:'medium'},
+  {cx:-42,cz:-26,r:7.0,n:4,density:'medium'},
+  {cx:46,cz:-24,r:7.0,n:4,density:'medium'}
+ ]
+ for(const hz of hordeSpecs){
+  for(let i=0;i<hz.n;i++){
+   const modePool=hz.density==='dense'?['shamble','shamble','sprint','idle','stalk']:['shamble','idle','stalk','sprint']
+   outerZombies.push({
+    variant:i%3,cx:hz.cx,cz:hz.cz,
+    rx:between(hz.r*.28,hz.r),rz:between(hz.r*.28,hz.r),
+    speed:between(.10,.26),phase:rng()*PI*2,
+    scale:between(.92,1.12),density:hz.density,
+    baseMode:modePool[i%modePool.length],
+    cycleOffset:between(0,40),cycleLen:between(24,42)
+   })
+  }
+ }
+ // Sparse lone stragglers scattered widely across the outer map
+ const stragglerSpots=[
+  [-92,6],[-88,64],[-62,92],[-104,44],[-34,88],[-8,92],
+  [54,88],[90,34],[94,68],[86,-12],[12,-34],[-14,-36],
+  [-66,-22],[68,-26],[40,36],[-36,34]
+ ]
+ for(let i=0;i<stragglerSpots.length;i++){
+  const [sx,sz]=stragglerSpots[i]
+  outerZombies.push({
+   variant:i%3,cx:sx,cz:sz,
+   rx:between(3.0,6.5),rz:between(3.0,6.5),
+   speed:between(.06,.14),phase:rng()*PI*2,
+   scale:between(.92,1.12),density:'sparse',
+   baseMode:i%3===0?'idle':'shamble',
+   cycleOffset:between(0,30),cycleLen:between(28,46)
+  })
+ }
+
+ // 4 live wildlife hunting & feeding packs (stalk -> chase -> kill -> feed on wildCarcass -> disperse)
+ const huntPacks=[
+  {id:'westDeer',cx:-56,cz:65,r:8.2,preyModel:'wildDoe',count:4,cycle:58,offset:4},
+  {id:'southStag',cx:2,cz:42,r:6.8,preyModel:'wildStag',count:3,cycle:64,offset:26},
+  {id:'eastMeadow',cx:66,cz:31,r:7.4,preyModel:'wildDoe',count:4,cycle:60,offset:41},
+  {id:'farBoar',cx:74,cz:61,r:7.8,preyModel:'wildBoar',count:3,cycle:68,offset:18}
+ ].map(p=>({
+  ...p,
+  members:Array.from({length:p.count},(_,i)=>({
+   variant:(i+p.count)%3,
+   ang:(i/p.count)*PI*2+.3,
+   scale:between(.95,1.12),
+   biteRate:between(4.4,5.8),
+   bitePhase:rng()*PI*2
+  }))
+ }))
+
+ return {groundCritters,eagles,birdFlocks,lakeFish,insects,outerZombies,huntPacks,pushOutCore}
 }
 
 let cached=null,cachedPacked=false
@@ -392,10 +487,126 @@ export function createWildlife(packed=null){
    }
   }
 
+  // Independent outer wild zombies: uneven hordes, medium packs & sparse stragglers
+  for(const z of pops.outerZombies){
+   const cycle=((t+z.cycleOffset)%z.cycleLen)/z.cycleLen
+   // Periodically shift behavior so crowds feel unpredictable and alive
+   const behavior=cycle<.18?'idle':cycle<.34&&z.density!=='sparse'?'sprint':cycle<.52?'stalk':'shamble'
+   let x,zPos,yaw,pitch,bob=0,scaleY=z.scale
+   if(behavior==='idle'){
+    const a=z.phase+Math.floor((t+z.cycleOffset)/z.cycleLen)*1.7
+    ;[x,zPos]=pops.pushOutCore(z.cx+cos(a)*z.rx*.55,z.cz+sin(a)*z.rz*.55)
+    yaw=a+sin(t*.7+z.phase)*.65
+    pitch=.06*sin(t*.9+z.phase)
+    scaleY=z.scale*(1+.02*sin(t*1.6+z.phase))
+   }else{
+    const mult=behavior==='sprint'?1.95:behavior==='stalk'?.62:1.0
+    const a=t*z.speed*mult+z.phase
+    const rx=z.rx*(behavior==='stalk'?.65:1.0)
+    const rz=z.rz*(behavior==='stalk'?.65:1.0)
+    const rawX=z.cx+cos(a)*rx,rawZ=z.cz+sin(a)*(behavior==='sprint'?rz*.82:rz)
+    ;[x,zPos]=pops.pushOutCore(rawX,rawZ)
+    const dx=-sin(a)*rx,dz=cos(a)*rz
+    yaw=atan2(dx,dz)+sin(t*2.1+z.phase)*.16
+    const rate=behavior==='sprint'?7.2:behavior==='stalk'?2.4:3.6
+    bob=abs(sin(t*rate+z.phase))*(behavior==='sprint'?.14:.06)
+    pitch=behavior==='stalk'?.22:behavior==='sprint'?.18:.07*sin(t*rate+z.phase)
+    if(behavior==='stalk')scaleY=z.scale*.92
+   }
+   const y=outerHeight(x,zPos)
+   list.push(['wildZombie'+z.variant,x,y+bob,zPos,yaw,z.scale,scaleY,z.scale,pitch])
+  }
+
+  // 4 live hunt packs cycling smoothly: stalk -> chase prey -> feed on carcass -> disperse
+  for(const hp of pops.huntPacks){
+   const u=((t+hp.offset)%hp.cycle)/hp.cycle
+   // Deterministic kill/carcass spot inside the meadow
+   const kAng=Math.floor((t+hp.offset)/hp.cycle)*1.9+hp.offset*.17
+   const [kx,kz]=pops.pushOutCore(hp.cx+cos(kAng)*hp.r*.42,hp.cz+sin(kAng)*hp.r*.42)
+   const ky=outerHeight(kx,kz)
+   if(u<.36){
+    // STALK: prey grazes calmly while zombies slowly close in around it
+    const pa=u/.36*PI*1.1+kAng
+    const [px,pz]=pops.pushOutCore(kx+cos(pa)*2.2,kz+sin(pa)*2.2)
+    const py=outerHeight(px,pz)
+    list.push([hp.preyModel,px,py+abs(sin(t*2.2+hp.offset))*.05,pz,atan2(-sin(pa),cos(pa)),1.02,1.02,1.02,.04*sin(t*2)])
+    const dist=7.6-4.2*(u/.36)
+    for(const mb of hp.members){
+     const a=mb.ang+t*.09
+     const [zx,zz]=pops.pushOutCore(px+cos(a)*dist,pz+sin(a)*dist)
+     const zy=outerHeight(zx,zz)
+     list.push(['wildZombie'+mb.variant,zx,zy+abs(sin(t*2.6+mb.bitePhase))*.05,zz,atan2(px-zx,pz-zz),mb.scale,mb.scale*.93,mb.scale,.20])
+    }
+   }else if(u<.54){
+    // CHASE: prey bolts fast toward the center; pack sprints in hot pursuit
+    const ct=(u-.36)/.18
+    const sAng=kAng+1.8
+    const sx=hp.cx+cos(sAng)*hp.r*.78,sz=hp.cz+sin(sAng)*hp.r*.78
+    const [px,pz]=pops.pushOutCore(sx+(kx-sx)*ct,sz+(kz-sz)*ct)
+    const py=outerHeight(px,pz)
+    const pyaw=atan2(kx-sx,kz-sz)
+    list.push([hp.preyModel,px,py+abs(sin(t*9.5+hp.offset))*.26,pz,pyaw,1.02,1.02,1.02,.12*sin(t*9.5)])
+    for(const mb of hp.members){
+     const trail=4.8-3.5*ct
+     const [zx,zz]=pops.pushOutCore(px-sin(pyaw)*trail+cos(mb.ang)*1.3,pz-cos(pyaw)*trail+sin(mb.ang)*1.3)
+     const zy=outerHeight(zx,zz)
+     list.push(['wildZombie'+mb.variant,zx,zy+abs(sin(t*7.8+mb.bitePhase))*.14,zz,atan2(px-zx,pz-zz),mb.scale,mb.scale,mb.scale,.24])
+    }
+   }else if(u<.90){
+    // FEED: prey lies as wildCarcass while pack crouches & gnaws around it
+    list.push(['wildCarcass',kx,ky-.04,kz,kAng*.6,1.05,1.05,1.05,0])
+    for(const mb of hp.members){
+     const r=1.18
+     const [zx,zz]=pops.pushOutCore(kx+cos(mb.ang)*r,kz+sin(mb.ang)*r)
+     const zy=outerHeight(zx,zz)
+     const chomp=abs(sin(t*mb.biteRate+mb.bitePhase))
+     list.push(['wildZombieFeed',zx,zy-.02,zz,atan2(kx-zx,kz-zz),mb.scale,mb.scale*(.94+.07*chomp),mb.scale,.12+.22*chomp])
+    }
+   }else{
+    // DISPERSE: carcass gone, zombies straighten up and drift back into the treeline
+    const dt=(u-.90)/.10
+    for(const mb of hp.members){
+     const dist=1.4+dt*6.8
+     const [zx,zz]=pops.pushOutCore(kx+cos(mb.ang)*dist,kz+sin(mb.ang)*dist)
+     const zy=outerHeight(zx,zz)
+     list.push(['wildZombie'+mb.variant,zx,zy+abs(sin(t*3.2+mb.bitePhase))*.06,zz,mb.ang,mb.scale,mb.scale,mb.scale,.08])
+    }
+   }
+  }
+
   return list
  }
 
- cached={meshes,pops,sample}
+ function zombieSnapshot(t){
+  const modes=new Set()
+  let carcassCount=0,feedCount=0,standingCount=0
+  for(const z of pops.outerZombies){
+   const cycle=((t+z.cycleOffset)%z.cycleLen)/z.cycleLen
+   modes.add(cycle<.18?'idle':cycle<.34&&z.density!=='sparse'?'sprint':cycle<.52?'stalk':'shamble')
+   standingCount++
+  }
+  const carcasses=[],feeders=[]
+  for(const hp of pops.huntPacks){
+   const u=((t+hp.offset)%hp.cycle)/hp.cycle
+   if(u<.36)modes.add('stalk')
+   else if(u<.54)modes.add('chase')
+   else if(u<.90){
+    modes.add('feed')
+    const kAng=Math.floor((t+hp.offset)/hp.cycle)*1.9+hp.offset*.17
+    const [kx,kz]=pops.pushOutCore(hp.cx+cos(kAng)*hp.r*.42,hp.cz+sin(kAng)*hp.r*.42)
+    carcasses.push([kx,kz])
+    carcassCount++
+    for(const mb of hp.members){
+     const [zx,zz]=pops.pushOutCore(kx+cos(mb.ang)*1.18,kz+sin(mb.ang)*1.18)
+     feeders.push([zx,zz,kx,kz])
+     feedCount++
+    }
+   }else modes.add('shamble')
+  }
+  return {modes:[...modes],carcassCount,feedCount,standingCount,carcasses,feeders}
+ }
+
+ cached={meshes,pops,sample,zombieSnapshot}
  cachedPacked=hasPacked
  return cached
 }

@@ -2241,10 +2241,10 @@ test('living wildlife ecosystem renders valid meshes and animates grounded herds
  wild.sample(15)
  assert.deepEqual(g.power,powerBefore)
 })
-test('sculpted wilds.bin.gz unpacks all 29 Blender-compatible models and swaps cleanly into landscape and wildlife',()=>{
+test('sculpted wilds.bin.gz unpacks all 34 Blender-compatible models and swaps cleanly into landscape and wildlife',()=>{
  const wilds=unpackWilds(gunzipSync(fs.readFileSync('dist/wilds.bin.gz')))
  const props=['outerPine','outerFrostPine','outerOak','outerMaple','outerBlossom','outerBamboo','outerBoulder','outerFern','outerArch','outerCloud','outerPeakCrag','outerRiverRock','outerWaterfallLedge','outerCedar','outerAppleWild','outerWillow','outerShrub','outerLily']
- const animals=['wildStag','wildDoe','wildFawn','wildGoat','wildBoar','wildFox','eagleBody','eagleWing','birdBody','birdWing','riverFish']
+ const animals=['wildStag','wildDoe','wildFawn','wildGoat','wildBoar','wildFox','eagleBody','eagleWing','birdBody','birdWing','riverFish','wildZombie0','wildZombie1','wildZombie2','wildZombieFeed','wildCarcass']
  for(const name of [...props,...animals]){
   const m=wilds[name]
   assert.ok(m,'missing wilds model '+name)
@@ -2270,5 +2270,39 @@ test('sculpted wilds.bin.gz unpacks all 29 Blender-compatible models and swaps c
  const birdWings=frame.filter(a=>a[0]==='birdWing')
  assert.ok(birdWings.length>=2&&birdWings.length%2===0)
  for(let i=0;i<birdWings.length;i+=2)assert.equal(birdWings[i][8],birdWings[i+1][8])
+})
+test('outer wild zombies cluster unevenly across the map, exhibit diverse behaviors, feed on wildlife carcasses and never enter Minh’s farm',()=>{
+ const wild=createWildlife()
+ const densities=new Set(wild.pops.outerZombies.map(z=>z.density))
+ assert.deepEqual([...densities].sort(),['dense','medium','sparse'])
+ const allModes=new Set()
+ let sawFeed=false,sawChase=false
+ for(let t=0;t<72;t+=2){
+  const snap=wild.zombieSnapshot(t)
+  for(const m of snap.modes)allModes.add(m)
+  if(snap.modes.includes('chase'))sawChase=true
+  if(snap.carcassCount>0&&snap.feedCount>0){
+   sawFeed=true
+   for(const [zx,zz,kx,kz] of snap.feeders){
+    assert.ok(Math.hypot(zx-kx,zz-kz)<2.0,'feeding zombie too far from carcass')
+   }
+  }
+  const frame=wild.sample(t)
+  for(const [name,x,,z] of frame){
+   if(name.startsWith('wildZombie')||name==='wildCarcass'){
+    assert.ok(!(Math.abs(x)<29.2&&z>-14.5&&z<29.2),'outer zombie/carcass entered farm core: '+name+' at '+x+','+z)
+   }
+  }
+ }
+ assert.ok(sawFeed,'expected zombies feeding on wildCarcass')
+ assert.ok(sawChase,'expected zombies chasing wildlife')
+ for(const req of ['shamble','idle','stalk','sprint','chase','feed']){
+  assert.ok(allModes.has(req),'missing outer zombie behavior '+req)
+ }
+ // Completely isolated from Minh's power grid
+ const g=f.start()
+ const powerBefore=structuredClone(g.power)
+ wild.sample(36)
+ assert.deepEqual(g.power,powerBefore)
 })
 

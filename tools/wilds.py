@@ -961,6 +961,86 @@ for lx, lz, ls in [(-.46, -.28, 1.0), (.54, .26, .84)]:
 finish('outerLily', .10)
 
 # =====================================================================
+# Outer wild zombies & prey carcass (exact Village.blend walker/gnaw style)
+# =====================================================================
+def build_outer_zombie(name, i, cloth, flesh, tilt_z, head_pitch=-.18):
+    ink = '30364a'
+    # Grounded boots + legs (standing shambler pose, feet at Y=0)
+    for a in (-1, 1):
+        B(a * .17, .12, 0, .18, .22, .22, '392a3d', .03)
+        B(a * .17, .35, 0, .16, .28, .20, cloth, .02, (0, 0, a * .12))
+    # Slouched torso with cream collar & burgundy tie
+    B(0, .70, 0, .56, .62, .37, cloth, .086, (0, 0, .08))
+    B(.055, .86, .185, .20, .26, .042, 'd9c79b', .012, (0, 0, -.20))
+    B(.035, .72, .212, .076, .33, .036, '713340', .011, (0, 0, -.26))
+    # Outstretched grabbing arms
+    for a in (-1, 1):
+        line((a * .24, .85, 0), (a * .39, .85 + a * .12, .39), .175, cloth, b=.042)
+        line((a * .38, .85 + a * .12, .33), (a * .36, .91 + a * .12, .65), .14, flesh, b=.038)
+        B(a * .355, .90 + a * .12, .70, .20, .15, .21, flesh, .052)
+    # Expressive boxy-beveled head with glowing yellow eyes & toothy grin
+    k = len(v)
+    B(0, 1.21, .12, .81, .73, .72, flesh, .135, None, 2)
+    B(0, 1.52, .06, .84, .21, .72, ink, .082)
+    for j in range(i + 1):
+        B(.28 - .19 * j, 1.44, .43, .145, .195, .072, ink, .024, (0, 0, -.22))
+    for a in (-1, 1):
+        S(.18 * a, 1.26, .48, .122, .122, .042, '334451', 8)
+        S(.18 * a, 1.256, .518, .065, .071, .034, 'ffef64', 8)
+        S(.41 * a, 1.16, .085, .07, .10, .065, flesh, 7)
+    B(.035, 1.045, .494, .325, .145, .052, '472d41', .021, (0, 0, .14))
+    B(-.032, 1.08, .532, .066, .076, .032, cream, .01)
+    spin(k, tilt_z, 0, 1.17, .11, 'Z')
+    spin(k, head_pitch, 0, 1.23, .11, 'X')
+    finish(name, .16)
+
+build_outer_zombie('wildZombie0', 0, '854965', '90c887', -.12)
+build_outer_zombie('wildZombie1', 1, '416e83', '85c49b', .19)
+build_outer_zombie('wildZombie2', 2, '8f684f', 'b0c878', .13)
+
+# Kneeling scavenging/feeding zombie matching Village.blend kneel+gnaw
+cloth_f, flesh_f, ink_f = '894569', '90c887', '30364a'
+for side in (-1, 1):
+    B(.18 * side, .15, -.08, .24, .25, .56, blue, .065)
+    B(.18 * side, .14, -.41, .21, .26, .22, ink_f, .038)
+    line((side * .24, .60, .14), (side * .34, .20, .56), .19, cloth_f, b=.04)
+    line((side * .34, .20, .56), (side * .27, .16, .84), .15, flesh_f, b=.035)
+    B(side * .29, .16, .85, .21, .14, .22, flesh_f, .034)
+B(0, .48, .06, .56, .60, .38, cloth_f, .08, (.58, 0, 0))
+B(0, .26, -.09, .59, .15, .45, blue, .045)
+kh = len(v)
+B(0, .74, .46, .79, .68, .73, flesh_f, .13, None, 2)
+B(0, 1.04, .39, .82, .20, .70, ink_f, .08)
+for a in (-1, 1):
+    S(.18 * a, .76, .80, .12, .12, .04, '334451', 8)
+    S(.18 * a, .756, .838, .064, .07, .034, 'ffef64', 8)
+    S(.40 * a, .70, .42, .068, .098, .064, flesh_f, 7)
+B(0, .52, .815, .36, .18, .052, '472d41', .02)
+for a in (-1, 1):
+    B(a * .10, .55, .85, .054, .07, .032, cream, .01)
+spin(kh, .62, 0, .68, .30, 'X')
+finish('wildZombieFeed', .14)
+
+# Fallen wild deer/prey carcass lying on its side (for zombie feeding scenes)
+kc = len(v)
+fur_c, belly_c, meat_c, bone_c = 'a86b42', 'dfd0b4', 'b84c48', 'f0e6d2'
+S(0, .22, -.02, .28, .22, .50, fur_c, 10)
+S(0, .18, .26, .24, .21, .24, fur_c, 9)
+S(0, .20, -.30, .25, .21, .24, fur_c, 9)
+S(0, .29, .02, .18, .10, .34, meat_c, 8)
+for r_i in (-1, 0, 1):
+    B(0, .34, r_i * .11, .16, .04, .04, bone_c, .01, (0, .18, .22))
+C(0, .30, .46, .12, .34, fur_c, top=.76, n=8, rot=(1.05, .35, 0))
+S(.14, .24, .64, .16, .14, .20, fur_c, 9, rot=(.2, .45, .8))
+S(.22, .19, .78, .08, .07, .10, belly_c, 7)
+for sx, sz in [(-.16, .28), (.18, .26), (-.16, -.30), (.18, -.28)]:
+    C(sx * 1.4, .14, sz, .052, .38, fur_c, top=1.1, n=7, rot=(0, 0, -1.25 if sx > 0 else 1.25))
+    C(sx * 2.1, .10, sz, .052, .08, '4a3532', top=.88, n=7, rot=(0, 0, -1.25 if sx > 0 else 1.25))
+spin(kc, 1.32, 0, .20, 0, 'Z')
+shift(kc, 0, .18, 0, 1.0)
+finish('wildCarcass', .16)
+
+# =====================================================================
 # Pack gzipped library using the exact dist/warehouse.js / hydro.js spec
 # =====================================================================
 index = json.dumps(models, separators=(',', ':')).encode()
