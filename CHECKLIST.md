@@ -2,6 +2,12 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Kế hoạch bố trí lại đỉnh núi và đội gác · 27/12/2026
+
+- [ ] Bố trí vành đai, thay hình bẫy và dựng ba chòi gác.
+- [ ] Bốn người gác, chó tuần, trực, ăn và nghỉ, điện rào và đèn, tương tác với đột nhập.
+- [ ] Tháp quan sát của Minh có ống nhòm, thử giao diện và bản lưu, kiểm tra bản phát hành.
+
 ## Biểu tượng trong bảng Vật nuôi · 27/12/2026
 
 - [x] Bỏ nét thừa ở dấu mở chi tiết cạnh tên đàn. Đã kiểm tra hai trạng thái trên trình duyệt, làm mới gói ngoại tuyến và chạy đủ 133 kiểm thử.

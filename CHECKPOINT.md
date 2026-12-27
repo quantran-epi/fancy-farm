@@ -1,5 +1,11 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Kế hoạch bố trí lại đỉnh núi và đội gác · 27/12/2026
+
+- Mốc đầu trước khi sửa code, trên nền `bc61ce9`. Cần thiết kế lại khu đất của Minh, giữ nhà, kho, chuồng, vườn, hồ dễ dùng và tách riêng năm trại dưới núi.
+- Từ ngoài vào trong gồm cọc nhọn và bẫy có hình dáng dễ nhận, đường tuần có một người dắt đàn chó dữ, rào thép gai có điện rồi đến sân nhà. Ba chòi gác tổng cộng, bên trái, bên phải và phía trước, có lính mang súng và đèn rọi. Tháp riêng bên trong dành cho Minh lên ngắm toàn cảnh bằng ống nhòm.
+- Đúng bốn người thuộc đội của Minh, ba vị trí gác và một vị trí tuần. Họ cần ăn và nghỉ, Minh cấp đồ ăn. Giữ tương thích bản lưu cũ, điện và thức ăn độc lập với các trại. Cập nhật tiến độ và đẩy lên main ngay sau mỗi phần kiểm thử xong. Chưa triển khai các mục này ở mốc kế hoạch.
+
 ## Sửa dấu mở chi tiết trong bảng Vật nuôi · 27/12/2026
 
 - Dấu cạnh tên đàn bị thừa nét trái do khai báo độ dày viền bằng ba giá trị. Trong `dist/style.css`, `.careToggle::after` chỉ còn hai viền phải và dưới, xoay theo `aria-expanded`. Không đổi vùng chạm hay dữ liệu đàn.
