@@ -838,10 +838,14 @@ function cliff(raid,pose,person,now){
    if(!p)continue
    const look=raiderLook(raid,r),[body,arm,size]=look
    if(p.ground>=0){feast(p,pose,person,look);continue}
-   if(p.active)pose('rope',x-.25*sin(a),z-.25*cos(a),a,.9,.27,0,-p.y+.06)
-   person(p.x,p.z,p.y,a+PI+2*p.fall,size,p.step,body,'boot')
+   if(p.active)pose('rope',x-.25*sin(a),z-.25*cos(a),a,.9,.27,0,max(.01,-p.y+.06))
+   if(p.contact)for(let j=0;j<9;j++){
+     const ray=now*.019+j*2.4,d=.19+.26*abs(sin(ray*1.83))
+     pose(j%2?'oeffae0':'o49c8cf',p.x+d*cos(ray),p.z+d*sin(ray),ray,.044,p.y+.62+.463*sin(ray),ray,.174)
+   }
+   const angle=a+PI+p.turn+2*p.fall
+   person(p.x,p.z,p.y,angle,size,p.step,body,'boot')
    for(const side of [-1,1]){
-     const angle=a+PI+2*p.fall
      pose(arm,p.x+.337*size*side*cos(angle),p.z-.337*size*side*sin(angle),angle-PI/2,size,p.y+.79*size,.61+.724*p.step*side+p.fall)
    }
    if(view==='raider'&&p.active)mark(index,p.x,p.y+.791,p.z)
@@ -942,6 +946,17 @@ function direct(dt){
  if(view==='rim'&&isHandler(selectedPost)){
    const p=walkRing(patrolDistance(game.guard,Date.now(),selectedPost)+1)
    target.x=p.x;target.z=p.z
+ }
+ if(view==='raider'&&game.guard.raid&&!feedingView){
+   const raid=game.guard.raid,now=Date.now()
+   const top=max(...raid.raiders.map(r=>climber(raid,r,now)?.y??floor))
+   const {x,z,a}=lanes[raid.sector][1]
+   const lift=smooth((top+2.87)/2.71)
+   if(raidStatus(raid,now)==='ledge'||lift>0){
+     const k=raidStatus(raid,now)==='ledge'?1:lift
+     const shift=((3.41+(H<540?1:0))*(1-k)-.754*k)/Math.tan(.527+.32*k)
+     focus(x+sin(a)*shift,z+cos(a)*shift,W<600?2.54:2.22,a,.527+.32*k)
+   }
  }
  if(view==='raider'&&game.guard.raid&&raidStatus(game.guard.raid)==='feeding'&&!feedingView){
    feedingView=true

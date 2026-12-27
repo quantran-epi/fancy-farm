@@ -3162,3 +3162,28 @@ test('seven Red Scarf models have unique silhouettes, separate arms, stable iden
  assert.equal(ids.size,7)
  assert.ok(outfits.includes(raiderLook({sector:2},{lane:1})))
 })
+
+import {intercept} from './dist/watch-scene.js'
+test('vaults, canine interception, wire sparks and breaches meet the actual three rings on every slope',()=>{
+ for(let sector=0;sector<sectors.length;sector++){
+   const r={lane:1,start:0,stop:20000,responder:3},raid={sector,raiders:[r]}
+   const lane=lanes[sector][1],i=lane.index
+   const depth=p=>Math.hypot(p.x-lane.x,p.z-lane.z)
+   const dog=intercept(raid,3,0,r.stop,11)
+   assert.ok(Math.hypot(dog.x-track[i].x,dog.z-track[i].z)<.65)
+   assert.equal(intercept(raid,5,0,r.stop,11),undefined)
+   assert.equal(intercept(raid,3,0,r.stop+11000,11),undefined)
+   let last=-1
+   for(const result of ['stakes','dogs','wire','breach']){
+     r.result=result
+     const p=climber(raid,r,r.stop+1800)
+     assert.ok(p.y>=0&&depth(p)>last)
+     assert.equal(p.contact,result==='wire')
+     if(result==='dogs')assert.ok(Math.hypot(p.x-track[i].x,p.z-track[i].z)<.01)
+     if(result==='breach')assert.ok(depth(p)>depth(wire[i]))
+     last=depth(p)
+     assert.equal(raidStatus(raid,r.stop+2000),'ledge')
+     assert.ok(climber(raid,r,r.stop+fallTime).ground>=0)
+   }
+ }
+})

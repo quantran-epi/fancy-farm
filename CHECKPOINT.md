@@ -1,5 +1,11 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Hoạt cảnh ba lớp phòng thủ · 27/12/2026
+
+- Kẻ chưa bị bắn leo đến mép đá, vượt chông, gặp chó, chạm rào tóe điện hoặc lọt sân rồi quay đầu. Đạn trên vách vẫn hạ đúng tại vị trí trúng. Chó chạy theo sàn tuần, trở về với người dẫn. Camera nâng lên theo diễn biến.
+- Đã kiểm tra đường đi trên bảy mặt vách và bốn kết quả, 147/147 bài đạt. Đợt kế tiếp vẫn cách 8–12 giờ thực.
+- Theo yêu cầu mới tiếp tục làm vệ sĩ cầm súng tuần bên trong, quản gia nhận lệnh làm vườn, chăn nuôi và làm thịt. Người của Minh gọi Minh là lão đại, luôn trung thành. Các trại độc lập. Sau đó kiểm tra giao diện và triển khai.
+
 ## Bảy tạo hình của nhóm Khăn Đỏ · 27/12/2026
 
 - Thêm sáu mô hình Blender từ tools/raiders.py bên cạnh mẫu trùm đen. Có thợ mỏ, trinh sát, thợ hàn, người đeo điện đài, mũ lông và thợ săn. Từng người có phụ kiện, tỷ lệ thân và tay riêng. Mỗi nhóm 2–3 người không trùng mẫu. Giữ nhận dạng trong lúc leo, rơi và sau tải lại game.

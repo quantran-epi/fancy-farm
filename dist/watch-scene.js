@@ -61,6 +61,7 @@ function hound(out,p,t,moving,grip){
  part('houndHead',0,moving?.799+.028*sin(t*4):.644+.018*sin(t*2),moving?.365:.462,.148*sin(t*2))
  part('houndTail',0,.534,-.347,moving?.445*sin(t*7):.15*sin(t*2))
  for(const side of [-1,1])for(const end of [-1,1])part('houndLeg',side*.132,.372,end*.26,-PI/2,moving?side*end*stride*.625:end*1.264)
+ if(!grip)return
  const collar=xyz(0,.711,.312),mid=collar.map((v,i)=>(v+grip[i])/2-(i===1?(moving?.119:.046):0))
  for(const [from,to] of [[grip,mid],[mid,collar]]){
    const [x,y,z]=to.map((v,i)=>v-from[i])
@@ -71,6 +72,23 @@ function hound(out,p,t,moving,grip){
 // handler teleport ahead when returning to the same boardwalk.
 export function patrolDistance(b,t,i=3){
  return 11+(i===5?circuit/2:0)+walked(b,t,i)*.00086
+}
+// Run along the planks, not across the fields. A dispatched dog stays
+// attached to its original patrol roster, then rejoins the moving lead.
+export function intercept(raid,id,dog,at,d){
+ const r=raid?.raiders.find(r=>r.responder===id&&r.lane===dog+1)
+ if(!r)return
+ const elapsed=at-r.stop
+ if(elapsed< -7200||elapsed>=11000)return
+ const start=road[lanes[raid.sector][r.lane].index].start
+ const dest=start-.574
+ const delta=(dest-d)%circuit
+ const path=delta>circuit/2?delta-circuit:delta< -circuit/2?delta+circuit:delta
+ const portion=min(1,1+elapsed/7200,(11000-elapsed)/8700)
+ const p=walkRing(d+path*portion)
+ if(portion===1)p.a+=.466*sin(elapsed*.009)
+ else if((elapsed>2300)===(path>0))p.a+=PI
+ return p
 }
 export function watchParty(out,g,t,now,cutaway=-1){
  const b=g.guard,raid=b.raid,{lamps}=securityLoad(g.power,now)
@@ -88,7 +106,10 @@ export function watchParty(out,g,t,now,cutaway=-1){
  for(const id of handlers){
    const d=patrolDistance(b,now,id),p=walkRing(d),s=duty(b,id,now)
    const grip=teamMember(out,id,p,.045,s.active?sin(t*8.3+id):0,!s.active,s.eating,t)
-   for(const [i,delta] of [1.19,1.54,2.33].entries())hound(out,walkRing(d+delta,[-.265,.265,0][i]),t+i+id,s.active,grip)
+   for(const [i,delta] of [1.19,1.54,2.33].entries()){
+     const sent=intercept(raid,id,i,now,d+delta)
+     hound(out,sent??walkRing(d+delta,[-.265,.265,0][i]),t+i+id,s.active||!!sent,sent?null:grip)
+   }
  }
 }
 export function watchLight(pen,project,scale,g,t,now,cutaway=-1){

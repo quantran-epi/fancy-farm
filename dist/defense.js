@@ -74,21 +74,45 @@ export function newGuard(t){
  return scheduleWatch(initWatch({armory:issueStock({}),guns:1,ammo:12,ready:0,down:{},repelled:0,zombies:0,
    raid:null,seed:Math.floor(Math.random()*4294967296)},t),t)
 }
-export const fallTime=1350,feastTime=7300
-const endAt=r=>r.hit??r.stop
-export const raidEnd=r=>endAt(r)+fallTime+(r.hit==null?feastTime:0)
+// The ledge encounter includes a vault, contact, retreat and fall. A
+// marksman hit on the cliff skips the ledge and falls from its exact pose.
+const flight=1350,crossing=3450
+export const fallTime=crossing+flight,feastTime=7300
+const dropAt=r=>r.hit??(r.stop+crossing)
+export const raidEnd=r=>dropAt(r)+flight+(r.hit==null?feastTime:0)
 export function raidStatus(raid,t=Date.now()){
  if(!raid)return 'clear'
  if(raid.raiders.some(r=>r.hit==null&&t<r.stop))return 'climbing'
+ if(raid.raiders.some(r=>r.hit==null&&t<dropAt(r)))return 'ledge'
  return raid.raiders.some(r=>r.hit==null&&t>=r.stop+fallTime&&t<raidEnd(r))?'feeding':'falling'
 }
+const ease=x=>clamp(x)**2*(3-2*clamp(x))
 export function climber(raid,r,t){
  if(t<r.start||t>=raidEnd(r))return null
- const lane=lanes[raid.sector][r.lane],{x,z,a}=lane
- const end=endAt(r),up=clamp((min(t,end)-r.start)/(r.stop-r.start))
- const fall=clamp((t-end)/fallTime),step=sin(up*66)
- const y=max(floor,floor+(-1.48-floor)*up+.044*step)*(1-fall*fall)+floor*fall*fall
- return {x:x+sin(a)*fall*.85,z:z+cos(a)*fall*.85,a,y,step,fall,ground:(t-end-fallTime)/1000,active:t<end}
+ const lane=lanes[raid.sector][r.lane],{x,z,a,index}=lane
+ const up=clamp((min(t,r.hit??r.stop)-r.start)/(r.stop-r.start))
+ const ms=t-r.stop,ground=(t-dropAt(r)-flight)/1000
+ const fall=clamp((t-dropAt(r))/flight)
+ const step=sin(up*66)
+ let y=max(floor,floor+(-.18-floor)*up+.044*step)
+ let dx=0,dz=0,gait=step,turn=0,contact=false
+ if(ms>=0&&r.hit==null){
+   const result=r.result??'stakes',barrier=wire[index],route=track[index]
+   const vault=clamp(ms/850),run=ease((ms-720)/1040),back=ease((ms-2170)/1280)
+   const trackPart=result==='stakes'?0:ease(vault)*(1-back)
+   const depth=result==='wire'?.71:result==='breach'?1.64:0
+   const inner=depth*run*(1-back)
+   dx=(route.x-x)*trackPart+(barrier.x-route.x)*inner
+   dz=(route.z-z)*trackPart+(barrier.z-route.z)*inner
+   contact=result==='wire'&&ms>=1510&&ms<=2200
+   y=-.18+.225*ease(vault)+sin(PI*vault)*(result==='stakes'?.743:1.296)
+   y+=.966*sin(PI*back)+(contact?.106*Math.abs(sin(ms*.064)):0)
+   if(result==='breach')y+=.872*sin(PI*run)
+   turn=PI*ease((ms-1850)/480)
+   gait=sin(ms*.014)*(contact?.27:.84)
+ }
+ return {x:x+dx+sin(a)*fall*.85,z:z+dz+cos(a)*fall*.85,a,turn,contact,
+   y:y+(floor-y)*fall*fall,step:gait,fall,ground,active:t<(r.hit??r.stop)}
 }
 export const stopLabel={tower:'Chòi gác',stakes:'Chông nhọn',dogs:'Đội tuần chó',wire:'Rào điện',breach:'Lọt vào sân',legacy:'Vách núi'}
 export function threat(b,i,t){
@@ -143,6 +167,7 @@ export function tickGuard(g,t=Date.now(),random,settle=false){
      if(r.seen==null)add(r.start+delay,'detect')
      if(r.seen==null||r.seen===r.start+delay)add(r.start+delay+1600,'fire')
    }
+   if(r.lane!==0)add(r.stop-7200,'release')
    add(r.stop,'stop')
  }
  for(const {at,kind,r} of events.sort((a,b)=>a.at-b.at)){
@@ -162,6 +187,10 @@ export function tickGuard(g,t=Date.now(),random,settle=false){
        r.hit=at;r.result='tower';b.stops.tower++;b.armory.watch--
        event=posts[post]+' đã bắn hạ một tên'
      }
+   }else if(kind==='release'){
+     // Send one dog per open lane. Keep its handler ID across reloads.
+     const ready=handlers.filter(i=>duty(b,i,at).active&&duty(b,i,r.stop).active)
+     if(ready.length)r.responder=ready[(r.lane-1)%ready.length]
    }else{
      r.result=r.lane===0?'stakes':handlers.some(i=>duty(b,i,at).active)?'dogs':light.fence?'wire':'breach'
      b.stops[r.result]++
