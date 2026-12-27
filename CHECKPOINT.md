@@ -1,5 +1,11 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Năm công trình và bảng lệnh trên điện thoại · 27/12/2026
+
+- Sau khi kéo `main` đến `6e99a9d`, [bf2dc80](https://github.com/quantran-epi/fancy-farm/commit/bf2dc8048f7413f1628516ce537dfe249b811fd6) gom lệnh theo thẻ trong `dist/sheets.js`. Thử **Sinh hoạt → Ở nhà**, **Kho đồ → Kho khô → Vào nhà kho** và **Bản đồ → Năm trại**. Các thao tác phụ trong bếp và kho chỉ mở khi cần.
+- `dist/settlements.js` dựng năm công trình cho cả WebGL và CPU. Khi chỉnh vị trí làm việc, giữ lối ra cổng và khoảng trống cho vật chứng. `dist/defense.js` chọn ca theo trại, hạt giống của vườn và thời gian. Mỗi trại có bốn nguồn sáng độc lập với nhà Minh.
+- 126/126 kiểm thử đạt. Đã thử bố cục trong trình duyệt ở 320 × 568, 390 × 816 và 844 × 390. Chưa đo tốc độ khung hình trên iPhone thật.
+
 ## Phát hành năm trại · 27/12/2026
 
 - Mã trò chơi [7efe090](https://github.com/quantran-epi/fancy-farm/commit/7efe090750295221316f408c37f5236130f27df4) đã lên [GitHub Pages](https://quantran-epi.github.io/fancy-farm/dist/). Đối chiếu 54/54 tệp khớp. Sites phiên bản 5 đã triển khai với quyền chủ sở hữu như trước. Đã thử từ bản PWA cũ trên Chrome qua Cài đặt → Bản mới → Lưu và mở bản mới. Sơ đồ mở đủ 5 điểm đến và nút về sân Minh.

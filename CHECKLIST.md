@@ -7,8 +7,11 @@
 - [x] Kéo main đến `6e99a9d`. Xác nhận 122 bài kiểm thử cũ đều đạt.
 - [x] Tách Sinh hoạt, Bản đồ, Đàn vật nuôi, Bảng điện và Cài đặt thành các thẻ. Rút gọn Kho đồ và các máy trong bếp. Dùng khoảng cách chung giữa các nhóm lệnh.
 - [x] Chạm thử bảng điện, chuyển thẻ, quay lại, mở nhà kho 3D và quản lý đàn ở 320 × 568. Thử bếp và mở rộng danh sách món ở 844 × 390. 124 bài kiểm thử đạt.
-- [ ] Dựng năm khu trại khác nhau theo địa hình và nghề nghiệp. Kiểm tra cổng, cảnh điều tra, điện riêng và tuyến tiếp tế.
-- [ ] Kiểm tra trên điện thoại mô phỏng, cập nhật bản ngoại tuyến và đối chiếu bản phát hành.
+- [x] Đã đẩy [giao diện điện thoại](https://github.com/quantran-epi/fancy-farm/commit/bf2dc8048f7413f1628516ce537dfe249b811fd6). Bảng điện và công tắc đèn có khoảng cách riêng. Nút Vào nhà kho nằm trên một hàng riêng ở Kho khô.
+- [x] Dựng bếp trường, chòi kiểm lâm, xưởng cứu hộ, trạm xá nhà sàn và đài tiếp sóng. Mỗi trại có góc máy, dụng cụ và tám việc riêng bên cạnh bốn ca chung.
+- [x] Xem cả năm trại ở 390 × 816, mở radio ở 320 × 568 và thử góc ngang 844 × 390. Chỉnh mái xưởng và mái bếp để thấy cabin và đồng hồ.
+- [x] Tạo lại bộ nhớ đệm ngoại tuyến. 126/126 kiểm thử đạt, gồm lối ra cổng, vật tư và đèn riêng của cả năm trại khi Minh tắt điện hoặc cạn pin.
+- [ ] Đối chiếu bản phát hành với mã trò chơi đã kiểm thử.
 
 ## Phát hành năm trại · 27/12/2026
 

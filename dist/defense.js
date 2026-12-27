@@ -136,21 +136,45 @@ export function coverShot(g,id,t=Date.now()){
 
 // Workers take a different shift every 24 seconds. Shuffle by garden, camp
 // and block to keep the same scene on reload, also while the app is closed.
-const tasks=[
- ['Gom củi khô về bếp','logs',-2.17,.04,-1.45,1.22],
- ['Gánh nước từ thùng lớn','pail',2.16,.04,.34,1.05],
- ['Mang bánh ra cổng trại','buns',.4,.04,0,1.52],
- ['Tuần tra hàng rào','lantern',-2.29,1.48,2.25,1.48],
- ['Chuyển lương thực vào lều','box',2,1.41,.37,-.26],
- ['Đưa thuốc cho người gác','medkit',-1.91,.32,-.65,1.66],
- ['Sửa cọc rào','hammer',2.49,1.37,2.51,.17],
- ['Soi đèn kiểm tra kho củi','lantern',-.49,1.41,-2.31,.03],
- ['Chia súp nóng cho cả trại','pail',-.29,1.15,1.86,1.26],
- ['Đóng thùng hàng trao đổi','hammer',.42,.24,1.48,.17],
- ['Nhặt củi dọc hàng rào','logs',2.39,1.54,-1.97,1.46],
- ['Mang túi cứu thương về lều','medkit',1.07,1.34,.18,-.29]
+// The first worker stays at the local workbench. The runner uses the
+// open aisle to its right, clear of the workbench, story prop and dispatch.
+const stops=[[.59,.081],[1.377,.373],[.41,1.39],[1.068,1.676],[.958,.953]]
+const shared=[
+ ['Đưa phần ăn cho người gác','buns',0,2],
+ ['Kiểm tra chốt cổng','hammer',1,3],
+ ['Chuẩn bị thùng trao đổi','box',0,3],
+ ['Đổi ca trực đèn','lantern',2,1]
 ]
+const shifts=[
+ [
+  ['Gõ chuông gọi học trò','hammer',2,1],['Bưng bánh mới ra lò','buns',0,3],
+  ['Thu bát sau bữa cơm','plate',3,0],['Chuyển sách cho lớp ghép','novel',2,1],
+  ['Chép lại bảng điểm danh','page',0,1],['Chẻ củi cho bếp sáng','kindling',3,0],
+  ['Gói cơm cho đội tìm người','box',4,2],['Mang cháo xuống điểm hẹn','pail',0,2]
+ ],[
+  ['Lấy mẫu nước đầu nguồn','pail',1,0],['Đổi dải vải dẫn đường','yarn',0,3],
+  ['Ghi mực nước trong bể','page',1,4],['Kiểm tra chân thang gác','hammer',2,0],
+  ['Dò khói phía rừng thông','binoculars',3,1],['Chuyển cọc đánh dấu lối','logs',0,2],
+  ['Thử đèn báo sương','lantern',1,3],['Mang bản đồ cho đội rừng','page',0,2]
+ ],[
+  ['Lắp bánh răng vào tời','gear',0,1],['Thử máy phát dự phòng','hammer',1,4],
+  ['Tháo phụ tùng xe tải','gear',3,0],['Đo lại nhịp cầu Hồ Tây','page',2,1],
+  ['Chuyển thùng ốc vít','box',3,1],['Tìm chỗ rò dầu dưới gầm xe','lantern',1,0],
+  ['Chọn ván thay mặt cầu','logs',0,2],['Tráng xô đựng dầu máy','pail',2,4]
+ ],[
+  ['Khử trùng cáng trước ca','pail',0,1],['Chia thuốc theo giường','medkit',1,0],
+  ['Cập nhật sổ trực trạm','novel',0,4],['Chuyển gạc cho đội cứu hộ','box',0,2],
+  ['Đun nước rửa dụng cụ','pail',1,4],['Mang súp cho người bệnh','plate',2,1],
+  ['Soạn túi sơ cứu dã ngoại','medkit',3,0],['Bàn giao phiếu chuyển trạm','page',0,3]
+ ],[
+  ['Ghi tên người mất liên lạc','page',3,0],['Chỉnh hướng thu sóng','gear',0,1],
+  ['Kiểm tra đèn trên cột sóng','binoculars',2,1],['Ghi giờ phát lại bản tin','novel',1,0],
+  ['Căng lại dây néo ăng-ten','hammer',4,3],['Đưa thư qua sông Mây','box',0,2],
+  ['Đọc mã đèn từ đồi phía bắc','lantern',1,3],['Chuyển sổ tần số cho ca đêm','novel',0,3]
+ ]
+].map(list=>list.concat(shared))
 export function campWork(g,i,t=Date.now()){
+ const tasks=shifts[i]
  const shift=t/24000+i*.197,slot=integer(shift),u=shift-slot
  let seed=(g.guard.seed+Math.imul(i+1,2654435761)+Math.imul(integer(slot/tasks.length),2246822519))>>>0
  const order=tasks.slice()
@@ -159,9 +183,9 @@ export function campWork(g,i,t=Date.now()){
    const k=integer(seed/4294967296*(j+1))
    ;[order[k],order[j]]=[order[j],order[k]]
  }
- const [label,prop,x,z,x1,z1]=order[slot%tasks.length]
+ const [label,prop,from,to]=order[slot%tasks.length]
  // Leave and return to the common meeting point between jobs.
- const path=[[.34,1.32],[x,z],[x1,z1],[x,z],[x1,z1],[.34,1.32]]
+ const path=[stops[4],stops[from],stops[to],stops[from],stops[to],stops[4]]
  const j=integer(u*5),[a,b]=path[j],[c,d]=path[j+1],p=clamp((u*5-j)*1.32)
  const work=p===1&&j<4
  return {label,prop,x:a+(c-a)*p,z:b+(d-b)*p,yaw:Math.atan2(c-a,d-b),

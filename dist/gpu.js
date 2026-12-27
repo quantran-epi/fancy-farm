@@ -465,6 +465,7 @@ export function gpuRenderer(canvas,geo,memory){
     }
   }
   const rigidProps=new Set(['outerArch','outerBoulder','outerPeakCrag','outerRiverRock','outerWaterfallLedge','outerLily'])
+  const rigid=name=>name.startsWith('camp_')||rigidProps.has(name)
   function renderOuter(t,wildActors,clouds){
     if(!outerActive||!lastCam||lastCam.indoor||!outerProg)return
     const cam=lastCam
@@ -485,13 +486,13 @@ export function gpuRenderer(canvas,geo,memory){
     }
     // 2) Rigid landmarks & rocks (no breeze sway)
     for(const [name,g] of outerPropGroups){
-      if(name==='outerCloud'||!rigidProps.has(name))continue
+      if(name==='outerCloud'||!rigid(name))continue
       draw(g)
     }
     // 3) Swaying outer forests, willows, bamboo, shrubs & ferns
     gl.uniform1i(outerU.kind,2)
     for(const [name,g] of outerPropGroups){
-      if(name==='outerCloud'||rigidProps.has(name))continue
+      if(name==='outerCloud'||rigid(name))continue
       draw(g)
     }
     // 3) Living wildlife (deer herds, goats, boars, foxes, eagles, birds, fish)

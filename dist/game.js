@@ -1,3 +1,4 @@
+import {settlements} from './settlements.js'
 import {sections,activities,switcher,shortcut,sectionState} from './sheets.js'
 import {campMap} from './atlas.js'
 import {cardPosition,flightPath} from './bed.js'
@@ -534,7 +535,7 @@ function broadcast(t){
  setTimeout(()=>alert.hidden=true,12500)
 }
 function campList(){
- return camps.map((c,i)=>row(channels[i].icon,c.name,terraces[i][0]+' · +'+terraces[i][1].toFixed(1).replace('.',',')+' m<br>'+campWork(g,i).label,btn('Xem','camp-'+i,'alt'))).join('')
+ return camps.map((c,i)=>row(channels[i].icon,c.name+' · '+settlements[i].title,settlements[i].role+'<br>'+terraces[i][0]+' · +'+terraces[i][1].toFixed(1).replace('.',',')+' m<br>'+campWork(g,i).label,btn('Xem','camp-'+i,'alt'))).join('')
 }
 function packingList(){
  const n=count(cargo)
@@ -557,6 +558,7 @@ function strip(kind,title,description,actions=''){
  document.body.classList.toggle('survey',kind==='rim')
  document.body.classList.toggle('barnview',kind==='barn'||kind==='warehouse')
  $('scopeStock').hidden=kind!=='aim'
+ $('outing').dataset.kind=kind
  outing=kind;outingTime=0
  $('outing').hidden=false;document.body.classList.add('outing')
  $('outing').innerHTML='<div aria-live="polite"><strong>'+title+'</strong><small>'+description+'</small></div><div class="choices">'+actions+'</div>'
@@ -747,8 +749,9 @@ function followTeam(i){
 function scout(i){
  campIndex=i;World.observe(i)
  const c=camps[i]
- strip('camp','Trại '+c.name,c.region+' · '+channels[i].speaker+' · <span id="campWork">'+campWork(g,i).label+'</span>',
-   btn('Theo chân','followTeam-'+i)+btn('Trại khác','nextCamp-'+((i+1)%camps.length),'alt')+btn('Gọi radio','call-'+i)+btn(labelDrop(),'supply','alt')+btn('Về vườn','leave','alt'))
+ strip('camp',c.name+' · '+settlements[i].title,c.region+' · '+channels[i].speaker+'<br><span id="campWork">'+campWork(g,i).label+'</span>',
+   btn('Theo chân','followTeam-'+i)+btn('Gọi radio','call-'+i,'alt')+btn(g.drop?'Theo dõi':'Tiếp tế','supply','alt')+
+   btn('Trại khác','nextCamp-'+((i+1)%camps.length),'quiet')+btn('Về vườn','leave','quiet'))
 }
 let escorting=false
 function pursuitStatus(){
@@ -756,7 +759,7 @@ function pursuitStatus(){
  if(!el||!d)return
  const i=d.winner<0?leading(d):d.winner,n=d.runners[i].pressure
  const text=n?camps[i].name+' tăng tốc · '+n+' zombie bám theo':
-   (d.winner<0?camps[i].name+' đang đến lấy thùng':'Đang mang '+count(d.cargo)+' phần về lều')
+   (d.winner<0?camps[i].name+' đang đến lấy thùng':'Đang mang '+count(d.cargo)+' phần về trại')
  if(el.textContent!==text)el.textContent=text
  if(escorting){
    const hint=(n?'Chạm vòng vàng':'Đang quan sát')+' · '+g.guard.ammo+' đạn'

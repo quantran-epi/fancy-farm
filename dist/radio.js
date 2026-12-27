@@ -6,7 +6,7 @@ import {log} from './life.js'
 export const channels=[
  {
   name:'Bếp Lửa',frequency:'88,2',speaker:'Cô Mận',role:'Bếp trưởng',icon:'🍲',
-  story:'Cô từng nấu cơm cho trường nội trú. Hôm sơ tán, cô dắt sáu học trò theo đường bếp sau. Cả nhóm sống trong căn lều vàng và vẫn dọn thừa một bát chờ thầy giáo trở về.',
+  story:'Cô từng nấu cơm cho trường nội trú. Hôm sơ tán, cô dắt sáu học trò theo đường bếp sau. Cả nhóm dựng lại bếp trường trên sườn núi và vẫn dọn thừa một bát chờ thầy giáo trở về.',
   updates:['Tối qua có tiếng gõ ba nhịp bên kia suối. Đúng ám hiệu của thầy chủ nhiệm.','Thầy đã về cùng hai em nhỏ. Từ hôm nay cả bếp có thêm một tay thái rau!'],
   trade:[[{0:3},{ammo:8,guns:0},'Cô đổi hộp đạn trong xe tiếp tế lấy cà rốt nấu súp.'],[{1:4},{ammo:5,guns:1},'Cô còn khẩu súng của bác bảo vệ. Đổi cho cô ít lúa mì làm bánh nhé.']],
   aid:[[{1:2},'Mấy đứa nhỏ chưa có gì ăn sáng. Minh chia cho cô ít lúa mì được không?','Sáng mai mỗi đứa có một chiếc bánh còn nóng.'],[{2:2},'Nồi canh tối nay chỉ còn nước dùng. Cho cô xin hai bắp cải nhé.','Bọn trẻ vừa húp cạn nồi canh.']]
@@ -27,7 +27,7 @@ export const channels=[
  },
  {
   name:'Sương Mai',frequency:'96,4',speaker:'Bác sĩ Hà',role:'Trạm xá dã chiến',icon:'🩺',
-  story:'Hà cùng hai điều dưỡng đưa bệnh nhân khỏi phòng khám trước khi sương phủ kín con dốc. Chiếc lều xanh bên suối giờ là nơi người ở cả năm trại tới thay băng.',
+  story:'Hà cùng hai điều dưỡng đưa bệnh nhân khỏi phòng khám trước khi sương phủ kín con dốc. Trạm xá nhà sàn ven Hồ Sương giờ là nơi người ở cả năm trại tới thay băng.',
   updates:['Bác vừa tháo nẹp cho cô gái bị thương ở bờ suối. Cô ấy cứ hỏi khi nào được về dẫn đường.','Cô ấy đi được rồi, sáng nay còn mang cả bó lá thuốc về cho trạm.'],
   trade:[[{5:3},{guns:0,ammo:9},'Bác có đạn của đoàn hộ tống để đổi dâu tây cho bữa phụ.'],[{3:3,2:1},{guns:1,ammo:5},'Trạm dư một khẩu súng. Minh đổi ít rau tươi cho bếp bệnh nhân được không?']],
   aid:[[{8:2},'Người mới tỉnh vẫn chưa ăn được cơm. Bác cần táo để ép nước.','Người bệnh uống được cả cốc rồi, Minh ạ.'],[{7:1},'Ca đêm cần sữa ấm cho bệnh nhân vừa tỉnh.','Sữa đến kịp lúc thay ca. Cảm ơn Minh.']]

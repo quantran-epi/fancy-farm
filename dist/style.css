@@ -622,3 +622,15 @@ body:not(.outing) #fps{top:calc(var(--top) + 80px);right:calc(var(--gap) + 148px
  #veil .sheet header{height:54px}
  #veil .sheet #content .switcher{position:static}
 }
+#outing[data-kind=camp]{width:min(94vw,413px);gap:6px;padding:10px 11px 6px}
+#outing[data-kind=camp] .choices{display:grid;width:100%;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px 9px}
+#outing[data-kind=camp] .choices .btn{grid-column:span 2;padding:5px 2px;font-size:14px}
+#outing[data-kind=camp] .choices .quiet{grid-column:span 3;background:none;color:#6f4424;text-shadow:none;box-shadow:none;border:0}
+#outing[data-kind=camp] .choices .quiet:last-child{border-left:1px solid #e6ba7d;border-radius:0}
+@media(max-height:525px) and (orientation:landscape){
+ #outing[data-kind=camp]{width:min(95vw,793px);flex-wrap:nowrap;gap:12px;padding:6px 10px}
+ #outing[data-kind=camp]>div:first-child{width:40%}
+ #outing[data-kind=camp] .choices{width:60%;grid-template-columns:repeat(5,minmax(0,1fr))}
+ #outing[data-kind=camp] .choices .btn{grid-column:span 1}
+ #outing[data-kind=camp] strong{font-size:16px}
+}

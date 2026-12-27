@@ -355,7 +355,7 @@ function terrainColor(x,z,y,slope){
 }
 
 // --- Mesh builder producing compact Float32 / Uint16 indexed geometry ---
-class MeshBuilder{
+export class MeshBuilder{
  constructor(){
   this.pos=[]
   this.norm=[]

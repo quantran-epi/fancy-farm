@@ -1,3 +1,4 @@
+import {withSettlements,settlements,drawLocal} from './settlements.js'
 import {yard,duckNeck} from './yard.js'
 import {gardenScene,gardenLife,groundLight} from './garden.js'
 import {gardenBase,distanceBase,distantSet,distantObject,farView} from './detail.js'
@@ -264,14 +265,8 @@ function world(){
    }else if(i%3===0)put(choice(['grass','grass','bush','daisy']),x,z,between(.377,.729),rand()*6,groundY(x,z))
  }
  for(const [i,c] of camps.entries()){
-   const {x,z,coat}=c,floor=groundY(x,z)
-   // A palisade on four sides, with one opening 2 m across at the trailhead.
-   for(const n of [-2,0,2]){
-     put('stockWall',x+n,z-3.279,1.018,0,floor)
-     if(n)put('stockWall',x+n,z+2.711,1,0,floor,1,.794)
-     for(const side of [-1,1])put('stockWall',x+3*side,z-.28+n,1.014,-side*PI/2,floor)
-   }
-   put('lookout',x+(i%2?-2.176:2.176),z-2.381,.894,0,floor)
+   const {x,z}=c,floor=groundY(x,z)
+   const {post:[px,pz],station:[sx,sz]}=settlements[i]
    for(const side of [-1,1]){
      put('lamp',x+side*1.119,z+2.69,.701,.42,floor)
      lamps.push([x+side*1.119,floor+1.285,z+2.69,'camp'])
@@ -280,15 +275,14 @@ function world(){
      const x1=x-2.64+k*1.798,z1=z-4.066-.26*sin(k*3+i)
      if(bank(x1,z1)>.338&&!chaseSpace(x1,z1)&&!roadNear(x1,z1,1.184)&&!horde.some(o=>hypot(x1-o.x,z1-o.z)<1.237))put(i%2?'fir':'oak',x1,z1,.756+.104*sin(i+k),k,groundY(x1,z1)-.07)
    }
-   put('tent'+coat,x,z-1.66,1,.046*(i-2),floor)
-   put('waterButt',x+2.285,z-.551,.943,.322,floor)
-   put('logs',x-2.252,z-.823,1.027,-.17,floor)
-   put('crate',x+(i%2?2.369:-2.372),z-1.831,.737,.155,floor)
+   if(i===1)put('logs',x-2.355,z+1.456,.64,-.23,floor)
+   if(i===4)put('crate',x-2.371,z+.952,.663,.249,floor)
    put(campProps[i],x+1.982,z+1.397,i===4?.917:.844,-.453,floor)
-   put('cookfire',x-.77,z+.39,.924,.07,floor)
-   lamps.push([x-.77,floor+.446,z+.39,'fire'])
-   put('lamp',x-1.915,z-1.921,.846,0,floor)
-   lamps.push([x-1.915,floor+1.491,z-1.921,'camp'])
+   if(i===0)put('cookfire',x+sx,z+sz,.924,.07,floor)
+   else put('lantern',x+sx-.268,z+sz+.151,.455,.461,floor+(i===1?0:.588))
+   lamps.push([x+sx-.268,floor+(i<2?.446:.934),z+sz+.151,i===0?'fire':'camp'])
+   put('lamp',x+px,z+pz,.846,0,floor)
+   lamps.push([x+px,floor+1.491,z+pz,'camp'])
  }
  for(let i=0;i<94;i++){
    let a=i*2.399,x=6.91+1.836*sin(a),z=.52+2.616*cos(a)
@@ -365,6 +359,7 @@ function depthAt(x,y){
 function resize(){
  W=innerWidth;H=innerHeight
  if(film)composeShot()
+ if(typeof view==='number')observe(view)
  if(view==='hydro')hydroView()
  if(barn)barnCamera()
  if(view==='warehouse')storeCamera()
@@ -687,8 +682,11 @@ export function observe(i){
    else {descentView=1;focus(1,10,1.53,.124,.739)}
  }else{
    const c=camps[i]
-   focus(c.x,c.z,W<600?1.833:2.229,i===4?-.46:.17,.806)
-   valleyFocus(c.x,c.z)
+   const {angle:yaw,pitch}=settlements[i]
+   const unit=max(W/48,min(H/(H<560?23.91:21.551),W/(W/H<.76?18.97:23.142)))
+   const zoom=clamp(min(W*.887/8.2,H*.655/7.25)/unit,.88,3.19)
+   const lift=(.4-groundY(c.x,c.z)-1.214)/Math.tan(pitch)+min(62,H*.112)/(unit*zoom*sin(pitch))
+   focus(c.x+lift*sin(yaw),c.z+lift*cos(yaw),zoom,yaw,pitch)
  }
 }
 // The scope stores screen positions from the rendered frame. Tapping a
@@ -1067,17 +1065,17 @@ function valley(t,pose,person,hoistState,now){
  }
  for(const [i,c] of camps.entries()){
    const {x,z,coat}=c,floor=groundY(x,z),f=t*(.612+i*.039)+i*3.61
-   pose('fire',x-.77,z+.39,0,.764,floor+.242,.114*cos(f*9),.806+.151*sin(f*11))
+   drawLocal(i,c,floor,t,pose,person)
    const clue=answers(game)[i]
    if(clue!=null)pose(clue===1?'lantern':'page',x-1.425,z+1.872,.44,.661,floor+.048)
    if(film?.i===i&&film.cut!==3)pose('lantern',x+.586,z+.723,.173,.718,floor)
-   const w=campWork(game,i,now),px=x+w.x,pz=z+w.z
-   person(px,pz,floor,w.yaw,.782,w.step,'scout'+(coat+2)%4,'boot')
-   const size={logs:.398,box:.76,buns:.51,pail:.84}[w.prop]??.81
-   pose(w.prop,px+.355*sin(w.yaw),pz+.355*cos(w.yaw),w.yaw,size,floor+.319+w.bob,w.work?w.bob*5:0)
-   const tending=sin(f*.57)
-   person(x+.21,z+.111+.19*tending,floor-.066*abs(tending),-1.21+.31*tending,.798,.064*cos(f),'scout'+(coat+1)%4,'boot')
-   pose('spoon',x-.195,z+.231+.15*tending,0,.91,floor+.77+.055*sin(f*4),.277*sin(f*4))
+   if(film?.i!==i||film.cut===3){
+     const w=campWork(game,i,now),px=x+w.x,pz=z+w.z
+     person(px,pz,floor,w.yaw,.782,w.step,'scout'+(coat+2)%4,'boot')
+     const size={logs:.398,box:.76,buns:.51,pail:.84,binoculars:.58}[w.prop]??.81
+     const raised=w.work&&w.prop==='binoculars'
+     pose(w.prop,px+.355*sin(w.yaw),pz+.355*cos(w.yaw),w.yaw,size,floor+(raised?.941:.427)+w.bob,w.work?w.bob*5:0)
+   }
    if(game.life.rescued?.[i])pose('supply',x+1.471,z-.322,0,.697,floor)
    const tour=expedition(game,i,now)
    const r=d?.runners[i],p=r&&r.d>0?runnerPosition(d,i):{x:spawn(i)[0],z:spawn(i)[1],yaw:PI-.39*sin(f*.699)}
@@ -1294,7 +1292,7 @@ function updatePins(t,hens,cows){
  })
  if(!indoor){
     for(const [i,c] of camps.entries()){
-     pin(i+10,c.x,floor+c.h+3.14,c.z,view==null?'⛺ '+c.name:'','camp-'+i,'Xem trại '+c.name,'station')
+     pin(i+10,c.x,floor+c.h+3.14,c.z,view==null?settlements[i].sign+' '+c.name:'','camp-'+i,'Xem trại '+c.name,'station')
     }
     pin('hydro',turbineX,1.768,turbineZ-.779,'⚡ Thủy điện','hydro','Xem trạm thủy điện của Minh','station')
     pin('warehouse',storeX,3.64,storeZ,'Nhà kho','warehouse','Vào nhà kho','station')
@@ -1791,7 +1789,7 @@ export async function init(state,onTap,tick){
  let wilds=null
  if(wildRaw)try{wilds=unpackWilds(await decode(wildRaw))}
  catch(error){console.warn('Dùng mô hình dự phòng',error.message)}
- outerWorld=createLandscape(wilds)
+ outerWorld=withSettlements(createLandscape(wilds))
  wildWorld=createWildlife(wilds)
  for(const [bytes,base] of [[shop,storeBase],[plant,hydroBase],[lod,distanceBase],[art,gardenBase]]){
    const pack=unpackStore(bytes,base)

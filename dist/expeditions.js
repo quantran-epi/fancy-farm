@@ -22,7 +22,7 @@ export const missions=[
   ['Kéo máy về xưởng','Kiểm tra cuộn dây đồng','Máy vẫn ấm dù bình xăng đã cạn.','hammer','gear','salvage'],
   ['Tiếp dầu cho chốt gác','Châm đèn bên bờ tây','Trên vỏ đèn có khắc một giờ khởi hành.','pail','box','fire']
  ],[
-  ['Cáng cứu thương','Cố định cáng, chuẩn bị vượt dốc','Đã đưa người bị thương về lều.','medkit','stretcher','rescue'],
+  ['Cáng cứu thương','Cố định cáng, chuẩn bị vượt dốc','Đã đưa người bị thương về trạm.','medkit','stretcher','rescue'],
   ['Áo ấm qua suối','Đưa áo cho người chờ ở bờ đá','Trong túi áo có sơ đồ đường vòng.','produce152','page','guide'],
   ['Tìm hòm thất lạc','Soi ký hiệu trên hòm','Đã tìm thấy túi thuốc của trạm xá.','lantern','medkit','cache'],
   ['Lấy nước cho trạm','Đánh dấu mực nước dâng','Đêm nay trạm sẽ đổi đường chuyển cáng.','pail','pail','water']

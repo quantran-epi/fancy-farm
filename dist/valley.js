@@ -15,7 +15,7 @@ export function edge(a,d=0){
 }
 export const camps=[
  {coat:0,likes:[0,2,4,9,13,19,153,155,156,167],thanks:'Nồi súp tối nay đủ chia cho cả đội rồi.'},
- {coat:1,likes:[7,8,11,17,20,151,154],thanks:'Tụi mình nhận được rồi. Đèn xanh ngoài lều là lời cảm ơn nhé.'},
+ {coat:1,likes:[7,8,11,17,20,151,154],thanks:'Tụi mình nhận được rồi. Đèn xanh bên chòi là lời cảm ơn nhé.'},
  {coat:2,likes:[1,6,10,16,18,168,169,170,171],thanks:'Chuyến đi vừa rồi dài quá. Có bữa ăn này thì ấm bụng rồi.'},
  {coat:3,likes:[3,5,12,14,15,152],thanks:'Bọn mình sẽ chia phần cho cả hai bạn đang trực đêm.'},
  {coat:1,likes:[1,5,10,12,17],thanks:'Từ tận đây vẫn trông thấy mái nhà của Minh. Cảm ơn nhé!'}

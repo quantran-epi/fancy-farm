@@ -12,7 +12,17 @@ WebGL 2 có gió, mây và hiệu ứng mặt nước. Máy dùng CPU vẫn xem 
 
 ## Năm trại ngoài thung lũng
 
-Bếp Lửa trú trên sườn tây bắc, Thông Xanh ở rừng đông bắc. Dốc Đỏ dựng xưởng trên bờ bắc Hồ Tây, Sương Mai đặt trạm xá gần Hồ Sương. Đồi Xa giữ ăng-ten ở phía nam sông Mây. Trong **Bản đồ**, chọn tên trại để xem hoặc theo chân đội tuần tra. Cũng có thể chạm nhãn lều khi đang ngắm cảnh.
+Mở **Bản đồ → Năm trại** và chạm tên trại. Chọn **Theo chân** để đi cùng đội tuần tra hoặc **Gọi radio** để nghe chuyện của nhóm, xem đề nghị trao đổi và lời nhờ giúp.
+
+| Trại | Vị trí | Dấu hiệu nhận biết | Việc trong ca |
+| --- | --- | --- | --- |
+| Bếp Lửa | Sườn tây bắc | Bếp trường mái ngói, đồng hồ và quầy chia cơm | Cô Mận gọi học trò, gói cơm cho đội tìm người |
+| Thông Xanh | Rừng đông bắc | Chòi gác bằng gỗ, thang và bể nước | Đội kiểm lâm lấy mẫu nước, dò khói trong rừng |
+| Dốc Đỏ | Bờ bắc Hồ Tây | Xưởng mái tôn, xe tải và tời cứu hộ | Nhóm thợ máy tháo phụ tùng, sửa tời kéo xe |
+| Sương Mai | Ven Hồ Sương | Trạm xá nhà sàn, mái vòm và giường bệnh | Đội y tế khử trùng cáng, chia thuốc theo giường |
+| Đồi Xa | Nam sông Mây | Đài tiếp sóng, chảo thu và pin mặt trời | Đội điện báo ghi tên người mất liên lạc, đọc mã đèn |
+
+Mỗi trại luân phiên tám việc riêng và bốn việc chung. Người ở trại tự lo điện và vật tư. Minh quyết định khi nào gửi hàng.
 
 Bốn cầu gỗ bắc qua hai vực và một cầu dài vượt sông Mây nối các trại với ba cầu cũ dưới chân núi. Người chạy tiếp tế đi từ cổng tới ròng rọc và mang thùng về đúng trại. Tiến độ radio, quà đã gửi và các chuyến đang đi được giữ khi cập nhật.
 

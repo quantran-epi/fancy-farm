@@ -259,27 +259,28 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   taps=[];tap(500,350)
   assert.equal(taps[0]?.[0],'hydro')
   world.depart()
-  // Check actual rendered halos, not only electricity totals. With the
-  // camera on a camp its three lamps and cookfire survive a farm outage.
+  // Verify the four light sources at every camp during a power outage at Minh’s farm.
   world.weather(1,0)
-  world.overlook(camps[2].x,camps[2].z,3.1)
-  for(let i=0;i<53;i++)await step()
   async function glows(){
     halos.length=0
     await step()
     return halos.slice()
   }
-  const beforePower=structuredClone(state.power)
-  switchAll(state,true,state.power.last)
-  const campLit=await glows()
-  assert.ok(campLit.length>=4)
-  switchAll(state,false,state.power.last)
-  assert.deepEqual(await glows(),campLit)
-  state.power.charge=0
-  syncPower(state,state.power.last)
-  assert.equal(meter(state).draw,0)
-  assert.deepEqual(await glows(),campLit)
-  state.power=beforePower
+  for(const i of camps.keys()){
+    world.observe(i)
+    for(let j=0;j<53;j++)await step()
+    const beforePower=structuredClone(state.power)
+    switchAll(state,true,state.power.last)
+    const campLit=await glows()
+    assert.ok(campLit.length>=4)
+    switchAll(state,false,state.power.last)
+    assert.deepEqual(await glows(),campLit)
+    state.power.charge=0
+    syncPower(state,state.power.last)
+    assert.equal(meter(state).draw,0)
+    assert.deepEqual(await glows(),campLit)
+    state.power=beforePower
+  }
   world.enter(true,true)
   for(let i=0;i<34;i++)await step()
   const darkRoom=await glows()
@@ -2663,4 +2664,60 @@ test('mobile controls retain the group and disclosure during refresh and reset b
  ui.reset()
  assert.equal(ui.current('activities'),0)
  assert.ok(!fold().includes('Gửi'))
+})
+
+import {settlements,withSettlements,drawLocal} from './dist/settlements.js'
+test('five distinct structures sit on their terraces and leave their southern gates open',()=>{
+ const land=createLandscape(),world=withSettlements(land)
+ assert.equal(world.items.length,land.items.length+5)
+ assert.equal(new Set(settlements.map(s=>s.id)).size,5)
+ assert.equal(new Set(settlements.map(s=>s.build)).size,5)
+ const sizes=new Set()
+ for(const [i,s] of settlements.entries()){
+   const [mesh,x,y,z]=world.items[land.items.length+i],c=camps[i]
+   assert.deepEqual([mesh,x,y,z],['camp_'+s.id,c.x,groundY(c.x,c.z),c.z])
+   const m=world.props[mesh]
+   assert.ok(!land.props[mesh])
+   assert.ok(m.normals.every(Number.isFinite)&&m.positions.every(Number.isFinite))
+   assert.ok(m.colors.every(v=>v>=0&&v<=1))
+   const {start,count,bytes}=packScenery(m)
+   assert.ok(start>=7500000+count*24&&start+bytes.length<=distanceBase)
+   assert.ok(m.indices.every(k=>k<count))
+   sizes.add(count)
+   for(let j=0;j<m.positions.length;j+=3){
+     const [dx,h,dz]=m.positions.subarray(j,j+3)
+     if(dz>=1.99&&Math.abs(dx)<.88)assert.ok(h<.11,mesh+' blocks the trail')
+   }
+ }
+ assert.equal(sizes.size,5)
+})
+test('each camp has eight local shifts and its own animated work station without touching Minh’s stock or power',()=>{
+ const g=f.start(0,t),copy=structuredClone(g)
+ const meshes=new Set(JSON.parse(fs.readFileSync('dist/models.json')).map(([name])=>name))
+ const jobs=[]
+ for(const [i,c] of camps.entries()){
+   const props=new Set(),poses=[]
+   const pose=(name,...values)=>{
+     assert.ok(meshes.has(name),name)
+     assert.ok(values.every(Number.isFinite))
+     props.add(name);poses.push(values)
+   }
+   const person=(x,z,y,a,s,step,name,boot)=>{pose(name,x,z,y,a,s,step);pose(boot)}
+   const seen=new Set()
+   for(let j=0;j<288;j++){
+     const work=campWork(g,i,120000*24000+j*1000)
+     assert.ok(meshes.has(work.prop),work.prop)
+     assert.ok(work.z<2&&work.z>=0&&work.x>0)
+     seen.add(work.label)
+   }
+   jobs.push(seen)
+   drawLocal(i,c,groundY(c.x,c.z),0,pose,person)
+   const n=poses.length
+   drawLocal(i,c,groundY(c.x,c.z),2,pose,person)
+   assert.notDeepEqual(poses.slice(0,n),poses.slice(n))
+   assert.ok(props.has(settlements[i].tool))
+ }
+ assert.equal(new Set(jobs.flatMap(j=>[...j])).size,44)
+ for(const j of jobs)assert.equal([...j].filter(x=>jobs.every(row=>row.has(x))).length,4)
+ assert.deepEqual(g,copy)
 })
