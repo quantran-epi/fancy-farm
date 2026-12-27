@@ -40,12 +40,12 @@ export const harvestRoute=plots=>gardenRoute(plots,'reap')
 
 // A single bed yields three units, enough for any one feeding. Prefer
 // the crop closest to harvest, without changing stock or queuing work.
-export function feedPlot(g,i){
+export function feedPlot(g,i,food=herds[i]?.feed){
  const h=herds[i]
- if(!h||g.inv[h.feed]>=h.qty)return null
+ if(!h?.foods.includes(food)||g.inv[food]>=h.qty)return null
  let field=-1,left=Infinity
  for(const [j,p] of g.plots.entries()){
-   if(p?.id!==h.feed||p.duration-p.grown>=left)continue
+   if(p?.id!==food||p.duration-p.grown>=left)continue
    left=p.duration-p.grown;field=j
  }
  if(field===-1){
@@ -94,14 +94,15 @@ function apply(g,a,t){
  }
  case 'incubate':return incubate(g,id,t)&&{message:'Đã đặt trứng vào ổ ấp'}
  case 'butcher':return butcher(g,id)&&{message:'+'+herds[id].portions+' phần thịt '+herds[id].kind}
- case 'barnFeed':
-   return id>=2&&feed(g,id,t)&&{message:herds[id].name+' đang ăn'}
+ case 'feedHen':case 'feedCow':case 'barnFeed':{
+   const i=key==='feedHen'?0:key==='feedCow'?1:id
+   if(key==='barnFeed'&&!(i>=2))return false
+   return feed(g,i,t,a.food)&&{message:herds[i].name+' đang ăn '+items[g.flocks[i].meal][0].toLowerCase()}
+ }
  case 'barnCollect':{
    const n=id>=2&&milk(g,id,t)
    return n&&{message:'+'+n+' '+herds[id].product.toLowerCase()+' vào kho'}
  }
- case 'feedHen':case 'feedCow':
-   return feed(g,key==='feedHen'?0:1,t)&&{message:key==='feedHen'?'Gà đang ăn lúa mì':'Bò đang ăn cà rốt'}
  case 'cook':return produce(g,a.recipe,t)&&{message:'Đã thêm vào hàng chờ'}
  case 'collect':return collect(g,t,a.machine)&&{message:'+1 '+items[id][0].toLowerCase()+' vào kho'}
  case 'repair':return improveMachines(g)&&{message:'Máy chạy nhanh gấp đôi'}

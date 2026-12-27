@@ -1113,7 +1113,7 @@ function animate(t){
    }
    if(atWork()){
      const {side,z}=stall(action.id)
-     barnWork(liveActors,herds[action.id],side,z,t,action.key)
+     barnWork(liveActors,herds[action.id],side,z,t,action.key,undefined,action.food)
    }else if(activity)person(hero.x,hero.z,.013,hero.a,.952,stride,'torso','boot')
    return drawLive(t)
  }
@@ -1129,9 +1129,9 @@ function animate(t){
    fieldWork(liveActors,game.life.activity??{key:ritual},...workTarget,t)
  }else if(herdJob(ritual)){
    const id=game.life.activity.id
-   barnWork(liveActors,herds[id],1,hero.z,t,ritual,[hero.x,hero.z,id===1?-.81:PI])
+   barnWork(liveActors,herds[id],1,hero.z,t,ritual,[hero.x,hero.z,id===1?-.81:PI],game.life.activity.food)
  }else if(['milk','eggs','feedCow','feedHen'].includes(ritual)){
-   stableWork(liveActors,ritual,t)
+   stableWork(liveActors,ritual,t,game.life.activity?.food)
  }else if(ritual==='sleep'){
    pose('sleepy',-4.121,-3.109,0,.872,1.302+.018*sin(t*1.56))
    pose('duvet',-4.121,-1.973,0,1.082,1.081+.032*sin(t*1.56))

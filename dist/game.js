@@ -510,7 +510,7 @@ function workTick(t){
  const arrived=here&&a.workingAt==null
  const result=advanceWork(g,here,t)
  if(arrived&&!a.tour)$('routineStats').textContent=({
-   reap:'Minh đang hái rau…',fruit:'Minh đang hái táo…',feedHen:'Đang rải lúa mì…',feedCow:'Đang cho bò ăn…',
+   reap:'Minh đang hái rau…',fruit:'Minh đang hái táo…',feedHen:'Đang rải thức ăn…',feedCow:'Đang cho bò ăn…',
    incubate:'Minh đang lót ổ ấp…',butcher:'Minh đang chuẩn bị thịt…',barnFeed:'Đang rải thức ăn…',barnCollect:'Minh đang làm việc tại chuồng…',sow:'Đang gieo hạt…',water:'Đang tưới cây…'
  })[a.key]||'Minh đang làm việc…'
  if(!result)return
@@ -827,7 +827,7 @@ function recipePage(i){
    '<div class="makeNow">'+task+'</div>'+wide('Xem '+machines[k][0].toLowerCase(),'station-'+k,true)
 }
 
-let herdIndex=0
+let herdIndex=0,feedId
 function flockText(i,t){
  const h=herds[i],f=g.flocks[i]
  const due=f.due?'<br>'+(h.hatch?'Trứng nở sau ':'Sinh con sau ')+remaining(f.due-t):''
@@ -836,17 +836,24 @@ function flockText(i,t){
 function animalCard(i,t){
  const h=herds[i],{status,done,end,amount}=animalState(g,i,t)
  const ready=status==='ready',hungry=status==='hungry'
- const missing=hungry&&g.inv[h.feed]<h.qty
+ const choices=h.foods.filter(id=>g.inv[id]>=h.qty).length,missing=hungry&&!choices
  const product=h.item==null?'Bữa kế tiếp':amount+' '+items[h.item][0].toLowerCase()
- const desc=hungry?items[h.feed][0]+' · Có '+g.inv[h.feed]+'/'+h.qty:
-   ready?product+' · Sẵn sàng':(status==='eating'?'Đang ăn<br>':'')+product+' sau '+remaining(end-t)+progress(done)
- const action=missing?'Tìm thức ăn':hungry?'Cho ăn':ready?h.verb:Math.floor(done*100)+'%'
+ const desc=hungry?'Có đủ '+choices+'/'+h.foods.length+' món · Chọn 1 món':
+   ready?product+' · Sẵn sàng':(status==='eating'?'Đang ăn '+items[g.flocks[i].meal??h.feed][0].toLowerCase()+'<br>':'')+product+' sau '+remaining(end-t)+progress(done)
+ const action=missing?'Tìm thức ăn':hungry?'Chọn món':ready?h.verb:Math.floor(done*100)+'%'
  return row(h.model?'itemPet'+i:h.icon,h.name+' · '+(g.flocks[i].adults+g.flocks[i].young.length)+' con',desc,
-   btn(action,(missing?'forage-':'animal-')+i,missing?'alt':'',!hungry&&!ready))
+   btn(action,'animal-'+i,missing?'alt':'',!hungry&&!ready))
 }
-function feedGuide(i){
- const h=herds[i],id=h.feed,name=items[id][0].toLowerCase(),plan=feedPlot(g,i)
- if(!plan)return wide('Đủ thức ăn · Cho ăn','animal-'+i)
+function mealChoices(h){
+ const ready=id=>g.inv[id]>=h.qty
+ return note('Chọn một món cho cả đàn. Mỗi bữa dùng '+h.qty+' phần.')+
+   [...h.foods].sort((a,b)=>ready(b)-ready(a)).map(id=>
+     row(itemIcon(id),items[id][0]+' × '+h.qty,'Trong kho · '+g.inv[id]+(ready(id)?'':' · Thiếu '+(h.qty-g.inv[id])),
+       ready(id)?btn('Cho ăn','ration-'+id):btn('Tìm trồng','forage-'+id,'alt'))).join('')
+}
+function feedGuide(i,id){
+ const h=herds[i],name=items[id][0].toLowerCase(),plan=feedPlot(g,i,id)
+ if(!plan)return wide('Đủ thức ăn · Cho ăn','ration-'+id)
  const {field,key}=plan,n=field+1
  const heading=row(itemIcon(id),items[id][0]+' · '+g.inv[id]+'/'+h.qty,'Còn thiếu '+(h.qty-g.inv[id])+' cho một bữa')
  if(key==='full')return heading+note('Cả 12 ô đã có cây. Thu hoạch một ô chín để trồng '+name+'.')+wide('Xem vườn rau','loc-0')
@@ -899,7 +906,7 @@ function show(name,keep=false){
   display('Sổ tay nông trại',10,
   row(6,'Chạm vào cây đã chín','Mỗi ô cho 3 nông sản. Bấm Thu hết để Minh đi từng luống chín. Số trên liềm là số ô sẵn sàng thu hoạch.')+
   row(4,'Chạm ô trống để chọn hạt','Có 36 giống cây, cần từ 6 giờ đến 7 ngày đủ ẩm. Đất khô thì cây ngừng lớn. Mỗi lần tưới hoặc mưa giữ ẩm 24 giờ.')+
-  row(14,'Chạm vào chuồng hoặc vật nuôi','Cho gà ăn lúa mì và bò ăn cà rốt. Sau 24 giờ, đến chuồng nhặt trứng hoặc vắt sữa rồi bấm cất vào kho.')+
+  row(14,'Chạm vào chuồng hoặc vật nuôi','Chọn một trong bốn món cho gà hoặc bò. Sau 24 giờ, đến chuồng nhặt trứng hoặc vắt sữa rồi bấm cất vào kho.')+
   row('⏳','Thời gian thực','Đóng game vẫn tính thời gian. Minh tự làm xong việc ngắn. Khi đọc sách hoặc nghỉ ngơi, bấm Dừng để kết thúc. Khi Minh ngủ, chỉ nút Thức dậy mới đánh thức được Minh.')+
   row(16,'Sổ công thức','Mở Kho đồ để tìm theo tên món hoặc nguyên liệu. Chạm Xem để biết cách kiếm từng nguyên liệu. Các món Đủ đồ có thể làm ngay nếu máy còn chỗ.')+
   row(12,'Vào nhà','Chạm nhà mái đỏ hoặc nút Vào nhà. Chạm giường để ngủ, radio để nghe tin, bếp để nấu, bàn để ăn.')+
@@ -946,9 +953,10 @@ function show(name,keep=false){
     ['🌿','Hóng mát','bench'],['🔭','Quan sát','watch'],[10,'Nhật ký','diary']
   ]
   display('Sinh hoạt',13,'<div class="activities">'+choices.map(([ic,label,code])=>tile(ic,label,'',code)).join('')+'</div>'+wide('Ngắm cảnh · Ẩn giao diện','photo',true))
- }else if(name==='forage'){
+ }else if(name==='feed'||name==='forage'){
    const h=herds[herdIndex]
-   display(h.name,h.model?'itemPet'+herdIndex:h.icon,feedGuide(herdIndex))
+   display(h.name,h.model?'itemPet'+herdIndex:h.icon,name==='feed'?mealChoices(h):
+     feedGuide(herdIndex,feedId)+wide('Chọn món khác','feed',true))
  }else if(name==='animals'){
    const cards=ids=>ids.map(i=>'<section class="flock">'+animalCard(i,t)+
      '<div><small>'+flockText(i,t)+'</small>'+btn('Quản lý','herd-'+i,'alt')+'</div></section>').join('')
@@ -1182,16 +1190,23 @@ function act(code,el){
    World.go(6.91,.42,3.34)
  })
  if(a==='herd'){herdIndex=i;return show('herd')}
- if(a==='forage'&&herds[i]){herdIndex=i;grow(g,t);return show('forage')}
- if(a==='seePlot'&&panel==='forage'&&g.plots[i]?.id===herds[herdIndex].feed)
+ if(a==='feed'&&panel==='forage')return show('feed')
+ if((a==='ration'||a==='forage')&&['feed','forage'].includes(panel)){
+   const id=herdIndex,h=herds[id]
+   syncFlocks(g,t)
+   if(!h.foods.includes(i)||g.animals[id])return show('animals')
+   if(a==='forage'||g.inv[i]<h.qty){feedId=i;grow(g,t);return show('forage')}
+   return routine(id>1?'barnFeed':id?'feedCow':'feedHen',false,{id,food:i,title:'Cho '+h.name+' ăn '+items[i][0].toLowerCase()})
+ }
+ if(a==='seePlot'&&panel==='forage'&&g.plots[i]?.id===feedId)
    return travel(false,()=>World.go(...World.fields[i],2.44))
  if(a==='fodder'&&panel==='forage'){
    grow(g,t)
-   const plan=feedPlot(g,herdIndex)
+   const plan=feedPlot(g,herdIndex,feedId)
    if(!plan||plan.field!==i||code!=='fodder-'+i+'-'+plan.key||!eligiblePlot(g.plots[i],plan.key))
      return show('forage',true)
    playing=false
-   return garden(plan.key,[i],herds[herdIndex].feed)
+   return garden(plan.key,[i],feedId)
  }
  if(a==='prepareMeat'&&panel==='herd')return show('confirmMeat')
  if(a==='butcher'&&panel==='confirmMeat'&&i===herdIndex&&g.flocks[i].adults>2)
@@ -1277,10 +1292,7 @@ function act(code,el){
    syncFlocks(g,t)
    const h=herds[i]
    if(!h)return
-   if(!g.animals[i]){
-     if(g.inv[h.feed]<h.qty){herdIndex=i;return show('forage')}
-     return routine(i>1?'barnFeed':i?'feedCow':'feedHen',false,{id:i,title:'Cho '+h.name+' ăn'})
-   }
+   if(!g.animals[i]){herdIndex=i;return show('feed')}
    if(h.item!=null&&g.animals[i]<=t)return routine(i>1?'barnCollect':i?'milk':'eggs',false,{id:i,title:h.verb+' · '+h.name})
    return
  }else if(a==='make'){
@@ -1352,6 +1364,6 @@ try{
  setInterval(()=>{
   if(!active||stale||document.hidden)return
   time();World.sync()
-  if(['channel','guard','map','animals','herd','forage','craft','plot','fruit','watch','hearth','sofa','meal','pet','dog','profile','bed','radio','wash','wood','book'].includes(panel)&&!document.querySelector('#content button:active'))show(panel,true)
+  if(['channel','guard','map','animals','herd','feed','forage','craft','plot','fruit','watch','hearth','sofa','meal','pet','dog','profile','bed','radio','wash','wood','book'].includes(panel)&&!document.querySelector('#content button:active'))show(panel,true)
  },500)
 }catch(err){console.error(err);$('loading').innerHTML='<b>Chưa mở được nông trại</b><p>Hãy tải lại trên trình duyệt hỗ trợ WebAssembly.</p><button class="btn" onclick="location.reload()">Tải lại</button>'}

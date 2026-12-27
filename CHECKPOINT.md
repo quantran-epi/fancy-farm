@@ -4,6 +4,11 @@
 
 Lấy nhánh `main` mới nhất từ [quantran-epi/fancy-farm](https://github.com/quantran-epi/fancy-farm). Khi tiếp tục, kiểm tra cả các commit sau checkpoint này. Cập nhật [CHECKLIST.md](CHECKLIST.md) theo từng hạng mục. Chạy kiểm thử, commit và push checklist cùng mã ngay khi xong, xác nhận SHA trên GitHub trước khi chuyển mốc. Cập nhật cả checkpoint trong từng lần push.
 
+## Bốn món cho mỗi đàn · 27/12/2026
+
+- Từ Vật nuôi chọn đàn đói rồi chọn một trong bốn món. Món đủ kho lên đầu. Tìm trồng theo đúng nguyên liệu và ô đất. Hoạt ảnh và giao dịch giữ nguyên lựa chọn sau tải lại.
+- npm test đạt 90/90, kiểm đủ 28 cặp đàn và món. Bảng điện, công tắc thủ công tự tắt lúc bình minh và mô hình thủy điện đang làm.
+
 ## Thủy điện · Mô phỏng nguồn và tải
 
 - Từ `62527af`, thêm `dist/power.js`. Máy phát liên tục 150 W, pin 600 Wh, khởi đầu 450 Wh. Theo dõi điện phát, tiêu thụ và phần dư khi đầy. Mỗi ô lưu có một pin, bản cũ không bị truy thu điện.

@@ -194,10 +194,11 @@ export function animalState(g,i,t=Date.now()){
  const status=!end||herds[i].item==null&&remaining<=0?'hungry':remaining<=0?'ready':done<1/144?'eating':'working'
  return {status,done,end,amount:animalYield(g,i)}
 }
-export function feed(g,i,t=Date.now()){
+export function feed(g,i,t=Date.now(),food=herds[i]?.feed){
  syncFlocks(g,t)
  const h=herds[i]
- if(!h||g.animals[i]||!consume(g,{[h.feed]:h.qty}))return false
+ if(!h?.foods.includes(food)||g.animals[i]||!consume(g,{[food]:h.qty}))return false
+ g.flocks[i].meal=food
  g.animals[i]=t+animalDuration(g,i)
  breed(g,i,t)
  return true

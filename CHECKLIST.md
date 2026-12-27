@@ -2,6 +2,10 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Bốn món cho mỗi đàn · 27/12/2026
+
+- [x] Gà, bò, heo, cừu, vịt, ngỗng, cút có bốn lựa chọn mỗi bữa, kèm hướng dẫn trồng và kiểm tra khi tải lại.
+
 ## Thủy điện · Mô phỏng nguồn và tải
 
 - [x] Tính pin và công suất theo giờ thực, tự ngắt và nối điện, tính bù khi đóng game. 89/89 bài đạt.

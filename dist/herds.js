@@ -3,14 +3,16 @@ import {log} from './life.js'
 // item is the recurring product. Meat is a separate, confirmed transaction.
 // Birth, hatch and growth times are game minutes, accelerated for play.
 export const herds=[
- {name:'Gà Mơ',icon:'🐔',kind:'gà',count:4,feed:1,qty:2,hours:24,item:6,amount:3,verb:'Nhặt trứng',hatch:5,grow:15,meat:151,portions:2},
- {name:'Bò Sữa',icon:'🐄',kind:'bò',count:3,feed:0,qty:2,hours:24,item:7,amount:2,verb:'Vắt sữa',birth:30,grow:60,meat:168,portions:6},
- {name:'Heo Hồng',model:'pig',kind:'heo',count:3,feed:21,qty:2,hours:4,birth:12,litter:3,grow:30,meat:153,portions:4,size:.88},
- {name:'Cừu Bông',model:'sheep',kind:'cừu',count:3,feed:63,qty:2,hours:18,item:152,product:'Len cừu',amount:3,verb:'Xén lông',birth:18,grow:36,meat:169,portions:3,size:.84},
- {name:'Vịt Cỏ',model:'duck',kind:'vịt',count:4,feed:52,qty:1,hours:6,item:154,product:'Trứng vịt',amount:3,verb:'Nhặt trứng',hatch:7,grow:20,meat:167,portions:2,size:.75},
- {name:'Ngỗng Tuyết',model:'goose',kind:'ngỗng',count:3,feed:64,qty:2,hours:12,item:155,product:'Trứng ngỗng',amount:2,verb:'Nhặt trứng',hatch:10,grow:24,meat:170,portions:3,size:.81},
- {name:'Cút Nâu',model:'quail',kind:'chim cút',count:5,feed:1,qty:1,hours:4,item:156,product:'Trứng cút',amount:6,verb:'Nhặt trứng',hatch:3,grow:10,meat:171,portions:1,size:.58}
+ {name:'Gà Mơ',icon:'🐔',kind:'gà',count:4,foods:[1,21,52,56],qty:2,hours:24,item:6,amount:3,verb:'Nhặt trứng',hatch:5,grow:15,meat:151,portions:2},
+ {name:'Bò Sữa',icon:'🐄',kind:'bò',count:3,foods:[0,2,4,21],qty:2,hours:24,item:7,amount:2,verb:'Vắt sữa',birth:30,grow:60,meat:168,portions:6},
+ {name:'Heo Hồng',model:'pig',kind:'heo',count:3,foods:[21,57,4,0],qty:2,hours:4,birth:12,litter:3,grow:30,meat:153,portions:4,size:.88},
+ {name:'Cừu Bông',model:'sheep',kind:'cừu',count:3,foods:[63,2,0,4],qty:2,hours:18,item:152,product:'Len cừu',amount:3,verb:'Xén lông',birth:18,grow:36,meat:169,portions:3,size:.84},
+ {name:'Vịt Cỏ',model:'duck',kind:'vịt',count:4,foods:[52,21,56,63],qty:1,hours:6,item:154,product:'Trứng vịt',amount:3,verb:'Nhặt trứng',hatch:7,grow:20,meat:167,portions:2,size:.75},
+ {name:'Ngỗng Tuyết',model:'goose',kind:'ngỗng',count:3,foods:[64,63,2,1],qty:2,hours:12,item:155,product:'Trứng ngỗng',amount:2,verb:'Nhặt trứng',hatch:10,grow:24,meat:170,portions:3,size:.81},
+ {name:'Cút Nâu',model:'quail',kind:'chim cút',count:5,foods:[1,52,21,56],qty:1,hours:4,item:156,product:'Trứng cút',amount:6,verb:'Nhặt trứng',hatch:3,grow:10,meat:171,portions:1,size:.58}
 ]
+// Old saves and pending actions without a selection use the first ration.
+for(const h of herds)h.feed=h.foods[0]
 export const barnIds=[2,3,5,6]
 export const pondId=4
 export const stall=i=>({side:i<4?-1:1,z:(i===2||i===5?-1:0)*2.86})

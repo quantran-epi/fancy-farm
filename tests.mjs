@@ -1843,3 +1843,37 @@ test('legacy farms get one independent battery per slot with no retrospective ch
  assert.deepEqual(g.power.lights,[0,0,0])
  assert.ok(f.collect(g,t+DAY,1))
 })
+
+test('all 28 ration choices survive travel and reload, render the selected crop and consume it exactly once',()=>{
+ for(const [id,h] of herds.entries()){
+   assert.equal(new Set(h.foods).size,4)
+   for(const food of h.foods){
+     const g=f.start(0,t),key=id===0?'feedHen':id===1?'feedCow':'barnFeed'
+     g.animals[id]=0
+     for(const n of h.foods)g.inv[n]=8
+     g.inv[food]=h.qty-1
+     assert.ok(f.seeds.includes(food))
+     assert.ok(feedPlot(g,id,food))
+     assert.equal(f.feed(g,id,t,food),false)
+     g.inv[food]=8
+     assert.equal(feedPlot(g,id,food),null)
+     assert.ok(planWork(g,key,{id,food},t))
+     const copy=f.migrate(structuredClone(g),t+5000)
+     advanceWork(copy,true,t+6000)
+     assert.equal(copy.inv[food],8)
+     const poses=[]
+     if(id>1)barnWork(poses,h,1,0,.2,key,undefined,food)
+     else stableWork(poses,key,.2,food)
+     assert.ok(poses.some(p=>p[0]===f.cropMeshes[food]))
+     assert.ok(advanceWork(copy,true,t+8000).message.includes(f.items[food][0].toLowerCase()))
+     assert.equal(copy.flocks[id].meal,food)
+     assert.equal(f.feed(copy,id,t+8100,food),false)
+     for(const n of h.foods)assert.equal(copy.inv[n],8-(n===food?h.qty:0))
+   }
+   const g=f.start(0,t)
+   g.animals[id]=0;g.inv[6]=9
+   assert.equal(f.feed(g,id,t,6),false)
+   assert.equal(feedPlot(g,id,6),null)
+   assert.equal(g.inv[6],9)
+ }
+})

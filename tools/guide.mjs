@@ -26,7 +26,7 @@ insert('crops',['| Thời gian đủ ẩm | Giống cây |','| --- | --- |',
  ...Array.from(times,([time,names])=>'| '+time+' | '+names.join(', ')+' |')].join('\n'))
 
 insert('herds',['| Đàn | Ban đầu | Mỗi bữa | Mỗi đợt | Sinh hoặc nở | Lớn sau | Thịt mỗi con |','| --- | ---: | --- | --- | --- | --- | ---: |',
- ...herds.map(h=>'| '+[h.name,h.count,items[h.feed][0]+' × '+h.qty,
+ ...herds.map(h=>'| '+[h.name,h.count,h.qty+' × ('+h.foods.map(id=>items[id][0]).join(' / ')+')',
    (h.item==null?'Ăn lại':items[h.item][0]+' × '+h.amount)+' sau '+h.hours+' giờ',
    (h.hatch?'Ấp 1 trứng':'Sinh '+(h.litter??1)+' con')+' sau '+(h.hatch??h.birth)+' phút',
    h.grow+' phút',h.portions+' phần'].join(' | ')+' |')].join('\n'))

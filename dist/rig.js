@@ -83,7 +83,7 @@ function worker(out,x,z,a,y,s,t,sit=false){
  if(!sit)for(const side of [-1,1])object('boot',[side*.161*s,.464*s,0],s,-PI/2)
  return {point,object,hold}
 }
-export function stableWork(out,key,t){
+export function stableWork(out,key,t,foodId){
  const cow=key==='milk'||key==='feedCow'
  const milking=key==='milk',gather=key==='eggs'
  const [x,z,a]=milking?[-5.14,1.19,-.81]:cow?[-4.74,2.49,-.84]:gather?[-4.94,3.39,3.065]:[-5,3.47,-1.19]
@@ -98,7 +98,7 @@ export function stableWork(out,key,t){
    }
  }else{
    const rise=.5+.5*sin(t*3.2),u=.084+.206*rise
-   const food=gather?'offf7ca':cow?'carrot':'grain'
+   const food=gather?'offf7ca':cropMeshes[foodId]??(cow?'carrot':'grain')
    hold(1,[u,.432+.299*rise,.62-.218*rise])
    object(food,[u-.065,.431+.321*rise,.704-.218*rise],gather?.097:.55,0,.6*rise,gather?.136:.55)
    hold(-1,[-.302,.552+.056*cos(t*3),.465])
@@ -358,7 +358,7 @@ export function livestock(out,h,side,z,t,feeding,ready,working,adults=h.count){
  if(ready&&bird)for(let j=-1;j<=1;j++)out.push(['produce'+item,1.584+.116*j,.096,z+.918+.119*cos(4*j),0,.908,.91,.88,.13*j])
 }
 
-export function barnWork(out,h,side,z,t,key,spot){
+export function barnWork(out,h,side,z,t,key,spot,foodId=h.feed){
  const [x,pz,yaw]=spot??[side*.756,z,side*PI/2]
  const {object,hold}=worker(out,x,pz,yaw,.025,.936,t,true)
  const up=.5+.5*sin(t*5.2)
@@ -373,7 +373,7 @@ export function barnWork(out,h,side,z,t,key,spot){
  }else if(key==='barnFeed'){
    hold(-1,[-.276,.544,.415]);object('pail',[-.276,.219,.415],.78)
    hold(1,[.127,.414+up*.269,.473+up*.237])
-   object(cropMeshes[h.feed],[.127,.438+up*.273,.516+up*.238],.42)
+   object(cropMeshes[foodId],[.127,.438+up*.273,.516+up*.238],.42)
    for(let i=0;i<6;i++){
      const k=(t*1.5+i/6)%1
      object(side>0?'offd939':'o87c935',[.127-.32*k+.12*sin(i*3),.72-.46*k*k,.664+.228*k],.043)

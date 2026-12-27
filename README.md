@@ -103,6 +103,7 @@ Khi đàn đói và kho thiếu nguyên liệu, chọn **Tìm thức ăn** để
 
 Mở **Vật nuôi → Quản lý** để xem số con trưởng thành và con non. Gà và bò ở sân rào. Vịt bơi dưới hồ. Heo, cừu, ngỗng và cút ở chuồng mái đỏ. Chạm **Xem vịt bơi ở hồ → Chăm vịt** hoặc chạm trực tiếp con vịt.
 
+- **Chọn món** khi đàn đói. Mỗi đàn có bốn món, chọn một cho cả bữa. Món đủ trong kho hiện trước. Chạm **Tìm trồng** ở món thiếu để gieo, tưới hoặc thu hoạch đúng cây. Kho chỉ trừ món đã chọn sau khi Minh đến nơi và cho ăn.
 - **Gia cầm** đẻ trứng. Nhặt và cất trứng, sau đó chọn **Ấp 1 trứng**. Trứng đã đặt trong ổ được trừ khỏi kho. Trứng còn lại vẫn dùng để nấu ăn được.
 - **Gia súc** sinh con sau khi được cho ăn. Heo sinh ba con mỗi lứa, bò và cừu sinh một con. Thời gian sinh và lớn trong game đã rút ngắn. Trứng vẫn nở và con non vẫn lớn khi bạn đóng game.
 - **Làm thịt** có bước xác nhận. Minh đi đến đúng nơi rồi mới cất thịt vào kho. Mỗi đàn giữ lại hai con trưởng thành để sinh sản. Chạm thịt trong kho để xem công thức.
@@ -112,13 +113,13 @@ Mở **Vật nuôi → Quản lý** để xem số con trưởng thành và con 
 
 | Đàn | Ban đầu | Mỗi bữa | Mỗi đợt | Sinh hoặc nở | Lớn sau | Thịt mỗi con |
 | --- | ---: | --- | --- | --- | --- | ---: |
-| Gà Mơ | 4 | Lúa mì × 2 | Trứng gà × 3 sau 24 giờ | Ấp 1 trứng sau 5 phút | 15 phút | 2 phần |
-| Bò Sữa | 3 | Cà rốt × 2 | Sữa bò × 2 sau 24 giờ | Sinh 1 con sau 30 phút | 60 phút | 6 phần |
-| Heo Hồng | 3 | Ngô ngọt × 2 | Ăn lại sau 4 giờ | Sinh 3 con sau 12 phút | 30 phút | 4 phần |
-| Cừu Bông | 3 | Xà lách × 2 | Len cừu × 3 sau 18 giờ | Sinh 1 con sau 18 phút | 36 phút | 3 phần |
-| Vịt Cỏ | 4 | Lúa tẻ × 1 | Trứng vịt × 3 sau 6 giờ | Ấp 1 trứng sau 7 phút | 20 phút | 2 phần |
-| Ngỗng Tuyết | 3 | Cải bó xôi × 2 | Trứng ngỗng × 2 sau 12 giờ | Ấp 1 trứng sau 10 phút | 24 phút | 3 phần |
-| Cút Nâu | 5 | Lúa mì × 1 | Trứng cút × 6 sau 4 giờ | Ấp 1 trứng sau 3 phút | 10 phút | 1 phần |
+| Gà Mơ | 4 | 2 × (Lúa mì / Ngô ngọt / Lúa tẻ / Đậu Hà Lan) | Trứng gà × 3 sau 24 giờ | Ấp 1 trứng sau 5 phút | 15 phút | 2 phần |
+| Bò Sữa | 3 | 2 × (Cà rốt / Bắp cải / Bí ngô / Ngô ngọt) | Sữa bò × 2 sau 24 giờ | Sinh 1 con sau 30 phút | 60 phút | 6 phần |
+| Heo Hồng | 3 | 2 × (Ngô ngọt / Khoai lang / Bí ngô / Cà rốt) | Ăn lại sau 4 giờ | Sinh 3 con sau 12 phút | 30 phút | 4 phần |
+| Cừu Bông | 3 | 2 × (Xà lách / Bắp cải / Cà rốt / Bí ngô) | Len cừu × 3 sau 18 giờ | Sinh 1 con sau 18 phút | 36 phút | 3 phần |
+| Vịt Cỏ | 4 | 1 × (Lúa tẻ / Ngô ngọt / Đậu Hà Lan / Xà lách) | Trứng vịt × 3 sau 6 giờ | Ấp 1 trứng sau 7 phút | 20 phút | 2 phần |
+| Ngỗng Tuyết | 3 | 2 × (Cải bó xôi / Xà lách / Bắp cải / Lúa mì) | Trứng ngỗng × 2 sau 12 giờ | Ấp 1 trứng sau 10 phút | 24 phút | 3 phần |
+| Cút Nâu | 5 | 1 × (Lúa mì / Lúa tẻ / Ngô ngọt / Đậu Hà Lan) | Trứng cút × 6 sau 4 giờ | Ấp 1 trứng sau 3 phút | 10 phút | 1 phần |
 
 <!-- /herds -->
 
