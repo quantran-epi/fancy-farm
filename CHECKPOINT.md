@@ -1,5 +1,10 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Phát hành năm trại · 27/12/2026
+
+- Mã trò chơi [7efe090](https://github.com/quantran-epi/fancy-farm/commit/7efe090750295221316f408c37f5236130f27df4) đã lên [GitHub Pages](https://quantran-epi.github.io/fancy-farm/dist/). Đối chiếu 54/54 tệp khớp. Sites phiên bản 5 đã triển khai với quyền chủ sở hữu như trước. Đã thử từ bản PWA cũ trên Chrome qua Cài đặt → Bản mới → Lưu và mở bản mới. Sơ đồ mở đủ 5 điểm đến và nút về sân Minh.
+- 122/122 kiểm thử đạt. Chưa đo FPS và p95 trên điện thoại thật. Khi có thiết bị, thử theo đội Đồi Xa qua cầu sông Mây lúc trời mưa, xoay và thu phóng trên hai bờ. Đọc AGENTS.md trước khi tiếp tục.
+
 ## Chọn trại trên sơ đồ · 27/12/2026
 
 - Sau `260d5b8`, đầu bảng Bản đồ có sơ đồ địa hình hướng bắc với 5 nút đến trại và 1 nút về sân Minh. Sơ đồ lấy tọa độ, đường mòn, cầu và sông từ dữ liệu cảnh 3D. Không thêm tệp ảnh tải ngoài.

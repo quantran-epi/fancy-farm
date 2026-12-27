@@ -2,6 +2,10 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Phát hành năm trại · 27/12/2026
+
+- [x] Xác nhận 54/54 tệp công khai, Sites riêng tư phiên bản 5 và luồng nâng cấp PWA đến sơ đồ mới.
+
 ## Chọn trại trên sơ đồ · 27/12/2026
 
 - [x] Bản đồ có sơ đồ chọn trại và nút về nhà. Thử trên Chrome, kiểm tra nhãn trên hai bề rộng nhỏ và 122/122 bài kiểm thử.
