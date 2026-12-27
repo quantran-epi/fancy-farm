@@ -1,3 +1,4 @@
+import {fishIds} from './lake.js'
 import {remaining} from './climate.js'
 import {riverZ,bridges,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,spawn,horde,wander,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
 import {raidStatus,climber,lanes,campWork,perimeter,links,trapMeshes} from './defense.js'
@@ -717,8 +718,8 @@ export function arrival(inside,ready){
  route=inside?[[.1,.65]]:[[-4.86,-1.275]]
  trip={kind:inside?'entered':'exited',age:0,settled:false,ready}
 }
-export function fishingPhase(phase){
- if(trip?.kind==='fish'){trip.fish=phase;trip.fishAge=0}
+export function fishingPhase(phase,id=9){
+ if(trip?.kind==='fish'){trip.fish=phase;trip.fishAge=0;trip.catchId=id}
 }
 function direct(dt){
  if(view==='raider'&&game.guard.raid&&raidStatus(game.guard.raid)==='feeding'&&!feedingView){
@@ -786,17 +787,18 @@ function fishing(t,pose){
  // A fish breaks the surface at irregular intervals. The tangent of
  // the parabola rotates its nose from take-off through the splash.
  for(let i=0;i<3;i++){
-   const phase=(t+[8.6,3.7,.9][i])%[11.2,17.9,14.3][i]
+   const clock=t+[8.6,3.7,.9][i],interval=[11.2,17.9,14.3][i],phase=clock%interval
+   const model='fish'+fishIds[3*(Math.floor(clock/interval)%4)+i]
    const p=clamp(phase/1.064,0,1),dir=i===1?-1:1
    const a=i===0?-.581:i===1?.764:-.19,z=[-.522,.398,-.87][i]
    const u=(p-.5)*1.769*dir
    const x=6.817+u*cos(a),w=z-u*sin(a)
    if(phase<1.064){
      const y=-.342+4.62*p*(1-p)
-     pose('trout'+i,x,w,a+(dir<0?PI:0),.782,y,atan(4.62-9.24*p,1.769))
+     pose(model,x,w,a+(dir<0?PI:0),.782,y,atan(4.62-9.24*p,1.769))
    }else{
      const s=t*.814+2.347*i
-     pose('trout'+i,6.91+1.061*cos(s),z+.552*sin(s),atan(-cos(s),-2*sin(s)),.698,-.226+.016*sin(2*s),0,.574)
+     pose(model,6.91+1.061*cos(s),z+.552*sin(s),atan(-cos(s),-2*sin(s)),.698,-.226+.016*sin(2*s),0,.574)
    }
    for(const start of [.048,1.015]){
      const f=(phase-start)/.671
@@ -809,7 +811,7 @@ function fishing(t,pose){
  if(trip?.kind!=='fish'||!trip.fish)return
  const {fish,fishAge}=trip
  const [bx,by,bz]=angler(liveActors,hero,.005+.011*cos(t*3),fish,fishAge,t)
- if(fish==='catch')pose('trout0',bx,bz,hero.a,.833,by-.308,1.286+.28*sin(t*17))
+ if(fish==='catch')pose('fish'+trip.catchId,bx,bz,hero.a,.833,by-.308,1.286+.28*sin(t*17))
  if(by<.014)pose('ripple',bx,bz,t,.125+.277*((t*(fish==='bite'?3:1))%1),-.119,0,1)
 }
 function valley(t,pose,person,hoistState,now){
@@ -936,7 +938,7 @@ function animate(t){
  }
  const now=Date.now()
  const petTime=withPet(ritual)?playTime(now):t
- companions(liveActors,indoor,ritual,t,petTime)
+ companions(liveActors,indoor,ritual,t,petTime,game.life.activity?.treatId)
  const hens=animalState(game,0,now),cows=animalState(game,1,now)
  if(!indoor){
   valley(t,pose,person,lift,now)
@@ -1285,6 +1287,7 @@ function portrait(){
  small.width=small.height=192
  const thumbnails=[['minh','farmer',123,-.889,.126],['kettle','kettle',91,-.52,.426],['miso','miso',192,.015,.21],['novel','novel',211,.398,.911],['supper','dish18',385,.348,.741]]
  // Use the same geometry and colours as the garden and dining table.
+ for(const i of fishIds)thumbnails.push(['item'+i,'fish'+i,182,.39,.14])
  for(const i of seeds)thumbnails.push(['item'+i,cropMeshes[i],i===1?189:i===21||i===3?242:284,i===1?-.043:i===21||i===3?.06:.16,.41])
  for(const [i] of crafts)if(i!==16)thumbnails.push(['item'+i,'dish'+i,[17,20,32,33,34].includes(i)?285:318,.257,.62])
  for(const [id,model,size,offset,pitch] of thumbnails){

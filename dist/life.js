@@ -1,3 +1,4 @@
+import {fishCount,chooseFish} from './lake.js'
 import {minuteOf,localDay,clockText,HOUR,OFFSET} from './climate.js'
 export {clockText}
 export function life(t=Date.now()){
@@ -86,7 +87,7 @@ export function can(g,key){
  if(key==='flame')return l.wood>0&&l.fire-l.minutes<=360
  if(sleeping(key))return true
  if(key==='dogTreat'&&!g.inv[10])return false
- if(key==='coffee'&&!g.inv[7]||key==='treat'&&!g.inv[9])return false
+ if(key==='coffee'&&!g.inv[7]||key==='treat'&&!fishCount(g))return false
  return fresh(l,key)
 }
 export function enjoy(g,key){
@@ -95,7 +96,7 @@ export function enjoy(g,key){
  l.visits[key]=dayOf(l)
  let story=r[3]
  if(key==='coffee'){g.inv[7]--;l.cup=true}
- if(key==='treat'){g.inv[9]--;l.bond+=3}
+ if(key==='treat'){g.inv[Object.keys(chooseFish(g,1))[0]]--;l.bond+=3}
  if(petGames.includes(key))l[key.startsWith('dog')?'dogBond':'bond']++
  if(key==='pet')l.bond++
  if(key==='dog')l.dogBond++

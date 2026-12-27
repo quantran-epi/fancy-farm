@@ -1,5 +1,6 @@
 // Camp frequencies use the same stable indices as the route grid. Each side
 // of the conversation can be fulfilled once per Sa Pa calendar day.
+import {chooseFish} from './lake.js'
 import {localDay} from './climate.js'
 import {log} from './life.js'
 export const channels=[
@@ -49,7 +50,8 @@ export function request(g,i,kind,t=Date.now()){
  const index=(day-g.life.firstDay)%2
  const [cargo,offer,msg]=c[kind][Math.abs(index)]
  const trade=kind==='trade'
- return {i,day,kind,cargo:{...cargo},reward:trade?{...offer}:null,
+ const shipment=cargo[9]?chooseFish(g,cargo[9]):null
+ return {i,day,kind,cargo:shipment??{...cargo},anyFish:!!cargo[9],reward:trade?{...offer}:null,
    message:trade?msg:offer,reply:trade?'Đã nhận đủ hàng. Minh kiểm tra thùng gửi lên nhé!':msg,
    done:g.life.contacts?.[i]?.[kind]===day}
 }

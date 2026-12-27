@@ -1,3 +1,5 @@
+import {species,fishIds,chooseFish} from './lake.js'
+import {flexibleFish} from './catalog.js'
 import {newGuard} from './defense.js'
 import {DAY,HOUR,skyAt} from './climate.js'
 import {life,alignLife,log} from './life.js'
@@ -5,7 +7,7 @@ import {life,alignLife,log} from './life.js'
 export const items=[
  ['Cà rốt',15,3],['Lúa mì','🌾',2],['Bắp cải','🥬',4],
  ['Cà chua','🍅',5],['Bí ngô','🎃',7],['Dâu tây','🍓',6],
- ['Trứng gà','🥚'],['Sữa bò','🥛'],['Táo đỏ','🍎'],['Cá hồ','🐟'],
+ ['Trứng gà','🥚'],['Sữa bò','🥛'],['Táo đỏ','🍎'],[species[9][0],'🐟'],
  ['Bánh mì','🍞'],['Salad','🥗'],['Bánh dâu','🍰'],['Súp bí','🥣'],['Cá nướng','🍢'],['Mứt táo','🍯'],['Bột mì','🥣'],['Sữa dâu','🍓'],['Trứng cuộn','🍳'],['Canh rau trứng','🍲'],['Nước táo','🧃'],
  // Keep all existing item IDs stable in saved stock, orders and jobs.
  ['Ngô ngọt','🌽',1],['Khoai tây','🥔',2],['Dưa leo','🥒',.25],
@@ -15,6 +17,7 @@ export const items=[
  ['Súp nấm','🥣'],['Canh khoai cà rốt','🍲'],['Trứng xào ớt','🍳'],['Lẩu cá vườn rau','🍲'],
  ['Salad dâu cà chua','🍓'],['Bánh bí đỏ','🥧']
 ]
+for(const id of fishIds)items[id]=[species[id][0],'🐟']
 export const crafts=[[10,{16:1},10],[11,{0:1,2:1,3:1},14],[12,{16:1,5:1,6:1,7:1},24],[13,{4:2,7:1},17],[14,{9:2,3:1},18],[15,{8:3},16],[16,{1:3},8],[17,{7:1,5:1},12],[18,{6:2,7:1},9],[19,{2:1,0:1,6:1},16],[20,{8:2},7],
  [27,{21:2},6],[28,{22:2,7:1},14],[29,{16:1,24:2,6:1},18],[30,{25:2,9:1,3:1},20],
  [31,{23:2,0:1},5],[32,{26:2},4],[33,{21:2,7:1},7],[34,{23:1,8:1},5],
@@ -140,11 +143,18 @@ export function restoreMode(g,mode,data,t=Date.now()){
 }
 export const station=i=>machines.findIndex(m=>m[2].includes(i))
 export const duration=(g,i)=>Math.round(crafts[i][2]*(g.fastMachines?.5:1)*60000)
+export function recipeNeeds(g,i){
+ const [id,req]=crafts[i]
+ if(!flexibleFish.has(id))return req
+ const {9:n,...rest}=req
+ const fish=chooseFish(g,n)
+ return fish?{...rest,...fish}:req
+}
 export function produce(g,i,t=Date.now()){
  const q=g.queues[station(i)]
  if(!q||q.length>=2)return false
- const [id,req]=crafts[i]
- if(!consume(g,req))return false
+ const [id]=crafts[i]
+ if(!consume(g,recipeNeeds(g,i)))return false
  const begin=Math.max(t,q.at(-1)?.end||0)
  q.push({id,start:begin,end:begin+duration(g,i)})
  return true

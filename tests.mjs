@@ -1085,3 +1085,51 @@ test('batch sowing and watering only affect the bed reached and keep the chosen 
  assert.match(advanceWork(g,true,start+3800).message,/đủ nước/)
  assert.equal(g.life.activity.pending,undefined)
 })
+
+import {species,fishIds,fishWeights,fishCount,chooseFish,landFish} from './dist/lake.js'
+test('twelve named fish can be landed in any weather and records survive use and reload',()=>{
+ const meshes=new Set(JSON.parse(fs.readFileSync('dist/models.json')).map(([n])=>n))
+ const g=f.start(0,t)
+ assert.equal(fishIds.length,12)
+ assert.ok(fishWeights(t,2)[0]>fishWeights(t,0)[0])
+ assert.notDeepEqual(fishWeights(t,0),fishWeights(t+12*HOUR,0))
+ const weights=fishWeights(t),sum=weights.reduce((a,b)=>a+b,0)
+ let cursor=0
+ for(const [j,id] of fishIds.entries()){
+   const [name,,,lo,hi]=species[id]
+   assert.equal(f.items[id][0],name)
+   assert.ok(meshes.has('fish'+id))
+   for(const [i,size] of [0,.999999,.2].entries()){
+     const rolls=[(cursor+weights[j]/2)/sum,size]
+     const result=landFish(g,t,()=>rolls.shift())
+     assert.equal(result.id,id);assert.equal(result.first,i===0);assert.equal(result.record,i!==2)
+     if(!i)assert.equal(result.grams,lo)
+   }
+   assert.deepEqual(g.life.catches[id],{count:3,best:hi})
+   cursor+=weights[j]
+ }
+ assert.equal(fishCount(g),36)
+ const loaded=f.migrate(JSON.parse(JSON.stringify(g)),t+DAY)
+ assert.deepEqual(loaded.life.catches,g.life.catches)
+ const old=f.start(0,t);old.inv.length=41;old.inv[9]=5
+ f.migrate(old,t)
+ assert.equal(fishCount(old),5)
+ assert.equal(old.inv[9],5)
+})
+test('mixed common fish work for cooking, Miso and the tower without spending rare catches first',()=>{
+ const g=f.start(0,t)
+ g.inv.fill(0);g.inv[41]=1;g.inv[43]=1;g.inv[51]=2
+ assert.deepEqual(chooseFish(g,2),{41:1,43:1})
+ assert.equal(f.produce(g,4,t),false)
+ assert.equal(fishCount(g),4)
+ g.inv[3]=1
+ assert.ok(f.produce(g,4,t));assert.equal(fishCount(g),2)
+ assert.equal(g.inv[51],2)
+ g.inv[45]=1
+ assert.ok(enjoy(g,'treat'));assert.equal(g.inv[45],0)
+ g.inv[9]=1;g.inv[42]=1
+ const q=request(g,4,'trade',t)
+ assert.deepEqual(q.cargo,{9:1,42:1})
+ assert.ok(dispatch(g,4,'trade',q.day,t))
+ assert.equal(fishCount(g),2);assert.equal(g.inv[51],2)
+})

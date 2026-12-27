@@ -1443,7 +1443,145 @@ for a in [-1,1]:
 C(0,-.082,0,.019,.151,gold,1,0,7)
 finish('featherToy',.08)
 
-import json
+# Read the same IDs and colours as the browser. Requires Node on PATH.
+import json, subprocess
+catalog=json.loads(subprocess.check_output(['node','--input-type=module','-e',
+    "import {plants,additions} from './dist/catalog.js';import {species} from './dist/lake.js';console.log(JSON.stringify({plants,additions,species}))"]))
+
+# Freshwater fish. The body points along X so the rod can tilt the catch.
+for key,(_,_,_,_,_,skin,fin) in catalog['species'].items():
+    i=int(key)
+    h={9:.175,41:.207,42:.198,43:.148,44:.136,45:.115,46:.22,47:.185,48:.139,49:.143,50:.108,51:.207}[i]
+    l=.408 if i in (43,45,49,50) else .339
+    S(0,0,0,l,h,.115,skin,9)
+    S(.029,-h*.49,0,l*.812,h*.614,.109,'ffefd1',7)
+    for side in [-1,1]:
+        S(l*.61,h*.25,side*.094,.048,.05,.021,dark,6)
+        S(l*.64,h*.34,side*.112,.015,.017,.009,milk,4)
+        S(-l*1.102,side*.081,0,.16 if i==51 else .129,.061,.029,fin,6,(0,0,-side*.623))
+        S(-.012,-h*.122,side*.116,.114,.049,.018,fin,6,(0,0,.401))
+        if i in (44,42,48):line((l*.81,-.019,side*.05),(l+.061,-.1,side*.149),.014,skin,b=0)
+        if i==49:S(-.044,0,side*.111,.205,.031,.014,fin,6)
+        if i in (9,45,46,50):
+            for k in range(3):B(-.215+k*.075,.039,side*(.079+.016*k),.029,h*.84,.014,fin,0,(0,0,.4))
+    S(-l*.29,h*.842,0,.152,.078,.024,fin,6)
+    if i==50:S(.334,.019,0,.181,.061,.078,skin,7)
+    finish('fish'+key,.071)
+
+# Crops are instanced nine times per bed. Use small silhouettes and flat facets.
+for key,(_,_,_,_,c) in catalog['plants'].items():
+    i=int(key)
+    if i in (52,55):
+        for j in range(3):
+            x=(j-1)*.127
+            if i==55:
+                C(x,.243,0,.053,.49,c,1,0,7)
+                for y in (.12,.26,.4):C(x,y,0,.057,.022,cream,1,0,6)
+                S(x,.492,0,.049,.138,.059,leaf,6,(0,0,.44*(j-1)))
+            else:
+                C(x,.174,0,.018,.341,leaf,1,0,5)
+                S(x-.036,.373,.001,.057,.149,.052,c,7,(0,0,.45))
+                S(x+.049,.218,0,.031,.162,.036,'9cc82f',5,(0,0,-.412))
+    elif i in (53,54,56,68,69,70):
+        for j in [-1,1]:
+            S(j*.104,.202,0,.094,.181,.091,c,8,(0,0,-j*.41))
+            if i==54:S(j*.068,.107,0,.092,.083,.084,c,6)
+            if i in (53,56):
+                for n in range(3):S(j*(.066+n*.03),.111+n*.08,.073,.051,.052,.048,'c5e858',5)
+            S(j*.081,.383,0,.124,.044,.085,pine,6,(0,0,j*.32))
+        C(0,.424,0,.021,.119,leaf,1,0,5)
+    elif i in (57,58,59,60,61):
+        if i==61:
+            for j in range(4):S(.098*(j-1.5),.115+(j%2)*.052,.043*(j%2),.105,.123,.104,c,7)
+        elif i==60:
+            for j in range(6):S(.104*cos(j*pi/3),.134,.104*sin(j*pi/3),.083,.121,.077,c,6)
+        else:S(0,.136,0,.192,.212 if i==58 else .159,.162,c,9,(0,0,.498 if i==57 else 0))
+        for s in [-1,0,1]:S(s*.061,.339,0,.052,.14,.066,pine if s else leaf,6,(0,0,-s*.534))
+    elif i==62:
+        C(0,.121,0,.085,.247,'8fba44',1,0,7)
+        for j in range(6):S(.128*cos(j),.285,.128*sin(j),.101,.099,.106,c if j%2 else pine,6)
+        S(0,.38,0,.143,.105,.134,c,7)
+    elif i in (63,64,65,66,67):
+        for j in range(7):
+            k=len(v)
+            r=.037 if i==65 else .107
+            S(.086,.194,0,r,.13 if i==63 else .209,r*.55,leaf if j%3==0 else c,6,(0,0,-.18 if i==65 else -.774))
+            spin(k,j*tau/7)
+        S(0,.244,0,.062,.193,.051,c,6)
+    elif i in (73,74):
+        for j in range(8):S(.118*cos(j*2.1),.116+j*.035,.116*sin(j*2.1),.085,.084,.085,c,6)
+        for j in [-1,1]:S(j*.079,.423,0,.132,.042,.071,pine,6,(0,0,j*.22))
+    elif i==71:
+        S(0,.192,0,.154,.2,.144,c,9)
+        for j in range(5):S((j-2)*.042,.428,0,.046,.146,.065,leaf if j%2 else pine,6,(0,0,-.361*(j-2)))
+        for j in range(3):S((j-1)*.077,.196,.138,.024,.029,.018,'c16822',5)
+    else:
+        S(0,.173,0,.202,.174,.181,c,9)
+        if i==72:
+            for j in range(3):S(0,.177,0,.205,.179,.02,cream,7,(0,j*pi/3,0))
+        S(.065,.359,0,.129,.048,.074,pine,7,(0,0,.35))
+        C(0,.338,0,.026,.116,leaf,1,0,6)
+    finish('garden'+key,.077)
+
+for key,(_,_,_,_,_,shape,req,c) in catalog['additions'].items():
+    i=int(key)
+    topping=[pine,red,gold,cream,leaf][i%5]
+    if shape=='drink':
+        C(0,.163,0,.111,.313,c,1.24,0,12)
+        C(0,.315,0,.139,.032,cream,1,0,12)
+        C(.043,.373,0,.013,.228,teal,1,0,6,(0,0,-.283))
+        S(-.084,.357,0,.069,.032,.05,leaf,6,(0,0,-.36))
+        S(.015,.176,.119,.039,.044,.012,milk,6)
+    elif shape=='jar':
+        C(0,.144,0,.148,.278,c,1,0,12)
+        C(0,.287,0,.153,.04,timber,1,0,12)
+        C(0,.163,0,.151,.102,cream,1,0,12)
+        S(.029,.156,.146,.039,.038,.014,leaf,6)
+    elif shape=='block':
+        for j in range(3):B((j-1)*.099,.086+j*.035,0,.144,.149,.247,c,.019,(0,-.11*j,.133*j))
+    elif shape in ('bowl','soup','rice','noodle'):
+        C(0,.103,0,.154,.191,teal if i%2 else red,1.57,0,12)
+        C(0,.193,0,.246,.022,milk,1,0,12)
+        C(0,.209,0,.231,.014,c,1,0,12)
+        if shape=='noodle':
+            for j in range(5):S(0,.241,(j-2)*.056,.182,.028,.029,wheat,6,(0,.081*j,0))
+        elif shape=='rice':S(0,.201,0,.203,.112,.203,c,8)
+        for j in range(7):
+            a=j*2.4+i
+            B(.155*cos(a),.225+.044*(shape in ('noodle','rice')),.136*sin(a),.059,.046,.059,[topping,cream,leaf,red][j%4],0,(0,a,.316))
+    elif shape=='pie':
+        C(0,.076,0,.211,.119,wheat,1.144,0,12)
+        C(0,.143,0,.216,.027,c,1,0,12)
+        for j in range(6):S(.143*cos(j),.164,.136*sin(j),.046,.024,.046,[milk,leaf,red][j%3],5)
+    elif shape=='cake':
+        C(0,.124,0,.172,.217,wheat,.98,0,12)
+        C(0,.147,0,.178,.05,c,1,0,12)
+        C(0,.247,0,.175,.056,milk,1,0,12)
+        for j in range(3):S(.071*cos(j*2),.289,.071*sin(j*2),.057,.065,.055,c,7)
+    elif shape=='cookie':
+        for j in range(3):
+            C((j-1)*.063,.055+j*.064,0,.152,.061,c,1,0,10)
+            for n in range(3):S(.085*cos(n*2)+(j-1)*.063,.091+j*.064,.088*sin(n*2),.025,.019,.028,timber,5)
+    elif shape=='bread':
+        S(0,.122,0,.252,.127,.146,'cf7638',9)
+        for j in [-1,0,1]:S(j*.094,.208,0,.032,.021,.119,c,6,(0,.306,0))
+    elif shape=='skewer':
+        B(0,.129,0,.58,.028,.027,wood,0)
+        for j in range(4):B((j-1.5)*.11,.137,0,.103,.146,.127,[c,red,gold,pine][j],.022,(.54*j,0,.13))
+    elif shape=='roast':
+        for j in [-1,1]:
+            S(.087*j,.102,0,.115,.083,.207,c,8)
+            S(.087*j,.156,.025,.072,.046,.135,wheat,6)
+        for j in range(5):B(.07*cos(j),.203,.132*sin(j*3),.051,.026,.052,leaf,0)
+    elif shape=='fish':
+        C(0,.042,0,.23,.052,cream,1.1,0,12)
+        S(.011,.116,0,.204,.084,.094,c,9)
+        for j in [-1,1]:S(-.194,.131,.052*j,.081,.033,.047,c,6,(0,-j*.566,0))
+        for j in range(4):B(-.087+.046*j,.193,0,.019,.019,.131,pine if j%2 else wheat,0,(0,.338,0))
+        S(.149,.167,.031,.024,.023,.024,dark,6)
+    else:raise ValueError(shape)
+    finish('dish'+key,.061)
+
 with gzip.open('dist/village.bin.gz','wb',compresslevel=7) as file:file.write(buf)
 with open('dist/models.json','w') as file:json.dump(models,file)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath('Village.blend'),compress=True)

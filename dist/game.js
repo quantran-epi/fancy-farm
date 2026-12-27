@@ -1,22 +1,31 @@
+import {species,fishIds,fishCount,chooseFish,landFish,rarity,period,weightText} from './lake.js'
+import {flexibleFish} from './catalog.js'
 import {climate,seasons,dateText,OFFSET,remaining,DAY} from './climate.js'
 import {atmosphere} from './ambience.js'
 import {channels,contact,request} from './radio.js'
 import {raidStatus,tickGuard,shoot,campWork,sectors,perimeter,mechanisms} from './defense.js'
 import {camps,count,capacity,quote,receipt,dispatch,pack,release,syncDelivery} from './valley.js'
-import {syncLife,dayOf,warm,fresh,revisit,petGames,withPet,meals,isDrink,rituals,can,clockText,stopActivity,sleeping,elapsed} from './life.js'
+import {syncLife,log,dayOf,warm,fresh,revisit,petGames,withPet,meals,isDrink,rituals,can,clockText,stopActivity,sleeping,elapsed} from './life.js'
 import {brief,planWork,advanceWork,eligiblePlot,gardenRoute,harvestRoute} from './work.js'
 import * as World from './world.js'
-import {animalState,canGather,machines,migrate,restoreMode,duration,station,items,seeds,crafts,modes,start,available,grow,milk} from './farm.js'
+import {animalState,canGather,machines,migrate,restoreMode,duration,station,items,seeds,crafts,modes,start,available,recipeNeeds,grow,milk} from './farm.js'
 const $=s=>document.getElementById(s),now=Date.now
 const pad=n=>String(n).padStart(2,'0')
 const icon=id=>String(id).startsWith('item')?'<i aria-hidden="true" class="art harvestIcon" style="background-image:var(--'+id+')"></i>':typeof id==='number'?'<i aria-hidden="true" class="art i'+id+'"></i>':'<span class="emoji" aria-hidden="true">'+id+'</span>'
-const itemIcon=i=>seeds.includes(+i)||(+i>=10&&+i!==16)?'item'+i:items[i][1]
+const itemIcon=i=>seeds.includes(+i)||(+i>=9&&+i!==16)?'item'+i:items[i][1]
 const btn=(label,a,extra='',disabled=false)=>'<button class="btn '+extra+'" data-a="'+a+'" '+(disabled?'disabled':'')+'>'+label+'</button>'
 const row=(ico,name,desc,action='')=>'<div class="row">'+icon(ico)+'<div><strong>'+name+'</strong>'+(desc?'<small>'+desc+'</small>':'')+'</div>'+action+'</div>'
 const note=s=>'<div class="note">'+s+'</div>',wide=(s,a,alt=false)=>btn(s,a,'wide'+(alt?' alt':''))
 const tile=(ic,label,small,a)=>'<button class="tile" data-a="'+a+'">'+icon(ic)+'<strong>'+label+'</strong><small>'+small+'</small></button>'
 const grid=html=>'<div class="grid">'+html+'</div>'
-const reqText=(req,stock=false)=>Object.entries(req).map(([k,n])=>'<span style="color:'+(stock?(g.inv[k]>=n?'#438319':'#b0441a'):'inherit')+'">'+items[k][0]+' '+(stock?g.inv[k]+'/':'× ')+n+'</span>').join(' · ')
+function reqText(req,stock=false,any=false){
+ return Object.entries(req).map(([k,n])=>{
+   const mixed=any&&k==='9'&&g.inv[9]<n
+   const have=mixed?fishCount(g):g.inv[k]
+   const name=mixed?'Cá bất kỳ':items[k][0]
+   return '<span style="color:'+(stock?(have>=n?'#438319':'#b0441a'):'inherit')+'">'+name+' '+(stock?have+'/':'× ')+n+'</span>'
+ }).join(' · ')
+}
 let transient=false
 function read(key,fallback){try{return JSON.parse(localStorage.getItem('nang-v1-'+key))??fallback}catch{return fallback}}
 function write(k,v){try{localStorage.setItem('nang-v1-'+k,JSON.stringify(v))}catch{transient=true}}
@@ -171,7 +180,7 @@ function ritual(key){
  const again=revisit(l,key),allowed=again||can(g,key)
  const used=!fresh(l,key)&&!['sleep','nap','flame','tidy'].includes(key)
  const reason=used?'Mai nhé':key==='flame'?(l.wood?'Đủ ấm':'Hết củi'):key==='coffee'?'Hết sữa':key==='dogTreat'?'Hết bánh':key==='treat'?'Hết cá':'Đã sạch'
- const hint=key==='coffee'?' · có '+g.inv[7]:key==='dogTreat'?' · có '+g.inv[10]:key==='treat'?' · có '+g.inv[9]:''
+ const hint=key==='coffee'?' · có '+g.inv[7]:key==='dogTreat'?' · có '+g.inv[10]:key==='treat'?' · có '+fishCount(g):''
  return row(ic,label,again?(key==='novel'?'Đọc lại trang đang mở':'Đã được cộng niềm vui hôm nay'):desc+hint,btn(allowed?petGames.includes(key)?'Chơi':({sleep:'Đi ngủ',nap:'Nghỉ',novel:'Đọc',pet:'Vuốt ve',dog:'Xoa đầu',dogTreat:'Cho ăn',wood:'Gom củi',coffee:'Pha',watch:'Xem',treat:'Cho ăn',flame:'Nhóm lửa',tidy:'Rửa'})[key]:reason,'do-'+key,'',!allowed))
 }
 function corner(name){
@@ -316,7 +325,7 @@ function channelView(i,t){
    const ready=available(g,q.cargo)
    return '<section class="proposal"><strong>'+(trade?'Đề nghị trao đổi':'Lời nhờ giúp')+'</strong><p>“'+q.message+'”</p>'+
      (q.done?note('✓ Đã hoàn thành hôm nay'):active?wide('Theo dõi thùng','drop'):
-      '<small>Kho / cần gửi · '+reqText(q.cargo,true)+'</small>'+
+      '<small>Kho / cần gửi · '+reqText(q.cargo,true,q.anyFish)+'</small>'+
       (trade?'<small>Nhận về · '+receipt(q.reward)+'</small>':'')+
       btn(g.drop?'Tời đang bận':ready?(trade?'Nhận trao đổi':'Gửi giúp'):'Chưa đủ hàng','promise-'+kind,'wide'+(trade?'':' alt'),!!g.drop||!ready))+'</section>'
  }
@@ -519,11 +528,28 @@ function startRest(kind){
    strip('bench','Gió trên đỉnh núi','Đang hồi sức · '+Math.round(g.life.rest)+'%',btn('Đứng dậy','leave','alt'))
  })
 }
-function fishState(phase){
- fishing=phase;World.fishingPhase(phase)
+function fishState(phase,catchInfo){
+ fishing=phase;World.fishingPhase(phase,catchInfo?.id)
  const bite=phase==='bite',done=['catch','miss'].includes(phase)
- const title={cast:'Đang thả câu…',wait:'Đợi phao chìm…',bite:'Cá cắn câu!',catch:'Câu được 1 cá hồ!',miss:'Cá tuột mất rồi'}[phase]
- strip('fish',title,'Cá trong kho · '+g.inv[9],(bite?btn('Giật cần','hook'):done?btn('Thả lại','recast'):'')+btn('Đứng dậy','leave','alt'))
+ let title={cast:'Đang thả câu…',wait:'Đợi phao chìm…',bite:'Cá cắn câu!',miss:'Cá tuột mất rồi'}[phase]
+ let hint=period(now())+' · '+fishCount(g)+' con trong kho'
+ if(catchInfo){
+   const {id,name,grams,first,record}=catchInfo
+   title=name+' · '+weightText(grams)
+   hint=(first?'Loài mới! ':record?'Kỷ lục mới! ':'')+rarity(id)+' · Trong kho ×'+g.inv[id]
+   if(first||record)log(g.life,'🎣 '+title+(first?' · Lần đầu Minh câu được loài này.':' · Kỷ lục mới của Minh.'))
+ }
+ strip('fish',title,hint,(bite?btn('Giật cần','hook'):done?btn('Câu tiếp','recast'):'')+btn('Đứng dậy','leave','alt'))
+}
+function fishBook(){
+ const book=g.life.catches??{},n=fishIds.filter(id=>book[id]).length
+ const cards=fishIds.map(id=>{
+   const info=book[id],catchText=info?'Đã câu '+info.count+' · Kỷ lục '+weightText(info.best):'Chưa câu được'
+   return row(itemIcon(id),items[id][0]+' × '+g.inv[id],rarity(id)+' · '+species[id][2]+'<br>'+catchText)
+ }).join('')
+ return note('Đã câu '+n+'/'+fishIds.length+' loài · '+fishCount(g)+' con trong kho')+
+   wide('Đến hồ câu cá','fish')+
+   '<p class="guide">Cá dễ cắn câu hơn vào thời điểm ghi bên dưới. Mọi loài đều có thể xuất hiện suốt ngày.</p>'+cards
 }
 function cast(){
  biteAt=2.4+Math.random()*3.39
@@ -662,7 +688,7 @@ function show(name,keep=false){
   row('📦','Chia sẻ đồ ăn','Chạm tời bên mép đá. Chọn tối đa 6 món rồi thả xuống. Nhóm tới đầu tiên mang thùng về. Theo dõi tại tời hoặc đọc nhật ký để biết ai nhận được.')+
   row('📻','Radio của các trại','Chọn tần số để nghe câu chuyện, xem đề nghị và gửi hàng cho đúng trại. Đọc nhật ký để xem hồi âm.')+
   row('🛡️','Canh gác','Chạm khiên để ngắm zombie hoặc xem nhóm Khăn Đỏ leo núi. Bẫy tự chặn chúng. Tại tời, chọn Đổi đạn hoặc Đổi súng trước khi thả thùng.')+
-  row('🎣','Ngồi bên ao','Chạm cầu gỗ, đợi phao chìm rồi giật cần. Chạm ghế cạnh tời để hóng gió và hồi sức.')+
+  row('🎣','Ngồi bên ao','Chạm cầu gỗ, đợi phao chìm rồi giật cần. Mở Kho đồ → Sổ câu cá để xem 12 loài và kỷ lục.')+
   row('🔭','Trên cao an toàn','Zombie đi dưới chân núi. Trong Sinh hoạt, chọn Quan sát để nhìn xuống hoặc Radio để kết nối với 5 trại.')+
   row('🐾','Chơi với thú cưng','Trong Sinh hoạt, chọn Miso hoặc Bắp. Minh có thể tung bóng, bắt tay, hướng dẫn Bắp xoay vòng hoặc chơi với Miso bằng len và lông vũ.')+
   row(11,'Điều khiển camera','Kéo để xoay và nghiêng. Chụm hai ngón để thu phóng, kéo hai ngón để di chuyển. Chạm la bàn để trở về.')+wide('Về ruộng','center'))
@@ -716,24 +742,27 @@ function show(name,keep=false){
      let done=end<=t,wait=start>t
      return row(itemIcon(id),items[id][0],done?'Đã xong · Nhận vào kho':wait?'Chờ máy · '+remaining(start-t):('Đang chạy · '+remaining(end-t)+progress((t-start)/(end-start))),!k&&done?btn('Nhận','collect-'+j):'')
    }).join('')
-   const readyToCook=i=>available(g,crafts[i][1])
+   const readyToCook=i=>available(g,recipeNeeds(g,i))
    const readyCount=recipes.filter(readyToCook).length
    const choices=[...recipes].sort((a,b)=>Number(readyToCook(b))-Number(readyToCook(a)))
    let entry=choices.map(i=>{
-     let [id,req]=crafts[i],enough=available(g,req)
+     let [id]=crafts[i],req=recipeNeeds(g,i),enough=available(g,req)
      let label=enough?'Làm món':'Thiếu'
      if(id===16)label='Xay bột'
      const flour=!enough&&req[16]&&g.inv[16]<req[16]
-     return row(itemIcon(id),items[id][0],remaining(duration(g,i))+(meals[id]?' · +'+meals[id]+' no':'')+'<br>'+reqText(req,true),flour?btn('Xay bột','station-0','alt'):btn(q.length>=2?'Đã đủ':enough?label:'Thiếu', 'make-'+i,'',q.length>=2||!enough))
+     return row(itemIcon(id),items[id][0],remaining(duration(g,i))+(meals[id]?' · +'+meals[id]+' no':'')+'<br>'+reqText(req,true,flexibleFish.has(id)),flour?btn('Xay bột','station-0','alt'):btn(q.length>=2?'Đã đủ':enough?label:'Thiếu', 'make-'+i,'',q.length>=2||!enough))
    }).join('')
    display(machine,ic,machineTabs+note('Hàng chờ '+q.length+'/2 · '+(q.length?'Đã trừ nguyên liệu':'Máy đang rảnh'))+jobs+
      '<h2>'+readyCount+'/'+recipes.length+' công thức đủ nguyên liệu</h2><small>Trong kho / cần dùng</small>'+entry+wide('Đến chỗ máy','see-'+j)+wide('Dùng bữa','meal')+wide('Kho nguyên liệu','bag',true)+
      (g.fastMachines?note('Máy đã chạy nhanh gấp đôi'):row('⚙️','Nâng cấp máy','Giảm một nửa thời gian chế biến · Có '+g.life.wood+' củi',btn('6 củi','upgradeMachine','alt',g.life.wood<6))))
+ }else if(name==='fishbook'){
+   display('Sổ câu cá',13,fishBook())
  }else if(name==='bag'){
    const rows=items.map(([s],i)=>g.inv[i]?'<li>'+icon(itemIcon(i))+'<span>'+s+'</span><b>×'+g.inv[i]+'</b></li>':'').join('')
    display('Kho đồ',8,stock()+
      '<div class="bagActions">'+btn(icon(16)+'Nấu ăn','station-3')+btn(icon(17)+'Dùng bữa','meal','alt')+'</div>'+
      row('🛡️','Trang bị',guardStock(),btn('Canh gác','guard','alt'))+
+     row(13,'Sổ câu cá',fishCount(g)+' con trong kho',btn('Xem 12 loài','fishbook','alt'))+
      (rows?'<ul class="stock">'+rows+'</ul>':note('Kho trống. Ra ruộng thu hoạch nhé!'))+
      wide(labelDrop(),'drop')+wide('Chọn hạt giống','seed',true))
  }else if(name==='drop'){
@@ -817,7 +846,7 @@ function act(code,el){
    if(a==='supply'&&['camp','follow'].includes(outing)){leave();return openArea('drop')}
    if(a==='recast'&&['catch','miss'].includes(fishing))return cast()
    if(a==='hook'&&fishing==='bite'){
-     g.inv[9]++;fishState('catch');update();ping(true)
+     fishState('catch',landFish(g,t));update();ping(true)
    }
    return
  }
@@ -856,7 +885,7 @@ function act(code,el){
  if(a==='eat')return routine('eat',true,{id:i,name:items[i][0]})
  if(a==='do'){
    const inside=withPet(num)?indoors:!['wood','watch'].includes(num)
-   return routine(num,inside)
+   return routine(num,inside,num==='treat'?{treatId:+Object.keys(chooseFish(g,1)??{})[0]}:{})
  }
  if(a==='back'&&backPanel){
    const target=backPanel

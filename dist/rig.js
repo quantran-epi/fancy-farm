@@ -186,7 +186,7 @@ export function playSpot(inside,key){
 }
 // Keep all joints, toys and shadows in the same frame as the animal.
 // The idle clock is continuous. Games use time since Minh reached the pet.
-export function companions(out,inside,key,t,age=t){
+export function companions(out,inside,key,t,age=t,treatId=9){
  const dog=withPet(key)&&key.startsWith('dog'),cat=withPet(key)&&!dog
  const [mx,mz]=petSpot(inside,false),[dx,dz]=petSpot(inside,true)
  const ball=key==='dogBall',spin=key==='dogSpin',paw=key==='dogPaw'
@@ -269,7 +269,7 @@ export function companions(out,inside,key,t,age=t){
    const h=treat?.482+.067*bob:(dog?.949:.817)+.059*bob
    const forward=treat?.515+.06*sin(age*3):.779+.113*sin(age*4)
    hold(1,[.028,h,forward])
-   if(treat)object(dog?'dish10':'trout0',[.034,h+.003,forward+.118],dog?.589:.33,PI/2,.135*bob)
+   if(treat)object(dog?'dish10':'fish'+treatId,[.034,h+.003,forward+.118],dog?.589:.33,PI/2,.135*bob)
  }
 }
 
