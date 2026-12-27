@@ -65,8 +65,9 @@ Có thể triển khai toàn bộ nội dung trong `dist/` lên máy chủ web t
 
 - Chạm **Sinh hoạt** để chọn một trong 18 hoạt động. Miso, Bắp và Radio ở hàng đầu. Vuốt tiêu đề bảng xuống để đóng, bấm mũi tên để quay lại khi mở bảng con.
 - Chạm ô trống và chọn hạt để gieo đúng ô đó. Muốn gieo cả vườn, chọn **Gieo hạt**, chọn loại cây rồi **Gieo hết**. Chọn **Tưới cây → Tưới tất cả** để tưới những ô khô. Minh đi lần lượt từng ô, kể cả sau khi tải lại giữa chừng.
-- **Nhà kho** ở bên phải cối xay, sau hồ. Chạm nhà gỗ có biển bông lúa, chọn **Bản đồ → Nhà kho** hoặc **Kho đồ → Vào nhà kho**. Chạm kệ hoặc thùng để xem số lượng theo nhóm. Chạm nhà đỏ giữa vườn để vào chuồng vật nuôi.
-- Mở **Kho đồ** để xem số lượng từng món, nấu ăn hoặc dùng bữa. Các vườn đã nâng cấp kho, vườn hoặc chuồng được hoàn lại củi khi chuyển sang bản mới. Tốc độ máy chế biến và quan hệ với năm trại vẫn được giữ.
+- **Nhà kho** ở bên phải cối xay, sau hồ. Chạm nhà gỗ có biển bông lúa, chọn **Bản đồ → Nhà kho** hoặc **Kho đồ → Vào nhà kho**. Năm kệ và thùng chỉ chứa ngũ cốc, bột, len, đậu khô và đường. Củi xếp riêng sát tường. Chạm nhà đỏ giữa vườn để vào chuồng vật nuôi.
+- Chạm **Tủ lạnh** trong bếp hoặc mở **Kho đồ → Tủ lạnh**. Thịt, cá, rau quả tươi, trứng, sữa, nguyên liệu tươi, đồ uống và các món đã làm tự vào tủ khi nhận. Mất điện thì tủ tạm ngừng làm lạnh, thực phẩm vẫn được giữ nguyên.
+- **Kho đồ** có hai ngăn, mỗi món chỉ ở một nơi. Công thức, bữa ăn, cho vật nuôi ăn và gửi tiếp tế dùng đúng số lượng từ cả hai ngăn. Các vườn đã nâng cấp kho, vườn hoặc chuồng được hoàn lại củi khi chuyển sang bản mới. Tốc độ máy chế biến và quan hệ với năm trại vẫn được giữ.
 
 ## Một ngày trên núi
 
@@ -108,10 +109,10 @@ Khi đàn đói và kho thiếu nguyên liệu, chọn **Tìm thức ăn** để
 
 Mở **Vật nuôi → Quản lý** để xem số con trưởng thành và con non. Gà và bò ở sân rào. Vịt bơi dưới hồ. Heo, cừu, ngỗng và cút ở chuồng mái đỏ. Chạm **Xem vịt bơi ở hồ → Chăm vịt** hoặc chạm trực tiếp con vịt.
 
-- **Chọn món** khi đàn đói. Mỗi đàn có bốn món, chọn một cho cả bữa. Món đủ trong kho hiện trước. Chạm **Tìm trồng** ở món thiếu để gieo, tưới hoặc thu hoạch đúng cây. Kho chỉ trừ món đã chọn sau khi Minh đến nơi và cho ăn.
+- **Chọn món** khi đàn đói. Mỗi đàn có bốn món, chọn một cho cả bữa. Món đủ số lượng hiện trước. Chạm **Tìm trồng** ở món thiếu để gieo, tưới hoặc thu hoạch đúng cây. Kho chỉ trừ món đã chọn sau khi Minh đến nơi và cho ăn.
 - **Gia cầm** đẻ trứng. Nhặt và cất trứng, sau đó chọn **Ấp 1 trứng**. Trứng đã đặt trong ổ được trừ khỏi kho. Trứng còn lại vẫn dùng để nấu ăn được.
 - **Gia súc** sinh con sau khi được cho ăn. Heo sinh ba con mỗi lứa, bò và cừu sinh một con. Ấp trứng, mang thai và trưởng thành tính theo ngày thực. Lứa đang dở trong bản lưu cũ giữ tỷ lệ tiến độ khi chuyển sang lịch mới. Trứng vẫn nở và con non vẫn lớn khi bạn đóng game.
-- **Làm thịt** có bước xác nhận. Minh đi đến đúng nơi rồi mới cất thịt vào kho. Mỗi đàn giữ lại hai con trưởng thành để sinh sản. Chạm thịt trong kho để xem công thức.
+- **Làm thịt** có bước xác nhận. Minh đi đến đúng nơi rồi mới cất thịt vào tủ lạnh. Mỗi đàn giữ lại hai con trưởng thành để sinh sản. Chạm thịt trong kho để xem công thức.
 - Vườn cũ giữ lại số sữa đã thu ở mục sữa bò, trứng, len và thời gian chờ của các đàn còn lại.
 
 <!-- herds -->
@@ -128,7 +129,7 @@ Mở **Vật nuôi → Quản lý** để xem số con trưởng thành và con 
 
 <!-- /herds -->
 
-Chạm sữa hoặc trứng trong **Kho đồ** để tra công thức. Chạm len cừu để mở tời tiếp tế. Trại Sương Mai ưu tiên nhận len.
+Chạm sữa hoặc trứng trong **Tủ lạnh** để tra công thức. Chạm len cừu để mở tời tiếp tế. Trại Sương Mai ưu tiên nhận len.
 
 ### Sân rào, thú cưng và tiếp tế
 
@@ -139,9 +140,9 @@ Chạm sữa hoặc trứng trong **Kho đồ** để tra công thức. Chạm l
 
 ### 12 loài cá ở hồ
 
-Chạm ghế gỗ để hóng mát hoặc chạm cầu gỗ để câu. Đợi phao chìm rồi bấm **Giật cần**. Cá vừa câu vào kho ngay. Bấm **Câu tiếp** để thả cần lần nữa hoặc **Đứng dậy** để rời hồ.
+Chạm ghế gỗ để hóng mát hoặc chạm cầu gỗ để câu. Đợi phao chìm rồi bấm **Giật cần**. Cá vừa câu vào tủ lạnh ngay. Bấm **Câu tiếp** để thả cần lần nữa hoặc **Đứng dậy** để rời hồ.
 
-Mở **Kho đồ → Sổ câu cá → Xem 12 loài** để tra số lần câu, cân nặng kỷ lục và số cá còn trong kho. Mỗi loài đều có thể xuất hiện cả ngày. Trọng số của loài đó tăng gấp ba khi đúng điều kiện. Theo giờ Việt Nam, bình minh tính từ 5 đến trước 8 giờ, ban ngày từ 8 đến trước 17 giờ, hoàng hôn từ 17 đến trước 19 giờ và ban đêm từ 19 đến trước 5 giờ hôm sau.
+Mở **Kho đồ → Sổ câu cá → Xem 12 loài** để tra số lần câu, cân nặng kỷ lục và số cá còn trong tủ lạnh. Mỗi loài đều có thể xuất hiện cả ngày. Trọng số của loài đó tăng gấp ba khi đúng điều kiện. Theo giờ Việt Nam, bình minh tính từ 5 đến trước 8 giờ, ban ngày từ 8 đến trước 17 giờ, hoàng hôn từ 17 đến trước 19 giờ và ban đêm từ 19 đến trước 5 giờ hôm sau.
 
 <!-- fish -->
 
@@ -166,12 +167,12 @@ Cá hồ trong bản lưu cũ chuyển thành cá rô đồng, giữ nguyên s�
 
 ### 120 công thức
 
-Chạm nhà mái đỏ hoặc **Vào nhà** để chuyển sang phòng mở mái. Trên núi có cối xay bột, trong nhà có lò nướng, máy trộn và nồi nấu. Các máy chạy độc lập. Mỗi máy xếp tối đa hai món. Món đủ nguyên liệu hiện trước cùng thời gian chế biến và số điểm hồi no. Khi Minh đến máy và cho nguyên liệu vào, kho mới trừ nguyên liệu và máy mới nhận món. Máy tiếp tục chạy khi Minh ngừng thao tác. Nhận thành phẩm vào kho rồi chọn **Dùng bữa**. Sau khi ăn, chạm bồn rửa để rửa bát.
+Chạm nhà mái đỏ hoặc **Vào nhà** để chuyển sang phòng mở mái. Trên núi có cối xay bột, trong nhà có lò nướng, máy trộn và nồi nấu. Các máy chạy độc lập. Mỗi máy xếp tối đa hai món. Món đủ nguyên liệu hiện trước cùng thời gian chế biến và số điểm hồi no. Khi Minh đến máy và cho nguyên liệu vào, game mới trừ nguyên liệu và máy mới nhận món. Máy tiếp tục chạy khi Minh ngừng thao tác. Nhận món ăn vào tủ lạnh rồi chọn **Dùng bữa**. Sau khi ăn, chạm bồn rửa để rửa bát.
 
 Mở **Kho đồ → Sổ công thức (120)** hoặc chạm **Sổ công thức** ở một máy. Có 11 công thức sơ chế và 109 món ăn, thức uống. Trong 18 món cá có 12 món cần đúng loài và 6 món dùng cá bất kỳ.
 
 - Gõ tên món hoặc nguyên liệu có dấu hay không dấu. Thử gõ **pizza nam**, chạm **Xem**, rồi chọn **Cách làm** bên cạnh phô mai để xem nguyên liệu và máy cần dùng. Bấm quay lại để về kết quả tìm kiếm.
-- Chọn **Đủ đồ** để xem các món nấu được ngay, hoặc lọc theo **Cá**, **Đồ uống** và **Sơ chế**. Chạm một nguyên liệu trong kho để tìm các món dùng nó.
+- Chọn **Đủ đồ** để xem các món nấu được ngay, hoặc lọc theo **Cá**, **Đồ uống** và **Sơ chế**. Chạm một nguyên liệu trong kho hoặc tủ lạnh để tìm các món dùng nó.
 - Để làm **bánh gạo hành lá**, dùng cối xay 2 lúa tẻ thành 1 gạo trắng, nhận gạo rồi xay tiếp thành bột gạo. Đem 1 bột gạo và 2 hành lá tới lò nướng. Nhận bánh sau 9 phút nếu lò chạy ở tốc độ thường.
 
 Mở từng bảng dưới đây để xem định lượng cho một mẻ và thời gian ở tốc độ thường.

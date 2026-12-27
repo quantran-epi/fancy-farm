@@ -16,35 +16,45 @@ export function unpackStore(bytes,base=storeBase){
 }
 
 import {seeds,cropMeshes} from './farm.js'
+import {isDrink} from './life.js'
 import {fishIds} from './lake.js'
 import {ingredients} from './catalog.js'
 import {productSource,meatSource} from './herds.js'
 
 export const storeX=7.34,storeZ=-5.47
+// A single saved count per item. Each ID has exactly one storage location,
+// so old saves, cooking and deliveries always see the same quantities.
 export const shelves=[
- ['Rau quả',-2.728,-2.245],['Chăn nuôi',0,-2.245],['Món ăn',2.728,-2.245],
- ['Cá',-2.81,1.32],['Sơ chế',2.81,1.32]
+ ['Ngũ cốc',-2.728,-2.245,[1,52,76]],['Bột',0,-2.245,[16,77,84]],['Len cừu',2.728,-2.245,[152]],
+ ['Đậu khô',-2.81,1.32,[53,54]],['Đường mía',2.81,1.32,[78]]
 ]
-export function shelfStock(inv){
- const groups=shelves.map(()=>({count:0,ids:[]}))
+const dryShelf=new Map(shelves.flatMap((s,i)=>s[3].map(id=>[id,i])))
+const drawers=['Thịt và cá','Trứng và sữa','Rau củ và trái cây','Nguyên liệu tươi','Món đã làm','Đồ uống']
+export const storageFor=id=>dryShelf.has(Number(id))?'kho':'tủ lạnh'
+function drawer(id){
+ if(meatSource.has(id)||fishIds.includes(id))return 0
+ if(productSource.has(id)||[80,81,83].includes(id))return 1
+ if(seeds.includes(id)||id===8)return 2
+ if(ingredients.has(id))return 3
+ return isDrink(id)?5:4
+}
+function stock(inv,cold){
+ const groups=(cold?drawers:shelves.map(s=>s[0])).map(label=>({label,count:0,ids:[]}))
  for(let id=0;id<inv.length;id++){
-   if(!inv[id])continue
-   const i=seeds.includes(id)||id===8?0:productSource.has(id)||meatSource.has(id)?1:
-     fishIds.includes(id)?3:ingredients.has(id)?4:2
-   groups[i].ids.push(id)
-   groups[i].count+=inv[id]
+   if(!inv[id]||dryShelf.has(id)===cold)continue
+   const group=groups[cold?drawer(id):dryShelf.get(id)]
+   group.ids.push(id)
+   group.count+=inv[id]
  }
  return groups
 }
+export const shelfStock=inv=>stock(inv,false)
+export const fridgeStock=inv=>stock(inv,true)
 function productMesh(id){
- if(id===8)return 'storeApple'
- if(id===6)return 'eggs'
- if(id===7)return 'milk'
- if(id===16)return 'flourSack'
  if(cropMeshes[id])return cropMeshes[id]
- if(fishIds.includes(id))return 'fish'+id
- if(productSource.has(id)||meatSource.has(id))return 'produce'+id
- return 'dish'+id
+ if(id===152)return 'produce152'
+ if(id===76||id===78)return 'dish'+id
+ return 'flourSack'
 }
 // Display one example of each type first. The label always counts the full stack.
 export function arrangeStore(inv,wood,put){
@@ -57,8 +67,8 @@ export function arrangeStore(inv,wood,put){
    for(let layer=0;layer<9&&n<(bin?6:9);layer++)for(const id of ids){
      if(inv[id]<=layer||n>=(bin?6:9))continue
      const mesh=productMesh(id),j=Math.floor(n/3)
-     const y=bin?.76+(i===3?.16:0):.32+j*.772
-     const s=mesh==='milk'||mesh==='eggs'||i===3?.65:mesh==='grain'?.638:i===2?1.24:.91
+     const y=bin?.76:.32+j*.772
+     const s=cropMeshes[id]?.64:.91
      put(mesh,x+(n%3-1)*.71,z+(bin?.3-j*.61:0),s,.11*(n%3-1),y)
      n++
    }

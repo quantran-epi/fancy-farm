@@ -328,7 +328,7 @@ body:has(.tourBar) .camctrl{display:none}
 @media(max-height:550px) and (orientation:landscape){
  #veil{padding:env(safe-area-inset-top) max(10px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(10px,env(safe-area-inset-left))}
  .sheet{max-height:calc(100dvh - env(safe-area-inset-bottom) - env(safe-area-inset-top) - 12px);padding:0 8px 6px}
- #veil:is([data-panel="activities"],[data-panel="craft"],[data-panel="bag"]) .sheet{width:min(95vw,724px);max-width:100%}
+ #veil:is([data-panel="activities"],[data-panel="craft"],[data-panel="bag"],[data-panel="fridge"]) .sheet{width:min(95vw,724px);max-width:100%}
  .activities{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
  .activities .tile{font-size:13px;min-height:clamp(55px,17.8dvh,80px);gap:1px}
  .activities .tile .emoji,.activities .tile .art{font-size:clamp(28px,10dvh,42px)}
@@ -486,3 +486,9 @@ body:not(.outing) #fps{top:calc(var(--top) + 80px);right:calc(var(--gap) + 148px
 .cropTime strong{display:block;font-size:18px;line-height:1.25;margin:5px 0}
 .cropTime small{color:#edfff3;font-variant-numeric:tabular-nums}
 #veil[data-panel="plot"] .progressbar{margin:12px 0}
+
+.storageTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px}
+.storageTabs .btn{font-size:clamp(13px,3.8vw,16px);padding:7px 3px;min-height:44px}
+.storageTabs .btn:disabled{opacity:1;filter:none}
+.storageTabs [data-a="fridge"]:disabled{background:linear-gradient(#a9eee8,#6ed4e1);color:#174f5d;border-color:#528c9a;box-shadow:0 3px #42798a}
+.stock li button span{overflow-wrap:anywhere}

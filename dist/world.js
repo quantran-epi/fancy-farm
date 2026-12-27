@@ -1609,7 +1609,7 @@ function hit(u,v){
  if(indoor){
    const machineIndex=machines.findIndex((m,i)=>i&&abs(x-m[3])<.81&&abs(z-m[4])<1.04)
    const a=machineIndex>0?'station-'+machineIndex:
-    x>4.39&&z<-2.41?'bag':x>4.37&&z<.79?'wash':
+    x>4.39&&z<-2.41?'fridge':x>4.37&&z<.79?'wash':
     x< -4.49&&z> -1.62&&z<1.19?'hearth':x<-2.21&&z<-.62?'bed':
     x<-.23&&z<-2.67?'book':x<-.83&&z>2.22?'sofa':
     near(-2.454,1.08,.715)?'radio':near(-2.65,1.15,1.25)?'book':

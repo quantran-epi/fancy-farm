@@ -1,3 +1,4 @@
+import {storageFor} from './warehouse.js'
 import {herds,incubate,butcher} from './herds.js'
 // Save the intent while Minh walks. Inventory, props and deadlines change
 // in one transaction only after the renderer confirms he reached the spot.
@@ -55,6 +56,10 @@ export function feedPlot(g,i,food=herds[i]?.feed){
  return {field,key:left<=0?'reap':g.plots[field].wet?'wait':'water'}
 }
 
+function recordHarvest(a,id){
+ const location=storageFor(id)
+ a.stored=a.stored&&a.stored!==location?'kho và tủ lạnh':location
+}
 function apply(g,a,t){
  const {key,id}=a
  switch(key){
@@ -62,6 +67,7 @@ function apply(g,a,t){
    if(a.tour){
      const ok=key==='reap'?harvest(g,a.field,t):key==='sow'?plant(g,a.field,id,t):water(g,a.field,t)
      // A shower can finish some or all of the remaining watering.
+     if(ok&&key==='reap')recordHarvest(a,id)
      if(!ok&&key!=='water')return false
      if(!ok)a.skipped=(a.skipped??0)+1
      a.done++
@@ -70,7 +76,7 @@ function apply(g,a,t){
      }
      if(a.done===a.fields.length){
        const n=a.done-(a.skipped??0)
-       const message=key==='reap'?'+'+n*3+' nông sản vào kho':key==='sow'?'Đã gieo '+n+' ô':a.skipped?'Cây đã đủ nước':'Đã tưới '+n+' ô'
+       const message=key==='reap'?'+'+n*3+' nông sản vào '+a.stored:key==='sow'?'Đã gieo '+n+' ô':a.skipped?'Cây đã đủ nước':'Đã tưới '+n+' ô'
        return {message}
      }
      a.field=a.fields[a.done]
@@ -80,20 +86,24 @@ function apply(g,a,t){
    }
    let count=0
    for(const i of a.fields){
-     if(key==='reap'?harvest(g,i,t):key==='water'?water(g,i,t):plant(g,i,id,t))count++
+     const crop=g.plots[i]?.id
+     if(key==='reap'?harvest(g,i,t):key==='water'?water(g,i,t):plant(g,i,id,t)){
+       if(key==='reap')recordHarvest(a,crop)
+       count++
+     }
    }
    if(!count)return false
-   if(key==='reap')return {message:'+'+count*3+' '+(count>1?'nông sản':items[id][0].toLowerCase())+' vào kho'}
+   if(key==='reap')return {message:'+'+count*3+' '+(count>1?'nông sản':items[id][0].toLowerCase())+' vào '+a.stored}
    return {message:(key==='sow'?'Đã gieo ':'Đã tưới ')+count+' ô'}
  }
  case 'fruit':{
    if(g.fruit>t)return false
    const n=3
    g.inv[8]+=n;g.fruit=t+14*DAY
-   return {message:'+'+n+' quả táo vào kho'}
+   return {message:'+'+n+' quả táo vào tủ lạnh'}
  }
  case 'incubate':return incubate(g,id,t)&&{message:'Đã đặt trứng vào ổ ấp'}
- case 'butcher':return butcher(g,id)&&{message:'+'+herds[id].portions+' phần thịt '+herds[id].kind}
+ case 'butcher':return butcher(g,id)&&{message:'+'+herds[id].portions+' phần thịt '+herds[id].kind+' vào tủ lạnh'}
  case 'feedHen':case 'feedCow':case 'barnFeed':{
    const i=key==='feedHen'?0:key==='feedCow'?1:id
    if(key==='barnFeed'&&!(i>=2))return false
@@ -101,10 +111,10 @@ function apply(g,a,t){
  }
  case 'barnCollect':{
    const n=id>=2&&milk(g,id,t)
-   return n&&{message:'+'+n+' '+herds[id].product.toLowerCase()+' vào kho'}
+   return n&&{message:'+'+n+' '+herds[id].product.toLowerCase()+' vào '+storageFor(herds[id].item)}
  }
  case 'cook':return produce(g,a.recipe,t)&&{message:'Đã thêm vào hàng chờ'}
- case 'collect':return collect(g,t,a.machine)&&{message:'+1 '+items[id][0].toLowerCase()+' vào kho'}
+ case 'collect':return collect(g,t,a.machine)&&{message:'+1 '+items[id][0].toLowerCase()+' vào '+storageFor(id)}
  case 'repair':return improveMachines(g)&&{message:'Máy chạy nhanh gấp đôi'}
  default:{
    // beginActivity handles daily rewards, stories, meals and continuous rest.

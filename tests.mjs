@@ -214,7 +214,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   taps=[]
   touch(.43,1.04,-3.31);touch(2.04,1.17,-3.31);touch(5.096,1.81,-2.917)
   touch(5.161,1.16,-.985);touch(-1.05,1.3,-3.65);touch(-2.69,.85,3.06);touch(-5.12,.79,0)
-  assert.deepEqual(taps.map(a=>a[0]),['station-1','station-2','bag','wash','book','sofa','hearth'])
+  assert.deepEqual(taps.map(a=>a[0]),['station-1','station-2','fridge','wash','book','sofa','hearth'])
   for(const action of ['eat','sleep','coffee','nap','pet','flame',...petGames]){
     world.interact(action);world.sync(true);loop(542)
   }
@@ -1787,20 +1787,26 @@ test('the Blender storehouse pack has separate doors, shelves and valid indices 
  assert.throws(()=>unpackStore(bytes.subarray(0,-1)))
 })
 
-import {shelfStock,arrangeStore} from './dist/warehouse.js'
-test('all stock belongs to one shelf, draws an existing mesh and changes with real inventory',()=>{
+import {shelfStock,fridgeStock,storageFor,arrangeStore} from './dist/warehouse.js'
+test('each item has one home and only dry items draw on the five warehouse shelves',()=>{
  const spec=unpackStore(gunzipSync(fs.readFileSync('dist/warehouse.bin.gz'))).spec
  const names=new Set([...spec,...JSON.parse(fs.readFileSync('dist/models.json'))].map(m=>m[0]))
- const inv=f.items.map((_,i)=>i+1),before=inv.slice(),stock=shelfStock(inv)
+ const inv=f.items.map((_,i)=>i+1),before=inv.slice(),stock=[...shelfStock(inv),...fridgeStock(inv)]
+ assert.deepEqual(shelfStock(inv).flatMap(s=>s.ids).sort((a,b)=>a-b),[1,16,52,53,54,76,77,78,84,152])
+ for(const h of herds)assert.equal(storageFor(h.meat),'tủ lạnh')
+ for(const id of fishIds)assert.equal(storageFor(id),'tủ lạnh')
+ for(const [id] of f.crafts)if(!ingredients.has(id))assert.equal(storageFor(id),'tủ lạnh')
  assert.deepEqual(stock.flatMap(s=>s.ids).sort((a,b)=>a-b),inv.map((_,i)=>i))
  assert.equal(stock.reduce((a,s)=>a+s.count,0),inv.reduce((a,b)=>a+b,0))
  assert.deepEqual(before,inv)
  for(const id of inv.keys()){
    const one=inv.map((_,i)=>i===id?1:0)
-   arrangeStore(one,3,name=>assert.ok(names.has(name),name))
+   const shapes=[]
+   arrangeStore(one,3,name=>{assert.ok(names.has(name),name);shapes.push(name)})
+   if(storageFor(id)==='tủ lạnh')assert.deepEqual(shapes,['storeRoom','storeRack','storeRack','storeRack','storeBin','storeBin','logs','logs','logs'])
  }
  const g=f.start(0,t)
- assert.deepEqual(shelfStock(g.inv).map(s=>s.count),[4,0,0,0,1])
+ assert.deepEqual(shelfStock(g.inv).map(s=>s.count),[4,1,0,0,0])
  assert.ok(f.harvest(g,0,t))
  assert.equal(shelfStock(g.inv)[0].count,7)
  assert.ok(pack(g,{1:2},t))
@@ -2036,4 +2042,32 @@ test('old saves keep completed births and scale only the outstanding fraction, o
  f.migrate(g,t+HOUR)
  assert.deepEqual(g.flocks,before)
  assert.deepEqual(herds.map(h=>h.hatch??h.birth),[21,280,114,150,28,30,17])
+})
+
+test('the fridge survives reload and outages, and cooking consumes each stored ingredient once',()=>{
+ const g=f.start(0,t)
+ f.milk(g,0,t);f.milk(g,1,t);butcher(g,2)
+ g.inv[5]=1;g.inv[9]=2
+ const dry=shelfStock(g.inv),cold=fridgeStock(g.inv)
+ assert.equal(cold[0].count,2+herds[2].portions)
+ assert.equal(cold[1].count,5)
+ const copy=JSON.parse(JSON.stringify(g))
+ f.migrate(copy,t)
+ copy.power.charge=0;copy.power.cut=true
+ syncPower(copy,t+60000)
+ assert.equal(meter(copy).fridge,0)
+ assert.deepEqual(fridgeStock(copy.inv),cold)
+ assert.deepEqual(shelfStock(copy.inv),dry)
+ const at=t+3*HOUR
+ syncPower(copy,at)
+ assert.equal(meter(copy).fridge,30)
+ const recipe=f.recipeIndex.get(12),machine=f.station(recipe)
+ assert.ok(f.produce(copy,recipe,at))
+ assert.equal(shelfStock(copy.inv)[1].count,0)
+ assert.equal(fridgeStock(copy.inv)[1].count,3)
+ const end=copy.queues[machine][0].end
+ assert.ok(f.collect(copy,end,machine))
+ assert.equal(f.collect(copy,end,machine),false)
+ assert.ok(fridgeStock(copy.inv)[4].ids.includes(12))
+ assert.equal(copy.inv[12],1)
 })

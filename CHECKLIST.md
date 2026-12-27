@@ -2,6 +2,11 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Nhà kho và tủ lạnh · 27/12/2026
+
+- [x] Phân loại tự động 182 vật phẩm. Chỉ vẽ đồ khô trong kho, mở tủ lạnh ở bếp và trong Kho đồ.
+- [x] Kiểm tra sản phẩm, nấu ăn, giao hàng, mất điện và tải lại bản lưu. Đạt 98/98.
+
 ## Đề xuất mỹ thuật cho phiên tới · 27/12/2026
 
 - [x] Ghi định hướng UI và mô hình 3D riêng theo yêu cầu tham khảo độ hoàn thiện của Township.

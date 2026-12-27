@@ -1,5 +1,5 @@
 import {syncPower,meter,machineWatts,hydroWatts,capacityWh,restartWh,lighting,cycleLight,switchAll,useRadio,nextLightsOff} from './power.js'
-import {storeX,storeZ,shelves,shelfStock} from './warehouse.js'
+import {storeX,storeZ,shelves,shelfStock,fridgeStock,storageFor} from './warehouse.js'
 import {answers,decide,episodes,finale} from './nightbus.js'
 import {expedition} from './expeditions.js'
 import {herds,barnIds,pondId,herdJob,syncFlocks} from './herds.js'
@@ -265,7 +265,7 @@ function corner(name){
  if(name==='meal'){
    intro='No bụng '+Math.round(l.hunger)+'% · Sức lực '+Math.round(l.rest)+'%'
    const dishes=Object.keys(meals).reverse().filter(id=>g.inv[id]>0)
-   after='<h2>Đồ ăn trong kho</h2>'+ (dishes.map(i=>row(itemIcon(i),items[i][0]+' × '+g.inv[i],'+'+meals[i]+' no bụng',btn(l.hunger>=99.5?'Đã no':isDrink(+i)?'Uống':'Ăn','eat-'+i,'',l.hunger>=99.5))).join('')||note('Hái táo, thu rau hoặc nấu một món ở bếp.'))+wide('Mở bếp','station-3')+wide('Hái táo','fruit',true)
+   after='<h2>Đồ ăn trong tủ lạnh</h2>'+ (dishes.map(i=>row(itemIcon(i),items[i][0]+' × '+g.inv[i],'+'+meals[i]+' no bụng',btn(l.hunger>=99.5?'Đã no':isDrink(+i)?'Uống':'Ăn','eat-'+i,'',l.hunger>=99.5))).join('')||note('Hái táo, thu rau hoặc nấu một món ở bếp.'))+wide('Mở bếp','station-3')+wide('Hái táo','fruit',true)
  }
  return [title,ic,note(intro)+keys.map(ritual).join('')+after]
 }
@@ -283,7 +283,7 @@ function scene(inside,reset=true,restore=false){
  mainUI()
 }
 const outdoorTools=$('tools').innerHTML
-const indoorTools=[['station-3','Nấu ăn',16],['meal','Dùng bữa',17],['pet','Miso',18],['sofa','Thư giãn',19],['bag','Kho đồ',8]].map(([a,s,ic])=>'<button data-a="'+a+'">'+icon(ic)+'<span>'+s+'</span></button>').join('')
+const indoorTools=[['station-3','Nấu ăn',16],['meal','Dùng bữa',17],['pet','Miso',18],['sofa','Thư giãn',19],['fridge','Tủ lạnh','❄️']].map(([a,s,ic])=>'<button data-a="'+a+'">'+icon(ic)+'<span>'+s+'</span></button>').join('')
 // The packed box belongs to the save. Walking, camera and rod animation
 // are local to this view. A restored box never debits the pantry twice.
 let deal='gift',cargo={},outing='',outingTime=0,biteAt=0
@@ -389,7 +389,7 @@ function channelView(i,t){
    const ready=available(g,q.cargo)
    return '<section class="proposal"><strong>'+(trade?'Đề nghị trao đổi':'Lời nhờ giúp')+'</strong><p>“'+q.message+'”</p>'+
      (q.done?note('✓ Đã hoàn thành hôm nay'):active?wide('Theo dõi thùng','drop'):
-      '<small>Kho / cần gửi · '+reqText(q.cargo,true,q.anyFish)+'</small>'+
+      '<small>Hiện có / cần gửi · '+reqText(q.cargo,true,q.anyFish)+'</small>'+
       (trade?'<small>Nhận về · '+receipt(q.reward)+'</small>':'')+
       btn(g.drop?'Tời đang bận':ready?(trade?'Nhận trao đổi':'Gửi giúp'):'Chưa đủ hàng','promise-'+kind,'wide'+(trade?'':' alt'),!!g.drop||!ready))+'</section>'
  }
@@ -493,14 +493,14 @@ function packingList(){
  const lines=items.map(([s],i)=>{
    const v=cargo[i]||0
    if(!g.inv[i])return ''
-   return row(itemIcon(i),s,'Kho còn '+(g.inv[i]-v),'<span class="portion">'+btn('−','less-'+i,'alt',!v)+'<b>'+v+'</b>'+btn('+','more-'+i,'',n===capacity||v===g.inv[i])+'</span>')
+   return row(itemIcon(i),s,'Còn '+(g.inv[i]-v),'<span class="portion">'+btn('−','less-'+i,'alt',!v)+'<b>'+v+'</b>'+btn('+','more-'+i,'',n===capacity||v===g.inv[i])+'</span>')
  }).join('')
  const last=g.life.lastCamp
  const offer=quote(n,deal),gift=deal==='gift'
  const options='<div class="group deals">'+[['gift','Tặng'],['ammo','Đổi đạn'],['rifle','Đổi súng']].map(([id,title])=>btn(title,'deal-'+id,deal===id?'':'alt')).join('')+'</div>'
  const preview=gift?'Tặng '+n+' phần cho trại':offer?'Nhận '+receipt(offer):deal==='rifle'?'Cần ít nhất 4 món để đổi súng':'Chọn ít nhất 1 món để đổi đạn'
- return options+note(gift?'Tặng đồ cho nhóm đến trước.':deal==='ammo'?'Mỗi món đổi được 2 viên đạn.':'4 món đổi 1 súng và 4 viên đạn. Mỗi món thêm được 2 viên.')+ '<p>Chọn đồ từ kho của Minh. Cả 5 trại sẽ cử người đi lấy. Trại cần món đó sẽ lên đường sớm hơn. Nếu muốn giúp, chọn Yểm trợ và chạm vòng vàng. Người giao vẫn tự chạy thoát khi bạn về vườn.</p>'+
- (lines||note('Kho đang trống. Hái vài quả táo hoặc thu hoạch rau để chia sẻ nhé.'))+
+ return options+note(gift?'Tặng đồ cho nhóm đến trước.':deal==='ammo'?'Mỗi món đổi được 2 viên đạn.':'4 món đổi 1 súng và 4 viên đạn. Mỗi món thêm được 2 viên.')+ '<p>Chọn đồ từ kho hoặc tủ lạnh của Minh. Cả 5 trại sẽ cử người đi lấy. Trại cần món đó sẽ lên đường sớm hơn. Nếu muốn giúp, chọn Yểm trợ và chạm vòng vàng. Người giao vẫn tự chạy thoát khi bạn về vườn.</p>'+
+ (lines||note('Chưa có đồ để gửi. Hái vài quả táo hoặc thu hoạch rau để chia sẻ nhé.'))+
  (last!=null?row('💌',camps[last].name,'“'+(g.life.lastReply||camps[last].thanks)+'”',btn('Xem','camp-'+last,'alt')):'')+
  '<div class="packbar"><strong>'+preview+'</strong>'+btn('Thả thùng · '+n+'/'+capacity,'send','wide',!n||!gift&&!offer)+'</div>'
 }
@@ -567,7 +567,7 @@ function workTick(t){
    tourStatus(a)
    return
  }
- if(result.failed){leave();return toast(a.key==='cook'&&g.power.cut?'Máy đang chờ điện · Nguyên liệu còn trong kho':'Không thể thực hiện lúc này. Hãy kiểm tra lại.')}
+ if(result.failed){leave();return toast(a.key==='cook'&&g.power.cut?'Máy đang chờ điện · Nguyên liệu chưa bị trừ':'Không thể thực hiện lúc này. Hãy kiểm tra lại.')}
  const feeding=herdJob(a.key)||['feedHen','feedCow'].includes(a.key)
  if(brief(a.key)&&!feeding){
    if(a.key==='repair'||indoors)World.sync(true)
@@ -588,7 +588,7 @@ function routineStatus(t){
  if(gather){
    if(World.atWork()&&a.workingAt==null){a.workingAt=t;save()}
    gather.disabled=!canGather(g,t)
-   $('routineStats').textContent=!World.atWork()?'Đang đến chuồng':gather.disabled?'Minh đang làm việc…':'Chọn cất để mang về kho'
+   $('routineStats').textContent=!World.atWork()?'Đang đến chuồng':gather.disabled?'Minh đang làm việc…':'Chọn cất vào tủ lạnh'
    return
  }
  if(!World.atWork()){
@@ -663,11 +663,11 @@ function fishState(phase,catchInfo){
  fishing=phase;World.fishingPhase(phase,catchInfo?.id)
  const bite=phase==='bite',done=['catch','miss'].includes(phase)
  let title={cast:'Đang thả câu…',wait:'Đợi phao chìm…',bite:'Cá cắn câu!',miss:'Cá tuột mất rồi'}[phase]
- let hint=period(now())+' · '+fishCount(g)+' con trong kho'
+ let hint=period(now())+' · '+fishCount(g)+' con trong tủ lạnh'
  if(catchInfo){
    const {id,name,grams,first,record}=catchInfo
    title=name+' · '+weightText(grams)
-   hint=(first?'Loài mới! ':record?'Kỷ lục mới! ':'')+rarity(id)+' · Trong kho ×'+g.inv[id]
+   hint=(first?'Loài mới! ':record?'Kỷ lục mới! ':'')+rarity(id)+' · Tủ lạnh ×'+g.inv[id]
    if(first||record)log(g.life,'🎣 '+title+(first?' · Lần đầu Minh câu được loài này.':' · Kỷ lục mới của Minh.'))
  }
  strip('fish',title,hint,(bite?btn('Giật cần','hook'):done?btn('Câu tiếp','recast'):'')+btn('Đứng dậy','leave','alt'))
@@ -678,7 +678,7 @@ function fishBook(){
    const info=book[id],catchText=info?'Đã câu '+info.count+' · Kỷ lục '+weightText(info.best):'Chưa câu được'
    return row(itemIcon(id),items[id][0]+' × '+g.inv[id],rarity(id)+' · '+species[id][2]+'<br>'+catchText)
  }).join('')
- return note('Đã câu '+n+'/'+fishIds.length+' loài · '+fishCount(g)+' con trong kho')+
+ return note('Đã câu '+n+'/'+fishIds.length+' loài · '+fishCount(g)+' con trong tủ lạnh')+
    wide('Đến hồ câu cá','fish')+
    '<p class="guide">Cá dễ cắn câu hơn vào thời điểm ghi bên dưới. Mọi loài đều có thể xuất hiện suốt ngày.</p>'+cards
 }
@@ -775,7 +775,7 @@ function deliveryTick(resume=false){
      if(outing!=='follow')toast('Đã nhận '+receipt(g.drop.reward))
    }
    if(event==='home'||event==='paid'){
-     if(panel==='bag')show('bag',true)
+     if(panel==='bag'||panel==='fridge')show(panel,true)
      if(outing==='aim')scopeStatus()
      ping(true)
    }
@@ -817,7 +817,7 @@ function openArea(a){
    cargo={};deal=a==='barter'?'ammo':'gift'
    return show('drop')
  }
- const origin=['activities','bag','map'].includes(panel)?panel:backPanel
+ const origin=['activities','bag','fridge','map'].includes(panel)?panel:backPanel
  const open=()=>{backPanel=origin;show(a)}
  if(['bed','hearth','meal','sofa','book','radio','wash'].includes(a)||a.startsWith('station-')&&a!=='station-0')return travel(true,open)
  if(['watch','wood','animals','fish','fruit','seed','station-0'].includes(a))return travel(false,open)
@@ -863,7 +863,7 @@ function cookbookList(){
  const list=findRecipes(g,$('findDish').value,cookbookFilter)
  const filters=categories.map((label,i)=>btn(label,'filter-'+i,cookbookFilter===i?'':'alt')).join('')
  return '<div class="cookFilters">'+filters+'</div>'+
-   (list.length?'<small class="cookTotal">'+list.length+' công thức · Trong kho / cần dùng</small>'+list.map(i=>recipeRow(i,true)).join(''):
+   (list.length?'<small class="cookTotal">'+list.length+' công thức · Hiện có / cần dùng</small>'+list.map(i=>recipeRow(i,true)).join(''):
      note(cookbookFilter===1?'Chưa đủ nguyên liệu. Hãy xem các công thức khác.':'Chưa tìm thấy món phù hợp.')+wide('Xem tất cả','recipesReset',true))
 }
 function recipePage(i){
@@ -878,7 +878,7 @@ function recipePage(i){
  }).join('')
  const task=available(g,req)?makeButton(i):note('Cần thêm nguyên liệu')
  return note(machines[k][0]+' · '+prepTime(i))+
-   '<h2>Trong kho / cần dùng</h2>'+rows+
+   '<h2>Hiện có / cần dùng</h2>'+rows+
    (any?'<p class="guide">Dùng '+base[9]+' con cá bất kỳ. Ưu tiên cá thường, sau đó mới đến cá hiếm.</p>':'')+
    '<div class="makeNow">'+task+'</div>'+wide('Xem '+machines[k][0].toLowerCase(),'station-'+k,true)
 }
@@ -904,7 +904,7 @@ function mealChoices(h){
  const ready=id=>g.inv[id]>=h.qty
  return note('Chọn một món cho cả đàn. Mỗi bữa dùng '+h.qty+' phần.')+
    [...h.foods].sort((a,b)=>ready(b)-ready(a)).map(id=>
-     row(itemIcon(id),items[id][0]+' × '+h.qty,'Trong kho · '+g.inv[id]+(ready(id)?'':' · Thiếu '+(h.qty-g.inv[id])),
+     row(itemIcon(id),items[id][0]+' × '+h.qty,(storageFor(id)==='kho'?'Kho':'Tủ lạnh')+' · '+g.inv[id]+(ready(id)?'':' · Thiếu '+(h.qty-g.inv[id])),
        ready(id)?btn('Cho ăn','ration-'+id):btn('Tìm trồng','forage-'+id,'alt'))).join('')
 }
 function feedGuide(i,id){
@@ -915,7 +915,7 @@ function feedGuide(i,id){
  if(key==='full')return heading+note('Cả 12 ô đã có cây. Thu hoạch một ô chín để trồng '+name+'.')+wide('Xem vườn rau','loc-0')
  const p=g.plots[field],left=remaining(p?p.duration-p.grown:items[id][2]*DAY)
  const details={
-   reap:['Ô '+n+' đã chín. Minh sẽ cất 3 '+name+' vào kho.','Thu hoạch ô '+n],
+   reap:['Ô '+n+' đã chín. Minh sẽ cất 3 '+name+' vào '+storageFor(id)+'.','Thu hoạch ô '+n],
    sow:['Ô '+n+' đang trống. Sau '+left+' đủ ẩm, ô này cho 3 '+name+'. Nhớ tưới sau khi gieo nhé.','Gieo '+name+' ở ô '+n],
    water:['Đất ở ô '+n+' đang khô. Cây cần thêm '+left+' đủ ẩm để chín.','Tưới ô '+n],
    wait:['Ô '+n+' đang đủ ẩm. Cây cần thêm '+left+' đủ ẩm để chín.','Xem ô '+n]
@@ -927,7 +927,6 @@ function show(name,keep=false){
  if(name==='craft'&&!keep&&focusMachine>3)focusMachine=0
  let title='',ico=12,body='',t=now()
  const display=(s,i,html)=>{title=s;ico=i;body=html}
- let stock=()=>note('🪵 '+g.life.wood+' củi · '+g.inv.reduce((a,b)=>a+b,0)+' món trong kho')
  if(name==='power'){
    display('Bảng điện của Minh','⚡',powerBoard(t))
  }else if(['channel','radio','confirm'].includes(name)&&!useRadio(g,true,t)){
@@ -966,8 +965,9 @@ function show(name,keep=false){
   display('Sổ tay nông trại',10,
   row(6,'Chạm vào cây đã chín','Mỗi ô cho 3 nông sản. Bấm Thu hết để Minh đi từng luống chín. Số trên liềm là số ô sẵn sàng thu hoạch.')+
   row(4,'Chạm ô trống để chọn hạt','Có 36 giống cây, cần từ 2 đến 21 ngày đủ ẩm. Đất khô thì cây ngừng lớn. Mỗi lần tưới hoặc mưa giữ ẩm 24 giờ.')+
-  row(14,'Chạm vào chuồng hoặc vật nuôi','Chọn một trong bốn món cho gà hoặc bò. Sau 36 giờ với gà hoặc 24 giờ với bò, đến chuồng rồi bấm cất vào kho.')+
+  row(14,'Chạm vào chuồng hoặc vật nuôi','Chọn một trong bốn món cho gà hoặc bò. Sau 36 giờ với gà hoặc 24 giờ với bò, đến chuồng rồi bấm cất vào tủ lạnh.')+
   row('⏳','Thời gian thực','Đóng game vẫn tính thời gian. Minh tự làm xong việc ngắn. Khi đọc sách hoặc nghỉ ngơi, bấm Dừng để kết thúc. Khi Minh ngủ, chỉ nút Thức dậy mới đánh thức được Minh.')+
+  row('❄️','Kho khô và tủ lạnh','Kho chứa ngũ cốc, bột, đậu khô, đường và len. Thực phẩm tươi và món đã làm vào tủ lạnh. Chạm tủ trong bếp hoặc chuyển ngăn ở Kho đồ.')+
   row(16,'Sổ công thức','Mở Kho đồ để tìm theo tên món hoặc nguyên liệu. Chạm Xem để biết cách kiếm từng nguyên liệu. Các món Đủ đồ có thể làm ngay nếu máy còn chỗ.')+
   row(12,'Vào nhà','Chạm nhà mái đỏ hoặc nút Vào nhà. Chạm giường để ngủ, radio để nghe tin, bếp để nấu, bàn để ăn.')+
   row(0,'Cuộc sống của Minh','Chạm nền đất để bước đi. Hái táo, câu cá ở hồ, gom củi và chơi cùng Miso và Bắp. Chạm ảnh Minh để xem mức no, sức lực và niềm vui.')+
@@ -1033,10 +1033,10 @@ function show(name,keep=false){
    if(name==='confirmMeat'){
      display('Làm thịt 1 '+h.kind+'?',h.model?'itemPet'+i:h.icon,
        note('Còn '+(f.adults-1)+' con trưởng thành và '+f.young.length+' con non')+
-       '<p>Minh sẽ cất '+h.portions+' phần thịt '+h.kind+' vào kho. Sau khi làm xong sẽ không thể đưa con vật này về đàn.</p>'+
+       '<p>Minh sẽ cất '+h.portions+' phần thịt '+h.kind+' vào tủ lạnh. Sau khi làm xong sẽ không thể đưa con vật này về đàn.</p>'+
        wide('Xác nhận làm thịt','butcher-'+i)+wide('Giữ lại','herd-'+i,true))
    }else{
-     const birth=egg?'Trong kho có '+g.inv[h.item]+' '+items[h.item][0].toLowerCase()+'. Mỗi ổ ấp một trứng trong '+egg+' ngày.':
+     const birth=egg?'Trong tủ lạnh có '+g.inv[h.item]+' '+items[h.item][0].toLowerCase()+'. Mỗi ổ ấp một trứng trong '+egg+' ngày.':
        'Cho ăn để bắt đầu lứa mới. Sau '+h.birth+' ngày sẽ sinh '+(h.litter??1)+' con non.'
      const product=h.item==null?'Mỗi bữa cách nhau '+remaining(h.hours*HOUR)+'.':h.amount+' '+items[h.item][0].toLowerCase()+' sau '+remaining(h.hours*HOUR)+'.'
      display(h.name,h.model?'itemPet'+i:h.icon,animalCard(i,t)+note(flockText(i,t))+
@@ -1060,7 +1060,7 @@ function show(name,keep=false){
    }).join('')+'</div>'
    let jobs=q.map(({id,start,end},k)=>{
      let done=end<=t,wait=start>t
-     return row(itemIcon(id),items[id][0],done?'Đã xong · Nhận vào kho':g.power.cut?'Chờ điện · '+remaining(power.wait):wait?'Chờ máy · '+remaining(start-t):('Đang chạy · '+remaining(end-t)+progress((t-start)/(end-start))),!k&&done?btn('Nhận','collect-'+j):'')
+     return row(itemIcon(id),items[id][0],done?'Đã xong · Nhận vào '+storageFor(id):g.power.cut?'Chờ điện · '+remaining(power.wait):wait?'Chờ máy · '+remaining(start-t):('Đang chạy · '+remaining(end-t)+progress((t-start)/(end-start))),!k&&done?btn('Nhận','collect-'+j):'')
    }).join('')
    const readyToCook=i=>available(g,recipeNeeds(g,i))
    const readyCount=recipes.filter(readyToCook).length
@@ -1068,7 +1068,7 @@ function show(name,keep=false){
    const entry=choices.map(i=>recipeRow(i)).join('')
    display(machine,ic,machineTabs+btn('Sổ công thức ('+crafts.length+')','cookbook','wide libraryBtn')+
      note(machineWatts[j]+' W · '+(g.power.cut?'Chờ sạc '+remaining(power.wait):'Pin '+Math.floor(power.wh)+' Wh')+'<br>Hàng chờ '+q.length+'/2 · '+(q.length?'Đã trừ nguyên liệu':'Máy đang rảnh'))+jobs+
-     '<h2>'+readyCount+'/'+recipes.length+' công thức đủ nguyên liệu</h2><small>Trong kho / cần dùng · Chạm món để xem chi tiết</small>'+entry+wide('Đến chỗ máy','see-'+j)+wide('Dùng bữa','meal')+wide('Kho nguyên liệu','bag',true)+
+     '<h2>'+readyCount+'/'+recipes.length+' công thức đủ nguyên liệu</h2><small>Hiện có / cần dùng · Chạm món để xem chi tiết</small>'+entry+wide('Đến chỗ máy','see-'+j)+wide('Dùng bữa','meal')+wide('Kho nguyên liệu','bag',true)+
      (g.fastMachines?note('Máy đã chạy nhanh gấp đôi'):row('⚙️','Nâng cấp máy','Giảm một nửa thời gian chế biến · Có '+g.life.wood+' củi',btn('6 củi','upgradeMachine','alt',g.life.wood<6))))
  }else if(name==='cookbook'){
    display('Sổ công thức','📖',cookbookList())
@@ -1081,14 +1081,24 @@ function show(name,keep=false){
    const {count,ids}=shelfStock(g.inv)[shelfIndex]
    display(shelves[shelfIndex][0],8,note(count?ids.length+' loại · '+count+' món':'Kệ đang trống')+
      ids.map(id=>row(itemIcon(id),items[id][0],'Trong kho × '+g.inv[id])).join('')+wide('Quay lại nhà kho','close',true))
- }else if(name==='bag'){
-   const rows=items.map(([s],i)=>g.inv[i]?'<li><button data-a="'+(recipeIndex.has(i)&&!ingredients.has(i)?'detail-'+recipeIndex.get(i):'uses-'+i)+'">'+icon(itemIcon(i))+'<span>'+s+'</span><b>×'+g.inv[i]+'</b></button></li>':'').join('')
-   display('Kho đồ',8,stock()+wide('Vào nhà kho','warehouse',true)+
+ }else if(name==='bag'||name==='fridge'){
+   const cold=name==='fridge',dry=shelfStock(g.inv),fresh=fridgeStock(g.inv)
+   const total=groups=>groups.reduce((n,x)=>n+x.count,0)
+   const tabs='<div class="storageTabs">'+btn('Kho khô · '+total(dry),'bag',cold?'alt':'',!cold)+
+     btn('Tủ lạnh · '+total(fresh),'fridge',cold?'':'alt',cold)+'</div>'
+   const item=i=>'<li><button data-a="'+(recipeIndex.has(i)&&!ingredients.has(i)?'detail-'+recipeIndex.get(i):'uses-'+i)+'">'+
+     icon(itemIcon(i))+'<span>'+items[i][0]+'</span><b>×'+g.inv[i]+'</b></button></li>'
+   const rows=(cold?fresh:dry).filter(x=>x.count).map(x=>'<h2>'+x.label+' · '+x.count+'</h2><ul class="stock">'+x.ids.map(item).join('')+'</ul>').join('')
+   const info=cold?(g.power.cut?note('Mất điện · Tạm ngừng làm lạnh. Thức ăn vẫn được giữ nguyên.')+wide('Xem bảng điện','power',true):
+     note('Đang làm lạnh · '+meter(g).fridge+' W · Bếp nhà Minh')):
+     note('🪵 '+g.life.wood+' củi · Kệ chỉ chứa đồ khô')+wide('Vào nhà kho','warehouse',true)
+   display(cold?'Tủ lạnh':'Nhà kho',cold?'❄️':8,tabs+info+
      '<div class="bagActions">'+btn(icon(16)+'Nấu ăn','station-3')+btn(icon(17)+'Dùng bữa','meal','alt')+'</div>'+
      btn('Sổ công thức ('+crafts.length+')','cookbook','wide libraryBtn')+
+     (rows?'<small class="cookTotal">Chạm nguyên liệu để tìm món có thể nấu</small>'+rows:
+       note(cold?'Thịt, cá, trứng, sữa, rau quả và món đã làm sẽ được cất ở đây.':'Chưa có đồ khô. Thu hoạch lúa hoặc đậu để cất vào kho.'))+
+     row(13,'Sổ câu cá',fishCount(g)+' con trong tủ lạnh',btn('Xem 12 loài','fishbook','alt'))+
      row('🛡️','Trang bị',guardStock(),btn('Canh gác','guard','alt'))+
-     row(13,'Sổ câu cá',fishCount(g)+' con trong kho',btn('Xem 12 loài','fishbook','alt'))+
-     (rows?'<small class="cookTotal">Chạm nguyên liệu để tìm món có thể nấu</small><ul class="stock">'+rows+'</ul>':note('Kho trống. Ra ruộng thu hoạch nhé!'))+
      wide(labelDrop(),'drop')+wide('Chọn hạt giống','seed',true))
  }else if(name==='drop'){
    display('Ròng rọc tiếp tế','📦',packingList())
@@ -1103,8 +1113,9 @@ function show(name,keep=false){
  if(name==='cookbook')syncKeyboard()
  if(!browsing)cookPath.length=0
  if(panel!==name&&!keep){
-   if(name==='animals'&&panel==='herd')backPanel=''
-   else if(['activities','bag','map','settings','animals','herd','radio'].includes(panel))backPanel=panel
+   if(['bag','fridge'].includes(name)&&['bag','fridge'].includes(panel))backPanel=backPanel==='activities'?backPanel:''
+   else if(name==='animals'&&panel==='herd')backPanel=''
+   else if(['activities','bag','fridge','map','settings','animals','herd','radio'].includes(panel))backPanel=panel
    if(name===backPanel)backPanel=''
  }
  $('back').hidden=!cookPath.length&&!backPanel
@@ -1219,7 +1230,7 @@ function act(code,el){
    if(a==='zoomIn'||a==='zoomOut')return World.magnify(a==='zoomIn'?1.18:.847)
    if(a==='gather'&&World.atWork()&&canGather(g,t)){
      const id=g.life.activity.id,n=milk(g,id,t)
-     leave();ping(true);return toast('Đã cất '+n+' '+items[6+id][0].toLowerCase())
+     leave();ping(true);return toast('Đã cất '+n+' '+items[6+id][0].toLowerCase()+' vào tủ lạnh')
    }
    if(a==='leave'&&outing!=='walk')return leave()
    if(a==='followTeam'&&['camp','patrol'].includes(outing))return followTeam(i)
@@ -1385,7 +1396,7 @@ function act(code,el){
  }else if(a==='collect'){
     const id=g.queues[i][0]?.id
     if(id==null||g.queues[i][0].end>t)return
-    return routine('collect',i!==0,{title:'Cất '+items[id][0].toLowerCase()+' vào kho',id,machine:i})
+    return routine('collect',i!==0,{title:'Cất '+items[id][0].toLowerCase()+' vào '+storageFor(id),id,machine:i})
  }else openArea(a)
 }
 // Drag the heading to dismiss a sheet. Scrolling its content stays native.
@@ -1446,6 +1457,6 @@ try{
  setInterval(()=>{
   if(!active||stale||document.hidden)return
   time();World.sync()
-  if(['power','radio','channel','confirm','guard','map','animals','herd','feed','forage','craft','plot','fruit','watch','hearth','sofa','meal','pet','dog','profile','bed','wash','wood','book'].includes(panel)&&!document.querySelector('#content button:active'))show(panel,true)
+  if(['power','fridge','radio','channel','confirm','guard','map','animals','herd','feed','forage','craft','plot','fruit','watch','hearth','sofa','meal','pet','dog','profile','bed','wash','wood','book'].includes(panel)&&!document.querySelector('#content button:active'))show(panel,true)
  },500)
 }catch(err){console.error(err);$('loading').innerHTML='<b>Chưa mở được nông trại</b><p>Hãy tải lại trên trình duyệt hỗ trợ WebAssembly.</p><button class="btn" onclick="location.reload()">Tải lại</button>'}

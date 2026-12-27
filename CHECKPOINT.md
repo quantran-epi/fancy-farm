@@ -1,5 +1,11 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Nhà kho và tủ lạnh · 27/12/2026
+
+- Sau lịch mùa vụ `1c5b608` và định hướng hình ảnh `d61e4a3`, đã tách hai nơi cất đồ. Chạm tủ trong bếp, nút Tủ lạnh trong nhà hoặc chuyển ngăn ở Kho đồ. Tủ báo điện thực, không làm hỏng thức ăn khi cúp điện.
+- Năm kệ 3D chỉ chứa ngũ cốc, bột, len, đậu khô và đường. Mỗi mã đồ có một nơi cất cố định, dùng chung số lượng đã lưu trong `g.inv`. Tủ lạnh nhận đồ tươi, trứng sữa, thịt, cá, đồ uống và món đã làm. Minh vẫn lấy nguyên liệu ở cả hai nơi.
+- 98/98 kiểm thử đạt, gồm 182 mã đồ, thao tác chạm tủ, lưu lại và nấu sau khi điện trở lại. Tiếp theo làm rõ tóm tắt điện của Minh.
+
 ## Đề xuất mỹ thuật cho phiên tới · 27/12/2026
 
 - Mục tiêu là cảm giác mượt, dễ đọc và chỉn chu như Township. Giữ bản sắc Đỉnh An Yên với kiến trúc vùng cao và tài sản tự làm. Phần này là đề xuất, chưa triển khai hoặc đo trên máy thật.
