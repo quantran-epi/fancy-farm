@@ -1,5 +1,11 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Đã phát hành tuần tra, bộ đàm và nhiệm vụ của Kiên · 27/12/2026
+
+- Từ 4059d54 đã đẩy lần lượt 52d5d54, 5df1a94, 53dac1f, 0cfe2ed và fddb031. GitHub Pages [đã chạy thành công](https://github.com/quantran-epi/fancy-farm/actions/runs/52141024811). Kiểm tra trang gốc và 72 tệp dist đều khớp. Bản riêng v8 triển khai thành công với quyền truy cập cũ. PWA 2eb59390359faff15ed9.
+- Đã chạy 161/161 kiểm thử, kiểm tra bảng hướng dẫn và git diff --check. Thử khung di động 390 × 844 và 320 × 640. Đã theo dõi Kiên đổi hàng, tìm thuốc, tìm vật liệu và nhận cuộc gọi. Khi mở sẵn Tủ vật tư, sắt vụn tăng từ 1 lên 4 lúc Kiên về. Chế tạo còn 2 và kết quả nằm trong tủ, không đè lên nút.
+- Phiên sau kéo main mới nhất, đọc AGENTS.md và giữ quy tắc chỉ trừ hàng khi Minh xác nhận, chỉ nhận vật tư khi Kiên trở về. Đồng hồ nhiệm vụ nằm trong guard.errand của từng vườn. Chưa đo trên điện thoại thật.
+
 ## Cử động leo vách và phản hồi trong kho · 27/12/2026
 
 - Kiên đeo súng bên người, luân phiên bám dây với hai tay khi xuống và lên. Bỏ thông báo che nút theo dõi, cập nhật tủ khi Kiên về và hiển thị kết quả sử dụng vật tư ngay tại tủ.

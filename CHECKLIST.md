@@ -2,43 +2,50 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Đã phát hành tuần tra, bộ đàm và nhiệm vụ của Kiên · 27/12/2026
+
+- [x] Từ 4059d54 đã đẩy lần lượt 52d5d54, 5df1a94, 53dac1f, 0cfe2ed và fddb031. GitHub Pages [đã chạy thành công](https://github.com/quantran-epi/fancy-farm/actions/runs/52141024811). Kiểm tra trang gốc và 72 tệp dist đều khớp. Bản riêng v8 triển khai thành công với quyền truy cập cũ. PWA 2eb59390359faff15ed9.
+- [x] Đã chạy 161/161 kiểm thử, kiểm tra bảng hướng dẫn và git diff --check. Thử khung di động 390 × 844 và 320 × 640. Đã theo dõi Kiên đổi hàng, tìm thuốc, tìm vật liệu và nhận cuộc gọi. Khi mở sẵn Tủ vật tư, sắt vụn tăng từ 1 lên 4 lúc Kiên về. Chế tạo còn 2 và kết quả nằm trong tủ, không đè lên nút.
+- [x] Phiên sau kéo main mới nhất, đọc AGENTS.md và giữ quy tắc chỉ trừ hàng khi Minh xác nhận, chỉ nhận vật tư khi Kiên trở về. Đồng hồ nhiệm vụ nằm trong guard.errand của từng vườn. Chưa đo trên điện thoại thật.
+
 ## Cử động leo vách và phản hồi trong kho · 27/12/2026
 
 - [x] Kiên đeo súng bên người, luân phiên bám dây với hai tay khi xuống và lên. Bỏ thông báo che nút theo dõi, cập nhật tủ khi Kiên về và hiển thị kết quả sử dụng vật tư ngay tại tủ.
 - [x] 161/161 kiểm thử đạt. Sổ tay, bảng hướng dẫn và mã PWA 2eb59390359faff15ed9 đã đồng bộ. GitHub Pages đã triển khai 0cfe2ed.
-- [ ] đối chiếu bản triển khai 2eb59390359faff15ed9 và mở lại trên màn hình hẹp.
+- [x] Đối chiếu bản triển khai 2eb59390359faff15ed9 và mở lại trên màn hình hẹp.
 
 ## Báo tin từ đường núi và kiểm tra trên di động · 27/12/2026
 
 - [x] Kiên chủ động gọi khi đến nơi và khi trở về nếu Minh đang ở màn hình vườn. Đèn rọi quét đủ 21 lối. Góc theo dõi hai đội chó rộng hơn. Đã cập nhật README và Sổ tay trong game.
 - [x] 160/160 kiểm thử đạt. Đã kiểm tra 320 × 640 ban ngày, tải lại chuyến trước, cả hai tin Kiên gọi và camera dây leo. Kho còn 0 túi thuốc khi Kiên đang đi, tăng lên 2 khi về sân. Thử hồi 25 sức lực, chế tạo và sửa đồ thành công. Pages của 53dac1f đã chạy.
-- [ ] chỉnh thông báo trên màn hình hẹp, lúc Kiên leo dây và kiểm tra triển khai cuối.
+- [x] Chỉnh thông báo trên màn hình hẹp, lúc Kiên leo dây và kiểm tra triển khai cuối.
 
 ## Kiên xuống núi theo lệnh Minh · 27/12/2026
 
 - [x] Canh gác → Giao việc cho Kiên. Mỗi ngày có hai cuộc hẹn luân phiên giữa năm trại. Tổ bị kẹt gặp Kiên trên đường mòn, trại chính vẫn có thể giao dịch thường qua tời. Minh có thể chọn tìm thuốc hoặc vật liệu riêng.
 - [x] Camera theo Kiên qua sân, dây xuống vách, đường núi, điểm hẹn và lượt về. Bộ đàm báo vị trí, quãng đường còn lại, hàng đang mang và thời gian trở về. Kho đồ → Tủ vật tư để hồi sức, chế tạo bộ dụng cụ và sửa súng hỏng.
 - [x] 159/159 kiểm thử đạt, gồm chống trừ hai lần, qua nửa đêm, tải lại, đổi bản lưu và đủ năm tuyến. Thử 390 × 844 ban đêm với cuộc hẹn Đồi Xa, gọi Kiên, theo camera, gọi Hải và xem đèn.
-- [ ] kiểm tra màn hình 320 × 640, đối chiếu hướng dẫn và xác nhận bản phát hành trên hai trang.
+- [x] Kiểm tra màn hình 320 × 640, đối chiếu hướng dẫn và xác nhận bản phát hành trên hai trang.
 
 ## Bộ đàm nội bộ · 27/12/2026
 
 - [x] Canh gác hoặc Radio → Bộ đàm → Gọi. Cả tám người báo cáo theo ca trực, góc quan sát, báo động, đạn, đèn, bữa ăn hoặc việc Tâm đang làm. Có thể theo dõi ngay từ cuộc gọi. Chỉ tính điện máy radio của Minh.
 - [x] 156/156 kiểm thử đạt. GitHub Pages đã triển khai 52d5d54 thành công.
-- [ ] nối lệnh xuống núi, báo cáo hành trình và hàng mang về của Kiên vào kênh này. Kiểm tra màn hình hẹp và bản triển khai.
+- [x] Nối lệnh xuống núi, báo cáo hành trình và hàng mang về của Kiên vào kênh này. Kiểm tra màn hình hẹp và bản triển khai.
 
 ## Hai đội tuần chó và chòi hướng 5 giờ · 27/12/2026
 
 - [x] Kéo main tại 4059d54. Chòi Đông Nam ở hướng 5 giờ. Mỗi vách trong bảy vách báo động cho chòi gần nhất. Giữ ID chòi, giờ gác, bữa ăn và công tắc cũ.
 - [x] Hải và Dũng đi hai cung đối diện, mỗi người dắt ba chó, mang súng lục bên hông và bật đèn pin cá nhân khi trực đêm. Cả hai và Kiên dừng quan sát, đổi hướng rồi đi tiếp. Camera theo đúng chiều đi.
 - [x] 155/155 kiểm thử đạt, gồm khoảng cách trên 8 m kể cả khi lệch ca, dừng quan sát và đèn pin ban đêm lúc nhà mất điện.
-- [ ] thêm bộ đàm cho cả tám người, giao nhiệm vụ xuống núi cho Kiên, kiểm tra di động và triển khai.
+- [x] Thêm bộ đàm cho cả tám người, giao nhiệm vụ xuống núi cho Kiên, kiểm tra di động và triển khai.
 
 ## Dự trữ thức ăn và kiểm tra bản chơi · 27/12/2026
 
 - [x] Khẩu phần bò, heo, gieo theo lượng tiêu thụ, báo thiếu thức ăn và kiểm tra 60 ngày.
 - [x] Thử PWA và công tắc từng chòi ở 320 × 640, bảng Quản gia ở 390 × 844.
-- [ ] Xác minh bản triển khai và thử trên điện thoại thật khi có thiết bị.
+- [x] Xác minh bản triển khai.
+- [ ] Đo hiệu năng trên điện thoại thật khi có thiết bị.
 
 ## Ra lệnh và theo dõi quản gia · 27/12/2026
 
