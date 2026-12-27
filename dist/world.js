@@ -1,7 +1,8 @@
+import {campProps,expedition,drawExpedition,patrolLight} from './expeditions.js'
 import {herds,barnIds,stall,pondId,herdJob,atBarn,meatSource} from './herds.js'
 import {fishIds} from './lake.js'
 import {remaining} from './climate.js'
-import {elevation,groundY,riverZ,bridges,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,spawn,horde,wander,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
+import {bus,nearBus,elevation,groundY,riverZ,bridges,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,spawn,horde,wander,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
 import {raidStatus,climber,lanes,campWork,perimeter,links,trapMeshes} from './defense.js'
 import {livestock,barnWork,marksman,smooth,fieldWork,companions,petSpot,playSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
 import {warm,withPet,isDrink} from './life.js'
@@ -213,9 +214,10 @@ function world(){
  }
  // The trail and each patrol's full sweep stay clear of tree trunks.
  for(const x of bridges)put('footbridge',x,riverZ(x),1,0,floor+.023,1.049,1)
+ put('lostBus',...bus,.866,-1.262,groundY(...bus)-.08)
  for(let i=0;i<1650;i++){
    const x=between(-32,32),z=between(-7.4,31)
-   if((!valleyPoint(x,z)&&abs(x)<27&&z<27)||shelter(x,z,.932)>=0||roadNear(x,z,1.054))continue
+   if(nearBus(x,z)||(!valleyPoint(x,z)&&abs(x)<27&&z<27)||shelter(x,z,.932)>=0||roadNear(x,z,1.054))continue
    const far=abs(x)>27.99||z>27.99,margin=bank(x,z)
    if(!far&&(margin<.067||bridges.some(a=>abs(x-a)<1.288&&abs(z-riverZ(a))<2.284)))continue
    const forest=grove(x,z)>1.054
@@ -250,6 +252,7 @@ function world(){
    put('waterButt',x+2.285,z-.551,.943,.322,floor)
    put('logs',x-2.252,z-.823,1.027,-.17,floor)
    put('crate',x+(i%2?2.369:-2.372),z-1.831,.737,.155,floor)
+   put(campProps[i],x+1.982,z+1.397,i===4?.917:.844,-.453,floor)
    put('cookfire',x-.77,z+.39,.924,.07,floor)
    lamps.push([x-.77,floor+.446,z+.39])
    put('lamp',x-1.915,z-1.921,.846,0,floor)
@@ -560,6 +563,13 @@ export function overlook(x,z,zoom){
  focus(x,z,zoom,.055,.842)
  valleyFocus(x,z)
 }
+let patrolCamp=0
+export function trailView(i){
+ patrolCamp=i;view='patrol'
+ const p=expedition(game,i)
+ focus(p.x,p.z,W<600?2.37:2.28,.315,.876)
+ valleyFocus(p.x,p.z)
+}
 export function observe(i){
  view=i
  if(i==='drop'){
@@ -785,6 +795,10 @@ export function fishingPhase(phase,id=9){
  if(trip?.kind==='fish'){trip.fish=phase;trip.fishAge=0;trip.catchId=id}
 }
 function direct(dt){
+ if(view==='patrol'){
+   const p=expedition(game,patrolCamp)
+   valleyFocus(p.x,p.z)
+ }
  if(view==='raider'&&game.guard.raid&&raidStatus(game.guard.raid)==='feeding'&&!feedingView){
    feedingView=true
    const {x,z,a}=lanes[game.guard.raid.sector][1]
@@ -899,7 +913,7 @@ function fishing(t,pose){
 function valley(t,pose,person,hoistState,now){
  marks=[]
  cliff(game.guard.raid,pose,person,now)
- const d=game.drop
+ const d=game.drop,dim=patrolLight(now)
  liveActors.push(hoistState.crank)
  pose('rope',...winch,0,1,1.632,0,hoistState.rope)
  if(hoistState.attached)pose(d.phase==='raising'?'armoryBox':'supply',...winch,.018,.889,hoistState.height)
@@ -928,9 +942,17 @@ function valley(t,pose,person,hoistState,now){
    person(x+.21,z+.111+.19*tending,floor-.066*abs(tending),-1.21+.31*tending,.798,.064*cos(f),'scout'+(coat+1)%4,'boot')
    pose('spoon',x-.195,z+.231+.15*tending,0,.91,floor+.77+.055*sin(f*4),.277*sin(f*4))
    if(game.life.rescued?.[i])pose('supply',x+1.471,z-.322,0,.697,floor)
+   const tour=expedition(game,i,now)
    const r=d?.runners[i],p=r&&r.d>0?runnerPosition(d,i):{x:spawn(i)[0],z:spawn(i)[1],yaw:PI-.39*sin(f*.699)}
    const opening=d&&(!d.order||d.order.i===i)&&r.d<2.434&&(['approach','pickup','return'].includes(d.phase))&&(r.d>0||d.phase==='approach'&&d.age>=r.wait-.45)
-   pose('stockGate',x-1,z+2.711,opening?1.54*smooth((2.434-r.d)/.74):0,1,floor,0,.794)
+   const passing=tour.d>0&&tour.d<2.49
+   const gate=max(opening?smooth((2.434-r.d)/.74):0,passing?smooth(tour.d/.48)*smooth((2.49-tour.d)/.88):0)
+   pose('stockGate',x-1,z+2.711,1.54*gate,1,floor,0,.794)
+   // The courier and the patrol are distinct people. Keep the courier
+   // behind the sentry while the gate is in use.
+   if(!r?.d&&tour.d<1.11)p.x-=.693
+   const [tx,ty]=project(tour.x,tour.y+.8,tour.z)
+   if(tx> -scale*2&&tx<W+scale*2&&ty> -scale*2&&ty<H+scale*2)drawExpedition(tour,pose,person,dim)
    const lifting=d?.phase==='pickup'&&d.winner===i
    const lift=lifting?.145*sin(PI*d.age/.86):0
    const step=r&&r.d>0&&!['pickup','raising'].includes(d.phase)?.849*sin(r.step):0
@@ -1210,6 +1232,12 @@ function effects(t){
    pen.save();pen.beginPath();pen.ellipse(u,v,.91*scale*plotScale,.91*scale*sp*plotScale,0,0,2*PI)
    pen.strokeStyle='#ffed84';pen.lineWidth=2.6;pen.stroke()
    pen.restore()
+ }
+ if(view==='patrol'){
+   const p=expedition(game,patrolCamp)
+   const [x,y]=project(p.x,p.y+1.851,p.z)
+   pen.save();pen.lineWidth=3;pen.strokeStyle='#ffeb93';pen.beginPath()
+   pen.moveTo(x-6,y-6);pen.lineTo(x,y);pen.lineTo(x+6,y-6);pen.stroke();pen.restore()
  }
  if(view==='rim')survey(t)
  if(view==='zombie'||view==='raider')reticles()

@@ -1,3 +1,4 @@
+import {expedition} from './expeditions.js'
 import {herds,barnIds,pondId,herdJob,syncFlocks} from './herds.js'
 import {categories,findRecipes,sourceFor} from './cookbook.js'
 import {species,fishIds,fishCount,chooseFish,landFish,rarity,period,weightText} from './lake.js'
@@ -6,7 +7,7 @@ import {climate,seasons,dateText,OFFSET,remaining,DAY} from './climate.js'
 import {atmosphere} from './ambience.js'
 import {channels,contact,request} from './radio.js'
 import {raidStatus,tickGuard,shoot,campWork,sectors,perimeter,mechanisms} from './defense.js'
-import {camps,terraces,count,capacity,quote,receipt,dispatch,pack,release,syncDelivery} from './valley.js'
+import {bus,camps,terraces,count,capacity,quote,receipt,dispatch,pack,release,syncDelivery} from './valley.js'
 import {syncLife,log,dayOf,warm,fresh,revisit,petGames,withPet,meals,isDrink,rituals,can,clockText,stopActivity,sleeping,elapsed} from './life.js'
 import {brief,planWork,advanceWork,eligiblePlot,gardenRoute,harvestRoute} from './work.js'
 import * as World from './world.js'
@@ -133,6 +134,11 @@ function time(){
  syncLife(g,t);syncFlocks(g,t);grow(g,t)
  patrol(t);broadcast(t)
  if(outing==='camp')$('campWork').textContent=campWork(g,campIndex,t).label
+ if(outing==='patrol'){
+   const e=expedition(g,campIndex,t)
+   $('patrolName').textContent=e.title
+   $('patrolState').textContent=e.label
+ }
  if(outing==='aim'&&targetKind==='zombie'){
    const title='Ngắm zombie · '+World.population(t)+' con'
    const el=$('outing').querySelector('strong')
@@ -566,11 +572,18 @@ function cast(){
  biteAt=2.4+Math.random()*3.39
  fishState('cast')
 }
+function followTeam(i){
+ campIndex=i
+ World.trailView(i)
+ const e=expedition(g,i)
+ strip('patrol','<span id="patrolName">'+e.title+'</span>',camps[i].name+' · <span id="patrolState">'+e.label+'</span>',
+   btn('Về trại','campView-'+i,'alt')+btn('Đội khác','followTeam-'+((i+1)%camps.length))+btn('Về vườn','leave','alt'))
+}
 function scout(i){
  campIndex=i;World.observe(i)
  const c=camps[i]
  strip('camp','Trại '+c.name,channels[i].speaker+' · <span id="campWork">'+campWork(g,i).label+'</span>',
-   btn('Trại khác','nextCamp-'+((i+1)%camps.length),'alt')+btn('Gọi radio','call-'+i)+btn(labelDrop(),'supply','alt')+btn('Về vườn','leave','alt'))
+   btn('Theo chân','followTeam-'+i)+btn('Trại khác','nextCamp-'+((i+1)%camps.length),'alt')+btn('Gọi radio','call-'+i)+btn(labelDrop(),'supply','alt')+btn('Về vườn','leave','alt'))
 }
 function follow(){
  const d=g.drop,c=camps[d?.winner??g.life.lastCamp]
@@ -895,7 +908,7 @@ function show(name,keep=false){
 }
 const locations=[['Vườn rau',.31,2.14,1.64,4,'Gieo và thu hoạch'],['Nhà của Minh',0,0,1,12,'Vào trong nhà'],['Chuồng trại',-5.98,2.41,2.11,14,'Gà và bò sữa'],['Cối xay',4.16,-5.29,1.89,'🌾','Xay bột mì'],['Hồ trên núi',6.67,.87,1.98,13,'Câu cá'],['Chuồng mái đỏ',-.31,-6.438,1.86,8,'Heo, cừu, ngỗng, cút'],['Vườn cây',-7.47,-1.52,1.874,'🍎','Hái táo và nhặt củi'],['Góc bếp',2.152,-2.433,1.653,16,'Lò, máy trộn, nồi'],['Suối giữa rừng',1,11.96,1.269,'🌊','Ba cầu gỗ'],['Vực đá',-20,5.38,1.469,'⛰️','Vách núi phía tây'],['Rừng thông',19.1,15.378,1.376,'🌲','Sườn núi phía đông'],
  ['Thềm đất đỏ',-12.3,18.9,1.037,'🪨','Đường đèo phía tây'],['Đồng lau',12.5,19.3,1.067,'🌾','Ven trạm xá'],
- ['Đồi ăng-ten',.4,22.49,1.12,'📡','Cao hơn suối 2,7 m']]
+ ['Đồi ăng-ten',.4,22.49,1.12,'📡','Cao hơn suối 2,7 m'],['Xe khách bỏ lại',...bus,1.971,'🚌','Bên đèo đất đỏ']]
 function switchMode(m){
  save()
  if(stale)return
@@ -962,6 +975,8 @@ function act(code,el){
      leave();ping(true);return toast('Đã cất '+n+' '+items[6+id][0].toLowerCase())
    }
    if(a==='leave'&&outing!=='walk')return leave()
+   if(a==='followTeam'&&['camp','patrol'].includes(outing))return followTeam(i)
+   if(a==='campView'&&outing==='patrol')return scout(i)
    if(a==='call'&&outing==='camp'){leave();return tune(i)}
    if(a==='nextCamp'&&outing==='camp')return scout(i)
    if(a==='supply'&&['camp','follow'].includes(outing)){leave();return openArea('drop')}

@@ -13,8 +13,9 @@
 - [x] Bỏ trâu và dê theo yêu cầu mới. Giữ bò, heo, cừu, gà, vịt, ngỗng và chim cút. Vịt bơi ở hồ và không ở chuồng.
 - [x] Thêm số lượng, sinh con, ấp trứng và trưởng thành khi ngoại tuyến. Giữ một cặp bố mẹ mỗi đàn.
 - [x] Thêm bước xác nhận làm thịt, 7 loại thịt và các món ăn mới. Sổ công thức có 120 mục.
-- [x] Thử ấp một trứng vịt, sau đó làm thịt một con. Còn 3 con trưởng thành, một trứng trong ổ ấp, 2 trứng trong kho và 2 phần thịt. Sữa cũ được giữ đủ 4 bình. 67 bài kiểm thử đạt.
-- [ ] Thêm hoạt động riêng của năm nhóm và các cảnh điều tra có chuyển động.
+- [x] Thử ấp một trứng vịt, sau đó làm thịt một con. Còn 3 con trưởng thành, một trứng trong ổ ấp, 2 trứng trong kho và 2 phần thịt. Sữa cũ được giữ đủ 4 bình. 67 bài kiểm thử đạt. [bd4566f](https://github.com/quantran-epi/fancy-farm/commit/bd4566f36621a69b64357aa8351c70b7af5f8777)
+- [x] Thêm 20 chuyến đi riêng của năm trại và nút **Theo chân**. Thử cả năm giai đoạn của mỗi chuyến và kiểm tra lưu lại. 68 bài kiểm thử đạt.
+- [ ] Dựng các cảnh điều tra có chuyển động, lời thoại và lựa chọn theo từng trại.
 - [ ] Cho Minh nghe tín hiệu, quyết định qua radio, ghép manh mối và xem kết cục. Lưu tiến độ riêng từng vườn.
 - [ ] Thử trên khung điện thoại, cập nhật hướng dẫn, xác nhận bản GitHub Pages.
 

@@ -3,6 +3,8 @@
 import {channels,request,confirmRequest} from './radio.js'
 import {log} from './life.js'
 const {abs,max,hypot,atan2,sin,cos,PI}=Math
+export const bus=[-16.4,15.5]
+export const nearBus=(x,z)=>abs(x-bus[0])<2.33&&abs(z-bus[1])<1.98
 export const floor=-5.86
 export const winch=[1.183,8.338]
 export const radius=(x,z)=>((abs(x+.192)/9.71)**3.15+(max(0,z+1.835)/8.27)**3.15)**(1/3.15)
@@ -63,6 +65,8 @@ export function elevation(x,z){
    const d=hypot(max(0,abs(x-b)-.72),max(0,abs(z-riverZ(b))-2.02))
    h=Math.min(h,d*.57)
  }
+ const yard=ramp((3.42-hypot(x-bus[0],z-bus[1]))/1.37)
+ h+=(1.14-h)*yard
  return h*foot*ramp((side-1.84)/1.24)*ramp((shore-1.32)/.56)
 }
 export const groundY=(x,z)=>floor+elevation(x,z)
@@ -82,7 +86,7 @@ function scatter(){
  })
  for(let j=0;j<27000&&out.length<174;j++){
    let x=r()*52.8-26.4,z=r()*33.5-7.216
-   if(!valleyPoint(x,z)||shelter(x,z,1.55)>=0||gap(x,z)<2.68||bank(x,z)<.954||grove(x,z)>1.679)continue
+   if(nearBus(x,z)||!valleyPoint(x,z)||shelter(x,z,1.55)>=0||gap(x,z)<2.68||bank(x,z)<.954||grove(x,z)>1.679)continue
    if(paths.some(([a,b,u,v])=>{
      const k=max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v)))
      return (x-a-k*u)**2+(z-b-k*v)**2<1.673**2
@@ -105,15 +109,16 @@ const stride=.5,width=109,rows=71
 const index=(x,z)=>Math.round((z+8)/stride)*width+Math.round((x+27)/stride)
 const point=k=>[(k%width)*stride-27,Math.floor(k/width)*stride-8]
 function buildRoutes(){
- const cost=new Float32Array(rows*width).fill(Infinity)
+ const cost=new Float32Array(rows*width).fill(Infinity),heights=new Float32Array(rows*width)
  for(let k=0;k<cost.length;k++){
    const [x,z]=point(k)
    if(!valleyPoint(x,z)&&gap(x,z)>1.327)continue
-   if(blocked(x,z))continue
+   if(blocked(x,z)||nearBus(x,z))continue
    const c=camps[shelter(x,z,.559)]
    if(c&&(abs(x-c.x)>.54||z-c.z<1.63))continue
    let d=9
    for(const o of horde)d=Math.min(d,(x-o.x)**2+(z-o.z)**2)
+   heights[k]=elevation(x,z)
    if(d>1.19**2)cost[k]=1+max(0,2.394-Math.sqrt(d))*3.165
  }
  const goal=index(...winch),dist=new Float32Array(cost.length).fill(Infinity),parent=new Int32Array(cost.length).fill(-1)
@@ -126,7 +131,9 @@ function buildRoutes(){
    for(const dz of [-width,0,width])for(const dx of [-1,0,1]){
      const n=k+dx+dz
      if(!Number.isFinite(cost[n])||!Number.isFinite(cost[k+dx])||!Number.isFinite(cost[k+dz]))continue
-     const next=dist[k]+cost[n]*(dx&&dz?1.414:1)
+     const distance=dx&&dz?1.414:1
+     const grade=abs(heights[n]-heights[k])/(stride*distance)
+     const next=dist[k]+cost[n]*distance*(1+grade*grade*2+max(0,grade-.57)*20)
      if(next+.0001>=dist[n])continue
      dist[n]=next;parent[n]=k;open.add(n)
    }
@@ -186,11 +193,12 @@ export function release(g,t=Date.now()){
  return true
 }
 export function runnerPosition(drop,i){
- const r=drop.runners[i],path=routes[i]
- const distance=Math.min(r.d,path.at(-1).length)
+ return trailPoint(i,drop.runners[i].d,drop.phase==='return')
+}
+export function trailPoint(i,d,returning=false){
+ const path=routes[i],distance=Math.min(d,path.at(-1).length)
  const j=Math.max(1,path.findIndex(p=>p.length>=distance-.000001)),a=path[j-1],b=path[j]
  const t=(distance-a.length)/(b.length-a.length)
- const returning=drop.phase==='return'
  const x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t
  return {x,z,y:groundY(x,z),yaw:atan2(b.x-a.x,b.z-a.z)+(returning?PI:0)}
 }

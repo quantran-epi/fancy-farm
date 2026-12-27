@@ -20,6 +20,12 @@ Minh, mèo Miso và chó Bắp sống trên một mỏm núi có vườn rau, ch
 | Sương Mai | 96,4 MHz · Bác sĩ Hà | Chăm sóc bệnh nhân ở trạm xá dã chiến |
 | Đồi Xa | 101,7 MHz · Tuấn | Nối sóng để tìm người thân |
 
+## Theo chân đội sinh tồn
+
+Mở **Bản đồ**, cuộn đến các trại và chọn **Xem → Theo chân**. Mũi tên vàng chỉ người dẫn đường. Chạm **Đội khác** để chuyển sang nhóm tiếp theo. Người đi tuần và người ra nhận thùng là hai thành viên khác nhau. Tổ tuần có đèn vào ban đêm, khi mưa hoặc lúc sương mù.
+
+Ngoài 12 việc trong trại, mỗi nhóm có bốn chuyến đi riêng. Bếp Lửa đưa cơm và tìm người, Thông Xanh kiểm tra dấu chân và nguồn nước, Dốc Đỏ sửa đường đèo, Sương Mai chuyển cáng và đồ ấm, Đồi Xa dò sóng và chuyển thư. Mỗi chuyến dài 42 giây, gồm chuẩn bị, lên đường, làm việc, quay về và báo tin. Năm trại ở cao độ khác nhau so với mặt đường qua suối. Người giao hàng tính cả quãng đường lên dốc và xuống dốc.
+
 ## GitHub Pages
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/). GitHub Pages lấy thư mục gốc của nhánh `main`. Trang gốc chuyển tới `./dist/` để trò chơi tải đúng tài nguyên theo đường dẫn tương đối. Cấu hình Jekyll loại trừ tài liệu, công cụ phát triển và tệp Blender. Khi thay đổi trò chơi, chạy `npm test`, kiểm tra các tệp đã build trong `dist/` rồi đẩy thay đổi lên `main`. Xem kết quả tại [Actions](https://github.com/quantran-epi/fancy-farm/actions).

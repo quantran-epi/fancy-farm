@@ -1406,3 +1406,35 @@ test('feeding starts one litter per pair, never supplies free pork and protects 
    assert.equal(g.inv[h.meat],h.portions*(h.count-2))
  }
 })
+
+import {expedition,drawExpedition,missions,campProps} from './dist/expeditions.js'
+import {nearBus,bus} from './dist/valley.js'
+test('each camp sends four distinct teams out along safe trails and recovers the same action after reload',()=>{
+ const g=f.start(0,t),copy=structuredClone(g),titles=new Set()
+ const models=new Set(JSON.parse(fs.readFileSync('dist/models.json')).map(([name])=>name))
+ assert.ok(models.has('lostBus'))
+ assert.ok(horde.every(o=>!nearBus(o.x,o.z)))
+ assert.equal(groundY(...bus),floor+1.14)
+ for(const [i,c] of camps.entries()){
+   assert.ok(models.has(campProps[i]))
+   const start=42000000-(g.guard.seed>>>0)%42000-i*8143
+   for(let cycle=0;cycle<4;cycle++){
+     const phases=new Set()
+     for(let j=0;j<42;j++){
+       const now=start+cycle*42000+j*1000
+       const e=expedition(g,i,now)
+       titles.add(e.title);phases.add(e.phase)
+       assert.deepEqual(e,expedition(copy,i,now))
+       assert.equal(e.y,groundY(e.x,e.z))
+       if(bank(e.x,e.z)<0)assert.ok(crossing(e.x,e.z))
+       const pose=(mesh,...nums)=>{assert.ok(models.has(mesh),mesh);assert.ok(nums.every(Number.isFinite))}
+       const person=(x,z,y,a,s,step,name,boot)=>{pose(name,x,z,y,a,s,step);pose(boot)}
+       drawExpedition(e,pose,person,j%2===1)
+     }
+     assert.deepEqual([...phases],['prepare','out','work','back','home'])
+   }
+ }
+ assert.equal(titles.size,20)
+ assert.equal(missions.flat().length,20)
+ assert.deepEqual(g,copy)
+})
