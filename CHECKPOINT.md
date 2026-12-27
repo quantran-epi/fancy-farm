@@ -8,7 +8,7 @@ Lấy nhánh `main` mới nhất từ [quantran-epi/fancy-farm](https://github.c
 
 - Mô hình đã lên main ở `77f3fb6`. Kho gỗ mái xanh có huy hiệu bông lúa, nằm sau hồ bên phải cối xay. Chạm trực tiếp nhà kho, chọn **Bản đồ → Nhà kho** hoặc **Kho đồ → Vào nhà kho**. Minh đi đến kho, hai cánh cửa trượt mở. Chạm kệ xem số lượng từng mặt hàng, **Ra sân** để quay lại. Nút **Kho đồ** vẫn mở nhanh danh sách cũ.
 - Năm nhóm gồm rau quả, chăn nuôi, món ăn, cá và sơ chế. Tất cả cùng đọc `g.inv`, không nhân đôi hàng hay thay đổi định dạng bản lưu. Kệ và thùng trưng bày một số mẫu, nhãn ghi tổng thực tế. Chạm nhà đỏ ở giữa sân vào thẳng chuồng, sân gà bò vẫn mở quản lý vật nuôi.
-- Đã đạt 84/84 bài khi chạy `npm test`, gồm mô phỏng đi vào và ra kho, 182 loại hàng, thu hoạch và thả đồ. Bước kế tiếp là thử trên màn hình hẹp, kiểm tra Pages và trang chơi riêng tư. Vẫn cần đo FPS trên GPU điện thoại thật.
+- Đã đạt 84/84 bài khi chạy `npm test`, gồm mô phỏng đi vào và ra kho, 182 loại hàng, thu hoạch và thả đồ. Bản chơi [37036bc](https://github.com/quantran-epi/fancy-farm/commit/37036bc9f8f13cea0ff3d911f4a592a6623e39d8) đã khớp 32/32 tệp trên GitHub Pages và triển khai riêng tư thành công. Bước kế tiếp là kiểm tra trực quan cửa, kệ, lối ra và đường đi sau hồ ở 320 × 568 và 844 × 390. Vẫn cần đo FPS trên GPU điện thoại thật.
 
 ## Nhà kho riêng · Mô hình
 
@@ -149,6 +149,6 @@ Minh ra tời, hạ thùng. Các trại cử người đi theo đường tránh 
 
 ## Trang chơi và việc tiếp theo
 
-1. Ngày 27/12/2026, trang riêng tư **Đỉnh An Yên** trong tài khoản hiện tại đã phát hành thành công, khớp `dist/` tại `d4d9b35`. Giữ quyền riêng tư và không đưa địa chỉ chơi vào repo công khai. Tiến độ lưu trong trình duyệt theo địa chỉ trang, không tự đồng bộ giữa các địa chỉ hoặc thiết bị. Kiểm tra đúng tên và quyền của dự án trước khi triển khai.
+1. Ngày 27/12/2026, trang riêng tư **Đỉnh An Yên** trong tài khoản hiện tại đã phát hành thành công, khớp `dist/` tại `37036bc`. Giữ quyền riêng tư và không đưa địa chỉ chơi vào repo công khai. Tiến độ lưu trong trình duyệt theo địa chỉ trang, không tự đồng bộ giữa các địa chỉ hoặc thiết bị. Kiểm tra đúng tên và quyền của dự án trước khi triển khai.
 2. Khi có thiết bị thật, ưu tiên thử xoay, chụm để zoom và đo WebGL 2 ở khu vực rừng, chuồng và khi đuổi theo thùng. Kiểm tra cả khi zombie đổi hướng đuổi theo người giao.
 3. Các mốc mới cần chạy kiểm thử, push sớm và cập nhật tệp này. Đồng bộ bản game đã kiểm tra vào Sites, chỉ phát hành tài nguyên trong `dist/`. Tránh lẫn trang thử nghiệm, báo cáo hoặc thông tin tài khoản vào gói phát hành.

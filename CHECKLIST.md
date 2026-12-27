@@ -6,7 +6,8 @@
 
 - [x] Dựng tám mô hình trong Blender và kiểm tra chỉ mục, vùng nhớ. [77f3fb6](https://github.com/quantran-epi/fancy-farm/commit/77f3fb6aae1f7dc868f89775c4a750c11771eb14)
 - [x] Đặt kho cạnh cối xay, tách cửa kho và cửa chuồng, cho Minh vào và xem từng kệ.
-- [ ] Thử trên màn hình hẹp và ngang, kiểm tra kho dùng chung, cập nhật bản chơi.
+- [x] 84/84 kiểm thử đạt. Kho dùng chung 182 loại hàng. 32/32 tệp trên Pages khớp. Đã cập nhật trang riêng tư. [37036bc](https://github.com/quantran-epi/fancy-farm/commit/37036bc9f8f13cea0ff3d911f4a592a6623e39d8)
+- [ ] Thử trực quan nhà kho trên màn hình hẹp và ngang.
 
 ## Camera và hoạt cảnh dưới núi
 
