@@ -1,8 +1,9 @@
+import {herds,barnHerds,stall} from './herds.js'
 import {fishIds} from './lake.js'
 import {remaining} from './climate.js'
 import {elevation,groundY,riverZ,bridges,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,spawn,horde,wander,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
 import {raidStatus,climber,lanes,campWork,perimeter,links,trapMeshes} from './defense.js'
-import {marksman,smooth,fieldWork,companions,petSpot,playSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
+import {livestock,barnWork,marksman,smooth,fieldWork,companions,petSpot,playSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
 import {warm,withPet,isDrink} from './life.js'
 import {machines,animalState,items,seeds,cropMeshes,crafts} from './farm.js'
 import {gpuRenderer} from './gpu.js'
@@ -24,7 +25,7 @@ function layout(){
  }
 }
 let trip=null,view=null,onFrame,workTarget=null
-let indoor=false,hero,route=[],walkPhase=0,lastFrame=0,activity='',appleReady=true
+let barn=false,indoor=false,hero,route=[],walkPhase=0,lastFrame=0,activity='',appleReady=true
 const base=()=>indoor?{x:-.37,z:-1.245,yaw:.304,pitch:.615,zoom:1}:{x:-.25,z:1.0,yaw:.111,pitch:.643,zoom:1}
 const cam=base(),target={...cam}
 let scale=1,sy,cy,sp,cp,game,tap,drag,frameT=0,ready=false
@@ -36,7 +37,7 @@ const onRoad=(x,z)=>min(abs(x-.31+.088*sin(z*1.75))-.77,
   z<-.71?abs(x+5.14)-.714:15,z<-.974?abs(x-4.195)-.681:15,
   z>4.7?abs(z-5.9-.12*sin(x*.62))-.513:15)
 function terrain(){
- let ptr=4200000
+ let ptr=4390000
  const data=new DataView(eng.memory.buffer)
  const grid=(name,n,m,pos)=>{
     let start=ptr
@@ -127,6 +128,16 @@ function world(){
  seed=458487;scene=[];plots=[];trees.length=lamps.length=waves.length=sparks.length=0
  layout()
  appleReady=Date.now()>=game.fruit
+ if(barn){
+   put('stable',0,0)
+   for(let i=2;i<herds.length;i++){
+     const {side,z}=stall(i)
+     put('trough',side*1.617,z,.832,PI/2,.049)
+     put(i<5?'hay':'crate',side*3.784,z-.872,.606,.29,.044)
+     if(i<5)put('waterButt',side*3.761,z+.839,.58,0,.044)
+   }
+   return
+ }
  if(indoor){
    for(const name of ['cabin','kitchen','lounge'])put(name,0,0)
    for(let i=1;i<4;i++){
@@ -300,6 +311,7 @@ export function hardware(){return Boolean(gpu)}
 let highDensity=1,preview=false,slowFrame=false
 function resize(){
  W=innerWidth;H=innerHeight
+ if(barn)barnCamera()
  if(view==='rim')inspectRim(selectedTrap)
  let budget=(gpu?[2350000,5400000,8600000]:[1350000,2850000,4260000])[qualityLevel]
  D=min((gpu?[max(1,devicePixelRatio*.76),max(1.5,devicePixelRatio),max(2,devicePixelRatio*1.25)]:[1,max(1.35,devicePixelRatio),max(1.6,devicePixelRatio)])[qualityLevel],sqrt(budget/W/H))
@@ -415,7 +427,7 @@ export function walkTo(x,z){
 }
 export function enter(value,restore=false){
  if(!restore&&indoor===value&&hero)return
- indoor=value
+ barn=false;indoor=value
  hero=indoor?{x:.25,z:.5,a:.36}:{x:.31,z:2.1,a:.42}
  if(restore&&!indoor&&game.drop?.phase==='lowering')Object.assign(hero,operator)
  Object.assign(target,base());Object.assign(cam,target)
@@ -423,10 +435,37 @@ export function enter(value,restore=false){
  trip=view=null;world();shadowDirty=changed=true
  weather(lightLevel,sky,sunset)
 }
+function barnCamera(){
+ if(activity){
+   const {side,z}=stall(game.life.activity.id)
+   focus(side*1.957,z+.39,W<600?3.14:2.31,-side*.35,.684)
+ }else{
+   const baseScale=max(W/48,min(H/(H<560?14.43:12.889),W/15.46))
+   const fit=min((W-20)/9.35,(H-(W>H?123:163))/8.4)
+   focus(0,(W>H?31:54)/fit,fit/baseScale,0,.938)
+ }
+}
+function barnScene(key='',resume=false){
+ barn=indoor=true;view='stable';activity=key;trip=null
+ hero={x:0,z:4.52,a:PI};route=[]
+ if(key){
+   const {side,z}=stall(game.life.activity.id)
+   if(resume)Object.assign(hero,{x:side*.756,z})
+   else route=[[side*.756,z],[0,z]]
+ }
+ world();shadowDirty=changed=true
+ barnCamera()
+ Object.assign(cam,target)
+}
+export function visitBarn(){barnScene()}
 export const atWork=()=>!!activity&&!route.length
 export function interact(key,resume=false,nextBed=false){
  workTarget=null
  const {field,id,machine,tour}=game.life.activity??{}
+ if(key==='barnFeed'||key==='barnCollect'){
+   if(resume||barn)return barnScene(key,resume)
+   return journey('barn',()=>barnScene(key))
+ }
  const bed=fields[field],station=machines[machine]
  const garden=bed&&['water','sow','reap'].includes(key)
  const table=station&&['cook','collect'].includes(key)
@@ -702,6 +741,12 @@ function survey(t){
  pen.restore()
 }
 export function depart(){
+ if(barn){
+   enter(false,true)
+   Object.assign(hero,{x:-.31,z:-3.5,a:0})
+   route=[[-.31,-2.264]]
+   return
+ }
  marks=[];flash=null
  if(activity){activity='';route=[]}
  if(trip?.kind==='fish')route=[[6,4.25],[6.75,3.75],[6.895,2.726]]
@@ -709,7 +754,7 @@ export function depart(){
  trip=view=null;go()
 }
 export function journey(kind,ready){
- const dest={inside:[-4.941,-1.491],outside:[.051,3.45],bench:[-1,6],fish:[6.75,3.75],guard:[-.25,6],drop:[operator.x,operator.z]}[kind]
+ const dest={barn:[-.31,-3.52],inside:[-4.941,-1.491],outside:[.051,3.45],bench:[-1,6],fish:[6.75,3.75],guard:[-.25,6],drop:[operator.x,operator.z]}[kind]
  walkTo(...dest)
  // A stopped walk can already round to the operator's grid cell. Finish
  // the last few centimetres too so the arm always reaches the handle.
@@ -717,7 +762,8 @@ export function journey(kind,ready){
  if(kind==='fish')route.unshift([6.905,1.23],[6.894,2.778])
  if(kind==='bench')route.unshift([-2.281,6.058],[-1.726,6.168])
  trip={kind,ready,age:0,settled:false}
- if(kind==='inside')focus(-3.289,-2.087,1.423,.167,.543)
+ if(kind==='barn')focus(-.31,-3.82,1.84,.13,.633)
+ else if(kind==='inside')focus(-3.289,-2.087,1.423,.167,.543)
  else if(kind==='outside')focus(-.11,.669,1.157,.158,.646)
  else go(kind==='fish'?3:0,3.478,1.315)
 }
@@ -776,7 +822,7 @@ function direct(dt){
  m.age+=dt
  const aim={inside:PI+.115,bench:0,guard:.1,fish:fishingYaw,drop:operator.a,outside:0}[k]
  if(aim!==undefined)hero.a+=atan(sin(aim-hero.a),cos(aim-hero.a))*(1-Math.exp(-dt*6.6))
- const wait={inside:1.447,outside:.53,entered:.01,exited:.53,fish:.819,bench:.773,guard:1.25,drop:.957}[k]
+ const wait={barn:.32,inside:1.447,outside:.53,entered:.01,exited:.53,fish:.819,bench:.773,guard:1.25,drop:.957}[k]
  if(k==='inside'){
    const p=smooth((m.age-.457)/.928)
    hero.x=m.x+(-4.96-m.x)*p;hero.z=m.z+(-2.497-m.z)*p
@@ -915,6 +961,18 @@ function animate(t){
    }
    for(let k of [-1,1])pose(boot,x+w*k*cos(a)*s,z-w*k*sin(a)*s,a-PI/2,s,y+up,k*step*.57)
  }
+ if(barn){
+   const now=Date.now(),action=game.life.activity
+   for(let i=2;i<herds.length;i++){
+     const {side,z}=stall(i),state=animalState(game,i,now)
+     livestock(liveActors,herds[i],side,z,t,state.status==='eating',state.status==='ready',atWork()&&action?.id===i)
+   }
+   if(atWork()){
+     const {side,z}=stall(action.id)
+     barnWork(liveActors,herds[action.id],side,z,t,action.key==='barnFeed')
+   }else if(activity)person(hero.x,hero.z,.013,hero.a,.952,stride,'torso','boot')
+   return drawLive(t)
+ }
  const door=trip?.kind==='inside'?smooth(trip.age/.549):trip?.kind==='exited'?1-smooth(trip.age/.475):0
  const hs=indoor?.94:1.073-.289*door
  if(!indoor)pose('frontDoor',-5.554,-2.39,.115-1.47*door,1.096)
@@ -976,6 +1034,9 @@ function animate(t){
    }
  }
  updatePins(now,hens,cows)
+ drawLive(t)
+}
+function drawLive(t){
  if(gpu){gpu.render(liveActors,waves,t);return}
  eng.begin(3);for(let o of liveActors)vector(o,3)
  ctx.putImageData(frame,0,0)
@@ -1035,6 +1096,20 @@ function effects(t){
   if(u<0||v<0||u>W||v>H||eng.pick(round(u*D),round(v*D))>d+.064)continue
   let w=scale*(.051+.065*(.99+sin(t*1.9+a)))
   oval(u,v,w,.012*scale,'#ecffff93')
+ }
+ if(barn){
+   if(!activity){
+     pen.save();pen.textAlign='center';pen.font='900 13px Nun,system-ui'
+     for(let i=2;i<herds.length;i++){
+       const {side,z}=stall(i),[u,v]=project(side*2.639,1.12,z-.906)
+       const state=animalState(game,i),caption=herds[i].name+(state.status==='ready'?' ✓':state.status==='hungry'?' · Đói':'')
+       const w=pen.measureText(caption).width+16
+       pen.fillStyle='#40261fe8';pen.beginPath();pen.roundRect(u-w/2,v-14,w,24,11);pen.fill()
+       pen.fillStyle=state.status==='ready'?'#c5ff95':'#fff4ce';pen.fillText(caption,u,v+3)
+     }
+     pen.restore()
+   }
+   return
  }
  if(!indoor&&warm(game.life))for(let j=0;j<5;j++){
   let f=(t*.273+j*.2)%1
@@ -1237,6 +1312,18 @@ function controls(){
  window.addEventListener('resize',()=>resize())
 }
 function hit(u,v){
+ if(barn){
+   if(activity)return
+   let best=-1,distance=Infinity
+   for(let i=2;i<herds.length;i++){
+     const {side,z}=stall(i)
+     const [x,y]=project(side*2.639,.741,z-.16)
+     const d=hypot(x-u,y-v)
+     if(abs(u-x)<scale*1.94&&abs(v-y)<scale*1.37+8&&d<distance){best=i;distance=d}
+   }
+   if(best>=0)tap('stall',best,u,v)
+   return
+ }
  if(view==='rim'){
    let best=-1,d=clamp(scale*.94,21,65)
    for(const p of perimeter){
@@ -1284,7 +1371,7 @@ function hit(u,v){
  }
  let pos=fields.findIndex(([a,b],i)=>i<game.plots.length&&abs(x-a)<.935*plotScale&&abs(z-b)<.935*plotScale)
  const apple=trees.some(t=>t[3]==='apple'&&near(t[0],t[1],t[2]*1.497))
- let action=pos>=0?'plot':near(-5.182,-4.517,2.613)?'home':near(-.31,-6.438,2.337)?'bag':
+ let action=pos>=0?'plot':near(-5.182,-4.517,2.613)?'home':near(-.31,-6.438,2.337)?'animals':
  x< -4.32&&x> -7.95&&z>-.111&&z<5.374?'animals':
  near(4.16,-5.291,2.34)?'craft':pond(x,z)<.369||near(6.915,2.197,1.121)?'fish':apple?'fruit':
  trees.some(([a,b,s])=>near(a,b,1.29*s))?'wood':null
@@ -1297,19 +1384,26 @@ function portrait(){
  small.width=small.height=192
  const thumbnails=[['minh','farmer',123,-.889,.126],['kettle','kettle',91,-.52,.426],['miso','miso',192,.015,.21],['novel','novel',211,.398,.911],['supper','dish18',385,.348,.741]]
  // Use the same geometry and colours as the garden and dining table.
+ for(const h of barnHerds)thumbnails.push(['item'+h.item,'produce'+h.item,355,.24,.32])
  for(const i of fishIds)thumbnails.push(['item'+i,'fish'+i,182,.39,.14])
  for(const i of seeds){
    const tall=[21,3,52,55,71].includes(i)
    thumbnails.push(['item'+i,cropMeshes[i],i===1?189:tall?242:284,i===1?-.043:tall?.06:.16,.41])
  }
  for(const [i] of crafts)if(i!==16)thumbnails.push(['item'+i,'dish'+i,isDrink(i)?285:318,.257,.62])
+ for(let i=2;i<herds.length;i++)thumbnails.push(['itemPet'+i,herds[i].model,116,i<5?-.393:-.151,.258])
  for(const [id,model,size,offset,pitch] of thumbnails){
    // A phone tray never needs full scene resolution. Keep the big profile sharp.
    const edge=id.startsWith('item')?112:192
    if(small.width!==edge)small.width=small.height=edge
    let buf=eng.camera(edge,edge,size*edge/192,.27,pitch,0,0)
    eng.begin(0);eng.begin(3)
-   vector([model,0,offset,0,0,1,1,1,0],3)
+   if(id.startsWith('itemPet')){
+     const h=herds[Number(id.slice(7))],bird=h.item>=154
+     const angle=-.82,dx=bird?.178:.409
+     vector([model,0,offset,0,angle,1,1,1,0],3)
+     vector([model+'Head',cos(angle)*dx,offset+(bird?.456:.803),-sin(angle)*dx,angle,1,1,1,0],3)
+   }else vector([model,0,offset,0,0,1,1,1,0],3)
    small.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(eng.memory.buffer,buf,edge*edge*4),edge,edge),0,0)
    document.documentElement.style.setProperty('--'+id,'url('+small.toDataURL()+')')
  }
@@ -1322,7 +1416,7 @@ export async function init(state,onTap,tick){
  eng=(await WebAssembly.instantiate(wasm,{env:{abort(){throw Error('Bộ nhớ 3D')}}})).instance.exports
  let data=new Uint8Array(bin)
  if(data[0]==31&&data[1]==139)data=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
- if(data.length+65536>=4200000||data.length!==spec.at(-1)[1]+spec.at(-1)[2]*12+spec.at(-1)[3]*6)throw Error('Thiếu mô hình')
+ if(data.length+65536>=4390000||data.length!==spec.at(-1)[1]+spec.at(-1)[2]*12+spec.at(-1)[3]*6)throw Error('Thiếu mô hình')
  new Uint8Array(eng.memory.buffer,65536,data.length).set(data)
  for(let [n,p,l,f] of spec)geo[n]=[p+65536,l,f]
  terrain()

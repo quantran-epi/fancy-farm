@@ -3,7 +3,7 @@
 import {cropMeshes} from './farm.js'
 import {isDrink,isBowl,withPet} from './life.js'
 import {winch,floor,loweringSeconds} from './valley.js'
-const {atan2,cos,sin,hypot,PI,sqrt,max,min}=Math
+const {atan2,cos,sin,hypot,PI,sqrt,max,min,abs}=Math
 export const smooth=v=>{v=max(0,min(1,v));return v*v*(3-2*v)}
 const mix=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t)
 function link(out,name,p,q,s){
@@ -327,4 +327,63 @@ export function marksman(out,hero,t,recoil=0){
  object('rifle',[.105,.903,w],1,-PI/2,r)
  hold(1,[.105,.805,w])
  hold(-1,[.105,.88+.352*sin(r),w+.352*cos(r)])
+}
+
+// Local +X points toward the feeding rail. Each hoof and the neck have
+// separate pivots so the animal can look around, graze or take short steps.
+export function livestock(out,h,side,z,t,feeding,ready,working){
+ const {model,size,item}=h,bird=side>0
+ const count=bird?(model==='quail'?4:2):1
+ for(let j=0;j<count;j++){
+   const s=size*(j===0?1:.82),phase=t*(bird?1.87:.89)+item+j*2.76
+   const f=working?0:sin(phase*.72),walk=working?0:cos(phase*.72)
+   const a=(side>0?PI:0)+(working?0:.26*f)+side*.16
+   const x=side*((bird?2.1:2.45)+(j>1?1.11:0)+(feeding||working?-.22:.135*f))
+   const pz=z+(bird?(j%2?-.59:.59):0)+.073*walk
+   const cs=cos(a),sn=sin(a),step=sin(phase*5)*walk
+   function part(name,u,v,w,roll=0,scale=s,height=scale){
+     out.push([name,x+(cs*u+sn*w)*s,.047+v*s,pz+(-sn*u+cs*w)*s,a,scale,height,scale,roll])
+   }
+   const bob=.01*sin(phase*3)+.016*abs(step)
+   part('o7f5c42',0,.012,0,0,s*(bird?.354:.593),.013)
+   part(model,0,bob,0,0,s,model==='sheep'&&!ready?.867*s:s)
+   const nod=feeding?.79+.18*sin(t*6+j):.18*sin(phase*1.84)+.04
+   part(model+'Head',bird?.178:.409,(bird?.456:.803)+bob,0,-nod)
+   for(const v of [-1,1])for(const u of bird?[0]:[-1,1]){
+     const swing=step*v*(u||1)
+     part(model+'Leg',u*.37,(bird?.221:.418)+max(0,swing)*.062,v*(bird?.114:.22),.27*swing)
+   }
+ }
+ if(feeding)out.push([bird?'cornmeal':'fodder',side*1.617,.075,z,PI/2,.89,.79,.75,0])
+ if(ready&&bird)for(let j=-1;j<=1;j++)out.push(['produce'+item,1.584+.116*j,.096,z+.918+.119*cos(4*j),0,.908,.91,.88,.13*j])
+}
+
+export function barnWork(out,h,side,z,t,feed){
+ const {object,hold}=worker(out,side*.756,z,side*PI/2,.025,.936,t,true)
+ const up=.5+.5*sin(t*5.2)
+ if(feed){
+   hold(-1,[-.276,.544,.415]);object('pail',[-.276,.219,.415],.78)
+   hold(1,[.127,.414+up*.269,.473+up*.237])
+   object(cropMeshes[h.feed],[.127,.438+up*.273,.516+up*.238],.42)
+   for(let i=0;i<6;i++){
+     const k=(t*1.5+i/6)%1
+     object(side>0?'offd939':'o87c935',[.127-.32*k+.12*sin(i*3),.72-.46*k*k,.664+.228*k],.043)
+   }
+ }else if(side>0){
+   hold(-1,[-.26,.409,.427]);object('box',[-.236,.246,.423],.545)
+   const p=[.264-.36*up,.286+.362*up,.741-.34*up]
+   hold(1,p);object('produce'+h.item,p,.612)
+ }else if(h.model==='sheep'){
+   hold(-1,[-.224,.656,.651])
+   const p=[.127,.578+.19*up,.706]
+   hold(1,p);object('clippers',p,.913,-1.24,.28*up)
+   object('produce152',[-.34,.062,.589],1.04)
+ }else{
+   object('pail',[0,.055,.667],.847)
+   for(const k of [-1,1]){
+     const pull=sin(t*6)*k
+     hold(k,[k*.123,.524+.078*pull,.696])
+     object('offffff',[k*.122,.381,.709],.018,0,0,.078+.038*pull)
+   }
+ }
 }

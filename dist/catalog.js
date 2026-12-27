@@ -109,7 +109,18 @@ export const additions={
  147:['Chép vàng nướng dứa','🍍',1,19,72,'fish',{51:1,71:1,66:1},'ff9e18'],
  148:['Cháo cá hành lá','🥣',3,10,42,'rice',{9:1,76:1,65:1},'c9dd92'],
  149:['Xiên cá rau củ','🍢',1,10,39,'skewer',{9:1,70:1,25:1},'ee8642'],
- 150:['Mì cá cay','🍜',3,12,53,'noodle',{9:1,82:1,69:1},'ee593a']
+ 150:['Mì cá cay','🍜',3,12,53,'noodle',{9:1,82:1,69:1},'ee593a'],
+
+ 157:['Sữa dê bạc hà','🥛',2,5,27,'drink',{151:1,67:1},'c5f499'],
+ 158:['Bánh sữa dê việt quất','🧁',1,14,49,'pie',{151:1,73:1,16:1},'885ca3'],
+ 159:['Sữa trâu gạo ngọt','🥣',3,9,42,'rice',{153:1,76:1,78:1},'fef0ce'],
+ 160:['Kem sữa trâu vị dứa','🍨',2,12,47,'bowl',{153:1,71:1,78:1},'ffc939'],
+ 161:['Trứng vịt kho gừng','🍲',3,11,39,'bowl',{154:2,61:1},'c6602b'],
+ 162:['Cháo trứng vịt hành lá','🍲',3,8,37,'soup',{154:1,76:1,65:1},'fce295'],
+ 163:['Trứng ngỗng nướng nấm','🥘',1,12,46,'pie',{155:1,24:1},'f4a629'],
+ 164:['Trứng ngỗng chiên húng','🍳',3,7,35,'bowl',{155:1,66:1},'ffca49'],
+ 165:['Trứng cút sốt cà','🍲',3,6,34,'bowl',{156:3,3:1},'dc5828'],
+ 166:['Xiên trứng cút nướng','🍢',1,9,42,'skewer',{156:4,25:1},'ffeabd']
 }
 export const flexibleFish=new Set([14,30,38,148,149,150])
 export const ingredients=new Set([16,...Object.keys(additions).map(Number).filter(i=>!additions[i][4])])

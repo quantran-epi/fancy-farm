@@ -1582,6 +1582,162 @@ for key,(_,_,_,_,_,shape,req,c) in catalog['additions'].items():
     else:raise ValueError(shape)
     finish('dish'+key,.061)
 
+# Barn animals face local +X. Heads and feet pivot separately, allowing
+# the neck to lower towards the feed without tipping the whole body.
+for name,coat,mask in [('goat','dfac6b','f8e6ba'),('sheep',milk,'674746'),('buffalo','47516a','30394f')]:
+    wool=name=='sheep';ox=name=='buffalo'
+    S(0,.715,0,.665,.398,.383,coat,11)
+    if wool:
+        for n in range(16):
+            S(.439*cos(n*2.4),.72+.17*sin(n*4.1),.274*sin(n*2.4),.244,.259,.199,cream if n%5==0 else milk,7)
+    else:
+        S(-.602,.828,0,.088,.19,.071,mask,7,(0,0,-.418))
+        S(.328,.775,0,.319,.387,.37,coat,9)
+        if not ox:S(-.201,.719,0,.162,.406,.372,cream,9)
+    finish(name,.13)
+    C(0,-.15,0,.092,.392,mask if wool else coat,.87,0,8)
+    B(.026,-.343,0,.224,.147,.198,dark,.032)
+    finish(name+'Leg',.04)
+    S(.109,.134,0,.203,.284,.218,coat,9,(0,0,-.48))
+    S(.251,.291,0,.321,.317,.3,mask,10)
+    S(.492,.193,0,.177,.153,.212,'a99ba3' if ox else 'd69487' if wool else cream,8)
+    C(.069,.119,0,.23,.078,teal if wool else red,1,0,11)
+    S(.283,.079,0,.076,.092,.073,gold,6)
+    for side in (-1,1):
+        S(.116,.375,side*.319,.102,.072,.179,mask,7,(.239*side,0,0))
+        S(.396,.351,side*.244,.063,.063,.044,dark,7)
+        S(.426,.378,side*.273,.018,.021,.016,milk,5)
+        S(.641,.199,side*.078,.024,.023,.029,dark,6)
+        if ox:
+            line((.17,.49,.168*side),(.099,.501,.585*side),.129,'c5ad93',b=0)
+            line((.099,.501,.585*side),(-.016,.715,.764*side),.086,cream,b=0)
+        elif not wool:
+            C(.08,.661,.14*side,.074,.352,'8e6549',.145,0,7,(.16*side,0,.4))
+    if wool:
+        for n in (-1,0,1):S(.254,.544,n*.15,.161,.116,.124,milk,7)
+    if name=='goat':C(.427,-.001,0,.022,.248,cream,4,0,7)
+    finish(name+'Head',.084)
+for name,body,wing,cap in [('duck','bf7442','846048','17645e'),('goose',milk,'ebdbc4',milk),('quail','a66642','744133','9c5b39')]:
+    goose=name=='goose';quail=name=='quail'
+    S(0,.394,0,.439,.304,.31,body,10)
+    S(-.353,.474,0,.205,.076,.161,wing,7,(0,0,-.32))
+    for side in (-1,1):
+        S(-.075,.42,.247*side,.298,.191,.09,wing,8,(0,0,-.19))
+        for k in range(3):S(-.204+.108*k,.42+.04*k,.337*side,.027,.084,.018,cream if quail else body,5,(0,0,.46))
+    finish(name,.081)
+    C(0,-.096,0,.036,.218,honey,1,0,6)
+    S(.058,-.196,0,.141,.038,.092,gold,6)
+    finish(name+'Leg',.032)
+    a=.581 if goose else .177 if quail else .281
+    S(.047,a*.511,0,.132,a*.664,.154,body if quail else cream,8,(0,0,-.196))
+    S(.099,a,0,.231,.229,.217,cap,9)
+    S(.328,a-.044,0,.091 if quail else .177,.061,.135,gold,7)
+    for side in (-1,1):
+        if quail:S(.151,a+.089,side*.16,.15,.039,.046,wheat,6)
+        S(.187,a+.035,side*.183,.043,.046,.031,dark,7)
+        S(.205,a+.046,side*.205,.013,.014,.011,milk,5)
+    finish(name+'Head',.065)
+for i,c in enumerate(['ffeed3',milk,'e6ece7','a3dcca','fff9ea','d4b582'],151):
+    if i in (151,153):
+        C(0,.163,0,.129,.279,c,1,0,10)
+        C(0,.317,0,.129,.073,c,.58,0,10)
+        C(0,.375,0,.087,.062,teal if i==151 else blue,1,0,10)
+        C(0,.179,0,.133,.124,teal if i==151 else blue,1,0,10)
+        S(0,.176,.139,.044,.042,.018,cream,6)
+    elif i==152:
+        for n in range(6):S(.062*cos(n),.162,.062*sin(n),.118,.173,.121,milk,7)
+        C(0,.151,0,.192,.084,red,1,0,10)
+    else:
+        for n in (-1,1):
+            S(n*.093,.149,n*.042,.102,.143,.106,c,9,(0,0,-.25*n))
+            if i==156:
+                for k in range(6):S(.084*cos(k)+n*.093,.168+.041*sin(k*3),.084*sin(k)+n*.042,.026,.03,.025,timber,5)
+    finish('produce'+str(i),.045)
+for side in (-1,1):
+    line((-.084,.071,0),(.182,.074*side+.071,0),.035,'a5bbc9',b=0)
+    S(-.088,.071+side*.049,0,.065,.047,.037,red,6)
+finish('clippers')
+# Cutaway of the red barn. Continuous planked aisle, rails and straw beds.
+B(0,-.168,0,22,.3,22,'835037',0)
+for j in range(32):
+    B(0,-.081,(j-15.5)*.325,9.1,.158,.322,['cb844a','dc9755','e2a05f'][j%3],.008)
+for side in (-1,1):
+    B(4.398*side,.76,0,.16,1.524,9.548,red,.024)
+    for j in range(4):
+        z=(j-1.5)*2.86
+        for x in [1.071,4.128]:
+            B(x*side,.559,z,.15,1.131,.16,timber,.016)
+            B(x*side,1.122,z,.192,.119,.186,wheat,.018)
+        for h in [.269,.65]:B(2.633*side,h,z,3.175,.114,.104,honey,.01)
+    for j in (-1,0,1):
+        z=j*2.86
+        B(2.73*side,.009,z,2.967,.056,2.662,'eab449',.014)
+        for n in range(18):
+            B(side*(1.39+(n*.643)%2.684),.048,z+((n*.531)%2.4-1.206),.244,.027,.039,cream if n%4 else cedar,0,(0,n,0))
+        for h in (.29,.69):B(1.29*side,h,z,.094,.117,2.799,cedar,.009)
+B(0,1.14,-4.588,9.079,2.302,.218,red,.016)
+for i in range(-4,5):B(i,1.21,-4.43,.105,2.449,.146,cream,.013)
+for h in (.228,2.273):B(0,h,-4.362,9.09,.147,.126,wheat,.012)
+for j in (-1,1):
+    B(j*2.494,1.426,-4.31,1.868,1.136,.162,light,.014)
+    for a in (-1,0,1):B(j*2.494+a*.912,1.433,-4.19,.102,1.246,.123,cream,.014)
+    for a in (-1,0,1):B(j*2.494,1.433+a*.566,-4.19,1.912,.086,.121,cream,.011)
+finish('stable',.205)
+# The five camps each keep a fragment of the night bus story.
+# Bell and chalkboard, trail marker, workshop generator, stretcher, aerial.
+for x in [-.416,.416]:B(x,.681,0,.083,1.375,.095,wood,0)
+B(0,1.394,0,1.089,.123,.142,honey,.01)
+C(0,1.121,0,.2,.319,gold,.54,0,10)
+S(0,.922,0,.056,.058,.062,timber,6)
+B(0,.51,0,.867,.556,.088,'214640',.017)
+for n in range(5):B(n*.117-.249,.519,.051,.029,.233,.008,milk,0,(0,0,-.09))
+finish('schoolBell')
+C(0,1.039,0,.089,2.107,timber,1,0,8)
+for i in range(3):
+    B((i%2-.5)*.278,1.829-i*.293,.138,.878,.202,.101,[teal,gold,red][i],.018,(0,0,.125*(-1)**i))
+    for j in (-1,1):B((i%2-.5)*.65,1.829-i*.293+j*.031,.204,.133,.031,.024,milk,0,(0,0,(i%2-.5)*j*1.28))
+finish('trailPost')
+B(0,.32,0,.875,.626,.651,teal,.048)
+for j in (-1,1):
+    B(.44*j,.372,0,.084,.754,.691,timber,.012)
+    B(.42*j,.764,0,.12,.063,.694,dark,.008)
+for n in range(4):B(-.21,.173+n*.086,.336,.319,.046,.032,blue,0)
+C(.169,.366,.353,.148,.066,cream,1,0,9,(pi/2,0,0))
+B(.169,.366,.401,.031,.2,.03,red,0,(0,0,.73))
+B(0,.692,0,.684,.147,.496,gold,.024)
+finish('generator')
+for j in (-1,1):
+    B(j*.331,.362,0,.071,.071,1.974,wood,.012)
+    for k in (-1,1):B(j*.319,.186,k*.612,.061,.382,.073,blue,.009)
+B(0,.404,0,.635,.069,1.572,cream,.01)
+B(0,.487,-.561,.609,.125,.357,milk,.022)
+for i in range(2):B(0,.449,.158,.317 if i else .11,.018,.11 if i else .317,red,0)
+finish('stretcher')
+for j in range(3):
+    x,z=cos(j*tau/3)*.4,sin(j*tau/3)*.4
+    line((x,0,z),(.16*x,3.77,.16*z),.065,blue,b=0)
+    for n in range(7):
+        y=n*.498
+        line((x*(1-y*.21),y,z*(1-y*.21)),(cos((j+1)*tau/3)*(.36-y*.083),y+.49,sin((j+1)*tau/3)*(.36-y*.083)),.036,cream if n%2 else red,b=0)
+C(0,4.023,0,.042,1.271,blue,1,0,7)
+for j in range(3):B(0,3.504+j*.309,0,1.374-.221*j,.046,.062,milk,0)
+S(0,4.674,0,.111,.124,.114,red,7)
+finish('aerial')
+B(0,.865,0,1.754,1.307,3.993,'dc9426',.119)
+B(0,1.771,0,1.665,.975,3.818,teal,.074)
+B(0,2.281,0,1.799,.188,3.943,cream,.064)
+for s in (-1,1):
+    for n in range(4):B(.839*s,1.795,(n-1.5)*.943,.052,.709,.809,'294653',.019)
+    for z in [-1.416,1.411]:
+        C(.829*s,.392,z,.39,.19,dark,1,0,10,(0,0,pi/2))
+        C(.937*s,.392,z,.176,.066,blue,1,0,10,(0,0,pi/2))
+    B(.871*s,.94,0,.064,.164,3.823,cream,0)
+    S(s*.59,.767,1.998,.166,.136,.058,'ffec9e',7)
+B(0,1.781,1.919,1.397,.651,.049,'325967',.022)
+B(0,.372,2.013,1.848,.159,.115,blue,.013)
+for j in range(4):B(0,.681+j*.069,2.006,.65,.041,.043,blue,0)
+finish('lostBus')
+
 with gzip.open('dist/village.bin.gz','wb',compresslevel=7) as file:file.write(buf)
 with open('dist/models.json','w') as file:json.dump(models,file)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath('Village.blend'),compress=True)

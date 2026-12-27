@@ -1,11 +1,13 @@
+import {herds} from './herds.js'
 // Save the intent while Minh walks. Inventory, props and deadlines change
 // in one transaction only after the renderer confirms he reached the spot.
 import {DAY} from './climate.js'
 import {beginActivity,syncLife} from './life.js'
-import {improveMachines,collect,feed,harvest,items,plant,produce,water} from './farm.js'
+import {improveMachines,collect,feed,harvest,items,milk,plant,produce,water} from './farm.js'
 
 const delay={
  reap:1650,fruit:1650,sow:1400,water:1400,feedHen:1050,feedCow:1050,
+ barnFeed:1460,barnCollect:2440,
  cook:1350,collect:1050,repair:1800,wood:1600,tidy:1500,flame:1100
 }
 export const brief=key=>Object.hasOwn(delay,key)
@@ -72,6 +74,12 @@ function apply(g,a,t){
    const n=3
    g.inv[8]+=n;g.fruit=t+DAY
    return {message:'+'+n+' quả táo vào kho'}
+ }
+ case 'barnFeed':
+   return id>=2&&feed(g,id,t)&&{message:herds[id].name+' đang ăn'}
+ case 'barnCollect':{
+   const n=id>=2&&milk(g,id,t)
+   return n&&{message:'+'+n+' '+herds[id].product.toLowerCase()+' vào kho'}
  }
  case 'feedHen':case 'feedCow':
    return feed(g,key==='feedHen'?0:1,t)&&{message:key==='feedHen'?'Gà đang ăn thóc':'Bò đang ăn cà rốt'}

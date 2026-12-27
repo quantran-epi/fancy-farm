@@ -390,3 +390,5 @@ body:has(.tourBar) .camctrl{display:none}
  #veil[data-panel="cookbook"] .sheet{max-height:calc(var(--available,100dvh) - env(safe-area-inset-bottom) - env(safe-area-inset-top) - 10px)}
  #veil[data-panel="cookbook"]:has(#findDish:focus) .cookFilters{position:static}
 }
+
+body.barnview #hud .camctrl{display:none}

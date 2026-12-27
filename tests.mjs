@@ -1,3 +1,5 @@
+import {herds,barnHerds,stall} from "./dist/herds.js"
+import {barnWork,livestock} from "./dist/rig.js"
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -412,8 +414,8 @@ test('all foods and in-world poses are backed by complete Blender meshes',()=>{
  for(const part of ['angler','upperArm','forearm','grip','crank','line','bobber'])assert.ok(names.has(part),part)
  for(const n of ['winch','bench','rod','trout0','ripple','frontDoor','tent0','scout1','rope','supply','farmer','boot','seated','sleepy','duvet','cabin','lounge','kitchen','miso','walker0','walker1','walker2','shoe'])assert.ok(names.has(n),n)
  const size=gunzipSync(fs.readFileSync('dist/village.bin.gz')).length
- assert.ok(size+65536<4200000)
- assert.ok(4200000+16*(89*89*12+88*88*12)+(17*17+16*16)*12<7500000)
+ assert.ok(size+65536<4390000)
+ assert.ok(4390000+16*(89*89*12+88*88*12)+(17*17+16*16)*12<7500000)
 })
 
 // Evaluate a local attachment point using the renderer's scale, roll and yaw.
@@ -831,7 +833,7 @@ test('an accepted radio offer crossing midnight pays its original quote, without
 test('cliff, camp and gun props are built and fit the renderer, with both hands on the rifle',()=>{
  const spec=new Set(JSON.parse(fs.readFileSync('dist/models.json')).map(([name])=>name))
  for(const name of ['armoryBox','rimGear','net','ram','stopBar','raider','climbArm','lantern','medkit','hammer','rifle','kneel0','kneel1','gnaw0','gnaw1'])assert.ok(spec.has(name),name)
- assert.ok(gunzipSync(fs.readFileSync('dist/village.bin.gz')).length+65536<4200000)
+ assert.ok(gunzipSync(fs.readFileSync('dist/village.bin.gz')).length+65536<4390000)
  const arms=[];marksman(arms,{x:0,z:6,a:.28},3,.5)
  assert.equal(arms.filter(p=>p[0]==='grip').length,2)
  assert.ok(arms.some(p=>p[0]==='rifle'))
@@ -1002,7 +1004,7 @@ test('all 36 seeds use distinct meshes, mature once and fit the expanded recipe 
  const meshes=new Set(JSON.parse(fs.readFileSync('dist/models.json')).map(([name])=>name))
  assert.equal(f.seeds.length,36)
  assert.equal(new Set(Object.values(f.cropMeshes)).size,36)
- assert.equal(f.crafts.length,100)
+ assert.equal(f.crafts.length,110)
  assert.deepEqual(f.machines.flatMap(m=>m[2]).sort((a,b)=>a-b),f.crafts.map((_,i)=>i))
  for(const id of f.seeds){
    const g=f.start(0,t)
@@ -1140,8 +1142,8 @@ test('mixed common fish work for cooking, Miso and the tower without spending ra
 })
 
 test('all ingredients can be sourced, every recipe has a unique result and every species has its own dish',()=>{
- const known=new Set([...f.seeds,...fishIds,6,7,8])
- assert.equal(f.recipeIndex.size,100)
+ const known=new Set([...f.seeds,...fishIds,...herds.map(h=>h.item),8])
+ assert.equal(f.recipeIndex.size,110)
  assert.equal(ingredients.size,11)
  for(let pass=0;pass<10;pass++)for(const [id,req] of f.crafts){
    if(Object.keys(req).every(k=>known.has(+k)))known.add(id)
@@ -1155,13 +1157,13 @@ test('all ingredients can be sourced, every recipe has a unique result and every
    assert.equal(f.produce(g,index,t),false)
  }
 })
-test('a pending legacy recipe, mill queue and old fish survive widening a save to 151 items',()=>{
+test('a pending legacy recipe, mill queue and old fish survive widening a save to 167 items',()=>{
  const g=f.start(0,t)
  g.inv.length=41;g.inv[9]=3
  g.queues[0]=[{id:16,start:t-10,end:t+5000}]
  planWork(g,'cook',{recipe:0,machine:1,id:1},t)
  f.migrate(g,t)
- assert.equal(g.inv.length,151);assert.equal(g.inv[9],3)
+ assert.equal(g.inv.length,167);assert.equal(g.inv[9],3)
  advanceWork(g,true,t+1000);advanceWork(g,true,t+3000)
  assert.equal(g.queues[1][0].id,10)
  assert.ok(f.collect(g,t+6000,0));assert.equal(g.inv[16],1)
@@ -1171,7 +1173,7 @@ import {findRecipes,sourceFor} from './dist/cookbook.js'
 test('cookbook finds ingredient names without accents, filters dishes and explains every source',()=>{
  const g=f.start(0,t)
  const results=(query,k)=>findRecipes(g,query,k).map(i=>f.crafts[i][0])
- assert.equal(results('').length,100)
+ assert.equal(results('').length,110)
  assert.deepEqual(results('  PIZZA  Nam '),[107])
  assert.equal(results('ca tam')[0],146)
  assert.equal(results('bo dau phong')[0],85)
@@ -1254,4 +1256,80 @@ test('scouts follow the slope in both directions and travel distance accounts fo
    assert.ok(rise>=terraces[i][1]-.001)
  }
  for(const o of horde)assert.equal(o.y,groundY(o.x,o.z))
+})
+
+test('each barn pen waits for arrival, pays once, and starts an independent feeding cycle',()=>{
+ const legacy=f.start(0,t)
+ legacy.animals=[t+1500,0]
+ legacy.inv.length=151
+ const g=f.migrate(legacy,t)
+ assert.deepEqual(g.animals.slice(0,2),[t+1500,0])
+ assert.equal(g.animals.length,8)
+ assert.deepEqual(f.migrate(structuredClone(g),t+1000).animals,g.animals)
+ for(let id=2;id<herds.length;id++){
+   const h=herds[id],before=g.inv[h.item]
+   assert.ok(sourceFor(h.item).includes(h.name))
+   const at=t+id*80000
+   planWork(g,'barnCollect',{id},at)
+   assert.equal(advanceWork(g,false,at+16000),undefined)
+   assert.equal(advanceWork(g,true,at+20000),undefined)
+   assert.equal(advanceWork(g,true,at+22439),undefined)
+   assert.equal(g.inv[h.item],before)
+   assert.ok(advanceWork(g,true,at+22440).message)
+   assert.equal(g.inv[h.item],before+h.amount)
+   assert.equal(f.milk(g,id,at+30000),false)
+   stopActivity(g,at+30000)
+   g.inv[h.feed]=h.qty-1
+   assert.equal(f.feed(g,id,at+30000),false)
+   g.inv[h.feed]=h.qty
+   planWork(g,'barnFeed',{id},at+31000)
+   advanceWork(g,false,at+40000)
+   advanceWork(g,true,at+42000)
+   assert.equal(g.animals[id],0)
+   assert.equal(g.inv[h.feed],h.qty)
+   const copy=f.migrate(structuredClone(g),at+42000)
+   assert.ok(advanceWork(copy,true,at+43460).message)
+   const end=at+43460+h.hours*HOUR
+   assert.equal(copy.animals[id],end)
+   assert.equal(copy.inv[h.feed],0)
+   assert.equal(f.milk(copy,id,end-1),false)
+   assert.equal(f.milk(copy,id,end),h.amount)
+   stopActivity(g,at+43000)
+   assert.equal(g.animals[id],0)
+   assert.equal(g.inv[h.feed],h.qty)
+ }
+ assert.deepEqual(g.animals.slice(0,2),[t+1500,0])
+})
+test('barn bodies, neck pivots, legs, products and hand props resolve to Blender meshes',()=>{
+ const names=new Set(JSON.parse(fs.readFileSync('dist/models.json')).map(([name])=>name))
+ assert.ok(names.has('stable'))
+ for(const [j,h] of barnHerds.entries()){
+   const {side,z}=stall(j+2),frames=new Set()
+   for(let n=0;n<30;n++){
+     const frame=[]
+     livestock(frame,h,side,z,n*.13,n>15,n<=15,n>24)
+     barnWork(frame,h,side,z,n*.13,n>15)
+     assert.ok(frame.every(([name,...p])=>names.has(name)&&p.every(Number.isFinite)))
+     assert.equal(frame.filter(([name])=>name==='grip').length,2)
+     frames.add(JSON.stringify(frame.find(([name])=>name===h.model+'Head')))
+   }
+   assert.ok(frames.size>15)
+   assert.ok(names.has('produce'+h.item))
+ }
+})
+test('every new food from the barn can go from pen to stove and wool can reach the valley',()=>{
+ const g=f.start(0,t)
+ for(let i=2;i<8;i++)assert.ok(f.milk(g,i,t))
+ assert.ok(pack(g,{152:2},t))
+ assert.equal(g.inv[152],1)
+ for(const {item} of barnHerds.filter(h=>h.item!==152)){
+   const recipes=f.crafts.filter(([,req])=>req[item])
+   assert.equal(recipes.length,2)
+   for(const [id] of recipes){
+     const i=f.recipeIndex.get(id)
+     g.inv.fill(10)
+     assert.ok(f.produce(g,i,t));assert.ok(f.collect(g,t+DAY,f.station(i)))
+     assert.ok(meals[id]>0)
+   }
+ }
 })

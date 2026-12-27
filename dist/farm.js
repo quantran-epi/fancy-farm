@@ -1,3 +1,4 @@
+import {herds,barnHerds} from './herds.js'
 import {species,fishIds,chooseFish} from './lake.js'
 import {flexibleFish,plants,additions} from './catalog.js'
 import {newGuard} from './defense.js'
@@ -17,6 +18,7 @@ export const items=[
  ['Súp nấm','🥣'],['Canh khoai cà rốt','🍲'],['Trứng xào ớt','🍳'],['Lẩu cá vườn rau','🍲'],
  ['Salad dâu cà chua','🍓'],['Bánh bí đỏ','🥧']
 ]
+for(const h of barnHerds)items[h.item]=[h.product,h.model]
 for(const id of fishIds)items[id]=[species[id][0],'🐟']
 export const crafts=[[10,{16:1},10],[11,{0:1,2:1,3:1},14],[12,{16:1,5:1,6:1,7:1},24],[13,{4:2,7:1},17],[14,{9:2,3:1},18],[15,{8:3},16],[16,{1:3},8],[17,{7:1,5:1},12],[18,{6:2,7:1},9],[19,{2:1,0:1,6:1},16],[20,{8:2},7],
  [27,{21:2},6],[28,{22:2,7:1},14],[29,{16:1,24:2,6:1},18],[30,{25:2,9:1,3:1},20],
@@ -35,7 +37,7 @@ export const plotLimit=12
 export const modes=['Nhà trên núi','Vườn thứ hai','Vườn thứ ba']
 export function start(mode=0,t=Date.now()){
  return {guard:newGuard(t),life:life(t),mode,started:t,inv:items.map((_,i)=>i===1?4:i===16?1:0),
- plots:[1,1,3,4,0,0,2,3,5,5,null,null].map(id=>id==null?null:crop(id,t,1)),animals:[t-1,t-1],queues:[[],[],[],[]],fruit:0,fastMachines:false,drop:null}
+ plots:[1,1,3,4,0,0,2,3,5,5,null,null].map(id=>id==null?null:crop(id,t,1)),animals:herds.map(()=>t-1),queues:[[],[],[],[]],fruit:0,fastMachines:false,drop:null}
 }
 export const available=(g,req)=>Object.entries(req).every(([id,n])=>g.inv[id]>=n)
 export const consume=(g,req)=>{if(!available(g,req))return false;for(let id in req)g.inv[id]-=req[id];return true}
@@ -97,6 +99,7 @@ export function migrate(g,t=Date.now()){
  g.guard??=newGuard(t)
  g.life??=life(t)
  alignLife(g.life,t)
+ while(g.animals.length<herds.length)g.animals.push(t-1)
  while(g.inv.length<items.length)g.inv.push(0)
  if(g.plots.length>plotLimit){
    // Retire the old two-for-two upgrades once. Removing the overflow is
@@ -176,8 +179,8 @@ export function collect(g,t=Date.now(),machine=0){
  const item=q.shift()
  g.inv[item.id]++;return true
 }
-export const animalDuration=(g,i)=>DAY
-export const animalYield=(g,i)=>i===0?3:2
+export const animalDuration=(g,i)=>herds[i].hours*HOUR
+export const animalYield=(g,i)=>herds[i].amount
 export function animalState(g,i,t=Date.now()){
  const end=g.animals[i],span=animalDuration(g,i),remaining=end-t
  let done=end?Math.max(0,Math.min(1,1-remaining/span)):0
@@ -185,18 +188,19 @@ export function animalState(g,i,t=Date.now()){
  return {status,done,end,amount:animalYield(g,i)}
 }
 export function feed(g,i,t=Date.now()){
- if(g.animals[i]||!consume(g,{[1-i]:2}))return false
+ const h=herds[i]
+ if(!h||g.animals[i]||!consume(g,{[h.feed]:h.qty}))return false
  g.animals[i]=t+animalDuration(g,i)
  return true
 }
 export function milk(g,i,t=Date.now()){
  if(!g.animals[i]||g.animals[i]>t)return false
  const amount=animalYield(g,i)
- g.inv[6+i]+=amount;g.animals[i]=0;return amount
+ g.inv[herds[i].item]+=amount;g.animals[i]=0;return amount
 }
 export function canGather(g,t){
  const a=g.life.activity
- return !!a&&a.key===['eggs','milk'][a.id]&&a.workingAt!=null&&t-a.workingAt>=3000&&animalState(g,a.id,t).status==='ready'
+ return !!a&&a.id<2&&a.key===['eggs','milk'][a.id]&&a.workingAt!=null&&t-a.workingAt>=3000&&animalState(g,a.id,t).status==='ready'
 }
 export function improveMachines(g){
  if(g.fastMachines||g.life.wood<6)return false

@@ -77,7 +77,28 @@ Chạm một ô trống để mở **Chọn hạt giống**. Chọn nhóm **Rau*
 
 <!-- /crops -->
 
-### Chuồng trại, thú cưng và tiếp tế
+### Tám đàn vật nuôi
+
+Mở **Vật nuôi → Thăm chuồng mái đỏ**. Chạm trực tiếp vào một đàn để Minh đi đến ô chuồng, vắt sữa, xén lông hoặc nhặt trứng rồi tự cất vào kho. Chạm lại để cho ăn. Máng chỉ đầy và kho chỉ trừ thức ăn khi Minh đã đến nơi và làm xong. Sáu đàn mới có sẵn một mẻ đầu, kể cả trong vườn cũ.
+
+<!-- herds -->
+
+| Đàn | Thức ăn | Thời gian | Thu được |
+| --- | --- | --- | --- |
+| Gà Mơ | Lúa mì × 2 | 24 giờ | Trứng gà × 3 |
+| Bò Sữa | Cà rốt × 2 | 24 giờ | Sữa bò × 2 |
+| Dê Núi | Bắp cải × 2 | 8 giờ | Sữa dê × 2 |
+| Cừu Bông | Xà lách × 2 | 18 giờ | Len cừu × 3 |
+| Trâu Mực | Ngô ngọt × 2 | 16 giờ | Sữa trâu × 2 |
+| Vịt Cỏ | Lúa tẻ × 1 | 6 giờ | Trứng vịt × 3 |
+| Ngỗng Tuyết | Cải bó xôi × 2 | 12 giờ | Trứng ngỗng × 2 |
+| Cút Nâu | Lúa mì × 1 | 4 giờ | Trứng cút × 6 |
+
+<!-- /herds -->
+
+Chạm sữa hoặc trứng trong **Kho đồ** để tra công thức. Chạm len cừu để mở tời tiếp tế. Trại Sương Mai ưu tiên nhận len.
+
+### Sân rào, thú cưng và tiếp tế
 
 - Cho gà ăn 2 lúa mì và bò ăn 2 cà rốt để bắt đầu một đợt 24 giờ. Máng chỉ đầy khi Minh đã đến chuồng và rải thức ăn. Mỗi đợt cho 3 trứng từ đàn gà và 2 bình sữa từ bò. Chạm **Nhặt trứng** hoặc **Vắt sữa**, đợi Minh thực hiện thao tác tại chuồng rồi bấm **Cất trứng** hoặc **Cất sữa**. Nếu bấm **Dừng** trước khi cất, sản phẩm vẫn ở chuồng. Vườn mới có sẵn một đợt để thử.
 - Chạm Miso để vờn len hoặc nhảy bắt lông vũ, chạm Bắp để bắt tay, tung bóng hoặc xoay vòng. Cả hai đều chơi được trong nhà và ngoài vườn. Lượt đầu của mỗi trò trong ngày tăng một điểm thân thiết và hồi niềm vui. Chơi lại tùy thích rồi bấm **Chơi xong**.
@@ -111,11 +132,11 @@ Mở **Kho đồ → Sổ câu cá → Xem 12 loài** để tra số lần câu,
 
 Cá hồ trong bản lưu cũ chuyển thành cá rô đồng, giữ nguyên số lượng. Các món dùng cá bất kỳ có thể kết hợp nhiều loài. Với các món này, khi cho Miso ăn hay khi đổi cá qua radio, Minh lấy cá thường trước, sau đó mới dùng cá hiếm và rất hiếm.
 
-### 100 công thức
+### 110 công thức
 
 Chạm nhà mái đỏ hoặc **Vào nhà** để chuyển sang phòng mở mái. Trên núi có cối xay bột, trong nhà có lò nướng, máy trộn và nồi nấu. Các máy chạy độc lập. Mỗi máy xếp tối đa hai món. Món đủ nguyên liệu hiện trước cùng thời gian chế biến và số điểm hồi no. Khi Minh đến máy và cho nguyên liệu vào, kho mới trừ nguyên liệu và máy mới nhận món. Máy tiếp tục chạy khi Minh ngừng thao tác. Nhận thành phẩm vào kho rồi chọn **Dùng bữa**. Sau khi ăn, chạm bồn rửa để rửa bát.
 
-Mở **Kho đồ → Sổ công thức (100)** hoặc chạm **Sổ công thức** ở một máy. Có 11 công thức sơ chế và 89 món ăn, thức uống. Trong 18 món cá có 12 món cần đúng loài và 6 món dùng cá bất kỳ.
+Mở **Kho đồ → Sổ công thức (100)** hoặc chạm **Sổ công thức** ở một máy. Có 11 công thức sơ chế và 99 món ăn, thức uống. Trong 18 món cá có 12 món cần đúng loài và 6 món dùng cá bất kỳ.
 
 - Gõ tên món hoặc nguyên liệu có dấu hay không dấu. Thử gõ **pizza nam**, chạm **Xem**, rồi chọn **Cách làm** bên cạnh phô mai để xem nguyên liệu và máy cần dùng. Bấm quay lại để về kết quả tìm kiếm.
 - Chọn **Đủ đồ** để xem các món nấu được ngay, hoặc lọc theo **Cá**, **Đồ uống** và **Sơ chế**. Chạm một nguyên liệu trong kho để tìm các món dùng nó.
@@ -141,7 +162,7 @@ Mở từng bảng dưới đây để xem định lượng cho một mẻ và t
 </details>
 
 <details>
-<summary>Lò nướng · 28 công thức</summary>
+<summary>Lò nướng · 31 công thức</summary>
 
 | Thành phẩm | Nguyên liệu | Phút | Hồi no |
 | --- | --- | ---: | ---: |
@@ -173,11 +194,14 @@ Mở từng bảng dưới đây để xem định lượng cho một mẻ và t
 | Rô phi nướng chanh | Cá rô phi × 1, Chanh vàng × 1 | 12 | 46 |
 | Chép vàng nướng dứa | Cá chép vàng × 1, Húng quế × 1, Dứa × 1 | 19 | 72 |
 | Xiên cá rau củ | Cá bất kỳ × 1, Ớt chuông × 1, Bí ngòi × 1 | 10 | 39 |
+| Bánh sữa dê việt quất | Bột mì × 1, Việt quất × 1, Sữa dê × 1 | 14 | 49 |
+| Trứng ngỗng nướng nấm | Nấm hương × 1, Trứng ngỗng × 1 | 12 | 46 |
+| Xiên trứng cút nướng | Ớt chuông × 1, Trứng cút × 4 | 9 | 42 |
 
 </details>
 
 <details>
-<summary>Máy trộn · 24 công thức</summary>
+<summary>Máy trộn · 26 công thức</summary>
 
 | Thành phẩm | Nguyên liệu | Phút | Hồi no |
 | --- | --- | ---: | ---: |
@@ -205,11 +229,13 @@ Mở từng bảng dưới đây để xem định lượng cho một mẻ và t
 | Sữa đậu nành | Đậu nành × 2 | 6 | 19 |
 | Sữa đậu phộng | Sữa bò × 1, Đậu phộng × 2 | 7 | 26 |
 | Nước ép cà rốt gừng | Cà rốt × 2, Gừng × 1 | 4 | 19 |
+| Sữa dê bạc hà | Bạc hà × 1, Sữa dê × 1 | 5 | 27 |
+| Kem sữa trâu vị dứa | Dứa × 1, Đường mía × 1, Sữa trâu × 1 | 12 | 47 |
 
 </details>
 
 <details>
-<summary>Nồi nấu · 41 công thức</summary>
+<summary>Nồi nấu · 46 công thức</summary>
 
 | Thành phẩm | Nguyên liệu | Phút | Hồi no |
 | --- | --- | ---: | ---: |
@@ -254,6 +280,11 @@ Mở từng bảng dưới đây để xem định lượng cho một mẻ và t
 | Lẩu cá tầm | Cà chua × 1, Nấm hương × 2, Cá tầm × 1, Cải bó xôi × 1 | 21 | 79 |
 | Cháo cá hành lá | Cá bất kỳ × 1, Hành lá × 1, Gạo trắng × 1 | 10 | 42 |
 | Mì cá cay | Cá bất kỳ × 1, Ớt đỏ × 1, Mì tươi × 1 | 12 | 53 |
+| Sữa trâu gạo ngọt | Gạo trắng × 1, Đường mía × 1, Sữa trâu × 1 | 9 | 42 |
+| Trứng vịt kho gừng | Gừng × 1, Trứng vịt × 2 | 11 | 39 |
+| Cháo trứng vịt hành lá | Hành lá × 1, Gạo trắng × 1, Trứng vịt × 1 | 8 | 37 |
+| Trứng ngỗng chiên húng | Húng quế × 1, Trứng ngỗng × 1 | 7 | 35 |
+| Trứng cút sốt cà | Cà chua × 1, Trứng cút × 3 | 6 | 34 |
 
 </details>
 

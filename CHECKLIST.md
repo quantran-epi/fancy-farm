@@ -5,10 +5,11 @@
 ## Đàn vật nuôi và bí ẩn dưới chân núi
 
 - [x] Dựng năm nền trại, đồng cỏ, thềm đá, đồi và thung lũng suối. Cập nhật độ cao của người, cây, tâm ngắm, đường tiếp tế và camera.
-- [x] Kiểm tra đường qua cầu, các điểm rơi dưới bẫy và việc tiếp tế trên sườn dốc. Đã qua 61 bài kiểm thử.
-- [ ] Thêm dê, cừu, trâu, vịt, ngỗng, chim cút và mô hình 3D riêng.
-- [ ] Thêm thao tác tại chuồng, thức ăn và sản phẩm riêng. Bảo toàn vườn cũ.
-- [ ] Dùng sản phẩm mới trong bếp và tiếp tế.
+- [x] Kiểm tra đường qua cầu, các điểm rơi dưới bẫy và việc tiếp tế trên sườn dốc. Đã qua 61 bài kiểm thử. [397d751](https://github.com/quantran-epi/fancy-farm/commit/397d751616d2b5a3fb89ed0391d57dcbbe580434)
+- [x] Thêm dê, cừu, trâu, vịt, ngỗng, chim cút và mô hình 3D riêng.
+- [x] Thêm thao tác tại chuồng, thức ăn và sản phẩm riêng. Bảo toàn vườn cũ.
+- [x] Dùng sản phẩm mới trong bếp và tiếp tế. Sổ công thức có 110 mục.
+- [x] Thử chạm đủ sáu ô chuồng trên màn hình mô phỏng 390 × 816, thu sản phẩm và cho cút ăn. Đã qua 64 bài kiểm thử.
 - [ ] Thêm hoạt động riêng của năm nhóm và các cảnh điều tra có chuyển động.
 - [ ] Cho Minh nghe tín hiệu, quyết định qua radio, ghép manh mối và xem kết cục. Lưu tiến độ riêng từng vườn.
 - [ ] Thử trên khung điện thoại, cập nhật hướng dẫn, xác nhận bản GitHub Pages.

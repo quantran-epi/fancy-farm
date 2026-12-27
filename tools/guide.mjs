@@ -4,6 +4,7 @@ import {items,seeds,crafts,machines} from '../dist/farm.js'
 import {DAY,remaining} from '../dist/climate.js'
 import {flexibleFish} from '../dist/catalog.js'
 import {species,fishIds,rarity} from '../dist/lake.js'
+import {herds} from '../dist/herds.js'
 import {meals} from '../dist/life.js'
 
 const path=new URL('../README.md',import.meta.url)
@@ -23,6 +24,9 @@ for(const id of seeds){
 }
 insert('crops',['| Thời gian đủ ẩm | Giống cây |','| --- | --- |',
  ...Array.from(times,([time,names])=>'| '+time+' | '+names.join(', ')+' |')].join('\n'))
+
+insert('herds',['| Đàn | Thức ăn | Thời gian | Thu được |','| --- | --- | --- | --- |',
+ ...herds.map(h=>'| '+[h.name,items[h.feed][0]+' × '+h.qty,h.hours+' giờ',items[h.item][0]+' × '+h.amount].join(' | ')+' |')].join('\n'))
 
 insert('fish',['| Loài | Dễ gặp | Độ hiếm | Món riêng |','| --- | --- | --- | --- |',
  ...fishIds.map(id=>{
