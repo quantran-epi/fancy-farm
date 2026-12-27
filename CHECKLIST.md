@@ -8,8 +8,8 @@
 - [x] Cho zombie phát hiện người nhận hàng, đuổi và trở lại khi mất dấu. Bảo toàn kho, lượt trao đổi, lưu ngoại tuyến và an toàn trên đỉnh. Đã đạt 77 bài kiểm thử. [461dabf](https://github.com/quantran-epi/fancy-farm/commit/461dabfb170c04585c917ec0e33c43fbfea04c3e)
 - [x] Cho Minh yểm trợ khi theo dõi thùng. Đếm người đuổi theo từng trại, kiểm tra đạn và mục tiêu ở thời điểm bắn. Đạt 78 bài kiểm thử. [ef9a3d7](https://github.com/quantran-epi/fancy-farm/commit/ef9a3d7066fbfddbbd52987e5b7a05a00a4ae68c)
 - [x] Dùng lại cảnh tĩnh và độ sâu trên CPU khi đi theo người giao. 80 bài kiểm thử đạt, bao gồm độ chính xác lúc chạm sau khi di chuyển. [fe01a83](https://github.com/quantran-epi/fancy-farm/commit/fe01a834966bfcb86f9d51a7c242f69d880d8bf7)
-- [x] Chỉ đường từ đàn đang đói đến luống thức ăn. Kiểm tra cả bảy đàn, khi vườn đầy và khi Minh chưa hái xong. 82 bài kiểm thử đạt.
-- [ ] Kiểm tra màn hình dọc, ngang và bản phát hành.
+- [x] Chỉ đường từ đàn đang đói đến luống thức ăn. Kiểm tra cả bảy đàn, khi vườn đầy và khi Minh chưa hái xong. 82 bài kiểm thử đạt. [d4d9b35](https://github.com/quantran-epi/fancy-farm/commit/d4d9b359c3cea1f4f7be4e064aec4749acb1d34d)
+- [x] Kiểm tra giao hàng, rừng, chuồng và chăm vật nuôi trên các khung 390 × 816, 844 × 390 và 320 × 568. Đối chiếu 30/30 tệp trên Pages và triển khai bản riêng tư thành công.
 - [ ] Đo FPS trên điện thoại có GPU thật khi có thiết bị.
 
 ## Đàn vật nuôi và bí ẩn dưới chân núi

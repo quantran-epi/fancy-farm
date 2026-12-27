@@ -4,11 +4,18 @@
 
 Lấy nhánh `main` mới nhất từ [quantran-epi/fancy-farm](https://github.com/quantran-epi/fancy-farm). Khi tiếp tục, kiểm tra cả các commit sau checkpoint này. Cập nhật [CHECKLIST.md](CHECKLIST.md) theo từng hạng mục. Chạy kiểm thử, commit và push checklist cùng mã ngay khi xong, xác nhận SHA trên GitHub trước khi chuyển mốc. Cập nhật cả checkpoint trong từng lần push.
 
+## Bản chơi đã đối chiếu
+
+- Mã game tại [d4d9b35](https://github.com/quantran-epi/fancy-farm/commit/d4d9b359c3cea1f4f7be4e064aec4749acb1d34d) đã lên [GitHub Pages](https://quantran-epi.github.io/fancy-farm/). Kiểm tra 30/30 tệp trùng từng byte, gồm trang chuyển hướng và 29 tệp trong `dist/`. Bản chơi riêng tư cũng đã cập nhật. Các commit tài liệu sau mốc này không đổi mã chạy.
+- 82/82 bài kiểm thử đạt. Đã kiểm tra cú pháp toàn bộ JS và chạy `node tools/guide.mjs --check`. Thử giao hàng trên khung 390 × 816 và 844 × 390. Trại Dốc Đỏ và Đồi Xa đều mang hàng về. Thấy vòng vàng và số zombie thay đổi, chạm trượt không trừ đạn. Bắn trúng, hồi chiêu và thời điểm xuất hiện lại được kiểm tra bằng mã.
+- Trên khung 320 × 568, chọn **Vật nuôi → Heo Hồng → Tìm thức ăn**. Minh gieo ngô ở ô 1, sau đó tưới. Gợi ý lần lượt đổi từ gieo sang tưới rồi xem ô. Đã vắt sữa, hái 3 cà rốt ở ô 5, cho bò ăn 2 củ. Kho còn 1 cà rốt và 2 phần sữa. Thẻ bò báo đang ăn, sinh con sau 30 phút và cho sữa sau 1 ngày.
+- Còn thiếu số đo WebGL 2 trên điện thoại thật. Trình duyệt thử nghiệm dùng CPU, có lúc chỉ 1–5 FPS khi giao hàng, xoay ở rừng hoặc vào chuồng. Cần thử chụm hai ngón, xoay và bắn trúng vòng vàng trên màn hình cảm ứng. Khi đo, ghi thiết bị, chế độ hình ảnh, số FPS lúc đứng yên và lúc di chuyển. Nếu chế độ CPU vẫn giật, ưu tiên giảm thời gian dựng lại cảnh khi góc nhìn đổi hay vượt vùng đệm.
+
 ## Từ chuồng ra ruộng
 
 - Tiếp tục từ `fe01a83`. Cả bảy đàn đều dùng **Tìm thức ăn** khi thiếu. `feedPlot` trong `dist/work.js` chọn ô đúng giống gần chín nhất, hoặc gợi ý gieo một ô trống. Chỉ thực hiện khi người chơi chọn và Minh đã đến ô. Không tự nhổ cây khi vườn đầy.
 - Thẻ vật nuôi ghi lượng thức ăn trong kho và lượng cần cho một bữa. Khi đang ăn, thời gian còn lại gắn với sản phẩm hoặc bữa kế tiếp. Các nút ấp trứng, sinh sản và chế biến giữ nguyên.
-- 82/82 bài kiểm thử đạt. Đã thử trên 844 × 390 với trại Đồi Xa, xoay và phóng gần rừng, vào chuồng và chọn heo. Trình duyệt thử dùng CPU, có lúc chỉ đạt 1–4 FPS. Cần thử luồng tìm thức ăn mới trên màn hình hẹp, đối chiếu Pages và cập nhật trang chơi riêng tư.
+- 82/82 bài kiểm thử đạt. Đã thử trên 844 × 390 với trại Đồi Xa, xoay và phóng gần rừng, vào chuồng và chọn heo. Trình duyệt thử dùng CPU, có lúc chỉ đạt 1–4 FPS. Kết quả thử và phát hành ở đầu tệp.
 
 ## Camera khi đi theo người giao
 
@@ -26,7 +33,7 @@ Lấy nhánh `main` mới nhất từ [quantran-epi/fancy-farm](https://github.c
 
 - Mốc camera `c261ed2` đã lên main. Chuyến mới khởi tạo `drop.pursuit` khi hạ thùng. Trong `dist/pursuit.js` chỉ zombie đủ gần mới tìm mục tiêu theo vị trí hiện tại của người giao. Chúng chạy theo, đổi hướng, rồi về vị trí tuần tra khi mất dấu. Người bị đuổi chạy nhanh hơn 14%. Đội đi tuần, các chương truyện và đợt leo vách vẫn độc lập.
 - `advance` và `syncDelivery` dùng chung bước 1/30 giây, kể cả lúc tải lại và khi vắng mặt. Không thêm chi phí hoặc thương vong. Giữ nguyên thứ tự `horde` để trạng thái canh gác tiếp tục khớp. Chuyến đã hạ thùng từ bản cũ vẫn đi theo lịch cũ.
-- 77/77 bài kiểm thử đạt. Đã mô phỏng cả hai chiều ở năm trại, vùng an toàn sát suối, bờ vách và cổng, tải lại giữa cuộc đuổi, bắn trúng và khôi phục thùng cũ. Cần thử giao diện theo dõi, kiểm tra phát hành và đo trên thiết bị thật.
+- 77/77 bài kiểm thử đạt. Đã mô phỏng cả hai chiều ở năm trại, vùng an toàn sát suối, bờ vách và cổng, tải lại giữa cuộc đuổi, bắn trúng và khôi phục thùng cũ. Kết quả thử giao diện và phát hành ở đầu tệp.
 
 ## Camera và đo khung hình
 
@@ -131,6 +138,6 @@ Minh ra tời, hạ thùng. Các trại cử người đi theo đường tránh 
 
 ## Trang chơi và việc tiếp theo
 
-1. Đã cập nhật trang riêng tư **Đỉnh An Yên • Fancy Farm** ngày 27/12/2026. Sites xác nhận `succeeded`. Nội dung phát hành khớp `dist/` tại GitHub `42721ae`. Giữ quyền riêng tư và không đưa địa chỉ chơi vào repo công khai. Tiến độ lưu trong trình duyệt theo địa chỉ trang, không tự đồng bộ giữa thiết bị. Lần sau kiểm tra đúng tên và quyền của dự án trước khi triển khai.
+1. Ngày 27/12/2026, trang riêng tư **Đỉnh An Yên** trong tài khoản hiện tại đã phát hành thành công, khớp `dist/` tại `d4d9b35`. Giữ quyền riêng tư và không đưa địa chỉ chơi vào repo công khai. Tiến độ lưu trong trình duyệt theo địa chỉ trang, không tự đồng bộ giữa các địa chỉ hoặc thiết bị. Kiểm tra đúng tên và quyền của dự án trước khi triển khai.
 2. Khi có thiết bị thật, ưu tiên thử xoay, chụm để zoom và đo WebGL 2 ở khu vực rừng, chuồng và khi đuổi theo thùng. Kiểm tra cả khi zombie đổi hướng đuổi theo người giao.
 3. Các mốc mới cần chạy kiểm thử, push sớm và cập nhật tệp này. Đồng bộ bản game đã kiểm tra vào Sites, chỉ phát hành tài nguyên trong `dist/`. Tránh lẫn trang thử nghiệm, báo cáo hoặc thông tin tài khoản vào gói phát hành.
