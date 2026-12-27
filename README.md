@@ -1,6 +1,6 @@
 # Đỉnh An Yên · Fancy Farm
 
-Minh, mèo Miso và chó Bắp sống trên một mỏm núi có vườn rau, chuồng trại, kho và hồ câu. 174 zombie lang thang dưới thung lũng. Vách đá giữ cho căn nhà an toàn suốt đêm. Người chơi có thể trồng trọt, nấu ăn và giúp những người sống sót ở trạm 7 mà không cần chiến đấu.
+Minh, mèo Miso và chó Bắp sống trên một mỏm núi có vườn rau, chuồng trại, kho và hồ câu. 174 zombie lang thang dưới thung lũng. Vách đá giữ cho căn nhà an toàn suốt đêm. Người chơi có thể trồng trọt, nấu ăn và giúp những người sống sót ở năm trại mà không cần chiến đấu.
 
 ## Canh gác và radio
 
@@ -8,7 +8,7 @@ Minh, mèo Miso và chó Bắp sống trên một mỏm núi có vườn rau, ch
 - Mỗi vườn có 1 súng và 12 viên đạn ban đầu. Súng dự phòng giảm thời gian chờ giữa hai phát từ 0,56 xuống 0,28 giây. Tại tời, chọn **Tặng**, **Đổi đạn** (2 viên mỗi món) hoặc **Đổi súng** (4 món lấy 1 súng và 4 viên, mỗi món thêm lấy 2 viên). Thùng xanh đi lên mang đồ trao đổi. Đồ được cộng khi thùng lên đỉnh.
 - Nhóm Khăn Đỏ tấn công theo đợt 2–3 tên. Cả 7 hướng leo đều có bẫy tự động. Kẻ mắc bẫy sẽ rơi xuống và bị zombie ăn thịt dưới chân vách. Minh có thể tiếp tục làm việc hoặc ngủ. Sau mỗi đợt, nhật ký ghi lại kết quả.
 - Mở **Bản đồ → Xem vòng bẫy** để xem 45 bẫy nối kín quanh khu đất, kể cả sau nhà. Chạm chấm xanh để xem từng bẫy. Chấm cam báo có kẻ đang leo. Dây tời đi giữa hai bẫy.
-- Chọn **Sinh hoạt → Radio** hoặc **Bản đồ → Xem → Gọi radio**. Mỗi trại có câu chuyện, đề nghị trao đổi và lời nhờ giúp riêng. Hai đề nghị thay đổi lúc 0 giờ Việt Nam, mỗi đề nghị hoàn thành một lần mỗi ngày. Chỉ trại đã hẹn cử người ra nhận hàng. Chuyến đang đi giữ nguyên giao kèo qua nửa đêm và khi tải lại. Đọc hồi âm trong nhật ký hoặc gọi lại để nghe phần tiếp theo. Trạm 7 vẫn có bản tin riêng.
+- Chọn **Sinh hoạt → Radio** hoặc **Bản đồ → Xem → Gọi radio**. Mỗi trại có câu chuyện, đề nghị trao đổi và lời nhờ giúp riêng. Hai đề nghị thay đổi lúc 0 giờ Việt Nam, mỗi đề nghị hoàn thành một lần mỗi ngày. Chỉ trại đã hẹn cử người ra nhận hàng. Chuyến đang đi giữ nguyên giao kèo qua nửa đêm và khi tải lại. Đọc hồi âm trong nhật ký hoặc gọi lại để nghe phần tiếp theo.
 
 | Trại | Liên lạc | Việc của nhóm |
 | --- | --- | --- |
@@ -48,9 +48,9 @@ Có thể triển khai toàn bộ nội dung trong `dist/` lên máy chủ web t
 | Dâu tây | 6 |
 | Bí ngô | 7 |
 
-- Cho gà ăn 2 lúa mì và bò ăn 2 cà rốt để bắt đầu một đợt 24 giờ. Máng chỉ đầy khi Minh đã đến chuồng và rải thức ăn. Mỗi đợt cho 3 trứng từ đàn gà và 2 bình sữa từ bò, gấp đôi sau khi nâng cấp. Chạm **Nhặt trứng** hoặc **Vắt sữa**, đợi Minh thực hiện thao tác tại chuồng rồi bấm **Cất trứng** hoặc **Cất sữa**. Nếu bấm **Dừng** trước khi cất, sản phẩm vẫn ở chuồng. Vườn mới có sẵn một đợt để thử.
+- Cho gà ăn 2 lúa mì và bò ăn 2 cà rốt để bắt đầu một đợt 24 giờ. Máng chỉ đầy khi Minh đã đến chuồng và rải thức ăn. Mỗi đợt cho 3 trứng từ đàn gà và 2 bình sữa từ bò. Chạm **Nhặt trứng** hoặc **Vắt sữa**, đợi Minh thực hiện thao tác tại chuồng rồi bấm **Cất trứng** hoặc **Cất sữa**. Nếu bấm **Dừng** trước khi cất, sản phẩm vẫn ở chuồng. Vườn mới có sẵn một đợt để thử.
 - Chạm nhà mái đỏ hoặc **Vào nhà** để chuyển sang phòng mở mái. Trên núi có cối xay bột, trong nhà có lò nướng, máy trộn và nồi nấu. Các máy chạy độc lập với 11 công thức, mỗi máy xếp tối đa hai món. Khi Minh đến máy và cho nguyên liệu vào, kho mới trừ nguyên liệu và máy mới nhận món. Máy tiếp tục chạy khi Minh ngừng thao tác. Nhận thành phẩm vào kho rồi chọn **Dùng bữa**. Sau khi ăn, chạm bồn rửa để rửa bát.
-- **Sinh hoạt** mở các lựa chọn như xoa đầu chó Bắp, cho mèo Miso ăn cá, gom củi, nhóm lửa, pha cà phê sữa, đọc sách hay nghe bản tin. Tới Trạm 7 đổi đồ trong kho lấy thực phẩm và dùng củi để nâng cấp.
+- **Sinh hoạt** mở các lựa chọn như xoa đầu chó Bắp, cho mèo Miso ăn cá, gom củi, nhóm lửa, pha cà phê sữa, đọc sách hay gọi các trại. Có thể dùng 6 củi để tăng gấp đôi tốc độ máy trong bếp.
 - Chọn **Sinh hoạt → Thả đồ tiếp tế** để chia sẻ 1–6 món với 5 trại. Minh quay tời để hạ thùng. Bấm **Về vườn** để tiếp tục làm việc, chạm tời để theo dõi người mang thùng về hoặc xem lời cảm ơn trong nhật ký. **Bản đồ** đưa camera đến từng trại, suối, rừng và vực sâu.
 - Chạm ghế gỗ để hóng mát và cầu gỗ để câu cá. Đợi phao chìm rồi bấm **Giật cần**. Mỗi lần thành công thêm một cá hồ vào kho. Bấm **Thả lại** để câu tiếp hoặc **Đứng dậy** để làm việc khác.
 

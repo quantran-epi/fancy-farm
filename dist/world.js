@@ -144,7 +144,6 @@ function world(){
  put('mill',4.16,-5.291,1.098,-.046)
  put('trough',-6.57,3.835,.927,.042)
  put('trough',-5.257,2.905,1.04,.587)
- put('post',-2.303,-2.842,.93,.238)
  put('crate',-5.883,-.548,.87,.09)
  put('hay',-2.594,-5.628,1,-.31);put('hay',-2.147,-4.69,.87,.21);put('hay',-2.61,-5.565,.81,.051,.693)
  for(let j of [-1,1]){put('rose',-5.061+j*1.749,-2.453,1.144);put('sunflower',-5.094+j*1.715,-2.239,.92)}
@@ -163,10 +162,7 @@ function world(){
  put('sunflower',-3.99,5.663,.791);put('sunflower',3.784,5.544,.886)
  put('sunflower',4.904,-2.848,1.091)
  put('bench',-2.281,5.887,1)
- if(game.build[0])put('crate',-1.554,-2.843,.826,.24)
- if(game.build[1])tree(-8.356,-1.756,.702,'apple')
- if(game.build[2])put('hay',-6.654,.794,.84,0,.579)
- if(game.build[3])put('crate',3.112,-3.681,.828,.284)
+ if(game.fastMachines)put('crate',3.112,-3.681,.828,.284)
  for(let [x,z] of [[-8.28,1.18],[-7.98,2.64],[-7.22,4.53],[-5.5,5.3],[-5.116,5.532],[5.36,3.821],[5.424,3.172],[6.08,-2.73],[3.789,-2.8],[-7.77,-3.227],[-7.845,-2.628],[-2.424,-3.117],[-2.767,-3.47],[-4.071,-2.019],[1.88,-4.93],[2.645,-5.241],[1.437,-4.172]])bush(x,z,between(.87,1.51))
  for(const {x,z,y,a} of perimeter)put('rimGear',x,z,1,a,y)
  for(const {x,z,y,a,length,roll,base} of links){
@@ -426,10 +422,9 @@ export function interact(key,resume=false,nextBed=false){
  const bed=fields[field],station=machines[machine]
  const garden=bed&&['water','sow','reap'].includes(key)
  const table=station&&['cook','collect'].includes(key)
- const upgrades=[[-2.33,-1.72,PI],[-6.92,-1.183,-1.22],[-5.52,-1.128,0],[4.25,-2.223,PI]]
  const point=garden?[bed[0]-Math.sign(bed[0])*.743*plotScale,bed[1],Math.sign(bed[0])*PI/2]:
    table?[station[3],indoor?-2.182:-2.36,PI]:
-   {wood:[-6.647,-1.675,-1.358],watch:[.253,5.784,.13],fruit:[-7.064,-1.069,-.916],trade:upgrades[0],repair:upgrades[id]}[key]
+   {wood:[-6.647,-1.675,-1.358],watch:[.253,5.784,.13],fruit:[-7.064,-1.069,-.916],repair:[4.25,-2.223,PI]}[key]
  if(point){
    const [x,z,yaw]=point
    if(nextBed){
@@ -1265,7 +1260,7 @@ function hit(u,v){
  let pos=fields.findIndex(([a,b],i)=>i<game.plots.length&&abs(x-a)<.935*plotScale&&abs(z-b)<.935*plotScale)
  const apple=trees.some(t=>t[3]==='apple'&&near(t[0],t[1],t[2]*1.497))
  let action=pos>=0?'plot':near(-5.182,-4.517,2.613)?'home':near(-.31,-6.438,2.337)?'bag':
- x< -4.32&&x> -7.95&&z>-.111&&z<5.374?'animals':near(-2.303,-2.842,.613)?'orders':
+ x< -4.32&&x> -7.95&&z>-.111&&z<5.374?'animals':
  near(4.16,-5.291,2.34)?'craft':pond(x,z)<.369||near(6.915,2.197,1.121)?'fish':apple?'fruit':
  trees.some(([a,b,s])=>near(a,b,1.29*s))?'wood':null
  if(action)tap(action,pos,u,v)

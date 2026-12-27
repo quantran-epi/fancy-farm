@@ -250,7 +250,7 @@ export function fieldWork(out,{key,id},x,z,a,t){
    object('spoon',[u+.18,1.146,v],1.175,0,.726)
  }else{
    const h=.641+.118*down,w=.489+.158*down
-   object(key==='collect'&&id!==16?'dish'+id:key==='cook'?'grain':'box',[0,h,w],key==='trade'?.603:.88)
+   object(key==='collect'&&id!==16?'dish'+id:key==='cook'?'grain':'box',[0,h,w],.88)
    for(const side of [-1,1])hold(side,[side*.193,h+.072,w])
  }
 }

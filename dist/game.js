@@ -6,7 +6,7 @@ import {camps,count,capacity,quote,receipt,dispatch,pack,release,syncDelivery} f
 import {syncLife,dayOf,warm,fresh,revisit,meals,rituals,can,clockText,stopActivity,sleeping,elapsed} from './life.js'
 import {brief,planWork,advanceWork,eligiblePlot,harvestRoute} from './work.js'
 import * as World from './world.js'
-import {animalState,canGather,machines,migrate,restoreMode,duration,station,items,crafts,villagers,requests,structures,modes,start,available,receive,grow,milk} from './farm.js'
+import {animalState,canGather,machines,migrate,restoreMode,duration,station,items,crafts,modes,start,available,grow,milk} from './farm.js'
 const $=s=>document.getElementById(s),now=Date.now
 const pad=n=>String(n).padStart(2,'0')
 const icon=id=>typeof id==='number'?'<i aria-hidden="true" class="art i'+id+'"></i>':'<span class="emoji" aria-hidden="true">'+id+'</span>'
@@ -152,7 +152,7 @@ const spots={
  pet:['Miso','🐈',['pet','treat'],''],
  wood:['Gốc thông già','🌲',['wood'],'Mỗi ngày gom một bó cành rụng để giữ ấm căn nhà.'],
  book:['Kệ sách','📚',['novel'],'Một cuốn truyện kẹp giữa những sổ tay làm vườn.'],
- radio:['Radio sóng ngắn','📻',['radio'],'Trạm 7 · 87,6 MHz. Kết nối với những người sống sót ở sườn núi phía đông.'],
+ radio:['Radio sóng ngắn','📻',[],''],
  wash:['Bồn rửa','🫧',['tidy'],''],
  watch:['Trên mép vực','🔭',['watch'],''],
  meal:['Bàn ăn','🍽️',['coffee','tidy'],''],
@@ -170,7 +170,7 @@ function ritual(key){
  const used=!fresh(l,key)&&!['sleep','nap','flame','tidy'].includes(key)
  const reason=used?'Mai nhé':key==='flame'?(l.wood?'Đủ ấm':'Hết củi'):key==='coffee'?'Hết sữa':key==='dogTreat'?'Hết bánh':key==='treat'?'Hết cá':'Đã sạch'
  const hint=key==='coffee'?' · có '+g.inv[7]:key==='dogTreat'?' · có '+g.inv[10]:key==='treat'?' · có '+g.inv[9]:''
- return row(ic,label,again?(key==='radio'?'Nghe lại bản tin hôm nay':key==='novel'?'Đọc lại trang đang mở':'Đã được cộng niềm vui hôm nay'):desc+hint,btn(allowed?({sleep:'Đi ngủ',nap:'Nghỉ',novel:'Đọc',pet:'Vuốt ve',dog:'Xoa đầu',dogTreat:'Cho ăn',wood:'Gom củi',coffee:'Pha',radio:'Nghe',watch:'Xem',treat:'Cho ăn',flame:'Nhóm lửa',tidy:'Rửa'})[key]:reason,'do-'+key,'',!allowed))
+ return row(ic,label,again?(key==='novel'?'Đọc lại trang đang mở':'Đã được cộng niềm vui hôm nay'):desc+hint,btn(allowed?({sleep:'Đi ngủ',nap:'Nghỉ',novel:'Đọc',pet:'Vuốt ve',dog:'Xoa đầu',dogTreat:'Cho ăn',wood:'Gom củi',coffee:'Pha',watch:'Xem',treat:'Cho ăn',flame:'Nhóm lửa',tidy:'Rửa'})[key]:reason,'do-'+key,'',!allowed))
 }
 function corner(name){
  let [title,ic,keys,intro]=spots[name],l=g.life,after=''
@@ -181,7 +181,7 @@ function corner(name){
    intro=World.population()+' zombie dưới chân núi. Vách đá dựng đứng giữ khu vườn an toàn.'
    after=wide('Canh gác · '+guardStock(),'guard')+wide(labelDrop(),'drop')+wide('Nhìn xuống thung lũng','loc-8',true)+'<h2>Những trại dưới núi</h2>'+campList()+wide('Trở về sân nhà','center',true)
  }
- if(name==='radio')return [title,ic,radioList(now())+'<h2>Trạm 7 · 87,6 MHz</h2>'+ritual('radio')+wide('Trao đổi với Trạm 7','orders')]
+ if(name==='radio')return [title,ic,radioList(now())]
  if(name==='pet')after=wide('Gặp Bắp','dog')+wide('Ra hồ câu cá','fish',true)
  if(name==='dog'){
    intro='Thân thiết '+l.dogBond+' ♥ · '+(l.dogBond>=5?'Bắp đã quen hơi Minh, thấy bạn là quẫy đuôi.':'Chú chó vàng đeo khăn xanh thích được xoa đầu.')
@@ -430,7 +430,6 @@ function workTick(t){
  if(brief(a.key)&&!feeding){
    if(a.key==='repair'||indoors)World.sync(true)
    leave()
-   if(result.goods)toast('Trạm 7 gửi '+reqText(result.goods))
    if(result.message)gain(result.message,innerWidth/2,innerHeight*.55)
    return
  }
@@ -476,7 +475,7 @@ function routineBar(){
  const action=sleeping(key)?'Thức dậy':key==='eat'?'Rời bàn':'Dừng'
  const gather=['eggs','milk'].includes(key)?btn(key==='milk'?'Cất sữa':'Cất trứng','gather','',true):''
  strip('routine',title,'<span id="routineStats"></span>',gather+btn(action,'leave',gather?'alt':''))
- if(['novel','radio'].includes(key))$('outing').querySelector('strong').after(Object.assign(document.createElement('small'),{textContent:a.story}))
+ if(key==='novel')$('outing').querySelector('strong').after(Object.assign(document.createElement('small'),{textContent:a.story}))
  routineStatus(now())
 }
 function playRoutine(resume=false){
@@ -604,7 +603,7 @@ function openArea(a){
    return show('drop')
  }
  if(['bed','hearth','meal','sofa','book','radio','wash'].includes(a)||a.startsWith('station-')&&a!=='station-0')return travel(true,()=>show(a))
- if(['watch','wood','animals','fish','fruit','build','seed','station-0'].includes(a))return travel(false,()=>show(a))
+ if(['watch','wood','animals','fish','fruit','seed','station-0'].includes(a))return travel(false,()=>show(a))
  show(a)
 }
 
@@ -613,7 +612,6 @@ function show(name,keep=false){
  if(name==='craft'&&!keep&&focusMachine>3)focusMachine=0
  let title='',ico=12,body='',t=now()
  const display=(s,i,html)=>{title=s;ico=i;body=html}
- const tabs=(a,b)=>'<div class="group">'+[a,b].map(([label,q])=>btn(label,q,name===q?'':'alt')).join('')+'</div>'
  let stock=()=>note('🪵 '+g.life.wood+' củi · '+g.inv.reduce((a,b)=>a+b,0)+' món trong kho')
  if(spots[name]){
    display(...corner(name))
@@ -656,7 +654,7 @@ function show(name,keep=false){
   row('📻','Radio của các trại','Chọn tần số để nghe câu chuyện, xem đề nghị và gửi hàng cho đúng trại. Đọc nhật ký để xem hồi âm.')+
   row('🛡️','Canh gác','Chạm khiên để ngắm zombie hoặc xem nhóm Khăn Đỏ leo núi. Bẫy tự chặn chúng. Tại tời, chọn Đổi đạn hoặc Đổi súng trước khi thả thùng.')+
   row('🎣','Ngồi bên ao','Chạm cầu gỗ, đợi phao chìm rồi giật cần. Chạm ghế cạnh tời để hóng gió và hồi sức.')+
-  row('🔭','Trên cao an toàn','Zombie đi dưới chân núi. Trong Sinh hoạt, chọn Đài quan sát để nhìn xuống hoặc Radio để kết nối với trạm khác.')+
+  row('🔭','Trên cao an toàn','Zombie đi dưới chân núi. Trong Sinh hoạt, chọn Đài quan sát để nhìn xuống hoặc Radio để kết nối với 5 trại.')+
   row(11,'Điều khiển camera','Kéo để xoay và nghiêng. Chụm hai ngón để thu phóng, kéo hai ngón để di chuyển. Trên máy tính dùng con lăn và kéo chuột phải. Chạm la bàn để trở về.')+wide('Về ruộng','center'))
  }else if(name==='weather'){
   display('Sa Pa · Lào Cai',3,note(air.date+' · Mùa '+seasons[air.season].toLowerCase()+' · '+air.clock+' (UTC+7)')+
@@ -686,7 +684,6 @@ function show(name,keep=false){
     ['🐕','Bắp','Xoa đầu và cho ăn','dog'],['🛏️','Đi ngủ','Ngủ đến khi bạn gọi','bed'],[13,'Câu cá','Hồ trên núi','fish'],['🍎','Vườn táo','Hái quả','fruit'],
     ['🔥','Lò sưởi',g.life.wood+' củi','hearth'],[19,'Thư giãn','Đọc sách, ngủ','sofa'],
     ['🌿','Ngồi hóng mát','Ghế bên vách núi','bench'],['🔭','Đài quan sát','Theo dõi zombie','watch'],
-    [9,'Trao đổi','Đổi đồ với Trạm 7','orders'],[7,'Nâng cấp','Vườn và kho','build'],
     [10,'Nhật ký','Chuyện trên núi','diary'],['🫧','Dọn bếp','Rửa bát đĩa','wash'],
   ].map(a=>tile(...a)).join(''))+wide('Ngắm cảnh · Ẩn giao diện','photo',true))
  }else if(name==='animals'){
@@ -698,7 +695,7 @@ function show(name,keep=false){
    }).join('')+wide('Xem tại chuồng','loc-2')+wide('Xem kho đồ','bag',true))
  }else if(name==='fruit'){
    display('Vườn táo','🍎',note(g.fruit>t?'Táo sẽ chín sau '+remaining(g.fruit-t):'Táo đã chín đỏ!')+
-   '<p>Mỗi lần hái được '+(g.build[1]?5:3)+' quả. Cả vườn sẽ ra quả mới sau 24 giờ.</p>'+btn('Hái táo','pick','wide',g.fruit>t))
+   '<p>Mỗi lần hái được 3 quả. Cả vườn sẽ ra quả mới sau 24 giờ.</p>'+btn('Hái táo','pick','wide',g.fruit>t))
  }else if(name==='craft'){
    const j=focusMachine,q=g.queues[j],[machine,ic,recipes]=machines[j]
    const machineTabs='<div class="machineTabs">'+machines.map(([s,ic],k)=>{
@@ -717,18 +714,12 @@ function show(name,keep=false){
      return row(items[id][1],items[id][0]+' · '+remaining(duration(g,i)),reqText(req,true),flour?btn('Xay bột','station-0','alt'):btn(q.length>=2?'Đã đủ':enough?label:'Thiếu', 'make-'+i,'',q.length>=2||!enough))
    }).join('')
    display(machine,ic,machineTabs+note('Hàng chờ '+q.length+'/2 · '+(q.length?'Đã trừ nguyên liệu':'Máy đang rảnh'))+jobs+
-     '<h2>Công thức · Trong kho / Cần dùng</h2>'+entry+wide('Đến chỗ máy','see-'+j)+wide('Dùng bữa','meal')+wide('Kho nguyên liệu','bag',true))
+     '<h2>Công thức · Trong kho / Cần dùng</h2>'+entry+wide('Đến chỗ máy','see-'+j)+wide('Dùng bữa','meal')+wide('Kho nguyên liệu','bag',true)+
+     (g.fastMachines?note('Máy đã chạy nhanh gấp đôi'):row('⚙️','Nâng cấp máy','Giảm một nửa thời gian chế biến · Có '+g.life.wood+' củi',btn('6 củi','upgradeMachine','alt',g.life.wood<6))))
  }else if(name==='bag'){
    let rows=items.map(([s,ic],i)=>g.inv[i]?row(ic,s+' × '+g.inv[i],''):'').join('')
-   display('Kho đồ',8,stock()+row('🛡️','Trang bị',guardStock(),btn('Canh gác','guard'))+wide(labelDrop(),'drop')+tabs(['Kho đồ','bag'],['Trạm 7','orders'])+(rows||note('Kho trống. Ra ruộng thu hoạch nhé!'))+
+   display('Kho đồ',8,stock()+row('🛡️','Trang bị',guardStock(),btn('Canh gác','guard'))+wide(labelDrop(),'drop')+(rows||note('Kho trống. Ra ruộng thu hoạch nhé!'))+
     wide('Nấu ăn','station-3')+wide('Dùng bữa','meal',true)+wide('Chọn hạt giống','seed',true))
- }else if(name==='build'){
-   display('Nâng cấp',7,stock()+
-   structures.map(([n,ic,c,desc],i)=>row(ic,n,desc,g.build[i]?btn('Đến xem','visit-'+i,'alt'):btn(c+' củi','buy-'+i,'',g.life.wood<c))).join('')+wide('Gom cành khô','wood',true))
- }else if(name==='orders'){
-   display('Trao đổi · Trạm 7',9,tabs(['Kho đồ','bag'],['Trạm 7','orders'])+
-    g.orders.map((r,i)=>row(['👵','👨‍🌾','👩','👴','👩‍🍳','🧒','👨','👩‍🌾'][r%8],villagers[r%8],
-    'Gửi · '+reqText(requests[r],true)+'<br>Nhận · '+reqText(receive(g,r)),btn('Đổi','deliver-'+i,'',!available(g,requests[r])))).join(''))
  }else if(name==='drop'){
    display('Ròng rọc tiếp tế','📦',packingList())
  }
@@ -859,9 +850,9 @@ function act(code,el){
  if(a==='save'){save();toast(transient?'Trình duyệt đang chặn lưu dữ liệu':'Đã lưu trên thiết bị');return}
  if(a==='zoomIn'||a==='zoomOut'){World.magnify(a==='zoomIn'?1.18:.847);return}
  if(a==='resetcam'||a==='center'){close();World.go();return}
- if(a==='loc'||a==='visit'){
-  let [x,z,f]=a==='loc'?locations[i].slice(1,4):[...structures[i].slice(4),1.44]
-  return travel(a==='loc'&&(i===1||i===7),()=>{if(a==='loc'&&i>=8)World.overlook(x,z,f);else if(a!=='loc'||i!==1)World.go(x,z,f)})
+ if(a==='loc'){
+  let [x,z,f]=locations[i].slice(1,4)
+  return travel(i===1||i===7,()=>{if(i>=8)World.overlook(x,z,f);else if(i!==1)World.go(x,z,f)})
  }
  if(a==='seed'){selected=-1;openArea('seed');return}
  if(a==='water'){
@@ -890,12 +881,9 @@ function act(code,el){
    return garden(key,fields)
  }else if(a==='oneHarvest'||a==='oneWater'){
     close();if(a==='oneWater')setTool('water');clickPlot(selected);return
- }else if(a==='deliver'){
-   if(!available(g,requests[g.orders[i]]))return
-   return routine('trade',false,{id:i,title:'Đổi hàng với Trạm 7'})
- }else if(a==='buy'){
-   if(!structures[i])return
-   return routine('repair',false,{title:'Nâng cấp '+structures[i][0].toLowerCase(),id:i})
+ }else if(a==='upgradeMachine'){
+   if(g.fastMachines||g.life.wood<6)return
+   return routine('repair',false,{title:'Nâng cấp máy chế biến',id:3})
  }else if(a==='pick'){
     if(g.fruit>t)return
     return routine('fruit',false,{title:'Hái táo'})

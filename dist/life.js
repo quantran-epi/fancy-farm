@@ -2,7 +2,7 @@ import {minuteOf,localDay,clockText,HOUR,OFFSET} from './climate.js'
 export {clockText}
 export function life(t=Date.now()){
  const minutes=minuteOf(t)
- return {minutes,last:t,firstDay:localDay(t),activity:null,hunger:74,rest:87,joy:65,wood:4,fire:minutes+210,bond:1,dogBond:1,visits:{},story:0,
+ return {minutes,last:t,firstDay:localDay(t),activity:null,hunger:74,rest:87,joy:65,wood:4,fire:minutes+210,bond:1,dogBond:1,visits:{},
    journal:[[minutes,'Đêm qua, Minh, Miso và Bắp theo lối mòn lên đỉnh núi. Cầu thang dây đã kéo lên. Căn nhà vẫn còn thơm mùi gỗ.']]}
 }
 export const dayOf=l=>1+Math.floor(l.minutes/1440)-l.firstDay
@@ -19,16 +19,6 @@ export function alignLife(l,t){
  for(const entry of l.journal)entry[0]+=delta
 }
 export const meals={0:8,2:8,3:7,5:8,7:12,8:10,10:25,11:34,12:46,13:52,14:45,15:19,17:28,18:33,19:49,20:23}
-export const chapters=[
- '“Trạm số 7 gọi các mái nhà trên cao. Đàn xác sống đi theo tiếng động. Tắt máy phát vào đêm nhé.” Hóa ra ngoài kia vẫn có người.',
- '“Minh nghe rõ không? Hạ đây. Trạm gác phía đông đã thấy khói bếp nhà anh.” Miso ngẩng đầu khi nghe tiếng người.',
- '“Nếu hái được táo, anh thả cho tụi nhỏ vài quả nhé.” Ở đầu dây bên kia có tiếng mèo kêu.',
- '“Đêm qua bọn chúng đi khỏi con đường cũ. Cây lê sau trạm ra hoa rồi.” Minh ép một chiếc lá vào sổ để dành.',
- '“Có ai biết vì sao con gà ở đây cứ gáy lúc nửa đêm không?” Trên đài bỗng vang lên cả một tràng cười.',
- '“Tối nay nhớ nhìn về phía bắc.” Ba đốm đèn nhấp nháy bên kia thung lũng. Minh bật đèn đáp lại.',
- '“Bọn mình sửa xong tháp nước rồi. Hôm nay trạm làm bánh táo.” Ngoài cửa sổ, mây trôi thấp hơn hàng rào.',
- '“Chúc Minh ngủ ngon. Cả Miso nữa.” Lần đầu tiên sau nhiều ngày, Minh để quyển sổ kế hoạch úp trên bàn.'
-]
 export const pages=[
  'Có một giống đậu phải nghe đủ ba cơn mưa mới chịu nảy mầm. Minh gấp mép trang sách, ngày mai sẽ thử xem.',
  'Cuốn sổ nấu ăn của mẹ có một dòng bé xíu bên lề. “Đợi súp nguội một chút rồi mới cho sữa.”',
@@ -67,7 +57,6 @@ export function eat(g,id,name){
 export const rituals={
  coffee:['☕','Pha cà phê sữa','1 sữa · +22 sức lực','Hơi cà phê bốc lên. Trên ngọn thông, mây còn chưa tan.',0,22,8],
  novel:['📖','Đọc vài trang','+12 sức lực · +15 niềm vui','',0,12,15],
- radio:['📻','Dò sóng trạm 7','Một mẩu tin mỗi ngày','',0,0,8],
  dog:['🐕','Xoa đầu Bắp','+1 thân thiết · +12 niềm vui','Bắp vẫy đuôi, nghiêng đầu chờ Minh gãi tai.',0,0,12],
  dogTreat:['🍞','Cho Bắp ăn','1 bánh mì · +3 thân thiết','Bắp ngồi ngoan chờ Minh đưa bánh, rồi chạy một vòng quanh sân.',0,0,9],
  pet:['🐈','Vuốt ve Miso','+1 thân thiết · +12 niềm vui','Miso dụi đầu vào tay Minh rồi nằm ngửa, bốn chân chổng lên trời.',0,0,12],
@@ -80,8 +69,8 @@ export const rituals={
  sleep:['🛏️','Ngủ trên giường','Hồi sức theo giờ thực, chỉ dậy khi bạn gọi','Minh kéo chăn, lắng nghe gió ngoài hiên.',0,0,0]
 }
 // You can always return to a quiet activity. Only the first visit of
-// the day gives a bonus or advances the book / radio story.
-export const revisit=(l,key)=>['dog','pet','novel','radio','watch'].includes(key)&&!fresh(l,key)
+// the day gives a bonus or advances the book.
+export const revisit=(l,key)=>['dog','pet','novel','watch'].includes(key)&&!fresh(l,key)
 export function can(g,key){
  const l=g.life
  if(key==='tidy')return l.plate!=null||l.cup
@@ -103,7 +92,6 @@ export function enjoy(g,key){
  if(key==='dogTreat'){g.inv[10]--;l.dogBond+=3}
  if(key==='flame'){l.wood--;l.fire=Math.max(l.fire,l.minutes)+360}
  if(key==='wood')l.wood+=3
- if(key==='radio'){story=chapters[l.story++%chapters.length]}
  if(key==='novel'){l.book=(l.book??-1)+1;story=pages[l.book%pages.length]}
  if(key==='tidy'){l.cup=false;l.plate=null}
  soothe(l,...r.slice(4))
@@ -121,7 +109,7 @@ export function beginActivity(g,key,options={},t=Date.now()){
  if(key==='eat'){
    if(!eat(g,options.id,options.name))return false
  }else if(revisit(l,key)){
-   story=key==='novel'?pages[l.book??0]:key==='radio'?chapters[(l.story-1+chapters.length)%chapters.length]:rituals[key][3]
+   story=key==='novel'?pages[l.book??0]:rituals[key][3]
  }else if(rituals[key]){
    story=enjoy(g,key)
    if(!story)return false

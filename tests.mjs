@@ -46,16 +46,13 @@ test('offline crop growth matches hourly play and preserves old crop progress',(
  assert.equal(g.plots[11].grown,DAY)
  assert.equal(g.plots[11].wetUntil,t+DAY)
 })
-test('wood is consumed once per upgrade with a fixed 12-plot garden',()=>{
- const g=f.start(0,t);g.life.wood=0
- assert.equal(f.build(g,0),false);assert.ok(f.plant(g,10,0,t))
- g.life.wood=30
- for(let i=0;i<4;i++){
-  const old=g.life.wood
-  assert.ok(f.build(g,i));assert.ok(!f.build(g,i))
-  assert.equal(g.life.wood,old-f.structures[i][2])
- }
- assert.ok(!f.build(g,4));assert.equal(g.plots.length,12);assert.equal(g.life.wood,12)
+test('garden stays at 12 beds and the independent machine upgrade only charges once',()=>{
+ const g=f.start(0,t),normal=f.duration(g,0)
+ assert.equal(f.improveMachines(g),false)
+ g.life.wood=6
+ assert.ok(f.improveMachines(g));assert.ok(!f.improveMachines(g))
+ assert.equal(f.duration(g,0),normal/2)
+ assert.equal(g.plots.length,12);assert.equal(g.life.wood,0)
 })
 test('three saves preserve goods, retire currency and have identical survival rules',()=>{
  const saves=[0,1,2].map(mode=>f.start(mode,t))
@@ -69,29 +66,33 @@ test('three saves preserve goods, retire currency and have identical survival ru
  saves[0].inv[1]--
  assert.equal(saves[2].inv[1],4)
 })
-test('Station 7 swaps real stock atomically without paying out currency',()=>{
- const g=f.start(0,t),snap=JSON.stringify(g)
- assert.equal(f.deliver(g,1),false);assert.equal(JSON.stringify(g),snap)
- g.inv[0]=3
- assert.deepEqual(f.deliver(g,0),{1:2})
- assert.equal(g.inv[0],0);assert.equal(g.inv[1],6)
- g.inv.fill(999)
- for(let n=0;n<30;n++){assert.ok(f.deliver(g,1));assert.equal(new Set(g.orders).size,3)}
+test('retired upgrade costs are returned once while preserving camp contacts and machine speed',()=>{
+ const g=f.start(0,t)
+ g.build=[true,true,true,true];g.orders=[0,1,2];g.next=3
+ g.life.activity={key:'trade',pending:true}
+ g.life.contacts={0:{reply:'Cảm ơn Minh!'}}
+ for(let pass=0;pass<2;pass++){
+   f.migrate(g,t)
+   assert.equal(g.life.wood,16);assert.ok(g.fastMachines)
+   assert.equal(g.life.contacts[0].reply,'Cảm ơn Minh!')
+   assert.equal(g.life.activity,null)
+   assert.ok(!('build' in g)&&!('orders' in g))
+ }
 })
-test('animals and upgrades work across a saved game reload',()=>{
+test('animal yields work across a saved game reload',()=>{
  let g=f.start(0,t)
  for(let i=0;i<2;i++){
   assert.equal(f.milk(g,i,t),3-i);assert.equal(f.milk(g,i,t),false)
   g.inv[1-i]=2;assert.ok(f.feed(g,i,t));assert.equal(g.inv[1-i],0)
   assert.equal(f.feed(g,i,t),false);assert.equal(f.milk(g,i,t+1500),false)
  }
- g.life.wood=5;f.build(g,2);g=JSON.parse(JSON.stringify(g))
+ g=JSON.parse(JSON.stringify(g))
  for(let i=0;i<2;i++){
    assert.equal(f.milk(g,i,t+DAY-1),false)
    assert.equal(f.animalState(g,i,t+DAY).status,'ready')
    assert.equal(f.animalState(g,i,t+7*DAY).status,'ready')
    assert.equal(g.inv[6+i],3-i)
-   assert.equal(f.milk(g,i,t+7*DAY),(3-i)*2)
+   assert.equal(f.milk(g,i,t+7*DAY),3-i)
    assert.equal(f.milk(g,i,t+8*DAY),false)
  }
 })
@@ -198,7 +199,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
     world.interact(action);world.sync(true);loop(542)
   }
   world.enter(false);world.interact('watch')
-  state.build=[true,true,true,true];world.sync(true);world.go(1.189,8.933,1.684)
+  state.fastMachines=true;world.sync(true);world.go(1.189,8.933,1.684)
   for(let i=31;i<=60;i++)loop(i*16.66)
   assert.equal(canvas.width,2000)
   assert.ok(commands.length>200)
@@ -313,7 +314,7 @@ test('a crate requires real stock and is paid for once, no automatic supplies on
  const g=f.start(),inv=g.inv.slice()
  for(const invalid of [{},{0:1},{1:-1},{1:2.5},{1:5},{16:2},{111:1},{'01':1}])assert.equal(pack(g,invalid),false)
  assert.deepEqual(g.inv,inv)
- assert.ok(enjoy(g,'watch'));enjoy(g,'radio');enjoy(g,'sleep')
+ assert.ok(enjoy(g,'watch'));enjoy(g,'novel');enjoy(g,'sleep')
  assert.deepEqual(g.inv,inv)
  g.inv[1]=10
  assert.equal(pack(g,{1:6,16:1}),false)
@@ -367,14 +368,14 @@ test('valley is open only on three sides and paths clear zombie patrols',()=>{
    for(const o of horde)assert.ok(Math.hypot(o.x-p.x,o.z-p.z)>1.18)
  }
 })
-test('cat friendship, broadcast, daily rituals, warmth and mood survive saves',()=>{
+test('cat friendship, reading, daily rituals, warmth and mood survive saves',()=>{
  const g=f.start(0,t),l=g.life
  assert.ok(enjoy(g,'pet'));assert.ok(!enjoy(g,'pet'))
  assert.ok(!enjoy(g,'treat'));g.inv[9]=1;assert.ok(enjoy(g,'treat'))
  assert.equal(l.bond,5);assert.equal(g.inv[9],0)
- const item=g.inv[1],first=enjoy(g,'radio')
+ const item=g.inv[1],first=enjoy(g,'novel')
  assert.equal(g.inv[1],item)
- assert.ok(!enjoy(g,'radio'))
+ assert.ok(!enjoy(g,'novel'))
  assert.ok(warm(l))
  syncLife(g,t+211*60000);assert.ok(!warm(l))
  l.wood=0;assert.ok(!enjoy(g,'flame'))
@@ -384,7 +385,7 @@ test('cat friendship, broadcast, daily rituals, warmth and mood survive saves',(
  assert.ok(!fresh(saved.life,'pet'))
  syncLife(saved,t+DAY)
  assert.ok(fresh(saved.life,'pet'))
- assert.notEqual(enjoy(saved,'radio'),first)
+ assert.notEqual(enjoy(saved,'novel'),first)
  syncLife(saved,t+10*DAY)
  assert.equal(saved.life.rest,0);assert.equal(saved.life.hunger,0);assert.equal(saved.life.joy,0)
  assert.ok(f.harvest(saved,4,Date.now()))
@@ -566,7 +567,7 @@ test('Bắp and Miso have independent bonds, animate in both scenes and never re
 import {fieldWork} from './dist/rig.js'
 test('garden, cooking and outdoor work have moving hands, renderable tools and no automatic repeat',()=>{
  const names=new Set(JSON.parse(fs.readFileSync('dist/models.json')).map(([n])=>n))
- for(const key of ['water','sow','reap','cook','collect','watch','fruit','wood','repair','trade']){
+ for(const key of ['water','sow','reap','cook','collect','watch','fruit','wood','repair']){
    const id=key==='collect'?12:2
    const g=f.start(0,t),before=structuredClone(g.inv)
    assert.ok(beginActivity(g,key,{id},t))
@@ -624,7 +625,7 @@ test('delivery progresses offline even if closed before the winch, and is only r
  assert.equal(c.life.lastCamp,b.life.lastCamp)
 })
 test('restarting a quiet activity never duplicates daily rewards or chapters',()=>{
- for(const key of ['dog','pet','watch','radio','novel']){
+ for(const key of ['dog','pet','watch','novel']){
    const g=f.start(0,t)
    beginActivity(g,key,{},t)
    const l=g.life,first=structuredClone(l)
@@ -876,10 +877,10 @@ test('one tap harvests just the selected beds once, after the picking animation'
 test('a cancelled walk changes nothing, and each outdoor job starts its own deadline on site',()=>{
  const g=f.start(0,t)
  const run=(key,options,at)=>{
-   const before=structuredClone([g.inv,g.queues,g.plots,g.fruit,g.orders,g.life.wood])
+   const before=structuredClone([g.inv,g.queues,g.plots,g.fruit,g.life.wood])
    assert.ok(brief(key));assert.ok(planWork(g,key,options,at))
    advanceWork(g,false,at+5000);advanceWork(g,true,at+6000)
-   assert.deepEqual([g.inv,g.queues,g.plots,g.fruit,g.orders,g.life.wood],before)
+   assert.deepEqual([g.inv,g.queues,g.plots,g.fruit,g.life.wood],before)
    assert.ok(advanceWork(g,true,at+8000))
    stopActivity(g,at+8100)
  }
@@ -893,12 +894,11 @@ test('a cancelled walk changes nothing, and each outdoor job starts its own dead
  g.plots[10].wetUntil=0;g.plots[10].wet=false
  run('water',{fields:[10]},t+20000)
  assert.ok(g.plots[10].wet)
- run('repair',{id:1},t+30000)
- assert.equal(g.plots.length,12);assert.equal(g.life.wood,1)
- g.inv[0]=3
- run('trade',{id:0},t+40000);assert.equal(g.inv[0],0);assert.equal(g.inv[1],6)
+ g.life.wood=7
+ run('repair',{id:3},t+30000)
+ assert.equal(g.plots.length,12);assert.equal(g.life.wood,1);assert.ok(g.fastMachines)
  run('cook',{recipe:6,machine:0},t+50000)
- assert.equal(g.queues[0][0].start,t+58000);assert.equal(g.inv[1],3)
+ assert.equal(g.queues[0][0].start,t+58000);assert.equal(g.inv[1],1)
  run('collect',{id:16,machine:0},t+HOUR);assert.equal(g.inv[16],2)
 })
 
@@ -911,10 +911,10 @@ test('meals, story rewards, sleep and gathering cannot take effect on the way',(
  advanceWork(g,true,t+12000)
  assert.equal(g.inv[10],1);assert.equal(g.life.plate,10)
  stopActivity(g,t+12500)
- planWork(g,'radio',{},t+13000);advanceWork(g,false,t+17000)
- assert.equal(g.life.story,0)
+ planWork(g,'novel',{},t+13000);advanceWork(g,false,t+17000)
+ assert.equal(g.life.book,undefined)
  advanceWork(g,true,t+18000);advanceWork(g,true,t+19000)
- assert.equal(g.life.story,1);assert.ok(g.life.activity.story)
+ assert.equal(g.life.book,0);assert.ok(g.life.activity.story)
  stopActivity(g,t+20000)
  planWork(g,'sleep',{},t+21000)
  const rest=g.life.rest
@@ -979,7 +979,6 @@ test('retire extra plots once including immature crops and unfinished land purch
      assert.equal(g.life.wood,4+n)
      assert.equal(g.inv[1],7);assert.equal(g.inv[4],3)
      assert.equal(g.life.activity,null)
-     assert.equal(f.build(g,4),false)
      assert.equal(f.plant(g,12,1,t),false)
    }
  }
