@@ -46,7 +46,7 @@ test('offline crop growth matches hourly play and preserves old crop progress',(
  assert.equal(g.plots[11].grown,DAY)
  assert.equal(g.plots[11].wetUntil,t+DAY)
 })
-test('wood is consumed once per upgrade with an 18-plot limit',()=>{
+test('wood is consumed once per upgrade with a fixed 12-plot garden',()=>{
  const g=f.start(0,t);g.life.wood=0
  assert.equal(f.build(g,0),false);assert.ok(f.plant(g,10,0,t))
  g.life.wood=30
@@ -55,8 +55,7 @@ test('wood is consumed once per upgrade with an 18-plot limit',()=>{
   assert.ok(f.build(g,i));assert.ok(!f.build(g,i))
   assert.equal(g.life.wood,old-f.structures[i][2])
  }
- for(let i=0;i<3;i++)assert.ok(f.build(g,4))
- assert.equal(g.plots.length,18);assert.ok(!f.build(g,4));assert.equal(g.life.wood,6)
+ assert.ok(!f.build(g,4));assert.equal(g.plots.length,12);assert.equal(g.life.wood,12)
 })
 test('three saves preserve goods, retire currency and have identical survival rules',()=>{
  const saves=[0,1,2].map(mode=>f.start(mode,t))
@@ -894,8 +893,8 @@ test('a cancelled walk changes nothing, and each outdoor job starts its own dead
  g.plots[10].wetUntil=0;g.plots[10].wet=false
  run('water',{fields:[10]},t+20000)
  assert.ok(g.plots[10].wet)
- run('repair',{id:4},t+30000)
- assert.equal(g.plots.length,14);assert.equal(g.life.wood,2)
+ run('repair',{id:1},t+30000)
+ assert.equal(g.plots.length,12);assert.equal(g.life.wood,1)
  g.inv[0]=3
  run('trade',{id:0},t+40000);assert.equal(g.inv[0],0);assert.equal(g.inv[1],6)
  run('cook',{recipe:6,machine:0},t+50000)
@@ -933,5 +932,55 @@ test('meals, story rewards, sleep and gathering cannot take effect on the way',(
    assert.equal(f.canGather(g,at+8999),false)
    assert.equal(f.canGather(g,at+9000),true)
    stopActivity(g,at+9000)
+ }
+})
+
+import {harvestRoute} from './dist/work.js'
+test('harvest tour walks each ripe row once and resumes without duplicating produce',()=>{
+ for(const n of [12]){
+   const g=f.start(0,t)
+   g.plots=Array.from({length:n},(_,i)=>i===3?null:structuredClone(g.plots[i%10]))
+   g.plots[1].grown=0
+   const fields=harvestRoute(g.plots),field=fields[0],inv=g.inv.slice()
+   assert.equal(fields.length,n-2)
+   assert.deepEqual(fields.slice(0,6),[0,2,7,6,5,4])
+   planWork(g,'reap',{fields,field,tour:true,done:0,id:g.plots[field].id},t)
+   let save=g
+   for(const [done,i] of fields.entries()){
+     const at=t+5000*(done+1)
+     assert.equal(save.life.activity.field,i)
+     assert.equal(save.life.activity.id,save.plots[i].id)
+     assert.equal(advanceWork(save,false,at),undefined)
+     advanceWork(save,true,at+1);advanceWork(save,true,at+540)
+     assert.deepEqual(save.inv,inv)
+     inv[save.plots[i].id]+=3
+     const r=advanceWork(save,true,at+541)
+     assert.equal(Boolean(r.next),done+1<fields.length)
+     assert.deepEqual(save.inv,inv)
+     assert.equal(save.plots[i],null)
+     save=f.migrate(structuredClone(save),at+750)
+   }
+   assert.equal(advanceWork(save,true,t+2*DAY),undefined)
+   assert.deepEqual(save.inv,inv)
+   assert.ok(save.plots[1])
+   assert.deepEqual(harvestRoute(save.plots),[])
+ }
+})
+
+test('retire extra plots once including immature crops and unfinished land purchases',()=>{
+ for(const n of [2,4,6]){
+   const g=f.start(0,t),original=structuredClone(g.plots),extra=structuredClone(g.plots[0])
+   extra.grown=0
+   g.plots.push(extra,structuredClone(g.plots[3]),...Array(n-2).fill(null))
+   g.life.activity={key:'repair',pending:true,id:4}
+   for(let pass=0;pass<2;pass++){
+     f.migrate(g,t)
+     assert.deepEqual(g.plots,original)
+     assert.equal(g.life.wood,4+n)
+     assert.equal(g.inv[1],7);assert.equal(g.inv[4],3)
+     assert.equal(g.life.activity,null)
+     assert.equal(f.build(g,4),false)
+     assert.equal(f.plant(g,12,1,t),false)
+   }
  }
 })

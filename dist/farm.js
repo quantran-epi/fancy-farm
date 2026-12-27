@@ -1,6 +1,6 @@
 import {newGuard} from './defense.js'
 import {DAY,HOUR,skyAt} from './climate.js'
-import {life,alignLife} from './life.js'
+import {life,alignLife,log} from './life.js'
 // All deadlines are absolute. A single harvest or delivery is one transaction.
 export const items=[
  ['Cà rốt',15,3],['Lúa mì','🌾',2],['Bắp cải','🥬',4],
@@ -19,6 +19,7 @@ export const structures=[
  ['Trại chăn nuôi',14,5,'Gấp đôi sản lượng mỗi đợt.',-6.14,2.26],
  ['Nâng cấp máy','🌾',6,'Giảm một nửa thời gian chế biến.',4.16,-5.29]]
 // The three original save keys are retained. They now use identical rules.
+export const plotLimit=12
 export const modes=['Nhà trên núi','Vườn thứ hai','Vườn thứ ba']
 export function start(mode=0,t=Date.now()){
  return {guard:newGuard(t),life:life(t),mode,started:t,inv:[0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0],
@@ -64,7 +65,7 @@ export function water(g,i,t=Date.now()){
  return true
 }
 export function plant(g,i,id,t=Date.now()){
- if(g.plots[i]!==null||!(id>=0&&id<6)||!Number.isInteger(id))return false
+ if(i>=plotLimit||g.plots[i]!==null||!(id>=0&&id<6)||!Number.isInteger(id))return false
  const p=g.plots[i]=crop(id,t)
  advancePlot(p,t)
  return true
@@ -86,6 +87,27 @@ export function migrate(g,t=Date.now()){
  g.guard??=newGuard(t)
  g.life??=life(t)
  alignLife(g.life,t)
+ while(g.inv.length<items.length)g.inv.push(0)
+ if(g.plots.length>plotLimit){
+   // Retire the old two-for-two upgrades once. Removing the overflow is
+   // also the migration marker, so a second load cannot pay twice.
+   const extra=g.plots.splice(plotLimit)
+   g.life.wood+=extra.length
+   let returned=0
+   for(const p of extra)if(p){g.inv[p.id]+=3;returned+=3}
+   log(g.life,'Vườn còn 12 ô. Đã hoàn '+extra.length+' củi và cất '+returned+' nông sản từ các ô cũ.')
+   const a=g.life.activity
+   if(a?.fields){
+     a.fields=a.fields.filter(i=>i<plotLimit)
+     if(a.fields.length&&a.field>=plotLimit){
+       a.field=a.fields[0]
+       if(a.key!=='sow')a.id=g.plots[a.field]?.id
+       delete a.workingAt
+     }
+   }
+   if(a?.field>=plotLimit||a?.fields?.length===0)g.life.activity=null
+ }
+ if(g.life.activity?.key==='repair'&&g.life.activity.id===4)g.life.activity=null
  g.plots=g.plots.map(p=>{
    if(!p||p.grown!=null)return p
    const next=crop(p.id,t,Math.max(0,Math.min(1,1-(p.end-t)/p.duration)))
@@ -94,7 +116,6 @@ export function migrate(g,t=Date.now()){
  })
  grow(g,t)
  g.drop??=null
- while(g.inv.length<items.length)g.inv.push(0)
  if(!g.queues){
    g.queues=[[],[],[],[]]
    if(g.craft){
@@ -151,10 +172,9 @@ export function canGather(g,t){
  return !!a&&a.key===['eggs','milk'][a.id]&&a.workingAt!=null&&t-a.workingAt>=3000&&animalState(g,a.id,t).status==='ready'
 }
 export function build(g,i){
- const wood=i===4?2:structures[i]?.[2]
- if(!wood||g.life.wood<wood||(i===4?g.plots.length>=18:g.build[i]))return false
+ const wood=structures[i]?.[2]
+ if(!wood||g.life.wood<wood||g.build[i])return false
  g.life.wood-=wood
- if(i===4)g.plots.push(null,null)
- else g.build[i]=true
+ g.build[i]=true
  return true
 }

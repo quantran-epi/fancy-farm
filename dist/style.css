@@ -250,3 +250,8 @@ body:not(.inside)[data-season="3"] #world{filter:saturate(.84) hue-rotate(6deg)}
 /* Leave both side runs exposed when inspecting the complete ring. */
 body.survey .camctrl{display:none}
 body.survey #world{cursor:pointer}
+#tools .reapAll{position:relative}
+#ripe{position:absolute;top:-5px;right:-3px;min-width:23px;background:linear-gradient(#74bf36,#31822b);border:2px solid #fff6c2;box-shadow:0 2px 2px #714b2080;padding:1px 4px;border-radius:15px;line-height:17px;font-size:13px;color:#fff}
+.tourBar{display:block;margin:7px auto 1px;border-radius:8px;background:#71400530;overflow:hidden;height:7px}
+.tourBar b{display:block;height:100%;background:#489a35;transition:width .19s}
+body:has(.tourBar) .camctrl{display:none}

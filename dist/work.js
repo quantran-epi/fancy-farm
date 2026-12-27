@@ -23,10 +23,30 @@ export function eligiblePlot(p,key){
  return key==='reap'?p.grown>=p.duration:key==='water'&&!p.wet&&p.grown<p.duration
 }
 
+// Alternate direction by row. Only visit beds ripe when the tour starts.
+export function harvestRoute(plots){
+ const width=4,fields=[]
+ for(let i=0;i<plots.length;i+=width){
+   const row=[]
+   for(let j=i;j<i+width;j++)if(eligiblePlot(plots[j],'reap'))row.push(j)
+   fields.push(...(i/width%2?row.reverse():row))
+ }
+ return fields
+}
+
 function apply(g,a,t){
  const {key,id}=a
  switch(key){
  case 'reap':case 'sow':case 'water':{
+   if(a.tour){
+     if(!harvest(g,a.field,t))return false
+     a.done++
+     if(a.done===a.fields.length)return {message:'+'+a.done*3+' nông sản vào kho'}
+     a.field=a.fields[a.done]
+     a.id=g.plots[a.field].id
+     delete a.workingAt
+     return {next:true}
+   }
    let count=0
    for(const i of a.fields){
      if(key==='reap'?harvest(g,i,t):key==='water'?water(g,i,t):plant(g,i,id,t))count++
@@ -70,9 +90,10 @@ export function advanceWork(g,arrived,t=Date.now()){
  // The existing egg / milk mechanic measures three seconds at the barn
  // before the player can store the produce. Do not count the walk twice.
  const immediate=['milk','eggs','sleep','nap','fish','bench'].includes(a.key)
- if(t-a.workingAt<(delay[a.key]??(immediate?0:900)))return
+ if(t-a.workingAt<(a.tour?540:delay[a.key]??(immediate?0:900)))return
  syncLife(g,t)
  const result=apply(g,a,t)
+ if(result?.next)return result
  if(!result){g.life.activity=null;return {failed:true}}
  // Persist the applied state with the matching inventory, never a pending
  // copy. Legacy saves have no pending flag and must not be charged again.

@@ -15,14 +15,12 @@ const fx=document.querySelector('#fx'),pen=fx.getContext('2d')
 let W,H,D,F,eng,frame,geo={},scene=[],objects=[],plots=[],shadowDirty=true,changed=true
 const kinds=['carrot','grain','cabbage','tomato','pumpkin','berry']
 export const fields=[]
-let plotScale=1
+const plotScale=1
 function layout(){
  fields.length=0
- const wide=game.plots.length>12
- plotScale=wide?.713:1
  for(let j=0;j<3;j++){
    let z=.4+1.86*j
-   for(let x of (wide?[-3.52,-2.18,-.84,1.43,2.77,4.11]:[-3.23,-1.37,1.97,3.83]))fields.push([x,z])
+   for(let x of [-3.23,-1.37,1.97,3.83])fields.push([x,z])
  }
 }
 let trip=null,view=null,onFrame,workTarget=null
@@ -422,24 +420,29 @@ export function enter(value,restore=false){
  weather(lightLevel,sky,sunset)
 }
 export const atWork=()=>!!activity&&!route.length
-export function interact(key,resume=false){
+export function interact(key,resume=false,nextBed=false){
  workTarget=null
- const {field,id,machine}=game.life.activity??{}
+ const {field,id,machine,tour}=game.life.activity??{}
  const bed=fields[field],station=machines[machine]
  const garden=bed&&['water','sow','reap'].includes(key)
  const table=station&&['cook','collect'].includes(key)
- const upgrades=[[-2.33,-1.72,PI],[-6.92,-1.183,-1.22],[-5.52,-1.128,0],[4.25,-2.223,PI],[.25,2.16,-PI/2]]
+ const upgrades=[[-2.33,-1.72,PI],[-6.92,-1.183,-1.22],[-5.52,-1.128,0],[4.25,-2.223,PI]]
  const point=garden?[bed[0]-Math.sign(bed[0])*.743*plotScale,bed[1],Math.sign(bed[0])*PI/2]:
    table?[station[3],indoor?-2.182:-2.36,PI]:
    {wood:[-6.647,-1.675,-1.358],watch:[.253,5.784,.13],fruit:[-7.064,-1.069,-.916],trade:upgrades[0],repair:upgrades[id]}[key]
  if(point){
    const [x,z,yaw]=point
-   if(garden){
+   if(nextBed){
+     // Follow the row, then turn at its end instead of returning to the gate.
+     route=[[x,z]]
+     if(abs(hero.z-z)>.01)route.push([hero.x,z])
+   }else if(garden){
      walkTo(.25,z)
      route.unshift([x,z],[.25,z])
    }else walkTo(x,z)
    activity=key;workTarget=point
    if(resume){hero.x=x;hero.z=z;route=[]}
+   if(tour)return focus(.28,2.56,W/H<.76?1.67:2.18,0,.88)
    return focus(x+(garden?.133:.253)*sin(yaw),z-.413,W<600?3.227:2.464,table?1.134:garden?Math.sign(x)*.546:.241,table?.723:garden?.728:.556)
  }
  const pen={milk:[-5.14,1.19],feedCow:[-4.74,2.49],eggs:[-4.94,3.39],feedHen:[-5,3.47]}[key]
@@ -869,7 +872,7 @@ function animate(t){
  const lift=indoor?null:hoistPose(game.drop)
  let stride=0
  if(route.length){
-   let remaining=dt*2.973
+   let remaining=dt*(game.life.activity?.tour?4.05:2.973)
    while(route.length&&remaining>0){
      const [x,z]=route.at(-1),dx=x-hero.x,dz=z-hero.z,d=hypot(dx,dz)
      if(d>.001){
@@ -1066,6 +1069,13 @@ function effects(t){
      pen.stroke()
    }
    return
+ }
+ const task=game.life.activity
+ if(task?.tour&&task.pending){
+   const [x,z]=fields[task.field],[u,v]=project(x,.12,z)
+   pen.save();pen.beginPath();pen.ellipse(u,v,.91*scale*plotScale,.91*scale*sp*plotScale,0,0,2*PI)
+   pen.strokeStyle='#ffed84';pen.lineWidth=2.6;pen.stroke()
+   pen.restore()
  }
  if(view==='rim')survey(t)
  if(view==='zombie'||view==='raider')reticles()
