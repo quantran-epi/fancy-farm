@@ -1,5 +1,10 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Giãn lịch đột nhập · 27/12/2026
+
+- Thay lịch 18 giây đầu và 1–2 giờ mỗi đợt. Vườn mới hoặc nâng cấp được nghỉ 2–4 giờ thực, sau mỗi đợt nghỉ 8–12 giờ thực. Đợt đang xảy ra vẫn tiếp diễn, không dồn đợt cũ. Mốc tiếp theo được lưu và không bốc lại khi mở app.
+- Đã kiểm tra 145/145 bài, gồm mô phỏng mở lại sau một ngày, lưu giữa đợt, lịch mới cho vườn cũ. Tiếp theo làm đa dạng mô hình Khăn Đỏ, kiểm tra hoạt cảnh và bản chơi.
+
 ## Tính bù phòng thủ theo giờ thực · 27/12/2026
 
 - Mỗi đợt được lên lịch theo giờ đã lưu và hạt giống của vườn. Xử lý lần lượt mốc phát hiện, nổ súng, chặn và kết thúc. Dùng đúng ca trực và tình trạng điện từng lúc. Nhiều đợt vắng mặt được gộp thành một dòng nhật ký.

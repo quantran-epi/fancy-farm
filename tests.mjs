@@ -786,6 +786,7 @@ test('the entire rim forms one closed chain including the rear wall, both slopes
 test('all seven faces have a lookout who detects first and spends issued ammo only once',()=>{
  for(let sector=0;sector<sectors.length;sector++){
    const g=f.start(0,t),b=g.guard
+   b.next=t+18000
    b.ammo=0
    assert.ok(beginActivity(g,'sleep',{inside:true},t))
    const seq=[(sector+.2)/sectors.length,.95,.41,.78,.36]
@@ -817,6 +818,7 @@ test('all seven faces have a lookout who detects first and spends issued ammo on
 test('an unattended approach reaches the dogs then the fence, with no free automatic traps',()=>{
  for(const [dogs,powered,reason] of [[1,1,'dogs'],[0,1,'wire'],[0,0,'breach']]){
    const g=f.start(0,t),b=g.guard
+   b.next=t+18000
    b.armory.watch=0
    if(!dogs)for(const i of handlers)b.team[i].fed=t
    g.power.cut=!powered
@@ -833,6 +835,7 @@ test('an unattended approach reaches the dogs then the fence, with no free autom
 })
 test('sniping charges one shot per valid target, protects scouts and respects reload and respawn',()=>{
  const g=f.start(0,t),now=t+18000
+ g.guard.next=now
  tickGuard(g,now,()=>.75)
  assert.ok(!shoot(g,'raider',1,now));assert.ok(!shoot(g,'scout',0,now))
  assert.ok(!shoot(g,'zombie',174,now));assert.ok(!shoot(g,'zombie',-1,now))
@@ -3062,7 +3065,7 @@ test('existing watch keeps stocks, four old identities and historic three-lamp c
 import {syncGuard} from './dist/defense.js'
 test('resuming an entire day resolves the same raids and ammunition as play, once per deadline',()=>{
  const g=f.start(0,noonVN)
- g.guard.seed=4137
+ g.guard.seed=4137;g.guard.next=noonVN+HOUR*2
  beginActivity(g,'sleep',{inside:true},noonVN)
  const live=structuredClone(g),end=noonVN+DAY
  for(let at=noonVN;at<=end;at+=60000){
@@ -3082,6 +3085,7 @@ test('resuming an entire day resolves the same raids and ammunition as play, onc
 })
 test('a night-time outage affects only the raid deadlines before the battery restarts',()=>{
  const night=noonVN+9*HOUR,g=f.start(0,night),b=g.guard
+ b.next=night+18000
  b.armory.watch=0
  for(const id of handlers)b.team[id].fed=night
  g.power.cut=true;g.power.charge=0
@@ -3096,7 +3100,8 @@ test('a night-time outage affects only the raid deadlines before the battery res
 test('the northeast guard detects early only with his own light on and spends no round after his shift',()=>{
  const night=noonVN+9*HOUR
  for(const lit of [true,false]){
-   const g=f.start(0,night),b=g.guard,at=b.next
+   const g=f.start(0,night),b=g.guard,at=night+18000
+   b.next=at
    switchBeam(g,3,lit,night)
    tickGuard(g,at,()=>.62)
    assert.equal(postFor(b.raid.sector),3)
@@ -3105,4 +3110,30 @@ test('the northeast guard detects early only with his own light on and spends no
    assert.equal(copy.guard.raid.raiders[0].seen,lit?at+5400:undefined)
    assert.equal(copy.guard.armory.watch,180)
  }
+})
+
+test('quiet start, eight to twelve hours between raids and no rerolls or stacked attacks on upgrade',()=>{
+ for(let n=0;n<24;n++){
+   const g=f.start(0,t),b=g.guard
+   assert.ok(b.next>=t+2*HOUR&&b.next<=t+4*HOUR)
+   assert.equal(syncGuard(g,b.next-1),undefined)
+   const initial=b.next
+   assert.equal(f.migrate(structuredClone(g),initial-1).guard.next,initial)
+   assert.equal(syncGuard(g,initial),'incoming')
+   const raid=b.raid
+   syncGuard(g,initial+60000)
+   const delay=b.next-Math.max(...raid.raiders.map(raidEnd))
+   assert.ok(delay>=8*HOUR&&delay<=12*HOUR)
+   assert.equal(f.migrate(structuredClone(g),initial+2*HOUR).guard.next,b.next)
+ }
+ const old=f.start(0,t)
+ delete old.guard.slowRaids;old.guard.next=t-1000
+ f.migrate(old,t)
+ assert.ok(old.guard.next>=t+2*HOUR)
+ assert.equal(old.guard.raid,null)
+ syncGuard(old,old.guard.next)
+ delete old.guard.slowRaids
+ const saved=structuredClone(old.guard.raid.raiders)
+ f.migrate(old,old.guard.next+100)
+ assert.deepEqual(old.guard.raid.raiders,saved)
 })

@@ -5,7 +5,7 @@ import {species,fishIds,chooseFish} from './lake.js'
 import {flexibleFish,plants,additions} from './catalog.js'
 import {initWatch} from './watch.js'
 import {issueStock} from './armory.js'
-import {newGuard,syncGuard} from './defense.js'
+import {newGuard,syncGuard,scheduleWatch} from './defense.js'
 import {DAY,HOUR,skyAt} from './climate.js'
 import {life,alignLife,log} from './life.js'
 // All deadlines are absolute. A single harvest or delivery is one transaction.
@@ -112,7 +112,7 @@ export function migrate(g,t=Date.now()){
  g.guard??=newGuard(t)
  issueStock(g.guard);initWatch(g.guard,t)
  // A pre-clock save has no reliable last visit for offline raids.
- if(!Number.isFinite(g.life?.last)&&!g.guard.raid)g.guard.next=t+18000
+ if(!g.guard.slowRaids||!Number.isFinite(g.life?.last))scheduleWatch(g.guard,t)
  g.life??=life(t)
  alignLife(g.life,t)
  while(g.inv.length<items.length)g.inv.push(0)

@@ -2,6 +2,11 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Giãn lịch đột nhập · 27/12/2026
+
+- [x] Giảm tần suất tấn công, giữ lịch qua lần tải lại, giữ đợt đang diễn ra.
+- [ ] Thêm nhiều tạo hình khác nhau cho nhóm tấn công và kiểm tra hoạt cảnh.
+
 ## Tính bù phòng thủ theo giờ thực · 27/12/2026
 
 - [x] Tính đúng đợt tấn công đã qua và đợt đang diễn ra khi mở lại, không tính hai lần, không đổi giờ lên lịch.

@@ -1,6 +1,7 @@
 // The shelf follows a curved southern edge, two straight flanks and the
 // rock wall behind the house. List vertices clockwise, including both rear
 // corners once. Combat, picking and the overview share these coordinates.
+import {HOUR} from './climate.js'
 import {initWatch,duty,posts,sentries,handlers} from './watch.js'
 import {securityLoad,syncPower} from './power.js'
 import {issueStock} from './armory.js'
@@ -62,9 +63,16 @@ export const sectors=[
  {name:'Vách cạnh tời',first:9}
 ]
 export const lanes=sectors.map(({first})=>[0,1,2].map(i=>perimeter[(first+i)%perimeter.length]))
+// Give new and upgraded farms a quiet start. Persist the actual deadline,
+// not a countdown, so reloading never rolls it again.
+export function scheduleWatch(b,t){
+ if(!b.raid)b.next=t+2*HOUR+integer(waveRandom(b,t)()*(2*HOUR+1))
+ b.slowRaids=true
+ return b
+}
 export function newGuard(t){
- return initWatch({armory:issueStock({}),guns:1,ammo:12,ready:0,down:{},repelled:0,zombies:0,
-   next:t+18000,raid:null,seed:Math.floor(Math.random()*4294967296)},t)
+ return scheduleWatch(initWatch({armory:issueStock({}),guns:1,ammo:12,ready:0,down:{},repelled:0,zombies:0,
+   raid:null,seed:Math.floor(Math.random()*4294967296)},t),t)
 }
 export const fallTime=1350,feastTime=7300
 const endAt=r=>r.hit??r.stop
@@ -159,7 +167,7 @@ export function tickGuard(g,t=Date.now(),random,settle=false){
  if(!settle)log(g.life,sectors[sector].name+' · '+summary+'.')
  else b.lastReport=sectors[sector].name+' · '+summary+'.'
  b.raid=null
- b.next=end+3600000+integer((random??waveRandom(b,end))()*3600001)
+ b.next=end+8*HOUR+integer((random??waveRandom(b,end))()*(4*HOUR+1))
  return 'clear'
 }
 // Resume at the scheduled instant, not the time the app was reopened.
