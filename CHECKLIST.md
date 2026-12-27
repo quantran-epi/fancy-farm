@@ -2,6 +2,13 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Bảng lệnh và thao tác nhanh · 27/12/2026
+
+- [x] Kéo main tới `1343367`. Tách vùng chung khỏi danh sách cuộn. Thay ba thẻ Bảng điện bằng một khối pin, bốn công tắc, hai mục có thể mở rộng. Lệnh cả nhóm chỉ hiện khi dùng được.
+- [x] Thử Bảng điện ở 320 × 568 và 568 × 320, bật đèn sân riêng và xem công suất thiết bị. Đạt 127/127 kiểm thử.
+- [ ] Tinh gọn Sinh hoạt, Kho đồ, Bếp, Vật nuôi, Radio và các lối quay lại.
+- [ ] Kiểm tra bố cục dọc, ngang, cập nhật ngoại tuyến và đối chiếu bản phát hành.
+
 ## Bản sắc năm trại và thao tác trên điện thoại
 
 - [x] Kéo main đến `6e99a9d`. Xác nhận 122 bài kiểm thử cũ đều đạt.

@@ -432,26 +432,23 @@ body.outing:not(.cinema,.survey,.crossing):has(#outing [data-a="leave"]):not(:ha
 body:not(.outing) #fps{top:calc(var(--top) + 80px);right:calc(var(--gap) + 148px)}
 .battery{background:linear-gradient(120deg,#214b49,#146858);border:2px solid #113e39;border-radius:19px;padding:11px 15px;box-shadow:inset 0 2px #ffffff2b,0 2px #e3b876;color:#edfff3;font-size:15px}
 .battery.outage{background:#743929;border-color:#5b2b1b}
-.battery>div,.electricTotal,.consumers div{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.battery>div,.consumers div{display:flex;align-items:center;justify-content:space-between;gap:4px}
 .battery strong{font-size:clamp(17px,5vw,22px);color:#fff5b5}
 .battery.draining{background:linear-gradient(115deg,#744329,#925124);border-color:#5b351d}
 .battery .powerFlow{align-items:stretch;text-align:center;gap:0;font-size:13px}
 .powerFlow span{flex:1}
 .powerFlow span+span{border-left:1px solid #ffffff47}
 .powerFlow b{display:block;font-size:17px;color:#fff5b5;margin-top:2px}
-.battery .powerReason{margin-top:10px;border-top:1px solid #ffffff45;padding-top:9px;font-weight:800;line-height:1.35}
 .battery .estimate{margin-top:5px;color:#fff5b5;font-size:13px;line-height:1.35}
 .powerGuide{padding:2px 11px;border-left:3px solid #dfac51}
 .powerGuide p{font-size:14px;line-height:1.4;margin:8px 0}
 @media(max-width:360px){.battery>div:first-child span,.battery .powerFlow{font-size:12px}.powerFlow b{font-size:15px}}
 .battery .chargeBar{background:#122f31;height:12px;border-radius:9px;margin:5px 0 11px;overflow:hidden}
 .chargeBar b{background:linear-gradient(#def985,#95d843);height:100%;border-radius:9px}
-.electricTotal{margin:10px 3px 6px;color:#875125;font-size:14px}
-.allLights,.circuits,.consumers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.circuits{grid-template-columns:repeat(2,minmax(0,1fr))}
-.circuit{background:#fff9e8;box-shadow:0 2px #dfb97e;border:1.5px solid #eac489;padding:7px 2px;flex-direction:column;gap:3px;border-radius:14px;font-size:14px}
+.circuits,.consumers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.circuit{background:#fff9e8;box-shadow:0 2px #dfb97e;border:1.5px solid #eac489;display:grid;grid-template-columns:minmax(0,1fr) 38px;min-height:60px;padding:8px;text-align:left;gap:1px 4px;border-radius:14px;font-size:14px}
 .circuit small{font-size:12px;color:#87613a}
-.circuit i{width:38px;height:20px;border-radius:20px;background:#a38b74;box-shadow:inset 0 2px #532f183d}
+.circuit i{grid-area:1/2/3/3;width:38px;height:20px;border-radius:20px;background:#a38b74;box-shadow:inset 0 2px #532f183d}
 .circuit i:after{content:"";display:block;width:16px;height:16px;transform:translate(2px,2px);background:#fffef4;border-radius:50%;box-shadow:0 1px 2px #633b21a8}
 .circuit[aria-checked=true]{background:#fbffda;border-color:#9bbc4a;box-shadow:0 2px #8aae47}
 .circuit[aria-checked=true] i{background:#599735}
@@ -567,7 +564,7 @@ body:not(.outing) #fps{top:calc(var(--top) + 80px);right:calc(var(--gap) + 148px
 #veil .btn:not(.alt){background:linear-gradient(#458454,#2d7049);border-color:#265a39;box-shadow:inset 0 1px #c3eeb988,0 2px #214a30;text-shadow:none}
 #veil .btn.alt{background:#ffedb0;border-color:#d79e51;box-shadow:0 2px #c48d4d;text-shadow:none}
 #veil .btn:disabled{box-shadow:none}
-#content .switcher{
+#veil .switcher{
  display:flex;gap:8px;padding:4px;background:#f1d59f;border:1px solid #d7af75;
  border-radius:17px;position:sticky;top:0;z-index:2;box-shadow:0 -5px 0 #fff1cb,0 4px 0 #fff1cb
 }
@@ -597,8 +594,7 @@ body:not(.outing) #fps{top:calc(var(--top) + 80px);right:calc(var(--gap) + 148px
 #content .dishRow:has(.dishLink:only-child){background:#fff7df;box-shadow:none}
 #veil .machineTabs{gap:7px}
 #veil .machineTabs .btn{padding:6px 2px;white-space:normal}
-#veil .allLights,#veil .circuits,#veil .choices,#veil .stock{gap:10px}
-#veil .electricTotal{gap:8px}
+#veil .circuits,#veil .choices,#veil .stock{gap:10px}
 #veil .group{gap:9px}
 #veil .grid .tile{min-height:70px}
 #veil .seedFilters,#veil .cookFilters{flex-wrap:wrap}
@@ -620,7 +616,7 @@ body:not(.outing) #fps{top:calc(var(--top) + 80px);right:calc(var(--gap) + 148px
  #content .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
  #content .shortcut{min-height:44px;padding-block:6px}
  #veil .sheet header{height:54px}
- #veil .sheet #content .switcher{position:static}
+ #veil .sheet #veil .switcher{position:static}
 }
 #outing[data-kind=camp]{width:min(94vw,413px);gap:6px;padding:10px 11px 6px}
 #outing[data-kind=camp] .choices{display:grid;width:100%;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px 9px}
@@ -633,4 +629,30 @@ body:not(.outing) #fps{top:calc(var(--top) + 80px);right:calc(var(--gap) + 148px
  #outing[data-kind=camp] .choices{width:60%;grid-template-columns:repeat(5,minmax(0,1fr))}
  #outing[data-kind=camp] .choices .btn{grid-column:span 1}
  #outing[data-kind=camp] strong{font-size:16px}
+}
+
+/* One fixed area for shared controls. Only the task list scrolls. */
+#sheetTop{flex:none;margin:0 3px 10px;display:flex;flex-direction:column;gap:9px}
+#sheetTop .switcher{position:static;box-shadow:none}
+.battery .estimate{justify-content:center;margin-top:8px;padding-top:7px;border-top:1px solid #ffffff47;text-align:center}
+.lampGroup{display:flex;align-items:center;gap:8px}
+.lampGroup h2{flex:1;margin:0;font-size:16px}
+.lampGroup .btn{font-size:14px;padding:6px 9px}
+.dawn{text-align:center}
+#veil[data-panel=power] .consumers{margin:0;gap:7px 12px}
+@media(max-width:358px){
+ .lampGroup .btn{font-size:13px;padding:4px 6px}
+ .lampGroup h2{font-size:14px}
+ .circuit{padding:6px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #veil[data-panel=power] .sheet{width:min(95vw,740px);display:grid;grid-template-columns:38% minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:9px}
+ #veil[data-panel=power] header{grid-column:1/-1}
+ #veil[data-panel=power] #sheetTop{overflow:auto;margin:0 0 2px}
+ #veil[data-panel=power] .battery{padding:8px}
+ #veil[data-panel=power] .battery>div:first-child{flex-wrap:wrap}
+ #veil[data-panel=power] .battery strong{font-size:18px}
+ #veil[data-panel=power] .battery b{font-size:14px}
+ #veil[data-panel=power] .powerFlow{font-size:12px}
+ #veil[data-panel=power] .lampGroup .btn{padding:4px 6px;font-size:13px}
 }

@@ -2,7 +2,8 @@ import {settlements} from './settlements.js'
 import {sections,activities,switcher,shortcut,sectionState} from './sheets.js'
 import {campMap} from './atlas.js'
 import {cardPosition,flightPath} from './bed.js'
-import {syncPower,meter,powerSummary,machineWatts,hydroWatts,capacityWh,restartWh,lighting,cycleLight,switchAll,useRadio,nextLightsOff} from './power.js'
+import {percent,whText,powerReadout,powerControls} from './electric-panel.js'
+import {syncPower,meter,machineWatts,hydroWatts,capacityWh,cycleLight,switchAll,useRadio} from './power.js'
 import {storeX,storeZ,shelves,shelfStock,fridgeStock,storageFor} from './warehouse.js'
 import {setupPwa,installSteps} from './pwa.js'
 import {answers,decide,episodes,finale} from './nightbus.js'
@@ -106,6 +107,7 @@ function pauseOldTab(){
  $('hud').hidden=false;$('unhide').hidden=true
  $('veil').hidden=false;$('hud').inert=true
  $('searchBox').hidden=true
+ $('sheetTop').hidden=true
  $('title').textContent='Tiến độ mới ở thẻ khác'
  $('headingIcon').innerHTML=icon(8)
  $('content').innerHTML='<p>Thẻ này đã dừng lưu để bảo vệ nông trại. Mở lại bản vừa lưu để tiếp tục chơi tại đây.</p>'+wide('Mở bản mới nhất','refresh')
@@ -138,8 +140,6 @@ function gain(text,x,y){
  document.body.append(el);setTimeout(()=>el.remove(),1150)
 }
 function close(){World.markPlot(-1);cookPath.length=0;backPanel='';if(indoors&&['channel','confirm'].includes(panel))World.depart();panel='';fishing=null;$('veil').hidden=true;$('hud').inert=false;$('content').innerHTML='';$('toast').hidden=true}
-const percent=wh=>Math.floor(100*wh/capacityWh)
-const whText=n=>n.toFixed(1).replace('.',',')+' Wh'
 function powerBadge(){
  const {wh,draw,net}=meter(g),cut=g.power.cut,all=g.power.lights.every(Boolean)
  $('charge').textContent=percent(wh)+'%'
@@ -153,40 +153,6 @@ function powerBadge(){
 }
 const sheets=sectionState()
 const link=(image,label,action,hint)=>shortcut(icon(image),label,action,hint)
-function powerBoard(t){
- const p=syncPower(g,t),m=meter(g),{wh,draw}=m
- const {mode,flow,text,eta}=powerSummary(m)
- const forecast=mode==='outage'?'Có điện lại sau '+remaining(eta)+'.':
-   eta?'Nếu dùng như hiện tại, pin sẽ '+(mode==='draining'?'cạn':'đầy')+' sau khoảng '+remaining(eta)+'.':''
- const section=sheets.current('power')
- const explain=section===2?'<div class="powerGuide">'+
-   '<p><b>W là công suất lúc này.</b> Lấy số guồng nước phát trừ số nhà đang dùng. Dư thì sạc pin, thiếu thì lấy điện từ pin.</p>'+
-   '<p><b>Wh là lượng điện.</b> Tủ lạnh dùng 30 W liên tục trong 2 giờ sẽ tiêu thụ 60 Wh.</p>'+
-   '<p><b>Pin còn</b> cho biết điện đang dự trữ trên tổng '+capacityWh+' Wh. Ví dụ, 75% là 450 Wh. Mũi tên ↑ là đang sạc, ↓ là đang dùng pin.</p>'+
-   '<p><b>Đã dùng hôm nay</b> tính cả điện từ guồng và pin từ 0 giờ Việt Nam. Khi pin cạn, máy tạm dừng và tự chạy lại khi pin đạt '+restartWh+' Wh.</p></div>':''
- const lamps=m.lights.reduce((a,b)=>a+b,0)
- const circuits=lighting.map(([label],i)=>{
-   const on=!!p.lights[i]
-   return '<button class="circuit" role="switch" aria-checked="'+on+'" data-a="light-'+i+'" '+(p.cut&&!on?'disabled':'')+'>'+
-    '<span>'+label+'</span><small>'+(p.cut&&on?'Chờ điện':on?'Bật':'Tắt')+' · '+m.lights[i]+' W</small><i></i></button>'
- }).join('')
- const devices=[['Tủ lạnh',m.fridge],['Radio'+(m.radio===4?' chờ':''),m.radio],
-    ...machines.map(([name],i)=>[name,m.appliances[i]])]
- return '<section class="battery '+mode+'"><div><strong>Pin còn '+percent(wh)+'%</strong><span>'+whText(wh)+' / '+capacityWh+' Wh</span></div>'+
-   '<div class="chargeBar"><b style="width:'+100*wh/capacityWh+'%"></b></div>'+
-   '<div class="powerFlow"><span>Guồng phát<b>'+hydroWatts+' W</b></span><span>Nhà dùng<b>'+draw+' W</b></span>'+
-   '<span>'+flow+'<b>'+Math.abs(m.net)+' W</b></span></div>'+
-   '<div class="powerReason">'+text+'</div>'+(forecast?'<div class="estimate">'+forecast+'</div>':'')+'</section>'+
-   '<div class="electricTotal">Đã dùng từ 0 giờ hôm nay <b>'+whText(m.today)+'</b></div>'+
-   (section===2?explain:section===1?
-     '<div class="consumers">'+devices.map(([name,w])=>'<div>'+name+'<b>'+w+' W</b></div>').join('')+'</div>'+
-      note('Hết pin, thiết bị tạm dừng đến khi sạc đủ '+restartWh+' Wh.')+
-      (!outing?link('💧','Xem guồng nước bên hồ','hydro'):''):
-   '<h2>Đèn · '+lamps+' W</h2><div class="allLights">'+btn('Bật tất cả','allOn','',p.cut||p.lights.every(Boolean))+
-   btn('Tắt tất cả','allOff','alt',!p.lights.some(Boolean))+'</div>'+
-   '<div class="electricTotal">Đèn tự tắt lúc bình minh · '+climate(nextLightsOff(t)).sunrise+'</div>'+
-   '<div class="circuits">'+circuits+'</div>')
-}
 function mainUI(){
  powerBadge()
  const warning=Boolean(g.guard.raid)
@@ -983,10 +949,14 @@ function feedGuide(i,id){
 function show(name,keep=false){
  if(name.startsWith('station-')){focusMachine=Number(name.slice(8));name='craft'}
  if(name==='craft'&&!keep&&focusMachine>3)focusMachine=0
- let title='',ico=12,body='',t=now()
+ let title='',ico=12,body='',common='',t=now()
  const display=(s,i,html)=>{title=s;ico=i;body=html}
  if(name==='power'){
-   display('Bảng điện của Minh','⚡',powerBoard(t))
+   const p=syncPower(g,t),m=meter(g)
+   const devices=[['Tủ lạnh',m.fridge],['Radio'+(m.radio===4?' chờ':''),m.radio],
+     ...machines.map(([label],i)=>[label,m.appliances[i]])]
+   common=powerReadout(m)
+   display('Bảng điện','⚡',powerControls(p,m,t,devices,sheets,outing?'':link('💧','Xem guồng nước','hydro')))
  }else if(['channel','radio','confirm'].includes(name)&&!useRadio(g,true,t)){
    display('Radio','📻',note('Mất điện · Chờ sạc '+remaining(meter(g).wait))+wide('Xem bảng điện','power'))
  }else if(spots[name]){
@@ -1179,10 +1149,17 @@ function show(name,keep=false){
    display('Ròng rọc tiếp tế','📦',packingList())
  }
  if(!title||stale)return
- if(sections[name])body=switcher(title,sections[name],sheets.current(name))+body
+ if(sections[name])common+=switcher(title,sections[name],sheets.current(name))
  $('incoming').hidden=true
  if(indoors&&['channel','confirm'].includes(panel)&&!['channel','confirm'].includes(name))World.depart()
  let content=$('content'),scroll=keep?content.scrollTop:0
+ // Shared data and navigation stay mounted when only the list changes.
+ const top=$('sheetTop')
+ if(show.common!==common){
+   top.innerHTML=common
+   top.hidden=!common
+   show.common=common
+ }
  if(keep&&panel===name&&body===show.previous&&$('title').textContent===title)return
  const browsing=['detail','cookbook'].includes(name)
  $('searchBox').hidden=name!=='cookbook'
@@ -1327,7 +1304,15 @@ function act(code,el){
    sheets.toggle(num)
    show(panel,true)
    const anchor=$('content').querySelector('[data-a="'+code+'"]')
-   if(anchor)$('content').scrollTop+=anchor.getBoundingClientRect().top-y
+   if(anchor){
+     const list=$('content')
+     list.scrollTop+=anchor.getBoundingClientRect().top-y
+     if(anchor.getAttribute('aria-expanded')==='true'){
+       const bounds=list.getBoundingClientRect()
+       const overflow=anchor.nextElementSibling.getBoundingClientRect().bottom-bounds.bottom+6
+       list.scrollTop+=Math.max(0,Math.min(overflow,anchor.getBoundingClientRect().top-bounds.top))
+     }
+   }
    return
  }
  if(a==='power')return show('power')
@@ -1599,6 +1584,6 @@ try{
  setInterval(()=>{
   if(!active||stale||document.hidden)return
   time();World.sync()
-  if(['power','fridge','radio','channel','confirm','guard','map','animals','herd','feed','forage','craft','plot','fruit','watch','hearth','sofa','meal','pet','dog','profile','bed','wash','wood','book'].includes(panel)&&!document.querySelector('#content button:active'))show(panel,true)
+  if(['power','fridge','radio','channel','confirm','guard','map','animals','herd','feed','forage','craft','plot','fruit','watch','hearth','sofa','meal','pet','dog','profile','bed','wash','wood','book'].includes(panel)&&!document.querySelector('#veil button:active'))show(panel,true)
  },500)
 }catch(err){console.error(err);$('loading').innerHTML='<b>Chưa mở được nông trại</b><p>Hãy tải lại trên trình duyệt hỗ trợ WebAssembly.</p><button class="btn" onclick="location.reload()">Tải lại</button>'}

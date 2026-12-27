@@ -3,7 +3,6 @@
 export const sections={
  activities:['Ở nhà','Ngoài sân','Sinh tồn'],
  map:['Năm trại','Nhà Minh','Ngắm cảnh'],
- power:['Đèn','Thiết bị','Hướng dẫn'],
  animals:['Sân và hồ','Chuồng mái đỏ'],
  settings:['Chung','Hình ảnh','Vườn và lưu']
 }
