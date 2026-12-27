@@ -3346,3 +3346,20 @@ test('both handlers carry sidearms and personal torches that illuminate only aft
    }
  }
 })
+
+import {roster,callName,reportFrom} from './dist/intercom.js'
+test('all eight members report current duties to Minh without consuming or sharing stock',()=>{
+ const g=f.start(0,noonVN),initial=JSON.stringify(g)
+ assert.equal(new Set(roster.map(callName)).size,8)
+ for(const i of roster)assert.match(reportFrom(g,i,noonVN).voice,/lão đại/)
+ assert.match(reportFrom(g,3,noonVN+7200).state,/quan sát/)
+ assert.match(reportFrom(g,6,noonVN+9000).state,/Quan sát/)
+ assert.equal(JSON.stringify(g),initial)
+ g.guard.raid={sector:5,raiders:[]}
+ assert.match(reportFrom(g,1,noonVN).voice,/Vách bên hồ/)
+ assert.match(reportFrom(g,0,noonVN+2*HOUR).state,/Nghỉ/)
+ assert.match(reportFrom(g,5,noonVN+9*HOUR).state,/phần ăn/)
+ g.steward={title:'Tưới rau',total:5,done:2,skipped:1,end:noonVN+10000}
+ assert.match(reportFrom(g,7,noonVN).voice,/tưới rau · 3\/5/)
+ assert.equal(reportFrom(g,8,noonVN),null)
+})

@@ -1,0 +1,52 @@
+// The portable set shares Minh's radio power lease. Its channels belong
+// only to the household. No tuning or walking to a camp radio is required.
+import {names,posts,duty,isHandler,sentries} from './watch.js'
+import {household,bodyguardPost,escortPose,salute} from './household.js'
+import {sectors,postFor} from './defense.js'
+import {securityLoad} from './power.js'
+import {patrolPose} from './watch-scene.js'
+import {remaining} from './climate.js'
+
+export const stewardPost=bodyguardPost+1
+export const roster=[bodyguardPost,stewardPost,3,5,...sentries]
+export const callName=i=>names[i]??household[i-bodyguardPost]
+export const assignment=i=>posts[i]??(i===bodyguardPost?'Vệ sĩ':'Quản gia')
+export function staffProgress(g,t){
+ const j=g.steward
+ if(!j)return g.estate?.enabled?'Đang trông trại':'Đang chờ lệnh của lão đại'
+ if(j.cancelled)return g.estate?.priority?'Đang về nhận lệnh của lão đại':'Đang trở về sân'
+ const left=Math.max(0,j.end-t)
+ return j.title+' · '+(j.done+j.skipped)+'/'+j.total+' · '+(left<60000?Math.ceil(left/1000)+' giây':remaining(left))
+}
+export function reportFrom(g,i,t){
+ const b=g.guard
+ if(!roster.includes(i))return null
+ const reply=(state,detail,extra='')=>({state,voice:salute(detail),extra})
+ if(i===stewardPost){
+   const state=staffProgress(g,t)
+   const ripe=g.plots.filter(p=>p&&p.grown>=p.duration).length
+   return reply(state,'tôi '+state.toLowerCase()+'.',ripe?'Có '+ripe+' luống đã chín.':'Chưa có luống nào chín.')
+ }
+ const raid=b.raid,warning=raid?'Báo động tại '+sectors[raid.sector].name+'.':''
+ if(i===bodyguardPost){
+   const stop=escortPose(b,t).watching
+   return reply(stop?'Quan sát sân':'Tuần tra trong sân',stop?'tôi dừng kiểm tra lối đi trong sân.':'tôi đang tuần tra trong sân.',warning||'Sân nhà yên tĩnh.')
+ }
+ const s=duty(b,i,t)
+ if(s.eating)return reply('Đang ăn','tôi đang ăn, sẽ trở lại vị trí ngay sau bữa.',warning)
+ if(s.hungry)return reply('Cần phần ăn','tôi đang đói, xin lão đại cấp một phần ăn.',warning)
+ if(s.resting)return reply('Nghỉ ca','tôi sẽ trở lại sau '+remaining(s.next-t)+'.',warning)
+ if(isHandler(i)){
+   const p=patrolPose(b,t,i)
+   const zone=i===3?'phía tây':'phía đông'
+   const sent=raid?.raiders.some(r=>r.responder===i&&t>=r.stop-7200&&t<r.stop+11000)
+   const state=sent?'Chó đang chặn địch':p.walking?'Đang tuần tra':p.turn?'Đang đổi hướng':'Dừng quan sát'
+   return reply(state,'tôi '+(sent?'vừa thả chó chặn kẻ đột nhập':state.toLowerCase()+' '+zone+' cùng ba chó')+'.',
+     (warning?warning+' ':'')+'Súng lục · Đèn pin '+(p.lit?'bật':'tắt'))
+ }
+ const post=sentries.indexOf(i),on=securityLoad(g.power,t).lamps[post]
+ const danger=raid&&postFor(raid.sector)===post
+ const state=danger?'Đang theo dõi đột nhập':b.armory.watch?'Đang trực':'Hết đạn'
+ return reply(state,danger?'tôi đang theo dõi '+sectors[raid.sector].name+'.':'tôi đang trực ở '+posts[i]+'. '+(warning||'Chưa thấy kẻ đột nhập.'),
+   'Đèn rọi '+(on?'bật':'tắt')+' · Đội gác còn '+b.armory.watch+' viên đạn')
+}

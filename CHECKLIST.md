@@ -2,6 +2,12 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Bộ đàm nội bộ · 27/12/2026
+
+- [x] Canh gác hoặc Radio → Bộ đàm → Gọi. Cả tám người báo cáo theo ca trực, góc quan sát, báo động, đạn, đèn, bữa ăn hoặc việc Tâm đang làm. Có thể theo dõi ngay từ cuộc gọi. Chỉ tính điện máy radio của Minh.
+- [x] 156/156 kiểm thử đạt. GitHub Pages đã triển khai 52d5d54 thành công.
+- [ ] nối lệnh xuống núi, báo cáo hành trình và hàng mang về của Kiên vào kênh này. Kiểm tra màn hình hẹp và bản triển khai.
+
 ## Hai đội tuần chó và chòi hướng 5 giờ · 27/12/2026
 
 - [x] Kéo main tại 4059d54. Chòi Đông Nam ở hướng 5 giờ. Mỗi vách trong bảy vách báo động cho chòi gần nhất. Giữ ID chòi, giờ gác, bữa ăn và công tắc cũ.
