@@ -1,5 +1,7 @@
 // Both renderers use [mesh, x, y, z, yaw, sx, sy, sz, roll].
 // In Blender the rod and arm links run along X, the crank turns around Z.
+import {cropMeshes} from './farm.js'
+import {isDrink} from './life.js'
 import {winch,floor,loweringSeconds} from './valley.js'
 const {atan2,cos,sin,hypot,PI,sqrt,max,min}=Math
 export const smooth=v=>{v=max(0,min(1,v));return v*v*(3-2*v)}
@@ -113,7 +115,7 @@ export function stableWork(out,key,t){
 export function houseWork(out,action,t){
  const {key,id}=action
  if(key==='eat'||key==='coffee'){
-   const cup=key==='coffee',drink=cup||[7,17,20].includes(id),bowl=[2,11,13,15,19].includes(id)
+   const cup=key==='coffee',drink=cup||isDrink(id),bowl=[2,11,13,15,19,31,35,36,38,39].includes(id)
    const lift=smooth(.53-.75*cos(2.31*t)),bite=lift*sin(11*t)
    const {object,hold}=worker(out,3.121,-.704,0,.407+.022*bite,.903,t,true)
    const food=cup?'coffee':'dish'+id
@@ -227,7 +229,7 @@ export function fieldWork(out,{key,id},x,z,a,t){
    const take=key==='reap',u=.195*cos(t*3.83),y=.191+.418*down,w=.695-.262*down
    hold(1,[u+.08,y,w]);hold(-1,[-.291,.553,.416])
    object('cornmeal',[-.281,.49,.427],.356)
-   if(take)object(['carrot','grain','cabbage','tomato','pumpkin','berry'][id],[u,y-.12,w+.075],.604,0,.37*down)
+   if(take)object(cropMeshes[id],[u,y-.12,w+.075],.604,0,.37*down)
    else for(let i=0;i<5;i++){
      const r=(2*t+i/5)%1
      object('offd939',[u+.179*sin(i*4)*r,y*(1-r*r),w+.31*r],.032)

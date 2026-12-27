@@ -1,15 +1,16 @@
-import {climate,seasons,dateText,OFFSET,remaining} from './climate.js'
+import {climate,seasons,dateText,OFFSET,remaining,DAY} from './climate.js'
 import {atmosphere} from './ambience.js'
 import {channels,contact,request} from './radio.js'
 import {raidStatus,tickGuard,shoot,campWork,sectors,perimeter,mechanisms} from './defense.js'
 import {camps,count,capacity,quote,receipt,dispatch,pack,release,syncDelivery} from './valley.js'
-import {syncLife,dayOf,warm,fresh,revisit,meals,rituals,can,clockText,stopActivity,sleeping,elapsed} from './life.js'
+import {syncLife,dayOf,warm,fresh,revisit,meals,isDrink,rituals,can,clockText,stopActivity,sleeping,elapsed} from './life.js'
 import {brief,planWork,advanceWork,eligiblePlot,harvestRoute} from './work.js'
 import * as World from './world.js'
-import {animalState,canGather,machines,migrate,restoreMode,duration,station,items,crafts,modes,start,available,grow,milk} from './farm.js'
+import {animalState,canGather,machines,migrate,restoreMode,duration,station,items,seeds,crafts,modes,start,available,grow,milk} from './farm.js'
 const $=s=>document.getElementById(s),now=Date.now
 const pad=n=>String(n).padStart(2,'0')
-const icon=id=>typeof id==='number'?'<i aria-hidden="true" class="art i'+id+'"></i>':'<span class="emoji" aria-hidden="true">'+id+'</span>'
+const icon=id=>String(id).startsWith('item')?'<i aria-hidden="true" class="art harvestIcon" style="background-image:var(--'+id+')"></i>':typeof id==='number'?'<i aria-hidden="true" class="art i'+id+'"></i>':'<span class="emoji" aria-hidden="true">'+id+'</span>'
+const itemIcon=i=>seeds.includes(+i)||(+i>=10&&+i!==16)?'item'+i:items[i][1]
 const btn=(label,a,extra='',disabled=false)=>'<button class="btn '+extra+'" data-a="'+a+'" '+(disabled?'disabled':'')+'>'+label+'</button>'
 const row=(ico,name,desc,action='')=>'<div class="row">'+icon(ico)+'<div><strong>'+name+'</strong>'+(desc?'<small>'+desc+'</small>':'')+'</div>'+action+'</div>'
 const note=s=>'<div class="note">'+s+'</div>',wide=(s,a,alt=false)=>btn(s,a,'wide'+(alt?' alt':''))
@@ -190,7 +191,7 @@ function corner(name){
  if(name==='meal'){
    intro='No bụng '+Math.round(l.hunger)+'% · Sức lực '+Math.round(l.rest)+'%'
    const dishes=Object.keys(meals).reverse().filter(id=>g.inv[id]>0)
-   after='<h2>Đồ ăn trong kho</h2>'+ (dishes.map(i=>row(items[i][1],items[i][0]+' × '+g.inv[i],'+'+meals[i]+' no bụng',btn(l.hunger>=99.5?'Đã no':[7,17,20].includes(+i)?'Uống':'Ăn','eat-'+i,'',l.hunger>=99.5))).join('')||note('Hái táo, thu rau hoặc nấu một món ở bếp.'))+wide('Mở bếp','station-3')+wide('Hái táo','fruit',true)
+   after='<h2>Đồ ăn trong kho</h2>'+ (dishes.map(i=>row(itemIcon(i),items[i][0]+' × '+g.inv[i],'+'+meals[i]+' no bụng',btn(l.hunger>=99.5?'Đã no':isDrink(+i)?'Uống':'Ăn','eat-'+i,'',l.hunger>=99.5))).join('')||note('Hái táo, thu rau hoặc nấu một món ở bếp.'))+wide('Mở bếp','station-3')+wide('Hái táo','fruit',true)
  }
  return [title,ic,note(intro)+keys.map(ritual).join('')+after]
 }
@@ -645,7 +646,7 @@ function show(name,keep=false){
  }else if(name==='help'){
   display('Sổ tay nông trại',10,
   row(6,'Chạm vào cây đã chín','Mỗi ô cho 3 nông sản. Bấm Thu hết để Minh đi từng luống chín. Số trên liềm là số ô sẵn sàng thu hoạch.')+
-  row(4,'Chạm ô trống để chọn hạt','Cây cần từ 2 đến 7 ngày đủ ẩm. Đất khô thì cây ngừng lớn. Mỗi lần tưới hoặc mưa giữ ẩm 24 giờ.')+
+  row(4,'Chạm ô trống để chọn hạt','Cây cần từ 6 giờ đến 7 ngày đủ ẩm. Đất khô thì cây ngừng lớn. Mỗi lần tưới hoặc mưa giữ ẩm 24 giờ.')+
   row(14,'Chạm vào chuồng hoặc vật nuôi','Cho gà ăn lúa mì và bò ăn cà rốt. Sau 24 giờ, đến chuồng nhặt trứng hoặc vắt sữa rồi bấm cất vào kho.')+
   row('⏳','Thời gian thực','Đóng game vẫn tính thời gian. Minh tự làm xong việc ngắn. Khi đọc sách hoặc nghỉ ngơi, bấm Dừng để kết thúc. Khi Minh ngủ, chỉ nút Thức dậy mới đánh thức được Minh.')+
   row(12,'Vào nhà','Chạm nhà mái đỏ hoặc nút Vào nhà. Chạm giường để ngủ, radio để nghe tin, bếp để nấu, bàn để ăn.')+
@@ -655,7 +656,7 @@ function show(name,keep=false){
   row('🛡️','Canh gác','Chạm khiên để ngắm zombie hoặc xem nhóm Khăn Đỏ leo núi. Bẫy tự chặn chúng. Tại tời, chọn Đổi đạn hoặc Đổi súng trước khi thả thùng.')+
   row('🎣','Ngồi bên ao','Chạm cầu gỗ, đợi phao chìm rồi giật cần. Chạm ghế cạnh tời để hóng gió và hồi sức.')+
   row('🔭','Trên cao an toàn','Zombie đi dưới chân núi. Trong Sinh hoạt, chọn Đài quan sát để nhìn xuống hoặc Radio để kết nối với 5 trại.')+
-  row(11,'Điều khiển camera','Kéo để xoay và nghiêng. Chụm hai ngón để thu phóng, kéo hai ngón để di chuyển. Trên máy tính dùng con lăn và kéo chuột phải. Chạm la bàn để trở về.')+wide('Về ruộng','center'))
+  row(11,'Điều khiển camera','Kéo để xoay và nghiêng. Chụm hai ngón để thu phóng, kéo hai ngón để di chuyển. Chạm la bàn để trở về.')+wide('Về ruộng','center'))
  }else if(name==='weather'){
   display('Sa Pa · Lào Cai',3,note(air.date+' · Mùa '+seasons[air.season].toLowerCase()+' · '+air.clock+' (UTC+7)')+
     row(air.icon,air.label,'Thời tiết mô phỏng theo mùa và từng giờ, kể cả khi vắng mặt.')+
@@ -666,7 +667,7 @@ function show(name,keep=false){
     modes.map((label,i)=>row(12,label,i===g.mode?'Đang ở đây':read(i,null)?'Đã lưu':'Vườn mới',btn(i===g.mode?'Đang chơi':'Mở','mode-'+i,'',i===g.mode))).join(''))
  }else if(name==='seed'){
   display('Chọn hạt giống',4,note(selected>=0?'Ô đất '+(selected+1)+' · Chạm hạt để gieo vào ô này':g.plots.filter(p=>!p).length+' ô trống · Chọn hạt để gieo hàng loạt')+
-  grid(items.slice(0,6).map(([s,ic,days],i)=>tile(ic,s,days+' ngày','plant-'+i)).join(''))+
+  '<div class="seedTray">'+seeds.map(i=>tile(itemIcon(i),items[i][0],remaining(items[i][2]*DAY),'plant-'+i)).join('')+'</div>'+
   '<small>Mỗi lần tưới giữ ẩm 24 giờ. Khi đất khô, cây tạm ngừng lớn.</small>')
  }else if(name==='plot'){
    const p=g.plots[selected];if(!p){close();return}
@@ -704,20 +705,23 @@ function show(name,keep=false){
    }).join('')+'</div>'
    let jobs=q.map(({id,start,end},k)=>{
      let done=end<=t,wait=start>t
-     return row(items[id][1],items[id][0],done?'Đã xong · Nhận vào kho':wait?'Chờ máy · '+remaining(start-t):('Đang chạy · '+remaining(end-t)+progress((t-start)/(end-start))),!k&&done?btn('Nhận','collect-'+j):'')
+     return row(itemIcon(id),items[id][0],done?'Đã xong · Nhận vào kho':wait?'Chờ máy · '+remaining(start-t):('Đang chạy · '+remaining(end-t)+progress((t-start)/(end-start))),!k&&done?btn('Nhận','collect-'+j):'')
    }).join('')
-   let entry=recipes.map(i=>{
+   const readyToCook=i=>available(g,crafts[i][1])
+   const readyCount=recipes.filter(readyToCook).length
+   const choices=[...recipes].sort((a,b)=>Number(readyToCook(b))-Number(readyToCook(a)))
+   let entry=choices.map(i=>{
      let [id,req]=crafts[i],enough=available(g,req)
      let label=enough?'Làm món':'Thiếu'
      if(id===16)label='Xay bột'
      const flour=!enough&&req[16]&&g.inv[16]<req[16]
-     return row(items[id][1],items[id][0]+' · '+remaining(duration(g,i)),reqText(req,true),flour?btn('Xay bột','station-0','alt'):btn(q.length>=2?'Đã đủ':enough?label:'Thiếu', 'make-'+i,'',q.length>=2||!enough))
+     return row(itemIcon(id),items[id][0],remaining(duration(g,i))+(meals[id]?' · +'+meals[id]+' no':'')+'<br>'+reqText(req,true),flour?btn('Xay bột','station-0','alt'):btn(q.length>=2?'Đã đủ':enough?label:'Thiếu', 'make-'+i,'',q.length>=2||!enough))
    }).join('')
    display(machine,ic,machineTabs+note('Hàng chờ '+q.length+'/2 · '+(q.length?'Đã trừ nguyên liệu':'Máy đang rảnh'))+jobs+
-     '<h2>Công thức · Trong kho / Cần dùng</h2>'+entry+wide('Đến chỗ máy','see-'+j)+wide('Dùng bữa','meal')+wide('Kho nguyên liệu','bag',true)+
+     '<h2>'+readyCount+'/'+recipes.length+' công thức đủ nguyên liệu</h2><small>Trong kho / cần dùng</small>'+entry+wide('Đến chỗ máy','see-'+j)+wide('Dùng bữa','meal')+wide('Kho nguyên liệu','bag',true)+
      (g.fastMachines?note('Máy đã chạy nhanh gấp đôi'):row('⚙️','Nâng cấp máy','Giảm một nửa thời gian chế biến · Có '+g.life.wood+' củi',btn('6 củi','upgradeMachine','alt',g.life.wood<6))))
  }else if(name==='bag'){
-   let rows=items.map(([s,ic],i)=>g.inv[i]?row(ic,s+' × '+g.inv[i],''):'').join('')
+   let rows=items.map(([s,ic],i)=>g.inv[i]?row(itemIcon(i),s+' × '+g.inv[i],''):'').join('')
    display('Kho đồ',8,stock()+row('🛡️','Trang bị',guardStock(),btn('Canh gác','guard'))+wide(labelDrop(),'drop')+(rows||note('Kho trống. Ra ruộng thu hoạch nhé!'))+
     wide('Nấu ăn','station-3')+wide('Dùng bữa','meal',true)+wide('Chọn hạt giống','seed',true))
  }else if(name==='drop'){
@@ -729,7 +733,7 @@ function show(name,keep=false){
  let content=$('content'),scroll=keep?content.scrollTop:0
  if(keep&&panel===name&&body===show.previous&&$('title').textContent===title)return
  show.previous=body
- panel=name;$('title').textContent=title;$('headingIcon').innerHTML=icon(ico);content.innerHTML=body;$('veil').hidden=false;$('hud').inert=true;content.scrollTop=scroll
+ panel=name;$('veil').dataset.panel=name;$('title').textContent=title;$('headingIcon').innerHTML=icon(ico);content.innerHTML=body;$('veil').hidden=false;$('hud').inert=true;content.scrollTop=scroll
  document.querySelector('.close').hidden=false
 }
 const locations=[['Vườn rau',.31,2.14,1.64,4,'Gieo và thu hoạch'],['Nhà của Minh',0,0,1,12,'Vào trong nhà'],['Chuồng trại',-5.98,2.41,2.11,14,'Gà và bò sữa'],['Cối xay',4.16,-5.29,1.89,'🌾','Xay bột mì'],['Hồ trên núi',6.67,.87,1.98,13,'Câu cá'],['Nhà kho',-.31,-6.438,1.86,8,'Lương thực dự trữ'],['Vườn cây',-7.47,-1.52,1.874,'🍎','Hái táo và nhặt củi'],['Góc bếp',2.152,-2.433,1.653,16,'Lò, máy trộn, nồi'],['Suối giữa rừng',1,11.96,1.269,'🌊','Ba cầu gỗ'],['Vực đá',-20,5.38,1.469,'⛰️','Vách núi phía tây'],['Rừng thông',19.1,15.378,1.376,'🌲','Sườn núi phía đông']]

@@ -39,17 +39,23 @@ Có thể triển khai toàn bộ nội dung trong `dist/` lên máy chủ web t
 - Chạm ảnh Minh để xem độ no, sức lực và niềm vui. Minh vẫn đói dần khi bạn vắng mặt. Chọn **Sinh hoạt → Đi ngủ → Đi ngủ** hoặc chạm giường. Ngủ hồi 12,5% sức lực mỗi giờ và kéo dài đến khi bấm **Thức dậy**, kể cả lúc đầy sức. Bấm **Dừng**, **Rời bàn** hoặc **Đứng dậy** để kết thúc các sinh hoạt kéo dài như đọc sách hay dùng bữa. Các động tác lặp lại chỉ sử dụng một phần nguyên liệu mỗi lượt.
 - Vườn có 12 ô. Chạm ô trống để chọn hạt riêng từng ô. Bấm **Thu hết** trên thanh dụng cụ hoặc trong hồ sơ Minh để Minh tự đi lần lượt qua các luống chín. Mỗi ô cho ba nông sản, cất ngay sau khi hái. Số trên liềm báo số ô chín. Những ô cũ vượt quá 12 được hoàn củi và trả nông sản một lần. Gieo, tưới, hái táo và cho ăn cũng tự kết thúc. Giọt nước báo đất khô. Chọn bình tưới hoặc chờ mưa. Đất giữ ẩm 24 giờ sau khi tưới hoặc sau mưa. Khi khô, cây tạm ngừng lớn và giữ nguyên tiến độ. Chạm cây để xem thời gian đủ ẩm còn thiếu. Táo ra quả mới sau 24 giờ.
 
-| Cây | Số ngày thật khi đủ ẩm |
+| Cây | Thời gian thật khi đủ ẩm |
 | --- | ---: |
-| Lúa mì | 2 |
-| Cà rốt | 3 |
-| Bắp cải | 4 |
-| Cà chua | 5 |
-| Dâu tây | 6 |
-| Bí ngô | 7 |
+| Dưa leo | 6 giờ |
+| Nấm hương | 12 giờ |
+| Ớt chuông | 18 giờ |
+| Ngô ngọt | 1 ngày |
+| Lúa mì | 2 ngày |
+| Khoai tây | 2 ngày |
+| Dưa hấu | 3 ngày |
+| Cà rốt | 3 ngày |
+| Bắp cải | 4 ngày |
+| Cà chua | 5 ngày |
+| Dâu tây | 6 ngày |
+| Bí ngô | 7 ngày |
 
 - Cho gà ăn 2 lúa mì và bò ăn 2 cà rốt để bắt đầu một đợt 24 giờ. Máng chỉ đầy khi Minh đã đến chuồng và rải thức ăn. Mỗi đợt cho 3 trứng từ đàn gà và 2 bình sữa từ bò. Chạm **Nhặt trứng** hoặc **Vắt sữa**, đợi Minh thực hiện thao tác tại chuồng rồi bấm **Cất trứng** hoặc **Cất sữa**. Nếu bấm **Dừng** trước khi cất, sản phẩm vẫn ở chuồng. Vườn mới có sẵn một đợt để thử.
-- Chạm nhà mái đỏ hoặc **Vào nhà** để chuyển sang phòng mở mái. Trên núi có cối xay bột, trong nhà có lò nướng, máy trộn và nồi nấu. Các máy chạy độc lập với 11 công thức, mỗi máy xếp tối đa hai món. Khi Minh đến máy và cho nguyên liệu vào, kho mới trừ nguyên liệu và máy mới nhận món. Máy tiếp tục chạy khi Minh ngừng thao tác. Nhận thành phẩm vào kho rồi chọn **Dùng bữa**. Sau khi ăn, chạm bồn rửa để rửa bát.
+- Chạm nhà mái đỏ hoặc **Vào nhà** để chuyển sang phòng mở mái. Trên núi có cối xay bột, trong nhà có lò nướng, máy trộn và nồi nấu. Các máy chạy độc lập với 25 công thức (bột mì và 24 món ăn, thức uống). Mỗi máy xếp tối đa hai món. Món đủ nguyên liệu hiện trước cùng thời gian chế biến và số điểm hồi no. Khi Minh đến máy và cho nguyên liệu vào, kho mới trừ nguyên liệu và máy mới nhận món. Máy tiếp tục chạy khi Minh ngừng thao tác. Nhận thành phẩm vào kho rồi chọn **Dùng bữa**. Sau khi ăn, chạm bồn rửa để rửa bát.
 - **Sinh hoạt** mở các lựa chọn như xoa đầu chó Bắp, cho mèo Miso ăn cá, gom củi, nhóm lửa, pha cà phê sữa, đọc sách hay gọi các trại. Có thể dùng 6 củi để tăng gấp đôi tốc độ máy trong bếp.
 - Chọn **Sinh hoạt → Thả đồ tiếp tế** để chia sẻ 1–6 món với 5 trại. Minh quay tời để hạ thùng. Bấm **Về vườn** để tiếp tục làm việc, chạm tời để theo dõi người mang thùng về hoặc xem lời cảm ơn trong nhật ký. **Bản đồ** đưa camera đến từng trại, suối, rừng và vực sâu.
 - Chạm ghế gỗ để hóng mát và cầu gỗ để câu cá. Đợi phao chìm rồi bấm **Giật cần**. Mỗi lần thành công thêm một cá hồ vào kho. Bấm **Thả lại** để câu tiếp hoặc **Đứng dậy** để làm việc khác.

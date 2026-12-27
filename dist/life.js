@@ -18,7 +18,9 @@ export function alignLife(l,t){
  l.minutes+=delta;l.fire+=delta;l.last=t;l.activity=null
  for(const entry of l.journal)entry[0]+=delta
 }
-export const meals={0:8,2:8,3:7,5:8,7:12,8:10,10:25,11:34,12:46,13:52,14:45,15:19,17:28,18:33,19:49,20:23}
+export const meals={0:8,2:8,3:7,5:8,7:12,8:10,10:25,11:34,12:46,13:52,14:45,15:19,17:28,18:33,19:49,20:23,
+ 23:6,26:10,27:22,28:37,29:43,30:46,31:25,32:18,33:27,34:17,35:39,36:36,37:33,38:61,39:21,40:38}
+export const isDrink=id=>[7,17,20,32,33,34].includes(id)
 export const pages=[
  'Có một giống đậu phải nghe đủ ba cơn mưa mới chịu nảy mầm. Minh gấp mép trang sách, ngày mai sẽ thử xem.',
  'Cuốn sổ nấu ăn của mẹ có một dòng bé xíu bên lề. “Đợi súp nguội một chút rồi mới cho sữa.”',
@@ -49,9 +51,9 @@ export function eat(g,id,name){
  const l=g.life
  if(!meals[id]||!(g.inv[id]>0)||l.hunger>=99.5)return false
  g.inv[id]--
- soothe(l,meals[id],3,id>=10?9:3)
+ soothe(l,meals[id],3,id>=10&&id!==23&&id!==26?9:3)
  l.plate=id
- log(l,'Minh '+([7,17,20].includes(id)?'uống ':'ăn ')+name.toLowerCase()+(warm(l)?' bên lò sưởi.':' trong căn bếp nhỏ.'))
+ log(l,'Minh '+(isDrink(id)?'uống ':'ăn ')+name.toLowerCase()+(warm(l)?' bên lò sưởi.':' trong căn bếp nhỏ.'))
  return true
 }
 export const rituals={

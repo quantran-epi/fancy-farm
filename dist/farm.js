@@ -6,14 +6,28 @@ export const items=[
  ['Cà rốt',15,3],['Lúa mì','🌾',2],['Bắp cải','🥬',4],
  ['Cà chua','🍅',5],['Bí ngô','🎃',7],['Dâu tây','🍓',6],
  ['Trứng gà','🥚'],['Sữa bò','🥛'],['Táo đỏ','🍎'],['Cá hồ','🐟'],
- ['Bánh mì','🍞'],['Salad','🥗'],['Bánh dâu','🍰'],['Súp bí','🥣'],['Cá nướng','🍢'],['Mứt táo','🍯'],['Bột mì','🥣'],['Sữa dâu','🍓'],['Trứng cuộn','🍳'],['Canh rau trứng','🍲'],['Nước táo','🧃']
+ ['Bánh mì','🍞'],['Salad','🥗'],['Bánh dâu','🍰'],['Súp bí','🥣'],['Cá nướng','🍢'],['Mứt táo','🍯'],['Bột mì','🥣'],['Sữa dâu','🍓'],['Trứng cuộn','🍳'],['Canh rau trứng','🍲'],['Nước táo','🧃'],
+ // Keep all existing item IDs stable in saved stock, orders and jobs.
+ ['Ngô ngọt','🌽',1],['Khoai tây','🥔',2],['Dưa leo','🥒',.25],
+ ['Nấm hương','🍄',.5],['Ớt chuông','🫑',.75],['Dưa hấu','🍉',3],
+ ['Ngô nướng','🌽'],['Khoai đút lò','🥔'],['Bánh nhân nấm','🥮'],['Ớt nhồi cá','🫑'],
+ ['Dưa leo trộn','🥗'],['Sinh tố dưa hấu','🍉'],['Sữa ngô','🥛'],['Nước táo dưa leo','🥤'],
+ ['Súp nấm','🥣'],['Canh khoai cà rốt','🍲'],['Trứng xào ớt','🍳'],['Lẩu cá vườn rau','🍲'],
+ ['Salad dâu cà chua','🍓'],['Bánh bí đỏ','🥧']
 ]
-export const crafts=[[10,{16:1},10],[11,{0:1,2:1,3:1},14],[12,{16:1,5:1,6:1,7:1},24],[13,{4:2,7:1},17],[14,{9:2,3:1},18],[15,{8:3},16],[16,{1:3},8],[17,{7:1,5:1},12],[18,{6:2,7:1},9],[19,{2:1,0:1,6:1},16],[20,{8:2},7]]
+export const crafts=[[10,{16:1},10],[11,{0:1,2:1,3:1},14],[12,{16:1,5:1,6:1,7:1},24],[13,{4:2,7:1},17],[14,{9:2,3:1},18],[15,{8:3},16],[16,{1:3},8],[17,{7:1,5:1},12],[18,{6:2,7:1},9],[19,{2:1,0:1,6:1},16],[20,{8:2},7],
+ [27,{21:2},6],[28,{22:2,7:1},14],[29,{16:1,24:2,6:1},18],[30,{25:2,9:1,3:1},20],
+ [31,{23:2,0:1},5],[32,{26:2},4],[33,{21:2,7:1},7],[34,{23:1,8:1},5],
+ [35,{24:2,7:1},10],[36,{22:2,0:1},11],[37,{6:2,25:1},8],[38,{9:1,2:1,21:1,24:1},24],
+ [39,{5:1,3:1},4],[40,{4:1,16:1},15]]
+export const cropMeshes={0:'carrot',1:'grain',2:'cabbage',3:'tomato',4:'pumpkin',5:'berry',
+ 21:'sweetcorn',22:'tater',23:'cuke',24:'shiitake',25:'bellPepper',26:'melon'}
+export const seeds=Object.keys(cropMeshes).map(Number).sort((a,b)=>items[a][2]-items[b][2])
 // The three original save keys are retained. They now use identical rules.
 export const plotLimit=12
 export const modes=['Nhà trên núi','Vườn thứ hai','Vườn thứ ba']
 export function start(mode=0,t=Date.now()){
- return {guard:newGuard(t),life:life(t),mode,started:t,inv:[0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0],
+ return {guard:newGuard(t),life:life(t),mode,started:t,inv:items.map((_,i)=>i===1?4:i===16?1:0),
  plots:[1,1,3,4,0,0,2,3,5,5,null,null].map(id=>id==null?null:crop(id,t,1)),animals:[t-1,t-1],queues:[[],[],[],[]],fruit:0,fastMachines:false,drop:null}
 }
 export const available=(g,req)=>Object.entries(req).every(([id,n])=>g.inv[id]>=n)
@@ -47,7 +61,7 @@ export function water(g,i,t=Date.now()){
  return true
 }
 export function plant(g,i,id,t=Date.now()){
- if(i>=plotLimit||g.plots[i]!==null||!(id>=0&&id<6)||!Number.isInteger(id))return false
+ if(i>=plotLimit||g.plots[i]!==null||!seeds.includes(id))return false
  const p=g.plots[i]=crop(id,t)
  advancePlot(p,t)
  return true
@@ -61,9 +75,9 @@ export function harvest(g,i,t=Date.now()){
 }
 export const machines=[
  ['Cối xay bột','🌾',[6],4.16,-5.291],
- ['Lò nướng','🔥',[0,2,4],.43,-3.31],
- ['Máy trộn','⚙️',[1,7,10],2.04,-3.31],
- ['Nồi nấu','🍲',[3,5,8,9],3.65,-3.31]]
+ ['Lò nướng','🔥',[0,2,4,11,12,13,14,24],.43,-3.31],
+ ['Máy trộn','⚙️',[1,7,10,15,16,17,18,23],2.04,-3.31],
+ ['Nồi nấu','🍲',[3,5,8,9,19,20,21,22],3.65,-3.31]]
 export function migrate(g,t=Date.now()){
  for(const key of ['coins','xp','gems','score','level','limit','finished','counts','claimed'])delete g[key]
  g.guard??=newGuard(t)

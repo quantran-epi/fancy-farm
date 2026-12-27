@@ -255,3 +255,16 @@ body.survey #world{cursor:pointer}
 .tourBar{display:block;margin:7px auto 1px;border-radius:8px;background:#71400530;overflow:hidden;height:7px}
 .tourBar b{display:block;height:100%;background:#489a35;transition:width .19s}
 body:has(.tourBar) .camctrl{display:none}
+.art.harvestIcon{background-position:center;background-size:contain}
+.seedTray{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 12px}
+.seedTray .tile{padding:5px 1px 7px;gap:0;margin:0;font-size:clamp(13px,3.7vw,16px);border-radius:16px;min-height:88px}
+.seedTray .art{font-size:clamp(42px,12vw,57px)}
+.seedTray small{font-size:13px;color:#586d2c;margin:2px 0 0}
+#veil[data-panel="craft"] .row{margin-top:8px}
+#veil[data-panel="craft"] .machineTabs{position:sticky;top:0;background:#fff0c6;z-index:1;padding:3px 0 6px}
+@media(max-height:550px) and (orientation:landscape){
+ #veil[data-panel="seed"] .sheet{width:min(94vw,720px)}
+ .seedTray{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .seedTray .tile{min-height:70px;font-size:13px;padding:2px}
+ .seedTray .art{font-size:36px}
+}

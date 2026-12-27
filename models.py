@@ -1305,6 +1305,144 @@ for a in [-1,1]:
     B(a*.288,-.505,0,.074,1.019,.534,wood,.014)
 finish('rimBase',.137)
 
+# Six valley crops. Keep geometry lightweight: a bed instantiates nine.
+def foliage(h=.16,span=.16):
+    for i in range(5):
+        k=len(v)
+        S(span*.68,h,0,span,.052,.082,[leaf,pine,'8bbf38'][i%3],7,(0,0,.48))
+        spin(k,i*tau/5)
+def cob():
+    S(0,.018,0,.127,.24,.127,'ffb522',9)
+    for j in range(5):
+        for i in range(6):
+            k=len(v)
+            S(.107,.084*j-.141,0,.036,.042,.051,'ffdf47' if (i+j)%3 else 'fff29a',5)
+            spin(k,i*tau/6)
+C(0,.28,0,.028,.59,pine,1,0,6)
+k=len(v);cob();shift(k,.07,.412,.05)
+for a in [-1,1]:
+    S(.111*a,.295,.013,.072,.261,.111,leaf,8,(.24,0,-.57*a))
+S(-.126,.398,-.019,.086,.257,.094,'8ac833',8,(0,0,.29))
+finish('sweetcorn',.1)
+foliage(.247,.14)
+for i in range(3):
+    k=len(v)
+    S(.128,.098,0,.163,.117,.115,'dd924b',9)
+    for a in [-1,1]:S(.134+.051*a,.196,.035,.016,.014,.017,'af612a',6)
+    spin(k,i*tau/3)
+finish('tater',.095)
+foliage(.29,.155)
+for a in [-1,1]:
+    k=len(v)
+    S(0,.26,0,.104,.242,.105,'278643',9)
+    for j in range(4):S(.02,.143+.078*j,.099,.015,.023,.012,'bfe864',6)
+    S(0,.488,0,.042,.042,.038,gold,6)
+    spin(k,.46*a,axis='Z');shift(k,.241*a,.02,.032*a)
+finish('cuke',.115)
+for x,z,s in [(-.127,.088,.75),(.117,.069,.85),(-.064,-.106,1.04)]:
+    k=len(v)
+    C(0,.145,0,.065,.279,cream,.683,.01,9)
+    S(0,.295,0,.195,.131,.195,'994227',10)
+    S(0,.244,0,.168,.058,.168,'ffe6ac',8)
+    for a in [-1,1]:B(0,.418,0,.179,.012,.032,cream,.003,(0,a*.783,0))
+    shift(k,x,0,z,s)
+finish('shiitake',.1)
+C(0,.287,0,.025,.55,pine,1,0,6);foliage(.416,.163)
+for x,z,color in [(-.103,.103,'fd4827'),(.129,-.067,'ffad13')]:
+    for i in range(3):S(x+.067*sin(i*tau/3),.221,z+.066*cos(i*tau/3),.099,.145,.104,color,8)
+    C(x,.368,z,.034,.1,pine,1,0,6)
+finish('bellPepper',.112)
+foliage(.092,.205)
+S(0,.258,0,.242,.231,.242,'9ada43',11)
+for i in range(9):
+    k=len(v);S(.14,.254,0,.113,.224,.038,'17864b',8);spin(k,i*tau/9)
+C(0,.492,0,.022,.061,pine,1,0,6)
+finish('melon',.085)
+# Harvest-time dishes. Bowls, plates, fritters and juices.
+for i in [23,26]+list(range(27,41)):
+    if i in (32,33,34):
+        color={32:'fa5261',33:'ffcf3e',34:'82c744'}[i]
+        C(0,.174,0,.116,.337,'bbf2eb',1.28,.011,14)
+        C(0,.196,0,.12,.286,color,1.26,.01,14)
+        C(0,.341,0,.156,.026,cream,1,.008,14)
+        line((0,.245,0),(.112,.531,-.067),.03,red)
+        S(-.086,.349,.014,.085,.036,.044,leaf,8,(.04,0,-.315))
+        S(-.036,.353,.061,.066,.042,.042,color,8)
+    elif i in (31,35,36,38,39):
+        C(0,.107,0,.178,.211,['269c97','ec664a','36aabc'][i%3],1.55,.018,16)
+        C(0,.202,0,.271,.041,cream,1,.009,16)
+        C(0,.227,0,.254,.025,'fcb756' if i!=35 else 'dbb480',1,.008,16)
+        colors={31:[leaf,'b6ec76',red],35:['a85629',cream,pine],36:[wheat,'ff701f',leaf],38:[gold,red,leaf,cream],39:['f12752',red,'fced94',leaf]}[i]
+        for j in range(11):
+            r=.175 if j<8 else .065
+            S(r*sin(j*2.38),.269,r*cos(j*2.38),.062,.054,.051,colors[j%len(colors)],7)
+        if i==38:
+            for a in [-1,1]:B(a*.28,.169,0,.093,.052,.159,timber,.02)
+    elif i==23:
+        S(0,.069,0,.093,.255,.092,'339544',10,(pi/2,0,0))
+        for j in range(5):S(.016,.158,.071*j-.14,.014,.015,.021,'a8d75b',6)
+    elif i==26:
+        for j in range(7):
+            k=len(v)
+            S(0,.197,0,.036,.049,.052,'25803c',7)
+            spin(k,(j-3)*.338,axis='Z');spin(k,pi,axis='Z')
+            shift(k,0,.246,0)
+        prism([(-.187,.12),(0,.071),(.187,.12),(0,.298)],0,.102,'f63543')
+        for j in [-1,0,1]:S(.064*j,.153,.051,.012,.023,.009,dark,6)
+    elif i==27:
+        k=len(v);cob();spin(k,pi/2,axis='Z');shift(k,0,.139,0)
+        B(0,.262,0,.132,.028,.082,cream,.01)
+    elif i==28:
+        for a in [-1,1]:S(.088*a,.105,0,.132,.105,.223,'bb692d',10,(0,0,a*.24))
+        S(0,.195,0,.095,.048,.164,milk,10)
+        for j in [-1,0,1]:B(.023*j,.24,.069*j,.03,.015,.052,pine,.005,(0,j*.5,0))
+    elif i in (29,40):
+        C(0,.085,0,.202,.132,'dc7425' if i==40 else 'c98643',1.13,.026,16)
+        C(0,.151,0,.194,.027,'ffa718' if i==40 else 'af4a28',1,.009,16)
+        for j in [-1,0,1]:
+            B(j*.088,.174,0,.041,.023,.332,cream,.008)
+            B(0,.19,j*.088,.332,.023,.041,wheat,.008)
+    elif i==30:
+        for j in range(4):S(.083*sin(j*pi/2),.122,.083*cos(j*pi/2),.119,.147,.115,red,9)
+        for j in range(7):S(.092*sin(j),.241,.092*cos(j),.053,.041,.062,[leaf,wheat,cream][j%3],7)
+    elif i==37:
+        S(0,.066,0,.219,.068,.207,gold,11)
+        for j in range(8):B(.155*sin(j),.119,.145*cos(j),.07,.049,.054,[red,leaf,cream][j%3],.014)
+    finish('dish'+str(i),.083)
+
+# Independent sleeping, walking and reaching poses for Miso.
+for closed in [False,True]:
+    S(0,0,0,.33,.293,.268,'ffad39',14)
+    for a in [-1,1]:
+        C(.165*a,.149,.03,.129,.261,'df7128',.07,.017,9,(0,0,-a*.24))
+        C(.167*a,.166,.068,.084,.155,pink,.11,.008,8,(0,0,-a*.24))
+        S(.129*a,-.016,.259,.055 if closed else .039,.014 if closed else .052,.029,'332432',8)
+        if not closed:S(.132*a,.005,.284,.013,.016,.01,milk,7)
+        S(.065*a,-.09,.269,.081,.063,.035,milk,9)
+    S(0,-.067,.307,.041,.026,.026,timber)
+    for j in [-1,0,1]:S(.072*j,.198,.173,.023,.086,.039,'c26126',7,(.71,0,0))
+    finish('catNap' if closed else 'catHead',.1)
+S(0,.303,-.055,.245,.233,.372,'f9942f',12)
+S(0,.314,.232,.21,.082,.22,'25a2a4')
+S(0,.278,.451,.049,.054,.051,gold)
+finish('catBody',.09)
+S(0,-.073,0,.073,.119,.081,'ee872b',8)
+S(0,-.151,.016,.087,.084,.106,milk,9)
+finish('catPaw',.1)
+for i in range(8):S(-.096*sin(i*.56),i*.057,-.032*i,.079,.08,.077,[milk,'f49d2b','ca6522','f49c25'][i//2],7)
+finish('catTail',.09)
+S(0,0,0,.127,.126,.127,'ed527b',11)
+for j in range(4):S(0,0,0,.132,.132,.015,'ffa6c8',10,(j*.33,j*.64,0))
+finish('yarn',.1)
+S(0,0,0,.139,.139,.139,'e95628',12)
+C(0,0,0,.144,.053,cream,1,.007,13)
+for a in [-1,1]:S(0,.12*a,0,.071,.026,.071,'3ab0ac',9)
+finish('fetchBall',.09)
+for a in [-1,1]:
+    S(a*.056,0,0,.057,.125,.027,'47c5ce' if a>0 else 'f86374',9,(0,0,-a*.34))
+C(0,-.082,0,.019,.151,gold,1,0,7)
+finish('featherToy',.08)
+
 import json
 with gzip.open('dist/village.bin.gz','wb',compresslevel=7) as file:file.write(buf)
 with open('dist/models.json','w') as file:json.dump(models,file)

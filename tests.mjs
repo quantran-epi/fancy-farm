@@ -983,3 +983,31 @@ test('retire extra plots once including immature crops and unfinished land purch
    }
  }
 })
+
+test('all twelve seeds use distinct meshes, mature once and fit the expanded recipe book',()=>{
+ const meshes=new Set(JSON.parse(fs.readFileSync('dist/models.json')).map(([name])=>name))
+ assert.equal(f.seeds.length,12)
+ assert.equal(new Set(Object.values(f.cropMeshes)).size,12)
+ assert.equal(f.crafts.length,25)
+ assert.deepEqual(f.machines.flatMap(m=>m[2]).sort((a,b)=>a-b),f.crafts.map((_,i)=>i))
+ for(const id of f.seeds){
+   const g=f.start(0,t)
+   assert.ok(f.plant(g,10,id,t))
+   const p=g.plots[10],end=t+p.duration
+   assert.ok(p.duration>=6*HOUR&&p.duration<=7*DAY)
+   for(let at=t;at<end;at=p.wetUntil)f.water(g,10,at)
+   assert.ok(!f.harvest(g,10,end-1))
+   const before=g.inv[id]
+   assert.ok(f.harvest(g,10,end));assert.equal(g.inv[id],before+3)
+   const arms=[];fieldWork(arms,{key:'reap',id},0,0,0,1)
+   assert.ok(meshes.has(f.cropMeshes[id]))
+   assert.ok(arms.some(m=>m[0]===f.cropMeshes[id]))
+   assert.ok(f.crafts.some(([,req])=>req[id]))
+ }
+ for(const [id] of f.crafts)if(id!==16)assert.ok(meals[id]&&meshes.has('dish'+id))
+ const old=f.start(0,t);old.inv=old.inv.slice(0,21)
+ const loaded=f.migrate(structuredClone(old),t)
+ assert.deepEqual(loaded.inv.slice(0,21),old.inv)
+ assert.ok(loaded.inv.slice(21).every(n=>n===0))
+ assert.equal(f.plant(loaded,10,10,t),false)
+})

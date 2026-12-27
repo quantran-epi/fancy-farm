@@ -3,7 +3,7 @@ import {riverZ,bridges,gully,bank,grove,shelter,floor,radius,edge,camps,campNear
 import {raidStatus,climber,lanes,campWork,perimeter,links,trapMeshes} from './defense.js'
 import {marksman,smooth,fieldWork,companions,petSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
 import {warm} from './life.js'
-import {machines,animalState,items} from './farm.js'
+import {machines,animalState,items,seeds,cropMeshes,crafts} from './farm.js'
 import {gpuRenderer} from './gpu.js'
 const {cos,sin,PI,abs,min,max,sqrt,hypot,round}=Math;
 let seed=19758
@@ -13,7 +13,6 @@ export const clamp=(v,a,b)=>Math.min(b,Math.max(v,a))
 let canvas=document.querySelector('#world'),ctx=null,gpu=null,qualityLevel=1,visible=[],liveActors=[]
 const fx=document.querySelector('#fx'),pen=fx.getContext('2d')
 let W,H,D,F,eng,frame,geo={},scene=[],objects=[],plots=[],shadowDirty=true,changed=true
-const kinds=['carrot','grain','cabbage','tomato','pumpkin','berry']
 export const fields=[]
 const plotScale=1
 function layout(){
@@ -277,7 +276,7 @@ function updatePlots(){
   if(p){
     for(let j=0;j<9;j++){
       let size=stage===5?1:stage<2?.65+.28*stage:.42+.109*stage
-      list.push([stage<2?'sprout':kinds[p.id],x+.543*plotScale*(j%3-1),.209,z+.544*plotScale*(Math.floor(j/3)-1),j*1.439,size*plotScale,size*plotScale,size*plotScale,0,true])
+      list.push([stage<2?'sprout':cropMeshes[p.id],x+.543*plotScale*(j%3-1),.209,z+.544*plotScale*(Math.floor(j/3)-1),j*1.439,size*plotScale,size*plotScale,size*plotScale,0,true])
     }
   }
   plots[i]={key,list}
@@ -1270,7 +1269,11 @@ function portrait(){
  if(!document.createElement||!document.documentElement)return
  const small=document.createElement('canvas')
  small.width=small.height=192
- for(const [id,model,size,offset,pitch] of [['minh','farmer',123,-.889,.126],['kettle','kettle',91,-.52,.426],['miso','miso',192,.015,.21],['novel','novel',211,.398,.911],['supper','dish18',385,.348,.741]]){
+ const thumbnails=[['minh','farmer',123,-.889,.126],['kettle','kettle',91,-.52,.426],['miso','miso',192,.015,.21],['novel','novel',211,.398,.911],['supper','dish18',385,.348,.741]]
+ // Use the same geometry and colours as the garden and dining table.
+ for(const i of seeds)thumbnails.push(['item'+i,cropMeshes[i],i===21?242:284,i===21?.06:.16,.41])
+ for(const [i] of crafts)if(i!==16)thumbnails.push(['item'+i,'dish'+i,[17,20,32,33,34].includes(i)?285:318,.257,.62])
+ for(const [id,model,size,offset,pitch] of thumbnails){
    let buf=eng.camera(192,192,size,.27,pitch,0,0)
    eng.begin(0);eng.begin(3)
    vector([model,0,offset,0,0,1,1,1,0],3)
