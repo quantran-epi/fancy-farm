@@ -1,4 +1,4 @@
-import {enlist} from './steward.js'
+import {enlist,orderSteward,setAutomatic,cancelOrder,availableBeds} from './steward.js'
 import {bodyguardPost,household,salute} from './household.js'
 import {names as teamNames,posts,duty,isHandler,rationPlan,serve} from './watch.js'
 import {rearm} from './armory.js'
@@ -272,6 +272,7 @@ function time(){
    if(el.textContent!==title)el.textContent=title
  }
  if(outing==='routine')routineStatus(t)
+ if(outing==='stewardView')$('staffState').textContent=staffStatus(t)
  if(t-lastSave>10000){lastSave=t;save()}
  if(lit!==warm(l))World.sync(true)
  mainUI()
@@ -367,6 +368,44 @@ const labelDrop=()=>g.drop?'Theo dõi tiếp tế':'Thả đồ tiếp tế'
 const guardStock=()=>g.guard.guns+' súng · '+g.guard.ammo+' viên đạn'
 const breach=()=>g.guard.raid?sectors[g.guard.raid.sector].name:''
 let targetKind='',campIndex=0,lastRaidState=''
+let meatOrder=-1
+const staffLink=()=>link('👒','Quản gia Tâm','steward',g.steward?.title??(g.estate?.enabled?'Tự chăm trại':'Chờ lệnh'))
+function staffStatus(t){
+ const j=g.steward
+ if(!j)return g.estate.enabled?'Đang kiểm tra vườn và vật nuôi':'Đang chờ lệnh của lão đại'
+ if(j.cancelled)return g.estate.priority?'Đang về nhận lệnh của lão đại':'Đang trở về sân'
+ return j.title+' · '+(j.done+j.skipped)+'/'+j.total+' · '+remaining(Math.max(0,j.end-t))
+}
+function staffMenu(t){
+ const {enabled,last,priority}=g.estate,j=g.steward
+ const busy=priority||j&&!j.auto
+ const header=note(salute(enabled?'tôi sẽ lo vườn và đàn vật nuôi.':'tôi đang chờ lệnh.')+' Chỉ làm thịt khi lão đại xác nhận.')+
+   row('👒',enabled?'Tự chăm trại · Bật':'Tự chăm trại · Tắt',staffStatus(t),btn(enabled?'Tạm dừng':'Bật lại','staffAuto','alt'))+
+   '<div class="choices">'+btn('Theo dõi Tâm','staffView')+
+   (busy?btn('Hủy lệnh','staffCancel','alt'):'')+'</div>'+
+   (last?'<small>Gần nhất · '+last+'</small>':'')
+ if(busy)return header+note('Tâm đang ưu tiên lệnh của lão đại.')
+ const field=(label,action)=>{
+   const n=availableBeds(g,action).length
+   return btn(label+' · '+n,'staffDo-'+action,'alt',!n)
+ }
+ return header+'<h2>Giao việc trong vườn</h2><div class="choices">'+field('Thu hoạch','reap')+field('Tưới','water')+'</div>'+
+   sheets.fold('staffseed','Gieo và tưới · '+availableBeds(g,'sow').length+' ô trống',()=>availableBeds(g,'sow').length?
+     grid(seeds.map(id=>tile(itemIcon(id),items[id][0],items[id][2]+' ngày','staffDo-sow-'+id)).join('')):note('Vườn chưa có ô trống.'))+
+   '<h2>Chăm đàn và làm thịt</h2>'+herds.map((h,i)=>{
+     const f=g.flocks[i],state=animalState(g,i,t)
+     const status=state.status==='hungry'?'Đói':state.status==='ready'?h.verb:'Đang nuôi'
+     return sheets.fold('staffpen'+i,h.icon+' '+h.name+' · '+f.adults+' con · '+status,()=>{
+       const portions=state.status==='hungry'?h.foods.map(food=>row(itemIcon(food),items[food][0],'Có '+g.inv[food]+' · Cần '+h.qty,btn('Cho ăn','staffDo-feed-'+i+'-'+food,'alt',g.inv[food]<h.qty))).join(''):''
+       const slaughter=meatOrder===i?
+        note('Làm thịt 1 '+h.kind+' để lấy '+h.portions+' phần thịt. Còn '+(f.adults-1)+' con trưởng thành.')+
+        '<div class="choices">'+btn('Hủy','staffMeat','alt')+btn('Xác nhận làm thịt','staffDo-butcher-'+i,'danger',f.adults<=2)+'</div>':
+        btn(f.adults<=2?'Giữ lại hai con giống':'Làm thịt 1 con','staffMeat-'+i,'wide alt',f.adults<=2)
+       return portions+(state.status==='ready'?wide(h.verb,'staffDo-collect-'+i):'')+
+         (h.hatch&&!f.due&&g.inv[h.item]?wide('Ấp 1 trứng','staffDo-incubate-'+i,true):'')+slaughter
+     })
+   }).join('')
+}
 function guardMenu(){
  const b=g.guard,t=now(),m=meter(g),{stock,needs}=rationPlan(g,t)
  const crew=teamNames.map((name,i)=>{
@@ -378,6 +417,7 @@ function guardMenu(){
    (stock.length?stock.slice(0,2).map(id=>row(itemIcon(id),items[id][0],'Có '+g.inv[id]+' · Ưu tiên người đói nhất',btn('Chia '+Math.min(g.inv[id],needs.length)+' phần','serve-'+id))).join(''):note('Hết phần ăn. Hái rau, táo hoặc nấu món ở bếp để chia cho đội.')):''
  return (b.raid?row('🚩','Đột nhập · '+breach(),'Chòi đang theo dõi',btn('Xem ngay','cliff')):'')+
    wide('Xem ba lớp bảo vệ','rim')+summitLink()+
+   staffLink()+
    row('🛡️',household[0]+' · Vệ sĩ',salute('tôi đang tuần tra trong sân.'),btn('Theo dõi','post-'+bodyguardPost,'alt'))+
    beamControls(g.power,m,sheets)+
    '<h2>Đội gác · '+b.armory.watch+' viên</h2>'+crew+portions+
@@ -934,6 +974,7 @@ function hydroLoad(){
  return 'Phát '+hydroWatts+' W · Dùng '+draw+' W · Pin '+whText(wh)
 }
 function openArea(a){
+ if(a==='steward'){meatOrder=-1;return show('steward')}
  if(a==='bodyguard')return travel(false,()=>surveyRim(bodyguardPost))
  if(a==='summit')return climb()
  if(a==='hydro')return travel(false,()=>{
@@ -1100,6 +1141,8 @@ function show(name,keep=false,from=keep?null:currentPage()){
      row('🎒','Minh',guardStock(),btn('Nạp đến 60','rearm-minh','',!s.rounds||b.ammo>=60))+
      row('🛡️','Đội gác',s.issued+' súng · '+s.watch+' viên',btn('Cấp đến 180','rearm-watch','',!s.rounds||s.watch>=180))+
      (b.guns<2?row('📦','Súng dự phòng','Rút ngắn thời gian giữa hai lần bắn',btn('Lấy 1 súng','rearm-spare','alt',!s.guns)):note('Minh đã có súng dự phòng.')))
+ }else if(name==='steward'){
+   display('Quản gia Tâm','👒',staffMenu(t))
  }else if(name==='guard'){
    display('Canh gác','🛡️',guardMenu())
  }else if(name==='diary'){
@@ -1127,6 +1170,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
   display('Sổ tay nông trại',10,
   sheets.fold('gardenHelp','Gieo trồng và chăm đàn',()=>row(6,'Chạm vào cây đã chín','Mỗi ô cho 3 nông sản. Bấm Thu hết để Minh đi từng luống chín. Số trên liềm là số ô sẵn sàng thu hoạch.')+
   row(4,'Chọn ô rồi chạm hạt để gieo','Vuốt qua nhiều ô trống hoặc chọn cả vườn. Hạt miễn phí. Số trên hạt là nông sản đang có. Tưới sau gieo giúp đất đủ ẩm 24 giờ. Bấm Tưới hết khi thấy số trên bình tưới.')+
+  row('👒','Giao việc cho quản gia','Mở Sinh hoạt → Quản gia Tâm để theo dõi, giao việc hoặc tạm dừng. Tâm tự chăm trại cả khi đóng game. Chỉ làm thịt một con khi lão đại xác nhận và luôn giữ lại ít nhất hai con giống.')+
   row(14,'Chạm vào chuồng hoặc vật nuôi','Nút cạnh đàn cho biết món và lượng sẽ dùng. Chạm tên đàn để đổi món hoặc xem sinh sản. Nhặt trứng hoặc vắt sữa một lần, Minh tự cất vào tủ lạnh sau khi làm xong.'))+
   sheets.fold('homeHelp','Sinh hoạt và nấu ăn',()=>row('⏳','Thời gian thực','Đóng game vẫn tính thời gian. Minh tự làm xong việc ngắn. Khi đọc sách hoặc nghỉ ngơi, bấm Dừng để kết thúc. Khi Minh ngủ, chỉ nút Thức dậy mới đánh thức được Minh.')+
   row('❄️','Kho khô và tủ lạnh','Kho chứa ngũ cốc, bột, đậu khô, đường và len. Thực phẩm tươi và món đã làm vào tủ lạnh. Chạm tủ trong bếp hoặc chuyển ngăn ở Kho đồ.')+
@@ -1190,10 +1234,10 @@ function show(name,keep=false,from=keep?null:currentPage()){
      sheets.fold('valley','Các điểm dưới chân núi',()=>places([8,9,10,11,12,13,14]))+
      link('📷','Ẩn giao diện','photo'))
  }else if(name==='activities'){
-   display('Sinh hoạt','🏡',activities.map(([label,actions])=>'<section class="taskGroup"><h2>'+label+'</h2><div class="activities">'+
+   display('Sinh hoạt','🏡',staffLink()+activities.map(([label,actions])=>'<section class="taskGroup"><h2>'+label+'</h2><div class="activities">'+
      actions.map(([image,title,code])=>tile(image,code==='drop'&&g.drop?'Theo dõi':title,'',code)).join('')+'</div></section>').join(''))
  }else if(name==='animals'){
-   display('Vật nuôi',14,careList(g,t,herdIndex,confirmMeat,icon))
+   display('Vật nuôi',14,staffLink()+careList(g,t,herdIndex,confirmMeat,icon))
  }else if(name==='fruit'){
    display('Vườn táo','🍎',note(g.fruit>t?'Táo sẽ chín sau '+remaining(g.fruit-t)+'<br>'+appointment(g.fruit):'Táo đã chín đỏ!')+
    '<p>Mỗi lần hái được 3 quả. Lứa táo tiếp theo chín sau 14 ngày.</p>'+btn('Hái táo','pick','wide',g.fruit>t))
@@ -1433,6 +1477,7 @@ function act(code,el){
    }
    if(outing==='pond'&&a==='duckPanel'){leave();return openHerd(pondId)}
    if(outing==='barn'&&a==='choosePen'){leave();openHerd();$('herdBarn').scrollIntoView({block:'start'});return}
+   if(outing==='stewardView'&&a==='staffMenu'){leave();meatOrder=-1;return show('steward')}
    if(outing==='summit'){
      if(a==='lenses')return viewSight(sight)
      if(a==='descend')return downLadder()
@@ -1481,6 +1526,32 @@ function act(code,el){
    }
    pending=null;update();if(!stale)travel(false,delivery)
    return
+ }
+ if(a==='steward'){meatOrder=-1;return show('steward')}
+ if(panel==='steward'){
+   if(a==='staffView')return travel(false,()=>{
+     World.followSteward()
+     strip('stewardView','Quản gia Tâm','<span id="staffState">'+staffStatus(now())+'</span>',btn('Quản gia','staffMenu','alt')+btn('Về vườn','leave'))
+   })
+   if(a==='staffAuto'||a==='staffCancel'){
+     if(a==='staffAuto')setAutomatic(g,!g.estate.enabled,t)
+     else cancelOrder(g,t)
+     meatOrder=-1;save();return show('steward',true)
+   }
+   if(a==='staffMeat'){
+     meatOrder=herds[i]?i:-1
+     return show('steward',true)
+   }
+   if(a==='staffDo'){
+     const [,key,id,food]=code.split('-')
+     const confirmed=key==='butcher'&&meatOrder===+id
+     meatOrder=-1
+     if(!orderSteward(g,{key,id:+id,food:+food,confirmed},t)){
+       show('steward',true);return toast('Việc đã thay đổi hoặc Tâm đang thực hiện lệnh khác.')
+     }
+     save();show('steward');toast('Rõ, lão đại! Tôi sẽ làm ngay.')
+     return
+   }
  }
  if(panel==='guard'){
    if(a==='post')return travel(false,()=>surveyRim(i))
@@ -1690,6 +1761,6 @@ try{
  setInterval(()=>{
   if(!active||stale||document.hidden)return
   time();World.sync()
-  if(['power','activities','fridge','radio','channel','confirm','guard','map','animals','craft','plot','fruit','hearth','sofa','meal','pet','dog','profile','bed','wash','wood','book'].includes(panel)&&!document.querySelector('#veil button:active'))show(panel,true)
+  if(['steward','power','activities','fridge','radio','channel','confirm','guard','map','animals','craft','plot','fruit','hearth','sofa','meal','pet','dog','profile','bed','wash','wood','book'].includes(panel)&&!document.querySelector('#veil button:active'))show(panel,true)
  },500)
 }catch(err){console.error(err);$('loading').innerHTML='<b>Chưa mở được nông trại</b><p>Hãy tải lại trên trình duyệt hỗ trợ WebAssembly.</p><button class="btn" onclick="location.reload()">Tải lại</button>'}

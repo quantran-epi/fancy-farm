@@ -1,4 +1,5 @@
-import {bodyguardPost,escortPose,walkingStaff} from './household.js'
+import {stewardPose,bedCenter} from './steward.js'
+import {bodyguardPost,escortPose,walkingStaff,stewardActor} from './household.js'
 import {sentries,handlers,isHandler} from './watch.js'
 import {summit,ladder,ascent,onLadder} from './summit.js'
 import {ramparts,watchParty,watchLight,walkRing,patrolDistance} from './watch-scene.js'
@@ -39,10 +40,7 @@ export const fields=[]
 const plotScale=.945
 function layout(){
  fields.length=0
- for(let j=0;j<3;j++){
-   let z=.4+1.86*j
-   for(let x of [-3.23,-1.37,1.97,3.83])fields.push([x,z])
- }
+ for(let i=0;i<12;i++)fields.push(bedCenter(i))
 }
 let trip=null,view=null,onFrame,workTarget=null
 let barn=false,indoor=false,hero,route=[],walkPhase=0,lastFrame=0,activity='',appleReady=true
@@ -891,7 +889,23 @@ export function descend(ready){
  trip={kind:'descend',age:0,yaw:trip.yaw,ready}
  summitView(false)
 }
+let watchingSteward=false
+export function followSteward(){
+ watchingSteward=true
+ const p=stewardPose(game,Date.now())
+ if(p.barn){barnScene();return}
+ focus(p.x,p.z,W<600?3.57:2.98,.134,.934)
+}
+function followChores(){
+ const p=stewardPose(game,Date.now())
+ if(!!p.barn!==barn){
+   if(p.barn)barnScene()
+   else{enter(false,true);followSteward()}
+ }
+ if(!p.barn){target.x=p.x;target.z=p.z}
+}
 export function depart(){
+ watchingSteward=false
  cover=false;film=null
  if(view==='warehouse'){
    enter(false,true)
@@ -943,6 +957,7 @@ export function fishingPhase(phase,id=9){
  if(trip?.kind==='fish'){trip.fish=phase;trip.fishAge=0;trip.catchId=id}
 }
 function direct(dt){
+ if(watchingSteward)followChores()
  if(view==='patrol'){
    const p=expedition(game,patrolCamp)
    valleyFocus(p.x,p.z)
@@ -1204,10 +1219,11 @@ function animate(t){
    return drawLive(t)
  }
  if(barn){
-   const now=Date.now(),action=game.life.activity
+   const now=Date.now(),action=game.life.activity,worker=stewardPose(game,now)
+   if(worker.barn)stewardActor(liveActors,worker,t)
    for(const i of barnIds){
      const {side,z}=stall(i),state=animalState(game,i,now)
-     livestock(liveActors,herds[i],side,z,t,state.status==='eating',state.status==='ready',atWork()&&action?.id===i,game.flocks[i].adults)
+     livestock(liveActors,herds[i],side,z,t,state.status==='eating',state.status==='ready',atWork()&&action?.id===i||worker.barn&&worker.id===i,game.flocks[i].adults)
      const young=game.flocks[i].young
      for(let j=0;j<min(young.length,4);j++){
        const h=herds[i],s=h.size*.489,x=side*(2.113+(j%2)*1.113),pz=2.316+Math.floor(j/2)*.82+(i===3||i===6?.319:0)
@@ -1262,6 +1278,8 @@ function animate(t){
  companions(liveActors,indoor,ritual,t,petTime,game.life.activity?.treatId)
  const hens=animalState(game,0,now),cows=animalState(game,1,now)
  if(!indoor){
+  const worker=stewardPose(game,now)
+  if(!worker.barn)stewardActor(liveActors,worker,t)
   walkingStaff(liveActors,escortPose(game.guard,now),true,t)
   watchParty(liveActors,game,t,now,cutaway)
   gardenLife(pose,now,t,sky,lightLevel,reducedMotion?.matches)
@@ -1790,6 +1808,8 @@ function hit(u,v){
    if(abs(x)<5.9&&abs(z)<4.34)walkTo(x,z)
    return
  }
+ const worker=stewardPose(game,Date.now())
+ if(!worker.barn&&y>.23&&near(worker.x,worker.z,.466))return tap('steward',-1,u,v)
  const guard=escortPose(game.guard,Date.now())
  if(y>.13&&near(guard.x,guard.z,.472))return tap('bodyguard',-1,u,v)
  if(y>=0&&near(summit.x,summit.z,1.104))return tap('summit',-1,u,v)

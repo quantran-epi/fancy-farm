@@ -248,8 +248,8 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
     if(kind==='fish')world.fishingPhase('cast')
     if(kind==='drop')assert.ok(release(state))
     await step()
-    if(kind==='fish')assert.ok(drawn('angler',1)&&drawn('grip',16))
-    if(kind==='drop')assert.ok(drawn('crank',1)&&drawn('grip',15))
+    if(kind==='fish')assert.ok(drawn('angler',1)&&drawn('grip',18))
+    if(kind==='drop')assert.ok(drawn('crank',1)&&drawn('grip',17))
     world.depart()
   }
   assert.ok(!commands.some(([mesh])=>mesh==='bench'))
@@ -313,15 +313,15 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   // Switching modes resets the outdoor pose, then restores a pending descent.
   const saved=JSON.stringify(state)
   f.restoreMode(state,1,null);world.enter(false,true);await step()
-  assert.ok(drawn('grip',14)) // Seven guards, no hand on the crank.
+  assert.ok(drawn('grip',16)) // Seven guards and Tâm, no hand on the crank.
   f.restoreMode(state,0,JSON.parse(saved));world.enter(false,true);await step()
-  assert.ok(drawn('grip',15))
+  assert.ok(drawn('grip',17))
   assert.equal(state.inv[1],3)
   world.inspectRim()
   for(let i=0;i<30;i++)await step()
   for(const mesh of ['stakeRow','razorWire','insulator'])assert.ok(drawn(mesh,perimeter.length),mesh)
   for(const mesh of ['watchFrame','watchRoof','sweepLamp'])assert.ok(drawn(mesh,4),mesh)
-  assert.ok(drawn('bodyguard',1))
+  assert.ok(drawn('bodyguard',1)&&drawn('steward',1))
   assert.ok(drawn('hound',6)&&drawn('watchBadge',2))
   for(let j=0;j<4;j++)assert.ok(drawn('ranger'+j,[1,2,2,1][j]))
   assert.ok(drawn('lead',12))
@@ -3190,7 +3190,7 @@ test('vaults, canine interception, wire sparks and breaches meet the actual thre
  }
 })
 
-import {escortPose,walkingStaff,salute} from './dist/household.js'
+import {escortPose,walkingStaff,salute,stewardActor} from './dist/household.js'
 test('the armed personal guard keeps to the inner yard and carries the rifle in both hands',()=>{
  const g=f.start(0,t),b=g.guard
  assert.match(salute('tôi đang tuần tra.'),/lão đại/)
@@ -3276,4 +3276,24 @@ test('pausing the steward stops automatic chores, explicit jobs recheck stocks, 
  cancelOrder(g,at+100)
  syncSteward(g,at+DAY)
  assert.equal(g.inv[herds[2].meat],0)
+})
+
+test('steward has his own body, both moving hands and valid props for every chore and pen',()=>{
+ const checkPose=p=>{
+   const draw=t=>{
+     const out=[]
+     stewardActor(out,{x:.8,z:1,a:0,step:0,...p},t)
+     assert.ok(['steward','gardener'].includes(out[0][0]),p.key)
+     assert.equal(out.filter(part=>part[0]==='grip').length,2,p.key)
+     assert.ok(out.every(part=>part.slice(1).every(Number.isFinite)),p.key)
+     return out.filter(part=>part[0]==='grip')
+   }
+   assert.notDeepEqual(draw(.1),draw(.6),p.key)
+ }
+ for(const key of ['sow','water','reap','fruit'])checkPose({key,id:0})
+ for(const [id,h] of herds.entries()){
+   assert.ok(h.icon,h.name)
+   for(const key of ['feed','butcher',...(h.hatch?['incubate']:[]),...(h.item?['collect']:[])])
+     checkPose({id,key,food:h.feed,barn:barnIds.includes(id)})
+ }
 })

@@ -1,6 +1,7 @@
 // The household is permanently loyal to Minh. None of these posts belong
 // to the valley settlements or have access to their inventories.
-import {reach} from './rig.js'
+import {reach,barnWork,stableWork,fieldWork} from './rig.js'
+import {stall,herds} from './herds.js'
 const {sin,cos,atan2,PI,hypot}=Math
 export const bodyguardPost=6
 export const household=['Kiên','Tâm']
@@ -42,4 +43,22 @@ export function walkingStaff(out,p,armed,t){
      [side*.378,.424,.126+side*step*.244]
    reach(out,p,y,s,side,xyz(...hand),a,0,s*.372)
  }
+}
+
+// Share hand targets and props with Minh. Substitute Tâm's standing or
+// kneeling body only, never the worker transform, food or animal.
+export function stewardActor(out,p,t){
+ if(!p.key)return walkingStaff(out,p,false,t)
+ const start=out.length
+ const {key,id,x,z,a,food}=p
+ if(['sow','water','reap','fruit'].includes(key))fieldWork(out,p,x,z,a,t)
+ else if(id<2&&['collect','feed'].includes(key)){
+   const action=key==='feed'?id?'feedCow':'feedHen':id?'milk':'eggs'
+   stableWork(out,action,t,food)
+ }else{
+   const side=p.barn?stall(id).side:1
+   const action=key==='feed'?'barnFeed':key==='collect'?'barnCollect':key
+   barnWork(out,herds[id],side,z,t,action,[x,z,a],food)
+ }
+ out[start][0]=out[start][0]==='angler'?'gardener':'steward'
 }

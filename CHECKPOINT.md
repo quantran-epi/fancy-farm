@@ -1,5 +1,11 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Ra lệnh và theo dõi quản gia · 27/12/2026
+
+- Mở Sinh hoạt, Vật nuôi hoặc Canh gác → Quản gia Tâm. Nút tạm dừng chỉ ngắt tự chăm. Theo dõi chuyển góc nhìn giữa sân và chuồng. Lệnh của Minh ưu tiên hơn việc tự động. Lệnh làm thịt có bước xác nhận riêng và hủy được trước khi thực hiện.
+- Tâm dùng thân người và mũ riêng, cử động tay cùng đạo cụ khi làm việc. Bổ sung hướng dẫn vào Sổ tay và README. Đã thử ở 390 × 844, tạm dừng, mở xác nhận làm thịt, hủy, bật lại và theo dõi. Bổ sung biểu tượng cho năm đàn trong bảng.
+- 152/152 bài đạt, đã tạo lại bộ nhớ đệm PWA. Tiếp theo kiểm tra ở màn hình hẹp, đối chiếu bản đang chạy và cập nhật bản chơi riêng.
+
 ## Quản gia Tâm tự chăm vườn và đàn vật nuôi · 27/12/2026
 
 - Tự động từ lúc mở vườn lần đầu với Tâm. Chạy theo giờ thực và tính bù khi mở lại. Tâm làm từng việc, di chuyển giữa các ô, tưới, thu hoạch, hái táo, chọn hạt theo nhu cầu thức ăn, cho ăn bằng đồ có sẵn, nhặt trứng, vắt sữa, xén lông. Không lấy tài nguyên từ trại dưới núi hoặc chen vào hoạt động của Minh.
