@@ -2213,7 +2213,7 @@ test('diverse outer forests and boulders stay outside Minh’s playable valley a
   seen.add(name)
   assert.ok(!(Math.abs(x)<29.2&&z>-14.5&&z<29.2),'prop inside core: '+name+' at '+x+','+z)
  }
- for(const req of ['outerPine','outerFrostPine','outerOak','outerMaple','outerBlossom','outerBamboo','outerBoulder','outerFern','outerArch']){
+ for(const req of ['outerPine','outerFrostPine','outerOak','outerMaple','outerBlossom','outerBamboo','outerBoulder','outerFern','outerArch','outerPeakCrag','outerRiverRock','outerWaterfallLedge','outerCedar','outerAppleWild','outerWillow','outerShrub','outerLily']){
   assert.ok(seen.has(req),'missing biome prop '+req)
  }
  const clouds=world.sampleClouds(12.5)
@@ -2241,9 +2241,9 @@ test('living wildlife ecosystem renders valid meshes and animates grounded herds
  wild.sample(15)
  assert.deepEqual(g.power,powerBefore)
 })
-test('sculpted wilds.bin.gz unpacks all 21 Blender-compatible models and swaps cleanly into landscape and wildlife',()=>{
+test('sculpted wilds.bin.gz unpacks all 29 Blender-compatible models and swaps cleanly into landscape and wildlife',()=>{
  const wilds=unpackWilds(gunzipSync(fs.readFileSync('dist/wilds.bin.gz')))
- const props=['outerPine','outerFrostPine','outerOak','outerMaple','outerBlossom','outerBamboo','outerBoulder','outerFern','outerArch','outerCloud']
+ const props=['outerPine','outerFrostPine','outerOak','outerMaple','outerBlossom','outerBamboo','outerBoulder','outerFern','outerArch','outerCloud','outerPeakCrag','outerRiverRock','outerWaterfallLedge','outerCedar','outerAppleWild','outerWillow','outerShrub','outerLily']
  const animals=['wildStag','wildDoe','wildFawn','wildGoat','wildBoar','wildFox','eagleBody','eagleWing','birdBody','birdWing','riverFish']
  for(const name of [...props,...animals]){
   const m=wilds[name]

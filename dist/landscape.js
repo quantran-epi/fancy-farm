@@ -250,24 +250,25 @@ function terrainColor(x,z,y,slope){
  const ld=lakeDist(x,z)
  const gd=outerGorgeDist(x,z)
 
- // Base palette
- const lushGrass=[108,162,79]
- const sunlitMeadow=[154,191,82]
- const autumnSlope=[176,142,76]
- const pineFloor=[66,112,84]
- const terraceEmerald=[94,168,92]
- const terraceGold=[196,178,94]
- const cliffRock=[102,102,114]
- const darkAbyss=[38,54,68]
- const sandBank=[194,169,122]
- const alpineSlate=[118,132,148]
- const mistyPeak=[162,179,198]
+ // Base palette harmonizing with Village.blend ("Sun orchard")
+ const lushGrass=[104,170,74]
+ const sunlitMeadow=[160,198,84]
+ const autumnSlope=[194,148,74]
+ const pineFloor=[58,114,82]
+ const terraceEmerald=[88,176,88]
+ const terraceGold=[212,188,92]
+ const cliffRock=[120,108,126]
+ const cliffStrata=[176,142,102]
+ const darkAbyss=[46,52,72]
+ const sandBank=[210,178,126]
+ const alpineSlate=[128,126,148]
+ const mistyPeak=[182,194,212]
 
- let col=mix3(lushGrass,sunlitMeadow,smooth(.35,.72,macro))
- // Warm golden reed/dry grass patches in western/eastern mid valleys
+ let col=mix3(lushGrass,sunlitMeadow,smooth(.34,.72,macro))
+ // Warm golden sunlit patches in western/eastern mid valleys
  if(z>16&&z<74&&abs(x)>18&&abs(x)<76){
   const warmMask=smooth(.45,.78,fbm(x*.05+21,z*.05-11,2))
-  col=mix3(col,autumnSlope,warmMask*.45)
+  col=mix3(col,autumnSlope,warmMask*.42)
  }
  // Deep cool forest floor under high eastern/northern slopes
  col=mix3(col,pineFloor,smooth(floor+2.2,floor+7.5,y)*smooth(.3,.7,1-macro))
@@ -277,31 +278,33 @@ function terrainColor(x,z,y,slope){
  if(terraceZone>.08&&y>floor+.5&&y<floor+7.6&&z>-4&&slope<.45){
   const band=abs(sin((y-floor)/1.18*PI))
   const tCol=mix3(terraceGold,terraceEmerald,band)
-  col=mix3(col,tCol,terraceZone*.58)
+  col=mix3(col,tCol,terraceZone*.62)
  }
 
- // Sandy/pebble riverbanks and lake shorelines
- const nearWater=ld.d<2.1||abs(z-mainRiverZ(x))<2.3&&abs(x)>27||
-  (z>46&&z<78&&(abs(x-eastStreamX(z))<2.0||abs(x-westStreamX(z))<2.0))
- if(nearWater&&y<floor+1.6)col=mix3(col,sandBank,.72)
+ // Warm sandy/pebble riverbanks and lake shorelines
+ const nearWater=ld.d<2.2||abs(z-mainRiverZ(x))<2.4&&abs(x)>27||
+  (z>46&&z<78&&(abs(x-eastStreamX(z))<2.1||abs(x-westStreamX(z))<2.1))
+ if(nearWater&&y<floor+1.6)col=mix3(col,sandBank,.74)
 
- // Rocky steep cliff faces & strata
- const rockMask=smooth(.36,.72,slope)
- col=mix3(col,cliffRock,rockMask*.92)
+ // Mauve-slate rocky steep cliff faces with warm sandstone geological strata
+ const rockMask=smooth(.34,.70,slope)
+ const strataBand=smooth(.25,.78,.5+.5*sin(y*1.42+noise2(x*.08,z*.08)*2.1))
+ const rockCol=mix3(cliffRock,cliffStrata,strataBand*.44)
+ col=mix3(col,rockCol,rockMask*.92)
 
- // Deep chasm / abyss dark slate walls transitioning to misty blue-teal bottom
+ // Deep chasm / abyss plum-slate walls fading into misty canyon depth
  if(gd<4.5){
   const abyssT=smooth(4.5,-2.5,gd)
-  col=mix3(col,darkAbyss,abyssT*.86)
+  col=mix3(col,darkAbyss,abyssT*.84)
  }
 
- // High alpine limestone & cool misty summits
+ // High alpine mauve limestone & crisp sunlit snowy summits
  if(y>floor+10){
   const high=smooth(floor+10,floor+22,y)
-  col=mix3(col,alpineSlate,high*.75)
+  col=mix3(col,alpineSlate,high*.72)
  }
- if(y>floor+20){
-  col=mix3(col,mistyPeak,smooth(floor+20,floor+31,y)*.65)
+ if(y>floor+18.5){
+  col=mix3(col,mistyPeak,smooth(floor+18.5,floor+29.5,y)*.72)
  }
 
  // Subtle seamless fade into Village's edge tint near ±28m
@@ -465,18 +468,21 @@ function buildOuterWater(){
  const waterShallow=[78,192,208]
  const foam=[214,244,250]
 
- // Highland lakes & plunge pool
+ // Highland lakes & plunge pool with shallow turquoise rings & shoreline foam
  for(const l of lakes){
-  const segs=26
+  const segs=32
   const cCol=l.id==='hoVuc'?waterDeep:waterMid
   for(let i=0;i<segs;i++){
    const a0=i/segs*PI*2,a1=(i+1)/segs*PI*2
-   const p0=[l.x+cos(a0)*l.rx*1.04,l.y,l.z+sin(a0)*l.rz*1.04]
-   const p1=[l.x+cos(a1)*l.rx*1.04,l.y,l.z+sin(a1)*l.rz*1.04]
-   const inner0=[l.x+cos(a0)*l.rx*.58,l.y,l.z+sin(a0)*l.rz*.58]
-   const inner1=[l.x+cos(a1)*l.rx*.58,l.y,l.z+sin(a1)*l.rz*.58]
+   const p0=[l.x+cos(a0)*l.rx*1.06,l.y,l.z+sin(a0)*l.rz*1.06]
+   const p1=[l.x+cos(a1)*l.rx*1.06,l.y,l.z+sin(a1)*l.rz*1.06]
+   const rim0=[l.x+cos(a0)*l.rx*.93,l.y+.01,l.z+sin(a0)*l.rz*.93]
+   const rim1=[l.x+cos(a1)*l.rx*.93,l.y+.01,l.z+sin(a1)*l.rz*.93]
+   const inner0=[l.x+cos(a0)*l.rx*.56,l.y,l.z+sin(a0)*l.rz*.56]
+   const inner1=[l.x+cos(a1)*l.rx*.56,l.y,l.z+sin(a1)*l.rz*.56]
    m.tri([l.x,l.y,l.z],inner1,inner0,cCol)
-   m.quad(inner0,inner1,p1,p0,waterShallow)
+   m.quad(inner0,inner1,rim1,rim0,waterShallow)
+   m.quad(rim0,rim1,p1,p0,i%2===0?foam:waterShallow)
   }
  }
 
@@ -498,56 +504,58 @@ function buildOuterWater(){
 
  // Grand southern river (Sông Mây) winding across the deep canyon bottom
  const southPts=[]
- for(let x=-126;x<=126;x+=4)southPts.push([x,floor-10.2,southRiverZ(x)])
- ribbon(southPts,4.6,waterDeep,waterMid)
+ for(let x=-126;x<=126;x+=3)southPts.push([x,floor-10.2,southRiverZ(x)])
+ ribbon(southPts,4.8,waterDeep,waterMid)
 
  // Western & eastern chasm floor rivers joining the grand southern river
  for(const sign of [-1,1]){
   const pts=[]
-  for(let z=-6;z<=80;z+=3.2){
+  for(let z=-6;z<=80;z+=2.5){
    const curve=z>27?smooth(27,82,z)*(10.5+sin(z*.06)*2.5):0
    const cx=sign*(22.059+curve*.35+1.02*sin(z*.414+sign*1.93)+.506*cos(z*.613))
    pts.push([cx,floor-10.1,z])
   }
-  ribbon(pts,2.15,waterDeep,foam)
+  ribbon(pts,2.2,waterDeep,foam)
  }
 
  // Western & eastern outer continuation of main valley stream
  for(const sign of [-1,1]){
   const pts=[]
-  for(let d=0;d<=68;d+=3){
+  for(let d=0;d<=68;d+=2.4){
    const x=sign*(27.5+d)
    pts.push([x,floor-.31-smooth(0,30,d)*4.1,mainRiverZ(x)])
   }
-  ribbon(pts,1.75,waterMid,waterShallow)
+  ribbon(pts,1.8,waterMid,waterShallow)
  }
 
  // Tributaries from lakes into southern river
  const eastTrib=[],westTrib=[]
- for(let z=49;z<=74;z+=2.4){
+ for(let z=49;z<=74;z+=2.0){
   const t=smooth(49,72,z)
   eastTrib.push([eastStreamX(z),mix(floor-1.45,floor-10.0,t),z])
   westTrib.push([westStreamX(z),mix(floor-1.65,floor-10.0,t),z])
  }
- ribbon(eastTrib,1.55,waterMid,foam)
- ribbon(westTrib,1.5,waterMid,foam)
+ ribbon(eastTrib,1.65,waterMid,foam)
+ ribbon(westTrib,1.6,waterMid,foam)
 
- // Cascading waterfall vertical curtains + plunge foam collars
+ // Layered cascading waterfall curtains + crest whitewater + plunge foam rings
  for(const wf of waterfalls){
   const c=cos(wf.yaw),s=sin(wf.yaw),hw=wf.width*.5
   const h=wf.topY-wf.botY
-  const segs=4
+  const segs=6
   for(let i=0;i<segs;i++){
    const y0=wf.botY+h*i/segs,y1=wf.botY+h*(i+1)/segs
-   const out0=sin((1-i/segs)*PI*.5)*1.1,out1=sin((1-(i+1)/segs)*PI*.5)*1.1
+   const out0=sin((1-i/segs)*PI*.5)*1.18,out1=sin((1-(i+1)/segs)*PI*.5)*1.18
    const p=(u,y,o)=>[wf.x+u*c+o*s,y,wf.z-u*s+o*c]
-   const shade=i===0||i===segs-1?foam:waterShallow
+   const shade=i===0||i===segs-1?foam:i%2?waterShallow:waterMid
    m.quad(p(-hw,y0,out0),p(hw,y0,out0),p(hw,y1,out1),p(-hw,y1,out1),shade)
+   // Inner brighter rushing streak
+   m.quad(p(-hw*.45,y0,out0+.08),p(hw*.45,y0,out0+.08),p(hw*.45,y1,out1+.08),p(-hw*.45,y1,out1+.08),foam)
   }
-  // Plunge foam ring
-  for(let i=0;i<8;i++){
-   const a=i/8*PI*2,r=wf.width*.65
-   m.blob(wf.x+s*1.25+cos(a)*r,wf.botY+.15,wf.z+c*1.25+sin(a)*r,.85,.42,.85,6,4,foam,.15)
+  // Multi-puff plunge foam collar
+  for(let i=0;i<10;i++){
+   const a=i/10*PI*2,r=wf.width*.66
+   m.blob(wf.x+s*1.3+cos(a)*r,wf.botY+.18,wf.z+c*1.3+sin(a)*r,.92,.48,.92,6,4,foam,.15)
   }
  }
 
@@ -675,6 +683,32 @@ function buildPropLibrary(){
   lib.outerCloud=m.build('outerCloud')
  }
 
+ // Fallback stubs for the 8 new Blender-sculpted mountain/river/forest models
+ {
+  const m=new MeshBuilder();m.cone(0,-1.5,0,3.8,1.2,10.5,7,[120,108,126]);lib.outerPeakCrag=m.build('outerPeakCrag')
+ }
+ {
+  const m=new MeshBuilder();m.blob(0,.35,0,1.2,.65,1.0,7,4,[130,117,129],.18);lib.outerRiverRock=m.build('outerRiverRock')
+ }
+ {
+  const m=new MeshBuilder();m.box(0,-.2,0,5.0,1.4,2.6,[112,102,120]);lib.outerWaterfallLedge=m.build('outerWaterfallLedge')
+ }
+ {
+  const m=new MeshBuilder();m.cone(0,0,0,.28,.16,2.3,6,[162,89,52]);m.blob(0,2.8,0,1.85,.6,1.72,8,4,[45,150,88],.1);lib.outerCedar=m.build('outerCedar')
+ }
+ {
+  const m=new MeshBuilder();m.cone(0,0,0,.28,.16,2.3,6,[162,89,52]);m.blob(0,3.0,0,1.6,1.2,1.5,8,4,[87,178,52],.1);lib.outerAppleWild=m.build('outerAppleWild')
+ }
+ {
+  const m=new MeshBuilder();m.cone(0,0,0,.28,.16,2.3,6,[124,84,56]);m.blob(0,3.2,0,1.5,1.0,1.4,8,4,[137,205,51],.12);lib.outerWillow=m.build('outerWillow')
+ }
+ {
+  const m=new MeshBuilder();m.blob(0,.45,0,.75,.55,.72,7,4,[85,172,53],.12);lib.outerShrub=m.build('outerShrub')
+ }
+ {
+  const m=new MeshBuilder();m.cone(0,0,0,.65,.65,.08,8,[88,184,70]);lib.outerLily=m.build('outerLily')
+ }
+
  return lib
 }
 
@@ -688,14 +722,70 @@ function scatterWorld(){
  // Place iconic natural stone arch spanning the grand southern river
  items.push(['outerArch',stoneArch.x,floor-2.6,stoneArch.z,stoneArch.yaw,1,1,1,0])
 
- // Scatter diverse forests, bamboo groves, blossoms, boulders & reeds
- const total=1900
+ // Place sculpted cliff ledges framing every waterfall lip
+ for(const wf of waterfalls){
+  const wx=wf.x-sin(wf.yaw)*.65,wz=wf.z-cos(wf.yaw)*.65
+  if(abs(wx)<29.2&&wz>-14.5&&wz<29.2)continue
+  items.push(['outerWaterfallLedge',wx,wf.topY-.35,wz,wf.yaw,wf.width/4.2,1.0,1.0,0])
+ }
+
+ // Place dramatic stratified mountain crag spires around peaks & north range
+ for(const p of peaks){
+  for(let i=0;i<3;i++){
+   const a=i/3*PI*2+p.x*.07
+   const dist=i===0?p.r*.16:p.r*.42
+   const px=p.x+cos(a)*dist,pz=p.z+sin(a)*dist
+   if(abs(px)<29.2&&pz>-14.5&&pz<29.2)continue
+   const py=outerHeight(px,pz)
+   const s=i===0?between(1.45,1.95):between(1.05,1.45)
+   items.push(['outerPeakCrag',px,py-1.8,pz,rng()*PI*2,s,s*between(.88,1.22),s,0])
+  }
+ }
+ // Flanking chasm cliff spires along the northern mountain wall
+ for(const [sx,sz,sc] of [[-46,-28,1.25],[-18,-32,1.35],[20,-31,1.4],[48,-26,1.22],[-40,72,1.12],[36,74,1.15]]){
+  const sy=outerHeight(sx,sz)
+  items.push(['outerPeakCrag',sx,sy-1.6,sz,rng()*PI*2,sc,sc*between(.9,1.15),sc,0])
+ }
+
+ // Place foaming river rapids rocks along Sông Mây & below plunge pools
+ for(let x=-108;x<=108;x+=11){
+  const rx=x+between(-2.4,2.4)
+  if(abs(rx+4)<9)continue // Keep stone arch channel wide and dramatic
+  const rz=southRiverZ(rx)+between(-2.6,2.6)
+  items.push(['outerRiverRock',rx,floor-10.32,rz,rng()*PI*2,between(.85,1.55),between(.75,1.25),between(.85,1.55),0])
+ }
+ for(const wf of waterfalls){
+  if(abs(wf.x)<29.2&&wf.z>-14.5&&wf.z<29.2)continue
+  const px=wf.x+sin(wf.yaw)*2.5,pz=wf.z+cos(wf.yaw)*2.5
+  items.push(['outerRiverRock',px,wf.botY-.25,pz,rng()*PI*2,between(1.05,1.45),between(.85,1.15),between(1.05,1.45),0])
+ }
+
+ // Floating water-lily & lotus clusters in calm highland lake bays
+ for(const l of lakes){
+  const cnt=l.id==='hoVuc'?4:8
+  for(let i=0;i<cnt;i++){
+   const a=i/cnt*PI*2+between(-.25,.25)
+   const lx=l.x+cos(a)*l.rx*between(.42,.74),lz=l.z+sin(a)*l.rz*between(.42,.74)
+   if(abs(lx)<29.2&&lz>-14.5&&lz<29.2)continue
+   items.push(['outerLily',lx,l.y-.02,lz,rng()*PI*2,between(.85,1.35),1.0,between(.85,1.35),0])
+  }
+ }
+
+ // Scatter diverse forests, cedars, wild apples, willows, bamboo, blossoms, shrubs & boulders
+ const total=2100
  for(let i=0;i<total;i++){
   const x=between(-124,124),z=between(-62,126)
   // Never spawn inside the playable ±28.8m farm/valley core or on the cliff face
   if(abs(x)<29.2&&z>-14.5&&z<29.2)continue
-  // Keep meadows open for clear sightlines and wildlife herds
-  if(meadows.some(m=>hypot(x-m.x,z-m.z)<m.r*.78))continue
+  // Keep meadows open for clear sightlines and wildlife herds (allow flowering shrubs near edges)
+  const inMeadow=meadows.find(m=>hypot(x-m.x,z-m.z)<m.r*.78)
+  if(inMeadow){
+   if(hypot(x-inMeadow.x,z-inMeadow.z)>inMeadow.r*.62&&rng()<.32){
+    const my=outerHeight(x,z)
+    items.push(['outerShrub',x,my-.08,z,rng()*PI*2,between(.85,1.35),between(.85,1.25),between(.85,1.35),0])
+   }
+   continue
+  }
   const gd=outerGorgeDist(x,z)
   const ld=lakeDist(x,z)
   // Keep river channels and lakes free of trees
@@ -710,51 +800,55 @@ function scatterWorld(){
   const density=fbm(x*.048+3,z*.048-7,3)
   if(slope>.92&&rng()>.25)continue
 
-  // Shoreline bamboo, reeds & occasional blossom trees
+  // Shoreline willows, bamboo, reeds & flowering shrubs
   if(ld.d>=.9&&ld.d<6.5){
-   const model=ld.d<2.6&&rng()<.58?'outerFern':x>10&&rng()<.72?'outerBamboo':rng()<.32?'outerBlossom':'outerOak'
-   const s=model==='outerFern'?between(1.0,1.65):model==='outerBamboo'?between(.9,1.45):between(.78,1.25)
+   const model=ld.d<2.5&&rng()<.48?'outerFern':ld.d<3.4&&rng()<.28?'outerWillow':x>10&&rng()<.68?'outerBamboo':rng()<.32?'outerBlossom':rng()<.5?'outerShrub':'outerOak'
+   const s=model==='outerFern'?between(1.0,1.65):model==='outerShrub'?between(.9,1.4):model==='outerBamboo'?between(.9,1.45):between(.78,1.28)
    items.push([model,x,y-.08,z,rng()*PI*2,s,s*between(.9,1.18),s,0])
    continue
   }
 
-  // Rocky chasm rims & steep slopes get boulders & gnarled pines
+  // Rocky chasm rims & steep slopes get boulders, cedars & gnarled pines
   if(gd<5.2||slope>.52){
-   if(rng()<.56)items.push(['outerBoulder',x,y-.22,z,rng()*PI*2,between(.8,1.95),between(.7,1.4),between(.8,1.8),0])
+   const r=rng()
+   if(r<.50)items.push(['outerBoulder',x,y-.22,z,rng()*PI*2,between(.8,1.95),between(.7,1.4),between(.8,1.8),0])
+   else if(r<.72)items.push(['outerCedar',x,y-.12,z,rng()*PI*2,between(.8,1.25),between(.88,1.18),between(.8,1.25),0])
    else items.push(['outerPine',x,y-.12,z,rng()*PI*2,between(.75,1.25),between(.85,1.2),between(.75,1.25),0])
    continue
   }
 
-  // High altitude alpine peaks -> frost pines and dark firs
+  // High altitude alpine peaks -> frost pines, cedars and dark firs
   if(y>floor+10.5){
    if(density<.34&&rng()<.6)continue
-   const model=y>floor+16.5?'outerFrostPine':'outerPine'
+   const model=y>floor+16.5?'outerFrostPine':rng()<.28?'outerCedar':'outerPine'
    items.push([model,x,y-.12,z,rng()*PI*2,between(.88,1.55),between(.9,1.35),between(.88,1.55),0])
    continue
   }
 
-  // Mid-elevation forests: rich mix of pines, oaks, golden maples, blossoms & bamboo
+  // Mid-elevation forests: rich mix of pines, cedars, oaks, wild apples, maples, blossoms, bamboo & shrubs
   if(density<.38&&rng()<.68)continue
   let model='outerPine'
   const roll=rng()
-  if(x>28&&z>24&&z<76&&roll<.34)model='outerBamboo'
-  else if(z<-10)model=roll<.72?'outerPine':'outerFrostPine'
-  else if(x>34&&z<24)model=roll<.64?'outerPine':roll<.82?'outerMaple':'outerOak'
-  else if(x<-28&&z>20)model=roll<.4?'outerOak':roll<.62?'outerBlossom':roll<.82?'outerMaple':'outerPine'
-  else model=roll<.36?'outerPine':roll<.66?'outerOak':roll<.84?'outerMaple':'outerBlossom'
+  if(x>28&&z>24&&z<76&&roll<.32)model='outerBamboo'
+  else if(z<-10)model=roll<.56?'outerPine':roll<.78?'outerFrostPine':'outerCedar'
+  else if(x>34&&z<24)model=roll<.42?'outerPine':roll<.60?'outerCedar':roll<.76?'outerMaple':roll<.90?'outerOak':'outerShrub'
+  else if(x<-28&&z>20)model=roll<.26?'outerOak':roll<.44?'outerAppleWild':roll<.60?'outerBlossom':roll<.76?'outerMaple':roll<.90?'outerShrub':'outerPine'
+  else model=roll<.22?'outerPine':roll<.38?'outerCedar':roll<.54?'outerOak':roll<.68?'outerAppleWild':roll<.80?'outerMaple':roll<.91?'outerBlossom':'outerShrub'
 
-  const s=between(.82,1.52)
+  const s=model==='outerShrub'?between(.9,1.45):between(.82,1.52)
   items.push([model,x,y-.12,z,rng()*PI*2,s,s*between(.88,1.18),s,0])
  }
 
- // Extra dedicated lakeside boulders & blossom accents for postcard framing
+ // Extra dedicated lakeside willows, boulders, blossoms & ferns for postcard framing
  for(const l of lakes){
-  for(let i=0;i<14;i++){
-   const a=i/14*PI*2+between(-.15,.15)
-   const bx=l.x+cos(a)*(l.rx+between(.9,2.8)),bz=l.z+sin(a)*(l.rz+between(.9,2.8))
+  for(let i=0;i<16;i++){
+   const a=i/16*PI*2+between(-.15,.15)
+   const bx=l.x+cos(a)*(l.rx+between(.9,2.9)),bz=l.z+sin(a)*(l.rz+between(.9,2.9))
+   if(abs(bx)<29.2&&bz>-14.5&&bz<29.2)continue
    const by=outerHeight(bx,bz)
-   if(i%3===0)items.push(['outerBlossom',bx,by-.1,bz,rng()*PI*2,between(.82,1.15),between(.85,1.1),between(.82,1.15),0])
-   else if(i%2===0)items.push(['outerBoulder',bx,by-.24,bz,rng()*PI*2,between(.65,1.35),between(.5,1.0),between(.65,1.25),0])
+   if(i%4===0)items.push(['outerWillow',bx,by-.1,bz,rng()*PI*2,between(.88,1.22),between(.9,1.15),between(.88,1.22),0])
+   else if(i%4===1)items.push(['outerBlossom',bx,by-.1,bz,rng()*PI*2,between(.82,1.15),between(.85,1.1),between(.82,1.15),0])
+   else if(i%4===2)items.push(['outerBoulder',bx,by-.24,bz,rng()*PI*2,between(.65,1.35),between(.5,1.0),between(.65,1.25),0])
    else items.push(['outerFern',bx,by-.05,bz,rng()*PI*2,between(.9,1.4),between(.9,1.35),between(.9,1.4),0])
   }
  }

@@ -719,6 +719,154 @@ for cx, cy, cz, rx, ry, rz, cc in cloud_puffs:
 finish('outerCloud', 0.0)
 
 # =====================================================================
+# Additional handcrafted mountain, river, waterfall & forest models
+# =====================================================================
+
+# --- Towering stratified mountain spire (matching crag0..3 & basalt0..2) ---
+# Extends below Y=0 (-2.2m) so it seats solidly into steep mountain ridges
+C(0, 1.6, 0, 3.85, 7.6, '706678', top=.72, b=.28, n=7, rot=(0, .18, 0))
+C(.18, 5.4, -.12, 2.75, 4.6, '827581', top=.64, b=.22, n=7, rot=(0, .52, 0))
+C(-.1, 8.2, .08, 1.72, 3.4, '95858b', top=.32, b=.18, n=6, rot=(0, .9, 0))
+# Sandstone geological strata bands
+C(0, 2.2, 0, 3.92, .72, 'a5735b', top=.96, b=.12, n=7, rot=(0, .2, 0))
+C(.1, 4.5, -.05, 3.05, .58, 'cca160', top=.95, b=.10, n=7, rot=(0, .48, 0))
+# Chipped rocky flank buttresses
+for ang, rad, h, yy, col_b in [
+    (0.4, 2.8, 4.6, .6, '6f7180'),
+    (2.1, 2.6, 5.2, .9, '87757a'),
+    (3.9, 2.9, 3.9, .3, '706678'),
+    (5.2, 2.3, 4.2, .7, '9e8985'),
+]:
+    bx, bz = cos(ang) * rad, sin(ang) * rad
+    C(bx, yy, bz, 1.48, h, col_b, top=.74, b=.18, n=6, rot=(sin(ang)*.08, ang, -cos(ang)*.08))
+    S(bx * .95, yy + h * .52, bz * .95, 1.15, .36, 1.05, '80b936', 7)
+# Lush mid-cliff mossy ledges + trailing vine beads
+for ang in (.9, 3.1, 4.8):
+    lx, lz = cos(ang) * 2.45, sin(ang) * 2.45
+    S(lx, 5.2, lz, 1.05, .30, .92, '91be41', 7)
+    for u in range(3):
+        S(lx * 1.04 + sin(u * 2.0) * .16, 4.85 - u * .48, lz * 1.04, .28, .36, .24, pick([pine, '588946', '8caa43']), 6)
+# Cozy alpine snow/mist cap near the peak spire
+S(-.08, 9.25, .06, 1.18, .64, 1.12, 'e7f4f7', 9)
+S(.28, 9.68, -.16, .74, .46, .70, 'fffef6', 8)
+S(.52, 7.62, .48, .88, .30, .82, 'd7ecf0', 7)
+finish('outerPeakCrag', .34)
+
+# --- Smooth river rapids boulder cluster with wet base & foaming collar ---
+C(0, .14, 0, 1.45, .58, '56495c', top=.86, b=.12, n=7, rot=(0, .3, 0))
+C(.12, .56, -.08, 1.08, .76, '827581', top=.78, b=.14, n=7, rot=(.08, .7, -.05))
+C(-.76, .34, .44, .74, .56, '95858b', top=.82, b=.11, n=6, rot=(-.06, -.4, .1))
+C(.78, .28, .38, .64, .48, 'a5735b', top=.80, b=.10, n=6, rot=(.05, 1.1, .08))
+S(.12, .94, -.10, .68, .18, .58, '80b936', 8)
+# White bubbling foam pillows hugging the rapids base
+for fx, fz, rx, rz in [
+    (0, 1.05, .86, .38), (.88, .82, .62, .34), (-.92, .78, .66, .36),
+    (.55, -.95, .74, .36), (-.72, -.85, .64, .32),
+]:
+    S(fx, .09, fz, rx, .14, rz, 'eafafe', 7)
+finish('outerRiverRock', .26)
+
+# --- Mossy basalt waterfall lip ledge with sandstone band & vines ---
+B(0, -.32, 0, 5.2, 1.45, 2.7, '706678', .22)
+B(0, .28, .18, 5.3, .38, 2.8, 'cca160', .10)
+for side in (-1, 1):
+    C(side * 2.55, .42, .12, 1.18, 2.55, '827581', top=.80, b=.16, n=7, rot=(0, side*.4, 0))
+    S(side * 2.55, 1.72, .14, 1.02, .34, .98, '91be41', 7)
+    S(side * 2.15, .75, 1.28, .78, .62, .70, '95858b', 7)
+    S(side * 2.15, 1.28, 1.28, .56, .20, .52, '80b936', 6)
+    for u in range(3):
+        S(side * 1.95 + sin(u * 2.1) * .12, .20 - u * .46, 1.38, .24, .34, .20, pick([pine, '588946', '8caa43']), 6)
+finish('outerWaterfallLedge', .30)
+
+# --- Broad layered highland cedar / cypress (picturesque mountain silhouette) ---
+C(0, 1.15, 0, .29, 2.42, wood, top=.54, b=.02, n=9, rot=(.04, 0, -.05))
+for a in (0, 2.1, 4.2):
+    line((cos(a)*.12, .42, sin(a)*.12), (cos(a)*.46, .02, sin(a)*.46), .13, timber, b=.02)
+for b_ang, by, bl in [(0.4, 2.1, 1.25), (2.5, 2.4, 1.15), (4.5, 2.8, 1.05)]:
+    line((0, by - .35, 0), (cos(b_ang)*bl, by + .35, sin(b_ang)*bl), .16, wood, b=.025)
+cedar_pads = [
+    (0, 2.55, 0, 1.85, .58, 1.72, '1f764e'),
+    (1.08, 2.88, .52, 1.22, .46, 1.16, '2d9658'),
+    (-1.02, 3.18, -.46, 1.28, .48, 1.20, '268952'),
+    (.18, 3.68, .12, 1.48, .52, 1.38, '4bb546'),
+    (-.28, 4.42, -.14, 1.06, .44, 1.02, '66c448'),
+    (.08, 4.98, .05, .64, .34, .62, '84d452'),
+]
+for px, py, pz, rx, ry, rz, pc in cedar_pads:
+    S(px, py, pz, rx, ry, rz, pc, 10)
+finish('outerCedar', .52)
+
+# --- Wild mountain apple tree (matching Village.blend 'apple' charm!) ---
+apple_pal = ['258e49', '57b234', '79bf2d', '9dd031']
+C(0, .92, 0, .30, 1.92, wood, top=.58, b=.02, n=9)
+for a in (0, 2.2, 4.3):
+    line((cos(a)*.12, .35, sin(a)*.12), (cos(a)*.42, .02, sin(a)*.42), .13, timber, b=.022)
+for j in (-1, 1):
+    line((0, .82, 0), (.66 * j, 1.72, j * .14), .20, wood, b=.028)
+for j in range(7):
+    a = tau * j / 7 + .18
+    r = .72 + (j % 2) * .16
+    S(r * cos(a), 1.92 + (j % 3) * .18, r * sin(a), .80, .74, .78, apple_pal[j % 2], 9)
+for j in range(4):
+    a = tau * j / 4 + .42
+    S(.58 * cos(a), 2.66 + (j % 2) * .18, .58 * sin(a), .84, .80, .84, apple_pal[1 + (j % 2)], 9)
+S(0, 3.24, 0, .92, .80, .94, apple_pal[3], 10)
+# Bright crisp apples with tiny green leaf specks
+for j in range(12):
+    a = j * 2.399
+    ay = 1.88 + (j % 5) * .26
+    ar = 1.38 - (ay - 1.88) * .28
+    ax, az = ar * cos(a), ar * sin(a)
+    S(ax, ay, az, .185, .19, .185, [red, 'ff3f2b', 'ff5b30'][j % 3], 7)
+    S(ax + .05, ay + .16, az, .085, .048, .05, '358b25', 6)
+finish('outerAppleWild', .54)
+
+# --- Graceful lakeside weeping willow with cascading vine curtains ---
+C(0, 1.15, 0, .30, 2.40, '7c5438', top=.56, b=.02, n=9, rot=(.08, 0, -.12))
+for a in (.5, 2.6, 4.7):
+    line((cos(a)*.12, .35, sin(a)*.12), (cos(a)*.48, .02, sin(a)*.48), .13, timber, b=.02)
+line((.12, 1.7, -.08), (.78, 2.65, .36), .16, '7c5438', b=.025)
+line((-.08, 1.85, .1), (-.72, 2.55, -.38), .15, '7c5438', b=.025)
+S(.12, 3.35, -.05, 1.48, .92, 1.42, '6ab838', 10)
+S(.82, 2.95, .42, .95, .72, .92, '89cd33', 9)
+S(-.76, 3.0, -.40, .98, .74, .94, '57b13d', 9)
+S(.16, 3.88, -.08, .92, .62, .88, 'a4dc4e', 8)
+# Flowing draped weeping willow fronds
+for j in range(12):
+    a = j * tau / 12 + .15
+    rad = 1.38 + (j % 3) * .16
+    wx, wz = cos(a) * rad + .08, sin(a) * rad
+    drops = 4 + (j % 2)
+    for u in range(drops):
+        S(wx + cos(a) * u * .06, 2.68 - u * .48, wz + sin(a) * u * .06,
+          .20 - u * .022, .34, .18 - u * .02,
+          '89cd33' if u % 2 == 0 else '57b13d', 6)
+finish('outerWillow', .46)
+
+# --- Plump flowering hillside shrub (matching Village.blend 'bush' / 'rose'!) ---
+for j in range(7):
+    a = j * 2.38
+    S(.38 * sin(a), .34 + .24 * j / 7, .34 * cos(a), .42, .40, .42, ['308c3e', '55ac35', '81c22f'][j % 3], 8)
+for j in range(8):
+    a = j * 2.379 + .4
+    S(.66 * sin(a), .52 + .22 * j / 8, .58 * cos(a), .115, .11, .115, [pink, milk, gold, 'ff9ab2'][j % 4], 6)
+finish('outerShrub', .30)
+
+# --- Floating lake lily pads & soft pink lotus blossoms ---
+for px, pz, pr, pyaw in [
+    (-.48, -.32, .62, .2), (.56, .28, .56, 1.4),
+    (-.16, .66, .48, 2.8), (.68, -.52, .44, 4.1),
+]:
+    C(px, .04, pz, pr, .08, pick(['3ca04a', '58b846', '74c852']), top=1.0, b=.02, n=10, rot=(0, pyaw, 0))
+for lx, lz, ls in [(-.46, -.28, 1.0), (.54, .26, .84)]:
+    for i in range(6):
+        a = i * tau / 6
+        S(lx + cos(a) * .16 * ls, .12, lz + sin(a) * .16 * ls, .11 * ls, .07 * ls, .085 * ls,
+          'ffa6b5' if i % 2 else milk, 6, (0, -a, -.38))
+    S(lx, .16, lz, .09 * ls, .08 * ls, .09 * ls, gold, 6)
+finish('outerLily', .10)
+
+# =====================================================================
 # Pack gzipped library using the exact dist/warehouse.js / hydro.js spec
 # =====================================================================
 index = json.dumps(models, separators=(',', ':')).encode()
