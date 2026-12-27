@@ -251,6 +251,20 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
     if(kind==='drop')assert.ok(drawn('crank',1)&&drawn('grip',9))
     world.depart()
   }
+  let climbed=0,down=0
+  world.journey('summit',()=>{climbed++;world.vista()})
+  for(let i=0;i<65&&!climbed;i++)await step()
+  assert.equal(climbed,1)
+  await step()
+  assert.ok(drawn('summitDeck',1)&&drawn('binoculars',1))
+  world.vista(['Toàn cảnh',0,34,.27])
+  for(let i=0;i<6;i++)await step()
+  world.magnify(1.25);world.vista();await step()
+  assert.ok(drawn('binoculars',1))
+  world.descend(()=>{down++;world.depart()})
+  for(let i=0;i<36;i++)await step()
+  assert.equal(down,1)
+  assert.ok(!drawn('binoculars',1))
   world.journey('warehouse',()=>world.visitStore())
   for(let i=0;i<58;i++)await step()
   assert.ok(drawn('storeRoom',1)&&drawn('storeRack',3)&&drawn('storeBin',2))
@@ -2937,5 +2951,27 @@ test('a four-person staggered watch eats only food explicitly shared by Minh',()
  for(let i=0;i<900;i++){
    const p=walkRing(i*.1),q=walkRing(i*.1+.05)
    assert.ok(Math.hypot(p.x-q.x,p.z-q.z)<.051&&Number.isFinite(p.a))
+ }
+})
+
+import {onLadder,ascent,summit,ladder} from './dist/summit.js'
+test('Minh climbs inside the wire, holds the binoculars and descends the same ladder',()=>{
+ const pose=(t,a=.16)=>{
+   const out=[]
+   onLadder(out,t,1,a)
+   assert.ok(out.every(part=>part.slice(1).every(Number.isFinite)))
+   assert.equal(out.filter(p=>p[0]==='grip').length,2)
+   return out
+ }
+ const feet=pose(0)[0],top=pose(ascent)
+ assert.deepEqual([feet[1],feet[3]],ladder)
+ assert.ok(Math.abs(top[0][2]-feet[2]-summit.height)<.01)
+ assert.equal(top.at(-1)[0],'binoculars')
+ assert.deepEqual(pose(100),top)
+ assert.notDeepEqual(pose(ascent,-1).at(-1),top.at(-1))
+ for(let i=0;i<48;i++){
+   const pos=pose(i/10),next=pose((i+1)/10)
+   assert.ok(Math.abs(next[0][2]-pos[0][2])<.15)
+   if(i<34)assert.ok(!pos.some(p=>p[0]==='binoculars'))
  }
 })

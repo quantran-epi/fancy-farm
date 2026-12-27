@@ -144,4 +144,35 @@ bar((0,.134,-.29),(0,.245,-.427),.075,tan)
 finish('houndTail',.058)
 plank(.5,0,0,1,.025,.025,'6d3930')
 finish('lead',0)
+# Minh's open observation platform. The front rail leaves a ladder gate.
+# Top of deck 3.72 m, twelve rungs, distinct from the three roofed posts.
+for side in [-1,1]:
+    x=side*.675
+    for z in [-.636,.636]:
+        plank(x,2.238,z,.135,4.60,.135,oak)
+        plank(x,.167,z,.253,.35,.253,steel)
+        for y in [.408,3.442,4.482]:plank(x,y,z,.167,.126,.167,iron)
+        pin(x,4.623,z,.111,.14,stripe,top=.28)
+    for y in [1.82,3.54,4.029,4.48]:
+        plank(x,y,0,.145,.128,1.412,cedar if y<4.1 else sand)
+    for y in [.38,1.92]:
+        bar((x,y,-.615),(x,y+1.597,.615),.104,bark)
+        bar((x,y,.615),(x,y+1.597,-.615),.104,cedar)
+    plank(.332*side,2.238,.792,.079,4.464,.089,jade)
+    plank(.502*side,4.46,.695,.414,.092,.159,sand)
+    plank(.332*side,4.45,.792,.112,.143,.114,stripe)
+    plank(0,3.533,.639*side,1.643,.18,.176,jade)
+for y in [1.82,4.029,4.48]:
+    plank(0,y,-.644,1.417,.122,.11,sand if y>4 else cedar)
+for i in range(9):plank((i-4)*.181,3.667,0,.174,.106,1.499,[oak,cedar,'b27547'][i%3])
+for i in range(1,13):plank(0,i*.31-.033,.815,.642,.066,.093,sand if i%3 else stripe)
+# A swallowtail pennant and a brass compass on the rail.
+plank(-.675,4.88,-.634,.061,1.5,.061,iron)
+pin(-.675,5.662,-.634,.084,.14,stripe,top=.36)
+for i in range(7):
+    plank(-.76-i*.118,5.289+.032*sin(i),-.634+.048*sin(i),.124,.486-.031*i,.068,'d73920' if i!=1 else stripe)
+pin(.506,4.555,.651,.159,.077,copper)
+pin(.506,4.605,.651,.138,.04,sand)
+plank(.506,4.631,.651,.037,.022,.212,'bd3931')
+finish('summitDeck',.098)
 pack('watch',128000)

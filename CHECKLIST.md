@@ -2,6 +2,11 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Tháp ngắm riêng và ống nhòm của Minh · 27/12/2026
+
+- [x] Tháp riêng của Minh, leo và xuống thang, ống nhòm với 13 điểm quan sát. Kiểm thử lộ trình, tay cầm ống nhòm, mô hình và điều khiển.
+- [ ] Đội tuần khi ăn nghỉ, hiệu ứng chặn từng lớp và các đợt tấn công lúc tắt app.
+
 ## Ba lớp phòng thủ và đội gác của Minh · 27/12/2026
 
 - [x] Bỏ vòng bẫy, thêm ba chòi gác, chông, tuần tra cùng chó và rào điện. Bổ sung ca nghỉ, khẩu phần, đạn và công tắc điện.

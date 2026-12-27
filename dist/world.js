@@ -1,3 +1,4 @@
+import {summit,ladder,ascent,onLadder} from './summit.js'
 import {ramparts,watchParty,watchLight,walkRing,patrolDistance} from './watch-scene.js'
 import {cabinetScene,cabinet,atCabinet} from './armory.js'
 import {plantingView} from './planting.js'
@@ -210,8 +211,9 @@ function world(){
  put('sunflower',4.904,-2.848,1.091)
  put('bench',-2.281,5.887,1)
  if(game.fastMachines)put('crate',3.112,-3.681,.828,.284)
- for(let [x,z] of [[-8.28,1.18],[-7.98,2.64],[-7.855,4.295],[-5.5,5.622],[-5.116,5.532],[5.36,3.821],[5.424,3.172],[5.58,-2.73],[3.789,-2.8],[-7.77,-3.227],[-7.845,-2.628],[-2.424,-3.117],[-2.767,-3.47],[-4.071,-2.019],[1.88,-4.93],[2.645,-5.241],[1.437,-4.172]])bush(x,z,between(.87,1.51))
+ for(let [x,z] of [[-8.28,1.18],[-7.98,2.64],[-7.855,4.295],[-5.5,5.622],[-5.116,5.532],[5.36,3.821],[5.424,3.172],[5.58,-2.73],[3.789,-2.8],[-7.77,-3.227],[-7.845,-2.628],[-4.071,-2.019],[1.88,-4.93],[2.645,-5.241],[1.437,-4.172]])bush(x,z,between(.87,1.51))
  ramparts(put)
+ put('summitDeck',summit.x,summit.z)
  put('winch',hoist.x,hoist.z,hoist.scale,0,0,1.783)
  put('dock',6.915,1.221,.947,.05)
  put('riverPlant',turbineX,turbineZ,turbineScale)
@@ -364,6 +366,7 @@ function resize(){
  if(barn)barnCamera()
  if(view==='warehouse')storeCamera()
  if(view==='rim')inspectRim(selectedPost)
+ if(view!=='lenses'&&!route.length&&['summit','descend'].includes(trip?.kind))summitView(trip.settled)
  let budget=(gpu?[2350000,5400000,8600000]:[1350000,2850000,4260000])[qualityLevel]
  D=min((gpu?[max(1,devicePixelRatio*.76),max(1.5,devicePixelRatio),max(2,devicePixelRatio*1.25)]:[1,max(1.35,devicePixelRatio),max(1.6,devicePixelRatio)])[qualityLevel],sqrt(budget/W/H))
  highDensity=D;preview=false
@@ -486,6 +489,7 @@ function fixed(){
 }
 function clearPath(x,z){
  if(indoor)return !atCabinet(x,z)&&abs(x)<5.21&&z>-2.21&&z<3.57&&!(x<-2.44&&z<-.364)&&!(x<-4.145&&z<1.349)&&!(abs(x+2.674)<1.568&&abs(z-1.131)<.997)&&!(x<-.552&&z>2.024)&&!(abs(x-3.198)<1.497&&z>-1.619&&z<2.839)&&!(x>4.338&&z<1.061)
+ if(abs(x-summit.x)<.89&&abs(z-summit.z)<.98)return false
  if(inPlant(x,z)||z<=-8.64||radius(x,z)>.976||abs(x-storeX)<1.622&&abs(z-storeZ)<1.623)return false
  if(z>=5.48&&z<5.8&&x>4.148&&x<=5.76)return true
  if(z>=5.72&&z<=6.158&&x> -1.095&&x<4.75)return !(abs(x-1.183)<.32&&z>5.872)
@@ -850,6 +854,26 @@ export function inspectRim(index=-1){
    focus(x+lift*sin(a+.28),z+lift*cos(a+.28),W<600?3.3:2.82,a+.28,.446)
  }
 }
+function summitView(top){
+ const pitch=top?.389:.495,yaw=top?.53:.42
+ const zoom=clamp((H-(W<600?152:116))/(baseScale()*(top?3.13:6.48)),.75,top?4.08:2.58)
+ const lift=(.4-(top?summit.height+.58:2.19))/Math.tan(pitch)+min(61,H*.107)/(zoom*baseScale()*sin(pitch))
+ focus(summit.x+lift*sin(yaw),summit.z+lift*cos(yaw),zoom,yaw,pitch)
+}
+export function vista(spot){
+ if(trip?.kind!=='summit'||!trip.settled)return
+ if(!spot){view=null;summitView(true);return}
+ view='lenses'
+ const [,x,z,zoom,,,angle,pitch,h]=spot
+ trip.yaw=atan(x-summit.x,z-summit.z)
+ overlook(x,z,zoom,angle,pitch,h)
+}
+export function descend(ready){
+ if(trip?.kind!=='summit'||!trip.settled)return
+ view=null
+ trip={kind:'descend',age:0,yaw:trip.yaw,ready}
+ summitView(false)
+}
 export function depart(){
  cover=false;film=null
  if(view==='warehouse'){
@@ -871,7 +895,7 @@ export function depart(){
  trip=view=null;go()
 }
 export function journey(kind,ready){
- const dest={warehouse:[storeX,-3.25],barn:[-.31,-3.52],inside:[-4.941,-1.491],outside:[.051,3.45],bench:[-1,6],fish:[6.75,3.75],guard:[-.25,6],drop:[operator.x,operator.z]}[kind]
+ const dest={summit:ladder,warehouse:[storeX,-3.25],barn:[-.31,-3.52],inside:[-4.941,-1.491],outside:[.051,3.45],bench:[-1,6],fish:[6.75,3.75],guard:[-.25,6],drop:[operator.x,operator.z]}[kind]
  walkTo(...dest)
  // A stopped walk can already round to the operator's grid cell. Finish
  // the last few centimetres too so the arm always reaches the handle.
@@ -879,7 +903,8 @@ export function journey(kind,ready){
  if(kind==='fish')route.unshift([6.905,1.23],[6.894,2.778])
  if(kind==='bench')route.unshift([-2.281,6.058],[-1.726,6.168])
  trip={kind,ready,age:0,settled:false}
- if(kind==='warehouse')focus(storeX-.42,-4.064,2.174,-.18,.596)
+ if(kind==='summit')focus(-1,-1.7,1.54,.19,.695)
+ else if(kind==='warehouse')focus(storeX-.42,-4.064,2.174,-.18,.596)
  else if(kind==='barn')focus(-.31,-3.82,1.84,.13,.633)
  else if(kind==='inside')focus(-3.289,-2.087,1.423,.167,.543)
  else if(kind==='outside')focus(-.11,.669,1.157,.158,.646)
@@ -939,6 +964,7 @@ function direct(dt){
  }
  if(!m.age){
    m.x=hero.x;m.z=hero.z
+   if(k==='summit')summitView(false)
    if(k==='fish')focus(6.79,.03,3.325,2.081,.582)
    if(k==='bench')focus(-2.251,5.31,2.644,.292,.521)
    if(k==='inside')focus(-4.99,-2.624,2.368,.178,.473)
@@ -948,7 +974,7 @@ function direct(dt){
  m.age+=dt
  const aim={warehouse:PI,inside:PI+.115,bench:0,guard:.1,fish:fishingYaw,drop:operator.a,outside:0}[k]
  if(aim!==undefined)hero.a+=atan(sin(aim-hero.a),cos(aim-hero.a))*(1-Math.exp(-dt*6.6))
- const wait={warehouse:.88,barn:.32,inside:1.447,outside:.53,entered:.01,exited:.53,fish:.819,bench:.773,guard:1.25,drop:.957}[k]
+ const wait={summit:ascent,descend:ascent,warehouse:.88,barn:.32,inside:1.447,outside:.53,entered:.01,exited:.53,fish:.819,bench:.773,guard:1.25,drop:.957}[k]
  if(k==='warehouse'){
    const p=smooth((m.age-.21)/.67)
    hero.x=m.x+(storeX-m.x)*p;hero.z=m.z+(storeZ+1.29-m.z)*p
@@ -963,7 +989,7 @@ function direct(dt){
    m.settled=true
    queueMicrotask(()=>{
      if(trip!==m)return
-     if(k!=='bench'&&k!=='fish')trip=null
+     if(k!=='bench'&&k!=='fish'&&k!=='summit')trip=null
      m.ready()
    })
  }
@@ -1163,7 +1189,9 @@ function animate(t){
  const dock=!indoor&&abs(hero.x-6.9)<.824&&hero.z<3&&hero.z>1?.186:0
  const steps=!indoor&&abs(hero.x+4.98)<.736?.204*smooth((-hero.z-1.56)/.812):0
  const ritual=atWork()?activity:''
- if(cover&&!grip||['zombie','raider'].includes(view)||trip?.kind==='guard'&&!route.length){
+ if(!route.length&&(trip?.kind==='summit'||trip?.kind==='descend')){
+   onLadder(liveActors,trip.kind==='summit'?trip.age:ascent-trip.age,t,trip.yaw??.16)
+ }else if(cover&&!grip||['zombie','raider'].includes(view)||trip?.kind==='guard'&&!route.length){
    marksman(liveActors,hero,t,flash?1-smooth((Date.now()-flash.time)/240):0)
  }else if(ritual&&workTarget){
    fieldWork(liveActors,game.life.activity??{key:ritual},...workTarget,t)
@@ -1633,7 +1661,7 @@ function controls(){
      let [d1,a1,c1,b1]=pinch()
      if(min(d,d1)>12)gesture(c,b,c1,b1,atan(sin(a1-a),cos(a1-a)),d1/d)
    }else{
-     if(drag.pan)gesture(p.x,p.y,x,y)
+     if(drag.pan||view==='lenses')gesture(p.x,p.y,x,y)
      else {target.yaw-=dx*.0051;target.pitch=clamp(target.pitch+dy*.0028,.43,1.159)}
      p.x=x;p.y=y;adjust()
    }
@@ -1709,6 +1737,7 @@ function hit(u,v){
    if(abs(x)<5.9&&abs(z)<4.34)walkTo(x,z)
    return
  }
+ if(y>=0&&near(summit.x,summit.z,1.104))return tap('summit',-1,u,v)
  if(swimming.some(([a,b])=>near(a,b,.392)))return tap('duck',pondId,u,v)
  if(near(...winch,1)||near(hoist.x,hoist.z,.759))return tap('drop',-1,u,v)
  if(y> -1.5&&(towers.some(p=>near(p.x,p.z,1.18))||perimeter.some(p=>near(p.x,p.z,1.24))))return tap('guard',-1,u,v)

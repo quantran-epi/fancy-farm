@@ -1,5 +1,11 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Tháp ngắm riêng và ống nhòm của Minh · 27/12/2026
+
+- Từ main 0963ad6, thêm tháp gỗ trong sân giữa nhà và chuồng. Chạm tháp, vào Canh gác hoặc Bản đồ → Nhà Minh. Minh đi tới thang, leo 12 bậc, cầm ống nhòm và chờ người chơi cho xuống.
+- Dùng ống nhòm để rà cảnh, phóng to hoặc chuyển giữa toàn cảnh, năm trại và bảy thắng cảnh. Hạ ống về sàn, Xuống tháp về sân. Tháp không cấp điện, vật tư hay đạn cho các trại.
+- Dựng Blender từ tools/watch.py, kiểm tra khung hình qua Mesa, 137/137 kiểm thử đạt, bản ngoại tuyến abdb932a8d816cb3a5da. Tiếp theo kiểm tra đội tuần ăn nghỉ, hoạt cảnh ba lớp, xử lý khi mở lại game và giao diện điện thoại.
+
 ## Ba lớp phòng thủ và đội gác của Minh · 27/12/2026
 
 - Đã bỏ vòng bẫy. Ngoài cùng là chông và ba chòi có lính canh, súng và đèn rọi. Hải dẫn ba chó tuần tra ở giữa. Trong cùng là hàng rào thép gai có điện.

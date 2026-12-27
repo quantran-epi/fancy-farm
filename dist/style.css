@@ -830,3 +830,25 @@ body:has(#veil[data-panel=seed]:not([hidden])) #hud{visibility:hidden}
  .ration{gap:6px;font-size:14px}
  .ration b{font-size:13px}
 }
+
+/* Optical mask stays above the scene and below the touch controls. */
+body:has(#outing[data-kind=lenses]:not([hidden])) .edges{
+ --lens:transparent 88%,#0004 96%,#000 100%;
+ background:#081a20ee;
+ mask:radial-gradient(ellipse 36% 44% at 34% 50%,var(--lens)),radial-gradient(ellipse 36% 44% at 66% 50%,var(--lens));
+ mask-composite:intersect
+}
+body:has(#outing[data-kind=lenses]:not([hidden])) #tint::after{
+ content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:84px;height:52px;
+ background:linear-gradient(#fff9d6aa,#fff9d6aa) center/100% 1px no-repeat,linear-gradient(#fff9d6aa,#fff9d6aa) center/1px 100% no-repeat;
+ filter:drop-shadow(0 1px 1px #162921)
+}
+#outing[data-kind=lenses]{background:#102d30f5;color:#fff1c4;border:1px solid #c59d58}
+#outing[data-kind=lenses] small{color:#d1eee1}
+@media(max-width:520px){
+ body:has(#outing[data-kind=lenses]:not([hidden])) .edges{
+  mask-image:radial-gradient(circle 36vw at 34% 50%,var(--lens)),radial-gradient(circle 36vw at 66% 50%,var(--lens))
+ }
+ #outing[data-kind=lenses]{width:94vw;gap:7px}
+ #outing[data-kind=lenses] small{font-size:12px}
+}

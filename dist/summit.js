@@ -1,0 +1,33 @@
+// Shared by the ladder mesh in tools/watch.py, pathfinding and the camera.
+import {reach,smooth} from './rig.js'
+const {PI,sin,cos,max,min}=Math
+export const summit={x:-2.25,z:-3.35,height:3.72}
+export const ladder=[summit.x,summit.z+1.1]
+export const ascent=4.8
+// Play the same motion in reverse on the way down. Each hand holds a
+// stationary rung while the other hand reaches two steps higher.
+export function onLadder(out,age,t,yaw){
+ const {x,z,height}=summit
+ const step=max(0,min(12,(age-.24)*12/3.25))
+ const land=smooth((age-3.49)/.71),turn=smooth((age-3.86)/.72)
+ const raise=smooth((age-4.18)/.62),y=.015+step*.31+.072*sin(land*PI)
+ const a=PI+(yaw-PI)*turn
+ const p={x,z:ladder[1]-1.14*land,a}
+ const s=.94,c=cos(a),d=sin(a)
+ const xyz=(u,v,w)=>[x+c*u+d*w,y+v,p.z+c*w-d*u]
+ const body=(id,u,v,w,angle=0,roll=0)=>out.push([id,...xyz(u,v,w),a+angle,s,s,s,roll])
+ const breath=.009*sin(3.2*t)*raise
+ body('torso',0,breath,0)
+ const lens=.736+.511*raise+breath
+ for(const side of [-1,1]){
+   const phase=(step+(side>0?1:0))%2
+   const lift=sin(phase*PI)*(1-land)
+   body('boot',side*.151,.436+.067*max(0,lift),0,-PI/2,.34*(1-land)+.303*lift)
+   const rung=min(height+.71,.31*(step-phase+3+2*smooth(phase-.8))-.033)
+   const palm=xyz(side*.243,lens-.06,.541)
+   const grip=[x-side*.245,rung,p.z-.282]
+   const hand=grip.map((v,i)=>v+(palm[i]-v)*land)
+   reach(out,p,y,s,side,hand,a,0,.36)
+ }
+ if(land>.98)body('binoculars',0,lens,.605)
+}

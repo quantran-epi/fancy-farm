@@ -376,7 +376,7 @@ function guardMenu(){
  const portions=needs.length?'<h2>Đến bữa · '+needs.length+' người</h2>'+
    (stock.length?stock.slice(0,2).map(id=>row(itemIcon(id),items[id][0],'Có '+g.inv[id]+' · Ưu tiên người đói nhất',btn('Chia '+Math.min(g.inv[id],needs.length)+' phần','serve-'+id))).join(''):note('Hết phần ăn. Hái rau, táo hoặc nấu món ở bếp để chia cho đội.')):''
  return (b.raid?row('🚩','Đột nhập · '+breach(),'Chòi đang theo dõi',btn('Xem ngay','cliff')):'')+
-   wide('Xem ba lớp bảo vệ','rim')+
+   wide('Xem ba lớp bảo vệ','rim')+summitLink()+
    '<h2>Đội gác · '+b.armory.watch+' viên</h2>'+crew+portions+
    row('🧰','Kho súng trong nhà',b.armory.rounds+' viên dự trữ',btn('Mở kho','armory','alt'))+
    '<h2>Điện bảo vệ · '+(m.fence+m.spots)+' W</h2>'+
@@ -402,6 +402,31 @@ function surveyRim(index=-1){
  rimIndex=index
  World.inspectRim(index)
  rimStatus()
+}
+const summitLink=()=>link('🔭','Tháp ngắm của Minh','summit','Lên tháp dùng ống nhòm')
+const sights=[scenicOverlooks.at(-1),...camps.map(c=>[c.name,c.x,c.z,1.92]),...scenicOverlooks.slice(0,-1)]
+let sight=0
+function showSummit(){
+ World.vista()
+ strip('summit','Tháp ngắm của Minh','Kéo để xoay quanh tháp',
+   btn('Dùng ống nhòm','lenses')+btn('Xuống tháp','descend','alt'))
+}
+function viewSight(index){
+ sight=(index+sights.length)%sights.length
+ World.vista(sights[sight])
+ strip('lenses',sights[sight][0]+' · '+(sight+1)+'/'+sights.length,'Kéo để rà cảnh · Chụm hai ngón để thu phóng',
+   btn('‹ Trước','prevSight','alt')+btn('Tiếp ›','nextSight')+btn('Hạ ống','lower','alt'))
+}
+function climb(){
+ travel(false,()=>{
+   sight=0
+   strip('walk','Minh lên tháp','Đang trèo lên sàn ngắm cảnh')
+   World.journey('summit',showSummit)
+ })
+}
+function downLadder(){
+ strip('walk','Minh xuống tháp','Đang trở lại sân nhà')
+ World.descend(leave)
 }
 function watch(kind){
  targetKind=kind==='raider'&&g.guard.raid?'raider':'zombie'
@@ -892,6 +917,7 @@ function hydroLoad(){
  return 'Phát '+hydroWatts+' W · Dùng '+draw+' W · Pin '+whText(wh)
 }
 function openArea(a){
+ if(a==='summit')return climb()
  if(a==='hydro')return travel(false,()=>{
    World.hydroView()
    strip('hydro','Trạm thủy điện','<span id="hydroLoad">'+hydroLoad()+'</span>',
@@ -1139,7 +1165,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
   const all=locations.concat(scenicOverlooks)
   const places=ids=>grid(ids.map(i=>tile(all[i][4],all[i][0],all[i][5],'loc-'+i)).join(''))
   display('Bản đồ',11,page===0?campMap()+caseLink()+sheets.fold('camps','Hoạt động của năm trại',campList):
-   page===1?link('🛡️','Ba lớp bảo vệ','rim','Chòi gác · Đường tuần · Rào điện')+
+   page===1?summitLink()+link('🛡️','Ba lớp bảo vệ','rim','Chòi gác · Đường tuần · Rào điện')+
      link('⚡','Trạm thủy điện','hydro','Xem guồng')+
      places([0,1,2,3,4,5,6,7,15]):
    places(scenicOverlooks.map((_,i)=>i+locations.length))+
@@ -1380,6 +1406,14 @@ function act(code,el){
    }
    if(outing==='pond'&&a==='duckPanel'){leave();return openHerd(pondId)}
    if(outing==='barn'&&a==='choosePen'){leave();openHerd();$('herdBarn').scrollIntoView({block:'start'});return}
+   if(outing==='summit'){
+     if(a==='lenses')return viewSight(sight)
+     if(a==='descend')return downLadder()
+   }
+   if(outing==='lenses'){
+     if(a==='lower')return showSummit()
+     if(a==='prevSight'||a==='nextSight')return viewSight(sight+(a==='prevSight'?-1:1))
+   }
    if(outing==='rim'){
      if(a==='rim')return surveyRim()
      if(a==='postNext')return surveyRim((rimIndex+1)%4)
@@ -1440,6 +1474,7 @@ function act(code,el){
    if(msg){save();if(!stale){World.sync(true);show('armory',true);toast(msg)}}
    return
  }
+ if(a==='summit')return climb()
  if(a==='rim')return travel(false,()=>surveyRim())
  if(a==='cliff'&&!g.guard.raid)return show('guard')
  if(a==='cliff'||a==='hunt')return startWatch(a==='cliff'?'raider':'zombie')
@@ -1608,6 +1643,8 @@ window.addEventListener('keydown',e=>{
  if(!active)return
  if(e.key==='Escape'&&['shelf','power'].includes(panel))return close()
  if(outing==='warehouse'&&e.key!=='Escape')return
+ if(e.key==='Escape'&&outing==='lenses')return showSummit()
+ if(e.key==='Escape'&&outing==='summit')return downLadder()
  if(e.key==='Escape'&&outing){if(outing!=='walk'&&!sleeping(g.life.activity?.key))leave();return}
  if(e.key==='Escape'){close();$('unhide').hidden=true;$('hud').hidden=false}
  if(panel)return
