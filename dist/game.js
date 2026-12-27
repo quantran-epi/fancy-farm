@@ -15,6 +15,7 @@ import {leading,bus,camps,terraces,count,capacity,quote,receipt,dispatch,pack,re
 import {syncLife,log,dayOf,warm,fresh,revisit,petGames,withPet,meals,isDrink,rituals,can,clockText,stopActivity,sleeping,elapsed} from './life.js'
 import {feedPlot,brief,planWork,advanceWork,eligiblePlot,gardenRoute,harvestRoute} from './work.js'
 import * as World from './world.js'
+import {scenicOverlooks} from './landscape.js'
 import {animalState,canGather,machines,migrate,restoreMode,duration,station,items,seeds,crafts,modes,start,available,recipeNeeds,recipeIndex,grow,harvestPlan,milk} from './farm.js'
 const $=s=>document.getElementById(s),now=Date.now
 const pad=n=>String(n).padStart(2,'0')
@@ -1024,7 +1025,7 @@ function show(name,keep=false){
  }else if(name==='casebook'){
   display('Chuyến xe 04:17','📻',casebook())
  }else if(name==='map'){
-  display('Đỉnh An Yên',11,caseLink()+row('⚡','Trạm thủy điện','Hồ nhà Minh · 24/7',btn('Xem guồng','hydro'))+row('🛡️','Vòng bảo vệ',perimeter.length+' bẫy tự động',btn('Xem vòng bẫy','rim'))+grid(locations.map(([n,x,z,s,ic,txt],i)=>tile(ic,n,txt,'loc-'+i)).join(''))+'<h2>Các trại dưới chân núi</h2>'+campList()+wide('Trở về góc nhìn ban đầu','center',true))
+  display('Đỉnh An Yên',11,caseLink()+row('⚡','Trạm thủy điện','Hồ nhà Minh · 24/7',btn('Xem guồng','hydro'))+row('🛡️','Vòng bảo vệ',perimeter.length+' bẫy tự động',btn('Xem vòng bẫy','rim'))+grid(locations.slice(0,16).map(([n,x,z,s,ic,txt],i)=>tile(ic,n,txt,'loc-'+i)).join(''))+'<h2>Thế giới dưới chân núi</h2>'+grid(locations.slice(16).map(([n,x,z,s,ic,txt],i)=>tile(ic,n,txt,'loc-'+(i+16))).join(''))+'<h2>Các trại dưới chân núi</h2>'+campList()+wide('Trở về góc nhìn ban đầu','center',true))
  }else if(name==='activities'){
   // Single tap access to all activities, including pets and radio on small phones.
   const choices=[
@@ -1144,7 +1145,7 @@ function show(name,keep=false){
 }
 const locations=[['Vườn rau',.31,2.14,1.64,4,'Gieo và thu hoạch'],['Nhà của Minh',0,0,1,12,'Vào trong nhà'],['Chuồng trại',-5.98,2.41,2.11,14,'Gà và bò sữa'],['Cối xay',4.16,-5.29,1.89,'🌾','Xay bột mì'],['Hồ trên núi',6.67,.87,1.98,13,'Câu cá'],['Chuồng mái đỏ',-.31,-6.438,1.86,8,'Heo, cừu, ngỗng, cút'],['Vườn cây',-7.47,-1.52,1.874,'🍎','Hái táo và nhặt củi'],['Góc bếp',2.152,-2.433,1.653,16,'Lò, máy trộn, nồi'],['Suối giữa rừng',1,11.96,1.269,'🌊','Ba cầu gỗ'],['Vực đá',-20,5.38,1.469,'⛰️','Vách núi phía tây'],['Rừng thông',19.1,15.378,1.376,'🌲','Sườn núi phía đông'],
  ['Thềm đất đỏ',-12.3,18.9,1.037,'🪨','Đường đèo phía tây'],['Đồng lau',12.5,19.3,1.067,'🌾','Ven trạm xá'],
- ['Đồi ăng-ten',.4,22.49,1.12,'📡','Cao hơn suối 2,7 m'],['Xe khách bỏ lại',...bus,1.971,'🚌','Bên đèo đất đỏ'],['Nhà kho',storeX,storeZ,2,8,'Sau hồ, cạnh cối xay']]
+ ['Đồi ăng-ten',.4,22.49,1.12,'📡','Cao hơn suối 2,7 m'],['Xe khách bỏ lại',...bus,1.971,'🚌','Bên đèo đất đỏ'],['Nhà kho',storeX,storeZ,2,8,'Sau hồ, cạnh cối xay'],...scenicOverlooks]
 function switchMode(m){
  save()
  if(stale)return

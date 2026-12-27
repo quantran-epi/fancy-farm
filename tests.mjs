@@ -2178,3 +2178,66 @@ test('a plot card leaves room for the plant and stays within the portrait and la
  assert.match(path.at(-1).transform,/311px,125px/)
  assert.equal(path.at(-1).opacity,0)
 })
+import {createLandscape,outerHeight,lakes,peaks,waterfalls,scenicOverlooks,stoneArch} from './dist/landscape.js'
+import {createWildlife} from './dist/wildlife.js'
+test('vast outer landscape stitches cleanly around the core, has deep chasms, alpine peaks, lakes, waterfalls and valid indices',()=>{
+ const world=createLandscape()
+ assert.ok(world.terrainChunks.length>=25)
+ const checkMesh=m=>{
+  const verts=m.positions.length/3
+  assert.ok(verts>0&&m.normals.length===m.positions.length&&m.colors.length===m.positions.length)
+  assert.ok(m.indices.length>0&&m.indices.length%3===0)
+  for(const idx of m.indices)assert.ok(idx<verts,m.name+' index OOB')
+  for(let i=0;i<m.positions.length;i++)assert.ok(Number.isFinite(m.positions[i])&&Number.isFinite(m.normals[i])&&m.colors[i]>=0&&m.colors[i]<=1,m.name)
+ }
+ for(const ch of world.terrainChunks)checkMesh(ch)
+ checkMesh(world.waterMesh)
+ for(const m of Object.values(world.props))checkMesh(m)
+ // Chasms plunge deeply beneath the valley floor; northern peaks soar above it
+ assert.ok(outerHeight(-4,71)<floor-9)
+ assert.ok(Math.max(...peaks.map(p=>outerHeight(p.x,p.z)))>floor+20)
+ // All outer lakes and waterfalls sit outside the playable farm core
+ for(const l of lakes)assert.ok(Math.hypot(l.x,l.z)>35)
+ for(const wf of waterfalls)assert.ok(wf.topY>wf.botY)
+ assert.ok(world.items.some(it=>it[0]==='outerArch'&&it[1]===stoneArch.x&&it[3]===stoneArch.z))
+ // Scenic overlook presets stay inside the expanded camera bounds
+ for(const [,x,z,zoom] of scenicOverlooks){
+  assert.ok(x>=-96&&x<=96&&z>=-32&&z<=98)
+  assert.ok(zoom>=.24&&zoom<=4.17)
+ }
+})
+test('diverse outer forests and boulders stay outside Minh’s playable valley and include every biome prop',()=>{
+ const world=createLandscape()
+ const seen=new Set()
+ for(const [name,x,,z] of world.items){
+  seen.add(name)
+  assert.ok(!(Math.abs(x)<29.2&&z>-14.5&&z<29.2),'prop inside core: '+name+' at '+x+','+z)
+ }
+ for(const req of ['outerPine','outerFrostPine','outerOak','outerMaple','outerBlossom','outerBamboo','outerBoulder','outerFern','outerArch']){
+  assert.ok(seen.has(req),'missing biome prop '+req)
+ }
+ const clouds=world.sampleClouds(12.5)
+ assert.ok(clouds.length>=20&&clouds.every(c=>c[0]==='outerCloud'&&c.slice(1).every(Number.isFinite)))
+})
+test('living wildlife ecosystem renders valid meshes and animates grounded herds, birds, eagles and fish',()=>{
+ const wild=createWildlife()
+ const expected=['wildStag','wildDoe','wildFawn','wildGoat','wildBoar','wildFox','eagleBody','eagleWing','birdBody','birdWing','riverFish']
+ for(const name of expected){
+  const m=wild.meshes[name]
+  assert.ok(m,name)
+  const verts=m.positions.length/3
+  assert.ok(verts>0&&m.indices.length>0)
+  for(const idx of m.indices)assert.ok(idx<verts,name)
+ }
+ for(const t of [0,7.5,42.3]){
+  const frame=wild.sample(t)
+  const species=new Set(frame.map(a=>a[0]))
+  for(const name of expected)assert.ok(species.has(name),'missing active '+name)
+  for(const a of frame)assert.ok(a.slice(1).every(Number.isFinite),'non-finite wildlife pose '+a[0])
+ }
+ // Wildlife never touches Minh's power grid or farm state
+ const g=f.start()
+ const powerBefore=structuredClone(g.power)
+ wild.sample(15)
+ assert.deepEqual(g.power,powerBefore)
+})

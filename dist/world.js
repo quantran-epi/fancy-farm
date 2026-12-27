@@ -15,12 +15,14 @@ import {livestock,barnWork,marksman,smooth,fieldWork,companions,petSpot,playSpot
 import {warm,withPet,isDrink} from './life.js'
 import {machines,animalState,items,seeds,cropMeshes,crafts} from './farm.js'
 import {gpuRenderer} from './gpu.js'
+import {createLandscape,outerHeight,waterfalls} from './landscape.js'
+import {createWildlife} from './wildlife.js'
 const {cos,sin,PI,abs,min,max,sqrt,hypot,round}=Math;
 let seed=19758
 const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
 const between=(a,b)=>a+(b-a)*rand(), choice=a=>a[Math.floor(rand()*a.length)]
 export const clamp=(v,a,b)=>Math.min(b,Math.max(v,a))
-let canvas=document.querySelector('#world'),ctx=null,gpu=null,qualityLevel=1,visible=[],liveActors=[]
+let canvas=document.querySelector('#world'),ctx=null,gpu=null,outerWorld=null,wildWorld=null,qualityLevel=1,visible=[],liveActors=[]
 const fx=document.querySelector('#fx'),pen=fx.getContext('2d')
 let W,H,D,F,eng,frame,geo={},scene=[],objects=[],plots=[],shadowDirty=true,changed=true
 export const fields=[]
@@ -626,8 +628,10 @@ export function hydroView(){
  focus(turbineX-.04,turbineZ-.32+(W>H?.26:0),clamp(fit/unit,1.75,4.07),-.189,.605)
 }
 export function overlook(x,z,zoom){
- focus(x,z,zoom,.055,.842)
- valleyFocus(x,z)
+ focus(x,z,zoom,.055,zoom<.5?.72:.842)
+ const h=abs(x)>27||z>27||z<-9?outerHeight(x,z):groundY(x,z)
+ const lift=(.4-h-.74)/Math.tan(target.pitch)
+ target.x=x+lift*sin(target.yaw);target.z=z+lift*cos(target.yaw)
 }
 let film=null
 export function screening(i,cut,choice){
@@ -1226,7 +1230,11 @@ function drawLive(t){
    const name=reduced.get(actor[0])
    if(name)actor[0]=name
  }
- if(gpu){gpu.render(liveActors,waves,t);return}
+ if(gpu){
+  const outside=!indoor&&outerWorld
+  gpu.render(liveActors,waves,t,outside?wildWorld?.sample(t):null,outside?outerWorld.sampleClouds(t):null)
+  return
+ }
  eng.begin(3);for(let o of liveActors)vector(o,3)
  ctx.putImageData(frame,-crop.left,-crop.top,crop.left,crop.top,canvas.width,canvas.height)
 }
@@ -1282,6 +1290,7 @@ function updatePins(t,hens,cows){
 let lightLevel=0,sky=0,sunset=0
 export function weather(night,weatherId,dusk=0){
  lightLevel=night;sky=weatherId;sunset=dusk
+ gpu?.setAtmosphere(night,weatherId,dusk)
  let bg=document.querySelector('#tint')
  const inside=indoor||barn||view==='warehouse',on=lightOn(game,barn?2:view==='warehouse'?3:0)
  bg.style.backgroundColor=inside?(on?'rgba(56,28,84,'+night*.21+')':'rgba(23,29,83,'+night*.559+')'):night>.03?'rgba(27,33,104,'+night*.468+')':dusk>.05?'rgba(255,117,31,'+dusk*.222+')':sky===3?'#bedbea55':sky===2?'#375d883b':sky===1?'#507caa21':'transparent'
@@ -1446,6 +1455,34 @@ function effects(t){
    if(!obscured(u,v,d+.021))oval(u,v,1.6,1.6,'rgba(255,254,180,'+bright+')')
   }
  }
+ if(gpu&&wildWorld&&view==null||gpu&&wildWorld&&typeof view==='number'||gpu&&wildWorld&&view==='patrol'){
+  // Gentle mist puffs rising at the base of each outer waterfall
+  for(const wf of waterfalls){
+   for(let j=0;j<3;j++){
+    const f=(t*.38+j*.333)%1
+    const [u,v]=project(wf.x+sin(t+j*2)*.9,wf.botY+.4+f*2.9,wf.z+cos(t*.8+j)*.9)
+    if(u< -60||v< -60||u>W+60||v>H+60)continue
+    const r=max(4,scale*(.85+f*1.45))
+    oval(u,v,r*1.15,r*.78,'rgba(232,248,255,'+((1-f)*.24)+')')
+   }
+  }
+  // Butterflies flitting across sunlit meadows by day, glowing fireflies by night
+  const atNight=lightLevel>.25
+  for(const ins of wildWorld.pops.insects){
+   const px=ins.x+sin(t*ins.speed+ins.phase)*2.1
+   const pz=ins.z+cos(t*ins.speed*.8+ins.phase)*1.8
+   const py=outerHeight(px,pz)+(atNight?1.35:1.0)+sin(t*3.2+ins.phase)*.45
+   const [u,v]=project(px,py,pz)
+   if(u<0||v<0||u>W||v>H)continue
+   if(atNight){
+    const b=.35+.65*max(0,sin(t*2.6+ins.phase))
+    oval(u,v,2.1,2.1,'rgba(255,244,150,'+b+')')
+   }else if(sky!==2){
+    const flap=max(.5,abs(sin(t*11+ins.phase))*2.6)
+    oval(u,v,flap,1.5,ins.hue)
+   }
+  }
+ }
  for(let i=0;i<game.plots.length;i++){
   let p=game.plots[i]
   if(!p)continue
@@ -1535,7 +1572,7 @@ function adjust(){
  if(indoor)target.yaw=clamp(target.yaw,-.135,1.234)
  changed=true
 }
-export function magnify(val){target.zoom=clamp(target.zoom*val,.478,indoor?4.37:4.17);adjust()}
+export function magnify(val){target.zoom=clamp(target.zoom*val,indoor?.478:.24,indoor?4.37:4.17);adjust()}
 export function swivel(step){target.yaw+=step;adjust()}
 const points=new Map()
 function pinch(){
@@ -1544,13 +1581,13 @@ function pinch(){
 }
 const atan=Math.atan2
 function gesture(x0,y0,x,y,angle=0,ratio=1){
- const zoom=clamp(target.zoom*ratio,.478,indoor?4.37:4.17)
+ const zoom=clamp(target.zoom*ratio,indoor?.478:.24,indoor?4.37:4.17)
  const yaw=indoor?clamp(target.yaw+angle,-.135,1.234):target.yaw+angle
  const move=anchoredMove(target,scale/cam.zoom,x0-W/2,y0-H/2,x-W/2,y-H/2,yaw,zoom)
  // A guided shot owns its tracking position. Keep its subject centred.
  if(!['drop','patrol','film'].includes(view)){
-   target.x=clamp(move.x,indoor?-5:-27,indoor?5:27)
-   target.z=clamp(move.z,indoor?-4:-8,indoor?4:34)
+   target.x=clamp(move.x,indoor?-5:-96,indoor?5:96)
+   target.z=clamp(move.z,indoor?-4:-32,indoor?4:98)
  }
  target.yaw=yaw;target.zoom=zoom;changed=true
 }
@@ -1670,6 +1707,7 @@ function hit(u,v){
  if(near(-2.281,5.887,1.18))return tap('bench',-1,u,v)
  if(inPlant(x,z))return tap('hydro',-1,u,v)
  if(y<-.68||radius(x,z)>1.12){
+   if(abs(x)>28.5||z>28.5||z<-12)return
    const j=campNear(x,z)
    return tap(j<0?'watch':'camp-'+j,-1,u,v)
  }
@@ -1734,7 +1772,7 @@ export async function init(state,onTap,tick){
  for(let [n,p,l,f] of spec)geo[n]=[p+65536,l,f]
  reduced=distantSet(geo)
  terrain()
- try{gpu=gpuRenderer(canvas,geo,eng.memory);gpu?.quality(qualityLevel)}
+ try{gpu=gpuRenderer(canvas,geo,eng.memory);gpu?.quality(qualityLevel);if(gpu){outerWorld=createLandscape();wildWorld=createWildlife();gpu.setOuter(outerWorld,wildWorld)}}
  catch(error){
    console.warn('GPU fallback',error.message)
    const fresh=canvas.cloneNode(false);canvas.replaceWith(fresh);canvas=fresh;gpu=null
@@ -1742,7 +1780,7 @@ export async function init(state,onTap,tick){
  if(!gpu)ctx=canvas.getContext('2d',{alpha:true})
  else {
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false})
-  canvas.addEventListener('webglcontextrestored',()=>{gpu=gpuRenderer(canvas,geo,eng.memory);gpu.quality(qualityLevel);shadowDirty=changed=ready=true;resize();requestAnimationFrame(render)})
+  canvas.addEventListener('webglcontextrestored',()=>{gpu=gpuRenderer(canvas,geo,eng.memory);gpu.quality(qualityLevel);if(outerWorld)gpu.setOuter(outerWorld,wildWorld);shadowDirty=changed=ready=true;resize();requestAnimationFrame(render)})
  }
  portrait();enter(false,true);controls();resize()
  ready=true;render(1)
