@@ -1,4 +1,4 @@
-import {anchoredMove,frameMeter} from './camera.js'
+import {anchoredMove,frameMeter,viewport} from './camera.js'
 import {stage,filmSite,answers,finale} from './nightbus.js'
 import {campProps,expedition,drawExpedition,patrolLight} from './expeditions.js'
 import {herds,barnIds,stall,pondId,herdJob,atBarn,meatSource} from './herds.js'
@@ -316,6 +316,11 @@ export function quality(q){
 }
 export function hardware(){return Boolean(gpu)}
 let highDensity=1,preview=false,slowFrame=false,lastMotion=0
+let crop=null,overscan=0
+function depthAt(x,y){
+ const depth=eng.pick(round(x*D)+crop.left,round(y*D)+crop.top)
+ return depth===-50?depth:depth-crop.depth
+}
 function resize(){
  W=innerWidth;H=innerHeight
  if(film)composeShot()
@@ -347,7 +352,7 @@ function unproject(x,y){
    eng.begin(3)
    d=eng.pick(2,2)
    d=(d===-50?-.4/sp:d)+plane*cp
- }else d=eng.pick(round(x*D),round(y*D))
+ }else d=depthAt(x,y)
  const dz=dy*sp+d*cp
  return [cam.x+dx*cy+dz*sy,.4+d*sp-dy*cp,cam.z+dz*cy-dx*sy]
 }
@@ -356,7 +361,7 @@ function vector(obj,mode){
  if(mode==0&&!indoor){
    if(name.startsWith('crag')&&cy<-.06)return
    let [u,v]=project(x,y,z),m=s*scale*(name.startsWith('crag')?11:s>=.7?4:2)
-   if(u< -m||u>W+m||v< -m||v>H+m*1.62)return
+   if(u< -m-overscan||u>W+m+overscan||v< -m-overscan||v>H+m*1.62+overscan)return
 
  }
  let g=geo[name]
@@ -375,8 +380,17 @@ function fixed(){
    gpu.camera({...cam,indoor,sy,cy,sp,cp,hw:W/(2*scale),hh:H/(2*scale)})
    changed=false;return
  }
- let buf=eng.camera(canvas.width,canvas.height,D*scale,cam.yaw,cam.pitch,cam.x,cam.z)
- frame=new ImageData(new Uint8ClampedArray(eng.memory.buffer,buf,canvas.width*canvas.height*4),canvas.width,canvas.height)
+ // A pan can reuse the static colour and depth images. Zoom, rotation,
+ // resizing and a changed scene always invalidate that projection.
+ const old=shadowDirty?null:crop?.cache
+ const panning=(cam.x!==target.x||cam.z!==target.z||view==='drop'||view==='patrol')&&
+    cam.pitch===target.pitch&&cam.yaw===target.yaw&&cam.zoom===target.zoom
+ crop=viewport(old,cam,canvas.width,canvas.height,D,scale,panning)
+ if(crop.cache===old){changed=false;return}
+ const {pad}=crop.cache,w=canvas.width+pad*2,h=canvas.height+pad*2
+ overscan=pad/D
+ const buf=eng.camera(w,h,D*scale,cam.yaw,cam.pitch,cam.x,cam.z)
+ frame=new ImageData(new Uint8ClampedArray(eng.memory.buffer,buf,w*h*4),w,h)
  let a=visible
  if(shadowDirty){
    eng.begin(1)
@@ -390,11 +404,11 @@ function fixed(){
  a.forEach(o=>vector(o,0))
  if(!indoor)objects.forEach(([name,x,z])=>{
    let p=project(x,0,z)
-   if(p[0]>=-10.3*scale&&p[0]<=W+10.3*scale&&p[1]>=-14*scale&&p[1]<=H+9*scale)
+   if(p[0]>=-10.3*scale-overscan&&p[0]<=W+10.3*scale+overscan&&p[1]>=-14*scale-overscan&&p[1]<=H+9*scale+overscan)
     vector([name,0,0,0,0,1,1,1,0],2)
  })
  if(!indoor){
-   const r=(H*.5/scale+(.4-floor)*cp)/sp,w=W*.5/scale
+   const r=((H*.5+overscan)/scale+(.4-floor)*cp)/sp,w=(W*.5+overscan)/scale
    if(abs(cam.x)+abs(cy)*w+abs(sy)*r>27.85||abs(cam.z)+abs(sy)*w+abs(cy)*r>27.85)
      vector(['valley',0,0,0,0,4,1,4,0],2)
  }
@@ -1138,7 +1152,7 @@ function animate(t){
 function drawLive(t){
  if(gpu){gpu.render(liveActors,waves,t);return}
  eng.begin(3);for(let o of liveActors)vector(o,3)
- ctx.putImageData(frame,0,0)
+ ctx.putImageData(frame,-crop.left,-crop.top,crop.left,crop.top,canvas.width,canvas.height)
 }
 const mapPins=new Map()
 
@@ -1153,7 +1167,7 @@ function updatePins(t,hens,cows){
     el=document.createElement('button');el.className='pin';layer.append(el);mapPins.set(key,el)
   }
   const [u,v,d]=project(x,y,z),radius=W<620?23:28
-  const blocked=u<radius+9||u>W-radius-9||(W>630&&u>W-109&&abs(v-H*.48)<122)||(u<102&&v<294)||v<(H<550?76:108)||v>H-(W<620&&H>W?173:95)||(!gpu&&eng.pick(round(u*D),round(v*D))>d+.48)||taken.some(([l,b])=>abs(l-u)<radius*2&&abs(b-v)<38)
+  const blocked=u<radius+9||u>W-radius-9||(W>630&&u>W-109&&abs(v-H*.48)<122)||(u<102&&v<294)||v<(H<550?76:108)||v>H-(W<620&&H>W?173:95)||(!gpu&&depthAt(u,v)>d+.48)||taken.some(([l,b])=>abs(l-u)<radius*2&&abs(b-v)<38)
   if(el.hidden!==Boolean(blocked||!txt))el.hidden=blocked||!txt
   if(el.hidden)return
   taken.push([u,v]);el.style.transform='translate3d('+Math.round(u)+'px,'+Math.round(v)+'px,0) translate(-50%,-100%)'
@@ -1184,7 +1198,7 @@ export function weather(night,weatherId,dusk=0){
  let bg=document.querySelector('#tint')
  bg.style.backgroundColor=indoor?'rgba(56,28,84,'+night*.246+')':night>.03?'rgba(27,33,104,'+night*.468+')':dusk>.05?'rgba(255,117,31,'+dusk*.222+')':sky===3?'#bedbea55':sky===2?'#375d883b':sky===1?'#507caa21':'transparent'
 }
-const obscured=(u,v,d)=>!gpu&&eng.pick(round(u*D),round(v*D))>d
+const obscured=(u,v,d)=>!gpu&&depthAt(u,v)>d
 const glow=()=>lightLevel
 function effects(t){
  pen.clearRect(0,0,W,H)
@@ -1192,7 +1206,7 @@ function effects(t){
  if(!gpu)for(let [x,z,a] of waves){
 
   let [u,v,d]=project(x,-.124,z+.086*cos(a+t))
-  if(u<0||v<0||u>W||v>H||eng.pick(round(u*D),round(v*D))>d+.064)continue
+  if(u<0||v<0||u>W||v>H||depthAt(u,v)>d+.064)continue
   let w=scale*(.051+.065*(.99+sin(t*1.9+a)))
   oval(u,v,w,.012*scale,'#ecffff93')
  }

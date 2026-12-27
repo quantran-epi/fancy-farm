@@ -2,13 +2,19 @@
 
 ## Bắt đầu phiên mới
 
-Lấy nhánh `main` mới nhất từ [quantran-epi/fancy-farm](https://github.com/quantran-epi/fancy-farm). Khi tiếp tục, kiểm tra cả các commit sau checkpoint này. Cập nhật [CHECKLIST.md](CHECKLIST.md) theo từng hạng mục. Chạy kiểm thử, commit và push checklist cùng mã ngay khi xong, xác nhận SHA trên GitHub trước khi chuyển mốc. Cập nhật lại checkpoint trước khi hết phiên.
+Lấy nhánh `main` mới nhất từ [quantran-epi/fancy-farm](https://github.com/quantran-epi/fancy-farm). Khi tiếp tục, kiểm tra cả các commit sau checkpoint này. Cập nhật [CHECKLIST.md](CHECKLIST.md) theo từng hạng mục. Chạy kiểm thử, commit và push checklist cùng mã ngay khi xong, xác nhận SHA trên GitHub trước khi chuyển mốc. Cập nhật cả checkpoint trong từng lần push.
+
+## Camera khi đi theo người giao
+
+- Tiếp tục từ `ef9a3d7`. Khi bộ vẽ CPU chỉ dịch chuyển camera, `viewport` trong `dist/camera.js` dùng lại màu và độ sâu của cảnh tĩnh. Nhân vật vẫn được vẽ mỗi khung. Đổi góc, thu phóng, vượt lề, đổi độ phân giải hay thay đổi khu vườn đều dựng lại cảnh. WebGL 2 giữ độ phân giải đã chọn.
+- 80/80 bài kiểm thử đạt, gồm thử chạm ruộng sau khi di chuyển trên bộ vẽ WASM. Thử cục bộ bằng Node ở 390 × 816, 14 khung liên tiếp trong vùng lưu sẵn mất 16–32 ms/khung. Dựng vùng mới vẫn có thể chậm. Đây là thời gian chạy mã trong mẫu thử, chưa phải số đo trên điện thoại.
+- Đã thử tặng một phần lúa mì, mở ngắm, kiểm tra vòng vàng và thấy trại Dốc Đỏ nhận thùng trên khung dọc. Cần kiểm tra lại bản tối ưu trên trình duyệt, màn hình ngang và bản phát hành.
 
 ## Yểm trợ tự chọn
 
 - Tiếp tục từ `461dabf`. Khi camera đang theo thùng ở lượt đi hoặc lượt về, dùng **Yểm trợ** rồi chạm vòng vàng. **Ngừng ngắm** trở về quan sát. Rời cảnh hoặc hết chuyến tắt yểm trợ. Người chơi không cần can thiệp để hoàn thành chuyến.
 - `escortTarget` và `coverShot` trong `dist/defense.js` chỉ cho chọn zombie đang bám theo người giao được theo dõi. Dùng chung số đạn, thời gian giữa hai phát và thời hạn xuất hiện lại với canh gác. Tải lại không tự bật ngắm.
-- 78/78 bài kiểm thử đạt. Cần kiểm tra lượt tiếp tế trên màn hình dọc, ngang, đối chiếu Pages và cập nhật bản chơi riêng tư.
+- 78/78 bài kiểm thử đạt. Xem tiến độ kiểm tra ở đầu tệp.
 
 ## Truy đuổi khi tiếp tế
 

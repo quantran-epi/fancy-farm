@@ -1621,3 +1621,65 @@ test('escort only targets the followed courier’s current pursuers, with shared
  assert.equal(saved.guard.ammo,ammo-1)
  assert.equal(saved.life.deliveries,1)
 })
+
+import {viewport} from './dist/camera.js'
+test('a translated CPU viewport preserves screen positions, pick depth and padding at every yaw',()=>{
+ for(const [w,h] of [[390,816],[844,390],[1456,900]])for(const yaw of [0,.74,-1.25,Math.PI]){
+   const cam={x:1.3,z:19,yaw,pitch:.721,zoom:2}
+   const make=(cache,pose)=>viewport(cache,pose,w,h,1.2,45,true)
+   const {cache}=make(null,cam)
+   const {pad}=cache
+   assert.ok((w+2*pad)*(h+2*pad)<=Math.max(1100000,w*h))
+   const projection=p=>{
+     const a=(2-p.x)*Math.cos(yaw)-(19.5-p.z)*Math.sin(yaw)
+     const b=(2-p.x)*Math.sin(yaw)+(19.5-p.z)*Math.cos(yaw)
+     return [a*54,(b*Math.sin(p.pitch)+6*Math.cos(p.pitch))*54,b*Math.cos(p.pitch)-6*Math.sin(p.pitch)]
+   }
+   for(const sign of [-1,1]){
+     const moved={...cam,x:cam.x+sign*1.11,z:cam.z-sign*.53}
+     const next=make(cache,moved)
+     if(!pad){assert.notEqual(next.cache,cache);continue}
+     assert.equal(next.cache,cache)
+     const [x,y,d]=projection(cam),[u,v,z]=projection(moved)
+     assert.ok(Math.abs(x+pad-next.left-u)<=.501)
+     assert.ok(Math.abs(y+pad-next.top-v)<=.501)
+     assert.ok(Math.abs(d-next.depth-z)<1e-6)
+     assert.ok(next.left>=0&&next.left<=pad*2&&next.top>=0&&next.top<=pad*2)
+   }
+   for(const delta of [{x:30},{pitch:.85},{yaw:yaw+.01}])assert.notEqual(make(cache,{...cam,...delta}).cache,cache)
+   assert.notEqual(viewport(cache,cam,w,h,1.2,47,true).cache,cache)
+   assert.notEqual(viewport(cache,cam,w,h,1.4,45,true).cache,cache)
+   assert.notEqual(viewport(cache,cam,w+1,h,1.2,45,true).cache,cache)
+ }
+})
+test('CPU renderer reuses the padded frame on pan, resamples after a turn and keeps farm taps aligned',async()=>{
+ const previous=new Map(),noop=()=>{},draws=[]
+ const ctx=new Proxy({putImageData:(...args)=>draws.push(args)},{get:(o,k)=>o[k]??noop})
+ const canvas={style:{},setPointerCapture:noop,getContext:k=>k==='2d'?ctx:null,addEventListener:noop}
+ let loop
+ const api={window:globalThis,addEventListener:noop,innerWidth:390,innerHeight:816,devicePixelRatio:1,
+   ImageData:class{constructor(_,w,h){this.width=w;this.height=h}},
+   requestAnimationFrame:cb=>{loop=cb},fetch:async url=>new Response(fs.readFileSync('dist/'+url)),
+   document:{hidden:false,querySelector:q=>q==='#world'?canvas:{...canvas},getElementById:()=>({hidden:true})}}
+ for(const [key,value] of Object.entries(api)){previous.set(key,globalThis[key]);globalThis[key]=value}
+ try{
+   const world=await import('./dist/world.js?cpu')
+   const clicks=[]
+   await world.init(f.start(),(kind,i)=>clicks.push([kind,i]))
+   world.go(.85,1.45)
+   loop(51);loop(101)
+   const [a,x1,y1]=draws.at(-2),[b,x2,y2,left,top,w,h]=draws.at(-1)
+   assert.equal(a,b)
+   assert.notDeepEqual([x1,y1],[x2,y2])
+   assert.equal(x2+left,0);assert.equal(y2+top,0)
+   assert.ok(left>=0&&top>=0&&left+w<=a.width&&top+h<=a.height)
+   for(let i=1;i<=8;i++)loop(101+i*200)
+   const e={pointerId:1,button:0,type:'pointerup',clientX:143,clientY:418}
+   canvas.onpointerdown(e);canvas.onpointerup(e);canvas.onclick(e)
+   assert.deepEqual(clicks,[['plot',5]])
+   world.swivel(.16);loop(1801)
+   assert.notEqual(draws.at(-1)[0],draws.at(-2)[0])
+ }finally{
+   for(const [k,v] of previous)if(v===undefined)delete globalThis[k];else globalThis[k]=v
+ }
+})
