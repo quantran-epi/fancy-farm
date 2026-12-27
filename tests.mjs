@@ -2351,3 +2351,165 @@ test('a waiting release only reloads a running game on request',async()=>{
  sw.dispatchEvent(new Event('controllerchange'))
  assert.equal(reloads,1)
 })
+
+import {createLandscape,outerHeight,lakes,peaks,waterfalls,scenicOverlooks,stoneArch,unpackWilds} from './dist/landscape.js'
+import {createWildlife} from './dist/wildlife.js'
+test('vast outer landscape stitches cleanly around the core, has deep chasms, alpine peaks, lakes, waterfalls and valid indices',()=>{
+ const world=createLandscape()
+ assert.ok(world.terrainChunks.length>=25)
+ const checkMesh=m=>{
+  const verts=m.positions.length/3
+  assert.ok(verts>0&&m.normals.length===m.positions.length&&m.colors.length===m.positions.length)
+  assert.ok(m.indices.length>0&&m.indices.length%3===0)
+  for(const idx of m.indices)assert.ok(idx<verts,m.name+' index OOB')
+  for(let i=0;i<m.positions.length;i++)assert.ok(Number.isFinite(m.positions[i])&&Number.isFinite(m.normals[i])&&m.colors[i]>=0&&m.colors[i]<=1,m.name)
+ }
+ for(const ch of world.terrainChunks)checkMesh(ch)
+ checkMesh(world.waterMesh)
+ for(const m of Object.values(world.props))checkMesh(m)
+ // Chasms plunge deeply beneath the valley floor; northern peaks soar above it
+ assert.ok(outerHeight(-4,71)<floor-9)
+ assert.ok(Math.max(...peaks.map(p=>outerHeight(p.x,p.z)))>floor+20)
+ // All outer lakes and waterfalls sit outside the playable farm core
+ for(const l of lakes)assert.ok(Math.hypot(l.x,l.z)>35)
+ for(const wf of waterfalls)assert.ok(wf.topY>wf.botY)
+ assert.ok(world.items.some(it=>it[0]==='outerArch'&&it[1]===stoneArch.x&&it[3]===stoneArch.z))
+ // Scenic overlook presets stay inside the expanded camera bounds
+ for(const [,x,z,zoom] of scenicOverlooks){
+  assert.ok(x>=-96&&x<=96&&z>=-32&&z<=98)
+  assert.ok(zoom>=.24&&zoom<=4.17)
+ }
+})
+test('diverse outer forests and boulders stay outside Minh’s playable valley and include every biome prop',()=>{
+ const world=createLandscape()
+ const seen=new Set()
+ for(const [name,x,,z] of world.items){
+  seen.add(name)
+  assert.ok(!(Math.abs(x)<29.2&&z>-14.5&&z<29.2),'prop inside core: '+name+' at '+x+','+z)
+ }
+ for(const req of ['outerPine','outerFrostPine','outerOak','outerMaple','outerBlossom','outerBamboo','outerBoulder','outerFern','outerArch','outerPeakCrag','outerRiverRock','outerWaterfallLedge','outerCedar','outerAppleWild','outerWillow','outerShrub','outerLily']){
+  assert.ok(seen.has(req),'missing biome prop '+req)
+ }
+ const clouds=world.sampleClouds(12.5)
+ assert.ok(clouds.length>=20&&clouds.every(c=>c[0]==='outerCloud'&&c.slice(1).every(Number.isFinite)))
+})
+test('living wildlife ecosystem renders valid meshes and animates grounded herds, birds, eagles and fish',()=>{
+ const wild=createWildlife()
+ const expected=['wildStag','wildDoe','wildFawn','wildGoat','wildBoar','wildFox','eagleBody','eagleWing','birdBody','birdWing','riverFish']
+ for(const name of expected){
+  const m=wild.meshes[name]
+  assert.ok(m,name)
+  const verts=m.positions.length/3
+  assert.ok(verts>0&&m.indices.length>0)
+  for(const idx of m.indices)assert.ok(idx<verts,name)
+ }
+ for(const t of [0,7.5,42.3]){
+  const frame=wild.sample(t)
+  const species=new Set(frame.map(a=>a[0]))
+  for(const name of expected)assert.ok(species.has(name),'missing active '+name)
+  for(const a of frame)assert.ok(a.slice(1).every(Number.isFinite),'non-finite wildlife pose '+a[0])
+ }
+ // Wildlife never touches Minh's power grid or farm state
+ const g=f.start()
+ const powerBefore=structuredClone(g.power)
+ wild.sample(15)
+ assert.deepEqual(g.power,powerBefore)
+})
+test('sculpted wilds.bin.gz unpacks all 34 Blender-compatible models and swaps cleanly into landscape and wildlife',()=>{
+ const wilds=unpackWilds(gunzipSync(fs.readFileSync('dist/wilds.bin.gz')))
+ const props=['outerPine','outerFrostPine','outerOak','outerMaple','outerBlossom','outerBamboo','outerBoulder','outerFern','outerArch','outerCloud','outerPeakCrag','outerRiverRock','outerWaterfallLedge','outerCedar','outerAppleWild','outerWillow','outerShrub','outerLily']
+ const animals=['wildStag','wildDoe','wildFawn','wildGoat','wildBoar','wildFox','eagleBody','eagleWing','birdBody','birdWing','riverFish','wildZombie0','wildZombie1','wildZombie2','wildZombieFeed','wildCarcass']
+ for(const name of [...props,...animals]){
+  const m=wilds[name]
+  assert.ok(m,'missing wilds model '+name)
+  const verts=m.positions.length/3
+  assert.ok(verts>50&&verts<65535&&m.indices.length>0,name)
+  assert.equal(m.normals.length,m.positions.length,name)
+  assert.equal(m.colors.length,m.positions.length,name)
+  for(let i=0;i<m.positions.length;i++){
+   assert.ok(Number.isFinite(m.positions[i])&&Number.isFinite(m.normals[i]),name)
+   assert.ok(m.colors[i]>=0&&m.colors[i]<=1,name)
+  }
+  for(const idx of m.indices)assert.ok(idx<verts,name)
+ }
+ const world=createLandscape(wilds)
+ for(const name of props)assert.deepEqual(world.props[name].indices,wilds[name].indices,'landscape did not use packed '+name)
+ const wild=createWildlife(wilds)
+ for(const name of animals)assert.deepEqual(wild.meshes[name].indices,wilds[name].indices,'wildlife did not use packed '+name)
+ // Paired left/right eagle & bird wings flap with identical roll sign so both rise together
+ const frame=wild.sample(3.7)
+ const eagleWings=frame.filter(a=>a[0]==='eagleWing')
+ assert.ok(eagleWings.length>=2&&eagleWings.length%2===0)
+ for(let i=0;i<eagleWings.length;i+=2)assert.equal(eagleWings[i][8],eagleWings[i+1][8])
+ const birdWings=frame.filter(a=>a[0]==='birdWing')
+ assert.ok(birdWings.length>=2&&birdWings.length%2===0)
+ for(let i=0;i<birdWings.length;i+=2)assert.equal(birdWings[i][8],birdWings[i+1][8])
+})
+test('outer wild zombies cluster unevenly across the map, exhibit diverse behaviors, feed on wildlife carcasses and never enter Minh’s farm',()=>{
+ const wild=createWildlife()
+ const densities=new Set(wild.pops.outerZombies.map(z=>z.density))
+ assert.deepEqual([...densities].sort(),['dense','medium','sparse'])
+ const allModes=new Set()
+ let sawFeed=false,sawChase=false
+ for(let t=0;t<72;t+=2){
+  const snap=wild.zombieSnapshot(t)
+  for(const m of snap.modes)allModes.add(m)
+  if(snap.modes.includes('chase'))sawChase=true
+  if(snap.carcassCount>0&&snap.feedCount>0){
+   sawFeed=true
+   for(const [zx,zz,kx,kz] of snap.feeders){
+    assert.ok(Math.hypot(zx-kx,zz-kz)<2.0,'feeding zombie too far from carcass')
+   }
+  }
+  const frame=wild.sample(t)
+  for(const [name,x,,z] of frame){
+   if(name.startsWith('wildZombie')||name==='wildCarcass'){
+    assert.ok(!(Math.abs(x)<29.2&&z>-14.5&&z<29.2),'outer zombie/carcass entered farm core: '+name+' at '+x+','+z)
+   }
+  }
+ }
+ assert.ok(sawFeed,'expected zombies feeding on wildCarcass')
+ assert.ok(sawChase,'expected zombies chasing wildlife')
+ for(const req of ['shamble','idle','stalk','sprint','chase','feed']){
+  assert.ok(allModes.has(req),'missing outer zombie behavior '+req)
+ }
+ // Completely isolated from Minh's power grid
+ const g=f.start()
+ const powerBefore=structuredClone(g.power)
+ wild.sample(36)
+ assert.deepEqual(g.power,powerBefore)
+})
+
+import {packScenery} from './dist/valley-cpu.js'
+test('all panorama meshes fit the software renderer without touching the farm model libraries',()=>{
+ const world=createLandscape(),wild=createWildlife()
+ for(const mesh of [...world.terrainChunks,world.waterMesh,...Object.values(world.props),...Object.values(wild.meshes)]){
+  const {start,count,bytes,unit}=packScenery(mesh)
+  assert.ok(start>=7500000+count*24)
+  assert.ok(start+bytes.length<=distanceBase)
+  const data=new DataView(bytes.buffer)
+  for(let j=0;j<mesh.positions.length;j++){
+   const actual=data.getInt16(12*Math.floor(j/3)+2*(j%3),true)*unit/1000
+   assert.ok(Math.abs(actual-mesh.positions[j])<=unit*.000501,mesh.name)
+  }
+ }
+})
+test('all scenic shots have finite height, pools at the foot of the cascades and full terrain coverage',()=>{
+ const world=createLandscape()
+ assert.equal(scenicOverlooks.length,8)
+ for(const [,x,z,zoom,,,yaw,pitch,height] of scenicOverlooks){
+  assert.ok([x,z,zoom,yaw??0,pitch??0,height??outerHeight(x,z)].every(Number.isFinite))
+  assert.ok(world.terrainChunks.some(c=>Math.hypot(x-c.cx,z-c.cz)<=c.radius))
+ }
+ for(const w of waterfalls)assert.ok(outerHeight(w.x,w.z)<w.botY)
+ assert.equal(Math.max(...world.terrainChunks.flatMap(c=>Array.from(c.positions.filter((_,i)=>i%3===2)))),136)
+})
+test('skipping offscreen wildlife leaves visible motion and simulation clocks unchanged',()=>{
+ const wild=createWildlife()
+ for(const t of [1,56,412]){
+  const all=wild.sample(t)
+  const empty=wild.sample(t,{across:()=>false,sees:()=>false})
+  assert.equal(empty.length,0)
+  assert.deepEqual(wild.sample(t,{across:()=>true,sees:()=>true}),all)
+ }
+})

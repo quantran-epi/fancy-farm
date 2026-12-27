@@ -1,5 +1,11 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Ghép thung lũng mở rộng · 27/12/2026
+
+- Tích hợp 5 commit của `feat/vast-valley-landscape` đến `4b2975f` vào `main` sau `554a920`, giải quyết xung đột cuối tests.mjs bằng cách giữ cả hai bộ kiểm thử. Bản đồ có 8 góc ngắm cảnh và 34 mô hình mới. Các điểm chỉ đổi camera. Zombie, thú rừng và cảnh xa độc lập với Minh, 174 zombie cũ, năm trại và điện trên núi.
+- Đã thêm đường vẽ WebAssembly cho CPU, kiểm tra khoảng nhớ trước khi chép, sửa khe hở ở đường nối, sông, hồ, Thác Bạc, bậc ruộng, rừng trúc, sương theo camera và cắt bớt hoạt cảnh ngoài màn hình. Giữ bản lưu và cập nhật bộ đệm PWA.
+- Kiểm tra 117/117 và hướng dẫn đạt. Đã dựng sân và cả 8 góc bằng CPU và phát lại lệnh WebGL qua Mesa GLES 3.2. Còn đo FPS trên thiết bị thật. Tiếp tục ánh sáng và mặt nước WebGL, đối chiếu Pages và cập nhật bản riêng tư.
+
 ## Ứng dụng cài được và chơi ngoại tuyến · 27/12/2026
 
 - Đã ghép PWA với `f10a0f7`, giữ toàn bộ thay đổi về lịch sinh trưởng, kho, luống, vật nuôi và thư viện 3D. Cài đặt có Cài ngay hoặc Cách cài tùy trình duyệt, biểu tượng nhà mái đỏ, hướng dẫn Safari và trạng thái ngoại tuyến. Khi có bản mới, người chơi chủ động lưu và mở lại.

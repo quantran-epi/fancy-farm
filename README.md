@@ -4,6 +4,12 @@
 
 Minh, mèo Miso và chó Bắp sống trên một mỏm núi có vườn rau, chuồng trại, kho và hồ câu. 174 zombie lang thang dưới thung lũng. Vách đá giữ cho căn nhà an toàn suốt đêm. Người chơi có thể trồng trọt, nấu ăn và giúp những người sống sót ở năm trại mà không cần chiến đấu.
 
+## Ngắm cảnh dưới chân núi
+
+Mở **Bản đồ → Ngắm cảnh dưới chân núi**, chọn một trong tám góc nhìn rồi kéo, xoay hoặc thu phóng. Bạn có thể theo dõi đàn hươu trên ruộng bậc thang, ngắm Thác Bạc và nhìn xuống vòm đá bên sông Mây. Chọn **Trở về góc nhìn ban đầu** để quay lại sân. Các điểm này chỉ di chuyển camera. Thú rừng và zombie ở xa hoạt động độc lập với năm trại và vùng phòng thủ của Minh.
+
+WebGL 2 có gió, mây và hiệu ứng mặt nước. Máy dùng CPU vẫn xem được các góc và đàn thú. Dữ liệu dùng chung trong `dist/wilds.bin.gz` được tạo từ `tools/wilds.py`.
+
 ## Cài ứng dụng
 
 Mở [Đỉnh An Yên](https://quantran-epi.github.io/fancy-farm/dist/) rồi chọn **Cài đặt → Cài ứng dụng**. Chạm **Cài ngay** nếu có. Nếu trình duyệt yêu cầu thao tác thủ công, chọn **Cách cài**. Trên iPhone và iPad, dùng Safari, chạm **Chia sẻ → Thêm vào Màn hình chính**, bật **Mở dưới dạng ứng dụng web** nếu có, rồi chọn **Thêm**.

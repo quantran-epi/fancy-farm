@@ -32,7 +32,7 @@ void main(){
   float vx=dot(rel,vec2(orbit.y,-orbit.x));
   float vy=dot(vec2(p.y-.4,-dz),orbit.wz);
   float vz=dot(vec2(p.y-.4,dz),orbit.zw);
-  gl_Position=vec4(vec2(vx,vy)*lens.zw,-vz/62.,1.);
+  gl_Position=vec4(vec2(vx,vy)*lens.zw,-vz/240.,1.);
 }`
 export const fragmentSource=`#version 300 es
 precision highp float;
@@ -74,9 +74,9 @@ void main(){
   }
   outputColor=vec4(c,1.);
 }`
-function program(gl){
+function makeProgram(gl,vs,fs){
   const p=gl.createProgram()
-  for(const [type,src] of [[gl.VERTEX_SHADER,vertexSource],[gl.FRAGMENT_SHADER,fragmentSource]]){
+  for(const [type,src] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
     const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s)
     if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s))
     gl.attachShader(p,s);gl.deleteShader(s)
@@ -85,10 +85,94 @@ function program(gl){
   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p))
   return p
 }
+const outerVertexSource=`#version 300 es
+precision highp float;
+precision highp int;
+layout(location=0) in vec3 position;
+layout(location=1) in vec3 normal;
+layout(location=2) in vec3 paint;
+layout(location=3) in vec3 origin;
+layout(location=4) in vec3 size;
+layout(location=5) in vec4 turn;
+uniform vec4 orbit;
+uniform vec4 lens;
+uniform float uTime;
+uniform int uKind;
+out vec3 color;
+out vec3 norm;
+out vec3 worldPos;
+vec3 transformAxis(vec3 p){
+  float x=p.x*turn.w-p.y*turn.z;
+  return vec3(x*turn.y+p.z*turn.x,p.x*turn.z+p.y*turn.w,p.z*turn.y-x*turn.x);
+}
+void main(){
+  vec3 local=position*size;
+  if(uKind==2&&local.y>1.2){
+    // Subtle natural breeze sway on treetops, bamboo crowns and lakeside reeds
+    float sway=sin(uTime*1.35+origin.x*.17+origin.z*.13)*.06*(local.y-1.2);
+    local.x+=sway;
+    local.z+=sway*.5;
+  }
+  vec3 p=origin+transformAxis(local);
+  worldPos=p;
+  norm=transformAxis(normal);
+  color=paint;
+  vec2 rel=p.xz-lens.xy;
+  float dz=dot(rel,orbit.xy);
+  float vx=dot(rel,vec2(orbit.y,-orbit.x));
+  float vy=dot(vec2(p.y-.4,-dz),orbit.wz);
+  float vz=dot(vec2(p.y-.4,dz),orbit.zw);
+  gl_Position=vec4(vec2(vx,vy)*lens.zw,-vz/240.,1.);
+}`
+const outerFragmentSource=`#version 300 es
+precision highp float;
+precision highp int;
+in vec3 color;
+in vec3 norm;
+in vec3 worldPos;
+uniform int uKind;
+uniform float uTime;
+uniform vec3 uFogColor;
+uniform vec4 lens;
+uniform vec2 uFogRange;
+uniform float uDim;
+out vec4 outputColor;
+void main(){
+  vec3 N=normalize(norm);
+  float lit=max(0.,dot(N,vec3(-.49,.833,.26)));
+  float s=lit;
+  float b=.84+.08*N.y+.24*s;
+  vec3 c=color*(b+vec3(.032*s,0.,.055-.085*s))+vec3(0.,0.,.022)*(1.-s);
+  float alpha=1.;
+  if(uKind==1){
+    // Animated water shimmer, flowing rapids foam and waterfall sheen
+    float flow=sin(worldPos.x*1.15+worldPos.z*.85-uTime*2.4)*sin(worldPos.z*1.75-worldPos.x*.65+uTime*1.7);
+    float steepWater=1.-smoothstep(.3,.8,abs(N.y));
+    float ripple=smoothstep(.58,.96,flow);
+    c=mix(c,vec3(.88,.97,1.),ripple*.24+steepWater*(.22+.18*sin(worldPos.y*2.4+uTime*6.2)));
+    float sheen=pow(max(0.,dot(N,normalize(vec3(-.32,.83,.54)))),22.);
+    c+=.16*sheen*(1.-uDim*.6);
+    alpha=.91;
+  }else if(uKind==3){
+    // Soft valley and mountain clouds
+    c=mix(vec3(.93,.96,1.),uFogColor,.35);
+    alpha=.22;
+  }else{
+    float sheen=pow(max(0.,dot(N,normalize(vec3(-.32,.83,.54)))),16.);
+    c+=.028*sheen*s;
+  }
+  // Gentle atmospheric perspective beyond the inner farm valley
+  float dist=length(worldPos.xz-lens.xy);
+  float fogT=clamp((dist-uFogRange.x)/(uFogRange.y-uFogRange.x),0.,1.);
+  fogT=fogT*fogT*(3.-2.*fogT);
+  if(uKind==3)fogT*=.45;
+  c=mix(c,uFogColor,fogT*.72);
+  outputColor=vec4(c,alpha);
+}`
 export function gpuRenderer(canvas,geo,memory){
   const gl=canvas.getContext('webgl2',{antialias:true,alpha:true,depth:true,stencil:false,powerPreference:'high-performance',preserveDrawingBuffer:false})
   if(!gl)return null
-  const p=program(gl)
+  const p=makeProgram(gl,vertexSource,fragmentSource)
   gl.useProgram(p)
   const loc=name=>gl.getUniformLocation(p,name)
   const pass=loc('pass'),orbit=loc('orbit'),lens=loc('lens')
@@ -196,6 +280,107 @@ export function gpuRenderer(canvas,geo,memory){
   ground.unshift(...assign([['valley',0,0,0,0,4,1,4,0]],2))
   ground.forEach(g=>upload(g))
   const water=drawGroup('oeffae0',185)
+  // --- Outer vast natural world & wildlife pipeline (WebGL 2 only) ---
+  let outerProg=null,outerU=null,outerChunks=[],outerWater=null
+  let outerPropGroups=new Map(),outerWildlifeGroups=new Map()
+  let outerActive=false,lastCam=null
+  let atmo={night:0,sky:0,dusk:0,fog:[.70,.84,.96],range:[38,158]}
+  function computeFog(){
+    const {night,sky,dusk}=atmo
+    let fog=[.70,.84,.96],start=40,end=162
+    if(sky===3){fog=[.79,.85,.89];start=28;end=108}
+    else if(sky===2){fog=[.45,.56,.67];start=32;end=128}
+    else if(sky===1){fog=[.62,.74,.85];start=36;end=148}
+    if(dusk>.05){
+      const k=Math.min(1,dusk*.9)
+      fog=fog.map((v,i)=>v+([.95,.67,.48][i]-v)*k)
+    }
+    if(night>.03){
+      const k=Math.min(1,night*1.05)
+      fog=fog.map((v,i)=>v+([.10,.14,.27][i]-v)*k)
+    }
+    atmo.fog=fog;atmo.range=[start,end]
+  }
+  computeFog()
+  function setAtmosphere(night=0,sky=0,dusk=0){
+    atmo.night=night;atmo.sky=sky;atmo.dusk=dusk;computeFog()
+  }
+  function makeOuterGroup(mesh,initialCap=16){
+    const vao=gl.createVertexArray()
+    gl.bindVertexArray(vao)
+    const attach=(target,data,usage=gl.STATIC_DRAW)=>{
+      const buf=gl.createBuffer();gl.bindBuffer(target,buf);gl.bufferData(target,data,usage);return buf
+    }
+    const field=(id,len,stride,offset)=>{
+      gl.enableVertexAttribArray(id);gl.vertexAttribPointer(id,len,gl.FLOAT,false,stride,offset)
+      if(id>=3)gl.vertexAttribDivisor(id,1)
+    }
+    attach(gl.ARRAY_BUFFER,mesh.positions);field(0,3,12,0)
+    attach(gl.ARRAY_BUFFER,mesh.normals);field(1,3,12,0)
+    attach(gl.ARRAY_BUFFER,mesh.colors);field(2,3,12,0)
+    attach(gl.ELEMENT_ARRAY_BUFFER,mesh.indices)
+    const data=new Float32Array(10*Math.max(initialCap,4))
+    const buffer=attach(gl.ARRAY_BUFFER,data.byteLength,gl.DYNAMIC_DRAW)
+    field(3,3,40,0);field(4,3,40,12);field(5,4,40,24)
+    gl.bindVertexArray(null)
+    return {name:mesh.name,vao,buffer,count:mesh.indices.length,data,n:0,cx:mesh.cx??0,cz:mesh.cz??0,radius:mesh.radius??999,items:[]}
+  }
+  function uploadOuter(group,list,cam,pad=4){
+    gl.bindBuffer(gl.ARRAY_BUFFER,group.buffer)
+    if(list.length*10>group.data.length){
+      group.data=new Float32Array(list.length*10)
+      gl.bufferData(gl.ARRAY_BUFFER,group.data.byteLength,gl.DYNAMIC_DRAW)
+    }
+    const d=group.data
+    let i=0
+    for(const o of list){
+      const x=o[1],y=o[2],z=o[3],a=o[4],sx=o[5],sy=o[6],sz=o[7],q=o[8]
+      if(cam){
+        const dx=x-cam.x,dz=z-cam.z,m=Math.max(sx,sy,sz)*pad
+        if(Math.abs(cam.cy*dx-cam.sy*dz)>cam.hw+m||Math.abs((dx*cam.sy+dz*cam.cy)*cam.sp+(.4-y)*cam.cp)>cam.hh+m*3.1)continue
+      }
+      d[i++]=x;d[i++]=y;d[i++]=z;d[i++]=sx;d[i++]=sy;d[i++]=sz;d[i++]=Math.sin(a);d[i++]=Math.cos(a);d[i++]=Math.sin(q);d[i++]=Math.cos(q)
+    }
+    group.n=i/10
+    if(i)gl.bufferSubData(gl.ARRAY_BUFFER,0,d,0,i)
+  }
+  function setOuter(landscape,wildlife){
+    if(!landscape)return
+    if(!outerProg){
+      outerProg=makeProgram(gl,outerVertexSource,outerFragmentSource)
+      gl.useProgram(outerProg)
+      const ul=n=>gl.getUniformLocation(outerProg,n)
+      outerU={orbit:ul('orbit'),lens:ul('lens'),time:ul('uTime'),kind:ul('uKind'),fog:ul('uFogColor'),range:ul('uFogRange'),dim:ul('uDim')}
+    }
+    outerChunks=landscape.terrainChunks.map(ch=>{
+      const g=makeOuterGroup(ch,1)
+      uploadOuter(g,[['',0,0,0,0,1,1,1,0]],null)
+      return g
+    })
+    outerWater=makeOuterGroup(landscape.waterMesh,1)
+    uploadOuter(outerWater,[['',0,0,0,0,1,1,1,0]],null)
+    outerPropGroups=new Map()
+    const grouped=new Map()
+    for(const item of landscape.items){
+      if(!grouped.has(item[0]))grouped.set(item[0],[])
+      grouped.get(item[0]).push(item)
+    }
+    for(const [name,mesh] of Object.entries(landscape.props)){
+      const list=grouped.get(name)||[]
+      const g=makeOuterGroup(mesh,Math.max(list.length,name==='outerCloud'?24:8))
+      g.items=list
+      if(list.length)uploadOuter(g,list,null)
+      outerPropGroups.set(name,g)
+    }
+    outerWildlifeGroups=new Map()
+    if(wildlife){
+      for(const [name,mesh] of Object.entries(wildlife.meshes)){
+        outerWildlifeGroups.set(name,makeOuterGroup(mesh,24))
+      }
+    }
+    outerActive=true
+    gl.useProgram(p)
+  }
   function setScene(all,feet,original,refreshShadow){
     staticList=assign(all,0)
     if(refreshShadow){
@@ -204,6 +389,7 @@ export function gpuRenderer(canvas,geo,memory){
     }
   }
   function camera(cam){
+    lastCam=cam
     if(dirty){
       gl.bindTexture(gl.TEXTURE_2D,dummy)
       gl.bindFramebuffer(gl.FRAMEBUFFER,shadow)
@@ -219,14 +405,86 @@ export function gpuRenderer(canvas,geo,memory){
     gl.uniform4f(lens,cam.x,cam.z,1/cam.hw,1/cam.hh)
     gl.clearColor(0,0,0,0)
     liveList=cam.indoor?[]:ground.filter(g=>{
-      if(g.name==='valley')return true
+      if(g.name==='valley')return !outerActive
       const k=g.items[0][0].slice(6),dx=+k[0]*14-21-cam.x,dz=+k[1]*14-21-cam.z
       return Math.abs(dx*cam.cy-dz*cam.sy)<cam.hw+10.15&&Math.abs((dx*cam.sy+dz*cam.cy)*cam.sp)<cam.hh+11.2
     })
     for(const b of staticList)upload(b,cam.indoor?null:cam)
+    if(outerActive&&!cam.indoor){
+      for(const [name,g] of outerPropGroups){
+        if(name==='outerCloud'||!g.items.length)continue
+        uploadOuter(g,g.items,cam,name==='outerArch'||name==='outerPeakCrag'?16:name==='outerWaterfallLedge'?10:6)
+      }
+    }
   }
-  function render(actors,waves,t){
+  const rigidProps=new Set(['outerArch','outerBoulder','outerPeakCrag','outerRiverRock','outerWaterfallLedge','outerLily'])
+  function renderOuter(t,wildActors,clouds){
+    if(!outerActive||!lastCam||lastCam.indoor||!outerProg)return
+    const cam=lastCam
+    gl.useProgram(outerProg)
+    gl.uniform4f(outerU.orbit,cam.sy,cam.cy,cam.sp,cam.cp)
+    gl.uniform4f(outerU.lens,cam.x,cam.z,1/cam.hw,1/cam.hh)
+    gl.uniform1f(outerU.time,t)
+    gl.uniform3f(outerU.fog,atmo.fog[0],atmo.fog[1],atmo.fog[2])
+    gl.uniform2f(outerU.range,atmo.range[0],atmo.range[1])
+    gl.uniform1f(outerU.dim,atmo.night)
+    // 1) Outer chunked terrain (culled per chunk for high FPS)
+    gl.uniform1i(outerU.kind,0)
+    for(const ch of outerChunks){
+      const dx=ch.cx-cam.x,dz=ch.cz-cam.z
+      if(Math.abs(cam.cy*dx-cam.sy*dz)>cam.hw+ch.radius||Math.abs((dx*cam.sy+dz*cam.cy)*cam.sp)>cam.hh+ch.radius*1.85)continue
+      draw(ch)
+    }
+    // 2) Rigid landmarks & rocks (no breeze sway)
+    for(const [name,g] of outerPropGroups){
+      if(name==='outerCloud'||!rigidProps.has(name))continue
+      draw(g)
+    }
+    // 3) Swaying outer forests, willows, bamboo, shrubs & ferns
+    gl.uniform1i(outerU.kind,2)
+    for(const [name,g] of outerPropGroups){
+      if(name==='outerCloud'||rigidProps.has(name))continue
+      draw(g)
+    }
+    // 3) Living wildlife (deer herds, goats, boars, foxes, eagles, birds, fish)
+    if(wildActors&&wildActors.length){
+      gl.uniform1i(outerU.kind,0)
+      const byName=new Map()
+      for(const a of wildActors){
+        if(!byName.has(a[0]))byName.set(a[0],[])
+        byName.get(a[0]).push(a)
+      }
+      for(const [name,list] of byName){
+        const g=outerWildlifeGroups.get(name)
+        if(!g)continue
+        uploadOuter(g,list,cam,3.2)
+        draw(g)
+      }
+    }
+    // 4) Animated outer rivers, highland lakes & cascading waterfalls
+    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
+    gl.uniform1i(outerU.kind,1)
+    draw(outerWater)
+    // 5) Drifting translucent valley & mountain clouds
+    if(clouds&&clouds.length&&Math.max(cam.hw,cam.hh)>20){
+      const cg=outerPropGroups.get('outerCloud')
+      if(cg){
+        gl.depthMask(false)
+        gl.uniform1i(outerU.kind,3)
+        uploadOuter(cg,clouds,cam,11)
+        draw(cg)
+        gl.depthMask(true)
+      }
+    }
+    gl.disable(gl.BLEND)
+    gl.useProgram(p)
+  }
+  function render(actors,waves,t,wildActors,clouds){
+    if(outerActive&&lastCam&&!lastCam.indoor){
+      gl.clearColor(atmo.fog[0],atmo.fog[1],atmo.fog[2],1.)
+    }else gl.clearColor(0,0,0,0)
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+    renderOuter(t,wildActors,clouds)
     gl.uniform1i(pass,2)
     for(const b of liveList)draw(b)
     gl.uniform1i(pass,0)
@@ -237,5 +495,5 @@ export function gpuRenderer(canvas,geo,memory){
     water.items=waves.map(([x,z,a])=>['oeffae0',x,-.124,z+.09*Math.cos(t+a),0,.113+.066*Math.sin(t*1.9+a),.011,.021,0])
     upload(water);draw(water);gl.bindVertexArray(null)
   }
-  return {setScene,camera,render,quality}
+  return {setScene,camera,render,quality,setOuter,setAtmosphere}
 }

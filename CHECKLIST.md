@@ -2,6 +2,10 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Ghép thung lũng mở rộng · 27/12/2026
+
+- [x] Ghép thung lũng với PWA và sân vườn mới nhất. Kiểm tra 8 góc ở cả CPU và GLES, giữ quy tắc tách tài nguyên. 117/117 kiểm thử đạt.
+
 ## Ứng dụng cài được và chơi ngoại tuyến · 27/12/2026
 
 - [x] PWA mở độc lập trên hai đường dẫn, lưu tài nguyên để chơi ngoại tuyến, có hướng dẫn theo thiết bị, xử lý cập nhật và kiểm thử bản lưu.

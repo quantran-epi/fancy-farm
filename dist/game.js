@@ -16,6 +16,7 @@ import {leading,bus,camps,terraces,count,capacity,quote,receipt,dispatch,pack,re
 import {syncLife,log,dayOf,warm,fresh,revisit,petGames,withPet,meals,isDrink,rituals,can,clockText,stopActivity,sleeping,elapsed} from './life.js'
 import {feedPlot,brief,planWork,advanceWork,eligiblePlot,gardenRoute,harvestRoute} from './work.js'
 import * as World from './world.js'
+import {scenicOverlooks} from './landscape.js'
 import {animalState,canGather,machines,migrate,restoreMode,duration,station,items,seeds,crafts,modes,start,available,recipeNeeds,recipeIndex,grow,harvestPlan,milk} from './farm.js'
 const $=s=>document.getElementById(s),now=Date.now
 const pad=n=>String(n).padStart(2,'0')
@@ -1059,7 +1060,8 @@ function show(name,keep=false){
  }else if(name==='casebook'){
   display('Chuyến xe 04:17','📻',casebook())
  }else if(name==='map'){
-  display('Đỉnh An Yên',11,caseLink()+row('⚡','Trạm thủy điện','Hồ nhà Minh · 24/7',btn('Xem guồng','hydro'))+row('🛡️','Vòng bảo vệ',perimeter.length+' bẫy tự động',btn('Xem vòng bẫy','rim'))+grid(locations.map(([n,x,z,s,ic,txt],i)=>tile(ic,n,txt,'loc-'+i)).join(''))+'<h2>Các trại dưới chân núi</h2>'+campList()+wide('Trở về góc nhìn ban đầu','center',true))
+  const spots=(list,offset=0)=>grid(list.map(([n,,,,icon,txt],i)=>tile(icon,n,txt,'loc-'+(i+offset))).join(''))
+  display('Đỉnh An Yên',11,caseLink()+row('⚡','Trạm thủy điện','Hồ nhà Minh · 24/7',btn('Xem guồng','hydro'))+row('🛡️','Vòng bảo vệ',perimeter.length+' bẫy tự động',btn('Xem vòng bẫy','rim'))+spots(locations)+'<h2>Ngắm cảnh dưới chân núi</h2>'+spots(scenicOverlooks,locations.length)+'<h2>Các trại dưới chân núi</h2>'+campList()+wide('Trở về góc nhìn ban đầu','center',true))
  }else if(name==='activities'){
   // Single tap access to all activities, including pets and radio on small phones.
   const choices=[
@@ -1449,8 +1451,10 @@ function act(code,el){
  if(a==='loc'){
    if(i===15)return visitStore()
    if(i===5)return act('visitBarn')
-  let [x,z,f]=locations[i].slice(1,4)
-  return travel(i===1||i===7,()=>{if(i>=8)World.overlook(x,z,f);else if(i!==1)World.go(x,z,f)})
+  const spot=locations[i]??scenicOverlooks[i-locations.length]
+  if(!spot)return
+  const [,x,z,f]=spot
+  return travel(i===1||i===7,()=>{if(i>=8)World.overlook(x,z,f,...spot.slice(6));else if(i!==1)World.go(x,z,f)})
  }
  if(a==='family'&&panel==='seed'){seedTab=i;return show('seed')}
  if(a==='seed'){selected=-1;openArea('seed');return}
