@@ -1040,3 +1040,35 @@ test('companion games begin on site, affect only that pet and animate indoors an
  companions(idle,false,'',10.6)
  assert.ok(idle.some(m=>m[0]==='catNap'))
 })
+
+import {gardenRoute} from './dist/work.js'
+test('batch sowing and watering only affect the bed reached and keep the chosen seed after reload',()=>{
+ let g=f.start(0,t)
+ g.plots.fill(null)
+ const fields=gardenRoute(g.plots,'sow')
+ assert.equal(fields.length,12)
+ const id=24
+ planWork(g,'sow',{tour:true,field:fields[0],done:0,fields,id},t)
+ for(const [done,i] of fields.entries()){
+   const at=t+done*3000
+   advanceWork(g,false,at);advanceWork(g,true,at+10)
+   assert.equal(g.plots.filter(Boolean).length,done)
+   advanceWork(g,true,at+550)
+   assert.equal(g.plots[i].id,id)
+   assert.equal(g.plots.filter(Boolean).length,done+1)
+   g=f.migrate(structuredClone(g),at+600)
+ }
+ const start=t+40000
+ stopActivity(g,start)
+ for(const p of g.plots){p.wet=false;p.wetUntil=0}
+ const ids=gardenRoute(g.plots,'water')
+ planWork(g,'water',{tour:true,field:ids[0],fields:ids,done:0,id},start)
+ advanceWork(g,true,start)
+ assert.equal(g.plots.filter(p=>p.wet).length,0)
+ assert.ok(advanceWork(g,true,start+540).next)
+ assert.equal(g.plots.filter(p=>p.wet).length,1)
+ for(const p of g.plots){p.wet=true;p.wetUntil=start+DAY}
+ advanceWork(g,true,start+3200)
+ assert.match(advanceWork(g,true,start+3800).message,/đủ nước/)
+ assert.equal(g.life.activity.pending,undefined)
+})

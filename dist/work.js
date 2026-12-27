@@ -23,27 +23,39 @@ export function eligiblePlot(p,key){
  return key==='reap'?p.grown>=p.duration:key==='water'&&!p.wet&&p.grown<p.duration
 }
 
-// Alternate direction by row. Only visit beds ripe when the tour starts.
-export function harvestRoute(plots){
+// Alternate direction by row. Snapshot only the beds that need work.
+export function gardenRoute(plots,key){
  const width=4,fields=[]
  for(let i=0;i<plots.length;i+=width){
    const row=[]
-   for(let j=i;j<i+width;j++)if(eligiblePlot(plots[j],'reap'))row.push(j)
+   for(let j=i;j<i+width;j++)if(eligiblePlot(plots[j],key))row.push(j)
    fields.push(...(i/width%2?row.reverse():row))
  }
  return fields
 }
+
+export const harvestRoute=plots=>gardenRoute(plots,'reap')
 
 function apply(g,a,t){
  const {key,id}=a
  switch(key){
  case 'reap':case 'sow':case 'water':{
    if(a.tour){
-     if(!harvest(g,a.field,t))return false
+     const ok=key==='reap'?harvest(g,a.field,t):key==='sow'?plant(g,a.field,id,t):water(g,a.field,t)
+     // A shower can finish some or all of the remaining watering.
+     if(!ok&&key!=='water')return false
+     if(!ok)a.skipped=(a.skipped??0)+1
      a.done++
-     if(a.done===a.fields.length)return {message:'+'+a.done*3+' nông sản vào kho'}
+     while(key==='water'&&a.done<a.fields.length&&!eligiblePlot(g.plots[a.fields[a.done]],key)){
+       a.done++;a.skipped=(a.skipped??0)+1
+     }
+     if(a.done===a.fields.length){
+       const n=a.done-(a.skipped??0)
+       const message=key==='reap'?'+'+n*3+' nông sản vào kho':key==='sow'?'Đã gieo '+n+' ô':a.skipped?'Cây đã đủ nước':'Đã tưới '+n+' ô'
+       return {message}
+     }
      a.field=a.fields[a.done]
-     a.id=g.plots[a.field].id
+     if(key!=='sow')a.id=g.plots[a.field].id
      delete a.workingAt
      return {next:true}
    }

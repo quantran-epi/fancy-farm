@@ -4,7 +4,7 @@ import {channels,contact,request} from './radio.js'
 import {raidStatus,tickGuard,shoot,campWork,sectors,perimeter,mechanisms} from './defense.js'
 import {camps,count,capacity,quote,receipt,dispatch,pack,release,syncDelivery} from './valley.js'
 import {syncLife,dayOf,warm,fresh,revisit,petGames,withPet,meals,isDrink,rituals,can,clockText,stopActivity,sleeping,elapsed} from './life.js'
-import {brief,planWork,advanceWork,eligiblePlot,harvestRoute} from './work.js'
+import {brief,planWork,advanceWork,eligiblePlot,gardenRoute,harvestRoute} from './work.js'
 import * as World from './world.js'
 import {animalState,canGather,machines,migrate,restoreMode,duration,station,items,seeds,crafts,modes,start,available,grow,milk} from './farm.js'
 const $=s=>document.getElementById(s),now=Date.now
@@ -422,7 +422,7 @@ function workTick(t){
  if(result.next){
    update()
    if(stale)return
-   World.interact('reap',false,true)
+   World.interact(a.key,false,true)
    tourStatus(a)
    return
  }
@@ -463,14 +463,14 @@ function routineStatus(t){
  $('routineStats').textContent=elapsed(t-a.since)+' · '+stats
 }
 function tourStatus(a){
- $('routineStats').textContent=items[a.id][0]+' · Đã hái '+a.done+'/'+a.fields.length+' ô'
+ $('routineStats').textContent=items[a.id][0]+' · '+({reap:'Đã hái',sow:'Đã gieo',water:'Đủ nước'})[a.key]+' '+a.done+'/'+a.fields.length+' ô'
  $('rowProgress').style.width=100*a.done/a.fields.length+'%'
 }
 function routineBar(){
  const a=g.life.activity,key=a.key
  const title=a.title||(key==='eat'?'Dùng bữa · '+a.name:rituals[key][1])
  if(a.tour){
-   strip('routine','Minh thu hoạch cả vườn','<span id="routineStats"></span><span class="tourBar"><b id="rowProgress"></b></span>')
+   strip('routine',a.title,'<span id="routineStats"></span><span class="tourBar"><b id="rowProgress"></b></span>')
    tourStatus(a)
    return
  }
@@ -765,11 +765,9 @@ function clickPlot(i){
  selected=i;show('plot')
 }
 function garden(key,fields){
- // Work from a central ripe plot for a batch. Recheck exactly the selected
- // beds on arrival, as a rain shower can water them during the walk.
- const field=fields[Math.floor(fields.length/2)],id=g.plots[field]?.id??seed
+ const field=fields[0],id=g.plots[field]?.id??seed
  const title=({sow:'Gieo ',water:'Tưới ',reap:'Thu hoạch '})[key]+(fields.length>1?fields.length+' ô':items[id][0].toLowerCase())
- routine(key,false,{field,fields,id,title})
+ routine(key,false,{field,fields,id,title,...(fields.length>1?{tour:true,done:0}:{})})
 }
 function tap(a,i,x,y){
  if(!stale&&active&&outing==='rim'&&a==='rim')return surveyRim(i)
@@ -880,13 +878,9 @@ function act(code,el){
  if(a==='seedAll'||a==='waterAll'||a==='harvestAll'){
    const key=a==='seedAll'?'sow':a==='waterAll'?'water':'reap'
    grow(g,t)
-   const fields=key==='reap'?harvestRoute(g.plots):g.plots.flatMap((p,i)=>eligiblePlot(p,key)?[i]:[])
+   const fields=gardenRoute(g.plots,key)
    if(!fields.length)return toast(a==='seedAll'?'Hết ô trống':a==='waterAll'?'Không có cây cần tưới':'Chưa có cây chín')
    playing=false
-   if(key==='reap'&&fields.length>1){
-     const field=fields[0]
-     return routine('reap',false,{tour:true,done:0,field,fields,id:g.plots[field].id,title:'Thu hoạch cả vườn'})
-   }
    return garden(key,fields)
  }else if(a==='oneHarvest'||a==='oneWater'){
     close();if(a==='oneWater')setTool('water');clickPlot(selected);return
