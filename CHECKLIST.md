@@ -19,7 +19,9 @@
 - [x] Cho Minh nghe tín hiệu, quyết định qua radio, ghép manh mối và xem kết cục. Lưu tiến độ riêng từng vườn.
 - [x] Kiểm thử cả 32 chuỗi quyết định và ba kết cục, gồm vé xe, đường đèn và bát cơm. 72 bài kiểm thử đạt.
 - [x] Thử chơi năm chương trên khung 390 × 816 và 320 × 568, tải lại khi có 3/5 manh mối, xem lại 5/5 ở 844 × 390. Cập nhật hướng dẫn.
-- [ ] Kiểm tra lại góc quay sau khi dọn tiền cảnh và xác nhận bản GitHub Pages.
+- [x] Mở lại cảnh đội cáng và dãy đèn trên cầu. Xác nhận trứng đã nở khi rời hồ, thấy 3 vịt lớn và 1 vịt con bơi cùng nhau. Trong kho còn 2 trứng.
+- [x] [GitHub Pages đã triển khai 42721ae](https://github.com/quantran-epi/fancy-farm/actions/runs/52062188892). Đối chiếu đủ 28/28 tệp, mở bảng bảy đàn và thử **Nghe radio** ở Bếp Lửa trên trang công khai.
+- [x] Cập nhật điểm tiếp tục và hướng dẫn cho 182 vật phẩm và 120 công thức gồm 11 nguyên liệu sơ chế, 109 món ăn và thức uống.
 
 ## Đồ đạc trong nhà
 
@@ -43,7 +45,7 @@
 - [x] Thử tìm “pizza nam”, xem cách làm phô mai rồi quay lại đúng từ khóa. Kiểm tra màn hình dọc 320 × 568 và màn hình ngang 844 × 390.
 - [x] Kiểm tra chuỗi lúa tẻ → gạo trắng → bột gạo → bánh gạo hành lá. Mở lại vườn ở mỗi bước, nhận bánh và ăn đúng một lần.
 
-## Phát hành
+## Phát hành trước khi mở rộng đàn vật nuôi
 
 - [x] Chạy 59 bài kiểm thử tự động và kiểm tra cú pháp các tệp JavaScript.
 - [x] Thử tìm “ca tam” trên khung 320 × 355. Lẩu cá tầm đứng đầu, mở được chi tiết và giữ từ khóa khi quay lại. Các kích thước được mô phỏng trong trình duyệt, chưa thử với bàn phím trên iPhone thật.

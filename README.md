@@ -323,6 +323,7 @@ Ba vườn lưu riêng trong localStorage trên trình duyệt hiện tại. Gam
 ## Phát triển
 
 - `dist/catalog.js` chứa cây và công thức bổ sung. `dist/cookbook.js` quản lý tìm món và nguồn nguyên liệu. `dist/lake.js` xử lý câu cá, kỷ lục và lựa chọn cá trong kho. Khi sửa danh mục, chạy `node tools/guide.mjs` để cập nhật các bảng trên và `node tools/guide.mjs --check` để đối chiếu.
+- `dist/herds.js` quản lý bảy đàn, sinh con, ấp trứng và chuyển bản lưu cũ. `dist/expeditions.js` dựng các chuyến tuần tra. `dist/nightbus.js` chứa lời thoại, lựa chọn, kết cục và hoạt cảnh của Chuyến xe 04:17.
 - `dist/work.js` ghi lại lệnh của người chơi và áp dụng kết quả sau khi Minh tới nơi và thực hiện động tác.
 - `dist/defense.js` quản lý đổi ca, bẫy, tấn công, đạn và zombie. `dist/radio.js` quản lý liên lạc, câu chuyện và đề nghị riêng của năm trại.
 - `dist/rig.js` tính vị trí khớp tay, cán cần, dây câu và tay quay theo thời gian. Khi chỉnh mô hình trong Blender, giữ các điểm nối khớp với toạ độ trong tệp này và kiểm tra lại bằng `node --test tests.mjs`.

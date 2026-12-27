@@ -4,6 +4,14 @@
 
 Lấy nhánh `main` mới nhất từ [quantran-epi/fancy-farm](https://github.com/quantran-epi/fancy-farm). Khi tiếp tục, kiểm tra cả các commit sau checkpoint này. Cập nhật [CHECKLIST.md](CHECKLIST.md) theo từng hạng mục. Chạy kiểm thử, commit và push checklist cùng mã ngay khi xong, xác nhận SHA trên GitHub trước khi chuyển mốc. Cập nhật lại checkpoint trước khi hết phiên.
 
+## Mốc bảy đàn và Chuyến xe 04:17
+
+- `397d751` thêm địa hình năm cao độ, ba cầu và đường mòn. `groundY` trong `dist/valley.js` cho độ cao của người, trại, đồ vật và tâm ngắm. Thử lại đường đi, các vị trí rơi từ bẫy và trao đổi qua tời khi sửa địa hình.
+- `bd4566f` thay chuồng thử ở `cbe5d23`. Vườn hiện có gà, bò, heo, cừu, vịt, ngỗng và chim cút. Vịt bơi ở hồ. `dist/herds.js` lưu số con lớn, thời điểm sinh hoặc nở và mốc trưởng thành. Bản lưu tám đàn cũ gộp sữa vào ô 7 đúng một lần. Kho có 182 vật phẩm và Sổ công thức có 120 mục. Giữ thứ tự vật phẩm, công thức và các đàn khi cập nhật.
+- `d5198ef` thêm 20 chuyến đi ở `dist/expeditions.js`. Đội đi tuần và người nhận thùng di chuyển độc lập. Chọn **Bản đồ → Xem → Theo chân** để quan sát.
+- [42721ae](https://github.com/quantran-epi/fancy-farm/commit/42721ae26890b03311ce90a949054547cd6fe64c) thêm năm chương, mỗi chương hai lựa chọn. `dist/nightbus.js` chứa lời thoại và cách dàn cảnh. `life.nightBus` lưu quyết định của từng vườn. Xem lại không ghi đè. Giữ đường vào từ cả Bản đồ và Radio.
+- 72/72 bài kiểm thử đạt, gồm cả 32 chuỗi quyết định. Đã chơi trên các khung 390 × 816, 320 × 568 và 844 × 390, tải lại đúng mốc 3/5 và 5/5. Trứng vịt nở, vịt con bơi cùng ba con lớn. Đã đối chiếu đủ 28 tệp trên GitHub Pages. Chưa đo hiệu năng trên điện thoại thật.
+
 ## Mốc vườn, hồ và Sổ công thức
 
 - `7ae2520` sửa lỗi bảng đồ đạc nháy rồi đóng. Chỉ xử lý một lần bấm sau khi nhấc tay. Đã mở thử đúng 11 bảng trong nhà trên khung 390 × 816.
@@ -53,7 +61,7 @@ Lấy nhánh `main` mới nhất từ [quantran-epi/fancy-farm](https://github.c
 - `bf04801` tính bù thời gian gửi thùng với bước 1/30 giây. Khi khôi phục chuyến đang đi ra tời từ bản lưu, dành 9 giây cho quãng đi bộ. `34c9183` lưu lệnh trước khi di chuyển, thêm giọt nước báo đất khô, cho phép đọc lại và vuốt ve nhiều lần trong ngày mà chỉ nhận lợi ích một lần.
 - Bản mã chơi [34c9183](https://github.com/quantran-epi/fancy-farm/commit/34c918343329e64733207cfce58561780ff44280) và tài liệu `74e042e` đã push lên `main`. Các commit bổ sung tài liệu không thay đổi nội dung chơi trong `dist/`.
 
-## Kiểm tra sau đợt này
+## Kiểm tra ở mốc sinh tồn thời gian thực
 
 - `node --test tests.mjs` đạt 34/34 tại cả repo và thư mục phát hành. Có kiểm thử 100 chuyến tiếp tế, kiểm tra điểm trên đường đi qua cổng và cầu, vùng tuần tra của 174 zombie, thời gian đủ ẩm khi đóng game, vật nuôi, tư thế và thao tác lặp lại. Dùng thời điểm mô phỏng cho các phép thử dài ngày.
 - Trình duyệt đã thử tại 390 × 816. Đã kiểm tra thu hoạch 10 ô, gieo và tưới 12 ô, vắt và cất sữa, xoa đầu Bắp, dùng bữa, rửa bát, đi ngủ, thức dậy, xem trại Dốc Đỏ, suối và vực. Tải lại ngay khi Minh đang đi tới giường vẫn khôi phục giấc ngủ. Tải lại khi ăn bánh chỉ trừ đúng một phần. Đã xem thanh chỉ số ở 320 và 1040 px.
@@ -93,6 +101,6 @@ Minh ra tời, hạ thùng. Các trại cử người đi theo đường tránh 
 
 ## Trang chơi và việc tiếp theo
 
-1. Đã cập nhật trang riêng tư **Đỉnh An Yên • Fancy Farm** ngày 26/12/2026. Sites xác nhận `succeeded`. Nội dung phát hành khớp `dist/` tại GitHub `34c9183`. Giữ quyền riêng tư và không đưa địa chỉ chơi vào repo công khai. Tiến độ lưu trong trình duyệt theo địa chỉ trang, không tự đồng bộ giữa thiết bị. Lần sau kiểm tra đúng tên và quyền của dự án trước khi triển khai.
+1. Đã cập nhật trang riêng tư **Đỉnh An Yên • Fancy Farm** ngày 27/12/2026. Sites xác nhận `succeeded`. Nội dung phát hành khớp `dist/` tại GitHub `42721ae`. Giữ quyền riêng tư và không đưa địa chỉ chơi vào repo công khai. Tiến độ lưu trong trình duyệt theo địa chỉ trang, không tự đồng bộ giữa thiết bị. Lần sau kiểm tra đúng tên và quyền của dự án trước khi triển khai.
 2. Khi có thiết bị thật, ưu tiên thử xoay, chụm để zoom và đo WebGL 2 ở khu vực rừng, chuồng và khi đuổi theo thùng. Hiện các nhóm tránh vùng tuần tra cố định, zombie chưa có AI truy đuổi động.
 3. Các mốc mới cần chạy kiểm thử, push sớm và cập nhật tệp này. Đồng bộ bản game đã kiểm tra vào Sites, chỉ phát hành tài nguyên trong `dist/`. Tránh lẫn trang thử nghiệm, báo cáo hoặc thông tin tài khoản vào gói phát hành.
