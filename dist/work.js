@@ -89,7 +89,7 @@ function apply(g,a,t){
  case 'fruit':{
    if(g.fruit>t)return false
    const n=3
-   g.inv[8]+=n;g.fruit=t+DAY
+   g.inv[8]+=n;g.fruit=t+14*DAY
    return {message:'+'+n+' quả táo vào kho'}
  }
  case 'incubate':return incubate(g,id,t)&&{message:'Đã đặt trứng vào ổ ấp'}

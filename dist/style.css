@@ -481,3 +481,8 @@ body:not(.outing) #fps{top:calc(var(--top) + 80px);right:calc(var(--gap) + 148px
  #electric{top:calc(var(--top) + 45px);right:auto;left:calc(var(--gap) + 61px)}
  body:not(.outing) #fps{top:calc(var(--top) + 6px);right:45%}
 }
+
+.cropTime{background:linear-gradient(120deg,#214b49,#146858);padding:14px;border-radius:16px;color:#fff5b5;text-align:center}
+.cropTime strong{display:block;font-size:18px;line-height:1.25;margin:5px 0}
+.cropTime small{color:#edfff3;font-variant-numeric:tabular-nums}
+#veil[data-panel="plot"] .progressbar{margin:12px 0}

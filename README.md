@@ -74,35 +74,31 @@ Có thể triển khai toàn bộ nội dung trong `dist/` lên máy chủ web t
 - Chọn **Cài đặt → Hiện FPS** để xem bộ vẽ và tốc độ khung hình ngay khi chơi. Đóng bảng để bắt đầu đo. Xoay, chụm quanh vị trí muốn xem hoặc cuộn tại con trỏ chuột.
 - Chạm đường đất hoặc sàn gỗ để Minh đi tới. Kéo để xoay và nghiêng, chụm hai ngón để thu phóng, dùng hai ngón để di chuyển. Trên máy tính có thể cuộn, kéo bằng chuột phải, dùng phím trái, phải, cộng, trừ. Chạm la bàn để đặt lại góc nhìn.
 - Chạm ảnh Minh để xem độ no, sức lực và niềm vui. Minh vẫn đói dần khi bạn vắng mặt. Chọn **Sinh hoạt → Đi ngủ → Đi ngủ** hoặc chạm giường. Ngủ hồi 12,5% sức lực mỗi giờ và kéo dài đến khi bấm **Thức dậy**, kể cả lúc đầy sức. Bấm **Dừng**, **Rời bàn** hoặc **Đứng dậy** để kết thúc các sinh hoạt kéo dài như đọc sách hay dùng bữa. Các động tác lặp lại chỉ sử dụng một phần nguyên liệu mỗi lượt.
-- Vườn có 12 ô. Chạm ô trống để chọn hạt riêng từng ô. Bấm **Thu hết** trên thanh dụng cụ hoặc trong hồ sơ Minh để Minh tự đi lần lượt qua các luống chín. Mỗi ô cho ba nông sản, cất ngay sau khi hái. Số trên liềm báo số ô chín. Những ô cũ vượt quá 12 được hoàn củi và trả nông sản một lần. Gieo, tưới, hái táo và cho ăn cũng tự kết thúc. Giọt nước báo đất khô. Chọn bình tưới hoặc chờ mưa. Đất giữ ẩm 24 giờ sau khi tưới hoặc sau mưa. Khi khô, cây tạm ngừng lớn và giữ nguyên tiến độ. Chạm cây để xem thời gian đủ ẩm còn thiếu. Táo ra quả mới sau 24 giờ.
+- Vườn có 12 ô. Chạm ô trống để chọn hạt riêng từng ô. Bấm **Thu hết** trên thanh dụng cụ hoặc trong hồ sơ Minh để Minh tự đi lần lượt qua các luống chín. Mỗi ô cho ba nông sản, cất ngay sau khi hái. Số trên liềm báo số ô chín. Những ô cũ vượt quá 12 được hoàn củi và trả nông sản một lần. Gieo, tưới, hái táo và cho ăn cũng tự kết thúc. Giọt nước báo đất khô. Chọn bình tưới hoặc chờ mưa. Đất giữ ẩm 24 giờ sau khi tưới hoặc sau mưa. Khi khô, cây tạm ngừng lớn và giữ nguyên tiến độ. Chạm cây đang lớn để xem phần trăm, thời gian đủ ẩm còn thiếu, ngày giờ thu hoạch dự kiến theo giờ Việt Nam và thời điểm cần tưới lại. Táo chín theo lứa cách nhau 14 ngày.
 
 ### 36 giống cây
 
-Chạm một ô trống để mở **Chọn hạt giống**. Chọn nhóm **Rau**, **Củ**, **Quả** hoặc **Hạt** rồi chạm giống muốn trồng. Muốn có rau cho bữa đầu tiên, gieo xà lách và hành lá cùng lúc. Sau 6 giờ đủ ẩm, cả hai luống đều chín.
+Chạm một ô trống để mở **Chọn hạt giống**. Chọn nhóm **Rau**, **Củ**, **Quả** hoặc **Hạt** rồi chạm giống muốn trồng. Muốn có rau cho bữa đầu tiên, gieo xà lách và hành lá cùng lúc. Hành lá cần 2 ngày đủ ẩm, xà lách cần 3 ngày. Vụ mới kéo dài từ 2 đến 21 ngày để cân bằng nhịp chơi. Vụ đã gieo giữ thời lượng cũ.
 
 <!-- crops -->
 
 | Thời gian đủ ẩm | Giống cây |
 | --- | --- |
-| 6 giờ | Dưa leo, Xà lách, Hành lá, Húng quế, Bạc hà |
-| 8 giờ | Củ cải trắng, Cải bó xôi |
-| 9 giờ | Ớt đỏ |
-| 10 giờ | Hành tây, Tỏi |
-| 12 giờ | Nấm hương, Đậu Hà Lan, Gừng, Bí ngòi |
-| 16 giờ | Bông cải xanh |
-| 18 giờ | Ớt chuông, Đậu nành, Cà tím |
-| 20 giờ | Khoai lang |
-| 1 ngày | Ngô ngọt, Đậu phộng, Chanh vàng |
-| 1 ngày 4 giờ | Việt quất |
-| 1 ngày 6 giờ | Dưa lưới |
-| 1 ngày 12 giờ | Lúa tẻ, Nho tím |
-| 1 ngày 18 giờ | Mía tím |
-| 2 ngày | Lúa mì, Khoai tây, Dứa |
-| 3 ngày | Cà rốt, Dưa hấu |
-| 4 ngày | Bắp cải |
-| 5 ngày | Cà chua |
-| 6 ngày | Dâu tây |
-| 7 ngày | Bí ngô |
+| 2 ngày | Hành lá, Bạc hà |
+| 3 ngày | Nấm hương, Xà lách, Húng quế |
+| 4 ngày | Củ cải trắng, Cải bó xôi |
+| 5 ngày | Dưa leo |
+| 6 ngày | Đậu Hà Lan, Bí ngòi |
+| 7 ngày | Cà rốt |
+| 8 ngày | Đậu nành, Hành tây |
+| 9 ngày | Bắp cải, Khoai tây, Bông cải xanh, Ớt đỏ |
+| 10 ngày | Lúa mì, Dâu tây, Đậu phộng, Tỏi, Cà tím |
+| 11 ngày | Ớt chuông, Khoai lang |
+| 12 ngày | Cà chua, Ngô ngọt, Gừng |
+| 14 ngày | Dưa hấu, Lúa tẻ, Dưa lưới, Việt quất, Chanh vàng |
+| 18 ngày | Bí ngô, Nho tím |
+| 19 ngày | Mía tím |
+| 21 ngày | Dứa |
 
 <!-- /crops -->
 
@@ -114,7 +110,7 @@ Mở **Vật nuôi → Quản lý** để xem số con trưởng thành và con 
 
 - **Chọn món** khi đàn đói. Mỗi đàn có bốn món, chọn một cho cả bữa. Món đủ trong kho hiện trước. Chạm **Tìm trồng** ở món thiếu để gieo, tưới hoặc thu hoạch đúng cây. Kho chỉ trừ món đã chọn sau khi Minh đến nơi và cho ăn.
 - **Gia cầm** đẻ trứng. Nhặt và cất trứng, sau đó chọn **Ấp 1 trứng**. Trứng đã đặt trong ổ được trừ khỏi kho. Trứng còn lại vẫn dùng để nấu ăn được.
-- **Gia súc** sinh con sau khi được cho ăn. Heo sinh ba con mỗi lứa, bò và cừu sinh một con. Thời gian sinh và lớn trong game đã rút ngắn. Trứng vẫn nở và con non vẫn lớn khi bạn đóng game.
+- **Gia súc** sinh con sau khi được cho ăn. Heo sinh ba con mỗi lứa, bò và cừu sinh một con. Ấp trứng, mang thai và trưởng thành tính theo ngày thực. Lứa đang dở trong bản lưu cũ giữ tỷ lệ tiến độ khi chuyển sang lịch mới. Trứng vẫn nở và con non vẫn lớn khi bạn đóng game.
 - **Làm thịt** có bước xác nhận. Minh đi đến đúng nơi rồi mới cất thịt vào kho. Mỗi đàn giữ lại hai con trưởng thành để sinh sản. Chạm thịt trong kho để xem công thức.
 - Vườn cũ giữ lại số sữa đã thu ở mục sữa bò, trứng, len và thời gian chờ của các đàn còn lại.
 
@@ -122,13 +118,13 @@ Mở **Vật nuôi → Quản lý** để xem số con trưởng thành và con 
 
 | Đàn | Ban đầu | Mỗi bữa | Mỗi đợt | Sinh hoặc nở | Lớn sau | Thịt mỗi con |
 | --- | ---: | --- | --- | --- | --- | ---: |
-| Gà Mơ | 4 | 2 × (Lúa mì / Ngô ngọt / Lúa tẻ / Đậu Hà Lan) | Trứng gà × 3 sau 24 giờ | Ấp 1 trứng sau 5 phút | 15 phút | 2 phần |
-| Bò Sữa | 3 | 2 × (Cà rốt / Bắp cải / Bí ngô / Ngô ngọt) | Sữa bò × 2 sau 24 giờ | Sinh 1 con sau 30 phút | 60 phút | 6 phần |
-| Heo Hồng | 3 | 2 × (Ngô ngọt / Khoai lang / Bí ngô / Cà rốt) | Ăn lại sau 4 giờ | Sinh 3 con sau 12 phút | 30 phút | 4 phần |
-| Cừu Bông | 3 | 2 × (Xà lách / Bắp cải / Cà rốt / Bí ngô) | Len cừu × 3 sau 18 giờ | Sinh 1 con sau 18 phút | 36 phút | 3 phần |
-| Vịt Cỏ | 4 | 1 × (Lúa tẻ / Ngô ngọt / Đậu Hà Lan / Xà lách) | Trứng vịt × 3 sau 6 giờ | Ấp 1 trứng sau 7 phút | 20 phút | 2 phần |
-| Ngỗng Tuyết | 3 | 2 × (Cải bó xôi / Xà lách / Bắp cải / Lúa mì) | Trứng ngỗng × 2 sau 12 giờ | Ấp 1 trứng sau 10 phút | 24 phút | 3 phần |
-| Cút Nâu | 5 | 1 × (Lúa mì / Lúa tẻ / Ngô ngọt / Đậu Hà Lan) | Trứng cút × 6 sau 4 giờ | Ấp 1 trứng sau 3 phút | 10 phút | 1 phần |
+| Gà Mơ | 4 | 2 × (Lúa mì / Ngô ngọt / Lúa tẻ / Đậu Hà Lan) | Trứng gà × 3 sau 1 ngày 12 giờ | Ấp 1 trứng sau 21 ngày | 126 ngày | 2 phần |
+| Bò Sữa | 3 | 2 × (Cà rốt / Bắp cải / Bí ngô / Ngô ngọt) | Sữa bò × 2 sau 1 ngày | Sinh 1 con sau 280 ngày | 540 ngày | 6 phần |
+| Heo Hồng | 3 | 2 × (Ngô ngọt / Khoai lang / Bí ngô / Cà rốt) | Ăn lại sau 1 ngày | Sinh 3 con sau 114 ngày | 180 ngày | 4 phần |
+| Cừu Bông | 3 | 2 × (Xà lách / Bắp cải / Cà rốt / Bí ngô) | Len cừu × 3 sau 90 ngày | Sinh 1 con sau 150 ngày | 210 ngày | 3 phần |
+| Vịt Cỏ | 4 | 1 × (Lúa tẻ / Ngô ngọt / Đậu Hà Lan / Xà lách) | Trứng vịt × 3 sau 1 ngày 12 giờ | Ấp 1 trứng sau 28 ngày | 150 ngày | 2 phần |
+| Ngỗng Tuyết | 3 | 2 × (Cải bó xôi / Xà lách / Bắp cải / Lúa mì) | Trứng ngỗng × 2 sau 2 ngày | Ấp 1 trứng sau 30 ngày | 240 ngày | 3 phần |
+| Cút Nâu | 5 | 1 × (Lúa mì / Lúa tẻ / Ngô ngọt / Đậu Hà Lan) | Trứng cút × 6 sau 1 ngày | Ấp 1 trứng sau 17 ngày | 45 ngày | 1 phần |
 
 <!-- /herds -->
 
@@ -136,7 +132,7 @@ Chạm sữa hoặc trứng trong **Kho đồ** để tra công thức. Chạm l
 
 ### Sân rào, thú cưng và tiếp tế
 
-- Cho gà ăn 2 lúa mì và bò ăn 2 cà rốt để bắt đầu một đợt 24 giờ. Máng chỉ đầy khi Minh đã đến chuồng và rải thức ăn. Mỗi đợt cho 3 trứng từ đàn gà và 2 bình sữa từ bò. Chạm **Nhặt trứng** hoặc **Vắt sữa**, đợi Minh thực hiện thao tác tại chuồng rồi bấm **Cất trứng** hoặc **Cất sữa**. Nếu bấm **Dừng** trước khi cất, sản phẩm vẫn ở chuồng. Vườn mới có sẵn một đợt để thử.
+- Cho gà ăn 2 lúa mì để thu trứng sau 36 giờ và bò ăn 2 cà rốt để vắt sữa sau 24 giờ. Máng chỉ đầy khi Minh đã đến chuồng và rải thức ăn. Mỗi đợt cho 3 trứng từ đàn gà và 2 bình sữa từ bò. Chạm **Nhặt trứng** hoặc **Vắt sữa**, đợi Minh thực hiện thao tác tại chuồng rồi bấm **Cất trứng** hoặc **Cất sữa**. Nếu bấm **Dừng** trước khi cất, sản phẩm vẫn ở chuồng. Vườn mới có sẵn một đợt để thử.
 - Chạm Miso để vờn len hoặc nhảy bắt lông vũ, chạm Bắp để bắt tay, tung bóng hoặc xoay vòng. Cả hai đều chơi được trong nhà và ngoài vườn. Lượt đầu của mỗi trò trong ngày tăng một điểm thân thiết và hồi niềm vui. Chơi lại tùy thích rồi bấm **Chơi xong**.
 - **Sinh hoạt** mở các lựa chọn như xoa đầu chó Bắp, cho mèo Miso ăn cá, gom củi, nhóm lửa, pha cà phê sữa, đọc sách hay gọi các trại. Có thể dùng 6 củi để tăng gấp đôi tốc độ máy trong bếp.
 - Chọn **Sinh hoạt → Tiếp tế** để chia sẻ 1–6 món với 5 trại. Minh quay tời để hạ thùng. Bấm **Về vườn** để tiếp tục làm việc, chạm tời để theo dõi người mang thùng về hoặc xem lời cảm ơn trong nhật ký. **Bản đồ** đưa camera đến từng trại, suối, rừng và vực sâu.

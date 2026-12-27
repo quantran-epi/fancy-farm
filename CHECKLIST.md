@@ -2,6 +2,11 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Lịch thu hoạch và sinh sản · 27/12/2026
+
+- [x] Xem giờ chín và lịch tưới trực tiếp trên luống, xử lý đất khô và mưa.
+- [x] Chuyển 7 đàn sang lịch thực theo loài, kiểm tra lưu cũ và thời gian ngoại tuyến. 97/97 kiểm thử đạt.
+
 ## Bản chơi đã triển khai · 27/12/2026
 
 - [x] 95/95 kiểm thử, gồm đối chiếu ánh sáng trại trước và sau khi Minh mất điện. GitHub Pages khớp 35/35 tệp của bản 9f9d455. Bản riêng tư dùng cùng tài nguyên.

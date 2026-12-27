@@ -57,3 +57,14 @@ export function remaining(ms){
  const h=Math.floor(m/60)%24
  return Math.floor(m/1440)+' ngày'+(h?' '+h+' giờ':'')
 }
+
+// Display the first full minute at which an action can be collected.
+export function appointment(t){
+ const at=Math.ceil(t/60000)*60000
+ return clockText(minuteOf(at))+' ngày '+dateText(at)+'/'+new Date(at+OFFSET).getUTCFullYear()
+}
+export function countdown(ms){
+ const m=Math.ceil(ms/60000)
+ if(m<=0)return 'Đã đến lúc'
+ return [m>=1440?Math.floor(m/1440)+' ngày':'',Math.floor(m/60)%24+' giờ',m%60+' phút'].filter(Boolean).join(' ')
+}

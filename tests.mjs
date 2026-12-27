@@ -14,7 +14,7 @@ test('each crop can be planted once and yields 3 only at maturity',()=>{
   assert.equal(f.plant(g,10,id,t),false)
   const p=g.plots[10],end=t+p.duration
   for(let at=t;at<end;at=p.wetUntil)f.water(g,10,at)
-  assert.ok(p.duration>=2*DAY&&p.duration<=7*DAY)
+  assert.ok(p.duration>=2*DAY&&p.duration<=21*DAY)
   assert.equal(f.harvest(g,10,end-1),false);assert.ok(f.harvest(g,10,end))
   assert.equal(f.harvest(g,10,end+1),false);assert.equal(g.inv[id],n+3)
  }
@@ -45,7 +45,7 @@ test('offline crop growth matches hourly play and preserves old crop progress',(
  assert.ok(g.plots[10].grown>0)
  g.plots[11]={id:1,end:t+6000,duration:12000,wet:true}
  f.migrate(g,t)
- assert.equal(g.plots[11].grown,DAY)
+ assert.equal(g.plots[11].grown,g.plots[11].duration/2)
  assert.equal(g.plots[11].wetUntil,t+DAY)
 })
 test('garden stays at 12 beds and the independent machine upgrade only charges once',()=>{
@@ -90,8 +90,8 @@ test('animal yields work across a saved game reload',()=>{
  }
  g=JSON.parse(JSON.stringify(g))
  for(let i=0;i<2;i++){
-   assert.equal(f.milk(g,i,t+DAY-1),false)
-   assert.equal(f.animalState(g,i,t+DAY).status,'ready')
+   assert.equal(f.milk(g,i,t+f.animalDuration(g,i)-1),false)
+   assert.equal(f.animalState(g,i,t+f.animalDuration(g,i)).status,'ready')
    assert.equal(f.animalState(g,i,t+7*DAY).status,'ready')
    assert.equal(g.inv[6+i],3-i)
    assert.equal(f.milk(g,i,t+7*DAY),3-i)
@@ -548,7 +548,7 @@ test('switching slots and reloading partway through each phase preserves the pai
  assert.equal(g.life.deliveries,undefined)
 })
 
-import {HOUR,DAY,season,climate,skyAt,localDay} from './dist/climate.js'
+import {appointment,countdown,HOUR,DAY,season,climate,skyAt,localDay} from './dist/climate.js'
 test('Sa Pa uses Vietnam date boundaries and the same weather after a reload',()=>{
  const midnight=Date.UTC(2026,0,31,17)
  assert.equal(climate(midnight-1).clock,'23:59')
@@ -904,7 +904,7 @@ test('hens and cows wait for Minh to arrive and pour, even after a long walk or 
    assert.equal(copy.inv[1-id],4)
    assert.ok(advanceWork(copy,true,at+1050).message)
    assert.equal(copy.inv[1-id],2)
-   assert.equal(copy.animals[id],at+1050+DAY)
+   assert.equal(copy.animals[id],at+1050+f.animalDuration(copy,id))
    assert.equal(f.animalState(copy,id,at+1050).status,'eating')
    const loaded=f.migrate(structuredClone(copy),at+1500)
    assert.equal(advanceWork(loaded,true,at+3000),undefined)
@@ -950,7 +950,7 @@ test('a cancelled walk changes nothing, and each outdoor job starts its own dead
  advanceWork(g,false,t+500)
  stopActivity(g,t+800)
  assert.equal(g.fruit,0);assert.equal(g.inv[8],0)
- run('fruit',{},t+1000);assert.equal(g.fruit,t+9000+DAY);assert.equal(g.inv[8],3)
+ run('fruit',{},t+1000);assert.equal(g.fruit,t+9000+14*DAY);assert.equal(g.inv[8],3)
  run('sow',{id:2,fields:[10,11]},t+10000)
  assert.equal(g.plots[10].last,t+18000)
  g.plots[10].wetUntil=0;g.plots[10].wet=false
@@ -1057,7 +1057,7 @@ test('all 36 seeds use distinct meshes, mature once and fit the expanded recipe 
    const g=f.start(0,t)
    assert.ok(f.plant(g,10,id,t))
    const p=g.plots[10],end=t+p.duration
-   assert.ok(p.duration>=6*HOUR&&p.duration<=7*DAY)
+   assert.ok(p.duration>=2*DAY&&p.duration<=21*DAY)
    for(let at=t;at<end;at=p.wetUntil)f.water(g,10,at)
    assert.ok(!f.harvest(g,10,end-1))
    const before=g.inv[id]
@@ -1415,13 +1415,13 @@ test('eggs are consumed only at the nest, hatch once and mature offline for ever
    assert.ok(advanceWork(g,true,t+9750).message)
    assert.equal(g.inv[h.item],n-1)
    assert.equal(incubate(g,id,t+10000),false)
-   const due=t+9750+h.hatch*60000
+   const due=t+9750+h.hatch*DAY
    const loaded=f.migrate(structuredClone(g),due-1)
    assert.equal(loaded.flocks[id].young.length,0)
    syncFlocks(loaded,due)
    syncFlocks(loaded,due)
    assert.equal(loaded.flocks[id].young.length,1)
-   const end=due+h.grow*60000
+   const end=due+h.grow*DAY
    f.migrate(loaded,end);f.migrate(loaded,end+DAY)
    assert.deepEqual(loaded.flocks[id],{adults:h.count+1,young:[],due:0})
    assert.deepEqual(f.migrate(g,end).flocks,loaded.flocks)
@@ -1434,7 +1434,7 @@ test('feeding starts one litter per pair, never supplies free pork and protects 
      if(h.item!=null)f.milk(g,id,t)
      g.inv[h.feed]=h.qty
      assert.ok(f.feed(g,id,t))
-     const due=t+h.birth*60000
+     const due=t+h.birth*DAY
      assert.equal(g.flocks[id].due,due)
      syncFlocks(g,due);syncFlocks(g,due)
      assert.equal(g.flocks[id].young.length,h.litter??1)
@@ -2006,4 +2006,34 @@ test('the only generator stands inside the garden on the fishing pond and the be
  assert.ok(wheel[5]-1.09*turbineScale<-.149)
  for(const p of poses)assert.ok(p.slice(1).every(Number.isFinite))
  for(const [x,z] of [[7.34,-3.25],[6.915,1.221],[4.16,-5.291],[6.75,3.75],[-9.1,12.3]])assert.equal(inPlant(x,z),false)
+})
+
+test('crop ETA pauses in dry soil and shows the next watering and Vietnam date',()=>{
+ const at=Date.UTC(2026,11,31,16,59,15)
+ assert.equal(appointment(at),'00:00 ngày 01/01/2027')
+ assert.equal(countdown(DAY+HOUR+1),'1 ngày 1 giờ 1 phút')
+ const p={grown:0,duration:3*DAY,last:t,wetUntil:t+DAY,wet:true}
+ f.advancePlot(p,t+12*HOUR,()=>0)
+ assert.deepEqual(f.harvestPlan(p,p.last),{left:60*HOUR,at:t+3*DAY,percent:16,dry:false,waterAgain:true})
+ f.advancePlot(p,t+2*DAY,()=>0)
+ assert.deepEqual(f.harvestPlan(p,p.last),{left:2*DAY,at:t+4*DAY,percent:33,dry:true,waterAgain:false})
+ f.advancePlot(p,t+4*DAY,()=>2)
+ assert.equal(f.harvestPlan(p,p.last).percent,100)
+})
+test('old saves keep completed births and scale only the outstanding fraction, once',()=>{
+ const g=f.start(0,t)
+ delete g.seasonsVersion
+ g.flocks[2].due=t+6*60000
+ g.flocks[0].due=t-20*60000
+ g.flocks[1].young=[t+30*60000]
+ g.animals[4]=t+3*HOUR
+ f.migrate(g,t)
+ assert.equal(g.flocks[2].due,t+57*DAY)
+ assert.deepEqual(g.flocks[1].young,[t+270*DAY])
+ assert.equal(g.animals[4],t+18*HOUR)
+ assert.equal(g.flocks[0].adults,herds[0].count+1)
+ const before=structuredClone(g.flocks)
+ f.migrate(g,t+HOUR)
+ assert.deepEqual(g.flocks,before)
+ assert.deepEqual(herds.map(h=>h.hatch??h.birth),[21,280,114,150,28,30,17])
 })

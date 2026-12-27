@@ -6,7 +6,7 @@ import {herds,barnIds,pondId,herdJob,syncFlocks} from './herds.js'
 import {categories,findRecipes,sourceFor} from './cookbook.js'
 import {species,fishIds,fishCount,chooseFish,landFish,rarity,period,weightText} from './lake.js'
 import {flexibleFish,seedGroups,ingredients} from './catalog.js'
-import {climate,seasons,dateText,OFFSET,remaining,DAY} from './climate.js'
+import {appointment,countdown,HOUR,climate,seasons,dateText,OFFSET,remaining,DAY} from './climate.js'
 import {atmosphere} from './ambience.js'
 import {channels,contact,request} from './radio.js'
 import {coverShot,raidStatus,tickGuard,shoot,campWork,sectors,perimeter,mechanisms} from './defense.js'
@@ -14,7 +14,7 @@ import {leading,bus,camps,terraces,count,capacity,quote,receipt,dispatch,pack,re
 import {syncLife,log,dayOf,warm,fresh,revisit,petGames,withPet,meals,isDrink,rituals,can,clockText,stopActivity,sleeping,elapsed} from './life.js'
 import {feedPlot,brief,planWork,advanceWork,eligiblePlot,gardenRoute,harvestRoute} from './work.js'
 import * as World from './world.js'
-import {animalState,canGather,machines,migrate,restoreMode,duration,station,items,seeds,crafts,modes,start,available,recipeNeeds,recipeIndex,grow,milk} from './farm.js'
+import {animalState,canGather,machines,migrate,restoreMode,duration,station,items,seeds,crafts,modes,start,available,recipeNeeds,recipeIndex,grow,harvestPlan,milk} from './farm.js'
 const $=s=>document.getElementById(s),now=Date.now
 const pad=n=>String(n).padStart(2,'0')
 const icon=id=>String(id).startsWith('item')?'<i aria-hidden="true" class="art harvestIcon" style="background-image:var(--'+id+')"></i>':typeof id==='number'?'<i aria-hidden="true" class="art i'+id+'"></i>':'<span class="emoji" aria-hidden="true">'+id+'</span>'
@@ -886,7 +886,7 @@ function recipePage(i){
 let herdIndex=0,feedId
 function flockText(i,t){
  const h=herds[i],f=g.flocks[i]
- const due=f.due?'<br>'+(h.hatch?'Trứng nở sau ':'Sinh con sau ')+remaining(f.due-t):''
+ const due=f.due?'<br>'+(h.hatch?'Trứng nở sau ':'Sinh con sau ')+remaining(f.due-t)+'<br>'+appointment(f.due):''
  return f.adults+' trưởng thành · '+f.young.length+' con non'+due
 }
 function animalCard(i,t){
@@ -965,8 +965,8 @@ function show(name,keep=false){
  }else if(name==='help'){
   display('Sổ tay nông trại',10,
   row(6,'Chạm vào cây đã chín','Mỗi ô cho 3 nông sản. Bấm Thu hết để Minh đi từng luống chín. Số trên liềm là số ô sẵn sàng thu hoạch.')+
-  row(4,'Chạm ô trống để chọn hạt','Có 36 giống cây, cần từ 6 giờ đến 7 ngày đủ ẩm. Đất khô thì cây ngừng lớn. Mỗi lần tưới hoặc mưa giữ ẩm 24 giờ.')+
-  row(14,'Chạm vào chuồng hoặc vật nuôi','Chọn một trong bốn món cho gà hoặc bò. Sau 24 giờ, đến chuồng nhặt trứng hoặc vắt sữa rồi bấm cất vào kho.')+
+  row(4,'Chạm ô trống để chọn hạt','Có 36 giống cây, cần từ 2 đến 21 ngày đủ ẩm. Đất khô thì cây ngừng lớn. Mỗi lần tưới hoặc mưa giữ ẩm 24 giờ.')+
+  row(14,'Chạm vào chuồng hoặc vật nuôi','Chọn một trong bốn món cho gà hoặc bò. Sau 36 giờ với gà hoặc 24 giờ với bò, đến chuồng rồi bấm cất vào kho.')+
   row('⏳','Thời gian thực','Đóng game vẫn tính thời gian. Minh tự làm xong việc ngắn. Khi đọc sách hoặc nghỉ ngơi, bấm Dừng để kết thúc. Khi Minh ngủ, chỉ nút Thức dậy mới đánh thức được Minh.')+
   row(16,'Sổ công thức','Mở Kho đồ để tìm theo tên món hoặc nguyên liệu. Chạm Xem để biết cách kiếm từng nguyên liệu. Các món Đủ đồ có thể làm ngay nếu máy còn chỗ.')+
   row(12,'Vào nhà','Chạm nhà mái đỏ hoặc nút Vào nhà. Chạm giường để ngủ, radio để nghe tin, bếp để nấu, bàn để ăn.')+
@@ -995,9 +995,15 @@ function show(name,keep=false){
   '<small>Mỗi ô cho 3 nông sản. Tưới một lần giữ ẩm 24 giờ.</small>')
  }else if(name==='plot'){
    const p=g.plots[selected];if(!p){close();return}
-   const left=p.duration-p.grown
-   display(items[p.id][0],itemIcon(p.id),note(left?'Còn '+remaining(left)+' đủ ẩm · '+(p.wet?'Đất ẩm thêm '+remaining(p.wetUntil-t):'Đất khô, cây ngừng lớn'):'Đã chín!')+
-    progress(p.grown/p.duration)+(left?(!p.wet?wide('Tưới ngay','oneWater'):''):wide('Thu hoạch','oneHarvest')))
+   const {left,at,percent,dry,waterAgain}=harvestPlan(p,t)
+   const hint=dry?'Đất đang khô, cây tạm ngừng lớn. Tưới ngay hoặc chờ mưa.':
+     waterAgain?'Nếu không mưa, tưới lại lúc '+appointment(p.wetUntil)+'.':'Đất đủ ẩm đến khi thu hoạch.'
+   display(items[p.id][0]+' · Ô '+(selected+1),itemIcon(p.id),
+     '<div class="cropTime"><small>'+(left?'Còn '+countdown(left)+' đủ ẩm':'Đã chín')+'</small>'+
+     '<strong>'+(left?'Thu hoạch '+appointment(at):'Có thể thu ngay')+'</strong>'+
+     (left?'<small>'+(dry?'Nếu tưới ngay và giữ đất ẩm':'Nếu giữ đất ẩm liên tục')+' · Giờ Việt Nam</small>':'')+'</div>'+
+     progress(p.grown/p.duration)+note(percent+'% · Mỗi ô cho 3 nông sản')+
+     (left?'<p>'+hint+'</p>'+(dry?wide('Tưới ngay','oneWater'):''):wide('Thu hoạch','oneHarvest')))
  }else if(name==='casebook'){
   display('Chuyến xe 04:17','📻',casebook())
  }else if(name==='map'){
@@ -1030,12 +1036,12 @@ function show(name,keep=false){
        '<p>Minh sẽ cất '+h.portions+' phần thịt '+h.kind+' vào kho. Sau khi làm xong sẽ không thể đưa con vật này về đàn.</p>'+
        wide('Xác nhận làm thịt','butcher-'+i)+wide('Giữ lại','herd-'+i,true))
    }else{
-     const birth=egg?'Trong kho có '+g.inv[h.item]+' '+items[h.item][0].toLowerCase()+'. Mỗi ổ ấp một trứng trong '+egg+' phút.':
-       'Cho ăn để bắt đầu lứa mới. Sau '+h.birth+' phút sẽ sinh '+(h.litter??1)+' con non.'
-     const product=h.item==null?'Mỗi bữa cách nhau '+h.hours+' giờ.':h.amount+' '+items[h.item][0].toLowerCase()+' sau '+h.hours+' giờ.'
+     const birth=egg?'Trong kho có '+g.inv[h.item]+' '+items[h.item][0].toLowerCase()+'. Mỗi ổ ấp một trứng trong '+egg+' ngày.':
+       'Cho ăn để bắt đầu lứa mới. Sau '+h.birth+' ngày sẽ sinh '+(h.litter??1)+' con non.'
+     const product=h.item==null?'Mỗi bữa cách nhau '+remaining(h.hours*HOUR)+'.':h.amount+' '+items[h.item][0].toLowerCase()+' sau '+remaining(h.hours*HOUR)+'.'
      display(h.name,h.model?'itemPet'+i:h.icon,animalCard(i,t)+note(flockText(i,t))+
-       '<p>'+product+' '+birth+' Con non lớn sau '+h.grow+' phút.</p>'+
-       (f.young.length?note('Con tiếp theo trưởng thành sau '+remaining(f.young[0]-t)):'')+
+       '<p>'+product+' '+birth+' Con non lớn sau '+h.grow+' ngày.</p>'+
+       (f.young.length?note('Con tiếp theo trưởng thành sau '+remaining(f.young[0]-t)+'<br>'+appointment(f.young[0])):'')+
        (egg?btn(f.due?'Đang ấp trứng':'Ấp 1 trứng','incubate-'+i,'wide',!!f.due||!g.inv[h.item]):'')+
        btn('Làm thịt 1 '+h.kind+' · +'+h.portions+' phần','prepareMeat','wide alt',f.adults<=2)+
        '<small>Giữ lại một cặp bố mẹ. Chỉ dùng con trưởng thành để làm thịt.</small>'+
@@ -1043,8 +1049,8 @@ function show(name,keep=false){
        wide('Xem tất cả các đàn','animals',true))
    }
  }else if(name==='fruit'){
-   display('Vườn táo','🍎',note(g.fruit>t?'Táo sẽ chín sau '+remaining(g.fruit-t):'Táo đã chín đỏ!')+
-   '<p>Mỗi lần hái được 3 quả. Cả vườn sẽ ra quả mới sau 24 giờ.</p>'+btn('Hái táo','pick','wide',g.fruit>t))
+   display('Vườn táo','🍎',note(g.fruit>t?'Táo sẽ chín sau '+remaining(g.fruit-t)+'<br>'+appointment(g.fruit):'Táo đã chín đỏ!')+
+   '<p>Mỗi lần hái được 3 quả. Lứa táo tiếp theo chín sau 14 ngày.</p>'+btn('Hái táo','pick','wide',g.fruit>t))
  }else if(name==='craft'){
    const power=meter(g)
    const j=focusMachine,q=g.queues[j],[machine,ic,recipes]=machines[j]
@@ -1128,7 +1134,6 @@ function clickPlot(i){
  const p=g.plots[i]
  if(!p){selected=i;show('seed');return}
  if(eligiblePlot(p,'reap'))return garden('reap',[i])
- if(tool==='water'&&eligiblePlot(p,'water'))return garden('water',[i])
  selected=i;show('plot')
 }
 function garden(key,fields,crop=seed){
@@ -1355,7 +1360,10 @@ function act(code,el){
    playing=false
    return garden(key,fields)
  }else if(a==='oneHarvest'||a==='oneWater'){
-    close();if(a==='oneWater')setTool('water');clickPlot(selected);return
+    const key=a==='oneWater'?'water':'reap'
+    grow(g,t)
+    if(panel!=='plot'||!eligiblePlot(g.plots[selected],key))return show('plot',true)
+    close();playing=false;return garden(key,[selected])
  }else if(a==='upgradeMachine'){
    if(g.fastMachines||g.life.wood<6)return
    return routine('repair',false,{title:'Nâng cấp máy chế biến',id:3})

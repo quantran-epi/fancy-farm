@@ -1,5 +1,5 @@
 import {newPower,syncPower} from './power.js'
-import {herds,breed,restoreFlocks,newFlocks,syncFlocks} from './herds.js'
+import {herds,breed,upgradeSeasons,restoreFlocks,newFlocks,syncFlocks} from './herds.js'
 import {species,fishIds,chooseFish} from './lake.js'
 import {flexibleFish,plants,additions} from './catalog.js'
 import {newGuard} from './defense.js'
@@ -7,13 +7,13 @@ import {DAY,HOUR,skyAt} from './climate.js'
 import {life,alignLife,log} from './life.js'
 // All deadlines are absolute. A single harvest or delivery is one transaction.
 export const items=[
- ['Cà rốt',15,3],['Lúa mì','🌾',2],['Bắp cải','🥬',4],
- ['Cà chua','🍅',5],['Bí ngô','🎃',7],['Dâu tây','🍓',6],
+ ['Cà rốt',15,7],['Lúa mì','🌾',10],['Bắp cải','🥬',9],
+ ['Cà chua','🍅',12],['Bí ngô','🎃',18],['Dâu tây','🍓',10],
  ['Trứng gà','🥚'],['Sữa bò','🥛'],['Táo đỏ','🍎'],[species[9][0],'🐟'],
  ['Bánh mì','🍞'],['Salad','🥗'],['Bánh dâu','🍰'],['Súp bí','🥣'],['Cá nướng','🍢'],['Mứt táo','🍯'],['Bột mì','🥣'],['Sữa dâu','🍓'],['Trứng cuộn','🍳'],['Canh rau trứng','🍲'],['Nước táo','🧃'],
  // Keep all existing item IDs stable in saved stock, orders and jobs.
- ['Ngô ngọt','🌽',1],['Khoai tây','🥔',2],['Dưa leo','🥒',.25],
- ['Nấm hương','🍄',.5],['Ớt chuông','🫑',.75],['Dưa hấu','🍉',3],
+ ['Ngô ngọt','🌽',12],['Khoai tây','🥔',9],['Dưa leo','🥒',5],
+ ['Nấm hương','🍄',3],['Ớt chuông','🫑',11],['Dưa hấu','🍉',14],
  ['Ngô nướng','🌽'],['Khoai đút lò','🥔'],['Bánh nhân nấm','🥮'],['Ớt nhồi cá','🫑'],
  ['Dưa leo trộn','🥗'],['Sinh tố dưa hấu','🍉'],['Sữa ngô','🥛'],['Nước táo dưa leo','🥤'],
  ['Súp nấm','🥣'],['Canh khoai cà rốt','🍲'],['Trứng xào ớt','🍳'],['Lẩu cá vườn rau','🍲'],
@@ -40,7 +40,7 @@ export const seeds=Object.keys(cropMeshes).map(Number).sort((a,b)=>items[a][2]-i
 export const plotLimit=12
 export const modes=['Nhà trên núi','Vườn thứ hai','Vườn thứ ba']
 export function start(mode=0,t=Date.now()){
- return {power:newPower(t),guard:newGuard(t),life:life(t),mode,started:t,inv:items.map((_,i)=>i===1?4:i===16?1:0),
+ return {seasonsVersion:1,power:newPower(t),guard:newGuard(t),life:life(t),mode,started:t,inv:items.map((_,i)=>i===1?4:i===16?1:0),
  plots:[1,1,3,4,0,0,2,3,5,5,null,null].map(id=>id==null?null:crop(id,t,1)),animals:herds.map(h=>h.item==null?0:t-1),flocks:newFlocks(),queues:[[],[],[],[]],fruit:0,fastMachines:false,drop:null}
 }
 export const available=(g,req)=>Object.entries(req).every(([id,n])=>g.inv[id]>=n)
@@ -62,6 +62,12 @@ export function advancePlot(p,t,weather=skyAt){
  }
  if(weather(t)===2)p.wetUntil=Math.max(p.wetUntil,t+DAY)
  p.wet=p.wetUntil>t
+}
+// Estimate assumes the bed stays wet. The ETA slides while growth is paused.
+export function harvestPlan(p,t){
+ const left=Math.max(0,p.duration-p.grown),at=Math.max(t,p.last)+left
+ return {left,at,percent:Math.floor(100*p.grown/p.duration),
+   dry:left>0&&!p.wet,waterAgain:left>0&&p.wet&&p.wetUntil<at}
 }
 export function grow(g,t=Date.now()){
  for(const p of g.plots)advancePlot(p,t)
@@ -104,7 +110,7 @@ export function migrate(g,t=Date.now()){
  g.life??=life(t)
  alignLife(g.life,t)
  while(g.inv.length<items.length)g.inv.push(0)
- restoreFlocks(g,t);syncFlocks(g,t)
+ restoreFlocks(g,t);upgradeSeasons(g,t);syncFlocks(g,t)
  if(g.plots.length>plotLimit){
    // Retire the old two-for-two upgrades once. Removing the overflow is
    // also the migration marker, so a second load cannot pay twice.
@@ -191,7 +197,7 @@ export const animalYield=(g,i)=>herds[i].amount??0
 export function animalState(g,i,t=Date.now()){
  const end=g.animals[i],span=animalDuration(g,i),remaining=end-t
  let done=end?Math.max(0,Math.min(1,1-remaining/span)):0
- const status=!end||herds[i].item==null&&remaining<=0?'hungry':remaining<=0?'ready':done<1/144?'eating':'working'
+ const status=!end||herds[i].item==null&&remaining<=0?'hungry':remaining<=0?'ready':span-remaining<600000?'eating':'working'
  return {status,done,end,amount:animalYield(g,i)}
 }
 export function feed(g,i,t=Date.now(),food=herds[i]?.feed){

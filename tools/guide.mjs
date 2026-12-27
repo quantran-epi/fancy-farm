@@ -27,9 +27,9 @@ insert('crops',['| Thời gian đủ ẩm | Giống cây |','| --- | --- |',
 
 insert('herds',['| Đàn | Ban đầu | Mỗi bữa | Mỗi đợt | Sinh hoặc nở | Lớn sau | Thịt mỗi con |','| --- | ---: | --- | --- | --- | --- | ---: |',
  ...herds.map(h=>'| '+[h.name,h.count,h.qty+' × ('+h.foods.map(id=>items[id][0]).join(' / ')+')',
-   (h.item==null?'Ăn lại':items[h.item][0]+' × '+h.amount)+' sau '+h.hours+' giờ',
-   (h.hatch?'Ấp 1 trứng':'Sinh '+(h.litter??1)+' con')+' sau '+(h.hatch??h.birth)+' phút',
-   h.grow+' phút',h.portions+' phần'].join(' | ')+' |')].join('\n'))
+   (h.item==null?'Ăn lại':items[h.item][0]+' × '+h.amount)+' sau '+remaining(h.hours*3600000),
+   (h.hatch?'Ấp 1 trứng':'Sinh '+(h.litter??1)+' con')+' sau '+(h.hatch??h.birth)+' ngày',
+   h.grow+' ngày',h.portions+' phần'].join(' | ')+' |')].join('\n'))
 
 insert('fish',['| Loài | Dễ gặp | Độ hiếm | Món riêng |','| --- | --- | --- | --- |',
  ...fishIds.map(id=>{

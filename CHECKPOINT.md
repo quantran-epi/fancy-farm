@@ -1,5 +1,11 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Lịch thu hoạch và sinh sản · 27/12/2026
+
+- Chạm luống đang trồng để xem tiến độ, thời gian còn lại, giờ chín dự kiến và lần tưới tiếp theo theo giờ Việt Nam. Khi khô, thời gian còn lại dừng và giờ chín dịch theo lúc tưới.
+- Vụ mới cần 2–21 ngày đủ ẩm, táo 14 ngày. Vụ đã gieo giữ thời lượng cũ. Ấp 17–30 ngày, mang thai 114–280 ngày, con non 45–540 ngày. Lần mở đầu giữ tỷ lệ còn lại của lứa dở, tính cả lứa đã xong khi đóng game.
+- Đã qua 97/97 kiểm thử và đối chiếu bảng hướng dẫn. Tiếp theo tách kho khô và tủ lạnh rồi giải thích phần đầu bảng điện.
+
 ## Bắt đầu phiên mới
 
 Lấy nhánh `main` mới nhất từ [quantran-epi/fancy-farm](https://github.com/quantran-epi/fancy-farm). Đọc [AGENTS.md](AGENTS.md) để nắm quy tắc sở hữu của Minh. Khi tiếp tục, kiểm tra cả các commit sau checkpoint này. Cập nhật [CHECKLIST.md](CHECKLIST.md) theo từng hạng mục. Chạy kiểm thử, commit và push checklist cùng mã ngay khi xong, xác nhận SHA trên GitHub trước khi chuyển mốc. Cập nhật cả checkpoint trong từng lần push.
