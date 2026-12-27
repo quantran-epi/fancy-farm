@@ -1166,3 +1166,23 @@ test('a pending legacy recipe, mill queue and old fish survive widening a save t
  assert.equal(g.queues[1][0].id,10)
  assert.ok(f.collect(g,t+6000,0));assert.equal(g.inv[16],1)
 })
+
+import {findRecipes,sourceFor} from './dist/cookbook.js'
+test('cookbook finds ingredient names without accents, filters dishes and explains every source',()=>{
+ const g=f.start(0,t)
+ const results=(query,k)=>findRecipes(g,query,k).map(i=>f.crafts[i][0])
+ assert.equal(results('').length,100)
+ assert.deepEqual(results('  PIZZA  Nam '),[107])
+ assert.equal(results('ca tam')[0],146)
+ assert.equal(results('bo dau phong')[0],85)
+ assert.ok(results('bot gao').includes(111))
+ assert.equal(results('',2).length,18)
+ assert.equal(results('',4).length,11)
+ assert.ok(results('',3).includes(133))
+ assert.ok(results('',3).every(id=>meals[id]>0))
+ g.inv.fill(0)
+ assert.deepEqual(results('',1),[])
+ Object.assign(g.inv,{41:1,44:1,3:1})
+ assert.deepEqual(results('',1),[14])
+ for(const [,req] of f.crafts)for(const id of Object.keys(req))assert.ok(sourceFor(+id))
+})

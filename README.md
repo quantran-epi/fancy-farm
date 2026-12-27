@@ -1,5 +1,7 @@
 # Đỉnh An Yên · Fancy Farm
 
+[Theo dõi tiến độ trong CHECKLIST.md](CHECKLIST.md)
+
 Minh, mèo Miso và chó Bắp sống trên một mỏm núi có vườn rau, chuồng trại, kho và hồ câu. 174 zombie lang thang dưới thung lũng. Vách đá giữ cho căn nhà an toàn suốt đêm. Người chơi có thể trồng trọt, nấu ăn và giúp những người sống sót ở năm trại mà không cần chiến đấu.
 
 ## Canh gác và radio

@@ -352,3 +352,41 @@ body:has(.tourBar) .camctrl{display:none}
 .guide{font-size:14px;margin-top:13px}
 #veil[data-panel="fishbook"] .row .art{font-size:48px}
 @media(max-width:350px){.seedFilters,.cookFilters{gap:3px}}
+#searchBox{padding:0 2px 5px;flex:none}
+#findDish{width:100%;height:45px;border-radius:16px;border:2px solid #d79046;padding:0 12px;font:800 16px Nun,system-ui;color:var(--ink);background:#fffdf3;user-select:text;-webkit-user-select:text}
+#findDish:focus{outline:2px solid #78a330;outline-offset:-2px}
+#findDish::placeholder{color:#875a34}
+.cookFilters{position:sticky;top:0;z-index:2;padding-bottom:9px}
+.cookFilters .btn{flex:auto;padding-inline:4px}
+.cookTotal{margin:3px 2px 8px}
+.dishRow{gap:6px;padding:7px}
+.dishRow .dishLink{flex:1;text-align:left;justify-content:flex-start;min-width:0;gap:5px;line-height:1.15}
+.dishLink>.art,.dishLink>.emoji{font-size:40px}
+.dishLink>span:last-child{min-width:0}
+.dishRow .btn{padding:8px 10px;min-width:56px}
+.dishLink small{font-size:13px}
+#content .libraryBtn{margin:0 0 10px;min-height:45px}
+#veil[data-panel="craft"] .machineTabs{margin-bottom:6px}
+.makeNow button{width:100%;font-size:17px}
+.stock li{padding:0}
+.stock li button{width:100%;min-width:0;min-height:46px;height:100%;padding:6px;gap:4px;justify-content:flex-start;text-align:left}
+.stock li button span{min-width:0}
+.stock li button b{white-space:nowrap}
+@media(max-width:360px){
+ .dishRow .dishLink>.art,.dishRow .dishLink>.emoji{font-size:31px}
+ .dishRow .btn{min-width:47px;padding-inline:6px}
+ .cookFilters .btn{font-size:12px;padding-inline:2px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #veil[data-panel="cookbook"] .sheet{width:min(94vw,720px);max-width:100%}
+ #veil[data-panel="cookbook"] header{height:53px;padding-right:53%}
+ #veil[data-panel="cookbook"] #searchBox{position:absolute;right:9px;top:4px;width:51%}
+ #veil[data-panel="cookbook"] header h1{font-size:17px}
+}
+
+#veil[data-panel="cookbook"]{top:var(--pan,0);bottom:auto;height:var(--available,100dvh)}
+#veil[data-panel="cookbook"] .sheet{height:100%;max-height:min(810px,calc(var(--available,100dvh) - var(--top) - 8px))}
+@media(max-height:550px) and (orientation:landscape){
+ #veil[data-panel="cookbook"] .sheet{max-height:calc(var(--available,100dvh) - env(safe-area-inset-bottom) - env(safe-area-inset-top) - 10px)}
+ #veil[data-panel="cookbook"]:has(#findDish:focus) .cookFilters{position:static}
+}

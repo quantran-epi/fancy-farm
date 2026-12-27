@@ -1,3 +1,4 @@
+import {categories,findRecipes,sourceFor} from './cookbook.js'
 import {species,fishIds,fishCount,chooseFish,landFish,rarity,period,weightText} from './lake.js'
 import {flexibleFish,seedGroups,ingredients} from './catalog.js'
 import {climate,seasons,dateText,OFFSET,remaining,DAY} from './climate.js'
@@ -8,7 +9,7 @@ import {camps,count,capacity,quote,receipt,dispatch,pack,release,syncDelivery} f
 import {syncLife,log,dayOf,warm,fresh,revisit,petGames,withPet,meals,isDrink,rituals,can,clockText,stopActivity,sleeping,elapsed} from './life.js'
 import {brief,planWork,advanceWork,eligiblePlot,gardenRoute,harvestRoute} from './work.js'
 import * as World from './world.js'
-import {animalState,canGather,machines,migrate,restoreMode,duration,station,items,seeds,crafts,modes,start,available,recipeNeeds,grow,milk} from './farm.js'
+import {animalState,canGather,machines,migrate,restoreMode,duration,station,items,seeds,crafts,modes,start,available,recipeNeeds,recipeIndex,grow,milk} from './farm.js'
 const $=s=>document.getElementById(s),now=Date.now
 const pad=n=>String(n).padStart(2,'0')
 const icon=id=>String(id).startsWith('item')?'<i aria-hidden="true" class="art harvestIcon" style="background-image:var(--'+id+')"></i>':typeof id==='number'?'<i aria-hidden="true" class="art i'+id+'"></i>':'<span class="emoji" aria-hidden="true">'+id+'</span>'
@@ -61,6 +62,7 @@ function pauseOldTab(){
  if(outing)leave()
  $('hud').hidden=false;$('unhide').hidden=true
  $('veil').hidden=false;$('hud').inert=true
+ $('searchBox').hidden=true
  $('title').textContent='Tiến độ mới ở thẻ khác'
  $('headingIcon').innerHTML=icon(8)
  $('content').innerHTML='<p>Thẻ này đã dừng lưu để bảo vệ nông trại. Mở lại bản vừa lưu để tiếp tục chơi tại đây.</p>'+wide('Mở bản mới nhất','refresh')
@@ -92,7 +94,7 @@ function gain(text,x,y){
  ping(true);const el=document.createElement('div');el.className='gain';el.innerText=text;el.style.left=World.clamp(x,85,innerWidth-85)+'px';el.style.top=Math.max(128,y)+'px'
  document.body.append(el);setTimeout(()=>el.remove(),1150)
 }
-function close(){backPanel='';if(indoors&&['channel','confirm'].includes(panel))World.depart();panel='';fishing=null;$('veil').hidden=true;$('hud').inert=false;$('content').innerHTML='';$('toast').hidden=true}
+function close(){cookPath.length=0;backPanel='';if(indoors&&['channel','confirm'].includes(panel))World.depart();panel='';fishing=null;$('veil').hidden=true;$('hud').inert=false;$('content').innerHTML='';$('toast').hidden=true}
 function mainUI(){
  const warning=Boolean(g.guard.raid)
  $('sentry').classList.toggle('warning',warning)
@@ -182,7 +184,8 @@ function ritual(key){
  const again=revisit(l,key),allowed=again||can(g,key)
  const used=!fresh(l,key)&&!['sleep','nap','flame','tidy'].includes(key)
  const reason=used?'Mai nhé':key==='flame'?(l.wood?'Đủ ấm':'Hết củi'):key==='coffee'?'Hết sữa':key==='dogTreat'?'Hết bánh':key==='treat'?'Hết cá':'Đã sạch'
- const hint=key==='coffee'?' · có '+g.inv[7]:key==='dogTreat'?' · có '+g.inv[10]:key==='treat'?' · có '+fishCount(g):''
+ const fish=key==='treat'?chooseFish(g,1):null
+ const hint=key==='coffee'?' · có '+g.inv[7]:key==='dogTreat'?' · có '+g.inv[10]:key==='treat'?fish?' · '+items[Object.keys(fish)[0]][0]:' · Hết cá':''
  return row(ic,label,again?(key==='novel'?'Đọc lại trang đang mở':'Đã được cộng niềm vui hôm nay'):desc+hint,btn(allowed?petGames.includes(key)?'Chơi':({sleep:'Đi ngủ',nap:'Nghỉ',novel:'Đọc',pet:'Vuốt ve',dog:'Xoa đầu',dogTreat:'Cho ăn',wood:'Gom củi',coffee:'Pha',watch:'Xem',treat:'Cho ăn',flame:'Nhóm lửa',tidy:'Rửa'})[key]:reason,'do-'+key,'',!allowed))
 }
 function corner(name){
@@ -644,6 +647,64 @@ function openArea(a){
  show(a)
 }
 
+// Keep the search input mounted while updating the recipe list, including
+// during composition on a phone keyboard. Never interpolate user text as HTML.
+let cookbookFilter=0,detailIndex=0
+const cookPath=[]
+function openRecipe(name,i){
+ cookPath.push({panel,scroll:$('content').scrollTop,detailIndex,backPanel})
+ if(name==='cookbook'){
+   cookbookFilter=0
+   $('findDish').value=i==null?'':items[i][0]
+ }else detailIndex=i
+ show(name)
+}
+function previousRecipe(){
+ const entry=cookPath.pop()
+ detailIndex=entry.detailIndex;backPanel=entry.backPanel
+ show(entry.panel)
+ $('content').scrollTop=entry.scroll
+}
+function prepTime(i){
+ const [id]=crafts[i]
+ return remaining(duration(g,i))+(meals[id]?' · +'+meals[id]+' no':' · Sơ chế')
+}
+function makeButton(i){
+ const k=station(i),[id]=crafts[i]
+ return btn(g.queues[k].length>=2?'Đầy máy':ingredients.has(id)?'Làm':'Làm món','make-'+i,'',g.queues[k].length>=2)
+}
+function recipeRow(i,all=false){
+ const [id]=crafts[i],req=recipeNeeds(g,i),ready=available(g,req)
+ const info=(all?machines[station(i)][0]+' · ':'')+prepTime(i)
+ const desc=info+'<br>'+reqText(req,true,flexibleFish.has(id))
+ const action=ready?makeButton(i):btn('Xem','detail-'+i,'alt')
+ return '<div class="row dishRow">'+
+   '<button class="dishLink" data-a="detail-'+i+'">'+icon(itemIcon(id))+'<span><strong>'+items[id][0]+'</strong><small>'+desc+'</small></span></button>'+action+'</div>'
+}
+function cookbookList(){
+ const list=findRecipes(g,$('findDish').value,cookbookFilter)
+ const filters=categories.map((label,i)=>btn(label,'filter-'+i,cookbookFilter===i?'':'alt')).join('')
+ return '<div class="cookFilters">'+filters+'</div>'+
+   (list.length?'<small class="cookTotal">'+list.length+' công thức · Trong kho / cần dùng</small>'+list.map(i=>recipeRow(i,true)).join(''):
+     note(cookbookFilter===1?'Chưa đủ nguyên liệu. Hãy xem các công thức khác.':'Chưa tìm thấy món phù hợp.')+wide('Xem tất cả','recipesReset',true))
+}
+function recipePage(i){
+ const [id,base]=crafts[i],k=station(i),req=recipeNeeds(g,i),any=flexibleFish.has(id)
+ const rows=Object.entries(req).map(([key,n])=>{
+   const id=Number(key),parent=recipeIndex.get(id)
+   const generic=any&&id===9&&g.inv[9]<n
+   const have=generic?fishCount(g):g.inv[id]
+   const label=generic?'Cá bất kỳ':items[id][0]
+   const desc=(generic?'Câu ở hồ':sourceFor(id))+'<br>'+(have>=n?'Đã đủ':'Còn thiếu '+(n-have))
+   return row(itemIcon(id),label+' · '+have+'/'+n,desc,parent==null?'':btn('Cách làm','detail-'+parent,'alt'))
+ }).join('')
+ const task=available(g,req)?makeButton(i):note('Cần thêm nguyên liệu')
+ return note(machines[k][0]+' · '+prepTime(i))+
+   '<h2>Trong kho / cần dùng</h2>'+rows+
+   (any?'<p class="guide">Dùng '+base[9]+' con cá bất kỳ. Ưu tiên cá thường, sau đó mới đến cá hiếm.</p>':'')+
+   '<div class="makeNow">'+task+'</div>'+wide('Xem '+machines[k][0].toLowerCase(),'station-'+k,true)
+}
+
 function show(name,keep=false){
  if(name.startsWith('station-')){focusMachine=Number(name.slice(8));name='craft'}
  if(name==='craft'&&!keep&&focusMachine>3)focusMachine=0
@@ -685,6 +746,7 @@ function show(name,keep=false){
   row(4,'Chạm ô trống để chọn hạt','Có 36 giống cây, cần từ 6 giờ đến 7 ngày đủ ẩm. Đất khô thì cây ngừng lớn. Mỗi lần tưới hoặc mưa giữ ẩm 24 giờ.')+
   row(14,'Chạm vào chuồng hoặc vật nuôi','Cho gà ăn lúa mì và bò ăn cà rốt. Sau 24 giờ, đến chuồng nhặt trứng hoặc vắt sữa rồi bấm cất vào kho.')+
   row('⏳','Thời gian thực','Đóng game vẫn tính thời gian. Minh tự làm xong việc ngắn. Khi đọc sách hoặc nghỉ ngơi, bấm Dừng để kết thúc. Khi Minh ngủ, chỉ nút Thức dậy mới đánh thức được Minh.')+
+  row(16,'Sổ công thức','Mở Kho đồ để tìm theo tên món hoặc nguyên liệu. Chạm Xem để biết cách kiếm từng nguyên liệu. Các món Đủ đồ có thể làm ngay nếu máy còn chỗ.')+
   row(12,'Vào nhà','Chạm nhà mái đỏ hoặc nút Vào nhà. Chạm giường để ngủ, radio để nghe tin, bếp để nấu, bàn để ăn.')+
   row(0,'Cuộc sống của Minh','Chạm nền đất để bước đi. Hái táo, câu cá ở hồ, gom củi và chơi cùng Miso và Bắp. Chạm ảnh Minh để xem mức no, sức lực và niềm vui.')+
   row('📦','Chia sẻ đồ ăn','Chạm tời bên mép đá. Chọn tối đa 6 món rồi thả xuống. Nhóm tới đầu tiên mang thùng về. Theo dõi tại tời hoặc đọc nhật ký để biết ai nhận được.')+
@@ -750,24 +812,26 @@ function show(name,keep=false){
    const readyToCook=i=>available(g,recipeNeeds(g,i))
    const readyCount=recipes.filter(readyToCook).length
    const choices=[...recipes].sort((a,b)=>Number(readyToCook(b))-Number(readyToCook(a)))
-   let entry=choices.map(i=>{
-     let [id]=crafts[i],req=recipeNeeds(g,i),enough=available(g,req)
-     let label=ingredients.has(id)?'Sơ chế':'Làm món'
-     const flour=!enough&&req[16]&&g.inv[16]<req[16]
-     return row(itemIcon(id),items[id][0],remaining(duration(g,i))+(meals[id]?' · +'+meals[id]+' no':'')+'<br>'+reqText(req,true,flexibleFish.has(id)),flour?btn('Xay bột','station-0','alt'):btn(q.length>=2?'Đã đủ':enough?label:'Thiếu', 'make-'+i,'',q.length>=2||!enough))
-   }).join('')
-   display(machine,ic,machineTabs+note('Hàng chờ '+q.length+'/2 · '+(q.length?'Đã trừ nguyên liệu':'Máy đang rảnh'))+jobs+
-     '<h2>'+readyCount+'/'+recipes.length+' công thức đủ nguyên liệu</h2><small>Trong kho / cần dùng</small>'+entry+wide('Đến chỗ máy','see-'+j)+wide('Dùng bữa','meal')+wide('Kho nguyên liệu','bag',true)+
+   const entry=choices.map(i=>recipeRow(i)).join('')
+   display(machine,ic,machineTabs+btn('Sổ công thức ('+crafts.length+')','cookbook','wide libraryBtn')+
+     note('Hàng chờ '+q.length+'/2 · '+(q.length?'Đã trừ nguyên liệu':'Máy đang rảnh'))+jobs+
+     '<h2>'+readyCount+'/'+recipes.length+' công thức đủ nguyên liệu</h2><small>Trong kho / cần dùng · Chạm món để xem chi tiết</small>'+entry+wide('Đến chỗ máy','see-'+j)+wide('Dùng bữa','meal')+wide('Kho nguyên liệu','bag',true)+
      (g.fastMachines?note('Máy đã chạy nhanh gấp đôi'):row('⚙️','Nâng cấp máy','Giảm một nửa thời gian chế biến · Có '+g.life.wood+' củi',btn('6 củi','upgradeMachine','alt',g.life.wood<6))))
+ }else if(name==='cookbook'){
+   display('Sổ công thức','📖',cookbookList())
+ }else if(name==='detail'){
+   const id=crafts[detailIndex][0]
+   display(items[id][0],itemIcon(id),recipePage(detailIndex))
  }else if(name==='fishbook'){
    display('Sổ câu cá',13,fishBook())
  }else if(name==='bag'){
-   const rows=items.map(([s],i)=>g.inv[i]?'<li>'+icon(itemIcon(i))+'<span>'+s+'</span><b>×'+g.inv[i]+'</b></li>':'').join('')
+   const rows=items.map(([s],i)=>g.inv[i]?'<li><button data-a="'+(recipeIndex.has(i)&&!ingredients.has(i)?'detail-'+recipeIndex.get(i):'uses-'+i)+'">'+icon(itemIcon(i))+'<span>'+s+'</span><b>×'+g.inv[i]+'</b></button></li>':'').join('')
    display('Kho đồ',8,stock()+
      '<div class="bagActions">'+btn(icon(16)+'Nấu ăn','station-3')+btn(icon(17)+'Dùng bữa','meal','alt')+'</div>'+
+     btn('Sổ công thức ('+crafts.length+')','cookbook','wide libraryBtn')+
      row('🛡️','Trang bị',guardStock(),btn('Canh gác','guard','alt'))+
      row(13,'Sổ câu cá',fishCount(g)+' con trong kho',btn('Xem 12 loài','fishbook','alt'))+
-     (rows?'<ul class="stock">'+rows+'</ul>':note('Kho trống. Ra ruộng thu hoạch nhé!'))+
+     (rows?'<small class="cookTotal">Chạm nguyên liệu để tìm món có thể nấu</small><ul class="stock">'+rows+'</ul>':note('Kho trống. Ra ruộng thu hoạch nhé!'))+
      wide(labelDrop(),'drop')+wide('Chọn hạt giống','seed',true))
  }else if(name==='drop'){
    display('Ròng rọc tiếp tế','📦',packingList())
@@ -777,11 +841,15 @@ function show(name,keep=false){
  if(indoors&&['channel','confirm'].includes(panel)&&!['channel','confirm'].includes(name))World.depart()
  let content=$('content'),scroll=keep?content.scrollTop:0
  if(keep&&panel===name&&body===show.previous&&$('title').textContent===title)return
+ const browsing=['detail','cookbook'].includes(name)
+ $('searchBox').hidden=name!=='cookbook'
+ if(name==='cookbook')syncKeyboard()
+ if(!browsing)cookPath.length=0
  if(panel!==name&&!keep){
    if(['activities','bag','map','settings'].includes(panel))backPanel=panel
    if(name===backPanel)backPanel=''
-   $('back').hidden=!backPanel
  }
+ $('back').hidden=!cookPath.length&&!backPanel
  show.previous=body
  panel=name;$('veil').dataset.panel=name;$('title').textContent=title;$('headingIcon').innerHTML=icon(ico);content.innerHTML=body;$('veil').hidden=false;$('hud').inert=true;content.scrollTop=scroll
  document.querySelector('.close').hidden=false
@@ -891,6 +959,13 @@ function act(code,el){
    const inside=withPet(num)?indoors:!['wood','watch'].includes(num)
    return routine(num,inside,num==='treat'?{treatId:+Object.keys(chooseFish(g,1)??{})[0]}:{})
  }
+ if(a==='cookbook'||a==='uses')return openRecipe('cookbook',a==='uses'?i:null)
+ if(a==='detail')return openRecipe('detail',i)
+ if(a==='filter'||a==='recipesReset'){
+   if(a==='recipesReset')$('findDish').value=''
+   cookbookFilter=i||0;return show('cookbook')
+ }
+ if(a==='back'&&cookPath.length)return previousRecipe()
  if(a==='back'&&backPanel){
    const target=backPanel
    backPanel='';panel=''
@@ -978,6 +1053,19 @@ function endDrag(e){
  if(dismiss&&active&&!stale)close()
 }
 for(const event of ['pointerup','lostpointercapture','pointercancel'])handle.addEventListener(event,endDrag)
+// Safari's visual viewport shrinks and pans independently of 100dvh.
+function syncKeyboard(){
+ const screen=window.visualViewport
+ if(!screen||$('searchBox').hidden)return
+ $('veil').style.setProperty('--available',Math.round(screen.height)+'px')
+ $('veil').style.setProperty('--pan',Math.round(screen.offsetTop)+'px')
+}
+for(const event of ['resize','scroll'])window.visualViewport?.addEventListener(event,syncKeyboard)
+$('findDish').addEventListener('input',()=>{if(panel==='cookbook')show('cookbook')})
+$('findDish').addEventListener('keydown',e=>{
+ e.stopPropagation()
+ if(['Enter','Escape'].includes(e.key))e.target.blur()
+})
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-a]')
  if(el&&!el.disabled)act(el.dataset.a,el)

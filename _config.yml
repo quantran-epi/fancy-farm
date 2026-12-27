@@ -2,6 +2,7 @@
 exclude:
   - README.md
   - CHECKPOINT.md
+  - CHECKLIST.md
   - Village.blend
   - build.sh
   - engine.ts
