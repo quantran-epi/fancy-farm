@@ -1,3 +1,4 @@
+import {syncPower,meter,machineWatts} from './power.js'
 import {storeX,storeZ,shelves,shelfStock} from './warehouse.js'
 import {answers,decide,episodes,finale} from './nightbus.js'
 import {expedition} from './expeditions.js'
@@ -134,6 +135,11 @@ function time(){
  const t=now(),l=g.life
  const lit=warm(l)
  syncLife(g,t);syncFlocks(g,t);grow(g,t)
+ const cut=g.power.cut
+ if(syncPower(g,t).cut!==cut){
+   save()
+   toast(g.power.cut?'Cạn điện · Máy tạm dừng để sạc pin':'Đã có điện · Máy tiếp tục chạy')
+ }
  patrol(t);broadcast(t)
  if(outing==='camp')$('campWork').textContent=campWork(g,campIndex,t).label
  if(outing==='patrol'){
@@ -972,6 +978,7 @@ function show(name,keep=false){
    display('Vườn táo','🍎',note(g.fruit>t?'Táo sẽ chín sau '+remaining(g.fruit-t):'Táo đã chín đỏ!')+
    '<p>Mỗi lần hái được 3 quả. Cả vườn sẽ ra quả mới sau 24 giờ.</p>'+btn('Hái táo','pick','wide',g.fruit>t))
  }else if(name==='craft'){
+   const power=meter(g)
    const j=focusMachine,q=g.queues[j],[machine,ic,recipes]=machines[j]
    const machineTabs='<div class="machineTabs">'+machines.map(([s,ic],k)=>{
      const jobs=g.queues[k],ready=jobs[0]?.end<=t
@@ -979,14 +986,14 @@ function show(name,keep=false){
    }).join('')+'</div>'
    let jobs=q.map(({id,start,end},k)=>{
      let done=end<=t,wait=start>t
-     return row(itemIcon(id),items[id][0],done?'Đã xong · Nhận vào kho':wait?'Chờ máy · '+remaining(start-t):('Đang chạy · '+remaining(end-t)+progress((t-start)/(end-start))),!k&&done?btn('Nhận','collect-'+j):'')
+     return row(itemIcon(id),items[id][0],done?'Đã xong · Nhận vào kho':g.power.cut?'Chờ điện · '+remaining(power.wait):wait?'Chờ máy · '+remaining(start-t):('Đang chạy · '+remaining(end-t)+progress((t-start)/(end-start))),!k&&done?btn('Nhận','collect-'+j):'')
    }).join('')
    const readyToCook=i=>available(g,recipeNeeds(g,i))
    const readyCount=recipes.filter(readyToCook).length
    const choices=[...recipes].sort((a,b)=>Number(readyToCook(b))-Number(readyToCook(a)))
    const entry=choices.map(i=>recipeRow(i)).join('')
    display(machine,ic,machineTabs+btn('Sổ công thức ('+crafts.length+')','cookbook','wide libraryBtn')+
-     note('Hàng chờ '+q.length+'/2 · '+(q.length?'Đã trừ nguyên liệu':'Máy đang rảnh'))+jobs+
+     note(machineWatts[j]+' W · '+(g.power.cut?'Chờ sạc '+remaining(power.wait):'Pin '+Math.floor(power.wh)+' Wh')+'<br>Hàng chờ '+q.length+'/2 · '+(q.length?'Đã trừ nguyên liệu':'Máy đang rảnh'))+jobs+
      '<h2>'+readyCount+'/'+recipes.length+' công thức đủ nguyên liệu</h2><small>Trong kho / cần dùng · Chạm món để xem chi tiết</small>'+entry+wide('Đến chỗ máy','see-'+j)+wide('Dùng bữa','meal')+wide('Kho nguyên liệu','bag',true)+
      (g.fastMachines?note('Máy đã chạy nhanh gấp đôi'):row('⚙️','Nâng cấp máy','Giảm một nửa thời gian chế biến · Có '+g.life.wood+' củi',btn('6 củi','upgradeMachine','alt',g.life.wood<6))))
  }else if(name==='cookbook'){
@@ -1277,6 +1284,7 @@ function act(code,el){
    if(h.item!=null&&g.animals[i]<=t)return routine(i>1?'barnCollect':i?'milk':'eggs',false,{id:i,title:h.verb+' · '+h.name})
    return
  }else if(a==='make'){
+    if(syncPower(g,t).cut)return toast('Chờ thủy điện sạc pin · '+remaining(meter(g).wait))
     const k=station(i)
     if(k<0||g.queues[k].length>=2||!available(g,recipeNeeds(g,i)))return toast('Kiểm tra nguyên liệu và hàng chờ.')
     return routine('cook',k!==0,{recipe:i,title:machines[k][0]+' · '+items[crafts[i][0]][0],id:k,machine:k})

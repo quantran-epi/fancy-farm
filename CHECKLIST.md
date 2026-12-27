@@ -2,6 +2,10 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Thủy điện · Mô phỏng nguồn và tải
+
+- [x] Tính pin và công suất theo giờ thực, tự ngắt và nối điện, tính bù khi đóng game. 89/89 bài đạt.
+
 ## Nhà kho riêng
 
 - [x] Dựng tám mô hình trong Blender và kiểm tra chỉ mục, vùng nhớ. [77f3fb6](https://github.com/quantran-epi/fancy-farm/commit/77f3fb6aae1f7dc868f89775c4a750c11771eb14)

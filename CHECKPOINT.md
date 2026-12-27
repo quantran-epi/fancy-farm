@@ -4,6 +4,12 @@
 
 Lấy nhánh `main` mới nhất từ [quantran-epi/fancy-farm](https://github.com/quantran-epi/fancy-farm). Khi tiếp tục, kiểm tra cả các commit sau checkpoint này. Cập nhật [CHECKLIST.md](CHECKLIST.md) theo từng hạng mục. Chạy kiểm thử, commit và push checklist cùng mã ngay khi xong, xác nhận SHA trên GitHub trước khi chuyển mốc. Cập nhật cả checkpoint trong từng lần push.
 
+## Thủy điện · Mô phỏng nguồn và tải
+
+- Từ `62527af`, thêm `dist/power.js`. Máy phát liên tục 150 W, pin 600 Wh, khởi đầu 450 Wh. Theo dõi điện phát, tiêu thụ và phần dư khi đầy. Mỗi ô lưu có một pin, bản cũ không bị truy thu điện.
+- Khi hết pin, bốn máy chế biến dừng, giữ nguyên thứ tự và tiến độ. Sau khi nạp 15 Wh trong 6 phút, điện tự nối lại. Đã đạt 89/89 kiểm thử, gồm so sánh chơi liên tục với đóng game qua đêm.
+- Tiếp tục thêm lựa chọn thức ăn cho cả bảy đàn, bảng điện, công tắc đèn, nối radio, mô hình guồng nước, kiểm tra trình duyệt và triển khai.
+
 ## Nhà kho riêng · Vào kho và xem hàng
 
 - Mô hình đã lên main ở `77f3fb6`. Kho gỗ mái xanh có huy hiệu bông lúa, nằm sau hồ bên phải cối xay. Chạm trực tiếp nhà kho, chọn **Bản đồ → Nhà kho** hoặc **Kho đồ → Vào nhà kho**. Minh đi đến kho, hai cánh cửa trượt mở. Chạm kệ xem số lượng từng mặt hàng, **Ra sân** để quay lại. Nút **Kho đồ** vẫn mở nhanh danh sách cũ.

@@ -1,3 +1,4 @@
+import {newPower,syncPower} from './power.js'
 import {herds,breed,restoreFlocks,newFlocks,syncFlocks} from './herds.js'
 import {species,fishIds,chooseFish} from './lake.js'
 import {flexibleFish,plants,additions} from './catalog.js'
@@ -39,7 +40,7 @@ export const seeds=Object.keys(cropMeshes).map(Number).sort((a,b)=>items[a][2]-i
 export const plotLimit=12
 export const modes=['Nhà trên núi','Vườn thứ hai','Vườn thứ ba']
 export function start(mode=0,t=Date.now()){
- return {guard:newGuard(t),life:life(t),mode,started:t,inv:items.map((_,i)=>i===1?4:i===16?1:0),
+ return {power:newPower(t),guard:newGuard(t),life:life(t),mode,started:t,inv:items.map((_,i)=>i===1?4:i===16?1:0),
  plots:[1,1,3,4,0,0,2,3,5,5,null,null].map(id=>id==null?null:crop(id,t,1)),animals:herds.map(h=>h.item==null?0:t-1),flocks:newFlocks(),queues:[[],[],[],[]],fruit:0,fastMachines:false,drop:null}
 }
 export const available=(g,req)=>Object.entries(req).every(([id,n])=>g.inv[id]>=n)
@@ -150,6 +151,7 @@ export function migrate(g,t=Date.now()){
    }
    delete g.craft
  }
+ syncPower(g,t)
  return g
 }
 // The renderer holds a reference to the active game. Swap the slot contents
@@ -168,6 +170,7 @@ export function recipeNeeds(g,i){
  return fish?{...rest,...fish}:req
 }
 export function produce(g,i,t=Date.now()){
+ if(syncPower(g,t).cut)return false
  const q=g.queues[station(i)]
  if(!q||q.length>=2)return false
  const [id]=crafts[i]
@@ -177,6 +180,7 @@ export function produce(g,i,t=Date.now()){
  return true
 }
 export function collect(g,t=Date.now(),machine=0){
+ syncPower(g,t)
  const q=g.queues[machine]
  if(!q?.length||q[0].end>t)return false
  const item=q.shift()

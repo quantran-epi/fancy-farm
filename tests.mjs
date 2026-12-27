@@ -1766,3 +1766,80 @@ test('all stock belongs to one shelf, draws an existing mesh and changes with re
  assert.ok(pack(g,{1:2},t))
  assert.equal(shelfStock(g.inv)[0].count,5)
 })
+
+import {cycleLight,hydroWatts,capacityWh,restartWh,machineWatts,machineRunning,meter,syncPower,useRadio} from './dist/power.js'
+import {sunTimes} from './dist/climate.js'
+const noonVN=Date.UTC(2026,11,27,5)
+test('the turbine feeds the fridge and receiver 24/7, caps the battery and reconciles solar lighting by Vietnam time',()=>{
+ const g=f.start(0,noonVN),p=g.power
+ assert.equal(meter(g).draw,34)
+ const midnight=noonVN+12*HOUR
+ const {set}=sunTimes(noonVN),dusk=noonVN+(set-720)*60000
+ syncPower(g,dusk-1)
+ assert.deepEqual(meter(g).lights,[0,0,0])
+ syncPower(g,dusk)
+ assert.deepEqual(meter(g).lights,[24,28,30])
+ syncPower(g,midnight)
+ assert.equal(meter(g).today,0)
+ assert.equal(p.used,34*(midnight-noonVN)+82*(midnight-dusk))
+ syncPower(g,noonVN+DAY)
+ assert.equal(meter(g).wh,capacityWh)
+ assert.equal(meter(g).generated,24*hydroWatts)
+ assert.equal(p.charge,450*HOUR+p.generated-p.used-p.spilled)
+ const before=structuredClone(p)
+ syncPower(g,noonVN);assert.deepEqual(p,before)
+})
+test('toggling lamps and tuning radio charge only for powered intervals',()=>{
+ const g=f.start(0,noonVN)
+ cycleLight(g,0,noonVN)
+ assert.equal(meter(g).draw,58)
+ assert.ok(useRadio(g,true,noonVN+500))
+ assert.equal(meter(g).radio,16)
+ cycleLight(g,0,noonVN+2500)
+ assert.equal(g.power.used,58*2500+2000*12)
+ assert.equal(meter(g).draw,34)
+})
+test('a brownout freezes the FIFO and blocks new work without taking ingredients, then resumes automatically',()=>{
+ const g=f.start(0,noonVN);g.inv.fill(10)
+ g.power.charge=(600+34-hydroWatts)*1000
+ assert.ok(f.produce(g,0,noonVN));assert.ok(f.produce(g,2,noonVN))
+ const q=g.queues[1],end=q[0].end,inv=g.inv.slice()
+ assert.equal(meter(g).appliances[1],machineWatts[1])
+ syncPower(g,noonVN+1000)
+ assert.equal(g.power.cut,true);assert.equal(meter(g).draw,0)
+ assert.equal(machineRunning(g,1,noonVN+1000),false)
+ assert.equal(f.produce(g,3,noonVN+1001),false);assert.deepEqual(g.inv,inv)
+ const wait=restartWh*HOUR/hydroWatts
+ syncPower(g,noonVN+1000+wait)
+ assert.equal(g.power.cut,false)
+ assert.equal(q[0].end,end+wait);assert.equal(q[1].start,q[0].end)
+ assert.equal(f.collect(g,end,1),false)
+ assert.ok(f.collect(g,noonVN+DAY,1));assert.ok(f.collect(g,noonVN+DAY,1))
+ assert.equal(f.collect(g,noonVN+DAY,1),false)
+ assert.equal(g.inv[10],inv[10]+1);assert.equal(g.inv[12],inv[12]+1)
+})
+test('offline blackouts and energy accounting match frequent updates across midnight, frame intervals and saves',()=>{
+ const at=noonVN+11*HOUR
+ const g=f.start(0,at);g.inv.fill(40)
+ g.power.charge=7*HOUR
+ for(const i of [6,0,1,3,6,2,7,8])assert.ok(f.produce(g,i,at))
+ const rest=structuredClone(g),until=at+12*HOUR
+ for(let ms=at;ms<until;ms+=4127)syncPower(g,ms)
+ syncPower(g,until)
+ f.migrate(rest,until)
+ assert.ok(g.power.interruptions>1)
+ assert.deepEqual(g.power,rest.power);assert.deepEqual(g.queues,rest.queues)
+ assert.equal(g.power.charge,7*HOUR+g.power.generated-g.power.used-g.power.spilled)
+})
+test('legacy farms get one independent battery per slot with no retrospective charge',()=>{
+ const g=f.start(0,t);f.produce(g,0,t)
+ delete g.power
+ const q=structuredClone(g.queues)
+ f.migrate(g,t+DAY)
+ assert.deepEqual(g.queues,q);assert.equal(meter(g).used,0)
+ const saved=structuredClone(g)
+ f.restoreMode(g,1,null,t+DAY);cycleLight(g,0,t+DAY)
+ f.restoreMode(g,0,saved,t+DAY)
+ assert.deepEqual(g.power.lights,[0,0,0])
+ assert.ok(f.collect(g,t+DAY,1))
+})

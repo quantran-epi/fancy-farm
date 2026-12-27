@@ -1,3 +1,4 @@
+import {machineRunning} from './power.js'
 import {storeBase,unpackStore,storeX,storeZ,shelves,arrangeStore} from './warehouse.js'
 import {anchoredMove,frameMeter,viewport} from './camera.js'
 import {stage,filmSite,answers,finale} from './nightbus.js'
@@ -1181,7 +1182,7 @@ function animate(t){
    if(warm(game.life))pose('fire',-4.742,.02,PI/2,1.46,.472,.067*sin(6*t),1.239+.248*sin(t*12))
    for(let i=1;i<4;i++){
      const [,,,x,z]=machines[i],q=game.queues[i]
-     let running=q.some(job=>job.start<=now&&job.end>now)
+     const running=machineRunning(game,i,now)
      if(i===2)pose('gear',x,z+.493,.0,.833,1.56,running?t*3.5:.35)
      if(i===1&&running)pose('fire',x,z+.627,0,.702,.662,.06*sin(t*7),.73+.126*sin(t*13))
      if(i===1&&q[0]?.end<=now&&q[0].id===10)pose('buns',x,z+.778,0,.638,.597)
@@ -1230,7 +1231,7 @@ function updatePins(t,hens,cows){
  for(let i=0;i<4;i++){
    if(indoor!==(i>0))continue
    let q=game.queues[i],job=q[0],ready=job&&job.end<=t,[machine,,,x,z]=machines[i]
-   let txt=job?(ready?items[job.id][1]+' ✓':'⏱ '+remaining(job.end-t)):''
+   let txt=job?(ready?items[job.id][1]+' ✓':game.power.cut?'⚡ Chờ điện':'⏱ '+remaining(job.end-t)):''
    pin('m'+i,x,i?1.82:5.473,z,txt,ready?'collect-'+i:'station-'+i,machine+' · '+(ready?'Nhận thành phẩm':'Chế biến'),ready?'ready':job?'progress':'station')
  }
 }
@@ -1289,7 +1290,7 @@ function effects(t){
   if(!obscured(x,y,d+.259))oval(x,y,(.122+f*.22)*scale,(.126+f*.213)*scale,'rgba(255,255,246,'+(1-f)*.69+')')
  }
  if(indoor)for(let i=1;i<=3;i+=2){
-  if(!game.queues[i].some(job=>job.start<=Date.now()&&job.end>Date.now()))continue
+  if(!machineRunning(game,i,Date.now()))continue
   const [,,,mx,mz]=machines[i]
   for(let j=0;j<5;j++){
     let a=(t*.745+j*.2)%1
