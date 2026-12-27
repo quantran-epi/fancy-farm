@@ -149,7 +149,10 @@ test('existing saves retain pending produce and inventory',()=>{
  f.migrate(g);assert.equal(g.inv.length,f.items.length);assert.equal(g.queues[1].length,1);assert.ok(f.collect(g,t+2100,1))
 })
 test('WebGL camera keeps pixel density while moving, resolves crops and updates visible models',async()=>{
- const previous=new Map(),noop=()=>{},commands=[],ctx=new Proxy({},{get:(_,key)=>key==='measureText'?s=>({width:s.length*7}):key==='createRadialGradient'?()=>({addColorStop:noop}):noop})
+ const previous=new Map(),noop=()=>{},commands=[],halos=[],ctx=new Proxy({},{get:(_,key)=>key==='measureText'?s=>({width:s.length*7}):key==='createRadialGradient'?(x,y,inner)=>{
+   if(inner===1)halos.push([Math.round(x),Math.round(y)])
+   return {addColorStop:noop}
+ }:noop})
  function mock(key,value){previous.set(key,globalThis[key]);globalThis[key]=value}
  try{
   const spec=JSON.parse(fs.readFileSync('dist/models.json'))
@@ -250,6 +253,36 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   taps=[];tap(500,350)
   assert.equal(taps[0]?.[0],'hydro')
   world.depart()
+  // Check actual rendered halos, not only electricity totals. With the
+  // camera on a camp its three lamps and cookfire survive a farm outage.
+  world.weather(1,0)
+  world.overlook(-9.8,18,3.1)
+  for(let i=0;i<53;i++)await step()
+  async function glows(){
+    halos.length=0
+    await step()
+    return halos.slice()
+  }
+  const beforePower=structuredClone(state.power)
+  switchAll(state,true,state.power.last)
+  const campLit=await glows()
+  assert.ok(campLit.length>=4)
+  switchAll(state,false,state.power.last)
+  assert.deepEqual(await glows(),campLit)
+  state.power.charge=0
+  syncPower(state,state.power.last)
+  assert.equal(meter(state).draw,0)
+  assert.deepEqual(await glows(),campLit)
+  state.power=beforePower
+  world.enter(true,true)
+  for(let i=0;i<34;i++)await step()
+  const darkRoom=await glows()
+  cycleLight(state,0,state.power.last)
+  assert.ok((await glows()).length>darkRoom.length)
+  cycleLight(state,0,state.power.last)
+  assert.deepEqual(await glows(),darkRoom)
+  world.weather(0,0)
+  world.enter(false,true)
   // Switching modes resets the outdoor pose, then restores a pending descent.
   const saved=JSON.stringify(state)
   f.restoreMode(state,1,null);world.enter(false,true);await step()

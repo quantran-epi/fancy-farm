@@ -5,6 +5,8 @@ exclude:
   - CHECKLIST.md
   - Village.blend
   - Warehouse.blend
+  - Hydro.blend
+  - AGENTS.md
   - build.sh
   - engine.ts
   - models.py

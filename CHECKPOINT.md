@@ -4,6 +4,12 @@
 
 Lấy nhánh `main` mới nhất từ [quantran-epi/fancy-farm](https://github.com/quantran-epi/fancy-farm). Đọc [AGENTS.md](AGENTS.md) để nắm quy tắc sở hữu của Minh. Khi tiếp tục, kiểm tra cả các commit sau checkpoint này. Cập nhật [CHECKLIST.md](CHECKLIST.md) theo từng hạng mục. Chạy kiểm thử, commit và push checklist cùng mã ngay khi xong, xác nhận SHA trên GitHub trước khi chuyển mốc. Cập nhật cả checkpoint trong từng lần push.
 
+## Bản chơi đã triển khai · 27/12/2026
+
+- [Bản game 9f9d455](https://github.com/quantran-epi/fancy-farm/commit/9f9d4550e9ab301096ea44dea8b78bffb8dd1505) đã khớp từng byte cả 35/35 tệp trên [GitHub Pages](https://quantran-epi.github.io/fancy-farm/). Bản riêng tư đã triển khai thành công với cùng thư mục dist. Thay đổi sau mốc này chỉ gồm kiểm thử, cấu hình loại tệp nguồn khỏi Pages và tài liệu.
+- npm test đạt 95/95 và bảng hướng dẫn khớp dữ liệu. Đã kiểm tra hiển thị đèn tại trại khi bật, tắt và khi nhà Minh cạn pin, cùng hiệu ứng đèn trong nhà. Kiểm tra trực tiếp giao diện dọc 320, 390 px và ngang 844 × 390. Sau khi ngắt điện ở 0 W và tắt riêng kho, trạm vẫn phát 150 W, tự cấp lại ở 15 Wh. Heo Hồng ăn đúng khoai lang sau khi Minh tới chuồng.
+- Khi tiếp tục, giữ quy tắc [AGENTS.md](AGENTS.md). Chưa đo FPS trên điện thoại vật lý.
+
 ## Guồng nước trên núi · 27/12/2026
 
 - Trạm duy nhất nằm ở bờ bắc hồ câu của Minh, trước kho trên núi. Khe nước đổ qua máng vào guồng, truyền động tới máy phát. Bản đồ và bảng điện đều có nút xem guồng. Đã kèm Hydro.blend và mã dựng mô hình.

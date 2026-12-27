@@ -2,6 +2,10 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Bản chơi đã triển khai · 27/12/2026
+
+- [x] 95/95 kiểm thử, gồm đối chiếu ánh sáng trại trước và sau khi Minh mất điện. GitHub Pages khớp 35/35 tệp của bản 9f9d455. Bản riêng tư dùng cùng tài nguyên.
+
 ## Guồng nước trên núi · 27/12/2026
 
 - [x] Guồng nước bên hồ trên đỉnh núi, dòng chảy qua máng, dây đai và puly. Chạm trạm hoặc vào từ bản đồ và bảng điện. Trạm thuộc riêng Minh.
