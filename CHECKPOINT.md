@@ -1,5 +1,10 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Sửa dấu mở chi tiết trong bảng Vật nuôi · 27/12/2026
+
+- Dấu cạnh tên đàn bị thừa nét trái do khai báo độ dày viền bằng ba giá trị. Trong `dist/style.css`, `.careToggle::after` chỉ còn hai viền phải và dưới, xoay theo `aria-expanded`. Không đổi vùng chạm hay dữ liệu đàn.
+- Đã thử mở và thu lại dòng Gà Mơ trong trình duyệt, thấy dấu hướng xuống khi đóng và hướng lên khi mở. 133/133 kiểm thử đạt. Mã ngoại tuyến `e7f2d9e2790c929cb146`.
+
 ## Đã kiểm tra bản chơi sau khi cập nhật · 27/12/2026
 
 - [22eece3](https://github.com/quantran-epi/fancy-farm/commit/22eece36ab501c96581e8b11bf2b87ff3ac241e3) đã [triển khai thành công](https://github.com/quantran-epi/fancy-farm/actions/runs/52126216594). Đối chiếu nội dung [GitHub Pages](https://quantran-epi.github.io/fancy-farm/) khớp 59/59 tệp, mã ngoại tuyến `6328fe2013e9ea414a7f`. Trang riêng đã triển khai cùng bộ tệp, giữ quyền truy cập riêng tư.

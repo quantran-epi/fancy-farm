@@ -796,8 +796,8 @@ body:has(#veil[data-panel=seed]:not([hidden])) #hud{visibility:hidden}
 .careToggle strong{display:block;color:#5b3118;font-size:16px}
 .careToggle>span small{font-size:14px;margin-top:4px}
 .careToggle :is(.art,.emoji){font-size:41px;flex:none;line-height:1}
-.careToggle:after{content:"";width:8px;height:8px;flex:none;transform:rotate(45deg);border:solid #8f5e35;border-width:0 2.5px 2.5px;margin:0 4px 4px 0}
-.careToggle[aria-expanded=true]:after{transform:rotate(225deg);margin-top:7px}
+.careToggle::after{content:"";box-sizing:border-box;width:10px;height:10px;flex:none;margin-right:4px;border-right:2px solid #8f5e35;border-bottom:2px solid #8f5e35;transform:translateY(-2px) rotate(45deg)}
+.careToggle[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
 .careBar{height:6px;border-radius:5px;background:#efdbaf;display:block;margin-top:7px;overflow:hidden}
 .careBar i{display:block;height:100%;background:#499962;border-radius:inherit}
 .careMain .careAction{flex-direction:column;flex:none;width:clamp(108px,32%,140px);gap:3px;min-height:54px;padding:7px 4px;font-size:15px;line-height:1.22}

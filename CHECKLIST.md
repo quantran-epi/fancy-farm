@@ -2,6 +2,10 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Biểu tượng trong bảng Vật nuôi · 27/12/2026
+
+- [x] Bỏ nét thừa ở dấu mở chi tiết cạnh tên đàn. Đã kiểm tra hai trạng thái trên trình duyệt, làm mới gói ngoại tuyến và chạy đủ 133 kiểm thử.
+
 ## Đã kiểm tra bản chơi sau khi cập nhật · 27/12/2026
 
 - [x] Xác nhận GitHub Pages khớp 59/59 tệp, trang riêng triển khai thành công và phiên cũ nhận được bảng Vật nuôi mới.
