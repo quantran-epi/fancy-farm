@@ -35,8 +35,8 @@ const clamp=n=>Math.min(100,Math.max(0,n))
 function soothe(l,food,rest,joy){
  l.hunger=clamp(l.hunger+food);l.rest=clamp(l.rest+rest);l.joy=clamp(l.joy+joy)
 }
-export function log(l,text){
- l.journal.unshift([Math.floor(l.minutes),text]);l.journal.length=Math.min(l.journal.length,48)
+export function log(l,text,at){
+ l.journal.unshift([Math.floor(at==null?l.minutes:minuteOf(at)),text]);l.journal.length=Math.min(l.journal.length,48)
 }
 export const sleeping=key=>key==='sleep'||key==='nap'
 export function syncLife(g,t=Date.now()){

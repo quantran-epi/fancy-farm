@@ -806,8 +806,9 @@ test('all seven faces have a lookout who detects first and spends issued ammo on
      assert.ok(!shoot(g,'raider',r.lane,r.hit))
      assert.equal(climber(raid,r,raidEnd(r)),null)
    }
-   const copy=f.migrate(structuredClone(g),t+DAY)
-   tickGuard(copy,t+DAY)
+   // Reopen after the last shot but before a second scheduled wave.
+   const copy=f.migrate(structuredClone(g),t+60000)
+   tickGuard(copy,t+60000)
    assert.equal(copy.guard.armory.watch,177)
    assert.equal(copy.life.activity.key,'sleep')
    assert.equal(copy.guard.ammo,0)
@@ -3056,4 +3057,52 @@ test('existing watch keeps stocks, four old identities and historic three-lamp c
  f.migrate(g,night+2*HOUR)
  assert.equal(g.power.used,(68+74)*HOUR)
  assert.equal(g.guard.team.length,6)
+})
+
+import {syncGuard} from './dist/defense.js'
+test('resuming an entire day resolves the same raids and ammunition as play, once per deadline',()=>{
+ const g=f.start(0,noonVN)
+ g.guard.seed=4137
+ beginActivity(g,'sleep',{inside:true},noonVN)
+ const live=structuredClone(g),end=noonVN+DAY
+ for(let at=noonVN;at<=end;at+=60000){
+   syncGuard(live,at);syncPower(live,at)
+ }
+ const back=f.migrate(structuredClone(g),end)
+ assert.deepEqual(back.guard,live.guard)
+ assert.deepEqual(back.power,live.power)
+ assert.deepEqual(back.inv,g.inv)
+ assert.equal(back.life.activity.key,'sleep')
+ assert.equal(back.guard.armory.watch,180-back.guard.stops.tower)
+ assert.ok(back.guard.stops.tower>0&&back.guard.stops.wire>0)
+ assert.ok(back.guard.next>end||back.guard.raid)
+ const again=f.migrate(structuredClone(back),end)
+ assert.deepEqual(again.guard,back.guard)
+ assert.deepEqual(again.life.journal,back.life.journal)
+})
+test('a night-time outage affects only the raid deadlines before the battery restarts',()=>{
+ const night=noonVN+9*HOUR,g=f.start(0,night),b=g.guard
+ b.armory.watch=0
+ for(const id of handlers)b.team[id].fed=night
+ g.power.cut=true;g.power.charge=0
+ tickGuard(g,b.next,()=>.98)
+ const copy=f.migrate(structuredClone(g),night+10*60000)
+ assert.equal(copy.power.cut,false)
+ assert.equal(copy.guard.stops.breach,2)
+ assert.equal(copy.guard.stops.wire,0)
+ assert.equal(copy.guard.stops.stakes,1)
+ assert.equal(copy.guard.raid,null)
+})
+test('the northeast guard detects early only with his own light on and spends no round after his shift',()=>{
+ const night=noonVN+9*HOUR
+ for(const lit of [true,false]){
+   const g=f.start(0,night),b=g.guard,at=b.next
+   switchBeam(g,3,lit,night)
+   tickGuard(g,at,()=>.62)
+   assert.equal(postFor(b.raid.sector),3)
+   b.team[4].fed=at+6000
+   const copy=f.migrate(structuredClone(g),at+11000)
+   assert.equal(copy.guard.raid.raiders[0].seen,lit?at+5400:undefined)
+   assert.equal(copy.guard.armory.watch,180)
+ }
 })

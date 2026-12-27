@@ -1,5 +1,11 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Tính bù phòng thủ theo giờ thực · 27/12/2026
+
+- Mỗi đợt được lên lịch theo giờ đã lưu và hạt giống của vườn. Xử lý lần lượt mốc phát hiện, nổ súng, chặn và kết thúc. Dùng đúng ca trực và tình trạng điện từng lúc. Nhiều đợt vắng mặt được gộp thành một dòng nhật ký.
+- Giữ nguyên hoạt động của Minh, không lấy thức ăn hay đạn dự trữ tự động. Bản lưu trước khi có đồng hồ bắt đầu lịch mới. Kiểm thử cả ngày chơi so với mở lại, lúc cạn điện, đổi ca giữa lúc ngắm và bắn, tải lại hai lần.
+- npm test 144/144, hướng dẫn và bộ đệm đã kiểm tra. Tiếp theo chỉnh chuyển động khi vượt từng lớp, thử giao diện di động và xác minh bản triển khai.
+
 ## Chòi Đông Bắc, hai đội tuần và bốn công tắc đèn rọi · 27/12/2026
 
 - Tuấn gác chòi mới ở góc phải sát vách. Hải và Dũng mỗi người dẫn ba chó, xuất phát cách nhau nửa vòng và nghỉ lệch bốn giờ. Giữ nguyên ID bốn người cũ, kho, đạn và khẩu phần cũ. Cả hai đội đều có thể chặn đột nhập.

@@ -2,7 +2,7 @@
 // rock wall behind the house. List vertices clockwise, including both rear
 // corners once. Combat, picking and the overview share these coordinates.
 import {initWatch,duty,posts,sentries,handlers} from './watch.js'
-import {securityLoad} from './power.js'
+import {securityLoad,syncPower} from './power.js'
 import {issueStock} from './armory.js'
 import {log} from './life.js'
 import {edge,floor,horde,winch,leading} from './valley.js'
@@ -87,45 +87,99 @@ export function threat(b,i,t){
  if(!b.raid||postFor(b.raid.sector)!==i)return
  return b.raid.raiders.find(r=>r.hit==null&&!r.result&&t>=r.start&&t<r.stop)
 }
-export function tickGuard(g,t=Date.now(),random=Math.random){
+// A scheduled wave must not roll a different sector on every reload.
+function waveRandom(b,at){
+ let x=(b.seed^at^integer(at/4294967296))>>>0
+ return ()=>{
+   x=(Math.imul(x,1664525)+1013904223)>>>0
+   return x/4294967296
+ }
+}
+function startRaid(b,at,random){
+ const sector=integer(random()*sectors.length),skip=random()<.45?integer(random()*3):-1
+ const raiders=[]
+ for(let lane=0;lane<3;lane++){
+   if(lane===skip)continue
+   const start=at+raiders.length*1850
+   raiders.push({lane,start,stop:start+18000+integer(random()*9500)})
+ }
+ b.raid={sector,raiders}
+}
+// Detection, shot and interception are distinct deadlines. Resolve them
+// in time order across all lanes, including when only one round remains.
+export function tickGuard(g,t=Date.now(),random,settle=false){
  const b=g.guard
+ let event
  if(!b.raid){
    if(t<b.next)return
-   const sector=integer(random()*sectors.length),skip=random()<.45?integer(random()*3):-1
-   const raiders=[]
-   for(let lane=0;lane<3;lane++){
-     if(lane===skip)continue
-     const start=t+raiders.length*1850
-     raiders.push({lane,start,stop:start+18000+integer(random()*9500)})
-   }
-   b.raid={sector,raiders}
-   return 'incoming'
+   startRaid(b,b.next,random??waveRandom(b,b.next))
+   event='incoming'
  }
- const {raiders,sector}=b.raid,station=postFor(sector),post=sentries[station]
- let event
+ const raid=b.raid,{raiders,sector}=raid
+ const after=raid.checked??-Infinity,events=[]
+ if(t<=after)return
  for(const r of raiders){
-   if(r.hit!=null||r.result||t<r.start)continue
-   const light=securityLoad(g.power,t)
-   const detect=r.start+(light.lamps[station]?5400:8900)
-   const onDuty=duty(b,post,t).active
-   if(t>=detect&&onDuty&&r.seen==null){r.seen=detect;event=posts[post]+' phát hiện kẻ leo vách'}
-   if(onDuty&&b.armory.watch&&r.seen!=null&&t>=r.seen+1600&&r.seen+1600<r.stop){
-     r.hit=r.seen+1600;r.result='tower';b.stops.tower++;b.armory.watch--
-     event=posts[post]+' đã bắn hạ một tên'
-   }else if(t>=r.stop){
-     r.result=r.lane===0?'stakes':handlers.some(i=>duty(b,i,t).active)?'dogs':light.fence?'wire':'breach'
+   if(r.hit!=null||r.result)continue
+   const add=(at,kind)=>{if(at>after&&at<=t&&at<=r.stop)events.push({at,kind,r})}
+   for(const delay of [5400,8900]){
+     if(r.seen==null)add(r.start+delay,'detect')
+     if(r.seen==null||r.seen===r.start+delay)add(r.start+delay+1600,'fire')
+   }
+   add(r.stop,'stop')
+ }
+ for(const {at,kind,r} of events.sort((a,b)=>a.at-b.at)){
+   if(r.hit!=null||r.result)continue
+   if(settle)syncPower(g,at)
+   const light=securityLoad(g.power,at)
+   let station=postFor(sector)
+   // Before the northeast post was built its slope belonged to the east.
+   if(station===3&&at<b.team[sentries[3]].joined)station=1
+   const post=sentries[station],onDuty=duty(b,post,at).active
+   if(kind==='detect'){
+     if(r.seen==null&&onDuty&&(at===r.start+8900||light.lamps[station])){
+       r.seen=at;event=posts[post]+' phát hiện kẻ leo vách'
+     }
+   }else if(kind==='fire'){
+     if(onDuty&&b.armory.watch>0&&r.seen===at-1600&&at<r.stop){
+       r.hit=at;r.result='tower';b.stops.tower++;b.armory.watch--
+       event=posts[post]+' đã bắn hạ một tên'
+     }
+   }else{
+     r.result=r.lane===0?'stakes':handlers.some(i=>duty(b,i,at).active)?'dogs':light.fence?'wire':'breach'
      b.stops[r.result]++
      event=r.result==='breach'?'Có kẻ lọt vào sân rồi bỏ chạy':stopLabel[r.result]+' đã chặn một tên'
    }
  }
- if(raiders.every(r=>t>=raidEnd(r))){
-   const reason=raiders.map(r=>r.result?stopLabel[r.result]:'Minh')
-   const summary=[...new Set(reason)].map(s=>s+' ×'+reason.filter(k=>k===s).length).join(' · ')
-   log(g.life,sectors[sector].name+' · '+summary+'.')
-   b.raid=null;b.next=t+3600000+integer(random()*3600001)
-   return 'clear'
+ raid.checked=t
+ const deadline=max(...raiders.map(raidEnd))
+ const end=Number.isFinite(deadline)?deadline:t
+ if(t<end)return event
+ const reason=raiders.map(r=>r.result?stopLabel[r.result]:'Minh')
+ const summary=[...new Set(reason)].map(s=>s+' ×'+reason.filter(k=>k===s).length).join(' · ')
+ if(!settle)log(g.life,sectors[sector].name+' · '+summary+'.')
+ else b.lastReport=sectors[sector].name+' · '+summary+'.'
+ b.raid=null
+ b.next=end+3600000+integer((random??waveRandom(b,end))()*3600001)
+ return 'clear'
+}
+// Resume at the scheduled instant, not the time the app was reopened.
+// Condense multiple missed raids into one journal entry to retain life events.
+export function syncGuard(g,t=Date.now()){
+ const b=g.guard
+ if(!b.raid&&!(b.next<=t))return
+ const previous=b.raid,rounds=b.armory.watch
+ let cleared=0,event
+ do{
+   event=tickGuard(g,t,undefined,true)
+   if(event==='clear')cleared++
+   else break
+ }while(b.next<=t)
+ if(cleared){
+   log(g.life,cleared===1?b.lastReport:
+     'Đội gác đã xử lý '+cleared+' đợt, dùng '+(rounds-b.armory.watch)+' viên. Đợt cuối ở '+b.lastReport,t)
+   delete b.lastReport
  }
- return event
+ return b.raid&&previous!==b.raid?'incoming':event
 }
 export function shoot(g,kind,id,t=Date.now()){
  const b=g.guard

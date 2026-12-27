@@ -19,7 +19,7 @@ import {flexibleFish,seedGroups,ingredients} from './catalog.js'
 import {appointment,countdown,climate,seasons,dateText,OFFSET,remaining,DAY} from './climate.js'
 import {atmosphere} from './ambience.js'
 import {channels,contact,request} from './radio.js'
-import {coverShot,raidStatus,tickGuard,shoot,campWork,sectors} from './defense.js'
+import {coverShot,raidStatus,syncGuard,shoot,campWork,sectors} from './defense.js'
 import {leading,bus,camps,terraces,count,capacity,quote,receipt,dispatch,pack,release,syncDelivery} from './valley.js'
 import {syncLife,log,dayOf,warm,fresh,revisit,petGames,withPet,meals,isDrink,rituals,can,clockText,stopActivity,sleeping,elapsed} from './life.js'
 import {brief,planWork,advanceWork,eligiblePlot,gardenRoute,harvestRoute} from './work.js'
@@ -244,6 +244,7 @@ function time(){
  const lit=warm(l)
  syncLife(g,t);syncFlocks(g,t);grow(g,t)
  const wasCut=g.power.cut
+ patrol(t)
  useRadio(g,!document.hidden&&(['radio','channel','confirm'].includes(panel)||outing==='tuning'||outing==='story'&&cut===1),t)
  if(g.power.cut!==wasCut){
    weatherKey=''
@@ -252,7 +253,7 @@ function time(){
    save()
    toast(g.power.cut?'Cạn điện · Máy tạm dừng để sạc pin':'Đã có điện · Máy tiếp tục chạy')
  }
- patrol(t);broadcast(t)
+ broadcast(t)
  if(outing==='hydro')$('hydroLoad').textContent=hydroLoad()
  if(outing==='rim'&&rimIndex>=0&&$('postStatus'))$('postStatus').textContent=postStatus(rimIndex,t)
  if(outing==='camp')$('campWork').textContent=campWork(g,campIndex,t).label
@@ -470,7 +471,7 @@ function startWatch(kind){
  })
 }
 function patrol(t){
- const event=tickGuard(g,t)
+ const event=syncGuard(g,t)
  if(!event){
    if(outing==='aim'&&targetKind==='raider'&&lastRaidState!==raidStatus(g.guard.raid,t))scopeStatus()
    return

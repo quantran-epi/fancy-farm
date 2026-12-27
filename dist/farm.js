@@ -5,7 +5,7 @@ import {species,fishIds,chooseFish} from './lake.js'
 import {flexibleFish,plants,additions} from './catalog.js'
 import {initWatch} from './watch.js'
 import {issueStock} from './armory.js'
-import {newGuard} from './defense.js'
+import {newGuard,syncGuard} from './defense.js'
 import {DAY,HOUR,skyAt} from './climate.js'
 import {life,alignLife,log} from './life.js'
 // All deadlines are absolute. A single harvest or delivery is one transaction.
@@ -111,6 +111,8 @@ export function migrate(g,t=Date.now()){
  for(const key of ['coins','xp','gems','score','level','limit','finished','counts','claimed'])delete g[key]
  g.guard??=newGuard(t)
  issueStock(g.guard);initWatch(g.guard,t)
+ // A pre-clock save has no reliable last visit for offline raids.
+ if(!Number.isFinite(g.life?.last)&&!g.guard.raid)g.guard.next=t+18000
  g.life??=life(t)
  alignLife(g.life,t)
  while(g.inv.length<items.length)g.inv.push(0)
@@ -162,7 +164,14 @@ export function migrate(g,t=Date.now()){
    }
    delete g.craft
  }
- syncPower(g,t)
+ // Bill the old three-lamp circuit until the save is opened. Replaying
+ // several deadlines must not install the fourth light partway through.
+ g.power??=newPower(t)
+ const legacy=g.power.search
+ if(legacy!=null&&!g.power.spotlights)g.power.spotlights=[legacy,legacy,legacy,false]
+ syncGuard(g,t)
+ const p=syncPower(g,t)
+ if(legacy!=null){p.spotlights[3]=legacy;delete p.search}
  return g
 }
 // The renderer holds a reference to the active game. Swap the slot contents
