@@ -13,7 +13,7 @@
 - [x] Giữ số cá cũ ở ô cá rô đồng. Lưu số lần câu và kỷ lục riêng cho từng loài trong **Kho đồ → Sổ câu cá**.
 - [x] Thử câu cá diếc 477 g và cá trê 945 g. Tải lại vẫn giữ hai kỷ lục. Nướng chung trừ đúng hai con cá và một quả cà chua.
 - [x] Kiểm tra đưa cá cho Miso và trao đổi với trại Đồi Xa. Ưu tiên cá thường cho yêu cầu không chỉ định loài.
-- [x] Sửa thứ tự lấy cá khi cá hiếm đứng trước cá thường trong kho. Thử với cá lóc, rô phi, mè, bống và tầm.
+- [x] Sửa thứ tự lấy cá khi cá hiếm đứng trước cá thường trong kho. Thử với cá lóc, rô phi, mè, bống và tầm. [9160fe2](https://github.com/quantran-epi/fancy-farm/commit/9160fe2287eb2fbc4023d0a1e6a1a64a9d50ed48)
 
 ## Vườn và bếp
 
@@ -27,10 +27,10 @@
 ## Phát hành
 
 - [x] Chạy 59 bài kiểm thử tự động và kiểm tra cú pháp các tệp JavaScript.
-- [ ] Kiểm tra lại bảng tìm món sau khi điều chỉnh bàn phím và thứ tự tìm kiếm.
-- [ ] Cập nhật hướng dẫn 36 giống, 12 loài cá và 100 công thức.
+- [x] Thử tìm “ca tam” trên khung 320 × 355. Lẩu cá tầm đứng đầu, mở được chi tiết và giữ từ khóa khi quay lại. Các kích thước được mô phỏng trong trình duyệt, chưa thử với bàn phím trên iPhone thật.
+- [x] Cập nhật [hướng dẫn](README.md) cho 36 giống, 12 loài cá và 100 công thức. Đối chiếu các bảng với dữ liệu game bằng `node tools/guide.mjs --check`.
 - [x] Đối chiếu đủ 25 tệp game trên GitHub Pages với [bản 979c06e](https://github.com/quantran-epi/fancy-farm/actions/runs/52056530686).
-- [ ] Kiểm tra bản triển khai sau khi sửa thứ tự lấy cá.
+- [x] [Triển khai 9160fe2](https://github.com/quantran-epi/fancy-farm/actions/runs/52056940309) thành công. Đối chiếu lại 25/25 tệp. Mở Kho đồ trên GitHub Pages, kiểm tra nút Xem 12 loài, 100 công thức và bộ lọc 18 món cá.
 
 ## Các phần đã có trước đợt này
 

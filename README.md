@@ -47,27 +47,217 @@ Có thể triển khai toàn bộ nội dung trong `dist/` lên máy chủ web t
 - Chạm ảnh Minh để xem độ no, sức lực và niềm vui. Minh vẫn đói dần khi bạn vắng mặt. Chọn **Sinh hoạt → Đi ngủ → Đi ngủ** hoặc chạm giường. Ngủ hồi 12,5% sức lực mỗi giờ và kéo dài đến khi bấm **Thức dậy**, kể cả lúc đầy sức. Bấm **Dừng**, **Rời bàn** hoặc **Đứng dậy** để kết thúc các sinh hoạt kéo dài như đọc sách hay dùng bữa. Các động tác lặp lại chỉ sử dụng một phần nguyên liệu mỗi lượt.
 - Vườn có 12 ô. Chạm ô trống để chọn hạt riêng từng ô. Bấm **Thu hết** trên thanh dụng cụ hoặc trong hồ sơ Minh để Minh tự đi lần lượt qua các luống chín. Mỗi ô cho ba nông sản, cất ngay sau khi hái. Số trên liềm báo số ô chín. Những ô cũ vượt quá 12 được hoàn củi và trả nông sản một lần. Gieo, tưới, hái táo và cho ăn cũng tự kết thúc. Giọt nước báo đất khô. Chọn bình tưới hoặc chờ mưa. Đất giữ ẩm 24 giờ sau khi tưới hoặc sau mưa. Khi khô, cây tạm ngừng lớn và giữ nguyên tiến độ. Chạm cây để xem thời gian đủ ẩm còn thiếu. Táo ra quả mới sau 24 giờ.
 
-| Cây | Thời gian thật khi đủ ẩm |
-| --- | ---: |
-| Dưa leo | 6 giờ |
-| Nấm hương | 12 giờ |
-| Ớt chuông | 18 giờ |
-| Ngô ngọt | 1 ngày |
-| Lúa mì | 2 ngày |
-| Khoai tây | 2 ngày |
-| Dưa hấu | 3 ngày |
-| Cà rốt | 3 ngày |
-| Bắp cải | 4 ngày |
-| Cà chua | 5 ngày |
-| Dâu tây | 6 ngày |
-| Bí ngô | 7 ngày |
+### 36 giống cây
+
+Chạm một ô trống để mở **Chọn hạt giống**. Chọn nhóm **Rau**, **Củ**, **Quả** hoặc **Hạt** rồi chạm giống muốn trồng. Muốn có rau cho bữa đầu tiên, gieo xà lách và hành lá cùng lúc. Sau 6 giờ đủ ẩm, cả hai luống đều chín.
+
+<!-- crops -->
+
+| Thời gian đủ ẩm | Giống cây |
+| --- | --- |
+| 6 giờ | Dưa leo, Xà lách, Hành lá, Húng quế, Bạc hà |
+| 8 giờ | Củ cải trắng, Cải bó xôi |
+| 9 giờ | Ớt đỏ |
+| 10 giờ | Hành tây, Tỏi |
+| 12 giờ | Nấm hương, Đậu Hà Lan, Gừng, Bí ngòi |
+| 16 giờ | Bông cải xanh |
+| 18 giờ | Ớt chuông, Đậu nành, Cà tím |
+| 20 giờ | Khoai lang |
+| 1 ngày | Ngô ngọt, Đậu phộng, Chanh vàng |
+| 1 ngày 4 giờ | Việt quất |
+| 1 ngày 6 giờ | Dưa lưới |
+| 1 ngày 12 giờ | Lúa tẻ, Nho tím |
+| 1 ngày 18 giờ | Mía tím |
+| 2 ngày | Lúa mì, Khoai tây, Dứa |
+| 3 ngày | Cà rốt, Dưa hấu |
+| 4 ngày | Bắp cải |
+| 5 ngày | Cà chua |
+| 6 ngày | Dâu tây |
+| 7 ngày | Bí ngô |
+
+<!-- /crops -->
+
+### Chuồng trại, thú cưng và tiếp tế
 
 - Cho gà ăn 2 lúa mì và bò ăn 2 cà rốt để bắt đầu một đợt 24 giờ. Máng chỉ đầy khi Minh đã đến chuồng và rải thức ăn. Mỗi đợt cho 3 trứng từ đàn gà và 2 bình sữa từ bò. Chạm **Nhặt trứng** hoặc **Vắt sữa**, đợi Minh thực hiện thao tác tại chuồng rồi bấm **Cất trứng** hoặc **Cất sữa**. Nếu bấm **Dừng** trước khi cất, sản phẩm vẫn ở chuồng. Vườn mới có sẵn một đợt để thử.
-- Chạm nhà mái đỏ hoặc **Vào nhà** để chuyển sang phòng mở mái. Trên núi có cối xay bột, trong nhà có lò nướng, máy trộn và nồi nấu. Các máy chạy độc lập với 25 công thức (bột mì và 24 món ăn, thức uống). Mỗi máy xếp tối đa hai món. Món đủ nguyên liệu hiện trước cùng thời gian chế biến và số điểm hồi no. Khi Minh đến máy và cho nguyên liệu vào, kho mới trừ nguyên liệu và máy mới nhận món. Máy tiếp tục chạy khi Minh ngừng thao tác. Nhận thành phẩm vào kho rồi chọn **Dùng bữa**. Sau khi ăn, chạm bồn rửa để rửa bát.
 - Chạm Miso để vờn len hoặc nhảy bắt lông vũ, chạm Bắp để bắt tay, tung bóng hoặc xoay vòng. Cả hai đều chơi được trong nhà và ngoài vườn. Lượt đầu của mỗi trò trong ngày tăng một điểm thân thiết và hồi niềm vui. Chơi lại tùy thích rồi bấm **Chơi xong**.
 - **Sinh hoạt** mở các lựa chọn như xoa đầu chó Bắp, cho mèo Miso ăn cá, gom củi, nhóm lửa, pha cà phê sữa, đọc sách hay gọi các trại. Có thể dùng 6 củi để tăng gấp đôi tốc độ máy trong bếp.
 - Chọn **Sinh hoạt → Tiếp tế** để chia sẻ 1–6 món với 5 trại. Minh quay tời để hạ thùng. Bấm **Về vườn** để tiếp tục làm việc, chạm tời để theo dõi người mang thùng về hoặc xem lời cảm ơn trong nhật ký. **Bản đồ** đưa camera đến từng trại, suối, rừng và vực sâu.
-- Chạm ghế gỗ để hóng mát và cầu gỗ để câu cá. Đợi phao chìm rồi bấm **Giật cần**. Mỗi lần thành công thêm một cá hồ vào kho. Bấm **Thả lại** để câu tiếp hoặc **Đứng dậy** để làm việc khác.
+
+### 12 loài cá ở hồ
+
+Chạm ghế gỗ để hóng mát hoặc chạm cầu gỗ để câu. Đợi phao chìm rồi bấm **Giật cần**. Cá vừa câu vào kho ngay. Bấm **Câu tiếp** để thả cần lần nữa hoặc **Đứng dậy** để rời hồ.
+
+Mở **Kho đồ → Sổ câu cá → Xem 12 loài** để tra số lần câu, cân nặng kỷ lục và số cá còn trong kho. Mỗi loài đều có thể xuất hiện cả ngày. Trọng số của loài đó tăng gấp ba khi đúng điều kiện. Theo giờ Việt Nam, bình minh tính từ 5 đến trước 8 giờ, ban ngày từ 8 đến trước 17 giờ, hoàng hôn từ 17 đến trước 19 giờ và ban đêm từ 19 đến trước 5 giờ hôm sau.
+
+<!-- fish -->
+
+| Loài | Dễ gặp | Độ hiếm | Món riêng |
+| --- | --- | --- | --- |
+| Cá rô đồng | Mưa | Thường | Cá rô kho gừng |
+| Cá diếc | Ban ngày | Thường | Canh cá diếc củ cải |
+| Cá chép | Bình minh | Thường | Cá chép om cà chua |
+| Cá trắm cỏ | Ban ngày | Thường | Trắm cỏ nướng tỏi |
+| Cá trê | Ban đêm | Thường | Cá trê nướng ớt |
+| Cá lóc | Mưa | Hiếm | Canh chua cá lóc |
+| Cá rô phi | Ban ngày | Thường | Rô phi nướng chanh |
+| Cá mè | Bình minh | Hiếm | Cá mè hấp hành |
+| Cá bống | Hoàng hôn | Thường | Cá bống kho cay |
+| Cá hồi vân | Hoàng hôn | Hiếm | Cá hồi vân áp chảo |
+| Cá tầm | Ban đêm | Rất hiếm | Lẩu cá tầm |
+| Cá chép vàng | Bình minh | Rất hiếm | Chép vàng nướng dứa |
+
+<!-- /fish -->
+
+Cá hồ trong bản lưu cũ chuyển thành cá rô đồng, giữ nguyên số lượng. Các món dùng cá bất kỳ có thể kết hợp nhiều loài. Với các món này, khi cho Miso ăn hay khi đổi cá qua radio, Minh lấy cá thường trước, sau đó mới dùng cá hiếm và rất hiếm.
+
+### 100 công thức
+
+Chạm nhà mái đỏ hoặc **Vào nhà** để chuyển sang phòng mở mái. Trên núi có cối xay bột, trong nhà có lò nướng, máy trộn và nồi nấu. Các máy chạy độc lập. Mỗi máy xếp tối đa hai món. Món đủ nguyên liệu hiện trước cùng thời gian chế biến và số điểm hồi no. Khi Minh đến máy và cho nguyên liệu vào, kho mới trừ nguyên liệu và máy mới nhận món. Máy tiếp tục chạy khi Minh ngừng thao tác. Nhận thành phẩm vào kho rồi chọn **Dùng bữa**. Sau khi ăn, chạm bồn rửa để rửa bát.
+
+Mở **Kho đồ → Sổ công thức (100)** hoặc chạm **Sổ công thức** ở một máy. Có 11 công thức sơ chế và 89 món ăn, thức uống. Trong 18 món cá có 12 món cần đúng loài và 6 món dùng cá bất kỳ.
+
+- Gõ tên món hoặc nguyên liệu có dấu hay không dấu. Thử gõ **pizza nam**, chạm **Xem**, rồi chọn **Cách làm** bên cạnh phô mai để xem nguyên liệu và máy cần dùng. Bấm quay lại để về kết quả tìm kiếm.
+- Chọn **Đủ đồ** để xem các món nấu được ngay, hoặc lọc theo **Cá**, **Đồ uống** và **Sơ chế**. Chạm một nguyên liệu trong kho để tìm các món dùng nó.
+- Để làm **bánh gạo hành lá**, dùng cối xay 2 lúa tẻ thành 1 gạo trắng, nhận gạo rồi xay tiếp thành bột gạo. Đem 1 bột gạo và 2 hành lá tới lò nướng. Nhận bánh sau 9 phút nếu lò chạy ở tốc độ thường.
+
+Mở từng bảng dưới đây để xem định lượng cho một mẻ và thời gian ở tốc độ thường.
+
+<!-- recipes -->
+
+<details>
+<summary>Cối xay · 7 công thức</summary>
+
+| Thành phẩm | Nguyên liệu | Phút | Hồi no |
+| --- | --- | ---: | ---: |
+| Bột mì | Lúa mì × 3 | 8 | Sơ chế |
+| Gạo trắng | Lúa tẻ × 2 | 4 | Sơ chế |
+| Bột gạo | Gạo trắng × 1 | 5 | Sơ chế |
+| Đường mía | Mía tím × 2 | 5 | Sơ chế |
+| Mì tươi | Trứng gà × 1, Bột mì × 1 | 6 | Sơ chế |
+| Bột ngô | Ngô ngọt × 2 | 4 | Sơ chế |
+| Bơ đậu phộng | Đậu phộng × 2 | 6 | Sơ chế |
+
+</details>
+
+<details>
+<summary>Lò nướng · 28 công thức</summary>
+
+| Thành phẩm | Nguyên liệu | Phút | Hồi no |
+| --- | --- | ---: | ---: |
+| Bánh mì | Bột mì × 1 | 10 | 25 |
+| Bánh dâu | Dâu tây × 1, Trứng gà × 1, Sữa bò × 1, Bột mì × 1 | 24 | 46 |
+| Cá nướng | Cà chua × 1, Cá bất kỳ × 2 | 18 | 45 |
+| Ngô nướng | Ngô ngọt × 2 | 6 | 22 |
+| Khoai đút lò | Sữa bò × 1, Khoai tây × 2 | 14 | 37 |
+| Bánh nhân nấm | Trứng gà × 1, Bột mì × 1, Nấm hương × 2 | 18 | 43 |
+| Ớt nhồi cá | Cà chua × 1, Cá bất kỳ × 1, Ớt chuông × 2 | 20 | 46 |
+| Bánh bí đỏ | Bí ngô × 1, Bột mì × 1 | 15 | 38 |
+| Khoai lang nướng | Khoai lang × 2 | 6 | 24 |
+| Khoai tây phô mai | Khoai tây × 2, Phô mai × 1 | 12 | 43 |
+| Bánh mì bơ tỏi | Bánh mì × 1, Tỏi × 1, Bơ lạt × 1 | 7 | 34 |
+| Pizza rau củ | Cà chua × 1, Bột mì × 1, Ớt chuông × 1, Phô mai × 1 | 18 | 66 |
+| Pizza nấm húng quế | Bột mì × 1, Nấm hương × 1, Húng quế × 1, Phô mai × 1 | 17 | 61 |
+| Cà tím nướng mỡ hành | Đậu phộng × 1, Hành lá × 1, Cà tím × 1 | 9 | 31 |
+| Rau củ xiên nướng | Ớt chuông × 1, Hành tây × 1, Bí ngòi × 1 | 8 | 30 |
+| Bánh ngô nướng | Trứng gà × 1, Bột ngô × 1 | 11 | 35 |
+| Bánh gạo hành lá | Hành lá × 2, Bột gạo × 1 | 9 | 30 |
+| Bánh khoai lang | Bột mì × 1, Khoai lang × 1, Đường mía × 1 | 12 | 38 |
+| Bánh táo quế rừng | Táo đỏ × 2, Bột mì × 1, Đường mía × 1 | 16 | 43 |
+| Bánh việt quất | Trứng gà × 1, Bột mì × 1, Việt quất × 2 | 14 | 46 |
+| Bánh chanh bơ | Bột mì × 1, Chanh vàng × 1, Đường mía × 1, Bơ lạt × 1 | 16 | 50 |
+| Bánh quy đậu phộng | Bột mì × 1, Bơ đậu phộng × 1 | 10 | 33 |
+| Bánh nho khô | Trứng gà × 1, Bột mì × 1, Nho tím × 2 | 13 | 41 |
+| Trắm cỏ nướng tỏi | Cá trắm cỏ × 1, Tỏi × 1 | 14 | 51 |
+| Cá trê nướng ớt | Cá trê × 1, Ớt đỏ × 1 | 13 | 48 |
+| Rô phi nướng chanh | Cá rô phi × 1, Chanh vàng × 1 | 12 | 46 |
+| Chép vàng nướng dứa | Cá chép vàng × 1, Húng quế × 1, Dứa × 1 | 19 | 72 |
+| Xiên cá rau củ | Cá bất kỳ × 1, Ớt chuông × 1, Bí ngòi × 1 | 10 | 39 |
+
+</details>
+
+<details>
+<summary>Máy trộn · 24 công thức</summary>
+
+| Thành phẩm | Nguyên liệu | Phút | Hồi no |
+| --- | --- | ---: | ---: |
+| Salad | Cà rốt × 1, Bắp cải × 1, Cà chua × 1 | 14 | 34 |
+| Sữa dâu | Dâu tây × 1, Sữa bò × 1 | 12 | 28 |
+| Nước táo | Táo đỏ × 2 | 7 | 23 |
+| Dưa leo trộn | Cà rốt × 1, Dưa leo × 2 | 5 | 25 |
+| Sinh tố dưa hấu | Dưa hấu × 2 | 4 | 18 |
+| Sữa ngô | Sữa bò × 1, Ngô ngọt × 2 | 7 | 27 |
+| Nước táo dưa leo | Táo đỏ × 1, Dưa leo × 1 | 5 | 17 |
+| Salad dâu cà chua | Cà chua × 1, Dâu tây × 1 | 4 | 21 |
+| Bơ lạt | Sữa bò × 1 | 5 | Sơ chế |
+| Sữa chua | Sữa bò × 1, Đường mía × 1 | 7 | Sơ chế |
+| Gỏi bắp cải đậu phộng | Bắp cải × 1, Đậu phộng × 1, Chanh vàng × 1 | 5 | 24 |
+| Salad xà lách trứng | Cà chua × 1, Trứng gà × 1, Xà lách × 2 | 5 | 29 |
+| Salad dưa lưới | Dưa leo × 1, Bạc hà × 1, Dưa lưới × 1 | 4 | 21 |
+| Salad cải bó xôi | Táo đỏ × 1, Đậu phộng × 1, Cải bó xôi × 1 | 5 | 24 |
+| Sữa chua trái cây | Dâu tây × 1, Việt quất × 1, Sữa chua × 1 | 5 | 34 |
+| Sữa chua nho tím | Nho tím × 2, Sữa chua × 1 | 4 | 27 |
+| Sinh tố dứa bạc hà | Bạc hà × 1, Dứa × 1 | 4 | 19 |
+| Sinh tố việt quất | Sữa bò × 1, Việt quất × 2 | 5 | 26 |
+| Nước ép nho | Nho tím × 2 | 3 | 16 |
+| Nước chanh đường | Chanh vàng × 1, Đường mía × 1 | 3 | 17 |
+| Nước ép dưa lưới | Dưa lưới × 2 | 3 | 15 |
+| Sữa đậu nành | Đậu nành × 2 | 6 | 19 |
+| Sữa đậu phộng | Sữa bò × 1, Đậu phộng × 2 | 7 | 26 |
+| Nước ép cà rốt gừng | Cà rốt × 2, Gừng × 1 | 4 | 19 |
+
+</details>
+
+<details>
+<summary>Nồi nấu · 41 công thức</summary>
+
+| Thành phẩm | Nguyên liệu | Phút | Hồi no |
+| --- | --- | ---: | ---: |
+| Súp bí | Bí ngô × 2, Sữa bò × 1 | 17 | 52 |
+| Mứt táo | Táo đỏ × 3 | 16 | 19 |
+| Trứng cuộn | Trứng gà × 2, Sữa bò × 1 | 9 | 33 |
+| Canh rau trứng | Cà rốt × 1, Bắp cải × 1, Trứng gà × 1 | 16 | 49 |
+| Súp nấm | Sữa bò × 1, Nấm hương × 2 | 10 | 39 |
+| Canh khoai cà rốt | Cà rốt × 1, Khoai tây × 2 | 11 | 36 |
+| Trứng xào ớt | Trứng gà × 2, Ớt chuông × 1 | 8 | 33 |
+| Lẩu cá vườn rau | Bắp cải × 1, Cá bất kỳ × 1, Ngô ngọt × 1, Nấm hương × 1 | 24 | 61 |
+| Đậu phụ | Đậu nành × 2 | 7 | Sơ chế |
+| Phô mai | Sữa bò × 1, Chanh vàng × 1 | 9 | Sơ chế |
+| Cơm trắng | Gạo trắng × 1 | 5 | 20 |
+| Cơm chiên dương châu | Cà rốt × 1, Trứng gà × 1, Đậu Hà Lan × 1, Gạo trắng × 1 | 11 | 55 |
+| Cơm dứa hạt rang | Đậu phộng × 1, Dứa × 1, Gạo trắng × 1 | 12 | 51 |
+| Cháo bí đỏ | Bí ngô × 1, Gạo trắng × 1 | 9 | 34 |
+| Cháo nấm gừng | Nấm hương × 1, Gừng × 1, Gạo trắng × 1 | 9 | 37 |
+| Cháo đậu Hà Lan | Đậu Hà Lan × 2, Gạo trắng × 1 | 8 | 31 |
+| Mì xào rau củ | Cà rốt × 1, Bông cải xanh × 1, Mì tươi × 1 | 10 | 47 |
+| Mì trứng cải xanh | Trứng gà × 1, Cải bó xôi × 1, Mì tươi × 1 | 12 | 53 |
+| Mì sốt cà chua | Cà chua × 2, Húng quế × 1, Mì tươi × 1 | 11 | 44 |
+| Mì nấm bơ tỏi | Nấm hương × 1, Tỏi × 1, Bơ lạt × 1, Mì tươi × 1 | 14 | 58 |
+| Đậu sốt cà chua | Cà chua × 1, Hành lá × 1, Đậu phụ × 1 | 8 | 32 |
+| Đậu om cà tím | Tỏi × 1, Cà tím × 1, Đậu phụ × 1 | 13 | 39 |
+| Đậu phụ cay | Hành lá × 1, Ớt đỏ × 1, Đậu phụ × 1 | 9 | 36 |
+| Canh củ cải nấm | Nấm hương × 1, Củ cải trắng × 1 | 7 | 26 |
+| Canh bí ngòi trứng | Trứng gà × 1, Bí ngòi × 1 | 8 | 31 |
+| Súp bông cải phô mai | Bông cải xanh × 2, Phô mai × 1 | 12 | 45 |
+| Súp hành tây | Bánh mì × 1, Hành tây × 2 | 9 | 33 |
+| Trà gừng chanh | Gừng × 1, Chanh vàng × 1 | 5 | 19 |
+| Trà táo bạc hà | Táo đỏ × 1, Bạc hà × 1 | 5 | 20 |
+| Chè ngô khoai | Ngô ngọt × 1, Khoai lang × 1, Đường mía × 1 | 10 | 33 |
+| Chè đậu nành | Đậu nành × 2, Đường mía × 1 | 9 | 29 |
+| Cá rô kho gừng | Cá rô đồng × 1, Gừng × 1 | 10 | 40 |
+| Canh cá diếc củ cải | Cá diếc × 1, Củ cải trắng × 1 | 9 | 37 |
+| Cá chép om cà chua | Cà chua × 2, Cá chép × 1, Hành lá × 1 | 16 | 56 |
+| Canh chua cá lóc | Cà chua × 1, Cá lóc × 1, Dứa × 1 | 15 | 56 |
+| Cá mè hấp hành | Cá mè × 1, Hành tây × 1, Hành lá × 1 | 12 | 45 |
+| Cá bống kho cay | Cá bống × 1, Ớt đỏ × 1, Đường mía × 1 | 10 | 39 |
+| Cá hồi vân áp chảo | Cá hồi vân × 1, Chanh vàng × 1, Bơ lạt × 1 | 14 | 63 |
+| Lẩu cá tầm | Cà chua × 1, Nấm hương × 2, Cá tầm × 1, Cải bó xôi × 1 | 21 | 79 |
+| Cháo cá hành lá | Cá bất kỳ × 1, Hành lá × 1, Gạo trắng × 1 | 10 | 42 |
+| Mì cá cay | Cá bất kỳ × 1, Ớt đỏ × 1, Mì tươi × 1 | 12 | 53 |
+
+</details>
+
+<!-- /recipes -->
 
 ## Lưu và mở lại
 
@@ -75,11 +265,12 @@ Ba vườn lưu riêng trong localStorage trên trình duyệt hiện tại. Gam
 
 ## Phát triển
 
+- `dist/catalog.js` chứa cây và công thức bổ sung. `dist/cookbook.js` quản lý tìm món và nguồn nguyên liệu. `dist/lake.js` xử lý câu cá, kỷ lục và lựa chọn cá trong kho. Khi sửa danh mục, chạy `node tools/guide.mjs` để cập nhật các bảng trên và `node tools/guide.mjs --check` để đối chiếu.
 - `dist/work.js` ghi lại lệnh của người chơi và áp dụng kết quả sau khi Minh tới nơi và thực hiện động tác.
 - `dist/defense.js` quản lý đổi ca, bẫy, tấn công, đạn và zombie. `dist/radio.js` quản lý liên lạc, câu chuyện và đề nghị riêng của năm trại.
 - `dist/rig.js` tính vị trí khớp tay, cán cần, dây câu và tay quay theo thời gian. Khi chỉnh mô hình trong Blender, giữ các điểm nối khớp với toạ độ trong tệp này và kiểm tra lại bằng `node --test tests.mjs`.
 - `dist/farm.js` quản lý vụ mùa, chăn nuôi, trao đổi và máy chế biến. `dist/climate.js` tính lịch, ánh sáng và thời tiết. `dist/life.js` quản lý bữa ăn, nhu cầu, sinh hoạt và nhật ký. `dist/valley.js` quản lý thùng tiếp tế, các trại và đường đi. `dist/game.js` xử lý điều khiển, lưu tiến độ và các màn hình. `dist/ambience.js` tạo hiệu ứng môi trường bằng Web Audio sau lần chạm đầu tiên.
 - `dist/world.js` dựng địa hình, chọn đối tượng và tìm đường trên lưới. `dist/gpu.js` dùng WebGL 2, instancing và bản đồ bóng. Bộ vẽ WebAssembly trong `engine.ts` xử lý chọn đối tượng và dự phòng khi thiếu WebGL 2. Tốc độ khung hình phụ thuộc thiết bị, đặc biệt ở chế độ tương thích.
 - Dùng Node.js 22 trở lên. Chạy `npm ci` và `npm run build` để biên dịch lại WebAssembly. Chạy `npm test` để kiểm tra trạng thái, dữ liệu mô hình, bộ vẽ và các vùng tương tác. Kiểm thử WebGL tự động dùng giao diện mô phỏng, cần kiểm tra thêm trên GPU thật.
-- Mở `Village.blend` bằng Blender 4.3 để xem thư viện mesh có màu đỉnh. Chỉnh `models.py` rồi chạy `blender -b -t 4 --python-exit-code 1 -P models.py` từ thư mục gốc để tạo lại `Village.blend`, `dist/models.json` và `dist/village.bin.gz`. Sao lưu trước nếu từng chỉnh tệp Blender bằng tay.
+- Mở `Village.blend` bằng Blender 4.3 để xem thư viện mesh có màu đỉnh. Đảm bảo Blender gọi được `node` trong PATH để đọc danh mục. Chỉnh `models.py` rồi chạy `blender -b -t 4 --python-exit-code 1 -P models.py` từ thư mục gốc để tạo lại `Village.blend`, `dist/models.json` và `dist/village.bin.gz`. Sao lưu trước nếu từng chỉnh tệp Blender bằng tay.
 - Biểu tượng vẽ riêng cho trò chơi. Phông Nunito kèm giấy phép OFL trong `dist/OFL.txt`.

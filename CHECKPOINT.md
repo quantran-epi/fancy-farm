@@ -2,7 +2,16 @@
 
 ## Bắt đầu phiên mới
 
-Lấy nhánh `main` mới nhất từ [quantran-epi/fancy-farm](https://github.com/quantran-epi/fancy-farm). Khi tiếp tục, kiểm tra cả các commit sau checkpoint này. Chạy kiểm thử, commit và push từng hạng mục ngay khi xong, xác nhận SHA trên GitHub trước khi chuyển mốc. Cập nhật lại checkpoint trước khi hết phiên.
+Lấy nhánh `main` mới nhất từ [quantran-epi/fancy-farm](https://github.com/quantran-epi/fancy-farm). Khi tiếp tục, kiểm tra cả các commit sau checkpoint này. Cập nhật [CHECKLIST.md](CHECKLIST.md) theo từng hạng mục. Chạy kiểm thử, commit và push checklist cùng mã ngay khi xong, xác nhận SHA trên GitHub trước khi chuyển mốc. Cập nhật lại checkpoint trước khi hết phiên.
+
+## Mốc vườn, hồ và Sổ công thức
+
+- `7ae2520` sửa lỗi bảng đồ đạc nháy rồi đóng. Chỉ xử lý một lần bấm sau khi nhấc tay. Đã mở thử đúng 11 bảng trong nhà trên khung 390 × 816.
+- `b4a2f4d` thêm 12 loài cá và Sổ câu cá. Ô 9 giữ số cá cũ dưới tên cá rô đồng. Kỷ lục lưu riêng trong `life.catches`. Tạo lại mô hình bằng Blender với Node.js trong PATH.
+- `a5de3a2` mở rộng lên 36 giống cây và 151 mục trong kho. Giữ nguyên thứ tự cũ trong `crafts` và ID vật phẩm vì bản lưu có thể chứa lệnh đang đi tới máy.
+- `979c06e` thêm Sổ công thức và cách tìm nguyên liệu. Có 11 công thức sơ chế, 89 món ăn và thức uống. Trong 18 món cá có 6 món dùng cá bất kỳ.
+- `9160fe2` ưu tiên cá thường khi nấu món dùng cá bất kỳ, cho Miso ăn hoặc gửi cá cho trại. Đã chạy 59 bài kiểm thử, đối chiếu 25 tệp công khai và kiểm tra thao tác tìm món ở chiều rộng 320 px. Chưa thử trên iPhone thật.
+- Khi sửa danh mục, chạy `node tools/guide.mjs` để cập nhật bảng tra trong README. Kiểm tra bằng `node tools/guide.mjs --check` và `npm test`. Các phần bên dưới ghi lại các mốc cũ.
 
 ## Mốc điện thoại và vườn 12 ô
 
