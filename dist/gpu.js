@@ -92,7 +92,7 @@ export function gpuRenderer(canvas,geo,memory){
   gl.useProgram(p)
   const loc=name=>gl.getUniformLocation(p,name)
   const pass=loc('pass'),orbit=loc('orbit'),lens=loc('lens')
-  const groups=new Map()
+  const groups=new Map(),meshes=new Map()
   let staticList=[],liveList=[],shadows=[],dirty=true,res=0
   function drawGroup(name,n){
     const [ptr,size,count]=geo[name]
@@ -105,13 +105,22 @@ export function gpuRenderer(canvas,geo,memory){
       gl.enableVertexAttribArray(id);gl.vertexAttribPointer(id,len,type,normalized,stride,offset)
       if(id>=3)gl.vertexAttribDivisor(id,1)
     }
-    attach(gl.ARRAY_BUFFER,new Uint8Array(memory.buffer,ptr,size*12))
+    // Share vertex and index buffers between sun, scenery and animation.
+    // Only the transforms and VAO need to be specific to a render pass.
+    let mesh=meshes.get(name)
+    if(!mesh){
+      const vertices=attach(gl.ARRAY_BUFFER,new Uint8Array(memory.buffer,ptr,size*12))
+      const indices=attach(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(memory.buffer,ptr+size*12,count*3))
+      meshes.set(name,{vertices,indices})
+    }else{
+      gl.bindBuffer(gl.ARRAY_BUFFER,mesh.vertices)
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.indices)
+    }
     field(0,3,gl.SHORT,false,12,0);field(1,3,gl.BYTE,true,12,6);field(2,3,gl.UNSIGNED_BYTE,true,12,9)
-    attach(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(memory.buffer,ptr+size*12,count*3))
     let data=new Float32Array(10*Math.max(n,8)),buffer=attach(gl.ARRAY_BUFFER,data.byteLength,gl.DYNAMIC_DRAW)
     field(3,3,gl.FLOAT,false,40,0);field(4,3,gl.FLOAT,false,40,12);field(5,4,gl.FLOAT,false,40,24)
     gl.bindVertexArray(null)
-    return {vao,buffer,count:count*3,data,n:0}
+    return {vao,buffer,count:count*3,data,n:0,source:name.replace(/^far_/,'')}
   }
   function assign(list,flag){
     const result=new Map()
@@ -132,7 +141,7 @@ export function gpuRenderer(canvas,geo,memory){
     return [...result.values()]
   }
   function upload(batch,cam=null,shadow=false){
-    const {items,buffer}=batch
+    const {items,buffer}=batch,name=batch.source
     gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
     if(items.length*10>batch.data.length){
       batch.data=new Float32Array(items.length*10)
@@ -143,9 +152,9 @@ export function gpuRenderer(canvas,geo,memory){
       let x=o[1],y=o[2],z=o[3],a=o[4],s=o[5],q=o[8]
       if(shadow&&(!o[9]||Math.abs(x)>20||Math.abs(z)>20))continue
       if(cam){
-        if(batch.name.startsWith('crag')&&cam.cy<-.06)continue
+        if(name.startsWith('crag')&&cam.cy<-.06)continue
         let dx=x-cam.x,dz=z-cam.z
-        let m=s*(batch.name.startsWith('crag')?5.1:batch.name==='cottage'?3.39:batch.name==='bridge'?2.8:batch.name==='barn'?2.57:1.96)
+        let m=s*(name.startsWith('crag')?5.1:batch.name==='cottage'?3.39:batch.name==='bridge'?2.8:batch.name==='barn'?2.57:1.96)
         if(Math.abs(cam.cy*dx-cam.sy*dz)>cam.hw+m||Math.abs((dx*cam.sy+dz*cam.cy)*cam.sp+(.4-y)*cam.cp)>cam.hh+m*2.95)continue
       }
       d[i++]=x;d[i++]=y;d[i++]=z;d[i++]=s;d[i++]=o[6];d[i++]=o[7];d[i++]=Math.sin(a);d[i++]=Math.cos(a);d[i++]=Math.sin(q);d[i++]=Math.cos(q)
@@ -187,10 +196,12 @@ export function gpuRenderer(canvas,geo,memory){
   ground.unshift(...assign([['valley',0,0,0,0,4,1,4,0]],2))
   ground.forEach(g=>upload(g))
   const water=drawGroup('oeffae0',185)
-  function setScene(all,feet){
+  function setScene(all,feet,original,refreshShadow){
     staticList=assign(all,0)
-    shadows=assign(all.concat(feet),1)
-    dirty=true
+    if(refreshShadow){
+      shadows=assign(original.concat(feet),1)
+      dirty=true
+    }
   }
   function camera(cam){
     if(dirty){

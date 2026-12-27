@@ -44,3 +44,17 @@ export function viewport(cache,cam,w,h,density,scale,panning){
     Math.floor((Math.sqrt((w-h)**2+4*1100000)-w-h)/4))):0
  return {cache:{...cam,w,h,density,scale,pad},left:pad,top:pad,depth:0}
 }
+
+// Rolling p95 over rendered frames. Ignore background time and menu pauses.
+export function frameStats(){
+ let previous=null,offset=0
+ const times=[]
+ return (ms,report=false)=>{
+   if(ms==null||ms<previous){times.length=0;offset=0}
+   else if(previous!=null&&ms>previous){
+     times[offset]=ms-previous;offset=(offset+1)%180
+   }
+   previous=ms
+   if(report&&times.length)return Math.round(times.slice().sort((a,b)=>a-b)[Math.ceil(times.length*.95)-1])
+ }
+}

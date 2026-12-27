@@ -353,3 +353,9 @@ Ba vườn lưu riêng trong localStorage trên trình duyệt hiện tại. Gam
 - Nhà kho dùng `Warehouse.blend`. Chạy `blender -b -t 4 --python-exit-code 1 -P tools/warehouse.py` để tạo lại thư viện và `dist/warehouse.bin.gz`. Cả hai bộ mô hình dùng chung `tools/meshlib.py`.
 - Mở `Village.blend` bằng Blender 4.3 để xem thư viện mesh có màu đỉnh. Đảm bảo Blender gọi được `node` trong PATH để đọc danh mục. Chỉnh `models.py` rồi chạy `blender -b -t 4 --python-exit-code 1 -P models.py` từ thư mục gốc để tạo lại `Village.blend`, `dist/models.json` và `dist/village.bin.gz`. Sao lưu trước nếu từng chỉnh tệp Blender bằng tay.
 - Biểu tượng vẽ riêng cho trò chơi. Phông Nunito kèm giấy phép OFL trong `dist/OFL.txt`.
+
+### Hiệu năng khi xoay và zoom
+
+Trong **Cài đặt → Hiện FPS**, P95 cho biết 95% khung hình gần nhất hoàn thành trong bao nhiêu mili giây. Khi mở bảng hoặc ẩn trang, phép đo tạm dừng. Khi so sánh hai bản, dùng cùng một máy, góc vườn và mức chất lượng. Xoay và zoom trong 30 giây, ghi lại chế độ WebGL 2 hoặc CPU, FPS và P95.
+
+Khi đổi mô hình trong Village.blend, chạy `blender --factory-startup -b Village.blend --python-exit-code 1 -P tools/distance.py` để tạo lại 45 mô hình nhìn xa. Mức chi tiết phụ thuộc kích thước trên màn hình. Bóng và điểm chạm vẫn dùng hình học gốc.

@@ -1,3 +1,4 @@
+import {distanceBase,gardenBase} from './detail.js'
 // The packed library lives between the software shadow map and colour buffer
 // (SM + 1536² * 4 through BASE in engine.ts), separate from the terrain.
 export const storeBase=19440000
@@ -11,7 +12,8 @@ export function unpackStore(bytes,base=storeBase){
    if(p!==size||vertices<=0||faces<=0)throw Error('Sai dữ liệu mô hình')
    size+=vertices*12+faces*6
  }
- if(size!==data.length||base+size>(base===storeBase?hydroBase:20000000))throw Error('Thiếu dữ liệu mô hình')
+ const limit=base===distanceBase?gardenBase:base===gardenBase?10000000:base===storeBase?hydroBase:20000000
+ if(size!==data.length||base+size>limit)throw Error('Thiếu dữ liệu mô hình')
  return {spec,data}
 }
 

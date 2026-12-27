@@ -2,6 +2,10 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Đồ họa 1 · Mô hình nhìn xa và chi phí vẽ · 27/12/2026
+
+- [x] Dựng 45 mô hình nhìn xa, dùng chung bộ đệm WebGL, giữ mật độ điểm ảnh và thêm P95. Đạt 101/101 kiểm thử.
+
 ## Bản phát hành mới nhất · 27/12/2026
 
 - [x] Triển khai mã `98b8ced`, so khớp 35/35 tệp GitHub Pages, xác nhận bản riêng tư đã phát hành. 99/99 kiểm thử đạt.

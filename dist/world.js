@@ -1,7 +1,8 @@
+import {distanceBase,distantSet,distantObject,farView} from './detail.js'
 import {turbineX,turbineZ,turbineScale,inPlant,runHydro} from './hydro.js'
 import {machineRunning,lightOn} from './power.js'
 import {storeBase,hydroBase,unpackStore,storeX,storeZ,shelves,arrangeStore} from './warehouse.js'
-import {anchoredMove,frameMeter,viewport} from './camera.js'
+import {anchoredMove,frameMeter,frameStats,viewport} from './camera.js'
 import {stage,filmSite,answers,finale} from './nightbus.js'
 import {campProps,expedition,drawExpedition,patrolLight} from './expeditions.js'
 import {herds,barnIds,stall,pondId,herdJob,atBarn,meatSource} from './herds.js'
@@ -382,6 +383,7 @@ function vector(obj,mode){
  let g=geo[name]
  eng.draw(g[0],g[1],g[2],mode,x,y,z,r,s,h,t,q)
 }
+let distant=false,reduced,scenery=[]
 function fixed(){
  sy=sin(cam.yaw);cy=cos(cam.yaw);sp=sin(cam.pitch);cp=cos(cam.pitch)
  let ratio=W/H
@@ -389,9 +391,15 @@ function fixed(){
  const span=indoor?(H<560?14.43:12.889):(H<560?23.91:21.551)
  scale=max(W/48,min(H/span,W/(indoor?15.46:ratio<.76?18.97:23.142)))*cam.zoom
  const feet=indoor?[]:[[-5.954,1.976,.785],[-6.824,3.181,.301],[-5.74,4.093,.308],[-6.196,3.259,.286]].map(([x,z,s])=>['o878e81',x,.049,z,0,s,.038,s,0,true])
+ const low=farView(distant,scale,qualityLevel,indoor||barn||view==='warehouse'||view==='rim')
  if(shadowDirty)visible=scene.concat(...plots.map(p=>p.list))
+ if(shadowDirty||low!==distant){
+   distant=low
+   scenery=low?visible.map(item=>distantObject(item,reduced)):visible
+   gpu?.setScene(scenery,feet,visible,shadowDirty)
+ }
  if(gpu){
-   if(shadowDirty){gpu.setScene(visible,feet);shadowDirty=false}
+   shadowDirty=false
    gpu.camera({...cam,indoor,sy,cy,sp,cp,hw:W/(2*scale),hh:H/(2*scale)})
    changed=false;return
  }
@@ -416,7 +424,7 @@ function fixed(){
  eng.begin(0)
  // Fill the software depth buffer front-to-back. Pixels hidden by
  // buildings and the shelf do not need a second shadow calculation.
- a.forEach(o=>vector(o,0))
+ scenery.forEach(o=>vector(o,0))
  if(!indoor)objects.forEach(([name,x,z])=>{
    let p=project(x,0,z)
    if(p[0]>=-10.3*scale-overscan&&p[0]<=W+10.3*scale+overscan&&p[1]>=-14*scale-overscan&&p[1]<=H+9*scale+overscan)
@@ -1203,6 +1211,10 @@ function animate(t){
  drawLive(t)
 }
 function drawLive(t){
+ if(distant)for(const actor of liveActors){
+   const name=reduced.get(actor[0])
+   if(name)actor[0]=name
+ }
  if(gpu){gpu.render(liveActors,waves,t);return}
  eng.begin(3);for(let o of liveActors)vector(o,3)
  ctx.putImageData(frame,-crop.left,-crop.top,crop.left,crop.top,canvas.width,canvas.height)
@@ -1434,13 +1446,13 @@ function effects(t){
  }
 }
 let counter=null
-const measure=frameMeter()
+const measure=frameMeter(),frameTime=frameStats()
 export function showFPS(enabled){
  const el=document.getElementById('fps')
  el.hidden=!enabled
  counter=enabled?el:null
  el.textContent='Đang đo…'
- measure(null)
+ measure(null);frameTime(null)
 }
 function render(ms){
  if(!ready)return
@@ -1448,7 +1460,7 @@ function render(ms){
  const paused=document.hidden||document.getElementById('veil')?.hidden===false
  if(counter){
    counter.hidden=paused
-   if(paused)measure(null)
+   if(paused){measure(null);frameTime(null)}
  }
  if(document.hidden||ms-frameT<(paused?80:gpu?0:30)&&!changed)return
  const delta=Math.max(1,ms-frameT)
@@ -1481,7 +1493,8 @@ function render(ms){
  animate(ms*.001);effects(ms*.001)
  if(counter&&!paused){
    const fps=measure(ms)
-   if(fps!=null)counter.textContent=(gpu?'WebGL 2':'CPU')+' · '+fps+' FPS'
+   const p95=frameTime(ms,fps!=null)
+   if(fps!=null)counter.textContent=(gpu?'WebGL 2':'CPU')+' · '+fps+' FPS'+(p95?'\nP95 '+p95+' ms':'')
  }
 }
 export function sync(rebuild=false){
@@ -1680,14 +1693,14 @@ export async function init(state,onTap,tick){
  onFrame=tick
  game=state;tap=onTap
  const asset=url=>fetch(url,{cache:'no-cache'})
- const [wasm,spec,bin,store,hydro]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer()),asset('warehouse.bin.gz').then(r=>r.arrayBuffer()),asset('hydro.bin.gz').then(r=>r.arrayBuffer())])
+ const [wasm,spec,bin,store,hydro,far]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer()),asset('warehouse.bin.gz').then(r=>r.arrayBuffer()),asset('hydro.bin.gz').then(r=>r.arrayBuffer()),asset('distance.bin.gz').then(r=>r.arrayBuffer())])
  eng=(await WebAssembly.instantiate(wasm,{env:{abort(){throw Error('Bộ nhớ 3D')}}})).instance.exports
  const decode=async src=>{
    const bytes=new Uint8Array(src)
    return bytes[0]===31&&bytes[1]===139?new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()):bytes
  }
- const [data,shop,plant]=await Promise.all([decode(bin),decode(store),decode(hydro)])
- for(const [bytes,base] of [[shop,storeBase],[plant,hydroBase]]){
+ const [data,shop,plant,lod]=await Promise.all([decode(bin),decode(store),decode(hydro),decode(far)])
+ for(const [bytes,base] of [[shop,storeBase],[plant,hydroBase],[lod,distanceBase]]){
    const pack=unpackStore(bytes,base)
    new Uint8Array(eng.memory.buffer,base,pack.data.length).set(pack.data)
    for(const [name,p,l,f] of pack.spec)geo[name]=[base+p,l,f]
@@ -1695,6 +1708,7 @@ export async function init(state,onTap,tick){
  if(data.length+65536>=4390000||data.length!==spec.at(-1)[1]+spec.at(-1)[2]*12+spec.at(-1)[3]*6)throw Error('Thiếu mô hình')
  new Uint8Array(eng.memory.buffer,65536,data.length).set(data)
  for(let [n,p,l,f] of spec)geo[n]=[p+65536,l,f]
+ reduced=distantSet(geo)
  terrain()
  try{gpu=gpuRenderer(canvas,geo,eng.memory);gpu?.quality(qualityLevel)}
  catch(error){

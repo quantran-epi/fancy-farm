@@ -1,5 +1,11 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Đồ họa 1 · Mô hình nhìn xa và chi phí vẽ · 27/12/2026
+
+- Blender đã tạo 45 mô hình cho góc nhìn xa. Đóng gói bằng `tools/distance.py` thành `dist/distance.bin.gz`. Bộ nhớ từ 9.100.000 đến trước 9.550.000, sau vùng đỉnh tạm của WebAssembly. WebGL dùng chung dữ liệu đỉnh và chỉ mục giữa lượt vẽ cảnh và bóng.
+- Khi xoay cùng một cảnh dọc 390 × 816 trong thử nghiệm CPU bằng Node, khung hình lấy mẫu giảm từ 1.091.594 còn 536.864 tam giác. Trung vị 16 khung xoay từ 419 xuống 235 ms. Thời gian này chỉ để so sánh trên máy thử. Chưa đạt mục tiêu 60 FPS trên CPU này. Mở **Cài đặt → Hiện FPS** để xem P95 trên thiết bị.
+- 101/101 kiểm thử đạt. Tiếp tục góc vườn, mô hình chuồng mái đỏ và thẻ luống.
+
 ## Bản phát hành mới nhất · 27/12/2026
 
 - Mã game [98b8ced](https://github.com/quantran-epi/fancy-farm/commit/98b8cede0ef92ce7cb28c39abb2d70c0130d6e1f) đã lên [GitHub Pages](https://quantran-epi.github.io/fancy-farm/). Đã đối chiếu 35/35 tệp khớp từng byte. Bản riêng tư cũng đã triển khai thành công, giữ nguyên quyền truy cập.

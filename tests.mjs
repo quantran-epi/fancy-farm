@@ -159,12 +159,15 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   const meshes=new Map(spec.map(([name,offset])=>[65536+offset,name]))
   for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync("dist/warehouse.bin.gz"))).spec)meshes.set(storeBase+offset,name)
   for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync("dist/hydro.bin.gz")),hydroBase).spec)meshes.set(hydroBase+offset,name)
-  let vao
+  for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync('dist/distance.bin.gz')),distanceBase).spec)meshes.set(distanceBase+offset,name)
+  let vao,bound,uploaded=0
   const gl=new Proxy({FRAMEBUFFER_COMPLETE:1},{get:(o,n)=>{
    if(n in o)return o[n]
    if(n==='createVertexArray')return ()=>({})
    if(n==='bindVertexArray')return v=>{vao=v}
-   if(n==='bufferData')return (_,data)=>{if(data instanceof Uint8Array)vao.name=meshes.get(data.byteOffset)}
+   if(n==='createBuffer')return ()=>({})
+   if(n==='bindBuffer')return (_,b)=>{bound=b;if(b?.name)vao.name=b.name}
+   if(n==='bufferData')return (_,data)=>{if(data instanceof Uint8Array){bound.name=vao.name=meshes.get(data.byteOffset);uploaded++}}
    if(n==='getParameter')return ()=>8192
    if(n==='checkFramebufferStatus'||n==='getShaderParameter'||n==='getProgramParameter')return ()=>1
    if(n==='drawElementsInstanced')return (...args)=>{commands.push([vao.name,args[4]]);assert.ok(args[1]>0&&args[4]>0)}
@@ -183,6 +186,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   assert.equal(world.hardware(),true)
   assert.equal(canvas.width,2000)
   assert.ok(commands.length>10)
+  assert.ok(uploaded<commands.length, "the sunlight and scenery passes share vertex storage")
   const tap=(x,y)=>{const e={pointerId:1,clientX:x,clientY:y,type:'pointerup',button:0};canvas.onpointerdown(e);canvas.onpointerup(e);canvas.onclick(e)}
   const e={pointerId:8,clientX:452,clientY:366,button:0,type:'pointerup'}
   canvas.onpointerdown(e);canvas.onpointerup(e)
@@ -2099,4 +2103,33 @@ test('the power board explains the live surplus, deficit, balance, full battery 
  syncPower(g,noonVN+8*HOUR)
  assert.equal(summary().mode,'full')
  assert.equal(summary().eta,0)
+})
+
+import {distanceBase,gardenBase,farView,distantObject} from './dist/detail.js'
+import {frameStats} from './dist/camera.js'
+test('distant meshes use valid, smaller buffers without changing the original item or transforms',()=>{
+ const {spec,data}=unpackStore(gunzipSync(fs.readFileSync('dist/distance.bin.gz')),distanceBase)
+ const source=new Map(JSON.parse(fs.readFileSync('dist/models.json')).map(([name,,,f])=>[name,f]))
+ assert.ok(distanceBase>7500000+65535*24&&distanceBase+data.length<=gardenBase)
+ assert.equal(spec.length,45)
+ for(const [name,p,n,faces] of spec){
+   assert.ok(faces>0&&faces<source.get(name.slice(4)),name)
+   for(let j=0;j<faces*3;j++)assert.ok(data.readUInt16LE(p+12*n+j*2)<n,name)
+ }
+ const pine=['fir',1,2,3,4,5,6,7,8,true]
+ assert.deepEqual(distantObject(pine,new Map([['fir','far_fir']])),['far_fir',...pine.slice(1)])
+ assert.equal(pine[0],'fir')
+ assert.ok(farView(false,20,1,false))
+ assert.ok(farView(true,35,1,false))
+ assert.ok(!farView(false,35,1,false))
+ assert.ok(!farView(true,48,1,false))
+ assert.ok(!farView(true,16,0,true))
+})
+test('p95 excludes menu time and keeps a bounded sample of frame intervals',()=>{
+ const stats=frameStats()
+ for(let i=0;i<19;i++)stats(i*16)
+ stats(320)
+ assert.equal(stats(384,true),32)
+ stats(null);stats(89000)
+ assert.equal(stats(89024,true),24)
 })

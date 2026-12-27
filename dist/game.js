@@ -967,7 +967,7 @@ function show(name,keep=false){
   display('Cài đặt',12,row('🔊','Hiệu ứng âm thanh','Tiếng chạm và thu hoạch',btn(pref.sound?'Đang bật':'Đang tắt','sound',pref.sound?'':'alt'))+
   row('🌬️','Âm thanh thiên nhiên','Gió núi, mưa và tiếng củi nổ',btn(pref.ambient?'Đang bật':'Đang tắt','ambient',pref.ambient?'':'alt'))+
   '<h2>Hình ảnh · '+(World.hardware()?'WebGL 2':'Chế độ tương thích')+'</h2><div class="group">'+['Tiết kiệm','Cao','Siêu nét'].map((q,j)=>btn(q,'quality-'+j,pref.quality===j?'':'alt')).join('')+'</div>'+
-  row('📊','Hiện FPS','Đo khi chơi và xoay camera trên máy này.',btn(pref.fps?'Đang bật':'Đang tắt','fps',pref.fps?'':'alt'))+
+  row('📊','Hiện FPS','FPS càng cao càng mượt. P95 là thời gian tối đa của 95% khung hình gần nhất. Mục tiêu 60 FPS tương ứng khoảng 16,7 ms mỗi khung.',btn(pref.fps?'Đang bật':'Đang tắt','fps',pref.fps?'':'alt'))+
   row(3,'Sa Pa · Lào Cai',air.label+' · '+air.clock,btn('Xem','weather','alt'))+
   row(11,'Nông trại',modes[g.mode],btn('Chọn','modes','alt'))+row(8,'Tiến độ',transient?'Trình duyệt đang chặn lưu dữ liệu.':'Tự lưu trên trình duyệt này',btn('Lưu','save'))+wide('Hướng dẫn chơi','help',true))
  }else if(name==='help'){
