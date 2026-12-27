@@ -2765,3 +2765,63 @@ test('the back arrow skips sibling selections, restores lists and retains nested
  assert.deepEqual(trailTo([farm,{panel:'radio'}],{panel:'channel'},'confirm').map(x=>x.panel),['activities','radio','channel'])
  assert.deepEqual(trailTo([],{panel:''},'power'),[])
 })
+
+import {plantingSelection,plantingView} from './dist/planting.js'
+test('a planting stroke can cross occupied beds and revisit cells without duplicates',()=>{
+ const plots=Array(12).fill(null)
+ plots[6]={id:1}
+ const plan=plantingSelection(plots,4)
+ for(const i of [4,5,6,7,5,4,8,10,17])plan.paint(i)
+ assert.deepEqual(plan.route(),[7,5,4,8,10])
+ plan.toggle(8);assert.deepEqual(plan.route(),[7,5,4,10])
+ plan.all();assert.equal(plan.route().length,11)
+ plan.all();assert.equal(plan.route().length,0)
+ plan.toggle(11);plots[11]={id:3}
+ assert.deepEqual(plan.route(),[])
+ assert.deepEqual(plantingSelection(plots.map(()=>({id:4})),-1).route(),[])
+})
+test('projected buttons cover the actual garden at phone sizes and after rotation',()=>{
+ const beds=Array.from({length:12},(_,i)=>[[-3.23,-1.37,1.97,3.83][i%4],.4+1.86*Math.floor(i/4)])
+ for(const [w,h] of [[320,568],[390,816],[568,320],[844,390],[1440,900]]){
+   const rect={width:w<h?w:w-Math.max(280,Math.min(520,w*.47)),height:(w<h?h*.42:h)-42,top:42,left:0}
+   const {x,z,pitch,unit,targets}=plantingView(beds,rect,w,h)
+   for(const [i,[fx,fz]] of beds.entries()){
+     const b=targets[i]
+     assert.ok(Math.abs(w/2+unit*(fx-x)-b.left)<1e-6)
+     assert.ok(Math.abs(h/2+unit*(Math.sin(pitch)*(fz-z)+.18*Math.cos(pitch))-rect.top-b.top)<1e-6)
+     assert.ok(b.width>=44&&b.height>=44)
+     assert.ok(b.left>b.width/2&&b.left+b.width/2<rect.width)
+     assert.ok(b.top>b.height/2&&b.top+b.height/2<rect.height)
+   }
+ }
+})
+test('sow then water is resumable per bed, respects rain and stops before untouched beds',()=>{
+ let dry=t
+ while(skyAt(dry)===2||skyAt(dry+8000)===2)dry+=3600000
+ let g=f.start(0,dry)
+ const fields=[10,11],id=63
+ assert.ok(planWork(g,'sow',{field:10,fields,id,irrigate:true,tour:true,done:0},dry))
+ advanceWork(g,true,dry)
+ assert.ok(advanceWork(g,true,dry+540).next)
+ assert.equal(g.life.activity.key,'water')
+ assert.equal(g.plots[10].wet,false)
+ assert.equal(g.plots[11],null)
+ g=f.migrate(structuredClone(g),dry+600)
+ advanceWork(g,true,dry+700)
+ assert.ok(advanceWork(g,true,dry+1240).next)
+ assert.equal(g.plots[10].wet,true)
+ assert.equal(g.life.activity.key,'sow')
+ assert.equal(g.life.activity.field,11)
+ const cut=structuredClone(g)
+ stopActivity(cut,dry+1300)
+ assert.equal(cut.plots[11],null)
+ assert.equal(cut.plots[10].id,id)
+ advanceWork(g,true,dry+1400)
+ assert.ok(advanceWork(g,true,dry+1940).next)
+ const p=g.plots[11]
+ p.wet=true;p.wetUntil=dry+DAY+2000
+ advanceWork(g,true,dry+2100)
+ assert.match(advanceWork(g,true,dry+2640).message,/Đã gieo 2 ô/)
+ assert.equal(p.wetUntil,dry+DAY+2000)
+ assert.equal(g.life.activity.pending,undefined)
+})

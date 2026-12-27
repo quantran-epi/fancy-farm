@@ -1,5 +1,11 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Làm vườn trực tiếp trên luống · 27/12/2026
+
+- Kéo `main` đến `c1707f1`. Ưu tiên làm việc ngay trên vườn, tránh chuỗi bảng. Tham khảo cách chọn nhiều ô trong [Township](https://playrix.helpshift.com/hc/en/3-township/faq/152-farming-fields-crops-and-animals/) và [FarmVille 3](https://zyngasupport.helpshift.com/hc/en/91-farmville-3/faq/14485-how-do-i-plant-and-harvest-crops/).
+- `dist/planting.js` đặt nút trên chính luống 3D, chạm hoặc vuốt qua nhiều ô trống, chọn cả vườn và chạm hạt để gieo. Tưới sau gieo bật mặc định, có thể bỏ chọn. Bình tưới xử lý một chạm, các dụng cụ hiện số ô tương ứng. Lượt nhiều ô có nút Dừng. `dist/work.js` lưu riêng bước tưới ở mỗi ô để tiếp tục sau khi tải lại.
+- 131/131 kiểm thử đạt, gồm phép chiếu trên năm kích thước, ô đã trồng, tải lại giữa hai bước, mưa và dừng. Kế tiếp thử trực quan và gom cho ăn, lấy sản phẩm, quản lý đàn trên một màn.
+
 ## Điều hướng nhanh trên điện thoại · 27/12/2026
 
 - Bản [e9b9409](https://github.com/quantran-epi/fancy-farm/commit/e9b9409145ea60783d5368c7cd16376b960d05ef) đã lên [GitHub Pages](https://github.com/quantran-epi/fancy-farm/actions/runs/52107628223). 57/57 tệp khớp, mã ngoại tuyến `68837dbceb37a7309743`. Trang riêng ở phiên bản 7, quyền truy cập giữ nguyên. Đã thử Cài đặt → Bản mới → Lưu và mở bản mới trên bản cũ rồi xem được ba nhóm Sinh hoạt và bốn công tắc điện.

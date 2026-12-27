@@ -1,3 +1,4 @@
+import {plantingView} from './planting.js'
 import {withSettlements,settlements,drawLocal} from './settlements.js'
 import {yard,duckNeck} from './yard.js'
 import {gardenScene,gardenLife,groundLight} from './garden.js'
@@ -417,12 +418,26 @@ function viewBounds(margin=0){
   }
  }
 }
+function baseScale(){
+ const span=indoor?(H<560?14.43:12.889):(H<560?23.91:21.551)
+ return max(W/48,min(H/span,W/(indoor?15.46:W/H<.76?18.97:23.142)))
+}
+let returnView=null
+export function frameBeds(rect){
+ if(!rect){
+   if(returnView){Object.assign(target,returnView);changed=true;returnView=null}
+   return
+ }
+ returnView??={...target}
+ const {x,z,unit,pitch,targets}=plantingView(fields,rect,W,H)
+ focus(x,z,unit/baseScale(),0,pitch)
+ // The touch surface is live immediately, including on software rendering.
+ Object.assign(cam,target)
+ return targets
+}
 function fixed(){
  sy=sin(cam.yaw);cy=cos(cam.yaw);sp=sin(cam.pitch);cp=cos(cam.pitch)
- let ratio=W/H
-
- const span=indoor?(H<560?14.43:12.889):(H<560?23.91:21.551)
- scale=max(W/48,min(H/span,W/(indoor?15.46:ratio<.76?18.97:23.142)))*cam.zoom
+ scale=baseScale()*cam.zoom
  const feet=indoor?[]:[[-5.954,1.976,.785],[-6.84,3.219,.301],[-5.866,4.218,.308],[-6.184,3.239,.286]].filter((_,i)=>i?game.flocks[0].adults>=i:game.flocks[1].adults>0).map(([x,z,s])=>['o878e81',x,.049,z,0,s,.038,s,0,true])
  const low=farView(distant,scale,qualityLevel,indoor||barn||view==='warehouse'||view==='rim')
  if(shadowDirty)visible=scene.concat(...plots.map(p=>p.list))

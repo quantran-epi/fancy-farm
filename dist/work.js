@@ -65,22 +65,38 @@ function apply(g,a,t){
  switch(key){
  case 'reap':case 'sow':case 'water':{
    if(a.tour){
-     const ok=key==='reap'?harvest(g,a.field,t):key==='sow'?plant(g,a.field,id,t):water(g,a.field,t)
-     // A shower can finish some or all of the remaining watering.
-     if(ok&&key==='reap')recordHarvest(a,id)
-     if(!ok&&key!=='water')return false
-     if(!ok)a.skipped=(a.skipped??0)+1
+     // A combined order still has two real actions at each selected bed.
+     // Save the phase before moving so a reload cannot plant twice.
+     if(a.wateringSeed){
+       if(key!=='water'||g.plots[a.field]?.id!==id)return false
+       water(g,a.field,t) // Rain between the two steps also counts.
+       delete a.wateringSeed
+       a.key='sow'
+     }else if(key==='sow'){
+       if(!plant(g,a.field,id,t))return false
+       if(a.irrigate&&eligiblePlot(g.plots[a.field],'water')){
+         a.key='water';a.wateringSeed=true
+         delete a.workingAt
+         return {next:true}
+       }
+     }else{
+       const ok=key==='reap'?harvest(g,a.field,t):water(g,a.field,t)
+       // A shower can finish some or all of the remaining watering.
+       if(ok&&key==='reap')recordHarvest(a,id)
+       if(!ok&&key!=='water')return false
+       if(!ok)a.skipped=(a.skipped??0)+1
+     }
      a.done++
-     while(key==='water'&&a.done<a.fields.length&&!eligiblePlot(g.plots[a.fields[a.done]],key)){
+     while(a.key==='water'&&a.done<a.fields.length&&!eligiblePlot(g.plots[a.fields[a.done]],key)){
        a.done++;a.skipped=(a.skipped??0)+1
      }
      if(a.done===a.fields.length){
        const n=a.done-(a.skipped??0)
-       const message=key==='reap'?'+'+n*3+' nông sản vào '+a.stored:key==='sow'?'Đã gieo '+n+' ô':a.skipped?'Cây đã đủ nước':'Đã tưới '+n+' ô'
+       const message=key==='reap'?'+'+n*3+' nông sản vào '+a.stored:a.key==='sow'?'Đã gieo '+n+' ô'+(a.irrigate?' · Đủ ẩm':''):a.skipped?'Cây đã đủ nước':'Đã tưới '+n+' ô'
        return {message}
      }
      a.field=a.fields[a.done]
-     if(key!=='sow')a.id=g.plots[a.field].id
+     if(a.key!=='sow')a.id=g.plots[a.field].id
      delete a.workingAt
      return {next:true}
    }

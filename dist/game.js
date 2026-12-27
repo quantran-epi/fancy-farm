@@ -1,3 +1,4 @@
+import {plantingSelection,bindPlanting} from './planting.js'
 import {settlements} from './settlements.js'
 import {sections,activities,trailTo,switcher,shortcut,sectionState} from './sheets.js'
 import {campMap} from './atlas.js'
@@ -62,7 +63,7 @@ function unlock(){
  }catch{}
 }
 document.addEventListener('pointerdown',unlock,{once:true})
-let panel='',trail=[],tool='harvest',seed=0,selected=-1,sky=0,playing=false,fishing=null,weatherKey='',toastTimer,ctx,active=true
+let panel='',trail=[],selected=-1,sky=0,fishing=null,weatherKey='',toastTimer,ctx,active=true
 let stale=false
 const app=setupPwa(window,()=>{
  if(!stale&&(panel==='settings'||panel==='install'))show(panel,true)
@@ -140,7 +141,7 @@ function gain(text,x,y){
  ping(true);const el=document.createElement('div');el.className='gain';el.innerText=text;el.style.left=World.clamp(x,85,innerWidth-85)+'px';el.style.top=Math.max(128,y)+'px'
  document.body.append(el);setTimeout(()=>el.remove(),1150)
 }
-function close(){World.markPlot(-1);trail=[];if(indoors&&['channel','confirm'].includes(panel))World.depart();panel='';fishing=null;$('veil').hidden=true;$('hud').inert=false;$('content').innerHTML='';$('toast').hidden=true}
+function close(){endSelection();World.markPlot(-1);trail=[];if(indoors&&['channel','confirm'].includes(panel))World.depart();panel='';fishing=null;$('veil').hidden=true;$('hud').inert=false;$('content').innerHTML='';$('toast').hidden=true}
 function powerBadge(){
  const {wh,draw,net}=meter(g),cut=g.power.cut,all=g.power.lights.every(Boolean)
  $('charge').textContent=percent(wh)+'%'
@@ -154,6 +155,56 @@ function powerBadge(){
 }
 const sheets=sectionState()
 const link=(image,label,action,hint)=>shortcut(icon(image),label,action,hint)
+let sowPlan=null
+const stage=$('seedField')
+function frameSelection(){
+ if(panel!=='seed'||!sowPlan)return
+ const targets=World.frameBeds(stage.getBoundingClientRect())
+ for(const el of stage.children){
+   const {left,top,width,height}=targets[+el.dataset.bed]
+   Object.assign(el.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'})
+ }
+}
+function refreshSelection(){
+ if(!sowPlan||panel!=='seed')return
+ const count=sowPlan.selected.size,max=sowPlan.free.length
+ $('title').textContent=count?'Gieo vào '+count+' ô':'Chọn ô trống'
+ $('seedStage').firstElementChild.textContent=max>1?'Chạm hoặc vuốt để chọn ô trống':'Đã chọn ô trống cuối cùng'
+ for(const el of stage.children){
+   const on=sowPlan.selected.has(+el.dataset.bed)
+   el.setAttribute('aria-pressed',on)
+   el.firstElementChild.textContent=on?'✓':'+'
+ }
+ const all=$('selectFree')
+ if(all)all.textContent=count===max?'Bỏ chọn hết':'Chọn cả '+max+' ô'
+ for(const el of $('content').querySelectorAll('.seedTray button'))el.disabled=!count
+}
+function startSelection(){
+ $('seedStage').hidden=false
+ stage.innerHTML=sowPlan.free.map(i=>'<button data-bed="'+i+'" aria-label="Ô trống '+(i+1)+'"><b></b></button>').join('')
+ refreshSelection()
+ frameSelection()
+}
+function endSelection(){
+ if(!sowPlan)return
+ sowPlan=null
+ $('seedStage').hidden=true
+ stage.replaceChildren()
+ World.frameBeds(null)
+}
+bindPlanting(stage,()=>sowPlan,refreshSelection)
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(frameSelection).observe(stage)
+window.addEventListener('resize',()=>{if(sowPlan)requestAnimationFrame(frameSelection)})
+function cropBadge(id,count,label){
+ const el=$(id)
+ if(!el)return
+ const button=el.parentElement
+ if(el.textContent===String(count))return
+ el.textContent=count
+ el.hidden=!count
+ button.disabled=!count
+ button.setAttribute('aria-label',label+' · '+count+' ô')
+}
 function mainUI(){
  powerBadge()
  const warning=Boolean(g.guard.raid)
@@ -165,19 +216,13 @@ function mainUI(){
  $('rest').textContent=Math.round(g.life.rest)+'%'
  $('joyfill').style.width=g.life.joy+'%'
  $('joytxt').textContent='♥ '+Math.round(g.life.joy)+'%'
- document.querySelectorAll('#tools button').forEach(el=>el.classList.toggle('active',!indoors&&el.dataset.a===tool))
- const badge=$('ripe')
- if(badge){
-   const n=harvestRoute(g.plots).length
-   badge.hidden=!n
-   badge.textContent=n
-   badge.parentElement.classList.toggle('active',n>0)
- }
- let quick=$('quick');quick.hidden=!playing
- if(playing){
-   let action=tool==='water'?'waterAll':tool==='seed'?'seedAll':'harvestAll'
-   quick.dataset.a=action
-   quick.innerText=tool==='water'?'Tưới tất cả':tool==='seed'?items[seed][0]+' · Gieo hết':'Thu hoạch hết'
+ if(!indoors){
+   const ripe=harvestRoute(g.plots).length,dry=gardenRoute(g.plots,'water').length
+   cropBadge('vacant',gardenRoute(g.plots,'sow').length,'Gieo hạt')
+   cropBadge('dryBeds',dry,'Tưới hết')
+   cropBadge('ripe',ripe,'Thu hoạch hết')
+   $('ripe').parentElement.classList.toggle('active',ripe>0&&!dry)
+   $('dryBeds').parentElement.classList.toggle('active',dry>0)
  }
 }
 function update(rebuild=false){
@@ -295,7 +340,7 @@ function scene(inside,reset=true,restore=false){
  close()
  if(restore||inside!==indoors){
    document.body.classList.remove('asleep')
-   indoors=inside;weatherKey='';playing=false;selected=-1
+   indoors=inside;weatherKey='';selected=-1
    document.body.classList.toggle('inside',inside)
    $('tools').innerHTML=inside?indoorTools:outdoorTools
    $('door').innerHTML=icon(inside?4:12)+'<span>'+(inside?'Ra vườn':'Vào nhà')+'</span>'
@@ -632,14 +677,14 @@ function routineStatus(t){
  $('routineStats').textContent=elapsed(t-a.since)+' · '+stats
 }
 function tourStatus(a){
- $('routineStats').textContent=items[a.id][0]+' · '+({reap:'Đã hái',sow:'Đã gieo',water:'Đủ nước'})[a.key]+' '+a.done+'/'+a.fields.length+' ô'
+ $('routineStats').textContent=items[a.id][0]+' · '+({reap:'Đang hái',sow:'Đang gieo',water:'Đang tưới'})[a.key]+' '+(a.done+1)+'/'+a.fields.length
  $('rowProgress').style.width=100*a.done/a.fields.length+'%'
 }
 function routineBar(){
  const a=g.life.activity,key=a.key
  const title=a.title||(key==='eat'?'Dùng bữa · '+a.name:rituals[key][1])
  if(a.tour){
-   strip('routine',a.title,'<span id="routineStats"></span><span class="tourBar"><b id="rowProgress"></b></span>')
+   strip('routine',a.title,'<span id="routineStats"></span><span class="tourBar"><b id="rowProgress"></b></span>',a.fields.length>1?btn('Dừng','leave','alt'):'')
    tourStatus(a)
    return
  }
@@ -972,6 +1017,7 @@ function mountSection(el,html){
  el.hidden=!html
 }
 function show(name,keep=false,from=keep?null:currentPage()){
+ if(name!=='seed')endSelection()
  if(name.startsWith('station-')){focusMachine=Number(name.slice(8));name='craft'}
  if(name==='craft'&&!keep&&focusMachine>=machines.length)focusMachine=0
  if(from&&(panel!==name||name==='detail'))trail=trailTo(trail,from,name)
@@ -1023,7 +1069,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
  }else if(name==='help'){
   display('Sổ tay nông trại',10,
   sheets.fold('gardenHelp','Gieo trồng và chăm đàn',()=>row(6,'Chạm vào cây đã chín','Mỗi ô cho 3 nông sản. Bấm Thu hết để Minh đi từng luống chín. Số trên liềm là số ô sẵn sàng thu hoạch.')+
-  row(4,'Chạm ô trống để chọn hạt','Có 36 giống cây, cần từ 2 đến 21 ngày đủ ẩm. Đất khô thì cây ngừng lớn. Mỗi lần tưới hoặc mưa giữ ẩm 24 giờ.')+
+  row(4,'Chọn ô rồi chạm hạt để gieo','Vuốt qua nhiều ô trống hoặc chọn cả vườn. Hạt miễn phí. Số trên hạt là nông sản đang có. Tưới sau gieo giúp đất đủ ẩm 24 giờ. Bấm Tưới hết khi thấy số trên bình tưới.')+
   row(14,'Chạm vào chuồng hoặc vật nuôi','Chọn một trong bốn món cho gà hoặc bò. Sau 36 giờ với gà hoặc 24 giờ với bò, đến chuồng rồi bấm cất vào tủ lạnh.'))+
   sheets.fold('homeHelp','Sinh hoạt và nấu ăn',()=>row('⏳','Thời gian thực','Đóng game vẫn tính thời gian. Minh tự làm xong việc ngắn. Khi đọc sách hoặc nghỉ ngơi, bấm Dừng để kết thúc. Khi Minh ngủ, chỉ nút Thức dậy mới đánh thức được Minh.')+
   row('❄️','Kho khô và tủ lạnh','Kho chứa ngũ cốc, bột, đậu khô, đường và len. Thực phẩm tươi và món đã làm vào tủ lạnh. Chạm tủ trong bếp hoặc chuyển ngăn ở Kho đồ.')+
@@ -1046,12 +1092,18 @@ function show(name,keep=false,from=keep?null:currentPage()){
   display('Nông trại',11,'<p>Ba bản lưu riêng trên thiết bị này đều theo giờ thực. Các vườn cũ được giữ nguyên đồ đạc.</p>'+
     modes.map((label,i)=>row(12,label,i===g.mode?'Đang ở đây':read(i,null)?'Đã lưu':'Vườn mới',btn(i===g.mode?'Đang chơi':'Mở','mode-'+i,'',i===g.mode))).join(''))
  }else if(name==='seed'){
-  if(panel!=='seed')seedTab=0
+  if(panel!=='seed'){
+    seedTab=0
+    sowPlan=plantingSelection(g.plots,selected)
+    if(!sowPlan.free.length){endSelection();return toast('Vườn đã kín. Thu hoạch trước khi gieo thêm.')}
+  }
   const types=seedTab?seeds.filter(id=>seedGroups[groups[seedTab]].includes(id)):seeds
-  const filters='<div class="seedFilters">'+groups.map((label,k)=>btn(label,'family-'+k,k===seedTab?'':'alt')).join('')+'</div>'
-  display('Chọn hạt giống',4,note(selected>=0?'Ô đất '+(selected+1)+' · Chạm hạt để gieo vào ô này':g.plots.every(Boolean)?'Đã trồng đủ 12 ô · Thu hoạch để gieo thêm':g.plots.filter(p=>!p).length+' ô trống · Chọn hạt để gieo hàng loạt')+
-  filters+'<div class="seedTray">'+types.map(i=>tile(itemIcon(i),items[i][0],remaining(items[i][2]*DAY),'plant-'+i)).join('')+'</div>'+
-  '<small>Mỗi ô cho 3 nông sản. Tưới một lần giữ ẩm 24 giờ.</small>')
+  const all=sowPlan.free.length>1?'<button class="btn alt" data-a="selectFree" id="selectFree">Chọn cả '+sowPlan.free.length+' ô</button>':''
+  common='<div class="sowOptions">'+all+'<label><input type="checkbox" id="irrigate" '+(pref.irrigate===false?'':'checked')+'>Tưới sau gieo</label></div>'
+  tabs=switcher('Loại cây',groups,seedTab,groups.map((_,k)=>'family-'+k))
+  display('Gieo hạt',4,'<div class="seedTray">'+types.map(i=>
+    '<button class="tile" data-a="plant-'+i+'">'+icon(itemIcon(i))+'<strong>'+items[i][0]+'</strong><small>'+remaining(items[i][2]*DAY)+'</small>'+
+      '<b>Có '+g.inv[i]+'</b></button>').join('')+'</div>')
  }else if(name==='plot'){
    const p=g.plots[selected];if(!p){close();return}
    const {left,at,percent,dry,waterAgain}=harvestPlan(p,t)
@@ -1186,6 +1238,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
  document.querySelector('.close').hidden=false
  World.markPlot(name==='plot'?selected:-1)
  if(name==='plot')placeCard(true)
+ if(name==='seed'){if(!stage.children.length)startSelection();else refreshSelection()}
 }
 const locations=[['Vườn rau',.31,2.14,1.64,4,'Gieo và thu hoạch'],['Nhà của Minh',0,0,1,12,'Vào trong nhà'],['Chuồng trại',-5.98,2.41,2.11,14,'Gà và bò sữa'],['Cối xay',4.16,-5.29,1.89,'🌾','Xay bột mì'],['Hồ trên núi',6.67,.87,1.98,13,'Câu cá'],['Chuồng mái đỏ',-.31,-6.438,1.86,8,'Heo, cừu, ngỗng, cút'],['Vườn cây',-7.47,-1.52,1.874,'🍎','Hái táo và nhặt củi'],['Góc bếp',2.152,-2.433,1.653,16,'Lò, máy trộn, nồi'],['Suối giữa rừng',1,11.96,1.269,'🌊','Ba cầu gỗ'],['Vực đá',-20,5.38,1.469,'⛰️','Vách núi phía tây'],['Rừng thông',19.1,15.378,1.376,'🌲','Sườn núi phía đông'],
  ['Thềm đất đỏ',-12.3,18.9,1.037,'🪨','Đường đèo phía tây'],['Đồng lau',12.5,19.3,1.067,'🌾','Lối lên Hồ Sương'],
@@ -1196,14 +1249,10 @@ function switchMode(m){
  sheets.reset()
  restoreMode(g,m,read(m,null))
  pref.mode=m;active=true;weatherKey=''
- tool='harvest'
  scene(false,true,true);update();time();toast(modes[m])
  deliveryTick(true)
  if(g.drop?.phase==='loading')delivery()
  else if(g.life.activity)resumeActivity()
-}
-function setTool(k){
- tool=k;playing=true;mainUI()
 }
 // Keep the layout read out of the frame loop. Only the crop's projected
 // centre moves when the camera is still settling after a tap.
@@ -1256,10 +1305,10 @@ function clickPlot(i){
  if(eligiblePlot(p,'reap'))return garden('reap',[i])
  selected=i;show('plot')
 }
-function garden(key,fields,crop=seed){
+function garden(key,fields,crop,irrigate=false){
  const field=fields[0],id=g.plots[field]?.id??crop
- const title=({sow:'Gieo ',water:'Tưới ',reap:'Thu hoạch '})[key]+(fields.length>1?fields.length+' ô':items[id][0].toLowerCase())
- routine(key,false,{field,fields,id,title,...(fields.length>1?{tour:true,done:0}:{})})
+ const title=({sow:irrigate?'Gieo và tưới ':'Gieo ',water:'Tưới ',reap:'Thu hoạch '})[key]+(fields.length>1?fields.length+' ô':items[id][0].toLowerCase())
+ routine(key,false,{field,fields,id,title,irrigate,...(fields.length>1||irrigate?{tour:true,done:0}:{})})
 }
 function tap(a,i,x,y){
  if(!stale&&active&&!panel&&outing==='hydro'&&a==='hydro')return show('power')
@@ -1286,7 +1335,6 @@ function tap(a,i,x,y){
  if(a==='plot')clickPlot(i)
  else if(a==='home')travel(true)
  else if(a){if(a==='craft')focusMachine=0;openArea(a)}
- else if(playing){playing=false;mainUI()}
  else toast('Chạm cây để thu hoạch hoặc ô đất để gieo hạt')
 }
 function act(code,el){
@@ -1424,7 +1472,6 @@ function act(code,el){
    const plan=feedPlot(g,herdIndex,feedId)
    if(!plan||plan.field!==i||code!=='fodder-'+i+'-'+plan.key||!eligiblePlot(g.plots[i],plan.key))
      return show('forage',true)
-   playing=false
    return garden(plan.key,[i],feedId)
  }
  if(a==='prepareMeat'&&panel==='herd')return show('confirmMeat')
@@ -1477,34 +1524,27 @@ function act(code,el){
   const [,x,z,f]=spot
   return travel(i===1||i===7,()=>{if(i>=8)World.overlook(x,z,f,...spot.slice(6));else if(i!==1)World.go(x,z,f)})
  }
- if(a==='family'&&panel==='seed'){seedTab=i;return show('seed')}
- if(a==='seed'){selected=-1;openArea('seed');return}
- if(a==='water'){
-   close();setTool(a);return
+ if(a==='family'&&panel==='seed'&&groups[i]){seedTab=i;return show('seed')}
+ if(a==='seed'){selected=-1;return openArea('seed')}
+ if(a==='selectFree'&&panel==='seed'){sowPlan.all();return refreshSelection()}
+ if(a==='plant'&&panel==='seed'&&seeds.includes(i)){
+   const fields=sowPlan.route()
+   if(!fields.length||fields.length!==sowPlan.selected.size)return toast('Chọn ô trống để gieo.')
+   pref.irrigate=$('irrigate').checked
+   write('settings',pref)
+   return garden('sow',fields,i,pref.irrigate)
  }
- if(a==='plant'){
-   if(g.plots.every(Boolean))return toast('Vườn đã đầy. Hãy thu hoạch trước khi gieo.')
-   const field=selected
-   seed=i;selected=-1;close()
-   if(field>=0){
-     playing=false
-     if(!g.plots[field])return garden('sow',[field])
-     return
-   }
-   setTool('seed');return
- }
- if(a==='seedAll'||a==='waterAll'||a==='harvestAll'){
-   const key=a==='seedAll'?'sow':a==='waterAll'?'water':'reap'
+ if(a==='waterAll'||a==='harvestAll'){
+   const key=a==='waterAll'?'water':'reap'
    grow(g,t)
    const fields=gardenRoute(g.plots,key)
-   if(!fields.length)return toast(a==='seedAll'?'Hết ô trống':a==='waterAll'?'Không có cây cần tưới':'Chưa có cây chín')
-   playing=false
+   if(!fields.length){mainUI();return toast(key==='water'?'Không có cây cần tưới':'Chưa có cây chín')}
    return garden(key,fields)
  }else if(a==='oneHarvest'||a==='oneWater'){
     const key=a==='oneWater'?'water':'reap'
     grow(g,t)
     if(panel!=='plot'||!eligiblePlot(g.plots[selected],key))return show('plot',true)
-    close();playing=false;return garden(key,[selected])
+    close();return garden(key,[selected])
  }else if(a==='upgradeMachine'){
    if(g.fastMachines||g.life.wood<6)return
    return routine('repair',false,{title:'Nâng cấp máy chế biến',id:3})
