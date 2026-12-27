@@ -2,6 +2,14 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Bản sắc năm trại và thao tác trên điện thoại
+
+- [x] Kéo main đến `6e99a9d`. Xác nhận 122 bài kiểm thử cũ đều đạt.
+- [x] Tách Sinh hoạt, Bản đồ, Đàn vật nuôi, Bảng điện và Cài đặt thành các thẻ. Rút gọn Kho đồ và các máy trong bếp. Dùng khoảng cách chung giữa các nhóm lệnh.
+- [x] Chạm thử bảng điện, chuyển thẻ, quay lại, mở nhà kho 3D và quản lý đàn ở 320 × 568. Thử bếp và mở rộng danh sách món ở 844 × 390. 124 bài kiểm thử đạt.
+- [ ] Dựng năm khu trại khác nhau theo địa hình và nghề nghiệp. Kiểm tra cổng, cảnh điều tra, điện riêng và tuyến tiếp tế.
+- [ ] Kiểm tra trên điện thoại mô phỏng, cập nhật bản ngoại tuyến và đối chiếu bản phát hành.
+
 ## Phát hành năm trại · 27/12/2026
 
 - [x] Xác nhận 54/54 tệp công khai, Sites riêng tư phiên bản 5 và luồng nâng cấp PWA đến sơ đồ mới.

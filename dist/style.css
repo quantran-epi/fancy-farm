@@ -281,7 +281,6 @@ body:has(.tourBar) .camctrl{display:none}
 .activities .tile{min-height:clamp(59px,10dvh,91px);padding:4px 1px;gap:3px;font-size:clamp(13px,3.8vw,16px);border-radius:16px}
 .activities .tile .emoji,.activities .tile .art{font-size:clamp(30px,5.45dvh,45px);line-height:1}
 .activities .tile small{display:none}
-.activities .tile:nth-child(-n+3){background:linear-gradient(#fffef0,#ffefbf);border-color:#d49a48}
 .bagActions,.stock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 10px;padding:0}
 .bagActions .btn{padding:6px}
 .bagActions .art{font-size:30px}
@@ -392,11 +391,6 @@ body:has(.tourBar) .camctrl{display:none}
 }
 
 body.barnview #hud .camctrl{display:none}
-.flock{margin:9px 0;border:1px solid #dda86c;border-radius:18px;background:#fff9e9;box-shadow:0 2px #e4b875}
-.flock .row{background:none;box-shadow:none;border:0;margin:0}
-.flock>div:last-child{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 9px;padding:5px 0 8px;border-top:1px dashed #e8c897}
-.flock>div:last-child small{font-size:13px;text-align:left}
-#veil[data-panel=herd] .wide{margin-top:8px}
 .caseLink{display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:center;width:100%;text-align:left;margin:3px 0 13px;padding:13px;border:2px solid #57453a;border-radius:17px;background:linear-gradient(120deg,#213842,#23595b);box-shadow:0 3px #604534;color:#fff5ce;font:900 17px Nun,system-ui}
 .caseLink small{color:#bdebd7;grid-column:1/3;font-size:14px}
 .caseLink b{color:#ffdf8a}
@@ -447,7 +441,6 @@ body:not(.outing) #fps{top:calc(var(--top) + 80px);right:calc(var(--gap) + 148px
 .powerFlow b{display:block;font-size:17px;color:#fff5b5;margin-top:2px}
 .battery .powerReason{margin-top:10px;border-top:1px solid #ffffff45;padding-top:9px;font-weight:800;line-height:1.35}
 .battery .estimate{margin-top:5px;color:#fff5b5;font-size:13px;line-height:1.35}
-.powerToggle{min-height:44px;width:100%;padding:6px;font-size:14px;border-radius:13px;border:1px solid #deb26a;background:#fff7d8;color:#734217}
 .powerGuide{padding:2px 11px;border-left:3px solid #dfac51}
 .powerGuide p{font-size:14px;line-height:1.4;margin:8px 0}
 @media(max-width:360px){.battery>div:first-child span,.battery .powerFlow{font-size:12px}.powerFlow b{font-size:15px}}
@@ -492,10 +485,6 @@ body:not(.outing) #fps{top:calc(var(--top) + 80px);right:calc(var(--gap) + 148px
  body:not(.outing) #fps{top:calc(var(--top) + 6px);right:45%}
 }
 
-.storageTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px}
-.storageTabs .btn{font-size:clamp(13px,3.8vw,16px);padding:7px 3px;min-height:44px}
-.storageTabs .btn:disabled{opacity:1;filter:none;text-shadow:none}
-.storageTabs [data-a="fridge"]:disabled{background:linear-gradient(#a9eee8,#6ed4e1);color:#174f5d;border-color:#528c9a;box-shadow:0 3px #42798a}
 .stock li button span{overflow-wrap:anywhere}
 #fps{white-space:pre-line;text-align:center}
 @media(max-width:380px){#fps{font-size:10px;padding:3px 5px}}
@@ -562,4 +551,74 @@ body:not(.outing) #fps{top:calc(var(--top) + 80px);right:calc(var(--gap) + 148px
  .atlasMark{font-size:clamp(10.5px,3.55cqw,12px);padding-inline:5px}
  .atlasMark[data-a="camp-1"]{margin-left:-6px}
  .atlasMark[data-a="camp-1"]:after{left:calc(50% + 6px)}
+}
+
+/* One spacing rule for adjacent sections, independent of the previous
+   button's shadow. Plot cards have their own measured positioning. */
+#veil:not([data-panel=plot]) #content,.foldBody{
+ display:flex;flex-direction:column;gap:11px;min-width:0;scroll-padding:64px 0 16px
+}
+#veil:not([data-panel=plot]) #content>*,#content .foldBody>*{flex:none;margin-block:0;min-width:0}
+#veil:not([data-panel=plot]) #content{padding:1px 3px 6px}
+#veil .sheet{min-width:0;max-width:100%}
+#veil .row>.btn{max-width:44%;white-space:normal}
+#veil .row .portion{gap:6px}
+#veil .portion button{min-width:44px}
+#veil .btn:not(.alt){background:linear-gradient(#458454,#2d7049);border-color:#265a39;box-shadow:inset 0 1px #c3eeb988,0 2px #214a30;text-shadow:none}
+#veil .btn.alt{background:#ffedb0;border-color:#d79e51;box-shadow:0 2px #c48d4d;text-shadow:none}
+#veil .btn:disabled{box-shadow:none}
+#content .switcher{
+ display:flex;gap:8px;padding:4px;background:#f1d59f;border:1px solid #d7af75;
+ border-radius:17px;position:sticky;top:0;z-index:2;box-shadow:0 -5px 0 #fff1cb,0 4px 0 #fff1cb
+}
+.switcher button{flex:1 1 0;min-width:0;min-height:44px;padding:4px;border-radius:12px;font-size:clamp(14px,3.86vw,16px);line-height:1.15;color:#70441f}
+.switcher button[aria-pressed=true]{background:#275f51;box-shadow:inset 0 1px #ffffff36,0 2px #154338;color:#fff8d7}
+#content .shortcut,#content .fold{
+ width:100%;min-height:49px;gap:10px;text-align:left;justify-content:flex-start;
+ padding:9px 12px;border:1.5px solid #dbb883;border-radius:15px;color:#65401e;
+ background:#fff9e8;font-size:16px;line-height:1.22;box-shadow:0 2px #e3b774
+}
+.shortcut>span:not(.emoji){flex:1}
+.shortcut small{margin:0;font-size:14px;text-align:right;max-width:46%}
+.shortcut :is(.art,.emoji){font-size:28px;line-height:1}
+#content .fold{background:#ffedc0;box-shadow:none;font-size:15px}
+#content .fold:after{content:'+';font-size:22px;margin-left:auto;line-height:1}
+#content .fold[aria-expanded=true]:after{content:'−'}
+#content .activities{gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#content .activities .tile{padding:8px 2px;gap:6px;font-size:15px;min-height:87px}
+#content .activities .tile :is(.emoji,.art){font-size:39px}
+#content .bagActions{grid-template-columns:2fr 3fr;gap:10px}
+#content .bagActions .btn{font-size:14px;line-height:1.2}
+#content .bagActions .art{font-size:24px}
+#content .dishLink{flex:1;min-width:0;min-height:44px;text-align:left;justify-content:flex-start;gap:8px;line-height:1.18}
+#content .herdRow{gap:7px}
+#content .herdRow .manage{color:#266445;font-weight:900;font-size:13px}
+#content .herdRow .btn{max-width:33%}
+#content .dishRow:has(.dishLink:only-child){background:#fff7df;box-shadow:none}
+#veil .machineTabs{gap:7px}
+#veil .machineTabs .btn{padding:6px 2px;white-space:normal}
+#veil .allLights,#veil .circuits,#veil .choices,#veil .stock{gap:10px}
+#veil .electricTotal{gap:8px}
+#veil .group{gap:9px}
+#veil .grid .tile{min-height:70px}
+#veil .seedFilters,#veil .cookFilters{flex-wrap:wrap}
+#veil .seedFilters .btn,#veil .cookFilters .btn{min-width:max-content;padding-inline:5px}
+#veil .switcher button:focus-visible{outline-offset:-3px}
+@media(max-width:359px){
+ #content .activities .tile{font-size:14px;padding:6px 1px;min-height:78px}
+ #content .herdRow .dishLink{gap:4px}
+ #content .herdRow .dishLink>:first-child{font-size:30px}
+ #content .herdRow .btn{padding-inline:4px}
+ #content .shortcut,#content .fold{padding:9px;gap:7px;font-size:15px}
+ #content .bagActions .btn{padding:5px 3px}
+ #content .bagActions .art{display:none}
+}
+@media(max-height:525px) and (orientation:landscape){
+ #content .activities{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+ #content .activities .tile{font-size:14px;min-height:72px;padding:4px 2px}
+ #content .activities .tile :is(.emoji,.art){font-size:32px}
+ #content .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #content .shortcut{min-height:44px;padding-block:6px}
+ #veil .sheet header{height:54px}
+ #veil .sheet #content .switcher{position:static}
 }

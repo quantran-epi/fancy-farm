@@ -2634,3 +2634,33 @@ test('the north-up map exposes all five actual camp positions and a separate hom
   assert.ok(Math.abs(top*1.55-40-c.z)<.001)
  }
 })
+
+import {sections,activities,sectionState,switcher,shortcut} from './dist/sheets.js'
+test('mobile sections keep all eighteen unique actions and exactly one selected group',()=>{
+ const commands=activities.flat().map(a=>a[2])
+ assert.equal(activities.length,sections.activities.length)
+ assert.ok(activities.every(page=>page.length===6))
+ assert.deepEqual(commands.sort(),['station-3','wash','meal','sofa','hearth','bed','pet','dog','fruit','fish','animals','bench','watch','guard','drop','diary','barter','radio'].sort())
+ for(const [key,labels] of Object.entries(sections))for(const [i,label] of labels.entries()){
+   const html=switcher(key,labels,i)
+   assert.equal(html.split('aria-pressed="true"').length,2)
+   assert.ok(html.includes('data-a="section-'+i+'" aria-pressed="true">'+label))
+ }
+ for(const key of ['power','warehouse'])assert.ok(shortcut('','Xem',key).includes('data-a="'+key+'"'))
+})
+test('mobile controls retain the group and disclosure during refresh and reset between farms',()=>{
+ const ui=sectionState()
+ assert.ok(ui.select('activities',2))
+ assert.ok(ui.select('map',1))
+ assert.equal(ui.select('map',3),false)
+ assert.equal(ui.current('map'),1)
+ assert.equal(ui.current('activities'),2)
+ const fold=()=>ui.fold('stock','Kho',()=>'<button>Gửi</button>')
+ assert.ok(!fold().includes('Gửi'))
+ ui.toggle('stock')
+ assert.ok(fold().includes('Gửi'))
+ assert.equal(fold(),fold())
+ ui.reset()
+ assert.equal(ui.current('activities'),0)
+ assert.ok(!fold().includes('Gửi'))
+})
