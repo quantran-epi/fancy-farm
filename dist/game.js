@@ -1,6 +1,7 @@
 import {cardPosition,flightPath} from './bed.js'
 import {syncPower,meter,powerSummary,machineWatts,hydroWatts,capacityWh,restartWh,lighting,cycleLight,switchAll,useRadio,nextLightsOff} from './power.js'
 import {storeX,storeZ,shelves,shelfStock,fridgeStock,storageFor} from './warehouse.js'
+import {setupPwa,installSteps} from './pwa.js'
 import {answers,decide,episodes,finale} from './nightbus.js'
 import {expedition} from './expeditions.js'
 import {herds,barnIds,pondId,herdJob,syncFlocks} from './herds.js'
@@ -58,6 +59,38 @@ function unlock(){
 document.addEventListener('pointerdown',unlock,{once:true})
 let panel='',backPanel='',tool='harvest',seed=0,selected=-1,sky=0,playing=false,fishing=null,weatherKey='',toastTimer,ctx,active=true
 let stale=false
+const app=setupPwa(window,()=>{
+ if(!stale&&(panel==='settings'||panel==='install'))show(panel,true)
+})
+const offlineText={
+ loading:'Đang tải để chơi ngoại tuyến…',ready:'Sẵn sàng chơi ngoại tuyến',
+ failed:'Chưa tải đủ dữ liệu ngoại tuyến',unsupported:'Không hỗ trợ chơi ngoại tuyến'
+}
+function appRow(){
+ const label=app.installed?'Đã cài ứng dụng':'Cài ứng dụng'
+ const action=app.hasUpdate?'Bản mới':app.installed?'Chi tiết':app.canPrompt?'Cài ngay':'Cách cài'
+ return '<div class="row appRow"><img src="app-192.png" alt="" width="48" height="48"><div><strong>'+label+
+   '</strong><small>'+offlineText[app.offline]+'</small></div>'+
+   btn(action,app.canPrompt&&!app.hasUpdate?'installNow':'install','',app.busy)+'</div>'
+}
+function installPanel(){
+ const guide=app.installed?'':app.canPrompt?wide('Cài Đỉnh An Yên','installNow'):
+   '<ol class="appGuide">'+installSteps(navigator).map(step=>'<li>'+step+'</li>').join('')+'</ol>'
+ const retry=app.offline==='failed'?wide('Thử tải lại','cacheRetry',true):''
+ const update=app.hasUpdate?wide('Lưu và mở bản mới','updateApp'):''
+ return '<div class="appIntro"><img src="app-192.png" width="72" height="72" alt=""><div><strong>Đỉnh An Yên</strong>'+
+   '<small>'+(app.installed?'Đã cài đặt trên thiết bị này':'Mở game từ biểu tượng ngôi nhà')+'</small></div></div>'+
+   guide+update+'<h2>Chơi khi không có mạng</h2>'+note(offlineText[app.offline])+retry+
+   '<p>Tiến độ lưu trên thiết bị này. Hãy dùng cùng một địa chỉ chơi và tránh xóa dữ liệu trang web.</p>'
+}
+async function installApp(){
+ save()
+ if(stale)return
+ const result=await app.install()
+ if(result==='installed'||app.installed)return toast('Đã cài Đỉnh An Yên')
+ if(result==='accepted')return toast('Đã gửi yêu cầu cài đặt')
+ if(panel==='settings'||panel==='install')show('install',panel==='install')
+}
 function newerSave(){
  const copy=read(g.mode,null)
  return copy&&copy.revision&&(copy.revision!==g.revision)
@@ -968,8 +1001,10 @@ function show(name,keep=false){
     needs()+(!indoors&&harvestRoute(g.plots).length?wide('Thu hoạch hết · '+harvestRoute(g.plots).length+' ô chín','harvestAll'):'')+'<p>Minh vẫn đói và mệt dần khi bạn vắng mặt. Ngủ hoặc nghỉ để hồi sức. Chỉ bạn mới có thể đánh thức Minh.</p>'+
     row('🔥','Lò sưởi · '+g.life.wood+' củi',warm(g.life)?'Ấm đến '+clockText(g.life.fire):'Đã tắt',btn('Xem lò','hearth'))+
     wide('Nhật ký của Minh','diary')+wide('Hướng dẫn chơi','help',true))
+ }else if(name==='install'){
+  display(app.installed?'Ứng dụng':'Cài ứng dụng',12,installPanel())
  }else if(name==='settings'){
-  display('Cài đặt',12,row('🔊','Hiệu ứng âm thanh','Tiếng chạm và thu hoạch',btn(pref.sound?'Đang bật':'Đang tắt','sound',pref.sound?'':'alt'))+
+  display('Cài đặt',12,appRow()+row('🔊','Hiệu ứng âm thanh','Tiếng chạm và thu hoạch',btn(pref.sound?'Đang bật':'Đang tắt','sound',pref.sound?'':'alt'))+
   row('🌬️','Âm thanh thiên nhiên','Gió núi, mưa và tiếng củi nổ',btn(pref.ambient?'Đang bật':'Đang tắt','ambient',pref.ambient?'':'alt'))+
   '<h2>Hình ảnh · '+(World.hardware()?'WebGL 2':'Chế độ tương thích')+'</h2><div class="group">'+['Tiết kiệm','Cao','Siêu nét'].map((q,j)=>btn(q,'quality-'+j,pref.quality===j?'':'alt')).join('')+'</div>'+
   row('📊','Hiện FPS','FPS càng cao càng mượt. P95 là thời gian tối đa của 95% khung hình gần nhất. Mục tiêu 60 FPS tương ứng khoảng 16,7 ms mỗi khung.',btn(pref.fps?'Đang bật':'Đang tắt','fps',pref.fps?'':'alt'))+
@@ -1398,6 +1433,9 @@ function act(code,el){
  }
  if(a==='close'){close();return}
  if(a==='mode')return switchMode(i)
+ if(a==='installNow')return installApp()
+ if(a==='cacheRetry'){app.prepare();return show('install',true)}
+ if(a==='updateApp'){save();if(!stale)app.update();return}
  if(a==='fps'){pref.fps=!pref.fps;World.showFPS(pref.fps);save();show('settings',true);return}
  if(a==='quality'){pref.quality=i;save();World.quality(i);show('settings',true);return}
  if(a==='station'){openArea(code);return}

@@ -9,3 +9,7 @@
 - Các lệnh bật, tắt, tự ngắt lúc bình minh và sự cố hết pin của Minh chỉ tác động đến nhà, sân vườn, chuồng và kho của Minh. Không nối đèn trại, đèn tuần tra, đèn hiệu, radio hay thiết bị của người ngoài vào lưới điện này. Khi Minh liên lạc, chỉ tính điện cho máy radio của Minh.
 - Không tự động lấy hoặc chia sẻ vật tư, thức ăn hoặc đồ trong kho của Minh cho trại. Trao đổi và tiếp tế chỉ diễn ra khi người chơi chủ động chọn và xác nhận theo cơ chế trong game. Giao dịch không tạo quyền dùng chung tài nguyên.
 - Khi sửa mô phỏng, giao diện, cảnh 3D, tính bù thời gian hoặc chuyển bản lưu cũ, kiểm thử tính độc lập ở cả hai chiều. Thay đổi trạng thái trại không làm đổi lượng điện của Minh. Mất điện hay tắt đèn ở nhà không làm tối các trại.
+
+## Cập nhật bản chơi ngoại tuyến
+
+- Sau khi sửa nội dung trong `dist/`, chạy `node tools/pwa.mjs` trước `npm test` và đẩy cả `dist/offline.js`. Tệp này giúp ứng dụng nhận đúng phiên bản mới, gồm cả mô hình 3D. Giữ dữ liệu lưu của Minh khi thay bộ đệm.

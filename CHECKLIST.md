@@ -2,6 +2,10 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Ứng dụng cài được và chơi ngoại tuyến · 27/12/2026
+
+- [x] PWA mở độc lập trên hai đường dẫn, lưu tài nguyên để chơi ngoại tuyến, có hướng dẫn theo thiết bị, xử lý cập nhật và kiểm thử bản lưu.
+
 ## Đồ họa 4 · Vật nuôi ở sân · 27/12/2026
 
 - [x] Thử thẻ luống 320/390 px và thu một luống trên bản thử. Dựng lại gà, bò và khớp hàm. Kiểm tra hoạt cảnh ăn, trứng và vịt rỉa lông.

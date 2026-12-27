@@ -4,6 +4,14 @@
 
 Minh, mèo Miso và chó Bắp sống trên một mỏm núi có vườn rau, chuồng trại, kho và hồ câu. 174 zombie lang thang dưới thung lũng. Vách đá giữ cho căn nhà an toàn suốt đêm. Người chơi có thể trồng trọt, nấu ăn và giúp những người sống sót ở năm trại mà không cần chiến đấu.
 
+## Cài ứng dụng
+
+Mở [Đỉnh An Yên](https://quantran-epi.github.io/fancy-farm/dist/) rồi chọn **Cài đặt → Cài ứng dụng**. Chạm **Cài ngay** nếu có. Nếu trình duyệt yêu cầu thao tác thủ công, chọn **Cách cài**. Trên iPhone và iPad, dùng Safari, chạm **Chia sẻ → Thêm vào Màn hình chính**, bật **Mở dưới dạng ứng dụng web** nếu có, rồi chọn **Thêm**.
+
+Đợi dòng **Sẵn sàng chơi ngoại tuyến** trước khi ngắt mạng. Khi thấy **Bản mới**, chọn **Lưu và mở bản mới** hoặc đóng toàn bộ cửa sổ game rồi mở lại. Tiến độ lưu cục bộ theo địa chỉ và trình duyệt. Các bản trên hai địa chỉ khác nhau không đồng bộ với nhau.
+
+Khi phát triển, chạy `node tools/pwa.mjs` sau khi sửa tài nguyên và trước khi kiểm thử. Dùng `bash tools/app-icons.sh` với ImageMagick nếu cần xuất lại biểu tượng từ hình ngôi nhà trong game.
+
 ## Thủy điện và đèn
 
 Điện thuộc riêng Minh. Các trại dưới núi tự lo điện và tài nguyên của họ. Bật, tắt hoặc hết điện ở nhà không ảnh hưởng đến các trại. Xem [quy tắc dự án](AGENTS.md).

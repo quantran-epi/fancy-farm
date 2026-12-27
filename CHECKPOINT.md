@@ -1,5 +1,10 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Ứng dụng cài được và chơi ngoại tuyến · 27/12/2026
+
+- Đã ghép PWA với `f10a0f7`, giữ toàn bộ thay đổi về lịch sinh trưởng, kho, luống, vật nuôi và thư viện 3D. Cài đặt có Cài ngay hoặc Cách cài tùy trình duyệt, biểu tượng nhà mái đỏ, hướng dẫn Safari và trạng thái ngoại tuyến. Khi có bản mới, người chơi chủ động lưu và mở lại.
+- Trên bản thử, gỡ tệp game khỏi máy chủ rồi tải lại vẫn vào được trạm thủy điện. Chưa cài lên thiết bị thật. Kiểm thử 109/109 và bảng hướng dẫn đạt sau khi đồng bộ. Tiếp tục ánh sáng và mặt nước WebGL. Sau khi đổi dist chạy `node tools/pwa.mjs`.
+
 ## Đồ họa 4 · Vật nuôi ở sân · 27/12/2026
 
 - Sau `b04c426` đã thử thẻ xà lách ở 390 và 320 px, xác nhận không che cây. Thu một ô bắp cải trên bản thử, số ô chín giảm từ 8 xuống 7.

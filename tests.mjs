@@ -2207,3 +2207,147 @@ test('feeding moves heads and jaw with fixed feet, portions shrink and eggs only
  assert.ok(Math.abs(duckNeck(preen,0,false,true,false)[0])<.1)
  assert.equal(duckNeck(preen,0,false,false,true)[0],0)
 })
+
+import vm from 'node:vm'
+import {offlineIndex} from './tools/pwa.mjs'
+import {setupPwa,installSteps} from './dist/pwa.js'
+
+test('PWA manifest, icons and offline release match the actual game at both deployment paths',()=>{
+ const manifest=JSON.parse(fs.readFileSync('dist/manifest.webmanifest'))
+ const html=fs.readFileSync('dist/index.html','utf8')
+ assert.equal(manifest.display,'standalone')
+ assert.equal(manifest.name,'Đỉnh An Yên')
+ for(const scope of ['https://example.org/','https://example.org/fancy-farm/dist/']){
+   for(const key of ['scope','id','start_url'])assert.equal(new URL(manifest[key],scope).href,scope)
+ }
+ assert.match(html,/rel="manifest" href="manifest.webmanifest"/)
+ assert.match(html,/rel="apple-touch-icon"[^>]+href="app-180.png"/)
+ for(const px of [180,192,512]){
+   const png=fs.readFileSync('dist/app-'+px+'.png')
+   assert.equal(png.toString('ascii',1,4),'PNG')
+   assert.equal(png.readUInt32BE(16),px)
+   assert.equal(png.readUInt32BE(20),px)
+   if(px!==180)assert.ok(manifest.icons.some(i=>i.sizes===px+'x'+px&&i.purpose==='any'&&i.src==='app-'+px+'.png'))
+ }
+ assert.ok(manifest.icons.some(i=>i.purpose==='maskable'))
+ assert.equal(fs.readFileSync('dist/offline.js','utf8'),offlineIndex(),'Run node tools/pwa.mjs after editing dist')
+})
+
+test('offline worker restores the entire game and only cleans caches belonging to this scope',async()=>{
+ for(const scope of ['https://example.org/','https://example.org/fancy-farm/dist/']){
+   const events={},storage=new Map(),deleted=[],old='dinh-an-yen:'+scope+':old'
+   let current,claimed=false,activated=false,fail=true
+   const self={registration:{scope},addEventListener:(key,fn)=>events[key]=fn,
+     clients:{claim(){claimed=true}},skipWaiting(){activated=true}}
+   const caches={
+     async open(key){
+       current=key
+       return {addAll:async reqs=>{
+         if(fail)throw Error('offline')
+         for(const req of reqs){
+           assert.equal(req.cache,'reload')
+           assert.equal(req.redirect,'error')
+           assert.ok(req.url.startsWith(scope))
+           const path=req.url.slice(scope.length)||'index.html'
+           storage.set(req.url,fs.readFileSync('dist/'+path))
+         }
+       }}
+     },
+     async match(url,options){assert.equal(options.cacheName,current);return storage.get(url)},
+     async keys(){return [current,old,'another-game','dinh-an-yen:'+scope+'other/:old']},
+     async delete(id){deleted.push(id)}
+   }
+   const context=vm.createContext({self,caches,URL,Request,fetch(){throw Error('Network unavailable')},
+     importScripts(name){assert.equal(name,'./offline.js');vm.runInContext(offlineIndex(),context)}})
+   vm.runInContext(fs.readFileSync('dist/sw.js','utf8'),context)
+   const send=(key,data={})=>{
+     let result
+     events[key]({...data,waitUntil:v=>result=v,respondWith:v=>result=v})
+     return result
+   }
+   await assert.rejects(send('install'),/offline/)
+   assert.equal(claimed,false);assert.deepEqual(deleted,[])
+   fail=false
+   await send('install')
+   assert.equal(activated,false)
+   await send('message',{data:'activate'})
+   assert.ok(activated)
+   await send('activate')
+   assert.equal(claimed,true)
+   assert.deepEqual(deleted,[old])
+   const load=(url,mode='same-origin',method='GET')=>send('fetch',{request:{url,mode,method}})
+   for(const file of fs.readdirSync('dist').filter(n=>!['sw.js','offline.js','OFL.txt'].includes(n))){
+     const response=await load(scope+file,file==='index.html'?'navigate':'same-origin')
+     assert.deepEqual(response,fs.readFileSync('dist/'+file),file)
+   }
+   assert.deepEqual(await load(scope+'?launch=1','navigate'),storage.get(scope))
+   assert.equal(load('https://outside.test/game.js'),undefined)
+   assert.equal(load(scope+'private-data'),undefined)
+   assert.equal(load(scope+'game.js','same-origin','POST'),undefined)
+ }
+})
+
+function appEnvironment(){
+ const win=new EventTarget(),mode=new EventTarget(),sw=new EventTarget(),reg=new EventTarget()
+ win.isSecureContext=true
+ win.navigator={serviceWorker:sw}
+ win.matchMedia=()=>mode
+ sw.register=async()=>reg
+ const app=setupPwa(win,()=>{})
+ return {win,mode,sw,reg,app}
+}
+
+test('a native install requires an explicit tap and each invitation is used at most once',async()=>{
+ const {win,app}=appEnvironment()
+ let prompts=0
+ const offer=outcome=>{
+   const e=new Event('beforeinstallprompt',{cancelable:true})
+   e.prompt=async()=>{prompts++}
+   e.userChoice=Promise.resolve({outcome})
+   win.dispatchEvent(e)
+   assert.ok(e.defaultPrevented)
+ }
+ offer('dismissed')
+ assert.equal(prompts,0)
+ assert.equal(app.canPrompt,true)
+ assert.equal(await app.install(),'dismissed')
+ assert.equal(app.installed,false)
+ await app.install()
+ assert.equal(prompts,1)
+ offer('accepted')
+ assert.equal(await app.install(),'accepted')
+ win.dispatchEvent(new Event('appinstalled'))
+ assert.ok(app.installed)
+ assert.equal(app.canPrompt,false)
+ assert.equal(prompts,2)
+})
+
+test('standalone detection and manual instructions cover iPhone, iPad, Android and desktop',()=>{
+ const {app,mode,win}=appEnvironment()
+ assert.equal(app.installed,false)
+ mode.matches=true;assert.equal(app.installed,true)
+ mode.matches=false;win.navigator.standalone=true;assert.equal(app.installed,true)
+ for(const nav of [{userAgent:'iPhone'},{platform:'MacIntel',maxTouchPoints:5}])
+   assert.match(installSteps(nav).join(' '),/Thêm vào Màn hình chính/)
+ assert.match(installSteps({userAgent:'Android'}).join(' '),/Chrome/)
+ assert.match(installSteps({userAgent:'Macintosh Safari'}).join(' '),/Dock/)
+ assert.match(installSteps({}).join(' '),/Edge/)
+ assert.equal(setupPwa({navigator:{},matchMedia:()=>({}),addEventListener(){}},()=>{}).offline,'unsupported')
+})
+
+test('a waiting release only reloads a running game on request',async()=>{
+ const {win,sw,app,reg}=appEnvironment()
+ let reloads=0
+ win.location={reload(){reloads++}}
+ reg.active={state:'activated'}
+ reg.waiting=new EventTarget()
+ reg.waiting.postMessage=value=>assert.equal(value,'activate')
+ await Promise.resolve()
+ assert.ok(app.hasUpdate)
+ assert.equal(app.offline,'ready')
+ sw.dispatchEvent(new Event('controllerchange'))
+ assert.equal(reloads,0)
+ app.update()
+ sw.dispatchEvent(new Event('controllerchange'))
+ assert.equal(reloads,1)
+})
