@@ -250,7 +250,8 @@ function time(){
  syncLife(g,t)
  if(settleErrand(g,t)){
    save();ping(true)
-   toast('Kiên đã về · '+supplies(g.guard.lastTrip.reward))
+   if(panel==='supplies')show('supplies',true)
+   else if(!panel&&!outing)toast('Kiên đã về · '+supplies(g.guard.lastTrip.reward))
    if(outing==='rim'&&rimIndex===bodyguardPost)rimStatus()
  }
  if(enlist(g,t)){save();World.sync()}
@@ -1571,8 +1572,11 @@ function act(code,el){
  if(a==='casebook')return show('casebook')
  if(a==='stock'&&panel==='supplies'){
    const result=useSupplies(g,num,t)
-   if(result){update();toast(result)}
-   return show('supplies',true)
+   if(result)update()
+   show('supplies',true)
+   const info=$('materialUpdate')
+   if(result&&info)info.textContent=result
+   return
  }
  if(a==='task'&&['errands','channel'].includes(panel)){
    const offer=previewOrder(g,num,t)
@@ -1583,12 +1587,12 @@ function act(code,el){
  if(a==='sendKien'&&panel==='task'&&proposed){
    const ok=sendKien(g,proposed.key,proposed.day,t)
    proposed=null
-   if(!ok){goBack();return toast('Hẹn đã thay đổi hoặc thiếu hàng. Hãy kiểm tra lại.')}
+   if(!ok){goBack();return toast('Lệnh đã thay đổi hoặc thiếu hàng. Hãy kiểm tra lại.')}
    update()
    if(stale)return
    if(trail.at(-1)?.panel==='errands')trail.pop()
    show('errands',false,null)
-   toast(salute('tôi lên đường ngay.'))
+   ping(true)
    return
  }
  if(a==='post'&&panel==='errands'&&i===bodyguardPost)return travel(false,()=>surveyRim(i))

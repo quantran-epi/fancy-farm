@@ -3463,3 +3463,21 @@ test('every assigned climbing lane is covered by its tower sweep',()=>{
    }
  }
 })
+
+test('Kiên grips the same rope on descent and return and the slung rifle stays with him',()=>{
+ const g=f.start(0,t)
+ assert.ok(sendKien(g,'salvage',orders(g,t)[1].day,t))
+ const j=g.guard.errand
+ for(const at of [j.gateAt+2500,j.end-(j.gateAt+2500-t)]){
+   const p=fieldPose(j,at),actors=[]
+   walkingStaff(actors,p,true,at/1000)
+   const rope=actors.find(a=>a[0]==='rope')
+   assert.equal(actors.filter(a=>a[0]==='rifle').length,1)
+   assert.equal(actors.filter(a=>a[0]==='grip').length,2)
+   for(const grip of actors.filter(a=>a[0]==='grip')){
+     assert.equal(grip[1],rope[1])
+     assert.equal(grip[3],rope[3])
+   }
+   assert.ok(actors.every(a=>a.slice(1).every(Number.isFinite)))
+ }
+})

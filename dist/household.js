@@ -1,7 +1,7 @@
 // The household is permanently loyal to Minh. None of these posts belong
 // to the valley settlements or have access to their inventories.
 import {lookout} from './patrol.js'
-import {reach,barnWork,stableWork,fieldWork} from './rig.js'
+import {reach,smooth,barnWork,stableWork,fieldWork} from './rig.js'
 import {stall,herds} from './herds.js'
 const {sin,cos,atan2,PI,hypot}=Math
 export const bodyguardPost=6
@@ -39,8 +39,25 @@ export function toGate(b,t){
    .filter(p=>p.d>1e-6&&p.d<distance-1e-6).sort((a,b)=>a.d-b.d)
  return [{x,z,d:0},...via,{x:gate.x,z:gate.z,d:distance}]
 }
+// The rope runs in front of his shoulder. Alternate stationary grips
+// on the same line in either direction, with the rifle slung at his side.
+function climbRope(out,p){
+ const {x,y,z,a}=p,s=.929
+ const lineX=x-.19,lineZ=z-.314
+ out.push(['rope',lineX,1.52,lineZ,0,1,1.52-y,1,0])
+ out.push(['bodyguard',x,y,z,a,s,s,s,0])
+ out.push(['rifle',x+.364,y+.77,z+.194,a-Math.PI/2,s,s,s,-1.34])
+ for(const side of [-1,1]){
+   const phase=(-y/.2+(side>0?1:0))%2
+   const grip=[lineX,y+.762+.2*phase-.4*smooth((phase-1.36)/.64),lineZ]
+   reach(out,p,y,s,side,grip,a,0,s*.372)
+   const lift=sin(phase*PI)
+   out.push(['boot',x-side*.151,y+.438+.066*lift,z,a-PI/2,s,s,s,.49+.36*lift])
+ }
+}
 // Boots, shoulders, hands and the carried object use the same basis.
 export function walkingStaff(out,p,armed,t){
+ if(armed&&p.stage==='rope')return climbRope(out,p)
  const {x,z,a,step}=p,s=armed?.929:.872,c=cos(a),d=sin(a)
  const y=(p.y??0)+.02+.026*Math.abs(step)
  const xyz=(u,v,w)=>[x+s*(c*u+d*w),y+s*v,z+s*(c*w-d*u)]

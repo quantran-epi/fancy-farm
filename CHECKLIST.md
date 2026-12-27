@@ -2,6 +2,12 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Cử động leo vách và phản hồi trong kho · 27/12/2026
+
+- [x] Kiên đeo súng bên người, luân phiên bám dây với hai tay khi xuống và lên. Bỏ thông báo che nút theo dõi, cập nhật tủ khi Kiên về và hiển thị kết quả sử dụng vật tư ngay tại tủ.
+- [x] 161/161 kiểm thử đạt. Sổ tay, bảng hướng dẫn và mã PWA 2eb59390359faff15ed9 đã đồng bộ. GitHub Pages đã triển khai 0cfe2ed.
+- [ ] đối chiếu bản triển khai 2eb59390359faff15ed9 và mở lại trên màn hình hẹp.
+
 ## Báo tin từ đường núi và kiểm tra trên di động · 27/12/2026
 
 - [x] Kiên chủ động gọi khi đến nơi và khi trở về nếu Minh đang ở màn hình vườn. Đèn rọi quét đủ 21 lối. Góc theo dõi hai đội chó rộng hơn. Đã cập nhật README và Sổ tay trong game.

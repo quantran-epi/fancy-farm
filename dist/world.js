@@ -1292,7 +1292,6 @@ function animate(t){
   walkingStaff(liveActors,kien,true,t)
   if(job){
     const {x,y,z,a,stage,returning}=kien
-    if(stage==='rope')pose('rope',x,z+.17,0,1,.64,0,.64-y)
     if(job.cargo||returning)pose('supply',x-.34*sin(a),z-.34*cos(a),a,.53,y+.62)
     const peer=traderPose(job,now)
     if(peer)person(peer.x,peer.z,peer.y,peer.yaw,.84,peer.step,'scout'+peer.coat,'boot')

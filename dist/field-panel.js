@@ -29,9 +29,10 @@ export function fieldPanels({note,row,link,wide,btn,reqText}){
    const b=g.guard,last=b.lastTrip
    if(b.errand)return missionCard(g,t)
    const list=orders(g,t)
-   return link('🛡️','Theo dõi Kiên','post-6','Trong sân')+list.filter(o=>!o.cargo).map(o=>link(o.key==='medicine'?'🩹':'🧰',o.title,'task-'+o.key,o.place)).join('')+
+   return (last&&t-last.at<30000?note('Kiên đã về · '+supplies(last.reward)):'')+
+     link('🛡️','Theo dõi Kiên','post-6','Trong sân')+list.filter(o=>!o.cargo).map(o=>link(o.key==='medicine'?'🩹':'🧰',o.title,'task-'+o.key,o.place)).join('')+
      '<h2>Hẹn riêng hôm nay</h2>'+list.filter(o=>o.cargo).map(o=>invitation(g,o)).join('')+
-     (last?note('Chuyến gần nhất · '+last.place+' · '+clockText(minuteOf(last.at))+'<br>'+supplies(last.reward)):'')+
+     (last&&t-last.at>=30000?note('Chuyến gần nhất · '+last.place+' · '+clockText(minuteOf(last.at))+'<br>'+supplies(last.reward)):'')+
      link('🧰','Tủ vật tư','supplies','Chế tạo và sửa chữa')
  }
  function check(g,j){
@@ -44,7 +45,8 @@ export function fieldPanels({note,row,link,wide,btn,reqText}){
  }
  function cabinet(g){
    const s=g.guard.materials??{}
-   return note(supplies(s)||'Chưa có vật tư. Cử Kiên đi tìm thuốc hoặc vật liệu.')+
+   const stock=supplies({metal:s.metal,cloth:s.cloth,broken:s.broken})
+   return note((stock||'Kiên có thể tìm thêm vật liệu dưới núi.')+'<small role="status" id="materialUpdate"></small>')+
      row('🩹','Túi thuốc · '+(s.medicine||0),'Hồi 25 sức lực · Hiện có '+Math.round(g.life.rest)+'/100',btn('Dùng','stock-medicine','',!s.medicine||g.life.rest>=100))+
      row('🧰','Bộ dụng cụ · '+(s.kit||0),'Cần 2 sắt vụn và 1 vải',btn('Chế tạo','stock-kit','',!(s.metal>=2&&s.cloth>=1)))+
      row('🔧','Sửa súng hỏng','Cần 1 súng hỏng và 1 bộ dụng cụ',btn('Sửa','stock-repair','',!s.broken||!s.kit))+
