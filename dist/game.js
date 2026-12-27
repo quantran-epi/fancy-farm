@@ -743,7 +743,7 @@ function followTeam(i){
 function scout(i){
  campIndex=i;World.observe(i)
  const c=camps[i]
- strip('camp','Trại '+c.name,channels[i].speaker+' · <span id="campWork">'+campWork(g,i).label+'</span>',
+ strip('camp','Trại '+c.name,c.region+' · '+channels[i].speaker+' · <span id="campWork">'+campWork(g,i).label+'</span>',
    btn('Theo chân','followTeam-'+i)+btn('Trại khác','nextCamp-'+((i+1)%camps.length),'alt')+btn('Gọi radio','call-'+i)+btn(labelDrop(),'supply','alt')+btn('Về vườn','leave','alt'))
 }
 let escorting=false
@@ -1180,8 +1180,8 @@ function show(name,keep=false){
  if(name==='plot')placeCard(true)
 }
 const locations=[['Vườn rau',.31,2.14,1.64,4,'Gieo và thu hoạch'],['Nhà của Minh',0,0,1,12,'Vào trong nhà'],['Chuồng trại',-5.98,2.41,2.11,14,'Gà và bò sữa'],['Cối xay',4.16,-5.29,1.89,'🌾','Xay bột mì'],['Hồ trên núi',6.67,.87,1.98,13,'Câu cá'],['Chuồng mái đỏ',-.31,-6.438,1.86,8,'Heo, cừu, ngỗng, cút'],['Vườn cây',-7.47,-1.52,1.874,'🍎','Hái táo và nhặt củi'],['Góc bếp',2.152,-2.433,1.653,16,'Lò, máy trộn, nồi'],['Suối giữa rừng',1,11.96,1.269,'🌊','Ba cầu gỗ'],['Vực đá',-20,5.38,1.469,'⛰️','Vách núi phía tây'],['Rừng thông',19.1,15.378,1.376,'🌲','Sườn núi phía đông'],
- ['Thềm đất đỏ',-12.3,18.9,1.037,'🪨','Đường đèo phía tây'],['Đồng lau',12.5,19.3,1.067,'🌾','Ven trạm xá'],
- ['Đồi ăng-ten',.4,22.49,1.12,'📡','Cao hơn suối 2,7 m'],['Xe khách bỏ lại',...bus,1.971,'🚌','Bên đèo đất đỏ'],['Nhà kho',storeX,storeZ,2,8,'Sau hồ, cạnh cối xay']]
+ ['Thềm đất đỏ',-12.3,18.9,1.037,'🪨','Đường đèo phía tây'],['Đồng lau',12.5,19.3,1.067,'🌾','Lối lên Hồ Sương'],
+ ['Đồi cỏ',.4,22.49,1.12,'🌿','Lối mòn đi về phía nam'],['Xe khách bỏ lại',...bus,1.971,'🚌','Bên đèo đất đỏ'],['Nhà kho',storeX,storeZ,2,8,'Sau hồ, cạnh cối xay']]
 function switchMode(m){
  save()
  if(stale)return

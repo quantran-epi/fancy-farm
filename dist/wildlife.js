@@ -1,7 +1,7 @@
 // Procedural low-poly wildlife ecosystem inhabiting the outer valleys,
 // meadows, chasm rims, alpine ridges, bamboo groves and highland lakes.
 // Completely independent of Minh's farm, camps, power grid and zombie horde.
-import {floor} from './valley.js'
+import {floor,sites,shelter,trailAt} from './highlands.js'
 import {outerHeight,lakes,meadows,southRiverZ} from './landscape.js'
 
 const {sin,cos,abs,atan2,hypot,PI}=Math
@@ -333,6 +333,12 @@ function createPopulations(){
  // Helper ensuring outer zombies never enter Minh's playable ±29.2m core
  const outsideCore=(x,z)=>!(abs(x)<30.2&&z>-15.5&&z<30.2)
  const pushOutCore=(x,z)=>{
+  const i=shelter(x,z,2)
+  if(i!==-1){
+   const c=sites[i],dx=x-c.x,dz=z-c.z
+   if(abs(dx)>abs(dz))x=c.x+Math.sign(dx)*5.4
+   else z=c.z+(dz>0?5:-5.6)
+  }
   if(outsideCore(x,z))return [x,z]
   const dL=x+30.2,dR=30.2-x,dB=30.2-z,dT=z+15.5
   const m=Math.min(dL,dR,dB,dT)
@@ -390,7 +396,7 @@ function createPopulations(){
  const huntPacks=[
   {id:'westDeer',cx:-56,cz:65,r:8.2,preyModel:'wildDoe',count:4,cycle:58,offset:4},
   {id:'southStag',cx:2,cz:42,r:6.8,preyModel:'wildStag',count:3,cycle:64,offset:26},
-  {id:'eastMeadow',cx:66,cz:31,r:7.4,preyModel:'wildDoe',count:4,cycle:60,offset:41},
+  {id:'eastMeadow',cx:77,cz:33,r:7.4,preyModel:'wildDoe',count:4,cycle:60,offset:41},
   {id:'farBoar',cx:74,cz:61,r:7.8,preyModel:'wildBoar',count:3,cycle:68,offset:18}
  ].map(p=>({
   ...p,
@@ -426,7 +432,7 @@ export function createWildlife(packed=null){
    // Gentle figure-eight / elliptical loop so creatures stay grounded and varied
    const x=c.cx+cos(a)*c.rx
    const z=c.cz+sin(a)*(c.kind==='fox'?c.rz*sin(a*.5):c.rz)
-   if(camera&&!camera.across(x,z,4))continue
+   if((camera&&!camera.across(x,z,4))||shelter(x,z,1.5)>=0)continue
    const dx=-sin(a)*c.rx*c.speed
    const dz=c.kind==='fox'
     ?c.rz*(cos(a)*sin(a*.5)+.5*sin(a)*cos(a*.5))*c.speed
@@ -518,7 +524,7 @@ export function createWildlife(packed=null){
     pitch=behavior==='stalk'?.22:behavior==='sprint'?.18:.07*sin(t*rate+z.phase)
     if(behavior==='stalk')scaleY=z.scale*.92
    }
-   if(camera&&!camera.across(x,zPos,3))continue
+   if((camera&&!camera.across(x,zPos,3))||trailAt(x,zPos)?.distance<1.42)continue
    const y=outerHeight(x,zPos)
    list.push(['wildZombie'+z.variant,x,y+bob,zPos,yaw,z.scale,scaleY,z.scale,pitch])
   }

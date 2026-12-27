@@ -262,7 +262,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   // Check actual rendered halos, not only electricity totals. With the
   // camera on a camp its three lamps and cookfire survive a farm outage.
   world.weather(1,0)
-  world.overlook(-9.8,18,3.1)
+  world.overlook(camps[2].x,camps[2].z,3.1)
   for(let i=0;i<53;i++)await step()
   async function glows(){
     halos.length=0
@@ -429,10 +429,10 @@ test('valley is open only on three sides and paths clear zombie patrols',()=>{
  assert.equal(horde.length,174)
  for(const o of horde)for(let t=0;t<21;t++){
    const [x,z]=wander(o,t)
-   assert.ok(z> -8&&radius(x,z)>1.15)
+   assert.ok((z> -8||Math.abs(x)>45)&&radius(x,z)>1.15)
  }
  for(const path of routes)for(const p of path){
-   assert.ok(p.z>0&&radius(p.x,p.z)>1.13)
+   assert.ok((p.z>0||Math.abs(p.x)>40)&&radius(p.x,p.z)>1.13)
    for(const o of horde)assert.ok(Math.hypot(o.x-p.x,o.z-p.z)>1.18)
  }
 })
@@ -2561,4 +2561,62 @@ test('changing the sun refreshes shadow depth once and the water shader follows 
  frame(noonVN+2*HOUR,0)
  frame(noonVN+3*HOUR,2)
  assert.equal(shadows,3)
+})
+
+import {spans,trailAt,onSpan} from './dist/highlands.js'
+test('five scattered camps have flat clear yards, a protected gate and a real crossing on each approach',()=>{
+ const land=createLandscape(),wild=createWildlife()
+ assert.equal(camps.length,5)
+ assert.equal(spans.length,camps.length)
+ assert.ok(camps.some(c=>c.z>90)&&camps.some(c=>c.x< -60)&&camps.some(c=>c.x>60))
+ for(const [i,c] of camps.entries()){
+  assert.equal(c.name,channels[i].name)
+  for(const other of camps.slice(i+1))assert.ok(Math.hypot(c.x-other.x,c.z-other.z)>36)
+  for(const dx of [-3,0,3])for(const dz of [-3.3,0,2.7])
+   assert.ok(Math.abs(outerHeight(c.x+dx,c.z+dz)-floor-c.h)<1e-6)
+  const b=spans[i]
+  assert.ok(routes[i].some(p=>Math.hypot(p.x-b.x,p.z-b.z)<.25))
+  for(let d=-b.length/2;d<=b.length/2;d+=.25){
+   const x=b.x+d*Math.sin(b.yaw),z=b.z+d*Math.cos(b.yaw)
+   assert.ok(onSpan(x,z)&&crossing(x,z))
+   assert.ok(Math.abs(groundY(x,z)-floor-b.h)<1e-6)
+  }
+  assert.equal(routes[i][0].x,c.x)
+  assert.ok(routes[i].at(-1).length>70)
+ }
+ for(const [,x,,z] of land.items){
+  assert.equal(shelter(x,z,2.1),-1)
+  assert.ok(!(trailAt(x,z)?.distance<2.1))
+ }
+ for(let t=0;t<120;t+=1.7)for(const [name,x,,z] of wild.sample(t))
+  if(name.startsWith('wild'))assert.equal(shelter(x,z,1.2),-1,name)
+})
+test('a pre-expansion saved delivery retains cargo, route fraction and recipient without duplicate barter',()=>{
+ for(const phase of ['approach','pickup','raising','return']){
+  const g=f.start(0,t)
+  g.inv.fill(20)
+  const q=request(g,2,'trade',t)
+  assert.ok(dispatch(g,2,'trade',q.day,t))
+  release(g,t)
+  const d=g.drop
+  delete d.wideValley
+  d.phase=phase
+  d.winner=phase==='approach'?-1:2
+  d.runners[2].d=12.3589505
+  d.runners[2].speed=2.7
+  d.pursuit.actors[12]={goal:99999}
+  if(phase==='return'){g.guard.ammo+=q.reward.ammo;g.guard.guns+=q.reward.guns}
+  const inv=[...g.inv],saved=f.migrate(structuredClone(g),t)
+  const fraction=saved.drop.runners[2].d/routes[2].at(-1).length
+  assert.ok(Math.abs(fraction-(['raising','pickup'].includes(phase)?1:.5))<.00001)
+  assert.deepEqual(saved.drop.pursuit.actors,{})
+  assert.deepEqual(f.migrate(structuredClone(saved),t).drop,saved.drop)
+  syncDelivery(saved,t+DAY,true);syncDelivery(saved,t+2*DAY,true)
+  assert.equal(saved.drop,null)
+  assert.equal(saved.life.lastCamp,2)
+  assert.equal(saved.life.deliveries,1)
+  assert.deepEqual(saved.inv,inv)
+  assert.equal(saved.guard.ammo,12+q.reward.ammo)
+  assert.equal(saved.guard.guns,1+q.reward.guns)
+ }
 })

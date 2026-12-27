@@ -10,6 +10,12 @@ Mở **Bản đồ → Ngắm cảnh dưới chân núi**, chọn một trong t�
 
 WebGL 2 có gió, mây và hiệu ứng mặt nước. Máy dùng CPU vẫn xem được các góc và đàn thú. Dữ liệu dùng chung trong `dist/wilds.bin.gz` được tạo từ `tools/wilds.py`.
 
+## Năm trại ngoài thung lũng
+
+Bếp Lửa trú trên sườn tây bắc, Thông Xanh ở rừng đông bắc. Dốc Đỏ dựng xưởng trên bờ bắc Hồ Tây, Sương Mai đặt trạm xá gần Hồ Sương. Đồi Xa giữ ăng-ten ở phía nam sông Mây. Trong **Bản đồ**, chọn tên trại để xem hoặc theo chân đội tuần tra. Cũng có thể chạm nhãn lều khi đang ngắm cảnh.
+
+Bốn cầu gỗ bắc qua hai vực và một cầu dài vượt sông Mây nối các trại với ba cầu cũ dưới chân núi. Người chạy tiếp tế đi từ cổng tới ròng rọc và mang thùng về đúng trại. Tiến độ radio, quà đã gửi và các chuyến đang đi được giữ khi cập nhật.
+
 ## Cài ứng dụng
 
 Mở [Đỉnh An Yên](https://quantran-epi.github.io/fancy-farm/dist/) rồi chọn **Cài đặt → Cài ứng dụng**. Chạm **Cài ngay** nếu có. Nếu trình duyệt yêu cầu thao tác thủ công, chọn **Cách cài**. Trên iPhone và iPad, dùng Safari, chạm **Chia sẻ → Thêm vào Màn hình chính**, bật **Mở dưới dạng ứng dụng web** nếu có, rồi chọn **Thêm**.

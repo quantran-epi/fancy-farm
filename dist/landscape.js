@@ -2,7 +2,7 @@
 // Extends seamlessly to ~272m x 212m with Sa Pa-inspired hills, terraced slopes,
 // deep misty chasms, winding rivers, twin waterfalls, highland lakes, a natural
 // stone arch, alpine peaks, drifting valley clouds and diverse multi-species forests.
-import {floor,riverZ,gully,elevation} from './valley.js'
+import {floor,riverZ,gully,innerRise as elevation,gradePass,shelter,trailAt} from './highlands.js'
 
 const {sin,cos,abs,min,max,sqrt,hypot,floor:fl,PI}=Math
 
@@ -159,7 +159,7 @@ export function outerHeight(x,z){
  const seamDist=max(0,max(abs(x)-27.85,z-27.85,-9.2-z))
  const seam=innerSeamSample(x,z)
  const outerBlend=smooth(0,11.5,seamDist)
- if(outerBlend<=0)return seam
+ if(outerBlend<=0)return floor+gradePass(x,z,seam-floor)
 
  // Rolling foothills + dramatic terraced hills
  const n1=fbm(x*.026+4.1,z*.026-2.3,4)
@@ -266,7 +266,7 @@ export function outerHeight(x,z){
   const channel=smooth(w.width*.5+2.6,w.width*.5,abs(u))*smooth(-2,0,v)*smooth(7,3.5,v)
   h=mix(h,w.botY-1.6,channel)
  }
- return h
+ return floor+gradePass(x,z,h-floor)
 }
 
 // Compute biome vertex color matching the warm, vibrant Blender palette of Village.blend.
@@ -347,6 +347,9 @@ function terrainColor(x,z,y,slope){
   col=mix3(edgeTint,col,seamT)
  }
 
+ const trail=trailAt(x,z)
+ if(trail&&trail.distance<1.4)col=mix3(col,[193,155,98],smooth(1.4,.28,trail.distance))
+ if(shelter(x,z,.42)>=0)col=[174,144,90]
  const j=n*18
  return [clamp(col[0]+j,0,255),clamp(col[1]+j*.9,0,255),clamp(col[2]+j*.7,0,255)]
 }
@@ -918,7 +921,7 @@ function scatterWorld(){
   clouds.push({x,y,z,yaw:between(-.3,.3),sx:between(1.4,3.1),sy:between(.8,1.4),sz:between(1.2,2.4),speed:between(.35,.9),phase:rng()*PI*2})
  }
 
- return {items,clouds}
+ return {items:items.filter(([,x,,z])=>shelter(x,z,2.1)<0&&!(trailAt(x,z)?.distance<2.12)),clouds}
 }
 
 // Unpack Blender-format wilds.bin.gz (<I indexLen><json index><buf>) into Float32/Uint16 meshes

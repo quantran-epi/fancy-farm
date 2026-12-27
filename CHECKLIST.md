@@ -2,6 +2,10 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Năm trại trên bản đồ rộng · 27/12/2026
+
+- [x] Rải 5 trại trên cả bản đồ, 5 cầu mới, bảo vệ cổng trại, tuyến tuần tra và tiếp tế, tương thích bản lưu. 121/121 kiểm thử đạt.
+
 ## Bản phát hành thung lũng · 27/12/2026
 
 - [x] GitHub Pages khớp 52/52 tệp của `264f77c`. Sites riêng tư phiên bản 4. Đã mở Thác Bạc và Toàn cảnh, kiểm tra trạng thái ngoại tuyến trên bản phát hành.

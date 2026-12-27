@@ -1,5 +1,11 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Năm trại trên bản đồ rộng · 27/12/2026
+
+- Chuyển cả năm trại thật ra ngoài vùng trung tâm. Bếp Lửa ở sườn tây bắc, Thông Xanh ở rừng đông bắc, Dốc Đỏ bên Hồ Tây, Sương Mai ven Hồ Sương, Đồi Xa ở phía nam sông Mây. Giữ nguyên chỉ số radio, câu chuyện, giao dịch, thiết bị và quyền sở hữu riêng của từng nhóm.
+- `dist/highlands.js` cung cấp vị trí, nền trại, đường từ cổng và năm cầu qua vực, sông. Đường mới nối vào lưới tìm đường cũ. Phân bố 15 trong 174 zombie canh các tuyến xa. Người đưa hàng chạy theo từng tuyến và mang thùng về đúng trại. Tỷ lệ hành trình của bản lưu cũ được chuyển một lần. Dữ liệu đuổi bắt cũ được đặt lại do địa hình thay đổi.
+- Đã dựng 5 trại trên CPU và GLES, kiểm tra đường qua cầu, hoạt động tuần tra, mất điện tại nhà Minh, giao nhận và tiến độ cũ. 121/121 kiểm thử và đối chiếu hướng dẫn đạt. Tiếp tục bổ sung sơ đồ chọn trại trong Bản đồ và kiểm tra bản phát hành.
+
 ## Bản phát hành thung lũng · 27/12/2026
 
 - [Bản chơi 264f77c](https://github.com/quantran-epi/fancy-farm/commit/264f77cb699d830602ae5a75e30b21550fb58c34) đã lên [GitHub Pages](https://quantran-epi.github.io/fancy-farm/dist/), đối chiếu 52/52 tệp khớp từng byte. Sites phiên bản 4 đã triển khai, quyền truy cập chỉ dành cho chủ sở hữu. Không đổi địa chỉ hoặc khóa lưu tiến độ.

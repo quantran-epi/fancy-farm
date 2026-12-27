@@ -42,7 +42,7 @@ export const episodes=[
   close:'“Mình khóa được sóng rồi. Anh ấy không nhìn thấy đường ra. Minh, ta gọi tên anh ấy hay cho cả năm trại cùng thắp đèn?”',
   options:[
    ['Gọi tên trên vé','Tuấn đọc tên từng người. Đến tên “Lê Bình”, giọng đếm im bặt. Một giọng khàn đáp lại. “Có mặt. Cho tôi xin đường về.”','Tên người giữ đèn'],
-   ['Thắp đèn năm trại','Năm ngọn đèn sáng dọc bờ suối. Dưới đèo, một đốm sáng nhấp nhô theo nhịp chân, mỗi lúc một gần.','Lối sáng qua suối']
+   ['Thắp đèn năm trại','Từ rừng thông đến bên kia sông Mây, năm ngọn đèn lần lượt sáng lên. Dưới đèo, một đốm sáng nhấp nhô theo nhịp chân, mỗi lúc một gần.','Lối sáng qua suối']
   ]
  }
 ]

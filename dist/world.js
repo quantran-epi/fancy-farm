@@ -10,13 +10,14 @@ import {campProps,expedition,drawExpedition,patrolLight} from './expeditions.js'
 import {herds,barnIds,stall,pondId,herdJob,atBarn,meatSource} from './herds.js'
 import {fishIds} from './lake.js'
 import {remaining,sunlight} from './climate.js'
-import {bus,nearBus,elevation,groundY,riverZ,bridges,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,spawn,horde,walkerPose,chaseSpace,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
+import {bus,nearBus,groundY,riverZ,bridges,spans,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,spawn,horde,walkerPose,chaseSpace,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
 import {escortTarget,raidStatus,climber,lanes,campWork,perimeter,links,trapMeshes} from './defense.js'
 import {livestock,barnWork,marksman,smooth,fieldWork,companions,petSpot,playSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
 import {warm,withPet,isDrink} from './life.js'
 import {machines,animalState,items,seeds,cropMeshes,crafts} from './farm.js'
 import {gpuRenderer} from './gpu.js'
 import {createLandscape,outerHeight,waterfalls,unpackWilds} from './landscape.js'
+import {innerRise} from './highlands.js'
 import {valleyCPU} from './valley-cpu.js'
 import {createWildlife} from './wildlife.js'
 const {cos,sin,PI,abs,min,max,sqrt,hypot,round}=Math;
@@ -109,11 +110,11 @@ function terrain(){
       }
       if(stream<1.389||side<2.22)return [x,floor-.292*clamp(1-(stream-1.022)/.367,0,1),z,182+noise,154+dust,108+noise]
       const pine=grove(x,z),trail=roadNear(x,z,.54),yard=shelter(x,z,.06)>=0
-      const hill=elevation(x,z)
+      const hill=innerRise(x,z)
       const meadow=z<riverZ(x)?(x<0?[128,163,76]:[67,125,97]):
         x< -4?[170,108,73]:x>6?[173,164,90]:[104,137,106]
       const grass=meadow.map((v,i)=>v+[-9,-6,6][i]*pine+hill*5)
-      const steep=hill>.1&&abs(hill-elevation(x+.23,z+.2))>.17
+      const steep=hill>.1&&abs(hill-innerRise(x+.23,z+.2))>.17
       const rgb=yard?[177,143,92]:trail?[199,164,110]:steep?[113,98,86]:grass
       return [x,(floor+hill)*clamp((dist-.979)*28,0,1),z,12+.87*(rgb[0]+dust),18+.87*(rgb[1]+noise),28+.87*(rgb[2]+dust*.783)]
     }
@@ -237,6 +238,14 @@ function world(){
  }
  // The trail and each patrol's full sweep stay clear of tree trunks.
  for(const x of bridges)put('footbridge',x,riverZ(x),1,0,floor+.023,1.049,1)
+ // Short joined sections retain the plank spacing and rails across a ravine.
+ for(const {x,z,h,length,yaw} of spans){
+   const sections=Math.ceil(length/4),span=length/sections
+   for(let j=0;j<sections;j++){
+     const d=(j+.5)*span-length*.5
+     put('footbridge',x+d*sin(yaw),z+d*cos(yaw),1,yaw,floor+h+.023,span/4,1)
+   }
+ }
  put('lostBus',...bus,.866,-1.262,groundY(...bus)-.08)
  for(let i=0;i<1650;i++){
    const x=between(-32,32),z=between(-7.4,31)
@@ -678,7 +687,7 @@ export function observe(i){
    else {descentView=1;focus(1,10,1.53,.124,.739)}
  }else{
    const c=camps[i]
-   focus(c.x,c.z,W<600?1.833:2.229,.17,.806)
+   focus(c.x,c.z,W<600?1.833:2.229,i===4?-.46:.17,.806)
    valleyFocus(c.x,c.z)
  }
 }
@@ -929,7 +938,7 @@ function direct(dt){
      if(descentView<1)followCrate(1)
      // Keep the first group in view as they approach, then track the carrier.
      const p=runnerPosition(d,leading(d)),k=smooth(d.age/1.321)
-     valleyFocus(winch[0]+k*(p.x-winch[0])*.932,winch[1]+k*(p.z-winch[1])*.932)
+     valleyFocus(winch[0]+k*(p.x-winch[0]),winch[1]+k*(p.z-winch[1]))
    }else if(d?.phase==='return'||!d){
      if(d?.reward&&d.age<.4)focus(1,10,1.53,.124,.739)
      const c=d?runnerPosition(d,d.winner):camps[game.life.lastCamp]
@@ -1284,6 +1293,9 @@ function updatePins(t,hens,cows){
     pin(i,...a,label,s.status==='ready'?'animal-'+i:'animals',(i?'Bò Sữa':'Gà Mơ')+' · '+(s.status==='ready'?(i?'Vắt sữa':'Nhặt trứng'):s.status==='hungry'?'Cần cho ăn':'Đang sản xuất'),busy?'progress':s.status)
  })
  if(!indoor){
+    for(const [i,c] of camps.entries()){
+     pin(i+10,c.x,floor+c.h+3.14,c.z,view==null?'⛺ '+c.name:'','camp-'+i,'Xem trại '+c.name,'station')
+    }
     pin('hydro',turbineX,1.768,turbineZ-.779,'⚡ Thủy điện','hydro','Xem trạm thủy điện của Minh','station')
     pin('warehouse',storeX,3.64,storeZ,'Nhà kho','warehouse','Vào nhà kho','station')
     pin('lift',winch[0],1.563,winch[1],game.drop?'📦 Theo dõi':'📦 Thả đồ','drop',game.drop?'Theo dõi tiếp tế':'Thả đồ tiếp tế','ready')
@@ -1599,7 +1611,7 @@ function gesture(x0,y0,x,y,angle=0,ratio=1){
  // A guided shot owns its tracking position. Keep its subject centred.
  if(!['drop','patrol','film'].includes(view)){
    target.x=clamp(move.x,indoor?-5:-96,indoor?5:96)
-   target.z=clamp(move.z,indoor?-4:-32,indoor?4:98)
+   target.z=clamp(move.z,indoor?-4:-32,indoor?4:111)
  }
  target.yaw=yaw;target.zoom=zoom;changed=true
 }
@@ -1719,9 +1731,10 @@ function hit(u,v){
  if(near(-2.281,5.887,1.18))return tap('bench',-1,u,v)
  if(inPlant(x,z))return tap('hydro',-1,u,v)
  if(y<-.68||radius(x,z)>1.12){
-   if(abs(x)>28.5||z>28.5||z<-12)return
    const j=campNear(x,z)
-   return tap(j<0?'watch':'camp-'+j,-1,u,v)
+   if(j>=0)return tap('camp-'+j,-1,u,v)
+   if(abs(x)<=28.5&&z<=28.5&&z>=-12)return tap('watch',-1,u,v)
+   return
  }
  let pos=fields.findIndex(([a,b],i)=>i<game.plots.length&&abs(x-a)<.935*plotScale&&abs(z-b)<.935*plotScale)
  const apple=trees.some(t=>t[3]==='apple'&&near(t[0],t[1],t[2]*1.497))

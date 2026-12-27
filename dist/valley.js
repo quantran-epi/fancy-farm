@@ -4,9 +4,9 @@ import {channels,request,confirmRequest} from './radio.js'
 import {buildPursuit} from './pursuit.js'
 import {log} from './life.js'
 const {abs,max,hypot,atan2,sin,cos,PI}=Math
-export const bus=[-16.4,15.5]
-export const nearBus=(x,z)=>abs(x-bus[0])<2.33&&abs(z-bus[1])<1.98
-export const floor=-5.86
+import {sites,passes,terraces,spans,onSpan,shelter,trailAt,bus,nearBus,floor,riverZ,bridges,gully,innerRise} from './highlands.js'
+import {outerHeight,outerGorgeDist,mainRiverZ,lakes} from './landscape.js'
+export {bus,nearBus,floor,riverZ,bridges,gully,terraces,spans,shelter}
 export const winch=[1.183,8.338]
 export const radius=(x,z)=>((abs(x+.192)/9.71)**3.15+(max(0,z+1.835)/8.27)**3.15)**(1/3.15)
 export function edge(a,d=0){
@@ -14,80 +14,49 @@ export function edge(a,d=0){
  return [x*r-.192,z*r-1.835]
 }
 export const camps=[
- {x:-14.8,z:2.5,coat:0,likes:[0,2,4,9,13,19,153,155,156,167],thanks:'Nồi súp tối nay đủ chia cho cả đội rồi.'},
- {x:15.4,z:.1,coat:1,likes:[7,8,11,17,20,151,154],thanks:'Tụi mình nhận được rồi. Đèn xanh ngoài lều là lời cảm ơn nhé.'},
- {x:-9.8,z:18,coat:2,likes:[1,6,10,16,18,168,169,170,171],thanks:'Chuyến đi vừa rồi dài quá. Có bữa ăn này thì ấm bụng rồi.'},
- {x:11.9,z:18.1,coat:3,likes:[3,5,12,14,15,152],thanks:'Bọn mình sẽ chia phần cho cả hai bạn đang trực đêm.'},
- {x:.4,z:22.49,coat:1,likes:[1,5,10,12,17],thanks:'Từ tận đây vẫn trông thấy mái nhà của Minh. Cảm ơn nhé!'}
-].map((c,i)=>({...c,name:channels[i].name}))
-export const spawn=i=>[camps[i].x,camps[i].z+2.12]
+ {coat:0,likes:[0,2,4,9,13,19,153,155,156,167],thanks:'Nồi súp tối nay đủ chia cho cả đội rồi.'},
+ {coat:1,likes:[7,8,11,17,20,151,154],thanks:'Tụi mình nhận được rồi. Đèn xanh ngoài lều là lời cảm ơn nhé.'},
+ {coat:2,likes:[1,6,10,16,18,168,169,170,171],thanks:'Chuyến đi vừa rồi dài quá. Có bữa ăn này thì ấm bụng rồi.'},
+ {coat:3,likes:[3,5,12,14,15,152],thanks:'Bọn mình sẽ chia phần cho cả hai bạn đang trực đêm.'},
+ {coat:1,likes:[1,5,10,12,17],thanks:'Từ tận đây vẫn trông thấy mái nhà của Minh. Cảm ơn nhé!'}
+].map((c,i)=>({...c,...sites[i],name:channels[i].name}))
+export const spawn=i=>passes[i][0].slice(0,2)
 export const gap=(x,z)=>hypot(x-winch[0],z-winch[1])
 export const campNear=(x,z,pad=4)=>camps.findIndex(c=>hypot(c.x-x,c.z-z)<pad)
 export const valleyPoint=(x,z)=>z> -7.65&&radius(x,z)>1.219&&abs(x)<27&&z<27
-// The renderer, patrol placement and route grid share the same banks.
-// The stream crosses the valley from one gorge to the other.
-export const riverZ=x=>11.628+.641*sin(x*.471)+.39*cos(x*.828)
-export const bridges=[-5,1,7]
-export const gully=(x,z)=>abs(abs(x)-22.059-1.02*sin(z*.414+Math.sign(x)*1.93)-.506*cos(z*.613))
-export const bank=(x,z)=>Math.min(gully(x,z)-1.829,abs(z-riverZ(x))-.981)
-export const crossing=(x,z)=>bridges.some(b=>abs(x-b)<.42&&abs(z-riverZ(b))<2.039)
-export const grove=(x,z)=>sin(.579*x+z*.323)+cos(.524*z-.27*x)+.714*sin(.799*x-.69*z)
-// Elevation relative to the river. The yard of each camp is a level
-// terrace. The three bridge decks and the ledge under the lift stay level.
-export const terraces=[
- ['Bãi cỏ ven khe',.42],['Đồi thông',1.04],['Thềm đất đỏ',.91],
- ['Đồng lau',.56],['Đồi ăng-ten',2.72]
-]
-function ramp(x){
- const t=Math.min(1,max(0,x))
- return t*t*(3-2*t)
+const beyond=(x,z)=>abs(x)>28||z>28||z< -9.2
+export function bank(x,z){
+ if(!beyond(x,z))return Math.min(gully(x,z)-1.829,abs(z-riverZ(x))-.981)
+ let margin=outerGorgeDist(x,z)
+ if(abs(x)>27)margin=Math.min(margin,abs(z-mainRiverZ(x))-1.84)
+ for(const l of lakes)margin=Math.min(margin,(hypot((x-l.x)/l.rx,(z-l.z)/l.rz)-1.06)*Math.min(l.rx,l.rz))
+ return margin
 }
+export const crossing=(x,z)=>onSpan(x,z)||bridges.some(b=>abs(x-b)<.42&&abs(z-riverZ(b))<2.039)
+export const grove=(x,z)=>sin(.579*x+z*.323)+cos(.524*z-.27*x)+.714*sin(.799*x-.69*z)
 export function elevation(x,z){
- const river=riverZ(x),shore=abs(z-river)
- if(shore<1.32)return 0
- const flank=abs(x),side=gully(x,z)
- if(z<river&&flank<10.86)return 0
- const foot=z<river?ramp((flank-10.86)/.69)*ramp((z+(x<0?1.81:3.77))/.41):1
- if(!foot)return 0
- const bankRise=ramp((shore-1.32)/2.83)
- const wave=.12*sin(x*.9+z*.42)+.11*cos(z*.82-.56*x)
- // Terraced scree, a high eastern spine, and an isolated hill with a mast.
- const ridge=ramp((flank-13+wave)/6)
- const hill=ramp((10.1-hypot(x-.4,z-22.5)+wave)/5.7)
- const ledge=ramp((z-16+1.63*sin(x*.47))/1.12)
- let h=bankRise*(.4+wave+ridge*(x<0?1.78:2.66)+(z>river?.3*ledge+1.28*hill:0))
- for(let i=0;i<camps.length;i++){
-   const c=camps[i],dx=abs(x-c.x)-3.31,dz=abs(z-c.z+.28)-3.2
-   if(dx>=3.64||dz>=3.64)continue
-   const blend=ramp(1-hypot(max(0,dx),max(0,dz))/3.64)
-   h+=(terraces[i][1]-h)*blend
+ if(onSpan(x,z))return trailAt(x,z).h
+ if(beyond(x,z)){
+  const path=trailAt(x,z)
+  if(path?.distance<=1.6&&shelter(x,z,6)<0&&!onSpan(x,z,4))return path.h
+  return outerHeight(x,z)-floor
  }
- for(const b of bridges){
-   const d=hypot(max(0,abs(x-b)-.72),max(0,abs(z-riverZ(b))-2.02))
-   h=Math.min(h,d*.57)
- }
- const yard=ramp((3.42-hypot(x-bus[0],z-bus[1]))/1.37)
- h+=(1.14-h)*yard
- return h*foot*ramp((side-1.84)/1.24)*ramp((shore-1.32)/.56)
+ return innerRise(x,z)
 }
 export const groundY=(x,z)=>floor+elevation(x,z)
-
-export function shelter(x,z,pad=0){
- return camps.findIndex(c=>abs(x-c.x)<3.14+pad&&z-c.z<2.766+pad&&z-c.z> -3.33-pad)
-}
+const junction=i=>passes[i].at(-1).slice(0,2)
 const blocked=(x,z)=>bank(x,z)<.388&&!crossing(x,z)
 function scatter(){
  let state=90210
  const r=()=>((state=Math.imul(1664525,state)+1013904223>>>0)/4294967296)
  const out=[]
  const paths=camps.flatMap((_,i)=>{
-   const [a,b]=spawn(i)
-   const p=[[a,b],[a,b+1.79],...[[[-12.4,8.5],[-4,9]],[[12.9,8.7],[6,9]],[[ -5,20.7],[-5,9]],[[7,21.2],[7,9]],[[4.885,26.2],[5,18],[1,15],[1,9]]][i],winch]
+   const p=[junction(i),...[[[-12.4,8.5],[-4,9]],[[12.9,8.7],[6,9]],[[-5,22],[-5,9]],[[7,22],[7,9]],[[4.885,26],[5,18],[1,15],[1,9]]][i],winch]
    return p.slice(1).map(([x,z],j)=>[...p[j],x-p[j][0],z-p[j][1]])
  })
- for(let j=0;j<27000&&out.length<174;j++){
+ for(let j=0;j<27000&&out.length<159;j++){
    let x=r()*52.8-26.4,z=r()*33.5-7.216
-   if(nearBus(x,z)||!valleyPoint(x,z)||shelter(x,z,1.55)>=0||gap(x,z)<2.68||bank(x,z)<.954||grove(x,z)>1.679)continue
+   if(trailAt(x,z)?.distance<2||nearBus(x,z)||!valleyPoint(x,z)||shelter(x,z,1.55)>=0||gap(x,z)<2.68||bank(x,z)<.954||grove(x,z)>1.679)continue
    if(paths.some(([a,b,u,v])=>{
      const k=max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v)))
      return (x-a-k*u)**2+(z-b-k*v)**2<1.673**2
@@ -95,6 +64,15 @@ function scatter(){
    if(out.length<29&&j<900&&radius(x,z)>2.11)continue
    if(out.some(o=>hypot(x-o.x,z-o.z)<(j<6000?1.454:1.246)))continue
    out.push({x,z,y:groundY(x,z),a:r()*PI*2,phase:r()*6,s:.731+r()*.249,style:out.length%3})
+ }
+ // Keep the original total of 174. A small patrol on each approach
+ // makes escort possible before the runners reach the central valley.
+ for(const path of passes){
+  const [x,z]=path[1],[a,b]=path[2],len=hypot(a-x,b-z),dx=(a-x)/len,dz=(b-z)/len
+  for(const [along,side] of [[4.9,2.51],[5.7,-2.24],[10.3,2.45]]){
+   const u=x+along*dx-side*dz,v=z+along*dz+side*dx
+   out.push({x:u,z:v,y:groundY(u,v),a:r()*PI*2,phase:r()*6,s:.8+r()*.15,style:out.length%3})
+  }
  }
  return out
 }
@@ -115,8 +93,6 @@ function buildRoutes(){
    const [x,z]=point(k)
    if(!valleyPoint(x,z)&&gap(x,z)>1.327)continue
    if(blocked(x,z)||nearBus(x,z))continue
-   const c=camps[shelter(x,z,.559)]
-   if(c&&(abs(x-c.x)>.54||z-c.z<1.63))continue
    let d=9
    for(const o of horde)d=Math.min(d,(x-o.x)**2+(z-o.z)**2)
    heights[k]=elevation(x,z)
@@ -141,7 +117,13 @@ function buildRoutes(){
  }
  return camps.map((_,i)=>{
    const path=[spawn(i)]
-   let k=index(...path[0])
+   // Sample the actual route to the junction, then take the costed path
+   // to the winch. Share these points with patrols, chase and save logic.
+   for(const [u,v] of passes[i].slice(1)){
+    const [x,z]=path.at(-1),steps=Math.ceil(hypot(u-x,v-z)/stride)
+    for(let n=1;n<=steps;n++)path.push([x+(u-x)*n/steps,z+(v-z)*n/steps])
+   }
+   let k=index(...junction(i))
    if(!Number.isFinite(dist[k]))throw Error('Không tìm được đường đến trại '+i)
    while(k!==goal){k=parent[k];path.push(point(k))}
    path.push(winch)
@@ -154,7 +136,7 @@ function buildRoutes(){
 }
 export const routes=buildRoutes()
 const pursuit=buildPursuit(horde,routes,groundY,(x,z)=>
- valleyPoint(x,z)&&bank(x,z)>.45&&shelter(x,z,.55)<0&&!nearBus(x,z)&&gap(x,z)>2.08)
+ (valleyPoint(x,z)||beyond(x,z))&&bank(x,z)>.45&&shelter(x,z,.55)<0&&!nearBus(x,z)&&gap(x,z)>2.08)
 export const chaseSpace=pursuit.reserved
 export function walkerPose(drop,id,t){
  const o=horde[id],a=drop?.pursuit?.actors[id]
@@ -176,7 +158,11 @@ function track(g,d,dt){
  }
  pursuit.step(d,positions,g.guard.down,dt)
 }
-export const roadNear=(x,z,d=.96)=>routes.some(path=>path.some(p=>abs(x-p.x)<d&&abs(z-p.z)<d))
+const nearTrails=routes.map((path,i)=>{
+ const [x,z]=junction(i)
+ return path.slice(path.findIndex(q=>q.x===x&&q.z===z))
+})
+export const roadNear=(x,z,d=.96)=>trailAt(x,z)?.distance<d||nearTrails.some(path=>path.some(p=>abs(x-p.x)<d&&abs(z-p.z)<d))
 export const capacity=6
 export const count=cargo=>Object.values(cargo).reduce((n,v)=>n+v,0)
 export function quote(n,deal){
@@ -193,9 +179,11 @@ export function pack(g,cargo,t=Date.now(),deal='gift'){
  if(deal!=='gift'&&!reward)return false
  for(const k of keys)g.inv[k]-=cargo[k]
  const delivery=g.life.deliveries||0
- g.drop={last:t,reward,cargo:{...cargo},phase:'loading',age:0,winner:-1,runners:camps.map((c,i)=>{
+ g.drop={wideValley:true,last:t,reward,cargo:{...cargo},phase:'loading',age:0,winner:-1,runners:camps.map((c,i)=>{
    const needs=keys.some(k=>c.likes.includes(+k))
-   const speed=(needs?2.788:1.936)*(1+.083*cos(delivery*5+i))
+   // A long-distance runner sets a faster pace. Keep all five groups
+   // competitive on a general drop, including the far bank of Sông Mây.
+   const speed=routes[i].at(-1).length/(needs?19.6:21.9)*(1+.083*cos(delivery*5+i))
    const wait=((i+delivery)%camps.length)*1.02+(needs?0:1.62)+(g.life.lastCamp===i?5:0)
    return {d:0,wait,speed,step:0}
  })}
@@ -210,6 +198,22 @@ export function dispatch(g,i,kind,day,t=Date.now()){
  g.drop.runners[i].wait=0
  return true
 }
+// Older saves measured d from the old gates. Preserve the progress of
+// each runner, including any handoff or payment already made at the lift.
+// Cached pursuit node numbers depend on the old terrain and cannot be reused.
+const oldLengths=[19.281622,20.11394,24.717901,23.581101,30.45436]
+export function migrateTrails(d){
+ if(!d||d.wideValley)return
+ for(const [i,r] of d.runners.entries()){
+  const length=routes[i].at(-1).length
+  r.d=length*Math.min(1,max(0,r.d/oldLengths[i]))
+  if(i===d.winner&&['pickup','raising'].includes(d.phase))r.d=length
+  r.speed=Math.min(5.6,r.speed*length/oldLengths[i])
+  delete r.pressure
+ }
+ if(d.pursuit)d.pursuit.actors={}
+ d.wideValley=true
+}
 export const loweringSeconds=2.95
 export function release(g,t=Date.now()){
  if(g.drop?.phase!=='loading')return false
@@ -222,7 +226,13 @@ export function runnerPosition(drop,i){
 }
 export function trailPoint(i,d,returning=false){
  const path=routes[i],distance=Math.min(d,path.at(-1).length)
- const j=Math.max(1,path.findIndex(p=>p.length>=distance-.000001)),a=path[j-1],b=path[j]
+ let first=1,last=path.length-1
+ while(first<last){
+   const middle=(first+last)>>1
+   if(path[middle].length<distance-.000001)first=middle+1
+   else last=middle
+ }
+ const a=path[first-1],b=path[first]
  const t=(distance-a.length)/(b.length-a.length)
  const x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t
  return {x,z,y:groundY(x,z),yaw:atan2(b.x-a.x,b.z-a.z)+(returning?PI:0)}
@@ -241,7 +251,7 @@ export function leading(drop){
 export function advance(g,dt){
  const d=g.drop
  if(!d||d.phase==='loading'||!(dt>0))return
- // Legacy shipments finish with their original timing and route.
+ migrateTrails(d)
  if(d.pursuit)track(g,d,dt)
  d.age+=dt
  if(d.phase==='lowering'&&d.age<loweringSeconds)return
@@ -313,7 +323,7 @@ export function syncDelivery(g,t=Date.now(),resume=false){
  const elapsed=(d.remainder||0)+(t-d.last)*30
  d.last=t;d.remainder=elapsed%1000
  let event
- for(let i=0,steps=Math.min(Math.floor(elapsed/1000),3600);i<steps&&g.drop;i++){
+ for(let i=0,steps=Math.min(Math.floor(elapsed/1000),5400);i<steps&&g.drop;i++){
    event=advance(g,1/30)||event
  }
  return event

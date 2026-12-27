@@ -1,3 +1,4 @@
+import {migrateTrails} from './valley.js'
 import {newPower,syncPower} from './power.js'
 import {herds,breed,upgradeSeasons,restoreFlocks,newFlocks,syncFlocks} from './herds.js'
 import {species,fishIds,chooseFish} from './lake.js'
@@ -149,6 +150,7 @@ export function migrate(g,t=Date.now()){
  })
  grow(g,t)
  g.drop??=null
+ migrateTrails(g.drop)
  if(!g.queues){
    g.queues=[[],[],[],[]]
    if(g.craft){
