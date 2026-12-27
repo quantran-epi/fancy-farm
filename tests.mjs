@@ -3208,3 +3208,72 @@ test('the armed personal guard keeps to the inner yard and carries the rifle in 
  }
  assert.equal(JSON.stringify(b),saved)
 })
+
+import {enlist,orderSteward,syncSteward,setAutomatic,stewardPose,cancelOrder} from './dist/steward.js'
+test('automatic steward works the garden and all pens while Minh sleeps and never orders slaughter',()=>{
+ const g=f.start(0,t),inv=g.inv.slice()
+ beginActivity(g,'sleep',{inside:true},t)
+ const initial=structuredClone(g.life.activity)
+ // Cover all four ration alternatives without touching a camp.
+ for(const h of herds)g.inv[h.foods.at(-1)]+=38
+ assert.ok(enlist(g,t))
+ assert.equal(g.steward.key,'reap')
+ const live=structuredClone(g),deadline=t+30*DAY
+ for(let at=t;at<=deadline;at+=HOUR)syncSteward(live,at)
+ const back=f.migrate(structuredClone(g),deadline)
+ assert.deepEqual(back.inv,live.inv)
+ assert.deepEqual(back.life.activity,initial)
+ assert.ok(back.inv[6]>inv[6]&&back.inv[7]>inv[7]&&back.inv[8]>inv[8])
+ for(const [i,h] of herds.entries()){
+   assert.equal(back.inv[h.meat],inv[h.meat])
+   assert.equal(back.flocks[i].adults,h.count)
+   assert.ok(back.flocks[i].meal!=null,h.name)
+   if(h.item!=null)assert.ok(back.inv[h.item]>inv[h.item])
+ }
+ assert.ok(back.plots.every(Boolean))
+ assert.deepEqual(back.life.contacts,g.life.contacts)
+ const before=back.inv.slice()
+ f.migrate(back,deadline)
+ assert.deepEqual(back.inv,before)
+})
+test('only a confirmed order can remove one adult, even if resumed at the exact deadline',()=>{
+ for(const id of herds.keys()){
+   const h=herds[id],g=f.start(0,t),adults=g.flocks[id].adults,meat=g.inv[h.meat]
+   enlist(g,t)
+   assert.equal(orderSteward(g,{key:'butcher',id},t+500),false)
+   assert.ok(orderSteward(g,{key:'butcher',id,confirmed:true},t+500))
+   if(g.steward.cancelled)syncSteward(g,g.steward.end)
+   assert.equal(g.steward.key,'butcher')
+   const {end,start}=g.steward.steps.find(s=>s.key==='butcher')
+   assert.equal(stewardPose(g,start+500).key,'butcher')
+   syncSteward(g,end-1)
+   assert.equal(g.flocks[id].adults,adults)
+   const copy=f.migrate(structuredClone(g),end)
+   assert.equal(copy.inv[h.meat],meat+h.portions)
+   assert.equal(copy.flocks[id].adults,adults-1)
+   f.migrate(copy,end+DAY)
+   assert.equal(copy.inv[h.meat],meat+h.portions)
+   assert.equal(copy.flocks[id].adults,adults-1)
+ }
+})
+test('pausing the steward stops automatic chores, explicit jobs recheck stocks, cancellation preserves delivered items',()=>{
+ const g=f.start(0,t)
+ enlist(g,t);setAutomatic(g,false,t)
+ const initial=g.inv.slice()
+ syncSteward(g,t+DAY)
+ assert.deepEqual(g.inv,initial)
+ assert.ok(orderSteward(g,{key:'reap'},t+DAY))
+ const first=g.steward.steps.find(s=>s.key).end
+ cancelOrder(g,first+1)
+ syncSteward(g,first+HOUR)
+ assert.equal(g.inv[1],initial[1]+3)
+ assert.equal(g.plots[0],null)
+ assert.ok(g.plots[1])
+ const at=first+HOUR
+ g.flocks[1].adults=2
+ assert.equal(orderSteward(g,{key:'butcher',id:1,confirmed:true},at),false)
+ assert.ok(orderSteward(g,{key:'butcher',id:2,confirmed:true},at))
+ cancelOrder(g,at+100)
+ syncSteward(g,at+DAY)
+ assert.equal(g.inv[herds[2].meat],0)
+})

@@ -2,6 +2,11 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Quản gia Tâm tự chăm vườn và đàn vật nuôi · 27/12/2026
+
+- [x] Mô phỏng Tâm tự chăm trại theo thời gian thực, thử ngoại tuyến và chống tự làm thịt.
+- [ ] Bảng quản gia, hoạt cảnh, theo dõi, xác nhận làm thịt và bản triển khai.
+
 ## Kiên tuần tra trong khuôn viên · 27/12/2026
 
 - [x] Kiên tuần tra trong sân, góc theo dõi, cách xưng hô và quy tắc của người nhà.

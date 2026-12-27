@@ -1,3 +1,4 @@
+import {syncSteward} from './steward.js'
 import {migrateTrails} from './valley.js'
 import {newPower,syncPower} from './power.js'
 import {herds,breed,upgradeSeasons,restoreFlocks,newFlocks,syncFlocks} from './herds.js'
@@ -43,7 +44,7 @@ export const seeds=Object.keys(cropMeshes).map(Number).sort((a,b)=>items[a][2]-i
 export const plotLimit=12
 export const modes=['Nhà trên núi','Vườn thứ hai','Vườn thứ ba']
 export function start(mode=0,t=Date.now()){
- return {seasonsVersion:1,power:newPower(t),guard:newGuard(t),life:life(t),mode,started:t,inv:items.map((_,i)=>i===1?4:i===16?1:0),
+ return {seasonsVersion:1,steward:null,estate:null,power:newPower(t),guard:newGuard(t),life:life(t),mode,started:t,inv:items.map((_,i)=>i===1?4:i===16?1:0),
  plots:[1,1,3,4,0,0,2,3,5,5,null,null].map(id=>id==null?null:crop(id,t,1)),animals:herds.map(h=>h.item==null?0:t-1),flocks:newFlocks(),queues:[[],[],[],[]],fruit:0,fastMachines:false,drop:null}
 }
 export const available=(g,req)=>Object.entries(req).every(([id,n])=>g.inv[id]>=n)
@@ -116,7 +117,10 @@ export function migrate(g,t=Date.now()){
  g.life??=life(t)
  alignLife(g.life,t)
  while(g.inv.length<items.length)g.inv.push(0)
- restoreFlocks(g,t);upgradeSeasons(g,t);syncFlocks(g,t)
+ restoreFlocks(g,t);upgradeSeasons(g,t)
+ g.steward??=null;g.estate??=null
+ syncSteward(g,t)
+ syncFlocks(g,t)
  if(g.plots.length>plotLimit){
    // Retire the old two-for-two upgrades once. Removing the overflow is
    // also the migration marker, so a second load cannot pay twice.

@@ -1,5 +1,11 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Quản gia Tâm tự chăm vườn và đàn vật nuôi · 27/12/2026
+
+- Tự động từ lúc mở vườn lần đầu với Tâm. Chạy theo giờ thực và tính bù khi mở lại. Tâm làm từng việc, di chuyển giữa các ô, tưới, thu hoạch, hái táo, chọn hạt theo nhu cầu thức ăn, cho ăn bằng đồ có sẵn, nhặt trứng, vắt sữa, xén lông. Không lấy tài nguyên từ trại dưới núi hoặc chen vào hoạt động của Minh.
+- Lệnh làm thịt đòi xác nhận riêng, chỉ một con trưởng thành và giữ tối thiểu hai con. Không có lệnh làm thịt tự động. Đã thử tải lại sau 30 ngày, nhận hàng một lần, hủy lệnh và các đàn. 151/151 bài đạt.
+- Mốc này lưu mô phỏng trước. Tiếp theo nối bảng ra lệnh, theo dõi và hoạt cảnh Tâm. Kiểm tra giao diện và triển khai.
+
 ## Kiên tuần tra trong khuôn viên · 27/12/2026
 
 - Thêm vệ sĩ Kiên mang súng, có tuyến tuần riêng trong sân, không đi trên sàn của hai đội chó. Chạm Kiên hoặc vào Canh gác → Theo dõi để xem trực tiếp, bật toàn cảnh để xem trong tương quan với bốn chòi.

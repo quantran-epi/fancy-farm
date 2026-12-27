@@ -17,4 +17,4 @@
 ## Người của Minh
 
 - Đội gác, hai đội tuần chó, Kiên và Tâm tuyệt đối trung thành với Minh. Khi nói với Minh, họ gọi Minh là “lão đại”. Không áp dụng quan hệ này cho người của năm trại dưới núi.
-- Kiên mang súng tuần tra bên trong sân nhà. Tâm chỉ thực hiện công việc Minh giao, không tự lấy vật tư hoặc tự ý làm thịt vật nuôi.
+- Kiên mang súng tuần tra bên trong sân nhà. Tâm tự chăm vườn và đàn vật nuôi, được dùng thức ăn phù hợp từ kho của Minh. Lệnh của Minh được ưu tiên. Chỉ làm thịt một con khi Minh chọn đàn và xác nhận. Không tự động làm thịt, tiêu vật tư của trại khác hoặc chia đồ cho người ngoài.

@@ -1,3 +1,4 @@
+import {enlist} from './steward.js'
 import {bodyguardPost,household,salute} from './household.js'
 import {names as teamNames,posts,duty,isHandler,rationPlan,serve} from './watch.js'
 import {rearm} from './armory.js'
@@ -243,7 +244,9 @@ document.addEventListener('visibilitychange',()=>{if(stale)return;time();deliver
 function time(){
  const t=now(),l=g.life
  const lit=warm(l)
- syncLife(g,t);syncFlocks(g,t);grow(g,t)
+ syncLife(g,t)
+ if(enlist(g,t)){save();World.sync()}
+ syncFlocks(g,t);grow(g,t)
  const wasCut=g.power.cut
  patrol(t)
  useRadio(g,!document.hidden&&(['radio','channel','confirm'].includes(panel)||outing==='tuning'||outing==='story'&&cut===1),t)

@@ -93,11 +93,11 @@ export function incubate(g,i,t){
  f.due=t+h.hatch*DAY
  return true
 }
-export function butcher(g,i){
+export function butcher(g,i,actor='Minh',at){
  const h=herds[i],f=g.flocks[i]
  if(!h||!f||f.adults<=2)return false
  f.adults--
  g.inv[h.meat]+=h.portions
- log(g.life,'Minh làm thịt 1 '+h.kind+', cất '+h.portions+' phần thịt. Còn '+f.adults+' con trưởng thành.')
+ log(g.life,actor+' làm thịt 1 '+h.kind+', cất '+h.portions+' phần thịt. Còn '+f.adults+' con trưởng thành.',at)
  return true
 }
