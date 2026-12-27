@@ -1,5 +1,11 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Đồ họa 3 · Thẻ luống và thu hoạch · 27/12/2026
+
+- Sau mô hình `5ee2920`, chạm luống đang lớn để xem thẻ có hình cây, vòng tiến độ, dự kiến chín, nơi cất và nút tưới khi khô. Khung vàng bám vào bốn góc viền gỗ. Thẻ cạnh cây trên màn rộng, lên trên hoặc xuống đáy trên điện thoại tùy vị trí luống.
+- Minh cất nông sản xong mới hiện hiệu ứng bay đến biểu tượng kho khô hoặc tủ lạnh, kể cả khi Thu hết. Giảm chuyển động sẽ tắt hiệu ứng bay. Luống đã chín vẫn thu bằng một chạm.
+- 103/103 kiểm thử đạt, gồm hàm đặt thẻ trên bốn kích thước màn hình và đường bay. Tiếp tục kiểm tra bản chạy trên trình duyệt.
+
 ## Đồ họa 2 · Chuồng mái đỏ và 12 luống · 27/12/2026
 
 - Tiếp nối `5fb0b09`, đã dựng chuồng mái đỏ trong Blender, có ngói xếp lệch hàng, cửa xanh ngọc, đồng hồ kim theo giờ Việt Nam và gà trống đón gió. Hai đèn cạnh cửa theo đúng công tắc chuồng. Đã dời một đoạn rào khỏi lối vào.

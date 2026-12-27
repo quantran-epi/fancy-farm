@@ -492,11 +492,6 @@ body:not(.outing) #fps{top:calc(var(--top) + 80px);right:calc(var(--gap) + 148px
  body:not(.outing) #fps{top:calc(var(--top) + 6px);right:45%}
 }
 
-.cropTime{background:linear-gradient(120deg,#214b49,#146858);padding:14px;border-radius:16px;color:#fff5b5;text-align:center}
-.cropTime strong{display:block;font-size:18px;line-height:1.25;margin:5px 0}
-.cropTime small{color:#edfff3;font-variant-numeric:tabular-nums}
-#veil[data-panel="plot"] .progressbar{margin:12px 0}
-
 .storageTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px}
 .storageTabs .btn{font-size:clamp(13px,3.8vw,16px);padding:7px 3px;min-height:44px}
 .storageTabs .btn:disabled{opacity:1;filter:none;text-shadow:none}
@@ -504,3 +499,43 @@ body:not(.outing) #fps{top:calc(var(--top) + 80px);right:calc(var(--gap) + 148px
 .stock li button span{overflow-wrap:anywhere}
 #fps{white-space:pre-line;text-align:center}
 @media(max-width:380px){#fps{font-size:10px;padding:3px 5px}}
+
+/* A small pinned garden card. Keep the actual bed in view behind it. */
+#veil[data-panel=plot]{display:block;backdrop-filter:none;background:#231b0f21;padding:0}
+#veil[data-panel=plot] .sheet{position:absolute;left:var(--card-x,10px);top:var(--card-y,10px);width:min(335px,100% - 20px);max-height:calc(100dvh - 24px);min-width:0;border:2px solid #925331;border-radius:24px;background:linear-gradient(155deg,#fffcdf,#ffe6ad);box-shadow:inset 0 3px #fffceb,0 4px #8c4e2c,0 12px 27px #36201655;padding:0 11px 9px}
+#veil[data-panel=plot] header{height:59px;padding:3px 0 0;gap:7px}
+#veil[data-panel=plot] header:before,#veil[data-panel=plot] #headingIcon{display:none}
+#veil[data-panel=plot] h1{font-size:clamp(17px,5vw,21px);letter-spacing:-.25px;padding-left:4px}
+#veil[data-panel=plot] #content{padding:0 0 3px}
+#veil[data-panel=plot] #content .wide{margin:7px 0 2px}
+.bedPanel{position:relative;display:grid;align-items:center;grid-template-columns:76px minmax(0,1fr);gap:10px;background:linear-gradient(130deg,#1c5950,#287969);padding:11px 10px;border:1px solid #16443b;border-radius:17px;color:#fff8d3;box-shadow:inset 0 2px 6px #0a342f59}
+.bedDisc{position:relative;display:grid;place-items:center;isolation:isolate;width:76px;height:76px;border-radius:50%;background:conic-gradient(#bae95b var(--amount),#143f36 0);box-shadow:0 2px 0 #12463d;align-self:center}
+.bedDisc:before{content:"";position:absolute;inset:5px;background:radial-gradient(circle at 40% 33%,#fffce6,#ffcd77);border-radius:50%;z-index:-1}
+.bedDisc .art{font-size:56px;filter:drop-shadow(0 2px 1px #6b3a1744);margin-bottom:6px}
+.bedDisc b{position:absolute;bottom:-2px;line-height:19px;border-radius:11px;border:1px solid #28543b;padding:0 7px;background:#deff88;color:#204c2e;font-size:13px;font-weight:1000}
+.bedReadout{min-width:0;display:grid;gap:2px;font-size:13px;font-weight:800;line-height:1.3}
+.bedReadout strong{color:white;font-size:clamp(16px,4.6vw,19px);font-weight:1000;letter-spacing:-.25px;font-variant-numeric:tabular-nums}
+.bedReadout time{font-size:13px;color:#ffef9e;line-height:1.25}
+.bedFoot{margin:8px 2px 1px;display:flex;gap:6px;align-items:center;justify-content:space-between;font-size:13px;line-height:1.3;font-weight:900}
+.bedWet,.bedDry{padding:4px 8px;border:1px solid #86b9c5;background:#d1f7f2;color:#134d54;border-radius:18px}
+.bedDry{color:#8a4214;background:#ffdb91;border-color:#edaf56}
+#veil .bedHint{font-size:14px;line-height:1.3;color:#674121;margin:7px 2px 2px;font-weight:800}
+@media(max-width:630px) and (orientation:portrait){
+ #veil[data-panel=plot] .sheet{width:min(402px,100% - 18px);max-height:calc(100dvh - var(--top) - var(--bottom) - 20px)}
+ #veil[data-panel=plot][data-edge=top] .sheet{top:max(10px,env(safe-area-inset-top))}
+ #veil[data-panel=plot][data-edge=bottom] .sheet{top:auto;bottom:max(10px,env(safe-area-inset-bottom))}
+}
+@media(max-width:345px),(max-height:370px){
+ .bedPanel{grid-template-columns:62px minmax(0,1fr);gap:8px;padding:9px 7px}
+ .bedDisc{width:62px;height:62px}
+ .bedDisc .art{font-size:46px}
+ .bedReadout time,.bedFoot{font-size:12px}
+ #veil .bedHint{font-size:13px}
+}
+.harvestFlight,.harvestReceipt{position:fixed;pointer-events:none;z-index:6}
+.harvestFlight{top:-24px;left:-24px;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:radial-gradient(#fffbe7,#ffe698);box-shadow:0 3px 7px #7645266b;border:2px solid #fff8d4;will-change:transform}
+.harvestFlight .art{font-size:41px}
+.harvestReceipt{top:max(15vh,calc(var(--top) + 115px));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:6px 12px 6px 7px;border:2px solid #fff4c3;background:#864724;border-radius:28px;box-shadow:0 4px 10px #33190555;color:#fff8d7;font-size:16px;font-weight:950;white-space:nowrap}
+.harvestReceipt.cold{background:#126167;border-color:#cbfff9}
+.harvestReceipt .art{font-size:34px}
+.harvestReceipt b{font-size:18px;color:#ffed8d}

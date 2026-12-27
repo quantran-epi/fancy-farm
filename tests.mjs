@@ -2161,3 +2161,20 @@ test('the garden pack is bounds checked, the clock follows UTC+7 and barn lamps 
  for(const parts of [draw(2,0,false),draw(0,1,false),draw(0,0,true)])assert.equal(parts.length,3)
  assert.ok(groundLight(-.491,2.26)<groundLight(.316,2.26))
 })
+
+import {cardPosition,flightPath} from './dist/bed.js'
+test('a plot card leaves room for the plant and stays within the portrait and landscape screen',()=>{
+ for(const [width,height,w,h] of [[320,640,302,292],[390,844,372,266],[844,390,335,258],[1440,900,335,267]]){
+   for(const u of [20,width/2,width-20])for(const v of [50,height/2,height-60]){
+     const {x,y,edge}=cardPosition(width,height,w,h,u,v,40)
+     assert.ok(x>=0&&x+w<=width&&y>=0&&y+h<=height)
+     if(edge==='bottom')assert.ok(v<y)
+     if(edge==='top')assert.ok(v>y+h)
+     if(edge==='side')assert.ok(x>u||x+w<u)
+   }
+ }
+ const path=flightPath(138,492,311,125)
+ assert.match(path[0].transform,/138px,492px/)
+ assert.match(path.at(-1).transform,/311px,125px/)
+ assert.equal(path.at(-1).opacity,0)
+})

@@ -307,6 +307,13 @@ function world(){
  for(let i=0;i<81;i++)sparks.push([between(-9,9),between(.21,3.55),between(-8,6),rand()*9])
  updatePlots()
 }
+let selectedBed=-1
+export function markPlot(index){selectedBed=index}
+export function plotPoint(index){
+ const [x,z]=fields[index]
+ const [left,top]=project(x,.53,z)
+ return [left,top,max(38,1.38*scale)]
+}
 function updatePlots(){
  if(indoor)return
  let diff=plots.length!=game.plots.length
@@ -1367,6 +1374,19 @@ function effects(t){
      pen.stroke()
    }
    return
+ }
+ if(selectedBed>=0&&fields[selectedBed]){
+   const [x,z]=fields[selectedBed],wide=.915*plotScale
+   pen.save();pen.beginPath()
+   for(const [dx,dz] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+     const [u,v]=project(x+dx*wide,.267,z+dz*wide)
+     if(dx===-1&&dz===-1)pen.moveTo(u,v)
+     else pen.lineTo(u,v)
+   }
+   pen.closePath();pen.lineJoin='round'
+   pen.strokeStyle='#642e1899';pen.lineWidth=5;pen.stroke()
+   pen.strokeStyle='#fff4a7';pen.lineWidth=2.75;pen.stroke()
+   pen.restore()
  }
  const task=game.life.activity
  if(task?.tour&&task.pending){

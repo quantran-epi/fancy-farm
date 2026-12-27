@@ -1,3 +1,4 @@
+import {cardPosition,flightPath} from './bed.js'
 import {syncPower,meter,powerSummary,machineWatts,hydroWatts,capacityWh,restartWh,lighting,cycleLight,switchAll,useRadio,nextLightsOff} from './power.js'
 import {storeX,storeZ,shelves,shelfStock,fridgeStock,storageFor} from './warehouse.js'
 import {answers,decide,episodes,finale} from './nightbus.js'
@@ -99,7 +100,7 @@ function gain(text,x,y){
  ping(true);const el=document.createElement('div');el.className='gain';el.innerText=text;el.style.left=World.clamp(x,85,innerWidth-85)+'px';el.style.top=Math.max(128,y)+'px'
  document.body.append(el);setTimeout(()=>el.remove(),1150)
 }
-function close(){cookPath.length=0;backPanel='';if(indoors&&['channel','confirm'].includes(panel))World.depart();panel='';fishing=null;$('veil').hidden=true;$('hud').inert=false;$('content').innerHTML='';$('toast').hidden=true}
+function close(){World.markPlot(-1);cookPath.length=0;backPanel='';if(indoors&&['channel','confirm'].includes(panel))World.depart();panel='';fishing=null;$('veil').hidden=true;$('hud').inert=false;$('content').innerHTML='';$('toast').hidden=true}
 const percent=wh=>Math.floor(100*wh/capacityWh)
 const whText=n=>n.toFixed(1).replace('.',',')+' Wh'
 function powerBadge(){
@@ -563,7 +564,10 @@ function workTick(t){
    return
  }
  const arrived=here&&a.workingAt==null
+ // On a tour advanceWork can move to the next bed. Capture this one first.
+ const field=a.field,crop=a.key==='reap'?g.plots[field]?.id:null,previous=g.inv[crop]
  const result=advanceWork(g,here,t)
+ if(crop!=null&&result&&!result.failed&&g.inv[crop]===previous+3)showHarvest(field,crop)
  if(arrived&&!a.tour)$('routineStats').textContent=({
    reap:'Minh đang hái rau…',fruit:'Minh đang hái táo…',feedHen:'Đang rải thức ăn…',feedCow:'Đang cho bò ăn…',
    incubate:'Minh đang lót ổ ấp…',butcher:'Minh đang chuẩn bị thịt…',barnFeed:'Đang rải thức ăn…',barnCollect:'Minh đang làm việc tại chuồng…',sow:'Đang gieo hạt…',water:'Đang tưới cây…'
@@ -751,6 +755,7 @@ function delivery(){
 }
 function frame(dt){
  if(!active||stale)return
+ if(panel==='plot')placeCard()
  outingTime+=dt
  if(outing==='routine')workTick(now())
  if(outing==='tuning'&&World.atWork()){
@@ -1005,14 +1010,17 @@ function show(name,keep=false){
  }else if(name==='plot'){
    const p=g.plots[selected];if(!p){close();return}
    const {left,at,percent,dry,waterAgain}=harvestPlan(p,t)
-   const hint=dry?'Đất đang khô, cây tạm ngừng lớn. Tưới ngay hoặc chờ mưa.':
-     waterAgain?'Nếu không mưa, tưới lại lúc '+appointment(p.wetUntil)+'.':'Đất đủ ẩm đến khi thu hoạch.'
+   const hint=dry?'Cây tạm ngừng lớn. Tưới ngay và giữ ẩm để thu đúng hẹn.':
+     waterAgain?'Nếu trời không mưa, tưới lại lúc '+appointment(p.wetUntil)+'.':'Đất đủ ẩm đến khi thu hoạch.'
+   const status=left?(dry?'Đất khô':'Đủ ẩm'):'Đã chín'
    display(items[p.id][0]+' · Ô '+(selected+1),itemIcon(p.id),
-     '<div class="cropTime"><small>'+(left?'Còn '+countdown(left)+' đủ ẩm':'Đã chín')+'</small>'+
-     '<strong>'+(left?'Thu hoạch '+appointment(at):'Có thể thu ngay')+'</strong>'+
-     (left?'<small>'+(dry?'Nếu tưới ngay và giữ đất ẩm':'Nếu giữ đất ẩm liên tục')+' · Giờ Việt Nam</small>':'')+'</div>'+
-     progress(p.grown/p.duration)+note(percent+'% · Mỗi ô cho 3 nông sản')+
-     (left?'<p>'+hint+'</p>'+(dry?wide('Tưới ngay','oneWater'):''):wide('Thu hoạch','oneHarvest')))
+     '<div class="bedPanel"><div class="bedDisc" style="--amount:'+percent+'%" role="progressbar" aria-label="Cây đã lớn" aria-valuenow="'+percent+'">'+
+     icon(itemIcon(p.id))+'<b>'+percent+'%</b></div><div class="bedReadout">'+
+     '<strong>'+(left?'Còn '+countdown(left):'Thu hoạch ngay')+'</strong>'+
+     (left?'<span>Dự kiến thu · Giờ Việt Nam</span><time>'+appointment(at)+'</time>':'<span>Đã đủ thời gian sinh trưởng</span>')+
+     '</div></div><div class="bedFoot"><span class="'+(dry?'bedDry':'bedWet')+'">'+status+'</span>'+
+     '<span>3 phần · '+(storageFor(p.id)==='kho'?'Kho khô':'Tủ lạnh')+'</span></div>'+
+     (left?'<p class="bedHint">'+hint+'</p>'+(dry?wide('Tưới ngay','oneWater'):''):wide('Thu hoạch','oneHarvest')))
  }else if(name==='casebook'){
   display('Chuyến xe 04:17','📻',casebook())
  }else if(name==='map'){
@@ -1131,6 +1139,8 @@ function show(name,keep=false){
  show.previous=body
  panel=name;$('veil').dataset.panel=name;$('title').textContent=title;$('headingIcon').innerHTML=icon(ico);content.innerHTML=body;$('veil').hidden=false;$('hud').inert=true;content.scrollTop=scroll
  document.querySelector('.close').hidden=false
+ World.markPlot(name==='plot'?selected:-1)
+ if(name==='plot')placeCard(true)
 }
 const locations=[['Vườn rau',.31,2.14,1.64,4,'Gieo và thu hoạch'],['Nhà của Minh',0,0,1,12,'Vào trong nhà'],['Chuồng trại',-5.98,2.41,2.11,14,'Gà và bò sữa'],['Cối xay',4.16,-5.29,1.89,'🌾','Xay bột mì'],['Hồ trên núi',6.67,.87,1.98,13,'Câu cá'],['Chuồng mái đỏ',-.31,-6.438,1.86,8,'Heo, cừu, ngỗng, cút'],['Vườn cây',-7.47,-1.52,1.874,'🍎','Hái táo và nhặt củi'],['Góc bếp',2.152,-2.433,1.653,16,'Lò, máy trộn, nồi'],['Suối giữa rừng',1,11.96,1.269,'🌊','Ba cầu gỗ'],['Vực đá',-20,5.38,1.469,'⛰️','Vách núi phía tây'],['Rừng thông',19.1,15.378,1.376,'🌲','Sườn núi phía đông'],
  ['Thềm đất đỏ',-12.3,18.9,1.037,'🪨','Đường đèo phía tây'],['Đồng lau',12.5,19.3,1.067,'🌾','Ven trạm xá'],
@@ -1149,6 +1159,50 @@ function switchMode(m){
 function setTool(k){
  tool=k;playing=true;mainUI()
 }
+// Keep the layout read out of the frame loop. Only the crop's projected
+// centre moves when the camera is still settling after a tap.
+let cardWidth=0,cardHeight=0,cardLast=''
+function placeCard(measure=false){
+ if(panel!=='plot')return
+ const v=$('veil')
+ if(measure){
+   const sheet=v.querySelector('.sheet')
+   cardWidth=sheet.offsetWidth;cardHeight=sheet.offsetHeight;cardLast=''
+ }
+ const [u,y,pad]=World.plotPoint(selected)
+ const point=cardPosition(innerWidth,innerHeight,cardWidth,cardHeight,u,y,pad)
+ const key=point.x+'/'+point.y+'/'+point.edge
+ if(key===cardLast)return
+ v.style.setProperty('--card-x',point.x+'px')
+ v.style.setProperty('--card-y',point.y+'px')
+ v.dataset.edge=point.edge
+ cardLast=key
+}
+window.addEventListener('resize',()=>placeCard(true))
+
+let receiptTimer
+function showHarvest(field,id){
+ if(stale||document.hidden||window.matchMedia('(prefers-reduced-motion: reduce)').matches||!Element.prototype.animate)return
+ const [x,y]=World.plotPoint(field)
+ const cold=storageFor(id)==='tủ lạnh'
+ let tag=document.querySelector('.harvestReceipt')
+ if(!tag){
+   tag=document.createElement('div')
+   tag.setAttribute('aria-hidden','true')
+   document.body.append(tag)
+ }
+ tag.className='harvestReceipt'+(cold?' cold':'')
+ tag.innerHTML=icon(itemIcon(id))+'<b>+3</b> '+(cold?'❄ Tủ lạnh':'Kho khô')
+ const dest=tag.getBoundingClientRect()
+ const el=document.createElement('div')
+ el.className='harvestFlight';el.innerHTML=icon(itemIcon(id));el.setAttribute('aria-hidden','true')
+ document.body.append(el)
+ const arc=el.animate(flightPath(x,y,dest.x+23,dest.y+dest.height/2),{duration:485,easing:'ease-out',fill:'forwards'})
+ arc.onfinish=arc.oncancel=()=>el.remove()
+ tag.animate([{opacity:.3},{opacity:1}],{duration:280})
+ clearTimeout(receiptTimer);receiptTimer=setTimeout(()=>tag.remove(),1120)
+}
+
 function clickPlot(i){
  grow(g)
  const p=g.plots[i]

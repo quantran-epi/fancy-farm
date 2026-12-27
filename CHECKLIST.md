@@ -2,6 +2,10 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Đồ họa 3 · Thẻ luống và thu hoạch · 27/12/2026
+
+- [x] Thẻ tiến độ, điểm chạm theo camera, nút tưới và hiệu ứng cất nông sản. Kiểm thử 103/103.
+
 ## Đồ họa 2 · Chuồng mái đỏ và 12 luống · 27/12/2026
 
 - [x] Dựng chuồng mái ngói đỏ, hai đèn, đồng hồ, gà gió, luống gỗ, hoa, bướm và giỏ cho Minh. Kiểm tra hai khoảng zoom và 102/102 bài kiểm thử.
