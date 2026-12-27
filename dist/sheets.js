@@ -1,16 +1,24 @@
 // Each group fits one phone sheet. The selected group belongs to the UI,
 // never to the farm save. Commands use the same dispatcher as world taps.
 export const sections={
- activities:['Ở nhà','Ngoài sân','Sinh tồn'],
- map:['Năm trại','Nhà Minh','Ngắm cảnh'],
- animals:['Sân và hồ','Chuồng mái đỏ'],
- settings:['Chung','Hình ảnh','Vườn và lưu']
+ map:['Năm trại','Nhà Minh','Ngắm cảnh']
 }
+// The HUD already offers the diary, barn, map, power and guard posts.
+// Keep all three small groups visible without any menu of menus.
 export const activities=[
- [[16,'Vào bếp','station-3'],[17,'Dùng bữa','meal'],['🫧','Dọn bếp','wash'],[19,'Thư giãn','sofa'],['🔥','Lò sưởi','hearth'],['🛏️','Đi ngủ','bed']],
- [[18,'Miso','pet'],['🐕','Bắp','dog'],[14,'Chuồng trại','animals'],[13,'Câu cá','fish'],['🍎','Vườn táo','fruit'],['🌿','Hóng mát','bench']],
- [['📻','Radio','radio'],['🛡️','Canh gác','guard'],['🔭','Quan sát','watch'],['⚖️','Đổi đồ','barter'],['📦','Tiếp tế','drop'],[10,'Nhật ký','diary']]
+ ['Trong nhà',[[16,'Nấu ăn','station-3'],[17,'Ăn uống','meal'],[19,'Nghỉ ngơi','sofa'],['🔥','Lò sưởi','hearth']]],
+ ['Quanh vườn',[[18,'Miso','pet'],['🐕','Bắp','dog'],['🍎','Hái táo','fruit'],[13,'Câu cá','fish']]],
+ ['Bên vách núi',[['📻','Radio','radio'],['📦','Tiếp tế','drop'],['🔭','Quan sát','watch'],['🌿','Hóng mát','bench']]]
 ]
+
+// Sections, storage drawers and machine selectors are siblings. Only
+// opening a different task should create a new step for the Back arrow.
+export function trailTo(trail,from,to){
+ const key=panel=>panel==='fridge'?'bag':panel
+ if(!from.panel||key(from.panel)===key(to)&&to!=='detail')return trail
+ const previous=to==='detail'?-1:trail.findIndex(entry=>key(entry.panel)===key(to))
+ return previous<0?[...trail,from]:trail.slice(0,previous)
+}
 export function switcher(label,labels,selected,commands){
  return '<div class="switcher" role="group" aria-label="'+label+'">'+labels.map((name,i)=>
   '<button data-a="'+(commands?.[i]??'section-'+i)+'" aria-pressed="'+(i===selected)+'">'+name+'</button>').join('')+'</div>'

@@ -1,5 +1,12 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Điều hướng nhanh trên điện thoại · 27/12/2026
+
+- Sau `1343367`, commit `acd5225` bỏ ba thẻ của Bảng điện. `dist/electric-panel.js` tách phần pin chung khỏi các công tắc. Giữ cách tính điện nhà Minh độc lập với cả năm trại.
+- Trong `dist/game.js`, dùng `sheetTop` cho khối chung, `sheetTabs` cho bộ chọn và `content` cho phần thay đổi. Lịch sử bảng trong `dist/sheets.js` chỉ giữ từng bước mở tính năng, không lưu các lần đổi ngăn và đổi máy. Thao tác quay lại giữ trạng thái tra cứu. Không thay định dạng bản lưu.
+- Sinh hoạt có ba hàng, không có thẻ con. Đi ngủ nằm trong Nghỉ ngơi, rửa bát nằm trong Ăn uống, Sổ câu cá nằm ở Tủ lạnh. Bản đồ ngang có bộ chọn dọc để chừa chỗ cho Đồi Xa.
+- 128/128 kiểm thử đạt. Thử bố cục Chrome mô phỏng, chưa kiểm tra tốc độ nhận biết với người chơi trên thiết bị thật.
+
 ## Năm công trình và bảng lệnh trên điện thoại · 27/12/2026
 
 - Mã trò chơi [ac04608](https://github.com/quantran-epi/fancy-farm/commit/ac046082cbcd794bb4edc66ca41b480bf7e0c120) đã lên [GitHub Pages](https://github.com/quantran-epi/fancy-farm/actions/runs/52101120909). 56/56 tệp khớp, gồm cả bộ đệm ngoại tuyến `d02244f1add5b369fe58`. Trang riêng giữ nguyên quyền truy cập và đã lên phiên bản 6. Từ bản cũ, vào **Cài đặt → Bản mới → Lưu và mở bản mới** rồi thử **Bản đồ → Năm trại → Đồi Xa**.

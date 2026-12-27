@@ -2636,12 +2636,11 @@ test('the north-up map exposes all five actual camp positions and a separate hom
  }
 })
 
-import {sections,activities,sectionState,switcher,shortcut} from './dist/sheets.js'
-test('mobile sections keep all eighteen unique actions and exactly one selected group',()=>{
- const commands=activities.flat().map(a=>a[2])
- assert.equal(activities.length,sections.activities.length)
- assert.ok(activities.every(page=>page.length===6))
- assert.deepEqual(commands.sort(),['station-3','wash','meal','sofa','hearth','bed','pet','dog','fruit','fish','animals','bench','watch','guard','drop','diary','barter','radio'].sort())
+import {sections,activities,trailTo,sectionState,switcher,shortcut} from './dist/sheets.js'
+test('twelve activity shortcuts are visible without navigating tabs or duplicating the outdoor toolbar',()=>{
+ const commands=activities.flatMap(([,choices])=>choices.map(c=>c[2]))
+ assert.deepEqual(commands.sort(),['station-3','meal','sofa','hearth','pet','dog','fruit','fish','bench','watch','drop','radio'].sort())
+ assert.deepEqual(Object.keys(sections),['map'])
  for(const [key,labels] of Object.entries(sections))for(const [i,label] of labels.entries()){
    const html=switcher(key,labels,i)
    assert.equal(html.split('aria-pressed="true"').length,2)
@@ -2651,11 +2650,11 @@ test('mobile sections keep all eighteen unique actions and exactly one selected 
 })
 test('mobile controls retain the group and disclosure during refresh and reset between farms',()=>{
  const ui=sectionState()
- assert.ok(ui.select('activities',2))
+ assert.equal(ui.select('activities',2),false)
  assert.ok(ui.select('map',1))
  assert.equal(ui.select('map',3),false)
  assert.equal(ui.current('map'),1)
- assert.equal(ui.current('activities'),2)
+ assert.equal(ui.current('activities'),0)
  const fold=()=>ui.fold('stock','Kho',()=>'<button>Gửi</button>')
  assert.ok(!fold().includes('Gửi'))
  ui.toggle('stock')
@@ -2748,4 +2747,21 @@ test('one power readout, four immediate light switches and only applicable group
  syncPower(g,t)
  assert.match(powerReadout(meter(g)),/Mất điện.*tự chạy lại/)
  assert.doesNotMatch(render(),/allOn/)
+})
+
+
+test('the back arrow skips sibling selections, restores lists and retains nested ingredient recipes',()=>{
+ const farm={panel:'activities',scroll:104}
+ const bag={panel:'bag',scroll:128}
+ const book={panel:'cookbook',scroll:358,query:'cá',cookbookFilter:2}
+ const recipe={panel:'detail',detailIndex:4}
+ const path=trailTo([],farm,'craft')
+ assert.deepEqual(path,[farm])
+ assert.equal(trailTo(path,{panel:'craft'},'craft'),path)
+ assert.equal(trailTo(path,bag,'fridge'),path)
+ const detail=trailTo(trailTo([],bag,'cookbook'),book,'detail')
+ assert.deepEqual(trailTo(detail,recipe,'detail'),[bag,book,recipe])
+ assert.deepEqual(trailTo(detail,recipe,'bag'),[])
+ assert.deepEqual(trailTo([farm,{panel:'radio'}],{panel:'channel'},'confirm').map(x=>x.panel),['activities','radio','channel'])
+ assert.deepEqual(trailTo([],{panel:''},'power'),[])
 })

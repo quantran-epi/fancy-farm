@@ -174,9 +174,6 @@ h2{font-size:17px;margin:15px 3px 8px;font-weight:950}
 .pin.progress{background:#ffecab}.pin.hungry{background:#ffebc9}.pin.station{font-size:13px}
 .progressbar{background:#d0aa71;box-shadow:inset 0 2px 2px #76432455;border-radius:9px;overflow:hidden;height:9px;margin:6px 0 0}
 .progressbar div{background:linear-gradient(#abe748,#63ac21);border-radius:9px;height:100%}
-.machineTabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px}
-.machineTabs .btn{font-size:15px;min-height:39px}
-@media(max-width:640px){.pin{font-size:12px;padding:4px 6px}.machineTabs .btn{font-size:14px;padding:6px}}
 .pin:active{scale:1;filter:brightness(.91)}
 .art.i0,.art.i16,.art.i17,.art.i18,.art.i19{background-image:var(--minh);background-size:contain;background-position:center}
 .art.i16{background-image:var(--kettle)}.art.i17{background-image:var(--supper)}.art.i18{background-image:var(--miso)}.art.i19{background-image:var(--novel)}
@@ -261,7 +258,6 @@ body:has(.tourBar) .camctrl{display:none}
 .seedTray .art{font-size:clamp(42px,12vw,57px)}
 .seedTray small{font-size:13px;color:#586d2c;margin:2px 0 0}
 #veil[data-panel="craft"] .row{margin-top:8px}
-#veil[data-panel="craft"] .machineTabs{position:sticky;top:0;background:#fff0c6;z-index:1;padding:3px 0 6px}
 @media(max-height:550px) and (orientation:landscape){
  #veil[data-panel="seed"] .sheet{width:min(94vw,720px)}
  .seedTray{grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -277,13 +273,7 @@ body:has(.tourBar) .camctrl{display:none}
 #veil .btn,#outing .btn{min-height:44px}
 #veil .row>.btn{flex-shrink:0}
 #content{touch-action:pan-y;overflow-x:hidden;overflow-wrap:anywhere}
-.activities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.activities .tile{min-height:clamp(59px,10dvh,91px);padding:4px 1px;gap:3px;font-size:clamp(13px,3.8vw,16px);border-radius:16px}
-.activities .tile .emoji,.activities .tile .art{font-size:clamp(30px,5.45dvh,45px);line-height:1}
-.activities .tile small{display:none}
-.bagActions,.stock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 10px;padding:0}
-.bagActions .btn{padding:6px}
-.bagActions .art{font-size:30px}
+.stock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 10px;padding:0}
 .stock li{display:flex;align-items:center;gap:5px;background:#fff9e9;padding:7px 6px;border:1px solid #dfb978;border-radius:15px;line-height:1.16;font-size:14px}
 .stock b{margin-left:auto;color:#6a481c;font-weight:1000}
 .stock .emoji,.stock .art{flex:none;font-size:31px}
@@ -298,20 +288,16 @@ body:has(.tourBar) .camctrl{display:none}
  .setting:after{inset:-6px}
  .row{font-size:15px}
  #tools button{font-size:clamp(11px,3.21vw,13px);letter-spacing:-.31px}
- .machineTabs{gap:6px;margin-bottom:6px}
  .stock li{font-size:clamp(12px,3.58vw,15px);gap:4px}
  .stock .art,.stock .emoji{font-size:clamp(26px,8vw,34px)}
- .activities .tile{min-height:clamp(56px,10dvh,91px)}
  #veil:is([data-panel="dog"],[data-panel="pet"]) .row small{font-size:13px}
 }
 @media(max-height:685px) and (orientation:portrait){
  .sheet header{height:64px}
  .sheet .note{font-size:14px;padding:8px}
- .seedTray,.activities{gap:6px}
  .seedTray .tile{min-height:75px;padding:2px}
  .seedTray .art{font-size:clamp(32px,6.45dvh,41px)}
  .seedTray small{margin:0}
- .activities .tile{padding:3px 1px;gap:1px}
  .left{top:calc(var(--top) + 66px);gap:19px}
  .left .side{width:44px}
  .left .side i{font-size:36px}
@@ -328,16 +314,10 @@ body:has(.tourBar) .camctrl{display:none}
  #veil{padding:env(safe-area-inset-top) max(10px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(10px,env(safe-area-inset-left))}
  .sheet{max-height:calc(100dvh - env(safe-area-inset-bottom) - env(safe-area-inset-top) - 12px);padding:0 8px 6px}
  #veil:is([data-panel="activities"],[data-panel="craft"],[data-panel="bag"],[data-panel="fridge"]) .sheet{width:min(95vw,724px);max-width:100%}
- .activities{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
- .activities .tile{font-size:13px;min-height:clamp(55px,17.8dvh,80px);gap:1px}
- .activities .tile .emoji,.activities .tile .art{font-size:clamp(28px,10dvh,42px)}
- .machineTabs{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:3px}
- .machineTabs .btn{padding:4px;font-size:14px}
  .stock{grid-template-columns:repeat(3,minmax(0,1fr))}
  #outing{bottom:max(9px,env(safe-area-inset-bottom))}
 }
 @media(max-height:550px) and (max-width:655px) and (orientation:landscape){
- .activities{grid-template-columns:repeat(5,minmax(0,1fr))}
  .seedTray .tile{font-size:12px}
  #tools{bottom:max(10px,env(safe-area-inset-bottom))}
  .corner{width:59px;bottom:calc(var(--bottom) + 16px)}
@@ -365,7 +345,6 @@ body:has(.tourBar) .camctrl{display:none}
 .dishRow .btn{padding:8px 10px;min-width:56px}
 .dishLink small{font-size:13px}
 #content .libraryBtn{margin:0 0 10px;min-height:45px}
-#veil[data-panel="craft"] .machineTabs{margin-bottom:6px}
 .makeNow button{width:100%;font-size:17px}
 .stock li{padding:0}
 .stock li button{width:100%;min-width:0;min-height:46px;height:100%;padding:6px;gap:4px;justify-content:flex-start;text-align:left}
@@ -448,11 +427,12 @@ body:not(.outing) #fps{top:calc(var(--top) + 80px);right:calc(var(--gap) + 148px
 .circuits,.consumers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .circuit{background:#fff9e8;box-shadow:0 2px #dfb97e;border:1.5px solid #eac489;display:grid;grid-template-columns:minmax(0,1fr) 38px;min-height:60px;padding:8px;text-align:left;gap:1px 4px;border-radius:14px;font-size:14px}
 .circuit small{font-size:12px;color:#87613a}
-.circuit i{grid-area:1/2/3/3;width:38px;height:20px;border-radius:20px;background:#a38b74;box-shadow:inset 0 2px #532f183d}
-.circuit i:after{content:"";display:block;width:16px;height:16px;transform:translate(2px,2px);background:#fffef4;border-radius:50%;box-shadow:0 1px 2px #633b21a8}
+.circuit i{grid-area:1/2/3/3}
+:is(.settingToggle,.circuit) i{width:38px;height:20px;border-radius:20px;background:#a38b74;box-shadow:inset 0 2px #532f183d}
+:is(.settingToggle,.circuit) i:after{content:"";display:block;width:16px;height:16px;transform:translate(2px,2px);background:#fffef4;border-radius:50%;box-shadow:0 1px 2px #633b21a8}
 .circuit[aria-checked=true]{background:#fbffda;border-color:#9bbc4a;box-shadow:0 2px #8aae47}
-.circuit[aria-checked=true] i{background:#599735}
-.circuit[aria-checked=true] i:after{transform:translate(20px,2px)}
+:is(.settingToggle,.circuit)[aria-checked=true] i{background:#599735}
+:is(.settingToggle,.circuit)[aria-checked=true] i:after{transform:translate(20px,2px)}
 .consumers{font-size:14px;padding:9px 11px;background:#fff6dc;border-radius:13px;margin-bottom:10px}
 .consumers b{color:#21604f;white-space:nowrap}
 @media(max-width:810px){
@@ -581,19 +561,11 @@ body:not(.outing) #fps{top:calc(var(--top) + 80px);right:calc(var(--gap) + 148px
 #content .fold{background:#ffedc0;box-shadow:none;font-size:15px}
 #content .fold:after{content:'+';font-size:22px;margin-left:auto;line-height:1}
 #content .fold[aria-expanded=true]:after{content:'−'}
-#content .activities{gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
-#content .activities .tile{padding:8px 2px;gap:6px;font-size:15px;min-height:87px}
-#content .activities .tile :is(.emoji,.art){font-size:39px}
-#content .bagActions{grid-template-columns:2fr 3fr;gap:10px}
-#content .bagActions .btn{font-size:14px;line-height:1.2}
-#content .bagActions .art{font-size:24px}
 #content .dishLink{flex:1;min-width:0;min-height:44px;text-align:left;justify-content:flex-start;gap:8px;line-height:1.18}
 #content .herdRow{gap:7px}
 #content .herdRow .manage{color:#266445;font-weight:900;font-size:13px}
 #content .herdRow .btn{max-width:33%}
 #content .dishRow:has(.dishLink:only-child){background:#fff7df;box-shadow:none}
-#veil .machineTabs{gap:7px}
-#veil .machineTabs .btn{padding:6px 2px;white-space:normal}
 #veil .circuits,#veil .choices,#veil .stock{gap:10px}
 #veil .group{gap:9px}
 #veil .grid .tile{min-height:70px}
@@ -601,22 +573,15 @@ body:not(.outing) #fps{top:calc(var(--top) + 80px);right:calc(var(--gap) + 148px
 #veil .seedFilters .btn,#veil .cookFilters .btn{min-width:max-content;padding-inline:5px}
 #veil .switcher button:focus-visible{outline-offset:-3px}
 @media(max-width:359px){
- #content .activities .tile{font-size:14px;padding:6px 1px;min-height:78px}
  #content .herdRow .dishLink{gap:4px}
  #content .herdRow .dishLink>:first-child{font-size:30px}
  #content .herdRow .btn{padding-inline:4px}
  #content .shortcut,#content .fold{padding:9px;gap:7px;font-size:15px}
- #content .bagActions .btn{padding:5px 3px}
- #content .bagActions .art{display:none}
 }
 @media(max-height:525px) and (orientation:landscape){
- #content .activities{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
- #content .activities .tile{font-size:14px;min-height:72px;padding:4px 2px}
- #content .activities .tile :is(.emoji,.art){font-size:32px}
  #content .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
  #content .shortcut{min-height:44px;padding-block:6px}
  #veil .sheet header{height:54px}
- #veil .sheet #veil .switcher{position:static}
 }
 #outing[data-kind=camp]{width:min(94vw,413px);gap:6px;padding:10px 11px 6px}
 #outing[data-kind=camp] .choices{display:grid;width:100%;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px 9px}
@@ -632,8 +597,8 @@ body:not(.outing) #fps{top:calc(var(--top) + 80px);right:calc(var(--gap) + 148px
 }
 
 /* One fixed area for shared controls. Only the task list scrolls. */
-#sheetTop{flex:none;margin:0 3px 10px;display:flex;flex-direction:column;gap:9px}
-#sheetTop .switcher{position:static;box-shadow:none}
+#sheetTop,#sheetTabs{flex:none;margin:0 3px 10px;display:flex;flex-direction:column;gap:9px}
+#sheetTabs .switcher{position:static;box-shadow:none}
 .battery .estimate{justify-content:center;margin-top:8px;padding-top:7px;border-top:1px solid #ffffff47;text-align:center}
 .lampGroup{display:flex;align-items:center;gap:8px}
 .lampGroup h2{flex:1;margin:0;font-size:16px}
@@ -655,4 +620,78 @@ body:not(.outing) #fps{top:calc(var(--top) + 80px);right:calc(var(--gap) + 148px
  #veil[data-panel=power] .battery b{font-size:14px}
  #veil[data-panel=power] .powerFlow{font-size:12px}
  #veil[data-panel=power] .lampGroup .btn{padding:4px 6px;font-size:13px}
+}
+
+/* Named rows replace activity tabs. Four targets fit at 320px. */
+.taskGroup h2{font-size:15px;display:flex;align-items:center;gap:9px;margin:0 2px 7px;color:#70411f}
+.taskGroup h2:after{content:"";height:1px;background:#d9ae75;flex:1}
+.activities{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.activities .tile{min-height:82px;gap:6px;font-size:clamp(13px,3.8vw,16px);padding:7px 1px;border-radius:15px}
+.activities .tile :is(.emoji,.art){font-size:36px;line-height:1}
+.activities .tile small{display:none}
+#veil[data-panel=activities] #content{gap:17px}
+.stockTools,.fridgeLinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stockTools .btn{padding-inline:4px}
+#content .fridgeLinks .shortcut{padding:6px;gap:5px;justify-content:center;font-size:14px}
+.fridgeLinks .shortcut>span:not(.emoji){flex:none}
+.machineState,.kitchenStrip,.settingToggle{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.machineState{padding:6px 2px;color:#236053}
+.machineState span,.kitchenStrip{font-size:14px;color:#775530}
+.kitchenStrip{padding-left:9px;background:#fff7de;border:1px solid #e3b675;border-radius:14px}
+.kitchenStrip .btn{min-width:40%}
+#veil[data-panel=craft] #sheetTabs button{font-size:14px}
+#veil[data-panel=craft] .switcher{gap:4px}
+#veil .herdRow .dishLink>span:not(.emoji){min-width:0}
+#veil .herdRow .dishLink>span>small{font-size:13px}
+#veil .herdRow .btn{font-size:14px;padding:6px}
+#content .herdRow .manage{font-size:13px}
+#veil .herdRow .dishLink .progressbar{margin-top:4px}
+#veil .herdRow .dishLink .emoji{font-size:32px;flex:none}
+.soundSettings,.settingToggle,.radioEntry{background:#fff9e8;border:1px solid #dfb97e;border-radius:15px}
+.settingToggle{width:100%;padding:7px 12px;font-size:15px;min-height:52px;text-align:left}
+.settingToggle i{flex:none}
+.soundSettings .settingToggle{background:none;border:0;border-radius:0}
+.soundSettings .settingToggle+.settingToggle{border-top:1px solid #eed2a7}
+.radioEntry{display:grid;grid-template-columns:auto 1fr auto;min-height:60px;gap:9px;text-align:left;padding:10px;font-size:15px}
+.radioEntry>.emoji{font-size:29px}
+.radioEntry b{font-size:14px;color:#21604f}
+.radioEntry b:after{content:" ›"}
+.radioEntry small{font-size:14px}
+#incoming{min-height:44px;max-width:min(78vw,245px);font-size:14px;padding:6px 10px}
+#incoming small{font-size:13px;margin-top:0}
+@media(max-width:360px){
+ .activities{gap:6px}
+ .activities .tile{min-height:73px;font-size:13px}
+ .activities .tile :is(.emoji,.art){font-size:31px}
+ #veil .herdRow .btn{font-size:13px}
+ #veil[data-panel=craft] #sheetTabs button{font-size:13px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #veil[data-panel=activities] #content{gap:11px}
+ .taskGroup{display:grid;align-items:center;grid-template-columns:115px minmax(0,1fr);gap:9px}
+ .taskGroup h2{font-size:14px;margin:0}
+ .activities .tile{font-size:14px;min-height:65px;padding:5px 2px;gap:3px}
+ .activities .tile :is(.emoji,.art){font-size:29px}
+ #veil:is([data-panel=bag],[data-panel=fridge],[data-panel=craft]) .sheet{display:grid;grid-template-columns:1fr 1.2fr;grid-template-rows:auto auto minmax(0,1fr)}
+ #veil:is([data-panel=bag],[data-panel=fridge],[data-panel=craft]) :is(header,#content){grid-column:1/-1}
+ .stockTools{gap:6px}
+ .stockTools .btn{font-size:14px}
+ #sheetTop:has(.stockTools,.kitchenStrip){justify-content:center}
+}
+#veil .stockHint{font-size:14px}
+#veil[data-panel=craft] .machineState span{font-size:13px}
+#veil .herdRow .dishLink .harvestIcon{font-size:39px}
+#veil[data-panel=herd] .row>.harvestIcon{font-size:44px}
+#master{min-width:44px}
+#energy:after,#master:after{content:"";position:absolute;inset:-5px 0}
+@media(pointer:coarse){
+ body:not(.outing) .camctrl{grid-template-columns:1fr}
+ body:not(.outing) .camctrl button:not(.compass){display:none}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #veil[data-panel=map] .sheet{width:min(95vw,728px);display:grid;grid-template-columns:26% minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:8px}
+ #veil[data-panel=map] header{grid-column:1/-1}
+ #veil[data-panel=map] #sheetTabs{overflow:auto}
+ #veil[data-panel=map] .switcher{flex-direction:column;gap:7px}
+ #veil[data-panel=map] #content .atlas{width:min(100%,calc((100dvh - 100px) * 1.28));margin-inline:auto}
 }

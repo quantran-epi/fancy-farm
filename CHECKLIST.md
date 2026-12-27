@@ -6,7 +6,10 @@
 
 - [x] Kéo main tới `1343367`. Tách vùng chung khỏi danh sách cuộn. Thay ba thẻ Bảng điện bằng một khối pin, bốn công tắc, hai mục có thể mở rộng. Lệnh cả nhóm chỉ hiện khi dùng được.
 - [x] Thử Bảng điện ở 320 × 568 và 568 × 320, bật đèn sân riêng và xem công suất thiết bị. Đạt 127/127 kiểm thử.
-- [ ] Tinh gọn Sinh hoạt, Kho đồ, Bếp, Vật nuôi, Radio và các lối quay lại.
+- [x] [Bảng điện và khối dùng chung](https://github.com/quantran-epi/fancy-farm/commit/acd5225bc78cf2a4d3b99f493105c812730ba93a) đã lên Pages.
+- [x] Sinh hoạt hiện thẳng 12 lối tắt. Vật nuôi có một danh sách bảy đàn. Radio đưa lời nhờ và đề nghị lên trên. Cài đặt và sổ tay mở chi tiết theo nhu cầu.
+- [x] Kho đồ và bếp tách lệnh chung khỏi bộ chọn ngăn hoặc máy. Xem máy không buộc Minh di chuyển. Quay lại giữ từ khóa, bộ lọc, ngăn, máy và vị trí cuộn.
+- [x] 128/128 kiểm thử đạt. Trên Chrome đã thử quay lại từ Phô mai qua Pizza nấm húng quế tới kết quả “pizza nam”, từ trại về danh bạ radio và từ công thức về đúng Tủ lạnh. Khung 568 × 320 nhìn thấy đủ năm trại.
 - [ ] Kiểm tra bố cục dọc, ngang, cập nhật ngoại tuyến và đối chiếu bản phát hành.
 
 ## Bản sắc năm trại và thao tác trên điện thoại
