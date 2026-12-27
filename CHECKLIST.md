@@ -2,9 +2,14 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Chốt ba lớp bảo vệ và kho vũ khí trong nhà · 27/12/2026
+
+- [ ] Bỏ vòng bẫy cũ. Triển khai chông và lính gác, tuần chó, rào thép gai chạy điện theo thứ tự từ ngoài vào.
+- [ ] Dựng kho súng đạn trong nhà, kiểm tra số dư, phát đạn, tương thích tiến độ cũ và cập nhật ngoại tuyến.
+
 ## Kế hoạch bố trí lại đỉnh núi và đội gác · 27/12/2026
 
-- [ ] Bố trí vành đai, thay hình bẫy và dựng ba chòi gác.
+- [ ] Bố trí vành đai chông nhọn và dựng ba chòi gác.
 - [ ] Bốn người gác, chó tuần, trực, ăn và nghỉ, điện rào và đèn, tương tác với đột nhập.
 - [ ] Tháp quan sát của Minh có ống nhòm, thử giao diện và bản lưu, kiểm tra bản phát hành.
 

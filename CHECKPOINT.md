@@ -1,5 +1,11 @@
 # Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
 
+## Chốt ba lớp bảo vệ và kho vũ khí trong nhà · 27/12/2026
+
+- Yêu cầu mới thay phần bẫy trong kế hoạch `3cd2016`. Bỏ hẳn vòng bẫy tự động, hình bẫy và giao diện xem bẫy. Lớp đầu là chông nhọn và người trực chòi phát hiện, bắn hạ kẻ đột nhập. Lớp hai là một người dẫn đàn chó dữ tuần quanh. Lớp cuối là hàng rào thép gai có điện trước khu nhà.
+- Bổ sung kho súng và đạn dồi dào **bên trong nhà Minh**, nhìn thấy và dùng được, liên kết nguồn đạn phòng thủ của Minh và đội gác. Không dùng kho nông sản, tủ lạnh hoặc đồ của năm trại bên ngoài. Giữ tài sản của bản lưu cũ.
+- Vẫn có ba chòi ở hai bên và phía trước với đèn rọi, bốn người cần ăn và nghỉ, tháp ngắm riêng của Minh có ống nhòm. Đây là mốc ghi yêu cầu trước khi tiếp tục triển khai. Phần thử dựng mô hình ở máy chưa phát hành.
+
 ## Kế hoạch bố trí lại đỉnh núi và đội gác · 27/12/2026
 
 - Mốc đầu trước khi sửa code, trên nền `bc61ce9`. Cần thiết kế lại khu đất của Minh, giữ nhà, kho, chuồng, vườn, hồ dễ dùng và tách riêng năm trại dưới núi.
