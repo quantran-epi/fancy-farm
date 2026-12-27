@@ -13,21 +13,24 @@
 - [x] Giữ số cá cũ ở ô cá rô đồng. Lưu số lần câu và kỷ lục riêng cho từng loài trong **Kho đồ → Sổ câu cá**.
 - [x] Thử câu cá diếc 477 g và cá trê 945 g. Tải lại vẫn giữ hai kỷ lục. Nướng chung trừ đúng hai con cá và một quả cà chua.
 - [x] Kiểm tra đưa cá cho Miso và trao đổi với trại Đồi Xa. Ưu tiên cá thường cho yêu cầu không chỉ định loài.
+- [x] Sửa thứ tự lấy cá khi cá hiếm đứng trước cá thường trong kho. Thử với cá lóc, rô phi, mè, bống và tầm.
 
 ## Vườn và bếp
 
 - [x] Tăng từ 12 lên 36 giống, chia nhóm Rau, Củ, Quả và Hạt. Giữ giới hạn 12 ô đất. [a5de3a2](https://github.com/quantran-epi/fancy-farm/commit/a5de3a24c389e59ff7b3e0f4761448476261dc60)
 - [x] Tăng từ 25 lên 100 công thức, gồm 11 nguyên liệu sơ chế và 89 món ăn, thức uống. Mỗi loài cá có một món riêng.
 - [x] Kiểm tra nguồn của mọi nguyên liệu và việc giữ hàng chờ, cây trồng, vật phẩm cũ khi mở rộng danh mục lên 151 mục.
-- [x] Thêm **Sổ công thức**. Tìm có dấu hoặc không dấu, lọc theo nguyên liệu sẵn có, cá, đồ uống, sơ chế. Chạm nguyên liệu trong kho để tìm món.
+- [x] Thêm **Sổ công thức**. Tìm có dấu hoặc không dấu, lọc theo nguyên liệu sẵn có, cá, đồ uống, sơ chế. Chạm nguyên liệu trong kho để tìm món. [979c06e](https://github.com/quantran-epi/fancy-farm/commit/979c06e2920ec03a77d56d311c73b555cbb1c0f0)
 - [x] Thử tìm “pizza nam”, xem cách làm phô mai rồi quay lại đúng từ khóa. Kiểm tra màn hình dọc 320 × 568 và màn hình ngang 844 × 390.
+- [x] Kiểm tra chuỗi lúa tẻ → gạo trắng → bột gạo → bánh gạo hành lá. Mở lại vườn ở mỗi bước, nhận bánh và ăn đúng một lần.
 
 ## Phát hành
 
-- [x] Chạy 57 bài kiểm thử tự động và kiểm tra cú pháp các tệp JavaScript.
+- [x] Chạy 59 bài kiểm thử tự động và kiểm tra cú pháp các tệp JavaScript.
 - [ ] Kiểm tra lại bảng tìm món sau khi điều chỉnh bàn phím và thứ tự tìm kiếm.
 - [ ] Cập nhật hướng dẫn 36 giống, 12 loài cá và 100 công thức.
-- [ ] Đối chiếu game trên GitHub Pages với mã đã đẩy lên main.
+- [x] Đối chiếu đủ 25 tệp game trên GitHub Pages với [bản 979c06e](https://github.com/quantran-epi/fancy-farm/actions/runs/52056530686).
+- [ ] Kiểm tra bản triển khai sau khi sửa thứ tự lấy cá.
 
 ## Các phần đã có trước đợt này
 

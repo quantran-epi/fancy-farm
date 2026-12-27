@@ -1186,3 +1186,36 @@ test('cookbook finds ingredient names without accents, filters dishes and explai
  assert.deepEqual(results('',1),[14])
  for(const [,req] of f.crafts)for(const id of Object.keys(req))assert.ok(sourceFor(+id))
 })
+test('common tilapia and goby are spent before rarer fish stored in earlier slots',()=>{
+ const g=f.start(0,t)
+ Object.assign(g.inv,{3:1,45:2,46:1,47:1,48:4,50:1})
+ assert.ok(enjoy(g,'treat'))
+ assert.equal(g.inv[46],0)
+ assert.ok(f.produce(g,f.recipeIndex.get(14),t))
+ assert.equal(g.inv[48],2)
+ assert.deepEqual(request(g,4,'trade',t).cargo,{48:2})
+ assert.ok(dispatch(g,4,'trade',request(g,4,'trade',t).day,t))
+ assert.deepEqual(chooseFish(g,3),{45:2,47:1})
+ assert.equal(g.inv[50],1)
+})
+
+test('rice can be milled twice, baked with scallions and eaten across reloads',()=>{
+ let g=f.start(0,t),now=t
+ g.inv.fill(0)
+ Object.assign(g.inv,{52:2,65:2})
+ for(const id of [76,77,111]){
+   const i=f.recipeIndex.get(id),station=f.station(i)
+   assert.ok(findRecipes(g,'',1).includes(i))
+   assert.ok(f.produce(g,i,now))
+   now+=f.duration(g,i)
+   g=f.migrate(JSON.parse(JSON.stringify(g)),now-1)
+   assert.equal(f.collect(g,now-1,station),false)
+   assert.ok(f.collect(g,now,station))
+   assert.equal(g.inv[id],1)
+   assert.equal(f.collect(g,now,station),false)
+ }
+ g.life.hunger=25
+ assert.ok(eat(g,111,f.items[111][0]))
+ assert.equal(g.life.hunger,25+meals[111])
+ assert.ok(g.inv.every(n=>n===0))
+})

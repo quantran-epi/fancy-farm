@@ -18,7 +18,9 @@ export const species={
 }
 export const fishIds=Object.keys(species).map(Number)
 export const fishCount=g=>fishIds.reduce((sum,id)=>sum+g.inv[id],0)
-export const rarity=id=>species[id][1]<=3?'Rất hiếm':species[id][1]<=9?'Hiếm':'Thường'
+const tier=id=>species[id][1]<=3?2:species[id][1]<=9?1:0
+export const rarity=id=>['Thường','Hiếm','Rất hiếm'][tier(id)]
+const pantryOrder=[...fishIds].sort((a,b)=>tier(a)-tier(b))
 export const weightText=g=>g<1000?g+' g':(g/1000).toFixed(2).replace('.',',')+' kg'
 export function period(t){
  const hour=Math.floor(minuteOf(t)/60)%24
@@ -51,7 +53,7 @@ export function landFish(g,t=Date.now(),random=Math.random){
 // Resolve actual stock before committing the transaction, never spend twice.
 export function chooseFish(g,n){
  const picks={}
- for(const id of fishIds){
+ for(const id of pantryOrder){
    const take=Math.min(n,g.inv[id])
    if(take)picks[id]=take
    n-=take
