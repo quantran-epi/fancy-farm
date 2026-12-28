@@ -449,7 +449,7 @@ function guardMenu(){
  const b=g.guard,t=now(),m=meter(g),{stock,needs}=rationPlan(g,t)
  const crew=teamNames.map((name,i)=>{
    const s=duty(b,i,t)
-   const state=s.eating?'Đang ăn '+items[b.team[i].meal][0].toLowerCase():s.hungry?'Đang đói · Cần ăn':s.resting?'Nghỉ thêm '+remaining(s.next-t):isHandler(i)?reportFrom(g,i,t).state:!b.armory.watch?'Hết đạn':'Đang trực'
+   const state=s.eating?'Đang ăn '+items[b.team[i].meal][0].toLowerCase():s.hungry?'Đang đói · Cần ăn':s.resting?'Nghỉ thêm '+remaining(s.next-t):reportFrom(g,i,t,false).state
    return row(isHandler(i)?'🐕':'🛡️',name+' · '+posts[i],state+(s.hungry?'':' · No '+remaining(s.fed-t)),btn('Xem','post-'+i,'alt'))
  }).join('')
  const portions=needs.length?'<h2>Đến bữa · '+needs.length+' người</h2>'+

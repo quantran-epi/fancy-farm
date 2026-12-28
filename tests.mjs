@@ -253,20 +253,25 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
     world.depart()
   }
   assert.ok(!commands.some(([mesh])=>mesh==='bench'))
+  // Keep Khải on his binoculars throughout the climb. Only Minh's
+  // pair should disappear when he comes down.
+  const watchAt=state.guard.watchStart+1000
+  mock('Date',class extends Date{static now(){return watchAt}})
   let climbed=0,down=0
   world.journey('summit',()=>{climbed++;world.vista()})
   for(let i=0;i<65&&!climbed;i++)await step()
   assert.equal(climbed,1)
   await step()
-  assert.ok(drawn('summitDeck',1)&&drawn('binoculars',1))
+  assert.ok(drawn('summitDeck',1)&&drawn('binoculars',2))
   world.vista(['Toàn cảnh',0,34,.27])
   for(let i=0;i<6;i++)await step()
   world.magnify(1.25);world.vista();await step()
-  assert.ok(drawn('binoculars',1))
+  assert.ok(drawn('binoculars',2))
   world.descend(()=>{down++;world.depart()})
   for(let i=0;i<36;i++)await step()
   assert.equal(down,1)
-  assert.ok(!drawn('binoculars',1))
+  assert.ok(drawn('binoculars',1))
+  globalThis.Date=previous.get('Date')
   world.journey('warehouse',()=>world.visitStore())
   for(let i=0;i<58;i++)await step()
   assert.ok(drawn('storeRoom',1)&&drawn('storeRack',3)&&drawn('storeBin',2))
@@ -3617,4 +3622,65 @@ test('ninety days with weekly kitchen withdrawals remain solvent and determinist
  assert.ok(short<140,'hungry observations: '+short)
  assert.ok(g.inv.every(n=>n>=0))
  assert.ok(g.inv[6]>=160&&g.inv[7]>=160)
+})
+
+import {towerPose} from './dist/watch-scene.js'
+test('each lookout changes gestures on an independent clock, with props, day and night calls',()=>{
+ for(const night of [false,true]){
+   const base=noonVN+(night?9*HOUR:0),g=f.start(0,base),b=g.guard,copy=structuredClone(b)
+   const seen=towers.map(()=>new Set())
+   assert.equal(new Set(towers.map((_,i)=>towerPose(b,i,base+1000).action)).size,4)
+   for(let ms=0;ms<62000;ms+=500){
+     const at=base+ms,out=[]
+     watchParty(out,g,ms/1000,at)
+     assert.equal(out.filter(o=>o[0]==='rifle'&&o[8]>1).length,4)
+     assert.equal(out.filter(o=>o[0]==='grip').length,12)
+     assert.ok(out.every(o=>o.slice(1).every(Number.isFinite)))
+     for(const [i,id] of sentries.entries()){
+       const p=towerPose(b,i,at),call=reportFrom(g,id,at)
+       assert.deepEqual(p,towerPose(copy,i,at))
+       seen[i].add(call.state)
+       assert.match(call.voice,/Thưa lão đại/)
+       const near=key=>out.some(([k,x,y,z])=>k===key&&Math.hypot(x-towers[i].x,z-towers[i].z)<.8)
+       assert.equal(near('binoculars'),p.action==='scan'&&p.lift>.025)
+       assert.equal(near('page'),p.action==='notes'&&p.lift>.025)
+     }
+   }
+   for(const labels of seen){
+     assert.equal(labels.size,8)
+     assert.ok(labels.has(night?'Lắng nghe dưới vách':'Che nắng quan sát'))
+   }
+   assert.deepEqual(b,copy)
+ }
+})
+test('only the assigned active tower aims at live climbers, switching to binoculars without ammo',()=>{
+ const g=f.start(0,noonVN),b=g.guard,at=noonVN+3000
+ for(const [sector] of sectors.entries()){
+   const post=postFor(sector),id=sentries[post],m=b.team[id]
+   const r={lane:1,start:at,stop:at+20000}
+   b.raid={sector,raiders:[r]}
+   const ready=now=>{
+     const scene=[]
+     watchParty(scene,g,0,now)
+     return scene.filter(o=>o[0]==='rifle'&&o[8]<0)
+   }
+   b.armory.watch=1
+   assert.equal(ready(at-1).length,0)
+   const [gun]=ready(at)
+   assert.equal(ready(at).length,1)
+   assert.ok(Math.hypot(gun[1]-towers[post].x,gun[3]-towers[post].z)<.4)
+   assert.equal(reportFrom(g,id,at).state,'Bám mục tiêu')
+   b.armory.watch=0
+   assert.equal(ready(at).length,0)
+   assert.equal(towerPose(b,post,at).action,'track')
+   assert.match(reportFrom(g,id,at).voice,/hết đạn.*ống nhòm/)
+   b.armory.watch=1
+   m.eatingUntil=at+800
+   assert.equal(ready(at).length,0)
+   assert.equal(ready(at+800).length,1)
+   delete m.eatingUntil
+   r.hit=at+1000
+   assert.equal(ready(r.hit).length,0)
+   assert.ok(!reportFrom(g,id,r.hit).state.includes('mục tiêu'))
+ }
 })

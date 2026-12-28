@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 28/12/2026
 
+## Bốn lính gác chòi đổi động tác · 28/12/2026
+
+- Khải, Lâm, Sơn và Tuấn có nhịp trực riêng. Họ soi ống nhòm, xem giờ, ghi sổ, nghe bộ đàm, kiểm tra trang bị, ra hiệu cho đội tuần, che nắng ban ngày hoặc lắng nghe dưới vách ban đêm. Canh gác và bộ đàm dùng cùng trạng thái với cảnh 3D.
+- Súng đeo sau lưng khi yên bình. Chỉ chòi phụ trách có người trực và còn đạn mới ngắm kẻ đang leo. Hết đạn thì bám mục tiêu bằng ống nhòm. Đã chạy 169/169 kiểm thử, gồm cả trường hợp Minh và Khải cùng dùng ống nhòm.
+- Tiếp theo, bổ sung hiệu lệnh và phản ứng riêng của hai đội tuần chó, thử giao diện và phát hành.
+
 ## Last Survival đã phát hành · 28/12/2026
 
 - Từ 9e6c7b6 đã đẩy lần lượt 18fdf60, f2aa78a, 1ddfbae và f7ff79b. GitHub Pages [đã triển khai thành công](https://github.com/quantran-epi/fancy-farm/actions/runs/52196949693). Trang gốc và 73 tệp dist đều khớp với mã đã đẩy. Bản riêng v9 giữ quyền truy cập cũ. Mã PWA 8d9f9a52020d7a5f4dd9.

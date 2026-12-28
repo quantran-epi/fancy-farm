@@ -2,7 +2,7 @@ import {links,track,wire,towers,segments,lanes,threat,postFor,climber} from './d
 import {duty,walked,sentries,handlers,isHandler} from './watch.js'
 import {lookout} from './patrol.js'
 import {afterDark,securityLoad} from './power.js'
-import {reach} from './rig.js'
+import {reach,guardArms,smooth} from './rig.js'
 const {sin,cos,atan2,PI,hypot,min,max}=Math
 const road=segments(track),fence=segments(wire)
 const circuit=road.at(-1).start+road.at(-1).length
@@ -39,6 +39,11 @@ function teamMember(out,i,p,base,step,rest,eating,t){
  body('ranger'+[0,1,2,3,2,1][i],0,0,0)
  if(i>=4)body('watchBadge',0,1.571,.464)
  const handler=isHandler(i)
+ for(const sign of [-1,1])body('boot',sign*.161,.464,0,-PI/2,rest?1.06:sign*step*.64)
+ if(!handler&&!rest){
+   guardArms(out,p,y,s,xyz,body,p.action,t)
+   return
+ }
  const bite=.5+.5*sin(t*3.1)
  const tray=.649+.266*bite,forward=.612-.066*bite
  if(handler){
@@ -48,15 +53,12 @@ function teamMember(out,i,p,base,step,rest,eating,t){
    if(p.lit)body('torchGlass',...torch)
  }
  const lead=eating?xyz(.231,tray+.054,forward-.041):rest?xyz(.266,.42,.254):xyz(.39,.73,.356)
- const lift=.935+.011*sin(t*3)
  for(const sign of [-1,1]){
-   body('boot',sign*.161,.464,0,-PI/2,rest?1.06:sign*step*.64)
-   const pos=eating?[sign*.231,tray+.054,forward-.041]:rest?[sign*.29,.529,.329]:handler?
-     [sign*.39,sign>0?.73:.814,sign>0?.356:.327]:[.105,sign>0?.846:.939,sign>0?.234:.63]
+   const pos=eating?[sign*.231,tray+.054,forward-.041]:rest?[sign*.29,.529,.329]:
+     [sign*.39,sign>0?.73:.814,sign>0?.356:.327]
    reach(out,p,y,s,sign,xyz(...pos),a,0,s*.372)
  }
  if(eating)body('buns',0,tray,forward,0,0,.474)
- else if(!handler&&!rest)body('rifle',.105,lift,.241,-PI/2,-.09,1.14)
  return lead
 }
 function hound(out,p,t,moving,grip,alert=moving){
@@ -129,6 +131,20 @@ export const sightlines=towers.map((p,i)=>{
  const angles=lanes.filter((_,s)=>postFor(s)===i).flat().map(q=>atan2(q.x-p.x,q.z-p.z))
  return [min(p.a-.45,...angles),max(p.a+.45,...angles)]
 })
+// Post indices differ from roster IDs. Offset the routine and cadence at
+// each tower. Radio and animation replay the same phase after a reload.
+const towerRoutine=['scan','time','listen','shade','notes','signal','belt']
+export function towerPose(b,post,now,state=duty(b,sentries[post],now)){
+ if(!state.active)return {action:'rest',lift:0}
+ if(threat(b,post,now))return {action:b.armory.watch?'alert':'track',lift:1}
+ const age=(now-(b.team[sentries[post]].joined??b.watchStart))/1000
+ const length=6.5+.43*post,elapsed=age+post*1.23
+ const phase=elapsed%length,remaining=length-phase-1.6
+ if(remaining<=0)return {action:'watch',lift:0}
+ const index=(Math.floor(elapsed/length)+post*2)%towerRoutine.length
+ const action=towerRoutine[index]
+ return {action:action==='shade'&&afterDark(now)?'ear':action,lift:smooth(min(phase,remaining)/.58)}
+}
 function bearing(b,i,t,now){
  const p=towers[i],target=threat(b,i,now)
  if(target&&duty(b,sentries[i],now).active){
@@ -143,7 +159,8 @@ export function watchParty(out,g,t,now,cutaway=-1){
  for(const [i,p] of towers.entries()){
    if(i===cutaway)continue
    const id=sentries[i],state=duty(b,id,now),sweep=bearing(b,i,t,now)
-   teamMember(out,id,{...p,a:state.active?sweep:p.a-.35},2.125,0,!state.active,state.eating,t)
+   const pose=towerPose(b,i,now,state)
+   teamMember(out,id,{...p,...pose,a:state.active?sweep:p.a-.35},2.125,0,!state.active,state.eating,t)
    const lamp=[p.x+.803*sin(p.a),2.766,p.z+.803*cos(p.a),lamps[i]?sweep:p.a,1,1,1,0]
    out.push(['sweepLamp',...lamp])
    if(lamps[i])out.push(['beamLens',...lamp])

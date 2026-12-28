@@ -2,7 +2,7 @@
 // to the valley settlements or have access to their inventories.
 import {lanes} from './defense.js'
 import {lookout} from './patrol.js'
-import {reach,smooth,barnWork,stableWork,fieldWork} from './rig.js'
+import {reach,smooth,guardArms,barnWork,stableWork,fieldWork} from './rig.js'
 import {stall,herds} from './herds.js'
 const {sin,cos,atan2,PI,hypot}=Math
 export const bodyguardPost=6
@@ -87,35 +87,9 @@ export function walkingStaff(out,p,armed,t){
  const xyz=(u,v,w)=>[x+s*(c*u+d*w),y+s*v,z+s*(c*w-d*u)]
  const part=(name,u,v,w,angle=0,roll=0,k=1)=>out.push([name,...xyz(u,v,w),a+angle,s*k,s*k,s*k,roll])
  part(armed?'bodyguard':'steward',0,0,0)
+ for(const side of [-1,1])part('boot',side*.161,.464,0,-PI/2,side*step*.615)
  const action=p.action??(p.stage==='work'?'inspect':'walk')
- const lift=p.lift??1,breath=.012*sin(t*3),beat=sin(t*4)
- const ready=armed&&action==='alert'
- if(armed){
-   if(ready)part('rifle',.103,.936+breath,.291,-PI/2,-.09)
-   else if(p.stage)part('rifle',-.41,.78,-.18,0,1.36)
-   else part('rifle',-.169,.609,-.365,0,1.01)
- }
- // Raise and lower props along with their grips. The rest of the walk
- // leaves both hands free and the barrel pointed up behind the shoulder.
- const lens=.72+.47*lift+breath,forward=.438+.226*lift
- const page=.53+.276*lift+breath
- if(action==='scan'&&lift>.025)part('binoculars',0,lens,forward,0,0,.79*smooth(lift*3))
- if(action==='notes'&&lift>.025)part('page',-.152,page,.523,0,-.08,smooth(lift*3))
- for(const side of [-1,1]){
-   part('boot',side*.161,.464,0,-PI/2,side*step*.615)
-   const hang=[side*.405,.376+breath,.063+side*step*.275]
-   let hand=hang
-   if(ready)hand=side>0?[.103,.84+breath,.291]:[.103,.90+breath,.646]
-   else if(action==='scan')hand=[side*.197,lens-.077,forward-.064]
-   else if(action==='listen')hand=side<0?[-.536,1.206,.076]:[.34,.538,.209]
-   else if(action==='notes')hand=side<0?[-.153,page,.488]:[.063+.06*beat,page+.061,.524]
-   else if(action==='shade')hand=side>0?[.272,1.355,.446]:[-.31,.543,.216]
-   else if(action==='belt')hand=[side*(.22+.038*beat),.54+.034*side*beat,.258]
-   else if(action==='stretch')hand=[side*(.64+.069*beat),.968+.135*beat,.077]
-   else if(action==='inspect')hand=[side*.207,.511+.082*side*beat,.526]
-   if(lift<1&&hand!==hang&&!ready)hand=hand.map((v,i)=>hang[i]+(v-hang[i])*lift)
-   reach(out,p,y,s,side,xyz(...hand),a,0,s*.372)
- }
+ guardArms(out,p,y,s,xyz,part,action,t,armed)
 }
 
 // Share hand targets and props with Minh. Substitute Tâm's standing or

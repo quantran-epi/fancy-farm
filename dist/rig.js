@@ -25,6 +25,41 @@ export function reach(out,hero,y,s,side,hand,yaw,roll,length){
  link(out,'forearm',elbow,hand,s)
  out.push(['grip',...hand,yaw,s,s,s,roll])
 }
+// Kiên and the tower crew share the same shoulders and handheld props.
+export function guardArms(out,p,y,s,xyz,part,action,t,armed=true){
+ if(action==='track')action='scan'
+ const {a,step=0}=p
+ const lift=p.lift??1,breath=.012*sin(t*3),beat=sin(t*4)
+ const ready=armed&&action==='alert'
+ if(armed){
+   if(ready)part('rifle',.103,.936+breath,.291,-PI/2,-.09)
+   else if(p.stage)part('rifle',-.41,.78,-.18,0,1.36)
+   else part('rifle',-.169,.609,-.365,0,1.01)
+ }
+ // Raise and lower props along with their grips. The rest of the walk
+ // leaves both hands free and the barrel pointed up behind the shoulder.
+ const lens=.72+.47*lift+breath,forward=.438+.226*lift
+ const page=.53+.276*lift+breath
+ if(action==='scan'&&lift>.025)part('binoculars',0,lens,forward,0,0,.79*smooth(lift*3))
+ if(action==='notes'&&lift>.025)part('page',-.152,page,.523,0,-.08,smooth(lift*3))
+ for(const side of [-1,1]){
+   const hang=[side*.405,.376+breath,.063+side*step*.275]
+   let hand=hang
+   if(ready)hand=side>0?[.103,.84+breath,.291]:[.103,.90+breath,.646]
+   else if(action==='scan')hand=[side*.197,lens-.077,forward-.064]
+   else if(action==='listen')hand=side<0?[-.536,1.206,.076]:[.34,.538,.209]
+   else if(action==='notes')hand=side<0?[-.153,page,.488]:[.063+.06*beat,page+.061,.524]
+   else if(action==='shade')hand=side>0?[.272,1.355,.446]:[-.31,.543,.216]
+   else if(action==='signal')hand=side>0?[.563+.13*sin(t*4.7),1.376+.05*beat,.153]:[-.337,.558,.286]
+   else if(action==='time')hand=side<0?[-.061,.747,.43]:[.103,.814+.032*beat,.444]
+   else if(action==='ear')hand=side>0?[.546,1.203,-.035]:[-.324,.594,.256]
+   else if(action==='belt')hand=[side*(.22+.038*beat),.54+.034*side*beat,.258]
+   else if(action==='stretch')hand=[side*(.64+.069*beat),.968+.135*beat,.077]
+   else if(action==='inspect')hand=[side*.207,.511+.082*side*beat,.526]
+   if(lift<1&&hand!==hang&&!ready)hand=hand.map((v,i)=>hang[i]+(v-hang[i])*lift)
+   reach(out,p,y,s,side,xyz(...hand),a,0,s*.372)
+ }
+}
 export const fishingYaw=PI+.047
 export function angler(out,hero,seat,phase,age,t){
  const a=hero.a,s=.928,dx=sin(a),dz=cos(a)

@@ -5,15 +5,26 @@ import {missionState,supplies,tripTime} from './errands.js'
 // only to the household. No tuning or walking to a camp radio is required.
 import {names,posts,duty,isHandler,sentries} from './watch.js'
 import {household,bodyguardPost,escortPose,guardActions,salute} from './household.js'
-import {sectors,postFor} from './defense.js'
+import {sectors} from './defense.js'
 import {securityLoad} from './power.js'
-import {patrolPose} from './watch-scene.js'
+import {patrolPose,towerPose} from './watch-scene.js'
 import {remaining} from './climate.js'
 
 export const stewardPost=bodyguardPost+1
 export const roster=[bodyguardPost,stewardPost,3,5,...sentries]
 export const callName=i=>names[i]??household[i-bodyguardPost]
 export const assignment=i=>posts[i]??(i===bodyguardPost?'Vệ sĩ':'Quản gia')
+const towerCalls={
+ watch:['Đang trực','tôi đang canh vách núi'],
+ scan:['Soi ống nhòm','tôi đang dùng ống nhòm rà các lối leo'],
+ time:['Xem giờ đổi ca','tôi đang kiểm tra giờ đổi ca'],
+ listen:['Nghe bộ đàm','tôi đang nghe kênh trực của đội tuần'],
+ shade:['Che nắng quan sát','tôi đang che nắng để nhìn xuống chân núi'],
+ ear:['Lắng nghe dưới vách','tôi đang lắng nghe động tĩnh dưới vách'],
+ notes:['Ghi sổ trực','tôi đang ghi sổ bàn giao ca'],
+ signal:['Ra hiệu cho đội tuần','tôi đang ra hiệu cho đội tuần bên dưới'],
+ belt:['Kiểm tra trang bị','tôi đang kiểm tra đai và túi đồ']
+}
 export function staffProgress(g,t){
  const j=g.steward
  if(!j)return g.estate?.enabled?'Đang trông trại':'Đang chờ lệnh của lão đại'
@@ -56,8 +67,13 @@ export function reportFrom(g,i,t,details=true){
      (warning?warning+' ':'')+'Súng lục · Đèn pin '+(p.lit?'bật':'tắt'))
  }
  const post=sentries.indexOf(i),on=securityLoad(g.power,t).lamps[post]
- const danger=raid&&postFor(raid.sector)===post
- const state=danger?'Đang theo dõi đột nhập':b.armory.watch?'Đang trực':'Hết đạn'
- return reply(state,danger?'tôi đang theo dõi '+sectors[raid.sector].name+'.':'tôi đang trực ở '+posts[i]+'. '+(warning||'Chưa thấy kẻ đột nhập.'),
-   'Đèn rọi '+(on?'bật':'tắt')+' · Đội gác còn '+b.armory.watch+' viên đạn')
+ const {action}=towerPose(b,post,t,s)
+ const gear='Đèn rọi '+(on?'bật':'tắt')+' · Đội gác còn '+b.armory.watch+' viên đạn'
+ if(action==='alert'||action==='track'){
+   const loaded=action==='alert'
+   return reply(loaded?'Bám mục tiêu':'Hết đạn · Bám mục tiêu',
+     (loaded?'tôi đang ngắm kẻ leo lên ':'tôi hết đạn, đang dùng ống nhòm bám theo kẻ leo lên ')+sectors[raid.sector].name+'.',gear)
+ }
+ const [label,line]=towerCalls[action]
+ return reply((b.armory.watch?'':'Hết đạn · ')+label,line+' ở '+posts[i]+'.'+(warning?' '+warning:''),gear)
 }
