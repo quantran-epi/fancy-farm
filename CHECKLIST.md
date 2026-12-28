@@ -4,6 +4,7 @@
 
 ## Ưu tiên phiên sau · Phòng Mai trên bản đồ · 28/12/2026
 
+- [x] Đã xác nhận Tâm nghỉ và ngủ ở Nhà chung cùng đội lính canh. Giữ nguyên khi dựng phòng Mai.
 - [ ] Dựng phòng riêng của Mai trong nhà Minh, tách khỏi đội lính canh, có cửa ra vào cạnh bếp và nhìn thấy trực tiếp trên bản đồ.
 - [ ] Khi Mai ngủ, chỉ đóng cửa. Vẫn thấy phòng, nội thất và Mai nằm trên giường. Bỏ nút bị khóa theo giờ và việc tự thoát khỏi phòng.
 - [ ] Kiểm tra tương tác với cửa, chuyển ca, mở lại ban đêm, hiển thị trên điện thoại và bảo đảm Mai chỉ xuất hiện ở một nơi.
