@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 28/12/2026
 
+## Last Survival đã phát hành · 28/12/2026
+
+- Từ 9e6c7b6 đã đẩy lần lượt 18fdf60, f2aa78a, 1ddfbae và f7ff79b. GitHub Pages [đã triển khai thành công](https://github.com/quantran-epi/fancy-farm/actions/runs/52196949693). Trang gốc và 73 tệp dist đều khớp với mã đã đẩy. Bản riêng v9 giữ quyền truy cập cũ. Mã PWA 8d9f9a52020d7a5f4dd9.
+- 167/167 kiểm thử đạt. Đã kiểm tra cập nhật qua Cài đặt → Bản mới → Lưu và mở bản mới trên GitHub Pages, giữ được tiến độ cũ. Đã thử khung di động 320 × 640 và 390 × 844, chưa đo hiệu năng trên điện thoại thật.
+- Phiên sau kéo main mới nhất và đọc AGENTS.md. Dự báo giả định tưới và thu hoạch đúng hạn. Giữ ưu tiên lệnh của Minh và chỉ trừ nguyên liệu khi nhân vật thực hiện công việc tại chỗ.
+
 ## Last Survival trên màn hình hẹp · 28/12/2026
 
 - Đã thử màn hình 320 × 640 và 390 × 844, nới chỗ cho tên game và kiểm tra Kiên đổi động tác. Khi kín 12 luống, Tâm báo bao lâu nữa có ô trống để gieo cây được gợi ý. Hướng dẫn trong game và README đã cập nhật.

@@ -2,29 +2,35 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Last Survival đã phát hành · 28/12/2026
+
+- [x] Từ 9e6c7b6 đã đẩy lần lượt 18fdf60, f2aa78a, 1ddfbae và f7ff79b. GitHub Pages [đã triển khai thành công](https://github.com/quantran-epi/fancy-farm/actions/runs/52196949693). Trang gốc và 73 tệp dist đều khớp với mã đã đẩy. Bản riêng v9 giữ quyền truy cập cũ. Mã PWA 8d9f9a52020d7a5f4dd9.
+- [x] 167/167 kiểm thử đạt. Đã kiểm tra cập nhật qua Cài đặt → Bản mới → Lưu và mở bản mới trên GitHub Pages, giữ được tiến độ cũ. Đã thử khung di động 320 × 640 và 390 × 844, chưa đo hiệu năng trên điện thoại thật.
+- [x] Phiên sau kéo main mới nhất và đọc AGENTS.md. Dự báo giả định tưới và thu hoạch đúng hạn. Giữ ưu tiên lệnh của Minh và chỉ trừ nguyên liệu khi nhân vật thực hiện công việc tại chỗ.
+
 ## Last Survival trên màn hình hẹp · 28/12/2026
 
 - [x] Đã thử màn hình 320 × 640 và 390 × 844, nới chỗ cho tên game và kiểm tra Kiên đổi động tác. Khi kín 12 luống, Tâm báo bao lâu nữa có ô trống để gieo cây được gợi ý. Hướng dẫn trong game và README đã cập nhật.
 - [x] 167/167 kiểm thử đạt, hướng dẫn và git diff --check đều sạch. Đã kiểm lại số liệu gốc của kịch bản lấy nguyên liệu hằng tuần và sửa tổng thành 143 lượt. Mã PWA 8d9f9a52020d7a5f4dd9.
-- [ ] xác minh triển khai trên GitHub Pages và bản riêng.
+- [x] Xác minh triển khai trên GitHub Pages và bản riêng.
 
 ## Tâm chia khẩu phần và dự báo vụ mùa · 28/12/2026
 
 - [x] Tính lịch ăn và thu hoạch 13 ngày cho bảy đàn, xét 30 lựa chọn thức ăn và từng luống trong cùng chuyến gieo. Ưu tiên khẩu phần khó thay thế, giữ nguyên liệu Minh sắp dùng, hạn chế lấy loại chậm trồng khi kho chỉ còn ít. Kiểm tra lại ngay khi kho thay đổi. Bảng quản gia và bộ đàm có dự báo ba ngày kèm gợi ý gieo.
 - [x] 167/167 kiểm thử đạt. Mô phỏng 90 ngày lấy tối đa 2 đơn vị mỗi tuần từ lúa mì, dưa leo, đậu Hà Lan, củ cải trắng và xà lách. Kiểm tra bảy đàn mỗi sáu giờ, số lượt ghi nhận đàn đói giảm từ 143 xuống 118 trên 2.520 lượt. Tải lại theo tuần cho cùng tồn kho, lịch đàn và luống. Không cấp hàng miễn phí.
-- [ ] kiểm tra tư thế Kiên, tên mới và bảng dự báo trên màn hình hẹp, hoàn thiện hướng dẫn, đối chiếu bản triển khai.
+- [x] Kiểm tra tư thế Kiên, tên mới và bảng dự báo trên màn hình hẹp, hoàn thiện hướng dẫn, đối chiếu bản triển khai.
 
 ## Kiên đeo súng khi tuần tra · 28/12/2026
 
 - [x] Kiên đi bộ thả tay, dừng dùng ống nhòm, nghe tai nghe, xem sổ trực, che nắng quan sát, kiểm tra trang bị hoặc giãn vai. Chỉ nâng súng khi có người đang đột nhập. Khi xuống núi vẫn đeo súng, rảnh tay kiểm hàng và leo dây.
 - [x] Bộ đàm báo đúng hành động. 162/162 kiểm thử đạt, gồm sáu động tác lúc dừng và hạ súng sau báo động. Đổi tên game đã đẩy ở 18fdf60.
-- [ ] tối ưu cách Tâm phân chia thức ăn, ưu tiên nguyên liệu và gieo cho các đợt tiếp theo.
+- [x] Tối ưu cách Tâm phân chia thức ăn, ưu tiên nguyên liệu và gieo cho các đợt tiếp theo.
 
 ## Đổi tên thành Last Survival · 28/12/2026
 
 - [x] Cập nhật màn hình tải, hồ sơ, trang gốc, tên cài đặt trên iOS và manifest. Giữ địa chỉ chơi, định danh ứng dụng và khóa bản lưu để thiết bị cũ nhận cập nhật.
 - [x] 161/161 kiểm thử đạt, gồm kiểm tra tên và bộ đệm ngoại tuyến.
-- [ ] đa dạng tư thế của Kiên, cải thiện kế hoạch kho và mùa vụ của Tâm, kiểm tra di động và phát hành.
+- [x] Đa dạng tư thế của Kiên, cải thiện kế hoạch kho và mùa vụ của Tâm, kiểm tra di động và phát hành.
 
 ## Đã phát hành tuần tra, bộ đàm và nhiệm vụ của Kiên · 27/12/2026
 
