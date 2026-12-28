@@ -2,6 +2,11 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Đã phát hành phòng Mai · 28/12/2026
+
+- [x] Mã game [aec24fc](https://github.com/quantran-epi/fancy-farm/commit/aec24fc74780312bb1d34cb4c6334f7136d96f7a) gồm phòng Mai từ 0f36e19 và bố cục điện thoại đã qua 205 kiểm thử. [GitHub Pages](https://github.com/quantran-epi/fancy-farm/actions/runs/52334510243) đã triển khai thành công. Đối chiếu trang vào và 87 tệp trong dist, cả 88 tệp đều khớp với kho mã.
+- [x] Bộ đệm ngoại tuyến d2083276a300b192e5d7. Nếu ứng dụng đang chạy bản cũ, chọn Cài đặt → Bản mới → Lưu và mở bản mới.
+
 ## Đã kiểm tra phòng Mai qua đêm và khi xoay máy · 28/12/2026
 
 - [x] Trên Chrome mô phỏng 390 × 844, 320 × 568, 720 × 360 và 568 × 320, đã đưa hai nhãn xuống dưới sàn, tránh che cửa và thanh nấu ăn. Thông báo radio nằm bên cạnh khi xoay ngang. Góc mặc định tự căn lại khi xoay máy, kể cả khi trở về từ phòng Mai.
