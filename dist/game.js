@@ -7,7 +7,7 @@ import {signalCard,signalPanel,signalClock,signalFor} from './signal-view.js'
 import {farmOutlook} from './provisions.js'
 import {fieldPanels} from './field-panel.js'
 import {fieldOffer,previewOrder,sendKien,settleErrand,useSupplies,supplies,missionState,tripTime} from './errands.js'
-import {choices as menuChoices,orderDish,storePlate} from './kitchen.js'
+import {choices as menuChoices,orderDish,storePlate,setService} from './kitchen.js'
 import {provisions} from './mess.js'
 import {enlist,orderSteward,setAutomatic,cancelOrder,availableBeds} from './steward.js'
 import {chefId,chefStatus,chefShift,roomStatus} from './chef.js'
@@ -257,7 +257,6 @@ document.addEventListener('visibilitychange',()=>{if(stale)return;time();deliver
 function time(){
  const t=now(),l=g.life
  const lit=warm(l)
- syncLife(g,t)
  if(settleSignal(g,t))save()
  if(settleErrand(g,t)){
    save();ping(true)
@@ -266,7 +265,14 @@ function time(){
    if(outing==='rim'&&rimIndex===bodyguardPost)rimStatus()
  }
  const oldPlate=g.estate?.kitchen?.plate?.at
- if(enlist(g,t)){save();World.sync(indoors&&oldPlate!==g.estate.kitchen.plate?.at)}
+ const changed=enlist(g,t)
+ syncLife(g,t)
+ const kitchen=g.estate.kitchen
+ if(changed){
+   save();World.sync(indoors&&oldPlate!==kitchen.plate?.at)
+   if(oldPlate&&kitchen.lastService?.at>t-1200&&!panel&&!outing&&!document.hidden)
+     toast('Mai đã phục vụ '+items[kitchen.lastService.id][0].toLowerCase()+' · No '+Math.round(l.hunger)+'%')
+ }
  syncFlocks(g,t);grow(g,t)
  const wasCut=g.power.cut
  patrol(t)
@@ -408,7 +414,8 @@ const staffLink=()=>link('👒','Quản gia Tâm','steward',staffStatus(now()))
 const staffStatus=t=>staffProgress(g,t)
 const chefLink=t=>link('👩‍🍳','Đầu bếp Mai','chef',chefStatus(g,t))
 function inviteToTable(){
- const plate=g.estate?.kitchen?.plate,el=$('mealBell')
+ const k=g.estate?.kitchen,plate=k?.plate,el=$('mealBell')
+ if(k?.autoServe!==false){el.hidden=true;return}
  el.hidden=!plate||!!panel||!!outing||!$('incoming').hidden||!!g.life.activity||stale
  if(!plate)return
  const text='Mai mời lão đại dùng bữa · '+items[plate.id][0]
@@ -424,6 +431,7 @@ function plateCard(){
  const plate=g.estate?.kitchen?.plate
  if(!plate)return ''
  const {at,id}=plate,full=g.life.hunger>=99.5
+ if(plate.serving!=null)return row(itemIcon(id),items[id][0],'“Thưa lão đại, mời dùng bữa ạ!” · Mai')
  return row(itemIcon(id),items[id][0]+' · '+clockText(minuteOf(at)),'“Lão đại, mời dùng bữa ạ!” · Mai')+
    '<div class="choices">'+btn(full?'Minh đã no':'Đến bàn ăn','plated-'+at,'',full)+btn('Cất vào tủ lạnh','keepDish-'+at,'alt',g.power.cut)+'</div>'
 }
@@ -432,12 +440,17 @@ function chefMenu(t){
  const room=link('🛏️','Xem phòng của Mai','suite',roomStatus(t))
  const p=k.pot,job=p&&g.queues[p.machine][0]
  const eta=p?Math.max(p.due,p.ready?0:(job?.end||t)+8000):k.due
- const heading=note('Mai · '+chefStatus(g,t))+
+ const automatic=k.autoServe!==false,last=k.lastService
+ const service=row('🍽️',automatic?'Mai tự phục vụ · Bật':'Minh tự chọn giờ ăn',
+   (automatic?'Khi Minh rảnh và độ no còn 80% trở xuống, Mai mang món đến và dọn bát.':'Mai sẽ mời khi món sẵn sàng.')+
+   (last?'<br>Đã phục vụ · '+items[last.id][0]+' · '+clockText(minuteOf(last.at)):''),
+   btn(automatic?'Tự chọn':'Giao Mai lo','autoServe','alt'))
+ const heading=note('Mai · '+chefStatus(g,t))+service+
    plateCard()+row('🕰️',p?'Dọn bàn lúc '+clockText(minuteOf(eta)):'Bữa tiếp theo · '+clockText(minuteOf(eta)),
    p&&!p.ready?machines[p.machine][0]+' · '+(g.power.cut?'Đang chờ sạc pin':remaining(eta-t)):'Giờ Việt Nam')
  const ids=menuChoices(g)
  const reason=phase!=='kitchen'||minuteOf(t)%1440>=1270?'Mai nhận đặt món từ 05:20 đến 21:10.':
-   k.plate?'Ăn hoặc cất phần đã dọn trước khi đặt món.':p?'Mai đang chuẩn bị bữa.':
+   k.plate?.serving!=null?'Mai sẽ nhận món mới sau bữa này.':k.plate?'Ăn hoặc cất phần đã dọn trước khi đặt món.':p?'Mai đang chuẩn bị bữa.':
    g.power.cut?'Đang chờ thủy điện sạc pin.':!ids.length?'Đang chờ Tâm thu hoạch hoặc máy trống.':''
  const order=reason?'<small>'+reason+'</small>':sheets.fold('maiMenu','Đặt Mai nấu ngay · '+ids.length+' món',()=>
    '<p>Mỗi mẻ cho cả nhà dùng một thùng lúa và nguyên liệu bên dưới.</p>'+
@@ -1418,7 +1431,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
     g.life.journal.map(([m,text])=>'<article><strong>'+dateText(m*60000-OFFSET)+' · '+clockText(m)+'</strong><p>'+text+'</p></article>').join(''))
  }else if(name==='profile'){
    display('Minh · Last Survival',0,note('Ngày '+dayOf(g.life)+' · '+modes[g.mode])+
-    needs()+'<p>Minh vẫn đói và mệt dần khi bạn vắng mặt. Ngủ hoặc nghỉ để hồi sức. Chỉ bạn mới có thể đánh thức Minh.</p>'+
+    needs()+'<p>Khi Tâm tự chăm trại, Minh hồi sức lúc rảnh. Mai có thể tự phục vụ bữa ăn. Chỉ bạn mới có thể đánh thức Minh.</p>'+
     row('🔥','Lò sưởi · '+g.life.wood+' củi',warm(g.life)?'Ấm đến '+clockText(g.life.fire):'Đã tắt',btn('Xem lò','hearth'))+
     link(10,'Nhật ký của Minh','diary'))
  }else if(name==='install'){
@@ -1437,7 +1450,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
   display('Sổ tay nông trại',10,
   sheets.fold('gardenHelp','Gieo trồng và chăm đàn',()=>row(6,'Chạm vào cây đã chín','Mỗi ô cho 3 nông sản. Bấm Thu hết để Minh đi từng luống chín. Số trên liềm là số ô sẵn sàng thu hoạch.')+
   row(4,'Chọn ô rồi chạm hạt để gieo','Vuốt qua nhiều ô trống hoặc chọn cả vườn. Hạt miễn phí. Số trên hạt là nông sản đang có. Tưới sau gieo giúp đất đủ ẩm 24 giờ. Bấm Tưới hết khi thấy số trên bình tưới.')+
-  row('🍽️','Nhà chung','Mở Nhà chung → Phân công để xem ai phụ trách từng việc và giờ thay ca. Mai nấu cho cả nhà. Vào Sinh hoạt → Đầu bếp Mai để đặt món hoặc nhận phần ăn. Đội & bữa ăn cho phép chia thêm món cho 12 lính, Kiên và Tâm. Ai sắp đói nhất nhận trước. Kiên và Tâm hoàn thành việc đã nhận rồi mới về ăn. Khi đói, Tâm vẫn chăm trại giữa các giờ nghỉ và Kiên chỉ đi khi được giao việc.')+
+  row('🍽️','Nhà chung','Mở Nhà chung → Phân công để xem ai phụ trách từng việc và giờ thay ca. Mai nấu cho cả nhà và tự mang món đến khi Minh rảnh, độ no còn 80% trở xuống. Vào Sinh hoạt → Đầu bếp Mai để đặt món hoặc tự chọn giờ ăn. Đội & bữa ăn cho phép chia thêm món cho 12 lính, Kiên và Tâm. Ai sắp đói nhất nhận trước. Kiên và Tâm hoàn thành việc đã nhận rồi mới về ăn. Khi đói, Tâm vẫn chăm trại giữa các giờ nghỉ và Kiên chỉ đi khi được giao việc.')+
   row('👒','Giao việc cho quản gia','Mở Sinh hoạt → Quản gia Tâm để theo dõi, giao việc hoặc tạm dừng. Xem Dự báo 3 ngày để biết đàn nào sắp thiếu và nên gieo gì. Tâm tự chăm trại cả khi đóng game. Chỉ làm thịt một con khi lão đại xác nhận và luôn giữ lại ít nhất hai con giống.')+
   row(14,'Chạm vào chuồng hoặc vật nuôi','Nút cạnh đàn cho biết món và lượng sẽ dùng. Chạm tên đàn để đổi món hoặc xem sinh sản. Nhặt trứng hoặc vắt sữa một lần, Minh tự cất vào tủ lạnh sau khi làm xong.'))+
   sheets.fold('homeHelp','Sinh hoạt và nấu ăn',()=>row('⏳','Thời gian thực','Đóng game vẫn tính thời gian. Minh tự làm xong việc ngắn. Khi đọc sách hoặc nghỉ ngơi, bấm Dừng để kết thúc. Khi Minh ngủ, chỉ nút Thức dậy mới đánh thức được Minh.')+
@@ -1736,6 +1749,12 @@ function act(code,el){
    return
  }
  if(a==='chef')return show('chef')
+ if(panel==='chef'&&a==='autoServe'){
+   setService(g,g.estate.kitchen.autoServe===false,t)
+   save();time()
+   if(!stale)show('chef',true)
+   return
+ }
  if(['meal','chef'].includes(panel)&&['plated','keepDish','orderDish'].includes(a)){
    const plate=g.estate.kitchen.plate
    if(a==='orderDish'){

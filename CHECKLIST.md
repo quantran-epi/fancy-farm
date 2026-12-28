@@ -2,11 +2,17 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Mai tự phục vụ lão đại trong thời gian nghỉ · 28/12/2026
+
+- [x] Mai nấu các bữa 07:00, 12:00 và 18:00. Khi có phần riêng, Minh rảnh và độ no còn 80% trở xuống, Mai mang món đến, Minh nhận món và ăn, Mai dọn bát. Giữ nguyên lựa chọn món, không đánh thức Minh và không ngắt hoạt động. Muốn tự chọn giờ ăn, mở Sinh hoạt → Đầu bếp Mai → Tự chọn. Bật lại bằng Giao Mai lo.
+- [x] Khi Tâm tự chăm trại, thời gian rảnh giúp Minh hồi sức và tăng niềm vui. Bếp và trại chỉ dùng nguồn lực của Minh. Bộ đàm, nút phục vụ và nhật ký phản ánh việc giao món. Đã thử bữa sáng ngoài sân, chuyển sang tự chọn bữa trưa rồi giao Mai phục vụ trong nhà, kiểm tra nhãn Nhà chung 320 × 568 và phòng Mai khi đi ngủ.
+- [x] 210/210 kiểm thử và kiểm tra hướng dẫn đạt, gồm mở lại giữa lúc giao, cất món, tự chọn, ngủ, đang làm việc và 7 ngày thư giãn với 21 bữa. Gói ngoại tuyến 223b73f2acf9e66a5151.
+
 ## Phòng riêng của Mai ở Nhà chung · 28/12/2026
 
 - [x] Đây là vị trí chính thức, thay cho phòng cạnh bếp trong các bản cũ. Tám giường của đội gác, Kiên và Tâm vẫn ở gian lớn. Mai có gian riêng bên phải với giường thứ chín và cửa trượt. Lúc nghỉ có thể nhìn thấy Mai trong phòng, lúc đi làm bếp vẫn ở nhà Minh.
 - [x] Chạm cửa trong Nhà chung hoặc chọn Phòng Mai, Bản đồ → Khuôn viên → Phòng Mai hoặc Sinh hoạt → Đầu bếp Mai. Trở về đúng cảnh trước khi mở. Bảng phân công và bộ đàm đều dùng vị trí mới. Đã thử cửa, đổi ca, bảng phân công và kiểm tra nhà Minh trên Chrome mô phỏng, căn lại vùng nhãn ở màn hình hẹp. 207/207 kiểm thử đạt.
-- [ ] Tự phục vụ Minh khi đói. Giữ quyền chọn món và không đánh thức Minh.
+- [x] Tự phục vụ Minh khi đói. Giữ quyền chọn món và không đánh thức Minh.
 
 ## Tâm về Nhà chung sau khi làm việc · 28/12/2026
 

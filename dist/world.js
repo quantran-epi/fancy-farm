@@ -1,5 +1,5 @@
 import {lodge,mill,atLodge,atMill} from './yard-plan.js'
-import {kitchenActor,inSuite,suite} from './chef.js'
+import {kitchenActor,inSuite,suite,serveActor} from './chef.js'
 import {furnish,roomActors,roomLabels,roomSpace,tagAt} from './quarters.js'
 import {drawResident,fieldRole,localWorker} from './camp-scene.js'
 import {incident} from './incidents.js'
@@ -1414,7 +1414,8 @@ function animate(t){
    const onRug=indoor&&((abs(hero.x+2.618)<2.326&&abs(hero.z-1.667)<1.98)||(abs(hero.x-3.367)<1.879&&abs(hero.z-.73)<2.02))
    const y=onRug?.086:.013+dock+steps
    pose('o7f5c42',hero.x,hero.z,0,.389,y+.009,0,.012)
-   person(hero.x,hero.z,y,hero.a,hs,door>.1?sin(walkPhase)*.517:stride,'torso','boot')
+   if(trip||route.length||!serveActor(liveActors,game,t,Date.now(),indoor?'house':'yard',hero))
+     person(hero.x,hero.z,y,hero.a,hs,door>.1?sin(walkPhase)*.517:stride,'torso','boot')
  }
  const now=Date.now()
  const petTime=withPet(ritual)?playTime(now):t

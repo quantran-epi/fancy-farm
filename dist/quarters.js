@@ -1,6 +1,6 @@
 // The annex is on the same circuit as Minh's kitchen. No camp state is
 // copied into the room. Even the dishes come from the actual meal order.
-import {chefId,chefName,diningRound,privateRoom,privateActor,suite} from './chef.js'
+import {chefId,chefName,diningRound,privateRoom,privateActor,suite,serveActor} from './chef.js'
 import {worker,houseWork,smooth} from './rig.js'
 import {crewNames,onWatch,partner,uniform,roleOf} from './watch.js'
 import {offDuty} from './crew.js'
@@ -128,7 +128,7 @@ export function roomActors(out,g,t,now,visiting=true){
  if(!visiting)return seats
  const a=g.life.table
  if(a&&now<a.until)houseWork(out,a,t,bench(8))
- else seatActor(out,bench(8),t,'sit')
+ else if(!serveActor(out,g,t,now,'lodge',bench(8)))seatActor(out,bench(8),t,'sit')
  return seats
 }
 // Keep names legible at phone scale. Move a label to a free row and

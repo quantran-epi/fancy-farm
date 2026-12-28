@@ -6,7 +6,7 @@ import {herds} from './herds.js'
 import {freeStock} from './provisions.js'
 import {syncPower} from './power.js'
 import {syncGuard} from './defense.js'
-import {log} from './life.js'
+import {log,eat,syncLife} from './life.js'
 import {shareMeals} from './mess.js'
 
 const minute=60000,lead=20*minute
@@ -116,7 +116,40 @@ function setTable(g,t){
  k.portions.unshift({id,count:14,at:t})
  k.portions=k.portions.filter(b=>t-b.at<DAY).slice(0,3)
  k.cooked++;k.pot=null
- log(g.life,'Mai mời lão đại dùng bữa · '+items[id][0]+'.',t)
+ if(k.autoServe===false)log(g.life,'Mai mời lão đại dùng bữa · '+items[id][0]+'.',t)
+ return true
+}
+// Only Minh's paid portion is eligible. Keep it on the same clock as
+// the stove so an offline catch-up serves each meal at most once.
+export const serviceTime=9000
+export function setService(g,on,t){
+ const k=g.estate.kitchen
+ k.autoServe=on
+ if(k.plate)delete k.plate.serving
+ k.next=Math.min(k.next,t)
+}
+function serveMinh(g,t){
+ const k=g.estate.kitchen,p=k.plate
+ if(!p||k.autoServe===false)return false
+ const l=g.life,m=minuteOf(t)%1440
+ const available=!l.activity&&!(l.table?.until>t)&&!k.pot&&m>=320&&m<1290
+ if(available)syncLife(g,t)
+ if(!available||l.hunger>80){
+   if(p.serving==null)return false
+   delete p.serving
+   return true
+ }
+ if(p.serving==null){
+   if(m>=1289)return false
+   p.serving=t
+   return true
+ }
+ if(t<p.serving+serviceTime)return false
+ if(!eat(g,p.id,items[p.id][0],false,p.at,true)){
+   delete p.serving
+   return false
+ }
+ k.lastService={id:p.id,at:t}
  return true
 }
 function step(g,t){
@@ -148,6 +181,11 @@ function step(g,t){
    }
  }
  if(k.due-lead>t)next=Math.min(next,k.due-lead)
+ if(serveMinh(g,t))changed=true
+ if(k.plate&&k.autoServe!==false&&awake){
+   const start=k.plate.serving
+   next=Math.min(next,start==null?t+minute:start+serviceTime)
+ }
  if(shareMeals(g,t))changed=true
  k.next=next
  return changed

@@ -4532,7 +4532,7 @@ test('every bunkhouse label fits and both lines select its owner across opposite
  assert.deepEqual(seen,new Set([-1,...roster]))
 })
 
-import {chefId,chefShift,privateRoom,privateActor,kitchenActor,roomStatus,suite,inSuite} from './dist/chef.js'
+import {chefId,chefShift,privateRoom,privateActor,kitchenActor,roomStatus,suite,inSuite,serveActor} from './dist/chef.js'
 import {householdRadio} from './dist/intercom.js'
 test('Mai has a permanent private room inside the lodge, with separate reading and cooking poses',()=>{
  const g=f.start(0,noonVN)
@@ -4560,7 +4560,7 @@ test('Mai has a permanent private room inside the lodge, with separate reading a
  assert.ok(person.some(x=>x[0]==='novel'))
 })
 
-import {orderDish,choices,storePlate} from './dist/kitchen.js'
+import {orderDish,choices,storePlate,setService,serviceTime} from './dist/kitchen.js'
 test('Minh orders from stock, watches Mai carry the food and chooses when to eat a saved plate',()=>{
  const at=noonVN+2*HOUR,g=f.start(0,at)
  enlist(g,at)
@@ -4696,4 +4696,94 @@ test('one Mai over a full day, with Tâm always assigned to his own bunk in the 
  }
  assert.ok(naps>0)
  assert.deepEqual(g,before)
+})
+
+function breakfast(){
+ const due=Date.UTC(2026,11,29,0),start=due-9*HOUR,g=f.start(0,start)
+ enlist(g,start);syncSteward(g,due)
+ return {g,due}
+}
+test('Mai brings one paid dish to an idle Minh, serves it after arriving and clears up once across reloads',()=>{
+ const {g,due}=breakfast(),k=g.estate.kitchen
+ const {id,at,serving}=k.plate
+ assert.equal(serving,due)
+ assert.match(reportFrom(g,chefId,due+1000).state,/phục vụ lão đại/)
+ const pantry=g.inv.slice(),before=g.life.hunger
+ for(const place of ['yard','house','lodge']){
+   const positions=[]
+   for(const ms of [100,3000,5400,7800]){
+     const out=[],now=due+ms
+     kitchenActor(out,g,1,now)
+     if(place==='lodge')roomActors(out,g,1,now)
+     else assert.ok(serveActor(out,g,1,now,place,{x:.31,z:2.1}))
+     const chefs=out.filter(o=>o[0]==='chef')
+     assert.equal(chefs.length,1)
+     if(place!=='lodge')assert.equal(out.filter(o=>o[0]==='dish'+id).length,1)
+     assert.ok(out.every(o=>o.slice(1).every(Number.isFinite)))
+     positions.push(chefs[0].slice(1,4))
+   }
+   assert.notDeepEqual(positions[0],positions[1])
+ }
+ const end=due+serviceTime
+ const loaded=f.migrate(JSON.parse(JSON.stringify(g)),end-1)
+ assert.equal(loaded.estate.kitchen.plate.at,at)
+ assert.equal(loaded.life.hunger,before)
+ syncSteward(loaded,end)
+ assert.equal(loaded.estate.kitchen.plate,null)
+ assert.equal(loaded.life.plate,null)
+ assert.ok(loaded.life.hunger>before)
+ assert.deepEqual(loaded.inv,pantry)
+ assert.equal(loaded.life.activity,null)
+ assert.equal(storePlate(loaded,at),false)
+ const reload=f.migrate(JSON.parse(JSON.stringify(loaded)),end+1000)
+ assert.equal(reload.life.journal.filter(([,s])=>s.includes('Mai phục vụ lão đại')).length,1)
+ assert.deepEqual(reload.inv,pantry)
+ assert.equal(reload.life.hunger,loaded.life.hunger)
+})
+test('serving respects manual choice, full hunger, ongoing activities, sleep and a reserved plate',()=>{
+ for(const action of ['manual','full','sleep','novel','stored']){
+   const {g,due}=breakfast(),k=g.estate.kitchen
+   const {id,at}=k.plate,n=g.inv[id]
+   if(action==='manual')setService(g,false,due)
+   else if(action==='stored')assert.ok(storePlate(g,at))
+   else if(action==='full')g.life.hunger=99
+   else assert.ok(beginActivity(g,action,{inside:true},due))
+   syncSteward(g,due+serviceTime+60000)
+   assert.ok(!k.lastService,action)
+   if(action==='stored'){
+     assert.equal(g.inv[id],n+1)
+     assert.equal(k.plate,null)
+   }else{
+     assert.equal(k.plate.at,at)
+     assert.equal(k.plate.serving,undefined)
+     if(action==='manual'){
+       const back=f.migrate(structuredClone(g),due+120000)
+       assert.equal(back.estate.kitchen.autoServe,false)
+       setService(back,true,due+120000)
+       syncSteward(back,due+120000+serviceTime)
+       assert.equal(back.estate.kitchen.lastService.id,id)
+     }
+     if(['sleep','novel'].includes(action))assert.equal(g.life.activity.key,action)
+   }
+ }
+})
+test('a week of rest with the household on duty feeds Minh, restores energy and keeps camps independent',()=>{
+ const at=Date.UTC(2026,11,28,14,29),g=f.start(0,at)
+ const contacts=structuredClone(g.life.contacts)
+ g.life.rest=10;enlist(g,at)
+ const saved=structuredClone(g)
+ for(let hour=1;hour<=168;hour++){
+   const now=at+hour*HOUR
+   syncSteward(g,now);syncLife(g,now)
+   assert.ok(g.life.hunger>0)
+   assert.equal(g.life.activity,null)
+ }
+ const end=at+7*DAY
+ f.migrate(saved,end);syncLife(saved,end)
+ assert.equal(g.life.rest,100)
+ assert.equal(g.estate.kitchen.cooked,21)
+ assert.ok(g.estate.kitchen.lastService.at>end-4*HOUR)
+ assert.ok(Math.abs(g.life.hunger-saved.life.hunger)<.001)
+ assert.deepEqual(g.inv,saved.inv)
+ assert.deepEqual(g.life.contacts,contacts)
 })

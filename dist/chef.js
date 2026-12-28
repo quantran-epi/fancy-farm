@@ -1,7 +1,8 @@
 // Mai keeps her own room and schedule, outside the rotating bunks.
 import {minuteOf} from './climate.js'
 import {items,machines} from './farm.js'
-import {worker,smooth} from './rig.js'
+import {worker,smooth,houseWork} from './rig.js'
+import {serviceTime} from './kitchen.js'
 export const chefId=14
 export const chefName='Mai'
 // The private room meets the east side of the lodge, by the reading nook.
@@ -28,6 +29,7 @@ export function chefStatus(g,t){
  if(shift==='private')return 'Đang chỉnh trang ở bàn gương'
  if(shift==='read')return 'Đọc sách trong phòng riêng'
  const k=g.estate?.kitchen
+ if(serving(g,t))return 'Đang phục vụ lão đại món '+items[k.plate.id][0].toLowerCase()
  if(diningRound(g,t))return 'Đang chia phần tại Nhà chung'
  if(k?.pot?.ready&&t>=k.pot.due-8000)return 'Mang món ra bàn cho lão đại'
  if(k?.pot)return (k.pot.ready?'Giữ nóng ':g.power.cut?'Chờ điện · ':'Đang nấu ')+items[k.pot.id][0]
@@ -80,12 +82,62 @@ export function privateActor(out,t,now){
 // A short service round at the end of the shared table. An overnight
 // portion is set aside in advance and does not wake Mai.
 export function diningRound(g,now){
+ if(serving(g,now))return null
  const c=g.estate?.care,p=g.estate?.kitchen?.pot
  if(!c?.servedAt||!c.food||chefShift(now)!=='kitchen'||p)return null
  const start=c.servedAt+12000,end=start+8200
  return now>=start&&now<end?{start,end,food:c.food,key:'supper'}:null
 }
+// A personal serving uses the same paid plate as the manual table option.
+// The chef and dish change hands once, including after a reload mid-walk.
+function serving(g,now){
+ const p=g.estate?.kitchen?.plate
+ return p?.serving!=null&&now>=p.serving&&!g.life.activity&&chefShift(now)==='kitchen'?p:null
+}
+export function serveActor(out,g,t,now,place,hero){
+ const p=serving(g,now)
+ if(!p)return false
+ const {sin,cos,PI,atan2}=Math,phase=Math.min(1,(now-p.serving)/serviceTime)
+ const seated=place==='lodge',yard=place==='yard'
+ const [sx,sz,mx,mz]=yard?[-4.94,-1.53,.31,-1.53]:seated?[-2.95,4.27,-2.88,3.61]:[2.39,.085,1.66,-.82]
+ const face=atan2(hero.x-mx,hero.z-mz)
+ const ex=hero.x-sin(face)*1.24,ez=hero.z-cos(face)*1.24
+ const first=Math.hypot(mx-sx,mz-sz),last=Math.hypot(ex-mx,ez-mz)
+ const travel=smooth(phase/.56),distance=(first+last)*travel
+ const a=Math.min(1,distance/first),b=Math.max(0,(distance-first)/Math.max(.01,last))
+ const x=sx+(mx-sx)*a+(ex-mx)*b,z=sz+(mz-sz)*a+(ez-mz)*b
+ const turn=smooth((distance-first+.25)/.5),startYaw=atan2(mx-sx,mz-sz)
+ const yaw=startYaw+atan2(sin(face-startYaw),cos(face-startYaw))*turn
+ const stride=sin(distance*4.8)*sin(PI*travel)
+ const offer=smooth((phase-.56)/.12),accepted=phase>=.68
+ const chef=worker(out,x,z,yaw,.028+.028*Math.abs(stride),.88,t,false,'chef',stride)
+ const h=1.057-.085*offer,w=.55+.136*offer,lower=smooth((phase-.68)/.13)
+ if(!accepted)chef.object('dish'+p.id,[0,h,w],.9)
+ for(const side of [-1,1])chef.hold(side,[side*(.212+.09*lower),h+.045-.36*lower,w-.07-.43*lower])
+ if(seated){
+   if(accepted)houseWork(out,{key:'eat',id:p.id},t,hero)
+   else{
+     const guest=worker(out,hero.x,hero.z,hero.a,.246,.859,t,true)
+     for(const side of [-1,1])guest.hold(side,[side*.25,.71,.484])
+   }
+ }else{
+   const s=yard?1.073:.94,take=smooth((phase-.5)/.18)
+   const guest=worker(out,hero.x,hero.z,face+PI,.04,s,t)
+   const bite=accepted?sin(PI*(phase-.68)/.32)**2:0
+   const lift=.96+(.91*s-.91)*take+.126*bite
+   if(accepted){
+     guest.object('dish'+p.id,[0,lift,.55],.9)
+     guest.object('spoon',[.19,lift+.106+.217*bite,.59-.265*bite],.95,0,.24+.52*bite)
+   }
+   for(const side of [-1,1]){
+     const spoon=accepted&&side===1
+     guest.hold(side,[side*(.334-.14*take),.64+(lift-.61)*take+(spoon?.08+.217*bite:0),.12+.38*take-(spoon?.21*bite:0)])
+   }
+ }
+ return true
+}
 export function kitchenActor(out,g,t,now){
+ if(serving(g,now))return
  const k=g.estate?.kitchen,p=k?.pot,plate=k?.plate
  if(plate){
    const eating=g.life.activity?.key==='eat'&&!g.life.activity.pending
