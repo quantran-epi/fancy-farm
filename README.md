@@ -93,6 +93,14 @@ Một chiếc xe không có ắc quy vẫn nháy đèn trên đèo. Cô Mận ng
 
 Có năm chương nối tiếp nhau ở năm trại. Mỗi câu trả lời mở một manh mối, thay đổi cảnh sau đó và được ghi vào hồ sơ của vườn hiện tại. Có ba kết cục tùy cách Minh điều tra. Bạn có thể rời đi giữa chừng, tiếp tục từ trại kế tiếp hoặc xem lại các cảnh cũ. Xem lại giữ nguyên câu trả lời. Tín hiệu xuất hiện cả khi không có hàng để trao đổi.
 
+## Tin từ hai trại
+
+Mở **Bản đồ → Năm trại** rồi chạm bản tin phía trên bản đồ. Hai trại có tên màu xanh đang liên lạc. Chọn một trong hai lời góp ý qua radio hoặc để họ tự quyết. Chạm **Xem** kèm tên trại để nhìn sang bên kia, rồi chọn **Về vườn** bất cứ lúc nào. Cũng có thể mở bản tin từ **Radio**.
+
+Có 20 sự kiện, mỗi sự kiện có hai cách xử lý. Chẳng hạn, khi cáng hỏng, Minh có thể đề nghị gia cố cáng hoặc dựng trạm tạm ngay bên xưởng. Tin mới đến mỗi 2 phút 30 giây. Sau 94 giây chưa có phản hồi, hai trại tự chọn theo thời tiết và giờ trong ngày. Họ thực hiện công việc trong 22 giây. Nếu Minh đã góp ý, kết quả được ghi một lần vào nhật ký, cả khi mở lại game sau đó.
+
+Minh không phải gửi hàng. Khi nhà mất điện, Minh vẫn có thể xem các trại tự giải quyết. Họ dùng vật dụng và nguồn điện riêng. Việc trả lời chỉ dùng máy radio của Minh.
+
 ## Theo chân đội sinh tồn
 
 Mở **Bản đồ → Năm trại**, chạm tên trại trên sơ đồ rồi chọn **Theo chân**. Mũi tên vàng chỉ người dẫn đường. Chạm **Đội khác** để chuyển sang nhóm tiếp theo. Người đi tuần và người ra nhận thùng là hai thành viên khác nhau. Tổ tuần có đèn vào ban đêm, khi mưa hoặc lúc sương mù.

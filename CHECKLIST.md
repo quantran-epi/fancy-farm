@@ -2,6 +2,11 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Hai trại cùng xử lý sự việc · 28/12/2026
+
+- [x] Tin phối hợp hai trại, đổi góc, phản hồi radio, tự xử lý và ghi nhật ký khi Minh trả lời.
+- [ ] Làm rõ góc xem trong sân, kiểm tra giao diện hẹp và phát hành.
+
 ## Bốn mươi chuyến đi của năm trại · 28/12/2026
 
 - [x] Tám chuyến cho từng trại, hoạt cảnh mới, kiểm tra bản lưu và chuyển động hai tay.

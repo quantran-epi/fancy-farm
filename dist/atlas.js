@@ -43,13 +43,12 @@ function paths(){
  return `<g stroke="#93633d" stroke-width="2.45">${trails}</g>
  <g stroke="#ffebac" stroke-width="1.45" stroke-dasharray="2 2">${trails}</g>${decks}`
 }
-function marker(x,z,title,action,home=false){
- return `<button class="atlasMark${home?' atlasHome':''}" style="left:${(x+100)/2}%;top:${(z+40)/1.55}%" data-a="${action}" aria-label="${home?'Về sân nhà Minh':'Đến trại '+title}">${title}</button>`
+function marker(x,z,title,action,home=false,live=false){
+ return `<button class="atlasMark${home?' atlasHome':live?' atlasLive':''}" style="left:${(x+100)/2}%;top:${(z+40)/1.55}%" data-a="${action}" aria-label="${home?'Về sân nhà Minh':'Đến trại '+title}">${title}</button>`
 }
 let cached
-export function campMap(){
- if(cached)return cached
- cached=`<div class="atlas" role="group" aria-label="Vị trí năm trại và nhà Minh">
+export function campMap(event){
+ cached??=`<div class="atlas" role="group" aria-label="Vị trí năm trại và nhà Minh">
  <svg viewBox="-100 -40 200 155" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round">
   <defs>
    <linearGradient id="hills" x2=".2" y2="1"><stop stop-color="#72b380"/><stop offset=".42" stop-color="#bfdb7a"/><stop offset=".78" stop-color="#dfcf77"/><stop offset="1" stop-color="#8fbd74"/></linearGradient>
@@ -62,8 +61,8 @@ export function campMap(){
   ${landmarks()}${riverNetwork()}${paths()}
   <text x="-55" y="73" text-anchor="middle" fill="#286061" font-size="6" font-style="italic" font-weight="900">Sông Mây</text>
  </svg>
- ${camps.map((c,i)=>marker(c.x,c.z,c.name,'camp-'+i)).join('')}
+`
+ return cached+` ${camps.map((c,i)=>marker(c.x,c.z,c.name,'camp-'+i,false,event?.lead===i||event?.other===i)).join('')}
  ${marker(0,0,'Nhà Minh','homeView',true)}
  </div>`
- return cached
 }

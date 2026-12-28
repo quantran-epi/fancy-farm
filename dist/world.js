@@ -1,3 +1,5 @@
+import {drawResident,fieldRole} from './camp-scene.js'
+import {incident} from './incidents.js'
 import {fieldPose,traderPose} from './errands.js'
 import {stewardPose,bedCenter} from './steward.js'
 import {bodyguardPost,escortPose,walkingStaff,stewardActor} from './household.js'
@@ -1115,7 +1117,7 @@ function valley(t,pose,person,hoistState,now){
  marks=[]
  cliff(game.guard.raid,pose,person,now)
  if(film)stage(game,film,pose,person,now)
- const d=game.drop,dim=patrolLight(now)
+ const d=game.drop,dim=patrolLight(now),event=incident(game,now)
  liveActors.push(hoistState.crank)
  pose('rope',...winch,0,1,1.632,0,hoistState.rope)
  if(hoistState.attached)pose(d.phase==='raising'?'armoryBox':'supply',...winch,.018,.889,hoistState.height)
@@ -1143,7 +1145,9 @@ function valley(t,pose,person,hoistState,now){
    const clue=answers(game)[i]
    if(clue!=null)pose(clue===1?'lantern':'page',x-1.425,z+1.872,.44,.661,floor+.048)
    if(film?.i===i&&film.cut!==3)pose('lantern',x+.586,z+.723,.173,.718,floor)
-   if(film?.i!==i||film.cut===3){
+   const resident=fieldRole(event,i,now)
+   if(resident&&!film)drawResident(c,floor,resident,pose)
+   else if(film?.i!==i||film.cut===3){
      const w=campWork(game,i,now),px=x+w.x,pz=z+w.z
      person(px,pz,floor,w.yaw,.782,w.step,'scout'+(coat+2)%4,'boot')
      const size={logs:.398,box:.76,buns:.51,pail:.84,binoculars:.58}[w.prop]??.81

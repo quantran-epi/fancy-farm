@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 28/12/2026
 
+## Hai trại cùng xử lý sự việc · 28/12/2026
+
+- Sau 477fb3d đã thêm 20 tình huống cho 20 cặp có phân vai và 40 kết quả. Mở bản tin đầu Bản đồ hoặc Radio để xem một trong hai trại và góp ý tại chỗ. Không gửi hàng. Minh mất điện vẫn xem được. Tách người trực khỏi người đi nhận hàng, đi tuần và câu chuyện 04:17.
+- Tin mới mỗi 150 giây. Sau 94 giây không phản hồi, trại tự quyết theo trời và giờ. Xử lý trong 22 giây. g.life.signal chỉ lưu câu trả lời của Minh, khi mở game lại sẽ ghi kết quả một lần. 178/178 kiểm thử đạt, gồm mô phỏng 650 sự kiện tự động và cả hai cách trả lời từng tin.
+- Đã thử trực tiếp Chiếc cáng gãy chân, chọn Dựng trạm tạm ở Dốc Đỏ, chuyển sang Sương Mai rồi đọc kết quả trong nhật ký. Cần chỉnh góc nhìn để người ở cổng không che đồ đang làm, kiểm tra màn hình nhỏ và xác minh phát hành.
+
 ## Bốn mươi chuyến đi của năm trại · 28/12/2026
 
 - Đã tích hợp main đến 64345dd. Mỗi trại có tám chuyến đi không lặp trong lượt, gồm cả dựng lều, trồng rau, cứu thương, thử máy và đưa người lạc về. Theo dõi từ Bản đồ → Năm trại → tên trại → Theo chân.

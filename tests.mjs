@@ -1,3 +1,4 @@
+import {minuteOf} from './dist/climate.js'
 import {herds,barnIds,stall,syncFlocks,incubate,butcher} from "./dist/herds.js"
 import {barnWork,livestock} from "./dist/rig.js"
 import test from 'node:test'
@@ -3793,4 +3794,121 @@ test('articulated field crews work with both hands, leave equipment in place and
  assert.equal(names.size,40)
  assert.ok(gestures.size>=18)
  assert.deepEqual(g,original)
+})
+
+import {incident,replySignal,settleSignal,stories,interval,actionTime,replyWindow} from './dist/incidents.js'
+import {activityAt,fieldRole,drawResident} from './dist/camp-scene.js'
+import {signalCard,signalClock,signalPanel,signalFor} from './dist/signal-view.js'
+const newsAt=Math.floor(t/interval)*interval
+test('all twenty distinct two-camp signals rotate across every directed pairing without rerolls',()=>{
+ for(const seed of [0,31,128,0xfffffffe]){
+   const g=f.start(0,newsAt),pairs=new Set(),titles=new Set()
+   g.guard.seed=seed
+   const before=structuredClone(g)
+   let last=-1
+   for(let j=0;j<20;j++){
+     const time=newsAt+j*interval,e=incident(g,time)
+     assert.notEqual(last,e.lead);last=e.lead
+     assert.notEqual(e.lead,e.other)
+     assert.equal(e.branches.length,2)
+     assert.notDeepEqual(e.branches[0].slice(1,3),e.branches[1].slice(1,3))
+     assert.notEqual(e.branches[0][3],e.branches[1][3])
+     assert.deepEqual(incident(before,time),e)
+     assert.equal(incident(g,time+interval-1).title,e.title)
+     pairs.add([e.lead,e.other].join());titles.add(e.title)
+   }
+   assert.equal(pairs.size,20);assert.equal(titles.size,stories.flat().length)
+   assert.deepEqual(g,before)
+ }
+})
+test('all 40 answers drive two different visible camp jobs, use real meshes and change only the radio lease',()=>{
+ const names=new Set([...JSON.parse(fs.readFileSync('dist/models.json')),...scoutPack.spec].map(([n])=>n))
+ for(let j=0;j<20;j++)for(let choice=0;choice<2;choice++){
+   const now=newsAt+j*interval,g=f.start(0,now)
+   g.guard.seed=123
+   const event=incident(g,now),expected=structuredClone(g)
+   useRadio(expected,true,now)
+   assert.ok(replySignal(g,event.slot,choice,now))
+   const saved=structuredClone(g)
+   assert.equal(replySignal(g,event.slot,1-choice,now+1000),false)
+   assert.deepEqual(g,saved)
+   const at=now+13000,e=incident(g,at)
+   assert.equal(e.stage,'work');assert.equal(e.choice,choice)
+   assert.deepEqual(e,incident(JSON.parse(JSON.stringify(g)),at))
+   for(const [i,c] of camps.entries()){
+     const role=fieldRole(e,i,at)
+     if(![e.lead,e.other].includes(i)){
+       assert.equal(role,null);assert.equal(activityAt(g,i,at),campWork(g,i,at).label)
+       continue
+     }
+     assert.equal(role.type,e.branch[i===e.lead?1:2])
+     assert.ok(activityAt(g,i,at).includes(role.label))
+     const parts=[]
+     drawResident(c,groundY(c.x,c.z),role,(name,...v)=>{
+       assert.ok(names.has(name),name);assert.ok(v.every(Number.isFinite))
+       assert.ok(Math.abs(v[0]-c.x)<2.99&&Math.abs(v[1]-c.z)<2.711,name)
+       parts.push(name)
+     })
+     assert.ok(parts.includes('trailHat'+i))
+     assert.equal(parts.filter(p=>p==='grip').length,2)
+   }
+   delete g.life.signal
+   assert.deepEqual(g,expected)
+ }
+})
+test('radio answers have a deadline, survive reload, settle once offline and stay in the correct garden',()=>{
+ const g=f.start(0,newsAt),e=incident(g,newsAt)
+ const before=structuredClone(g)
+ assert.equal(replySignal(g,e.slot+1,0,newsAt),false)
+ assert.equal(replySignal(g,e.slot,2,newsAt),false)
+ assert.equal(replySignal(g,e.slot,1,e.deadline),false)
+ assert.equal(replySignal(g,e.slot,0,e.end+50),false)
+ assert.deepEqual(g,before)
+ const sent=e.deadline-1
+ assert.ok(replySignal(g,e.slot,1,sent))
+ assert.equal(settleSignal(g,sent+actionTime-1),false)
+ const r=f.migrate(JSON.parse(JSON.stringify(g)),sent+actionTime)
+ assert.equal(incident(r,sent+actionTime).stage,'done')
+ const notes=r.life.journal.length
+ assert.equal(settleSignal(r,sent+DAY*3),true)
+ assert.equal(settleSignal(r,sent+DAY*4),false)
+ assert.equal(r.life.journal.length,notes+1)
+ assert.ok(r.life.journal[0][1].includes(e.branches[1][3]))
+ assert.equal(r.life.journal[0][0],minuteOf(sent+actionTime))
+ f.restoreMode(r,1,null,sent+DAY*4)
+ assert.equal(r.life.signal,undefined)
+ assert.equal(settleSignal(r,sent+DAY*5),false)
+})
+test('camp decisions keep running without power, billing, automatic gifts or offline journal spam',()=>{
+ const g=f.start(0,newsAt),dark=structuredClone(g)
+ dark.power.charge=0;syncPower(dark,newsAt)
+ const off=structuredClone(dark),normal=structuredClone(g),choices=new Set()
+ assert.equal(replySignal(dark,incident(dark,newsAt).slot,0,newsAt),false)
+ for(let j=0;j<650;j++){
+   const at=newsAt+j*interval+replyWindow,e=incident(dark,at)
+   assert.deepEqual(e,incident(g,at));assert.equal(e.stage,'work')
+   choices.add(e.choice)
+   assert.equal(e.choice,e.sky>=2||e.dark?1:0)
+   assert.deepEqual(activityAt(dark,e.lead,at),activityAt(g,e.lead,at))
+   assert.equal(settleSignal(dark,at+actionTime),false)
+ }
+ assert.equal(choices.size,2)
+ assert.deepEqual(g,normal);assert.deepEqual(dark,off)
+})
+test('map highlights both camps and exposes answers only while there is power and time to answer',()=>{
+ const g=f.start(0,newsAt),btn=(label,key)=>'['+key+']'
+ for(const elapsed of [0,replyWindow-1,replyWindow,replyWindow+actionTime,interval-1]){
+   const at=newsAt+elapsed,e=incident(g,at),clock=signalClock(e,at)
+   assert.ok(clock.percent>0&&clock.percent<=100)
+   assert.ok(signalCard(e).includes(e.title))
+   assert.equal(campMap(e).match(/atlasLive/g).length,2)
+   assert.equal(camps.filter((_,i)=>signalFor(g,i,at)).length,2)
+   for(const cut of [true,false])for(const i of [e.lead,e.other]){
+     const [head,info,actions]=signalPanel(e,i,at,cut,btn)
+     assert.ok(head.includes(camps[i].name)&&!info.includes('undefined'))
+     assert.ok(actions.includes('[signalLook-'+(i===e.lead?e.other:e.lead)+']'))
+     assert.ok(actions.includes('[leave]'))
+     assert.equal((actions.match(/replySignal/g)||[]).length,!cut&&elapsed<replyWindow?2:0)
+   }
+ }
 })
