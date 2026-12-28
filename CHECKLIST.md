@@ -2,17 +2,23 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Góc theo dõi đội gác trên điện thoại · 28/12/2026
+
+- [x] Đã kiểm tra giao diện 320 × 640. Khải dùng ống nhòm và ghi sổ, Hải cho chó đánh hơi và dàn ra, Dũng ra hiệu ngồi. Đưa camera ra ngoài hai tuyến, thu gọn một cây thông cạnh đường tuần và tăng độ phóng đại ở chòi. Không đổi đường đi, lượt nghỉ, khẩu phần, lượng đạn và thời điểm ứng cứu.
+- [x] Đã đối chiếu trang gốc và 73 tệp của bản [ba4a428 trên GitHub Pages](https://github.com/quantran-epi/fancy-farm/actions/runs/52202440380). Sau khi chỉnh góc theo dõi, 172/172 kiểm thử đạt, hướng dẫn và git diff --check đạt. Mã PWA 3b984c26b54a1a42401d. Chưa thử trên thiết bị thật.
+- [ ] đối chiếu bản camera trên GitHub Pages và bản riêng.
+
 ## Hải, Dũng và sáu chó tuần tra · 28/12/2026
 
 - [x] Đã đẩy phần chòi gác ở 617bc98. Hai đội tuần có sáu hoạt động khi dừng. Chó đánh hơi, ngồi lần lượt theo tay, nhìn về người huấn luyện khi được gọi, vẫy đuôi, dàn ra hoặc thu đội hình. Đèn pin theo tay, dây nối từ bàn tay đến vòng cổ. Giữ tuyến riêng và đồng hồ ca cũ.
 - [x] Đã dựng lại phần thân và đầu chó trong watch.bin.gz bằng Blender. Khi có báo động, chó được cử đi mới tách dây. Bộ đàm phân biệt lúc chặn địch và lúc gọi chó về. 172/172 kiểm thử đạt, gồm phát lại sau tải bản lưu và theo dõi tia đèn khi cắt điện nhà.
-- [ ] kiểm tra trên khung điện thoại và xác minh bản phát hành.
+- [x] Kiểm tra trên khung điện thoại và xác minh bản phát hành.
 
 ## Bốn lính gác chòi đổi động tác · 28/12/2026
 
 - [x] Khải, Lâm, Sơn và Tuấn có nhịp trực riêng. Họ soi ống nhòm, xem giờ, ghi sổ, nghe bộ đàm, kiểm tra trang bị, ra hiệu cho đội tuần, che nắng ban ngày hoặc lắng nghe dưới vách ban đêm. Canh gác và bộ đàm dùng cùng trạng thái với cảnh 3D.
 - [x] Súng đeo sau lưng khi yên bình. Chỉ chòi phụ trách có người trực và còn đạn mới ngắm kẻ đang leo. Hết đạn thì bám mục tiêu bằng ống nhòm. Đã chạy 169/169 kiểm thử, gồm cả trường hợp Minh và Khải cùng dùng ống nhòm.
-- [ ] bổ sung hiệu lệnh và phản ứng riêng của hai đội tuần chó, thử giao diện và phát hành.
+- [x] Bổ sung hiệu lệnh và phản ứng riêng của hai đội tuần chó, thử giao diện và phát hành.
 
 ## Last Survival đã phát hành · 28/12/2026
 

@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 28/12/2026
 
+## Góc theo dõi đội gác trên điện thoại · 28/12/2026
+
+- Đã kiểm tra giao diện 320 × 640. Khải dùng ống nhòm và ghi sổ, Hải cho chó đánh hơi và dàn ra, Dũng ra hiệu ngồi. Đưa camera ra ngoài hai tuyến, thu gọn một cây thông cạnh đường tuần và tăng độ phóng đại ở chòi. Không đổi đường đi, lượt nghỉ, khẩu phần, lượng đạn và thời điểm ứng cứu.
+- Đã đối chiếu trang gốc và 73 tệp của bản [ba4a428 trên GitHub Pages](https://github.com/quantran-epi/fancy-farm/actions/runs/52202440380). Sau khi chỉnh góc theo dõi, 172/172 kiểm thử đạt, hướng dẫn và git diff --check đạt. Mã PWA 3b984c26b54a1a42401d. Chưa thử trên thiết bị thật.
+- Tiếp theo, đối chiếu bản camera trên GitHub Pages và bản riêng.
+
 ## Hải, Dũng và sáu chó tuần tra · 28/12/2026
 
 - Đã đẩy phần chòi gác ở 617bc98. Hai đội tuần có sáu hoạt động khi dừng. Chó đánh hơi, ngồi lần lượt theo tay, nhìn về người huấn luyện khi được gọi, vẫy đuôi, dàn ra hoặc thu đội hình. Đèn pin theo tay, dây nối từ bàn tay đến vòng cổ. Giữ tuyến riêng và đồng hồ ca cũ.

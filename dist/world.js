@@ -198,7 +198,7 @@ function world(){
  tree(-8.16,-4.986,1.21,'apple');tree(-2.828,-6.864,.862,'apple')
  tree(9.002,-3.481,.596,'apple');tree(-7.87,-.44,.996,'apple')
  tree(-8.453,1.437,.584,'oak');tree(8.16,3.31,.686,'cherry')
- for(let [x,z,s,id] of [[-7.43,-7.14,1.27,'fir'],[-5.31,-7.04,1.11,'cherry'],[-3.94,-7.14,1.15,'fir'],[-2.27,-7.09,.94,'tree'],[-8.95,-6.87,1.35,'fir'],[2.06,-6.97,1.13,'oak'],[3.34,-7.1,1.24,'fir'],[5.47,-7.42,.97,'tree'],[6.18,-7.761,1.14,'fir'],[7.864,-7.795,.92,'cherry'],[8.877,-6.434,.62,'fir'],[-8.32,-3.687,.714,'fir'],[-8.255,3.337,.574,'fir']])tree(x,z,s,id)
+ for(let [x,z,s,id] of [[-7.43,-7.14,1.27,'fir'],[-5.31,-7.04,1.11,'cherry'],[-3.94,-7.14,1.15,'fir'],[-2.27,-7.09,.94,'tree'],[-8.76,-6.87,.95,'fir'],[2.06,-6.97,1.13,'oak'],[3.34,-7.1,1.24,'fir'],[5.47,-7.42,.97,'tree'],[6.18,-7.761,1.14,'fir'],[7.864,-7.795,.92,'cherry'],[8.877,-6.434,.62,'fir'],[-8.32,-3.687,.714,'fir'],[-8.255,3.337,.574,'fir']])tree(x,z,s,id)
  for(let [x,z] of [[-4.385,5.19],[4.874,5.563],[-7.377,-1.771],[5.478,2.711],[2.522,-2.797],[-1.932,-4.053],[-1.481,5.161]])lamp(x,z)
  fence(-3.241,5.29,2);fence(2.139,5.29,2)
  fence(-4.324,.297,3,-PI/2);fence(4.951,.28,3,-PI/2)
@@ -873,11 +873,13 @@ export function inspectRim(index=-1){
    followKien()
  }else if(isHandler(index)){
    const {x,z}=patrolFocus(game.guard,Date.now(),index)
-   focus(x,z,W<600?3.15:3.23,.164,1.115)
+   // Look in from the open side of each arc, clear of the orchard.
+   // A fixed bearing keeps the horizon steady when the team turns.
+   focus(x,z,W<600?3.91:3.45,index===3?-1.11:1.11,.88)
  }else{
    const {x,z,a}=towers[sentries.indexOf(index)]
-   const lift=(.4-2.278)/Math.tan(.446)
-   focus(x+lift*sin(a+.28),z+lift*cos(a+.28),W<600?3.3:2.82,a+.28,.446)
+   const pitch=.395,lift=(.4-2.278)/Math.tan(pitch)
+   focus(x+lift*sin(a+.28),z+lift*cos(a+.28),W<600?4.04:3.18,a+.28,pitch)
  }
 }
 function summitView(top){
