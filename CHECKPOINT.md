@@ -1,4 +1,10 @@
-# Đỉnh An Yên · Điểm tiếp tục ngày 27/12/2026
+# Last Survival · Điểm tiếp tục ngày 28/12/2026
+
+## Đổi tên thành Last Survival · 28/12/2026
+
+- Cập nhật màn hình tải, hồ sơ, trang gốc, tên cài đặt trên iOS và manifest. Giữ địa chỉ chơi, định danh ứng dụng và khóa bản lưu để thiết bị cũ nhận cập nhật.
+- 161/161 kiểm thử đạt, gồm kiểm tra tên và bộ đệm ngoại tuyến.
+- Tiếp theo, đa dạng tư thế của Kiên, cải thiện kế hoạch kho và mùa vụ của Tâm, kiểm tra di động và phát hành.
 
 ## Đã phát hành tuần tra, bộ đàm và nhiệm vụ của Kiên · 27/12/2026
 

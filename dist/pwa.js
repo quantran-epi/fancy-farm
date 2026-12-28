@@ -14,7 +14,7 @@ export function installSteps(nav){
    return ['Mở game trong Safari trên máy Mac.', 'Chọn Tệp → Thêm vào Dock, rồi chọn Thêm.']
  return ['Mở trang game trong Chrome hoặc Edge.',
    'Chọn biểu tượng cài ứng dụng trên thanh địa chỉ hoặc tìm Cài đặt trong trình đơn trình duyệt.',
-   'Chọn Cài đặt để mở Đỉnh An Yên trong cửa sổ riêng.']
+   'Chọn Cài đặt để mở Last Survival trong cửa sổ riêng.']
 }
 
 export function setupPwa(win,changed){

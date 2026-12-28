@@ -2258,7 +2258,11 @@ test('PWA manifest, icons and offline release match the actual game at both depl
  const manifest=JSON.parse(fs.readFileSync('dist/manifest.webmanifest'))
  const html=fs.readFileSync('dist/index.html','utf8')
  assert.equal(manifest.display,'standalone')
- assert.equal(manifest.name,'Đỉnh An Yên')
+ assert.equal(manifest.name,'Last Survival')
+ assert.equal(manifest.short_name,manifest.name)
+ assert.ok(html.includes('apple-mobile-web-app-title" content="Last Survival"'))
+ assert.ok(html.includes('<title>Last Survival')&&html.includes('Hồ sơ Last Survival'))
+ assert.ok(fs.readFileSync('index.html','utf8').includes('<title>Last Survival</title>'))
  for(const scope of ['https://example.org/','https://example.org/fancy-farm/dist/']){
    for(const key of ['scope','id','start_url'])assert.equal(new URL(manifest[key],scope).href,scope)
  }

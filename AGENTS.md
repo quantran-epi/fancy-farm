@@ -1,4 +1,4 @@
-# Quy tắc dự án Đỉnh An Yên
+# Quy tắc dự án Last Survival
 
 Áp dụng cho toàn bộ kho mã. Đọc cùng CHECKPOINT.md và CHECKLIST.md trước khi tiếp tục công việc.
 

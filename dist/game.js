@@ -88,11 +88,11 @@ function appRow(){
    btn(action,app.canPrompt&&!app.hasUpdate?'installNow':'install','',app.busy)+'</div>'
 }
 function installPanel(){
- const guide=app.installed?'':app.canPrompt?wide('Cài Đỉnh An Yên','installNow'):
+ const guide=app.installed?'':app.canPrompt?wide('Cài Last Survival','installNow'):
    '<ol class="appGuide">'+installSteps(navigator).map(step=>'<li>'+step+'</li>').join('')+'</ol>'
  const retry=app.offline==='failed'?wide('Thử tải lại','cacheRetry',true):''
  const update=app.hasUpdate?wide('Lưu và mở bản mới','updateApp'):''
- return '<div class="appIntro"><img src="app-192.png" width="72" height="72" alt=""><div><strong>Đỉnh An Yên</strong>'+
+ return '<div class="appIntro"><img src="app-192.png" width="72" height="72" alt=""><div><strong>Last Survival</strong>'+
    '<small>'+(app.installed?'Đã cài đặt trên thiết bị này':'Mở game từ biểu tượng ngôi nhà')+'</small></div></div>'+
    guide+update+'<h2>Chơi khi không có mạng</h2>'+note(offlineText[app.offline])+retry+
    '<p>Tiến độ lưu trên thiết bị này. Hãy dùng cùng một địa chỉ chơi và tránh xóa dữ liệu trang web.</p>'
@@ -101,7 +101,7 @@ async function installApp(){
  save()
  if(stale)return
  const result=await app.install()
- if(result==='installed'||app.installed)return toast('Đã cài Đỉnh An Yên')
+ if(result==='installed'||app.installed)return toast('Đã cài Last Survival')
  if(result==='accepted')return toast('Đã gửi yêu cầu cài đặt')
  if(panel==='settings'||panel==='install')show('install',panel==='install')
 }
@@ -1203,7 +1203,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
     note('Ngày '+dayOf(g.life)+' · '+g.life.bond+' ♥ Miso · '+g.life.dogBond+' ♥ Bắp')+
     g.life.journal.map(([m,text])=>'<article><strong>'+dateText(m*60000-OFFSET)+' · '+clockText(m)+'</strong><p>'+text+'</p></article>').join(''))
  }else if(name==='profile'){
-   display('Minh · Đỉnh An Yên',0,note('Ngày '+dayOf(g.life)+' · '+modes[g.mode])+
+   display('Minh · Last Survival',0,note('Ngày '+dayOf(g.life)+' · '+modes[g.mode])+
     needs()+'<p>Minh vẫn đói và mệt dần khi bạn vắng mặt. Ngủ hoặc nghỉ để hồi sức. Chỉ bạn mới có thể đánh thức Minh.</p>'+
     row('🔥','Lò sưởi · '+g.life.wood+' củi',warm(g.life)?'Ấm đến '+clockText(g.life.fire):'Đã tắt',btn('Xem lò','hearth'))+
     link(10,'Nhật ký của Minh','diary'))

@@ -1,4 +1,4 @@
-# Đỉnh An Yên · Fancy Farm
+# Last Survival
 
 [Theo dõi tiến độ trong CHECKLIST.md](CHECKLIST.md)
 
@@ -28,7 +28,7 @@ Bốn cầu gỗ bắc qua hai vực và một cầu dài vượt sông Mây n�
 
 ## Cài ứng dụng
 
-Mở [Đỉnh An Yên](https://quantran-epi.github.io/fancy-farm/dist/) rồi chọn **Cài đặt → Cài ứng dụng**. Chạm **Cài ngay** nếu có. Nếu trình duyệt yêu cầu thao tác thủ công, chọn **Cách cài**. Trên iPhone và iPad, dùng Safari, chạm **Chia sẻ → Thêm vào Màn hình chính**, bật **Mở dưới dạng ứng dụng web** nếu có, rồi chọn **Thêm**.
+Mở [Last Survival](https://quantran-epi.github.io/fancy-farm/dist/) rồi chọn **Cài đặt → Cài ứng dụng**. Chạm **Cài ngay** nếu có. Nếu trình duyệt yêu cầu thao tác thủ công, chọn **Cách cài**. Trên iPhone và iPad, dùng Safari, chạm **Chia sẻ → Thêm vào Màn hình chính**, bật **Mở dưới dạng ứng dụng web** nếu có, rồi chọn **Thêm**.
 
 Đợi dòng **Sẵn sàng chơi ngoại tuyến** trước khi ngắt mạng. Khi thấy **Bản mới**, chọn **Lưu và mở bản mới** hoặc đóng toàn bộ cửa sổ game rồi mở lại. Tiến độ lưu cục bộ theo địa chỉ và trình duyệt. Các bản trên hai địa chỉ khác nhau không đồng bộ với nhau.
 
