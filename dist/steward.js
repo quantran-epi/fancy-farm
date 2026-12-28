@@ -7,7 +7,8 @@ import {pickSeed,freeStock,nextFeed,stockKey} from './provisions.js'
 import {duty,member} from './watch.js'
 import {log} from './life.js'
 import {lodge} from './yard-plan.js'
-import {provisions,nextRound,finishRound} from './mess.js'
+import {openKitchen,syncKitchen,supplyGarden} from './kitchen.js'
+import {finishRound} from './mess.js'
 
 export const homeSpot=[1.57,-2.19]
 const gate=[.34,-1.56],door=[-.31,-3.46],inside=[0,4.44]
@@ -94,15 +95,19 @@ function giveOrder(g,{key,id,food,confirmed=false,auto=false},t=Date.now()){
  return true
 }
 function planRound(g,t){
- const c=g.estate.care
- if(!c?.enabled)return false
- const {dishes,missing}=provisions(g,t)
- c.waiting=missing>0
- const food=dishes[0]?.id
- if(food==null&&t<c.tidyAt)return false
- const key=food==null?'linen':'supper'
- const title=key==='linen'?'Dọn phòng và thay khăn':'Dọn bữa cho đội gác'
- const job={key,food,title,auto:true,care:true,steps:[],end:t,total:0,done:0,skipped:0,index:0}
+ const {care:c,kitchen:k}=g.estate
+ if(t>=k.gardenAt){
+   const job={key:'pantry',title:'Chăm ruộng lúa và luống rau bếp',auto:true,steps:[],end:t,total:0,done:0,skipped:0,index:0}
+   const route=[homeSpot,gate,[.34,5.92],[2.42,5.92]]
+   walk(job,route)
+   work(job,route.at(-1),Math.PI,'water',{pantry:true})
+   walk(job,route.reverse())
+   g.steward=job
+   return true
+ }
+ if(t<c.tidyAt)return false
+ const key='linen',title='Dọn phòng và thay khăn'
+ const job={key,title,auto:true,care:true,steps:[],end:t,total:0,done:0,skipped:0,index:0}
  const route=[homeSpot,[lodge.x,lodge.step],[lodge.x,lodge.door+.099]]
  walk(job,route)
  work(job,route.at(-1),Math.PI,key,{room:true})
@@ -112,6 +117,7 @@ function planRound(g,t){
 }
 function complete(g,job,step){
  const {key,field,crop,end:t}=step,{id,food}=job
+ if(step.pantry)return supplyGarden(g,t)
  if(job.care)return finishRound(g,key,t)
  if(job.auto&&busyWith(g,step,job))return false
  if(key==='fruit'){
@@ -142,6 +148,7 @@ function advanceJob(g,t){
  while(job.index<job.steps.length&&job.steps[job.index].end<=t){
    const step=job.steps[job.index++]
    if(!step.key)continue
+   syncKitchen(g,step.end)
    if(complete(g,job,step))job.done++
    else job.skipped++
    changed=true
@@ -217,13 +224,12 @@ export function enlist(g,t=Date.now()){
 export function syncSteward(g,t=Date.now()){
  const e=g.estate
  if(!e)return false
+ let changed=openKitchen(g,t)
  // A hand delivery, cancelled order or newly vacated bed can unblock
  // a sleeping steward between hourly weather checks.
  if(!g.steward&&e.next>t){
    if(e.enabled&&e.idleKey&&e.idleKey!==stockKey(g))e.next=t
-   if(e.care?.enabled&&e.care.waiting&&provisions(g,t).dishes.length)e.next=t
  }
- let changed=false
  while(true){
    if(g.steward){
      const end=g.steward.end
@@ -232,6 +238,7 @@ export function syncSteward(g,t=Date.now()){
      e.next=end
    }
    if(e.next>t)break
+   if(syncKitchen(g,e.next))changed=true
    if(e.priority){
      const order=e.priority
      e.priority=null
@@ -239,7 +246,6 @@ export function syncSteward(g,t=Date.now()){
      e.last='Đã bỏ qua lệnh vì tình trạng đàn hoặc kho đã thay đổi.'
      changed=true
    }
-   if(!e.enabled&&!e.care?.enabled)break
    // Finish accepted orders first. On an empty stomach Tâm still keeps
    // essential farm care running, then returns to the dining room.
    const shift=duty(g.guard,7,e.next),m=member(g.guard,7)
@@ -248,7 +254,7 @@ export function syncSteward(g,t=Date.now()){
      continue
    }
    if(planRound(g,e.next)){changed=true;continue}
-   const round=nextRound(g,e.next)
+   const round=Math.min(e.care.tidyAt,e.kitchen.gardenAt)
    if(!e.enabled){e.next=round;continue}
    if(planChores(g,e.next)){delete e.idleKey;changed=true;continue}
    e.idleKey=stockKey(g)
@@ -257,23 +263,13 @@ export function syncSteward(g,t=Date.now()){
    for(const p of g.plots)if(p)deadlines.push(p.wetUntil,p.last+p.duration-p.grown)
    e.next=Math.min(round,(Math.floor(e.next/HOUR)+1)*HOUR,...deadlines.filter(d=>d>e.next))
  }
- return changed
+ return syncKitchen(g,t)||changed
 }
 export function setAutomatic(g,on,t=Date.now()){
  syncSteward(g,t)
  const e=g.estate
  e.enabled=!!on;e.next=t
- if(!on&&g.steward?.auto&&!g.steward.care)dismiss(g,t)
- syncSteward(g,t)
-}
-// Household care and farm automation can be delegated independently.
-export function setHousekeeping(g,on,t=Date.now()){
- syncSteward(g,t)
- const e=g.estate??={enabled:false,next:t,last:'',priority:null}
- const c=e.care??={served:0,cleaned:0,tidyAt:t}
- c.enabled=!!on
- e.next=t
- if(!on&&g.steward?.care)dismiss(g,t)
+ if(!on&&g.steward?.auto&&!g.steward.care&&g.steward.key!=='pantry')dismiss(g,t)
  syncSteward(g,t)
 }
 export function cancelOrder(g,t=Date.now()){

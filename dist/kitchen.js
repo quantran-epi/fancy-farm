@@ -1,0 +1,151 @@
+// Tâm tends staggered rows of rice and vegetables reserved for the kitchen.
+// Only ripe rows yield food, using the same hydrated hours as Minh's plots.
+import {DAY,HOUR,OFFSET,localDay,minuteOf} from './climate.js'
+import {advancePlot,items,crafts,recipeIndex,station,duration} from './farm.js'
+import {herds} from './herds.js'
+import {freeStock} from './provisions.js'
+import {syncPower} from './power.js'
+import {syncGuard} from './defense.js'
+import {log} from './life.js'
+import {shareMeals} from './mess.js'
+
+const minute=60000,lead=20*minute
+const rice=52
+const vegetables=[24,58,70,25,3,66,61,59,22,57,2,0,4,21,54,68,65,63,23,5]
+export const menu=[18,35,163,99,19,161,109,165,28,164,11,100,166,36,37,108,13,119,103,31,27,39]
+export function mealAfter(t){
+ const start=localDay(t)*DAY-OFFSET
+ return start+([7,12,18,31].find(h=>start+h*HOUR>t))*HOUR
+}
+export function openKitchen(g,t){
+ const e=g.estate
+ if(e.kitchen)return false
+ // Old saves might still have a porter on the way. No stock changed
+ // before delivery, and previously delivered portions stay with the team.
+ if(g.steward?.key==='supper'){g.steward=null;e.next=t}
+ e.care??={served:0,cleaned:0}
+ delete e.care.enabled
+ delete e.care.waiting
+ e.care.tidyAt=t+2*HOUR
+ const rows=[]
+ for(const id of [rice,...vegetables]){
+   const n=id===rice?17:2,duration=items[id][2]*DAY
+   for(let i=0;i<n;i++)rows.push({id,duration,grown:Math.ceil(duration*(i+1)/n),last:t,wetUntil:t+DAY,wet:true})
+ }
+ e.kitchen={rows,stores:{},spent:{},gardenAt:t+minute,next:t,due:mealAfter(t-HOUR),portions:[],recent:[],cooked:0,harvests:0}
+ e.next=Math.min(e.next??t,t)
+ return true
+}
+export function supplyGarden(g,t){
+ const k=g.estate.kitchen
+ for(const p of k.rows){
+   advancePlot(p,t)
+   if(p.grown>=p.duration){
+     const id=p.id
+     k.stores[id]=(k.stores[id]||0)+3
+     p.grown=0;k.harvests++
+     // Surplus produce goes back to the personal pantry and feed stores.
+     if(k.stores[id]>9){k.stores[id]-=3;g.inv[id]+=3}
+   }
+   p.last=t;p.wet=true;p.wetUntil=t+DAY
+ }
+ k.gardenAt=t+12*HOUR
+ return true
+}
+// One rice crate plus a recipe makes a family pot. Prefer a different
+// dish each time. Never draw animal feed from the main inventory.
+function options(g){
+ const k=g.estate.kitchen,stock=freeStock(g)
+ const orders=[]
+ for(const id of menu){
+   const i=recipeIndex.get(id),machine=station(i)
+   const a=g.life.activity
+   if(g.queues[machine].length||a?.pending&&a.key==='cook'&&station(a.recipe)===machine)continue
+   const needs={...crafts[i][1],[rice]:1},bill=[]
+   for(const [key,n] of Object.entries(needs)){
+     const part=+key,fromGarden=Math.min(k.stores[part]||0,n),rest=n-fromGarden
+     if(rest&&(stock[part]<=rest||herds.some(h=>h.foods.includes(part))))break
+     bill.push({part,fromGarden,rest})
+   }
+   if(bill.length===Object.keys(needs).length)orders.push({id,i,machine,bill})
+ }
+ return orders.sort((a,b)=>k.recent.indexOf(a.id)-k.recent.indexOf(b.id))
+}
+export function choices(g){return options(g).map(o=>o.id)}
+function startPot(g,t,id,due){
+ const k=g.estate.kitchen
+ if(k.pot||g.power.cut)return false
+ const choice=options(g).find(o=>id==null||o.id===id)
+ if(!choice)return false
+ const {machine,i,bill}=choice
+ for(const {part,fromGarden,rest} of bill){
+   if(fromGarden)k.stores[part]-=fromGarden
+   if(rest){g.inv[part]-=rest;k.spent[part]=(k.spent[part]||0)+rest}
+ }
+ const end=t+duration(g,i)
+ g.queues[machine].push({id:choice.id,start:t,end,chef:true})
+ k.pot={id:choice.id,machine,due}
+ k.recent=[...k.recent.filter(n=>n!==choice.id),choice.id]
+ delete k.wait
+ return true
+}
+export function orderDish(g,id,t){
+ const k=g.estate.kitchen,m=minuteOf(t)%1440
+ if(m<320||m>=1270||k.pot||k.plate||!menu.includes(id))return false
+ syncGuard(g,t);syncPower(g,t)
+ const scheduled=t>=k.due-lead
+ if(!startPot(g,t,id,t))return false
+ if(scheduled)k.due=mealAfter(t+lead)
+ k.next=Math.min(k.next,g.queues[k.pot.machine][0].end)
+ return true
+}
+function setTable(g,t){
+ const k=g.estate.kitchen,{id}=k.pot
+ // Never replace a plate between Minh accepting and reaching the table.
+ if(k.plate&&g.life.activity?.plateAt===k.plate.at&&g.life.activity.pending)return false
+ // An unclaimed dish becomes a staff portion. Keep the latest two pots.
+ if(k.plate)k.portions.push({id:k.plate.id,count:1,at:t})
+ k.plate={id,at:t}
+ k.portions.unshift({id,count:14,at:t})
+ k.portions=k.portions.filter(b=>t-b.at<DAY).slice(0,3)
+ k.cooked++;k.pot=null
+ log(g.life,'Mai mời lão đại dùng bữa · '+items[id][0]+'.',t)
+ return true
+}
+function step(g,t){
+ const k=g.estate.kitchen
+ // Resolve raids before changing hunger, and bill the old appliance
+ // queue through this instant before starting or removing a job.
+ syncGuard(g,t)
+ syncPower(g,t)
+ let next=t+10*minute,changed=false
+ const m=minuteOf(t)%1440,awake=m>=320&&m<1290
+ if(k.pot){
+   const p=k.pot,q=g.queues[p.machine],job=q[0]
+   if(!p.ready&&job?.chef&&job.end<=t){q.shift();p.ready=true;changed=true}
+   if(p.ready&&t>=p.due&&awake)changed=setTable(g,t)||changed
+   else if(!p.ready&&job?.end>t)next=Math.min(next,job.end)
+   else if(p.due>t)next=Math.min(next,p.due)
+ }
+ if(!k.pot&&t>=k.due-lead){
+   if(t>k.due+2*HOUR){k.due=mealAfter(t);delete k.wait}
+   else if(awake&&startPot(g,t,null,k.due)){
+     k.due=mealAfter(k.due)
+     next=Math.min(next,g.queues[k.pot.machine][0].end)
+     changed=true
+   }else{
+     k.wait=g.power.cut?'Chờ điện':'Chờ nguyên liệu hoặc máy trống'
+     next=Math.min(next,t+minute)
+   }
+ }
+ if(k.due-lead>t)next=Math.min(next,k.due-lead)
+ if(shareMeals(g,t))changed=true
+ k.next=next
+ return changed
+}
+export function syncKitchen(g,until){
+ const k=g.estate.kitchen
+ let changed=false
+ while(k.next<=until)if(step(g,k.next))changed=true
+ return changed
+}

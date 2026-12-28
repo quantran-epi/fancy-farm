@@ -21,10 +21,9 @@ export function crewBoard(g,t){
  }
  return '<div class="crewBoard">'+
    '<div class="houseJob"><strong>Minh · Lão đại</strong><span>Chỉ huy và giao việc cho '+householdRadio.length+' thành viên.</span></div>'+
-   person(chefId,'Phụ trách bếp nhà Minh. Có phòng riêng cạnh bếp.')+
+   person(chefId,'Nấu cho cả nhà, dọn bàn và mời Minh ăn. Có phòng riêng cạnh bếp.')+
    person(bodyguardPost,'Tuần tra trong sân, đi lấy vật tư theo lệnh Minh.')+
-   person(stewardPost,'Chăm vườn và vật nuôi. Chỉ làm thịt khi Minh xác nhận.'+
-     (g.estate?.care?.enabled?' Đã nhận việc chia bữa và thay khăn.':' Có thể nhận thêm việc lo ăn nghỉ.'))+
+   person(stewardPost,'Chăm vườn, đàn vật nuôi và cấp nguyên liệu cho Mai. Chỉ làm thịt khi Minh xác nhận.')+
    '<h2>Lính gác chòi</h2><p>Quan sát vách núi, phát hiện và chặn kẻ đột nhập.</p>'+
    sentries.map(pair).join('')+
    '<h2>Người dẫn chó</h2><p>Dẫn đàn đi tuần và thả chó chặn kẻ vượt hàng chông.</p>'+

@@ -2,6 +2,11 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Bếp ăn tự động và vườn bếp của Tâm · 28/12/2026
+
+- [x] Tâm lo nguồn nguyên liệu, Mai phụ trách bếp, bữa ăn tự động theo giờ Việt Nam.
+- [ ] Cho Minh chọn món, nhận lời mời và đến bàn ăn.
+
 ## Mai và phòng riêng cạnh bếp · 28/12/2026
 
 - [x] Tách phòng Mai khỏi Nhà chung, thêm lịch riêng và liên lạc.

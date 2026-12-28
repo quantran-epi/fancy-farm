@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 28/12/2026
 
+## Bếp ăn tự động và vườn bếp của Tâm · 28/12/2026
+
+- Bỏ chế độ bật tắt lo bữa ăn. Tâm chăm lúa và rau bếp, duy trì vườn và đàn theo lịch, thay khăn. Mai dùng nguyên liệu, hàng chờ và điện của nhà Minh để nấu luân phiên 22 món lúc 07:00, 12:00 và 18:00 giờ Việt Nam.
+- Có phần Minh và suất theo ca cho 12 lính, Kiên, Tâm. Bản lưu cũ giữ nguyên phần đã chia. Kiểm tra 30 ngày được 90 bữa và 22 món, chạy đủ 200/200 kiểm thử, có mất điện và ngoại tuyến.
+- Tiếp theo hoàn thiện lời mời, đặt món và động tác mang món tới bàn.
+
 ## Mai và phòng riêng cạnh bếp · 28/12/2026
 
 - Thêm Mai, đầu bếp nữ, vào bảng Phân công và bộ đàm. Nhà chung giữ 14 chỗ trong danh sách luân ca. Mai ở phòng riêng cạnh bếp, có giường, tủ áo, bàn gương, góc đọc sách. Vào từ Sinh hoạt → Đầu bếp Mai. Cửa đóng từ 21:40 đến 05:20 giờ Việt Nam.

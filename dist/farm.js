@@ -209,7 +209,7 @@ export function produce(g,i,t=Date.now()){
 export function collect(g,t=Date.now(),machine=0){
  syncPower(g,t)
  const q=g.queues[machine]
- if(!q?.length||q[0].end>t)return false
+ if(!q?.length||q[0].chef||q[0].end>t)return false
  const item=q.shift()
  g.inv[item.id]++;return true
 }

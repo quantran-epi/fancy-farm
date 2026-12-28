@@ -16,6 +16,7 @@ const grace=5*60000
 function personalOrder(g){
  const a=g.life.activity
  if(!a?.pending)return null
+ if(a.key==='eat'&&a.plateAt==null)return {[a.id]:1}
  if(a.key==='cook'&&Number.isInteger(a.recipe)&&crafts[a.recipe])return recipeNeeds(g,a.recipe)
  const i=a.key==='feedHen'?0:a.key==='feedCow'?1:a.key==='barnFeed'?a.id:null
  const h=herds[i]

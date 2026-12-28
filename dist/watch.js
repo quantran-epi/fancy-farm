@@ -183,15 +183,17 @@ function foodStock(g){
  stock.sort((a,b)=>meals[b]-meals[a]||g.inv[b]-g.inv[a])
  return stock
 }
-// An assigned steward may only supply the twelve guards, within the checked
-// surplus for this dish. Manual servings can also include Kiên and Tâm.
-export function serve(g,id,t,house=false,allowance=null){
+// A family pot is already paid for. Never subtract those portions from
+// Minh's inventory again. Snacks still come from actual surplus stock.
+export function serve(g,id,t,house=false,allowance=null,batch=null){
  const auto=allowance!==null
- if(auto&&(!g.estate?.care?.enabled||!Number.isInteger(allowance)||allowance<1))return false
- const {needs,stock}=rationPlan(g,t,house&&!auto)
- if(!stock.includes(id)||!needs.length)return false
- const count=Math.min(needs.length,g.inv[id],allowance??Infinity)
- const hours=Math.max(2,Math.min(12,Math.ceil(meals[id]/4)))
+ if(auto&&(!g.estate?.care||!Number.isInteger(allowance)||allowance<1))return false
+ if(batch&&(!auto||!g.estate.kitchen?.portions.includes(batch)||batch.id!==id||!meals[id]))return false
+ const {needs,stock}=rationPlan(g,t,house)
+ if((!batch&&!stock.includes(id))||!needs.length)return false
+ const count=Math.min(needs.length,batch?batch.count:g.inv[id],allowance??Infinity)
+ if(!count)return false
+ const hours=batch?10:Math.max(2,Math.min(12,Math.ceil(meals[id]/4)))
  const diners=needs.slice(0,count)
  // Serve those already awake before setting later slots for sleeping staff.
  const delay=i=>{
@@ -205,7 +207,8 @@ export function serve(g,id,t,house=false,allowance=null){
    m.meal=id
    m.dining=house
  }
- g.inv[id]-=count
+ if(batch)batch.count-=count
+ else g.inv[id]-=count
  if(!auto)log(g.life,'Minh để phần theo ca · '+count+' phần ăn cho '+needs.slice(0,count).map(i=>crewNames[i]).join(', ')+'.')
  return count
 }

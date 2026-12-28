@@ -8,7 +8,7 @@ import {farmOutlook} from './provisions.js'
 import {fieldPanels} from './field-panel.js'
 import {fieldOffer,previewOrder,sendKien,settleErrand,useSupplies,supplies,missionState,tripTime} from './errands.js'
 import {provisions} from './mess.js'
-import {enlist,orderSteward,setHousekeeping,setAutomatic,cancelOrder,availableBeds} from './steward.js'
+import {enlist,orderSteward,setAutomatic,cancelOrder,availableBeds} from './steward.js'
 import {chefId,chefStatus,chefShift} from './chef.js'
 import {roster,householdRadio,stewardPost,callName,assignment,reportFrom,staffProgress} from './intercom.js'
 import {bodyguardPost,household,salute} from './household.js'
@@ -409,21 +409,14 @@ function chefMenu(t){
    btn(locked?'Cửa đóng · Mai đang nghỉ':'Xem phòng của Mai','suite','wide alt',locked)
 }
 function careCard(t){
- const c=g.estate.care
- if(!c?.enabled)return row('👒','Bữa ăn và phòng nghỉ','Tâm chia phần cho 12 lính theo ca và thay khăn. Giữ lại 1 phần mỗi món cho Minh, tránh thức ăn chăn nuôi.')+
-   wide('Giao Tâm lo ăn nghỉ','housekeeping')
- const {missing,spare,due}=provisions(g,t)
+ const {care:c,kitchen:k}=g.estate
+ if(!k)return ''
  const at=ms=>clockText(minuteOf(ms))
- const job=g.steward
- const next=Math.min(...guards.map(i=>member(g.guard,i).fed))-HOUR
- const meal=missing?'Thiếu '+missing+' phần · Thêm trái cây hoặc món đã nấu':
-   due.length?'Cần chia '+due.length+' phần':'Bữa tới khoảng '+at(next)
- const pause=offDuty(g,7,t)
- const state=job?.care&&!job.cancelled?staffStatus(t):pause?'Tâm đang nghỉ đến '+at(duty(g.guard,7,t).next):
-   due.length&&!missing&&job?'Tâm đang hoàn tất việc trước':c.tidied?'Đã thay khăn lúc '+at(c.tidied):'Chờ dọn phòng'
- return row('👒','Tâm lo ăn nghỉ · Bật',state,btn('Tạm ngưng','housekeeping','alt'))+
-   '<small>'+meal+'<br>'+spare+' phần có thể dùng · Đã giữ riêng cho Minh và vật nuôi'+
-   (c.last?'<br>Đã chia lúc '+at(c.servedAt)+' · '+c.last:'')+'</small>'
+ const {missing}=provisions(g,t)
+ return row('🍚','Bếp ăn của Mai','Bữa sáng 07:00 · Trưa 12:00 · Tối 18:00'+
+   (c.last?'<br>Đã chia lúc '+at(c.servedAt)+' · '+c.last:'')+
+   (missing?'<br>Đang chờ '+missing+' phần ăn':'')+
+   '<br>Tâm lo nguyên liệu · '+(k.stores[52]||0)+' thùng lúa · '+Object.values(k.stores).filter(n=>n>0).length+' loại nông sản')
 }
 function staffMenu(t){
  const {enabled,last,priority}=g.estate,j=g.steward
@@ -438,7 +431,7 @@ function staffMenu(t){
      (outlook.held?note('Giữ cho Minh · '+reqText(outlook.held)):'')+
      '<small>Tính theo kho và các luống thu đúng hạn nếu được tưới đủ. Mỗi phần chỉ tính cho một đàn.</small>'
  })
- const header=note(salute(enabled?'tôi sẽ lo vườn và đàn vật nuôi.':g.estate.care?.enabled?'tôi sẽ lo bữa và chỗ nghỉ cho đội gác.':'tôi đang chờ lệnh.')+' Chỉ làm thịt khi lão đại xác nhận.')+
+ const header=note(salute(enabled?'tôi sẽ lo vườn và đàn vật nuôi.':'tôi vẫn lo ruộng lúa và rau cho bếp.')+' Chỉ làm thịt khi lão đại xác nhận.')+
    row('👒',enabled?'Tự chăm trại · Bật':'Tự chăm trại · Tắt',staffStatus(t),btn(enabled?'Tạm dừng':'Bật lại','staffAuto','alt'))+
    '<div class="choices">'+(offDuty(g,7,t)?btn('Nhà chung','crew'):btn('Theo dõi Tâm','staffView'))+
    (busy?btn('Hủy lệnh','staffCancel','alt'):'')+'</div>'+
@@ -1482,9 +1475,9 @@ function show(name,keep=false,from=keep?null:currentPage()){
      return label+(jobs[0]?.end<=t?' ✓':jobs.length?' · '+jobs.length:'')
    })
    tabs=switcher('Máy chế biến',labels,j,machines.map((_,i)=>'station-'+i))
-   let jobs=q.map(({id,start,end},k)=>{
+   let jobs=q.map(({id,start,end,chef},k)=>{
      let done=end<=t,wait=start>t
-     return row(itemIcon(id),items[id][0],done?'Đã xong · Nhận vào '+storageFor(id):g.power.cut?'Chờ điện · '+remaining(power.wait):wait?'Chờ máy · '+remaining(start-t):('Đang chạy · '+remaining(end-t)+progress((t-start)/(end-start))),!k&&done?btn('Nhận','collect-'+j):'')
+     return row(itemIcon(id),(chef?'Mai · ':'')+items[id][0],done?(chef?'Mai đang dọn món':'Đã xong · Nhận vào '+storageFor(id)):g.power.cut?'Chờ điện · '+remaining(power.wait):wait?'Chờ máy · '+remaining(start-t):('Đang chạy · '+remaining(end-t)+progress((t-start)/(end-start))),!k&&!chef&&done?btn('Nhận','collect-'+j):'')
    }).join('')
    const readyToCook=i=>available(g,recipeNeeds(g,i))
    const readyCount=recipes.filter(readyToCook).length
@@ -1706,16 +1699,6 @@ function act(code,el){
  if(a==='crew'||a==='roles'){
    sheets.select('crew',a==='roles'?1:0)
    return show('crew')
- }
- if(a==='housekeeping'&&['crew','steward'].includes(panel)){
-   const on=!g.estate.care?.enabled
-   setHousekeeping(g,on,t)
-   update()
-   if(!stale){
-     show(panel,true)
-     toast(on?'Tâm sẽ lo ăn nghỉ cho đội gác.':'Đã ngưng việc ăn nghỉ. Các phần đã chia vẫn được giữ.')
-   }
-   return
  }
  if(panel==='crew'){
    if(a==='close')return close()
@@ -2024,7 +2007,7 @@ function act(code,el){
     return routine('cook',k!==0,{recipe:i,title:machines[k][0]+' · '+items[crafts[i][0]][0],id:k,machine:k})
  }else if(a==='collect'){
     const id=g.queues[i][0]?.id
-    if(id==null||g.queues[i][0].end>t)return
+    if(id==null||g.queues[i][0].chef||g.queues[i][0].end>t)return
     return routine('collect',i!==0,{title:'Cất '+items[id][0].toLowerCase()+' vào '+storageFor(id),id,machine:i})
  }else openArea(a)
 }

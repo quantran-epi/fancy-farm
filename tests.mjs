@@ -3353,7 +3353,7 @@ test('twelve beds sustain shared rations after the first crops and restock edibl
    if(hours>10*24)for(const i of herds.keys())if(f.animalState(g,i,now).status==='hungry')short++
  }
  assert.ok(short<=10,'missed meals in six-hour samples after day 10: '+short)
- assert.ok(g.inv[23]>=3&&g.inv[6]>=100&&g.inv[7]>=100)
+ assert.ok(g.inv[23]>=3&&[6,7].every(i=>g.inv[i]>0&&g.inv[i]+g.estate.kitchen.spent[i]>=100))
  assert.ok(g.inv.every(n=>n>=0))
  const loaded=f.migrate(away,t+60*DAY+600000)
  assert.deepEqual(loaded.inv,g.inv)
@@ -3655,7 +3655,7 @@ test('ninety days with weekly kitchen withdrawals remain solvent and determinist
  }
  assert.ok(short<140,'hungry observations: '+short)
  assert.ok(g.inv.every(n=>n>=0))
- assert.ok(g.inv[6]>=160&&g.inv[7]>=160)
+ assert.ok([6,7].every(i=>g.inv[i]>0&&g.inv[i]+g.estate.kitchen.spent[i]>=160))
 })
 
 import {towerPose} from './dist/watch-scene.js'
@@ -4014,7 +4014,8 @@ test('shared food is explicit, skips a trip and an accepted job and cannot be ch
  assert.equal(offDuty(copy,6,t+60000).key,'eat')
  assert.equal(offDuty(copy,6,t+120000),null)
  assert.equal(serve(copy,10,t+61000,true),false)
- assert.ok(enlist(g,t)===false)
+ assert.ok(enlist(g,t))
+ assert.ok(g.estate.kitchen)
  assert.equal(g.steward,null)
  assert.ok(syncSteward(g,t+120000))
  assert.ok(g.steward)
@@ -4172,7 +4173,6 @@ test('legacy overlapping rest and simultaneous dinner saves retain paid meals an
  }
 })
 
-import {setHousekeeping} from './dist/steward.js'
 import {provisions} from './dist/mess.js'
 function hungryWatch(){
  const g=quietFarm()
@@ -4180,113 +4180,96 @@ function hungryWatch(){
  g.inv[10]=7
  return g
 }
-test('housekeeping needs permission and serves the six guards once at the table, independently of automatic farming',()=>{
- const g=hungryWatch()
- enlist(g,t)
- assert.equal(g.estate.care,undefined)
- assert.equal(g.inv[10],7)
- setAutomatic(g,false,t)
- const staff=structuredClone(g.guard.staff)
- setHousekeeping(g,true,t)
- const tray=g.steward.steps.find(s=>s.room)
- assert.equal(g.steward.key,'supper')
- syncSteward(g,tray.end-1)
- assert.equal(g.inv[10],7)
- const out=[],seats=roomActors(out,g,1,tray.start+1200)
- assert.ok(seats.some(s=>s.key==='supper'&&s.i===7))
- assert.equal(out.filter(([mesh])=>mesh==='steward').length,1)
- assert.equal(out.filter(([mesh])=>mesh==='dish10').length,1)
- const copy=JSON.parse(JSON.stringify(g))
- f.migrate(copy,tray.end)
- assert.equal(copy.inv[10],1)
- assert.equal(copy.estate.care.served,6)
- assert.deepEqual(copy.guard.staff,staff)
- for(const m of copy.guard.team)assert.equal(m.meal,10)
- for(let dt=0;dt<=15*60000;dt+=10000){
-   const now=tray.end+dt
-   const {posts,patrols}=coverage(copy.guard,now)
-   assert.ok(posts.length===4&&patrols.length===2)
- }
- f.migrate(copy,tray.end+40000)
- assert.equal(copy.estate.care.served,6)
- assert.equal(copy.estate.care.cleaned,1)
- assert.equal(copy.inv[10],1)
- assert.ok(copy.guard.team.every(m=>m.fed>=tray.end+7*HOUR))
- assert.equal(copy.estate.enabled,false)
-})
-test('housekeeper checks the kitchen again, preserves a serving per dish, never spends feed, drinks or reserved ingredients',()=>{
+test('automatic catering protects Minh and the herd, including pending recipes, without a permission switch',()=>{
  const g=hungryWatch()
  g.inv[0]=50;g.inv[7]=10;g.inv[8]=5;g.inv[13]=3
  g.guard.team[5].fed=t-1
- setHousekeeping(g,true,t)
- const delivery=g.steward.steps.find(s=>s.room).end
  g.life.activity={key:'cook',recipe:5,pending:true}
  g.inv[10]=1
  assert.deepEqual(provisions(g,t).dishes,[{id:13,count:2},{id:8,count:1}])
- syncSteward(g,delivery+30000)
+ enlist(g,t)
+ assert.equal(g.estate.care.enabled,undefined)
  assert.equal(g.estate.care.served,3)
  assert.equal(g.guard.team[5].meal,13)
- assert.equal(provisions(g,delivery+30000).missing,3)
+ assert.equal(provisions(g,t).missing,3)
  assert.deepEqual([0,7,8,10,13].map(i=>g.inv[i]),[50,10,4,1,1])
- assert.match(reportFrom(g,7,delivery+30000).voice,/lão đại.*thiếu 3/)
  g.life.activity=null
- syncSteward(g,delivery+31000)
- assert.equal(g.steward.key,'supper')
- syncSteward(g,delivery+44000)
+ setAutomatic(g,false,t)
+ syncSteward(g,t+10*60000)
  assert.equal(g.estate.care.served,6)
  assert.equal(g.inv[8],1)
-})
-test('cancelling on the way, changing farm settings and giving a direct order cannot create a second Tâm or ghost deliveries',()=>{
- const g=hungryWatch()
- setHousekeeping(g,true,t)
- setAutomatic(g,false,t+1000)
- assert.ok(g.steward.care&&!g.steward.cancelled)
- setHousekeeping(g,false,t+3000)
- syncSteward(g,t+16000)
- assert.equal(g.inv[10],7)
- assert.equal(g.estate.care.served,0)
- assert.ok(!g.steward)
- setHousekeeping(g,true,t+17000)
- g.fruit=0
- assert.ok(orderSteward(g,{key:'fruit'},t+20000))
- assert.equal(g.estate.priority.key,'fruit')
- syncSteward(g,g.steward.end)
- assert.equal(g.steward.key,'fruit')
- assert.equal(g.inv[10],7)
- syncSteward(g,g.steward.end)
- assert.equal(g.steward.key,'supper')
- assert.equal(g.inv[8],3)
- syncSteward(g,t+90000)
- assert.equal(g.inv[10],1)
+ f.migrate(g,t+10*60000)
  assert.equal(g.estate.care.served,6)
- assert.equal(g.estate.care.cleaned,1)
 })
-test('clean linen is visible, housekeeping waits for rest and handles a two-hour break without waking the whole team',()=>{
- const g=quietFarm()
- g.inv[13]=10
- setHousekeeping(g,true,t)
+test('an old disabled kitchen and a pending Tâm delivery migrate once, without backdating meals',()=>{
+ const g=hungryWatch()
+ g.estate={enabled:false,next:t,care:{enabled:false,served:5,cleaned:2}}
+ g.steward={key:'supper',care:true}
+ const at=t+1000
+ f.migrate(g,at)
+ assert.equal(g.estate.care.served,11)
+ assert.equal(g.estate.care.cleaned,2)
+ assert.equal(g.inv[10],1)
+ assert.ok(!g.steward)
+ assert.equal(g.estate.kitchen.cooked,0)
+ assert.deepEqual(g.estate.kitchen.stores,{})
+ g.fruit=0
+ assert.ok(orderSteward(g,{key:'fruit'},at))
+ syncSteward(g,g.steward.end)
+ assert.equal(g.inv[8],3)
+ assert.equal(g.estate.care.served,11)
+})
+test('Tâm still brings clean linen between shifts, independently of the kitchen',()=>{
+ const g=f.start(0,t)
+ enlist(g,t);setAutomatic(g,false,t)
+ syncSteward(g,t+2*HOUR)
  assert.equal(g.steward.key,'linen')
- const seats=roomActors([],g,2,t+3000)
+ const tray=g.steward.steps.find(s=>s.room)
+ const seats=roomActors([],g,2,tray.start+10)
  assert.ok(seats.some(s=>s.i===7&&s.key==='linen'))
- syncSteward(g,t+30000)
- const out=[]
- roomActors(out,g,3,t+30000)
- const ready=Array.from({length:6},(_,slot)=>offDuty(g,partner(onWatch(g.guard,slot,t+30000)),t+30000))
+ syncSteward(g,t+2*HOUR+30000)
+ const out=[],at=t+2*HOUR+30000
+ roomActors(out,g,3,at)
+ const ready=Array.from({length:6},(_,slot)=>offDuty(g,partner(onWatch(g.guard,slot,at)),at))
  assert.equal(out.filter(([id])=>id.startsWith('quilt')).length,8+ready.filter(p=>!['sleep','wash'].includes(p.key)).length)
  assert.ok(out.every(([, ...args])=>args.every(Number.isFinite)))
- syncSteward(g,t+3*HOUR)
- assert.equal(g.estate.care.cleaned,2)
- assert.equal(g.estate.care.served,3)
- assert.equal(offDuty(g,7,t+3*HOUR).key,'wash')
- assert.equal(g.steward,null)
+ assert.equal(g.estate.care.cleaned,1)
  syncSteward(g,t+5*HOUR+30000)
- assert.equal(g.estate.care.cleaned,3)
- assert.equal(g.estate.care.served,6)
+ assert.equal(g.estate.care.cleaned,2)
+ assert.ok(g.estate.kitchen.cooked>0)
+})
+test('Mai uses real power and an exclusive paid pot, never displacing manual work, duplicating it or waking Minh',()=>{
+ const g=f.start(0,t)
+ beginActivity(g,'sleep',{inside:true},t)
+ enlist(g,t)
+ const at=Date.UTC(2023,10,15,6-7,40)
+ syncSteward(g,at)
+ const k=g.estate.kitchen,{id,machine,due}=k.pot,job=g.queues[machine][0]
+ assert.equal(minuteOf(due)%1440,7*60)
+ assert.equal(job.id,id)
+ assert.ok(job.chef)
+ assert.equal(k.stores[52],2)
+ const before=structuredClone(g)
+ g.power.charge=0
+ syncSteward(g,job.end)
+ assert.ok(job.end>before.queues[machine][0].end)
+ assert.equal(g.life.activity.key,'sleep')
+ assert.equal(f.collect(before,job.end,machine),false)
+ syncSteward(g,due-1)
+ assert.ok(!k.plate)
+ syncSteward(g,due+HOUR*2)
+ assert.equal(k.plate.id,id)
+ assert.equal(k.cooked,1)
+ assert.equal(g.life.activity.key,'sleep')
+ assert.ok(g.power.used>0)
+ const saved=structuredClone(k)
+ f.migrate(g,due+HOUR*2)
+ assert.deepEqual(k,saved)
 })
 test('a week offline gives the same meals, cleanings, patrols, raids and stocks as live play',()=>{
  const live=hungryWatch()
- live.inv[10]=200
- setHousekeeping(live,true,t)
+ live.inv[10]=200;live.inv[6]=20;live.inv[7]=20
+ enlist(live,t)
  const copy=JSON.parse(JSON.stringify(live))
  const end=t+7*DAY+60000
  for(let now=t;now<end;now+=7*60000){
@@ -4297,9 +4280,12 @@ test('a week offline gives the same meals, cleanings, patrols, raids and stocks 
  syncSteward(live,end);syncGuard(live,end)
  f.migrate(copy,end)
  assert.deepEqual(copy.estate.care,live.estate.care)
+ assert.deepEqual(copy.estate.kitchen,live.estate.kitchen)
  assert.deepEqual(copy.inv,live.inv)
  assert.deepEqual(copy.guard,live.guard)
  assert.ok(copy.estate.care.served>100&&copy.estate.care.cleaned>60)
+ assert.equal(copy.estate.kitchen.cooked,21)
+ assert.ok(copy.estate.kitchen.recent.length>10)
 })
 
 import {patrolCamera} from './dist/watch-scene.js'
@@ -4357,7 +4343,7 @@ test('one handover every forty minutes, four hours per partner, no duplicated bo
 test('a version-one roster recruits six once, preserving old dog distance, in-flight meals, power and inventory',()=>{
  const g=f.start(0,t),b=g.guard,at=t+11*HOUR
  delete b.relievedAt;delete b.relief;delete b.routes
- b.rotation=1
+ b.rotation=1;b.next=at+DAY
  for(const [i,h] of [2,4,6,8,8,4].entries())b.team[i].breakAt=t+h*HOUR
  Object.assign(b.team[3],{walked:4532,walkFrom:at-1850})
  Object.assign(b.team[1],{meal:10,beforeMeal:at-5000,fed:at+6*HOUR,mealAt:at-1000,eatingUntil:at+119000,dining:true})
@@ -4380,12 +4366,12 @@ test('a version-one roster recruits six once, preserving old dog distance, in-fl
  assert.deepEqual(again.guard,copy.guard)
  assert.deepEqual(again.inv,stock)
 })
-test('Tâm serves twelve guards, including sleepers, in turns without spending a second portion on reload',()=>{
+test('Mai serves twelve guards, including sleepers, in turns without spending a second portion on reload',()=>{
  const g=hungryWatch()
  for(const m of g.guard.relief)m.fed=t
  g.inv[10]=13
  const staff=structuredClone(g.guard.staff)
- setHousekeeping(g,true,t)
+ enlist(g,t)
  syncSteward(g,t+30000)
  assert.equal(g.estate.care.served,12)
  assert.equal(g.inv[10],1)
@@ -4403,9 +4389,10 @@ test('Tâm serves twelve guards, including sleepers, in turns without spending a
      assert.ok(!seats.some(s=>s.i===partner(i)))
    }
  }
- const save=f.migrate(structuredClone(g),t+3*HOUR)
+ const save=f.migrate(structuredClone(g),t+3*HOUR+10*60000)
  assert.equal(save.inv[10],1)
- assert.equal(save.estate.care.served,12)
+ assert.equal(save.estate.care.served,14)
+ assert.ok(save.guard.staff.every(m=>m.meal!=null))
 })
 test('relief dog handlers respond on their own routes, using their own food status',()=>{
  const g=f.start(0,t),b=g.guard,at=t+4*HOUR+60000

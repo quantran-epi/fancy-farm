@@ -1,5 +1,6 @@
 // Mai keeps her own room and schedule, outside the rotating bunks.
 import {minuteOf} from './climate.js'
+import {items} from './farm.js'
 import {worker} from './rig.js'
 export const chefId=14
 export const chefName='Mai'
@@ -12,7 +13,10 @@ export function chefStatus(g,t){
  if(shift==='sleep')return 'Đang ngủ trong phòng riêng'
  if(shift==='private')return 'Đang thay đồ · Cửa đóng'
  if(shift==='read')return 'Đọc sách trong phòng riêng'
- return g.estate?.kitchen?.status||'Chuẩn bị nguyên liệu trong bếp'
+ const k=g.estate?.kitchen
+ if(k?.pot)return (k.pot.ready?'Giữ nóng ':g.power.cut?'Chờ điện · ':'Đang nấu ')+items[k.pot.id][0]
+ if(k?.plate)return 'Đã dọn '+items[k.plate.id][0]+' cho lão đại'
+ return k?.wait||'Chuẩn bị nguyên liệu trong bếp'
 }
 export function privateRoom(put){
  put('lodgeBase',0,0,5.48,0,-.084,4.77,1.3)
