@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 28/12/2026
 
+## Đã kiểm tra phòng Mai qua đêm và khi xoay máy · 28/12/2026
+
+- Trên Chrome mô phỏng 390 × 844, 320 × 568, 720 × 360 và 568 × 320, đã đưa hai nhãn xuống dưới sàn, tránh che cửa và thanh nấu ăn. Thông báo radio nằm bên cạnh khi xoay ngang. Góc mặc định tự căn lại khi xoay máy, kể cả khi trở về từ phòng Mai.
+- Đã chạm cửa, nhãn phòng và kho súng, mở từ Bản đồ, theo dõi Mai đọc sách, đóng cửa, đi ngủ, tải lại lúc 00:05, mở qua Đầu bếp Mai và xem đến khi Mai trở lại bếp lúc 05:20. Đồng hồ và bản lưu thử nằm ngoài kho mã. Chưa thử trên điện thoại thật.
+- 205/205 kiểm thử và kiểm tra hướng dẫn đạt. Có kiểm thử bố cục 7 kích thước, chuyển ca qua nửa đêm, dọn bữa và kiểm tra mỗi 5 phút trong 24 giờ rằng chỉ có một Mai và Tâm ngủ đúng giường ở Nhà chung. Đã cập nhật bộ đệm PWA d2083276a300b192e5d7.
+
 ## Phòng Mai liền bếp trong nhà Minh · 28/12/2026
 
 - Đã kéo main tới 66ebac7. Phòng hiện trong cảnh nhà cả ngày lẫn đêm. Cửa trượt ở cạnh bồn rửa, tủ súng dịch ra cuối tường để chừa lối. Chạm cửa, nội thất, nhãn Phòng Mai, Bản đồ → Nhà Minh hoặc mở từ Đầu bếp Mai để xem gần.

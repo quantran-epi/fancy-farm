@@ -19,7 +19,7 @@ import {gardenBase,distanceBase,distantSet,distantObject,farView} from './detail
 import {turbineX,turbineZ,turbineScale,inPlant,runHydro} from './hydro.js'
 import {machineRunning,lightOn} from './power.js'
 import {houseBase,lodgeBase,scoutBase,storeBase,hydroBase,armoryBase,watchBase,raiderBase,householdBase,unpackStore,storeX,storeZ,shelves,arrangeStore} from './warehouse.js'
-import {anchoredMove,frameMeter,frameStats,viewport} from './camera.js'
+import {anchoredMove,frameMeter,frameStats,viewport,houseView} from './camera.js'
 import {stage,filmSite,answers,finale} from './nightbus.js'
 import {campProps,expedition,drawExpedition,patrolLight} from './expeditions.js'
 import {herds,barnIds,stall,pondId,herdJob,atBarn,meatSource} from './herds.js'
@@ -51,7 +51,7 @@ function layout(){
 }
 let trip=null,view=null,onFrame,workTarget=null
 let barn=false,indoor=false,hero,route=[],walkPhase=0,lastFrame=0,activity='',appleReady=true
-const base=()=>indoor?{x:2.29,z:-.9,yaw:.304,pitch:.725,zoom:min(1,W/20.4/baseScale())}:{x:-.25,z:1.0,yaw:.111,pitch:.643,zoom:1}
+const base=()=>indoor?houseView(W,H,baseScale()):{x:-.25,z:1.0,yaw:.111,pitch:.643,zoom:1}
 const cam=base(),target={...cam}
 let scale=1,sy,cy,sp,cp,game,tap,drag,frameT=0,ready=false
 const trees=[],lamps=[],waves=[],sparks=[]
@@ -376,7 +376,11 @@ function depthAt(x,y){
  return depth<=-259||depth===-50?-50:depth-crop.depth
 }
 function resize(){
+ // Refit a default house view on rotation, but keep a player's manual framing.
+ const home=indoor&&!barn&&(view===null?target:view==='suite'&&suiteOrigin?.indoor?suiteOrigin.camera:null)
+ const refit=home&&Object.entries(base()).every(([k,v])=>home[k]===v)
  W=innerWidth;H=innerHeight
+ if(refit)Object.assign(home,base())
  if(film)composeShot()
  if(typeof view==='number')observe(view,closeCamp)
  if(view==='hydro')hydroView()
@@ -1477,7 +1481,7 @@ function updatePins(t,hens,cows){
  const portrait=W<=630&&H>W,overview=(portrait&&scale<.084*W)||(H<=500&&scale<H/15)
  let taken=[]
  for(const [id,el] of mapPins)if(indoor!==(typeof id==='string'&&id!=='m0'&&id!=='lift'&&id!=='warehouse'&&id!=='lodge'&&id!=='hydro'))el.hidden=true
- function pin(key,x,y,z,txt,action,title,kind){
+ function pin(key,x,y,z,txt,action,title,kind,below=0){
   let el=mapPins.get(key)
   if(!el){
     el=document.createElement('button');el.className='pin';layer.append(el);mapPins.set(key,el)
@@ -1491,19 +1495,23 @@ function updatePins(t,hens,cows){
     pen.restore()
     el.pinText=txt;el.compact=compact
   }
-  const half=el.half,left=clamp(u,half+6,W-half-6),radius=compact?23:28
-  const blocked=u<radius+9||u>W-radius-9||(W>630&&u>W-109&&abs(v-H*.48)<122)||(!portrait&&u<102&&v<294)||v<(portrait?206:H<550?76:108)||v>H-(portrait?194:95)||(!gpu&&depthAt(u,v)>d+.48)||taken.some(([l,b,w])=>abs(l-left)<half+w+10&&abs(b-v)<46)
+  // Anchor the two house labels outside the floor, spreading them away
+  // from the doorway. Keep the arrow near its object even on narrow phones.
+  const half=el.half,left=clamp(u+below*(half-16),half+6,W-half-6),radius=compact?23:28
+  const bottom=below?(portrait?221:H<=550?124:150):portrait?194:95
+  const blocked=u<radius+9||u>W-radius-9||(W>630&&u>W-109&&abs(v-H*.48)<122)||(!portrait&&u<102&&v<294)||v<(portrait?206:H<550?76:108)||v>H-bottom||(!gpu&&depthAt(u,v)>d+.48)||taken.some(([l,b,w])=>abs(l-left)<half+w+(below?16:10)&&abs(b-v)<46)
   if(el.hidden!==Boolean(blocked||!txt))el.hidden=blocked||!txt
   if(el.hidden)return
-  taken.push([left,v,half]);el.style.transform='translate3d('+Math.round(left)+'px,'+Math.round(v)+'px,0) translate(-50%,-100%)'
+  taken.push([left,v,half]);el.style.transform='translate3d('+Math.round(left)+'px,'+Math.round(v)+'px,0) translate(-50%,'+(below?'7px':'-100%')+')'
+  if(below)el.style.setProperty('--tip',Math.round(clamp(u-left,16-half,half-16))+'px')
   if(el.dataset.a!==action||el.dataset.label!==txt){
     el.dataset.a=action;el.dataset.label=txt;el.setAttribute('aria-label',title)
-    el.textContent=txt;el.className='pin '+kind
+    el.textContent=txt;el.className='pin '+kind+(below?' below':'')
   }
  }
  if(indoor&&!barn&&view!=='warehouse'){
-   pin('suite',suite.x,0,4.91,'Phòng Mai','suite','Xem phòng của Mai','station')
-   pin('armory',cabinet.x,2.48,cabinet.z,'Kho súng','armory','Kho súng và đạn','station')
+   pin('suite',suite.x+.55,0,suite.z+2.98,'Phòng Mai','suite','Xem phòng của Mai','station',1)
+   pin('armory',cabinet.x,0,cabinet.z+.78,'Kho súng','armory','Kho súng và đạn','station',-1)
  }
  if(!indoor)[hens,cows].forEach((s,i)=>{
     let food=i?'🥕':'🌾',prod=i?'🥛':'🥚',busy=s.status==='eating'||s.status==='working'

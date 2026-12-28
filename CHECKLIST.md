@@ -2,6 +2,12 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Đã kiểm tra phòng Mai qua đêm và khi xoay máy · 28/12/2026
+
+- [x] Trên Chrome mô phỏng 390 × 844, 320 × 568, 720 × 360 và 568 × 320, đã đưa hai nhãn xuống dưới sàn, tránh che cửa và thanh nấu ăn. Thông báo radio nằm bên cạnh khi xoay ngang. Góc mặc định tự căn lại khi xoay máy, kể cả khi trở về từ phòng Mai.
+- [x] Đã chạm cửa, nhãn phòng và kho súng, mở từ Bản đồ, theo dõi Mai đọc sách, đóng cửa, đi ngủ, tải lại lúc 00:05, mở qua Đầu bếp Mai và xem đến khi Mai trở lại bếp lúc 05:20. Đồng hồ và bản lưu thử nằm ngoài kho mã. Chưa thử trên điện thoại thật.
+- [x] 205/205 kiểm thử và kiểm tra hướng dẫn đạt. Có kiểm thử bố cục 7 kích thước, chuyển ca qua nửa đêm, dọn bữa và kiểm tra mỗi 5 phút trong 24 giờ rằng chỉ có một Mai và Tâm ngủ đúng giường ở Nhà chung. Đã cập nhật bộ đệm PWA d2083276a300b192e5d7.
+
 ## Phòng Mai liền bếp trong nhà Minh · 28/12/2026
 
 - [x] Đã kéo main tới 66ebac7. Phòng hiện trong cảnh nhà cả ngày lẫn đêm. Cửa trượt ở cạnh bồn rửa, tủ súng dịch ra cuối tường để chừa lối. Chạm cửa, nội thất, nhãn Phòng Mai, Bản đồ → Nhà Minh hoặc mở từ Đầu bếp Mai để xem gần.
@@ -12,7 +18,7 @@
 - [x] Đã xác nhận Tâm nghỉ và ngủ ở Nhà chung cùng đội lính canh. Giữ nguyên khi dựng phòng Mai.
 - [x] Dựng phòng riêng của Mai trong nhà Minh, tách khỏi đội lính canh, có cửa ra vào cạnh bếp và nhìn thấy trực tiếp trên bản đồ.
 - [x] Khi Mai ngủ, chỉ đóng cửa. Vẫn thấy phòng, nội thất và Mai nằm trên giường. Bỏ nút bị khóa theo giờ và việc tự thoát khỏi phòng.
-- [ ] Kiểm tra tương tác với cửa, chuyển ca, mở lại ban đêm, hiển thị trên điện thoại và bảo đảm Mai chỉ xuất hiện ở một nơi.
+- [x] Kiểm tra tương tác với cửa, chuyển ca, mở lại ban đêm, hiển thị trên điện thoại và bảo đảm Mai chỉ xuất hiện ở một nơi.
 - [x] Cập nhật hướng dẫn, chạy kiểm thử và làm mới bộ đệm PWA trước khi đẩy bản game.
 
 ## Mai nhận đặt món, dọn bàn và mời Minh · 28/12/2026
