@@ -8,7 +8,7 @@ import {bodyguardPost,escortPose,walkingStaff,stewardActor} from './household.js
 import {offDuty} from './crew.js'
 import {sentries,handlers,isHandler} from './watch.js'
 import {summit,ladder,ascent,onLadder} from './summit.js'
-import {ramparts,watchParty,watchLight,walkRing,patrolPose,patrolFocus} from './watch-scene.js'
+import {ramparts,watchParty,watchLight,walkRing,patrolPose,patrolCamera} from './watch-scene.js'
 import {cabinetScene,cabinet,atCabinet} from './armory.js'
 import {plantingView} from './planting.js'
 import {withSettlements,settlements,drawLocal} from './settlements.js'
@@ -412,8 +412,25 @@ function unproject(x,y){
  const dz=dy*sp+d*cp
  return [cam.x+dx*cy+dz*sy,.4+d*sp-dy*cp,cam.z+dz*cy-dx*sy]
 }
+// Actor parts are shared by every camera. Reject only bounding spheres
+// entirely outside the software viewport. Measure each packed mesh once.
+const radii=new Map()
+function meshRadius(name){
+ if(radii.has(name))return radii.get(name)
+ const [base,n]=geo[name],v=new Int16Array(eng.memory.buffer,base,n*6)
+ let r2=0
+ for(let i=0;i<v.length;i+=6)r2=max(r2,v[i]**2+v[i+1]**2+v[i+2]**2)
+ const r=sqrt(r2)*.001
+ radii.set(name,r)
+ return r
+}
 function vector(obj,mode){
  let [name,x,y,z,r,s,h,t,q]=obj
+ if(!gpu&&mode===3){
+   const dx=x-cam.x,dz=z-cam.z
+   const gap=max(abs(cy*dx-sy*dz)-W/(2*scale),abs(sp*(sy*dx+cy*dz)+cp*(.4-y))-H/(2*scale))
+   if(gap>0&&gap>meshRadius(name)*max(abs(s),abs(h),abs(t))+2/(scale*D))return
+ }
  if(mode==0&&!indoor){
    if(name.startsWith('crag')&&cy<-.06)return
    let [u,v]=project(x,y,z),m=s*scale*(name.startsWith('crag')?11:s>=.7?4:2)
@@ -920,15 +937,16 @@ export function inspectRim(index=-1){
    focus(0,0,1,.219,.927)
    followKien()
  }else if(isHandler(index)){
-   const {x,z}=patrolFocus(game.guard,Date.now(),index)
-   // Look in from the open side of each arc, clear of the orchard.
-   // A fixed bearing keeps the horizon steady when the team turns.
-   focus(x,z,W<600?3.91:3.45,index===3?-1.11:1.11,.88)
+   const {x,z,unit,yaw,pitch}=patrolCamera(game.guard,Date.now(),index,W,H)
+   focus(x,z,unit/baseScale(),yaw,pitch)
  }else{
    const {x,z,a}=towers[sentries.indexOf(index)]
    const pitch=.395,lift=(.4-2.278)/Math.tan(pitch)
    focus(x+lift*sin(a+.28),z+lift*cos(a+.28),W<600?4.04:3.18,a+.28,pitch)
  }
+ // A direct cut on slow software devices avoids a queue of expensive
+ // re-projections. Hardware keeps the smooth transition between posts.
+ if(!gpu&&slowFrame)Object.assign(cam,target)
 }
 function summitView(top){
  const pitch=top?.389:.495,yaw=top?.53:.42
@@ -1036,11 +1054,6 @@ function direct(dt){
  if(view==='patrol'){
    const p=expedition(game,patrolCamp)
    valleyFocus(p.x,p.z)
- }
- if(view==='rim'&&selectedPost===bodyguardPost)followKien()
- if(view==='rim'&&isHandler(selectedPost)){
-   const p=patrolFocus(game.guard,Date.now(),selectedPost)
-   target.x=p.x;target.z=p.z
  }
  if(view==='raider'&&game.guard.raid&&!feedingView){
    const raid=game.guard.raid,now=Date.now()
@@ -1722,6 +1735,13 @@ function render(ms){
    if(paused){measure(null);frameTime(null)}
  }
  if(document.hidden||ms-frameT<(paused?80:gpu?0:30)&&!changed)return
+ // Sample before easing. At low frame rates the old one-frame lag could
+ // leave the dogs off screen even when their handler was centred.
+ const following=view==='rim'&&isHandler(selectedPost)
+ if(following){
+   const p=patrolCamera(game.guard,Date.now(),selectedPost,W,H)
+   target.x=p.x;target.z=p.z
+ }else if(view==='rim'&&selectedPost===bodyguardPost)followKien()
  const delta=Math.max(1,ms-frameT)
  frameT=ms
  {
@@ -1729,7 +1749,8 @@ function render(ms){
    for(const key of ['yaw','zoom','x','z','pitch']){
      if(target[key]===cam[key])continue
      let diff=target[key]-cam[key]
-     cam[key]=abs(diff)<(gpu?.00012:.0016)?target[key]:cam[key]+ease*diff
+     const catchUp=following&&(key==='x'||key==='z')&&delta>310
+     cam[key]=catchUp||abs(diff)<(gpu?.00012:.0016)?target[key]:cam[key]+ease*diff
      changed=true
    }
  }
@@ -1981,7 +2002,7 @@ function portrait(){
 }
 export async function init(state,onTap,tick){
  onFrame=tick
- game=state;tap=onTap
+ game=state;tap=onTap;radii.clear()
  const asset=url=>fetch(url,{cache:'no-cache'})
  const [wasm,spec,bin,store,hydro,far,garden,cache,watch,raidModels,staffModels,scoutModels,roomModels,houseModels,wildRaw]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer()),asset('warehouse.bin.gz').then(r=>r.arrayBuffer()),asset('hydro.bin.gz').then(r=>r.arrayBuffer()),asset('distance.bin.gz').then(r=>r.arrayBuffer()),asset('garden.bin.gz').then(r=>r.arrayBuffer()),asset('armory.bin.gz').then(r=>r.arrayBuffer()),asset('watch.bin.gz').then(r=>r.arrayBuffer()),asset('raiders.bin.gz').then(r=>r.arrayBuffer()),asset('household.bin.gz').then(r=>r.arrayBuffer()),asset('scouts.bin.gz').then(r=>r.arrayBuffer()),asset('quarters.bin.gz').then(r=>r.arrayBuffer()),asset('bunkhouse.bin.gz').then(r=>r.arrayBuffer()),asset('wilds.bin.gz').then(r=>r.arrayBuffer()).catch(()=>null)])
  eng=(await WebAssembly.instantiate(wasm,{env:{abort(){throw Error('Bộ nhớ 3D')}}})).instance.exports

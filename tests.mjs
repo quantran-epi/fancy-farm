@@ -4283,3 +4283,24 @@ test('a week offline gives the same meals, cleanings, patrols, raids and stocks 
  assert.deepEqual(copy.guard,live.guard)
  assert.ok(copy.estate.care.served>100&&copy.estate.care.cleaned>60)
 })
+
+import {patrolCamera} from './dist/watch-scene.js'
+test('patrol framing keeps both handlers and all three dogs clear of the controls through turns',()=>{
+ const b=f.start(0,t).guard
+ for(const [w,h,bottom] of [[320,640,172],[390,844,172],[640,320,134],[1060,655,122]]){
+   for(const i of handlers){
+     for(let ms=0;ms<240000;ms+=125){
+       const now=t+ms,p=patrolPose(b,now,i)
+       const {x,z,yaw,pitch,unit}=patrolCamera(b,now,i,w,h)
+       const team=[p,...[0,1,2].map(k=>dogPose(p,k))]
+       for(const q of team){
+         const dx=q.x-x,dz=q.z-z
+         const u=w/2+unit*(dx*Math.cos(yaw)-dz*Math.sin(yaw))
+         const edge=h/2+unit*(Math.sin(pitch)*(dx*Math.sin(yaw)+dz*Math.cos(yaw))+.4*Math.cos(pitch))
+         assert.ok(u>.4*unit&&u<w-.4*unit&&edge<h-bottom&&edge>(q===p?1.85:1)*unit*Math.cos(pitch),
+          [w,h,i,ms,u,edge,unit].join(' '))
+       }
+     }
+   }
+ }
+})

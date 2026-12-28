@@ -155,7 +155,18 @@ export function patrolPose(b,t,i=3){
 export const patrolDistance=(b,t,i)=>patrolPose(b,t,i).d
 export function patrolFocus(b,t,i){
  const p=patrolPose(b,t,i)
- return walkRing(p.d+p.dir)
+ const lead=dogPose(p,2)
+ return {x:(p.x+lead.x)*.5,z:(p.z+lead.z)*.5}
+}
+// Keep the whole formation in shot during their staggered about-turn.
+// A fixed bearing and scale avoid oscillation at corners. Reserve room
+// for the bottom controls, especially on a phone in landscape.
+export function patrolCamera(b,t,i,w,h){
+ const {x,z}=patrolFocus(b,t,i),yaw=i===3?-1.11:1.11,pitch=.88
+ const bottom=h<500?134:w<600?172:122
+ const unit=max(1,min(w/4.85,(h-bottom)/5.43,141))
+ const along=(min(bottom/2,h*.185)/unit-.43*cos(pitch))/sin(pitch)
+ return {x:x+sin(yaw)*along,z:z+cos(yaw)*along,yaw,pitch,unit}
 }
 export function dogPose(p,i){
  const u=min(1,max(0,(p.turn-[0,.17,.34][i])/.66))

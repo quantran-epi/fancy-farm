@@ -484,7 +484,7 @@ function roomStrip(t){
  const coffee=can(g,'coffee')
  const title=talking?'Chuyện trong ngày':meal?'Minh · '+meal:'Nhà chung'
  const preparing=g.steward?.care&&!g.steward.cancelled&&g.steward.steps[g.steward.index]?.room
- const hint=talking||(preparing?'Tâm · '+g.steward.title:guests.length?'Chạm vào tên để trò chuyện':who.length?'Mọi người đang nghỉ. Đi nhẹ thôi nhé.':'Chọn Đội & bữa ăn để mời nghỉ trà.')
+ const hint=talking||(preparing?'Tâm · '+g.steward.title:guests.length?'Chạm vào tên để trò chuyện':who.length?who.length+' người đang nghỉ. Đi nhẹ thôi nhé.':'Chọn Đội & bữa ăn để mời nghỉ trà.')
  const actions=btn('Đội & bữa ăn','crew')+btn(closeUp?'Toàn phòng':'Cận bàn','roomView','alt')+
    (sitting?'':btn(!fresh(l,'coffee')?'Đã uống':coffee?'Cà phê · 1 sữa':'Hết sữa','brew','alt',!coffee))+
    btn('Ra sân','leave','alt')
@@ -533,7 +533,7 @@ function crewMenu(t){
    return '<div class="dishChoice">'+row(itemIcon(id),items[id][0]+' × '+g.inv[id],list)+
      '<div class="choices">'+actions+'</div></div>'
  }
- const portions=!needs.length&&!join?note('Mọi người đã có phần hoặc đang bận.'):'<h2>'+(needs.length?'Đến bữa · '+needs.length+' người':'Bữa ăn của Minh')+'</h2>'+
+ const portions=!needs.length&&!join?note('Mọi người đã có phần hoặc đang bận.'):'<h2>'+(needs.length?'Có thể để phần cho '+needs.length+' người':'Bữa ăn của Minh')+'</h2>'+
    (!stock.length?note('Chưa có món để chia. Hái táo hoặc thu hoạch rau trong vườn nhé.'):
     (needs.length&&join?'<small>Ai đói nhất nhận trước. Ăn cùng đã tính phần Minh.</small>':'')+
     stock.slice(0,2).map(dish).join('')+(stock.length>2?sheets.fold('moreFood','Chọn món khác',()=>stock.slice(2).map(dish).join('')):''))

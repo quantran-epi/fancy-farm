@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 28/12/2026
 
+## Góc tuần chó và kiểm tra Nhà chung · 28/12/2026
+
+- Sau 1a45fcf, đưa tâm khung hình về giữa người dắt và chó dẫn đầu, giữ khoảng trống cho nút ở đáy màn hình và lấy vị trí trước khi nội suy. Bỏ qua chi tiết nhân vật hoàn toàn ngoài khung ở chế độ CPU. Trên thiết bị CPU dựng cảnh chậm, khi chọn chòi mới thì chuyển thẳng. WebGL vẫn nội suy. Nhà chung ghi rõ số người đang nghỉ và phân biệt danh sách có thể để phần với số người cần Tâm phục vụ.
+- Thử trình duyệt ở 320 × 640, 390 × 844 và 640 × 320. Chạm nhà ngoài sân, Tâm giao 2 phần dâu, còn 2 chòi và 1 đội chó trực, Dũng được để phần. Vào lại vẫn có báo cáo chia suất và thay khăn. Đã thử tắt, bật khi Tâm vẫn chăm trại. Thấy Khải ở chòi Tây, Hải và ba chó trên đường tuần. Trình duyệt thử dùng CPU, tốc độ khung hình còn thấp, chưa đo điện thoại thật.
+- PWA 70f8a4ecc2bf9c03a55c, 193/193 kiểm thử, có cả hai đội tuần qua 4 kích thước màn hình trong các lượt quay đầu. Mở lại dự án thì xem AGENTS.md, kéo main, giữ kho và điện các trại tách biệt. Tâm hiện chỉ chia món sẵn và rau quả. Nếu phát triển thêm việc tự nấu, cần dùng hàng đợi máy thật, tôn trọng nguyên liệu và lệnh cá nhân của Minh.
+
 ## Giao Tâm lo ăn nghỉ · 28/12/2026
 
 - Sau 6bc6ca2 thêm nút tại Đội & bữa ăn trong Nhà chung và bảng Quản gia. g.estate.care lưu lựa chọn riêng, mặc định tắt. dist/mess.js tính số phần cho 4 chòi và 2 đội chó, giữ 1 mỗi món, tránh đồ uống, thức ăn của đàn và nguyên liệu Minh đang dùng. Khi thiếu có số phần còn thiếu trên bảng và bộ đàm. Tâm dùng đồ sẵn có, chưa tự vận hành máy nấu. Minh vẫn có thể chia riêng cho cả tám người.

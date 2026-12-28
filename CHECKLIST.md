@@ -2,6 +2,11 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Góc tuần chó và kiểm tra Nhà chung · 28/12/2026
+
+- [x] Thử trên trình duyệt đường vào nhà, báo cáo bữa và vệ sinh, bật tắt việc chăm đội độc lập, xem chòi và theo đàn chó.
+- [x] Kiểm tra khung hình từng đội kể cả lúc quay đầu và giữ chỗ cho nút điều khiển. 193 kiểm thử đạt.
+
 ## Giao Tâm lo ăn nghỉ · 28/12/2026
 
 - [x] Giao và tạm ngưng chăm đội gác độc lập với làm vườn. Giữ suất cho Minh, báo số thiếu, chốt khi tới bàn, phục vụ theo ca, thay khăn và hiển thị trong nhà.
