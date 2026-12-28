@@ -2,16 +2,22 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Phòng riêng của Mai ở Nhà chung · 28/12/2026
+
+- [x] Đây là vị trí chính thức, thay cho phòng cạnh bếp trong các bản cũ. Tám giường của đội gác, Kiên và Tâm vẫn ở gian lớn. Mai có gian riêng bên phải với giường thứ chín và cửa trượt. Lúc nghỉ có thể nhìn thấy Mai trong phòng, lúc đi làm bếp vẫn ở nhà Minh.
+- [x] Chạm cửa trong Nhà chung hoặc chọn Phòng Mai, Bản đồ → Khuôn viên → Phòng Mai hoặc Sinh hoạt → Đầu bếp Mai. Trở về đúng cảnh trước khi mở. Bảng phân công và bộ đàm đều dùng vị trí mới. Đã thử cửa, đổi ca, bảng phân công và kiểm tra nhà Minh trên Chrome mô phỏng, căn lại vùng nhãn ở màn hình hẹp. 207/207 kiểm thử đạt.
+- [ ] Tự phục vụ Minh khi đói. Giữ quyền chọn món và không đánh thức Minh.
+
 ## Tâm về Nhà chung sau khi làm việc · 28/12/2026
 
 - [x] Tâm đi từ cửa Nhà chung đến chỗ làm, quay về đúng cửa kể cả khi hủy lệnh. Khi rảnh, Tâm ngồi đọc sách ở bàn, có thể trò chuyện và báo vị trí qua bộ đàm. Đến giờ nghỉ Tâm vẫn tắm, ăn, ngủ và dùng giường riêng như trước. Việc thay khăn diễn ra trong nhà.
 - [x] Đã kiểm tra hoàn thành công việc, hủy giữa đường, mở lại bản lưu và tính bù 30 ngày. 207/207 kiểm thử đạt.
-- [ ] Chuyển phòng riêng của Mai vào Nhà chung và tự phục vụ bữa cho Minh khi rảnh, giữ lựa chọn tự ăn.
+- [x] Chuyển phòng riêng của Mai vào Nhà chung và tự phục vụ bữa cho Minh khi rảnh, giữ lựa chọn tự ăn.
 
 ## Đạt thay ca với Dũng ở Đội tuần 2 · 28/12/2026
 
 - [x] Đổi tên người dẫn chó phía đông thành Đạt trên bộ đàm, bảng phân công, nhãn nhân vật và các dòng nhật ký do game ghi. Giữ nguyên mã 13, lịch đổi ca, khẩu phần và quãng đường đã đi. Đã kiểm tra tải lại bản lưu, 206/206 kiểm thử đạt.
-- [ ] Chuyển phòng riêng của Mai sang Nhà chung và đưa Tâm về Nhà chung khi không làm việc. Yêu cầu này thay thế vị trí cạnh bếp trước đây.
+- [x] Chuyển phòng riêng của Mai sang Nhà chung và đưa Tâm về Nhà chung khi không làm việc. Yêu cầu này thay thế vị trí cạnh bếp trước đây.
 
 ## Đã phát hành phòng Mai · 28/12/2026
 

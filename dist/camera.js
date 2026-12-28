@@ -26,14 +26,13 @@ export function frameMeter(){
  }
 }
 
-// Projected house bounds at the default angle, including Mai's room on
-// the right. Reserve the toolbar and the two labels below the front wall.
+// Center the cabin on its own footprint, leaving the toolbar and cabinet label clear.
 export function houseView(w,h,unit){
  const yaw=.304,pitch=.725,portrait=w<=630&&h>w
  const top=portrait?175:50,bottom=portrait?226:h<=550?132:156
- const scale=Math.min(unit,w/20.4,Math.max(1,(h-top-bottom)/11))
- const lift=Math.max(0,4.35*scale+bottom-h/2)/(scale*Math.sin(pitch))
- return {x:2.29+lift*Math.sin(yaw),z:-.9+lift*Math.cos(yaw),yaw,pitch,zoom:scale/unit}
+ const scale=Math.min(unit,w/14.92,Math.max(1,(h-top-bottom)/11.35))
+ const lift=Math.max(0,4.65*scale+bottom-h/2)/(scale*Math.sin(pitch))
+ return {x:lift*Math.sin(yaw),z:-.9+lift*Math.cos(yaw),yaw,pitch,zoom:scale/unit}
 }
 
 // For an orthographic camera, translating the focus shifts every projected

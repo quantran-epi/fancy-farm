@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 28/12/2026
 
+## Phòng riêng của Mai ở Nhà chung · 28/12/2026
+
+- Đây là vị trí chính thức, thay cho phòng cạnh bếp trong các bản cũ. Tám giường của đội gác, Kiên và Tâm vẫn ở gian lớn. Mai có gian riêng bên phải với giường thứ chín và cửa trượt. Lúc nghỉ có thể nhìn thấy Mai trong phòng, lúc đi làm bếp vẫn ở nhà Minh.
+- Chạm cửa trong Nhà chung hoặc chọn Phòng Mai, Bản đồ → Khuôn viên → Phòng Mai hoặc Sinh hoạt → Đầu bếp Mai. Trở về đúng cảnh trước khi mở. Bảng phân công và bộ đàm đều dùng vị trí mới. Đã thử cửa, đổi ca, bảng phân công và kiểm tra nhà Minh trên Chrome mô phỏng, căn lại vùng nhãn ở màn hình hẹp. 207/207 kiểm thử đạt.
+- Tiếp theo, Tự phục vụ Minh khi đói. Giữ quyền chọn món và không đánh thức Minh.
+
 ## Tâm về Nhà chung sau khi làm việc · 28/12/2026
 
 - Tâm đi từ cửa Nhà chung đến chỗ làm, quay về đúng cửa kể cả khi hủy lệnh. Khi rảnh, Tâm ngồi đọc sách ở bàn, có thể trò chuyện và báo vị trí qua bộ đàm. Đến giờ nghỉ Tâm vẫn tắm, ăn, ngủ và dùng giường riêng như trước. Việc thay khăn diễn ra trong nhà.

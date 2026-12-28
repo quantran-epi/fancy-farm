@@ -1,6 +1,6 @@
 // The annex is on the same circuit as Minh's kitchen. No camp state is
 // copied into the room. Even the dishes come from the actual meal order.
-import {chefId,chefName,diningRound} from './chef.js'
+import {chefId,chefName,diningRound,privateRoom,privateActor,suite} from './chef.js'
 import {worker,houseWork,smooth} from './rig.js'
 import {crewNames,onWatch,partner,uniform,roleOf} from './watch.js'
 import {offDuty} from './crew.js'
@@ -15,6 +15,7 @@ const bench=(slot,i=slot)=>slot===8?{x:-2.63,z:tableZ,a:PI/2}:
  {x:((slot%4)-1.5)*1.086,z:tableZ+(slot<4?-1.174:1.174),a:slot<4?0:PI,body:body(i)}
 const lounge=(side,play,i=side)=>({x:3.84,z:(play?1.938:-.678)+(side?.863:-.863),a:side?PI:0,body:body(i)})
 export function furnish(put){
+ privateRoom(put)
  put('lodgeBase',0,0,10.58,0,-.084,9.21,1.3)
  for(let i=0;i<20;i++)for(let j=0;j<4;j++)
    put('lodgePlank'+((i*5+j*7+Math.floor(i/3))%3),windowX[j],(i-9.5)*.455,1,0,0,1,1,false)
@@ -45,7 +46,7 @@ export function furnish(put){
 }
 export function roomSpace(w,h){
  const side=h<=510&&w>h&&w>=560?Math.min(w*.385,288)+16:0
- return {side,bottom:side?12:w>h?124:179,top:side?14:48}
+ return {side,bottom:side?12:w>h?156:w<360?222:203,top:side?14:48}
 }
 function seatActor(out,p,t,key){
  const {object,hold}=worker(out,p.x,p.z,p.a,.246,.859,t,true,p.body)
@@ -81,7 +82,8 @@ function attend(out,p,t,now){
  for(const side of [-1,1])hold(side,[side*.207,y+.035,w-.095])
  return {x,z,i:food?chefId:7,key:p.key}
 }
-export function roomActors(out,g,t,now){
+export function roomActors(out,g,t,now,visiting=true){
+ privateActor(out,t,now)
  const seats=[]
  const p=g.steward?.care&&stewardPose(g,now)
  if(p?.room&&p.key!=='standby')seats.push(attend(out,p,t,now))
@@ -123,6 +125,7 @@ export function roomActors(out,g,t,now){
    }
    seats.push({...spot,key,i})
  }
+ if(!visiting)return seats
  const a=g.life.table
  if(a&&now<a.until)houseWork(out,a,t,bench(8))
  else seatActor(out,bench(8),t,'sit')
@@ -131,11 +134,18 @@ export function roomActors(out,g,t,now){
 // Keep names legible at phone scale. Move a label to a free row and
 // connect it to the owner instead of squeezing text to the bed width.
 const tagHeight=34
-export function roomTags(project,scale,seats,w,h){
+export function roomTags(project,scale,seats,w,h,visiting=true){
  const {side,bottom}=roomSpace(w,h)
  const right=w-side-4,limit=h-bottom
  const people=[]
- for(const {x,y=1.962,z,i,key} of [...seats,{...bench(8),i:-1}]){
+ const visitors=visiting?[...seats,{...bench(8),i:-1}]:seats
+ // Reserve the bed and the doorway. A shift label must not hide Mai or
+ // intercept taps meant for her door.
+ const corners=[suite.doorX,suite.x+2.74].flatMap(x=>[-2.39,2.39].flatMap(z=>[0,2.26].map(y=>project(x,y,z))))
+ const leftEdge=Math.min(...corners.map(c=>c[0]))-2
+ const end=Math.max(...corners.map(c=>c[0]))+2
+ const upper=Math.min(...corners.map(c=>c[1]))-2,lower=Math.max(...corners.map(c=>c[1]))+2
+ for(const {x,y=1.962,z,i,key} of visitors){
    const [u,v]=project(x,y,z)
    const foot=v+scale*(key==='sleep'?.42:.99)
    if(u<0||u>right+4||foot<0||v>limit)continue
@@ -145,6 +155,9 @@ export function roomTags(project,scale,seats,w,h){
    people.push({u,v,foot,i,name,role,width,key})
  }
  const tags=[]
+ const occupied=(x,y,width)=>x+width>leftEdge&&x<end&&y+tagHeight>upper&&y<lower||
+   x+width>w-152&&y<60||
+   tags.some(q=>x<q.x+q.width+4&&x+width+4>q.x&&y<q.y+tagHeight+4&&y+tagHeight+4>q.y)
  for(const p of people.sort((a,b)=>a.v-b.v||a.u-b.u)){
    const half=p.width/2
    let best=Infinity,box
@@ -157,10 +170,22 @@ export function roomTags(project,scale,seats,w,h){
        for(const dx of [0,-half,half,-p.width,p.width,-3*half,3*half]){
          const x=Math.max(4,Math.min(right-p.width,p.u+dx-half))
          const cost=gap+Math.abs(x+half-p.u)*1.25+(under?18:0)
-         if(cost>=best||tags.some(q=>x<q.x+q.width+4&&x+p.width+4>q.x&&y<q.y+tagHeight+4&&y+tagHeight+4>q.y))continue
+         if(cost>=best||occupied(x,y,p.width))continue
          const blocked=people.some(q=>q.u>x-scale*.33&&q.u<x+p.width+scale*.33&&q.v<y+tagHeight&&q.foot>y)
          const score=cost+(blocked?150:0)
          if(score<best){best=score;box={...p,x,y,under}}
+       }
+     }
+   }
+   // On short screens the regular rows may run out. Search the free
+   // edges of existing labels before dropping a name.
+   if(!box){
+     for(const y of [4,limit-tagHeight,...tags.flatMap(q=>[q.y-tagHeight-4,q.y+tagHeight+4])]){
+       if(y<4||y+tagHeight>limit)continue
+       for(const x of [4,right-p.width,...tags.flatMap(q=>[q.x+q.width+4,q.x-p.width-4])]){
+         if(x<4||x+p.width>right||occupied(x,y,p.width))continue
+         const cost=Math.abs(y+tagHeight/2-p.v)+Math.abs(x+half-p.u)
+         if(cost<best){best=cost;box={...p,x,y,under:y>p.v}}
        }
      }
    }
@@ -171,7 +196,7 @@ export function roomTags(project,scale,seats,w,h){
 export function tagAt(tags,u,v){
  return tags.find(p=>u>=p.x&&u<=p.x+p.width&&v>=p.y&&v<=p.y+tagHeight)?.i
 }
-export function roomLabels(pen,project,scale,seats,lit,w,h){
+export function roomLabels(pen,project,scale,seats,lit,w,h,visiting=true){
  pen.save()
  if(lit)for(const x of windowX){
    const [u,v]=project(x,2.041,-4.079)
@@ -179,7 +204,7 @@ export function roomLabels(pen,project,scale,seats,lit,w,h){
    halo.addColorStop(0,'#fff5a9c9');halo.addColorStop(.32,'#ffc25957');halo.addColorStop(1,'#ffc25900')
    pen.fillStyle=halo;pen.beginPath();pen.arc(u,v,scale,0,PI*2);pen.fill()
  }
- const tags=roomTags(project,scale,seats,w,h)
+ const tags=roomTags(project,scale,seats,w,h,visiting)
  pen.textAlign='center'
  for(const {x,y,width,u,v,foot,under} of tags){
    pen.beginPath();pen.moveTo(x+width/2,under?y:y+tagHeight);pen.lineTo(u,under?foot:v)

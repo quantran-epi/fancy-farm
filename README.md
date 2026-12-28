@@ -38,7 +38,7 @@ Khi phát triển, chạy `node tools/pwa.mjs` sau khi sửa tài nguyên và tr
 
 Điện thuộc riêng Minh. Các trại dưới núi tự lo điện và tài nguyên của họ. Bật, tắt hoặc hết điện ở nhà không ảnh hưởng đến các trại. Xem [quy tắc dự án](AGENTS.md).
 
-- Mở **Bản đồ → Nhà Minh → Trạm thủy điện** hoặc chạm máy bên bờ hồ câu cá trên núi, ngay trước kho của Minh. Guồng chạy nhờ nước từ khe đá chảy xuống hồ và kéo máy phát bằng dây đai. Tại đây bạn có thể mở bảng điện hoặc về vườn.
+- Mở **Bản đồ → Khuôn viên → Trạm thủy điện** hoặc chạm máy bên bờ hồ câu cá trên núi, ngay trước kho của Minh. Guồng chạy nhờ nước từ khe đá chảy xuống hồ và kéo máy phát bằng dây đai. Tại đây bạn có thể mở bảng điện hoặc về vườn.
 - Chạm biểu tượng **tia sét** để xem pin còn bao nhiêu Wh, công suất đang phát và đang dùng theo W, tổng điện tiêu thụ hôm nay và công suất từng thiết bị. Thủy điện phát 150 W suốt ngày đêm. Pin chứa 600 Wh, ban đầu có 450 Wh. Đóng game vẫn tính cả điện phát và điện tiêu thụ theo giờ thực.
 - Phần đầu bảng giải thích dòng điện ngay lúc xem. Ví dụ guồng phát 150 W, tủ lạnh và radio dùng 34 W, còn dư 116 W để sạc. Bật thêm lò nướng 600 W thì nhà dùng 634 W và pin phải bù 484 W. Thời gian đến khi đầy hoặc cạn là ước tính nếu mức dùng giữ nguyên.
 - Bốn công tắc nằm ngay dưới mức pin. Mở **Thiết bị** để xem từng máy hoặc **Điện hôm nay** để phân biệt W và Wh. Tủ lạnh có công suất 30 W, chạy 2 giờ tiêu thụ 60 Wh. Pin còn 75% tức là còn 450 trong 600 Wh. Tổng đã dùng tính từ 0 giờ Việt Nam.
@@ -53,7 +53,7 @@ Nếu muốn giúp, chọn **Yểm trợ** khi người giao đang đi. Chạm v
 
 ## Đầu bếp, quản gia và vệ sĩ
 
-- Phòng của Mai nằm ngay bên phải bếp trong nhà Minh. Chạm vào cửa trượt, nội thất hoặc nhãn **Phòng Mai** để xem gần. Từ sân, chọn **Bản đồ → Nhà Minh → Phòng Mai** hoặc **Sinh hoạt → Đầu bếp Mai → Xem phòng của Mai**. Chạm **Trở về** để quay lại góc nhìn trước.
+- Phòng riêng của Mai nằm bên phải khu sinh hoạt trong **Nhà chung**, tách khỏi tám giường của đội gác, Kiên và Tâm. Chạm cửa trượt, nội thất hoặc nút **Phòng Mai** để xem gần. Từ sân, chọn **Bản đồ → Khuôn viên → Phòng Mai** hoặc **Sinh hoạt → Đầu bếp Mai → Xem phòng của Mai**. Chạm **Trở về** để quay lại góc nhìn trước.
 - Theo giờ Việt Nam, Mai về đọc sách lúc 21:30, đóng cửa lúc 21:40, ngủ từ 22:00 đến 05:00 và trở lại bếp lúc 05:20. Cửa đóng vẫn xem được phòng và Mai đang ngủ. Tâm nghỉ tại Nhà chung cùng đội gác.
 - Mở **Sinh hoạt → Quản gia Tâm** để xem công việc gần nhất, theo dõi Tâm đi từ Nhà chung đến vườn hoặc chuồng rồi quay về. Tâm đọc sách tại bàn khi chờ việc. Minh có thể giao việc hoặc tạm dừng tự động. Lệnh của Minh được ưu tiên. Minh có thể ngủ hoặc tiếp tục việc riêng.
 - **Tâm** lo 17 luống lúa và 40 luống rau bếp, độc lập với 12 ô có thể tự trồng. Cứ khoảng 12 giờ Tâm ghé tưới, thu các luống đủ ngày ẩm và gieo lại. Nguyên liệu dư chuyển vào kho của Minh. Khi tạm dừng tự chăm trại, Tâm vẫn lo vườn bếp và khăn sạch.
@@ -148,7 +148,7 @@ Có thể triển khai toàn bộ nội dung trong `dist/` lên máy chủ web t
 - Chạm **‹** để quay lại đúng danh sách và vị trí vừa xem. Nút **×** đóng toàn bộ bảng. Bạn cũng có thể vuốt tiêu đề xuống để đóng.
 - Trong **Kho đồ**, hai nút **Bếp và máy** và **Sổ công thức** dùng chung cho cả hai ngăn. Chạm nguyên liệu để tìm món dùng nguyên liệu đó.
 - **Gieo hạt** mở khay giống cạnh vườn 3D. Ô có dấu ✓ sẽ được gieo khi chạm một giống. Chạm hoặc vuốt qua ô trống để chọn thêm, chạm lại để bỏ chọn. Có thể chọn tất cả, hoặc tắt **Tưới sau gieo**. Bấm **Tưới hết** một lần để tưới các ô khô. Số trên từng dụng cụ cho biết bao nhiêu ô đang trống, khô hoặc chín. Giữa lượt nhiều ô, **Dừng** giữ nguyên những việc Minh đã làm.
-- **Nhà kho** ở bên phải cối xay, sau hồ. Chạm nhà gỗ có biển bông lúa, chọn **Bản đồ → Nhà Minh → Nhà kho** hoặc **Kho đồ → Kho khô → Vào nhà kho**. Năm kệ và thùng chỉ chứa ngũ cốc, bột, len, đậu khô và đường. Củi xếp riêng sát tường. Chạm nhà đỏ giữa vườn để vào chuồng vật nuôi.
+- **Nhà kho** ở bên phải cối xay, sau hồ. Chạm nhà gỗ có biển bông lúa, chọn **Bản đồ → Khuôn viên → Nhà kho** hoặc **Kho đồ → Kho khô → Vào nhà kho**. Năm kệ và thùng chỉ chứa ngũ cốc, bột, len, đậu khô và đường. Củi xếp riêng sát tường. Chạm nhà đỏ giữa vườn để vào chuồng vật nuôi.
 - Chạm **Tủ lạnh** trong bếp hoặc mở **Kho đồ → Tủ lạnh**. Thịt, cá, rau quả tươi, trứng, sữa, nguyên liệu tươi, đồ uống và các món đã làm tự vào tủ khi nhận. Mất điện thì tủ tạm ngừng làm lạnh, thực phẩm vẫn được giữ nguyên.
 - **Kho đồ** có hai ngăn, mỗi món chỉ ở một nơi. Công thức, bữa ăn, cho vật nuôi ăn và gửi tiếp tế dùng đúng số lượng từ cả hai ngăn. Các vườn đã nâng cấp kho, vườn hoặc chuồng được hoàn lại củi khi chuyển sang bản mới. Tốc độ máy chế biến và quan hệ với năm trại vẫn được giữ.
 

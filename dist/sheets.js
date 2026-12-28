@@ -1,7 +1,7 @@
 // Each group fits one phone sheet. The selected group belongs to the UI,
 // never to the farm save. Commands use the same dispatcher as world taps.
 export const sections={
- map:['Năm trại','Nhà Minh','Ngắm cảnh'],
+ map:['Năm trại','Khuôn viên','Ngắm cảnh'],
  crew:['Đội & bữa ăn','Phân công']
 }
 // The HUD already offers the diary, barn, map, power and guard posts.

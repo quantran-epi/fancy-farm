@@ -907,7 +907,7 @@ body:has(#outing[data-kind=lenses]:not([hidden])) #tint::after{
 #outing[data-kind=lodge] .btn{padding:6px 3px;font-size:14px}
 #outing[data-kind=lodge] .choices:has(>:nth-child(5)){grid-template-columns:repeat(6,minmax(0,1fr))}
 #outing[data-kind=lodge] .choices:has(>:nth-child(5))>.btn{grid-column:span 2}
-#outing[data-kind=lodge] .choices:has(>:nth-child(5))>.btn:nth-child(-n+2){grid-column:span 3}
+#outing[data-kind=lodge] .choices:has(>:nth-child(5):last-child)>.btn:nth-child(-n+2){grid-column:span 3}
 @media(max-width:450px){
  #outing[data-kind=lodge] .choices:has(>:nth-child(4):last-child){grid-template-columns:1fr 1fr}
  #outing[data-kind=lodge] .btn{font-size:13px}
@@ -916,7 +916,7 @@ body:has(#outing[data-kind=lenses]:not([hidden])) #tint::after{
  #outing[data-kind=lodge]{left:auto;transform:none;right:max(9px,var(--gap));width:min(38.5vw,288px);padding:8px;max-height:calc(100dvh - 78px);overflow:auto}
  #outing[data-kind=lodge] .choices{grid-template-columns:1fr 1fr;gap:6px}
  #outing[data-kind=lodge] .choices:has(>:nth-child(5))>.btn{grid-column:span 3}
- #outing[data-kind=lodge] .choices:has(>:nth-child(5))>.btn:last-child{grid-column:span 6}
+ #outing[data-kind=lodge] .choices:has(>:nth-child(5):last-child)>.btn:last-child{grid-column:span 6}
  #outing[data-kind=lodge] small{font-size:13px}
  #outing[data-kind=lodge] .btn{font-size:13px;padding:3px}
 }

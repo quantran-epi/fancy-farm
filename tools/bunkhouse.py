@@ -66,8 +66,8 @@ beam(.456,1.179,.064,.394,.389,.027,cream,pi/4)
 beam(.456,1.179,.094,.296,.296,.039,sky,pi/4)
 S(.777,.666,.127,.078,.072,.093,brass,8)
 finish('crewDoor')
-# The room shares the east edge of the kitchen. Local +Z runs along
-# the partition. A sliding leaf clears both the sink and the footboard.
+# The room shares the east edge of the lodge. Local +Z runs along
+# the partition. The leaf slides behind the footboard.
 berry='be4845'; rose='fd8883'; hair='482538';skin='efac72'
 beam(0,1.018,-2.188,.104,2.036,2.948,'ffd29a')
 for h in [.841,2.047]:

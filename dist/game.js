@@ -532,7 +532,7 @@ function roomStrip(t){
  const title=talking?'Chuyện trong ngày':meal?'Minh · '+meal:'Nhà chung'
  const preparing=g.steward?.care&&!g.steward.cancelled&&g.steward.steps[g.steward.index]?.room
  const hint=talking||(preparing?'Tâm · '+g.steward.title:guests.length?'Chạm vào tên để trò chuyện':who.length?who.length+' người đang nghỉ. Đi nhẹ thôi nhé.':'Chọn Đội & bữa ăn để mời nghỉ trà.')
- const actions=btn('Phân công','roles')+btn('Đội & bữa ăn','crew')+btn(closeUp?'Toàn phòng':'Cận bàn','roomView','alt')+
+ const actions=btn('Phân công','roles')+btn('Đội & bữa ăn','crew')+btn('Phòng Mai','suite','alt')+btn(closeUp?'Toàn phòng':'Cận bàn','roomView','alt')+
    (sitting?'':btn(!fresh(l,'coffee')?'Đã uống':coffee?'Cà phê · 1 sữa':'Hết sữa','brew','alt',!coffee))+
    btn('Ra sân','leave','alt')
  const key=title+hint+actions
@@ -921,7 +921,12 @@ function leave(){
  }
  $('scopeStock').hidden=true;$('caseBar').hidden=true
  document.body.classList.remove('cinema')
- outing='';fishing=null;World.depart()
+ const previous=World.depart()
+ if(previous==='lodge'){
+   roomKey=''
+   return roomStrip(now())
+ }
+ outing='';fishing=null
  $('outing').hidden=true;document.body.classList.remove('outing','crossing','survey','barnview')
 }
 function travel(inside,done=()=>{}){
@@ -1436,7 +1441,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
   row('👒','Giao việc cho quản gia','Mở Sinh hoạt → Quản gia Tâm để theo dõi, giao việc hoặc tạm dừng. Xem Dự báo 3 ngày để biết đàn nào sắp thiếu và nên gieo gì. Tâm tự chăm trại cả khi đóng game. Chỉ làm thịt một con khi lão đại xác nhận và luôn giữ lại ít nhất hai con giống.')+
   row(14,'Chạm vào chuồng hoặc vật nuôi','Nút cạnh đàn cho biết món và lượng sẽ dùng. Chạm tên đàn để đổi món hoặc xem sinh sản. Nhặt trứng hoặc vắt sữa một lần, Minh tự cất vào tủ lạnh sau khi làm xong.'))+
   sheets.fold('homeHelp','Sinh hoạt và nấu ăn',()=>row('⏳','Thời gian thực','Đóng game vẫn tính thời gian. Minh tự làm xong việc ngắn. Khi đọc sách hoặc nghỉ ngơi, bấm Dừng để kết thúc. Khi Minh ngủ, chỉ nút Thức dậy mới đánh thức được Minh.')+
-  row('🛏️','Phòng riêng của Mai','Chạm cửa cạnh bếp hoặc mở Bản đồ → Nhà Minh → Phòng Mai. Khi cửa đóng, bạn vẫn xem được phòng. Mai ngủ từ 22:00 đến 05:00. Tâm ngủ ở Nhà chung cùng đội gác.')+
+  row('🛏️','Phòng riêng của Mai','Trong Nhà chung, chạm cửa phòng bên phải hoặc chọn Phòng Mai. Khi cửa đóng, bạn vẫn xem được phòng. Mai ngủ từ 22:00 đến 05:00. Tâm ngủ ở Nhà chung cùng đội gác.')+
   row('❄️','Kho khô và tủ lạnh','Kho chứa ngũ cốc, bột, đậu khô, đường và len. Thực phẩm tươi và món đã làm vào tủ lạnh. Chạm tủ trong bếp hoặc chuyển ngăn ở Kho đồ.')+
   row(16,'Sổ công thức','Mở Kho đồ để tìm theo tên món hoặc nguyên liệu. Chạm tên món để biết cách kiếm nguyên liệu. Các món Đủ đồ có thể làm ngay nếu máy còn chỗ.')+
   row(12,'Vào nhà','Chạm nhà mái đỏ hoặc nút Vào nhà. Chạm giường để ngủ, radio để nghe tin, bếp để nấu, bàn để ăn.')+
@@ -1491,13 +1496,13 @@ function show(name,keep=false,from=keep?null:currentPage()){
   const page=sheets.current(name)
   // Keep the location IDs stable across the three map sections.
   const all=locations.concat(scenicOverlooks)
-  const places=ids=>grid(ids.map(i=>i==='suite'?tile('🛏️','Phòng Mai','Cạnh bếp','suite'):
+  const places=ids=>grid(ids.map(i=>i==='suite'?tile('🛏️','Phòng Mai','Trong Nhà chung','suite'):
     tile(all[i][4],all[i][0],all[i][5],'loc-'+i)).join(''))
   const event=incident(g,t)
   display('Bản đồ',11,page===0?signalCard(event)+campMap(event)+caseLink()+sheets.fold('camps','Hoạt động của năm trại',campList):
    page===1?summitLink()+link('🛡️','Ba lớp bảo vệ','rim','Chòi gác · Đường tuần · Rào điện')+
      link('⚡','Trạm thủy điện','hydro','Xem guồng')+
-     places([0,1,7,'suite',16,2,3,4,5,6,15]):
+     places([0,1,16,'suite',7,2,3,4,5,6,15]):
    places(scenicOverlooks.map((_,i)=>i+locations.length))+
      sheets.fold('valley','Các điểm dưới chân núi',()=>places([8,9,10,11,12,13,14]))+
      link('📷','Ẩn giao diện','photo'))
@@ -1659,7 +1664,7 @@ function tap(a,i,x,y){
  if(!stale&&active&&!panel&&outing==='lodge'){
    if(a==='roles')return act('roles')
    if(a==='guest')return i===chefId?act('chef'):i===7&&g.steward?.care?act('crew'):talkTo(i,now())
-   if(a==='roomView')return act('roomView')
+   if(a==='roomView'||a==='suite')return act(a)
  }
  if(!stale&&active&&!panel&&outing==='hydro'&&a==='hydro')return show('power')
  if(!stale&&active&&!panel&&outing==='warehouse'&&a==='shelf'){
@@ -1750,9 +1755,8 @@ function act(code,el){
  if(panel==='chef'&&a==='close')return close()
  if(a==='suite'){
    if(outing&&outing!=='lodge')return
-   if(outing==='lodge')leave()
    close();World.viewSuite()
-   return strip('suite','Phòng riêng của Mai','<span id="suiteStatus">'+roomStatus(t)+'</span>',btn('Trở về','leave'))
+   return strip('suite','Phòng Mai · Nhà chung','<span id="suiteStatus">'+roomStatus(t)+'</span>',btn('Trở về','leave'))
  }
  if(a==='crew'||a==='roles'){
    sheets.select('crew',a==='roles'?1:0)

@@ -232,11 +232,17 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   touch(5.161,1.16,-.985);touch(-1.05,1.3,-3.65);touch(-2.69,.85,3.06);touch(-5.12,.79,0)
   assert.deepEqual(taps.map(a=>a[0]),['station-1','station-2','fridge','wash','book','sofa','hearth'])
   taps=[]
-  touch(6.04,1.15,1.53);touch(6.99,.7,-1.05);touch(cabinet.x,1.28,cabinet.z)
-  assert.deepEqual(taps.map(a=>a[0]),['suite','suite','armory'])
-  for(const name of ['cabin','kitchen','maiJamb','maiDoor','maiWardrobe','maiVanity','crewBed']){
-    assert.ok(commands.some(([id])=>id===name),name)
-  }
+  touch(cabinet.x,1.28,cabinet.z)
+  assert.deepEqual(taps.map(a=>a[0]),['armory'])
+  assert.ok(commands.some(([id])=>id==='kitchen'))
+  const bedroom=['maiJamb','maiDoor','maiWardrobe','maiVanity','crewBed']
+  assert.ok(!commands.some(([id])=>bedroom.includes(id)))
+  world.viewSuite();commands.length=0;loop(527)
+  assert.ok(commands.some(([id])=>id==='maiDoor'))
+  assert.ok(!commands.some(([id])=>id==='kitchen'))
+  world.depart();commands.length=0;loop(534)
+  assert.ok(commands.some(([id])=>id==='kitchen'))
+  assert.ok(!commands.some(([id])=>bedroom.includes(id)))
   for(const action of ['eat','sleep','coffee','nap','pet','flame',...petGames]){
     world.interact(action);world.sync(true);loop(542)
   }
@@ -347,8 +353,23 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   for(let n=0;n<150&&!arrived;n++)await step()
   assert.ok(arrived)
   await step()
-  assert.ok(drawn('crewBed',8)&&drawn('lodgeBath',2)&&drawn('supperTable',1))
+  assert.ok(drawn('crewBed',9)&&drawn('lodgeBath',2)&&drawn('supperTable',1))
   assert.ok(!commands.some(([name])=>['bodyguard','stable','armoryBox','house','kitchen'].includes(name)))
+  for(const name of bedroom)assert.ok(commands.some(([id])=>id===name),name)
+  taps=[]
+  const lodgeTap=(x,y,z)=>{
+    const fit=Math.min(986/16.96,(700-156-48)/9.46),b=.858,a=.06
+    tap(500+fit*((x-2.63)*Math.cos(a)-(z+.873)*Math.sin(a)),
+        (700-156+48)/2+fit*(Math.sin(b)*((x-2.63)*Math.sin(a)+(z+.873)*Math.cos(a))+Math.cos(b)*(.4-y)))
+  }
+  lodgeTap(suite.doorX+.08,1.2,suite.doorZ)
+  lodgeTap(suite.x-1.67,.8,-1.01)
+  assert.deepEqual(taps.map(a=>a[0]),['suite','suite'])
+  world.viewSuite()
+  await step()
+  assert.equal(world.depart(),'lodge')
+  await step()
+  assert.ok(drawn('crewBed',9))
   assert.ok(world.roomView())
   for(let i=0;i<14;i++)await step()
   world.depart()
@@ -4076,7 +4097,7 @@ test('green lodge and mill have distinct paths, doors and packed vertices',()=>{
 })
 const roomPack=unpackStore(gunzipSync(fs.readFileSync('dist/quarters.bin.gz')),lodgeBase)
 test('furnished annex stays within the existing memory map and animates all fourteen real diners in shifts and Minh',()=>{
- const names=new Set([...JSON.parse(fs.readFileSync('dist/models.json')),...roomPack.spec].map(([id])=>id))
+ const names=new Set([...JSON.parse(fs.readFileSync('dist/models.json')),...roomPack.spec,...exteriorPack.spec].map(([id])=>id))
  for(const [file,base] of [['household',householdBase],['watch',watchBase]]){
    for(const [name] of unpackStore(gunzipSync(fs.readFileSync('dist/'+file+'.bin.gz')),base).spec)names.add(name)
  }
@@ -4279,7 +4300,7 @@ test('Tâm still brings clean linen between shifts, independently of the kitchen
  const out=[],at=t+2*HOUR+30000
  roomActors(out,g,3,at)
  const ready=Array.from({length:6},(_,slot)=>offDuty(g,partner(onWatch(g.guard,slot,at)),at))
- assert.equal(out.filter(([id])=>id.startsWith('quilt')).length,8+ready.filter(p=>!['sleep','wash'].includes(p.key)).length)
+ assert.equal(out.filter(([id])=>id.startsWith('quilt')).length,9+ready.filter(p=>!['sleep','wash'].includes(p.key)).length)
  assert.ok(out.every(([, ...args])=>args.every(Number.isFinite)))
  assert.equal(g.estate.care.cleaned,1)
  syncSteward(g,t+5*HOUR+30000)
@@ -4490,9 +4511,9 @@ test('every bunkhouse label fits and both lines select its owner across opposite
  const seen=new Set()
  for(const [w,h] of [[320,568],[390,844],[568,320],[640,320],[844,390],[1024,768]]){
    const {side,bottom,top}=roomSpace(w,h)
-   const fit=Math.min((w-14-side)/11.44,(h-bottom-top)/9.46),pitch=.858,yaw=.06
-   const project=(x,y,z)=>[(w-side)/2+fit*(Math.cos(yaw)*x-Math.sin(yaw)*(z+.873)),
-     (h-bottom+top)/2+fit*(Math.sin(pitch)*(Math.sin(yaw)*x+Math.cos(yaw)*(z+.873))+Math.cos(pitch)*(.4-y))]
+   const fit=Math.min((w-14-side)/16.96,(h-bottom-top)/9.46),pitch=.858,yaw=.06
+   const project=(x,y,z)=>[(w-side)/2+fit*(Math.cos(yaw)*(x-2.63)-Math.sin(yaw)*(z+.873)),
+     (h-bottom+top)/2+fit*(Math.sin(pitch)*(Math.sin(yaw)*(x-2.63)+Math.cos(yaw)*(z+.873))+Math.cos(pitch)*(.4-y))]
    for(let k=0;k<480;k+=4){
      const seats=roomActors([],g,1,t+k*60000)
      const tags=roomTags(project,fit,seats,w,h)
@@ -4513,11 +4534,12 @@ test('every bunkhouse label fits and both lines select its owner across opposite
 
 import {chefId,chefShift,privateRoom,privateActor,kitchenActor,roomStatus,suite,inSuite} from './dist/chef.js'
 import {householdRadio} from './dist/intercom.js'
-test('Mai has a permanent room next to the kitchen, with separate reading and cooking poses',()=>{
+test('Mai has a permanent private room inside the lodge, with separate reading and cooking poses',()=>{
  const g=f.start(0,noonVN)
  assert.ok(!roster.includes(chefId))
  assert.equal(new Set(householdRadio.map(callName)).size,15)
- assert.match(crewBoard(g,noonVN),/Mai · Đầu bếp/)
+ assert.match(crewBoard(g,noonVN),/Mai · Đầu bếp.*phòng riêng ở Nhà chung/)
+ assert.match(reportFrom(g,chefId,noonVN).extra,/Nhà chung/)
  assert.match(reportFrom(g,chefId,noonVN).voice,/lão đại/)
  for(const [h,m,shift] of [[5,0,'private'],[5,20,'kitchen'],[21,30,'read'],[21,40,'private'],[22,0,'sleep'],[3,0,'sleep']]){
    const at=Date.UTC(2026,11,28,h-7,m)
@@ -4597,25 +4619,22 @@ test('the roster shows Mai serving a real portion in one room only, without taki
  const out=[],kitchen=[]
  const seats=roomActors(out,g,1,at+14000)
  kitchenActor(kitchen,g,1,at+14000)
- privateActor(kitchen,1,at+14000)
  assert.equal(seats.filter(p=>p.i===chefId&&p.key==='supper').length,1)
  assert.equal(out.filter(x=>x[0]==='chef').length,1)
  assert.equal(out.filter(x=>x[0]==='dish10').length,1+seats.filter(p=>p.key==='eat').length)
  assert.ok(!kitchen.some(x=>x[0]==='chef'||x[0]==='maiAsleep'))
 })
 
-test('the house fits between the mobile controls with both door labels below the floor',()=>{
+test('the cabin fits between the mobile controls with only the cabinet label below its floor',()=>{
  for(const [w,h] of [[320,568],[375,667],[390,844],[430,932],[568,320],[720,360],[844,390]]){
    const unit=Math.max(w/48,Math.min(h/(h<560?14.43:12.889),w/15.46))
    const {x,z,yaw,pitch,zoom}=houseView(w,h,unit)
    const y=(a,b,c)=>h/2+unit*zoom*(Math.sin(pitch)*((a-x)*Math.sin(yaw)+(c-z)*Math.cos(yaw))+Math.cos(pitch)*(.4-b))
    const u=(a,c)=>w/2+unit*zoom*((a-x)*Math.cos(yaw)-(c-z)*Math.sin(yaw))
    const bottom=h-(h>w?179:81)
-   assert.ok(u(-6,4)>0&&u(suite.x+2.74,-2.39)<w)
+   assert.ok(u(-6,4)>0&&u(6,-4)<w)
    assert.ok(y(-6,3.25,-4)>(h>w?170:42))
-   const labels=[y(suite.x+.55,0,suite.z+2.98),y(cabinet.x,0,cabinet.z+.78)]
-   assert.ok(Math.min(...labels)>y(suite.doorX,0,suite.doorZ))
-   assert.ok(Math.max(...labels)+44<bottom,w+'×'+h)
+   assert.ok(y(cabinet.x,0,cabinet.z+.78)+44<bottom,w+'×'+h)
  }
 })
 test('Mai closes only the partition and sleeps on her own pillow across midnight and reload',()=>{
@@ -4625,7 +4644,9 @@ test('Mai closes only the partition and sleeps on her own pillow across midnight
  const [,bedX,bedZ]=room.find(([key])=>key==='crewBed')
  for(const [key,x,z] of room)assert.ok(inSuite(x,z),key)
  for(const name of ['maiJamb','maiDoor','maiAsleep'])assert.ok(exteriorPack.spec.some(([k])=>k===name))
- assert.ok(!atCabinet(suite.doorX-.38,suite.doorZ))
+ const lodge=[];furnish((...entry)=>lodge.push(entry))
+ assert.ok(lodge.some(([k,x,z])=>k==='maiJamb'&&x===suite.doorX&&z===suite.doorZ))
+ assert.equal(lodge.filter(([k])=>k==='crewBed').length,9)
  for(const [m,phase] of [[-151,'kitchen'],[-150,'read'],[-141,'read'],[-140,'private'],[-121,'private'],[-120,'sleep'],[-1,'sleep'],[0,'sleep'],[299,'sleep'],[300,'private'],[319,'private'],[320,'kitchen']]){
    const now=midnight+m*60000,out=[],reloaded=[]
    assert.equal(chefShift(now),phase)
@@ -4655,12 +4676,14 @@ test('one Mai over a full day, with Tâm always assigned to his own bunk in the 
  let naps=0
  for(let min=0;min<1440;min+=5){
    const now=noonVN+min*60000,home=[],lodge=[]
-   privateActor(home,min,now)
    kitchenActor(home,g,min,now)
    const seats=roomActors(lodge,g,min,now)
    const faces=[...home,...lodge].filter(([name])=>name==='chef'||name==='maiAsleep')
    assert.equal(faces.length,1,'minute '+min)
-   assert.equal(inSuite(faces[0][1],faces[0][3]),chefShift(now)!=='kitchen')
+   const resting=chefShift(now)!=='kitchen'
+   if(resting)assert.ok(lodge.includes(faces[0])&&inSuite(faces[0][1],faces[0][3]))
+   else assert.ok(home.includes(faces[0]))
+   assert.equal(lodge.filter(([key])=>key==='maiDoor').length,1)
    assert.ok(!home.some(([name])=>name==='steward'))
    if(offDuty(g,7,now)?.key==='sleep'){
      naps++

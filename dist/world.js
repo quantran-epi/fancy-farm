@@ -1,5 +1,5 @@
 import {lodge,mill,atLodge,atMill} from './yard-plan.js'
-import {privateRoom,privateActor,kitchenActor,inSuite,suite} from './chef.js'
+import {kitchenActor,inSuite,suite} from './chef.js'
 import {furnish,roomActors,roomLabels,roomSpace,tagAt} from './quarters.js'
 import {drawResident,fieldRole,localWorker} from './camp-scene.js'
 import {incident} from './incidents.js'
@@ -160,7 +160,10 @@ function world(){
  seed=458487;scene=[];plots=[];trees.length=lamps.length=waves.length=sparks.length=0
  layout()
  appleReady=Date.now()>=game.fruit
- if(view==='lodge')return furnish(put)
+ if(view==='lodge'||view==='suite'){
+   for(const x of [-1.3,1.3])lamps.push([suite.x+x,2.085,suite.z-1.809])
+   return furnish(put)
+ }
  if(view==='warehouse'){
    shelfCounts=arrangeStore(game.inv,game.life.wood,put)
    return
@@ -177,8 +180,6 @@ function world(){
    return
  }
  if(indoor){
-   privateRoom(put)
-   for(const x of [-1.3,1.3])lamps.push([suite.x+x,2.085,suite.z-1.809])
    cabinetScene(put,game.guard.armory)
    for(const name of ['cabin','kitchen','lounge'])put(name,0,0)
    for(let i=1;i<4;i++){
@@ -377,7 +378,7 @@ function depthAt(x,y){
 }
 function resize(){
  // Refit a default house view on rotation, but keep a player's manual framing.
- const home=indoor&&!barn&&(view===null?target:view==='suite'&&suiteOrigin?.indoor?suiteOrigin.camera:null)
+ const home=indoor&&!barn&&(view===null?target:view==='suite'&&!suiteOrigin.lodge&&suiteOrigin.indoor?suiteOrigin.camera:null)
  const refit=home&&Object.entries(base()).every(([k,v])=>home[k]===v)
  W=innerWidth;H=innerHeight
  if(refit)Object.assign(home,base())
@@ -610,9 +611,13 @@ function suiteCamera(){
 let suiteOrigin
 export function viewSuite(){
  if(view==='suite')return
- suiteOrigin={indoor,hero:{...hero},camera:{...target}}
- if(!indoor)enter(true)
+ suiteOrigin={lodge:view==='lodge',indoor,hero:{...hero},camera:{...target}}
+ indoor=true
  view='suite'
+ if(!suiteOrigin.lodge){
+   world();shadowDirty=true
+   weather(lightLevel,sky,sunset)
+ }
  for(const el of mapPins.values())el.hidden=true
  suiteCamera();Object.assign(cam,target);changed=true
 }
@@ -620,11 +625,11 @@ let roomSeats=[],roomBadges=[],nearTable=false
 function roomCamera(){
  const {side,bottom,top}=roomSpace(W,H)
  const space=Math.max(100,H-bottom-top)
- const fit=Math.max(1,Math.min((W-14-side)/(nearTable?6.94:11.44),space/(nearTable?4.82:9.46)))
+ const fit=Math.max(1,Math.min((W-14-side)/(nearTable?6.94:16.96),space/(nearTable?4.82:9.46)))
  const pitch=nearTable?.699:.858,yaw=nearTable?-.129:.06
  // Offset in camera space so rotation preserves the area reserved for controls.
  const dz=(bottom-top)/(2*fit*sin(pitch)),dx=side/(2*fit)
- focus((nearTable?-.381:0)+dx*cos(yaw)+dz*sin(yaw),
+ focus((nearTable?-.381:2.63)+dx*cos(yaw)+dz*sin(yaw),
    (nearTable?1.139:-.873)-dx*sin(yaw)+dz*cos(yaw),fit/baseScale(),yaw,pitch)
 }
 export function visitLodge(closeUp=false){
@@ -1013,13 +1018,17 @@ function followChores(){
 }
 export function depart(){
  if(view==='suite'){
-   view=null
-   if(!suiteOrigin.indoor){
-     enter(false)
-     Object.assign(hero,suiteOrigin.hero)
-   }
-   Object.assign(target,suiteOrigin.camera)
+   const from=suiteOrigin
    suiteOrigin=null
+   if(from.lodge){
+     view='lodge'
+     roomCamera();Object.assign(cam,target);changed=true
+     return 'lodge'
+   }
+   enter(from.indoor,true)
+   Object.assign(hero,from.hero)
+   Object.assign(target,from.camera)
+   Object.assign(cam,target)
    changed=true
    return
  }
@@ -1341,8 +1350,8 @@ function animate(t){
    }
    for(let k of [-1,1])pose(boot,x+w*k*cos(a)*s,z-w*k*sin(a)*s,a-PI/2,s,y+up,k*step*.57)
  }
- if(view==='lodge'){
-   roomSeats=roomActors(liveActors,game,t,Date.now())
+ if(view==='lodge'||view==='suite'){
+   roomSeats=roomActors(liveActors,game,t,Date.now(),!watchingSteward&&(view==='lodge'||suiteOrigin.lodge))
    return drawLive(t)
  }
  if(view==='warehouse'){
@@ -1444,7 +1453,6 @@ function animate(t){
   yard(pose,t,game.flocks,hens,cows,ritual==='milk',reducedMotion?.matches)
 
  }else{
-   privateActor(liveActors,t,now)
    kitchenActor(liveActors,game,t,now)
    if(warm(game.life))pose('fire',-4.742,.02,PI/2,1.46,.472,.067*sin(6*t),1.239+.248*sin(t*12))
    for(let i=1;i<4;i++){
@@ -1455,7 +1463,7 @@ function animate(t){
      if(i===1&&q[0]?.end<=now&&q[0].id===10)pose('buns',x,z+.778,0,.638,.597)
    }
  }
- if(view!=='suite')updatePins(now,hens,cows)
+ updatePins(now,hens,cows)
  drawLive(t)
 }
 function drawLive(t){
@@ -1495,8 +1503,7 @@ function updatePins(t,hens,cows){
     pen.restore()
     el.pinText=txt;el.compact=compact
   }
-  // Anchor the two house labels outside the floor, spreading them away
-  // from the doorway. Keep the arrow near its object even on narrow phones.
+  // Place the cabinet label below the floor without obscuring its handle.
   const half=el.half,left=clamp(u+below*(half-16),half+6,W-half-6),radius=compact?23:28
   const bottom=below?(portrait?221:H<=550?124:150):portrait?194:95
   const blocked=u<radius+9||u>W-radius-9||(W>630&&u>W-109&&abs(v-H*.48)<122)||(!portrait&&u<102&&v<294)||v<(portrait?206:H<550?76:108)||v>H-bottom||(!gpu&&depthAt(u,v)>d+.48)||taken.some(([l,b,w])=>abs(l-left)<half+w+(below?16:10)&&abs(b-v)<46)
@@ -1510,7 +1517,6 @@ function updatePins(t,hens,cows){
   }
  }
  if(indoor&&!barn&&view!=='warehouse'){
-   pin('suite',suite.x+.55,0,suite.z+2.98,'Phòng Mai','suite','Xem phòng của Mai','station',1)
    pin('armory',cabinet.x,0,cabinet.z+.78,'Kho súng','armory','Kho súng và đạn','station',-1)
  }
  if(!indoor)[hens,cows].forEach((s,i)=>{
@@ -1559,7 +1565,7 @@ function effects(t){
   oval(u,v,w,.012*scale,'#ecffff93')
  }
  if(view==='lodge'){
-   roomBadges=roomLabels(pen,project,scale,roomSeats,lightOn(game,0),W,H)
+   roomBadges=roomLabels(pen,project,scale,roomSeats,lightOn(game,0),W,H,!watchingSteward)
    return
  }
  if(view==='warehouse'){
@@ -1853,7 +1859,7 @@ function gesture(x0,y0,x,y,angle=0,ratio=1){
  const move=anchoredMove(target,scale/cam.zoom,x0-W/2,y0-H/2,x-W/2,y-H/2,yaw,zoom)
  // A guided shot owns its tracking position. Keep its subject centred.
  if(!['drop','patrol','film'].includes(view)){
-   target.x=clamp(move.x,indoor?-5:-96,indoor?(view===null||view==='suite'?suite.x+2:5):96)
+   target.x=clamp(move.x,indoor?-5:-96,indoor?(view==='lodge'||view==='suite'?suite.x+2:5):96)
    target.z=clamp(move.z,indoor?-4:-32,indoor?4:111)
  }
  target.yaw=yaw;target.zoom=zoom;changed=true
@@ -1913,6 +1919,8 @@ function controls(){
 function hit(u,v){
  if(view==='suite')return
  if(view==='lodge'){
+   const [px,,pz]=unproject(u,v)
+   if(inSuite(px,pz))return tap('suite',-1,u,v)
    const id=tagAt(roomBadges,u,v)
    if(id!=null)return tap(id===-1?'roles':'guest',id,u,v)
    let best=-1,delta=Infinity
@@ -1979,7 +1987,6 @@ function hit(u,v){
  if(near(...petSpot(indoor,false),.598))return tap('pet',-1,u,v)
  if(near(hero.x,hero.z,.633)&&y>.27&&!activity)return tap('profile',-1,u,v)
  if(indoor){
-   if(inSuite(x,z))return tap('suite',-1,u,v)
    if(atCabinet(x,z))return tap('armory',-1,u,v)
    const machineIndex=machines.findIndex((m,i)=>i&&abs(x-m[3])<.81&&abs(z-m[4])<1.04)
    const a=machineIndex>0?'station-'+machineIndex:

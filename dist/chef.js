@@ -4,9 +4,9 @@ import {items,machines} from './farm.js'
 import {worker,smooth} from './rig.js'
 export const chefId=14
 export const chefName='Mai'
-// The cabin floor ends at x=6. The new floor meets it at the threshold
-// between the sink and dining area. Coordinates are shared by both views.
-export const suite={x:8.66,z:0,doorX:6.04,doorZ:1.53}
+// The private room meets the east side of the lodge, by the reading nook.
+// Both the full lodge and close-up use the same floor and moving partition.
+export const suite={x:7.91,z:0,doorX:5.29,doorZ:1.53}
 const bedX=suite.x-1.67
 export function inSuite(x,z){
  return x>=suite.doorX-.13&&x<=suite.x+2.74&&Math.abs(z-suite.z)<=2.39
