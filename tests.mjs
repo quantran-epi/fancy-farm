@@ -4448,3 +4448,30 @@ test('the lodge board names Minh and every household member, tracks handovers an
  assert.ok(teaBreak(g,visitor,t))
  check(t+1000);check(t+600000)
 })
+
+import {roomSpace,roomTags,tagAt} from './dist/quarters.js'
+test('every bunkhouse label fits and both lines select its owner across opposite shifts and small screens',()=>{
+ const g=f.start(0,t)
+ const seen=new Set()
+ for(const [w,h] of [[320,568],[390,844],[568,320],[640,320],[844,390],[1024,768]]){
+   const {side,bottom,top}=roomSpace(w,h)
+   const fit=Math.min((w-14-side)/11.44,(h-bottom-top)/9.46),pitch=.858,yaw=.06
+   const project=(x,y,z)=>[(w-side)/2+fit*(Math.cos(yaw)*x-Math.sin(yaw)*(z+.873)),
+     (h-bottom+top)/2+fit*(Math.sin(pitch)*(Math.sin(yaw)*x+Math.cos(yaw)*(z+.873))+Math.cos(pitch)*(.4-y))]
+   for(let k=0;k<480;k+=4){
+     const seats=roomActors([],g,1,t+k*60000)
+     const tags=roomTags(project,fit,seats,w,h)
+     assert.equal(tags.length,seats.length+1)
+     for(const tag of tags){
+       const {i,name,role,x,y,width}=tag
+       seen.add(i)
+       assert.equal(name.split(' · ')[0],i===-1?'Minh':callName(i))
+       assert.equal(role,i===-1?'Lão đại':roleOf(i))
+       assert.ok(x>=0&&y>=0&&x+width<=w-side&&y+34<=h-bottom)
+       for(const dy of [12,28])assert.equal(tagAt(tags,x+width/2,y+dy),i)
+       assert.ok(tags.every(q=>q===tag||x>=q.x+q.width||x+width<=q.x||Math.abs(y-q.y)>=34))
+     }
+   }
+ }
+ assert.deepEqual(seen,new Set([-1,...roster]))
+})

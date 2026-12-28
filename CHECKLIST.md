@@ -2,10 +2,15 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Tên và vai trò ngay trong cảnh Nhà chung · 28/12/2026
+
+- [x] Hiện tên và vai trò trong cảnh cho Minh và người đang ở Nhà chung. Chạm đúng nhãn để trò chuyện hoặc xem bảng.
+- [x] Kiểm tra nhãn qua hai ca ở sáu cỡ màn hình và 199 bài kiểm thử.
+
 ## Bảng phân công trong Nhà chung · 28/12/2026
 
 - [x] Bảng Phân công của 14 thành viên và Minh, cập nhật người trực và giờ thay ca.
-- [ ] Nhãn vai trò trực tiếp trong phòng và thử bố cục di động.
+- [x] Nhãn vai trò trực tiếp trong phòng và thử bố cục di động.
 
 ## Đủ 4 chòi và 2 đội tuần cả ngày · 28/12/2026
 

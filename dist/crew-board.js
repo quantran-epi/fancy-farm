@@ -1,7 +1,7 @@
 // The board follows the same handovers as the tower and patrol cameras,
 // including a partner standing in for tea or a meal. Reading it is free.
 import {onWatch,partner,sentries,handlers,posts,duty,crewNames,roleOf} from './watch.js'
-import {reportFrom,stewardPost} from './intercom.js'
+import {reportFrom,stewardPost,roster} from './intercom.js'
 import {bodyguardPost} from './household.js'
 import {minuteOf,clockText} from './climate.js'
 
@@ -19,10 +19,10 @@ export function crewBoard(g,t){
      '<div><strong>'+crewNames[j]+'</strong><span>Thay lúc '+next+'</span></div></section>'
  }
  return '<div class="crewBoard">'+
-   '<div class="houseJob"><strong>Minh · Lão đại</strong><span>Chỉ huy cả đội và giao việc.</span></div>'+
+   '<div class="houseJob"><strong>Minh · Lão đại</strong><span>Chỉ huy và giao việc cho '+roster.length+' thành viên.</span></div>'+
    person(bodyguardPost,'Tuần tra trong sân, đi lấy vật tư theo lệnh Minh.')+
    person(stewardPost,'Chăm vườn và vật nuôi. Chỉ làm thịt khi Minh xác nhận.'+
-     (g.estate?.care?.enabled?' Đã nhận việc chia bữa và thay khăn.':''))+
+     (g.estate?.care?.enabled?' Đã nhận việc chia bữa và thay khăn.':' Có thể nhận thêm việc lo ăn nghỉ.'))+
    '<h2>Lính gác chòi</h2><p>Quan sát vách núi, phát hiện và chặn kẻ đột nhập.</p>'+
    sentries.map(pair).join('')+
    '<h2>Người dẫn chó</h2><p>Dẫn đàn đi tuần và thả chó chặn kẻ vượt hàng chông.</p>'+

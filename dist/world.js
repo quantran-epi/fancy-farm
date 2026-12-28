@@ -1,5 +1,5 @@
 import {lodge,mill,atLodge,atMill} from './yard-plan.js'
-import {furnish,roomActors,roomLabels} from './quarters.js'
+import {furnish,roomActors,roomLabels,roomSpace,tagAt} from './quarters.js'
 import {drawResident,fieldRole,localWorker} from './camp-scene.js'
 import {incident} from './incidents.js'
 import {fieldPose,traderPose} from './errands.js'
@@ -593,10 +593,9 @@ function barnScene(key='',resume=false){
  Object.assign(cam,target)
 }
 export function visitBarn(){barnScene()}
-let roomSeats=[],nearTable=false
+let roomSeats=[],roomBadges=[],nearTable=false
 function roomCamera(){
- const side=H<=510&&W>H&&W>=560?Math.min(W*.385,288)+16:0
- const bottom=side?12:W>H?124:179,top=side?14:48
+ const {side,bottom,top}=roomSpace(W,H)
  const space=Math.max(100,H-bottom-top)
  const fit=Math.max(1,Math.min((W-14-side)/(nearTable?6.94:11.44),space/(nearTable?4.82:9.46)))
  const pitch=nearTable?.699:.858,yaw=nearTable?-.129:.06
@@ -607,7 +606,7 @@ function roomCamera(){
 }
 export function visitLodge(closeUp=false){
  indoor=true;barn=false;view='lodge';trip=null;activity=''
- route=[];nearTable=closeUp;roomSeats=[]
+ route=[];nearTable=closeUp;roomSeats=[];roomBadges=[]
  for(const el of mapPins.values())el.hidden=true
  world();roomCamera();Object.assign(cam,target);shadowDirty=changed=true
 }
@@ -1516,7 +1515,10 @@ function effects(t){
   let w=scale*(.051+.065*(.99+sin(t*1.9+a)))
   oval(u,v,w,.012*scale,'#ecffff93')
  }
- if(view==='lodge')return roomLabels(pen,project,scale,roomSeats,lightOn(game,0))
+ if(view==='lodge'){
+   roomBadges=roomLabels(pen,project,scale,roomSeats,lightOn(game,0),W,H)
+   return
+ }
  if(view==='warehouse'){
    pen.save();pen.textAlign='center';pen.font='900 '+(W<360?11:12)+'px Nun,system-ui'
    for(const [i,[title,x,z]] of shelves.entries()){
@@ -1867,6 +1869,8 @@ function controls(){
 }
 function hit(u,v){
  if(view==='lodge'){
+   const id=tagAt(roomBadges,u,v)
+   if(id!=null)return tap(id===-1?'roles':'guest',id,u,v)
    let best=-1,delta=Infinity
    for(const {x,z,y=1.962,i} of roomSeats){
      const [a,b]=project(x,y,z),dy=clamp(v-b,-19,scale*1.04)

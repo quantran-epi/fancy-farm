@@ -513,7 +513,7 @@ function visitRoom(line='',table=false){
 }
 function talkTo(i,t){
  const line=chat(g,i,t)
- if(!line)return toast(callName(i)+' · '+(offDuty(g,i,t)?.label??'Đã nhận ca'))
+ if(!line)return toast(callName(i)+' · '+assignment(i)+' · '+(offDuty(g,i,t)?.label??'Đã nhận ca'))
  update()
  if(!stale)visitRoom(line)
 }
@@ -1358,7 +1358,8 @@ function show(name,keep=false,from=keep?null:currentPage()){
  }else if(name==='steward'){
    display('Quản gia Tâm','👒',staffMenu(t))
  }else if(name==='crew'){
-   display('Nhà chung · '+roster.length+' người','🍽️',sheets.current('crew')?crewBoard(g,t):crewMenu(t))
+   const board=sheets.current('crew')===1
+   display(board?'Nhà chung':'Nhà chung · '+roster.length+' người',board?'📋':'🍽️',board?crewBoard(g,t):crewMenu(t))
  }else if(name==='guard'){
    display('Canh gác','🛡️',guardMenu())
  }else if(name==='diary'){
@@ -1609,7 +1610,8 @@ function garden(key,fields,crop,irrigate=false){
 }
 function tap(a,i,x,y){
  if(!stale&&active&&!panel&&outing==='lodge'){
-   if(a==='guest')return i===7&&g.steward?.care?show('crew'):talkTo(i,now())
+   if(a==='roles')return act('roles')
+   if(a==='guest')return i===7&&g.steward?.care?act('crew'):talkTo(i,now())
    if(a==='roomView')return act('roomView')
  }
  if(!stale&&active&&!panel&&outing==='hydro'&&a==='hydro')return show('power')

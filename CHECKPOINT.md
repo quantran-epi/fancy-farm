@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 28/12/2026
 
+## Tên và vai trò ngay trong cảnh Nhà chung · 28/12/2026
+
+- Trên e4ca8fd thêm nhãn hai dòng cho Minh và từng người có mặt. Hiển thị chòi, đội tuần chó, vệ sĩ hoặc quản gia kể cả lúc nghỉ. Khi đổi ca, người vào phòng giữ đúng tên theo ID. Chạm nhãn Minh để xem Phân công. Chạm nhãn người đang rảnh để trò chuyện. Người ngủ hoặc đang tắm vẫn tiếp tục nghỉ.
+- Tự dời nhãn và nối về đúng nhân vật khi gần nhau. Đã thử 120 mốc trải qua hai ca ở sáu kích thước từ 320 × 568 đến 1024 × 768, cả ngang và dọc. Trong Chrome ở 390 × 844 đã chạm Minh để xem đầy đủ bảng, chuyển thẻ Đội & bữa ăn, nói chuyện với Lâm và xem Cận bàn. Chưa thử điện thoại thật.
+- Đã qua 199/199 kiểm thử, đối chiếu hướng dẫn, tái tạo PWA 232d8e47b33c4cb4e317. Không có thay đổi dữ liệu lưu. Phiên sau kéo main mới nhất và đọc AGENTS.md.
+
 ## Bảng phân công trong Nhà chung · 28/12/2026
 
 - Sau 4cbf341, thêm nút Phân công ngay trong Nhà chung và thẻ Phân công cạnh Đội & bữa ăn. Minh là lão đại. Bên dưới là 14 người của Minh, gồm Kiên, Tâm và sáu cặp thay ca. Bảng ghi rõ phần việc, vị trí, người đang trực và người thay lúc nào theo giờ Việt Nam.

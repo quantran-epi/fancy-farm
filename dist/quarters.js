@@ -1,7 +1,7 @@
 // The annex is on the same circuit as Minh's kitchen. No camp state is
 // copied into the room. Even the dishes come from the actual meal order.
 import {worker,houseWork,smooth} from './rig.js'
-import {crewNames,onWatch,partner,uniform} from './watch.js'
+import {crewNames,onWatch,partner,uniform,roleOf} from './watch.js'
 import {offDuty} from './crew.js'
 import {stewardPose} from './steward.js'
 import {HOUR} from './climate.js'
@@ -41,6 +41,10 @@ export function furnish(put){
  }
  put('lodgePosy',4.928,-.65,1.334,0,1.615)
  put('lodgePosy',-4.91,3.2,1.25,0,1.615)
+}
+export function roomSpace(w,h){
+ const side=h<=510&&w>h&&w>=560?Math.min(w*.385,288)+16:0
+ return {side,bottom:side?12:w>h?124:179,top:side?14:48}
 }
 function seatActor(out,p,t,key){
  const {object,hold}=worker(out,p.x,p.z,p.a,.246,.859,t,true,p.body)
@@ -121,7 +125,50 @@ export function roomActors(out,g,t,now){
  else seatActor(out,bench(8),t,'sit')
  return seats
 }
-export function roomLabels(pen,project,scale,seats,lit){
+// Keep names legible at phone scale. Move a label to a free row and
+// connect it to the owner instead of squeezing text to the bed width.
+const tagHeight=34
+export function roomTags(project,scale,seats,w,h){
+ const {side,bottom}=roomSpace(w,h)
+ const right=w-side-4,limit=h-bottom
+ const people=[]
+ for(const {x,y=1.962,z,i,key} of [...seats,{...bench(8),i:-1}]){
+   const [u,v]=project(x,y,z)
+   const foot=v+scale*(key==='sleep'?.42:.99)
+   if(u<0||u>right+4||foot<0||v>limit)continue
+   const name=i<0?'Minh':crewNames[i]+(key==='sleep'?' · zZ':'')
+   const role=i<0?'Lão đại':roleOf(i)
+   const width=Math.max(58,Math.ceil(role.length*6.5)+12)
+   people.push({u,v,foot,i,name,role,width,key})
+ }
+ const tags=[]
+ for(const p of people.sort((a,b)=>a.v-b.v||a.u-b.u)){
+   const half=p.width/2
+   let best=Infinity,box
+   for(let level=0;level<=tags.length+1;level++){
+     const gap=level*(tagHeight+4)+4
+     if(gap-4>best)break
+     for(const under of [false,true]){
+       const y=under?p.foot+gap:p.v-gap-tagHeight
+       if(y<4||y+tagHeight>limit)continue
+       for(const dx of [0,-half,half,-p.width,p.width,-3*half,3*half]){
+         const x=Math.max(4,Math.min(right-p.width,p.u+dx-half))
+         const cost=gap+Math.abs(x+half-p.u)*1.25+(under?18:0)
+         if(cost>=best||tags.some(q=>x<q.x+q.width+4&&x+p.width+4>q.x&&y<q.y+tagHeight+4&&y+tagHeight+4>q.y))continue
+         const blocked=people.some(q=>q.u>x-scale*.33&&q.u<x+p.width+scale*.33&&q.v<y+tagHeight&&q.foot>y)
+         const score=cost+(blocked?150:0)
+         if(score<best){best=score;box={...p,x,y,under}}
+       }
+     }
+   }
+   if(box)tags.push(box)
+ }
+ return tags
+}
+export function tagAt(tags,u,v){
+ return tags.find(p=>u>=p.x&&u<=p.x+p.width&&v>=p.y&&v<=p.y+tagHeight)?.i
+}
+export function roomLabels(pen,project,scale,seats,lit,w,h){
  pen.save()
  if(lit)for(const x of windowX){
    const [u,v]=project(x,2.041,-4.079)
@@ -129,13 +176,23 @@ export function roomLabels(pen,project,scale,seats,lit){
    halo.addColorStop(0,'#fff5a9c9');halo.addColorStop(.32,'#ffc25957');halo.addColorStop(1,'#ffc25900')
    pen.fillStyle=halo;pen.beginPath();pen.arc(u,v,scale,0,PI*2);pen.fill()
  }
- pen.textAlign='center';pen.font='900 12px Nun,system-ui'
- for(const {x,y=1.962,z,i,key} of seats){
-   const [u,v]=project(x,y,z),text=crewNames[i]+(key==='sleep'?' · zZ':'')
-   const width=Math.min(pen.measureText(text).width+14,scale*1.042)
-   pen.fillStyle=key==='wait'?'#913e26ed':'#17443eea'
-   pen.beginPath();pen.roundRect(u-width/2,v-19,width,20,9);pen.fill()
-   pen.fillStyle='#fff6dc';pen.fillText(text,u,v-5,Math.max(1,width-6))
+ const tags=roomTags(project,scale,seats,w,h)
+ pen.textAlign='center'
+ for(const {x,y,width,u,v,foot,under} of tags){
+   pen.beginPath();pen.moveTo(x+width/2,under?y:y+tagHeight);pen.lineTo(u,under?foot:v)
+   pen.lineWidth=3;pen.strokeStyle='#392113bf';pen.stroke()
+   pen.lineWidth=1.5;pen.strokeStyle='#fff0bb';pen.stroke()
+ }
+ for(const {x,y,width,name,role,key,i} of tags){
+   const mid=x+width/2
+   pen.fillStyle=i<0?'#733b19fa':key==='wait'?'#913e26f5':'#123e39f5'
+   pen.beginPath();pen.roundRect(x,y,width,tagHeight,9);pen.fill()
+   pen.lineWidth=1;pen.strokeStyle=i<0?'#ffce60':'#fff0c0af';pen.stroke()
+   pen.fillStyle='#fff9e6';pen.font='950 13px Nun,system-ui'
+   pen.fillText(name,mid,y+14,width-7)
+   pen.fillStyle='#ffdd88';pen.font='850 11px Nun,system-ui'
+   pen.fillText(role,mid,y+28,width-7)
  }
  pen.restore()
+ return tags
 }
