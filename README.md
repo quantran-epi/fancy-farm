@@ -62,7 +62,9 @@ Nếu muốn giúp, chọn **Yểm trợ** khi người giao đang đi. Chạm v
 
 ## Bộ đàm và các chuyến xuống núi
 
-- Mở **Canh gác → Bộ đàm** hoặc **Sinh hoạt → Radio → Bộ đàm**. Chạm tên một trong tám người để nghe báo cáo trực tiếp. Hải tuần phía tây, Dũng tuần phía đông. Cả hai có súng lục, bật đèn pin cá nhân khi trực đêm và thỉnh thoảng dừng quan sát như Kiên. Chòi Đông Nam ở hướng 5 giờ. Đèn rọi quét các lối leo thuộc từng chòi.
+- Mở **Canh gác → Bộ đàm** hoặc **Sinh hoạt → Radio → Bộ đàm**. Chạm tên một trong tám người để nghe báo cáo trực tiếp.
+- Trong **Canh gác**, chạm **Xem** ở từng người để theo dõi trực tiếp. Bốn lính gác chòi đeo súng sau lưng, luân phiên quan sát, ghi sổ, nghe bộ đàm, xem giờ, ra hiệu và kiểm tra trang bị. Khi có người leo, chỉ chòi phụ trách ngắm mục tiêu. Hết đạn thì tiếp tục theo dõi bằng ống nhòm. Chòi Đông Nam ở hướng 5 giờ. Đèn rọi quét các lối leo thuộc từng chòi.
+- Hải tuần phía tây, Dũng tuần phía đông. Mỗi người dẫn ba chó, đeo súng lục và bật đèn pin cá nhân khi trực đêm. Lúc dừng, họ quan sát, cho chó đánh hơi, ra hiệu ngồi, dàn đội hình, huýt sáo gọi chó hoặc thu dây. Bộ đàm báo cả lúc thả chó chặn địch và lúc gọi về.
 - Vào **Canh gác → Giao việc cho Kiên** để tìm thuốc, tìm vật liệu hoặc xem hai cuộc hẹn riêng trong ngày. Mỗi tổ bị kẹt báo rõ địa điểm, hàng cần và hàng đổi. Khi Minh xác nhận, Kiên giữ hàng và rời sân. Các giao dịch thông thường của trại qua tời vẫn độc lập.
 - Dùng **Theo dõi Kiên** để xem hành trình hoặc **Gọi Kiên qua bộ đàm** để hỏi vị trí, thời gian về và hàng mang theo. Khi đang ở màn hình vườn, chạm thông báo **Kiên gọi** để nghe tin từ điểm hẹn và lúc trở về. Kiên nhận một việc mỗi lần. Tắt game giữa chuyến vẫn giữ lại thỏa thuận. Kho chỉ nhận hàng khi Kiên về sân.
 - Mở **Kho đồ → Tủ vật tư**. Một túi thuốc hồi tối đa 25 sức lực. Hai sắt vụn và một vải chế thành một bộ dụng cụ. Dùng một bộ để sửa một khẩu súng hỏng. Đạn và củi nhận từ chuyến đi được cộng thẳng vào dự trữ của Minh.

@@ -2,6 +2,12 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Hải, Dũng và sáu chó tuần tra · 28/12/2026
+
+- [x] Đã đẩy phần chòi gác ở 617bc98. Hai đội tuần có sáu hoạt động khi dừng. Chó đánh hơi, ngồi lần lượt theo tay, nhìn về người huấn luyện khi được gọi, vẫy đuôi, dàn ra hoặc thu đội hình. Đèn pin theo tay, dây nối từ bàn tay đến vòng cổ. Giữ tuyến riêng và đồng hồ ca cũ.
+- [x] Đã dựng lại phần thân và đầu chó trong watch.bin.gz bằng Blender. Khi có báo động, chó được cử đi mới tách dây. Bộ đàm phân biệt lúc chặn địch và lúc gọi chó về. 172/172 kiểm thử đạt, gồm phát lại sau tải bản lưu và theo dõi tia đèn khi cắt điện nhà.
+- [ ] kiểm tra trên khung điện thoại và xác minh bản phát hành.
+
 ## Bốn lính gác chòi đổi động tác · 28/12/2026
 
 - [x] Khải, Lâm, Sơn và Tuấn có nhịp trực riêng. Họ soi ống nhòm, xem giờ, ghi sổ, nghe bộ đàm, kiểm tra trang bị, ra hiệu cho đội tuần, che nắng ban ngày hoặc lắng nghe dưới vách ban đêm. Canh gác và bộ đàm dùng cùng trạng thái với cảnh 3D.

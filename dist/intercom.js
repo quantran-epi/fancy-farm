@@ -25,6 +25,19 @@ const towerCalls={
  signal:['Ra hiệu cho đội tuần','tôi đang ra hiệu cho đội tuần bên dưới'],
  belt:['Kiểm tra trang bị','tôi đang kiểm tra đai và túi đồ']
 }
+const patrolCalls={
+ walk:['Đang tuần tra','đang tuần cùng ba chó'],
+ turn:['Đang đổi hướng','đang dẫn đàn chó vòng lại'],
+ survey:['Dừng quan sát','đang quan sát mép vách'],
+ scent:['Cho chó đánh hơi','đang cho chó đầu đàn lần mùi trên lối đi'],
+ sit:['Ra hiệu ngồi','vừa ra hiệu cho ba chó ngồi chờ'],
+ fan:['Dàn đội hình','đang cho chó tỏa ra canh hai bên'],
+ whistle:['Huýt sáo gọi chó','đang huýt sáo để cả đàn nhìn về phía tôi'],
+ gather:['Thu dây dắt','đang thu ngắn dây để giữ đội hình'],
+ alert:['Cảnh giới','đang giữ đàn chó sẵn sàng'],
+ release:['Chó đang chặn địch','đã thả chó chặn kẻ đột nhập'],
+ return:['Gọi chó trở về','đang gọi chó trở về đội hình']
+}
 export function staffProgress(g,t){
  const j=g.steward
  if(!j)return g.estate?.enabled?'Đang trông trại':'Đang chờ lệnh của lão đại'
@@ -58,12 +71,12 @@ export function reportFrom(g,i,t,details=true){
  if(s.eating)return reply('Đang ăn','tôi đang ăn, sẽ trở lại vị trí ngay sau bữa.',warning)
  if(s.hungry)return reply('Cần phần ăn','tôi đang đói, xin lão đại cấp một phần ăn.',warning)
  if(s.resting)return reply('Nghỉ ca','tôi sẽ trở lại sau '+remaining(s.next-t)+'.',warning)
+ if(!s.active)return reply('Chưa nhận ca','tôi đang chờ nhận ca.',warning)
  if(isHandler(i)){
    const p=patrolPose(b,t,i)
    const zone=i===3?'phía tây':'phía đông'
-   const sent=raid?.raiders.some(r=>r.responder===i&&t>=r.stop-7200&&t<r.stop+11000)
-   const state=sent?'Chó đang chặn địch':p.walking?'Đang tuần tra':p.turn?'Đang đổi hướng':'Dừng quan sát'
-   return reply(state,'tôi '+(sent?'vừa thả chó chặn kẻ đột nhập':state.toLowerCase()+' '+zone+' cùng ba chó')+'.',
+   const [state,line]=patrolCalls[p.action]
+   return reply(state,'tôi ở '+zone+', '+line+'.',
      (warning?warning+' ':'')+'Súng lục · Đèn pin '+(p.lit?'bật':'tắt'))
  }
  const post=sentries.indexOf(i),on=securityLoad(g.power,t).lamps[post]

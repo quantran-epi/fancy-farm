@@ -132,13 +132,15 @@ for side in [-1,1]:
 plank(0,.287,0,.57,.067,.419,cedar)
 plank(0,.332,0,.511,.033,.371,jade)
 finish('campStool',.08)
-# Sable shepherd, +Z forward. Separate head, legs and tail.
+# Model nose along +Z, then export the torso and head along +X.
+# The renderer can pitch each around the neck or hips before world yaw.
 fur='34343c';tan='bc723b'
 S(0,.458,0,.222,.235,.474,tan,10)
 S(0,.546,-.041,.226,.196,.445,fur,10)
 S(0,.561,.308,.216,.254,.196,tan,8)
 pin(0,.698,.319,.209,.087,'bd4432')
 pin(0,.724,.319,.213,.029,stripe)
+spin(0,pi/2)
 finish('hound',.08)
 S(0,0,0,.228,.233,.241,fur,10)
 for d in [-1,1]:
@@ -150,6 +152,7 @@ for d in [-1,1]:
 S(0,-.069,.272,.117,.087,.171,'3b3135',8)
 S(0,-.046,.401,.072,.056,.045,'161d2c',8)
 S(0,-.145,.297,.061,.063,.067,'e77b73',8)
+spin(0,pi/2)
 finish('houndHead',.076)
 B(0,-.149,0,.096,.31,.101,tan,.028)
 S(.029,-.294,0,.085,.063,.068,'6b4534',7)

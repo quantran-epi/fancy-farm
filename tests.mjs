@@ -3684,3 +3684,80 @@ test('only the assigned active tower aims at live climbers, switching to binocul
    assert.ok(!reportFrom(g,id,r.hit).state.includes('mục tiêu'))
  }
 })
+
+import {dogPose,watchLight} from './dist/watch-scene.js'
+test('both handlers cue all six exercises, replay on reload and keep every lead on the moving hand',()=>{
+ const g=f.start(0,noonVN),b=g.guard,copy=structuredClone(b)
+ for(const id of handlers){
+   const calls=new Set(),seen=new Set()
+   for(let lap=0;lap<3;lap++)for(const start of id===3?[6,21]:[10,25]){
+     const at=noonVN+(lap*40+start+1.25)*1000,p=patrolPose(b,at,id)
+     assert.equal(p.walking,false)
+     assert.equal(p.lift,1)
+     assert.deepEqual(p,patrolPose(copy,at,id))
+     const dogs=[0,1,2].map(i=>dogPose(p,i))
+     calls.add(reportFrom(g,id,at).state)
+     seen.add(p.action)
+     if(p.action==='sit')assert.ok(dogs.every(q=>q.sit===1))
+     if(p.action==='scent')assert.deepEqual(dogs.map(q=>q.scent),[0,0,1])
+     if(p.action==='whistle')assert.ok(dogs.every(q=>q.wag===1))
+     if(p.action==='fan')assert.ok(Math.hypot(dogs[0].x-dogs[1].x,dogs[0].z-dogs[1].z)>.85)
+     if(p.action==='gather')assert.ok(Math.abs(dogs[0].d-p.d)<1)
+     const out=[]
+     watchParty(out,g,1,at)
+     const lines=out.filter(o=>o[0]==='lead')
+     assert.equal(lines.length,12)
+     for(let j=0;j<lines.length;j+=2){
+       const grip=lines[j].slice(1,4)
+       assert.ok(out.some(o=>o[0]==='grip'&&grip.every((v,i)=>v===o[i+1])))
+     }
+     const heads=out.filter(o=>o[0]==='houndHead'),n=id===3?0:3
+     if(p.action==='scent')assert.ok(heads[n+2][8]<-.6&&heads[n+2][2]<heads[n][2]-.2)
+     if(p.action==='sit')assert.ok(out.filter(o=>o[0]==='hound'&&o[8]>.5).length===3)
+   }
+   assert.equal(calls.size,6)
+   assert.equal(seen.size,6)
+ }
+ assert.deepEqual(b,copy)
+})
+test('threats interrupt drills, only dispatched dogs drop leads, radio follows interception and return',()=>{
+ const g=f.start(0,noonVN),b=g.guard
+ const at=noonVN+47000,r={lane:1,start:at-3000,stop:at+9000}
+ assert.equal(patrolPose(b,at).action,'sit')
+ b.raid={sector:2,raiders:[r]}
+ assert.equal(patrolPose(b,at).action,'alert')
+ const lines=ms=>{
+   const out=[]
+   watchParty(out,g,1,ms)
+   assert.equal(out.filter(o=>o[0]==='hound').length,6)
+   return out.filter(o=>o[0]==='lead').length
+ }
+ r.responder=3
+ assert.equal(lines(r.stop-7201),12)
+ assert.equal(lines(r.stop-7200),10)
+ assert.match(reportFrom(g,3,r.stop).state,/chặn địch/)
+ assert.doesNotMatch(reportFrom(g,5,r.stop).state,/chặn địch/)
+ assert.match(reportFrom(g,3,r.stop+3000).state,/trở về/)
+ assert.equal(lines(r.stop+10999),10)
+ assert.equal(lines(r.stop+11000),12)
+ assert.doesNotMatch(reportFrom(g,3,r.stop+11000).state,/trở về/)
+})
+test('night beams follow the two torch lenses during gestures even with the grid cut',()=>{
+ const start=noonVN+9*HOUR,g=f.start(0,start)
+ g.power.cut=true
+ const initial=JSON.stringify(g)
+ for(const sec of [1,7,11,22,26,47,51,62,66,87,91,102,106]){
+   const at=start+sec*1000,scene=[],coords=[]
+   watchParty(scene,g,sec,at)
+   const lenses=scene.filter(o=>o[0]==='torchGlass')
+   assert.equal(lenses.length,2)
+   const pen=new Proxy({createLinearGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]??(()=>{})})
+   watchLight(pen,(...v)=>{coords.push(v);return [v[0],v[2]]},1,g,sec,at)
+   assert.equal(coords.length,4)
+   for(const [i,[,x,y,z,a,s]] of lenses.entries()){
+     const [u,v,w]=coords[2*i]
+     assert.ok(Math.hypot(u-x-.281*s*Math.sin(a),v-y,w-z-.281*s*Math.cos(a))<1e-6)
+   }
+ }
+ assert.equal(JSON.stringify(g),initial)
+})
