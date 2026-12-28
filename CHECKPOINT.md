@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 28/12/2026
 
+## Mai và phòng riêng cạnh bếp · 28/12/2026
+
+- Thêm Mai, đầu bếp nữ, vào bảng Phân công và bộ đàm. Nhà chung giữ 14 chỗ trong danh sách luân ca. Mai ở phòng riêng cạnh bếp, có giường, tủ áo, bàn gương, góc đọc sách. Vào từ Sinh hoạt → Đầu bếp Mai. Cửa đóng từ 21:40 đến 05:20 giờ Việt Nam.
+- Đã tạo lại mô hình Blender và bộ đệm PWA. 200/200 kiểm thử đạt.
+- Tiếp theo tách bữa ăn tự động khỏi Tâm, cho Mai nấu theo giờ, dọn bàn và mời Minh.
+
 ## Tên và vai trò ngay trong cảnh Nhà chung · 28/12/2026
 
 - Trên e4ca8fd thêm nhãn hai dòng cho Minh và từng người có mặt. Hiển thị chòi, đội tuần chó, vệ sĩ hoặc quản gia kể cả lúc nghỉ. Khi đổi ca, người vào phòng giữ đúng tên theo ID. Chạm nhãn Minh để xem Phân công. Chạm nhãn người đang rảnh để trò chuyện. Người ngủ hoặc đang tắm vẫn tiếp tục nghỉ.

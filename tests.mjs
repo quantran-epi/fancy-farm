@@ -3391,7 +3391,7 @@ test('both handlers carry sidearms and personal torches that illuminate only aft
 })
 
 import {roster,callName,reportFrom} from './dist/intercom.js'
-test('all fourteen members report current duties to Minh without consuming or sharing stock',()=>{
+test('all fourteen lodge members report current duties to Minh without consuming or sharing stock',()=>{
  const g=f.start(0,noonVN),initial=JSON.stringify(g)
  assert.equal(new Set(roster.map(callName)).size,14)
  for(const i of roster)assert.match(reportFrom(g,i,noonVN).voice,/lão đại/)
@@ -3404,7 +3404,7 @@ test('all fourteen members report current duties to Minh without consuming or sh
  assert.match(reportFrom(g,5,noonVN+9*HOUR).state,/phần ăn/)
  g.steward={title:'Tưới rau',total:5,done:2,skipped:1,end:noonVN+10000}
  assert.match(reportFrom(g,7,noonVN).voice,/tưới rau.*Đã xong 2 trên 5/)
- assert.equal(reportFrom(g,14,noonVN),null)
+ assert.equal(reportFrom(g,15,noonVN),null)
 })
 
 import {orders,fieldOffer,sendKien,settleErrand,useSupplies,fieldPose,traderPose,missionState} from './dist/errands.js'
@@ -4474,4 +4474,31 @@ test('every bunkhouse label fits and both lines select its owner across opposite
    }
  }
  assert.deepEqual(seen,new Set([-1,...roster]))
+})
+
+import {chefId,chefShift,privateRoom,privateActor,kitchenActor} from './dist/chef.js'
+import {householdRadio} from './dist/intercom.js'
+test('Mai lives separately, locks her room at night and has distinct kitchen and reading poses',()=>{
+ const g=f.start(0,noonVN)
+ assert.ok(!roster.includes(chefId))
+ assert.equal(new Set(householdRadio.map(callName)).size,15)
+ assert.match(crewBoard(g,noonVN),/Mai · Đầu bếp/)
+ assert.match(reportFrom(g,chefId,noonVN).voice,/lão đại/)
+ for(const [h,m,shift] of [[5,0,'private'],[5,20,'kitchen'],[21,30,'read'],[21,40,'private'],[22,0,'sleep'],[3,0,'sleep']]){
+   const at=Date.UTC(2026,11,28,h-7,m)
+   assert.equal(chefShift(at),shift)
+   const out=[]
+   kitchenActor(out,g,1,at)
+   assert.equal(out.some(x=>x[0]==='chef'),shift==='kitchen')
+ }
+ const room=[],person=[]
+ privateRoom((...a)=>room.push(a))
+ assert.equal(room.filter(x=>x[0]==='crewBed').length,1)
+ privateActor(person,1)
+ const pack=unpackStore(gunzipSync(fs.readFileSync('dist/household.bin.gz')),householdBase).spec
+ for(const key of ['chef','maiWardrobe','maiVanity']){
+   assert.ok(pack.some(x=>x[0]===key))
+   assert.ok([...room,...person].some(x=>x[0]===key))
+ }
+ assert.ok(person.some(x=>x[0]==='novel'))
 })

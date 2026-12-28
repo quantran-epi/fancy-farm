@@ -1,14 +1,15 @@
 // The board follows the same handovers as the tower and patrol cameras,
 // including a partner standing in for tea or a meal. Reading it is free.
 import {onWatch,partner,sentries,handlers,posts,duty,crewNames,roleOf} from './watch.js'
-import {reportFrom,stewardPost,roster} from './intercom.js'
+import {chefId} from './chef.js'
+import {reportFrom,stewardPost,householdRadio,callName,assignment} from './intercom.js'
 import {bodyguardPost} from './household.js'
 import {minuteOf,clockText} from './climate.js'
 
 export function crewBoard(g,t){
  const person=(i,task)=>{
    const {state}=reportFrom(g,i,t,false)
-   return '<div class="houseJob"><strong>'+crewNames[i]+' · '+roleOf(i)+'</strong><span>'+task+'</span><small>'+state+'</small></div>'
+   return '<div class="houseJob"><strong>'+callName(i)+' · '+(i===chefId?assignment(i):roleOf(i))+'</strong><span>'+task+'</span><small>'+state+'</small></div>'
  }
  const pair=slot=>{
    const i=onWatch(g.guard,slot,t),j=partner(i)
@@ -19,7 +20,8 @@ export function crewBoard(g,t){
      '<div><strong>'+crewNames[j]+'</strong><span>Thay lúc '+next+'</span></div></section>'
  }
  return '<div class="crewBoard">'+
-   '<div class="houseJob"><strong>Minh · Lão đại</strong><span>Chỉ huy và giao việc cho '+roster.length+' thành viên.</span></div>'+
+   '<div class="houseJob"><strong>Minh · Lão đại</strong><span>Chỉ huy và giao việc cho '+householdRadio.length+' thành viên.</span></div>'+
+   person(chefId,'Phụ trách bếp nhà Minh. Có phòng riêng cạnh bếp.')+
    person(bodyguardPost,'Tuần tra trong sân, đi lấy vật tư theo lệnh Minh.')+
    person(stewardPost,'Chăm vườn và vật nuôi. Chỉ làm thịt khi Minh xác nhận.'+
      (g.estate?.care?.enabled?' Đã nhận việc chia bữa và thay khăn.':' Có thể nhận thêm việc lo ăn nghỉ.'))+

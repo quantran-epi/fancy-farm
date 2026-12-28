@@ -53,6 +53,7 @@ Nếu muốn giúp, chọn **Yểm trợ** khi người giao đang đi. Chạm v
 
 ## Quản gia và vệ sĩ
 
+- Mở **Sinh hoạt → Đầu bếp Mai → Xem phòng của Mai** để ghé phòng riêng cạnh bếp. Mai về đọc sách lúc 21:30, đóng cửa lúc 21:40 và trở lại bếp lúc 05:20. Có thể xem lịch của Mai từ **Nhà chung → Phân công** hoặc gọi Mai qua bộ đàm.
 - Mở **Sinh hoạt → Quản gia Tâm** để xem công việc gần nhất, theo dõi Tâm đi từ sân vào chuồng, giao việc hoặc tạm dừng tự động. Lệnh của Minh được ưu tiên. Minh có thể ngủ hoặc tiếp tục việc riêng.
 - Chọn **Giao Tâm lo ăn nghỉ** ở Nhà chung hoặc bảng Quản gia. Tâm dùng món ăn sẵn và trái cây, rau ăn được cho 8 lính gác chòi và 4 người tuần chó. Tâm giữ lại ít nhất một phần mỗi món, nguyên liệu Minh đang mang đi nấu và toàn bộ thức ăn chăn nuôi. Tính năng này mặc định tắt, bật tắt riêng với chăm trại. Kiên và Tâm vẫn nhận phần khi Minh tự chia.
 - Tâm chuẩn bị bữa trước khi lính đói khoảng một giờ, sớm hơn nếu sắp nghỉ. Từng người đến ăn theo lượt. Khi thiếu đồ, thêm trái cây hoặc thu món từ máy nấu. Tâm kiểm tra lại kho khi đến bàn và báo số phần đã giao. Tâm thay khăn theo lượt hai giờ khi đang làm việc. Có thể tạm ngưng bất cứ lúc nào, những suất đã đặt vẫn được giữ.

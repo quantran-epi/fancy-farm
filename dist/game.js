@@ -9,7 +9,8 @@ import {fieldPanels} from './field-panel.js'
 import {fieldOffer,previewOrder,sendKien,settleErrand,useSupplies,supplies,missionState,tripTime} from './errands.js'
 import {provisions} from './mess.js'
 import {enlist,orderSteward,setHousekeeping,setAutomatic,cancelOrder,availableBeds} from './steward.js'
-import {roster,stewardPost,callName,assignment,reportFrom,staffProgress} from './intercom.js'
+import {chefId,chefStatus,chefShift} from './chef.js'
+import {roster,householdRadio,stewardPost,callName,assignment,reportFrom,staffProgress} from './intercom.js'
 import {bodyguardPost,household,salute} from './household.js'
 import {guards,partner,slotOf,duty,isHandler,rationPlan,serve,coverage,member} from './watch.js'
 import {rearm} from './armory.js'
@@ -297,6 +298,7 @@ function time(){
    const el=$('outing').querySelector('strong')
    if(el.textContent!==title)el.textContent=title
  }
+ if(outing==='suite'&&['sleep','private'].includes(chefShift(t))){leave();toast('Mai đã đóng cửa nghỉ ngơi.')}
  if(outing==='lodge'&&!panel)roomStrip(t)
  if(outing==='routine')routineStatus(t)
  if(outing==='stewardView')$('staffState').textContent=staffStatus(t)
@@ -398,6 +400,14 @@ let targetKind='',campIndex=0,lastRaidState=''
 let meatOrder=-1
 const staffLink=()=>link('👒','Quản gia Tâm','steward',staffStatus(now()))
 const staffStatus=t=>staffProgress(g,t)
+const chefLink=t=>link('👩‍🍳','Đầu bếp Mai','chef',chefStatus(g,t))
+function chefMenu(t){
+ const phase=chefShift(t)
+ const locked=['sleep','private'].includes(phase)
+ return note('Mai · '+chefStatus(g,t))+
+   '<h2>Phòng riêng của Mai</h2><p>Cạnh bếp · Có giường, tủ quần áo, bàn gương và góc đọc sách. Mai nghỉ ở đây từ 21:30 đến 05:20.</p>'+
+   btn(locked?'Cửa đóng · Mai đang nghỉ':'Xem phòng của Mai','suite','wide alt',locked)
+}
 function careCard(t){
  const c=g.estate.care
  if(!c?.enabled)return row('👒','Bữa ăn và phòng nghỉ','Tâm chia phần cho 12 lính theo ca và thay khăn. Giữ lại 1 phần mỗi món cho Minh, tránh thức ăn chăn nuôi.')+
@@ -466,8 +476,8 @@ const radioPanels=['radio','channel','confirm','intercom','contact']
 let speaking=bodyguardPost
 const intercomLink=()=>link('📻','Bộ đàm','intercom','Gọi từng người trong đội')
 function intercom(t){
- return roster.map(i=>{
-   const who=callName(i),role=assignment(i),iconId=i===stewardPost?'👒':isHandler(i)?'🐕':'🛡️'
+ return householdRadio.map(i=>{
+   const who=callName(i),role=assignment(i),iconId=i===chefId?'👩‍🍳':i===stewardPost?'👒':isHandler(i)?'🐕':'🛡️'
    return '<button class="radioEntry" data-a="contact-'+i+'" aria-label="Gọi '+who+'">'+icon(iconId)+
      '<span><strong>'+who+' · '+role+'</strong><small>'+reportFrom(g,i,t,false).state+'</small></span><b>Gọi</b></button>'
  }).join('')
@@ -476,7 +486,7 @@ function liveReport(i,t){
  const r=reportFrom(g,i,t)
  return '<div class="transceiver"><span class="vu" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span> Đang kết nối · '+assignment(i)+'</div>'+
    '<article><strong>'+r.state+'</strong><p>“'+r.voice+'”</p>'+(r.extra?'<small>'+r.extra+'</small>':'')+'</article>'+
-   (offDuty(g,i,t)?wide('Ghé nhà chung','crew'):(i===bodyguardPost&&!g.guard.errand?wide('Giao việc cho Kiên','errands'):'')+
+   (i===chefId?wide('Đầu bếp Mai','chef'):offDuty(g,i,t)?wide('Ghé nhà chung','crew'):(i===bodyguardPost&&!g.guard.errand?wide('Giao việc cho Kiên','errands'):'')+
    (i===stewardPost?wide('Quản gia Tâm','steward'):wide('Theo dõi '+callName(i),'post-'+i,i===bodyguardPost&&!g.guard.errand)))
 }
 let tableTalk='',talkUntil=0,closeUp=false,roomKey=''
@@ -558,7 +568,7 @@ function crewMenu(t){
  return note(watching.length+' chòi đang trực · '+patrols.length+' đội tuần chó'+
     (waiting.length?'<br>Đã để phần cho '+waiting.map(callName).join(', '):''))+
    wide(outing==='lodge'?'Trở lại bàn':'Vào nhà chung','sit')+
-   careCard(t)+(guest!=null?wide('Kết thúc giờ trà của '+callName(guest),'tea-'+guest,true):'')+portions+
+   chefLink(t)+careCard(t)+(guest!=null?wide('Kết thúc giờ trà của '+callName(guest),'tea-'+guest,true):'')+portions+
    '<h2>Đang nghỉ '+here.length+' · Đang làm '+(roster.length-here.length)+'</h2>'+
    '<small>Mỗi vị trí có hai lính thay nhau trực 4 giờ, nghỉ 4 giờ. Họ ăn lần lượt khi cả hai cùng thức. Khi đói, lính gác phát hiện chậm hơn và đội tuần vẫn dắt chó nhưng chưa thể thả chó.</small>'+rows
 }
@@ -1357,6 +1367,8 @@ function show(name,keep=false,from=keep?null:currentPage()){
      (b.guns<2?row('📦','Súng dự phòng','Rút ngắn thời gian giữa hai lần bắn',btn('Lấy 1 súng','rearm-spare','alt',!s.guns)):note('Minh đã có súng dự phòng.')))
  }else if(name==='steward'){
    display('Quản gia Tâm','👒',staffMenu(t))
+ }else if(name==='chef'){
+   display('Đầu bếp Mai','👩‍🍳',chefMenu(t))
  }else if(name==='crew'){
    const board=sheets.current('crew')===1
    display(board?'Nhà chung':'Nhà chung · '+roster.length+' người',board?'📋':'🍽️',board?crewBoard(g,t):crewMenu(t))
@@ -1455,7 +1467,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
      sheets.fold('valley','Các điểm dưới chân núi',()=>places([8,9,10,11,12,13,14]))+
      link('📷','Ẩn giao diện','photo'))
  }else if(name==='activities'){
-   display('Sinh hoạt','🏡',crewLink(t)+staffLink()+activities.map(([label,actions])=>'<section class="taskGroup"><h2>'+label+'</h2><div class="activities">'+
+   display('Sinh hoạt','🏡',crewLink(t)+chefLink(t)+staffLink()+activities.map(([label,actions])=>'<section class="taskGroup"><h2>'+label+'</h2><div class="activities">'+
      actions.map(([image,title,code])=>tile(image,code==='drop'&&g.drop?'Theo dõi':title,'',code)).join('')+'</div></section>').join(''))
  }else if(name==='animals'){
    display('Vật nuôi',14,staffLink()+careList(g,t,herdIndex,confirmMeat,icon))
@@ -1683,6 +1695,14 @@ function act(code,el){
    }
    return
  }
+ if(a==='chef')return show('chef')
+ if(panel==='chef'&&a==='close')return close()
+ if(panel==='chef'&&a==='suite'){
+   if(['sleep','private'].includes(chefShift(t)))return toast('Mai đang nghỉ. Hãy để cô ấy được riêng tư.')
+   if(outing)leave()
+   close();World.viewSuite()
+   return strip('suite','Phòng riêng của Mai','Cạnh bếp · Chỉ dành cho Mai',btn('Trở về','leave'))
+ }
  if(a==='crew'||a==='roles'){
    sheets.select('crew',a==='roles'?1:0)
    return show('crew')
@@ -1818,7 +1838,7 @@ function act(code,el){
    return
  }
  if(a==='post'&&panel==='errands'&&i===bodyguardPost)return travel(false,()=>surveyRim(i))
- if(a==='contact'&&roster.includes(i)){
+ if(a==='contact'&&householdRadio.includes(i)){
    speaking=i
    if(useRadio(g,true,t))radioNoise()
    return show('contact')
@@ -2047,7 +2067,7 @@ document.addEventListener('click',e=>{
 })
 window.addEventListener('keydown',e=>{
  if(!active)return
- if(e.key==='Escape'&&['shelf','power','crew'].includes(panel))return close()
+ if(e.key==='Escape'&&['shelf','power','crew','chef'].includes(panel))return close()
  if(outing==='warehouse'&&e.key!=='Escape')return
  if(e.key==='Escape'&&outing==='lenses')return showSummit()
  if(e.key==='Escape'&&outing==='summit')return downLadder()
@@ -2068,6 +2088,6 @@ try{
  setInterval(()=>{
   if(!active||stale||document.hidden)return
   time();World.sync()
-  if(['crew','steward','power','activities','fridge',...radioPanels,'errands','guard','map','animals','craft','plot','fruit','hearth','sofa','meal','pet','dog','profile','bed','wash','wood','book'].includes(panel)&&!document.querySelector('#veil button:active'))show(panel,true)
+  if(['crew','chef','steward','power','activities','fridge',...radioPanels,'errands','guard','map','animals','craft','plot','fruit','hearth','sofa','meal','pet','dog','profile','bed','wash','wood','book'].includes(panel)&&!document.querySelector('#veil button:active'))show(panel,true)
  },500)
 }catch(err){console.error(err);$('loading').innerHTML='<b>Chưa mở được nông trại</b><p>Hãy tải lại trên trình duyệt hỗ trợ WebAssembly.</p><button class="btn" onclick="location.reload()">Tải lại</button>'}

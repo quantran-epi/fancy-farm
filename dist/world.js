@@ -1,4 +1,5 @@
 import {lodge,mill,atLodge,atMill} from './yard-plan.js'
+import {privateRoom,privateActor,kitchenActor,chefShift} from './chef.js'
 import {furnish,roomActors,roomLabels,roomSpace,tagAt} from './quarters.js'
 import {drawResident,fieldRole,localWorker} from './camp-scene.js'
 import {incident} from './incidents.js'
@@ -159,6 +160,7 @@ function world(){
  seed=458487;scene=[];plots=[];trees.length=lamps.length=waves.length=sparks.length=0
  layout()
  appleReady=Date.now()>=game.fruit
+ if(view==='suite')return privateRoom(put)
  if(view==='lodge')return furnish(put)
  if(view==='warehouse'){
    shelfCounts=arrangeStore(game.inv,game.life.wood,put)
@@ -379,6 +381,7 @@ function resize(){
  if(view==='hydro')hydroView()
  if(barn)barnCamera()
  if(view==='warehouse')storeCamera()
+ if(view==='suite')suiteCamera()
  if(view==='lodge')roomCamera()
  if(view==='rim')inspectRim(selectedPost)
  if(view!=='lenses'&&!route.length&&['summit','descend'].includes(trip?.kind))summitView(trip.settled)
@@ -593,6 +596,17 @@ function barnScene(key='',resume=false){
  Object.assign(cam,target)
 }
 export function visitBarn(){barnScene()}
+function suiteCamera(){
+ const fit=Math.max(1,Math.min((W-26)/6.62,(H-(W>H?153:214))/5.44))
+ focus(0,.15+42/fit,fit/baseScale(),.147,.713)
+}
+let suiteOrigin=false
+export function viewSuite(){
+ suiteOrigin=indoor
+ indoor=true;barn=false;view='suite';trip=null;activity='';route=[]
+ for(const el of mapPins.values())el.hidden=true
+ world();suiteCamera();Object.assign(cam,target);shadowDirty=changed=true
+}
 let roomSeats=[],roomBadges=[],nearTable=false
 function roomCamera(){
  const {side,bottom,top}=roomSpace(W,H)
@@ -989,6 +1003,7 @@ function followChores(){
  if(!p.barn){target.x=p.x;target.z=p.z}
 }
 export function depart(){
+ if(view==='suite'){enter(suiteOrigin,true);return}
  watchingSteward=false
  cover=false;film=null
  if(view==='lodge'){
@@ -1307,6 +1322,10 @@ function animate(t){
    }
    for(let k of [-1,1])pose(boot,x+w*k*cos(a)*s,z-w*k*sin(a)*s,a-PI/2,s,y+up,k*step*.57)
  }
+ if(view==='suite'){
+   if(chefShift(Date.now())==='read')privateActor(liveActors,t)
+   return drawLive(t)
+ }
  if(view==='lodge'){
    roomSeats=roomActors(liveActors,game,t,Date.now())
    return drawLive(t)
@@ -1410,6 +1429,7 @@ function animate(t){
   yard(pose,t,game.flocks,hens,cows,ritual==='milk',reducedMotion?.matches)
 
  }else{
+   kitchenActor(liveActors,game,t,now)
    if(warm(game.life))pose('fire',-4.742,.02,PI/2,1.46,.472,.067*sin(6*t),1.239+.248*sin(t*12))
    for(let i=1;i<4;i++){
      const [,,,x,z]=machines[i],q=game.queues[i]
@@ -1515,6 +1535,7 @@ function effects(t){
   let w=scale*(.051+.065*(.99+sin(t*1.9+a)))
   oval(u,v,w,.012*scale,'#ecffff93')
  }
+ if(view==='suite')return
  if(view==='lodge'){
    roomBadges=roomLabels(pen,project,scale,roomSeats,lightOn(game,0),W,H)
    return
@@ -1868,6 +1889,7 @@ function controls(){
  window.addEventListener('resize',()=>resize())
 }
 function hit(u,v){
+ if(view==='suite')return
  if(view==='lodge'){
    const id=tagAt(roomBadges,u,v)
    if(id!=null)return tap(id===-1?'roles':'guest',id,u,v)

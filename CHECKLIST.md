@@ -2,6 +2,11 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Mai và phòng riêng cạnh bếp · 28/12/2026
+
+- [x] Tách phòng Mai khỏi Nhà chung, thêm lịch riêng và liên lạc.
+- [ ] Hoàn thiện bữa ăn tự động và việc dọn món cho Minh.
+
 ## Tên và vai trò ngay trong cảnh Nhà chung · 28/12/2026
 
 - [x] Hiện tên và vai trò trong cảnh cho Minh và người đang ở Nhà chung. Chạm đúng nhãn để trò chuyện hoặc xem bảng.

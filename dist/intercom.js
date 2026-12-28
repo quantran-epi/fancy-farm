@@ -1,3 +1,4 @@
+import {chefId,chefName,chefStatus} from './chef.js'
 import {provisions} from './mess.js'
 import {offDuty} from './crew.js'
 import {items} from './farm.js'
@@ -14,8 +15,10 @@ import {remaining} from './climate.js'
 
 export const stewardPost=bodyguardPost+1
 export const roster=[bodyguardPost,stewardPost,...[3,5,...sentries].flatMap(i=>[i,partner(i)])]
-export const callName=i=>crewNames[i]
-export const assignment=i=>posts[slotOf(i)]??(i===bodyguardPost?'Vệ sĩ':'Quản gia')
+// The lodge roster still has fourteen sleepers. Mai lives next to the kitchen.
+export const householdRadio=[chefId,...roster]
+export const callName=i=>i===chefId?chefName:crewNames[i]
+export const assignment=i=>i===chefId?'Đầu bếp':posts[slotOf(i)]??(i===bodyguardPost?'Vệ sĩ':'Quản gia')
 const towerCalls={
  watch:['Đang trực','tôi đang canh vách núi'],
  scan:['Soi ống nhòm','tôi đang dùng ống nhòm rà các lối leo'],
@@ -56,6 +59,10 @@ export function staffProgress(g,t){
 }
 export function reportFrom(g,i,t,details=true){
  const b=g.guard
+ if(i===chefId){
+   const state=chefStatus(g,t)
+   return {state,voice:salute('tôi '+state.toLowerCase()+'.'),extra:'Bếp nhà Minh · Phòng riêng cạnh bếp'}
+ }
  if(!roster.includes(i))return null
  const s=duty(b,i,t),m=member(b,i)
  const reply=(state,detail,extra='')=>{

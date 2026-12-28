@@ -107,5 +107,7 @@ export function stewardActor(out,p,t){
    const action=key==='feed'?'barnFeed':key==='collect'?'barnCollect':key
    barnWork(out,herds[id],side,z,t,action,[x,z,a],food)
  }
- out[start][0]=out[start][0]==='angler'?'gardener':'steward'
+ const body=out[start]
+ if(body[0]==='angler')out.push(['seatedLegs',...body.slice(1)])
+ body[0]='steward'
 }
