@@ -1370,8 +1370,8 @@ function animate(t){
    return drawLive(t)
  }
  const door=trip?.kind==='inside'?smooth(trip.age/.549):trip?.kind==='exited'?1-smooth(trip.age/.475):0
- const staff=!indoor&&game.steward?.care&&stewardPose(game,Date.now())
- const approach=staff&&!staff.room?smooth((.84-hypot(staff.x-lodge.x,staff.z-lodge.door))/.62):0
+ const staff=!indoor&&game.steward&&stewardPose(game,Date.now())
+ const approach=staff&&!staff.room&&!staff.barn?smooth((.84-hypot(staff.x-lodge.x,staff.z-lodge.door))/.62):0
  const entry=trip?.kind==='lodge'?smooth(trip.age/.461):smooth((.797-hypot(hero.x-lodge.x,hero.z-lodge.door))/.592)
  const hs=indoor?.94:1.073-.289*door-.269*entry
  if(!indoor)pose('frontDoor',-5.554,-2.39,.115-1.47*door,1.096)
@@ -1414,7 +1414,7 @@ function animate(t){
  if(!indoor){
   const worker=stewardPose(game,now)
   if(!worker.barn&&!worker.room&&!offDuty(game,7,now)){
-    if(staff)worker.y=.198*smooth((-worker.z-2.383)/.363)
+    if(approach>0)worker.y=.198*smooth((-worker.z-2.383)/.363)
     stewardActor(liveActors,worker,t)
   }
   const kien=kienPosition(now),job=game.guard.errand

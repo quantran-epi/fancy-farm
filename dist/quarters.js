@@ -50,7 +50,7 @@ export function roomSpace(w,h){
 function seatActor(out,p,t,key){
  const {object,hold}=worker(out,p.x,p.z,p.a,.246,.859,t,true,p.body)
  const wave=sin(t*2.7)
- if(key==='read'){
+ if(key==='read'||key==='standby'){
    const turn=.198+smooth(((t%4)-2.704)/.963)*(PI-.396)
    object('novel',[0,.623,.554],1)
    object('page',[0,.69,.546],.96,0,turn)
@@ -84,7 +84,7 @@ function attend(out,p,t,now){
 export function roomActors(out,g,t,now){
  const seats=[]
  const p=g.steward?.care&&stewardPose(g,now)
- if(p?.room)seats.push(attend(out,p,t,now))
+ if(p?.room&&p.key!=='standby')seats.push(attend(out,p,t,now))
  const tray=diningRound(g,now)
  if(tray)seats.push(attend(out,tray,t,now))
  const tidy=g.estate?.care?.tidied

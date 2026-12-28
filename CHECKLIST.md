@@ -2,6 +2,12 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Tâm về Nhà chung sau khi làm việc · 28/12/2026
+
+- [x] Tâm đi từ cửa Nhà chung đến chỗ làm, quay về đúng cửa kể cả khi hủy lệnh. Khi rảnh, Tâm ngồi đọc sách ở bàn, có thể trò chuyện và báo vị trí qua bộ đàm. Đến giờ nghỉ Tâm vẫn tắm, ăn, ngủ và dùng giường riêng như trước. Việc thay khăn diễn ra trong nhà.
+- [x] Đã kiểm tra hoàn thành công việc, hủy giữa đường, mở lại bản lưu và tính bù 30 ngày. 207/207 kiểm thử đạt.
+- [ ] Chuyển phòng riêng của Mai vào Nhà chung và tự phục vụ bữa cho Minh khi rảnh, giữ lựa chọn tự ăn.
+
 ## Đạt thay ca với Dũng ở Đội tuần 2 · 28/12/2026
 
 - [x] Đổi tên người dẫn chó phía đông thành Đạt trên bộ đàm, bảng phân công, nhãn nhân vật và các dòng nhật ký do game ghi. Giữ nguyên mã 13, lịch đổi ca, khẩu phần và quãng đường đã đi. Đã kiểm tra tải lại bản lưu, 206/206 kiểm thử đạt.

@@ -10,7 +10,8 @@ import {lodge} from './yard-plan.js'
 import {openKitchen,syncKitchen,supplyGarden} from './kitchen.js'
 import {finishRound} from './mess.js'
 
-export const homeSpot=[1.57,-2.19]
+export const homeSpot=[lodge.x,lodge.door+.099]
+const pathOut=[homeSpot,[lodge.x,lodge.step],[1.57,-2.19]]
 const gate=[.34,-1.56],door=[-.31,-3.46],inside=[0,4.44]
 export const bedCenter=i=>[[-3.23,-1.37,1.97,3.83][i%4],.4+1.86*Math.floor(i/4)]
 const garden=['sow','water','reap']
@@ -33,12 +34,12 @@ function eligible(g,key,id,food,t){
 function positions(key,id){
  if(atBarn(id)){
    const {side,z}=stall(id)
-   return [[homeSpot,door],[inside,[0,z],[side*.756,z]],side*Math.PI/2]
+   return [[...pathOut,door],[inside,[0,z],[side*.756,z]],side*Math.PI/2]
  }
- if(id===pondId)return [[homeSpot,gate,[.34,5.9],[4.45,5.9],[5.83,5.36],[6.75,3.75],[6.624,2.919]],null,Math.PI]
+ if(id===pondId)return [[...pathOut,gate,[.34,5.9],[4.45,5.9],[5.83,5.36],[6.75,3.75],[6.624,2.919]],null,Math.PI]
  const cow=id===1,meal=key==='feed'
  const point=cow?(meal?[-4.74,2.49]:[-5.14,1.19]):(meal?[-5,3.47]:[-4.94,3.39])
- return [[homeSpot,gate,[-4.75,-1.42],[-4.775,point[1]],point],null,cow?-.81:key==='collect'?3.065:-1.19]
+ return [[...pathOut,gate,[-4.75,-1.42],[-4.775,point[1]],point],null,cow?-.81:key==='collect'?3.065:-1.19]
 }
 function walk(job,route,barn=false){
  for(let i=1;i<route.length;i++){
@@ -63,7 +64,7 @@ function giveOrder(g,{key,id,food,confirmed=false,auto=false},t=Date.now()){
    if(!beds.length||key==='sow'&&!auto&&!seeds.includes(id))return false
    job.title=names[key]+(key==='sow'&&!auto?' '+items[id][0].toLowerCase():'')+' · '+beds.length+' ô'
    let pos=gate
-   walk(job,[homeSpot,gate])
+   walk(job,[...pathOut,gate])
    for(const field of beds){
      const [x,z]=bedCenter(field),a=Math.sign(x)*Math.PI/2
      const at=[x-Math.sign(x)*.702,z]
@@ -73,10 +74,10 @@ function giveOrder(g,{key,id,food,confirmed=false,auto=false},t=Date.now()){
      if(key==='sow')work(job,at,a,'water',{field,crop})
      pos=at
    }
-   walk(job,[pos,[gate[0],pos[1]],gate,homeSpot])
+   walk(job,[pos,[gate[0],pos[1]],gate,...pathOut.slice().reverse()])
  }else if(key==='fruit'){
    if(g.fruit>t)return false
-   const route=[homeSpot,gate,[-4.75,-1.42],[-7.064,-1.069]]
+   const route=[...pathOut,gate,[-4.75,-1.42],[-7.064,-1.069]]
    job.title=names.fruit
    walk(job,route);work(job,route.at(-1),-.916,key);walk(job,route.reverse())
  }else{
@@ -98,7 +99,7 @@ function planRound(g,t){
  const {care:c,kitchen:k}=g.estate
  if(t>=k.gardenAt){
    const job={key:'pantry',title:'Chăm ruộng lúa và luống rau bếp',auto:true,steps:[],end:t,total:0,done:0,skipped:0,index:0}
-   const route=[homeSpot,gate,[.34,5.92],[2.42,5.92]]
+   const route=[...pathOut,gate,[.34,5.92],[2.42,5.92]]
    walk(job,route)
    work(job,route.at(-1),Math.PI,'water',{pantry:true})
    walk(job,route.reverse())
@@ -108,10 +109,8 @@ function planRound(g,t){
  if(t<c.tidyAt)return false
  const key='linen',title='Dọn phòng và thay khăn'
  const job={key,title,auto:true,care:true,steps:[],end:t,total:0,done:0,skipped:0,index:0}
- const route=[homeSpot,[lodge.x,lodge.step],[lodge.x,lodge.door+.099]]
- walk(job,route)
- work(job,route.at(-1),Math.PI,key,{room:true})
- walk(job,route.reverse())
+ // Fresh linens are already inside the lodge.
+ work(job,homeSpot,Math.PI,key,{room:true})
  g.steward=job
  return true
 }
@@ -182,7 +181,7 @@ export function stewardPose(g,t){
  let i=job?.index
  while(job&&job.steps[i]?.end<=t)i++
  const s=job?.steps[i]
- if(!s)return {x:homeSpot[0],z:homeSpot[1],a:-.32,step:0}
+ if(!s)return {room:true,key:'standby',x:homeSpot[0],z:homeSpot[1],a:0,step:0}
  if(s.key)return {...s,id:s.crop??job.id,food:job.food,step:0}
  const f=Math.max(0,(t-s.start)/(s.end-s.start))
  return {x:s.x+f*(s.u-s.x),z:s.z+f*(s.v-s.z),a:s.a,barn:s.barn,step:Math.sin(t*.012)}

@@ -258,8 +258,8 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
     if(kind==='fish')world.fishingPhase('cast')
     if(kind==='drop')assert.ok(release(state))
     await step()
-    if(kind==='fish')assert.ok(drawn('angler',1)&&drawn('grip',18))
-    if(kind==='drop')assert.ok(drawn('crank',1)&&drawn('grip',17))
+    if(kind==='fish')assert.ok(drawn('angler',1)&&drawn('grip',16))
+    if(kind==='drop')assert.ok(drawn('crank',1)&&drawn('grip',15))
     world.depart()
   }
   assert.ok(!commands.some(([mesh])=>mesh==='bench'))
@@ -328,15 +328,15 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   // Switching modes resets the outdoor pose, then restores a pending descent.
   const saved=JSON.stringify(state)
   f.restoreMode(state,1,null);world.enter(false,true);await step()
-  assert.ok(drawn('grip',16)) // Seven guards and Tâm, no hand on the crank.
+  assert.ok(drawn('grip',14)) // Seven guards. Tâm waits inside the lodge.
   f.restoreMode(state,0,JSON.parse(saved));world.enter(false,true);await step()
-  assert.ok(drawn('grip',17))
+  assert.ok(drawn('grip',15))
   assert.equal(state.inv[1],3)
   world.inspectRim()
   for(let i=0;i<30;i++)await step()
   for(const mesh of ['stakeRow','razorWire','insulator'])assert.ok(drawn(mesh,perimeter.length),mesh)
   for(const mesh of ['watchFrame','watchRoof','sweepLamp'])assert.ok(drawn(mesh,4),mesh)
-  assert.ok(drawn('bodyguard',1)&&drawn('steward',1))
+  assert.ok(drawn('bodyguard',1)&&!drawn('steward',1))
   assert.ok(drawn('hound',6)&&drawn('watchBadge',2))
   for(let j=0;j<4;j++)assert.ok(drawn('ranger'+j,[1,2,2,1][j]))
   assert.ok(drawn('lead',12))
@@ -4009,7 +4009,9 @@ test('fourteen independent schedules, staggered wash, sleep and leisure, with no
    assert.equal(chat(g,i,at+nap+60000),false)
    member(b,i).fed=at+5*HOUR
    assert.ok(['read','play'].includes(offDuty(g,i,at+(guard?guardWake:110*60000)).key))
-   assert.equal(offDuty(g,i,at+(guard?4:2)*HOUR),null)
+   const free=offDuty(g,i,at+(guard?4:2)*HOUR)
+   if(i===7)assert.equal(free.key,'standby')
+   else assert.equal(free,null)
  }
  delete b.staff
  const old=structuredClone(b.team)
@@ -4238,6 +4240,32 @@ test('an old disabled kitchen and a pending Tâm delivery migrate once, without 
  syncSteward(g,g.steward.end)
  assert.equal(g.inv[8],3)
  assert.equal(g.estate.care.served,11)
+})
+test('Tâm waits only in the lodge, leaves at its door and walks back even after cancellation',()=>{
+ const g=f.start(0,t)
+ enlist(g,t);setAutomatic(g,false,t)
+ const idle=(game,now)=>{
+   assert.equal(stewardPose(game,now).room,true)
+   assert.equal(offDuty(game,7,now).key,'standby')
+   const people=roomActors([],game,1,now)
+   assert.deepEqual(people.filter(s=>s.i===7).map(s=>s.key),['standby'])
+   assert.match(reportFrom(game,7,now).voice,/Nhà chung/)
+ }
+ idle(g,t)
+ assert.ok(orderSteward(g,{key:'reap'},t))
+ const first=g.steward.steps[0]
+ assert.equal(first.x,lodge.x)
+ assert.ok(Math.abs(first.z-lodge.door)<.12)
+ assert.ok(!roomActors([],g,1,first.end).some(s=>s.i===7))
+ for(const stop of [false,true]){
+   const game=structuredClone(g)
+   if(stop)cancelOrder(game,first.end+100)
+   const last=game.steward.steps.at(-1)
+   assert.equal(last.u,first.x)
+   assert.equal(last.v,first.z)
+   syncSteward(game,last.end)
+   idle(f.migrate(game,last.end),last.end)
+ }
 })
 test('Tâm still brings clean linen between shifts, independently of the kitchen',()=>{
  const g=f.start(0,t)

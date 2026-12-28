@@ -472,7 +472,7 @@ function staffMenu(t){
  })
  const header=note(salute(enabled?'tôi sẽ lo vườn và đàn vật nuôi.':'tôi vẫn lo ruộng lúa và rau cho bếp.')+' Chỉ làm thịt khi lão đại xác nhận.')+
    row('👒',enabled?'Tự chăm trại · Bật':'Tự chăm trại · Tắt',staffStatus(t),btn(enabled?'Tạm dừng':'Bật lại','staffAuto','alt'))+
-   '<div class="choices">'+(offDuty(g,7,t)?btn('Nhà chung','crew'):btn('Theo dõi Tâm','staffView'))+
+   '<div class="choices">'+btn(offDuty(g,7,t)?'Xem Tâm ở Nhà chung':'Theo dõi Tâm','staffView')+
    (busy?btn('Hủy lệnh','staffCancel','alt'):'')+'</div>'+
    (last?'<small>Gần nhất · '+last+'</small>':'')+
    careCard(t)+reserves
@@ -590,7 +590,7 @@ function crewMenu(t){
    const status=state+(p?.until?' · Còn '+remaining(p.until-t):!p&&s.active?' · Nghỉ sau '+remaining(s.next-t):'')
    const action=p?['wash','sleep'].includes(p.key)?'':btn('Trò chuyện','chat-'+i,'alt'):
      canVisit(g,i,t)?btn('Mời nghỉ','tea-'+i,'alt'):''
-   const symbol=p?.key==='eat'?itemIcon(p.meal):p?({wash:'🚿',sleep:'💤',wait:'🍽️',visit:'☕',read:'📖',play:'♟️'})[p.key]:i===7?'👒':isHandler(i)?'🐕':'🛡️'
+   const symbol=p?.key==='eat'?itemIcon(p.meal):p?({wash:'🚿',sleep:'💤',wait:'🍽️',visit:'☕',standby:'📖',read:'📖',play:'♟️'})[p.key]:i===7?'👒':isHandler(i)?'🐕':'🛡️'
    const food=s.queued?'Đã để phần · Ăn sau '+remaining(member(g.guard,i).mealAt-t):
      s.hungry?(p&&p.key!=='wait'||i===bodyguardPost&&g.guard.errand?'Cần phần ăn':''):'No thêm '+remaining(s.fed-t)
    return row(symbol,callName(i)+' · '+assignment(i),status+(food?'<br>'+food:''),action)

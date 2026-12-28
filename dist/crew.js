@@ -8,8 +8,8 @@ const minute=60000
 export function offDuty(g,i,t){
  if(committed(g,i))return null
  const s=duty(g.guard,i,t),m=member(g.guard,i)
- if(s.active)return null
  const state=(key,label,until,detail)=>({key,label,until,detail,meal:m.meal})
+ if(s.active)return i===7?state('standby','Chờ việc ở Nhà chung',null,'tôi đang đọc sách ở Nhà chung, sẵn sàng nhận việc.'):null
  if(s.eating)return state('eat','Đang ăn',m.eatingUntil,'tôi đang ăn, cảm ơn lão đại đã để phần.')
  if(s.visiting)return state('visit','Nghỉ trà',m.visitUntil,'tôi đang ngồi ở bàn ăn. Lão đại vào ngồi cùng nhé!')
  if(!s.resting)return null

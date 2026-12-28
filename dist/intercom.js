@@ -46,8 +46,8 @@ export function staffProgress(g,t){
  const pause=offDuty(g,stewardPost,t)
  if(pause)return pause.label
  const j=g.steward
- if(!j)return g.estate?.enabled?'Đang trông trại':'Đang chờ lệnh của lão đại'
- if(j.cancelled)return g.estate?.priority?'Đang về nhận lệnh của lão đại':'Đang trở về sân'
+ if(!j)return 'Chờ việc ở Nhà chung'
+ if(j.cancelled)return g.estate?.priority?'Đang về nhận lệnh của lão đại':'Đang về Nhà chung'
  const left=Math.max(0,j.end-t)
  return j.title+' · '+(j.done+j.skipped)+'/'+j.total+' · '+(left<60000?Math.ceil(left/1000)+' giây':remaining(left))
 }
@@ -71,11 +71,12 @@ export function reportFrom(g,i,t,details=true){
    return {state,voice:salute(detail),extra}
  }
  const pause=offDuty(g,i,t)
- if(pause)return reply(pause.label,pause.detail,pause.key==='eat'?items[pause.meal][0]:'Nhà chung')
+ if(pause&&pause.key!=='standby')return reply(pause.label,pause.detail,pause.key==='eat'?items[pause.meal][0]:'Nhà chung')
  if(i===stewardPost){
    const j=g.steward,state=staffProgress(g,t)
    const outlook=details?farmOutlook(g,t):null
    const extra=outlook?'Dự báo 3 ngày · '+outlook.title+'. Nên gieo '+items[outlook.next][0].toLowerCase()+'.':''
+   if(pause)return reply(pause.label,pause.detail,extra)
    return reply(state,j&&!j.cancelled?'tôi đang '+j.title.toLowerCase()+'. Đã xong '+j.done+' trên '+j.total+' việc.':'tôi '+state.toLowerCase()+'.',extra)
  }
  const raid=b.raid,warning=raid?'Báo động tại '+sectors[raid.sector].name+'.':''
