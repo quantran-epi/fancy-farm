@@ -1,6 +1,7 @@
 // Field parties are separated from their home camps. Only their own
 // offers need a rendezvous. The camps' regular lift orders stay independent.
 import {localDay} from './climate.js'
+import {duty} from './watch.js'
 import {log} from './life.js'
 import {toGate} from './household.js'
 import {camps,routes,trailPoint,winch,groundY} from './valley.js'
@@ -50,7 +51,8 @@ export function previewOrder(g,key,t){
 // the modal, and never debit a stale or duplicate request.
 export function sendKien(g,key,day,t){
  const b=g.guard
- if(b.errand)return false
+ const shift=duty(b,6,t)
+ if(b.errand||shift.resting||shift.eating||shift.visiting)return false
  const j=previewOrder(g,key,t)
  if(!j||j.done||day!==j.day)return false
  if(j.cargo){

@@ -3,6 +3,7 @@ import {incident} from './incidents.js'
 import {fieldPose,traderPose} from './errands.js'
 import {stewardPose,bedCenter} from './steward.js'
 import {bodyguardPost,escortPose,walkingStaff,stewardActor} from './household.js'
+import {offDuty} from './crew.js'
 import {sentries,handlers,isHandler} from './watch.js'
 import {summit,ladder,ascent,onLadder} from './summit.js'
 import {ramparts,watchParty,watchLight,walkRing,patrolPose,patrolFocus} from './watch-scene.js'
@@ -1305,9 +1306,9 @@ function animate(t){
  const hens=animalState(game,0,now),cows=animalState(game,1,now)
  if(!indoor){
   const worker=stewardPose(game,now)
-  if(!worker.barn)stewardActor(liveActors,worker,t)
+  if(!worker.barn&&!offDuty(game,7,now))stewardActor(liveActors,worker,t)
   const kien=kienPosition(now),job=game.guard.errand
-  walkingStaff(liveActors,kien,true,t)
+  if(!offDuty(game,6,now))walkingStaff(liveActors,kien,true,t)
   if(job){
     const {x,y,z,a,stage,returning}=kien
     if(job.cargo||returning)pose('supply',x-.34*sin(a),z-.34*cos(a),a,.53,y+.62)
@@ -1846,9 +1847,9 @@ function hit(u,v){
    return
  }
  const worker=stewardPose(game,Date.now())
- if(!worker.barn&&y>.23&&near(worker.x,worker.z,.466))return tap('steward',-1,u,v)
+ if(!worker.barn&&!offDuty(game,7,Date.now())&&y>.23&&near(worker.x,worker.z,.466))return tap('steward',-1,u,v)
  const guard=kienPosition(Date.now())
- if(y>(guard.y??0)+.13&&near(guard.x,guard.z,.472))return tap('bodyguard',-1,u,v)
+ if(!offDuty(game,6,Date.now())&&y>(guard.y??0)+.13&&near(guard.x,guard.z,.472))return tap('bodyguard',-1,u,v)
  if(y>=0&&near(summit.x,summit.z,1.104))return tap('summit',-1,u,v)
  if(swimming.some(([a,b])=>near(a,b,.392)))return tap('duck',pondId,u,v)
  if(near(...winch,1)||near(hoist.x,hoist.z,.759))return tap('drop',-1,u,v)

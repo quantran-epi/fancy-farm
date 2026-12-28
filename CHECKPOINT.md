@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 28/12/2026
 
+## Nhà chung và ca nghỉ của tám người · 28/12/2026
+
+- Từ d7c45d3, mở Sinh hoạt hoặc Canh gác → Nhà chung. Đã có bảng ca và bữa ăn cho tám người, kể cả Kiên và Tâm. Chia món chủ động từ đồ của Minh, ưu tiên người đói. Người đang đi xa hoặc làm dở được giữ nguyên công việc. Tâm nghỉ giữa ca, vẫn lo nông trại khi đói và nhận lệnh ưu tiên. Kiên có thể nhận lệnh khẩn khi đói, nghỉ hẳn lúc tắm, ngủ, dùng bữa hoặc nghỉ trà.
+- Giữ nguyên 6 vị trí cũ, thêm guard.staff cho 2 người. Nghỉ 2 giờ mỗi 8 giờ, tắm 8 phút, ngủ 90 phút rồi đọc sách hoặc xếp cờ. Có thể mời một người nghỉ trà 10 phút nếu đủ người gác. Chuyện trò cộng 3 niềm vui mỗi người mỗi ngày, dùng chung trạng thái với bộ đàm. 182/182 kiểm thử, gồm lưu lại, vị trí tuần tra và trại độc lập.
+- Mốc tiếp theo là phòng 3D trong nhà, chỗ ngồi dành cho Minh, ăn cùng và cà phê. Đọc AGENTS.md khi tiếp tục.
+
 ## Góc quay và dụng cụ cứu trợ · 28/12/2026
 
 - Hai mốc trước đã lên main ở 477fb3d và d8f229a. Đã đưa camera sự kiện gần người làm, dành chỗ cho lựa chọn ở dưới, dịch người chờ nhận hàng khỏi tầm nhìn. Người làm việc thường ngày cũng dùng đầu, hai tay và mũ riêng. Hai trại báo song song công việc đang làm.

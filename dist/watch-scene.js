@@ -226,14 +226,14 @@ export function watchParty(out,g,t,now,cutaway=-1){
    if(i===cutaway)continue
    const id=sentries[i],state=duty(b,id,now),sweep=bearing(b,i,t,now)
    const pose=towerPose(b,i,now,state)
-   teamMember(out,id,{...p,...pose,a:state.active?sweep:p.a-.35},2.125,0,!state.active,state.eating,t)
+   if(state.active||state.eating&&!b.team[id].dining)teamMember(out,id,{...p,...pose,a:state.active?sweep:p.a-.35},2.125,0,!state.active,state.eating,t)
    const lamp=[p.x+.803*sin(p.a),2.766,p.z+.803*cos(p.a),lamps[i]?sweep:p.a,1,1,1,0]
    out.push(['sweepLamp',...lamp])
    if(lamps[i])out.push(['beamLens',...lamp])
  }
  for(const id of handlers){
    const p=patrolPose(b,now,id),s=duty(b,id,now)
-   const grip=teamMember(out,id,p,.045,p.step,!s.active,s.eating,t)
+   const grip=s.active||s.eating&&!b.team[id].dining?teamMember(out,id,p,.045,p.step,!s.active,s.eating,t):null
    for(let i=0;i<3;i++){
      const dog=dogPose(p,i),sent=intercept(raid,id,i,now,dog.d)
      hound(out,sent??dog,t+i+id,p.walking||!!(s.active&&p.turn)||!!sent,sent?null:grip,s.active||!!sent)

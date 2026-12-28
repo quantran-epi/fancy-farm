@@ -4,6 +4,7 @@ import {items,seeds,animalState,grow,feed,milk,plant,water,harvest} from './farm
 import {herds,syncFlocks,incubate,butcher,atBarn,stall,pondId} from './herds.js'
 import {DAY,HOUR} from './climate.js'
 import {pickSeed,freeStock,nextFeed,stockKey} from './provisions.js'
+import {duty,member} from './watch.js'
 import {log} from './life.js'
 
 export const homeSpot=[1.57,-2.19]
@@ -216,6 +217,13 @@ export function syncSteward(g,t=Date.now()){
      changed=true
    }
    if(!e.enabled)break
+   // Finish accepted orders first. On an empty stomach Tâm still keeps
+   // essential farm care running, then returns to the dining room.
+   const shift=duty(g.guard,7,e.next),m=member(g.guard,7)
+   if(shift.resting||shift.visiting||shift.eating){
+     e.next=Math.max(shift.resting?shift.next:0,m.visitUntil||0,m.eatingUntil||0)
+     continue
+   }
    if(planChores(g,e.next)){delete e.idleKey;changed=true;continue}
    e.idleKey=stockKey(g)
    // Rest until a biological deadline, a dry bed, or the next weather hour.
@@ -242,7 +250,7 @@ export function cancelOrder(g,t=Date.now()){
 export function orderSteward(g,{key,id,food,confirmed=false},t=Date.now()){
  syncSteward(g,t)
  const e=g.estate
- if(!e||e.priority||g.steward&&!g.steward.auto||!Object.hasOwn(names,key))return false
+ if(duty(g.guard,7,t).eating||!e||e.priority||g.steward&&!g.steward.auto||!Object.hasOwn(names,key))return false
  if(key==='butcher'&&confirmed!==true)return false
  if(garden.includes(key)){
    if(!availableBeds(g,key).length||key==='sow'&&!seeds.includes(id))return false

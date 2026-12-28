@@ -6,7 +6,7 @@ import {reach,smooth,guardArms,barnWork,stableWork,fieldWork} from './rig.js'
 import {stall,herds} from './herds.js'
 const {sin,cos,atan2,PI,hypot}=Math
 export const bodyguardPost=6
-export const household=['Kiên','Tâm']
+export {staffNames as household} from './watch.js'
 export const salute=text=>'Thưa lão đại, '+text
 // The inner patrol runs only along the yard, never on the dog walkway.
 const path=[[-4.78,-1.51],[-2.82,-1.61],[-.42,-1.64],[.07,-1.14],[.04,2.42],

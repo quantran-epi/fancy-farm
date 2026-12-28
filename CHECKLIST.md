@@ -2,6 +2,11 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Nhà chung và ca nghỉ của tám người · 28/12/2026
+
+- [x] Bảng ca và phần ăn cho 8 người, nghỉ trà, 16 lời kể, bộ đàm và thời gian thực. Kiểm thử 182/182.
+- [ ] Dựng nhà chung 3D, Minh ăn và uống cà phê bên đồng đội.
+
 ## Góc quay và dụng cụ cứu trợ · 28/12/2026
 
 - [x] Kiểm tra góc nhìn, dụng cụ 3D, chỉ báo pin khi xoay ngang và nội dung của cả hai trại. 179/179 kiểm thử đạt.

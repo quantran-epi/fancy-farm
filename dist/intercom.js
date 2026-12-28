@@ -1,3 +1,4 @@
+import {offDuty} from './crew.js'
 import {items} from './farm.js'
 import {farmOutlook} from './provisions.js'
 import {missionState,supplies,tripTime} from './errands.js'
@@ -39,6 +40,8 @@ const patrolCalls={
  return:['Gọi chó trở về','đang gọi chó trở về đội hình']
 }
 export function staffProgress(g,t){
+ const pause=offDuty(g,stewardPost,t)
+ if(pause)return pause.label
  const j=g.steward
  if(!j)return g.estate?.enabled?'Đang trông trại':'Đang chờ lệnh của lão đại'
  if(j.cancelled)return g.estate?.priority?'Đang về nhận lệnh của lão đại':'Đang trở về sân'
@@ -49,6 +52,8 @@ export function reportFrom(g,i,t,details=true){
  const b=g.guard
  if(!roster.includes(i))return null
  const reply=(state,detail,extra='')=>({state,voice:salute(detail),extra})
+ const pause=offDuty(g,i,t)
+ if(pause)return reply(pause.label,pause.detail,pause.key==='eat'?items[pause.meal][0]:'Nhà chung')
  if(i===stewardPost){
    const j=g.steward,state=staffProgress(g,t)
    const outlook=details?farmOutlook(g,t):null
@@ -68,9 +73,6 @@ export function reportFrom(g,i,t,details=true){
    return reply(state,line,warning||'Sân nhà yên tĩnh.')
  }
  const s=duty(b,i,t)
- if(s.eating)return reply('Đang ăn','tôi đang ăn, sẽ trở lại vị trí ngay sau bữa.',warning)
- if(s.hungry)return reply('Cần phần ăn','tôi đang đói, xin lão đại cấp một phần ăn.',warning)
- if(s.resting)return reply('Nghỉ ca','tôi sẽ trở lại sau '+remaining(s.next-t)+'.',warning)
  if(!s.active)return reply('Chưa nhận ca','tôi đang chờ nhận ca.',warning)
  if(isHandler(i)){
    const p=patrolPose(b,t,i)
