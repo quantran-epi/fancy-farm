@@ -1,14 +1,14 @@
 # Last Survival · Điểm tiếp tục ngày 28/12/2026
 
-## Việc đầu tiên phiên sau · Dựng phòng Mai trên bản đồ · 28/12/2026
+## Phòng Mai liền bếp trong nhà Minh · 28/12/2026
 
-**Đang chờ thực hiện.** Phiên này dừng theo yêu cầu của người chơi, chỉ cập nhật tài liệu và quy tắc. Mã game trên `main` vẫn ở bản `9565392`. Bản đó đã qua 202 kiểm thử.
+- Đã kéo main tới 66ebac7. Phòng hiện trong cảnh nhà cả ngày lẫn đêm. Cửa trượt ở cạnh bồn rửa, tủ súng dịch ra cuối tường để chừa lối. Chạm cửa, nội thất, nhãn Phòng Mai, Bản đồ → Nhà Minh hoặc mở từ Đầu bếp Mai để xem gần.
+- Giữ lịch cũ. Mai đọc sách lúc 21:30, đóng cửa lúc 21:40, ngủ từ 22:00 đến 05:00 và trở lại bếp lúc 05:20. Bỏ khóa giờ và tự thoát. Đã dựng mô hình cửa, khung và Mai nằm ngủ bằng Blender. Hướng dẫn đã cập nhật, PWA f2b32f946a482253feb4, 202/202 kiểm thử đạt, gồm chạm cửa và vật dụng bếp.
 
-- **Yêu cầu mới nhất** là Mai ngủ riêng, tách khỏi đội lính canh. Phòng phải hiện hữu trên bản đồ nhà Minh cả ngày lẫn đêm, có cửa ra vào cạnh bếp. Khi Mai ngủ chỉ đóng cửa, vẫn nhìn thấy nội thất và Mai ngủ trên giường. Bỏ quy tắc cũ che phòng hoặc chặn xem theo giờ. Yêu cầu này thay thế các ghi chú cũ bên dưới về khóa phòng.
-- **Chỗ nghỉ của Tâm** nằm trong Nhà chung cùng đội lính canh. Giữ nguyên vị trí này khi dựng phòng Mai. Đã kiểm tra trên bản hiện tại bằng cách lấy mẫu 5 phút một lần trong 24 giờ mô phỏng. Cả 74 lần Tâm nghỉ, gồm 54 lần đang ngủ, nhân vật đều xuất hiện đúng một lần trong Nhà chung. Xem `offDuty` ở `dist/crew.js` và `roomActors` ở `dist/quarters.js` với Tâm ở vị trí 7.
-- **Hiện trạng** là người chơi chỉ xem được cảnh nội thất riêng qua Sinh hoạt → Đầu bếp Mai. Từ 21:40 đến 05:20, game vô hiệu hóa nút xem phòng và tự thoát nếu đang xem. Bếp và bản đồ chưa có cửa dẫn vào phòng. Chưa có tư thế Mai ngủ trong phòng.
-- **Điểm sửa** nằm ở `dist/chef.js` (tận dụng `privateRoom`, `privateActor` và lịch `chefShift`), `dist/world.js` (cảnh nhà, cửa và tương tác, camera, `viewSuite`), `dist/game.js` (bỏ kiểm tra khóa trong `chefMenu`, `act` và tự thoát trong `time`). Giữ một nhân vật Mai duy nhất giữa bếp, Nhà chung và phòng riêng. Giữ lịch nấu, bữa ăn và bản lưu hiện có.
-- **Kiểm tra** từ bản đồ và trong bếp, trước và sau giờ ngủ, khi đang xem phòng qua mốc đổi ca và khi mở lại game vào ban đêm. Xác nhận cửa đóng nhưng phòng vẫn hiện và Mai nằm đúng giường. Kiểm tra trên điện thoại, cập nhật hướng dẫn và kiểm thử, chạy `node tools/pwa.mjs` trước `npm test`, đẩy cả `dist/offline.js` và cập nhật checkpoint sau mỗi hạng mục.
+## Yêu cầu đã nhận ở 66ebac7 · 28/12/2026
+
+- Mai có phòng riêng liền bếp trên bản đồ nhà Minh. Khi ngủ chỉ đóng cửa, vẫn nhìn thấy phòng, nội thất và Mai trên giường. Yêu cầu này thay thế các ghi chú cũ về khóa phòng.
+- Tâm ngủ trong Nhà chung, vị trí số 7. Giữ lịch nấu, phần ăn và bản lưu của người chơi.
 
 ## Mai nhận đặt món, dọn bàn và mời Minh · 28/12/2026
 

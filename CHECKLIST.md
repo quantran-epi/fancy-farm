@@ -2,13 +2,18 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
-## Ưu tiên phiên sau · Phòng Mai trên bản đồ · 28/12/2026
+## Phòng Mai liền bếp trong nhà Minh · 28/12/2026
+
+- [x] Đã kéo main tới 66ebac7. Phòng hiện trong cảnh nhà cả ngày lẫn đêm. Cửa trượt ở cạnh bồn rửa, tủ súng dịch ra cuối tường để chừa lối. Chạm cửa, nội thất, nhãn Phòng Mai, Bản đồ → Nhà Minh hoặc mở từ Đầu bếp Mai để xem gần.
+- [x] Giữ lịch cũ. Mai đọc sách lúc 21:30, đóng cửa lúc 21:40, ngủ từ 22:00 đến 05:00 và trở lại bếp lúc 05:20. Bỏ khóa giờ và tự thoát. Đã dựng mô hình cửa, khung và Mai nằm ngủ bằng Blender. Hướng dẫn đã cập nhật, PWA f2b32f946a482253feb4, 202/202 kiểm thử đạt, gồm chạm cửa và vật dụng bếp.
+
+## Phòng Mai trên bản đồ · 28/12/2026
 
 - [x] Đã xác nhận Tâm nghỉ và ngủ ở Nhà chung cùng đội lính canh. Giữ nguyên khi dựng phòng Mai.
-- [ ] Dựng phòng riêng của Mai trong nhà Minh, tách khỏi đội lính canh, có cửa ra vào cạnh bếp và nhìn thấy trực tiếp trên bản đồ.
-- [ ] Khi Mai ngủ, chỉ đóng cửa. Vẫn thấy phòng, nội thất và Mai nằm trên giường. Bỏ nút bị khóa theo giờ và việc tự thoát khỏi phòng.
+- [x] Dựng phòng riêng của Mai trong nhà Minh, tách khỏi đội lính canh, có cửa ra vào cạnh bếp và nhìn thấy trực tiếp trên bản đồ.
+- [x] Khi Mai ngủ, chỉ đóng cửa. Vẫn thấy phòng, nội thất và Mai nằm trên giường. Bỏ nút bị khóa theo giờ và việc tự thoát khỏi phòng.
 - [ ] Kiểm tra tương tác với cửa, chuyển ca, mở lại ban đêm, hiển thị trên điện thoại và bảo đảm Mai chỉ xuất hiện ở một nơi.
-- [ ] Cập nhật hướng dẫn, chạy kiểm thử và làm mới bộ đệm PWA trước khi đẩy bản game.
+- [x] Cập nhật hướng dẫn, chạy kiểm thử và làm mới bộ đệm PWA trước khi đẩy bản game.
 
 ## Mai nhận đặt món, dọn bàn và mời Minh · 28/12/2026
 

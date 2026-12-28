@@ -219,9 +219,9 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   assert.ok(commands.some(([name])=>name==='gunCabinet'))
   assert.ok(commands.some(([name,n])=>name==='ammoCase'&&n===2))
   const touch=(x,y,z)=>{
-    const a=.304,b=.615,s=700/12.889
-    tap(500+s*((x+.37)*Math.cos(a)-(z+1.245)*Math.sin(a)),
-        350+s*(Math.sin(b)*((x+.37)*Math.sin(a)+(z+1.245)*Math.cos(a))+Math.cos(b)*(.4-y)))
+    const a=.304,b=.725,s=1000/20.4
+    tap(500+s*((x-2.29)*Math.cos(a)-(z+.9)*Math.sin(a)),
+        350+s*(Math.sin(b)*((x-2.29)*Math.sin(a)+(z+.9)*Math.cos(a))+Math.cos(b)*(.4-y)))
   }
   taps=[]
   touch(3.65,1.28,-3.31);touch(-4,1,-2.24)
@@ -231,6 +231,12 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   touch(.43,1.04,-3.31);touch(2.04,1.17,-3.31);touch(5.096,1.81,-2.917)
   touch(5.161,1.16,-.985);touch(-1.05,1.3,-3.65);touch(-2.69,.85,3.06);touch(-5.12,.79,0)
   assert.deepEqual(taps.map(a=>a[0]),['station-1','station-2','fridge','wash','book','sofa','hearth'])
+  taps=[]
+  touch(6.04,1.15,1.53);touch(6.99,.7,-1.05);touch(cabinet.x,1.28,cabinet.z)
+  assert.deepEqual(taps.map(a=>a[0]),['suite','suite','armory'])
+  for(const name of ['cabin','kitchen','maiJamb','maiDoor','maiWardrobe','maiVanity','crewBed']){
+    assert.ok(commands.some(([id])=>id===name),name)
+  }
   for(const action of ['eat','sleep','coffee','nap','pet','flame',...petGames]){
     world.interact(action);world.sync(true);loop(542)
   }
@@ -4463,9 +4469,9 @@ test('every bunkhouse label fits and both lines select its owner across opposite
  assert.deepEqual(seen,new Set([-1,...roster]))
 })
 
-import {chefId,chefShift,privateRoom,privateActor,kitchenActor} from './dist/chef.js'
+import {chefId,chefShift,privateRoom,privateActor,kitchenActor,roomStatus,suite,inSuite} from './dist/chef.js'
 import {householdRadio} from './dist/intercom.js'
-test('Mai lives separately, locks her room at night and has distinct kitchen and reading poses',()=>{
+test('Mai has a permanent room next to the kitchen, with separate reading and cooking poses',()=>{
  const g=f.start(0,noonVN)
  assert.ok(!roster.includes(chefId))
  assert.equal(new Set(householdRadio.map(callName)).size,15)
@@ -4481,7 +4487,7 @@ test('Mai lives separately, locks her room at night and has distinct kitchen and
  const room=[],person=[]
  privateRoom((...a)=>room.push(a))
  assert.equal(room.filter(x=>x[0]==='crewBed').length,1)
- privateActor(person,1)
+ privateActor(person,1,noonVN+9.5*HOUR)
  const pack=unpackStore(gunzipSync(fs.readFileSync('dist/household.bin.gz')),householdBase).spec
  for(const key of ['chef','maiWardrobe','maiVanity']){
    assert.ok(pack.some(x=>x[0]===key))

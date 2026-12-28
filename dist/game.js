@@ -10,7 +10,7 @@ import {fieldOffer,previewOrder,sendKien,settleErrand,useSupplies,supplies,missi
 import {choices as menuChoices,orderDish,storePlate} from './kitchen.js'
 import {provisions} from './mess.js'
 import {enlist,orderSteward,setAutomatic,cancelOrder,availableBeds} from './steward.js'
-import {chefId,chefStatus,chefShift} from './chef.js'
+import {chefId,chefStatus,chefShift,roomStatus} from './chef.js'
 import {roster,householdRadio,stewardPost,callName,assignment,reportFrom,staffProgress} from './intercom.js'
 import {bodyguardPost,household,salute} from './household.js'
 import {guards,partner,slotOf,duty,isHandler,rationPlan,serve,coverage,member} from './watch.js'
@@ -301,7 +301,10 @@ function time(){
    const el=$('outing').querySelector('strong')
    if(el.textContent!==title)el.textContent=title
  }
- if(outing==='suite'&&['sleep','private'].includes(chefShift(t))){leave();toast('Mai đã đóng cửa nghỉ ngơi.')}
+ if(outing==='suite'){
+   const label=$('suiteStatus'),text=roomStatus(t)
+   if(label.textContent!==text)label.textContent=text
+ }
  if(outing==='lodge'&&!panel)roomStrip(t)
  if(outing==='routine')routineStatus(t)
  if(outing==='stewardView')$('staffState').textContent=staffStatus(t)
@@ -426,9 +429,7 @@ function plateCard(){
 }
 function chefMenu(t){
  const phase=chefShift(t),k=g.estate.kitchen
- const locked=['sleep','private'].includes(phase)
- const room='<h2>Phòng riêng của Mai</h2><p>Cạnh bếp · Có giường, tủ quần áo, bàn gương và góc đọc sách. Mai nghỉ ở đây từ 21:30 đến 05:20.</p>'+
-   btn(locked?'Cửa đóng · Mai đang nghỉ':'Xem phòng của Mai','suite','wide alt',locked)
+ const room=link('🛏️','Xem phòng của Mai','suite',roomStatus(t))
  const p=k.pot,job=p&&g.queues[p.machine][0]
  const eta=p?Math.max(p.due,p.ready?0:(job?.end||t)+8000):k.due
  const heading=note('Mai · '+chefStatus(g,t))+
@@ -1218,6 +1219,7 @@ function hydroLoad(){
  return 'Phát '+hydroWatts+' W · Dùng '+draw+' W · Pin '+whText(wh)
 }
 function openArea(a){
+ if(a==='suite')return act('suite')
  if(a==='steward'){meatOrder=-1;return show('steward')}
  if(a==='bodyguard')return show('errands')
  if(a==='summit')return climb()
@@ -1434,6 +1436,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
   row('👒','Giao việc cho quản gia','Mở Sinh hoạt → Quản gia Tâm để theo dõi, giao việc hoặc tạm dừng. Xem Dự báo 3 ngày để biết đàn nào sắp thiếu và nên gieo gì. Tâm tự chăm trại cả khi đóng game. Chỉ làm thịt một con khi lão đại xác nhận và luôn giữ lại ít nhất hai con giống.')+
   row(14,'Chạm vào chuồng hoặc vật nuôi','Nút cạnh đàn cho biết món và lượng sẽ dùng. Chạm tên đàn để đổi món hoặc xem sinh sản. Nhặt trứng hoặc vắt sữa một lần, Minh tự cất vào tủ lạnh sau khi làm xong.'))+
   sheets.fold('homeHelp','Sinh hoạt và nấu ăn',()=>row('⏳','Thời gian thực','Đóng game vẫn tính thời gian. Minh tự làm xong việc ngắn. Khi đọc sách hoặc nghỉ ngơi, bấm Dừng để kết thúc. Khi Minh ngủ, chỉ nút Thức dậy mới đánh thức được Minh.')+
+  row('🛏️','Phòng riêng của Mai','Chạm cửa cạnh bếp hoặc mở Bản đồ → Nhà Minh → Phòng Mai. Khi cửa đóng, bạn vẫn xem được phòng. Mai ngủ từ 22:00 đến 05:00. Tâm ngủ ở Nhà chung cùng đội gác.')+
   row('❄️','Kho khô và tủ lạnh','Kho chứa ngũ cốc, bột, đậu khô, đường và len. Thực phẩm tươi và món đã làm vào tủ lạnh. Chạm tủ trong bếp hoặc chuyển ngăn ở Kho đồ.')+
   row(16,'Sổ công thức','Mở Kho đồ để tìm theo tên món hoặc nguyên liệu. Chạm tên món để biết cách kiếm nguyên liệu. Các món Đủ đồ có thể làm ngay nếu máy còn chỗ.')+
   row(12,'Vào nhà','Chạm nhà mái đỏ hoặc nút Vào nhà. Chạm giường để ngủ, radio để nghe tin, bếp để nấu, bàn để ăn.')+
@@ -1488,12 +1491,13 @@ function show(name,keep=false,from=keep?null:currentPage()){
   const page=sheets.current(name)
   // Keep the location IDs stable across the three map sections.
   const all=locations.concat(scenicOverlooks)
-  const places=ids=>grid(ids.map(i=>tile(all[i][4],all[i][0],all[i][5],'loc-'+i)).join(''))
+  const places=ids=>grid(ids.map(i=>i==='suite'?tile('🛏️','Phòng Mai','Cạnh bếp','suite'):
+    tile(all[i][4],all[i][0],all[i][5],'loc-'+i)).join(''))
   const event=incident(g,t)
   display('Bản đồ',11,page===0?signalCard(event)+campMap(event)+caseLink()+sheets.fold('camps','Hoạt động của năm trại',campList):
    page===1?summitLink()+link('🛡️','Ba lớp bảo vệ','rim','Chòi gác · Đường tuần · Rào điện')+
      link('⚡','Trạm thủy điện','hydro','Xem guồng')+
-     places([0,1,16,2,3,4,5,6,7,15]):
+     places([0,1,7,'suite',16,2,3,4,5,6,15]):
    places(scenicOverlooks.map((_,i)=>i+locations.length))+
      sheets.fold('valley','Các điểm dưới chân núi',()=>places([8,9,10,11,12,13,14]))+
      link('📷','Ẩn giao diện','photo'))
@@ -1744,11 +1748,11 @@ function act(code,el){
    return routine('eat',true,{id:plate.id,name:items[plate.id][0],plateAt:i})
  }
  if(panel==='chef'&&a==='close')return close()
- if(panel==='chef'&&a==='suite'){
-   if(['sleep','private'].includes(chefShift(t)))return toast('Mai đang nghỉ. Hãy để cô ấy được riêng tư.')
-   if(outing)leave()
+ if(a==='suite'){
+   if(outing&&outing!=='lodge')return
+   if(outing==='lodge')leave()
    close();World.viewSuite()
-   return strip('suite','Phòng riêng của Mai','Cạnh bếp · Chỉ dành cho Mai',btn('Trở về','leave'))
+   return strip('suite','Phòng riêng của Mai','<span id="suiteStatus">'+roomStatus(t)+'</span>',btn('Trở về','leave'))
  }
  if(a==='crew'||a==='roles'){
    sheets.select('crew',a==='roles'?1:0)

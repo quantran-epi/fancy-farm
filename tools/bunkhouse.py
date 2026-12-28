@@ -1,4 +1,4 @@
-"""A detached lodge for the eight members of Minh's household.
+"""Household architecture and Mai's bedroom details.
 blender -b --factory-startup --python-exit-code 1 -P tools/bunkhouse.py
 """
 import os,sys,json
@@ -66,6 +66,47 @@ beam(.456,1.179,.064,.394,.389,.027,cream,pi/4)
 beam(.456,1.179,.094,.296,.296,.039,sky,pi/4)
 S(.777,.666,.127,.078,.072,.093,brass,8)
 finish('crewDoor')
+# The room shares the east edge of the kitchen. Local +Z runs along
+# the partition. A sliding leaf clears both the sink and the footboard.
+berry='be4845'; rose='fd8883'; hair='482538';skin='efac72'
+beam(0,1.018,-2.188,.104,2.036,2.948,'ffd29a')
+for h in [.841,2.047]:
+    beam(0,h,-2.188,.157,.113,3.03,honey)
+for z in [-3.635,-.737,.737]:
+    beam(0,1.063,z,.166,2.126,.144,wood)
+beam(0,2.153,0,.206,.167,1.66,wood)
+beam(0,.025,0,.198,.05,1.412,honey)
+beam(.12,2.164,0,.08,.195,.636,berry)
+beam(.168,2.164,0,.021,.058,.437,cream)
+finish('maiJamb',.08)
+beam(0,1.034,0,.069,2.041,1.418,teal)
+for j in range(5):
+    beam(.049,1.024,(j-2)*.25,.033,1.815,.238,jade if j%2 else mint)
+for y in [.126,1.921]:beam(.059,y,0,.05,.066,1.27,honey)
+for z in [-.625,.625]:beam(.067,1.026,z,.051,1.84,.069,honey)
+# Amber flower in a cream medallion, brass pull.
+for x,r,col in [(.091,.335,cream),(.111,.294,berry)]:
+    C(x,1.224,0,r,.029,col,1,0,8,(0,pi/2,0))
+for i in range(5):
+    a=i*tau/5
+    B(.131,1.224+.128*cos(a),.128*sin(a),.025,.137,.106,'ffcb77',0,(a,0,0))
+beam(.153,1.224,0,.032,.075,.075,cream)
+beam(.103,.838,.498,.054,.348,.084,brass)
+finish('maiDoor',.057)
+# Mai asleep, without her toque. Face up (+Y), bun on the pillow,
+# closed eyes, side locks and the same rosy cheeks as her day model.
+S(0,.036,-.031,.411,.323,.392,hair,8)
+S(.281,.055,-.287,.193,.174,.183,hair,6)
+S(0,.149,.058,.36,.271,.342,skin,10)
+S(-.103,.327,-.184,.296,.104,.11,hair,6,(0,.18,0))
+for side in [-1,1]:
+    S(side*.331,.213,.047,.071,.11,.218,hair,6)
+    S(side*.184,.361,.163,.067,.025,.031,'f4856a',6)
+    for half in [-1,1]:
+        beam(side*.133+half*.031,.405,.063,.067,.019,.025,dark,half*.21)
+S(0,.396,.13,.044,.038,.047,'df875c',6)
+S(.275,.179,.341,.094,.097,.122,skin,6)
+finish('maiAsleep',.071)
 index=json.dumps(models,separators=(',',':')).encode()
 index+=b' '*(-len(index)%4)
 print('bytes',len(buf),flush=True)

@@ -51,9 +51,10 @@ Chạm tời hoặc chọn **Sinh hoạt → Tiếp tế**. Khi người từ c�
 
 Nếu muốn giúp, chọn **Yểm trợ** khi người giao đang đi. Chạm vòng vàng trên zombie bám đuôi để bắn, rồi chọn **Ngừng ngắm** hoặc **Về vườn**. Mỗi phát dùng một viên đạn từ kho canh gác. Tắt yểm trợ hoặc về vườn sẽ không tiêu thêm đạn.
 
-## Quản gia và vệ sĩ
+## Đầu bếp, quản gia và vệ sĩ
 
-- Mở **Sinh hoạt → Đầu bếp Mai → Xem phòng của Mai** để ghé phòng riêng cạnh bếp. Mai về đọc sách lúc 21:30, đóng cửa lúc 21:40 và trở lại bếp lúc 05:20. Có thể xem lịch của Mai từ **Nhà chung → Phân công** hoặc gọi Mai qua bộ đàm.
+- Phòng của Mai nằm ngay bên phải bếp trong nhà Minh. Chạm vào cửa trượt, nội thất hoặc nhãn **Phòng Mai** để xem gần. Từ sân, chọn **Bản đồ → Nhà Minh → Phòng Mai** hoặc **Sinh hoạt → Đầu bếp Mai → Xem phòng của Mai**. Chạm **Trở về** để quay lại góc nhìn trước.
+- Theo giờ Việt Nam, Mai về đọc sách lúc 21:30, đóng cửa lúc 21:40, ngủ từ 22:00 đến 05:00 và trở lại bếp lúc 05:20. Cửa đóng vẫn xem được phòng và Mai đang ngủ. Tâm nghỉ tại Nhà chung cùng đội gác.
 - Mở **Sinh hoạt → Quản gia Tâm** để xem công việc gần nhất, theo dõi Tâm đi từ sân vào chuồng, giao việc hoặc tạm dừng tự động. Lệnh của Minh được ưu tiên. Minh có thể ngủ hoặc tiếp tục việc riêng.
 - **Tâm** lo 17 luống lúa và 40 luống rau bếp, độc lập với 12 ô có thể tự trồng. Cứ khoảng 12 giờ Tâm ghé tưới, thu các luống đủ ngày ẩm và gieo lại. Nguyên liệu dư chuyển vào kho của Minh. Khi tạm dừng tự chăm trại, Tâm vẫn lo vườn bếp và khăn sạch.
 - **Mai** tự chuẩn bị trước 20 phút cho bữa sáng 07:00, trưa 12:00 và tối 18:00 theo giờ Việt Nam. Mỗi mẻ dùng một thùng lúa cùng nguyên liệu của một trong 22 món, nấu bằng thiết bị của nhà Minh. Mất điện thì máy chờ thủy điện sạc lại. Mai ưu tiên đổi món, tránh nguyên liệu Minh đã đặt và thức ăn chăn nuôi. Bếp để phần riêng cho Minh và chia cho 12 lính, Kiên và Tâm theo ca. Khi thiếu suất, cả đội dùng thêm đồ ăn sẵn còn dư. Bữa ăn chạy tự động cả khi đóng game.

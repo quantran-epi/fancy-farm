@@ -19,7 +19,8 @@ export function rearm(b,who){
  else store.watch+=n
  return (mine?'Minh nhận ':'Đội gác nhận ')+n+' viên'
 }
-export const cabinet={x:5.495,z:2.013,a:-1.263}
+// Leave the passage between the kitchen sink and Mai's room clear.
+export const cabinet={x:5.49,z:3.32,a:-1.406}
 export function cabinetScene(put,stock){
  const {x,z,a}=cabinet
  const part=(id,u,v,w,s)=>put(id,x+u*Math.cos(a)+w*Math.sin(a),z-u*Math.sin(a)+w*Math.cos(a),s,a,v)
