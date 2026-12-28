@@ -3,6 +3,8 @@
 import {worker,houseWork,smooth} from './rig.js'
 import {crewNames,isHandler} from './watch.js'
 import {offDuty} from './crew.js'
+import {stewardPose} from './steward.js'
+import {HOUR} from './climate.js'
 const {PI,sin,cos}=Math
 const bedX=i=>(i-3.5)*1.296
 const tableZ=1.53
@@ -59,12 +61,34 @@ function seatActor(out,p,t,key){
    hold(-1,[-.237,.756,.576])
  }
 }
+// Keep the end of the table and the strip between bunks and seats free.
+// A folded towel is picked up when the next shower starts.
+function attend(out,p,t,now){
+ const food=p.key==='supper'
+ const progress=smooth((now-p.start)/(p.end-p.start))
+ const x=food?2.87:2.95-5.81*progress,z=food?tableZ:-1.386
+ const a=food?-PI/2:-PI+.69*sin(PI*progress)
+ const {object,hold}=worker(out,x,z,a,.044,.872,t,false,'steward')
+ const reach=.5-.5*cos(4*PI*progress)
+ const y=food?1.045-.139*reach:.88+.07*reach,w=.47+.38*reach
+ if(food)object('dish'+p.food,[0,y,w],.91)
+ else for(let j=0;j<3;j++)object('quilt'+j,[0,y+j*.079,w],.44,0,0,.47,.29)
+ for(const side of [-1,1])hold(side,[side*.207,y+.035,w-.095])
+ return {x,z,i:7,key:p.key}
+}
 export function roomActors(out,g,t,now){
  const seats=[]
+ const p=g.steward?.care&&stewardPose(g,now)
+ if(p?.room)seats.push(attend(out,p,t,now))
+ const tidy=g.estate?.care?.tidied
  for(let i=0;i<8;i++){
    const p=offDuty(g,i,now),key=p?.key,time=t+i*1.37,nap=key==='sleep',x=bedX(i)
    const breath=.012*sin(time*1.82)
    out.push(['quilt'+(i%4),x,.476,-2.858,0,1,nap?2.6+breath*5:1,1,0])
+   if(i<6&&tidy!=null&&now>=tidy&&now-tidy<2*HOUR&&key!=='wash'&&!nap){
+     const since=now-g.guard.team[i].breakAt
+     if(since<0||now-tidy<since%(8*HOUR))out.push(['quilt'+((i+1)%4),x,.65,-2.476,0,.42,.49,.26,0])
+   }
    if(!key)continue
    let spot
    if(nap){

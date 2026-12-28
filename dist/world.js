@@ -954,11 +954,17 @@ let watchingSteward=false
 export function followSteward(){
  watchingSteward=true
  const p=stewardPose(game,Date.now())
+ if(p.room)return visitLodge(p.key==='supper')
  if(p.barn){barnScene();return}
  focus(p.x,p.z,W<600?3.57:2.98,.134,.934)
 }
 function followChores(){
  const p=stewardPose(game,Date.now())
+ if(p.room){
+   if(view!=='lodge')visitLodge(p.key==='supper')
+   return
+ }
+ if(view==='lodge'){enter(false,true);followSteward();return}
  if(!!p.barn!==barn){
    if(p.barn)barnScene()
    else{enter(false,true);followSteward()}
@@ -1318,6 +1324,8 @@ function animate(t){
    return drawLive(t)
  }
  const door=trip?.kind==='inside'?smooth(trip.age/.549):trip?.kind==='exited'?1-smooth(trip.age/.475):0
+ const staff=!indoor&&game.steward?.care&&stewardPose(game,Date.now())
+ const approach=staff&&!staff.room?smooth((.84-hypot(staff.x-lodge.x,staff.z-lodge.door))/.62):0
  const entry=trip?.kind==='lodge'?smooth(trip.age/.461):smooth((.797-hypot(hero.x-lodge.x,hero.z-lodge.door))/.592)
  const hs=indoor?.94:1.073-.289*door-.269*entry
  if(!indoor)pose('frontDoor',-5.554,-2.39,.115-1.47*door,1.096)
@@ -1359,7 +1367,10 @@ function animate(t){
  const hens=animalState(game,0,now),cows=animalState(game,1,now)
  if(!indoor){
   const worker=stewardPose(game,now)
-  if(!worker.barn&&!offDuty(game,7,now))stewardActor(liveActors,worker,t)
+  if(!worker.barn&&!worker.room&&!offDuty(game,7,now)){
+    if(staff)worker.y=.198*smooth((-worker.z-2.383)/.363)
+    stewardActor(liveActors,worker,t)
+  }
   const kien=kienPosition(now),job=game.guard.errand
   if(!offDuty(game,6,now))walkingStaff(liveActors,kien,true,t)
   if(job){
@@ -1382,7 +1393,7 @@ function animate(t){
   pose('storeLeft',storeX-.609*slide,storeZ+1.255,0,1)
   pose('storeRight',storeX+.609*slide,storeZ+1.255,0,1)
   if(machineRunning(game,0,Date.now()))millAngle-=dt*.65
-  pose('crewDoor',lodge.x-.456*lodge.scale,lodge.door,-entry*1.427,lodge.scale,.197)
+  pose('crewDoor',lodge.x-.456*lodge.scale,lodge.door,-max(entry,approach)*1.427,lodge.scale,.197)
   pose('blades',mill.x-.066,mill.z+1.421,-.046,1.045,3.254,millAngle)
   yard(pose,t,game.flocks,hens,cows,ritual==='milk',reducedMotion?.matches)
 
@@ -1912,7 +1923,7 @@ function hit(u,v){
    return
  }
  const worker=stewardPose(game,Date.now())
- if(!worker.barn&&!offDuty(game,7,Date.now())&&y>.23&&near(worker.x,worker.z,.466))return tap('steward',-1,u,v)
+ if(!worker.barn&&!worker.room&&!offDuty(game,7,Date.now())&&y>.23&&near(worker.x,worker.z,.466))return tap('steward',-1,u,v)
  const guard=kienPosition(Date.now())
  if(!offDuty(game,6,Date.now())&&y>(guard.y??0)+.13&&near(guard.x,guard.z,.472))return tap('bodyguard',-1,u,v)
  if(y>=0&&near(summit.x,summit.z,1.104))return tap('summit',-1,u,v)

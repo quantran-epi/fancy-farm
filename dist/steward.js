@@ -6,6 +6,8 @@ import {DAY,HOUR} from './climate.js'
 import {pickSeed,freeStock,nextFeed,stockKey} from './provisions.js'
 import {duty,member} from './watch.js'
 import {log} from './life.js'
+import {lodge} from './yard-plan.js'
+import {provisions,nextRound,finishRound} from './mess.js'
 
 export const homeSpot=[1.57,-2.19]
 const gate=[.34,-1.56],door=[-.31,-3.46],inside=[0,4.44]
@@ -48,7 +50,7 @@ function walk(job,route,barn=false){
 }
 function work(job,at,a,key,extra={}){
  const start=job.end
- job.end+=key==='collect'?4400:key==='butcher'?5250:2900
+ job.end+=job.care?7200:key==='collect'?4400:key==='butcher'?5250:2900
  job.steps.push({x:at[0],z:at[1],a,start,end:job.end,key,...extra})
  job.total++
 }
@@ -91,8 +93,26 @@ function giveOrder(g,{key,id,food,confirmed=false,auto=false},t=Date.now()){
  g.steward=job
  return true
 }
+function planRound(g,t){
+ const c=g.estate.care
+ if(!c?.enabled)return false
+ const {dishes,missing}=provisions(g,t)
+ c.waiting=missing>0
+ const food=dishes[0]?.id
+ if(food==null&&t<c.tidyAt)return false
+ const key=food==null?'linen':'supper'
+ const title=key==='linen'?'Dọn phòng và thay khăn':'Dọn bữa cho đội gác'
+ const job={key,food,title,auto:true,care:true,steps:[],end:t,total:0,done:0,skipped:0,index:0}
+ const route=[homeSpot,[lodge.x,lodge.step],[lodge.x,lodge.door+.099]]
+ walk(job,route)
+ work(job,route.at(-1),Math.PI,key,{room:true})
+ walk(job,route.reverse())
+ g.steward=job
+ return true
+}
 function complete(g,job,step){
  const {key,field,crop,end:t}=step,{id,food}=job
+ if(job.care)return finishRound(g,key,t)
  if(job.auto&&busyWith(g,step,job))return false
  if(key==='fruit'){
    if(g.fruit>t)return false
@@ -199,7 +219,10 @@ export function syncSteward(g,t=Date.now()){
  if(!e)return false
  // A hand delivery, cancelled order or newly vacated bed can unblock
  // a sleeping steward between hourly weather checks.
- if(e.enabled&&!g.steward&&e.next>t&&e.idleKey&&e.idleKey!==stockKey(g))e.next=t
+ if(!g.steward&&e.next>t){
+   if(e.enabled&&e.idleKey&&e.idleKey!==stockKey(g))e.next=t
+   if(e.care?.enabled&&e.care.waiting&&provisions(g,t).dishes.length)e.next=t
+ }
  let changed=false
  while(true){
    if(g.steward){
@@ -216,7 +239,7 @@ export function syncSteward(g,t=Date.now()){
      e.last='Đã bỏ qua lệnh vì tình trạng đàn hoặc kho đã thay đổi.'
      changed=true
    }
-   if(!e.enabled)break
+   if(!e.enabled&&!e.care?.enabled)break
    // Finish accepted orders first. On an empty stomach Tâm still keeps
    // essential farm care running, then returns to the dining room.
    const shift=duty(g.guard,7,e.next),m=member(g.guard,7)
@@ -224,12 +247,15 @@ export function syncSteward(g,t=Date.now()){
      e.next=Math.max(shift.resting?shift.next:0,m.visitUntil||0,m.eatingUntil||0)
      continue
    }
+   if(planRound(g,e.next)){changed=true;continue}
+   const round=nextRound(g,e.next)
+   if(!e.enabled){e.next=round;continue}
    if(planChores(g,e.next)){delete e.idleKey;changed=true;continue}
    e.idleKey=stockKey(g)
    // Rest until a biological deadline, a dry bed, or the next weather hour.
    const deadlines=[g.fruit,...g.animals]
    for(const p of g.plots)if(p)deadlines.push(p.wetUntil,p.last+p.duration-p.grown)
-   e.next=Math.min((Math.floor(e.next/HOUR)+1)*HOUR,...deadlines.filter(d=>d>e.next))
+   e.next=Math.min(round,(Math.floor(e.next/HOUR)+1)*HOUR,...deadlines.filter(d=>d>e.next))
  }
  return changed
 }
@@ -237,7 +263,17 @@ export function setAutomatic(g,on,t=Date.now()){
  syncSteward(g,t)
  const e=g.estate
  e.enabled=!!on;e.next=t
- if(!on&&g.steward?.auto)dismiss(g,t)
+ if(!on&&g.steward?.auto&&!g.steward.care)dismiss(g,t)
+ syncSteward(g,t)
+}
+// Household care and farm automation can be delegated independently.
+export function setHousekeeping(g,on,t=Date.now()){
+ syncSteward(g,t)
+ const e=g.estate??={enabled:false,next:t,last:'',priority:null}
+ const c=e.care??={served:0,cleaned:0,tidyAt:t}
+ c.enabled=!!on
+ e.next=t
+ if(!on&&g.steward?.care)dismiss(g,t)
  syncSteward(g,t)
 }
 export function cancelOrder(g,t=Date.now()){

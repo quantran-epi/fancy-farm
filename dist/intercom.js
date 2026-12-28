@@ -1,3 +1,4 @@
+import {provisions} from './mess.js'
 import {offDuty} from './crew.js'
 import {items} from './farm.js'
 import {farmOutlook} from './provisions.js'
@@ -43,6 +44,11 @@ export function staffProgress(g,t){
  const pause=offDuty(g,stewardPost,t)
  if(pause)return pause.label
  const j=g.steward
+ if(!j&&g.estate?.care?.enabled){
+   const {missing}=provisions(g,t)
+   if(missing)return 'Thiếu '+missing+' phần ăn cho đội gác'
+   return g.estate.enabled?'Đang trông trại và lo ăn nghỉ':'Đang lo ăn nghỉ cho đội gác'
+ }
  if(!j)return g.estate?.enabled?'Đang trông trại':'Đang chờ lệnh của lão đại'
  if(j.cancelled)return g.estate?.priority?'Đang về nhận lệnh của lão đại':'Đang trở về sân'
  const left=Math.max(0,j.end-t)
@@ -69,6 +75,11 @@ export function reportFrom(g,i,t,details=true){
    const j=g.steward,state=staffProgress(g,t)
    const outlook=details?farmOutlook(g,t):null
    const extra=outlook?'Dự báo 3 ngày · '+outlook.title+'. Nên gieo '+items[outlook.next][0].toLowerCase()+'.':''
+   if(!j&&g.estate?.care?.enabled){
+     const {missing,spare}=provisions(g,t)
+     return reply(state,missing?'tôi còn thiếu '+missing+' phần cho đội gác. Lão đại để thêm món đã nấu hoặc trái cây nhé.':
+       'tôi đang lo ăn nghỉ theo ca. Còn '+spare+' phần cho đội gác.',extra)
+   }
    return reply(state,j&&!j.cancelled?'tôi đang '+j.title.toLowerCase()+'. Đã xong '+j.done+' trên '+j.total+' việc.':'tôi '+state.toLowerCase()+'.',extra)
  }
  const raid=b.raid,warning=raid?'Báo động tại '+sectors[raid.sector].name+'.':''

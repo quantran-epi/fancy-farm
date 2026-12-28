@@ -2,10 +2,15 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Giao Tâm lo ăn nghỉ · 28/12/2026
+
+- [x] Giao và tạm ngưng chăm đội gác độc lập với làm vườn. Giữ suất cho Minh, báo số thiếu, chốt khi tới bàn, phục vụ theo ca, thay khăn và hiển thị trong nhà.
+- [x] Kiểm thử trạng thái sau một tuần chơi và sau một tuần đóng game trùng nhau về đồ ăn, vệ sinh và phòng thủ.
+
 ## Nhà chung mái xanh trong sân · 28/12/2026
 
 - [x] Nhà có mái, cửa mở và bậc hiên độc lập với nhà Minh. Kiểm thử hai điểm chạm và đường trở về sân.
-- [ ] Nối quản gia với việc chia bữa theo ca và dọn phòng.
+- [x] Nối quản gia với việc chia bữa theo ca và dọn phòng.
 
 ## Trực chòi và tuần chó trong giờ ăn · 28/12/2026
 

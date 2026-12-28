@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 28/12/2026
 
+## Giao Tâm lo ăn nghỉ · 28/12/2026
+
+- Sau 6bc6ca2 thêm nút tại Đội & bữa ăn trong Nhà chung và bảng Quản gia. g.estate.care lưu lựa chọn riêng, mặc định tắt. dist/mess.js tính số phần cho 4 chòi và 2 đội chó, giữ 1 mỗi món, tránh đồ uống, thức ăn của đàn và nguyên liệu Minh đang dùng. Khi thiếu có số phần còn thiếu trên bảng và bộ đàm. Tâm dùng đồ sẵn có, chưa tự vận hành máy nấu. Minh vẫn có thể chia riêng cho cả tám người.
+- Tâm đi từ sân vào nhà, dọn bữa, thay khăn theo lượt đổi ca khoảng 2 giờ, chờ khi nghỉ. Lệnh tay được ưu tiên, kiểm tra lại trước khi trừ kho, chốt các đợt đột nhập trước thời điểm ăn. Hoạt cảnh và khăn gấp trong dist/quarters.js. Không kết nối kho hoặc điện với năm trại dưới núi.
+- Bản ngoại tuyến 166f981abd6b3a499f12. 192/192 kiểm thử đạt, gồm kiểm tra sau 7 ngày đóng game, nhận lệnh giữa chừng, giữ phần cho Minh, dự trữ thức ăn đàn, thay khăn và ưu tiên người đói. Cần kiểm tra bố cục trên trình duyệt và điện thoại thực.
+
 ## Nhà chung mái xanh trong sân · 28/12/2026
 
 - Từ 338086c, dựng nhà bằng tools/bunkhouse.py. Mô hình dist/bunkhouse.bin.gz nằm giữa kho và thủy điện. Tách cửa bản lề, đèn, bậc hiên và lối đi của Minh. Chạm mái hoặc nhãn Nhà chung bên phải chuồng đỏ, hoặc chọn từ bản đồ. Ra sân trở về hiên. Đã dời cối xay ra phía sau, giữ lối đi giữa hai nhà. Tọa độ chung trong dist/yard-plan.js.

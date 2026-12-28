@@ -6,7 +6,8 @@ import {signalCard,signalPanel,signalClock,signalFor} from './signal-view.js'
 import {farmOutlook} from './provisions.js'
 import {fieldPanels} from './field-panel.js'
 import {fieldOffer,previewOrder,sendKien,settleErrand,useSupplies,supplies,missionState,tripTime} from './errands.js'
-import {enlist,orderSteward,setAutomatic,cancelOrder,availableBeds} from './steward.js'
+import {provisions} from './mess.js'
+import {enlist,orderSteward,setHousekeeping,setAutomatic,cancelOrder,availableBeds} from './steward.js'
 import {roster,stewardPost,callName,assignment,reportFrom,staffProgress} from './intercom.js'
 import {bodyguardPost,household,salute} from './household.js'
 import {names as teamNames,posts,duty,isHandler,rationPlan,serve,coverage,member} from './watch.js'
@@ -27,7 +28,7 @@ import {herds,pondId,herdJob,syncFlocks} from './herds.js'
 import {categories,findRecipes,sourceFor} from './cookbook.js'
 import {species,fishIds,fishCount,chooseFish,landFish,rarity,period,weightText} from './lake.js'
 import {flexibleFish,seedGroups,ingredients} from './catalog.js'
-import {appointment,countdown,climate,seasons,dateText,OFFSET,remaining,DAY} from './climate.js'
+import {appointment,countdown,climate,seasons,dateText,OFFSET,remaining,minuteOf,HOUR,DAY} from './climate.js'
 import {atmosphere} from './ambience.js'
 import {channels,contact,request} from './radio.js'
 import {coverShot,raidStatus,syncGuard,raiderLook,shoot,sectors} from './defense.js'
@@ -392,6 +393,23 @@ let targetKind='',campIndex=0,lastRaidState=''
 let meatOrder=-1
 const staffLink=()=>link('👒','Quản gia Tâm','steward',staffStatus(now()))
 const staffStatus=t=>staffProgress(g,t)
+function careCard(t){
+ const c=g.estate.care
+ if(!c?.enabled)return row('👒','Bữa ăn và phòng nghỉ','Tâm chia phần cho 6 người theo ca và thay khăn. Giữ lại 1 phần mỗi món cho Minh, tránh thức ăn chăn nuôi.')+
+   wide('Giao Tâm lo ăn nghỉ','housekeeping')
+ const {missing,spare,due}=provisions(g,t)
+ const at=ms=>clockText(minuteOf(ms))
+ const job=g.steward
+ const next=Math.min(...g.guard.team.map(m=>m.fed))-HOUR
+ const meal=missing?'Thiếu '+missing+' phần · Thêm trái cây hoặc món đã nấu':
+   due.length?'Cần chia '+due.length+' phần':'Bữa tới khoảng '+at(next)
+ const pause=offDuty(g,7,t)
+ const state=job?.care&&!job.cancelled?staffStatus(t):pause?'Tâm đang nghỉ đến '+at(duty(g.guard,7,t).next):
+   due.length&&!missing&&job?'Tâm đang hoàn tất việc trước':c.tidied?'Đã thay khăn lúc '+at(c.tidied):'Chờ dọn phòng'
+ return row('👒','Tâm lo ăn nghỉ · Bật',state,btn('Tạm ngưng','housekeeping','alt'))+
+   '<small>'+meal+'<br>'+spare+' phần có thể dùng · Đã giữ riêng cho Minh và vật nuôi'+
+   (c.last?'<br>Đã chia lúc '+at(c.servedAt)+' · '+c.last:'')+'</small>'
+}
 function staffMenu(t){
  const {enabled,last,priority}=g.estate,j=g.steward
  const busy=priority||j&&!j.auto
@@ -405,12 +423,12 @@ function staffMenu(t){
      (outlook.held?note('Giữ cho Minh · '+reqText(outlook.held)):'')+
      '<small>Tính theo kho và các luống thu đúng hạn nếu được tưới đủ. Mỗi phần chỉ tính cho một đàn.</small>'
  })
- const header=note(salute(enabled?'tôi sẽ lo vườn và đàn vật nuôi.':'tôi đang chờ lệnh.')+' Chỉ làm thịt khi lão đại xác nhận.')+
+ const header=note(salute(enabled?'tôi sẽ lo vườn và đàn vật nuôi.':g.estate.care?.enabled?'tôi sẽ lo bữa và chỗ nghỉ cho đội gác.':'tôi đang chờ lệnh.')+' Chỉ làm thịt khi lão đại xác nhận.')+
    row('👒',enabled?'Tự chăm trại · Bật':'Tự chăm trại · Tắt',staffStatus(t),btn(enabled?'Tạm dừng':'Bật lại','staffAuto','alt'))+
    '<div class="choices">'+(offDuty(g,7,t)?btn('Nhà chung','crew'):btn('Theo dõi Tâm','staffView'))+
    (busy?btn('Hủy lệnh','staffCancel','alt'):'')+'</div>'+
    (last?'<small>Gần nhất · '+last+'</small>':'')+
-   reserves
+   careCard(t)+reserves
  if(duty(g.guard,7,t).eating)return header+note('Tâm sẽ nhận việc ngay sau bữa ăn.')
  if(busy)return header+note('Tâm đang ưu tiên lệnh của lão đại.')
  const field=(label,action)=>{
@@ -465,7 +483,8 @@ function roomStrip(t){
  const meal=sitting?(l.table.key==='coffee'?'Cà phê sữa':items[l.table.id][0]):''
  const coffee=can(g,'coffee')
  const title=talking?'Chuyện trong ngày':meal?'Minh · '+meal:'Nhà chung'
- const hint=talking||(guests.length?'Chạm vào tên để trò chuyện':who.length?'Mọi người đang nghỉ. Đi nhẹ thôi nhé.':'Chọn Đội & bữa ăn để mời nghỉ trà.')
+ const preparing=g.steward?.care&&!g.steward.cancelled&&g.steward.steps[g.steward.index]?.room
+ const hint=talking||(preparing?'Tâm · '+g.steward.title:guests.length?'Chạm vào tên để trò chuyện':who.length?'Mọi người đang nghỉ. Đi nhẹ thôi nhé.':'Chọn Đội & bữa ăn để mời nghỉ trà.')
  const actions=btn('Đội & bữa ăn','crew')+btn(closeUp?'Toàn phòng':'Cận bàn','roomView','alt')+
    (sitting?'':btn(!fresh(l,'coffee')?'Đã uống':coffee?'Cà phê · 1 sữa':'Hết sữa','brew','alt',!coffee))+
    btn('Ra sân','leave','alt')
@@ -534,7 +553,7 @@ function crewMenu(t){
  return note(watching.length+' chòi đang trực · '+patrols.length+' đội tuần chó'+
     (waiting.length?'<br>Đã để phần cho '+waiting.map(callName).join(', '):''))+
    wide(outing==='lodge'?'Trở lại bàn':'Vào nhà chung','sit')+
-   (guest!=null?wide('Kết thúc giờ trà của '+callName(guest),'tea-'+guest,true):'')+portions+
+   careCard(t)+(guest!=null?wide('Kết thúc giờ trà của '+callName(guest),'tea-'+guest,true):'')+portions+
    '<h2>Đang nghỉ '+here.length+' · Đang làm '+(8-here.length)+'</h2>'+
    '<small>Mỗi người nghỉ 2 giờ sau 6 giờ trực, ăn lần lượt. Khi đói, lính gác phát hiện chậm hơn và đội tuần vẫn dắt chó nhưng chưa thể thả chó.</small>'+rows
 }
@@ -1579,7 +1598,7 @@ function garden(key,fields,crop,irrigate=false){
 }
 function tap(a,i,x,y){
  if(!stale&&active&&!panel&&outing==='lodge'){
-   if(a==='guest')return talkTo(i,now())
+   if(a==='guest')return i===7&&g.steward?.care?show('crew'):talkTo(i,now())
    if(a==='roomView')return act('roomView')
  }
  if(!stale&&active&&!panel&&outing==='hydro'&&a==='hydro')return show('power')
@@ -1652,6 +1671,16 @@ function act(code,el){
    return
  }
  if(a==='crew')return show('crew')
+ if(a==='housekeeping'&&['crew','steward'].includes(panel)){
+   const on=!g.estate.care?.enabled
+   setHousekeeping(g,on,t)
+   update()
+   if(!stale){
+     show(panel,true)
+     toast(on?'Tâm sẽ lo ăn nghỉ cho đội gác.':'Đã ngưng việc ăn nghỉ. Các phần đã chia vẫn được giữ.')
+   }
+   return
+ }
  if(panel==='crew'){
    if(a==='close')return close()
    if(a==='sit')return visitRoom()

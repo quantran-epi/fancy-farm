@@ -4154,3 +4154,132 @@ test('legacy overlapping rest and simultaneous dinner saves retain paid meals an
    assert.ok(posts.length>=2&&patrols.length>=1)
  }
 })
+
+import {setHousekeeping} from './dist/steward.js'
+import {provisions} from './dist/mess.js'
+function hungryWatch(){
+ const g=quietFarm()
+ for(const m of g.guard.team)m.fed=t
+ g.inv[10]=7
+ return g
+}
+test('housekeeping needs permission and serves the six guards once at the table, independently of automatic farming',()=>{
+ const g=hungryWatch()
+ enlist(g,t)
+ assert.equal(g.estate.care,undefined)
+ assert.equal(g.inv[10],7)
+ setAutomatic(g,false,t)
+ const staff=structuredClone(g.guard.staff)
+ setHousekeeping(g,true,t)
+ const tray=g.steward.steps.find(s=>s.room)
+ assert.equal(g.steward.key,'supper')
+ syncSteward(g,tray.end-1)
+ assert.equal(g.inv[10],7)
+ const out=[],seats=roomActors(out,g,1,tray.start+1200)
+ assert.ok(seats.some(s=>s.key==='supper'&&s.i===7))
+ assert.equal(out.filter(([mesh])=>mesh==='steward').length,1)
+ assert.equal(out.filter(([mesh])=>mesh==='dish10').length,1)
+ const copy=JSON.parse(JSON.stringify(g))
+ f.migrate(copy,tray.end)
+ assert.equal(copy.inv[10],1)
+ assert.equal(copy.estate.care.served,6)
+ assert.deepEqual(copy.guard.staff,staff)
+ for(const m of copy.guard.team)assert.equal(m.meal,10)
+ for(let dt=0;dt<=15*60000;dt+=10000){
+   const now=tray.end+dt
+   const {posts,patrols}=coverage(copy.guard,now)
+   assert.ok(posts.length>=2&&patrols.length>=1)
+ }
+ f.migrate(copy,tray.end+40000)
+ assert.equal(copy.estate.care.served,6)
+ assert.equal(copy.estate.care.cleaned,1)
+ assert.equal(copy.inv[10],1)
+ assert.ok(copy.guard.team.every(m=>m.fed>=tray.end+7*HOUR))
+ assert.equal(copy.estate.enabled,false)
+})
+test('housekeeper checks the kitchen again, preserves a serving per dish, never spends feed, drinks or reserved ingredients',()=>{
+ const g=hungryWatch()
+ g.inv[0]=50;g.inv[7]=10;g.inv[8]=5;g.inv[13]=3
+ g.guard.team[5].fed=t-1
+ setHousekeeping(g,true,t)
+ const delivery=g.steward.steps.find(s=>s.room).end
+ g.life.activity={key:'cook',recipe:5,pending:true}
+ g.inv[10]=1
+ assert.deepEqual(provisions(g,t).dishes,[{id:13,count:2},{id:8,count:1}])
+ syncSteward(g,delivery+30000)
+ assert.equal(g.estate.care.served,3)
+ assert.equal(g.guard.team[5].meal,13)
+ assert.equal(provisions(g,delivery+30000).missing,3)
+ assert.deepEqual([0,7,8,10,13].map(i=>g.inv[i]),[50,10,4,1,1])
+ assert.match(reportFrom(g,7,delivery+30000).voice,/lão đại.*thiếu 3/)
+ g.life.activity=null
+ syncSteward(g,delivery+31000)
+ assert.equal(g.steward.key,'supper')
+ syncSteward(g,delivery+44000)
+ assert.equal(g.estate.care.served,6)
+ assert.equal(g.inv[8],1)
+})
+test('cancelling on the way, changing farm settings and giving a direct order cannot create a second Tâm or ghost deliveries',()=>{
+ const g=hungryWatch()
+ setHousekeeping(g,true,t)
+ setAutomatic(g,false,t+1000)
+ assert.ok(g.steward.care&&!g.steward.cancelled)
+ setHousekeeping(g,false,t+3000)
+ syncSteward(g,t+16000)
+ assert.equal(g.inv[10],7)
+ assert.equal(g.estate.care.served,0)
+ assert.ok(!g.steward)
+ setHousekeeping(g,true,t+17000)
+ g.fruit=0
+ assert.ok(orderSteward(g,{key:'fruit'},t+20000))
+ assert.equal(g.estate.priority.key,'fruit')
+ syncSteward(g,g.steward.end)
+ assert.equal(g.steward.key,'fruit')
+ assert.equal(g.inv[10],7)
+ syncSteward(g,g.steward.end)
+ assert.equal(g.steward.key,'supper')
+ assert.equal(g.inv[8],3)
+ syncSteward(g,t+90000)
+ assert.equal(g.inv[10],1)
+ assert.equal(g.estate.care.served,6)
+ assert.equal(g.estate.care.cleaned,1)
+})
+test('clean linen is visible, housekeeping waits for rest and handles a two-hour break without waking the whole team',()=>{
+ const g=quietFarm()
+ g.inv[13]=10
+ setHousekeeping(g,true,t)
+ assert.equal(g.steward.key,'linen')
+ const seats=roomActors([],g,2,t+3000)
+ assert.ok(seats.some(s=>s.i===7&&s.key==='linen'))
+ syncSteward(g,t+30000)
+ const out=[]
+ roomActors(out,g,3,t+30000)
+ assert.equal(out.filter(([id])=>id.startsWith('quilt')).length,14)
+ assert.ok(out.every(([, ...args])=>args.every(Number.isFinite)))
+ syncSteward(g,t+3*HOUR)
+ assert.equal(g.estate.care.cleaned,2)
+ assert.equal(g.estate.care.served,2)
+ assert.equal(offDuty(g,7,t+3*HOUR).key,'wash')
+ assert.equal(g.steward,null)
+ syncSteward(g,t+5*HOUR+30000)
+ assert.equal(g.estate.care.cleaned,3)
+ assert.equal(g.estate.care.served,4)
+})
+test('a week offline gives the same meals, cleanings, patrols, raids and stocks as live play',()=>{
+ const live=hungryWatch()
+ live.inv[10]=200
+ setHousekeeping(live,true,t)
+ const copy=JSON.parse(JSON.stringify(live))
+ const end=t+7*DAY+60000
+ for(let now=t;now<end;now+=7*60000){
+   syncSteward(live,now);syncGuard(live,now)
+   const {posts,patrols}=coverage(live.guard,now)
+   assert.ok(posts.length>=2&&patrols.length>=1)
+ }
+ syncSteward(live,end);syncGuard(live,end)
+ f.migrate(copy,end)
+ assert.deepEqual(copy.estate.care,live.estate.care)
+ assert.deepEqual(copy.inv,live.inv)
+ assert.deepEqual(copy.guard,live.guard)
+ assert.ok(copy.estate.care.served>100&&copy.estate.care.cleaned>60)
+})

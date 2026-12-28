@@ -54,6 +54,8 @@ Nếu muốn giúp, chọn **Yểm trợ** khi người giao đang đi. Chạm v
 ## Quản gia và vệ sĩ
 
 - Mở **Sinh hoạt → Quản gia Tâm** để xem công việc gần nhất, theo dõi Tâm đi từ sân vào chuồng, giao việc hoặc tạm dừng tự động. Lệnh của Minh được ưu tiên. Minh có thể ngủ hoặc tiếp tục việc riêng.
+- Chọn **Giao Tâm lo ăn nghỉ** ở Nhà chung hoặc bảng Quản gia. Tâm dùng món ăn sẵn và trái cây, rau ăn được cho 4 người trực chòi và 2 người tuần chó. Tâm giữ lại ít nhất một phần mỗi món, nguyên liệu Minh đang mang đi nấu và toàn bộ thức ăn chăn nuôi. Tính năng này mặc định tắt, bật tắt riêng với chăm trại. Kiên và Tâm vẫn nhận phần khi Minh tự chia.
+- Tâm chuẩn bị bữa trước khi lính đói khoảng một giờ, sớm hơn nếu sắp nghỉ. Từng người đến ăn theo lượt. Khi thiếu đồ, thêm trái cây hoặc thu món từ máy nấu. Tâm kiểm tra lại kho khi đến bàn và báo số phần đã giao. Tâm thay khăn ở mỗi lần đổi ca khi đang làm việc. Có thể tạm ngưng bất cứ lúc nào, những suất đã đặt vẫn được giữ.
 - Tâm tự tưới, thu hoạch, hái táo, gieo lại, cho ăn, nhặt trứng, vắt sữa và xén lông. Khi mở lại game, thời gian đã qua được tính theo đồng hồ thực. Nếu hết thức ăn phù hợp trong kho của Minh, đàn phải chờ có thêm thức ăn.
 - Tâm dự tính lịch ăn và thu hoạch trong 13 ngày. Khi nhiều đàn cùng ăn một loại cây, Tâm ưu tiên đàn ít lựa chọn, giữ phần cho đàn sắp đến bữa và thay bằng loại nhanh trồng nếu có thể. Tâm để riêng nguyên liệu khi Minh đã chọn nấu hoặc cho ăn. Mỗi phần chỉ được trừ lúc tới máng.
 - Mở **Dự báo 3 ngày** để xem đàn nào có thể thiếu, khi nào luống trống và nên gieo gì. Tâm giữ dưa leo cho Minh, ưu tiên thức ăn cho bảy đàn và trồng thêm nguyên liệu bếp khi còn dư thời gian. Dự báo giả định tưới và thu hoạch đúng hạn. Kho vơi trước khi cây chín vẫn có thể khiến đàn phải chờ.
