@@ -1,5 +1,12 @@
 # Last Survival · Điểm tiếp tục ngày 28/12/2026
 
+## Đủ 4 chòi và 2 đội tuần cả ngày · 28/12/2026
+
+- Từ 2c24585, thêm Phong, Bảo, Nam, Hùng, Vinh và Quân. Mỗi vị trí có một cặp thay nhau trực 4 giờ, nghỉ 4 giờ. Lệch nhau 40 phút. Bảng Canh gác cho biết người thay tiếp theo, giờ thay của từng vị trí. Camera giữ đúng tuyến. Hai đội vẫn dẫn 3 chó mỗi đội.
+- dist/watch.js lưu 6 lính ban đầu ở team, 6 người mới ở relief, Kiên và Tâm ở staff. ID người 0–5 và 8–13 gắn với vị trí 0–5 qua slotOf. Dùng onWatch ở mỗi thời điểm và stationDuty khi xử lý phòng thủ. rotation=2 và relievedAt bảo toàn dữ liệu cũ, tuyến đi liên tục, đạn, đèn và khẩu phần đã chia. Không dùng người mới xử lý ngược các đợt trước lúc nâng cấp.
+- Nhà chung có 14 thành viên. Một cặp dùng chung một giường và một chỗ tại bàn theo hai ca. Tâm chia cho cả 12 lính nếu đã giao việc. Từng cặp thay nhau ăn hoặc mời trà khi người kia thức, không gián đoạn tắm ngủ. Bộ đàm, hoạt cảnh, người cầm dây và phòng thủ theo cùng lịch.
+- PWA ac7f0f75490957e80908, 197/197 kiểm thử đạt, gồm 30 ngày, 480 thời điểm chia bữa và mời nghỉ, 36 lượt bàn giao, dữ liệu cũ và bù thời gian. Kiểm tra điện và kho độc lập với các trại. Chưa thử điện thoại vật lý. Đọc AGENTS.md rồi kéo main trước khi tiếp tục.
+
 ## Góc tuần chó và kiểm tra Nhà chung · 28/12/2026
 
 - Sau 1a45fcf, đưa tâm khung hình về giữa người dắt và chó dẫn đầu, giữ khoảng trống cho nút ở đáy màn hình và lấy vị trí trước khi nội suy. Bỏ qua chi tiết nhân vật hoàn toàn ngoài khung ở chế độ CPU. Trên thiết bị CPU dựng cảnh chậm, khi chọn chòi mới thì chuyển thẳng. WebGL vẫn nội suy. Nhà chung ghi rõ số người đang nghỉ và phân biệt danh sách có thể để phần với số người cần Tâm phục vụ.

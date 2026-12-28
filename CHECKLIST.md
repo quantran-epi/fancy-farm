@@ -2,6 +2,11 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Đủ 4 chòi và 2 đội tuần cả ngày · 28/12/2026
+
+- [x] Thêm sáu lính thay ca, 4/4 chòi và 2/2 đội luôn trực, camera và bộ đàm đúng người.
+- [x] Bữa ăn, mời trà, ngủ, trang bị trực, thay người giữa báo động và đường tuần liên tục khi tải lại. 197 kiểm thử đạt.
+
 ## Góc tuần chó và kiểm tra Nhà chung · 28/12/2026
 
 - [x] Thử trên trình duyệt đường vào nhà, báo cáo bữa và vệ sinh, bật tắt việc chăm đội độc lập, xem chòi và theo đàn chó.

@@ -10,7 +10,7 @@ import {provisions} from './mess.js'
 import {enlist,orderSteward,setHousekeeping,setAutomatic,cancelOrder,availableBeds} from './steward.js'
 import {roster,stewardPost,callName,assignment,reportFrom,staffProgress} from './intercom.js'
 import {bodyguardPost,household,salute} from './household.js'
-import {names as teamNames,posts,duty,isHandler,rationPlan,serve,coverage,member} from './watch.js'
+import {guards,partner,slotOf,duty,isHandler,rationPlan,serve,coverage,member} from './watch.js'
 import {rearm} from './armory.js'
 import {careList,attention,careChoice,gatherAtPen,rations} from './care.js'
 import {plantingSelection,bindPlanting} from './planting.js'
@@ -277,7 +277,11 @@ function time(){
  broadcast(t)
  if(outing==='hydro')$('hydroLoad').textContent=hydroLoad()
  if(outing==='rim'&&rimIndex>=0){
-   if(offDuty(g,rimIndex,t))surveyRim(replacement(g,rimIndex,t))
+   if(offDuty(g,rimIndex,t)){
+     // Keep the same camera and hand the radio over to the new shift.
+     if(guards.includes(rimIndex)){rimIndex=replacement(g,rimIndex,t);rimStatus()}
+     else surveyRim(replacement(g,rimIndex,t))
+   }
    else if($('postStatus'))$('postStatus').textContent=postStatus(rimIndex,t)
  }
  if(outing==='signal')signalTick(t)
@@ -395,12 +399,12 @@ const staffLink=()=>link('👒','Quản gia Tâm','steward',staffStatus(now()))
 const staffStatus=t=>staffProgress(g,t)
 function careCard(t){
  const c=g.estate.care
- if(!c?.enabled)return row('👒','Bữa ăn và phòng nghỉ','Tâm chia phần cho 6 người theo ca và thay khăn. Giữ lại 1 phần mỗi món cho Minh, tránh thức ăn chăn nuôi.')+
+ if(!c?.enabled)return row('👒','Bữa ăn và phòng nghỉ','Tâm chia phần cho 12 lính theo ca và thay khăn. Giữ lại 1 phần mỗi món cho Minh, tránh thức ăn chăn nuôi.')+
    wide('Giao Tâm lo ăn nghỉ','housekeeping')
  const {missing,spare,due}=provisions(g,t)
  const at=ms=>clockText(minuteOf(ms))
  const job=g.steward
- const next=Math.min(...g.guard.team.map(m=>m.fed))-HOUR
+ const next=Math.min(...guards.map(i=>member(g.guard,i).fed))-HOUR
  const meal=missing?'Thiếu '+missing+' phần · Thêm trái cây hoặc món đã nấu':
    due.length?'Cần chia '+due.length+' phần':'Bữa tới khoảng '+at(next)
  const pause=offDuty(g,7,t)
@@ -516,7 +520,7 @@ function talkTo(i,t){
 function crewLink(t){
  const count=roster.filter(i=>offDuty(g,i,t)).length
  const hungry=roster.filter(i=>{const s=duty(g.guard,i,t);return s.hungry&&!s.queued}).length
- return link('🍽️','Nhà chung','crew',hungry?hungry+' người cần ăn':count?count+' người đang nghỉ':'8 người · Ăn và đổi ca')
+ return link('🍽️','Nhà chung','crew',hungry?hungry+' người cần ăn':count?count+' người đang nghỉ':roster.length+' người · Ăn và đổi ca')
 }
 function crewMenu(t){
  const {stock,needs}=rationPlan(g,t,true)
@@ -554,25 +558,31 @@ function crewMenu(t){
     (waiting.length?'<br>Đã để phần cho '+waiting.map(callName).join(', '):''))+
    wide(outing==='lodge'?'Trở lại bàn':'Vào nhà chung','sit')+
    careCard(t)+(guest!=null?wide('Kết thúc giờ trà của '+callName(guest),'tea-'+guest,true):'')+portions+
-   '<h2>Đang nghỉ '+here.length+' · Đang làm '+(8-here.length)+'</h2>'+
-   '<small>Mỗi người nghỉ 2 giờ sau 6 giờ trực, ăn lần lượt. Khi đói, lính gác phát hiện chậm hơn và đội tuần vẫn dắt chó nhưng chưa thể thả chó.</small>'+rows
+   '<h2>Đang nghỉ '+here.length+' · Đang làm '+(roster.length-here.length)+'</h2>'+
+   '<small>Mỗi vị trí có hai lính thay nhau trực 4 giờ, nghỉ 4 giờ. Họ ăn lần lượt khi cả hai cùng thức. Khi đói, lính gác phát hiện chậm hơn và đội tuần vẫn dắt chó nhưng chưa thể thả chó.</small>'+rows
 }
 function guardMenu(){
  const b=g.guard,t=now(),m=meter(g)
  const {posts:watching,patrols}=coverage(b,t)
- const crew=teamNames.map((name,i)=>{
+ const live=[...watching,...patrols]
+ const soon=live.reduce((a,i)=>duty(b,i,t).next<duty(b,a,t).next?i:a)
+ const when=duty(b,soon,t).next
+ const crew=live.map(i=>{
+   const name=callName(i)
    const s=duty(b,i,t)
-   return row(isHandler(i)?'🐕':'🛡️',name+' · '+posts[i],reportFrom(g,i,t,false).state+(s.queued?' · Ăn sau '+remaining(member(b,i).mealAt-t):s.hungry?'':' · No '+remaining(s.fed-t)),
-     s.active?btn('Xem','post-'+i,'alt'):btn('Nhà chung','crew','alt'))
+   return row(isHandler(i)?'🐕':'🛡️',name+' · '+assignment(i),reportFrom(g,i,t,false).state+
+      (s.queued?' · Đã để phần':s.hungry?'':' · No '+remaining(s.fed-t))+
+      '<br>'+callName(partner(i))+' thay lúc '+clockText(minuteOf(s.next)),btn('Xem','post-'+i,'alt'))
  }).join('')
  return (b.raid?row('🚩','Đột nhập · '+breach(),'Chòi đang theo dõi',btn('Xem ngay','cliff')):'')+
    '<div class="choices watchQuick">'+btn('Xem chòi · '+watching.length+'/4','post-'+watching[0])+
      btn('Tuần chó · '+patrols.length+'/2','post-'+patrols[0])+'</div>'+
+   note(assignment(soon)+' · '+callName(partner(soon))+' thay '+callName(soon)+' sau '+remaining(when-t))+
    crewLink(t)+link('🎒',b.errand?'Kiên · '+b.errand.title:'Giao việc cho Kiên','errands',b.errand?missionState(b.errand,t).state:'Đổi hàng, tìm vật tư')+
    intercomLink()+staffLink()+
    wide('Xem ba lớp bảo vệ','rim')+summitLink()+
    beamControls(g.power,m,sheets)+
-   '<h2>Đội gác · '+b.armory.watch+' viên</h2>'+crew+
+   '<h2>12 lính · '+b.armory.watch+' viên</h2><small>Mỗi người trực 4 giờ, nghỉ 4 giờ. Cứ 40 phút một vị trí đổi ca.</small>'+crew+
    row('🧰','Kho súng trong nhà',b.armory.rounds+' viên dự trữ',btn('Mở kho','armory','alt'))+
    '<h2>Điện bảo vệ · '+(m.fence+m.spots)+' W</h2>'+
    row('⚡','Rào thép gai',m.fence?'Đang có điện · 16 W':g.power.defense?'Mất điện':'Đã ngắt',btn(g.power.defense?'Ngắt':'Bật','defense','alt'))+
@@ -593,17 +603,17 @@ function postStatus(i,t){
 }
 function rimStatus(){
  const i=rimIndex
- const title=i<0?'Ba lớp bảo vệ':i===bodyguardPost?household[0]+' · Vệ sĩ':teamNames[i]+' · '+posts[i]
+ const title=i<0?'Ba lớp bảo vệ':i===bodyguardPost?household[0]+' · Vệ sĩ':callName(i)+' · '+assignment(i)
  const detail=g.guard.raid?breach()+' đang có kẻ đột nhập':i<0?'Chông và chòi gác · Đường tuần chó · Rào điện':'<span id="postStatus">'+postStatus(i,now())+'</span>'
  strip('rim',title,detail,
    (g.guard.raid?btn('Xem đột nhập','cliff','danger'):'')+
    (i===bodyguardPost?btn('Gọi Kiên','callKien','alt'):i>=0?btn('Toàn cảnh','rim','alt'):'')+btn(i<0?'Xem chòi':'Vị trí kế','postNext','alt')+btn('Về vườn','leave'))
 }
 function surveyRim(index=-1){
- if(!Number.isInteger(index)||index< -1||index>bodyguardPost)return
+ if(index!==-1&&index!==bodyguardPost&&!guards.includes(index))return
  if(index>=0&&offDuty(g,index,now()))index=replacement(g,index,now())
  rimIndex=index
- World.inspectRim(index)
+ World.inspectRim(slotOf(index))
  rimStatus()
 }
 const summitLink=()=>link('🔭','Tháp ngắm của Minh','summit','Lên tháp dùng ống nhòm')
@@ -1347,7 +1357,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
  }else if(name==='steward'){
    display('Quản gia Tâm','👒',staffMenu(t))
  }else if(name==='crew'){
-   display('Nhà chung · 8 người','🍽️',crewMenu(t))
+   display('Nhà chung · '+roster.length+' người','🍽️',crewMenu(t))
  }else if(name==='guard'){
    display('Canh gác','🛡️',guardMenu())
  }else if(name==='diary'){
@@ -1375,7 +1385,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
   display('Sổ tay nông trại',10,
   sheets.fold('gardenHelp','Gieo trồng và chăm đàn',()=>row(6,'Chạm vào cây đã chín','Mỗi ô cho 3 nông sản. Bấm Thu hết để Minh đi từng luống chín. Số trên liềm là số ô sẵn sàng thu hoạch.')+
   row(4,'Chọn ô rồi chạm hạt để gieo','Vuốt qua nhiều ô trống hoặc chọn cả vườn. Hạt miễn phí. Số trên hạt là nông sản đang có. Tưới sau gieo giúp đất đủ ẩm 24 giờ. Bấm Tưới hết khi thấy số trên bình tưới.')+
-  row('🍽️','Nhà chung','Trong Sinh hoạt, mở Nhà chung để chia món cho cả 8 người. Ai sắp đói nhất nhận trước. Kiên và Tâm hoàn thành việc đã nhận rồi mới về ăn. Khi đói, Tâm vẫn chăm trại giữa các giờ nghỉ và Kiên chỉ đi khi được giao việc.')+
+  row('🍽️','Nhà chung','Trong Sinh hoạt, mở Nhà chung để chia món cho 12 lính, Kiên và Tâm. Ai sắp đói nhất nhận trước. Kiên và Tâm hoàn thành việc đã nhận rồi mới về ăn. Khi đói, Tâm vẫn chăm trại giữa các giờ nghỉ và Kiên chỉ đi khi được giao việc.')+
   row('👒','Giao việc cho quản gia','Mở Sinh hoạt → Quản gia Tâm để theo dõi, giao việc hoặc tạm dừng. Xem Dự báo 3 ngày để biết đàn nào sắp thiếu và nên gieo gì. Tâm tự chăm trại cả khi đóng game. Chỉ làm thịt một con khi lão đại xác nhận và luôn giữ lại ít nhất hai con giống.')+
   row(14,'Chạm vào chuồng hoặc vật nuôi','Nút cạnh đàn cho biết món và lượng sẽ dùng. Chạm tên đàn để đổi món hoặc xem sinh sản. Nhặt trứng hoặc vắt sữa một lần, Minh tự cất vào tủ lạnh sau khi làm xong.'))+
   sheets.fold('homeHelp','Sinh hoạt và nấu ăn',()=>row('⏳','Thời gian thực','Đóng game vẫn tính thời gian. Minh tự làm xong việc ngắn. Khi đọc sách hoặc nghỉ ngơi, bấm Dừng để kết thúc. Khi Minh ngủ, chỉ nút Thức dậy mới đánh thức được Minh.')+
@@ -1384,7 +1394,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
   row(12,'Vào nhà','Chạm nhà mái đỏ hoặc nút Vào nhà. Chạm giường để ngủ, radio để nghe tin, bếp để nấu, bàn để ăn.')+
   row(0,'Cuộc sống của Minh','Chạm nền đất để bước đi. Hái táo, câu cá ở hồ, gom củi và chơi cùng Miso và Bắp. Chạm ảnh Minh để xem mức no, sức lực và niềm vui.'))+
   sheets.fold('radioHelp','Radio, tiếp tế và phòng thủ',()=>row('📻','Tin từ hai trại','Mở Bản đồ rồi chạm bản tin. Chọn một lời góp ý qua radio hoặc xem hai trại tự quyết. Chạm tên trại còn lại để đổi góc nhìn. Hai trại dùng đồ của họ.')+row('📦','Chia sẻ đồ ăn','Chạm tời bên mép đá. Chọn tối đa 6 món rồi thả xuống. Nhóm tới đầu tiên mang thùng về. Theo dõi tại tời hoặc đọc nhật ký để biết ai nhận được.')+
-  row('📻','Bộ đàm','Mở Canh gác → Bộ đàm. Chạm tên một trong tám người để nghe báo cáo và theo dõi vị trí.')+
+  row('📻','Bộ đàm','Mở Canh gác → Bộ đàm. Chạm tên một thành viên để nghe báo cáo và theo dõi vị trí.')+
   row('🎒','Giao việc cho Kiên','Trong Canh gác, chọn tìm thuốc, vật liệu hoặc hẹn riêng với một tổ bị kẹt. Hàng về kho khi Kiên về tới sân. Mở Kho đồ → Tủ vật tư để hồi sức, chế tạo và sửa đồ.')+
   row('📻','Radio của các trại','Chạm tên trại để nghe câu chuyện, xem đề nghị và gửi hàng cho đúng trại. Đọc nhật ký để xem hồi âm.')+
   row('🛡️','Canh gác','Chạm khiên để ngắm zombie hoặc xem nhóm Khăn Đỏ leo núi. Chòi gác phát hiện và bắn khi còn đạn. Chia đồ ăn cho cả đội tại Canh gác. Tại tời, chọn Đổi đạn hoặc Đổi súng trước khi thả thùng.'))+

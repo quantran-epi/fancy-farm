@@ -2,7 +2,7 @@
 // rock wall behind the house. List vertices clockwise, including both rear
 // corners once. Combat, picking and the overview share these coordinates.
 import {HOUR} from './climate.js'
-import {initWatch,duty,posts,sentries,handlers} from './watch.js'
+import {initWatch,stationDuty,posts,sentries,handlers} from './watch.js'
 import {securityLoad,syncPower} from './power.js'
 import {issueStock} from './armory.js'
 import {log} from './life.js'
@@ -12,7 +12,7 @@ const clamp=k=>max(0,min(1,k))
 // A hungry handler keeps walking and holding the leads but cannot send
 // the dogs out to intercept. The fence remains the last line of defense.
 function canRelease(b,i,t){
- const s=duty(b,i,t)
+ const s=stationDuty(b,i,t)
  return s.active&&!s.hungry
 }
 function buildRim(){
@@ -188,7 +188,7 @@ export function tickGuard(g,t=Date.now(),random,settle=false){
    let station=postFor(sector)
    // Before the northeast post was built its slope belonged to the east.
    if(station===3&&at<b.team[sentries[3]].joined)station=1
-   const post=sentries[station],shift=duty(b,post,at),onDuty=shift.active
+   const post=sentries[station],shift=stationDuty(b,post,at),onDuty=shift.active
    if(kind==='detect'){
      if(r.seen==null&&onDuty&&(at===r.start+8900||!shift.hungry&&light.lamps[station])){
        r.seen=at;event=posts[post]+' phát hiện kẻ leo vách'
@@ -199,7 +199,7 @@ export function tickGuard(g,t=Date.now(),random,settle=false){
        event=posts[post]+' đã bắn hạ một tên'
      }
    }else if(kind==='release'){
-     // Send one dog per open lane. Keep its handler ID across reloads.
+     // Send one dog per open lane. Keep its route ID across reloads.
      const ready=handlers.filter(i=>canRelease(b,i,at)&&canRelease(b,i,r.stop))
      if(ready.length)r.responder=ready[(r.lane-1)%ready.length]
    }else{

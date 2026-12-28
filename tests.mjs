@@ -2973,15 +2973,16 @@ test('indoor cabinet preserves old kits and transfers stock once without changin
  assert.deepEqual(g.inv,inv)
 })
 
-import {duty,serve,rationPlan,walked,coverage} from './dist/watch.js'
+import {duty,serve,rationPlan,walked,coverage,guards,slotOf,partner,onWatch,uniform,guardSleep,guardWake} from './dist/watch.js'
 import {walkRing} from './dist/watch-scene.js'
-test('a six-person staggered watch eats only food explicitly shared by Minh',()=>{
+test('the paired watch eats only food explicitly shared by Minh',()=>{
  const g=f.start(0,t),b=g.guard
  assert.equal(b.team.length,6)
- for(let j=0;j<24;j++)for(const group of [sentries,handlers])assert.ok(group.filter(i=>duty(b,i,t+j*HOUR).resting).length<=1)
+ assert.equal(b.relief.length,6)
+ for(let j=0;j<24;j++)assert.equal(guards.filter(i=>duty(b,i,t+j*HOUR).resting).length,6)
  g.inv[10]=2
  const at=t+9*HOUR
- assert.equal(rationPlan(g,at).needs.length,6)
+ assert.equal(rationPlan(g,at).needs.length,12)
  assert.equal(serve(g,10,at),2)
  assert.equal(g.inv[10],0)
  assert.ok(duty(b,0,at).eating)
@@ -3040,24 +3041,23 @@ test('two patrols keep their own positions through overlapping hunger, meals, br
  const at=t+9*HOUR
  assert.ok(patrolDistance(b,t,5)-patrolDistance(b,t,3)>30)
  const distance=q=>handlers.map(i=>patrolDistance(b,q,i))
- const before=distance(at)
+ const before=distance(at),uninterrupted=structuredClone(b)
  g.inv[10]=6
  assert.equal(serve(g,10,at),6)
- // Hải sleeps. Dũng stays on patrol until relieved, even when hungry.
- assert.equal(distance(at+3000)[0],before[0])
- assert.ok(Math.abs(distance(at+3000)[1]-before[1]-3*.86)<1e-8)
- assert.ok(duty(b,5,at).queued&&duty(b,5,at).hungry)
- const change=at+HOUR
- assert.equal(b.team[5].mealAt,change)
- const halted=distance(change)
- for(const ms of [0,3000,19999,20000])assert.equal(distance(change+ms)[1],halted[1])
- const copy=f.migrate(structuredClone(g),change+19000)
- assert.deepEqual(handlers.map(i=>patrolDistance(copy.guard,change+19000,i)),distance(change+19000))
- assert.ok(Math.abs(distance(change+1000)[0]-before[0]-.86)<1e-8)
- assert.ok(Math.abs(distance(change+21000)[1]-halted[1]-.86)<1e-8)
+ // The dogs keep their own clock while the people change.
+ for(const dt of [3000,19000,20000,21000]){
+   distance(at+dt).forEach((d,j)=>{
+     assert.equal(d,patrolDistance(uninterrupted,at+dt,handlers[j]))
+     assert.ok(d>before[j])
+   })
+ }
+ assert.equal(onWatch(b,3,at),3)
+ assert.equal(onWatch(b,3,at+20000),11)
+ const copy=f.migrate(structuredClone(g),at+19000)
+ assert.deepEqual(handlers.map(i=>patrolDistance(copy.guard,at+21000,i)),distance(at+21000))
  const scene=[]
  watchParty(scene,g,0,at+1000)
- for(const [name,n] of [['campStool',1],['buns',1],['hound',6],['lead',6]])assert.equal(scene.filter(p=>p[0]===name).length,n)
+ for(const [name,n] of [['campStool',0],['buns',0],['hound',6],['lead',12],['sidearm',2]])assert.equal(scene.filter(p=>p[0]===name).length,n)
  assert.ok(scene.every(p=>p.slice(1).every(Number.isFinite)))
 })
 test('individual tower beams drive light, detection, live load and offline watt-hours together',()=>{
@@ -3118,7 +3118,8 @@ test('resuming an entire day resolves the same raids and ammunition as play, onc
  assert.deepEqual(back.inv,g.inv)
  assert.equal(back.life.activity.key,'sleep')
  assert.equal(back.guard.armory.watch,180-back.guard.stops.tower)
- assert.ok(back.guard.stops.tower>0&&back.guard.stops.wire>0)
+ assert.ok(back.guard.stops.tower>0)
+ assert.equal(back.guard.stops.wire+back.guard.stops.breach,0)
  assert.ok(back.guard.next>end||back.guard.raid)
  const again=f.migrate(structuredClone(back),end)
  assert.deepEqual(again.guard,back.guard)
@@ -3138,7 +3139,7 @@ test('a night-time outage affects only the raid deadlines before the battery res
  assert.equal(copy.guard.stops.stakes,1)
  assert.equal(copy.guard.raid,null)
 })
-test('the northeast guard detects early only with his own light on and spends no round after his shift',()=>{
+test('the northeast relief guard takes over an active target, using the same lamp and ammunition',()=>{
  const night=noonVN+9*HOUR
  for(const lit of [true,false]){
    const g=f.start(0,night),b=g.guard,at=night+18000
@@ -3147,9 +3148,13 @@ test('the northeast guard detects early only with his own light on and spends no
    tickGuard(g,at,()=>.62)
    assert.equal(postFor(b.raid.sector),3)
    b.team[4].breakAt=at+6000
+   b.relief[4].breakAt=b.team[4].breakAt-4*HOUR
+   assert.equal(onWatch(b,4,at+5999),4)
+   assert.equal(onWatch(b,4,at+6000),12)
    const copy=f.migrate(structuredClone(g),at+11000)
-   assert.equal(copy.guard.raid.raiders[0].seen,lit?at+5400:undefined)
-   assert.equal(copy.guard.armory.watch,180)
+   assert.equal(copy.guard.raid.raiders[0].seen,lit?at+5400:at+8900)
+   assert.equal(copy.guard.raid.raiders[0].hit,lit?at+7000:at+10500)
+   assert.equal(copy.guard.armory.watch,lit?177:179)
  }
 })
 
@@ -3385,9 +3390,9 @@ test('both handlers carry sidearms and personal torches that illuminate only aft
 })
 
 import {roster,callName,reportFrom} from './dist/intercom.js'
-test('all eight members report current duties to Minh without consuming or sharing stock',()=>{
+test('all fourteen members report current duties to Minh without consuming or sharing stock',()=>{
  const g=f.start(0,noonVN),initial=JSON.stringify(g)
- assert.equal(new Set(roster.map(callName)).size,8)
+ assert.equal(new Set(roster.map(callName)).size,14)
  for(const i of roster)assert.match(reportFrom(g,i,noonVN).voice,/lão đại/)
  assert.match(reportFrom(g,3,noonVN+7200).state,/quan sát/)
  assert.match(reportFrom(g,6,noonVN+9000).state,/Quan sát/)
@@ -3398,7 +3403,7 @@ test('all eight members report current duties to Minh without consuming or shari
  assert.match(reportFrom(g,5,noonVN+9*HOUR).state,/phần ăn/)
  g.steward={title:'Tưới rau',total:5,done:2,skipped:1,end:noonVN+10000}
  assert.match(reportFrom(g,7,noonVN).voice,/tưới rau.*Đã xong 2 trên 5/)
- assert.equal(reportFrom(g,8,noonVN),null)
+ assert.equal(reportFrom(g,14,noonVN),null)
 })
 
 import {orders,fieldOffer,sendKien,settleErrand,useSupplies,fieldPose,traderPose,missionState} from './dist/errands.js'
@@ -3704,7 +3709,9 @@ test('only the assigned active tower aims at live climbers, switching to binocul
    assert.match(reportFrom(g,id,at).voice,/hết đạn.*ống nhòm/)
    b.armory.watch=1
    m.eatingUntil=at+800
-   assert.equal(ready(at).length,0)
+   assert.equal(ready(at).length,1)
+   assert.equal(onWatch(b,id,at),partner(id))
+   assert.equal(reportFrom(g,partner(id),at).state,'Bám mục tiêu')
    assert.equal(ready(at+800).length,1)
    delete m.eatingUntil
    r.hit=at+1000
@@ -3970,17 +3977,18 @@ test('lock and winch repairs use the correct moving parts, and regular workers r
 
 import {offDuty,canVisit,teaBreak,chat} from './dist/crew.js'
 import {member,crewNames} from './dist/watch.js'
-test('eight independent schedules, staggered wash, sleep and leisure, with no retroactive staff hunger',()=>{
+test('fourteen independent schedules, staggered wash, sleep and leisure, with no retroactive staff hunger',()=>{
  const g=f.start(0,t),b=g.guard
- assert.equal(crewNames.length,8)
+ assert.equal(crewNames.length,14)
  for(const i of roster){
-   const at=member(b,i).breakAt
+   const at=member(b,i).breakAt+8*HOUR
+   const guard=guards.includes(i),nap=guard?guardSleep:8*60000
    assert.equal(offDuty(g,i,at).key,'wash')
-   assert.equal(offDuty(g,i,at+8*60000).key,'sleep')
-   assert.equal(chat(g,i,at+9*60000),false)
-   member(b,i).fed=at+3*HOUR
-   assert.ok(['read','play'].includes(offDuty(g,i,at+110*60000).key))
-   assert.equal(offDuty(g,i,at+2*HOUR),null)
+   assert.equal(offDuty(g,i,at+nap).key,'sleep')
+   assert.equal(chat(g,i,at+nap+60000),false)
+   member(b,i).fed=at+5*HOUR
+   assert.ok(['read','play'].includes(offDuty(g,i,at+(guard?guardWake:110*60000)).key))
+   assert.equal(offDuty(g,i,at+(guard?4:2)*HOUR),null)
  }
  delete b.staff
  const old=structuredClone(b.team)
@@ -4010,20 +4018,22 @@ test('shared food is explicit, skips a trip and an accepted job and cannot be ch
  assert.ok(syncSteward(g,t+120000))
  assert.ok(g.steward)
 })
-test('a ten-minute invitation keeps coverage, freezes patrol distance and tells one story a day',()=>{
+test('a ten-minute invitation keeps coverage, passes the leads to a rested partner and tells one story a day',()=>{
  const g=f.start(0,t),b=g.guard,joy=g.life.joy
  const dist=patrolDistance(b,t,3)
  assert.ok(teaBreak(g,3,t))
  assert.equal(canVisit(g,5,t),false)
  assert.equal(teaBreak(g,6,t),false)
- assert.equal(patrolDistance(b,t+20000,3),dist)
+ assert.equal(onWatch(b,3,t+20000),11)
+ assert.ok(Math.abs(patrolDistance(b,t+20000,3)-dist-(20-2.6)*.86)<1e-6)
  assert.match(chat(g,3,t+1),/Lão đại/)
  chat(g,3,t+2)
  assert.equal(g.life.joy,joy+3)
  assert.ok(teaBreak(g,3,t+20000))
- assert.ok(Math.abs(patrolDistance(b,t+21000,3)-dist-.86)<1e-6)
+ assert.equal(onWatch(b,3,t+21000),3)
+ assert.ok(Math.abs(patrolDistance(b,t+21000,3)-dist-(21-2.6)*.86)<1e-6)
  b.raid={};assert.equal(canVisit(g,0,t+30000),false);b.raid=null
- b.team[5].fed=t
+ b.relief[3].fed=t
  assert.equal(canVisit(g,3,t+30000),false)
 })
 
@@ -4041,7 +4051,7 @@ test('green lodge and mill have distinct paths, doors and packed vertices',()=>{
  for(let x=2;x<mill.x;x+=.25)assert.ok(!atLodge(x,mill.work)&&!atMill(x,mill.work))
 })
 const roomPack=unpackStore(gunzipSync(fs.readFileSync('dist/quarters.bin.gz')),lodgeBase)
-test('furnished annex stays within the existing memory map and animates all eight real diners and Minh',()=>{
+test('furnished annex stays within the existing memory map and animates all fourteen real diners in shifts and Minh',()=>{
  const names=new Set([...JSON.parse(fs.readFileSync('dist/models.json')),...roomPack.spec].map(([id])=>id))
  for(const [file,base] of [['household',householdBase],['watch',watchBase]]){
    for(const [name] of unpackStore(gunzipSync(fs.readFileSync('dist/'+file+'.bin.gz')),base).spec)names.add(name)
@@ -4051,16 +4061,16 @@ test('furnished annex stays within the existing memory map and animates all eigh
  const check=([mesh,...args])=>{assert.ok(names.has(mesh),mesh);assert.ok(args.every(Number.isFinite))}
  furnish((...args)=>check(args.slice(0,8)))
  const g=f.start(0,t),at=t+9*HOUR
- g.inv[13]=9
+ g.inv[13]=15
  assert.ok(sitDown(g,13,at))
  assert.equal(g.inv[13],0)
  assert.equal(sitDown(g,13,at),false)
  const actors=[],seats=roomActors(actors,g,1,at+1000)
- assert.equal(seats.length,5)
+ assert.equal(seats.length,8)
  assert.equal(new Set(seats.map(p=>p.x+','+p.z)).size,seats.length)
- assert.deepEqual(seats.filter(p=>p.key==='eat').map(p=>p.i),[0,7])
- assert.equal(actors.filter(p=>p[0]==='dish13').length,3)
- assert.equal(actors.filter(p=>p[0]==='grip').length,6)
+ assert.deepEqual(seats.filter(p=>p.key==='eat').map(p=>p.i),[0,11,7])
+ assert.equal(actors.filter(p=>p[0]==='dish13').length,4)
+ assert.equal(actors.filter(p=>p[0]==='grip').length,8)
  for(const i of roster){
    const end=member(g.guard,i).eatingUntil
    assert.equal(offDuty(g,i,end-1).meal,13)
@@ -4070,7 +4080,7 @@ test('furnished annex stays within the existing memory map and animates all eigh
  actors.forEach(check)
  const outside=[]
  watchParty(outside,g,1,at+1000)
- assert.equal(outside.filter(p=>p[0].startsWith('ranger')).length,3)
+ assert.equal(outside.filter(p=>p[0].startsWith('ranger')).length,6)
  assert.equal(outside.filter(p=>p[0]==='hound').length,6)
  for(let min=0;min<960;min+=6){
    const out=[]
@@ -4099,16 +4109,21 @@ test('coffee and supper keep their own stocks, timers and once-only benefits on 
 })
 
 import {nextWatch,replacement} from './dist/crew.js'
-test('rotations keep two sentries and a handler on duty across 30 days without provisions, visits, meals and long absences',()=>{
+test('rotations keep four sentries and two handlers on duty across 30 days without provisions, visits, meals and long absences',()=>{
  const g=f.start(0,t),b=g.guard
  const verify=(slot,time)=>{
    const {posts,patrols}=coverage(slot.guard,time)
-   assert.ok(posts.length>=2&&patrols.length>=1,'empty post at '+time)
+   assert.deepEqual(posts.map(slotOf),sentries,'tower at '+time)
+   assert.deepEqual(patrols.map(slotOf),handlers,'patrol at '+time)
+   assert.equal(guards.filter(i=>duty(slot.guard,i,time).active).length,6)
    for(const i of [...posts,...patrols]){
      assert.equal(offDuty(slot,i,time),null)
      assert.equal(duty(slot.guard,nextWatch(slot,i,time),time).active,true)
    }
-   for(const i of handlers)assert.ok(patrols.includes(replacement(slot,i,time)))
+   for(const i of [...posts,...patrols]){
+     assert.equal(replacement(slot,partner(i),time),i)
+     assert.ok(offDuty(slot,partner(i),time))
+   }
  }
  for(let h=0;h<=30*24;h++){
    const at=t+h*HOUR
@@ -4122,10 +4137,11 @@ test('rotations keep two sentries and a handler on duty across 30 days without p
  assert.deepEqual(loaded.inv,stock)
  for(let k=0;k<480;k++){
    const q=f.start(0,t),now=t+DAY+k*60000+125
-   if(k%3===0)teaBreak(q,sentries[k%4],now)
-   else if(k%3===1)teaBreak(q,handlers[k%2],now)
+   for(const i of guards)member(q.guard,i).fed=now+30*60000
+   const guest=guards.find(i=>canVisit(q,i,now))
+   if(k%3!==2&&guest!=null)assert.ok(teaBreak(q,guest,now))
    q.inv[10]=16
-   assert.equal(serve(q,10,now,true),8)
+   assert.equal(serve(q,10,now,true),14)
    assert.equal(serve(q,10,now,true),false)
    const points=new Set([now])
    for(const i of roster){
@@ -4136,7 +4152,7 @@ test('rotations keep two sentries and a handler on duty across 30 days without p
      }
    }
    for(const at of points)verify(q,at)
-   assert.equal(q.inv[10],8)
+   assert.equal(q.inv[10],2)
  }
 })
 test('legacy overlapping rest and simultaneous dinner saves retain paid meals and resume patrol without waiting for food',()=>{
@@ -4151,7 +4167,7 @@ test('legacy overlapping rest and simultaneous dinner saves retain paid meals an
    const m=copy.guard.team[i]
    assert.equal(m.eatingUntil-m.mealAt,90000)
    const {posts,patrols}=coverage(copy.guard,m.mealAt)
-   assert.ok(posts.length>=2&&patrols.length>=1)
+   assert.ok(posts.length===4&&patrols.length===2)
  }
 })
 
@@ -4188,7 +4204,7 @@ test('housekeeping needs permission and serves the six guards once at the table,
  for(let dt=0;dt<=15*60000;dt+=10000){
    const now=tray.end+dt
    const {posts,patrols}=coverage(copy.guard,now)
-   assert.ok(posts.length>=2&&patrols.length>=1)
+   assert.ok(posts.length===4&&patrols.length===2)
  }
  f.migrate(copy,tray.end+40000)
  assert.equal(copy.estate.care.served,6)
@@ -4254,16 +4270,17 @@ test('clean linen is visible, housekeeping waits for rest and handles a two-hour
  syncSteward(g,t+30000)
  const out=[]
  roomActors(out,g,3,t+30000)
- assert.equal(out.filter(([id])=>id.startsWith('quilt')).length,14)
+ const ready=Array.from({length:6},(_,slot)=>offDuty(g,partner(onWatch(g.guard,slot,t+30000)),t+30000))
+ assert.equal(out.filter(([id])=>id.startsWith('quilt')).length,8+ready.filter(p=>!['sleep','wash'].includes(p.key)).length)
  assert.ok(out.every(([, ...args])=>args.every(Number.isFinite)))
  syncSteward(g,t+3*HOUR)
  assert.equal(g.estate.care.cleaned,2)
- assert.equal(g.estate.care.served,2)
+ assert.equal(g.estate.care.served,3)
  assert.equal(offDuty(g,7,t+3*HOUR).key,'wash')
  assert.equal(g.steward,null)
  syncSteward(g,t+5*HOUR+30000)
  assert.equal(g.estate.care.cleaned,3)
- assert.equal(g.estate.care.served,4)
+ assert.equal(g.estate.care.served,6)
 })
 test('a week offline gives the same meals, cleanings, patrols, raids and stocks as live play',()=>{
  const live=hungryWatch()
@@ -4274,7 +4291,7 @@ test('a week offline gives the same meals, cleanings, patrols, raids and stocks 
  for(let now=t;now<end;now+=7*60000){
    syncSteward(live,now);syncGuard(live,now)
    const {posts,patrols}=coverage(live.guard,now)
-   assert.ok(posts.length>=2&&patrols.length>=1)
+   assert.ok(posts.length===4&&patrols.length===2)
  }
  syncSteward(live,end);syncGuard(live,end)
  f.migrate(copy,end)
@@ -4303,4 +4320,102 @@ test('patrol framing keeps both handlers and all three dogs clear of the control
      }
    }
  }
+})
+
+test('one handover every forty minutes, four hours per partner, no duplicated bodies, beds, chairs or leads',()=>{
+ const g=f.start(0,t),b=g.guard,shift=4*HOUR
+ const ids=now=>{
+   const crew=coverage(b,now)
+   return [...crew.posts,...crew.patrols]
+ }
+ const start=ids(t)
+ for(let k=1;k<=36;k++){
+   const at=t+k*40*60000
+   const before=ids(at-1),after=ids(at)
+   assert.equal(before.filter((id,j)=>id!==after[j]).length,1)
+   assert.deepEqual(ids(at+shift),after.map(partner))
+   if(k%12===0)assert.deepEqual(after,start)
+   for(const now of [at-1,at,at+8*60000,at+guardSleep,at+guardWake]){
+     const roster=ids(now),outside=[],inside=[]
+     watchParty(outside,g,1,now)
+     assert.deepEqual(outside.filter(([mesh])=>mesh.startsWith('ranger')).map(([name])=>name),roster.map(uniform))
+     for(const [mesh,n] of [['rifle',4],['hound',6],['lead',12],['sidearm',2]]){
+       assert.equal(outside.filter(([id])=>mesh===id).length,n)
+     }
+     const seats=roomActors(inside,g,1,now)
+     assert.equal(new Set(seats.map(s=>s.x+','+s.z)).size,seats.length)
+     for(const i of guards){
+       assert.equal(seats.filter(s=>s.i===i).length,roster.includes(i)?0:1)
+       const state=reportFrom(g,i,now,false)
+       assert.equal(state.voice.startsWith('Thưa lão đại'),true)
+       if(roster.includes(i))assert.doesNotMatch(state.state,/Nghỉ ca|Ngủ|Tắm|Chưa nhận ca/)
+     }
+   }
+ }
+})
+test('a version-one roster recruits six once, preserving old dog distance, in-flight meals, power and inventory',()=>{
+ const g=f.start(0,t),b=g.guard,at=t+11*HOUR
+ delete b.relievedAt;delete b.relief;delete b.routes
+ b.rotation=1
+ for(const [i,h] of [2,4,6,8,8,4].entries())b.team[i].breakAt=t+h*HOUR
+ Object.assign(b.team[3],{walked:4532,walkFrom:at-1850})
+ Object.assign(b.team[1],{meal:10,beforeMeal:at-5000,fed:at+6*HOUR,mealAt:at-1000,eatingUntil:at+119000,dining:true})
+ const old=structuredClone(g),stock=g.inv.slice(),paid={...b.team[1]}
+ const copy=f.migrate(structuredClone(g),at)
+ assert.equal(copy.guard.relief.length,6)
+ assert.equal(copy.guard.relief.every(m=>m.joined===at),true)
+ assert.equal(walked(copy.guard,at,3),6382)
+ assert.equal(walked(copy.guard,at+2000,3),8382)
+ assert.equal(onWatch(copy.guard,1,at),9)
+ assert.equal(offDuty(copy,1,at).key,'eat')
+ assert.equal(copy.guard.team[1].eatingUntil,paid.eatingUntil)
+ assert.equal(copy.guard.team[1].fed,paid.fed)
+ assert.deepEqual(copy.inv,stock)
+ syncGuard(old,at);syncPower(old,at)
+ assert.deepEqual(copy.power,old.power)
+ assert.deepEqual(copy.guard.stops,old.guard.stops)
+ assert.deepEqual(copy.guard.armory,old.guard.armory)
+ const again=f.migrate(JSON.parse(JSON.stringify(copy)),at)
+ assert.deepEqual(again.guard,copy.guard)
+ assert.deepEqual(again.inv,stock)
+})
+test('Tâm serves twelve guards, including sleepers, in turns without spending a second portion on reload',()=>{
+ const g=hungryWatch()
+ for(const m of g.guard.relief)m.fed=t
+ g.inv[10]=13
+ const staff=structuredClone(g.guard.staff)
+ setHousekeeping(g,true,t)
+ syncSteward(g,t+30000)
+ assert.equal(g.estate.care.served,12)
+ assert.equal(g.inv[10],1)
+ assert.deepEqual(g.guard.staff,staff)
+ for(const i of guards){
+   const m=member(g.guard,i)
+   assert.equal(m.meal,10)
+   assert.ok(m.mealAt>=t&&m.mealAt<t+3*HOUR)
+   for(const at of [m.mealAt,m.eatingUntil-1]){
+     assert.equal(onWatch(g.guard,slotOf(i),at),partner(i))
+     assert.ok(duty(g.guard,partner(i),at).active)
+     assert.equal(offDuty(g,i,at).key,'eat')
+     const seats=roomActors([],g,1,at)
+     assert.equal(seats.filter(s=>s.i===i&&s.key==='eat').length,1)
+     assert.ok(!seats.some(s=>s.i===partner(i)))
+   }
+ }
+ const save=f.migrate(structuredClone(g),t+3*HOUR)
+ assert.equal(save.inv[10],1)
+ assert.equal(save.estate.care.served,12)
+})
+test('relief dog handlers respond on their own routes, using their own food status',()=>{
+ const g=f.start(0,t),b=g.guard,at=t+4*HOUR+60000
+ b.armory.watch=0;b.next=at
+ b.team[3].fed=b.team[5].fed=t
+ assert.deepEqual(coverage(b,at).patrols,[11,13])
+ tickGuard(g,at,()=>.98)
+ const {raiders}=b.raid
+ tickGuard(g,at+90000,()=>.98)
+ const intercepted=raiders.filter(r=>r.lane)
+ assert.equal(intercepted.length,2)
+ assert.deepEqual(intercepted.map(r=>r.responder),handlers)
+ assert.ok(intercepted.every(r=>r.result==='dogs'))
 })

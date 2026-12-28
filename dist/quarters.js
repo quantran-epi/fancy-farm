@@ -1,7 +1,7 @@
 // The annex is on the same circuit as Minh's kitchen. No camp state is
 // copied into the room. Even the dishes come from the actual meal order.
 import {worker,houseWork,smooth} from './rig.js'
-import {crewNames,isHandler} from './watch.js'
+import {crewNames,onWatch,partner,uniform} from './watch.js'
 import {offDuty} from './crew.js'
 import {stewardPose} from './steward.js'
 import {HOUR} from './climate.js'
@@ -9,10 +9,10 @@ const {PI,sin,cos}=Math
 const bedX=i=>(i-3.5)*1.296
 const tableZ=1.53
 const windowX=[-3.9,-1.3,1.3,3.9]
-const body=i=>i===6?'bodyguard':i===7?'steward':'ranger'+[0,1,2,3,2,1][i]
-const bench=i=>i===8?{x:-2.63,z:tableZ,a:PI/2}:
- {x:((i%4)-1.5)*1.086,z:tableZ+(i<4?-1.174:1.174),a:i<4?0:PI,body:body(i)}
-const lounge=(i,play)=>({x:3.84,z:(play?1.938:-.678)+(isHandler(i)?.863:-.863),a:isHandler(i)?PI:0,body:body(i)})
+const body=i=>i===6?'bodyguard':i===7?'steward':uniform(i)
+const bench=(slot,i=slot)=>slot===8?{x:-2.63,z:tableZ,a:PI/2}:
+ {x:((slot%4)-1.5)*1.086,z:tableZ+(slot<4?-1.174:1.174),a:slot<4?0:PI,body:body(i)}
+const lounge=(side,play,i=side)=>({x:3.84,z:(play?1.938:-.678)+(side?.863:-.863),a:side?PI:0,body:body(i)})
 export function furnish(put){
  put('lodgeBase',0,0,10.58,0,-.084,9.21,1.3)
  for(let i=0;i<20;i++)for(let j=0;j<4;j++)
@@ -30,7 +30,7 @@ export function furnish(put){
    const {x,z,a}=bench(i)
    put('lodgeSeat',x,z,1,a,.031)
  }
- for(const i of [0,3])for(const play of [false,true]){
+ for(const i of [0,1])for(const play of [false,true]){
    const {x,z,a}=lounge(i,play)
    put('lodgeSeat',x,z,1,a,play?.028:0)
  }
@@ -81,13 +81,16 @@ export function roomActors(out,g,t,now){
  const p=g.steward?.care&&stewardPose(g,now)
  if(p?.room)seats.push(attend(out,p,t,now))
  const tidy=g.estate?.care?.tidied
- for(let i=0;i<8;i++){
-   const p=offDuty(g,i,now),key=p?.key,time=t+i*1.37,nap=key==='sleep',x=bedX(i)
+ // Each pair shares one bed and one place at the table on opposite shifts.
+ const chairs={read:0,play:0}
+ for(let slot=0;slot<8;slot++){
+   const i=slot<6?partner(onWatch(g.guard,slot,now)):slot
+   const p=offDuty(g,i,now),key=p?.key,time=t+i*1.37,nap=key==='sleep',x=bedX(slot)
    const breath=.012*sin(time*1.82)
-   out.push(['quilt'+(i%4),x,.476,-2.858,0,1,nap?2.6+breath*5:1,1,0])
-   if(i<6&&tidy!=null&&now>=tidy&&now-tidy<2*HOUR&&key!=='wash'&&!nap){
-     const since=now-g.guard.team[i].breakAt
-     if(since<0||now-tidy<since%(8*HOUR))out.push(['quilt'+((i+1)%4),x,.65,-2.476,0,.42,.49,.26,0])
+   out.push(['quilt'+(slot%4),x,.476,-2.858,0,1,nap?2.6+breath*5:1,1,0])
+   if(slot<6&&tidy!=null&&now>=tidy&&now-tidy<2*HOUR&&key!=='wash'&&!nap){
+     const since=now-g.guard.team[slot].breakAt
+     if(since<0||now-tidy<since%(4*HOUR))out.push(['quilt'+((slot+1)%4),x,.65,-2.476,0,.42,.49,.26,0])
    }
    if(!key)continue
    let spot
@@ -95,7 +98,7 @@ export function roomActors(out,g,t,now){
      out.push(['dozing',x,.76+breath,-3.709,0,1,1,1,0])
      spot={x,y:1.27,z:-3.625}
    }else if(key==='wash'){
-     const z=isHandler(i)?.804:-1.133
+     const z=slot>=6?.804:-1.133
      spot={x:-4.348,y:2.134,z}
      // The curtain stays closed. Droplets and rising foam mark use.
      for(let j=0;j<13;j++){
@@ -107,7 +110,7 @@ export function roomActors(out,g,t,now){
        out.push(['offffff',spot.x+.255*cos(j+k),1.549+k*.731,z+.341+.083*sin(j),0,s,s,s,0])
      }
    }else{
-     spot=key==='read'||key==='play'?lounge(i,key==='play'):bench(i)
+     spot=(key==='read'||key==='play')&&chairs[key]<2?lounge(chairs[key]++,key==='play',i):bench(slot,i)
      if(key==='eat'||key==='visit')houseWork(out,{key:key==='visit'?'coffee':key,id:p.meal},time,spot)
      else seatActor(out,spot,time,key)
    }

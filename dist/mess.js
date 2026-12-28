@@ -1,7 +1,7 @@
 // Tâm runs one errand at a time. Until she reaches the table this is
 // a preview: another family member can still eat or start cooking.
 import {HOUR} from './climate.js'
-import {duty,rationPlan,serve} from './watch.js'
+import {duty,rationPlan,serve,guards,member} from './watch.js'
 import {freeStock} from './provisions.js'
 import {herds} from './herds.js'
 import {syncGuard} from './defense.js'
@@ -14,7 +14,7 @@ export function provisions(g,t){
  const own=duty(g.guard,7,t)
  // Put aside meals before Tâm's own two-hour break.
  const prepare=own.resting?own.next+minute:own.next<=t+5*minute?own.next+2*HOUR+minute:t+HOUR
- const due=needs.filter(i=>g.guard.team[i].fed<=prepare)
+ const due=needs.filter(i=>member(g.guard,i).fed<=prepare)
  const available=freeStock(g),dishes=[]
  let left=due.length,spare=0
  for(const id of stock){
@@ -32,7 +32,7 @@ export function nextRound(g,t){
  const c=g.estate.care
  if(!c?.enabled)return Infinity
  const pause=duty(g.guard,7,t).next-5*minute
- const next=g.guard.team.map(m=>m.fed-HOUR).filter(at=>at>t)
+ const next=guards.map(i=>member(g.guard,i).fed-HOUR).filter(at=>at>t)
  return Math.min(c.tidyAt,pause>t?pause:Infinity,...next)
 }
 export function finishRound(g,key,t){

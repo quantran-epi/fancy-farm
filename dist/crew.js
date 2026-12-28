@@ -1,6 +1,6 @@
 // One clock for the roster, the radio and both 3D views. A short visit
 // never moves the eight-hour rotation or advances the patrol odometer.
-import {member,duty,coverage,crewNames,sentries,handlers,isHandler,savePosition,committed,rationPlan,serve} from './watch.js'
+import {member,duty,coverage,crewNames,guards,slotOf,partner,onWatch,reliefWindow,guardSleep,guardWake,committed,rationPlan,serve} from './watch.js'
 import {HOUR,remaining} from './climate.js'
 import {items} from './farm.js'
 import {log,eat,enjoy} from './life.js'
@@ -14,9 +14,10 @@ export function offDuty(g,i,t){
  if(s.visiting)return state('visit','Nghỉ trà',m.visitUntil,'tôi đang ngồi ở bàn ăn. Lão đại vào ngồi cùng nhé!')
  if(!s.resting)return null
  const back=' Tôi trở lại sau '+remaining(s.next-t)+'.'
- const start=s.next-2*HOUR
+ const paired=guards.includes(i)&&t>=g.guard.relievedAt
+ const start=t-s.elapsed
  if(s.elapsed<8*minute)return state('wash','Nghỉ ca · Tắm',start+8*minute,'tôi đang tắm sau ca trực.'+back)
- if(s.elapsed<98*minute)return state('sleep','Nghỉ ca · Ngủ',start+98*minute,'tôi để bộ đàm ở chế độ nghỉ.'+back)
+ if(paired?s.elapsed>=guardSleep&&s.elapsed<guardWake:s.elapsed<98*minute)return state('sleep','Nghỉ ca · Ngủ',start+(paired?guardWake:98*minute),'tôi để bộ đàm ở chế độ nghỉ.'+back)
  if(s.hungry&&!s.queued)return state('wait','Cần phần ăn',null,'tôi vừa dậy, xin lão đại để cho tôi một phần ăn.')
  return (Math.floor(start/(8*HOUR))+i)%2?
    state('read','Nghỉ ca · Đọc sách',s.next,'tôi đang đọc dở một cuốn sách.'+back):
@@ -28,28 +29,21 @@ export function nextWatch(g,i,t){
  return live[(live.indexOf(i)+1)%live.length]??-1
 }
 export function replacement(g,i,t){
- const {posts,patrols}=coverage(g.guard,t)
- return (isHandler(i)?patrols:posts)[0]??nextWatch(g,i,t)
+ return guards.includes(i)?onWatch(g.guard,slotOf(i),t):nextWatch(g,i,t)
 }
 export function canVisit(g,i,t){
  const b=g.guard
  if(!crewNames[i]||b.raid||committed(g,i)||!duty(b,i,t).active||duty(b,i,t).next<t+10*minute)return false
  if(crewNames.some((_,j)=>duty(b,j,t).visiting)||duty(b,i,t).queued)return false
- if(i>=6)return true
- // Leave at least one dog team and two towers covering the entire visit.
- const group=isHandler(i)?handlers:sentries
- if(group.some(j=>duty(b,j,t).queued||duty(b,j,t).eating))return false
- return group.filter(j=>{
-   const s=duty(b,j,t)
-   return j!==i&&s.active&&Math.min(s.next,s.fed)>=t+10*minute
- }).length>=(isHandler(i)?1:2)
+ if(!guards.includes(i))return true
+ // The partner has to be awake and free for the full ten minutes.
+ return reliefWindow(b,i,t,10*minute)===t&&member(b,partner(i)).fed>=t+10*minute
 }
 export function teaBreak(g,i,t){
  const b=g.guard
  if(!crewNames[i])return false
  const m=member(b,i),back=duty(b,i,t).visiting
  if(!back&&!canVisit(g,i,t))return false
- savePosition(b,i,t)
  m.visitAt=t
  m.visitUntil=back?t:t+10*minute
  if(i===7&&g.estate)g.estate.next=t
@@ -80,7 +74,13 @@ const stories=[
  ['tôi tìm được một chỗ trên chòi Đông Bắc nghe rõ tiếng guồng nước. Nghe một lúc thấy dễ chịu lắm.','giữa mấy phiến đá có một khóm hoa nhỏ. Mai tôi mang sổ lên vẽ lại.'],
  ['ba đứa cứ dừng ở cùng một gốc cây. Hóa ra có tổ chim ngay phía trên.','con bé nhất đàn cứ giấu quả thông dưới ổ nằm. Chắc nó định trồng cả rừng.'],
  ['tôi thích lúc đi ngang bếp nhất. Từ ngoài hiên đã nghe được tiếng nước sôi.','hồi bé tôi hay căng một cái võng dưới tán thông. Ở đây cũng có hai cây vừa khéo.'],
- ['tôi dành một trang sổ chỉ để ghi ngày cây ra lá mới. Lật lại mới thấy vườn mình lớn nhanh thật.','mấy con vịt cứ bám theo đôi ủng của tôi. Để ủng ở bờ ao là chúng ngồi quanh chờ.']
+ ['tôi dành một trang sổ chỉ để ghi ngày cây ra lá mới. Lật lại mới thấy vườn mình lớn nhanh thật.','mấy con vịt cứ bám theo đôi ủng của tôi. Để ủng ở bờ ao là chúng ngồi quanh chờ.'],
+ ['Khải dạy tôi phân biệt tiếng gió với tiếng chân trên sỏi.','hôm nay mây ở chòi Tây thấp đến mức gần chạm vào tay.'],
+ ['tôi để lại cho Lâm một tờ giấy vẽ đường bay của đàn cò.','từ chòi Đông Nam có thể nhìn thấy cả vệt trăng dưới ao.'],
+ ['tôi vừa thắng Sơn một ván cờ. Anh ấy đang đòi đấu lại.','tôi thích lúc cả vườn lên đèn ngay sau khi nhận ca.'],
+ ['Hải vừa chỉ tôi cách gọi cả ba đứa về bằng một tiếng huýt sáo.','con đi sau cứ ngoái đầu chờ tôi mỗi lần buộc dây giày.'],
+ ['Tuấn và tôi chia nhau ghi lại những ngày có sương mù.','tôi thấy nắng chiếu qua kẽ đá, đẹp như hôm đầu lên núi.'],
+ ['Dũng đã để dây dắt theo đúng thứ tự từng con.','con nhỏ nhất đi tuần nhanh nhất, về đến nhà lại ngủ đầu tiên.']
 ]
 export function chat(g,i,t){
  const p=offDuty(g,i,t)

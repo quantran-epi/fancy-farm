@@ -54,8 +54,8 @@ Nếu muốn giúp, chọn **Yểm trợ** khi người giao đang đi. Chạm v
 ## Quản gia và vệ sĩ
 
 - Mở **Sinh hoạt → Quản gia Tâm** để xem công việc gần nhất, theo dõi Tâm đi từ sân vào chuồng, giao việc hoặc tạm dừng tự động. Lệnh của Minh được ưu tiên. Minh có thể ngủ hoặc tiếp tục việc riêng.
-- Chọn **Giao Tâm lo ăn nghỉ** ở Nhà chung hoặc bảng Quản gia. Tâm dùng món ăn sẵn và trái cây, rau ăn được cho 4 người trực chòi và 2 người tuần chó. Tâm giữ lại ít nhất một phần mỗi món, nguyên liệu Minh đang mang đi nấu và toàn bộ thức ăn chăn nuôi. Tính năng này mặc định tắt, bật tắt riêng với chăm trại. Kiên và Tâm vẫn nhận phần khi Minh tự chia.
-- Tâm chuẩn bị bữa trước khi lính đói khoảng một giờ, sớm hơn nếu sắp nghỉ. Từng người đến ăn theo lượt. Khi thiếu đồ, thêm trái cây hoặc thu món từ máy nấu. Tâm kiểm tra lại kho khi đến bàn và báo số phần đã giao. Tâm thay khăn ở mỗi lần đổi ca khi đang làm việc. Có thể tạm ngưng bất cứ lúc nào, những suất đã đặt vẫn được giữ.
+- Chọn **Giao Tâm lo ăn nghỉ** ở Nhà chung hoặc bảng Quản gia. Tâm dùng món ăn sẵn và trái cây, rau ăn được cho 8 lính gác chòi và 4 người tuần chó. Tâm giữ lại ít nhất một phần mỗi món, nguyên liệu Minh đang mang đi nấu và toàn bộ thức ăn chăn nuôi. Tính năng này mặc định tắt, bật tắt riêng với chăm trại. Kiên và Tâm vẫn nhận phần khi Minh tự chia.
+- Tâm chuẩn bị bữa trước khi lính đói khoảng một giờ, sớm hơn nếu sắp nghỉ. Từng người đến ăn theo lượt. Khi thiếu đồ, thêm trái cây hoặc thu món từ máy nấu. Tâm kiểm tra lại kho khi đến bàn và báo số phần đã giao. Tâm thay khăn theo lượt hai giờ khi đang làm việc. Có thể tạm ngưng bất cứ lúc nào, những suất đã đặt vẫn được giữ.
 - Tâm tự tưới, thu hoạch, hái táo, gieo lại, cho ăn, nhặt trứng, vắt sữa và xén lông. Khi mở lại game, thời gian đã qua được tính theo đồng hồ thực. Nếu hết thức ăn phù hợp trong kho của Minh, đàn phải chờ có thêm thức ăn.
 - Tâm dự tính lịch ăn và thu hoạch trong 13 ngày. Khi nhiều đàn cùng ăn một loại cây, Tâm ưu tiên đàn ít lựa chọn, giữ phần cho đàn sắp đến bữa và thay bằng loại nhanh trồng nếu có thể. Tâm để riêng nguyên liệu khi Minh đã chọn nấu hoặc cho ăn. Mỗi phần chỉ được trừ lúc tới máng.
 - Mở **Dự báo 3 ngày** để xem đàn nào có thể thiếu, khi nào luống trống và nên gieo gì. Tâm giữ dưa leo cho Minh, ưu tiên thức ăn cho bảy đàn và trồng thêm nguyên liệu bếp khi còn dư thời gian. Dự báo giả định tưới và thu hoạch đúng hạn. Kho vơi trước khi cây chín vẫn có thể khiến đàn phải chờ.
@@ -64,14 +64,27 @@ Nếu muốn giúp, chọn **Yểm trợ** khi người giao đang đi. Chạm v
 
 ## Bộ đàm và các chuyến xuống núi
 
-- Mở **Canh gác → Bộ đàm** hoặc **Sinh hoạt → Radio → Bộ đàm**. Chạm tên một trong tám người để nghe báo cáo trực tiếp.
+- Mở **Canh gác → Bộ đàm** hoặc **Sinh hoạt → Radio → Bộ đàm**. Chạm tên một trong 14 thành viên để nghe báo cáo trực tiếp.
 - Trong **Canh gác**, chạm **Xem** ở từng người để theo dõi trực tiếp. Bốn lính gác chòi đeo súng sau lưng, luân phiên quan sát, ghi sổ, nghe bộ đàm, xem giờ, ra hiệu và kiểm tra trang bị. Khi có người leo, chỉ chòi phụ trách ngắm mục tiêu. Hết đạn thì tiếp tục theo dõi bằng ống nhòm. Chòi Đông Nam ở hướng 5 giờ. Đèn rọi quét các lối leo thuộc từng chòi.
-- Hải tuần phía tây, Dũng tuần phía đông. Mỗi người dẫn ba chó, đeo súng lục và bật đèn pin cá nhân khi trực đêm. Lúc dừng, họ quan sát, cho chó đánh hơi, ra hiệu ngồi, dàn đội hình, huýt sáo gọi chó hoặc thu dây. Bộ đàm báo cả lúc thả chó chặn địch và lúc gọi về.
+- Hải và Hùng thay nhau tuần phía tây, Dũng và Quân thay nhau tuần phía đông. Mỗi người dẫn ba chó, đeo súng lục và bật đèn pin cá nhân khi trực đêm. Lúc dừng, họ quan sát, cho chó đánh hơi, ra hiệu ngồi, dàn đội hình, huýt sáo gọi chó hoặc thu dây. Bộ đàm báo cả lúc thả chó chặn địch và lúc gọi về.
 - Vào **Canh gác → Giao việc cho Kiên** để tìm thuốc, tìm vật liệu hoặc xem hai cuộc hẹn riêng trong ngày. Mỗi tổ bị kẹt báo rõ địa điểm, hàng cần và hàng đổi. Khi Minh xác nhận, Kiên giữ hàng và rời sân. Các giao dịch thông thường của trại qua tời vẫn độc lập.
 - Dùng **Theo dõi Kiên** để xem hành trình hoặc **Gọi Kiên qua bộ đàm** để hỏi vị trí, thời gian về và hàng mang theo. Khi đang ở màn hình vườn, chạm thông báo **Kiên gọi** để nghe tin từ điểm hẹn và lúc trở về. Kiên nhận một việc mỗi lần. Tắt game giữa chuyến vẫn giữ lại thỏa thuận. Kho chỉ nhận hàng khi Kiên về sân.
 - Mở **Kho đồ → Tủ vật tư**. Một túi thuốc hồi tối đa 25 sức lực. Hai sắt vụn và một vải chế thành một bộ dụng cụ. Dùng một bộ để sửa một khẩu súng hỏng. Đạn và củi nhận từ chuyến đi được cộng thẳng vào dự trữ của Minh.
 
 ## Canh gác và radio
+
+Trong **Canh gác**, dòng đầu báo ai sắp thay ai. Mỗi vị trí ghi tên người trực và giờ bàn giao. Camera giữ nguyên vị trí hoặc theo cùng đàn chó qua lúc đổi ca.
+
+| Vị trí | Hai người thay phiên |
+| --- | --- |
+| Chòi Tây | Khải và Phong |
+| Chòi Đông Nam | Lâm và Bảo |
+| Chòi Tây Nam | Sơn và Nam |
+| Chòi Đông Bắc | Tuấn và Vinh |
+| Đội tuần 1 | Hải và Hùng |
+| Đội tuần 2 | Dũng và Quân |
+
+Mỗi cặp dùng cùng trang bị trực và thay nhau dùng một giường tại Nhà chung. Người nghỉ tắm, ăn, ngủ, đọc sách hoặc chơi cờ. Lệnh **Mời nghỉ** chỉ xuất hiện khi có người sẵn sàng thay đủ 10 phút. Nếu người thay đang ngủ thì bữa được để phần. Kiên và Tâm vẫn có lịch và công việc riêng.
 
 - **Nhà chung** nằm ngay bên phải chuồng đỏ, trước cối xay. Chạm mái xanh hoặc chọn Nhà chung trên bản đồ để Minh bước vào. Có thể ngồi uống cà phê, trò chuyện với người vừa tan ca, xem lịch hoặc chia bữa. **Ra sân** đưa Minh về đúng hiên nhà chung.
 
@@ -79,7 +92,7 @@ Nếu muốn giúp, chọn **Yểm trợ** khi người giao đang đi. Chạm v
 - Trong nhà, chạm tủ **Kho súng** bên phải bàn ăn. Tủ có 12 súng và 2.400 viên dự trữ, ngoài trang bị cá nhân và 4 súng cùng 180 viên đã cấp cho đội gác. Chỉ phần thiếu được lấy ra khi nạp.
 - Mỗi vườn có 1 súng và 12 viên đạn ban đầu. Súng dự phòng giảm thời gian chờ giữa hai phát từ 0,56 xuống 0,28 giây. Tại tời, chọn **Tặng**, **Đổi đạn** (2 viên mỗi món) hoặc **Đổi súng** (4 món lấy 1 súng và 4 viên, mỗi món thêm lấy 2 viên). Thùng xanh đi lên mang đồ trao đổi. Đồ được cộng khi thùng lên đỉnh.
 - Đợt tấn công đầu tiên sau khi tạo hoặc nâng cấp vườn cách 2–4 giờ thực. Sau khi một đợt kết thúc, có 8–12 giờ yên ổn. Lịch được lưu cả khi đóng game.
-- Ba lớp bảo vệ từ ngoài vào là hàng chông và bốn chòi gác, hai đội tuần của Hải và Dũng mỗi người dẫn ba chó, rào thép gai có điện. Mở **Canh gác** để theo dõi từng vị trí, chia phần ăn, xem hoặc nạp đạn, điều khiển điện. Từng người nghỉ 2 giờ sau 6 giờ trực, lệch ca. Khi đói họ vẫn trực, nhưng lính gác phát hiện chậm hơn và người dắt chó chưa thả chó được. Minh chia món một lần, cả đội ăn theo lượt. Luôn còn ít nhất hai chòi và một đội tuần hoạt động. Chạm **Xem chòi** hoặc **Tuần chó** để theo người đang trực.
+- Ba lớp bảo vệ từ ngoài vào là hàng chông và bốn chòi gác, hai tuyến tuần mỗi tuyến ba chó, rào thép gai có điện. Mở **Canh gác** để theo dõi từng vị trí, chia phần ăn, xem hoặc nạp đạn, điều khiển điện. Mỗi người trực 4 giờ rồi nghỉ 4 giờ. Cứ 40 phút đến lượt một cặp đổi ca. Khi đói họ vẫn trực, nhưng lính gác phát hiện chậm hơn và người dắt chó chưa thả chó được. Minh chia món một lần, cả đội ăn theo lượt. Bốn chòi và hai tuyến tuần luôn có người. Khi cả hai cùng thức, một người có thể tạm thay bạn trực để ăn hoặc uống trà. Chạm **Xem chòi** hoặc **Tuần chó** để theo người đang trực.
 - Trong **Canh gác** hoặc **Bảng điện**, mở **Đèn rọi** để bật tắt riêng từng chòi hoặc cả bốn. Mỗi đèn sáng dùng 6 W, cả bốn dùng 24 W, hàng rào dùng 16 W. Đèn đang bật tự tắt lúc bình minh và sáng lại khi trời tối. Đèn đã tắt bằng tay giữ nguyên trạng thái. Hai mạch riêng của nhà Minh cùng ngừng khi cạn pin. Khi đột nhập, người gác có thể tự phát hiện và bắn bằng đạn đã cấp. Nhật ký ghi bên nào chặn được kẻ đột nhập.
 - Chọn **Sinh hoạt → Radio** hoặc **Bản đồ → Năm trại → tên trại → Gọi radio**. Mở tên trại để thấy đề nghị trao đổi và lời nhờ giúp. Chạm **Câu chuyện của…** để đọc lai lịch và hồi âm. Hai đề nghị thay đổi lúc 0 giờ Việt Nam, mỗi đề nghị hoàn thành một lần mỗi ngày. Chỉ trại đã hẹn cử người ra nhận hàng. Chuyến đang đi giữ nguyên giao kèo qua nửa đêm và khi tải lại. Đọc hồi âm trong nhật ký hoặc gọi lại để nghe phần tiếp theo.
 

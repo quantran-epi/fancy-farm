@@ -1,5 +1,5 @@
 import {links,track,wire,towers,segments,lanes,threat,postFor,climber} from './defense.js'
-import {duty,walked,sentries,handlers,isHandler} from './watch.js'
+import {stationDuty,walked,sentries,handlers,isHandler,onWatch,uniform} from './watch.js'
 import {lookout} from './patrol.js'
 import {afterDark,securityLoad} from './power.js'
 import {reach,guardArms,smooth} from './rig.js'
@@ -53,37 +53,29 @@ function handlerHands(p){
  const move=(hand,to)=>hand.map((v,i)=>v+(to[i]-v)*k)
  return {lead:move(lead,target),torch:move(torch,lamp),angle:angle*k}
 }
-function teamMember(out,i,p,base,step,rest,eating,t){
- const {x,z,a}=p,s=.796,y=base+(rest?-.086:.024*Math.abs(step)),c=cos(a),d=sin(a)
+function teamMember(out,i,p,base,step,t){
+ const {x,z,a}=p,s=.796,y=base+.024*Math.abs(step),c=cos(a),d=sin(a)
  const xyz=(u,v,w)=>[x+s*(c*u+d*w),y+s*v,z+s*(c*w-d*u)]
  const body=(name,u,v,w,r=0,roll=0,k=1)=>out.push([name,...xyz(u,v,w),a+r,s*k,s*k,s*k,roll])
- if(rest)body('campStool',0,.107,-.071)
- body('ranger'+[0,1,2,3,2,1][i],0,0,0)
+ body(uniform(i),0,0,0)
  if(i>=4)body('watchBadge',0,1.571,.464)
  const handler=isHandler(i)
- for(const sign of [-1,1])body('boot',sign*.161,.464,0,-PI/2,rest?1.06:sign*step*.64)
- if(!handler&&!rest){
+ for(const sign of [-1,1])body('boot',sign*.161,.464,0,-PI/2,sign*step*.64)
+ if(!handler){
    guardArms(out,p,y,s,xyz,body,p.action,t)
    return
  }
- const bite=.5+.5*sin(t*3.1)
- const tray=.649+.266*bite,forward=.612-.066*bite
- const hands=rest?null:handlerHands(p)
- if(handler){
-   body('sidearm',-.313,.597,-.062)
-   const torch=hands?.torch??[-.337,.523,.341],angle=hands?.angle??0
-   body('handTorch',...torch,angle)
-   if(p.lit)body('torchGlass',...torch,angle)
- }
+ const hands=handlerHands(p)
+ body('sidearm',-.313,.597,-.062)
+ body('handTorch',...hands.torch,hands.angle)
+ if(p.lit)body('torchGlass',...hands.torch,hands.angle)
  let grip
  for(const sign of [-1,1]){
-   const pos=eating?[sign*.231,tray+.054,forward-.041]:rest?[sign*.29,.529,.329]:
-     sign>0?hands.lead:hands.torch
+   const pos=sign>0?hands.lead:hands.torch
    const hand=xyz(...pos)
    if(sign>0)grip=hand
    reach(out,p,y,s,sign,hand,a,0,s*.372)
  }
- if(eating)body('buns',0,tray,forward,0,0,.474)
  return grip
 }
 function hound(out,p,t,moving,grip,alert){
@@ -139,7 +131,7 @@ export function patrolPose(b,t,i=3){
  const progress=min(span,clock.moving*pace)
  const d=(east?circuit/2:0)-.9+sign*(progress-span/2)
  const u=max(0,(clock.phase-turnAt)/(40-turnAt)),turn=u*u*(3-2*u)
- const p=walkRing(d),active=duty(b,i,t).active
+ const p=walkRing(d),active=stationDuty(b,i,t).active
  const walking=active&&!clock.watching&&!u
  const action=active?patrolAction(b,t,i,clock,u):'rest'
  const [start,duration]=pauses[+east][clock.phase<20?0:1]
@@ -211,7 +203,7 @@ export const sightlines=towers.map((p,i)=>{
 // Post indices differ from roster IDs. Offset the routine and cadence at
 // each tower. Radio and animation replay the same phase after a reload.
 const towerRoutine=['scan','time','listen','shade','notes','signal','belt']
-export function towerPose(b,post,now,state=duty(b,sentries[post],now)){
+export function towerPose(b,post,now,state=stationDuty(b,sentries[post],now)){
  if(!state.active)return {action:'rest',lift:0}
  if(threat(b,post,now))return {action:b.armory.watch?'alert':'track',lift:1}
  const age=(now-(b.team[sentries[post]].joined??b.watchStart))/1000
@@ -224,7 +216,7 @@ export function towerPose(b,post,now,state=duty(b,sentries[post],now)){
 }
 function bearing(b,i,t,now){
  const p=towers[i],target=threat(b,i,now)
- if(target&&duty(b,sentries[i],now).active){
+ if(target&&stationDuty(b,sentries[i],now).active){
    const aim=lanes[b.raid.sector][target.lane]
    return atan2(aim.x-p.x,aim.z-p.z)
  }
@@ -235,16 +227,16 @@ export function watchParty(out,g,t,now,cutaway=-1){
  const b=g.guard,raid=b.raid,{lamps}=securityLoad(g.power,now)
  for(const [i,p] of towers.entries()){
    if(i===cutaway)continue
-   const id=sentries[i],state=duty(b,id,now),sweep=bearing(b,i,t,now)
+   const id=onWatch(b,sentries[i],now),state=stationDuty(b,sentries[i],now),sweep=bearing(b,i,t,now)
    const pose=towerPose(b,i,now,state)
-   if(state.active||state.eating&&!b.team[id].dining)teamMember(out,id,{...p,...pose,a:state.active?sweep:p.a-.35},2.125,0,!state.active,state.eating,t)
+   if(state.active)teamMember(out,id,{...p,...pose,a:sweep},2.125,0,t)
    const lamp=[p.x+.803*sin(p.a),2.766,p.z+.803*cos(p.a),lamps[i]?sweep:p.a,1,1,1,0]
    out.push(['sweepLamp',...lamp])
    if(lamps[i])out.push(['beamLens',...lamp])
  }
  for(const id of handlers){
-   const p=patrolPose(b,now,id),s=duty(b,id,now)
-   const grip=s.active||s.eating&&!b.team[id].dining?teamMember(out,id,p,.045,p.step,!s.active,s.eating,t):null
+   const p=patrolPose(b,now,id),s=stationDuty(b,id,now)
+   const grip=s.active?teamMember(out,onWatch(b,id,now),p,.045,p.step,t):null
    for(let i=0;i<3;i++){
      const dog=dogPose(p,i),sent=intercept(raid,id,i,now,dog.d)
      hound(out,sent??dog,t+i+id,p.walking||!!(s.active&&p.turn)||!!sent,sent?null:grip,s.active||!!sent)

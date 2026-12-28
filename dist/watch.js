@@ -1,17 +1,25 @@
-// Keep the six original watch slots stable for old saves and patrol routes. Meals come only from explicit transfers.
-// One two-hour break in each eight-hour shift, staggered by two hours.
+// Slots 0–5 are permanent places on the map. The original people keep
+// those IDs, Kiên and Tâm keep 6 and 7, relief partners use 8–13.
 import {HOUR} from './climate.js'
 import {meals,isDrink,log} from './life.js'
 export const names=['Khải','Lâm','Sơn','Hải','Tuấn','Dũng']
 export const staffNames=['Kiên','Tâm']
-export const crewNames=[...names,...staffNames]
-export const member=(b,i)=>i<names.length?b.team[i]:b.staff[i-names.length]
+export const reliefNames=['Phong','Bảo','Nam','Hùng','Vinh','Quân']
+export const crewNames=[...names,...staffNames,...reliefNames]
+export const slots=names.map((_,i)=>i)
+export const guards=[...slots,...slots.map(i=>i+8)]
+export const slotOf=i=>i>=8?i-8:i
+export const partner=i=>i>=8?i-8:i+8
+export const member=(b,i)=>i>=8?b.relief[i-8]:i<6?b.team[i]:b.staff[i-6]
 export const posts=['Chòi Tây','Chòi Đông Nam','Chòi Tây Nam','Đội tuần 1 · 3 chó','Chòi Đông Bắc','Đội tuần 2 · 3 chó']
-// Original save IDs 0–3 are permanent. Tower order is a separate index.
 export const sentries=[0,1,2,4],handlers=[3,5]
-const cycle=8*HOUR,rest=2*HOUR
+export const isHandler=i=>handlers.includes(slotOf(i))
+export const uniform=i=>'ranger'+[0,1,2,3,2,1,null,null,3,2,0,1,1,3][i]
+const cycle=8*HOUR,shift=4*HOUR,minute=60000
 const offsets=[2,4,6,8,8,4,1,3]
-export const isHandler=i=>handlers.includes(i)
+// One pair changes every forty minutes, including overnight.
+const turns=[2,4,6,1,3,5]
+export const guardSleep=38*minute,guardWake=188*minute
 function nextRest(b,i,t){
  const first=b.watchStart+offsets[i]*HOUR
  return first+Math.max(0,Math.ceil((t-first)/cycle))*cycle
@@ -24,23 +32,31 @@ export function initWatch(b,t){
    b.team.push({joined:t,fed:t+(5+i%4)*HOUR,breakAt:nextRest(b,i,t)})
  }
  b.staff??=staffNames.map((_,i)=>({joined:t,fed:t+(3+i)*HOUR,breakAt:nextRest(b,6+i,t)}))
- if(!b.rotation){
-   // Saves made when the fourth post or second patrol was recruited later
-   // can have overlapping breaks. Anchor every role to the household clock.
+ if(!b.relief||b.rotation!==2){
+   // Freeze the distance already covered by each pack, including pauses
+   // in legacy saves. Relief starts now, never in an offline battle.
    const pending=[]
-   for(let i=0;i<crewNames.length;i++){
-     const m=member(b,i)
-     m.breakAt=nextRest(b,i,m.joined??b.watchStart)
-     if(isHandler(i)&&m.walked!=null)m.walkFrom=m.resumeAt??m.eatingUntil??t
-     if(i<names.length&&m.eatingUntil>t){
+   const distance={}
+   for(const i of handlers){
+     const m=b.team[i]
+     if(!b.rotation&&m.walked!=null)m.walkFrom=m.resumeAt??m.eatingUntil??t
+     distance[i]=legacyWalk(m,b.watchStart,t)
+   }
+   b.relief=slots.map(i=>{
+     const m=b.team[i],first=b.watchStart+turns[i]*40*minute
+     if(t>b.watchStart)m.oldBreakAt=m.breakAt
+     m.breakAt=first
+     if(m.eatingUntil>t&&m.mealAt==null){
        pending.push([i,Math.min(120000,m.eatingUntil-t)])
        m.eatingUntil=t
      }
-   }
-   // A previous bulk serving was already paid for. Stagger only the
-   // remaining time and never debit it again on upgrade.
+     return {joined:t,breakAt:first-shift,fed:t+(5+(i+2)%4)*HOUR}
+   })
+   b.routes=distance
+   b.relievedAt=t
+   b.rotation=2
+   // Old simultaneous dinners were already paid for.
    for(const [i,length] of pending)reserve(b,i,t,length)
-   b.rotation=1
  }
  if(b.armory)b.armory.issued=sentries.length
  b.stops??={tower:0,stakes:0,dogs:0,wire:0,breach:0}
@@ -54,64 +70,94 @@ export function initWatch(b,t){
  }
  return b
 }
+function schedule(b,i,t){
+ const m=member(b,i),paired=guards.includes(i)&&t>=b.relievedAt
+ const age=t-(paired?m.breakAt:m.oldBreakAt??m.breakAt)
+ const elapsed=age<0?age:age%cycle
+ const rest=paired?shift:2*HOUR,resting=elapsed>=0&&elapsed<rest
+ const next=t+(elapsed<0?-elapsed:resting?rest-elapsed:cycle-elapsed)
+ return {resting,next,elapsed}
+}
+function absence(m,t){
+ return {eating:t>=(m.mealAt??-Infinity)&&t<m.eatingUntil,
+   visiting:t>=(m.visitAt??-Infinity)&&t<m.visitUntil}
+}
+// The same lookup drives drawing, the radio, the camera and raid events.
+// A short tea or meal handover neither resets the clock nor moves a pack.
+export function onWatch(b,slot,t){
+ if(t<b.relievedAt)return slot
+ const id=schedule(b,slot,t).resting?partner(slot):slot
+ const {eating,visiting}=absence(member(b,id),t)
+ return eating||visiting?partner(id):id
+}
 export function duty(b,i,t){
- const m=member(b,i),age=t-m.breakAt
- const phase=age<0?age:age%cycle
- const resting=phase>=0&&phase<rest
- const queued=t<m.mealAt,eating=!queued&&t<m.eatingUntil,visiting=t<m.visitUntil
+ const m=member(b,i),shift=schedule(b,i,t),{eating,visiting}=absence(m,t)
+ const queued=t<m.mealAt
  const fed=queued?m.beforeMeal:m.fed,hungry=t>=fed
- const next=t+(phase<0?-phase:resting?rest-phase:cycle-phase)
- const active=t>=(m.joined??b.watchStart)&&!resting&&!visiting&&!eating
- return {hungry,resting,eating,queued,visiting,active,next,fed,elapsed:phase}
+ let {resting,next,elapsed}=shift
+ let active=t>=(m.joined??b.watchStart)&&!resting&&!visiting&&!eating
+ if(guards.includes(i)&&t>=b.relievedAt){
+   const slot=slotOf(i)
+   const regular=shift.resting?partner(i):i
+   const current=onWatch(b,slot,t),lead=member(b,regular)
+   active=i===current
+   resting=resting&&!active
+   if(current!==regular)next=Math.min(next,lead.visitUntil>t?lead.visitUntil:lead.eatingUntil)
+   else if(lead.mealAt>t)next=Math.min(next,lead.mealAt)
+ }
+ return {hungry,resting,eating,queued,visiting,active,next,fed,elapsed}
+}
+export function stationDuty(b,slot,t){
+ return duty(b,onWatch(b,slot,t),t)
 }
 export function coverage(b,t){
- const on=i=>duty(b,i,t).active
- return {posts:sentries.filter(on),patrols:handlers.filter(on)}
+ const crew=slots=>slots.map(slot=>onWatch(b,slot,t)).filter(i=>duty(b,i,t).active)
+ return {posts:crew(sentries),patrols:crew(handlers)}
 }
-// Project wall time onto the handler's working clock. Hunger never freezes
-// the route. Scheduled pauses only subtract the part outside regular rest.
-function onShift(m,t){
- const since=Math.max(0,t-m.breakAt)
- return t-Math.floor(since/cycle)*rest-Math.min(since%cycle,rest)
-}
-export function walked(b,t,i){
- const m=b.team[i],from=m.walkFrom??m.joined??b.watchStart
- const span=(start,end)=>Math.max(0,onShift(m,Math.min(t,end))-onShift(m,Math.max(from,start)))
+function legacyWalk(m,origin,t){
+ const from=m.walkFrom??m.joined??origin
+ const clock=at=>{
+   const since=Math.max(0,at-(m.oldBreakAt??m.breakAt))
+   return at-Math.floor(since/cycle)*2*HOUR-Math.min(since%cycle,2*HOUR)
+ }
+ const span=(start,end)=>Math.max(0,clock(Math.min(t,end))-clock(Math.max(from,start)))
  const visit=span(m.visitAt??from,m.visitUntil??from)
  const meal=span(Math.max(m.mealAt??from,m.visitUntil??from),m.eatingUntil??from)
- return (m.walked??0)+Math.max(0,onShift(m,t)-onShift(m,from)-visit-meal-(m.paused||0))
+ return (m.walked??0)+Math.max(0,clock(t)-clock(from)-visit-meal-(m.paused||0))
 }
-export function savePosition(b,i,t){
- if(!isHandler(i))return
- const m=member(b,i)
- m.walked=walked(b,t,i)
- m.walkFrom=t
- delete m.paused
+export function walked(b,t,i){
+ const slot=slotOf(i)
+ return t>=b.relievedAt?b.routes[slot]+t-b.relievedAt:legacyWalk(b.team[slot],b.watchStart,t)
 }
-// Only one extra sentry and one dog handler may leave at a time. When
-// the other dog team sleeps, wait until it is physically back on duty.
+// Both partners must be awake throughout a handover. First shower, then
+// breakfast and leisure, 150 minutes of sleep, and time to get ready.
+export function reliefWindow(b,i,t,length){
+ const slot=slotOf(i),start=b.team[slot].breakAt
+ let at=t
+ for(;;){
+   const phase=((at-start)%shift+shift)%shift
+   if(phase<8*minute)at+=8*minute-phase
+   else if(phase<guardWake&&phase+length>guardSleep)at+=guardWake-phase
+   else if(phase+length>shift)at+=shift-phase+8*minute
+   else{
+     let free=at
+     for(const id of [slot,partner(slot)]){
+       const peer=member(b,id)
+       if(peer.eatingUntil>at&&peer.mealAt<at+length)free=Math.max(free,peer.eatingUntil)
+       if(peer.visitUntil>at)free=Math.max(free,peer.visitUntil)
+     }
+     if(free===at)return at
+     at=free
+   }
+ }
+}
 function reserve(b,i,t,length){
  const m=member(b,i)
- savePosition(b,i,t)
  let start=t
- // Use the first gap, even if a sleeping teammate has a later reservation.
- const peers=i<names.length?(isHandler(i)?handlers:sentries).filter(j=>j!==i):[]
- for(;;){
-   let next=start
-   const shift=duty(b,i,start)
-   if(shift.resting)next=Math.max(next,shift.next-22*60000)
-   for(const j of peers){
-     const peer=member(b,j)
-     if(peer.eatingUntil>start&&peer.mealAt<start+length)next=Math.max(next,peer.eatingUntil)
-     if(peer.visitUntil>start)next=Math.max(next,peer.visitUntil)
-     if(isHandler(i)){
-       const other=duty(b,j,start)
-       if(other.resting)next=Math.max(next,other.next)
-       else if(start+length>other.next)next=Math.max(next,other.next+rest)
-     }
-   }
-   if(next===start)break
-   start=next
+ if(guards.includes(i)&&t>=b.relievedAt)start=reliefWindow(b,i,t,length)
+ else{
+   const s=schedule(b,i,t)
+   if(s.resting)start=Math.max(t,s.next-22*minute)
  }
  m.mealAt=start
  m.eatingUntil=start+length
@@ -119,9 +165,9 @@ function reserve(b,i,t,length){
 }
 export const committed=(g,i)=>i===6?!!g.guard.errand:i===7?!!(g.steward||g.estate?.priority):false
 export function rationPlan(g,t,house=false){
- const needs=(house?crewNames:names).map((_,i)=>i).filter(i=>{
+ const needs=(house?crewNames.map((_,i)=>i):guards).filter(i=>{
    const m=member(g.guard,i)
-   return !committed(g,i)&&m.fed<=t+4*HOUR&&!(t<m.eatingUntil)
+   return t>=(m.joined??g.guard.watchStart)&&!committed(g,i)&&m.fed<=t+4*HOUR&&!(t<m.eatingUntil)
  }).sort((i,j)=>member(g.guard,i).fed-member(g.guard,j).fed)
  return {needs,stock:foodStock(g)}
 }
@@ -130,7 +176,7 @@ function foodStock(g){
  stock.sort((a,b)=>meals[b]-meals[a]||g.inv[b]-g.inv[a])
  return stock
 }
-// An assigned steward may only supply the six guards, within the checked
+// An assigned steward may only supply the twelve guards, within the checked
 // surplus for this dish. Manual servings can also include Kiên and Tâm.
 export function serve(g,id,t,house=false,allowance=null){
  const auto=allowance!==null
