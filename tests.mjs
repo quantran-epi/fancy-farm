@@ -164,6 +164,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync('dist/watch.bin.gz')),watchBase).spec)meshes.set(watchBase+offset,name)
   for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync('dist/raiders.bin.gz')),raiderBase).spec)meshes.set(raiderBase+offset,name)
   for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync('dist/household.bin.gz')),householdBase).spec)meshes.set(householdBase+offset,name)
+  for(const [name,offset] of scoutPack.spec)meshes.set(scoutBase+offset,name)
   for(const [name,offset] of gardenPack.spec)meshes.set(gardenBase+offset,name)
   let vao,bound,uploaded=0
   const gl=new Proxy({FRAMEBUFFER_COMPLETE:1},{get:(o,n)=>{
@@ -1511,16 +1512,20 @@ test('feeding starts one litter per pair, never supplies free pork and protects 
 
 import {expedition,drawExpedition,missions,campProps} from './dist/expeditions.js'
 import {nearBus,bus} from './dist/valley.js'
-test('each camp sends four distinct teams out along safe trails and recovers the same action after reload',()=>{
+const scoutPack=unpackStore(gunzipSync(fs.readFileSync('dist/scouts.bin.gz')),scoutBase)
+test('each camp sends eight distinct teams out along safe trails and recovers the same action after reload',()=>{
  const g=f.start(0,t),copy=structuredClone(g),titles=new Set()
  const models=new Set(JSON.parse(fs.readFileSync('dist/models.json')).map(([name])=>name))
+ for(const [name] of scoutPack.spec)models.add(name)
+ assert.ok(4390000+16*(89*89*12+88*88*12)+(17*17+16*16)*12<=scoutBase)
+ assert.ok(scoutBase+scoutPack.data.length<=7500000)
  assert.ok(models.has('lostBus'))
  assert.ok(horde.every(o=>!nearBus(o.x,o.z)))
  assert.equal(groundY(...bus),floor+1.14)
  for(const [i,c] of camps.entries()){
    assert.ok(models.has(campProps[i]))
    const start=42000000-(g.guard.seed>>>0)%42000-i*8143
-   for(let cycle=0;cycle<4;cycle++){
+   for(let cycle=0;cycle<8;cycle++){
      const phases=new Set()
      for(let j=0;j<42;j++){
        const now=start+cycle*42000+j*1000
@@ -1536,8 +1541,8 @@ test('each camp sends four distinct teams out along safe trails and recovers the
      assert.deepEqual([...phases],['prepare','out','work','back','home'])
    }
  }
- assert.equal(titles.size,20)
- assert.equal(missions.flat().length,20)
+ assert.equal(titles.size,40)
+ assert.equal(missions.flat().length,40)
  assert.deepEqual(g,copy)
 })
 
@@ -1592,12 +1597,12 @@ test('patrol order varies without back-to-back repeats or rerolling on reload',(
    let last
    for(let r=0;r<20;r++){
      const round=[]
-     for(let k=0;k<4;k++){
-       const {title}=expedition(g,i,start+(r*4+k)*42000)
+     for(let k=0;k<8;k++){
+       const {title}=expedition(g,i,start+(r*8+k)*42000)
        assert.notEqual(title,last)
        last=title;round.push(title)
      }
-     assert.equal(new Set(round).size,4)
+     assert.equal(new Set(round).size,8)
      rounds.add(round.join('/'))
    }
    assert.ok(rounds.size>1)
@@ -2931,7 +2936,7 @@ test('on-site gathering stores eggs and milk once after the animation, including
  }
 })
 
-import {watchBase,armoryBase,raiderBase,householdBase} from './dist/warehouse.js'
+import {scoutBase,watchBase,armoryBase,raiderBase,householdBase} from './dist/warehouse.js'
 import {atCabinet,cabinet,rearm} from './dist/armory.js'
 test('indoor cabinet preserves old kits and transfers stock once without changing food or camps',()=>{
  const g=f.start(0,t),b=g.guard,inv=g.inv.slice()
@@ -3760,4 +3765,32 @@ test('night beams follow the two torch lenses during gestures even with the grid
    }
  }
  assert.equal(JSON.stringify(g),initial)
+})
+
+test('articulated field crews work with both hands, leave equipment in place and turn smoothly',()=>{
+ const g=f.start(0,t),original=structuredClone(g),names=new Set(),gestures=new Set()
+ for(let i=0;i<camps.length;i++){
+   const start=42000000-(g.guard.seed>>>0)%42000-i*8143
+   for(let j=0;j<8;j++){
+     const frame=ms=>{
+       const e=expedition(g,i,start+j*42000+ms),parts=[]
+       drawExpedition(e,(...v)=>parts.push(v),()=>{},true)
+       const hands=parts.filter(([name])=>name==='grip')
+       assert.equal(hands.length,e.type==='rescue'?4:2)
+       assert.ok(parts.some(([name])=>name==='trailHat'+i))
+       names.add(e.title);gestures.add(e.type)
+       return {e,parts,hands}
+     }
+     const early=frame(14800),late=frame(19600)
+     assert.notDeepEqual(early.hands,late.hands)
+     assert.ok(Math.abs(frame(22999).e.yaw-frame(23000).e.yaw)<.001)
+     if(early.e.type==='shelter'){
+       const tent=f=>f.parts.find(([name])=>name==='trailTent')
+       assert.ok(tent(early).at(-1)<tent(late).at(-1))
+     }
+   }
+ }
+ assert.equal(names.size,40)
+ assert.ok(gestures.size>=18)
+ assert.deepEqual(g,original)
 })

@@ -12,7 +12,7 @@ import {gardenScene,gardenLife,groundLight} from './garden.js'
 import {gardenBase,distanceBase,distantSet,distantObject,farView} from './detail.js'
 import {turbineX,turbineZ,turbineScale,inPlant,runHydro} from './hydro.js'
 import {machineRunning,lightOn} from './power.js'
-import {storeBase,hydroBase,armoryBase,watchBase,raiderBase,householdBase,unpackStore,storeX,storeZ,shelves,arrangeStore} from './warehouse.js'
+import {scoutBase,storeBase,hydroBase,armoryBase,watchBase,raiderBase,householdBase,unpackStore,storeX,storeZ,shelves,arrangeStore} from './warehouse.js'
 import {anchoredMove,frameMeter,frameStats,viewport} from './camera.js'
 import {stage,filmSite,answers,finale} from './nightbus.js'
 import {campProps,expedition,drawExpedition,patrolLight} from './expeditions.js'
@@ -75,6 +75,7 @@ function terrain(){
       let a=j*(n+1)+i,b=a+n+1
       for(let q of [a,b,a+1,b,b+1,a+1]){data.setUint16(ptr,q,true);ptr+=2}
     }
+    if(ptr>scoutBase)throw Error('Vượt bộ nhớ địa hình')
     geo[name]=[start,(n+1)*(m+1),n*m*2]
  }
  // A distant valley under the detailed ground keeps zoom independent of
@@ -1178,10 +1179,10 @@ function animate(t){
  liveActors=[]
  const dt=clamp(t-lastFrame,0,gpu?.234:.479);lastFrame=t
  onFrame?.(dt)
- let pose=(name,x,z,a,s,y=0,roll=0,h=s)=>{
+ let pose=(name,x,z,a,s,y=0,roll=0,h=s,w=s)=>{
   const [u,v]=project(x,y,z),pad=scale*max(2.47*s,h)
   if(u< -pad||u>W+pad||v< -pad||v>H+pad)return
-  liveActors.push([name,x,y,z,a,s,h,s,roll])
+  liveActors.push([name,x,y,z,a,w,h,s,roll])
  }
  const lift=indoor?null:hoistPose(game.drop)
  if(cover&&game.drop){
@@ -1889,20 +1890,20 @@ export async function init(state,onTap,tick){
  onFrame=tick
  game=state;tap=onTap
  const asset=url=>fetch(url,{cache:'no-cache'})
- const [wasm,spec,bin,store,hydro,far,garden,cache,watch,raidModels,staffModels,wildRaw]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer()),asset('warehouse.bin.gz').then(r=>r.arrayBuffer()),asset('hydro.bin.gz').then(r=>r.arrayBuffer()),asset('distance.bin.gz').then(r=>r.arrayBuffer()),asset('garden.bin.gz').then(r=>r.arrayBuffer()),asset('armory.bin.gz').then(r=>r.arrayBuffer()),asset('watch.bin.gz').then(r=>r.arrayBuffer()),asset('raiders.bin.gz').then(r=>r.arrayBuffer()),asset('household.bin.gz').then(r=>r.arrayBuffer()),asset('wilds.bin.gz').then(r=>r.arrayBuffer()).catch(()=>null)])
+ const [wasm,spec,bin,store,hydro,far,garden,cache,watch,raidModels,staffModels,scoutModels,wildRaw]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer()),asset('warehouse.bin.gz').then(r=>r.arrayBuffer()),asset('hydro.bin.gz').then(r=>r.arrayBuffer()),asset('distance.bin.gz').then(r=>r.arrayBuffer()),asset('garden.bin.gz').then(r=>r.arrayBuffer()),asset('armory.bin.gz').then(r=>r.arrayBuffer()),asset('watch.bin.gz').then(r=>r.arrayBuffer()),asset('raiders.bin.gz').then(r=>r.arrayBuffer()),asset('household.bin.gz').then(r=>r.arrayBuffer()),asset('scouts.bin.gz').then(r=>r.arrayBuffer()),asset('wilds.bin.gz').then(r=>r.arrayBuffer()).catch(()=>null)])
  eng=(await WebAssembly.instantiate(wasm,{env:{abort(){throw Error('Bộ nhớ 3D')}}})).instance.exports
  const decode=async src=>{
    const bytes=new Uint8Array(src)
    return bytes[0]===31&&bytes[1]===139?new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()):bytes
  }
- const [data,shop,plant,lod,art,cacheData,watchData,raidData,staffData]=await Promise.all([decode(bin),decode(store),decode(hydro),decode(far),decode(garden),decode(cache),decode(watch),decode(raidModels),decode(staffModels)])
+ const [data,shop,plant,lod,art,cacheData,watchData,raidData,staffData,scoutData]=await Promise.all([decode(bin),decode(store),decode(hydro),decode(far),decode(garden),decode(cache),decode(watch),decode(raidModels),decode(staffModels),decode(scoutModels)])
  // Procedural meshes remain usable if an older offline copy lacks the pack.
  let wilds=null
  if(wildRaw)try{wilds=unpackWilds(await decode(wildRaw))}
  catch(error){console.warn('Dùng mô hình dự phòng',error.message)}
  outerWorld=withSettlements(createLandscape(wilds))
  wildWorld=createWildlife(wilds)
- for(const [bytes,base] of [[shop,storeBase],[plant,hydroBase],[lod,distanceBase],[art,gardenBase],[cacheData,armoryBase],[watchData,watchBase],[raidData,raiderBase],[staffData,householdBase]]){
+ for(const [bytes,base] of [[shop,storeBase],[plant,hydroBase],[lod,distanceBase],[art,gardenBase],[cacheData,armoryBase],[watchData,watchBase],[raidData,raiderBase],[staffData,householdBase],[scoutData,scoutBase]]){
    const pack=unpackStore(bytes,base)
    new Uint8Array(eng.memory.buffer,base,pack.data.length).set(pack.data)
    for(const [name,p,l,f] of pack.spec)geo[name]=[base+p,l,f]

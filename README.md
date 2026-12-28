@@ -97,7 +97,7 @@ Có năm chương nối tiếp nhau ở năm trại. Mỗi câu trả lời mở
 
 Mở **Bản đồ → Năm trại**, chạm tên trại trên sơ đồ rồi chọn **Theo chân**. Mũi tên vàng chỉ người dẫn đường. Chạm **Đội khác** để chuyển sang nhóm tiếp theo. Người đi tuần và người ra nhận thùng là hai thành viên khác nhau. Tổ tuần có đèn vào ban đêm, khi mưa hoặc lúc sương mù.
 
-Ngoài 12 việc trong trại, mỗi nhóm có bốn chuyến đi riêng. Bếp Lửa đưa cơm và tìm người, Thông Xanh kiểm tra dấu chân và nguồn nước, Dốc Đỏ sửa đường đèo, Sương Mai chuyển cáng và đồ ấm, Đồi Xa dò sóng và chuyển thư. Thứ tự được xáo trộn mỗi lượt bốn chuyến. Mỗi chuyến dài 42 giây, gồm chuẩn bị, lên đường, làm việc, quay về và báo tin. Năm trại ở cao độ khác nhau so với mặt đường qua suối. Người giao hàng tính cả quãng đường lên dốc và xuống dốc.
+Ngoài 12 việc trong trại, mỗi nhóm có tám chuyến đi riêng. Bếp Lửa đưa cơm và tìm người, Thông Xanh kiểm tra dấu chân và nguồn nước, Dốc Đỏ sửa đường đèo, Sương Mai chuyển cáng và đồ ấm, Đồi Xa dò sóng và chuyển thư. Các đội còn dựng lều, nấu súp, chăm vườn thuốc, thay băng, tập viết và thử máy vô tuyến. Mỗi trại có kiểu mũ riêng. Tám chuyến được xếp lại sau mỗi lượt, không lặp liên tiếp. Mỗi chuyến dài 42 giây, gồm chuẩn bị, lên đường, làm việc, quay về và báo tin. Năm trại ở cao độ khác nhau so với mặt đường qua suối. Người giao hàng tính cả quãng đường lên dốc và xuống dốc.
 
 ## GitHub Pages
 

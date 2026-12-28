@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 28/12/2026
 
+## Bốn mươi chuyến đi của năm trại · 28/12/2026
+
+- Đã tích hợp main đến 64345dd. Mỗi trại có tám chuyến đi không lặp trong lượt, gồm cả dựng lều, trồng rau, cứu thương, thử máy và đưa người lạc về. Theo dõi từ Bản đồ → Năm trại → tên trại → Theo chân.
+- Thêm nhân vật Blender với năm kiểu mũ, đầu và hai tay cử động riêng. Dựng lại bằng blender -b --factory-startup --python-exit-code 1 -P tools/scouts.py. Gói scouts.bin.gz nằm giữa dữ liệu địa hình và vùng đệm tạm. Đã cập nhật PWA, 173/173 kiểm thử đạt.
+- Tiếp theo thêm sự kiện hai trại phối hợp, Minh chủ động góp ý qua radio, xem kết quả tại cả hai trại và trong nhật ký. Giữ độc lập kho và điện.
+
 ## Đã phát hành hoạt động chòi gác và hai đội tuần chó · 28/12/2026
 
 - Từ 2559bf9 đã đẩy lần lượt 617bc98, ba4a428 và 7d92ca2. [GitHub Pages đã triển khai thành công](https://github.com/quantran-epi/fancy-farm/actions/runs/52202982532). Trang gốc và 73 tệp dist đều khớp. Bản riêng v10 đã hoạt động, giữ quyền truy cập cũ. Mã PWA 3b984c26b54a1a42401d.

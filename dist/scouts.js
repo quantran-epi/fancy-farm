@@ -1,0 +1,142 @@
+// Hand targets, the held object and the head use the same local coordinates.
+// Both the trail teams and the workers inside each gate use these poses.
+import {reach,smooth} from './rig.js'
+const {sin,cos,PI}=Math
+export function drawScout(p,pose){
+ const {x,y,z,yaw:a,step=0,s:t,prop,type,i}=p
+ const scale=.786,work=p.phase==='work'
+ const dx=sin(a),dz=cos(a),beat=sin(t*4.1),swing=sin(t*2.37)
+ const tap=(.5-.5*cos(t*5))**2
+ const stoop=work&&['track','water','seed','medic','cache','herb','mend'].includes(type)
+ const crouch=stoop?.137*(.75+.25*swing):0
+ const base=y-crouch+scale*.03*Math.abs(step)
+ const at=(r,h,f)=>[x+scale*(r*dz+f*dx),base+scale*h,z+scale*(f*dz-r*dx)]
+ const item=(name,r,h,f,size=1,roll=0,turn=0)=>{
+   const [u,v,w]=at(r,h,f)
+   pose(name,u,w,a+turn,size*scale,v,roll)
+ }
+ item('trailJacket',0,0,0,1,-.028*step)
+ const look=work&&prop==='binoculars'?0:sin(1.79*t)*.16
+ const nod=.016*beat,lean=stoop?.132:0
+ for(const mesh of ['trailFace'+[0,1,2,1,0][i],'trailHat'+i])item(mesh,0,.931+nod,lean,1,.017*beat,look)
+ const arms=[]
+ for(const side of [-1,1]){
+   const [u,,v]=at(.161*side,0,0)
+   pose('boot',u,v,a-PI/2,scale,y+.464*scale,side*(.57*step+crouch*2.9))
+ }
+ let left=[-.402,.413,.106-.24*step],right=[.402,.413,.106+.24*step]
+ const lift=.023*beat,raise=.5+.5*swing
+ if(p.carry){
+   const f=p.front?-.228:.228
+   left=[-.313,.534+lift,f];right=[.313,.534+lift,f]
+ }else if(prop==='binoculars'){
+   const h=work?1.21+nod:.66+lift,f=work?.693:.518
+   item(prop,0,h,f,.849)
+   left=[-.211,h-.032,f-.09];right=[.211,h-.032,f-.09]
+ }else if(prop==='hammer'&&work){
+   right=[.226,.592+.452*tap,.559-.116*tap]
+   item(prop,...right,.964,-.37+.77*tap,-PI/2)
+   left=[-.32,.52,.386]
+ }else if(prop==='lantern'){
+   const h=work?.673+.491*raise:.625+.061*step
+   right=[.487,h,.336]
+   item(prop,.487,h-.413,.336,.91,.056*beat)
+   if(work)left=[-.482,.866,.397]
+ }else if(prop==='trailRadio'){
+   left=[-.21,.586+lift,.442];right=work?[.509,1.196+lift,.091]:[.213,.591,.44]
+   item(prop,0,.502+lift,.526,.86)
+ }else if(prop==='page'||prop==='novel'){
+   const h=work?.737+lift:.534
+   item(prop,0,h,.533,prop==='page'?1.035:.68,.073*beat)
+   left=[-.22,h,.469];right=[work?.073+.114*swing:.21,h+.067,.513]
+ }else if(prop==='wateringCan'||prop==='pail'||prop==='medkit'){
+   const pour=work&&prop!=='medkit'?raise:0
+   const h=.58+.113*pour+lift
+   item(prop,.372,h-.216,.36+.114*pour,.764,-.749*pour,-PI/2)
+   right=[.379,h,.371+.12*pour]
+   if(work)left=[-.169,.498+lift,.524]
+ }else if(prop==='spoon'){
+   right=[.174+.14*swing,.638+.106*beat,.49+.074*cos(t*2.37)]
+   item(prop,...right,.9,-.41+.3*swing,-PI/2)
+   left=[-.291,.574,.42]
+ }else if(prop){
+   const h=.532+lift+(work?.074*swing:0),size=({logs:.393,box:.737,buns:.537,kindling:.89,plate:.837})[prop]??.72
+   item(prop,0,h-(prop==='box'?.112:0),.532,size,.064*beat)
+   left=[-.264,h,.481];right=[.264,h,.481]
+ }else if(work)right=[.538+.115*sin(t*5),1.309+.1*beat,.198]
+ for(const side of [-1,1])reach(arms,{x,z,a},base,scale,side,at(...(side<0?left:right)),a,0,.37*scale)
+ for(const [name,u,h,v,yaw,sx,sy,sz,roll] of arms)pose(name,u,v,yaw,sz,h,roll,sy,sx)
+}
+
+// About ten seconds of work, with visible progress at the destination.
+// All props belong to the local camp. Nothing here accesses Minh's supplies.
+export function workSite(type,t,point,height,yaw,pose,progress){
+ const beat=sin(4.1*t),swing=sin(2.37*t),growth=smooth(progress)
+ const put=(name,f,r,size,h=0,turn=0,roll=0,sy=size)=>{
+   const [x,z]=point(f,r)
+   pose(name,x,z,yaw+turn,size,height(x,z)+h,roll,sy)
+ }
+ switch(type){
+ case 'shelter':
+   put('trailTent',1.084,.12,.844,0,.24,0,.112+.732*growth)
+   put('lantern',.694,-.54,.687)
+   break
+ case 'seed':case 'herb':
+   for(let k=-1;k<=1;k++){
+     put('o573d39',.652,k*.317,.191,.032,0,0,.046)
+     const size=type==='herb'?.37-.248*growth:.117+.194*growth
+     put(type==='herb'?'daisy':'sprout',.649,k*.317,size,.049,.18*beat)
+   }
+   break
+ case 'medic':
+   put('stretcher',.887,.02,.666,0,PI/2)
+   put('sleepy',.887,.02,.456,.303+.008*swing,PI/2)
+   put('medkit',.587,-.634,.683)
+   break
+ case 'beacon':case 'relay':
+   put('aerial',.894,.26,.425,0,.52*swing)
+   put('trailRadio',.623,-.286,.79,0,PI)
+   if(t%1.8<.22||t%1.8>.41&&t%1.8<.65)put('offd939',.894,.26,.084,1.989)
+   break
+ case 'class':
+   put('schoolBell',.808,.027,.727)
+   put('novel',.474,-.414,.65,.049)
+   break
+ case 'meal':case 'fire':
+   put('cookfire',.723,0,.68)
+   put('fire',.723,0,.419,.132,0,.16*swing,.468+.086*beat)
+   if(type==='meal'){
+     put('pail',.723,0,.774,.29)
+     for(let k=0;k<3;k++){
+       const u=(t*.64+k/3)%1
+       put('oeffae0',.713,.071*sin(t+k),.032+.043*u,.589+.436*u,0,0,.061*(1-u))
+     }
+   }
+   break
+ case 'mend':case 'timber':
+   put('logs',.836,-.031,.54)
+   for(let k=0;k<3;k++)if(growth>k/4)put('kindling',.493,-.261,.722,.071+.074*k,.129*k)
+   break
+ case 'water':
+   put('waterButt',.79,0,.606)
+   put('o49c8cf',.79,0,.235,.519+.023*swing,0,0,.038)
+   break
+ case 'repair':case 'salvage':
+   put('generator',.806,0,.711)
+   put('gear',.547,-.224,.514,.584,t*1.31)
+   if(cos(5*t)>.56)for(let k=0;k<4;k++)put('offd939',.683+.125*cos(k+t),.14+.104*sin(k+t),.034,.569+.114*sin(k*2+t))
+   break
+ case 'signal':case 'mark':
+   put('trailPost',.82,0,.618)
+   if(type==='signal'&&t%2<.91)put('offd939',.82,0,.133,1.317)
+   if(type==='mark')put('yarn',.73,.066,.553,.937)
+   break
+ case 'track':case 'scan':
+   for(let k=0;k<5;k++)put('o573d39',.5+k*.179,.122*cos(k*PI),.075,.018,0,0,.019)
+   break
+ case 'cache':case 'sort':
+   put('crate',.827,0,.698)
+   if(type==='sort')put('box',.757,.012,.615,.57+.044*beat)
+   break
+ }
+}

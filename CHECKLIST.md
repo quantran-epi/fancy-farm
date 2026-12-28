@@ -2,6 +2,11 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Bốn mươi chuyến đi của năm trại · 28/12/2026
+
+- [x] Tám chuyến cho từng trại, hoạt cảnh mới, kiểm tra bản lưu và chuyển động hai tay.
+- [ ] Sự kiện phối hợp và phản hồi radio của Minh.
+
 ## Đã phát hành hoạt động chòi gác và hai đội tuần chó · 28/12/2026
 
 - [x] Từ 2559bf9 đã đẩy lần lượt 617bc98, ba4a428 và 7d92ca2. [GitHub Pages đã triển khai thành công](https://github.com/quantran-epi/fancy-farm/actions/runs/52202982532). Trang gốc và 73 tệp dist đều khớp. Bản riêng v10 đã hoạt động, giữ quyền truy cập cũ. Mã PWA 3b984c26b54a1a42401d.
