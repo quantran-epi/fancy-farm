@@ -1,4 +1,5 @@
 import {lodge,mill} from './yard-plan.js'
+import {crewBoard} from './crew-board.js'
 import {offDuty,canVisit,teaBreak,chat,sitDown,nextWatch,replacement} from './crew.js'
 import {incident,replySignal,settleSignal} from './incidents.js'
 import {activityAt} from './camp-scene.js'
@@ -489,7 +490,7 @@ function roomStrip(t){
  const title=talking?'Chuyện trong ngày':meal?'Minh · '+meal:'Nhà chung'
  const preparing=g.steward?.care&&!g.steward.cancelled&&g.steward.steps[g.steward.index]?.room
  const hint=talking||(preparing?'Tâm · '+g.steward.title:guests.length?'Chạm vào tên để trò chuyện':who.length?who.length+' người đang nghỉ. Đi nhẹ thôi nhé.':'Chọn Đội & bữa ăn để mời nghỉ trà.')
- const actions=btn('Đội & bữa ăn','crew')+btn(closeUp?'Toàn phòng':'Cận bàn','roomView','alt')+
+ const actions=btn('Phân công','roles')+btn('Đội & bữa ăn','crew')+btn(closeUp?'Toàn phòng':'Cận bàn','roomView','alt')+
    (sitting?'':btn(!fresh(l,'coffee')?'Đã uống':coffee?'Cà phê · 1 sữa':'Hết sữa','brew','alt',!coffee))+
    btn('Ra sân','leave','alt')
  const key=title+hint+actions
@@ -1357,7 +1358,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
  }else if(name==='steward'){
    display('Quản gia Tâm','👒',staffMenu(t))
  }else if(name==='crew'){
-   display('Nhà chung · '+roster.length+' người','🍽️',crewMenu(t))
+   display('Nhà chung · '+roster.length+' người','🍽️',sheets.current('crew')?crewBoard(g,t):crewMenu(t))
  }else if(name==='guard'){
    display('Canh gác','🛡️',guardMenu())
  }else if(name==='diary'){
@@ -1385,7 +1386,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
   display('Sổ tay nông trại',10,
   sheets.fold('gardenHelp','Gieo trồng và chăm đàn',()=>row(6,'Chạm vào cây đã chín','Mỗi ô cho 3 nông sản. Bấm Thu hết để Minh đi từng luống chín. Số trên liềm là số ô sẵn sàng thu hoạch.')+
   row(4,'Chọn ô rồi chạm hạt để gieo','Vuốt qua nhiều ô trống hoặc chọn cả vườn. Hạt miễn phí. Số trên hạt là nông sản đang có. Tưới sau gieo giúp đất đủ ẩm 24 giờ. Bấm Tưới hết khi thấy số trên bình tưới.')+
-  row('🍽️','Nhà chung','Trong Sinh hoạt, mở Nhà chung để chia món cho 12 lính, Kiên và Tâm. Ai sắp đói nhất nhận trước. Kiên và Tâm hoàn thành việc đã nhận rồi mới về ăn. Khi đói, Tâm vẫn chăm trại giữa các giờ nghỉ và Kiên chỉ đi khi được giao việc.')+
+  row('🍽️','Nhà chung','Mở Nhà chung → Phân công để xem ai phụ trách từng việc và giờ thay ca. Chọn Đội & bữa ăn để chia món cho 12 lính, Kiên và Tâm. Ai sắp đói nhất nhận trước. Kiên và Tâm hoàn thành việc đã nhận rồi mới về ăn. Khi đói, Tâm vẫn chăm trại giữa các giờ nghỉ và Kiên chỉ đi khi được giao việc.')+
   row('👒','Giao việc cho quản gia','Mở Sinh hoạt → Quản gia Tâm để theo dõi, giao việc hoặc tạm dừng. Xem Dự báo 3 ngày để biết đàn nào sắp thiếu và nên gieo gì. Tâm tự chăm trại cả khi đóng game. Chỉ làm thịt một con khi lão đại xác nhận và luôn giữ lại ít nhất hai con giống.')+
   row(14,'Chạm vào chuồng hoặc vật nuôi','Nút cạnh đàn cho biết món và lượng sẽ dùng. Chạm tên đàn để đổi món hoặc xem sinh sản. Nhặt trứng hoặc vắt sữa một lần, Minh tự cất vào tủ lạnh sau khi làm xong.'))+
   sheets.fold('homeHelp','Sinh hoạt và nấu ăn',()=>row('⏳','Thời gian thực','Đóng game vẫn tính thời gian. Minh tự làm xong việc ngắn. Khi đọc sách hoặc nghỉ ngơi, bấm Dừng để kết thúc. Khi Minh ngủ, chỉ nút Thức dậy mới đánh thức được Minh.')+
@@ -1680,7 +1681,10 @@ function act(code,el){
    }
    return
  }
- if(a==='crew')return show('crew')
+ if(a==='crew'||a==='roles'){
+   sheets.select('crew',a==='roles'?1:0)
+   return show('crew')
+ }
  if(a==='housekeeping'&&['crew','steward'].includes(panel)){
    const on=!g.estate.care?.enabled
    setHousekeeping(g,on,t)

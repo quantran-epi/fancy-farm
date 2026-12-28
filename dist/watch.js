@@ -14,6 +14,13 @@ export const member=(b,i)=>i>=8?b.relief[i-8]:i<6?b.team[i]:b.staff[i-6]
 export const posts=['Chòi Tây','Chòi Đông Nam','Chòi Tây Nam','Đội tuần 1 · 3 chó','Chòi Đông Bắc','Đội tuần 2 · 3 chó']
 export const sentries=[0,1,2,4],handlers=[3,5]
 export const isHandler=i=>handlers.includes(slotOf(i))
+// Short captions name the permanent job, even during off-duty activities.
+export function roleOf(i){
+ const slot=slotOf(i)
+ if(slot===6)return 'Vệ sĩ'
+ if(slot===7)return 'Quản gia'
+ return isHandler(i)?'Tuần chó '+(handlers.indexOf(slot)+1):posts[slot].replace('Chòi ','Gác ')
+}
 export const uniform=i=>'ranger'+[0,1,2,3,2,1,null,null,3,2,0,1,1,3][i]
 const cycle=8*HOUR,shift=4*HOUR,minute=60000
 const offsets=[2,4,6,8,8,4,1,3]

@@ -2712,7 +2712,8 @@ import {sections,activities,trailTo,sectionState,switcher,shortcut} from './dist
 test('twelve activity shortcuts are visible without navigating tabs or duplicating the outdoor toolbar',()=>{
  const commands=activities.flatMap(([,choices])=>choices.map(c=>c[2]))
  assert.deepEqual(commands.sort(),['station-3','meal','sofa','hearth','pet','dog','fruit','fish','guard','summit','drop','radio'].sort())
- assert.deepEqual(Object.keys(sections),['map'])
+ assert.deepEqual(Object.keys(sections),['map','crew'])
+ assert.deepEqual(sections.crew,['Đội & bữa ăn','Phân công'])
  for(const [key,labels] of Object.entries(sections))for(const [i,label] of labels.entries()){
    const html=switcher(key,labels,i)
    assert.equal(html.split('aria-pressed="true"').length,2)
@@ -4418,4 +4419,32 @@ test('relief dog handlers respond on their own routes, using their own food stat
  assert.equal(intercepted.length,2)
  assert.deepEqual(intercepted.map(r=>r.responder),handlers)
  assert.ok(intercepted.every(r=>r.result==='dogs'))
+})
+
+import {crewBoard} from './dist/crew-board.js'
+import {roleOf} from './dist/watch.js'
+test('the lodge board names Minh and every household member, tracks handovers and costs nothing',()=>{
+ const g=f.start(0,t)
+ const roles=['Gác Tây','Gác Đông Nam','Gác Tây Nam','Tuần chó 1','Gác Đông Bắc','Tuần chó 2','Vệ sĩ','Quản gia']
+ for(const i of roster)assert.equal(roleOf(i),roles[slotOf(i)])
+ const check=now=>{
+   const before=structuredClone(g)
+   const html=crewBoard(g,now)
+   assert.deepEqual(g,before)
+   assert.ok(html.includes('Minh · Lão đại'))
+   for(const i of [6,7])assert.ok(html.includes(callName(i)+' · '+roleOf(i)))
+   const cards=html.split('<section class="postPair">').slice(1)
+   const slots=[...sentries,...handlers]
+   assert.equal(cards.length,slots.length)
+   for(const [k,slot] of slots.entries()){
+     const id=onWatch(g.guard,slot,now),back=partner(id)
+     const at=clockText(minuteOf(duty(g.guard,id,now).next))
+     assert.ok(cards[k].includes('<strong>'+callName(id)+'</strong><span>Đang trực</span>'))
+     assert.ok(cards[k].includes('<strong>'+callName(back)+'</strong><span>Thay lúc '+at+'</span>'))
+   }
+ }
+ for(let k=0;k<=12;k++)check(t+k*40*60000)
+ const visitor=guards.find(i=>canVisit(g,i,t))
+ assert.ok(teaBreak(g,visitor,t))
+ check(t+1000);check(t+600000)
 })

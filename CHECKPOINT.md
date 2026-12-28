@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 28/12/2026
 
+## Bảng phân công trong Nhà chung · 28/12/2026
+
+- Sau 4cbf341, thêm nút Phân công ngay trong Nhà chung và thẻ Phân công cạnh Đội & bữa ăn. Minh là lão đại. Bên dưới là 14 người của Minh, gồm Kiên, Tâm và sáu cặp thay ca. Bảng ghi rõ phần việc, vị trí, người đang trực và người thay lúc nào theo giờ Việt Nam.
+- Dùng chung onWatch và duty với mô phỏng. Không trừ điện bộ đàm hoặc sửa kho, giữ nguyên lịch, ID và bản lưu. Đã kiểm tra lúc bàn giao chính và khi nghỉ trà, 198/198 bài đạt. Bản ngoại tuyến cd7d36c55aca41901be5.
+- Tiếp theo thêm vai trò bên dưới từng tên trong cảnh 3D Nhà chung. Kiểm tra nhãn, thao tác chạm và giao diện trên màn hình hẹp.
+
 ## Đủ 4 chòi và 2 đội tuần cả ngày · 28/12/2026
 
 - Từ 2c24585, thêm Phong, Bảo, Nam, Hùng, Vinh và Quân. Mỗi vị trí có một cặp thay nhau trực 4 giờ, nghỉ 4 giờ. Lệch nhau 40 phút. Bảng Canh gác cho biết người thay tiếp theo, giờ thay của từng vị trí. Camera giữ đúng tuyến. Hai đội vẫn dẫn 3 chó mỗi đội.

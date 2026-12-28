@@ -2,6 +2,11 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Bảng phân công trong Nhà chung · 28/12/2026
+
+- [x] Bảng Phân công của 14 thành viên và Minh, cập nhật người trực và giờ thay ca.
+- [ ] Nhãn vai trò trực tiếp trong phòng và thử bố cục di động.
+
 ## Đủ 4 chòi và 2 đội tuần cả ngày · 28/12/2026
 
 - [x] Thêm sáu lính thay ca, 4/4 chòi và 2/2 đội luôn trực, camera và bộ đàm đúng người.

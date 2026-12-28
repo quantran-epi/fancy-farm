@@ -87,6 +87,7 @@ Trong **Canh gác**, dòng đầu báo ai sắp thay ai. Mỗi vị trí ghi tê
 Mỗi cặp dùng cùng trang bị trực và thay nhau dùng một giường tại Nhà chung. Người nghỉ tắm, ăn, ngủ, đọc sách hoặc chơi cờ. Lệnh **Mời nghỉ** chỉ xuất hiện khi có người sẵn sàng thay đủ 10 phút. Nếu người thay đang ngủ thì bữa được để phần. Kiên và Tâm vẫn có lịch và công việc riêng.
 
 - **Nhà chung** nằm ngay bên phải chuồng đỏ, trước cối xay. Chạm mái xanh hoặc chọn Nhà chung trên bản đồ để Minh bước vào. Có thể ngồi uống cà phê, trò chuyện với người vừa tan ca, xem lịch hoặc chia bữa. **Ra sân** đưa Minh về đúng hiên nhà chung.
+- Mở **Nhà chung → Phân công** để xem công việc của Kiên và Tâm, người đang trực từng chòi, từng đội chó và người thay ca. Giờ bàn giao theo giờ Việt Nam và cập nhật cả khi đổi người để ăn hoặc nghỉ trà. Chọn **Đội & bữa ăn** để chia phần hoặc trò chuyện.
 
 - Chạm khiên **Canh gác** để ngắm zombie, hoặc chạm cảnh báo **Đột nhập!** để theo dõi nhóm Khăn Đỏ. Vòng đỏ đánh dấu kẻ leo núi, vòng xanh đánh dấu zombie. Chạm vào vòng để bắn. Minh không thể bắn người trong trại. Dùng **Đổi góc** để tìm nhóm zombie khác. Zombie mới thay vị trí trống sau 5 phút.
 - Trong nhà, chạm tủ **Kho súng** bên phải bàn ăn. Tủ có 12 súng và 2.400 viên dự trữ, ngoài trang bị cá nhân và 4 súng cùng 180 viên đã cấp cho đội gác. Chỉ phần thiếu được lấy ra khi nạp.
