@@ -1,5 +1,10 @@
 # Last Survival · Điểm tiếp tục ngày 28/12/2026
 
+## Đã phát hành bản phục vụ lão đại · 28/12/2026
+
+- Mã game [5d1ea41](https://github.com/quantran-epi/fancy-farm/commit/5d1ea410813ae89473be6cb8ead0e3cad1d260b4) đã [triển khai lên GitHub Pages](https://github.com/quantran-epi/fancy-farm/actions/runs/52339164763). Trang vào và 87 tệp trong dist đều khớp mã đã đẩy. 210/210 kiểm thử đạt. Bản ngoại tuyến 223b73f2acf9e66a5151.
+- Đã hoàn tất các yêu cầu về Đạt, chỗ ở của Mai, sinh hoạt của Tâm và bữa ăn tự động của Minh. Ưu tiên quy tắc hiện tại trong AGENTS.md khi các ghi chú cũ nói về phòng cạnh bếp hoặc chờ người chơi tự đến bàn ăn. Đã thử trên Chrome mô phỏng điện thoại, chưa kiểm tra trên máy thật.
+
 ## Mai tự phục vụ lão đại trong thời gian nghỉ · 28/12/2026
 
 - Mai nấu các bữa 07:00, 12:00 và 18:00. Khi có phần riêng, Minh rảnh và độ no còn 80% trở xuống, Mai mang món đến, Minh nhận món và ăn, Mai dọn bát. Giữ nguyên lựa chọn món, không đánh thức Minh và không ngắt hoạt động. Muốn tự chọn giờ ăn, mở Sinh hoạt → Đầu bếp Mai → Tự chọn. Bật lại bằng Giao Mai lo.
