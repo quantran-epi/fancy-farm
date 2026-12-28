@@ -1,4 +1,4 @@
-import {offDuty,canVisit,teaBreak,chat,sitDown} from './crew.js'
+import {offDuty,canVisit,teaBreak,chat,sitDown,nextWatch,replacement} from './crew.js'
 import {incident,replySignal,settleSignal} from './incidents.js'
 import {activityAt} from './camp-scene.js'
 import {signalCard,signalPanel,signalClock,signalFor} from './signal-view.js'
@@ -8,7 +8,7 @@ import {fieldOffer,previewOrder,sendKien,settleErrand,useSupplies,supplies,missi
 import {enlist,orderSteward,setAutomatic,cancelOrder,availableBeds} from './steward.js'
 import {roster,stewardPost,callName,assignment,reportFrom,staffProgress} from './intercom.js'
 import {bodyguardPost,household,salute} from './household.js'
-import {names as teamNames,posts,duty,isHandler,rationPlan,serve} from './watch.js'
+import {names as teamNames,posts,duty,isHandler,rationPlan,serve,coverage,member} from './watch.js'
 import {rearm} from './armory.js'
 import {careList,attention,careChoice,gatherAtPen,rations} from './care.js'
 import {plantingSelection,bindPlanting} from './planting.js'
@@ -274,7 +274,10 @@ function time(){
  }
  broadcast(t)
  if(outing==='hydro')$('hydroLoad').textContent=hydroLoad()
- if(outing==='rim'&&rimIndex>=0&&$('postStatus'))$('postStatus').textContent=postStatus(rimIndex,t)
+ if(outing==='rim'&&rimIndex>=0){
+   if(offDuty(g,rimIndex,t))surveyRim(replacement(g,rimIndex,t))
+   else if($('postStatus'))$('postStatus').textContent=postStatus(rimIndex,t)
+ }
  if(outing==='signal')signalTick(t)
  if(outing==='camp')$('campWork').textContent=activityAt(g,campIndex,t)
  if(outing==='patrol'){
@@ -489,13 +492,14 @@ function talkTo(i,t){
 
 function crewLink(t){
  const count=roster.filter(i=>offDuty(g,i,t)).length
- const hungry=roster.filter(i=>duty(g.guard,i,t).hungry).length
+ const hungry=roster.filter(i=>{const s=duty(g.guard,i,t);return s.hungry&&!s.queued}).length
  return link('🍽️','Nhà chung','crew',hungry?hungry+' người cần ăn':count?count+' người đang nghỉ':'8 người · Ăn và đổi ca')
 }
 function crewMenu(t){
  const {stock,needs}=rationPlan(g,t,true)
  const here=roster.filter(i=>offDuty(g,i,t))
  const order=[...here,...roster.filter(i=>!here.includes(i))]
+ const {posts:watching,patrols}=coverage(g.guard,t)
  const join=g.life.hunger<99.5&&!(t<g.life.table?.until)
  const dish=id=>{
    const n=Math.min(g.inv[id],needs.length),together=Math.min(g.inv[id],needs.length+1)
@@ -517,22 +521,30 @@ function crewMenu(t){
    const action=p?['wash','sleep'].includes(p.key)?'':btn('Trò chuyện','chat-'+i,'alt'):
      canVisit(g,i,t)?btn('Mời nghỉ','tea-'+i,'alt'):''
    const symbol=p?.key==='eat'?itemIcon(p.meal):p?({wash:'🚿',sleep:'💤',wait:'🍽️',visit:'☕',read:'📖',play:'♟️'})[p.key]:i===7?'👒':isHandler(i)?'🐕':'🛡️'
-   return row(symbol,callName(i)+' · '+assignment(i),status+(s.hungry?p?.key==='wait'?'':'<br>Cần phần ăn':'<br>No thêm '+remaining(s.fed-t)),action)
+   const food=s.queued?'Đã để phần · Ăn sau '+remaining(member(g.guard,i).mealAt-t):
+     s.hungry?(p&&p.key!=='wait'||i===bodyguardPost&&g.guard.errand?'Cần phần ăn':''):'No thêm '+remaining(s.fed-t)
+   return row(symbol,callName(i)+' · '+assignment(i),status+(food?'<br>'+food:''),action)
  }).join('')
  const guest=here.find(i=>duty(g.guard,i,t).visiting)
- return wide(outing==='lodge'?'Trở lại bàn':'Vào nhà chung','sit')+
+ const waiting=roster.filter(i=>duty(g.guard,i,t).queued)
+ return note(watching.length+' chòi đang trực · '+patrols.length+' đội tuần chó'+
+    (waiting.length?'<br>Đã để phần cho '+waiting.map(callName).join(', '):''))+
+   wide(outing==='lodge'?'Trở lại bàn':'Vào nhà chung','sit')+
    (guest!=null?wide('Kết thúc giờ trà của '+callName(guest),'tea-'+guest,true):'')+portions+
    '<h2>Đang nghỉ '+here.length+' · Đang làm '+(8-here.length)+'</h2>'+
-   '<small>Mỗi ca 8 giờ có 2 giờ nghỉ. Có thể mời riêng một người nghỉ trà 10 phút khi đủ người gác.</small>'+rows
+   '<small>Mỗi người nghỉ 2 giờ sau 6 giờ trực, ăn lần lượt. Khi đói, lính gác phát hiện chậm hơn và đội tuần vẫn dắt chó nhưng chưa thể thả chó.</small>'+rows
 }
 function guardMenu(){
  const b=g.guard,t=now(),m=meter(g)
+ const {posts:watching,patrols}=coverage(b,t)
  const crew=teamNames.map((name,i)=>{
    const s=duty(b,i,t)
-   return row(isHandler(i)?'🐕':'🛡️',name+' · '+posts[i],reportFrom(g,i,t,false).state+(s.hungry?'':' · No '+remaining(s.fed-t)),
+   return row(isHandler(i)?'🐕':'🛡️',name+' · '+posts[i],reportFrom(g,i,t,false).state+(s.queued?' · Ăn sau '+remaining(member(b,i).mealAt-t):s.hungry?'':' · No '+remaining(s.fed-t)),
      s.active?btn('Xem','post-'+i,'alt'):btn('Nhà chung','crew','alt'))
  }).join('')
  return (b.raid?row('🚩','Đột nhập · '+breach(),'Chòi đang theo dõi',btn('Xem ngay','cliff')):'')+
+   '<div class="choices watchQuick">'+btn('Xem chòi · '+watching.length+'/4','post-'+watching[0])+
+     btn('Tuần chó · '+patrols.length+'/2','post-'+patrols[0])+'</div>'+
    crewLink(t)+link('🎒',b.errand?'Kiên · '+b.errand.title:'Giao việc cho Kiên','errands',b.errand?missionState(b.errand,t).state:'Đổi hàng, tìm vật tư')+
    intercomLink()+staffLink()+
    wide('Xem ba lớp bảo vệ','rim')+summitLink()+
@@ -566,6 +578,7 @@ function rimStatus(){
 }
 function surveyRim(index=-1){
  if(!Number.isInteger(index)||index< -1||index>bodyguardPost)return
+ if(index>=0&&offDuty(g,index,now()))index=replacement(g,index,now())
  rimIndex=index
  World.inspectRim(index)
  rimStatus()
@@ -1701,7 +1714,7 @@ function act(code,el){
    if(outing==='rim'){
      if(a==='rim')return surveyRim()
      if(a==='callKien'){leave();return act('contact-'+bodyguardPost)}
-     if(a==='postNext')return surveyRim((rimIndex+1)%(bodyguardPost+1))
+     if(a==='postNext')return surveyRim(nextWatch(g,rimIndex,t))
      if(a==='cliff'&&g.guard.raid){leave();return startWatch('raider')}
    }
    if(outing==='aim'){

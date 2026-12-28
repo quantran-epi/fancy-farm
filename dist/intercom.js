@@ -4,7 +4,7 @@ import {farmOutlook} from './provisions.js'
 import {missionState,supplies,tripTime} from './errands.js'
 // The portable set shares Minh's radio power lease. Its channels belong
 // only to the household. No tuning or walking to a camp radio is required.
-import {names,posts,duty,isHandler,sentries} from './watch.js'
+import {member,names,posts,duty,isHandler,sentries} from './watch.js'
 import {household,bodyguardPost,escortPose,guardActions,salute} from './household.js'
 import {sectors} from './defense.js'
 import {securityLoad} from './power.js'
@@ -51,7 +51,18 @@ export function staffProgress(g,t){
 export function reportFrom(g,i,t,details=true){
  const b=g.guard
  if(!roster.includes(i))return null
- const reply=(state,detail,extra='')=>({state,voice:salute(detail),extra})
+ const s=duty(b,i,t),m=member(b,i)
+ const reply=(state,detail,extra='')=>{
+   if(s.queued){
+     const when=remaining(m.mealAt-t)
+     extra='Đã để '+items[m.meal][0].toLowerCase()+' · Ăn sau '+when+'. '+extra
+   }else if(s.hungry&&s.active&&!(i===bodyguardPost&&b.errand)){
+     state+=' · Cần phần ăn'
+     detail+=' Xin lão đại để phần cho tôi.'
+     if(isHandler(i))extra='Vẫn tuần tra, chưa thể thả chó. '+extra
+   }
+   return {state,voice:salute(detail),extra}
+ }
  const pause=offDuty(g,i,t)
  if(pause)return reply(pause.label,pause.detail,pause.key==='eat'?items[pause.meal][0]:'Nhà chung')
  if(i===stewardPost){
@@ -72,7 +83,6 @@ export function reportFrom(g,i,t,details=true){
    const [state,line]=guardActions[escortPose(b,t).action]
    return reply(state,line,warning||'Sân nhà yên tĩnh.')
  }
- const s=duty(b,i,t)
  if(!s.active)return reply('Chưa nhận ca','tôi đang chờ nhận ca.',warning)
  if(isHandler(i)){
    const p=patrolPose(b,t,i)

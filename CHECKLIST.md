@@ -2,6 +2,11 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Trực chòi và tuần chó trong giờ ăn · 28/12/2026
+
+- [x] Chia lượt nghỉ và ăn, người đói vẫn trực, theo dõi đúng đội gác và đội tuần đang làm nhiệm vụ. Đã kiểm thử 186/186.
+- [ ] Nhà chung trong sân, giao Tâm lo bữa và sinh hoạt.
+
 ## Phòng sinh hoạt 3D và bàn ăn chung · 28/12/2026
 
 - [x] Nhà chung 3D, cà phê sữa, ngồi ăn, chạm tên nghe chuyện. Tám giường và hai buồng tắm kín, đọc sách và xếp cờ. Kiểm thử 184/184.

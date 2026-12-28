@@ -1,4 +1,3 @@
-import {duty} from './watch.js'
 import {offDuty} from './crew.js'
 import {orders,fieldOffer,supplies,missionState,tripTime} from './errands.js'
 import {available} from './farm.js'
@@ -31,19 +30,19 @@ export function fieldPanels({note,row,link,wide,btn,reqText}){
    const b=g.guard,last=b.lastTrip
    if(b.errand)return missionCard(g,t)
    const pause=offDuty(g,6,t)
-   if(pause&&pause.key!=='wait'||duty(b,6,t).resting)return note('Kiên · '+pause.label)+wide('Nhà chung','crew')
+   if(pause)return note('Kiên · '+pause.label)+wide('Nhà chung','crew')
    const list=orders(g,t)
    return (last&&t-last.at<30000?note('Kiên đã về · '+supplies(last.reward)):'')+
-     (pause?link('🍽️','Kiên đang đói','crew','Để phần trước khi cử đi'):link('🛡️','Theo dõi Kiên','post-6','Trong sân'))+list.filter(o=>!o.cargo).map(o=>link(o.key==='medicine'?'🩹':'🧰',o.title,'task-'+o.key,o.place)).join('')+
+     (t>=b.staff[0].fed?link('🍽️','Kiên đang đói','crew','Để phần trước khi cử đi'):link('🛡️','Theo dõi Kiên','post-6','Trong sân'))+list.filter(o=>!o.cargo).map(o=>link(o.key==='medicine'?'🩹':'🧰',o.title,'task-'+o.key,o.place)).join('')+
      '<h2>Hẹn riêng hôm nay</h2>'+list.filter(o=>o.cargo).map(o=>invitation(g,o)).join('')+
      (last&&t-last.at>=30000?note('Chuyến gần nhất · '+last.place+' · '+clockText(minuteOf(last.at))+'<br>'+supplies(last.reward)):'')+
      link('🧰','Tủ vật tư','supplies','Chế tạo và sửa chữa')
  }
  function check(g,j,t){
    const pause=offDuty(g,6,t)
-   if(pause&&pause.key!=='wait'||duty(g.guard,6,t).resting)return note('Kiên · '+pause.label)+wide('Nhà chung','crew')
+   if(pause)return note('Kiên · '+pause.label)+wide('Nhà chung','crew')
    const ready=!j.cargo||available(g,j.cargo)
-   return (pause?note('Kiên đang đói. Khi xác nhận, Kiên sẽ ưu tiên lệnh của lão đại.'):'')+note(j.place+' · Khoảng '+tripTime(Math.ceil((j.end-j.start)/1000)))+
+   return (t>=g.guard.staff[0].fed?note('Kiên đang đói. Khi xác nhận, Kiên sẽ ưu tiên lệnh của lão đại.'):'')+note(j.place+' · Khoảng '+tripTime(Math.ceil((j.end-j.start)/1000)))+
      (j.cargo?row('📦','Hàng gửi · Có / cần',reqText(j.cargo,true)): '')+
      row('🎒','Khi Kiên về',supplies(j.reward))+
      '<p>Kiên sẽ rời sân. Minh có thể gọi bộ đàm suốt chuyến đi.'+(j.cargo?' Trừ hàng khi xác nhận.':'')+'</p>'+

@@ -9,6 +9,12 @@ import {log} from './life.js'
 import {edge,floor,horde,winch,leading} from './valley.js'
 const {sin,cos,min,max,PI,atan2,hypot,floor:integer}=Math
 const clamp=k=>max(0,min(1,k))
+// A hungry handler keeps walking and holding the leads but cannot send
+// the dogs out to intercept. The fence remains the last line of defense.
+function canRelease(b,i,t){
+ const s=duty(b,i,t)
+ return s.active&&!s.hungry
+}
 function buildRim(){
  const points=[]
  const add=(x,z,y=0)=>points.push({x,z,y})
@@ -182,9 +188,9 @@ export function tickGuard(g,t=Date.now(),random,settle=false){
    let station=postFor(sector)
    // Before the northeast post was built its slope belonged to the east.
    if(station===3&&at<b.team[sentries[3]].joined)station=1
-   const post=sentries[station],onDuty=duty(b,post,at).active
+   const post=sentries[station],shift=duty(b,post,at),onDuty=shift.active
    if(kind==='detect'){
-     if(r.seen==null&&onDuty&&(at===r.start+8900||light.lamps[station])){
+     if(r.seen==null&&onDuty&&(at===r.start+8900||!shift.hungry&&light.lamps[station])){
        r.seen=at;event=posts[post]+' phát hiện kẻ leo vách'
      }
    }else if(kind==='fire'){
@@ -194,10 +200,10 @@ export function tickGuard(g,t=Date.now(),random,settle=false){
      }
    }else if(kind==='release'){
      // Send one dog per open lane. Keep its handler ID across reloads.
-     const ready=handlers.filter(i=>duty(b,i,at).active&&duty(b,i,r.stop).active)
+     const ready=handlers.filter(i=>canRelease(b,i,at)&&canRelease(b,i,r.stop))
      if(ready.length)r.responder=ready[(r.lane-1)%ready.length]
    }else{
-     r.result=r.lane===0?'stakes':handlers.some(i=>duty(b,i,at).active)?'dogs':light.fence?'wire':'breach'
+     r.result=r.lane===0?'stakes':handlers.some(i=>canRelease(b,i,at))?'dogs':light.fence?'wire':'breach'
      b.stops[r.result]++
      event=r.result==='breach'?'Có kẻ lọt vào sân rồi bỏ chạy':stopLabel[r.result]+' đã chặn một tên'
    }

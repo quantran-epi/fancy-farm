@@ -1,6 +1,6 @@
 // One clock for the roster, the radio and both 3D views. A short visit
 // never moves the eight-hour rotation or advances the patrol odometer.
-import {member,duty,crewNames,sentries,handlers,isHandler,walked,committed,rationPlan,serve} from './watch.js'
+import {member,duty,coverage,crewNames,sentries,handlers,isHandler,savePosition,committed,rationPlan,serve} from './watch.js'
 import {HOUR,remaining} from './climate.js'
 import {items} from './farm.js'
 import {log,eat,enjoy} from './life.js'
@@ -11,25 +11,34 @@ export function offDuty(g,i,t){
  if(s.active)return null
  const state=(key,label,until,detail)=>({key,label,until,detail,meal:m.meal})
  if(s.eating)return state('eat','Đang ăn',m.eatingUntil,'tôi đang ăn, cảm ơn lão đại đã để phần.')
- if(s.hungry&&!s.resting)return state('wait','Cần phần ăn',null,'tôi đang đói, xin lão đại để cho tôi một phần ăn.')
  if(s.visiting)return state('visit','Nghỉ trà',m.visitUntil,'tôi đang ngồi ở bàn ăn. Lão đại vào ngồi cùng nhé!')
  if(!s.resting)return null
  const back=' Tôi trở lại sau '+remaining(s.next-t)+'.'
  const start=s.next-2*HOUR
  if(s.elapsed<8*minute)return state('wash','Nghỉ ca · Tắm',start+8*minute,'tôi đang tắm sau ca trực.'+back)
  if(s.elapsed<98*minute)return state('sleep','Nghỉ ca · Ngủ',start+98*minute,'tôi để bộ đàm ở chế độ nghỉ.'+back)
- if(s.hungry)return state('wait','Cần phần ăn',null,'tôi vừa dậy, xin lão đại để cho tôi một phần ăn.')
+ if(s.hungry&&!s.queued)return state('wait','Cần phần ăn',null,'tôi vừa dậy, xin lão đại để cho tôi một phần ăn.')
  return (Math.floor(start/(8*HOUR))+i)%2?
    state('read','Nghỉ ca · Đọc sách',s.next,'tôi đang đọc dở một cuốn sách.'+back):
    state('play','Nghỉ ca · Xếp cờ',s.next,'tôi đang thử giải thế cờ hôm qua.'+back)
 }
+export function nextWatch(g,i,t){
+ const {posts,patrols}=coverage(g.guard,t)
+ const live=[...posts,...patrols,...(offDuty(g,6,t)?[]:[6])]
+ return live[(live.indexOf(i)+1)%live.length]??-1
+}
+export function replacement(g,i,t){
+ const {posts,patrols}=coverage(g.guard,t)
+ return (isHandler(i)?patrols:posts)[0]??nextWatch(g,i,t)
+}
 export function canVisit(g,i,t){
  const b=g.guard
  if(!crewNames[i]||b.raid||committed(g,i)||!duty(b,i,t).active||duty(b,i,t).next<t+10*minute)return false
- if(crewNames.some((_,j)=>duty(b,j,t).visiting))return false
+ if(crewNames.some((_,j)=>duty(b,j,t).visiting)||duty(b,i,t).queued)return false
  if(i>=6)return true
  // Leave at least one dog team and two towers covering the entire visit.
  const group=isHandler(i)?handlers:sentries
+ if(group.some(j=>duty(b,j,t).queued||duty(b,j,t).eating))return false
  return group.filter(j=>{
    const s=duty(b,j,t)
    return j!==i&&s.active&&Math.min(s.next,s.fed)>=t+10*minute
@@ -40,9 +49,9 @@ export function teaBreak(g,i,t){
  if(!crewNames[i])return false
  const m=member(b,i),back=duty(b,i,t).visiting
  if(!back&&!canVisit(g,i,t))return false
- if(isHandler(i))m.walked=walked(b,t,i)
+ savePosition(b,i,t)
+ m.visitAt=t
  m.visitUntil=back?t:t+10*minute
- m.resumeAt=Math.max(m.eatingUntil||0,m.visitUntil)
  if(i===7&&g.estate)g.estate.next=t
  log(g.life,crewNames[i]+(back?' đã kết thúc giờ trà.':' ghé nhà chung nghỉ 10 phút.'),t)
  return true

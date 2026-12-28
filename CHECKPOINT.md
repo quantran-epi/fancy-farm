@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 28/12/2026
 
+## Trực chòi và tuần chó trong giờ ăn · 28/12/2026
+
+- Từ c1c3f21 đã tách đói khỏi rời ca, sửa ca cũ lệch ngày tuyển và xếp giờ ăn theo từng vai trò. Phần đã chia trừ đúng một lần, người ngủ nhận sau khi dậy. Đói vẫn đi tuần và canh chòi. Khi đói, lính gác phát hiện chậm hơn và người dắt chó chưa thể thả chó đánh chặn. Trong Canh gác có hai nút xem thẳng chòi và đội chó đang trực. Camera theo người thay ca, bỏ qua người đang nghỉ.
+- 186/186 kiểm thử, gồm 30 ngày không chia đồ, 480 thời điểm mời trà và xếp bữa, dữ liệu cũ cùng nghỉ và lưu khi đổi ca. Ít nhất hai chòi và một đội chó hoạt động. Không tự động dùng đồ của Minh.
+- Tiếp theo dựng nhà chung riêng ngay trong sân, đường ra vào và bổ sung lựa chọn giao quản gia Tâm lo bữa và sinh hoạt cho sáu người gác. Đọc AGENTS.md, giữ độc lập với năm trại.
+
 ## Phòng sinh hoạt 3D và bàn ăn chung · 28/12/2026
 
 - Sau becc17d, vào Sinh hoạt → Nhà chung. Có thể vào xem cả phòng, mời một người nghỉ, chia đồ hoặc chọn Ăn cùng. Minh vào nhà và ngồi đầu bàn. Chạm tên từng người để nghe chuyện, đổi góc cận bàn và toàn phòng, dùng cà phê sữa chung hạn mức với bếp. Tách trạng thái tạm của góc máy khỏi g.life.table. Mỗi bữa 2 phút, cà phê 45 giây. Không trừ lại khi tải game.
