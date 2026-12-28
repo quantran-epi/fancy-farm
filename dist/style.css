@@ -888,3 +888,6 @@ body:has(#outing[data-kind=lenses]:not([hidden])) #tint::after{
  #outing[data-kind=signal] .choices{width:46%;flex-shrink:0}
  #outing[data-kind=signal] .btn,#outing[data-kind=signal] small{font-size:14px}
 }
+@media(orientation:landscape) and (max-width:655px){
+ body.outing #hud #electric{left:auto;right:var(--gap)}
+}

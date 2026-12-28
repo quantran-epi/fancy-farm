@@ -7,7 +7,7 @@ export function drawScout(p,pose){
  const scale=.786,work=p.phase==='work'
  const dx=sin(a),dz=cos(a),beat=sin(t*4.1),swing=sin(t*2.37)
  const tap=(.5-.5*cos(t*5))**2
- const stoop=work&&['track','water','seed','medic','cache','herb','mend'].includes(type)
+ const stoop=work&&['track','water','seed','medic','cache','herb','mend','latch','kit','brace'].includes(type)
  const crouch=stoop?.137*(.75+.25*swing):0
  const base=y-crouch+scale*.03*Math.abs(step)
  const at=(r,h,f)=>[x+scale*(r*dz+f*dx),base+scale*h,z+scale*(f*dz-r*dx)]
@@ -77,6 +77,28 @@ export function workSite(type,t,point,height,yaw,pose,progress){
    pose(name,x,z,yaw+turn,size,height(x,z)+h,roll,sy)
  }
  switch(type){
+ case 'latch':case 'kit':{
+   const opened=type==='latch'?smooth((progress-.59)/.26):1
+   put('aidChest',.724,0,.939)
+   put('aidLid',.724,-.393,.939,.36,0,1.39*opened)
+   if(opened>.93)put('medkit',.692,.136,.633,.323+.028*beat)
+   break
+ }
+ case 'pulley':
+   put('trailPulley',.751,0,.885)
+   put('gear',.751,.376,.83,.299,PI/2,3*t)
+   break
+ case 'brace':
+   put('stretcher',.793,.02,.674,0,PI/2,.137*(1-growth))
+   put('kindling',.623,.064,.727,.047)
+   break
+ case 'pack':case 'mail':
+   put('box',.718,0,.957)
+   put(type==='pack'?'buns':'novel',.718,0,.639,.421)
+   break
+ case 'bell':
+   put('schoolBell',.732,0,.846)
+   break
  case 'shelter':
    put('trailTent',1.084,.12,.844,0,.24,0,.112+.732*growth)
    put('lantern',.694,-.54,.687)
@@ -135,8 +157,8 @@ export function workSite(type,t,point,height,yaw,pose,progress){
    for(let k=0;k<5;k++)put('o573d39',.5+k*.179,.122*cos(k*PI),.075,.018,0,0,.019)
    break
  case 'cache':case 'sort':
-   put('crate',.827,0,.698)
-   if(type==='sort')put('box',.757,.012,.615,.57+.044*beat)
+   put('box',.813,0,1.03)
+   if(type==='sort')put('box',.788,.012,.615,.453+.027*beat)
    break
  }
 }

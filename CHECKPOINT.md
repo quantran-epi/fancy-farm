@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 28/12/2026
 
+## Góc quay và dụng cụ cứu trợ · 28/12/2026
+
+- Hai mốc trước đã lên main ở 477fb3d và d8f229a. Đã đưa camera sự kiện gần người làm, dành chỗ cho lựa chọn ở dưới, dịch người chờ nhận hàng khỏi tầm nhìn. Người làm việc thường ngày cũng dùng đầu, hai tay và mũ riêng. Hai trại báo song song công việc đang làm.
+- Dựng thêm hòm thuốc mở nắp và tời bằng Blender. Cảnh sửa cáng, thử tời, nhận thư, gói bánh, gõ chuông và nắn chốt nay dùng đúng đạo cụ. Khắc phục phần trăm pin bị bộ đếm FPS che khi xoay ngang. Đã thử khung 320 × 640, 390 × 844 và 640 × 320, gồm nhận tin, trả lời, đổi trại, hết thời gian và đọc nhật ký. Chưa đo trên điện thoại thật. Đạt 179/179 kiểm thử, mã PWA 6acf848aa58365dca13b.
+- Tiếp tục từ main mới nhất, đọc AGENTS.md. Trại tự xoay xở khi Minh không tham gia. Nếu phát triển thêm, ưu tiên hành trình giữa hai trại và kết quả để lại trên đường mòn. Không làm gián đoạn người đi nhận thùng.
+
 ## Hai trại cùng xử lý sự việc · 28/12/2026
 
 - Sau 477fb3d đã thêm 20 tình huống cho 20 cặp có phân vai và 40 kết quả. Mở bản tin đầu Bản đồ hoặc Radio để xem một trong hai trại và góp ý tại chỗ. Không gửi hàng. Minh mất điện vẫn xem được. Tách người trực khỏi người đi nhận hàng, đi tuần và câu chuyện 04:17.

@@ -3797,7 +3797,7 @@ test('articulated field crews work with both hands, leave equipment in place and
 })
 
 import {incident,replySignal,settleSignal,stories,interval,actionTime,replyWindow} from './dist/incidents.js'
-import {activityAt,fieldRole,drawResident} from './dist/camp-scene.js'
+import {activityAt,fieldRole,drawResident,localWorker} from './dist/camp-scene.js'
 import {signalCard,signalClock,signalPanel,signalFor} from './dist/signal-view.js'
 const newsAt=Math.floor(t/interval)*interval
 test('all twenty distinct two-camp signals rotate across every directed pairing without rerolls',()=>{
@@ -3834,6 +3834,8 @@ test('all 40 answers drive two different visible camp jobs, use real meshes and 
    assert.deepEqual(g,saved)
    const at=now+13000,e=incident(g,at)
    assert.equal(e.stage,'work');assert.equal(e.choice,choice)
+   const [,info]=signalPanel(e,e.lead,at,false,()=> '')
+   for(const i of [e.lead,e.other])assert.ok(info.includes(camps[i].name+' đang '+fieldRole(e,i,at).label.toLowerCase()))
    assert.deepEqual(e,incident(JSON.parse(JSON.stringify(g)),at))
    for(const [i,c] of camps.entries()){
      const role=fieldRole(e,i,at)
@@ -3910,5 +3912,36 @@ test('map highlights both camps and exposes answers only while there is power an
      assert.ok(actions.includes('[leave]'))
      assert.equal((actions.match(/replySignal/g)||[]).length,!cut&&elapsed<replyWindow?2:0)
    }
+ }
+})
+
+test('lock and winch repairs use the correct moving parts, and regular workers return after reporting',()=>{
+ const g=f.start(0,newsAt),sites=new Set()
+ const meshes=(role,i)=>{
+   const parts=[]
+   drawResident(camps[i],floor,role,(...v)=>parts.push(v))
+   assert.ok(parts.every(([, ...nums])=>nums.every(Number.isFinite)))
+   return parts
+ }
+ for(let j=0;j<20;j++){
+   const at=newsAt+interval*j,e=incident(g,at)
+   const choice=e.branches.findIndex(b=>b.includes('latch')||b.includes('pulley'))
+   if(choice<0)continue
+   assert.ok(replySignal(g,e.slot,choice,at))
+   const branch=e.branches[choice],i=branch.includes('latch')?e.other:e.lead
+   const frame=dt=>meshes(fieldRole(incident(g,at+dt),i,at+dt),i)
+   const name=branch.includes('latch')?'aidLid':'gear'
+   sites.add(name)
+   assert.notEqual(frame(3000).find(v=>v[0]===name)[6],frame(21000).find(v=>v[0]===name)[6])
+   assert.ok(frame(actionTime+500).some(v=>v[0]===name))
+   assert.equal(fieldRole(incident(g,at+actionTime+9000),i,at+actionTime+9000),null)
+ }
+ assert.equal(sites.size,2)
+ for(let i=0;i<5;i++)for(let j=0;j<288;j++){
+   const at=newsAt+j*1000,w=localWorker(g,i,at)
+   const parts=meshes(w,i)
+   assert.equal(w.label,campWork(g,i,at).label)
+   assert.ok(parts.some(v=>v[0]==='trailHat'+i))
+   assert.equal(parts.filter(v=>v[0]==='grip').length,2)
  }
 })

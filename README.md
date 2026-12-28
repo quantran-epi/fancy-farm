@@ -95,7 +95,7 @@ Có năm chương nối tiếp nhau ở năm trại. Mỗi câu trả lời mở
 
 ## Tin từ hai trại
 
-Mở **Bản đồ → Năm trại** rồi chạm bản tin phía trên bản đồ. Hai trại có tên màu xanh đang liên lạc. Chọn một trong hai lời góp ý qua radio hoặc để họ tự quyết. Chạm **Xem** kèm tên trại để nhìn sang bên kia, rồi chọn **Về vườn** bất cứ lúc nào. Cũng có thể mở bản tin từ **Radio**.
+Mở **Bản đồ → Năm trại** rồi chạm bản tin phía trên bản đồ. Hai trại có nhãn nền xanh đang liên lạc. Chọn một trong hai lời góp ý qua radio hoặc để họ tự quyết. Chạm **Xem** kèm tên trại để nhìn sang bên kia, rồi chọn **Về vườn** bất cứ lúc nào. Cũng có thể mở bản tin từ **Radio**.
 
 Có 20 sự kiện, mỗi sự kiện có hai cách xử lý. Chẳng hạn, khi cáng hỏng, Minh có thể đề nghị gia cố cáng hoặc dựng trạm tạm ngay bên xưởng. Tin mới đến mỗi 2 phút 30 giây. Sau 94 giây chưa có phản hồi, hai trại tự chọn theo thời tiết và giờ trong ngày. Họ thực hiện công việc trong 22 giây. Nếu Minh đã góp ý, kết quả được ghi một lần vào nhật ký, cả khi mở lại game sau đó.
 

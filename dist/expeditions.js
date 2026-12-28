@@ -42,7 +42,7 @@ export const missions=[
   ['Ca khám ven hồ','Thay băng cho người gác bến','Người gác đã tự đi được vài bước.','medkit','medkit','medic'],
   ['Vườn thuốc trên đá','Thu lá, gói vào khăn sạch','Đã đem về đủ lá cho buổi trực hôm sau.','medkit','box','herb'],
   ['Cháo ca khuya','Múc cháo cho gia đình bệnh nhân','Họ gửi lại chiếc thìa khắc một bông hoa.','pail','plate','meal'],
-  ['Tủ thuốc lưu động','Phân túi cứu thương theo tuyến','Mỗi tổ đã nhận đúng túi ghi tên mình.','medkit','page','sort']
+  ['Tủ thuốc lưu động','Phân túi cứu thương theo tuyến','Mỗi tổ đã nhận đúng túi ghi tên mình.','medkit','page','kit']
  ],[
   ['Đo vùng mất sóng','Xoay ăng-ten tìm hướng sóng','Tiếng gọi bắt nguồn từ dưới chân đồi.','binoculars','page','signal'],
   ['Người đưa thư cuối','Đổi thư trong hốc cây','Phong bì mới không có tên người gửi.','page','novel','cache'],
@@ -51,11 +51,11 @@ export const missions=[
   ['Lời nhắn vượt núi','Đọc thư qua máy phát dã chiến','Có người nhận ra giọng mẹ trong bản tin.','trailRadio','page','relay'],
   ['Cột sóng bỏ hoang','Dựng ăng-ten, thử bắt sóng','Đã đánh dấu được một kênh liên lạc mới.','hammer','gear','beacon'],
   ['Ký hiệu ở ngã ba','Ghi ám hiệu lên bảng cho đoàn sau','Tổ chuyển thư đã chép lại từng ký hiệu.','page','novel','class'],
-  ['Hộp thư trên đèo','Phân thư theo màu dấu sáp','Phong thư cuối cùng đã có địa chỉ.','box','novel','sort']
+  ['Hộp thư trên đèo','Phân thư theo màu dấu sáp','Phong thư cuối cùng đã có địa chỉ.','box','novel','mail']
  ]
 ]
 const {min,max,sin,cos}=Math
-const tools={meal:'spoon',herb:'box',timber:'kindling',repair:'hammer',salvage:'hammer',class:'page',relay:'trailRadio',beacon:'hammer',guide:null}
+const tools={mail:'page',meal:'spoon',herb:'box',timber:'kindling',repair:'hammer',salvage:'hammer',class:'page',relay:'trailRadio',beacon:'hammer',guide:null}
 const reach=[6.93,8.36,13.8,13.7,11.55]
 export function expedition(g,i,t=Date.now()){
  const period=42000,offset=(g.guard.seed>>>0)%period

@@ -2,6 +2,10 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Góc quay và dụng cụ cứu trợ · 28/12/2026
+
+- [x] Kiểm tra góc nhìn, dụng cụ 3D, chỉ báo pin khi xoay ngang và nội dung của cả hai trại. 179/179 kiểm thử đạt.
+
 ## Hai trại cùng xử lý sự việc · 28/12/2026
 
 - [x] Tin phối hợp hai trại, đổi góc, phản hồi radio, tự xử lý và ghi nhật ký khi Minh trả lời.

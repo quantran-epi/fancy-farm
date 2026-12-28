@@ -932,7 +932,7 @@ function signalTick(t,move=false){
    watchSlot=e.slot;campIndex=e.lead;move=true
  }
  const key=[e.slot,campIndex,e.stage,e.choice,g.power.cut].join('/')
- if(move)World.observe(campIndex)
+ if(move)World.observe(campIndex,true)
  if(move||signalKey!==key){
    signalKey=key
    strip('signal',...signalPanel(e,campIndex,t,g.power.cut,btn))

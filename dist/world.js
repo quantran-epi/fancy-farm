@@ -1,4 +1,4 @@
-import {drawResident,fieldRole} from './camp-scene.js'
+import {drawResident,fieldRole,localWorker} from './camp-scene.js'
 import {incident} from './incidents.js'
 import {fieldPose,traderPose} from './errands.js'
 import {stewardPose,bedCenter} from './steward.js'
@@ -22,7 +22,7 @@ import {herds,barnIds,stall,pondId,herdJob,atBarn,meatSource} from './herds.js'
 import {fishIds} from './lake.js'
 import {remaining,sunlight} from './climate.js'
 import {bus,nearBus,groundY,riverZ,bridges,spans,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,spawn,horde,walkerPose,chaseSpace,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
-import {escortTarget,raidStatus,climber,raiderLook,lanes,campWork,perimeter,towers} from './defense.js'
+import {escortTarget,raidStatus,climber,raiderLook,lanes,perimeter,towers} from './defense.js'
 import {livestock,barnWork,marksman,smooth,fieldWork,companions,petSpot,playSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
 import {warm,withPet,isDrink} from './life.js'
 import {machines,animalState,items,seeds,cropMeshes,crafts} from './farm.js'
@@ -365,7 +365,7 @@ function depthAt(x,y){
 function resize(){
  W=innerWidth;H=innerHeight
  if(film)composeShot()
- if(typeof view==='number')observe(view)
+ if(typeof view==='number')observe(view,closeCamp)
  if(view==='hydro')hydroView()
  if(barn)barnCamera()
  if(view==='warehouse')storeCamera()
@@ -704,13 +704,23 @@ export function trailView(i){
  focus(p.x,p.z,W<600?2.37:2.28,.315,.876)
  valleyFocus(p.x,p.z)
 }
-export function observe(i){
- view=i
+let closeCamp=false
+export function observe(i,close=false){
+ view=i;closeCamp=close
  if(i==='drop'){
    if(game.drop?.phase==='lowering')focusHoist()
    else {descentView=1;focus(1,10,1.53,.124,.739)}
  }else{
    const c=camps[i]
+   if(close){
+     // Leave the lower part of the frame free for radio choices. Looking
+     // slightly from the right separates the courier from the work area.
+     const yaw=.195,pitch=.797,unit=baseScale()
+     const bottom=H<=500&&W>H?132:220
+     const zoom=clamp(min(W/4.65,(H-bottom)/3.95)/unit,1.12,4.1)
+     const lift=(.4-groundY(c.x,c.z)-.792)/Math.tan(pitch)+min(bottom*.42,H*.17)/(unit*zoom*sin(pitch))
+     return focus(c.x+.677+lift*sin(yaw),c.z+.811+lift*cos(yaw),zoom,yaw,pitch)
+   }
    const {angle:yaw,pitch}=settlements[i]
    const unit=max(W/48,min(H/(H<560?23.91:21.551),W/(W/H<.76?18.97:23.142)))
    const zoom=clamp(min(W*.887/8.2,H*.655/7.25)/unit,.88,3.19)
@@ -1146,13 +1156,10 @@ function valley(t,pose,person,hoistState,now){
    if(clue!=null)pose(clue===1?'lantern':'page',x-1.425,z+1.872,.44,.661,floor+.048)
    if(film?.i===i&&film.cut!==3)pose('lantern',x+.586,z+.723,.173,.718,floor)
    const resident=fieldRole(event,i,now)
-   if(resident&&!film)drawResident(c,floor,resident,pose)
-   else if(film?.i!==i||film.cut===3){
-     const w=campWork(game,i,now),px=x+w.x,pz=z+w.z
-     person(px,pz,floor,w.yaw,.782,w.step,'scout'+(coat+2)%4,'boot')
-     const size={logs:.398,box:.76,buns:.51,pail:.84,binoculars:.58}[w.prop]??.81
-     const raised=w.work&&w.prop==='binoculars'
-     pose(w.prop,px+.355*sin(w.yaw),pz+.355*cos(w.yaw),w.yaw,size,floor+(raised?.941:.427)+w.bob,w.work?w.bob*5:0)
+   const [cx,cy]=project(x,floor+.81,z)
+   if((film?.i!==i||film.cut===3)&&cx> -4*scale&&cx<W+4*scale&&cy> -4*scale&&cy<H+4*scale){
+     const w=resident&&!film?resident:localWorker(game,i,now)
+     drawResident(c,floor,w,pose)
    }
    if(game.life.rescued?.[i])pose('supply',x+1.471,z-.322,0,.697,floor)
    const tour=expedition(game,i,now)
@@ -1163,7 +1170,11 @@ function valley(t,pose,person,hoistState,now){
    pose('stockGate',x-1,z+2.711,1.54*gate,1,floor,0,.794)
    // The courier and the patrol are distinct people. Keep the courier
    // behind the sentry while the gate is in use.
-   if(!r?.d&&(tour.d<1.11||film?.i===i))p.x-=.693
+   if(!r?.d){
+     const aside=resident||film?.i===i?1:smooth((1.57-tour.d)/.69)
+     const departing=opening&&d.phase==='approach'?smooth(1+(d.age-r.wait)/.45):0
+     p.x-=.718*aside*(1-departing)
+   }
    const [tx,ty]=project(tour.x,tour.y+.8,tour.z)
    const inFrame=tx> -scale*2&&tx<W+scale*2&&ty> -scale*2&&ty<H+scale*2
    if(inFrame&&(!film||hypot(tour.x-film.site.x,tour.z-film.site.z)>4.92))drawExpedition(tour,pose,person,dim)
