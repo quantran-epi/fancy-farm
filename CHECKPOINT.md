@@ -1,5 +1,14 @@
 # Last Survival · Điểm tiếp tục ngày 28/12/2026
 
+## Việc đầu tiên phiên sau · Dựng phòng Mai trên bản đồ · 28/12/2026
+
+**Đang chờ thực hiện.** Phiên này dừng theo yêu cầu của người chơi, chỉ cập nhật tài liệu và quy tắc. Mã game trên `main` vẫn ở bản `9565392`. Bản đó đã qua 202 kiểm thử.
+
+- **Yêu cầu mới nhất** là Mai ngủ riêng, tách khỏi đội lính canh. Phòng phải hiện hữu trên bản đồ nhà Minh cả ngày lẫn đêm, có cửa ra vào cạnh bếp. Khi Mai ngủ chỉ đóng cửa, vẫn nhìn thấy nội thất và Mai ngủ trên giường. Bỏ quy tắc cũ che phòng hoặc chặn xem theo giờ. Yêu cầu này thay thế các ghi chú cũ bên dưới về khóa phòng.
+- **Hiện trạng** là người chơi chỉ xem được cảnh nội thất riêng qua Sinh hoạt → Đầu bếp Mai. Từ 21:40 đến 05:20, game vô hiệu hóa nút xem phòng và tự thoát nếu đang xem. Bếp và bản đồ chưa có cửa dẫn vào phòng. Chưa có tư thế Mai ngủ trong phòng.
+- **Điểm sửa** nằm ở `dist/chef.js` (tận dụng `privateRoom`, `privateActor` và lịch `chefShift`), `dist/world.js` (cảnh nhà, cửa và tương tác, camera, `viewSuite`), `dist/game.js` (bỏ kiểm tra khóa trong `chefMenu`, `act` và tự thoát trong `time`). Giữ một nhân vật Mai duy nhất giữa bếp, Nhà chung và phòng riêng. Giữ lịch nấu, bữa ăn và bản lưu hiện có.
+- **Kiểm tra** từ bản đồ và trong bếp, trước và sau giờ ngủ, khi đang xem phòng qua mốc đổi ca và khi mở lại game vào ban đêm. Xác nhận cửa đóng nhưng phòng vẫn hiện và Mai nằm đúng giường. Kiểm tra trên điện thoại, cập nhật hướng dẫn và kiểm thử, chạy `node tools/pwa.mjs` trước `npm test`, đẩy cả `dist/offline.js` và cập nhật checkpoint sau mỗi hạng mục.
+
 ## Mai nhận đặt món, dọn bàn và mời Minh · 28/12/2026
 
 - Sinh hoạt → Đầu bếp Mai cho phép đặt món 05:20–21:10, xem giờ dọn bàn và phòng riêng. Mai khuấy, đưa khay vào lò, mang món ra bàn và chia phần ở Nhà chung. Khi bếp dọn xong, Minh có thể đến ăn hoặc cất món vào tủ lạnh. Bữa ăn không ngắt giấc ngủ hay tự kết thúc hoạt động của Minh.
