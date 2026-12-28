@@ -2,11 +2,17 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Đã phát hành hoạt động chòi gác và hai đội tuần chó · 28/12/2026
+
+- [x] Từ 2559bf9 đã đẩy lần lượt 617bc98, ba4a428 và 7d92ca2. [GitHub Pages đã triển khai thành công](https://github.com/quantran-epi/fancy-farm/actions/runs/52202982532). Trang gốc và 73 tệp dist đều khớp. Bản riêng v10 đã hoạt động, giữ quyền truy cập cũ. Mã PWA 3b984c26b54a1a42401d.
+- [x] 172/172 kiểm thử đạt. Đã thử luồng Canh gác → Bộ đàm → Gọi → Theo dõi trên khung 320 × 640, chưa thử điện thoại thật. Hoạt động theo đồng hồ trong game, không cần đổi định dạng bản lưu.
+- [x] Phiên sau kéo main và đọc AGENTS.md. Giữ đồng bộ towerPose, patrolPose và báo cáo bộ đàm. Khi sửa thân hoặc đầu chó, dựng lại cả hai mô hình theo trục +X trong tools/watch.py, giữ nguyên điểm móc dây ở vòng cổ.
+
 ## Góc theo dõi đội gác trên điện thoại · 28/12/2026
 
 - [x] Đã kiểm tra giao diện 320 × 640. Khải dùng ống nhòm và ghi sổ, Hải cho chó đánh hơi và dàn ra, Dũng ra hiệu ngồi. Đưa camera ra ngoài hai tuyến, thu gọn một cây thông cạnh đường tuần và tăng độ phóng đại ở chòi. Không đổi đường đi, lượt nghỉ, khẩu phần, lượng đạn và thời điểm ứng cứu.
 - [x] Đã đối chiếu trang gốc và 73 tệp của bản [ba4a428 trên GitHub Pages](https://github.com/quantran-epi/fancy-farm/actions/runs/52202440380). Sau khi chỉnh góc theo dõi, 172/172 kiểm thử đạt, hướng dẫn và git diff --check đạt. Mã PWA 3b984c26b54a1a42401d. Chưa thử trên thiết bị thật.
-- [ ] đối chiếu bản camera trên GitHub Pages và bản riêng.
+- [x] Đối chiếu bản camera trên GitHub Pages và bản riêng.
 
 ## Hải, Dũng và sáu chó tuần tra · 28/12/2026
 
