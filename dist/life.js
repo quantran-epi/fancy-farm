@@ -51,10 +51,17 @@ export function syncLife(g,t=Date.now()){
  soothe(l,-hours*(asleep?1.35:4.1),hours*(asleep?12.5:resting?6:-4.4),(hours-heated)*(resting?3:-1.5))
  l.minutes=minuteOf(t);l.last=t
 }
-export function eat(g,id,name,inLodge=false){
+export function eat(g,id,name,inLodge=false,plateAt=null){
  const l=g.life
- if(!meals[id]||!(g.inv[id]>0)||l.hunger>=99.5)return false
- g.inv[id]--
+ if(!meals[id]||l.hunger>=99.5)return false
+ if(plateAt!=null){
+   const k=g.estate?.kitchen
+   if(k?.plate?.at!==plateAt||k.plate.id!==id)return false
+   k.plate=null
+ }else{
+   if(!(g.inv[id]>0))return false
+   g.inv[id]--
+ }
  soothe(l,meals[id],3,id>=10&&id!==23&&id!==26?9:3)
  l.plate=id
  log(l,'Minh '+(isDrink(id)?'uống ':'ăn ')+name.toLowerCase()+(inLodge?' ở bàn ăn nhà chung.':warm(l)?' bên lò sưởi.':' trong căn bếp nhỏ.'))
@@ -121,7 +128,7 @@ export function beginActivity(g,key,options={},t=Date.now()){
  if(l.activity)return false
  let story=''
  if(key==='eat'){
-   if(!eat(g,options.id,options.name))return false
+   if(!eat(g,options.id,options.name,false,options.plateAt))return false
  }else if(revisit(l,key)){
    story=key==='novel'?pages[l.book??0]:rituals[key][3]
  }else if(rituals[key]){

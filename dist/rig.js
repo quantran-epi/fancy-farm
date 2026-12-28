@@ -106,7 +106,7 @@ export function crankArm(out,hero,y,s,handle,weight){
 
 // Work in local lateral, vertical and forward coordinates. Each prop shares
 // the animated hand target, so camera rotation never separates them.
-export function worker(out,x,z,a,y,s,t,sit=false,body=null){
+export function worker(out,x,z,a,y,s,t,sit=false,body=null,stride=0){
  const hero={x,z,a},c=cos(a),d=sin(a)
  y+=.012*sin(t*3.4)
  const point=(u,v,w)=>[x+c*u+d*w,y+v,z-d*u+c*w]
@@ -116,7 +116,7 @@ export function worker(out,x,z,a,y,s,t,sit=false,body=null){
  const hold=(side,pos)=>reach(out,hero,y,s,side,point(...pos),a,0,s*.357)
  object(body??(sit?'angler':'torso'),[0,0,0],s)
  if(sit&&body)object('seatedLegs',[0,0,0],s)
- if(!sit)for(const side of [-1,1])object('boot',[side*.161*s,.464*s,0],s,-PI/2)
+ if(!sit)for(const side of [-1,1])object('boot',[side*.161*s,.464*s,0],s,-PI/2,side*stride*.56)
  return {point,object,hold}
 }
 export function stableWork(out,key,t,foodId){

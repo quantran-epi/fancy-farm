@@ -38,6 +38,7 @@ export function shareMeals(g,t){
  k.portions=k.portions.filter(b=>b.count>0)
  if(!portions.length)return false
  c.last=portions.join(', ')
+ c.food=dishes[0].id
  c.servedAt=t
  return true
 }

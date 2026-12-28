@@ -187,7 +187,7 @@ function world(){
    const doing=game.life.activity?.pending?null:game.life.activity?.key
    if(game.life.cup&&doing!=='coffee')put('coffee',2.552,.019,1.193,.276,1.019)
    if(game.life.book!=null&&doing!=='novel')put('novel',-2.738,1.449,.958,-.18,.841)
-   if(game.life.plate!=null){
+   if(game.life.plate!=null&&!game.estate?.kitchen?.plate){
      put('serving',3.126,.085,1,0,1.033)
      if(doing!=='eat')for(let i=0;i<4;i++)peb('f6c983',3.126+.138*sin(5*i),1.137,.085+.165*cos(4*i),.025,.018,.024,i)
    }

@@ -89,6 +89,13 @@ function startPot(g,t,id,due){
  delete k.wait
  return true
 }
+export function storePlate(g,at){
+ const k=g.estate?.kitchen
+ if(!k?.plate||k.plate.at!==at||g.life.activity?.plateAt===at)return false
+ g.inv[k.plate.id]++
+ k.plate=null
+ return true
+}
 export function orderDish(g,id,t){
  const k=g.estate.kitchen,m=minuteOf(t)%1440
  if(m<320||m>=1270||k.pot||k.plate||!menu.includes(id))return false
@@ -122,7 +129,9 @@ function step(g,t){
  const m=minuteOf(t)%1440,awake=m>=320&&m<1290
  if(k.pot){
    const p=k.pot,q=g.queues[p.machine],job=q[0]
-   if(!p.ready&&job?.chef&&job.end<=t){q.shift();p.ready=true;changed=true}
+   if(!p.ready&&job?.chef&&job.end<=t){
+     q.shift();p.ready=true;p.due=Math.max(p.due,t+8000);changed=true
+   }
    if(p.ready&&t>=p.due&&awake)changed=setTable(g,t)||changed
    else if(!p.ready&&job?.end>t)next=Math.min(next,job.end)
    else if(p.due>t)next=Math.min(next,p.due)

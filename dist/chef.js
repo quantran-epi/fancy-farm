@@ -1,7 +1,7 @@
 // Mai keeps her own room and schedule, outside the rotating bunks.
 import {minuteOf} from './climate.js'
-import {items} from './farm.js'
-import {worker} from './rig.js'
+import {items,machines} from './farm.js'
+import {worker,smooth} from './rig.js'
 export const chefId=14
 export const chefName='Mai'
 export function chefShift(t){
@@ -14,6 +14,8 @@ export function chefStatus(g,t){
  if(shift==='private')return 'Đang thay đồ · Cửa đóng'
  if(shift==='read')return 'Đọc sách trong phòng riêng'
  const k=g.estate?.kitchen
+ if(diningRound(g,t))return 'Đang chia phần tại Nhà chung'
+ if(k?.pot?.ready&&t>=k.pot.due-8000)return 'Mang món ra bàn cho lão đại'
  if(k?.pot)return (k.pot.ready?'Giữ nóng ':g.power.cut?'Chờ điện · ':'Đang nấu ')+items[k.pot.id][0]
  if(k?.plate)return 'Đã dọn '+items[k.plate.id][0]+' cho lão đại'
  return k?.wait||'Chuẩn bị nguyên liệu trong bếp'
@@ -43,12 +45,48 @@ export function privateActor(out,t){
  hold(1,[.23,.738+.052*Math.sin(t*2.14),.521])
  hold(-1,[-.255,.74,.52])
 }
+// A short service round at the end of the shared table. An overnight
+// portion is set aside in advance and does not wake Mai.
+export function diningRound(g,now){
+ const c=g.estate?.care,p=g.estate?.kitchen?.pot
+ if(!c?.servedAt||!c.food||chefShift(now)!=='kitchen'||p)return null
+ const start=c.servedAt+12000,end=start+8200
+ return now>=start&&now<end?{start,end,food:c.food,key:'supper'}:null
+}
 export function kitchenActor(out,g,t,now){
- if(chefShift(now)!=='kitchen')return
- const {object,hold}=worker(out,2.82,-1.88,Math.PI,.02,.88,t,false,'chef')
- const sway=.16*Math.sin(3*t)
- object('dish13',[0,.87,.59],1.14)
- object('spoon',[.179+sway,1.12,.56+.123*Math.cos(3*t)],1.1,0,.68)
- hold(-1,[-.24,.93,.56])
- hold(1,[.179+sway,1.12,.56+.123*Math.cos(3*t)])
+ const k=g.estate?.kitchen,p=k?.pot,plate=k?.plate
+ if(plate){
+   const eating=g.life.activity?.key==='eat'&&!g.life.activity.pending
+   out.push(['dish'+plate.id,eating?3.66:3.126,1.058,.085,0,.89,.89,.89,0])
+ }
+ if(chefShift(now)!=='kitchen'||diningRound(g,now))return
+ const {sin,cos,PI}=Math
+ const dx=machines[p?.machine??3][3]
+ if(p?.ready&&now>=p.due-8000){
+   // Walk down the aisle, turn to face the table and lower the dish.
+   const phase=(now-p.due+8000)/8000,walk=smooth((phase-.06)/.71),lower=smooth((phase-.77)/.23)
+   const stride=sin(phase*36)*sin(walk*PI)
+   const x=dx+(2.4-dx)*walk,z=-2.14+2.225*walk
+   const a=Math.atan2(2.4-dx,2.225)*(1-smooth((phase-.58)/.19))+PI/2*smooth((phase-.58)/.19)
+   const {object,hold}=worker(out,x,z,a,.02+.021*Math.abs(stride),.88,t,false,'chef',stride)
+   const y=1.16-.122*lower,w=.5+.226*lower
+   object('dish'+p.id,[0,y,w],.89)
+   for(const side of [-1,1])hold(side,[side*.199,y+.037,w-.072])
+   return
+ }
+ const {object,hold}=worker(out,dx,-2.14,PI,.02,.88,t,false,'chef')
+ const cooking=p&&!p.ready&&!g.power.cut,beat=cooking?3.82:1.72
+ const sway=.14*sin(beat*t),lift=.081*cos(beat*t)
+ const bowl=p?.id??13
+ if(p?.machine===1){
+   // Slide the baking tray in and bring it back for a check.
+   const w=.57+.15*sin(beat*t)
+   object('dish'+bowl,[0,.94,w],.96)
+   for(const side of [-1,1])hold(side,[side*.21,.978,w-.087])
+ }else{
+   object('dish'+bowl,[0,.97,.59],1.05)
+   const spoon=[.149+sway,1.23+lift*.46,.56+lift]
+   object('spoon',spoon,1.08,0,.68)
+   hold(-1,[-.24,1,.56]);hold(1,spoon)
+ }
 }

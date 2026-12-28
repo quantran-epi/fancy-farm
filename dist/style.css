@@ -925,3 +925,9 @@ body:has(#outing[data-kind=lenses]:not([hidden])) #tint::after{
 .crewBoard .postPair h3{grid-column:1/-1;background:#fbe8ba;font-size:15px;line-height:1.25;padding:6px;margin:0}
 .crewBoard .postPair div{display:grid;gap:2px;font-size:14px;font-variant-numeric:tabular-nums}
 .crewBoard .postPair div:first-of-type{color:#215f4c;border-right:1px solid #dfbd8d}
+
+#mealBell{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--bottom) + 112px);width:max-content;max-width:min(350px,72vw);min-height:42px;line-height:1.25;padding:8px 14px;font-size:14px;font-weight:850;color:#fff6d4;background:#264c40;border:2px solid #ffd78f;border-radius:16px;box-shadow:0 3px 0 #422c1a55}
+#mealBell::before{content:"🍲 ";font-size:16px}
+#mealBell:active{transform:translateX(-50%) translateY(2px)}
+@media(orientation:portrait){#mealBell{bottom:calc(var(--bottom) + 194px)}}
+@media(max-height:500px){#mealBell{bottom:calc(var(--bottom) + 77px);max-width:55vw;padding:5px 10px}}

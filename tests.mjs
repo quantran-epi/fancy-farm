@@ -4489,3 +4489,68 @@ test('Mai lives separately, locks her room at night and has distinct kitchen and
  }
  assert.ok(person.some(x=>x[0]==='novel'))
 })
+
+import {orderDish,choices,storePlate} from './dist/kitchen.js'
+test('Minh orders from stock, watches Mai carry the food and chooses when to eat a saved plate',()=>{
+ const at=noonVN+2*HOUR,g=f.start(0,at)
+ enlist(g,at)
+ const now=at+10*60000
+ syncSteward(g,now)
+ const k=g.estate.kitchen
+ assert.ok(!k.plate&&!k.pot)
+ const options=choices(g)
+ assert.ok(options.length>=4)
+ const id=options[0],before=g.inv[id],rice=k.stores[52]
+ assert.ok(orderDish(g,id,now))
+ assert.equal(orderDish(g,id,now),false)
+ assert.equal(k.stores[52],rice-1)
+ const job=g.queues[k.pot.machine][0]
+ assert.equal(job.chef,true)
+ assert.equal(f.collect(g,job.end,k.pot.machine),false)
+ syncSteward(g,job.end)
+ assert.equal(k.pot.ready,true)
+ const due=k.pot.due
+ const poses=[]
+ for(const ms of [7200,4100,500]){
+   const out=[]
+   kitchenActor(out,g,1,g.estate.kitchen.pot.due-ms)
+   assert.equal(out.filter(x=>x[0]==='grip').length,2)
+   assert.ok(out.some(x=>x[0]==='dish'+id))
+   poses.push(out.find(x=>x[0]==='chef')[3])
+ }
+ assert.ok(poses[2]>poses[1]&&poses[1]>poses[0])
+ syncSteward(g,due)
+ assert.equal(k.plate.id,id)
+ assert.equal(g.life.activity,null)
+ assert.equal(g.inv[id],before)
+ const plateAt=k.plate.at
+ assert.ok(planWork(g,'eat',{inside:true,id,name:f.items[id][0],plateAt},due))
+ assert.equal(storePlate(g,plateAt),false)
+ const saved=f.migrate(structuredClone(g),due+1000)
+ advanceWork(saved,true,due+1100)
+ advanceWork(saved,true,due+2200)
+ assert.equal(saved.life.activity.key,'eat')
+ assert.ok(!saved.estate.kitchen.plate)
+ assert.equal(saved.inv[id],before)
+ stopActivity(saved,due+3000)
+ saved.life.hunger=10
+ assert.equal(beginActivity(saved,'eat',{id,name:'món cũ',plateAt},due+3100),false)
+ assert.ok(storePlate(g,plateAt)===false)
+ stopActivity(g,due+3100)
+ assert.ok(storePlate(g,plateAt))
+ assert.equal(storePlate(g,plateAt),false)
+ assert.equal(g.inv[id],before+1)
+})
+test('the roster shows Mai serving a real portion in one room only, without taking Tâm’s bunk',()=>{
+ const g=hungryWatch(),at=noonVN
+ for(const m of g.guard.team)m.fed=at
+ g.guard.watchStart=at
+ enlist(g,at)
+ const out=[],kitchen=[]
+ const seats=roomActors(out,g,1,at+14000)
+ kitchenActor(kitchen,g,1,at+14000)
+ assert.equal(seats.filter(p=>p.i===chefId&&p.key==='supper').length,1)
+ assert.equal(out.filter(x=>x[0]==='chef').length,1)
+ assert.equal(out.filter(x=>x[0]==='dish10').length,1+seats.filter(p=>p.key==='eat').length)
+ assert.ok(!kitchen.some(x=>x[0]==='chef'))
+})

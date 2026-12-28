@@ -2,15 +2,21 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Mai nhận đặt món, dọn bàn và mời Minh · 28/12/2026
+
+- [x] Mai nhận đặt món, nấu, mang đồ ra bàn, mời Minh và chia phần cho đội.
+- [x] Giữ đúng trạng thái khi Minh ngủ, đang đi đến bàn, ăn hoặc đã cất phần của mình.
+- [x] Thử trên Chrome khổ điện thoại, kiểm tra mô hình, bộ đệm ngoại tuyến và 202 kiểm thử.
+
 ## Bếp ăn tự động và vườn bếp của Tâm · 28/12/2026
 
 - [x] Tâm lo nguồn nguyên liệu, Mai phụ trách bếp, bữa ăn tự động theo giờ Việt Nam.
-- [ ] Cho Minh chọn món, nhận lời mời và đến bàn ăn.
+- [x] Cho Minh chọn món, nhận lời mời và đến bàn ăn.
 
 ## Mai và phòng riêng cạnh bếp · 28/12/2026
 
 - [x] Tách phòng Mai khỏi Nhà chung, thêm lịch riêng và liên lạc.
-- [ ] Hoàn thiện bữa ăn tự động và việc dọn món cho Minh.
+- [x] Hoàn thiện bữa ăn tự động và việc dọn món cho Minh.
 
 ## Tên và vai trò ngay trong cảnh Nhà chung · 28/12/2026
 

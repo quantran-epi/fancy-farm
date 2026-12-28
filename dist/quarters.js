@@ -1,5 +1,6 @@
 // The annex is on the same circuit as Minh's kitchen. No camp state is
 // copied into the room. Even the dishes come from the actual meal order.
+import {chefId,chefName,diningRound} from './chef.js'
 import {worker,houseWork,smooth} from './rig.js'
 import {crewNames,onWatch,partner,uniform,roleOf} from './watch.js'
 import {offDuty} from './crew.js'
@@ -72,18 +73,20 @@ function attend(out,p,t,now){
  const progress=smooth((now-p.start)/(p.end-p.start))
  const x=food?2.87:2.95-5.81*progress,z=food?tableZ:-1.386
  const a=food?-PI/2:-PI+.69*sin(PI*progress)
- const {object,hold}=worker(out,x,z,a,.044,.872,t,false,'steward')
+ const {object,hold}=worker(out,x,z,a,.044,.872,t,false,food?'chef':'steward')
  const reach=.5-.5*cos(4*PI*progress)
  const y=food?1.045-.139*reach:.88+.07*reach,w=.47+.38*reach
  if(food)object('dish'+p.food,[0,y,w],.91)
  else for(let j=0;j<3;j++)object('quilt'+j,[0,y+j*.079,w],.44,0,0,.47,.29)
  for(const side of [-1,1])hold(side,[side*.207,y+.035,w-.095])
- return {x,z,i:7,key:p.key}
+ return {x,z,i:food?chefId:7,key:p.key}
 }
 export function roomActors(out,g,t,now){
  const seats=[]
  const p=g.steward?.care&&stewardPose(g,now)
  if(p?.room)seats.push(attend(out,p,t,now))
+ const tray=diningRound(g,now)
+ if(tray)seats.push(attend(out,tray,t,now))
  const tidy=g.estate?.care?.tidied
  // Each pair shares one bed and one place at the table on opposite shifts.
  const chairs={read:0,play:0}
@@ -136,8 +139,8 @@ export function roomTags(project,scale,seats,w,h){
    const [u,v]=project(x,y,z)
    const foot=v+scale*(key==='sleep'?.42:.99)
    if(u<0||u>right+4||foot<0||v>limit)continue
-   const name=i<0?'Minh':crewNames[i]+(key==='sleep'?' · zZ':'')
-   const role=i<0?'Lão đại':roleOf(i)
+   const name=i<0?'Minh':i===chefId?chefName:crewNames[i]+(key==='sleep'?' · zZ':'')
+   const role=i<0?'Lão đại':i===chefId?'Đầu bếp':roleOf(i)
    const width=Math.max(58,Math.ceil(role.length*6.5)+12)
    people.push({u,v,foot,i,name,role,width,key})
  }

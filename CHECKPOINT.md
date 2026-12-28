@@ -1,5 +1,12 @@
 # Last Survival · Điểm tiếp tục ngày 28/12/2026
 
+## Mai nhận đặt món, dọn bàn và mời Minh · 28/12/2026
+
+- Sinh hoạt → Đầu bếp Mai cho phép đặt món 05:20–21:10, xem giờ dọn bàn và phòng riêng. Mai khuấy, đưa khay vào lò, mang món ra bàn và chia phần ở Nhà chung. Khi bếp dọn xong, Minh có thể đến ăn hoặc cất món vào tủ lạnh. Bữa ăn không ngắt giấc ngủ hay tự kết thúc hoạt động của Minh.
+- Phần ăn đã trả nguyên liệu chỉ được dùng một lần, kể cả khi đóng game lúc Minh đang đến bàn. Phần cũ chưa nhận chuyển cho đội khi có bữa mới. Máy của Mai dùng cùng hàng chờ và điện trong nhà.
+- 202/202 kiểm thử đạt. Đã thử Chrome 390 × 844 bằng bản lưu thử lúc 07:01, vào phòng riêng, nhận trứng cuộn, rời bàn và đặt trứng ngỗng nướng nấm. Đã nâng nút mời ăn để tránh hàng điều khiển. Đồng hồ thử và bản lưu thử nằm ngoài kho mã.
+- Vườn bếp được mô phỏng theo luống trong bản lưu và có lịch Tâm tới chăm, không chiếm 12 ô người chơi. Phòng riêng là cảnh nội thất mở từ bảng Mai.
+
 ## Bếp ăn tự động và vườn bếp của Tâm · 28/12/2026
 
 - Bỏ chế độ bật tắt lo bữa ăn. Tâm chăm lúa và rau bếp, duy trì vườn và đàn theo lịch, thay khăn. Mai dùng nguyên liệu, hàng chờ và điện của nhà Minh để nấu luân phiên 22 món lúc 07:00, 12:00 và 18:00 giờ Việt Nam.
