@@ -2,7 +2,7 @@ import {missionState,supplies,tripTime} from './errands.js'
 // The portable set shares Minh's radio power lease. Its channels belong
 // only to the household. No tuning or walking to a camp radio is required.
 import {names,posts,duty,isHandler,sentries} from './watch.js'
-import {household,bodyguardPost,escortPose,salute} from './household.js'
+import {household,bodyguardPost,escortPose,guardActions,salute} from './household.js'
 import {sectors,postFor} from './defense.js'
 import {securityLoad} from './power.js'
 import {patrolPose} from './watch-scene.js'
@@ -37,8 +37,8 @@ export function reportFrom(g,i,t){
      return reply(p.state,p.detail[0].toLowerCase()+p.detail.slice(1)+(goods?' '+goods:''),j.title+' · Về sau '+tripTime(p.eta))
    }
    if(b.lastTrip&&t-b.lastTrip.at<30000)return reply('Đã về sân','tôi đã về từ '+b.lastTrip.place+'.','Đã cất '+supplies(b.lastTrip.reward))
-   const stop=escortPose(b,t).watching
-   return reply(stop?'Quan sát sân':'Tuần tra trong sân',stop?'tôi dừng kiểm tra lối đi trong sân.':'tôi đang tuần tra trong sân.',warning||'Sân nhà yên tĩnh.')
+   const [state,line]=guardActions[escortPose(b,t).action]
+   return reply(state,line,warning||'Sân nhà yên tĩnh.')
  }
  const s=duty(b,i,t)
  if(s.eating)return reply('Đang ăn','tôi đang ăn, sẽ trở lại vị trí ngay sau bữa.',warning)

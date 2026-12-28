@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 28/12/2026
 
+## Kiên đeo súng khi tuần tra · 28/12/2026
+
+- Kiên đi bộ thả tay, dừng dùng ống nhòm, nghe tai nghe, xem sổ trực, che nắng quan sát, kiểm tra trang bị hoặc giãn vai. Chỉ nâng súng khi có người đang đột nhập. Khi xuống núi vẫn đeo súng, rảnh tay kiểm hàng và leo dây.
+- Bộ đàm báo đúng hành động. 162/162 kiểm thử đạt, gồm sáu động tác lúc dừng và hạ súng sau báo động. Đổi tên game đã đẩy ở 18fdf60.
+- Tiếp theo, tối ưu cách Tâm phân chia thức ăn, ưu tiên nguyên liệu và gieo cho các đợt tiếp theo.
+
 ## Đổi tên thành Last Survival · 28/12/2026
 
 - Cập nhật màn hình tải, hồ sơ, trang gốc, tên cài đặt trên iOS và manifest. Giữ địa chỉ chơi, định danh ứng dụng và khóa bản lưu để thiết bị cũ nhận cập nhật.

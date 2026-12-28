@@ -3196,7 +3196,7 @@ test('vaults, canine interception, wire sparks and breaches meet the actual thre
 })
 
 import {escortPose,walkingStaff,salute,stewardActor} from './dist/household.js'
-test('the armed personal guard keeps to the inner yard and carries the rifle in both hands',()=>{
+test('the personal guard stays inside the yard with one rifle and two articulated hands',()=>{
  const g=f.start(0,t),b=g.guard
  assert.match(salute('tôi đang tuần tra.'),/lão đại/)
  const saved=JSON.stringify(b)
@@ -3484,4 +3484,33 @@ test('Kiên grips the same rope on descent and return and the slung rifle stays 
    }
    assert.ok(actors.every(a=>a.slice(1).every(Number.isFinite)))
  }
+})
+
+test('Kiên keeps the rifle slung for six idle actions and raises it only for a live intrusion',()=>{
+ const g=f.start(0,t),seen=new Set()
+ const scene=at=>{
+   const p=escortPose(g.guard,at),out=[]
+   walkingStaff(out,p,true,(at-t)/1000)
+   const rifle=out.filter(o=>o[0]==='rifle')
+   assert.equal(rifle.length,1)
+   assert.equal(out.filter(o=>o[0]==='grip').length,2)
+   return {p,out,angle:rifle[0][8]}
+ }
+ for(const sec of [1,10,22,35,49,61,74]){
+   const at=t+sec*1000,{p,out,angle}=scene(at)
+   seen.add(p.action)
+   assert.ok(angle>1)
+   assert.equal(out.some(o=>o[0]==='binoculars'),p.action==='scan')
+   assert.equal(out.some(o=>o[0]==='page'),p.action==='notes')
+   assert.deepEqual(p,escortPose(structuredClone(g.guard),at))
+ }
+ assert.equal(seen.size,7)
+ const at=t+10000
+ g.guard.raid={sector:1,raiders:[{start:at,stop:at+6000,lane:1}]}
+ assert.equal(scene(at).p.action,'alert')
+ assert.ok(Math.abs(scene(at).angle)<.1)
+ assert.match(reportFrom(g,6,at).voice,/cảnh giới/)
+ g.guard.raid.raiders[0].hit=at+500
+ assert.ok(scene(at+500).angle>1)
+ assert.equal(scene(at+500).p.action,'scan')
 })
