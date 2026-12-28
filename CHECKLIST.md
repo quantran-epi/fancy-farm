@@ -2,6 +2,11 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Đạt thay ca với Dũng ở Đội tuần 2 · 28/12/2026
+
+- [x] Đổi tên người dẫn chó phía đông thành Đạt trên bộ đàm, bảng phân công, nhãn nhân vật và các dòng nhật ký do game ghi. Giữ nguyên mã 13, lịch đổi ca, khẩu phần và quãng đường đã đi. Đã kiểm tra tải lại bản lưu, 206/206 kiểm thử đạt.
+- [ ] Chuyển phòng riêng của Mai sang Nhà chung và đưa Tâm về Nhà chung khi không làm việc. Yêu cầu này thay thế vị trí cạnh bếp trước đây.
+
 ## Đã phát hành phòng Mai · 28/12/2026
 
 - [x] Mã game [aec24fc](https://github.com/quantran-epi/fancy-farm/commit/aec24fc74780312bb1d34cb4c6334f7136d96f7a) gồm phòng Mai từ 0f36e19 và bố cục điện thoại đã qua 205 kiểm thử. [GitHub Pages](https://github.com/quantran-epi/fancy-farm/actions/runs/52334510243) đã triển khai thành công. Đối chiếu trang vào và 87 tệp trong dist, cả 88 tệp đều khớp với kho mã.

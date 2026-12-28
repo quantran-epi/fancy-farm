@@ -4,7 +4,7 @@ import {HOUR} from './climate.js'
 import {meals,isDrink,log} from './life.js'
 export const names=['Khải','Lâm','Sơn','Hải','Tuấn','Dũng']
 export const staffNames=['Kiên','Tâm']
-export const reliefNames=['Phong','Bảo','Nam','Hùng','Vinh','Quân']
+export const reliefNames=['Phong','Bảo','Nam','Hùng','Vinh','Đạt']
 export const crewNames=[...names,...staffNames,...reliefNames]
 export const slots=names.map((_,i)=>i)
 export const guards=[...slots,...slots.map(i=>i+8)]

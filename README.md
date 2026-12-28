@@ -69,7 +69,7 @@ Nếu muốn giúp, chọn **Yểm trợ** khi người giao đang đi. Chạm v
 
 - Mở **Canh gác → Bộ đàm** hoặc **Sinh hoạt → Radio → Bộ đàm**. Chạm tên một trong 14 thành viên để nghe báo cáo trực tiếp.
 - Trong **Canh gác**, chạm **Xem** ở từng người để theo dõi trực tiếp. Bốn lính gác chòi đeo súng sau lưng, luân phiên quan sát, ghi sổ, nghe bộ đàm, xem giờ, ra hiệu và kiểm tra trang bị. Khi có người leo, chỉ chòi phụ trách ngắm mục tiêu. Hết đạn thì tiếp tục theo dõi bằng ống nhòm. Chòi Đông Nam ở hướng 5 giờ. Đèn rọi quét các lối leo thuộc từng chòi.
-- Hải và Hùng thay nhau tuần phía tây, Dũng và Quân thay nhau tuần phía đông. Mỗi người dẫn ba chó, đeo súng lục và bật đèn pin cá nhân khi trực đêm. Lúc dừng, họ quan sát, cho chó đánh hơi, ra hiệu ngồi, dàn đội hình, huýt sáo gọi chó hoặc thu dây. Bộ đàm báo cả lúc thả chó chặn địch và lúc gọi về.
+- Hải và Hùng thay nhau tuần phía tây, Dũng và Đạt thay nhau tuần phía đông. Mỗi người dẫn ba chó, đeo súng lục và bật đèn pin cá nhân khi trực đêm. Lúc dừng, họ quan sát, cho chó đánh hơi, ra hiệu ngồi, dàn đội hình, huýt sáo gọi chó hoặc thu dây. Bộ đàm báo cả lúc thả chó chặn địch và lúc gọi về.
 - Vào **Canh gác → Giao việc cho Kiên** để tìm thuốc, tìm vật liệu hoặc xem hai cuộc hẹn riêng trong ngày. Mỗi tổ bị kẹt báo rõ địa điểm, hàng cần và hàng đổi. Khi Minh xác nhận, Kiên giữ hàng và rời sân. Các giao dịch thông thường của trại qua tời vẫn độc lập.
 - Dùng **Theo dõi Kiên** để xem hành trình hoặc **Gọi Kiên qua bộ đàm** để hỏi vị trí, thời gian về và hàng mang theo. Khi đang ở màn hình vườn, chạm thông báo **Kiên gọi** để nghe tin từ điểm hẹn và lúc trở về. Kiên nhận một việc mỗi lần. Tắt game giữa chuyến vẫn giữ lại thỏa thuận. Kho chỉ nhận hàng khi Kiên về sân.
 - Mở **Kho đồ → Tủ vật tư**. Một túi thuốc hồi tối đa 25 sức lực. Hai sắt vụn và một vải chế thành một bộ dụng cụ. Dùng một bộ để sửa một khẩu súng hỏng. Đạn và củi nhận từ chuyến đi được cộng thẳng vào dự trữ của Minh.
@@ -85,7 +85,7 @@ Trong **Canh gác**, dòng đầu báo ai sắp thay ai. Mỗi vị trí ghi tê
 | Chòi Tây Nam | Sơn và Nam |
 | Chòi Đông Bắc | Tuấn và Vinh |
 | Đội tuần 1 | Hải và Hùng |
-| Đội tuần 2 | Dũng và Quân |
+| Đội tuần 2 | Dũng và Đạt |
 
 Mỗi cặp dùng cùng trang bị trực và thay nhau dùng một giường tại Nhà chung. Người nghỉ tắm, ăn, ngủ, đọc sách hoặc chơi cờ. Lệnh **Mời nghỉ** chỉ xuất hiện khi có người sẵn sàng thay đủ 10 phút. Nếu người thay đang ngủ thì bữa được để phần. Kiên và Tâm vẫn có lịch và công việc riêng.
 

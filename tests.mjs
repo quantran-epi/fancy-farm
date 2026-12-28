@@ -3984,6 +3984,20 @@ test('lock and winch repairs use the correct moving parts, and regular workers r
 
 import {offDuty,canVisit,teaBreak,chat} from './dist/crew.js'
 import {member,crewNames} from './dist/watch.js'
+test('Đạt keeps the eastern relief shift and old journal entries follow his new name',()=>{
+ const g=f.start(0,t),before=structuredClone(member(g.guard,13))
+ for(const line of ['Quân · “Lão đại, tôi nghe.”','Minh để phần theo ca · 2 phần ăn cho Dũng, Quân.','Quân ghé nhà chung nghỉ 10 phút.','Quân đã kết thúc giờ trà.','Quân mã trên bàn cờ.'])
+   g.life.journal.push([g.life.minutes,line])
+ const saved=f.migrate(JSON.parse(JSON.stringify(g)),t)
+ assert.equal(callName(partner(5)),'Đạt')
+ assert.ok(!crewNames.includes('Quân'))
+ assert.match(crewBoard(saved,t),/Đạt/)
+ assert.deepEqual(member(saved.guard,13),before)
+ const lines=saved.life.journal.slice(-5).map(e=>e[1])
+ assert.ok(lines.slice(0,4).every(s=>s.includes('Đạt')))
+ assert.equal(lines[4],'Quân mã trên bàn cờ.')
+ assert.deepEqual(f.migrate(structuredClone(saved),t).life.journal,saved.life.journal)
+})
 test('fourteen independent schedules, staggered wash, sleep and leisure, with no retroactive staff hunger',()=>{
  const g=f.start(0,t),b=g.guard
  assert.equal(crewNames.length,14)

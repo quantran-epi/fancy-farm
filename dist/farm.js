@@ -6,7 +6,7 @@ import {newPower,syncPower} from './power.js'
 import {herds,breed,upgradeSeasons,restoreFlocks,newFlocks,syncFlocks} from './herds.js'
 import {species,fishIds,chooseFish} from './lake.js'
 import {flexibleFish,plants,additions} from './catalog.js'
-import {initWatch} from './watch.js'
+import {initWatch,crewNames} from './watch.js'
 import {issueStock} from './armory.js'
 import {newGuard,syncGuard,scheduleWatch} from './defense.js'
 import {DAY,HOUR,skyAt} from './climate.js'
@@ -118,6 +118,15 @@ export function migrate(g,t=Date.now()){
  if(!g.guard.slowRaids||!Number.isFinite(g.life?.last))scheduleWatch(g.guard,t)
  g.life??=life(t)
  alignLife(g.life,t)
+ // The eastern relief handler keeps his ID and shift. Only old, generated
+ // journal lines store his display name instead of a roster reference.
+ for(const entry of g.life.journal){
+   const line=entry[1]
+   if(/^Quân (?:· |ghé nhà chung |đã kết thúc giờ trà)/.test(line))
+     entry[1]=line.replace(/^Quân/,crewNames[13])
+   else if(line.startsWith('Minh để phần theo ca · '))
+     entry[1]=line.replace(/ Quân(?=[,.])/g,' '+crewNames[13])
+ }
  while(g.inv.length<items.length)g.inv.push(0)
  restoreFlocks(g,t);upgradeSeasons(g,t)
  g.steward??=null;g.estate??=null
