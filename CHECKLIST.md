@@ -2,6 +2,12 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Tâm chia khẩu phần và dự báo vụ mùa · 28/12/2026
+
+- [x] Tính lịch ăn và thu hoạch 13 ngày cho bảy đàn, xét 30 lựa chọn thức ăn và từng luống trong cùng chuyến gieo. Ưu tiên khẩu phần khó thay thế, giữ nguyên liệu Minh sắp dùng, hạn chế lấy loại chậm trồng khi kho chỉ còn ít. Kiểm tra lại ngay khi kho thay đổi. Bảng quản gia và bộ đàm có dự báo ba ngày kèm gợi ý gieo.
+- [x] 167/167 kiểm thử đạt. Mô phỏng 90 ngày lấy tối đa 2 đơn vị mỗi tuần từ lúa mì, dưa leo, đậu Hà Lan, củ cải trắng và xà lách. Kiểm tra bảy đàn mỗi sáu giờ, số lượt ghi nhận đàn đói giảm từ 147 xuống 118 trên 2.520 lượt. Tải lại theo tuần cho cùng tồn kho, lịch đàn và luống. Không cấp hàng miễn phí.
+- [ ] kiểm tra tư thế Kiên, tên mới và bảng dự báo trên màn hình hẹp, hoàn thiện hướng dẫn, đối chiếu bản triển khai.
+
 ## Kiên đeo súng khi tuần tra · 28/12/2026
 
 - [x] Kiên đi bộ thả tay, dừng dùng ống nhòm, nghe tai nghe, xem sổ trực, che nắng quan sát, kiểm tra trang bị hoặc giãn vai. Chỉ nâng súng khi có người đang đột nhập. Khi xuống núi vẫn đeo súng, rảnh tay kiểm hàng và leo dây.

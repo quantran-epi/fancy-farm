@@ -3514,3 +3514,107 @@ test('Kiên keeps the rifle slung for six idle actions and raises it only for a 
  assert.ok(scene(at+500).angle>1)
  assert.equal(scene(at+500).p.action,'scan')
 })
+
+import {nextFeed,freeStock,forecast,pickSeed,farmOutlook} from './dist/provisions.js'
+function quietFarm(){
+ const g=f.start(0,t)
+ g.inv.fill(0)
+ g.animals.fill(t+20*DAY)
+ g.plots.fill(null)
+ g.fruit=t+20*DAY
+ return g
+}
+test('Tâm allocates each ration once and protects the only available food for an imminent meal',()=>{
+ const g=quietFarm()
+ g.animals[0]=g.animals[5]=0
+ g.inv[1]=3;g.inv[56]=2
+ const original=structuredClone(g)
+ const meals=nextFeed(g,t)
+ assert.equal(meals.length,2)
+ assert.equal(meals.find(m=>m.i===5).food,1)
+ assert.equal(meals.find(m=>m.i===0).food,56)
+ assert.deepEqual(g,original)
+ g.animals[5]=t+6*HOUR
+ assert.deepEqual(nextFeed(g,t),[{i:0,food:56}])
+ g.inv[56]=0;g.animals[5]=0
+ assert.equal(nextFeed(g,t).length,1)
+ assert.ok(farmOutlook(g,t).risk.some(r=>r.at===t))
+})
+test('pending player meals and recipes win even after the steward has started walking',()=>{
+ const g=quietFarm()
+ g.animals[0]=0;g.inv[1]=4
+ enlist(g,t)
+ assert.equal(g.steward.key,'feed')
+ const arrival=g.steward.steps.find(s=>s.key==='feed').end
+ g.life.activity={key:'cook',recipe:6,pending:true}
+ assert.equal(freeStock(g)[1],1)
+ syncSteward(g,arrival)
+ assert.equal(g.steward.skipped,1)
+ assert.equal(g.inv[1],4)
+ assert.equal(g.animals[0],0)
+ g.life.activity={key:'feedHen',id:0,food:1,pending:true}
+ assert.equal(freeStock(g)[1],2)
+ assert.equal(nextFeed(g,t).length,0)
+ g.life.activity=null
+ assert.equal(freeStock(g)[1],4)
+})
+test('Tâm wakes on restock and debits only after actually reaching the hungry herd',()=>{
+ const g=quietFarm()
+ for(const i of g.plots.keys()){
+   f.plant(g,i,23,t)
+   f.water(g,i,t)
+ }
+ g.animals[2]=0
+ enlist(g,t)
+ assert.equal(g.steward,null)
+ assert.ok(g.estate.next>t+2000)
+ g.inv[58]=2
+ syncSteward(g,t+2000)
+ assert.equal(g.steward.key,'feed')
+ const end=g.steward.steps.find(step=>step.key==='feed').end
+ syncSteward(g,end-1)
+ assert.equal(g.inv[58],2)
+ assert.equal(g.animals[2],0)
+ syncSteward(g,end)
+ assert.equal(g.inv[58],0)
+ assert.ok(g.animals[2]>end)
+})
+test('a field is available only from its harvest date, a sowing route counts each future bed once',()=>{
+ const g=quietFarm()
+ g.animals[0]=t+DAY
+ g.inv[23]=3
+ f.plant(g,0,1,t)
+ f.water(g,0,t)
+ assert.equal(pickSeed(g,t,[]),56)
+ assert.equal(farmOutlook(g,t).risk[0].at,t+DAY)
+ g.plots[0].grown=g.plots[0].duration-HOUR
+ assert.equal(farmOutlook(g,t).risk[0].at,t+DAY+36*HOUR)
+ const before=structuredClone(g)
+ const plan=forecast(g,t,[{key:'sow',crop:1,end:t+5000},{key:'water',crop:1,end:t+7900}])
+ assert.equal(plan.projected[1],6)
+ assert.deepEqual(g,before)
+ assert.match(reportFrom(g,7,t).extra,/Dự báo 3 ngày/)
+})
+test('ninety days with weekly kitchen withdrawals remain solvent and deterministic on reload',()=>{
+ const g=f.start(0,t)
+ enlist(g,t)
+ let copy=structuredClone(g),short=0
+ for(let hours=6;hours<=90*24;hours+=6){
+   const at=t+hours*HOUR+600000
+   syncSteward(g,at);f.grow(g,at)
+   if(hours%168===0||hours===90*24){
+     copy=f.migrate(JSON.parse(JSON.stringify(copy)),at)
+     f.grow(copy,at)
+     assert.deepEqual(copy.inv,g.inv)
+     assert.deepEqual(copy.animals,g.animals)
+     assert.deepEqual(copy.plots,g.plots)
+     if(hours%168===0)for(const id of [1,23,56,58,63]){
+       for(const slot of [g,copy])slot.inv[id]=Math.max(0,slot.inv[id]-2)
+     }
+   }
+   for(const i of herds.keys())if(f.animalState(g,i,at).status==='hungry')short++
+ }
+ assert.ok(short<140,'hungry observations: '+short)
+ assert.ok(g.inv.every(n=>n>=0))
+ assert.ok(g.inv[6]>=160&&g.inv[7]>=160)
+})

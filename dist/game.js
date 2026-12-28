@@ -1,3 +1,4 @@
+import {farmOutlook} from './provisions.js'
 import {fieldPanels} from './field-panel.js'
 import {fieldOffer,previewOrder,sendKien,settleErrand,useSupplies,supplies,missionState,tripTime} from './errands.js'
 import {enlist,orderSteward,setAutomatic,cancelOrder,availableBeds} from './steward.js'
@@ -383,13 +384,20 @@ const staffStatus=t=>staffProgress(g,t)
 function staffMenu(t){
  const {enabled,last,priority}=g.estate,j=g.steward
  const busy=priority||j&&!j.auto
- const shortage=herds.filter((h,i)=>animalState(g,i,t).status==='hungry'&&h.foods.every(id=>g.inv[id]<h.qty))
+ const outlook=farmOutlook(g,t)
+ const shortage=outlook.risk.filter(r=>r.at<=t).map(r=>herds[r.i])
+ const reserves=sheets.fold('feedPlan','Dự báo 3 ngày · '+outlook.title,()=>{
+   const due=outlook.risk.map(({i,at})=>row(herds[i].icon,herds[i].name,at<=t?'Đang thiếu':'Có thể thiếu sau '+remaining(at-t))).join('')
+   return due+row(itemIcon(outlook.next),'Nên gieo tiếp',items[outlook.next][0]+' · '+items[outlook.next][2]+' ngày')+
+     (outlook.held?note('Giữ cho Minh · '+reqText(outlook.held)):'')+
+     '<small>Tính theo kho và các luống thu đúng hạn nếu được tưới đủ. Mỗi phần chỉ tính cho một đàn.</small>'
+ })
  const header=note(salute(enabled?'tôi sẽ lo vườn và đàn vật nuôi.':'tôi đang chờ lệnh.')+' Chỉ làm thịt khi lão đại xác nhận.')+
    row('👒',enabled?'Tự chăm trại · Bật':'Tự chăm trại · Tắt',staffStatus(t),btn(enabled?'Tạm dừng':'Bật lại','staffAuto','alt'))+
    '<div class="choices">'+btn('Theo dõi Tâm','staffView')+
    (busy?btn('Hủy lệnh','staffCancel','alt'):'')+'</div>'+
    (last?'<small>Gần nhất · '+last+'</small>':'')+
-   (shortage.length?note('Thiếu thức ăn cho '+shortage.map(h=>h.name).join(', ')+'. Mở từng đàn để xem vụ gần nhất.'):'')
+   reserves
  if(busy)return header+note('Tâm đang ưu tiên lệnh của lão đại.')
  const field=(label,action)=>{
    const n=availableBeds(g,action).length
@@ -400,7 +408,7 @@ function staffMenu(t){
      grid(seeds.map(id=>tile(itemIcon(id),items[id][0],items[id][2]+' ngày','staffDo-sow-'+id)).join('')):note('Vườn chưa có ô trống.'))+
    '<h2>Chăm đàn và làm thịt</h2>'+herds.map((h,i)=>{
      const f=g.flocks[i],state=animalState(g,i,t)
-     const status=shortage.includes(h)?'Thiếu thức ăn':state.status==='hungry'?'Đói':state.status==='ready'?h.verb:'Đang nuôi'
+     const status=state.status==='ready'?h.verb:shortage.includes(h)?'Thiếu thức ăn':state.status==='hungry'?'Đói':'Đang nuôi'
      return sheets.fold('staffpen'+i,h.icon+' '+h.name+' · '+f.adults+' con · '+status,()=>{
        const portions=state.status==='hungry'?h.foods.map(food=>row(itemIcon(food),items[food][0],'Có '+g.inv[food]+' · Cần '+h.qty,btn('Cho ăn','staffDo-feed-'+i+'-'+food,'alt',g.inv[food]<h.qty))).join(''):''
        const slaughter=meatOrder===i?
@@ -408,7 +416,7 @@ function staffMenu(t){
         '<div class="choices">'+btn('Hủy','staffMeat','alt')+btn('Xác nhận làm thịt','staffDo-butcher-'+i,'danger',f.adults<=2)+'</div>':
         btn(f.adults<=2?'Giữ lại hai con giống':'Làm thịt 1 con','staffMeat-'+i,'wide alt',f.adults<=2)
        const next=shortage.includes(h)&&rations(g,i)[0]
-       const hint=next?note(next.key==='full'?'Chưa có cây phù hợp. Cần đợi một ô trống.':
+       const hint=next?note(next.key==='feed'?'Phần này đang được dự tính cho việc khác.':next.key==='full'?'Chưa có cây phù hợp. Cần đợi một ô trống.':
          items[next.food][0]+' · '+({water:'Cần tưới ô '+(next.field+1),reap:'Có thể thu hoạch',sow:'Có thể gieo ngay',wait:'Còn '+remaining(next.left)+' nếu đủ ẩm'})[next.key]):''
        return hint+portions+(state.status==='ready'?wide(h.verb,'staffDo-collect-'+i):'')+
          (h.hatch&&!f.due&&g.inv[h.item]?wide('Ấp 1 trứng','staffDo-incubate-'+i,true):'')+slaughter
@@ -424,7 +432,7 @@ function intercom(t){
  return roster.map(i=>{
    const who=callName(i),role=assignment(i),iconId=i===stewardPost?'👒':isHandler(i)?'🐕':'🛡️'
    return '<button class="radioEntry" data-a="contact-'+i+'" aria-label="Gọi '+who+'">'+icon(iconId)+
-     '<span><strong>'+who+' · '+role+'</strong><small>'+reportFrom(g,i,t).state+'</small></span><b>Gọi</b></button>'
+     '<span><strong>'+who+' · '+role+'</strong><small>'+reportFrom(g,i,t,false).state+'</small></span><b>Gọi</b></button>'
  }).join('')
 }
 function liveReport(i,t){

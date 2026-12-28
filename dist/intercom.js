@@ -1,3 +1,5 @@
+import {items} from './farm.js'
+import {farmOutlook} from './provisions.js'
 import {missionState,supplies,tripTime} from './errands.js'
 // The portable set shares Minh's radio power lease. Its channels belong
 // only to the household. No tuning or walking to a camp radio is required.
@@ -19,14 +21,15 @@ export function staffProgress(g,t){
  const left=Math.max(0,j.end-t)
  return j.title+' · '+(j.done+j.skipped)+'/'+j.total+' · '+(left<60000?Math.ceil(left/1000)+' giây':remaining(left))
 }
-export function reportFrom(g,i,t){
+export function reportFrom(g,i,t,details=true){
  const b=g.guard
  if(!roster.includes(i))return null
  const reply=(state,detail,extra='')=>({state,voice:salute(detail),extra})
  if(i===stewardPost){
    const j=g.steward,state=staffProgress(g,t)
-   const ripe=g.plots.filter(p=>p&&p.grown>=p.duration).length
-   return reply(state,j&&!j.cancelled?'tôi đang '+j.title.toLowerCase()+'. Đã xong '+j.done+' trên '+j.total+' việc.':'tôi '+state.toLowerCase()+'.',ripe?'Có '+ripe+' luống đã chín.':'Chưa có luống nào chín.')
+   const outlook=details?farmOutlook(g,t):null
+   const extra=outlook?'Dự báo 3 ngày · '+outlook.title+'. Nên gieo '+items[outlook.next][0].toLowerCase()+'.':''
+   return reply(state,j&&!j.cancelled?'tôi đang '+j.title.toLowerCase()+'. Đã xong '+j.done+' trên '+j.total+' việc.':'tôi '+state.toLowerCase()+'.',extra)
  }
  const raid=b.raid,warning=raid?'Báo động tại '+sectors[raid.sector].name+'.':''
  if(i===bodyguardPost){

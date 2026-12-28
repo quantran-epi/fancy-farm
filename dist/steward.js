@@ -3,6 +3,7 @@
 import {items,seeds,animalState,grow,feed,milk,plant,water,harvest} from './farm.js'
 import {herds,syncFlocks,incubate,butcher,atBarn,stall,pondId} from './herds.js'
 import {DAY,HOUR} from './climate.js'
+import {pickSeed,freeStock,nextFeed,stockKey} from './provisions.js'
 import {log} from './life.js'
 
 export const homeSpot=[1.57,-2.19]
@@ -63,7 +64,7 @@ function giveOrder(g,{key,id,food,confirmed=false,auto=false},t=Date.now()){
      const [x,z]=bedCenter(field),a=Math.sign(x)*Math.PI/2
      const at=[x-Math.sign(x)*.702,z]
      walk(job,[pos,[pos[0],z],at])
-     const crop=key==='sow'?(auto?pickSeed(g,job.steps):id):g.plots[field].id
+     const crop=key==='sow'?(auto?pickSeed(g,t,job.steps):id):g.plots[field].id
      work(job,at,a,key,{field,crop})
      if(key==='sow')work(job,at,a,'water',{field,crop})
      pos=at
@@ -109,7 +110,7 @@ function complete(g,job,step){
  syncFlocks(g,t)
  if(!eligible(g,key,id,food,t))return false
  if(key==='collect')return milk(g,id,t)
- if(key==='feed')return feed(g,id,t,food)
+ if(key==='feed')return (!job.auto||freeStock(g)[food]>=herds[id].qty)&&feed(g,id,t,food)
  if(key==='incubate')return incubate(g,id,t)
  return key==='butcher'&&job.confirmed===true&&!job.auto&&g.flocks[id].adults===step.adults&&butcher(g,id,'Tâm',t)
 }
@@ -171,47 +172,17 @@ function busyWith(g,step,job){
  if(job.key==='fruit')return a.key==='fruit'
  return ['milk','eggs','feedCow','feedHen','barnFeed','barnCollect','butcher','incubate'].includes(a.key)&&a.id===job.id
 }
-// Estimate days of feed left from actual portions, crop times and standing
-// crops. Prefer the quickest accepted ration for a depleted herd.
-function pickSeed(g,steps){
- const projected=g.inv.slice()
- for(const p of g.plots)if(p)projected[p.id]+=3
- for(const s of steps)if(s.key==='sow')projected[s.crop]+=3
- // One short-cycle food crop for Minh, even when all the pens need feed.
- if(projected[23]<3)return 23
- // Budget a common crop once, including all mouths that rely on it.
- // Older, slower alternatives remain available to eat, not guaranteed supply.
- const demand=new Map()
- for(const h of herds){
-   const seed=h.foods.reduce((a,b)=>items[b][2]<items[a][2]?b:a)
-   const daily=h.qty*24/h.hours
-   demand.set(seed,(demand.get(seed)??0)+daily)
- }
- let seed,least=Infinity
- for(const [id,daily] of demand){
-   // Start slower crops earlier. Multiple beds can be sown in one visit.
-   const slack=projected[id]/daily-items[id][2]
-   if(slack<least){least=slack;seed=id}
- }
- // With three spare days beyond every next harvest, stock the kitchen.
- if(least>=3){
-   for(const id of [1,5,24,3,2,4,21,0,26,23])if(projected[id]<3)return id
- }
- return seed
-}
 // Only the following non-destructive chores are eligible for automation.
 // No random catch-up, trade, slaughter or use of Minh's personal action slot.
 function planChores(g,t){
  syncFlocks(g,t);grow(g,t)
  const run=(key,id,food)=>giveOrder(g,{key,id,food,auto:true},t)
  if(run('water')||run('reap'))return true
- for(const [i,h] of herds.entries()){
-   if(busyWith(g,{},{id:i}))continue
-   if(run('collect',i))return true
-   if(animalState(g,i,t).status==='hungry'){
-     const food=h.foods.filter(id=>g.inv[id]>=h.qty).sort((a,b)=>g.inv[b]-g.inv[a])[0]
-     if(food!=null&&run('feed',i,food))return true
-   }
+ for(const i of herds.keys()){
+   if(!busyWith(g,{},{id:i})&&run('collect',i))return true
+ }
+ for(const {i,food} of nextFeed(g,t)){
+   if(!busyWith(g,{},{id:i})&&run('feed',i,food))return true
  }
  if(g.life.activity?.key!=='fruit'&&run('fruit'))return true
  return run('sow')
@@ -225,6 +196,9 @@ export function enlist(g,t=Date.now()){
 export function syncSteward(g,t=Date.now()){
  const e=g.estate
  if(!e)return false
+ // A hand delivery, cancelled order or newly vacated bed can unblock
+ // a sleeping steward between hourly weather checks.
+ if(e.enabled&&!g.steward&&e.next>t&&e.idleKey&&e.idleKey!==stockKey(g))e.next=t
  let changed=false
  while(true){
    if(g.steward){
@@ -242,7 +216,8 @@ export function syncSteward(g,t=Date.now()){
      changed=true
    }
    if(!e.enabled)break
-   if(planChores(g,e.next)){changed=true;continue}
+   if(planChores(g,e.next)){delete e.idleKey;changed=true;continue}
+   e.idleKey=stockKey(g)
    // Rest until a biological deadline, a dry bed, or the next weather hour.
    const deadlines=[g.fruit,...g.animals]
    for(const p of g.plots)if(p)deadlines.push(p.wetUntil,p.last+p.duration-p.grown)
