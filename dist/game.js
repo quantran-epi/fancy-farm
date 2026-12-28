@@ -388,7 +388,9 @@ function staffMenu(t){
  const shortage=outlook.risk.filter(r=>r.at<=t).map(r=>herds[r.i])
  const reserves=sheets.fold('feedPlan','Dự báo 3 ngày · '+outlook.title,()=>{
    const due=outlook.risk.map(({i,at})=>row(herds[i].icon,herds[i].name,at<=t?'Đang thiếu':'Có thể thiếu sau '+remaining(at-t))).join('')
-   return due+row(itemIcon(outlook.next),'Nên gieo tiếp',items[outlook.next][0]+' · '+items[outlook.next][2]+' ngày')+
+   const wait=g.plots.every(Boolean)?Math.min(...g.plots.map(p=>p.duration-p.grown)):null
+   const when=wait==null?'Nên gieo tiếp':wait>0?'Ô trống sau '+remaining(wait):'Gieo sau khi thu hoạch'
+   return due+row(itemIcon(outlook.next),when,items[outlook.next][0]+' · '+items[outlook.next][2]+' ngày trồng')+
      (outlook.held?note('Giữ cho Minh · '+reqText(outlook.held)):'')+
      '<small>Tính theo kho và các luống thu đúng hạn nếu được tưới đủ. Mỗi phần chỉ tính cho một đàn.</small>'
  })
@@ -1231,7 +1233,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
   display('Sổ tay nông trại',10,
   sheets.fold('gardenHelp','Gieo trồng và chăm đàn',()=>row(6,'Chạm vào cây đã chín','Mỗi ô cho 3 nông sản. Bấm Thu hết để Minh đi từng luống chín. Số trên liềm là số ô sẵn sàng thu hoạch.')+
   row(4,'Chọn ô rồi chạm hạt để gieo','Vuốt qua nhiều ô trống hoặc chọn cả vườn. Hạt miễn phí. Số trên hạt là nông sản đang có. Tưới sau gieo giúp đất đủ ẩm 24 giờ. Bấm Tưới hết khi thấy số trên bình tưới.')+
-  row('👒','Giao việc cho quản gia','Mở Sinh hoạt → Quản gia Tâm để theo dõi, giao việc hoặc tạm dừng. Tâm tự chăm trại cả khi đóng game. Chỉ làm thịt một con khi lão đại xác nhận và luôn giữ lại ít nhất hai con giống.')+
+  row('👒','Giao việc cho quản gia','Mở Sinh hoạt → Quản gia Tâm để theo dõi, giao việc hoặc tạm dừng. Xem Dự báo 3 ngày để biết đàn nào sắp thiếu và nên gieo gì. Tâm tự chăm trại cả khi đóng game. Chỉ làm thịt một con khi lão đại xác nhận và luôn giữ lại ít nhất hai con giống.')+
   row(14,'Chạm vào chuồng hoặc vật nuôi','Nút cạnh đàn cho biết món và lượng sẽ dùng. Chạm tên đàn để đổi món hoặc xem sinh sản. Nhặt trứng hoặc vắt sữa một lần, Minh tự cất vào tủ lạnh sau khi làm xong.'))+
   sheets.fold('homeHelp','Sinh hoạt và nấu ăn',()=>row('⏳','Thời gian thực','Đóng game vẫn tính thời gian. Minh tự làm xong việc ngắn. Khi đọc sách hoặc nghỉ ngơi, bấm Dừng để kết thúc. Khi Minh ngủ, chỉ nút Thức dậy mới đánh thức được Minh.')+
   row('❄️','Kho khô và tủ lạnh','Kho chứa ngũ cốc, bột, đậu khô, đường và len. Thực phẩm tươi và món đã làm vào tủ lạnh. Chạm tủ trong bếp hoặc chuyển ngăn ở Kho đồ.')+

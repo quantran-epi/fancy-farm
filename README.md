@@ -55,9 +55,10 @@ Nếu muốn giúp, chọn **Yểm trợ** khi người giao đang đi. Chạm v
 
 - Mở **Sinh hoạt → Quản gia Tâm** để xem công việc gần nhất, theo dõi Tâm đi từ sân vào chuồng, giao việc hoặc tạm dừng tự động. Lệnh của Minh được ưu tiên. Minh có thể ngủ hoặc tiếp tục việc riêng.
 - Tâm tự tưới, thu hoạch, hái táo, gieo lại, cho ăn, nhặt trứng, vắt sữa và xén lông. Khi mở lại game, thời gian đã qua được tính theo đồng hồ thực. Nếu hết thức ăn phù hợp trong kho của Minh, đàn phải chờ có thêm thức ăn.
-- Tâm tính chung nhu cầu của các đàn ăn cùng loại cây. Tâm trồng dưa leo cho Minh, ưu tiên cây cho thức ăn kịp vụ rồi mới bổ sung rau củ nấu bếp. Khi thấy **Thiếu thức ăn**, chạm vào đàn để xem còn bao lâu cây chín hoặc ô nào cần tưới.
+- Tâm dự tính lịch ăn và thu hoạch trong 13 ngày. Khi nhiều đàn cùng ăn một loại cây, Tâm ưu tiên đàn ít lựa chọn, giữ phần cho đàn sắp đến bữa và thay bằng loại nhanh trồng nếu có thể. Tâm để riêng nguyên liệu khi Minh đã chọn nấu hoặc cho ăn. Mỗi phần chỉ được trừ lúc tới máng.
+- Mở **Dự báo 3 ngày** để xem đàn nào có thể thiếu, khi nào luống trống và nên gieo gì. Tâm giữ dưa leo cho Minh, ưu tiên thức ăn cho bảy đàn và trồng thêm nguyên liệu bếp khi còn dư thời gian. Dự báo giả định tưới và thu hoạch đúng hạn. Kho vơi trước khi cây chín vẫn có thể khiến đàn phải chờ.
 - Muốn làm thịt, vào **Chăm đàn và làm thịt → chọn đàn → Làm thịt 1 con → Xác nhận làm thịt**. Mỗi lệnh chỉ áp dụng cho một con, giữ lại ít nhất hai con trưởng thành. Có thể hủy trước khi Tâm hoàn tất thao tác. Tâm không tự làm thịt.
-- Kiên mang súng tuần tra trong sân nhà. Chạm Kiên hoặc mở **Canh gác → Giao việc cho Kiên** để theo dõi hoặc ra lệnh. Người của Minh gọi Minh là “lão đại” và luôn trung thành với Minh.
+- Kiên đeo súng sau lưng khi tuần tra và chỉ nâng súng khi có kẻ đang đột nhập. Lúc dừng chân, anh có thể dùng ống nhòm, nghe bộ đàm, xem sổ trực, nhìn về hàng rào, kiểm tra trang bị hoặc giãn vai. Chạm Kiên hoặc mở **Canh gác → Giao việc cho Kiên** để theo dõi hoặc ra lệnh. Người của Minh gọi Minh là “lão đại” và luôn trung thành với Minh.
 
 ## Bộ đàm và các chuyến xuống núi
 

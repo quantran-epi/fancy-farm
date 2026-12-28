@@ -2,10 +2,16 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Last Survival trên màn hình hẹp · 28/12/2026
+
+- [x] Đã thử màn hình 320 × 640 và 390 × 844, nới chỗ cho tên game và kiểm tra Kiên đổi động tác. Khi kín 12 luống, Tâm báo bao lâu nữa có ô trống để gieo cây được gợi ý. Hướng dẫn trong game và README đã cập nhật.
+- [x] 167/167 kiểm thử đạt, hướng dẫn và git diff --check đều sạch. Đã kiểm lại số liệu gốc của kịch bản lấy nguyên liệu hằng tuần và sửa tổng thành 143 lượt. Mã PWA 8d9f9a52020d7a5f4dd9.
+- [ ] xác minh triển khai trên GitHub Pages và bản riêng.
+
 ## Tâm chia khẩu phần và dự báo vụ mùa · 28/12/2026
 
 - [x] Tính lịch ăn và thu hoạch 13 ngày cho bảy đàn, xét 30 lựa chọn thức ăn và từng luống trong cùng chuyến gieo. Ưu tiên khẩu phần khó thay thế, giữ nguyên liệu Minh sắp dùng, hạn chế lấy loại chậm trồng khi kho chỉ còn ít. Kiểm tra lại ngay khi kho thay đổi. Bảng quản gia và bộ đàm có dự báo ba ngày kèm gợi ý gieo.
-- [x] 167/167 kiểm thử đạt. Mô phỏng 90 ngày lấy tối đa 2 đơn vị mỗi tuần từ lúa mì, dưa leo, đậu Hà Lan, củ cải trắng và xà lách. Kiểm tra bảy đàn mỗi sáu giờ, số lượt ghi nhận đàn đói giảm từ 147 xuống 118 trên 2.520 lượt. Tải lại theo tuần cho cùng tồn kho, lịch đàn và luống. Không cấp hàng miễn phí.
+- [x] 167/167 kiểm thử đạt. Mô phỏng 90 ngày lấy tối đa 2 đơn vị mỗi tuần từ lúa mì, dưa leo, đậu Hà Lan, củ cải trắng và xà lách. Kiểm tra bảy đàn mỗi sáu giờ, số lượt ghi nhận đàn đói giảm từ 143 xuống 118 trên 2.520 lượt. Tải lại theo tuần cho cùng tồn kho, lịch đàn và luống. Không cấp hàng miễn phí.
 - [ ] kiểm tra tư thế Kiên, tên mới và bảng dự báo trên màn hình hẹp, hoàn thiện hướng dẫn, đối chiếu bản triển khai.
 
 ## Kiên đeo súng khi tuần tra · 28/12/2026

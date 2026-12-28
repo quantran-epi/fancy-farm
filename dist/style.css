@@ -753,7 +753,7 @@ body:has(#veil[data-panel=seed]:not([hidden])) #hud{visibility:hidden}
  #hud .resources{gap:clamp(9px,3.3vw,17px);top:calc(var(--top) + 4px)}
  #hud .resources .meter{padding:0 7px 2px 19px;min-width:clamp(49px,14.7vw,64px);height:35px}
  #hud .meter i{font-size:32px;left:-12px}
- #hud .profile{height:49px;left:calc(var(--gap) + 10px);padding:5px 9px 6px 41px;gap:2px;width:clamp(128px,36vw,156px)}
+ #hud .profile{height:49px;left:calc(var(--gap) + 10px);padding:5px 9px 6px 41px;gap:2px;width:clamp(134px,37vw,160px)}
  #hud .profile .name{font-size:clamp(13px,3.65vw,16px)}
  #hud .portrait{top:-3px;width:52px;height:52px}
  #hud .portrait i{font-size:48px}
@@ -767,7 +767,7 @@ body:has(#veil[data-panel=seed]:not([hidden])) #hud{visibility:hidden}
  #veil[data-panel=seed] .sheet{padding-inline:clamp(8px,2.7vw,14px)}
 }
 @media(max-width:355px) and (orientation:portrait){
- #hud .profile{padding-left:34px;width:117px}
+ #hud .profile{padding-left:34px;width:125px}
  #hud .portrait{width:45px;height:45px;top:0}
  #hud .portrait i{font-size:42px}
  #hud .resources .meter{font-size:12px;min-width:45px;padding:0 4px 1px 15px}
