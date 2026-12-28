@@ -1,4 +1,4 @@
-import {offDuty,canVisit,teaBreak,chat} from './crew.js'
+import {offDuty,canVisit,teaBreak,chat,sitDown} from './crew.js'
 import {incident,replySignal,settleSignal} from './incidents.js'
 import {activityAt} from './camp-scene.js'
 import {signalCard,signalPanel,signalClock,signalFor} from './signal-view.js'
@@ -287,6 +287,7 @@ function time(){
    const el=$('outing').querySelector('strong')
    if(el.textContent!==title)el.textContent=title
  }
+ if(outing==='lodge'&&!panel)roomStrip(t)
  if(outing==='routine')routineStatus(t)
  if(outing==='stewardView')$('staffState').textContent=staffStatus(t)
  if(t-lastSave>10000){lastSave=t;save()}
@@ -451,7 +452,41 @@ function liveReport(i,t){
    (offDuty(g,i,t)?wide('Ghé nhà chung','crew'):(i===bodyguardPost&&!g.guard.errand?wide('Giao việc cho Kiên','errands'):'')+
    (i===stewardPost?wide('Quản gia Tâm','steward'):wide('Theo dõi '+callName(i),'post-'+i,i===bodyguardPost&&!g.guard.errand)))
 }
-let tableTalk=''
+let tableTalk='',talkUntil=0,closeUp=false,roomKey=''
+function roomStrip(t){
+ const l=g.life,who=roster.filter(i=>offDuty(g,i,t))
+ const guests=who.filter(i=>!['wash','sleep'].includes(offDuty(g,i,t).key))
+ const talking=t<talkUntil&&tableTalk
+ const sitting=t<l.table?.until
+ const meal=sitting?(l.table.key==='coffee'?'Cà phê sữa':items[l.table.id][0]):''
+ const coffee=can(g,'coffee')
+ const title=talking?'Chuyện trong ngày':meal?'Minh · '+meal:'Nhà chung'
+ const hint=talking||(guests.length?'Chạm vào tên để trò chuyện':who.length?'Mọi người đang nghỉ. Đi nhẹ thôi nhé.':'Chọn Đội & bữa ăn để mời nghỉ trà.')
+ const actions=btn('Đội & bữa ăn','crew')+btn(closeUp?'Toàn phòng':'Cận bàn','roomView','alt')+
+   (sitting?'':btn(!fresh(l,'coffee')?'Đã uống':coffee?'Cà phê · 1 sữa':'Hết sữa','brew','alt',!coffee))+
+   btn('Về nhà','leave','alt')
+ const key=title+hint+actions
+ if(roomKey===key)return
+ roomKey=key
+ strip('lodge',title,hint,actions)
+}
+function visitRoom(line='',table=false){
+ const arrive=()=>{
+   if(outing!=='lodge'){World.visitLodge(table);closeUp=table}
+   else if(table&&!closeUp)closeUp=World.roomView()
+   tableTalk=line;talkUntil=now()+13000;roomKey=''
+   roomStrip(now())
+ }
+ if(outing==='lodge'){close();arrive()}
+ else travel(true,arrive)
+}
+function talkTo(i,t){
+ const line=chat(g,i,t)
+ if(!line)return toast(callName(i)+' · '+(offDuty(g,i,t)?.label??'Đã nhận ca'))
+ update()
+ if(!stale)visitRoom(line)
+}
+
 function crewLink(t){
  const count=roster.filter(i=>offDuty(g,i,t)).length
  const hungry=roster.filter(i=>duty(g.guard,i,t).hungry).length
@@ -461,12 +496,19 @@ function crewMenu(t){
  const {stock,needs}=rationPlan(g,t,true)
  const here=roster.filter(i=>offDuty(g,i,t))
  const order=[...here,...roster.filter(i=>!here.includes(i))]
+ const join=g.life.hunger<99.5&&!(t<g.life.table?.until)
  const dish=id=>{
-   const n=Math.min(g.inv[id],needs.length)
-   return row(itemIcon(id),items[id][0]+' × '+g.inv[id],needs.slice(0,n).map(callName).join(', '),btn('Chia '+n+' phần','share-'+id))
+   const n=Math.min(g.inv[id],needs.length),together=Math.min(g.inv[id],needs.length+1)
+   const actions=(n?btn('Chia '+n+' phần','share-'+id):'')+
+     (join&&(!n||together>1)?btn(n?'Ăn cùng · '+together+' phần':'Minh ăn · 1 phần','dine-'+id,'alt'):'')
+   const names=needs.slice(0,n).map(callName)
+   const list=names.join(', ')+(join&&n>1&&together===n?'<br>Ăn cùng · Minh thay '+names.at(-1):'')
+   return '<div class="dishChoice">'+row(itemIcon(id),items[id][0]+' × '+g.inv[id],list)+
+     '<div class="choices">'+actions+'</div></div>'
  }
- const portions=!needs.length?note('Mọi người đã có phần hoặc đang bận.'):'<h2>Đến bữa · '+needs.length+' người</h2>'+
+ const portions=!needs.length&&!join?note('Mọi người đã có phần hoặc đang bận.'):'<h2>'+(needs.length?'Đến bữa · '+needs.length+' người':'Bữa ăn của Minh')+'</h2>'+
    (!stock.length?note('Chưa có món để chia. Hái táo hoặc thu hoạch rau trong vườn nhé.'):
+    (needs.length&&join?'<small>Ai đói nhất nhận trước. Ăn cùng đã tính phần Minh.</small>':'')+
     stock.slice(0,2).map(dish).join('')+(stock.length>2?sheets.fold('moreFood','Chọn món khác',()=>stock.slice(2).map(dish).join('')):''))
  const rows=order.map(i=>{
    const s=duty(g.guard,i,t),p=offDuty(g,i,t)
@@ -474,11 +516,11 @@ function crewMenu(t){
    const status=state+(p?.until?' · Còn '+remaining(p.until-t):!p&&s.active?' · Nghỉ sau '+remaining(s.next-t):'')
    const action=p?['wash','sleep'].includes(p.key)?'':btn('Trò chuyện','chat-'+i,'alt'):
      canVisit(g,i,t)?btn('Mời nghỉ','tea-'+i,'alt'):''
-   const symbol=p?({wash:'🚿',sleep:'💤',wait:'🍽️',visit:'☕',eat:itemIcon(p.meal),read:'📖',play:'♟️'})[p.key]:i===7?'👒':isHandler(i)?'🐕':'🛡️'
+   const symbol=p?.key==='eat'?itemIcon(p.meal):p?({wash:'🚿',sleep:'💤',wait:'🍽️',visit:'☕',read:'📖',play:'♟️'})[p.key]:i===7?'👒':isHandler(i)?'🐕':'🛡️'
    return row(symbol,callName(i)+' · '+assignment(i),status+(s.hungry?p?.key==='wait'?'':'<br>Cần phần ăn':'<br>No thêm '+remaining(s.fed-t)),action)
  }).join('')
  const guest=here.find(i=>duty(g.guard,i,t).visiting)
- return (tableTalk?'<article aria-live="polite">'+tableTalk+'</article>':'')+
+ return wide(outing==='lodge'?'Trở lại bàn':'Vào nhà chung','sit')+
    (guest!=null?wide('Kết thúc giờ trà của '+callName(guest),'tea-'+guest,true):'')+portions+
    '<h2>Đang nghỉ '+here.length+' · Đang làm '+(8-here.length)+'</h2>'+
    '<small>Mỗi ca 8 giờ có 2 giờ nghỉ. Có thể mời riêng một người nghỉ trà 10 phút khi đủ người gác.</small>'+rows
@@ -774,7 +816,7 @@ function packingList(){
 function strip(kind,title,description,actions=''){
  document.body.classList.toggle('cinema',kind==='story')
  document.body.classList.toggle('survey',kind==='rim')
- document.body.classList.toggle('barnview',kind==='barn'||kind==='warehouse')
+ document.body.classList.toggle('barnview',kind==='barn'||kind==='warehouse'||kind==='lodge')
  $('scopeStock').hidden=kind!=='aim'
  $('outing').dataset.kind=kind
  outing=kind;outingTime=0
@@ -1517,6 +1559,10 @@ function garden(key,fields,crop,irrigate=false){
  routine(key,false,{field,fields,id,title,irrigate,...(fields.length>1||irrigate?{tour:true,done:0}:{})})
 }
 function tap(a,i,x,y){
+ if(!stale&&active&&!panel&&outing==='lodge'){
+   if(a==='guest')return talkTo(i,now())
+   if(a==='roomView')return act('roomView')
+ }
  if(!stale&&active&&!panel&&outing==='hydro'&&a==='hydro')return show('power')
  if(!stale&&active&&!panel&&outing==='warehouse'&&a==='shelf'){
    shelfIndex=i;return show('shelf')
@@ -1586,16 +1632,29 @@ function act(code,el){
    }
    return
  }
- if(a==='crew'){tableTalk='';return show('crew')}
- if(panel==='crew'&&['tea','share','chat'].includes(a)){
-   const result=a==='tea'?teaBreak(g,i,t):a==='chat'?chat(g,i,t):serve(g,i,t,true)
-   tableTalk=a==='chat'&&result?result:''
-   if(result)update()
-   if(stale)return
-   show('crew',a==='share')
-   if(!result)toast('Ca trực hoặc số phần ăn vừa thay đổi.')
-   else if(a==='share')toast('Đã dọn '+result+' phần '+items[i][0].toLowerCase())
-   return
+ if(a==='crew')return show('crew')
+ if(panel==='crew'){
+   if(a==='close')return close()
+   if(a==='sit')return visitRoom()
+   if(a==='chat')return talkTo(i,t)
+   if(['tea','share','dine'].includes(a)){
+     const returning=a==='tea'&&duty(g.guard,i,t).visiting
+     const result=a==='tea'?teaBreak(g,i,t):a==='dine'?sitDown(g,i,t):serve(g,i,t,true)
+     if(!result){show('crew',true);return toast('Ca trực hoặc số phần ăn vừa thay đổi.')}
+     update()
+     if(stale)return
+     if(returning)return show('crew',true)
+     return visitRoom('',true)
+   }
+ }
+ if(outing==='lodge'){
+   if(a==='roomView'){closeUp=World.roomView();return roomStrip(t)}
+   if(a==='brew'){
+     if(!sitDown(g,'coffee',t))return toast('Hãy kiểm tra sữa và giờ uống cà phê.')
+     update()
+     if(!stale)visitRoom('',true)
+     return
+   }
  }
  if(a==='power')return show('power')
  if(panel==='power'&&a==='close')return close()
@@ -1923,7 +1982,7 @@ document.addEventListener('click',e=>{
 })
 window.addEventListener('keydown',e=>{
  if(!active)return
- if(e.key==='Escape'&&['shelf','power'].includes(panel))return close()
+ if(e.key==='Escape'&&['shelf','power','crew'].includes(panel))return close()
  if(outing==='warehouse'&&e.key!=='Escape')return
  if(e.key==='Escape'&&outing==='lenses')return showSummit()
  if(e.key==='Escape'&&outing==='summit')return downLadder()

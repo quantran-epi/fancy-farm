@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 28/12/2026
 
+## Phòng sinh hoạt 3D và bàn ăn chung · 28/12/2026
+
+- Sau becc17d, vào Sinh hoạt → Nhà chung. Có thể vào xem cả phòng, mời một người nghỉ, chia đồ hoặc chọn Ăn cùng. Minh vào nhà và ngồi đầu bàn. Chạm tên từng người để nghe chuyện, đổi góc cận bàn và toàn phòng, dùng cà phê sữa chung hạn mức với bếp. Tách trạng thái tạm của góc máy khỏi g.life.table. Mỗi bữa 2 phút, cà phê 45 giây. Không trừ lại khi tải game.
+- tools/quarters.py xuất dist/quarters.bin.gz, nằm ở 4.340.000 đến trước 4.390.000, tổng 48.912 byte giải nén không tính chỉ mục. Tám giường, hai buồng tắm, kệ sách, cờ, chín ghế ăn. Hệ đèn dùng công tắc trong nhà, các trại bên dưới độc lập. Các động tác dùng cùng khớp tay và mô hình món với bếp. Chuyển cảnh trong nhà, chưa có đường đi riêng cho từng người từ chòi tới giường.
+- Đã sửa lỗi lấy biểu tượng món khi người đang đói chưa có món trong bản lưu cũ. Thử ăn táo, nghe Sơn kể chuyện, mời Kiên, bật đèn bằng trình duyệt. 184/184 kiểm thử đạt, gồm 5 kiểm thử mới của cả hai mốc, bản PWA fb27b3688ebeaf607218. Điện thoại thật và hiệu năng GPU cần kiểm tra thêm. Khi tiếp tục đọc AGENTS.md và kéo main mới nhất.
+
 ## Nhà chung và ca nghỉ của tám người · 28/12/2026
 
 - Từ d7c45d3, mở Sinh hoạt hoặc Canh gác → Nhà chung. Đã có bảng ca và bữa ăn cho tám người, kể cả Kiên và Tâm. Chia món chủ động từ đồ của Minh, ưu tiên người đói. Người đang đi xa hoặc làm dở được giữ nguyên công việc. Tâm nghỉ giữa ca, vẫn lo nông trại khi đói và nhận lệnh ưu tiên. Kiên có thể nhận lệnh khẩn khi đói, nghỉ hẳn lúc tắm, ngủ, dùng bữa hoặc nghỉ trà.

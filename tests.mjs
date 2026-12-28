@@ -165,6 +165,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync('dist/watch.bin.gz')),watchBase).spec)meshes.set(watchBase+offset,name)
   for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync('dist/raiders.bin.gz')),raiderBase).spec)meshes.set(raiderBase+offset,name)
   for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync('dist/household.bin.gz')),householdBase).spec)meshes.set(householdBase+offset,name)
+  for(const [name,offset] of roomPack.spec)meshes.set(lodgeBase+offset,name)
   for(const [name,offset] of scoutPack.spec)meshes.set(scoutBase+offset,name)
   for(const [name,offset] of gardenPack.spec)meshes.set(gardenBase+offset,name)
   let vao,bound,uploaded=0
@@ -333,6 +334,17 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   for(let j=0;j<4;j++)assert.ok(drawn('ranger'+j,[1,2,2,1][j]))
   assert.ok(drawn('lead',12))
   assert.ok(!commands.some(([name])=>['net','ram','stopBar','rimGear','rimLink'].includes(name)))
+  world.enter(true,true)
+  world.visitLodge()
+  await step()
+  assert.ok(drawn('crewBed',8)&&drawn('lodgeBath',2)&&drawn('supperTable',1))
+  assert.ok(!commands.some(([name])=>['bodyguard','stable','armoryBox','house','kitchen'].includes(name)))
+  assert.ok(world.roomView())
+  for(let i=0;i<14;i++)await step()
+  world.depart()
+  await step()
+  assert.ok(drawn('kitchen',1))
+  assert.ok(!commands.some(([name])=>name==='crewBed'))
  }finally{for(let [key,value] of previous){if(value===undefined)delete globalThis[key];else globalThis[key]=value}}
 })
 
@@ -3944,4 +3956,117 @@ test('lock and winch repairs use the correct moving parts, and regular workers r
    assert.ok(parts.some(v=>v[0]==='trailHat'+i))
    assert.equal(parts.filter(v=>v[0]==='grip').length,2)
  }
+})
+
+import {offDuty,canVisit,teaBreak,chat} from './dist/crew.js'
+import {member,crewNames} from './dist/watch.js'
+test('eight independent schedules, staggered wash, sleep and leisure, with no retroactive staff hunger',()=>{
+ const g=f.start(0,t),b=g.guard
+ assert.equal(crewNames.length,8)
+ for(const i of roster){
+   const at=member(b,i).breakAt
+   assert.equal(offDuty(g,i,at).key,'wash')
+   assert.equal(offDuty(g,i,at+8*60000).key,'sleep')
+   assert.equal(chat(g,i,at+9*60000),false)
+   member(b,i).fed=at+3*HOUR
+   assert.ok(['read','play'].includes(offDuty(g,i,at+110*60000).key))
+   assert.equal(offDuty(g,i,at+2*HOUR),null)
+ }
+ delete b.staff
+ const old=structuredClone(b.team)
+ const copy=f.migrate(g,t+DAY)
+ assert.deepEqual(copy.guard.team,old)
+ assert.equal(duty(copy.guard,6,t+DAY).active,true)
+ assert.equal(duty(copy.guard,7,t+DAY).active,true)
+})
+test('shared food is explicit, skips a trip and an accepted job and cannot be charged a second time on reload',()=>{
+ const g=f.start(0,t),external=structuredClone(g.life.contacts),power=structuredClone(g.power)
+ g.inv[10]=2
+ assert.deepEqual(rationPlan(g,t,true).needs,[6,7])
+ g.guard.errand={};g.steward={};assert.equal(serve(g,10,t,true),false)
+ g.guard.errand=null;g.steward=null
+ assert.equal(serve(g,10,t,true),2)
+ assert.deepEqual(g.life.contacts,external)
+ assert.deepEqual(g.power,power)
+ assert.match(reportFrom(g,7,t+1).state,/Đang ăn/)
+ assert.equal(sendKien(g,'salvage',orders(g,t)[0].day,t),false)
+ const copy=f.migrate(structuredClone(g),t+60000)
+ assert.equal(copy.inv[10],0)
+ assert.equal(offDuty(copy,6,t+60000).key,'eat')
+ assert.equal(offDuty(copy,6,t+120000),null)
+ assert.equal(serve(copy,10,t+61000,true),false)
+ assert.ok(enlist(g,t)===false)
+ assert.equal(g.steward,null)
+ assert.ok(syncSteward(g,t+120000))
+ assert.ok(g.steward)
+})
+test('a ten-minute invitation keeps coverage, freezes patrol distance and tells one story a day',()=>{
+ const g=f.start(0,t),b=g.guard,joy=g.life.joy
+ const dist=patrolDistance(b,t,3)
+ assert.ok(teaBreak(g,3,t))
+ assert.equal(canVisit(g,5,t),false)
+ assert.equal(teaBreak(g,6,t),false)
+ assert.equal(patrolDistance(b,t+20000,3),dist)
+ assert.match(chat(g,3,t+1),/Lão đại/)
+ chat(g,3,t+2)
+ assert.equal(g.life.joy,joy+3)
+ assert.ok(teaBreak(g,3,t+20000))
+ assert.ok(Math.abs(patrolDistance(b,t+21000,3)-dist-.86)<1e-6)
+ b.raid={};assert.equal(canVisit(g,0,t+30000),false);b.raid=null
+ b.team[5].fed=t
+ assert.equal(canVisit(g,3,t+30000),false)
+})
+
+import {lodgeBase} from './dist/warehouse.js'
+import {sitDown} from './dist/crew.js'
+import {roomActors,furnish} from './dist/quarters.js'
+const roomPack=unpackStore(gunzipSync(fs.readFileSync('dist/quarters.bin.gz')),lodgeBase)
+test('furnished annex stays within the existing memory map and animates all eight real diners and Minh',()=>{
+ const names=new Set([...JSON.parse(fs.readFileSync('dist/models.json')),...roomPack.spec].map(([id])=>id))
+ for(const [file,base] of [['household',householdBase],['watch',watchBase]]){
+   for(const [name] of unpackStore(gunzipSync(fs.readFileSync('dist/'+file+'.bin.gz')),base).spec)names.add(name)
+ }
+ assert.ok(gunzipSync(fs.readFileSync('dist/village.bin.gz')).length+65536<=lodgeBase)
+ assert.ok(roomPack.data.length+lodgeBase<=4390000)
+ const check=([mesh,...args])=>{assert.ok(names.has(mesh),mesh);assert.ok(args.every(Number.isFinite))}
+ furnish((...args)=>check(args.slice(0,8)))
+ const g=f.start(0,t),at=t+9*HOUR
+ g.inv[13]=9
+ assert.ok(sitDown(g,13,at))
+ assert.equal(g.inv[13],0)
+ assert.equal(sitDown(g,13,at),false)
+ const actors=[],seats=roomActors(actors,g,1,at+1000)
+ assert.equal(seats.length,8)
+ assert.equal(new Set(seats.map(p=>p.x+','+p.z)).size,8)
+ assert.equal(actors.filter(p=>p[0]==='dish13').length,9)
+ assert.equal(actors.filter(p=>p[0]==='grip').length,18)
+ actors.forEach(check)
+ const outside=[]
+ watchParty(outside,g,1,at+1000)
+ assert.equal(outside.filter(p=>p[0].startsWith('ranger')).length,0)
+ assert.equal(outside.filter(p=>p[0]==='hound').length,6)
+ for(let min=0;min<960;min+=6){
+   const out=[]
+   roomActors(out,g,min,at+min*60000)
+   out.forEach(check)
+ }
+})
+test('coffee and supper keep their own stocks, timers and once-only benefits on reload',()=>{
+ const g=f.start(0,t)
+ g.inv[7]=2;g.inv[10]=1
+ const before=structuredClone(g)
+ assert.equal(sitDown(g,10,t),false)
+ assert.deepEqual(g,before)
+ assert.ok(sitDown(g,'coffee',t))
+ const copy=f.migrate(structuredClone(g),t+1000)
+ assert.equal(copy.inv[7],1)
+ const out=[];roomActors(out,copy,1,t+1000)
+ assert.equal(out.filter(p=>p[0]==='coffee').length,1)
+ assert.equal(sitDown(copy,'coffee',t+50000),false)
+ copy.inv[10]=3
+ assert.ok(sitDown(copy,10,t+50000))
+ assert.equal(copy.inv[10],0)
+ assert.equal(Math.round(copy.life.hunger),99)
+ assert.equal(copy.inv[7],1)
+ assert.deepEqual(g.life.contacts,copy.life.contacts)
 })

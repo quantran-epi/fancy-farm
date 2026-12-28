@@ -1,3 +1,4 @@
+import {furnish,roomActors,roomLabels} from './quarters.js'
 import {drawResident,fieldRole,localWorker} from './camp-scene.js'
 import {incident} from './incidents.js'
 import {fieldPose,traderPose} from './errands.js'
@@ -15,7 +16,7 @@ import {gardenScene,gardenLife,groundLight} from './garden.js'
 import {gardenBase,distanceBase,distantSet,distantObject,farView} from './detail.js'
 import {turbineX,turbineZ,turbineScale,inPlant,runHydro} from './hydro.js'
 import {machineRunning,lightOn} from './power.js'
-import {scoutBase,storeBase,hydroBase,armoryBase,watchBase,raiderBase,householdBase,unpackStore,storeX,storeZ,shelves,arrangeStore} from './warehouse.js'
+import {lodgeBase,scoutBase,storeBase,hydroBase,armoryBase,watchBase,raiderBase,householdBase,unpackStore,storeX,storeZ,shelves,arrangeStore} from './warehouse.js'
 import {anchoredMove,frameMeter,frameStats,viewport} from './camera.js'
 import {stage,filmSite,answers,finale} from './nightbus.js'
 import {campProps,expedition,drawExpedition,patrolLight} from './expeditions.js'
@@ -156,6 +157,7 @@ function world(){
  seed=458487;scene=[];plots=[];trees.length=lamps.length=waves.length=sparks.length=0
  layout()
  appleReady=Date.now()>=game.fruit
+ if(view==='lodge')return furnish(put)
  if(view==='warehouse'){
    shelfCounts=arrangeStore(game.inv,game.life.wood,put)
    return
@@ -370,6 +372,7 @@ function resize(){
  if(view==='hydro')hydroView()
  if(barn)barnCamera()
  if(view==='warehouse')storeCamera()
+ if(view==='lodge')roomCamera()
  if(view==='rim')inspectRim(selectedPost)
  if(view!=='lenses'&&!route.length&&['summit','descend'].includes(trip?.kind))summitView(trip.settled)
  let budget=(gpu?[2350000,5400000,8600000]:[1350000,2850000,4260000])[qualityLevel]
@@ -566,6 +569,29 @@ function barnScene(key='',resume=false){
  Object.assign(cam,target)
 }
 export function visitBarn(){barnScene()}
+let roomSeats=[],nearTable=false
+function roomCamera(){
+ const side=H<=510&&W>H&&W>=560?Math.min(W*.385,288)+16:0
+ const bottom=side?12:W>H?124:179,top=side?14:48
+ const space=Math.max(100,H-bottom-top)
+ const fit=Math.max(1,Math.min((W-14-side)/(nearTable?6.94:11.44),space/(nearTable?4.82:9.46)))
+ const pitch=nearTable?.699:.858,yaw=nearTable?-.129:.06
+ // Offset in camera space so rotation preserves the area reserved for controls.
+ const dz=(bottom-top)/(2*fit*sin(pitch)),dx=side/(2*fit)
+ focus((nearTable?-.381:0)+dx*cos(yaw)+dz*sin(yaw),
+   (nearTable?1.139:-.873)-dx*sin(yaw)+dz*cos(yaw),fit/baseScale(),yaw,pitch)
+}
+export function visitLodge(closeUp=false){
+ indoor=true;barn=false;view='lodge';trip=null;activity=''
+ route=[];nearTable=closeUp;roomSeats=[]
+ for(const el of mapPins.values())el.hidden=true
+ world();roomCamera();Object.assign(cam,target);shadowDirty=changed=true
+}
+export function roomView(){
+ nearTable=!nearTable
+ roomCamera()
+ return nearTable
+}
 function storeCamera(){
  const unit=max(W/48,min(H/(H<560?14.43:12.889),W/15.46))
  const fit=max(1,min((W-16)/9.18,(H-(W>H?94:162))/7.96))
@@ -934,6 +960,7 @@ function followChores(){
 export function depart(){
  watchingSteward=false
  cover=false;film=null
+ if(view==='lodge'){enter(true,true);return}
  if(view==='warehouse'){
    enter(false,true)
    Object.assign(hero,{x:storeX,z:storeZ+1.34,a:0})
@@ -1241,6 +1268,10 @@ function animate(t){
    }
    for(let k of [-1,1])pose(boot,x+w*k*cos(a)*s,z-w*k*sin(a)*s,a-PI/2,s,y+up,k*step*.57)
  }
+ if(view==='lodge'){
+   roomSeats=roomActors(liveActors,game,t,Date.now())
+   return drawLive(t)
+ }
  if(view==='warehouse'){
    person(hero.x,hero.z,.072,hero.a,.87,stride,'torso','boot')
    return drawLive(t)
@@ -1437,6 +1468,7 @@ function effects(t){
   let w=scale*(.051+.065*(.99+sin(t*1.9+a)))
   oval(u,v,w,.012*scale,'#ecffff93')
  }
+ if(view==='lodge')return roomLabels(pen,project,scale,roomSeats,lightOn(game,0))
  if(view==='warehouse'){
    pen.save();pen.textAlign='center';pen.font='900 '+(W<360?11:12)+'px Nun,system-ui'
    for(const [i,[title,x,z]] of shelves.entries()){
@@ -1778,6 +1810,15 @@ function controls(){
  window.addEventListener('resize',()=>resize())
 }
 function hit(u,v){
+ if(view==='lodge'){
+   let best=-1,delta=Infinity
+   for(const {x,z,y=1.962,i} of roomSeats){
+     const [a,b]=project(x,y,z),dy=clamp(v-b,-19,scale*1.04)
+     const d=hypot(a-u,b+dy-v)
+     if(d<delta&&d<max(21,scale*.431)){best=i;delta=d}
+   }
+   return best<0?tap('roomView',-1,u,v):tap('guest',best,u,v)
+ }
  if(view==='warehouse'){
    for(const [i,[,x,z]] of shelves.entries()){
      const [a,b]=project(x,i<3?2.826:1.416,z),[,bottom]=project(x,0,z+.63)
@@ -1906,25 +1947,25 @@ export async function init(state,onTap,tick){
  onFrame=tick
  game=state;tap=onTap
  const asset=url=>fetch(url,{cache:'no-cache'})
- const [wasm,spec,bin,store,hydro,far,garden,cache,watch,raidModels,staffModels,scoutModels,wildRaw]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer()),asset('warehouse.bin.gz').then(r=>r.arrayBuffer()),asset('hydro.bin.gz').then(r=>r.arrayBuffer()),asset('distance.bin.gz').then(r=>r.arrayBuffer()),asset('garden.bin.gz').then(r=>r.arrayBuffer()),asset('armory.bin.gz').then(r=>r.arrayBuffer()),asset('watch.bin.gz').then(r=>r.arrayBuffer()),asset('raiders.bin.gz').then(r=>r.arrayBuffer()),asset('household.bin.gz').then(r=>r.arrayBuffer()),asset('scouts.bin.gz').then(r=>r.arrayBuffer()),asset('wilds.bin.gz').then(r=>r.arrayBuffer()).catch(()=>null)])
+ const [wasm,spec,bin,store,hydro,far,garden,cache,watch,raidModels,staffModels,scoutModels,roomModels,wildRaw]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer()),asset('warehouse.bin.gz').then(r=>r.arrayBuffer()),asset('hydro.bin.gz').then(r=>r.arrayBuffer()),asset('distance.bin.gz').then(r=>r.arrayBuffer()),asset('garden.bin.gz').then(r=>r.arrayBuffer()),asset('armory.bin.gz').then(r=>r.arrayBuffer()),asset('watch.bin.gz').then(r=>r.arrayBuffer()),asset('raiders.bin.gz').then(r=>r.arrayBuffer()),asset('household.bin.gz').then(r=>r.arrayBuffer()),asset('scouts.bin.gz').then(r=>r.arrayBuffer()),asset('quarters.bin.gz').then(r=>r.arrayBuffer()),asset('wilds.bin.gz').then(r=>r.arrayBuffer()).catch(()=>null)])
  eng=(await WebAssembly.instantiate(wasm,{env:{abort(){throw Error('Bộ nhớ 3D')}}})).instance.exports
  const decode=async src=>{
    const bytes=new Uint8Array(src)
    return bytes[0]===31&&bytes[1]===139?new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()):bytes
  }
- const [data,shop,plant,lod,art,cacheData,watchData,raidData,staffData,scoutData]=await Promise.all([decode(bin),decode(store),decode(hydro),decode(far),decode(garden),decode(cache),decode(watch),decode(raidModels),decode(staffModels),decode(scoutModels)])
+ const [data,shop,plant,lod,art,cacheData,watchData,raidData,staffData,scoutData,roomData]=await Promise.all([decode(bin),decode(store),decode(hydro),decode(far),decode(garden),decode(cache),decode(watch),decode(raidModels),decode(staffModels),decode(scoutModels),decode(roomModels)])
  // Procedural meshes remain usable if an older offline copy lacks the pack.
  let wilds=null
  if(wildRaw)try{wilds=unpackWilds(await decode(wildRaw))}
  catch(error){console.warn('Dùng mô hình dự phòng',error.message)}
  outerWorld=withSettlements(createLandscape(wilds))
  wildWorld=createWildlife(wilds)
- for(const [bytes,base] of [[shop,storeBase],[plant,hydroBase],[lod,distanceBase],[art,gardenBase],[cacheData,armoryBase],[watchData,watchBase],[raidData,raiderBase],[staffData,householdBase],[scoutData,scoutBase]]){
+ for(const [bytes,base] of [[shop,storeBase],[plant,hydroBase],[lod,distanceBase],[art,gardenBase],[cacheData,armoryBase],[watchData,watchBase],[raidData,raiderBase],[staffData,householdBase],[scoutData,scoutBase],[roomData,lodgeBase]]){
    const pack=unpackStore(bytes,base)
    new Uint8Array(eng.memory.buffer,base,pack.data.length).set(pack.data)
    for(const [name,p,l,f] of pack.spec)geo[name]=[base+p,l,f]
  }
- if(data.length+65536>=4390000||data.length!==spec.at(-1)[1]+spec.at(-1)[2]*12+spec.at(-1)[3]*6)throw Error('Thiếu mô hình')
+ if(data.length+65536>lodgeBase||data.length!==spec.at(-1)[1]+spec.at(-1)[2]*12+spec.at(-1)[3]*6)throw Error('Thiếu mô hình')
  new Uint8Array(eng.memory.buffer,65536,data.length).set(data)
  for(let [n,p,l,f] of spec)geo[n]=[p+65536,l,f]
  reduced=distantSet(geo)

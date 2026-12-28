@@ -106,7 +106,7 @@ export function crankArm(out,hero,y,s,handle,weight){
 
 // Work in local lateral, vertical and forward coordinates. Each prop shares
 // the animated hand target, so camera rotation never separates them.
-function worker(out,x,z,a,y,s,t,sit=false){
+export function worker(out,x,z,a,y,s,t,sit=false,body=null){
  const hero={x,z,a},c=cos(a),d=sin(a)
  y+=.012*sin(t*3.4)
  const point=(u,v,w)=>[x+c*u+d*w,y+v,z-d*u+c*w]
@@ -114,7 +114,8 @@ function worker(out,x,z,a,y,s,t,sit=false){
    out.push([name,...point(...pos),a+yaw,size,h,depth,roll])
  }
  const hold=(side,pos)=>reach(out,hero,y,s,side,point(...pos),a,0,s*.357)
- object(sit?'angler':'torso',[0,0,0],s)
+ object(body??(sit?'angler':'torso'),[0,0,0],s)
+ if(sit&&body)object('seatedLegs',[0,0,0],s)
  if(!sit)for(const side of [-1,1])object('boot',[side*.161*s,.464*s,0],s,-PI/2)
  return {point,object,hold}
 }
@@ -147,12 +148,13 @@ export function stableWork(out,key,t,foodId){
  }
 }
 
-export function houseWork(out,action,t){
+export function houseWork(out,action,t,seat=null){
  const {key,id}=action
  if(key==='eat'||key==='coffee'){
    const cup=key==='coffee',drink=cup||isDrink(id),bowl=isBowl(id)
    const lift=smooth(.53-.75*cos(2.31*t)),bite=lift*sin(11*t)
-   const {object,hold}=worker(out,3.121,-.704,0,.407+.022*bite,.903,t,true)
+   const {object,hold}=seat?worker(out,seat.x,seat.z,seat.a,.267+.014*bite,.859,t,true,seat.body):
+     worker(out,3.121,-.704,0,.407+.022*bite,.903,t,true)
    const food=cup?'coffee':'dish'+id
    const u=.164-.133*lift,z=.788-.199*lift
    const y=.651+(drink?.103:.214)*lift+.016*bite

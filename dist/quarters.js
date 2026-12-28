@@ -1,0 +1,114 @@
+// The annex is on the same circuit as Minh's kitchen. No camp state is
+// copied into the room. Even the dishes come from the actual meal order.
+import {worker,houseWork,smooth} from './rig.js'
+import {crewNames,isHandler} from './watch.js'
+import {offDuty} from './crew.js'
+const {PI,sin,cos}=Math
+const bedX=i=>(i-3.5)*1.296
+const tableZ=1.53
+const windowX=[-3.9,-1.3,1.3,3.9]
+const body=i=>i===6?'bodyguard':i===7?'steward':'ranger'+[0,1,2,3,2,1][i]
+const bench=i=>i===8?{x:-2.63,z:tableZ,a:PI/2}:
+ {x:((i%4)-1.5)*1.086,z:tableZ+(i<4?-1.174:1.174),a:i<4?0:PI,body:body(i)}
+const lounge=(i,play)=>({x:3.84,z:(play?1.938:-.678)+(isHandler(i)?.863:-.863),a:isHandler(i)?PI:0,body:body(i)})
+export function furnish(put){
+ put('lodgeBase',0,0,10.58,0,-.084,9.21,1.3)
+ for(let i=0;i<20;i++)for(let j=0;j<4;j++)
+   put('lodgePlank'+((i*5+j*7+Math.floor(i/3))%3),windowX[j],(i-9.5)*.455,1,0,0,1,1,false)
+ for(const x of windowX)put('lodgeWindow',x,-4.49)
+ for(let i=0;i<8;i++)put('crewBed',bedX(i),-3.187)
+ for(const z of [-1.133,.804])put('lodgeBath',-4.348,z)
+ put('lodgeBooks',4.952,-.86,1,-PI/2)
+ put('lodgeBooks',-4.948,3.139,1,PI/2)
+ put('wovenRug',0,tableZ,6.265,0,.006,3.657,1,false)
+ put('wovenRug',3.829,1.873,2.113,0,.007,2.51,1,false)
+ put('supperTable',0,tableZ,1,0,.03)
+ put('lodgePosy',0,tableZ,1,0,.949)
+ for(let i=0;i<=8;i++){
+   const {x,z,a}=bench(i)
+   put('lodgeSeat',x,z,1,a,.031)
+ }
+ for(const i of [0,3])for(const play of [false,true]){
+   const {x,z,a}=lounge(i,play)
+   put('lodgeSeat',x,z,1,a,play?.028:0)
+ }
+ put('checkers',3.84,1.938,1,0,.028)
+ for(let j=0;j<6;j++)for(let k=0;k<2;k++){
+   if(!j&&!k)continue
+   put('checker'+k,3.84+(j-2.5)*.151,1.938+(k?-1:1)*(.378-(j%2)*.151),1,0,.878)
+ }
+ put('lodgePosy',4.928,-.65,1.334,0,1.615)
+ put('lodgePosy',-4.91,3.2,1.25,0,1.615)
+}
+function seatActor(out,p,t,key){
+ const {object,hold}=worker(out,p.x,p.z,p.a,.246,.859,t,true,p.body)
+ const wave=sin(t*2.7)
+ if(key==='read'){
+   const turn=.198+smooth(((t%4)-2.704)/.963)*(PI-.396)
+   object('novel',[0,.623,.554],1)
+   object('page',[0,.69,.546],.96,0,turn)
+   hold(1,[.262*cos(turn),.694+.246*sin(turn),.463])
+   hold(-1,[-.295,.677,.478])
+ }else if(key==='play'){
+   const u=smooth(.52-.56*cos(1.27*t)),x=.378-.303*u,y=.639+.179*sin(PI*u),z=.484+.214*u
+   object('checker0',[x,y,z])
+   hold(1,[x,y+.087,z-.031])
+   hold(-1,[-.303,.666,.507])
+ }else{
+   hold(1,[.342,.749+.083*wave,.493+.032*wave])
+   hold(-1,[-.237,.756,.576])
+ }
+}
+export function roomActors(out,g,t,now){
+ const seats=[]
+ for(let i=0;i<8;i++){
+   const p=offDuty(g,i,now),key=p?.key,time=t+i*1.37,nap=key==='sleep',x=bedX(i)
+   const breath=.012*sin(time*1.82)
+   out.push(['quilt'+(i%4),x,.476,-2.858,0,1,nap?2.6+breath*5:1,1,0])
+   if(!key)continue
+   let spot
+   if(nap){
+     out.push(['dozing',x,.76+breath,-3.709,0,1,1,1,0])
+     spot={x,y:1.27,z:-3.625}
+   }else if(key==='wash'){
+     const z=isHandler(i)?.804:-1.133
+     spot={x:-4.348,y:2.134,z}
+     // The curtain stays closed. Droplets and rising foam mark use.
+     for(let j=0;j<13;j++){
+       const k=(time*1.98+j*.314)%1,s=.011+j%4*.003
+       out.push(['oeffae0',spot.x+.163*sin(j),1.882-k*.922,z+.132*cos(j),0,s,.09,s,0])
+     }
+     for(let j=0;j<5;j++){
+       const k=(time*.57+j*.2)%1,s=.125*(1-k)+.023
+       out.push(['offffff',spot.x+.255*cos(j+k),1.549+k*.731,z+.341+.083*sin(j),0,s,s,s,0])
+     }
+   }else{
+     spot=key==='read'||key==='play'?lounge(i,key==='play'):bench(i)
+     if(key==='eat'||key==='visit')houseWork(out,{key:key==='visit'?'coffee':key,id:p.meal},time,spot)
+     else seatActor(out,spot,time,key)
+   }
+   seats.push({...spot,key,i})
+ }
+ const a=g.life.table
+ if(a&&now<a.until)houseWork(out,a,t,bench(8))
+ else seatActor(out,bench(8),t,'sit')
+ return seats
+}
+export function roomLabels(pen,project,scale,seats,lit){
+ pen.save()
+ if(lit)for(const x of windowX){
+   const [u,v]=project(x,2.041,-4.079)
+   const halo=pen.createRadialGradient(u,v,1,u,v,scale)
+   halo.addColorStop(0,'#fff5a9c9');halo.addColorStop(.32,'#ffc25957');halo.addColorStop(1,'#ffc25900')
+   pen.fillStyle=halo;pen.beginPath();pen.arc(u,v,scale,0,PI*2);pen.fill()
+ }
+ pen.textAlign='center';pen.font='900 12px Nun,system-ui'
+ for(const {x,y=1.962,z,i,key} of seats){
+   const [u,v]=project(x,y,z),text=crewNames[i]+(key==='sleep'?' · zZ':'')
+   const width=Math.min(pen.measureText(text).width+14,scale*1.042)
+   pen.fillStyle=key==='wait'?'#913e26ed':'#17443eea'
+   pen.beginPath();pen.roundRect(u-width/2,v-19,width,20,9);pen.fill()
+   pen.fillStyle='#fff6dc';pen.fillText(text,u,v-5,Math.max(1,width-6))
+ }
+ pen.restore()
+}

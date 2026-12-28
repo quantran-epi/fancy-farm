@@ -51,13 +51,13 @@ export function syncLife(g,t=Date.now()){
  soothe(l,-hours*(asleep?1.35:4.1),hours*(asleep?12.5:resting?6:-4.4),(hours-heated)*(resting?3:-1.5))
  l.minutes=minuteOf(t);l.last=t
 }
-export function eat(g,id,name){
+export function eat(g,id,name,inLodge=false){
  const l=g.life
  if(!meals[id]||!(g.inv[id]>0)||l.hunger>=99.5)return false
  g.inv[id]--
  soothe(l,meals[id],3,id>=10&&id!==23&&id!==26?9:3)
  l.plate=id
- log(l,'Minh '+(isDrink(id)?'uống ':'ăn ')+name.toLowerCase()+(warm(l)?' bên lò sưởi.':' trong căn bếp nhỏ.'))
+ log(l,'Minh '+(isDrink(id)?'uống ':'ăn ')+name.toLowerCase()+(inLodge?' ở bàn ăn nhà chung.':warm(l)?' bên lò sưởi.':' trong căn bếp nhỏ.'))
  return true
 }
 export const petGames=['yarn','feather','dogBall','dogPaw','dogSpin']
@@ -93,12 +93,12 @@ export function can(g,key){
  if(key==='coffee'&&!g.inv[7]||key==='treat'&&!fishCount(g))return false
  return fresh(l,key)
 }
-export function enjoy(g,key){
+export function enjoy(g,key,inLodge=false){
  const l=g.life,r=rituals[key]
  if(!r||!can(g,key))return false
  l.visits[key]=dayOf(l)
  let story=r[3]
- if(key==='coffee'){g.inv[7]--;l.cup=true}
+ if(key==='coffee'){g.inv[7]--;l.cup=true;if(inLodge)story='Minh nhâm nhi một tách cà phê sữa bên bàn ăn nhà chung.'}
  if(key==='treat'){g.inv[Object.keys(chooseFish(g,1))[0]]--;l.bond+=3}
  if(petGames.includes(key))l[key.startsWith('dog')?'dogBond':'bond']++
  if(key==='pet')l.bond++

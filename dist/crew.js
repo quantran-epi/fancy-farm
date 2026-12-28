@@ -1,8 +1,9 @@
 // One clock for the roster, the radio and both 3D views. A short visit
 // never moves the eight-hour rotation or advances the patrol odometer.
-import {member,duty,crewNames,sentries,handlers,isHandler,walked,committed} from './watch.js'
+import {member,duty,crewNames,sentries,handlers,isHandler,walked,committed,rationPlan,serve} from './watch.js'
 import {HOUR,remaining} from './climate.js'
-import {log} from './life.js'
+import {items} from './farm.js'
+import {log,eat,enjoy} from './life.js'
 const minute=60000
 export function offDuty(g,i,t){
  if(committed(g,i))return null
@@ -44,6 +45,22 @@ export function teaBreak(g,i,t){
  m.resumeAt=Math.max(m.eatingUntil||0,m.visitUntil)
  if(i===7&&g.estate)g.estate.next=t
  log(g.life,crewNames[i]+(back?' đã kết thúc giờ trà.':' ghé nhà chung nghỉ 10 phút.'),t)
+ return true
+}
+// Table animations are saved separately from autonomous jobs. Rendering or
+// re-entering the room never replays the inventory transaction.
+export function sitDown(g,id,t){
+ const l=g.life
+ if(l.activity||t<l.table?.until)return false
+ if(id==='coffee'){
+   if(!enjoy(g,'coffee',true))return false
+   l.table={key:'coffee',until:t+45000}
+ }else{
+   const {stock,needs}=rationPlan(g,t,true)
+   if(!stock.includes(id)||needs.length&&g.inv[id]<2||!eat(g,id,items[id][0],true))return false
+   if(needs.length)serve(g,id,t,true)
+   l.table={key:'eat',id,until:t+120000}
+ }
  return true
 }
 const stories=[

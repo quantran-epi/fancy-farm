@@ -2,10 +2,15 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Phòng sinh hoạt 3D và bàn ăn chung · 28/12/2026
+
+- [x] Nhà chung 3D, cà phê sữa, ngồi ăn, chạm tên nghe chuyện. Tám giường và hai buồng tắm kín, đọc sách và xếp cờ. Kiểm thử 184/184.
+- [x] Khắc phục lỗi mở danh sách khi người đang đói chưa từng được chia món. Chỉnh camera và bảng điều khiển cho màn hình ngang.
+
 ## Nhà chung và ca nghỉ của tám người · 28/12/2026
 
 - [x] Bảng ca và phần ăn cho 8 người, nghỉ trà, 16 lời kể, bộ đàm và thời gian thực. Kiểm thử 182/182.
-- [ ] Dựng nhà chung 3D, Minh ăn và uống cà phê bên đồng đội.
+- [x] Dựng nhà chung 3D, Minh ăn và uống cà phê bên đồng đội.
 
 ## Góc quay và dụng cụ cứu trợ · 28/12/2026
 

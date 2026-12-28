@@ -2,6 +2,8 @@ import {distanceBase,gardenBase} from './detail.js'
 // The packed library lives between the software shadow map and colour buffer
 // (SM + 1536² * 4 through BASE in engine.ts), separate from the terrain.
 // Field crew between the last ground tile and the software vertex buffer.
+// The lodge follows the village pack, before terrain begins at 4,390,000.
+export const lodgeBase=4340000
 export const scoutBase=7410000
 export const householdBase=9264000,watchBase=9872000
 export const storeBase=19440000
@@ -15,7 +17,7 @@ export function unpackStore(bytes,base=storeBase){
    if(p!==size||vertices<=0||faces<=0)throw Error('Sai dữ liệu mô hình')
    size+=vertices*12+faces*6
  }
- const limit=base===scoutBase?7500000:base===distanceBase?householdBase:base===householdBase?gardenBase:base===gardenBase?watchBase:base===watchBase?10000000:base===storeBase?hydroBase:base===hydroBase?armoryBase:base===armoryBase?raiderBase:20000000
+ const limit=base===lodgeBase?4390000:base===scoutBase?7500000:base===distanceBase?householdBase:base===householdBase?gardenBase:base===gardenBase?watchBase:base===watchBase?10000000:base===storeBase?hydroBase:base===hydroBase?armoryBase:base===armoryBase?raiderBase:20000000
  if(size!==data.length||base+size>limit)throw Error('Thiếu dữ liệu mô hình')
  return {spec,data}
 }
