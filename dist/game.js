@@ -1,3 +1,4 @@
+import {lodge,mill} from './yard-plan.js'
 import {offDuty,canVisit,teaBreak,chat,sitDown,nextWatch,replacement} from './crew.js'
 import {incident,replySignal,settleSignal} from './incidents.js'
 import {activityAt} from './camp-scene.js'
@@ -467,7 +468,7 @@ function roomStrip(t){
  const hint=talking||(guests.length?'Chạm vào tên để trò chuyện':who.length?'Mọi người đang nghỉ. Đi nhẹ thôi nhé.':'Chọn Đội & bữa ăn để mời nghỉ trà.')
  const actions=btn('Đội & bữa ăn','crew')+btn(closeUp?'Toàn phòng':'Cận bàn','roomView','alt')+
    (sitting?'':btn(!fresh(l,'coffee')?'Đã uống':coffee?'Cà phê · 1 sữa':'Hết sữa','brew','alt',!coffee))+
-   btn('Về nhà','leave','alt')
+   btn('Ra sân','leave','alt')
  const key=title+hint+actions
  if(roomKey===key)return
  roomKey=key
@@ -481,7 +482,10 @@ function visitRoom(line='',table=false){
    roomStrip(now())
  }
  if(outing==='lodge'){close();arrive()}
- else travel(true,arrive)
+ else travel(false,()=>{
+   strip('walk','Minh đang đến nhà chung','Căn nhà mái xanh bên cạnh chuồng đỏ')
+   World.journey('lodge',()=>{if(outing==='walk')arrive()})
+ })
 }
 function talkTo(i,t){
  const line=chat(g,i,t)
@@ -1151,6 +1155,7 @@ function openArea(a){
    strip('hydro','Trạm thủy điện','<span id="hydroLoad">'+hydroLoad()+'</span>',
      btn('Bảng điện','power')+btn('Về vườn','leave','alt'))
  })
+ if(a==='lodge')return visitRoom()
  if(a==='warehouse')return visitStore()
  if(a==='visitBarn')return act('visitBarn')
  if(a==='fish'){
@@ -1414,7 +1419,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
   display('Bản đồ',11,page===0?signalCard(event)+campMap(event)+caseLink()+sheets.fold('camps','Hoạt động của năm trại',campList):
    page===1?summitLink()+link('🛡️','Ba lớp bảo vệ','rim','Chòi gác · Đường tuần · Rào điện')+
      link('⚡','Trạm thủy điện','hydro','Xem guồng')+
-     places([0,1,2,3,4,5,6,7,15]):
+     places([0,1,16,2,3,4,5,6,7,15]):
    places(scenicOverlooks.map((_,i)=>i+locations.length))+
      sheets.fold('valley','Các điểm dưới chân núi',()=>places([8,9,10,11,12,13,14]))+
      link('📷','Ẩn giao diện','photo'))
@@ -1500,9 +1505,10 @@ function show(name,keep=false,from=keep?null:currentPage()){
  if(name==='plot')placeCard(true)
  if(name==='seed'){if(!stage.children.length)startSelection();else refreshSelection()}
 }
-const locations=[['Vườn rau',.31,2.14,1.64,4,'Gieo và thu hoạch'],['Nhà của Minh',0,0,1,12,'Vào trong nhà'],['Chuồng trại',-5.98,2.41,2.11,14,'Gà và bò sữa'],['Cối xay',4.16,-5.29,1.89,'🌾','Xay bột mì'],['Hồ trên núi',6.67,.87,1.98,13,'Câu cá'],['Chuồng mái đỏ',-.31,-6.438,1.86,8,'Heo, cừu, ngỗng, cút'],['Vườn cây',-7.47,-1.52,1.874,'🍎','Hái táo và nhặt củi'],['Góc bếp',2.152,-2.433,1.653,16,'Lò, máy trộn, nồi'],['Suối giữa rừng',1,11.96,1.269,'🌊','Ba cầu gỗ'],['Vực đá',-20,5.38,1.469,'⛰️','Vách núi phía tây'],['Rừng thông',19.1,15.378,1.376,'🌲','Sườn núi phía đông'],
+const locations=[['Vườn rau',.31,2.14,1.64,4,'Gieo và thu hoạch'],['Nhà của Minh',0,0,1,12,'Vào trong nhà'],['Chuồng trại',-5.98,2.41,2.11,14,'Gà và bò sữa'],['Cối xay',mill.x,mill.z,1.89,'🌾','Xay bột mì'],['Hồ trên núi',6.67,.87,1.98,13,'Câu cá'],['Chuồng mái đỏ',-.31,-6.438,1.86,8,'Heo, cừu, ngỗng, cút'],['Vườn cây',-7.47,-1.52,1.874,'🍎','Hái táo và nhặt củi'],['Góc bếp',2.152,-2.433,1.653,16,'Lò, máy trộn, nồi'],['Suối giữa rừng',1,11.96,1.269,'🌊','Ba cầu gỗ'],['Vực đá',-20,5.38,1.469,'⛰️','Vách núi phía tây'],['Rừng thông',19.1,15.378,1.376,'🌲','Sườn núi phía đông'],
  ['Thềm đất đỏ',-12.3,18.9,1.037,'🪨','Đường đèo phía tây'],['Đồng lau',12.5,19.3,1.067,'🌾','Lối lên Hồ Sương'],
- ['Đồi cỏ',.4,22.49,1.12,'🌿','Lối mòn đi về phía nam'],['Xe khách bỏ lại',...bus,1.971,'🚌','Bên đèo đất đỏ'],['Nhà kho',storeX,storeZ,2,8,'Sau hồ, cạnh cối xay']]
+ ['Đồi cỏ',.4,22.49,1.12,'🌿','Lối mòn đi về phía nam'],['Xe khách bỏ lại',...bus,1.971,'🚌','Bên đèo đất đỏ'],['Nhà kho',storeX,storeZ,2,8,'Sau hồ, cạnh cối xay'],
+ ['Nhà chung',lodge.x,lodge.z,2,'🏠','Mái xanh bên chuồng đỏ']]
 const sights=[scenicOverlooks.at(-1),...camps.map(c=>[c.name,c.x,c.z,1.92]),...scenicOverlooks.slice(0,-1),...locations.slice(8,15)]
 function switchMode(m){
  save()
@@ -1903,6 +1909,7 @@ function act(code,el){
  if(a==='homeView')return travel(false,()=>World.go())
  if(a==='resetcam'||a==='center'){close();World.go();return}
  if(a==='loc'){
+   if(i===16)return visitRoom()
    if(i===15)return visitStore()
    if(i===5)return act('visitBarn')
   const spot=locations[i]??scenicOverlooks[i-locations.length]

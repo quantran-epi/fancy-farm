@@ -6,7 +6,7 @@ import {distanceBase,gardenBase} from './detail.js'
 export const lodgeBase=4340000
 export const scoutBase=7410000
 export const householdBase=9264000,watchBase=9872000
-export const storeBase=19440000
+export const storeBase=19440000,houseBase=19668000
 export const hydroBase=19700000,armoryBase=19874000,raiderBase=19904000
 export function unpackStore(bytes,base=storeBase){
  const n=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength).getUint32(0,true)
@@ -17,7 +17,7 @@ export function unpackStore(bytes,base=storeBase){
    if(p!==size||vertices<=0||faces<=0)throw Error('Sai dữ liệu mô hình')
    size+=vertices*12+faces*6
  }
- const limit=base===lodgeBase?4390000:base===scoutBase?7500000:base===distanceBase?householdBase:base===householdBase?gardenBase:base===gardenBase?watchBase:base===watchBase?10000000:base===storeBase?hydroBase:base===hydroBase?armoryBase:base===armoryBase?raiderBase:20000000
+ const limit=base===lodgeBase?4390000:base===scoutBase?7500000:base===distanceBase?householdBase:base===householdBase?gardenBase:base===gardenBase?watchBase:base===watchBase?10000000:base===storeBase?houseBase:base===houseBase?hydroBase:base===hydroBase?armoryBase:base===armoryBase?raiderBase:20000000
  if(size!==data.length||base+size>limit)throw Error('Thiếu dữ liệu mô hình')
  return {spec,data}
 }

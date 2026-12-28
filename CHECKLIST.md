@@ -2,6 +2,11 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Nhà chung mái xanh trong sân · 28/12/2026
+
+- [x] Nhà có mái, cửa mở và bậc hiên độc lập với nhà Minh. Kiểm thử hai điểm chạm và đường trở về sân.
+- [ ] Nối quản gia với việc chia bữa theo ca và dọn phòng.
+
 ## Trực chòi và tuần chó trong giờ ăn · 28/12/2026
 
 - [x] Chia lượt nghỉ và ăn, người đói vẫn trực, theo dõi đúng đội gác và đội tuần đang làm nhiệm vụ. Đã kiểm thử 186/186.

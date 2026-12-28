@@ -165,6 +165,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync('dist/watch.bin.gz')),watchBase).spec)meshes.set(watchBase+offset,name)
   for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync('dist/raiders.bin.gz')),raiderBase).spec)meshes.set(raiderBase+offset,name)
   for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync('dist/household.bin.gz')),householdBase).spec)meshes.set(householdBase+offset,name)
+  for(const [name,offset] of exteriorPack.spec)meshes.set(houseBase+offset,name)
   for(const [name,offset] of roomPack.spec)meshes.set(lodgeBase+offset,name)
   for(const [name,offset] of scoutPack.spec)meshes.set(scoutBase+offset,name)
   for(const [name,offset] of gardenPack.spec)meshes.set(gardenBase+offset,name)
@@ -206,8 +207,8 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   canvas.onpointerdown(e);canvas.onpointerup({...e,type:'pointercancel'});canvas.onclick(e)
   canvas.onpointerdown(e);canvas.onpointerup({...e,clientY:430});canvas.onclick(e)
   assert.deepEqual(taps,[])
-  tap(452,366);tap(405,171);tap(313,317);tap(697,194)
-  assert.deepEqual(taps,[['plot',5],['home',-1],['animals',-1],['craft',-1]])
+  tap(452,366);tap(405,171);tap(313,317);tap(697,194);tap(699,123)
+  assert.deepEqual(taps,[['plot',5],['home',-1],['animals',-1],['lodge',-1],['craft',-1]])
   world.magnify(1.5);world.swivel(.44)
   f.harvest(state,5);world.sync()
   for(let i=1;i<=30;i++)loop(i*16.66)
@@ -334,8 +335,11 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   for(let j=0;j<4;j++)assert.ok(drawn('ranger'+j,[1,2,2,1][j]))
   assert.ok(drawn('lead',12))
   assert.ok(!commands.some(([name])=>['net','ram','stopBar','rimGear','rimLink'].includes(name)))
-  world.enter(true,true)
-  world.visitLodge()
+  assert.ok(drawn('crewHouse',1)&&drawn('crewDoor',1))
+  let arrived=false
+  world.journey('lodge',()=>{world.visitLodge();arrived=true})
+  for(let n=0;n<150&&!arrived;n++)await step()
+  assert.ok(arrived)
   await step()
   assert.ok(drawn('crewBed',8)&&drawn('lodgeBath',2)&&drawn('supperTable',1))
   assert.ok(!commands.some(([name])=>['bodyguard','stable','armoryBox','house','kitchen'].includes(name)))
@@ -343,8 +347,8 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   for(let i=0;i<14;i++)await step()
   world.depart()
   await step()
-  assert.ok(drawn('kitchen',1))
-  assert.ok(!commands.some(([name])=>name==='crewBed'))
+  assert.ok(drawn('crewHouse',1))
+  assert.ok(!commands.some(([name])=>name==='crewBed'||name==='kitchen'))
  }finally{for(let [key,value] of previous){if(value===undefined)delete globalThis[key];else globalThis[key]=value}}
 })
 
@@ -4023,9 +4027,19 @@ test('a ten-minute invitation keeps coverage, freezes patrol distance and tells 
  assert.equal(canVisit(g,3,t+30000),false)
 })
 
-import {lodgeBase} from './dist/warehouse.js'
+import {lodge,mill,atLodge,atMill} from './dist/yard-plan.js'
+import {houseBase,lodgeBase} from './dist/warehouse.js'
 import {sitDown} from './dist/crew.js'
 import {roomActors,furnish} from './dist/quarters.js'
+const exteriorPack=unpackStore(gunzipSync(fs.readFileSync('dist/bunkhouse.bin.gz')),houseBase)
+test('green lodge and mill have distinct paths, doors and packed vertices',()=>{
+ const store=unpackStore(gunzipSync(fs.readFileSync('dist/warehouse.bin.gz')))
+ assert.ok(storeBase+store.data.length<=houseBase&&houseBase+exteriorPack.data.length<=hydroBase)
+ assert.ok(atLodge(lodge.x,lodge.z)&&atMill(mill.x,mill.z))
+ assert.ok(!atLodge(lodge.x,lodge.step)&&!atMill(lodge.x,lodge.z))
+ for(let z=-2.25;z>=-5.75;z-=.25)assert.ok(!atLodge(2,z)&&!atMill(2,z))
+ for(let x=2;x<mill.x;x+=.25)assert.ok(!atLodge(x,mill.work)&&!atMill(x,mill.work))
+})
 const roomPack=unpackStore(gunzipSync(fs.readFileSync('dist/quarters.bin.gz')),lodgeBase)
 test('furnished annex stays within the existing memory map and animates all eight real diners and Minh',()=>{
  const names=new Set([...JSON.parse(fs.readFileSync('dist/models.json')),...roomPack.spec].map(([id])=>id))

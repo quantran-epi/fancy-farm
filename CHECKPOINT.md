@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 28/12/2026
 
+## Nhà chung mái xanh trong sân · 28/12/2026
+
+- Từ 338086c, dựng nhà bằng tools/bunkhouse.py. Mô hình dist/bunkhouse.bin.gz nằm giữa kho và thủy điện. Tách cửa bản lề, đèn, bậc hiên và lối đi của Minh. Chạm mái hoặc nhãn Nhà chung bên phải chuồng đỏ, hoặc chọn từ bản đồ. Ra sân trở về hiên. Đã dời cối xay ra phía sau, giữ lối đi giữa hai nhà. Tọa độ chung trong dist/yard-plan.js.
+- 187/187 kiểm thử đạt, gồm chọn riêng nhà và cối trên WebGL, vào bằng lối sân rồi quay về, không chồng vùng nhớ. Bản ngoại tuyến b8c101089d0712d2db6c.
+- Tiếp theo giao Tâm lo ăn nghỉ cho 6 thành viên trực chòi và tuần chó ngay tại Nhà chung.
+
 ## Trực chòi và tuần chó trong giờ ăn · 28/12/2026
 
 - Từ c1c3f21 đã tách đói khỏi rời ca, sửa ca cũ lệch ngày tuyển và xếp giờ ăn theo từng vai trò. Phần đã chia trừ đúng một lần, người ngủ nhận sau khi dậy. Đói vẫn đi tuần và canh chòi. Khi đói, lính gác phát hiện chậm hơn và người dắt chó chưa thể thả chó đánh chặn. Trong Canh gác có hai nút xem thẳng chòi và đội chó đang trực. Camera theo người thay ca, bỏ qua người đang nghỉ.

@@ -1,3 +1,4 @@
+import {mill} from './yard-plan.js'
 import {settleErrand} from './errands.js'
 import {syncSteward} from './steward.js'
 import {migrateTrails} from './valley.js'
@@ -98,7 +99,7 @@ export function harvest(g,i,t=Date.now()){
  return true
 }
 export const machines=[
- ['Cối xay','🌾',[6],4.16,-5.291],
+ ['Cối xay','🌾',[6],mill.x,mill.z],
  ['Lò nướng','🔥',[0,2,4,11,12,13,14,24],.43,-3.31],
  ['Máy trộn','⚙️',[1,7,10,15,16,17,18,23],2.04,-3.31],
  ['Nồi nấu','🍲',[3,5,8,9,19,20,21,22],3.65,-3.31]]

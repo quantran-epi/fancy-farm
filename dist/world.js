@@ -1,3 +1,4 @@
+import {lodge,mill,atLodge,atMill} from './yard-plan.js'
 import {furnish,roomActors,roomLabels} from './quarters.js'
 import {drawResident,fieldRole,localWorker} from './camp-scene.js'
 import {incident} from './incidents.js'
@@ -16,7 +17,7 @@ import {gardenScene,gardenLife,groundLight} from './garden.js'
 import {gardenBase,distanceBase,distantSet,distantObject,farView} from './detail.js'
 import {turbineX,turbineZ,turbineScale,inPlant,runHydro} from './hydro.js'
 import {machineRunning,lightOn} from './power.js'
-import {lodgeBase,scoutBase,storeBase,hydroBase,armoryBase,watchBase,raiderBase,householdBase,unpackStore,storeX,storeZ,shelves,arrangeStore} from './warehouse.js'
+import {houseBase,lodgeBase,scoutBase,storeBase,hydroBase,armoryBase,watchBase,raiderBase,householdBase,unpackStore,storeX,storeZ,shelves,arrangeStore} from './warehouse.js'
 import {anchoredMove,frameMeter,frameStats,viewport} from './camera.js'
 import {stage,filmSite,answers,finale} from './nightbus.js'
 import {campProps,expedition,drawExpedition,patrolLight} from './expeditions.js'
@@ -59,6 +60,7 @@ const onRoad=(x,z)=>min(abs(x-.31+.088*sin(z*1.75))-.77,
   z<-1.5&&z>-5?abs(x-storeX)-.57:15,
   abs(z+1.65-.315*sin(x*.92))-.803,
   z<-.71?abs(x+5.14)-.714:15,z<-.974?abs(x-4.195)-.681:15,
+  z< -2&&z> -5.82?abs(x-1.906)-.408:15,
   z>4.7?abs(z-5.9-.12*sin(x*.62))-.513:15)
 function terrain(){
  let ptr=4390000
@@ -195,7 +197,12 @@ function world(){
  gardenScene(put,lamps)
  put('warehouse',storeX,storeZ)
  lamps.push([storeX-.95,1.46,storeZ+1.4,3],[storeX+.95,1.46,storeZ+1.4,3])
- put('mill',4.16,-5.291,1.098,-.046)
+ put('mill',mill.x,mill.z,1.045,-.046)
+ put('crewHouse',lodge.x,lodge.z,lodge.scale)
+ for(const sign of [-1,1]){
+   lamps.push([lodge.x+.45*sign,1.892,lodge.door+.105,0])
+   put('daisy',lodge.x+sign*1.07,lodge.door+.258,.616)
+ }
  put('trough',-6.57,3.835,.927,.042)
  put('trough',-5.257,2.905,1.04,.587)
  put('crate',-5.883,-.548,.87,.09)
@@ -204,21 +211,21 @@ function world(){
  tree(-8.16,-4.986,1.21,'apple');tree(-2.828,-6.864,.862,'apple')
  tree(9.002,-3.481,.596,'apple');tree(-7.87,-.44,.996,'apple')
  tree(-8.453,1.437,.584,'oak');tree(8.16,3.31,.686,'cherry')
- for(let [x,z,s,id] of [[-7.43,-7.14,1.27,'fir'],[-5.31,-7.04,1.11,'cherry'],[-3.94,-7.14,1.15,'fir'],[-2.27,-7.09,.94,'tree'],[-8.76,-6.87,.95,'fir'],[2.06,-6.97,1.13,'oak'],[3.34,-7.1,1.24,'fir'],[5.47,-7.42,.97,'tree'],[6.18,-7.761,1.14,'fir'],[7.864,-7.795,.92,'cherry'],[8.877,-6.434,.62,'fir'],[-8.32,-3.687,.714,'fir'],[-8.255,3.337,.574,'fir']])tree(x,z,s,id)
- for(let [x,z] of [[-4.385,5.19],[4.874,5.563],[-7.377,-1.771],[5.478,2.711],[2.522,-2.797],[-1.932,-4.053],[-1.481,5.161]])lamp(x,z)
+ for(let [x,z,s,id] of [[-7.43,-7.14,1.27,'fir'],[-5.31,-7.04,1.11,'cherry'],[-3.94,-7.14,1.15,'fir'],[-2.27,-7.09,.94,'tree'],[-8.76,-6.87,.95,'fir'],[1.739,-8.931,.546,'oak'],[5.477,-8.768,.688,'fir'],[6.18,-7.761,1.14,'fir'],[7.864,-7.795,.92,'cherry'],[8.877,-6.434,.62,'fir'],[-8.32,-3.687,.714,'fir'],[-8.255,3.337,.574,'fir']])tree(x,z,s,id)
+ for(let [x,z] of [[-4.385,5.19],[4.874,5.563],[-7.377,-1.771],[5.478,2.711],[2.577,-2.579],[-1.932,-4.053],[-1.481,5.161]])lamp(x,z)
  fence(-3.241,5.29,2);fence(2.139,5.29,2)
  fence(-4.324,.297,3,-PI/2);fence(4.951,.28,3,-PI/2)
  fence(-3.187,-.669,2);fence(2.037,-.669,2)
  fence(-7.726,.859,3,-PI/2);fence(-6.824,-.065,1);fence(-6.827,5.314,1)
  fence(-5.05,5.314,1)
- fence(2.98,-2.692,2);put('fence',-2.513,-4.249,.618)
+ put('fence',-2.513,-4.249,.618)
  put('hay',-5.284,.536,.683,.13)
  put('hay',6.083,2.705,.647,.12)
  put('sunflower',-3.99,5.663,.791);put('sunflower',3.784,5.544,.886)
  put('sunflower',4.904,-2.848,1.091)
 
- if(game.fastMachines)put('crate',3.112,-3.681,.828,.284)
- for(let [x,z] of [[-8.28,1.18],[-7.98,2.64],[-7.855,4.295],[-5.5,5.622],[-5.116,5.532],[5.36,3.821],[5.424,3.172],[5.58,-2.73],[3.789,-2.8],[-7.77,-3.227],[-7.845,-2.628],[-4.071,-2.019],[1.88,-4.93],[2.645,-5.241],[1.437,-4.172]])bush(x,z,between(.87,1.51))
+ if(game.fastMachines)put('crate',4.946,-5.842,.637,.284)
+ for(let [x,z] of [[-8.28,1.18],[-7.98,2.64],[-7.855,4.295],[-5.5,5.622],[-5.116,5.532],[5.36,3.821],[5.424,3.172],[5.268,-2.762],[-7.77,-3.227],[-7.845,-2.628],[-4.071,-2.019],[1.44,-4.257]])bush(x,z,between(.87,1.51))
  ramparts(put)
  put('summitDeck',summit.x,summit.z)
  put('winch',hoist.x,hoist.z,hoist.scale,0,0,1.783)
@@ -308,7 +315,7 @@ function world(){
  for(let i=0;i<2060;i++){
    let x=between(-9.91,9.4),z=between(-9.5,6.2)
    if(radius(x,z)>.994||pond(x,z)<.36||fields.some(([a,b])=>abs(x-a)<.933*plotScale&&abs(z-b)<.933*plotScale))continue
-   if(abs(x-storeX)<1.46&&z< -2.631)continue
+   if(abs(x-storeX)<1.46&&z< -2.631||atLodge(x,z)||atMill(x,z))continue
    if(onRoad(x,z)<-.054){
      if(rand()<.27){let s=between(.043,.161);peb(choice(['f6c983','f7da98','f1b36a']),x,.003,z,s,.014,s*.717,rand()*6)}
      continue
@@ -505,11 +512,11 @@ function fixed(){
 function clearPath(x,z){
  if(indoor)return !atCabinet(x,z)&&abs(x)<5.21&&z>-2.21&&z<3.57&&!(x<-2.44&&z<-.364)&&!(x<-4.145&&z<1.349)&&!(abs(x+2.674)<1.568&&abs(z-1.131)<.997)&&!(x<-.552&&z>2.024)&&!(abs(x-3.198)<1.497&&z>-1.619&&z<2.839)&&!(x>4.338&&z<1.061)
  if(abs(x-summit.x)<.89&&abs(z-summit.z)<.98)return false
- if(inPlant(x,z)||z<=-8.64||radius(x,z)>.976||abs(x-storeX)<1.622&&abs(z-storeZ)<1.623)return false
+ if(atLodge(x,z)||atMill(x,z)||inPlant(x,z)||z<=-8.64||radius(x,z)>.976||abs(x-storeX)<1.622&&abs(z-storeZ)<1.623)return false
  if(z>=5.48&&z<5.8&&x>4.148&&x<=5.76)return true
  if(z>=5.72&&z<=6.158&&x> -1.095&&x<4.75)return !(abs(x-1.183)<.32&&z>5.872)
  if(x>=5.716&&x<=7.167&&z>=3.32&&z<5.262)return true
- return pond(x,z)>.43&&!(z>-.982&&z<5.689&&x> -8.04&&x<5.356&&(x<-.663||x>1.141))&&!(x< -2.618&&z< -1.991)&&!(abs(x+.315)<2.238&&z< -3.671)&&!(hypot(x-4.16,z+5.291)<2.414)&&!trees.some(([a,b,s])=>hypot(x-a,z-b)<s*.627)
+ return pond(x,z)>.43&&!(z>-.982&&z<5.689&&x> -8.04&&x<5.356&&(x<-.663||x>1.141))&&!(x< -2.618&&z< -1.991)&&!(abs(x+.315)<2.238&&z< -3.671)&&!trees.some(([a,b,s])=>hypot(x-a,z-b)<s*.627)
 }
 export function walkTo(x,z){
  activity=''
@@ -622,8 +629,8 @@ export function interact(key,resume=false,nextBed=false){
  const garden=bed&&['water','sow','reap'].includes(key)
  const table=station&&['cook','collect'].includes(key)
  const point=garden?[bed[0]-Math.sign(bed[0])*.743*plotScale,bed[1],Math.sign(bed[0])*PI/2]:
-   table?[station[3],indoor?-2.182:-2.36,PI]:
-   {wood:[-6.647,-1.675,-1.358],fruit:[-7.064,-1.069,-.916],repair:[4.25,-2.223,PI]}[key]
+   table?[station[3],indoor?-2.182:mill.work,PI]:
+   {wood:[-6.647,-1.675,-1.358],fruit:[-7.064,-1.069,-.916],repair:[mill.x,mill.work,PI]}[key]
  if(point){
    const [x,z,yaw]=point
    if(nextBed){
@@ -637,6 +644,7 @@ export function interact(key,resume=false,nextBed=false){
    activity=key;workTarget=point
    if(resume){hero.x=x;hero.z=z;route=[]}
    if(tour)return focus(.28,2.56,W/H<.76?1.67:2.18,0,.88)
+   if(!indoor&&(table||key==='repair'))return focus(x,z-.69,2.22,1.418,1.013)
    return focus(x+(garden?.133:.253)*sin(yaw),z-.413,W<600?3.227:2.464,table?1.134:garden?Math.sign(x)*.546:.241,table?.723:garden?.728:.556)
  }
  const pen=herdJob(key)?(id===1?[-5.14,1.19]:[-4.94,3.39]):{milk:[-5.14,1.19],feedCow:[-4.74,2.49],eggs:[-4.94,3.39],feedHen:[-5,3.47]}[key]
@@ -960,7 +968,13 @@ function followChores(){
 export function depart(){
  watchingSteward=false
  cover=false;film=null
- if(view==='lodge'){enter(true,true);return}
+ if(view==='lodge'){
+   enter(false,true)
+   Object.assign(hero,{x:lodge.x,z:lodge.door+.108,a:0})
+   route=[[lodge.x,lodge.step]]
+   focus(lodge.x-.61,-2.217,1.76,.159,.679)
+   return
+ }
  if(view==='warehouse'){
    enter(false,true)
    Object.assign(hero,{x:storeX,z:storeZ+1.34,a:0})
@@ -987,7 +1001,7 @@ export function journey(kind,ready,resume=false){
    ready()
    return
  }
- const dest={summit:ladder,warehouse:[storeX,-3.25],barn:[-.31,-3.52],inside:[-4.941,-1.491],outside:[.051,3.45],fish:[6.75,3.75],guard:[-.25,6],drop:[operator.x,operator.z]}[kind]
+ const dest={summit:ladder,lodge:[lodge.x,lodge.step],warehouse:[storeX,-3.25],barn:[-.31,-3.52],inside:[-4.941,-1.491],outside:[.051,3.45],fish:[6.75,3.75],guard:[-.25,6],drop:[operator.x,operator.z]}[kind]
  walkTo(...dest)
  // A stopped walk can already round to the operator's grid cell. Finish
  // the last few centimetres too so the arm always reaches the handle.
@@ -996,6 +1010,7 @@ export function journey(kind,ready,resume=false){
 
  trip={kind,ready,age:0,settled:false}
  if(kind==='summit')focus(-1,-1.7,1.54,.19,.695)
+ else if(kind==='lodge')focus(lodge.x-.807,-1.994,1.865,.132,.586)
  else if(kind==='warehouse')focus(storeX-.42,-4.064,2.174,-.18,.596)
  else if(kind==='barn')focus(-.31,-3.82,1.84,.13,.633)
  else if(kind==='inside')focus(-3.289,-2.087,1.423,.167,.543)
@@ -1072,14 +1087,20 @@ function direct(dt){
    if(k==='summit')summitView(false)
    if(k==='fish')focus(6.79,.03,3.325,2.081,.582)
 
+   if(k==='lodge')focus(lodge.x,lodge.z+.778,2.55,.172,.518)
    if(k==='inside')focus(-4.99,-2.624,2.368,.178,.473)
    if(k==='drop')focusHoist()
    if(k==='guard')focus(0,5.44,3.57,-.64,.52)
  }
  m.age+=dt
- const aim={warehouse:PI,inside:PI+.115,guard:.1,fish:fishingYaw,drop:operator.a,outside:0}[k]
+ const aim={lodge:PI,warehouse:PI,inside:PI+.115,guard:.1,fish:fishingYaw,drop:operator.a,outside:0}[k]
  if(aim!==undefined)hero.a+=atan(sin(aim-hero.a),cos(aim-hero.a))*(1-Math.exp(-dt*6.6))
- const wait={summit:ascent,descend:ascent,warehouse:.88,barn:.32,inside:1.447,outside:.53,entered:.01,exited:.53,fish:.819,guard:1.25,drop:.957}[k]
+ const wait={lodge:1.113,summit:ascent,descend:ascent,warehouse:.88,barn:.32,inside:1.447,outside:.53,entered:.01,exited:.53,fish:.819,guard:1.25,drop:.957}[k]
+ if(k==='lodge'){
+   const p=smooth((m.age-.357)/.756)
+   hero.x=m.x+(lodge.x-m.x)*p;hero.z=m.z+(lodge.door+.098-m.z)*p
+   walkPhase+=dt*7.2
+ }
  if(k==='warehouse'){
    const p=smooth((m.age-.21)/.67)
    hero.x=m.x+(storeX-m.x)*p;hero.z=m.z+(storeZ+1.29-m.z)*p
@@ -1297,10 +1318,11 @@ function animate(t){
    return drawLive(t)
  }
  const door=trip?.kind==='inside'?smooth(trip.age/.549):trip?.kind==='exited'?1-smooth(trip.age/.475):0
- const hs=indoor?.94:1.073-.289*door
+ const entry=trip?.kind==='lodge'?smooth(trip.age/.461):smooth((.797-hypot(hero.x-lodge.x,hero.z-lodge.door))/.592)
+ const hs=indoor?.94:1.073-.289*door-.269*entry
  if(!indoor)pose('frontDoor',-5.554,-2.39,.115-1.47*door,1.096)
  const dock=!indoor&&abs(hero.x-6.9)<.824&&hero.z<3&&hero.z>1?.186:0
- const steps=!indoor&&abs(hero.x+4.98)<.736?.204*smooth((-hero.z-1.56)/.812):0
+ const steps=indoor?0:abs(hero.x+4.98)<.736?.204*smooth((-hero.z-1.56)/.812):abs(hero.x-lodge.x)<.588?.198*smooth((-hero.z-2.383)/.363):0
  const ritual=atWork()?activity:''
  if(!route.length&&(trip?.kind==='summit'||trip?.kind==='descend')){
    onLadder(liveActors,trip.kind==='summit'?trip.age:ascent-trip.age,t,trip.yaw??.16)
@@ -1360,7 +1382,8 @@ function animate(t){
   pose('storeLeft',storeX-.609*slide,storeZ+1.255,0,1)
   pose('storeRight',storeX+.609*slide,storeZ+1.255,0,1)
   if(machineRunning(game,0,Date.now()))millAngle-=dt*.65
-  pose('blades',4.091,-3.797,-.046,1.098,3.419,millAngle)
+  pose('crewDoor',lodge.x-.456*lodge.scale,lodge.door,-entry*1.427,lodge.scale,.197)
+  pose('blades',mill.x-.066,mill.z+1.421,-.046,1.045,3.254,millAngle)
   yard(pose,t,game.flocks,hens,cows,ritual==='milk',reducedMotion?.matches)
 
  }else{
@@ -1398,7 +1421,7 @@ function updatePins(t,hens,cows){
  if(!layer||!layer.append)return
  const portrait=W<=630&&H>W,overview=(portrait&&scale<.084*W)||(H<=500&&scale<H/15)
  let taken=[]
- for(const [id,el] of mapPins)if(indoor!==(typeof id==='string'&&id!=='m0'&&id!=='lift'&&id!=='warehouse'&&id!=='hydro'))el.hidden=true
+ for(const [id,el] of mapPins)if(indoor!==(typeof id==='string'&&id!=='m0'&&id!=='lift'&&id!=='warehouse'&&id!=='lodge'&&id!=='hydro'))el.hidden=true
  function pin(key,x,y,z,txt,action,title,kind){
   let el=mapPins.get(key)
   if(!el){
@@ -1435,6 +1458,7 @@ function updatePins(t,hens,cows){
      pin(i+10,c.x,floor+c.h+3.14,c.z,view==null?settlements[i].sign+' '+c.name:'','camp-'+i,'Xem trại '+c.name,'station')
     }
     pin('hydro',turbineX,1.768,turbineZ-.779,overview?'':'⚡ Thủy điện','hydro','Xem trạm thủy điện của Minh','station')
+    pin('lodge',lodge.x,2.601,lodge.z+1.41,view==null?'Nhà chung':'','lodge','Vào nhà chung của đội gác','station')
     pin('warehouse',storeX,3.64,storeZ,overview?'':'Nhà kho','warehouse','Vào nhà kho','station')
     pin('lift',winch[0],1.563,winch[1],game.drop?'📦 Theo dõi':overview?'📦':'📦 Thả đồ','drop',game.drop?'Theo dõi tiếp tế':'Thả đồ tiếp tế','ready')
  }
@@ -1896,6 +1920,7 @@ function hit(u,v){
  if(near(...winch,1)||near(hoist.x,hoist.z,.759))return tap('drop',-1,u,v)
  if(y> -1.5&&(towers.some(p=>near(p.x,p.z,1.18))||perimeter.some(p=>near(p.x,p.z,1.24))))return tap('guard',-1,u,v)
 
+ if(atLodge(x,z))return tap('lodge',-1,u,v)
  if(inPlant(x,z))return tap('hydro',-1,u,v)
  if(y<-.68||radius(x,z)>1.12){
    const j=campNear(x,z)
@@ -1908,7 +1933,7 @@ function hit(u,v){
  if(abs(x-storeX)<1.622&&abs(z-storeZ)<1.688)return tap('warehouse',-1,u,v)
  let action=pos>=0?'plot':near(-5.182,-4.517,2.613)?'home':near(-.31,-6.438,2.337)?'visitBarn':
  x< -4.32&&x> -7.95&&z>-.111&&z<5.374?'animals':
- near(4.16,-5.291,2.34)?'craft':pond(x,z)<.369||near(6.915,2.197,1.121)?'fish':apple?'fruit':
+ near(mill.x,mill.z,2.34)?'craft':pond(x,z)<.369||near(6.915,2.197,1.121)?'fish':apple?'fruit':
  trees.some(([a,b,s])=>near(a,b,1.29*s))?'wood':null
  if(action)tap(action,pos,u,v)
  else walkTo(x,z)
@@ -1947,20 +1972,20 @@ export async function init(state,onTap,tick){
  onFrame=tick
  game=state;tap=onTap
  const asset=url=>fetch(url,{cache:'no-cache'})
- const [wasm,spec,bin,store,hydro,far,garden,cache,watch,raidModels,staffModels,scoutModels,roomModels,wildRaw]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer()),asset('warehouse.bin.gz').then(r=>r.arrayBuffer()),asset('hydro.bin.gz').then(r=>r.arrayBuffer()),asset('distance.bin.gz').then(r=>r.arrayBuffer()),asset('garden.bin.gz').then(r=>r.arrayBuffer()),asset('armory.bin.gz').then(r=>r.arrayBuffer()),asset('watch.bin.gz').then(r=>r.arrayBuffer()),asset('raiders.bin.gz').then(r=>r.arrayBuffer()),asset('household.bin.gz').then(r=>r.arrayBuffer()),asset('scouts.bin.gz').then(r=>r.arrayBuffer()),asset('quarters.bin.gz').then(r=>r.arrayBuffer()),asset('wilds.bin.gz').then(r=>r.arrayBuffer()).catch(()=>null)])
+ const [wasm,spec,bin,store,hydro,far,garden,cache,watch,raidModels,staffModels,scoutModels,roomModels,houseModels,wildRaw]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer()),asset('warehouse.bin.gz').then(r=>r.arrayBuffer()),asset('hydro.bin.gz').then(r=>r.arrayBuffer()),asset('distance.bin.gz').then(r=>r.arrayBuffer()),asset('garden.bin.gz').then(r=>r.arrayBuffer()),asset('armory.bin.gz').then(r=>r.arrayBuffer()),asset('watch.bin.gz').then(r=>r.arrayBuffer()),asset('raiders.bin.gz').then(r=>r.arrayBuffer()),asset('household.bin.gz').then(r=>r.arrayBuffer()),asset('scouts.bin.gz').then(r=>r.arrayBuffer()),asset('quarters.bin.gz').then(r=>r.arrayBuffer()),asset('bunkhouse.bin.gz').then(r=>r.arrayBuffer()),asset('wilds.bin.gz').then(r=>r.arrayBuffer()).catch(()=>null)])
  eng=(await WebAssembly.instantiate(wasm,{env:{abort(){throw Error('Bộ nhớ 3D')}}})).instance.exports
  const decode=async src=>{
    const bytes=new Uint8Array(src)
    return bytes[0]===31&&bytes[1]===139?new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()):bytes
  }
- const [data,shop,plant,lod,art,cacheData,watchData,raidData,staffData,scoutData,roomData]=await Promise.all([decode(bin),decode(store),decode(hydro),decode(far),decode(garden),decode(cache),decode(watch),decode(raidModels),decode(staffModels),decode(scoutModels),decode(roomModels)])
+ const [data,shop,plant,lod,art,cacheData,watchData,raidData,staffData,scoutData,roomData,houseData]=await Promise.all([decode(bin),decode(store),decode(hydro),decode(far),decode(garden),decode(cache),decode(watch),decode(raidModels),decode(staffModels),decode(scoutModels),decode(roomModels),decode(houseModels)])
  // Procedural meshes remain usable if an older offline copy lacks the pack.
  let wilds=null
  if(wildRaw)try{wilds=unpackWilds(await decode(wildRaw))}
  catch(error){console.warn('Dùng mô hình dự phòng',error.message)}
  outerWorld=withSettlements(createLandscape(wilds))
  wildWorld=createWildlife(wilds)
- for(const [bytes,base] of [[shop,storeBase],[plant,hydroBase],[lod,distanceBase],[art,gardenBase],[cacheData,armoryBase],[watchData,watchBase],[raidData,raiderBase],[staffData,householdBase],[scoutData,scoutBase],[roomData,lodgeBase]]){
+ for(const [bytes,base] of [[shop,storeBase],[plant,hydroBase],[lod,distanceBase],[art,gardenBase],[cacheData,armoryBase],[watchData,watchBase],[raidData,raiderBase],[staffData,householdBase],[scoutData,scoutBase],[roomData,lodgeBase],[houseData,houseBase]]){
    const pack=unpackStore(bytes,base)
    new Uint8Array(eng.memory.buffer,base,pack.data.length).set(pack.data)
    for(const [name,p,l,f] of pack.spec)geo[name]=[base+p,l,f]

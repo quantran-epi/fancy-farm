@@ -1,3 +1,4 @@
+import {lodge,mill} from './yard-plan.js'
 import {minuteOf} from './climate.js'
 const {PI,sin,cos,abs,max,min}=Math
 const rootX=-.31,rootZ=-6.438,size=1.071,yaw=.13
@@ -43,7 +44,7 @@ export function gardenLife(pose,now,t,sky,dark,reduced){
 export function groundLight(x,z){
  const box=(cx,cz,w,d)=>max(abs(x-cx)-w,abs(z-cz)-d)
  const gap=min(box(-2.3,2.26,1.811,2.74),box(2.9,2.26,1.811,2.74),
-   box(-5.182,-4.517,2.124,1.745),box(rootX,rootZ,1.597,1.59),box(7.34,-5.47,1.298,1.285))
+   box(-5.182,-4.517,2.124,1.745),box(rootX,rootZ,1.597,1.59),box(7.34,-5.47,1.298,1.285),box(lodge.x,lodge.z,1.42,1),box(mill.x,mill.z,1.16,1.08))
  const shade=max(0,1-max(0,gap)/.422)
  return 1-.264*shade*shade
 }

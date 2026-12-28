@@ -71,6 +71,8 @@ Nếu muốn giúp, chọn **Yểm trợ** khi người giao đang đi. Chạm v
 
 ## Canh gác và radio
 
+- **Nhà chung** nằm ngay bên phải chuồng đỏ, trước cối xay. Chạm mái xanh hoặc chọn Nhà chung trên bản đồ để Minh bước vào. Có thể ngồi uống cà phê, trò chuyện với người vừa tan ca, xem lịch hoặc chia bữa. **Ra sân** đưa Minh về đúng hiên nhà chung.
+
 - Chạm khiên **Canh gác** để ngắm zombie, hoặc chạm cảnh báo **Đột nhập!** để theo dõi nhóm Khăn Đỏ. Vòng đỏ đánh dấu kẻ leo núi, vòng xanh đánh dấu zombie. Chạm vào vòng để bắn. Minh không thể bắn người trong trại. Dùng **Đổi góc** để tìm nhóm zombie khác. Zombie mới thay vị trí trống sau 5 phút.
 - Trong nhà, chạm tủ **Kho súng** bên phải bàn ăn. Tủ có 12 súng và 2.400 viên dự trữ, ngoài trang bị cá nhân và 4 súng cùng 180 viên đã cấp cho đội gác. Chỉ phần thiếu được lấy ra khi nạp.
 - Mỗi vườn có 1 súng và 12 viên đạn ban đầu. Súng dự phòng giảm thời gian chờ giữa hai phát từ 0,56 xuống 0,28 giây. Tại tời, chọn **Tặng**, **Đổi đạn** (2 viên mỗi món) hoặc **Đổi súng** (4 món lấy 1 súng và 4 viên, mỗi món thêm lấy 2 viên). Thùng xanh đi lên mang đồ trao đổi. Đồ được cộng khi thùng lên đỉnh.
