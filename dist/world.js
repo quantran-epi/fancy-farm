@@ -369,6 +369,17 @@ function world(){
    }
  }
  put('lostBus',...bus,.866,-1.262,groundY(...bus)-.08)
+ // Pocket beaches and tidal rocks beneath the east headland. Keep the
+ // stones in the shallows, away from the road, the swimmers and the deck.
+ for(const [x,z,r] of [[11.47,-1.87,.55],[12.19,-1.91,.37],[13,1.63,.27],[17.37,2,.44],
+    [18.91,3.55,.38],[19.34,6.56,.53],[19.86,6.96,.28],[17.69,8.28,.42],[24.82,7.04,.38],
+    [25.4,7.38,.46],[24.91,3.35,.39],[25.6,2.27,.23],[14.8,14.21,.32],[19.87,18.49,.59],
+    [20.77,18.27,.24],[24,17.15,.46],[25.3,17.36,.49],[26,17.52,.23],[27.24,16.79,.67]]){
+   for(let i=0;i<4;i++){
+     const w=r/(1+i*.55)
+     peb(i%2?'a5a48a':'878e81',x+sin(i*3)*r,sea-.035,z+sin(i*1.97)*r,w,w*(.68+.34*cos(x)),w*.91,i+.17)
+   }
+ }
  for(let i=0;i<1650;i++){
    const x=between(-32,32),z=between(-7.4,31)
    if(nearBus(x,z)||(!valleyPoint(x,z)&&abs(x)<27&&z<27)||shelter(x,z,.932)>=0||roadNear(x,z,1.054))continue
@@ -2177,6 +2188,13 @@ function hit(u,v){
  if(trip||game.life.activity||view!=null&&view!=='hydro')return
  const [x,y,z]=unproject(u,v),near=(a,b,r)=>hypot(a-x,b-z)<r
  if(!Number.isFinite(x))return
+ // The outer water sheet is outside the small WebGL pick buffer.
+ // Intersect its plane only if no foreground land, bridge or actor was hit.
+ if(!indoor&&y<=sea+.06){
+   const side=(u-W/2)/scale,depth=((v-H/2)/scale-cp*(.4-sea))/sp
+   const sx=cam.x+cy*side+sy*depth,sz=cam.z-sy*side+cy*depth
+   if(shore(sx,sz)<-.08)return tap('coast',-1,u,v)
+ }
  if(y< -12)return
  if(near(...petSpot(indoor,true),.645))return tap('dog',-1,u,v)
  if(near(...petSpot(indoor,false),.598))return tap('pet',-1,u,v)

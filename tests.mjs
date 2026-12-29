@@ -5271,3 +5271,58 @@ test('the east estuary opens to sea, leaving all camps, drops and cliff landings
    if(name==='outerIslet')assert.ok(shore(x,z)<0&&y===sea)
    else assert.ok(shore(x,z)>1.04)
 })
+
+import {coastViews} from './dist/coast.js'
+import {sampleSea} from './dist/marine.js'
+test('all four marine views frame open water, including the channel under the eastern bridge',()=>{
+ assert.equal(coastViews.length,4)
+ for(const [,x,z,zoom,,,yaw,pitch,height] of coastViews){
+  assert.ok(shore(x,z)<0)
+  assert.ok(height===sea&&[x,z,zoom,yaw,pitch,height].every(Number.isFinite))
+  assert.ok(x<=96&&zoom>=.24&&zoom<=4.17)
+ }
+})
+test('dolphins breach and land, whales breathe and dive, turtles paddle and submerge without hitting land',()=>{
+ const {meshes}=createWildlife()
+ const events=new Set()
+ for(let frame=0;frame<560;frame++){
+  const poses=[]
+  sampleSea(poses,frame/10)
+  const swimmers=[]
+  for(const [name,x,y,z,a,w,h,d,tilt] of poses){
+   assert.ok(meshes[name]&&[x,y,z,a,w,h,d,tilt].every(Number.isFinite),name)
+   assert.ok(w>0&&h>0&&d>0)
+   assert.ok(shore(x,z)<0,name+' '+x+','+z)
+   if(['dolphin','whale','seaTurtle'].includes(name)){
+    for(const [u,v,b] of swimmers)assert.ok(Math.hypot(u-x,v-y,b-z)>.81,name+' passes too close')
+    swimmers.push([x,y,z])
+   }
+   if(name==='dolphin'&&z>8&&x<30&&y>sea+1)events.add('jump')
+   if(name==='seaDrop'&&z>8&&x<30&&y>sea+.3)events.add('splash')
+   if(name==='seaRing'&&x<30&&z>8)events.add('ring')
+   if(name==='seaDrop'&&x>70&&y>sea+2.2)events.add('spout')
+   if(name==='whale'&&x>70&&tilt<-.74&&y<sea)events.add('tail')
+   if(name==='seaTurtle'&&y>sea)events.add('breath')
+   if(name==='leftPaddle'&&tilt>.21)events.add('stroke')
+  }
+  if(!poses.some(([name])=>name==='seaTurtle'))events.add('dive')
+ }
+ assert.deepEqual(events,new Set(['jump','splash','ring','spout','tail','breath','stroke','dive']))
+})
+test('upgrading to the estuary clears obsolete chase nodes once and keeps the delivery intact',()=>{
+ const g=f.start(0,t)
+ assert.ok(pack(g,{1:2},t))
+ release(g,t)
+ const d=g.drop
+ delete d.coastal
+ d.pursuit.actors[7]={goal:99999,x:21,z:5}
+ d.runners[0].pressure=1
+ d.runners[0].d=5
+ const saved=f.migrate(structuredClone(g),t)
+ assert.deepEqual(saved.drop.cargo,d.cargo)
+ assert.deepEqual(saved.drop.pursuit.actors,{})
+ assert.equal(saved.drop.runners[0].d,5)
+ assert.ok(!saved.drop.runners[0].pressure)
+ assert.ok(saved.drop.coastal)
+ assert.deepEqual(f.migrate(structuredClone(saved),t).drop,saved.drop)
+})

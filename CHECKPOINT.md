@@ -1,10 +1,16 @@
 # Last Survival · Điểm tiếp tục ngày 29/12/2026
 
+## Ngắm biển từ tháp · 29/12/2026
+
+- Chọn Sinh hoạt → Ngắm biển để Minh đi lên tháp. Cũng có thể chạm mặt biển ngoài sân hoặc chọn điểm trong Bản đồ → Ngắm cảnh. Có 4 góc gồm Vịnh Cá Heo, Ngoài khơi, Bãi Rùa và Cửa sông. Dùng mũi tên, Về tháp hoặc Xuống tháp.
+- Dựng mô hình 3D trong marine.js cho cả hai trình kết xuất. Cá heo nhảy theo đàn, cá voi phun nước rồi lặn, rùa bơi và ngoi đầu lên. Bọt nước xuất hiện tại điểm tiếp nước. Chỉ dựng cảnh, không phát sinh vật phẩm hay tiêu điện.
+- Giữ thứ tự các góc ngắm cũ. Khi mở bản lưu cũ, giữ hàng và quãng đường của các đội, xóa dữ liệu đuổi bắt phụ thuộc địa hình cũ một lần.
+- 232/232 kiểm thử đạt. Thử trên trình duyệt ở 390 × 740, 320 × 568 và 740 × 360. Chế độ CPU của trình duyệt thử chạy chậm lúc chuyển góc. PWA 5c45183f9e851c9aa0b5.
+
 ## Vịnh phía đông · 29/12/2026
 
 - Giữ vách núi phía bắc và đường bộ phía tây, phía nam. Sông dưới chân núi chảy vào vịnh phía đông. Đặt bờ cát, đảo đá vôi và eo biển dưới cây cầu dẫn tới trại đông bắc. Địa hình này là hư cấu, thời tiết vẫn theo Sa Pa.
 - Dùng cùng một đường bờ cho địa hình, cây, động vật và lộ trình. Đã qua 229/229 kiểm thử gồm 7 vách, 5 trại và 174 zombie. PWA 71ec7d2b88fe64432ba4.
-- Tiếp theo làm sinh vật biển và các góc ngắm từ tháp.
 
 ## Zombie đến ăn xác dưới chân vách · 29/12/2026
 

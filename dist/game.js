@@ -39,6 +39,7 @@ import {leading,bus,camps,terraces,count,capacity,quote,receipt,dispatch,pack,re
 import {syncLife,log,dayOf,warm,fresh,revisit,petGames,withPet,meals,isDrink,rituals,can,clockText,stopActivity,sleeping,elapsed} from './life.js'
 import {brief,planWork,advanceWork,eligiblePlot,gardenRoute,harvestRoute} from './work.js'
 import * as World from './world.js'
+import {coastViews} from './coast.js'
 import {scenicOverlooks} from './landscape.js'
 import {animalState,machines,migrate,restoreMode,duration,station,items,seeds,crafts,modes,start,available,recipeNeeds,recipeIndex,grow,harvestPlan} from './farm.js'
 const $=s=>document.getElementById(s),now=Date.now
@@ -694,6 +695,11 @@ function viewSight(index){
  sight=(index+sights.length)%sights.length
  if(g.life.activity?.key==='watch')g.life.activity.sight=sight
  World.vista(sights[sight])
+ const c=coastViews.indexOf(sights[sight])
+ if(c>=0)return strip('coast',coastViews[c][0]+' · '+(c+1)+'/'+coastViews.length,coastViews[c][5],
+   '<button type="button" class="btn alt" data-a="prevSight" aria-label="Cảnh biển trước">‹</button>'+
+   '<button type="button" class="btn" data-a="nextSight" aria-label="Cảnh biển tiếp theo">›</button>'+
+   btn('Về tháp','lower','alt')+downButton())
  strip('lenses',sights[sight][0]+' · '+(sight+1)+'/'+sights.length,'Kéo để rà cảnh · Chụm hai ngón để thu phóng',
    btn('‹ Trước','prevSight','alt')+btn('Tiếp ›','nextSight')+btn('Hạ ống','lower','alt'))
 }
@@ -1274,6 +1280,7 @@ function openArea(a){
  if(a==='steward'){meatOrder=-1;return show('steward')}
  if(a==='bodyguard')return show('errands')
  if(a==='summit')return climb()
+ if(a==='coast')return climb(coastViews[0])
  if(a==='hydro')return travel(false,()=>{
    World.hydroView()
    strip('hydro','Trạm thủy điện','<span id="hydroLoad">'+hydroLoad()+'</span>',
@@ -1541,7 +1548,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
  }else if(name==='map'){
   const page=sheets.current(name)
   // Keep the location IDs stable across the three map sections.
-  const all=locations.concat(scenicOverlooks)
+  const all=locations.concat(scenicOverlooks,coastViews)
   const places=ids=>grid(ids.map(i=>i==='suite'?tile('🛏️','Phòng Mai','Trong Nhà chung','suite'):
     tile(all[i][4],all[i][0],all[i][5],'loc-'+i)).join(''))
   const event=incident(g,t)
@@ -1549,11 +1556,12 @@ function show(name,keep=false,from=keep?null:currentPage()){
    page===1?summitLink()+link('🛡️','Ba lớp bảo vệ','rim','Chòi gác · Đường tuần · Rào điện')+
      link('⚡','Trạm thủy điện','hydro','Xem guồng')+
      places([0,1,16,'suite',7,2,3,4,5,6,15]):
+   places(coastViews.map((_,i)=>i+locations.length+scenicOverlooks.length))+
    places(scenicOverlooks.map((_,i)=>i+locations.length))+
      sheets.fold('valley','Các điểm dưới chân núi',()=>places([8,9,10,11,12,13,14]))+
      link('📷','Ẩn giao diện','photo'))
  }else if(name==='activities'){
-   display('Sinh hoạt','🏡',crewLink(t)+chefLink(t)+staffLink()+activities.map(([label,actions])=>'<section class="taskGroup"><h2>'+label+'</h2><div class="activities">'+
+   display('Sinh hoạt','🏡',link('🐬','Ngắm biển','coast','Cá heo · Cá voi · Rùa biển')+crewLink(t)+chefLink(t)+staffLink()+activities.map(([label,actions])=>'<section class="taskGroup"><h2>'+label+'</h2><div class="activities">'+
      actions.map(([image,title,code])=>tile(image,code==='drop'&&g.drop?'Theo dõi':title,'',code)).join('')+'</div></section>').join(''))
  }else if(name==='animals'){
    display('Vật nuôi',14,staffLink()+careList(g,t,herdIndex,confirmMeat,icon))
@@ -1638,7 +1646,7 @@ const locations=[['Vườn rau',.31,2.14,1.64,4,'Gieo và thu hoạch'],['Nhà c
  ['Thềm đất đỏ',-12.3,18.9,1.037,'🪨','Đường đèo phía tây'],['Đồng lau',12.5,19.3,1.067,'🌾','Lối lên Hồ Sương'],
  ['Đồi cỏ',.4,22.49,1.12,'🌿','Lối mòn đi về phía nam'],['Xe khách bỏ lại',...bus,1.971,'🚌','Bên đèo đất đỏ'],['Nhà kho',storeX,storeZ,2,8,'Sau hồ, cạnh cối xay'],
  ['Nhà chung',lodge.x,lodge.z,2,'🏠','Mái xanh bên chuồng đỏ']]
-const sights=[scenicOverlooks.at(-1),...camps.map(c=>[c.name,c.x,c.z,1.92]),...scenicOverlooks.slice(0,-1),...locations.slice(8,15)]
+const sights=[scenicOverlooks.at(-1),...camps.map(c=>[c.name,c.x,c.z,1.92]),...scenicOverlooks.slice(0,-1),...locations.slice(8,15),...coastViews]
 function switchMode(m){
  save()
  if(stale)return
@@ -1742,6 +1750,7 @@ function tap(a,i,x,y){
 }
 let first=false
 function worldLabel(kind){
+ if(kind==='coast')return 'Vịnh phía đông. Kéo để rà cảnh, chụm hai ngón để thu phóng.'
  if(kind==='armory')return 'Kho súng của Minh. Chạm một giá để xem gần, chạm lần nữa để xem toàn kho.'
  if(kind==='glass')return 'Ống nhòm trên tháp. Kéo để rà cảnh, chụm để thu phóng.'
  if(kind==='deck')return 'Mắt Minh trên tháp. Kéo để nhìn quanh.'
@@ -1939,8 +1948,16 @@ function act(code,el){
    }
    if(outing==='summit'){
      if(a==='deck')return showDeck()
-     if(a==='lenses')return viewSight(sight)
+     if(a==='lenses')return viewSight(coastViews.includes(sights[sight])?0:sight)
      if(a==='descend')return downLadder()
+   }
+   if(outing==='coast'){
+     if(a==='lower')return showSummit()
+     if(a==='descend')return downLadder()
+     if(a==='prevSight'||a==='nextSight'){
+       const n=coastViews.length
+       return viewSight(sights.length-n+(coastViews.indexOf(sights[sight])+(a==='prevSight'?-1:1)+n)%n)
+     }
    }
    if(outing==='lenses'){
      if(a==='lower')return showSummit()
@@ -2058,6 +2075,7 @@ function act(code,el){
    }
  }
  if(a==='summit')return climb()
+ if(a==='coast')return climb(coastViews[0])
  if(a==='rim')return travel(false,()=>surveyRim())
  if(a==='cliff'&&!g.guard.raid)return show('guard')
  if(a==='cliff'||a==='hunt')return startWatch(a==='cliff'?'raider':'zombie')
@@ -2137,7 +2155,7 @@ function act(code,el){
    if(i===16)return visitRoom()
    if(i===15)return visitStore()
    if(i===5)return act('visitBarn')
-  const spot=locations[i]??scenicOverlooks[i-locations.length]
+  const spot=locations[i]??scenicOverlooks[i-locations.length]??coastViews[i-locations.length-scenicOverlooks.length]
   if(!spot)return
   if(i>=8)return climb(spot)
   const [,x,z,f]=spot
@@ -2252,7 +2270,7 @@ window.addEventListener('keydown',e=>{
  if(outing==='armory'&&rackIndex>=0&&e.key==='Escape')return openRacks()
  if(outing==='warehouse'&&e.key!=='Escape')return
  if(e.key==='Escape'&&outing==='lenses')return showSummit()
- if(e.key==='Escape'&&outing==='summit')return downLadder()
+ if(e.key==='Escape'&&(outing==='summit'||outing==='coast'))return downLadder()
  if(e.key==='Escape'&&outing){if(outing!=='walk'&&!sleeping(g.life.activity?.key))leave();return}
  if(e.key==='Escape'){close();$('unhide').hidden=true;$('hud').hidden=false}
  if(panel)return

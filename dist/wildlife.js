@@ -2,6 +2,7 @@
 // meadows, chasm rims, alpine ridges, bamboo groves and highland lakes.
 // Completely independent of Minh's farm, camps, power grid and zombie horde.
 import {shore} from './coast.js'
+import {marineMeshes,sampleSea} from './marine.js'
 import {floor,sites,shelter,trailAt} from './highlands.js'
 import {outerHeight,lakes,meadows,southRiverZ} from './landscape.js'
 
@@ -100,7 +101,7 @@ function buildDeerMesh(name,antlers,spotted,scale=1){
 }
 
 function buildWildlifeMeshes(){
- const meshes={}
+ const meshes=marineMeshes()
  meshes.wildStag=buildDeerMesh('wildStag',true,false,1.16)
  meshes.wildDoe=buildDeerMesh('wildDoe',false,false,1.0)
  meshes.wildFawn=buildDeerMesh('wildFawn',false,true,.66)
@@ -427,6 +428,7 @@ export function createWildlife(packed=null){
 
  function sample(t,camera){
   const list=[]
+  sampleSea(list,t,camera)
   // Walking / grazing land wildlife
   for(const c of pops.groundCritters){
    const a=t*c.speed+c.phase

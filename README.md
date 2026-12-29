@@ -14,6 +14,10 @@ Trên máy tính, nhấn **F** để đổi góc nhìn, **W A S D** để đi, k
 
 ## Ngắm cảnh dưới chân núi
 
+Đồi nhà Minh nối với đất liền phía tây và phía nam. Ở phía đông, dòng sông mở ra vịnh biển có đảo đá vôi. Chọn **Sinh hoạt → Ngắm biển** để Minh lên tháp, hoặc chạm vào mặt biển khi đang xem khu đất từ trên cao.
+
+Dùng hai mũi tên để đổi giữa **Vịnh Cá Heo**, **Ngoài khơi**, **Bãi Rùa** và **Cửa sông**. Chờ một chút để thấy cá heo nhảy theo đàn, cá voi phun nước rồi nâng đuôi khi lặn, rùa biển ngoi đầu lên thở. Kéo để rà cảnh và chụm hai ngón để thu phóng. Chọn **Về tháp** để xem toàn cảnh hoặc **Xuống tháp** để trở lại sân. Cũng có thể chọn thẳng từng điểm ở **Bản đồ → Ngắm cảnh**.
+
 Chọn **Sinh hoạt → Tháp ngắm** hoặc chạm **Lên tháp** khi đứng gần thang. Khi lên đến sàn, Minh nhìn về phía nam, qua vườn rau và hai chòi gác. Kéo để xoay 360° hoặc cúi nhìn xuống sân. La bàn phía trên hiển thị hướng và độ phóng đại.
 
 Chọn **Ống nhòm** để soi đúng điểm ở giữa màn hình. Chụm hai ngón, lăn chuột hoặc nhấn **+ / −** để chỉnh từ 2× đến 8×. **Hạ ống** giữ nguyên hướng, lần nâng kế tiếp nhớ mức phóng đại. **Toàn cảnh** cho phép xoay bên ngoài tháp. Chọn **Mắt Minh** để nhìn từ trên sàn trở lại. Trên máy tính, dùng các phím mũi tên để nhìn, **E** để nâng hoặc hạ ống, **F** để đổi góc nhìn. Chọn **Xuống tháp** để về sân.

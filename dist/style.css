@@ -1041,3 +1041,24 @@ body:has(#outing:not([hidden]) [data-a=rackWall]) #world{cursor:zoom-out}
  #outing[data-kind=armory] strong{font-size:16px}
  #outing[data-kind=armory] small{display:inline-block;font-size:12px;margin:0 0 0 10px}
 }
+
+/* Open the whole frame for watching the bay, even on narrow phones. */
+#outing[data-kind=coast]{
+ background:linear-gradient(118deg,#103d46f7,#17555aef);color:#fff4cf;
+ border:1px solid #8ad8ca;box-shadow:0 4px 18px #0b273955;
+ gap:8px 18px;padding:10px 14px
+}
+#outing[data-kind=coast] small{color:#d2f7ec;line-height:1.28}
+#outing[data-kind=coast] .choices{flex-wrap:nowrap}
+#outing[data-kind=coast] [aria-label]{flex:none;width:44px;padding:0;font-size:27px;line-height:1}
+@media(max-width:540px){
+ #outing[data-kind=coast]{width:min(94vw,350px);padding:9px 7px}
+ #outing[data-kind=coast] .choices{width:100%;gap:6px}
+ #outing[data-kind=coast] .btn:not([aria-label]){padding:6px 3px;flex:1;white-space:nowrap}
+ #outing[data-kind=coast] .btn:last-child{flex:1.32}
+}
+@media(max-height:460px) and (orientation:landscape){
+ #outing[data-kind=coast]{gap:4px 10px;padding:6px 9px}
+ #outing[data-kind=coast] small{display:none}
+ #outing[data-kind=coast] strong{font-size:15px}
+}

@@ -2,6 +2,10 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Ngắm biển từ tháp · 29/12/2026
+
+- [x] Minh ngắm cá heo, cá voi, rùa và cửa sông từ tháp. Có đường tắt trong Sinh hoạt, đổi góc, về tháp và xuống sân.
+
 ## Vịnh phía đông · 29/12/2026
 
 - [x] Cửa sông, biển phía đông và đảo đá vôi. Đường bộ qua cầu, lối tiếp tế và các điểm đột nhập vẫn hoạt động.

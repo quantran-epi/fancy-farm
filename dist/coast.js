@@ -1,7 +1,8 @@
 // East-facing tidal inlet. Positive distances are on land. The two
 // coves meet beneath the existing road bridge at (22,5).
 import {floor,riverZ} from './highlands.js'
-const {sin,cos,min,max,hypot}=Math
+const {sin,cos,min,max,abs}=Math
+const join=(a,b,k)=>min(a,b)-max(0,k-abs(a-b))**2/(4*k)
 const blend=(x,a,b)=>{
  const k=max(0,min(1,(x-a)/(b-a)))
  return k*k*(3-2*k)
@@ -13,16 +14,16 @@ export function shore(x,z){
  const swell=.39*sin(.63*x)+.23*cos(1.07*x)
  const flood=blend(x,11,22)
  const north=-2.23-5.05*flood+swell
- const south=2.22+.43*flood-.18*sin(x*1.12)
+ const south=2.11+.45*flood-.28*sin(x*1.12)+.18*cos(x*2.32)
  const cove=max(9.49+.045*z*z-x,north-z,z-south, x-33+.24*(z+2)**2)
  // Preserve both ends of the footbridge and the upper trail to the NE camp.
- const strait=max(18.9-x,x-25.15,1-z,z-9)
+ const strait=max(18.97+.33*sin(1.28*z)-x,x-25.11+.38*sin(1.59*z),1-z,z-9)
  const mouth=blend(x,11,20)
  const river=riverZ(x)
  const a=river-1+(7.35+swell-river+1)*mouth-10*blend(x,32,82)-35*far
- const b=river+1+(18.18+1.35*sin(x*.4)-river-1)*mouth+2.4*blend(x,30,72)+29*far
+ const b=river+1+(18.18+1.35*sin(x*.4)-river-1)*mouth+2.4*blend(x,30,72)+29*far+.68*blend(x,13,21)*blend(28-x,0,5)*cos(x*1.29)
  const bay=max(10.5-x,a-z,z-b)
- return min(cove,strait,bay)
+ return join(join(cove,strait,1.68),bay,1.73)
 }
 
 // The same beach profile feeds footsteps, the inner grid and distant tiles.
@@ -53,7 +54,7 @@ export function addSea(m){
    const foam=1-blend(d,-.03,.23)
    const shallow=1-blend(d,.1,3.7)
    const deep=blend(x,20,64)*(1-shallow)
-   const ray=sin(x*2.8+z*7.1+cos(z*2.6))*.5+.5*sin(x*1.83-z*3.24)
+   const ray=sin(x*2.8+z*7.1+cos(z*2.6))*.5+.5*sin(x*1.83-z*3.24+.8*cos(.56*x+z))
    const gleam=ray*8+max(0,ray-.63)*64
    const rgb=[12+shallow*56-deep*3,153+shallow*39-48*deep,177+shallow*5-deep*20]
    const id=m.pos.length/3
@@ -66,3 +67,11 @@ export function addSea(m){
   last=row
  }
 }
+
+// Append at the end of both location lists. Existing saves store numeric IDs.
+export const coastViews=[
+ ['Vịnh Cá Heo',22.65,13.15,1.57,'🐬','Cá heo nối đuôi nhau nhảy sóng',.06,.78,sea],
+ ['Ngoài khơi',81.8,10.95,1.22,'🐋','Cá voi phun nước rồi lặn sâu',-.34,.76,sea],
+ ['Bãi Rùa',16.03,-.54,2.66,'🐢','Rùa biển ngoi lên hít thở',.28,.95,sea],
+ ['Cửa sông',18.54,7.18,.60,'🌊','Dòng sông gặp biển dưới chân đồi',.68,.96,sea]
+]

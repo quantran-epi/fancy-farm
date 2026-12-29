@@ -180,7 +180,7 @@ export function pack(g,cargo,t=Date.now(),deal='gift'){
  if(deal!=='gift'&&!reward)return false
  for(const k of keys)g.inv[k]-=cargo[k]
  const delivery=g.life.deliveries||0
- g.drop={wideValley:true,last:t,reward,cargo:{...cargo},phase:'loading',age:0,winner:-1,runners:camps.map((c,i)=>{
+ g.drop={wideValley:true,coastal:true,last:t,reward,cargo:{...cargo},phase:'loading',age:0,winner:-1,runners:camps.map((c,i)=>{
    const needs=keys.some(k=>c.likes.includes(+k))
    // A long-distance runner sets a faster pace. Keep all five groups
    // competitive on a general drop, including the far bank of Sông Mây.
@@ -204,7 +204,14 @@ export function dispatch(g,i,kind,day,t=Date.now()){
 // Cached pursuit node numbers depend on the old terrain and cannot be reused.
 const oldLengths=[19.281622,20.11394,24.717901,23.581101,30.45436]
 export function migrateTrails(d){
- if(!d||d.wideValley)return
+ if(!d)return
+ // Reset only cached navigation for in-flight couriers from the inland map.
+ if(!d.coastal){
+  if(d.pursuit)d.pursuit.actors={}
+  for(const r of d.runners)delete r.pressure
+  d.coastal=true
+ }
+ if(d.wideValley)return
  for(const [i,r] of d.runners.entries()){
   const length=routes[i].at(-1).length
   r.d=length*Math.min(1,max(0,r.d/oldLengths[i]))

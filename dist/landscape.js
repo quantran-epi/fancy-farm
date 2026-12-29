@@ -277,7 +277,7 @@ function landHeight(x,z){
 
 // Compute biome vertex color matching the warm, vibrant Blender palette of Village.blend.
 function terrainColor(x,z,y,slope){
- if(shore(x,z)<1.1)return [216,183,122]
+ if(shore(x,z)<1.1)return slope>.57?[149,136,115]:[230,196,133]
  const n=noise2(x*.13+7,z*.13-5)-.5
  const macro=fbm(x*.032-3,z*.032+9,3)
  const distFromCenter=hypot(x,z-12)
@@ -457,7 +457,7 @@ function buildOuterTerrain(){
  const zs=[-76,-42,-8,26,60,94,128]
  for(const x0 of xs)for(const z0 of zs){
   const x1=x0+tileSize,z1=min(WORLD_BOUNDS.maxZ,z0+tileSize)
-  const detail=z0===26&&x0>=-68&&x0<0?4:1
+  const detail=z0===26&&x0>=-68&&x0<0?4:z0===-8&&x0>=0&&x0<102?3:1
   const nz=Math.round((z1-z0)/tileSize*segs)*detail
   const cols=segs+1,rows=nz+1
   const hGrid=new Float32Array(cols*rows)
@@ -957,7 +957,7 @@ function scatterWorld(){
  const dry=items.filter(([,x,,z])=>shore(x,z)>1.05&&shelter(x,z,2.1)<0&&!(trailAt(x,z)?.distance<2.12))
  for(const [x,z,w,h] of [[31,15.4,.95,.74],[32.1,15.8,.46,.33],[39,8.24,1.23,1.17],
     [40.29,8.05,.51,.56],[54.8,6.1,1.78,1.91],[56.6,7.7,.95,.96],[58,7.52,.56,.43],
-    [66.3,17.8,1.32,2.1],[86,3.48,2.72,3.5],[89,3.18,1.32,1.37],[107,22,3.78,3.6]])
+    [66.3,17.8,1.32,2.1],[77.1,17.8,1.48,1.53],[78.38,17.17,.65,.68],[86,3.48,2.72,3.5],[89,3.18,1.32,1.37],[107,22,3.78,3.6]])
   dry.push(['outerIslet',x,sea,z,x,w,h,w,0])
  return {items:dry,clouds}
 }
