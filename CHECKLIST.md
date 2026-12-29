@@ -2,6 +2,12 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Đêm đầy sao trên đỉnh núi · 29/12/2026
+
+- [x] Khi trời quang sau hoàng hôn, Minh có thể ngắm dải Ngân Hà, trăng lưỡi liềm, sao lấp lánh và sao băng từ sân hoặc trên tháp. Hướng nhìn và ống nhòm dùng cùng một bầu trời. Sao nhạt dần lúc bình minh và khuất khi có mây, sương, mưa hoặc tuyết.
+- [x] Khi Minh rảnh, chạm đồng hồ 🌌 rồi chọn Ngắm Ngân Hà. Trong nhà có thể chọn Ra sân ngắm Ngân Hà. Chấm ngắm ẩn khi nhìn lên trời. Chế độ giảm chuyển động tắt nhấp nháy và sao băng. Giữ nguyên đồng hồ và dữ liệu lưu.
+- [x] 261/261 kiểm thử đạt. Đã xem trên khung điện thoại 320 × 568, 390 × 844 và 740 × 380 với thời tiết thử lúc 21:12. PWA cd8e11a7aa531eb4c886.
+
 ## Cập nhật giữa hai lần kiểm kho · 29/12/2026
 
 - [x] Tâm nhận ra khi kho có thêm trứng dư, kiểm tra lại số lượng tại ổ để không dùng mất trứng cuối. Mai kiểm tra nhu cầu bữa phụ ngay khi điều chuyển nguyên liệu.

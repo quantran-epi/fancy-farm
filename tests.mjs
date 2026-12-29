@@ -5880,3 +5880,86 @@ test('a new spare egg wakes Tâm between rounds, but a single kitchen egg stays 
  assert.equal(g.inv[6],1)
  assert.equal(g.flocks[0].due,0)
 })
+
+import {starlight,starAim,skyFrame,projectStar,panorama,meteor,nightSky} from './dist/stars.js'
+test('only a clear night reveals the galaxy, fading in after sunset and out before sunrise',()=>{
+ assert.equal(starlight(1,0),1)
+ for(const sky of [1,2,3,storm,snow,frost])assert.equal(starlight(1,sky),0)
+ assert.equal(starlight(0,0),0)
+ assert.equal(starlight(.36,0),0)
+ assert.ok(starlight(.7,0)>.25&&starlight(.7,0)<.75)
+ const midnight=Date.UTC(2026,11,29,17)
+ assert.ok(Math.abs(starAim(midnight-1).yaw-starAim(midnight+1).yaw)<1e-6)
+})
+test('galactic centre stays anchored at infinity for the yard camera, deck and 8x binoculars',()=>{
+ const aim=starAim(t),dir=[-Math.sin(aim.yaw)*Math.cos(aim.pitch),-Math.sin(aim.pitch),-Math.cos(aim.yaw)*Math.cos(aim.pitch)]
+ for(const [w,h] of [[320,568],[390,844],[740,380]])for(const zoom of [1,2,8]){
+   for(const point of [{x:2,z:4,eye:1.63},summitOptics().position()]){
+     for(const off of [0,.04]){
+       const eye=eyeCamera(point,{...aim,zoom,yaw:aim.yaw+off,pitch:aim.pitch-off},w,h,false)
+       const frame=skyFrame(eye,t)
+       const [x,y]=projectStar([1,0,0],frame,eye)
+       const [u,v]=eye.project(point.x+dir[0]*100,point.eye+dir[1]*100,point.z+dir[2]*100)
+       assert.ok(Math.hypot(x-u,y-v)<1e-6)
+       if(!off)assert.ok(Math.hypot(x-w/2,y-h/2)<1e-6)
+       assert.equal(projectStar([-1,0,0],frame,eye),undefined)
+     }
+   }
+ }
+})
+test('night sky has a repeatable luminous dust band and localised shooting stars',()=>{
+ const eye=eyeCamera({x:0,z:0},starAim(t),390,844,false)
+ const frame=skyFrame(eye,t),w=90,h=180
+ const pixels=panorama(eye,frame,w,h)
+ assert.deepEqual(panorama(eye,frame,w,h),pixels)
+ let core=0,space=0,flights=0
+ for(let i=0;i<pixels.length;i+=4){
+   assert.equal(pixels[i+3],255)
+   if(pixels[i]>100&&pixels[i+2]>105)core++
+   if(pixels[i+2]<30)space++
+ }
+ assert.ok(core>100&&space>w*h/8)
+ for(let i=0;i<350;i++){
+   const time=Math.floor(t/35000)*35000+i*100,flight=meteor(time)
+   if(!flight)continue
+   flights++
+   assert.deepEqual(flight,meteor(time))
+   assert.ok(flight.alpha>=0&&flight.alpha<=1)
+   const [x,y]=projectStar(flight.head,frame,eye)
+   assert.ok(x>=0&&x<390&&y>=0&&y<844)
+ }
+ assert.ok(flights>=12&&flights<=13)
+})
+test('sky layers hide in rooms, overhead views and bad weather and stay still in reduced motion',()=>{
+ const prior=globalThis.ImageData
+ let bands=0,draws=0,trails=0,points=0
+ const noop=()=>{},gradient=()=>({addColorStop:noop})
+ const ctx=new Proxy({putImageData:()=>bands++,clearRect:()=>draws++,fillRect:()=>points++,stroke:()=>trails++,
+   createLinearGradient:gradient,createRadialGradient:gradient},{get:(o,k)=>o[k]??noop})
+ const layer=()=>({hidden:true,style:{},getContext:()=>ctx})
+ const veil=layer(),stars=layer(),paint=nightSky(veil,stars)
+ const eye=eyeCamera({x:1,z:0},starAim(t),390,844,false)
+ let at=t
+ while(!meteor(at))at+=200
+ try{
+   globalThis.ImageData=class{}
+   for(const cam of [null,{...eye,indoor:true},{...eye,sp:1,cp:0}])paint(cam,1,0,at,false,3)
+   assert.equal(draws,0)
+   paint(eye,1,0,at,true,3)
+   assert.ok(!veil.hidden&&!stars.hidden&&points>500)
+   assert.ok(stars.width*stars.height<1410000&&veil.width*veil.height<71000)
+   paint({...eye,x:6},.7,0,at+100,true,3)
+   assert.equal(draws,1)
+   assert.equal(trails,0)
+   assert.equal(veil.style.opacity,starlight(.7,0))
+   paint(eye,1,0,at,false,3)
+   assert.equal(trails,1)
+   assert.equal(bands,1)
+   paint(eye,1,1,at+300,false,3)
+   assert.ok(veil.hidden&&stars.hidden)
+   paint(eye,1,0,at+600,false,3)
+   assert.equal(bands,2)
+   paint(null,1,0,at+800,false,3)
+   assert.ok(veil.hidden&&stars.hidden)
+ }finally{if(prior===undefined)delete globalThis.ImageData;else globalThis.ImageData=prior}
+})

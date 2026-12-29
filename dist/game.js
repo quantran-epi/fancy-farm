@@ -1,3 +1,4 @@
+import {starlight} from './stars.js'
 import {lodge,mill} from './yard-plan.js'
 import {crewBoard} from './crew-board.js'
 import {offDuty,canVisit,teaBreak,chat,sitDown,nextWatch,replacement} from './crew.js'
@@ -291,7 +292,7 @@ function time(){
   weatherKey=minutes
   $('day').textContent=air.date+' · '+seasons[season]
   $('time').textContent=air.clock
-  $('sky').textContent=air.icon
+  $('sky').textContent=starlight(night,sky)>.3?'🌌':air.icon
   $('sky').className='weatherIcon'
   document.body.classList.toggle('night',night>.37)
   document.body.classList.toggle('rain',isRain(sky))
@@ -1400,7 +1401,10 @@ function show(name,keep=false,from=keep?null:currentPage()){
   const [current,...later]=skyForecast(t)
   const details=['Tầm nhìn xa, hợp để ngắm thung lũng.','Mây che nắng trên đỉnh núi.','Mưa đang tưới vườn và ruộng lúa.','Sương che các sườn núi phía xa.','Mưa lớn đang tưới cây. Có gió giật và sấm.','Tuyết rơi, kiểm tra độ ẩm trước khi tưới.','Sương giá phủ trên mái nhà và cây rừng.']
   display('Sa Pa · Lào Cai',3,note(air.date+' · Mùa '+seasons[air.season].toLowerCase()+' · '+air.clock+' (UTC+7)')+
-    row(current.icon,current.label,details[current.sky])+
+    (starlight(air.night,current.sky)>.3?
+     row('🌌','Đêm đầy sao','Dải Ngân Hà hiện trên đỉnh núi. Thỉnh thoảng có sao băng.')+
+       (!outing&&!g.life.activity?wide(indoors?'Ra sân ngắm Ngân Hà':'Ngắm Ngân Hà','stargaze'):''):
+     row(current.icon,current.label,details[current.sky]))+
     '<h2>Dự báo 30 phút tới</h2>'+
     (later.map(p=>row(p.icon,p.clock+' · '+p.label,details[p.sky])).join('')||'<p>Thời tiết ổn định trong nửa giờ tới.</p>')+
     row('🌄','Bình minh '+air.sunrise+' · Hoàng hôn '+air.sunset,'Ước tính theo ngày trong năm tại Sa Pa.')+
@@ -1661,6 +1665,15 @@ function act(code,el){
  let [a,num]=code.split('-'),i=Number(num),t=now()
  if(a==='refresh'){location.reload();return}
  if(stale||!active&&a!=='mode')return
+ if(panel==='weather'&&a==='stargaze'&&!outing&&!g.life.activity){
+   const air=climate(t)
+   if(starlight(air.night,air.sky)<=.3)return show('weather',true)
+   return travel(false,()=>{
+     if(!first)toggleView()
+     World.gazeUp(now())
+     toast('Vuốt để nhìn quanh · Chụm hai ngón để thu phóng')
+   })
+ }
  if(a==='first')return toggleView()
  if(a==='reach')return World.useNearby()
  ping()

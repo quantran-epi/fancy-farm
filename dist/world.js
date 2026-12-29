@@ -1,6 +1,7 @@
 import {campBoat,privateBoat,cargoLift,rowBoat} from './boats.js'
 import {riverBank} from './river.js'
 import {shore,sea,beachRise} from './coast.js'
+import {nightSky,starAim,starlight} from './stars.js'
 import {eyeCamera,walker,stand,nearby,giveWay} from './eyes.js'
 import {cabinInterior} from './cabin-view.js'
 import {lodge,mill,atLodge,atMill} from './yard-plan.js'
@@ -48,7 +49,9 @@ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
 const between=(a,b)=>a+(b-a)*rand(), choice=a=>a[Math.floor(rand()*a.length)]
 export const clamp=(v,a,b)=>Math.min(b,Math.max(v,a))
 let canvas=document.querySelector('#world'),ctx=null,gpu=null,outerWorld=null,wildWorld=null,qualityLevel=1,visible=[],liveActors=[]
-const fx=document.querySelector('#fx'),pen=fx.getContext('2d')
+const skyWindow=document.querySelector('#skyWindow'),tint=document.querySelector('#tint')
+const paintSky=nightSky(document.querySelector('#galaxy'),document.querySelector('#starlight'))
+const fx=document.querySelector('#fx'),pen=fx.getContext('2d'),aimDot=document.getElementById('aimDot')
 let W,H,D,F,eng,frame,geo={},scene=[],objects=[],plots=[],shadowDirty=true,changed=true
 export const fields=[]
 const plotScale=.945
@@ -79,6 +82,11 @@ export function firstPerson(enabled){
  releaseWalk()
  changed=true
 }
+export function gazeUp(time){
+ previousRoom=indoor
+ Object.assign(walk.look,starAim(time))
+ changed=true
+}
 export function releaseWalk(){
  walk.stop()
  points.clear();drag=null
@@ -103,7 +111,10 @@ function updateWalk(dt,paused){
  if(!allowed&&!eyes)return
  if(allowed!==!!eyes){
    releaseWalk();crop=null;shadowDirty=changed=true
-   if(!allowed){eyes=null;canvas.style.background='';return}
+   if(!allowed){
+     eyes=null;canvas.style.background='';skyWindow.hidden=true;tint.style.maskImage=''
+     return
+   }
    if(!throughDoor&&!optics)stand(hero,walkable)
  }
  if(previousRoom!==indoor){
@@ -147,7 +158,13 @@ function updateWalk(dt,paused){
    if(lens&&lens.textContent!==power)lens.textContent=power
  }else eyes=eyeCamera(point,walk.look,W,H,indoor)
  const skyColor=sky===storm?'#263756, #788eab':lightLevel>.42?'#142349, #586391':sky===snow||sky===frost?'#92b2ce, #e6f5ff':sunset>.4?'#8ca1dc, #ffd6a3':sky>=2?'#8cacc7, #dae1e5':'#58b9ef, #d9f6ff'
- canvas.style.background=indoor?'#bc8055':'linear-gradient('+skyColor+' '+clamp(50-eyes.focal*Math.tan(eyes.pitch)*100/H,0,100)+'%)'
+ const horizon=50-eyes.focal*Math.tan(eyes.pitch)*100/H
+ canvas.style.background=indoor?'#bc8055':''
+ skyWindow.hidden=indoor
+ skyWindow.style.background='linear-gradient('+skyColor+' '+clamp(horizon,0,100)+'%)'
+ // Keep the night tint on the ground without washing out the stars.
+ const light=indoor?0:starlight(lightLevel,sky)
+ tint.style.maskImage=light?'linear-gradient(rgba(0,0,0,'+(1-light)+') '+(horizon-24)+'%,black '+horizon+'%)':''
 }
 let scale=1,sy,cy,sp,cp,game,tap,drag,frameT=0,ready=false
 const trees=[],lamps=[],waves=[],sparks=[]
@@ -1154,7 +1171,10 @@ function summitView(top){
 export function lookout(raised=false){
  if(trip?.kind!=='summit'||!trip.settled)return
  releaseWalk()
- trip.optics??=summitOptics()
+ if(!trip.optics){
+   trip.optics=summitOptics()
+   if(starlight(lightLevel,sky)>.3)Object.assign(trip.optics.look,starAim(Date.now()),{pitch:-.21})
+ }
  trip.optics.raise(raised)
  view=raised?'glass':'deck'
  changed=true
@@ -1668,6 +1688,8 @@ function animate(t){
  if(!eyes)updatePins(now,hens,cows)
  else if(!onDeck()){
    const label=nearby(eyes,game,trees,0,0,liveActors)?.label||''
+   const hideDot=!label&&!indoor&&eyes.pitch<-.28&&starlight(lightLevel,sky)>0
+   if(aimDot.hidden!==hideDot)aimDot.hidden=hideDot
    if(actionLabel!==label){
      actionLabel=label
      const el=document.getElementById('reach')
@@ -1759,9 +1781,8 @@ export function weather(night,weatherId,dusk=0,time=Date.now()){
   gpu.setAtmosphere(night,weatherId,dusk,sunlight(time,night,weatherId,dusk))
   changed=true
  }
- let bg=document.querySelector('#tint')
  const inside=indoor||barn||view==='warehouse',on=lightOn(game,barn?2:view==='warehouse'?3:0)
- bg.style.backgroundColor=inside?(on?'rgba(56,28,84,'+night*.21+')':'rgba(23,29,83,'+night*.559+')'):night>.03?'rgba(27,33,104,'+night*.468+')':sky===storm?'#19396864':sky===snow?'#b7d9f53d':sky===frost?'#94c5eb4c':dusk>.05?'rgba(255,117,31,'+dusk*.222+')':sky===3?'#bedbea55':sky===2?'#375d883b':sky===1?'#507caa21':'transparent'
+ tint.style.backgroundColor=inside?(on?'rgba(56,28,84,'+night*.21+')':'rgba(23,29,83,'+night*.559+')'):night>.03?'rgba(27,33,104,'+night*.468+')':sky===storm?'#19396864':sky===snow?'#b7d9f53d':sky===frost?'#94c5eb4c':dusk>.05?'rgba(255,117,31,'+dusk*.222+')':sky===3?'#bedbea55':sky===2?'#375d883b':sky===1?'#507caa21':'transparent'
 }
 const obscured=(u,v,d)=>!gpu&&depthAt(u,v)>d
 const glow=()=>lightLevel
@@ -2028,6 +2049,7 @@ function render(ms){
    cutaway=covered;raidCut=face;shadowDirty=changed=true
  }
  updateWalk(delta*.001,paused)
+ paintSky(eyes,lightLevel,sky,Date.now(),reducedMotion?.matches,F)
  if(!gpu&&slowFrame){
    // Do not bounce between two framebuffers on a short pause between
    // touch samples or when a plot is rebuilt during a camera move.

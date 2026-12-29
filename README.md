@@ -18,6 +18,8 @@ Tâm tính cả vụ sắp thu, tự trồng bù và điều chuyển nguyên li
 
 Chạm **Mắt Minh** cạnh cụm camera ở sân hoặc trong nhà. Dùng cần bên trái để đi, vuốt khoảng trống để nhìn quanh và chụm hai ngón để thu phóng. Hướng chấm trắng vào vật ở gần. Khi chấm chuyển vàng, chạm tên thao tác hoặc chạm thẳng vào vật. Khi gặp Kiên, Tâm hay Mai, chạm vào họ để mở bảng giao việc. Chọn **Toàn cảnh** để trở về.
 
+**Ngắm Ngân Hà** vào đêm quang mây. Chạm đồng hồ có biểu tượng 🌌 rồi chọn **Ngắm Ngân Hà** khi Minh đang rảnh. Nếu ở trong nhà, chọn **Ra sân ngắm Ngân Hà**. Vuốt để nhìn quanh, chụm hai ngón để thu phóng hoặc dùng ống nhòm trên tháp. Có thể bắt gặp sao băng. Khi bật giảm chuyển động trên thiết bị, sao đứng yên và không có sao băng.
+
 Thử nhìn xuống luống rau để xem lúc thu hoạch, đi dọc lối giữa hai dãy luống rồi rẽ trái ở chỗ tháp gỗ. Đến trước cửa xanh và chọn **Vào nhà**. Đến gần lò nướng, chạm **Lò nướng** để xem món có thể làm. Quay lại cửa xanh để **Ra vườn**. Khi câu cá hoặc thăm công trình riêng, camera sẽ theo hoạt cảnh rồi trở lại góc nhìn của Minh.
 
 Trên máy tính, nhấn **F** để đổi góc nhìn, **W A S D** để đi, kéo chuột hoặc dùng phím mũi tên để nhìn, lăn chuột để thu phóng và nhấn **E** để tương tác. **Esc** đóng bảng đang mở trước khi thoát góc nhìn. Tải lại trò chơi sẽ mở ở góc toàn cảnh.
