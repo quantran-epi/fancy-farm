@@ -12,7 +12,7 @@ import {offDuty} from './crew.js'
 import {sentries,handlers,isHandler} from './watch.js'
 import {summit,ladder,ascent,onLadder,summitOptics} from './summit.js'
 import {ramparts,watchParty,watchLight,walkRing,patrolPose,patrolCamera} from './watch-scene.js'
-import {cabinetScene,cabinet,atCabinet} from './armory.js'
+import {cabinetScene,cabinet,atCabinet,rackPlan,rackScene} from './armory.js'
 import {plantingView} from './planting.js'
 import {withSettlements,settlements,drawLocal} from './settlements.js'
 import {yard,duckNeck} from './yard.js'
@@ -252,6 +252,7 @@ function world(){
  seed=458487;scene=[];plots=[];trees.length=lamps.length=waves.length=sparks.length=0
  layout()
  appleReady=Date.now()>=game.fruit
+ if(view==='armory')return rackScene(put,game.guard.armory,wall.places)
  if(view==='lodge'||view==='suite'){
    for(const x of [-1.3,1.3])lamps.push([suite.x+x,2.085,suite.z-1.809])
    return furnish(put)
@@ -471,7 +472,7 @@ function depthAt(x,y){
 }
 function resize(){
  // Refit a default house view on rotation, but keep a player's manual framing.
- const home=indoor&&!barn&&(view===null?target:view==='suite'&&!suiteOrigin.lodge&&suiteOrigin.indoor?suiteOrigin.camera:null)
+ const home=indoor&&!barn&&(view===null?target:view==='armory'?rackOrigin:view==='suite'&&!suiteOrigin.lodge&&suiteOrigin.indoor?suiteOrigin.camera:null)
  const refit=home&&Object.entries(base()).every(([k,v])=>home[k]===v)
  W=innerWidth;H=innerHeight
  if(refit)Object.assign(home,base())
@@ -481,6 +482,7 @@ function resize(){
  if(barn)barnCamera()
  if(view==='warehouse')storeCamera()
  if(view==='suite')suiteCamera()
+ if(view==='armory')visitArmory(chosenRack)
  if(view==='lodge')roomCamera()
  if(view==='rim')inspectRim(selectedPost)
  if(!onDeck()&&view!=='lenses'&&!route.length&&['summit','descend'].includes(trip?.kind))summitView(trip.settled)
@@ -704,6 +706,25 @@ function barnScene(key='',resume=false){
  Object.assign(cam,target)
 }
 export function visitBarn(){barnScene()}
+let rackOrigin,wall,chosenRack
+export function visitArmory(index=-1){
+ if(view!=='armory'){
+   rackOrigin={...target}
+   view='armory'
+   for(const el of mapPins.values())el.hidden=true
+ }
+ chosenRack=index
+ const strip=document.getElementById('outing')
+ const top=strip.firstElementChild?.getBoundingClientRect().bottom??72
+ const bottom=strip.lastElementChild?.getBoundingClientRect().top??H-96
+ wall=rackPlan(max(1,W-24),max(1,bottom-top-14),index)
+ // Shift along the viewing axis to centre the display between the two toolbars.
+ const yaw=index<0?0:-.255,pitch=index<0?.118:.192
+ const shift=(H-bottom-top)/(2*wall.unit*sin(pitch))
+ focus(shift*sin(yaw),shift*cos(yaw),wall.unit/baseScale(),yaw,pitch)
+ Object.assign(cam,target)
+ world();shadowDirty=changed=true
+}
 function suiteCamera(){
  const yaw=.416,pitch=.833
  const fit=max(1,min((W-24)/7.21,(H-(W>H?152:202))/5.71))
@@ -1130,6 +1151,12 @@ function followChores(){
 }
 export function depart(){
  throughDoor=false
+ if(view==='armory'){
+   view=null
+   Object.assign(target,rackOrigin);Object.assign(cam,target)
+   world();shadowDirty=changed=true
+   return
+ }
  if(view==='suite'){
    const from=suiteOrigin
    suiteOrigin=null
@@ -1419,6 +1446,7 @@ function animate(t){
  liveActors=[]
  const dt=clamp(t-lastFrame,0,gpu?.234:.479);lastFrame=t
  onFrame?.(dt)
+ if(view==='armory')return drawLive(t)
  let pose=(name,x,z,a,s,y=0,roll=0,h=s,w=s)=>{
   const [u,v]=project(x,y,z),pad=scale*max(2.47*s,h)
   if(eyes?!eyes.sees(x,y,z,pad/scale):u< -pad||u>W+pad||v< -pad||v>H+pad)return
@@ -1683,6 +1711,7 @@ const obscured=(u,v,d)=>!gpu&&depthAt(u,v)>d
 const glow=()=>lightLevel
 function effects(t){
  pen.clearRect(0,0,W,H)
+ if(view==='armory')return
  if(!indoor)precipitation(pen,W,H,sky,t,Date.now(),reducedMotion?.matches)
  if(eyes)return
  const oval=(x,y,w,h,c)=>{pen.fillStyle=c;pen.beginPath();pen.ellipse(x,y,w,h,0,0,PI*2);pen.fill()}
@@ -1973,10 +2002,11 @@ function adjust(){
  changed=true
 }
 export function magnify(val){
+ if(view==='armory')return
  if(onDeck()){trip.optics.magnify(val);changed=true;return}
  if(eyes){walk.magnify(val);changed=true;return}
  target.zoom=clamp(target.zoom*val,indoor?.478:.24,indoor?4.37:4.17);adjust()}
-export function swivel(step){target.yaw+=step;adjust()}
+export function swivel(step){if(view!=='armory'){target.yaw+=step;adjust()}}
 const points=new Map()
 function pinch(){
  let [p,q]=[...points.values()]
@@ -1984,6 +2014,7 @@ function pinch(){
 }
 const atan=Math.atan2
 function gesture(x0,y0,x,y,angle=0,ratio=1){
+ if(view==='armory')return
  const zoom=clamp(target.zoom*ratio,indoor?.478:.24,indoor?4.37:4.17)
  const yaw=indoor?clamp(target.yaw+angle,-.135,1.234):target.yaw+angle
  const move=anchoredMove(target,scale/cam.zoom,x0-W/2,y0-H/2,x-W/2,y-H/2,yaw,zoom)
@@ -2022,7 +2053,7 @@ function controls(){
    if(!p||!drag||points.size>2||throughDoor)return
    let x=e.clientX,y=e.clientY,dx=x-p.x,dy=y-p.y
    if(hypot(x-drag.x,y-drag.y)>8)drag.moved=true
-   if(!drag.moved)return
+   if(!drag.moved||view==='armory')return
    if(points.size===2){
      let [d,a,c,b]=pinch()
      p.x=x;p.y=y
@@ -2052,6 +2083,13 @@ function controls(){
  window.addEventListener('resize',()=>resize())
 }
 function hit(u,v){
+ if(view==='armory'){
+   for(const {x,y,index} of wall.places){
+     const [a,b]=project(x,y+1.13,0)
+     if(abs(u-a)<1.045*scale&&abs(v-b)<1.155*scale)return tap('rack',chosenRack<0?index:-1,u,v)
+   }
+   return
+ }
  if(view==='suite')return
  if(view==='lodge'){
    const [px,,pz]=unproject(u,v)

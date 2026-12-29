@@ -1,7 +1,14 @@
 // The cabinet belongs to Minh. Personal trade rewards stay in his field kit.
 // An old slot receives the reserve once, even if its existing kit is empty.
+const racks=12,perRack=3,caseSize=12500
 export function issueStock(b){
- return b.armory??={guns:12,rounds:2400,issued:4,watch:180}
+ const s=b.armory??={issued:4,watch:180}
+ if(!s.expanded){
+   s.guns=Math.max(s.guns??0,racks*perRack)
+   s.rounds=Math.max(s.rounds??0,racks*2*caseSize)
+   s.expanded=true
+ }
+ return s
 }
 export function rearm(b,who){
  const store=issueStock(b)
@@ -21,12 +28,35 @@ export function rearm(b,who){
 }
 // Leave the passage between the kitchen sink and Mai's room clear.
 export const cabinet={x:5.49,z:3.32,a:-1.406}
-export function cabinetScene(put,stock){
- const {x,z,a}=cabinet
- const part=(id,u,v,w,s)=>put(id,x+u*Math.cos(a)+w*Math.sin(a),z-u*Math.sin(a)+w*Math.cos(a),s,a,v)
+function furnishRack(put,{x,y=0,z=0,a=0},stock,index){
+ const part=(id,u,v,w,s)=>put(id,x+u*Math.cos(a)+w*Math.sin(a),z-u*Math.sin(a)+w*Math.cos(a),s,a,y+v)
  part('gunCabinet',0,0,0,1)
- for(let j=0;j<Math.min(stock.guns,3);j++)part('rifle',-.304,.884+j*.502,.084,1.079)
- for(let j=0;j<Math.min(2,Math.ceil(stock.rounds/1200));j++)part('ammoCase',j?.42:-.42,.206,.072,1)
+ const guns=stock.guns-index*perRack,cases=Math.ceil(stock.rounds/caseSize)-index*2
+ for(let j=0;j<Math.min(guns,perRack);j++)part('rackGun'+((index+j)%3),0,.922+j*.496,.077,1.035)
+ for(let j=0;j<Math.min(2,cases);j++)part('ammoCase',j?.42:-.42,.206,.072,1)
+}
+export function cabinetScene(put,stock){
+ furnishRack(put,cabinet,stock,0)
+}
+// Fit the entire collection between the live inventory and the transfer buttons.
+// Shelf numbers stay in reading order on rotation. Detail view isolates one rack.
+export function rackPlan(width,height,selected=-1){
+ const close=selected>=0
+ let unit=0,cols=1
+ for(const n of close?[1]:[2,3,4,6,12]){
+   const fit=Math.min(width/(close?2.34:n*2.09+.1),height/(close?2.49:racks/n*2.31+.13))
+   if(fit>unit){unit=fit;cols=n}
+ }
+ const rows=close?1:racks/cols
+ const places=Array.from({length:rows*cols},(_,i)=>({
+   index:close?selected:i,
+   x:(i%cols-(cols-1)/2)*2.09,
+   y:.4+((rows-1)/2-Math.floor(i/cols))*2.31-1.13
+ }))
+ return {unit,places}
+}
+export function rackScene(put,stock,places){
+ for(const place of places)furnishRack(put,place,stock,place.index)
 }
 export function atCabinet(x,z){
  const dx=x-cabinet.x,dz=z-cabinet.z,c=Math.cos(cabinet.a),s=Math.sin(cabinet.a)

@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 29/12/2026
 
+## Kho súng 3D riêng của Minh · 29/12/2026
+
+- Chạm tủ trong nhà hoặc chọn Canh gác → Mở kho. Hiện 12 giá treo, 3 mẫu súng Blender và 24 hòm khi đầy. Chạm từng giá để xem gần rồi chạm lại để xem toàn bộ. Camera tự căn theo màn hình và trở về đúng góc nhìn trong nhà.
+- Bản lưu mới có 36 khẩu và 300.000 viên dự trữ. Bản cũ được nâng một lần tới mức đó, giữ số cao hơn nếu có. Không thay đổi trang bị đang mang của Minh hoặc đội gác. Chỉ trừ số thực lấy, không liên quan các trại.
+- 226/226 kiểm thử đạt, gồm chọn 12 giá, rút súng, nạp đạn, giữ kho sau khi tải lại. Đã kiểm tra khung hình 3D ngang và dọc bằng Mesa GLES, cập nhật PWA d5bf743f54e823fbe84f.
+
 ## Thời tiết Sa Pa theo phút · 29/12/2026
 
 - Thời tiết có thể đổi mỗi 3 phút thật theo mùa và giờ Sa Pa. Bấm đồng hồ để xem dự báo 30 phút. Có mưa giông, chớp và sấm, tuyết và sương giá mùa đông. Lịch tính cục bộ, nhất quán cả khi đóng game.

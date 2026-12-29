@@ -2,6 +2,10 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Kho súng 3D riêng của Minh · 29/12/2026
+
+- [x] Kho riêng 36 khẩu, 300.000 viên, giá súng 3D tương tác theo tồn kho, nâng bản lưu một lần và giữ riêng trang bị.
+
 ## Thời tiết Sa Pa theo phút · 29/12/2026
 
 - [x] Thời tiết theo phút, giông có sấm chớp, tuyết và sương giá mùa đông, dự báo và tưới vườn ngoại tuyến.

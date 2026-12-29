@@ -247,6 +247,22 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   assert.ok(commands.some(([id])=>id==='kitchen'))
   const bedroom=['maiJamb','maiDoor','maiWardrobe','maiVanity','crewBed']
   assert.ok(!commands.some(([id])=>bedroom.includes(id)))
+  world.visitArmory();commands.length=0;loop(521)
+  for(const [id,n] of [['gunCabinet',12],['ammoCase',24],['rackGun0',12],['rackGun1',12],['rackGun2',12]])
+    assert.ok(commands.some(([name,count])=>name===id&&count===n),id)
+  assert.ok(!commands.some(([name])=>name==='kitchen'))
+  const wall=rackPlan(976,518)
+  taps=[]
+  for(const {index,x,y} of wall.places){
+    tap(500+wall.unit*x,338+wall.unit*(.4-y-1.13)*Math.cos(.118))
+    assert.deepEqual(taps.at(-1),['rack',index])
+  }
+  world.visitArmory(11);commands.length=0;loop(523)
+  assert.ok(commands.some(([name,count])=>name==='gunCabinet'&&count===1))
+  tap(500,338);assert.deepEqual(taps.at(-1),['rack',-1])
+  world.depart();commands.length=0;loop(525)
+  taps=[];touch(cabinet.x,1.28,cabinet.z);assert.deepEqual(taps,[['armory',-1]])
+  assert.ok(commands.some(([id])=>id==='kitchen'))
   world.viewSuite();commands.length=0;loop(527)
   assert.ok(commands.some(([id])=>id==='maiDoor'))
   assert.ok(!commands.some(([id])=>id==='kitchen'))
@@ -3116,23 +3132,65 @@ test('on-site gathering stores eggs and milk once after the animation, including
 })
 
 import {scoutBase,watchBase,armoryBase,raiderBase,householdBase} from './dist/warehouse.js'
-import {atCabinet,cabinet,rearm} from './dist/armory.js'
+import {atCabinet,cabinet,rearm,rackPlan,rackScene} from './dist/armory.js'
 test('indoor cabinet preserves old kits and transfers stock once without changing food or camps',()=>{
  const g=f.start(0,t),b=g.guard,inv=g.inv.slice()
  delete b.armory;b.ammo=19
  const loaded=f.migrate(g,t).guard
  assert.equal(loaded.ammo,19)
- assert.equal(loaded.armory.rounds,2400)
+ assert.equal(loaded.armory.rounds,300000)
  assert.ok(atCabinet(cabinet.x,cabinet.z))
  assert.ok(!atCabinet(5.161,-.985))
  assert.ok(rearm(loaded,'minh'));assert.equal(loaded.ammo,60)
- assert.equal(loaded.armory.rounds,2359);assert.equal(rearm(loaded,'minh'),false)
- assert.ok(rearm(loaded,'spare'));assert.equal(loaded.guns,2);assert.equal(loaded.armory.guns,11)
+ assert.equal(loaded.armory.rounds,299959);assert.equal(rearm(loaded,'minh'),false)
+ assert.ok(rearm(loaded,'spare'));assert.equal(loaded.guns,2);assert.equal(loaded.armory.guns,35)
  assert.equal(rearm(loaded,'spare'),false)
  loaded.armory.rounds=3;loaded.armory.watch=166
  assert.ok(rearm(loaded,'watch'));assert.equal(loaded.armory.watch,169)
  assert.equal(f.migrate(structuredClone(g),t).guard.armory.rounds,0)
  assert.deepEqual(g.inv,inv)
+})
+
+test('existing reserves expand once without changing equipped ammunition or camp contacts',()=>{
+ const g=f.start(0,t)
+ const b=g.guard
+ assert.equal(b.armory.guns,36);assert.equal(b.armory.rounds,300000)
+ b.armory={guns:11,rounds:2100,issued:4,watch:73}
+ b.ammo=17;b.guns=2
+ g.life.contacts={1:{completed:2,reply:"Cảm ơn Minh!"}}
+ const outside=structuredClone(g.life.contacts)
+ f.migrate(g,t)
+ assert.deepEqual([b.armory.guns,b.armory.rounds,b.armory.watch,b.ammo,b.guns],[36,300000,73,17,2])
+ assert.ok(rearm(b,'watch'));assert.ok(rearm(b,'minh'))
+ assert.equal(b.armory.rounds,299850)
+ const copy=f.migrate(JSON.parse(JSON.stringify(g)),t)
+ assert.deepEqual(copy.guard.armory,b.armory)
+ assert.deepEqual(copy.life.contacts,outside);assert.equal(copy.drop,null)
+ delete b.armory.expanded;b.armory.rounds=322000
+ assert.equal(f.migrate(g,t).guard.armory.rounds,322000)
+})
+test('the gun wall fits landscape and portrait screens and removes issued stock in the close view',()=>{
+ const b=f.start(0,t).guard
+ const render=places=>{
+   const ids=[]
+   rackScene(id=>ids.push(id),b.armory,places)
+   return [ids.filter(id=>id==='gunCabinet').length,ids.filter(id=>id.startsWith('rackGun')).length,ids.filter(id=>id==='ammoCase').length]
+ }
+ for(const [w,h] of [[296,341],[366,600],[820,235],[1000,500],[1430,720]]){
+   const {unit,places}=rackPlan(w,h)
+   assert.deepEqual(render(places),[12,36,24])
+   for(const {x,y} of places){
+     assert.ok((Math.abs(x)+1.01)*unit<=w/2)
+     assert.ok((Math.abs(y+1.13-.4)+1.16)*unit<=h/2)
+   }
+ }
+ const all=rackPlan(400,615).places,last=rackPlan(400,615,11).places
+ assert.deepEqual(render(last),[1,3,2])
+ assert.ok(rearm(b,'spare'));assert.deepEqual(render(last),[1,2,2])
+ b.armory.rounds=12500
+ assert.deepEqual(render(all),[12,35,1])
+ b.armory.guns=0;b.armory.rounds=0
+ assert.deepEqual(render(all),[12,0,0])
 })
 
 import {duty,serve,rationPlan,walked,coverage,guards,slotOf,partner,onWatch,uniform,guardSleep,guardWake} from './dist/watch.js'

@@ -311,6 +311,7 @@ function time(){
    const label=$('suiteStatus'),text=roomStatus(t)
    if(label.textContent!==text)label.textContent=text
  }
+ if(outing==='armory'&&rackWatch!==g.guard.armory.watch)openRacks(rackIndex)
  if(outing==='lodge'&&!panel)roomStrip(t)
  if(outing==='routine')routineStatus(t)
  if(outing==='stewardView')$('staffState').textContent=staffStatus(t)
@@ -640,7 +641,7 @@ function guardMenu(){
    wide('Xem ba lớp bảo vệ','rim')+summitLink()+
    beamControls(g.power,m,sheets)+
    '<h2>12 lính · '+b.armory.watch+' viên</h2><small>Mỗi người trực 4 giờ, nghỉ 4 giờ. Cứ 40 phút một vị trí đổi ca.</small>'+crew+
-   row('🧰','Kho súng trong nhà',b.armory.rounds+' viên dự trữ',btn('Mở kho','armory','alt'))+
+   row('🧰','Kho súng trong nhà',reserve(b.armory),btn('Mở kho','armory','alt'))+
    '<h2>Điện bảo vệ · '+(m.fence+m.spots)+' W</h2>'+
    row('⚡','Rào thép gai',m.fence?'Đang có điện · 16 W':g.power.defense?'Mất điện':'Đã ngắt',btn(g.power.defense?'Ngắt':'Bật','defense','alt'))+
    '<h2>Minh · '+guardStock()+'</h2>'+
@@ -926,6 +927,19 @@ function packingList(){
  return note(gift?'Chọn tối đa '+capacity+' món từ kho và tủ lạnh.':deal==='ammo'?'Mỗi món đổi được 2 viên đạn.':'4 món đổi 1 súng và 4 viên đạn. Mỗi món thêm được 2 viên.')+
  (lines||note('Hái táo hoặc thu hoạch rau để gửi.'))+
  '<div class="packbar"><strong>'+preview+'</strong>'+btn('Thả thùng · '+n+'/'+capacity,'send','wide',!n||!gift&&!offer)+'</div>'
+}
+const reserve=s=>s.guns+' khẩu · '+s.rounds.toLocaleString('vi-VN')+' viên'
+let rackIndex=-1,rackWatch
+function openRacks(index=-1){
+ const b=g.guard,s=b.armory
+ rackIndex=index;rackWatch=s.watch
+ const hint=index<0?'Chạm một giá để xem gần':'Giá '+String(index+1).padStart(2,'0')+' · Chạm để xem toàn kho'
+ strip('armory','Kho súng <span>'+reserve(s)+'</span>',hint,
+   btn('Nạp cho Minh<span>'+b.ammo+'/60 viên</span>','rearm-minh','',!s.rounds||b.ammo>=60)+
+   btn('Cấp đội gác<span>'+s.watch+'/180 viên</span>','rearm-watch','',!s.rounds||s.watch>=180)+
+   btn((b.guns>=2?'Đã có dự phòng':'Lấy 1 súng')+'<span>Minh có '+b.guns+' khẩu</span>','rearm-spare','',!s.guns||b.guns>=2)+
+   btn(index<0?'Về nhà':'Xem toàn kho',index<0?'leave':'rackWall','alt'))
+ World.visitArmory(index)
 }
 function strip(kind,title,description,actions=''){
  if(first)resetPad()
@@ -1282,7 +1296,8 @@ function openArea(a){
  }
  const history=trailTo(trail,currentPage(),a.startsWith('station-')?'craft':a)
  const open=()=>{trail=history;show(a)}
- if(['armory','bed','hearth','meal','sofa','book','radio','wash'].includes(a)||a.startsWith('station-')&&a!=='station-0')return travel(true,open)
+ if(a==='armory')return travel(true,openRacks)
+ if(['bed','hearth','meal','sofa','book','radio','wash'].includes(a)||a.startsWith('station-')&&a!=='station-0')return travel(true,open)
  if(['wood','fish','fruit','seed','station-0'].includes(a))return travel(false,open)
  show(a)
 }
@@ -1430,12 +1445,6 @@ function show(name,keep=false,from=keep?null:currentPage()){
      row('📦','Gửi riêng cho '+c.name,reqText(pending.cargo))+
      (pending.reward?row('⚖️','Kéo lên',receipt(pending.reward)):note('Chuyến giúp đỡ này không đổi vật phẩm.'))+
      wide('Xác nhận và thả thùng','dispatch'))
- }else if(name==='armory'){
-   const b=g.guard,s=b.armory
-   display('Kho súng trong nhà','🧰',note('Dự trữ · '+s.guns+' súng · '+s.rounds+' viên')+
-     row('🎒','Minh',guardStock(),btn('Nạp đến 60','rearm-minh','',!s.rounds||b.ammo>=60))+
-     row('🛡️','Đội gác',s.issued+' súng · '+s.watch+' viên',btn('Cấp đến 180','rearm-watch','',!s.rounds||s.watch>=180))+
-     (b.guns<2?row('📦','Súng dự phòng','Rút ngắn thời gian giữa hai lần bắn',btn('Lấy 1 súng','rearm-spare','alt',!s.guns)):note('Minh đã có súng dự phòng.')))
  }else if(name==='steward'){
    display('Quản gia Tâm','👒',staffMenu(t))
  }else if(name==='chef'){
@@ -1698,6 +1707,7 @@ function garden(key,fields,crop,irrigate=false){
  routine(key,false,{field,fields,id,title,irrigate,...(fields.length>1||irrigate?{tour:true,done:0}:{})})
 }
 function tap(a,i,x,y){
+ if(!stale&&active&&!panel&&outing==='armory'&&a==='rack')return openRacks(i)
  if(!stale&&active&&!panel&&outing==='lodge'){
    if(a==='roles')return act('roles')
    if(a==='guest')return i===chefId?act('chef'):i===7&&g.steward?.care?act('crew'):talkTo(i,now())
@@ -1732,6 +1742,7 @@ function tap(a,i,x,y){
 }
 let first=false
 function worldLabel(kind){
+ if(kind==='armory')return 'Kho súng của Minh. Chạm một giá để xem gần, chạm lần nữa để xem toàn kho.'
  if(kind==='glass')return 'Ống nhòm trên tháp. Kéo để rà cảnh, chụm để thu phóng.'
  if(kind==='deck')return 'Mắt Minh trên tháp. Kéo để nhìn quanh.'
  return first&&!kind?'Góc nhìn của Minh. Kéo để nhìn quanh, chạm vật gần để tương tác.':'Sống giữa mùa zombie. Kéo để xoay, chụm hai ngón để thu phóng.'
@@ -1884,6 +1895,14 @@ function act(code,el){
  if(['promise','dispatch','listen','answer','recall'].includes(a)&&!useRadio(g,true,t))
    return toast('Radio đang chờ điện · '+remaining(meter(g).wait))
  if(outing){
+   if(outing==='armory'&&indoors){
+     if(a==='rackWall')return openRacks()
+     if(a==='rearm'){
+       const msg=rearm(g.guard,num)
+       if(msg){save();if(!stale){openRacks(num==='spare'?-1:rackIndex);toast(msg)}}
+       return
+     }
+   }
    if(outing==='signal'){
      if(a==='signalLook'){
        campIndex=i;return signalTick(t,true)
@@ -2037,11 +2056,6 @@ function act(code,el){
      if(!stale){powerBadge();show('guard',true)}
      return
    }
- }
- if(a==='rearm'&&panel==='armory'&&indoors){
-   const msg=rearm(g.guard,num)
-   if(msg){save();if(!stale){World.sync(true);show('armory',true);toast(msg)}}
-   return
  }
  if(a==='summit')return climb()
  if(a==='rim')return travel(false,()=>surveyRim())
@@ -2235,6 +2249,7 @@ window.addEventListener('keydown',e=>{
    }
  }
  if(e.key==='Escape'&&['shelf','power','crew','chef'].includes(panel))return close()
+ if(outing==='armory'&&rackIndex>=0&&e.key==='Escape')return openRacks()
  if(outing==='warehouse'&&e.key!=='Escape')return
  if(e.key==='Escape'&&outing==='lenses')return showSummit()
  if(e.key==='Escape'&&outing==='summit')return downLadder()
