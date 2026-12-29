@@ -41,7 +41,7 @@ import {brief,planWork,advanceWork} from './work.js'
 import * as World from './world.js'
 import {coastViews,riverView} from './coast.js'
 import {scenicOverlooks} from './landscape.js'
-import {produce,machines,migrate,restoreMode,duration,station,items,seeds,crafts,modes,start,available,recipeNeeds,recipeIndex,grow,harvestPlan} from './farm.js'
+import {appleSeason,produce,machines,migrate,restoreMode,duration,station,items,seeds,crafts,modes,start,available,recipeNeeds,recipeIndex,grow,harvestPlan} from './farm.js'
 const $=s=>document.getElementById(s),now=Date.now
 const pad=n=>String(n).padStart(2,'0')
 const icon=id=>String(id).startsWith('item')?'<i aria-hidden="true" class="art harvestIcon" style="background-image:var(--'+id+')"></i>':typeof id==='number'?'<i aria-hidden="true" class="art i'+id+'"></i>':'<span class="emoji" aria-hidden="true">'+id+'</span>'
@@ -1458,7 +1458,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
    display('Vật nuôi',14,staffLink()+careList(g,t,herdIndex,confirmMeat,icon))
  }else if(name==='fruit'){
    display('Vườn táo','🍎',note(g.fruit>t?'Táo sẽ chín sau '+remaining(g.fruit-t)+'<br>'+appointment(g.fruit):'Táo đã chín đỏ!')+
-   '<p>Tâm phụ trách thu hái. Mỗi lứa được 3 quả, 7 ngày có lứa mới.</p>'+staffLink())
+   '<p>Tâm phụ trách thu hái. Mỗi lứa được 3 quả, sau '+remaining(appleSeason)+' có lứa mới.</p>'+staffLink())
  }else if(name==='craft'){
    const power=meter(g)
    const j=focusMachine,q=g.queues[j],[machine,ic]=machines[j]

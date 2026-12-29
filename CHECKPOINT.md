@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 29/12/2026
 
+## Mùa vụ dư dả · 29/12/2026
+
+- [x] Rút thời gian đủ ẩm của 36 giống và vườn bếp xuống còn 1/4 so với 9dd5a87. Vụ ngắn nhất 6 giờ, dứa 63 giờ, táo 42 giờ mỗi lứa. Giữ lịch đàn, giờ sinh hoạt và tỷ lệ đã lớn của cả hai đời bản lưu.
+- [x] 251 kiểm thử đạt. Mô phỏng 10 ngày từ 0h, 6h và 20h, lấy mẫu 30 phút. Cả ba lần có đủ thức ăn 7 ngày cho đàn sau 18,5 giờ và đủ nguyên liệu cho 21 bữa sau 25,5 giờ, duy trì đến hết lượt.
+- [ ] Tâm tự điều phối thức ăn và báo cáo, bỏ yêu cầu Minh duyệt việc nhà.
+
 ## Dự trữ 7 ngày · 29/12/2026
 
 - [x] Giảm một nửa vụ mùa cho 36 giống cây, vườn bếp và táo. Giữ tỷ lệ tăng trưởng khi nâng bản lưu. Giữ nguyên lịch sinh sản và trưởng thành. Vườn mới có thêm 10 đậu Hà Lan, 10 củ cải trắng, 10 xà lách và 14 suất ăn, chỉ cấp lúc bắt đầu.

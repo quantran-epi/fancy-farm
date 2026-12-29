@@ -15,7 +15,7 @@ test('each crop can be planted once and yields 3 only at maturity',()=>{
   assert.equal(f.plant(g,10,id,t),false)
   const p=g.plots[10],end=t+p.duration
   for(let at=t;at<end;at=p.wetUntil)f.water(g,10,at)
-  assert.ok(p.duration>=DAY&&p.duration<=10.5*DAY)
+  assert.ok(p.duration>=6*HOUR&&p.duration<=63*HOUR)
   assert.equal(f.harvest(g,10,end-1),false);assert.ok(f.harvest(g,10,end))
   assert.equal(f.harvest(g,10,end+1),false);assert.equal(g.inv[id],n+3)
  }
@@ -1367,7 +1367,7 @@ test('a cancelled walk changes nothing, and each outdoor job starts its own dead
  advanceWork(g,false,t+500)
  stopActivity(g,t+800)
  assert.equal(g.fruit,0);assert.equal(g.inv[8],0)
- run('fruit',{},t+1000);assert.equal(g.fruit,t+9000+7*DAY);assert.equal(g.inv[8],3)
+ run('fruit',{},t+1000);assert.equal(g.fruit,t+9000+42*HOUR);assert.equal(g.inv[8],3)
  run('sow',{id:2,fields:[10,11]},t+10000)
  assert.equal(g.plots[10].last,t+18000)
  g.plots[10].wetUntil=0;g.plots[10].wet=false
@@ -1474,7 +1474,7 @@ test('all 36 seeds use distinct meshes, mature once and fit the expanded recipe 
    const g=f.start(0,t)
    assert.ok(f.plant(g,10,id,t))
    const p=g.plots[10],end=t+p.duration
-   assert.ok(p.duration>=DAY&&p.duration<=10.5*DAY)
+   assert.ok(p.duration>=6*HOUR&&p.duration<=63*HOUR)
    for(let at=t;at<end;at=p.wetUntil)f.water(g,10,at)
    assert.ok(!f.harvest(g,10,end-1))
    const before=g.inv[id]
@@ -5669,22 +5669,36 @@ import {kitchenReserve} from './dist/kitchen.js'
 test('shorter seasons keep earned progress in both gardens without issuing starter food twice',()=>{
  const g=f.start(0,t)
  assert.deepEqual([56,58,63].map(id=>g.inv[id]),[10,10,10])
- assert.deepEqual([65,63,1,52,71].map(id=>f.items[id][2]),[1,1.5,5,7,10.5])
+ assert.deepEqual([65,63,1,52,71].map(id=>f.items[id][2]),[.25,.375,1.25,1.75,2.625])
  enlist(g,t)
  assert.equal(g.estate.kitchen.portions[0].count,14)
  delete g.harvestVersion
  g.fruit=t+8*DAY
  const rows=[g.plots[1],g.estate.kitchen.rows[0]]
- for(const p of rows){p.duration*=2;p.grown=p.duration/4}
+ for(const p of rows){p.duration*=8;p.grown=p.duration/4}
  const before=structuredClone(g.inv)
  f.migrate(g,t);f.migrate(g,t)
  for(const p of rows){
    assert.equal(p.duration,f.items[p.id][2]*DAY)
    assert.equal(p.grown,p.duration/4)
  }
- assert.equal(g.fruit,t+4*DAY)
+ assert.equal(g.fruit,t+DAY)
  assert.deepEqual(g.inv,before)
  assert.equal(g.estate.kitchen.portions.reduce((n,p)=>n+p.count,0),14)
+})
+test('upgrading the previous season clock shortens only the remaining wait once',()=>{
+ const g=f.start(0,t)
+ enlist(g,t)
+ g.harvestVersion=1
+ g.fruit=t+4*DAY
+ const plots=[g.plots[0],g.estate.kitchen.rows[1]]
+ for(const p of plots){p.duration*=4;p.grown=p.duration*3/4}
+ f.migrate(g,t);f.migrate(g,t)
+ assert.equal(g.fruit,t+DAY)
+ for(const p of plots){
+   assert.equal(p.duration,f.items[p.id][2]*DAY)
+   assert.equal(p.grown,p.duration*3/4)
+ }
 })
 test('seven-day reserves distinguish stock from standing crops and respect shared rations',()=>{
  const g=quietFarm()
@@ -5698,13 +5712,13 @@ test('seven-day reserves distinguish stock from standing crops and respect share
 })
 test('advance warning proposes a specific ration and checks stock again at approval',()=>{
  const g=quietFarm()
- g.animals[0]=t+DAY
+ g.animals[0]=t+6*HOUR
  enlist(g,t)
  const k=g.estate.kitchen
  k.stores[52]=23
  const before=structuredClone(g)
  const req=earlyRequest(g,t)
- assert.equal(req.span,DAY)
+ assert.equal(req.span,6*HOUR)
  assert.ok(alerts(g,t).some(([msg,,code])=>msg.includes('Gà Mơ')&&code===req.code))
  assert.match(reserveCard(g,t),/Tự chủ lương thực/)
  assert.deepEqual(g,before)
@@ -5736,7 +5750,7 @@ test('late evening starts cover the first night and build a week of reserves wit
    assert.equal(provisions(g,at).missing,0)
    assert.equal(feedRequest(g,at),null)
    assert.equal(g.life.activity,null)
-   if(h>=7*24){
+   if(h>=30){
      assert.equal(feedReserve(g,at).span,7*DAY)
      assert.equal(kitchenReserve(g),21)
    }

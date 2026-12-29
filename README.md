@@ -192,27 +192,27 @@ Có thể triển khai toàn bộ nội dung trong `dist/` lên máy chủ web t
 
 ### 36 giống cây
 
-Tâm chọn giống dựa vào nhu cầu của đàn vật nuôi và các món trong bếp. Hành lá cần 1 ngày đủ ẩm, xà lách cần 1 ngày 12 giờ. Vụ mới dài từ 1 đến 10 ngày 12 giờ. Vườn táo cho một lứa mỗi 7 ngày. Cây trong bản lưu cũ giữ tỷ lệ đã lớn. Vườn mới có thêm 10 đậu Hà Lan, 10 củ cải trắng, 10 xà lách và 14 suất ăn ban đầu cho đội.
+Tâm chọn giống dựa vào nhu cầu của đàn vật nuôi và các món trong bếp. Hành lá cần 6 giờ đủ ẩm, xà lách cần 9 giờ. Dứa chín lâu nhất, sau 2 ngày 15 giờ. Vườn táo cho một lứa mỗi 42 giờ. Cây trong bản lưu cũ giữ tỷ lệ đã lớn. Vườn mới có thêm 10 đậu Hà Lan, 10 củ cải trắng, 10 xà lách và 14 suất ăn ban đầu cho đội.
 
 <!-- crops -->
 
 | Thời gian đủ ẩm | Giống cây |
 | --- | --- |
-| 1 ngày | Hành lá, Bạc hà |
-| 1 ngày 12 giờ | Nấm hương, Xà lách, Húng quế |
-| 2 ngày | Củ cải trắng, Cải bó xôi |
-| 2 ngày 12 giờ | Dưa leo |
-| 3 ngày | Đậu Hà Lan, Bí ngòi |
-| 3 ngày 12 giờ | Cà rốt |
-| 4 ngày | Đậu nành, Hành tây |
-| 4 ngày 12 giờ | Bắp cải, Khoai tây, Bông cải xanh, Ớt đỏ |
-| 5 ngày | Lúa mì, Dâu tây, Đậu phộng, Tỏi, Cà tím |
-| 5 ngày 12 giờ | Ớt chuông, Khoai lang |
-| 6 ngày | Cà chua, Ngô ngọt, Gừng |
-| 7 ngày | Dưa hấu, Lúa tẻ, Dưa lưới, Việt quất, Chanh vàng |
-| 9 ngày | Bí ngô, Nho tím |
-| 9 ngày 12 giờ | Mía tím |
-| 10 ngày 12 giờ | Dứa |
+| 6 giờ | Hành lá, Bạc hà |
+| 9 giờ | Nấm hương, Xà lách, Húng quế |
+| 12 giờ | Củ cải trắng, Cải bó xôi |
+| 15 giờ | Dưa leo |
+| 18 giờ | Đậu Hà Lan, Bí ngòi |
+| 21 giờ | Cà rốt |
+| 1 ngày | Đậu nành, Hành tây |
+| 1 ngày 3 giờ | Bắp cải, Khoai tây, Bông cải xanh, Ớt đỏ |
+| 1 ngày 6 giờ | Lúa mì, Dâu tây, Đậu phộng, Tỏi, Cà tím |
+| 1 ngày 9 giờ | Ớt chuông, Khoai lang |
+| 1 ngày 12 giờ | Cà chua, Ngô ngọt, Gừng |
+| 1 ngày 18 giờ | Dưa hấu, Lúa tẻ, Dưa lưới, Việt quất, Chanh vàng |
+| 2 ngày 6 giờ | Bí ngô, Nho tím |
+| 2 ngày 9 giờ | Mía tím |
+| 2 ngày 15 giờ | Dứa |
 
 <!-- /crops -->
 
