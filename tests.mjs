@@ -183,6 +183,9 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
    if(n==='bufferSubData')return (_,offset,data,start,count)=>{
      // Other lookouts and camp residents can hold binoculars in view.
      // Only Minh's pair is mounted above the observation platform.
+     if(/^(far_)?walker[0-2]$/.test(bound.mesh))for(let i=start;i<start+count;i+=10){
+       assert.ok(!insideBend(data[i],data[i+2])&&shore(data[i],data[i+2])>0,'zombie rendered inside the river boundary')
+     }
      if(bound.mesh==='binoculars')for(let i=start;i<start+count;i+=10){
        if(data[i+1]>summit.height&&Math.hypot(data[i]-summit.x,data[i+2]-summit.z)<1)deckPair=true
      }
@@ -456,8 +459,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   await step()
   assert.ok(drawn('crewHouse',1))
   assert.ok(!commands.some(([name])=>name==='crewBed'||name==='kitchen'))
-  // A shot must still draw the victim and a kneeling scavenger in the
-  // raid scope. Keep this deterministic even on a slow software GPU.
+  // Check the scope through the landing and the old nine-second window.
   const original=Date.now,hit=original()-5000
   try{
     Date.now=()=>hit+4400
@@ -479,13 +481,17 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
     }
     assert.deepEqual(taps,[['raider',0],['raider',1]])
     const r={lane:1,outfit:2,start:hit-8400,stop:hit+13000,hit,result:'tower'}
+    Date.now=()=>hit+1500
     state.guard.raid={sector:4,raiders:[r]}
     world.scope('raider')
     for(let i=0;i<22;i++)await step()
-    assert.ok(drawn('intruder1',1)&&drawn('kneel1',1)&&drawn('gnaw1',1))
-    Date.now=()=>raidEnd(r)
-    await step()
-    assert.ok(!commands.some(([name])=>['intruder1','kneel1','gnaw1'].includes(name)))
+    assert.ok(drawn('intruder1',1))
+    assert.ok(!commands.some(([name])=>/^(kneel|gnaw)/.test(name)))
+    for(const time of [raidEnd(r),hit+4400,hit+9800]){
+      Date.now=()=>time
+      await step()
+      assert.ok(!commands.some(([name])=>name==='intruder1'||/^(kneel|gnaw)/.test(name)))
+    }
     state.guard.raid=null
     world.depart()
   }finally{Date.now=original}
@@ -954,7 +960,7 @@ test('restarting a quiet activity never duplicates daily rewards or chapters',()
 })
 
 import {embark,hitInWater,sinkTime} from './dist/river-raid.js'
-import {campWork,climber,routesToCliff,fallTime,feastTime,lanes,sectors,perimeter,links,towers,wire,track,segments,postFor,raidEnd,raidStatus,shoot,tickGuard} from './dist/defense.js'
+import {campWork,climber,routesToCliff,fallTime,impactTime,lanes,sectors,perimeter,links,towers,wire,track,segments,postFor,raidEnd,raidStatus,shoot,tickGuard} from './dist/defense.js'
 import {quote,dispatch,leading} from './dist/valley.js'
 import {request,contact,channels} from './dist/radio.js'
 import {marksman} from './dist/rig.js'
@@ -1041,7 +1047,7 @@ test('every approach crosses water, walks the inner bank and only then reaches a
      assert.ok(climber(raid,r,(r.climb+r.stop)/2).y>foot.y)
      r.hit=r.ashore
      assert.ok(!hitInWater(r))
-     assert.equal(raidStatus(raid,r.hit+1350),'feeding')
+     assert.equal(raidStatus(raid,r.hit+1350),'landed')
    }
  }
 })
@@ -1107,8 +1113,8 @@ test('all seven faces have a lookout who detects first and spends issued ammo on
    assert.equal(copy.guard.ammo,0)
  }
 })
-import {scavenger} from './dist/rig.js'
-test('every fall has a walk, a moving bite and a retreat on all seven faces',()=>{
+test('all seven slopes finish after a brief impact with no follow-up encounter',()=>{
+ assert.ok(impactTime>0&&impactTime<=1000)
  for(const sector of lanes.keys())for(const lane of [0,1,2]){
    for(const result of ['tower','Minh','stakes','dogs','wire','breach']){
      const r={start:t,stop:t+18500,lane}
@@ -1116,26 +1122,32 @@ test('every fall has a walk, a moving bite and a retreat on all seven faces',()=
      if(result==='tower'||result==='Minh')r.hit=t+7600
      const raid={sector,raiders:[r]},land=r.hit==null?r.stop+fallTime:r.hit+1350
      assert.equal(raidStatus(raid,land-1),'falling')
-     assert.equal(raidStatus(raid,land),'feeding')
-     assert.equal(raidEnd(r),land+feastTime)
+     assert.equal(raidStatus(raid,land),'landed')
+     assert.equal(raidEnd(r),land+impactTime)
      const p=climber(raid,r,land)
      assert.ok(!p.active&&p.ground===0&&p.y===floor)
-     const at=age=>scavenger(climber(raid,r,land+age),lane)
-     const distance=q=>Math.hypot(q.x-p.x,q.z-p.z)
-     assert.ok(distance(at(500))>distance(at(1200))&&distance(at(1200))>distance(at(2550)))
-     assert.notEqual(at(625).step,at(900).step)
-     const bite=at(2650)
-     assert.equal(bite.kneel,1);assert.ok(distance(bite)<.71)
-     assert.ok(Math.abs(bite.x+.69*Math.sin(bite.yaw)-p.x)<.001)
-     assert.ok(Math.abs(bite.z+.69*Math.cos(bite.yaw)-p.z)<.001)
-     assert.notEqual(at(2910).bite,bite.bite)
-     assert.ok(distance(at(feastTime-300))>distance(bite))
+     assert.ok(insideBend(p.x,p.z)&&shore(p.x,p.z)>0)
+     assert.equal(climber(raid,r,land+impactTime-1).active,false)
      assert.equal(climber(raid,r,raidEnd(r)),null)
      assert.equal(raidStatus(raid,raidEnd(r)),'clear')
    }
  }
 })
-test('legacy mixed shots resume mid-feast without extra casualties, ammunition or duplicate reports',()=>{
+test('a reload at impact preserves the landing and clears the raid once at the new deadline',()=>{
+ const g=f.start(0,t),r={lane:1,start:t,stop:t+21000,hit:t+7800}
+ g.guard.raid={sector:2,raiders:[r]}
+ const end=raidEnd(r),now=end-500
+ const copy=f.migrate(structuredClone(g),now)
+ assert.equal(raidStatus(copy.guard.raid,now),'landed')
+ assert.deepEqual(climber(copy.guard.raid,copy.guard.raid.raiders[0],now),climber(g.guard.raid,r,now))
+ assert.equal(syncGuard(copy,end-1),undefined)
+ assert.equal(syncGuard(copy,end),'clear')
+ assert.equal(syncGuard(copy,end+1),undefined)
+ assert.equal(copy.guard.raid,null)
+ assert.deepEqual(copy.guard.down,{})
+ assert.equal(copy.guard.zombies,0)
+})
+test('old saves from the removed aftermath finish once without spending extra ammunition',()=>{
  const g=f.start(0,t),b=g.guard
  b.next=t
  tickGuard(g,t,()=>.95)
@@ -1145,22 +1157,21 @@ test('legacy mixed shots resume mid-feast without extra casualties, ammunition o
    r.stop=r.start+23000
  }
  assert.ok(shoot(g,'raider',0,t+5200))
- tickGuard(g,t+15000)
- assert.equal(b.stops.tower,2);assert.equal(b.repelled,1)
+ // Record both tower hits in the old save, including an already checked
+ // instant after the new deadline. It must clear on the first load.
+ for(const r of b.raid.raiders.slice(1)){
+   r.hit=r.start+10500;r.result='tower';b.armory.watch--;b.stops.tower++
+ }
  const spent=[b.ammo,b.armory.watch,b.repelled,b.stops.tower]
- const end=Math.max(...b.raid.raiders.map(raidEnd)),now=end-4300
- assert.equal(raidStatus(b.raid,now),'feeding')
- const copy=f.migrate(JSON.parse(JSON.stringify(g)),now),saved=copy.guard.raid
- assert.deepEqual(saved.raiders,b.raid.raiders)
- assert.equal(raidStatus(saved,now),'feeding')
- assert.equal(climber(saved,saved.raiders[0],now),null)
- const last=saved.raiders.at(-1)
- assert.equal(scavenger(climber(saved,last,now),last.lane).kneel,1)
- assert.ok(!shoot(copy,'raider',2,now))
- assert.equal(syncGuard(copy,end-1),undefined)
- assert.equal(syncGuard(copy,end),'clear')
+ const end=Math.max(...b.raid.raiders.map(raidEnd)),now=end+3400
+ b.raid.checked=now
+ const before=g.life.journal.length
+ const copy=f.migrate(JSON.parse(JSON.stringify(g)),now)
+ assert.equal(copy.guard.raid,null)
+ assert.equal(copy.life.journal.length,before+1)
  const log=structuredClone(copy.life.journal)
- syncGuard(copy,end+2000)
+ assert.ok(!shoot(copy,'raider',2,now))
+ syncGuard(copy,now+2000)
  assert.deepEqual(copy.life.journal,log)
  const h=copy.guard
  assert.deepEqual([h.ammo,h.armory.watch,h.repelled,h.stops.tower],spent)
@@ -1180,7 +1191,7 @@ test('an unattended approach reaches the dogs then the fence, with no free autom
    tickGuard(g,last)
    assert.equal(b.stops.stakes,1)
    assert.equal(b.stops[reason],2)
-   assert.equal(raidStatus(raid,last+fallTime+100),'feeding')
+   assert.equal(raidStatus(raid,last+fallTime+100),'landed')
    assert.equal(tickGuard(g,last+DAY),'clear')
    assert.equal(b.stops[reason],2)
  }
@@ -1277,7 +1288,7 @@ test('an accepted radio offer crossing midnight pays its original quote, without
 })
 test('cliff, camp and gun props are built and fit the renderer, with both hands on the rifle',()=>{
  const spec=new Set(JSON.parse(fs.readFileSync('dist/models.json')).map(([name])=>name))
- for(const name of ['armoryBox','rimGear','net','ram','stopBar','raider','climbArm','lantern','medkit','hammer','rifle','kneel0','kneel1','gnaw0','gnaw1'])assert.ok(spec.has(name),name)
+ for(const name of ['armoryBox','rimGear','net','ram','stopBar','raider','climbArm','lantern','medkit','hammer','rifle'])assert.ok(spec.has(name),name)
  assert.ok(gunzipSync(fs.readFileSync('dist/village.bin.gz')).length+65536<4390000)
  const arms=[];marksman(arms,{x:0,z:6,a:.28},3,.5)
  assert.equal(arms.filter(p=>p[0]==='grip').length,2)
@@ -1995,6 +2006,9 @@ test('walkers pursue moving couriers from every camp but avoid the road, water, 
      advance(g,1/30)
      const p=runnerPosition(d,i)
      for(const [id,a] of Object.entries(d.pursuit.actors)){
+       const frame=walkerPose(d,+id,step/30)
+       assert.ok(frame.every(Number.isFinite))
+       assert.ok(!insideBend(a.x,a.z)&&!insideBend(frame[0],frame[1])&&shore(frame[0],frame[1])>0)
        if(a.target<0)continue
        assert.equal(a.target,i)
        const home=horde[id]
@@ -2002,8 +2016,6 @@ test('walkers pursue moving couriers from every camp but avoid the road, water, 
        assert.ok(riverBank(a.x,a.z)>.38&&radius(a.x,a.z)>1.2)
        assert.equal(campBounds(a.x,a.z,.39),-1)
        assert.ok(Math.hypot(p.x-a.x,p.z-a.z)>.96)
-       const frame=walkerPose(d,+id,step/30)
-       assert.ok(frame.every(Number.isFinite))
        if(d.phase==='approach')pursued=true
        if(d.phase==='return')returning=true
      }
@@ -5525,14 +5537,24 @@ test('the widened channel stays open and all five camps and private errands use 
    assert.ok(boarded)
  }
 })
-test('zombies still have dry ground to reach victims below all seven cliffs',()=>{
- for(const face of lanes)for(const [lane,p] of face.entries()){
-  const x=p.x+.85*Math.sin(p.a),z=p.z+.85*Math.cos(p.a)
-  for(let ground=0;ground<9;ground+=.1){
-   const walker=scavenger({x,z,a:p.a,ground},lane)
-   assert.ok(shore(walker.x,walker.z)>.3)
-  }
+test('saved pursuits cannot place zombies on the inner beach or in the river',()=>{
+ const g=f.start(0,t)
+ assert.ok(pack(g,{1:1},t)&&release(g,t))
+ const d=g.drop
+ d.phase='approach'
+ const points=[...lanes.flat().map(p=>[p.x+.85*Math.sin(p.a),p.z+.85*Math.cos(p.a)]),[0,0],pickup]
+ for(const [id,[x,z]] of points.entries()){
+   assert.ok(insideBend(x,z)||shore(x,z)<0)
+   d.pursuit.actors[id]={x,z,target:1,blend:1,yaw:0,step:0,goal:0}
+   assert.deepEqual(walkerPose(d,id,3),wander(horde[id],3))
  }
+ d.runners[1].pressure=points.length
+ const next=f.migrate(structuredClone(g),t)
+ assert.deepEqual(next.drop.pursuit.actors,{})
+ assert.equal(next.drop.runners[1].pressure,0)
+ assert.deepEqual(next.drop.cargo,d.cargo)
+ assert.deepEqual(next.guard.down,{})
+ assert.equal(next.guard.zombies,0)
 })
 test('the boat routes preserve older delivery progress and discard stale pursuit nodes only once',()=>{
  const g=f.start(0,t)

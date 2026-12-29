@@ -411,7 +411,7 @@ const labelDrop=()=>g.drop?'Theo dõi tiếp tế':'Thả đồ tiếp tế'
 const guardStock=()=>g.guard.guns+' súng · '+g.guard.ammo+' viên đạn'
 const raidLabel={
  crossing:'Đang vượt sông',landing:'Đang lên bờ',climbing:'Đang leo dây',
- ledge:'Kẻ đột nhập đã tới hàng chông',feeding:'Zombie kéo đến ăn xác dưới chân vách',
+ ledge:'Kẻ đột nhập đã tới hàng chông',landed:'Kẻ đột nhập đã ngã xuống bờ',
  falling:'Kẻ đột nhập đang rơi…',sinking:'Mục tiêu đang chìm dưới sông',clear:'Đợt đột nhập đã kết thúc'
 }
 const breach=()=>g.guard.raid?sectors[g.guard.raid.sector].name:''
@@ -1517,7 +1517,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
   row('📻','Radio của các trại','Chạm tên trại để nghe câu chuyện, xem đề nghị và gửi hàng cho đúng trại. Đọc nhật ký để xem hồi âm.')+
   row('🛡️','Canh gác','Chạm khiên để ngắm zombie. Khi có báo động Đột nhập, chạm vòng đỏ để bắn Khăn Đỏ ngay lúc chúng bơi hoặc chèo thuyền vào bờ. Chòi gác cũng bắn khi còn đạn. Chia đồ ăn cho cả đội tại Canh gác. Tại tời, chọn Đổi đạn hoặc Đổi súng trước khi thả thùng.'))+
   sheets.fold('lakeHelp','Câu cá, thú cưng và ngắm cảnh',()=>row('🎣','Ngồi bên ao','Chạm cầu gỗ, đợi phao chìm rồi giật cần. Mở Kho đồ → Tủ lạnh → Sổ câu cá để xem 12 loài và kỷ lục.')+
-  row('🔭','Trên cao an toàn','Zombie đi dưới chân núi. Trong Sinh hoạt → Bên vách núi, chọn Tháp ngắm để dùng ống nhòm hoặc Radio để kết nối với 5 trại.')+
+  row('🔭','Trên cao an toàn','Sông bao quanh đồi Minh. Zombie chỉ ở bờ ngoài. Trong Sinh hoạt → Bên vách núi, chọn Tháp ngắm để dùng ống nhòm hoặc Radio để kết nối với 5 trại.')+
   row('🐾','Chơi với thú cưng','Trong Sinh hoạt → Quanh vườn, chọn Miso hoặc Bắp. Minh có thể tung bóng, bắt tay, hướng dẫn Bắp xoay vòng hoặc chơi với Miso bằng len và lông vũ.')+
   row(11,'Điều khiển camera','Kéo để xoay và nghiêng. Chụm hai ngón để thu phóng, kéo hai ngón để di chuyển. Chạm la bàn để trở về. Mắt Minh mở góc nhìn thứ nhất. Dùng cần trái để đi, vuốt nhìn quanh và chạm vật gần. Trên máy tính, dùng F, WASD, phím mũi tên và E.')))
  }else if(name==='weather'){

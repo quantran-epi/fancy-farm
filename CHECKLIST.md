@@ -2,6 +2,10 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Bờ sông của Minh an toàn trước zombie · 29/12/2026
+
+- [x] Bỏ cảnh zombie kéo tới khi kẻ đột nhập ngã. Giữ bờ trong, vách núi và khu vườn an toàn trước zombie cả khi tải lại. Kiểm tra 21 lối vào và năm tuyến tiếp tế.
+
 ## Sông rộng và tời thuyền riêng của Minh · 29/12/2026
 
 - [x] Mở rộng lòng sông, bỏ cả ba cầu vào đồi Minh, giữ các cầu ngoài khu phòng thủ.

@@ -33,8 +33,8 @@ import {precipitation} from './precipitation.js'
 import {remaining,sunlight,storm,frost,snow,isRain} from './climate.js'
 import {bus,nearBus,groundY,riverZ,spans,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,pickup,davit,docks,spawn,horde,walkerPose,chaseSpace,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
 import {crossingPose,beachedSkiff,hitInWater} from './river-raid.js'
-import {escortTarget,raidStatus,climber,raiderLook,lanes,perimeter,towers,routesToCliff} from './defense.js'
-import {scavenger,livestock,barnWork,marksman,smooth,fieldWork,companions,petSpot,playSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
+import {escortTarget,impactTime,raidStatus,climber,raiderLook,lanes,perimeter,towers,routesToCliff} from './defense.js'
+import {livestock,barnWork,marksman,smooth,fieldWork,companions,petSpot,playSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
 import {warm,withPet,isDrink} from './life.js'
 import {machines,animalState,items,seeds,cropMeshes,crafts} from './farm.js'
 import {gpuRenderer} from './gpu.js'
@@ -506,7 +506,6 @@ function resize(){
  if(view==='warehouse')storeCamera()
  if(view==='suite')suiteCamera()
  if(view==='armory')visitArmory(chosenRack)
- if(view==='raider')feedingView=false
  if(view==='lodge')roomCamera()
  if(view==='rim')inspectRim(selectedPost)
  if(!onDeck()&&view!=='lenses'&&!route.length&&['summit','descend'].includes(trip?.kind))summitView(trip.settled)
@@ -961,7 +960,7 @@ export function observe(i,close=false){
 }
 // The scope stores screen positions from the rendered frame. Tapping a
 // marker selects that same moving actor, never a nearby friendly scout.
-let marks=[],flash=null,watchYaw=0,zone=0,feedingView=false,cover=false
+let marks=[],flash=null,watchYaw=0,zone=0,cover=false
 // Keep swimmers and early arrivals together in the aiming area above
 // the toolbar. Use the same clock as the reticles, even after a reload.
 function riverCamera(raid,now){
@@ -989,7 +988,7 @@ export function escort(enabled){
 }
 export function scope(kind){
  view=kind
- marks=[];feedingView=false
+ marks=[]
  if(kind==='raider'&&game.guard.raid){
    const {x,z,a}=lanes[game.guard.raid.sector][1]
    const shift=(3.41+(H<540?1:0))/Math.tan(.527)
@@ -1060,12 +1059,9 @@ function reticles(){
  }
  pen.restore()
 }
-// These local scavengers do not affect the 174 roaming patrols or the
-// pursuit targets on the trail. Both renderers use the same leg and jaw poses.
-function feast(p,lane,pose,person,[body,arm,size]){
+function impact(p,lane,pose,[body,arm,size]){
  const {x,z,a,ground}=p,base=p.y
- const walker=scavenger(p,lane)
- const s=size*(1-smooth((ground-6.13)/1.02))
+ const s=size*(1-smooth((ground*1000/impactTime-.56)/.44))
  if(s>.01){
    const angle=a+(lane===2?.64:-.64),u=sin(angle),v=cos(angle)
    const bx=x-u*.81*s,bz=z-v*.81*s
@@ -1074,17 +1070,6 @@ function feast(p,lane,pose,person,[body,arm,size]){
      pose('boot',bx+side*v*.165*s,bz-side*u*.165*s,angle-PI/2,s,base+.14*s,.98)
      pose(arm,x+side*v*.256*s,z-side*u*.256*s,angle-PI/2,s,base+.15*s,-.2)
    }
- }
- const {x:px,z:pz,yaw,kneel,bite,tilt,step,emerge,retreat}=walker
- const i=lane%2,adult=.794+.035*i,y=groundY(px,pz)
- if(kneel<.5){
-   const height=y-1.44*(1-emerge+smooth((retreat-.68)/.32))-.51*kneel
-   person(px,pz,height,yaw,adult,step,'walker'+i,'shoe')
- }else{
-   pose('kneel'+i,px,pz,yaw,adult,y)
-   const reach=.31+.092*bite
-   pose('gnaw'+i,px+reach*sin(yaw),pz+reach*cos(yaw),yaw,adult,
-     y+adult*(.974-.307*bite)+.38*(1-kneel),tilt)
  }
  // A short burst of dust marks the impact.
  for(let j=0;j<7&&ground<.68;j++){
@@ -1105,7 +1090,7 @@ function cliff(raid,pose,person,now){
      continue
    }
    if(r.via==='boat'&&!hitInWater(r))beachedSkiff(pose,routesToCliff[raid.sector][r.lane],now)
-   if(p.ground>=0){feast(p,r.lane,pose,person,look);continue}
+   if(p.ground>=0){impact(p,r.lane,pose,look);continue}
    if(p.stage==='bank'){
      const face=p.active?p.a:a+PI
      if(p.active&&p.rope>0)pose('rope',x-.25*sin(a),z-.25*cos(a),a,.9,.27,0,(.33-floor)*p.rope)
@@ -1303,19 +1288,11 @@ function direct(dt){
    const p=expedition(game,patrolCamp)
    valleyFocus(p.x,p.z)
  }
- if(view==='raider'&&game.guard.raid&&!feedingView){
+ if(view==='raider'&&game.guard.raid){
    const raid=game.guard.raid,now=Date.now(),state=raidStatus(raid,now)
    const {x,z,a}=lanes[raid.sector][1]
    if(onRiver(state))riverCamera(raid,now)
-   else if(state==='feeding'){
-     feedingView=true
-     const pitch=.736
-     const bar=document.getElementById('outing')?.getBoundingClientRect?.().top
-     const space=bar>0?bar:H*.79
-     const unit=max(1,min((W-24)/7.85,space/4.84))
-     const shift=.85+(.4-floor-.43)/Math.tan(pitch)+(H-space)/(2*unit*sin(pitch))
-     focus(x+sin(a)*shift,z+cos(a)*shift,unit/baseScale(),a,pitch)
-   }else{
+   else if(state!=='landed'&&state!=='clear'){
      const top=max(...raid.raiders.map(r=>climber(raid,r,now)?.y??floor))
      const k=state==='ledge'?1:smooth((top+2.87)/2.71)
      const shift=((3.41+(H<540?1:0))*(1-k)-.754*k)/Math.tan(.527+.32*k)
@@ -1452,14 +1429,11 @@ function valley(t,pose,person,hoistState,now){
    if(x> -18)continue
    pose('oeffae0',x,z,-.24*cos(x*.47),.073+.018*sin(i+t*4),floor-.304,0,.012)
  }
- const landing=raidCut>=0?lanes[raidCut]:null
  for(const [id,o] of horde.entries()){
    if(game.guard.down[id]>now)continue
    // These shots replay earlier events. Leave the live horde and aim IDs
    // unchanged, but keep foreground walkers out of the recorded action.
    const current=d?.pursuit?.actors[id]||o
-   if(landing&&!d?.pursuit?.actors[id]&&landing.some(p=>
-     hypot(current.x-p.x-sin(p.a),current.z-p.z-cos(p.a))<1.59))continue
    if(film&&hypot(current.x-film.site.x,current.z-film.site.z)<4.92)continue
    if(eyes&&!eyes.sees(current.x,current.y+.843,current.z,1.5))continue
    const [u,v]=project(current.x,current.y+.843,current.z)

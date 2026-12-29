@@ -101,6 +101,8 @@ export const privateDocks=privateRoutes.map(path=>path.findLast(p=>!p.boat))
 export const docks=routes.map(path=>path.findLast(p=>!p.boat))
 const landings=[...docks,...privateDocks]
 export const roadNear=(x,z,d=.96)=>trailAt(x,z)?.distance<d||landings.some(p=>abs(x-p.x)<d+1&&abs(z-p.z)<d+1)
+// The refuge includes the dry beach below the cliff, not just the garden.
+const outerBank=(x,z,margin)=>!insideBend(x,z)&&bank(x,z)>margin
 function scatter(){
  let state=90210
  const r=()=>((state=Math.imul(1664525,state)+1013904223>>>0)/4294967296)
@@ -109,7 +111,7 @@ function scatter(){
    // Spread the displaced walkers onto the far banks, not the refuge.
    const outer=out.length>=88
    let x=outer?r()*80-40:r()*52.8-26.4,z=r()*(outer?45:33.5)-7.216
-   if(insideBend(x,z)||trailAt(x,z)?.distance<2||nearBus(x,z)||(!valleyPoint(x,z)&&!beyond(x,z))||shelter(x,z,1.55)>=0||gap(x,z)<2.68||bank(x,z)<.954||grove(x,z)>1.679)continue
+   if(!outerBank(x,z,.954)||trailAt(x,z)?.distance<2||nearBus(x,z)||(!valleyPoint(x,z)&&!beyond(x,z))||shelter(x,z,1.55)>=0||gap(x,z)<2.68||grove(x,z)>1.679)continue
    if(roadNear(x,z,1.36))continue
    if(out.length<29&&j<900&&radius(x,z)>2.44)continue
    if(out.some(o=>hypot(x-o.x,z-o.z)<(j<6000?1.454:1.246)))continue
@@ -133,14 +135,16 @@ export function wander(o,t){
  return [o.x+sin(a)*w,o.z+cos(a)*w,a+PI*(.5-.5*Math.tanh(4*cos(f))),.56*cos(f)*sin(f*4.86)]
 }
 const pursuit=buildPursuit(horde,routes.map(path=>path.filter(p=>!p.boat)),groundY,(x,z)=>
- !insideBend(x,z)&&(valleyPoint(x,z)||beyond(x,z))&&bank(x,z)>.45&&shelter(x,z,.55)<0&&!nearBus(x,z)&&gap(x,z)>2.08)
+ outerBank(x,z,.45)&&(valleyPoint(x,z)||beyond(x,z))&&shelter(x,z,.55)<0&&!nearBus(x,z)&&gap(x,z)>2.08)
 export const chaseSpace=pursuit.reserved
 export function walkerPose(drop,id,t){
  const o=horde[id],a=drop?.pursuit?.actors[id]
  const [x,z,yaw,step]=wander(o,t)
  if(!a)return [x,z,yaw,step]
  const k=a.blend,delta=a.yaw-yaw
- return [x+(a.x-x)*k,z+(a.z-z)*k,yaw+atan2(sin(delta),cos(delta))*k,
+ const px=x+(a.x-x)*k,pz=z+(a.z-z)*k
+ if(!outerBank(px,pz,0))return [x,z,yaw,step]
+ return [px,pz,yaw+atan2(sin(delta),cos(delta))*k,
    step*(1-k)+(a.walking?.8*sin(a.step):0)*k]
 }
 function track(g,d,dt){
@@ -200,8 +204,18 @@ export function dispatch(g,i,kind,day,t=Date.now()){
 const oldLengths=[19.281622,20.11394,24.717901,23.581101,30.45436]
 const coastalLengths=[78.32265622595452,80.68272080365556,82.15340133531748,74.52586274586196,127.72929777596887]
 const bridgeLengths=[77.56695864370886,79.44856176971228,79.79744776848787,75.79393964998512,122.5703775675524]
-export function migrateTrails(d){
+export function migrateTrails(d,restore=false){
  if(!d)return
+ // Reject stale chase positions on reload before they can be targeted or
+ // put pressure on a courier. Keep valid runners, cargo and payments.
+ if(restore&&d.pursuit){
+   for(const [id,a] of Object.entries(d.pursuit.actors)){
+     if(outerBank(a.x,a.z,0))continue
+     const runner=d.runners[a.target]
+     if(runner?.pressure>0)runner.pressure--
+     delete d.pursuit.actors[id]
+   }
+ }
  // Reset only cached navigation for in-flight couriers from the inland map.
  if(!d.coastal){
   if(d.pursuit)d.pursuit.actors={}

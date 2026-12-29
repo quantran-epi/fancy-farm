@@ -93,20 +93,20 @@ export function newGuard(t){
 // The ledge encounter includes a vault, contact, retreat and fall. A
 // marksman hit on the cliff skips the ledge and falls from its exact pose.
 const flight=1350,crossing=3450
-export const fallTime=crossing+flight,feastTime=9000
+export const fallTime=crossing+flight,impactTime=900
 const dropAt=r=>r.hit??(r.stop+crossing)
-// The shot skips the ledge, but the body still lands. Keep every lane
-// alive through its own scavenger animation, including on a resumed game.
+// Only the brief landing and dust remain on the protected bank. Derive
+// the end from the recorded hit so old saves also finish on this clock.
 const landedAt=r=>dropAt(r)+flight
-export const raidEnd=r=>hitInWater(r)?r.hit+sinkTime:landedAt(r)+feastTime
+export const raidEnd=r=>hitInWater(r)?r.hit+sinkTime:landedAt(r)+impactTime
 export function raidStatus(raid,t=Date.now()){
  if(!raid||raid.raiders.every(r=>t>=raidEnd(r)))return 'clear'
  if(raid.raiders.some(r=>r.hit==null&&t<r.ashore))return 'crossing'
  if(raid.raiders.some(r=>r.hit==null&&t<r.climb))return 'landing'
  if(raid.raiders.some(r=>r.hit==null&&t<r.stop))return 'climbing'
  if(raid.raiders.some(r=>r.hit==null&&t<dropAt(r)))return 'ledge'
- if(raid.raiders.some(r=>!hitInWater(r)&&t>=landedAt(r)&&t<raidEnd(r)))return 'feeding'
- return raid.raiders.some(r=>hitInWater(r)&&t<raidEnd(r))?'sinking':'falling'
+ if(raid.raiders.some(r=>hitInWater(r)&&t<raidEnd(r)))return 'sinking'
+ return raid.raiders.some(r=>!hitInWater(r)&&t<landedAt(r))?'falling':'landed'
 }
 const ease=x=>clamp(x)**2*(3-2*clamp(x))
 export function climber(raid,r,t){
@@ -195,7 +195,8 @@ export function tickGuard(g,t=Date.now(),random,settle=false){
  }
  const raid=b.raid,{raiders,sector}=raid
  const after=raid.checked??-Infinity,events=[]
- if(t<=after)return
+ // An older version could have checked this wave past its new end.
+ if(t<=after&&!raiders.every(r=>t>=raidEnd(r)))return
  for(const r of raiders){
    if(r.hit!=null||r.result)continue
    const add=(at,kind)=>{if(at>after&&at<=t&&at<=r.stop)events.push({at,kind,r})}

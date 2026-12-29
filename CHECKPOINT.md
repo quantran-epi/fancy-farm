@@ -1,5 +1,12 @@
 # Last Survival · Điểm tiếp tục ngày 29/12/2026
 
+## Bờ sông của Minh an toàn trước zombie · 29/12/2026
+
+- Tiếp nối main 0519d16. Đã bỏ zombie xuất hiện cạnh kẻ ngã ở bảy vách, cảnh ăn xác, thông báo và cú chuyển góc máy đi kèm. Sau khi chạm đất chỉ còn hiệu ứng va chạm 0,9 giây. Người bị hạ khi đang bơi hoặc chèo thuyền vẫn chìm tại chỗ.
+- Bờ trong và chân vách thuộc vùng an toàn của Minh. Giữ 174 zombie ở bờ ngoài. Kiểm tra vị trí khi truy đuổi, khi hòa chuyển động và khi khôi phục chuyến tiếp tế. Bản lưu đang ở đoạn cảnh cũ kết thúc đợt một lần, giữ số đạn và kết quả phòng thủ.
+- 241/241 kiểm thử đạt, gồm kiểm tra vị trí qua lệnh vẽ WebGL mô phỏng, 21 lối vào và năm tuyến tiếp tế. Đã chạy node tools/guide.mjs --check và git diff --check. Chưa thử trên điện thoại thật. PWA 255821cff1f7fb409cae.
+- Đánh bắt sông, biển mới ở bước đề xuất. Chờ người chơi chọn ý tưởng trước khi triển khai.
+
 ## Sông rộng và tời thuyền riêng của Minh · 29/12/2026
 
 - Đã tháo cầu tây, đông và nam vào chân đồi, cả trụ đỡ, đường đi bộ và ký hiệu trên bản đồ. Các cầu xa qua vực và sông Mây vẫn nằm bên ngoài. Lòng sông nới về phía ngoài, đo tại ba mặt cắt tây, nam và đông được khoảng 9,7 m, 10,1 m và 12,3 m. Giữ tuyến bơi và chèo của Khăn Đỏ cùng bảy vách leo.

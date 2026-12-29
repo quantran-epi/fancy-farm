@@ -2,7 +2,7 @@
 
 [Theo dõi tiến độ trong CHECKLIST.md](CHECKLIST.md)
 
-Minh, mèo Miso và chó Bắp sống trên một mỏm núi có vườn rau, chuồng trại, kho và hồ câu. 174 zombie lang thang dưới thung lũng. Vách đá giữ cho căn nhà an toàn suốt đêm. Người chơi có thể trồng trọt, nấu ăn và giúp những người sống sót ở năm trại mà không cần chiến đấu.
+Minh, mèo Miso và chó Bắp sống trên một mỏm núi có vườn rau, chuồng trại, kho và hồ câu. 174 zombie lang thang bên kia sông. Vách đá giữ cho căn nhà an toàn suốt đêm. Người chơi có thể trồng trọt, nấu ăn và giúp những người sống sót ở năm trại mà không cần chiến đấu.
 
 ## Nhìn qua mắt Minh
 
@@ -111,7 +111,7 @@ Mỗi cặp dùng cùng trang bị trực và thay nhau dùng một giường t�
 
 - Chạm khiên **Canh gác** để ngắm zombie, hoặc chạm cảnh báo **Đột nhập!** để theo dõi nhóm Khăn Đỏ. Vòng đỏ đánh dấu kẻ đột nhập, vòng xanh đánh dấu zombie. Chạm vào vòng để bắn. Minh không thể bắn người trong trại. Dùng **Đổi góc** để tìm nhóm zombie khác. Zombie mới thay vị trí trống sau 5 phút.
 - Mỗi đợt có cả người bơi và người chèo thuyền. Chạm vòng đỏ để bắn ngay trên sông. Lính gác có thể hạ mục tiêu trước khi chúng cập bờ. Kẻ trúng đạn trên nước chìm tại chỗ. Nếu lọt qua, chúng lên bờ, chạy đến chân vách rồi mới thả dây leo. Tải lại game vẫn giữ đúng vị trí và số đạn đã dùng.
-- Khi theo dõi **Đột nhập!**, sau khi hết người leo vách, máy quay hạ xuống chân núi. Mỗi kẻ ngã trên đất hoặc rơi từ vách xuống thu hút một zombie đến gần, quỳ ăn rồi rời đi. Cảnh kéo dài 9 giây từ lúc chạm đất, kể cả khi Minh hoặc lính gác bắn hạ kẻ đột nhập.
+- **Bờ trong an toàn trước zombie.** Dòng sông ngăn zombie tới bãi đất dưới chân vách của Minh. Khi kẻ đột nhập rơi xuống bờ, chỉ có một thoáng bụi khi chạm đất. Zombie vẫn lang thang và đuổi theo người giao hàng trên đất liền bên kia sông.
 - Trong nhà, chạm tủ **Kho súng** bên phải bàn ăn hoặc chọn **Canh gác → Mở kho**. Kho riêng của Minh có **36 khẩu và 300.000 viên** trên 12 giá 3D. Chạm một giá để xem gần, chạm lại để xem toàn kho. Mỗi hòm đạn chứa tối đa 12.500 viên.
 - Kho tách riêng với trang bị của Minh và đội gác. Minh có thể lấy một khẩu dự phòng, nạp tới 60 viên cho mình hoặc cấp tới 180 viên cho đội gác. Chỉ phần thiếu được lấy ra. Bản lưu cũ được bổ sung kho một lần, giữ nguyên trang bị đang mang.
 - Mỗi vườn có 1 súng và 12 viên đạn ban đầu. Súng dự phòng giảm thời gian chờ giữa hai phát từ 0,56 xuống 0,28 giây. Tại tời, chọn **Tặng**, **Đổi đạn** (2 viên mỗi món) hoặc **Đổi súng** (4 món lấy 1 súng và 4 viên, mỗi món thêm lấy 2 viên). Thùng xanh đi lên mang đồ trao đổi. Đồ được cộng khi thùng lên đỉnh.

@@ -172,7 +172,7 @@ export function migrate(g,t=Date.now()){
  })
  grow(g,t)
  g.drop??=null
- migrateTrails(g.drop)
+ migrateTrails(g.drop,true)
  if(!g.queues){
    g.queues=[[],[],[],[]]
    if(g.craft){
