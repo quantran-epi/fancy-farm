@@ -1,13 +1,13 @@
+import {syncOutside,situation,waiting,turnAway} from './outsiders.js'
 import {starlight} from './stars.js'
 import {lodge,mill} from './yard-plan.js'
 import {crewBoard} from './crew-board.js'
 import {offDuty,canVisit,teaBreak,chat,sitDown,nextWatch,replacement} from './crew.js'
-import {incident,replySignal,settleSignal} from './incidents.js'
-import {activityAt} from './camp-scene.js'
-import {signalCard,signalPanel,signalClock,signalFor} from './signal-view.js'
+import {incident,settleSignal} from './incidents.js'
+import {signalCard,signalPanel,signalClock} from './signal-view.js'
 import {farmOutlook} from './provisions.js'
 import {fieldPanels} from './field-panel.js'
-import {fieldOffer,previewOrder,sendKien,settleErrand,useSupplies,supplies,missionState,tripTime} from './errands.js'
+import {previewOrder,sendKien,settleErrand,useSupplies,supplies,missionState,tripTime} from './errands.js'
 import {choices as menuChoices,orderDish,storePlate,setService} from './kitchen.js'
 import {provisions} from './mess.js'
 import {enlist,orderSteward,cancelOrder} from './steward.js'
@@ -184,7 +184,7 @@ function readReport(i,t){
  }
  show('briefing',true)
 }
-function close(){silence();World.markPlot(-1);trail=[];if(indoors&&['channel','confirm'].includes(panel))World.depart();panel='';fishing=null;$('veil').hidden=true;$('hud').inert=false;$('content').innerHTML='';$('toast').hidden=true}
+function close(){silence();World.markPlot(-1);trail=[];panel='';fishing=null;$('veil').hidden=true;$('hud').inert=false;$('content').innerHTML='';$('toast').hidden=true}
 function powerBadge(){
  const {wh,draw,net}=meter(g),cut=g.power.cut,all=g.power.lights.every(Boolean)
  $('charge').textContent=percent(wh)+'%'
@@ -218,9 +218,10 @@ function update(rebuild=false){
 }
 let air=climate(now())
 let lastSave=0
-document.addEventListener('visibilitychange',()=>{if(stale)return;time();deliveryTick(!document.hidden);syncAir();if(document.hidden){silence();save()}})
+document.addEventListener('visibilitychange',()=>{if(stale)return;syncOutside(g,now(),false);time();deliveryTick(!document.hidden);syncAir();if(document.hidden){silence();save()}})
 function time(){
  const t=now(),l=g.life
+ syncOutside(g,t,!document.hidden)
  const lit=warm(l)
  if(settleSignal(g,t))save()
  if(settleErrand(g,t)){
@@ -242,7 +243,7 @@ function time(){
  syncFlocks(g,t);grow(g,t)
  const wasCut=g.power.cut
  patrol(t)
- useRadio(g,!document.hidden&&(radioPanels.includes(panel)||outing==='tuning'||outing==='story'&&cut===1),t)
+ useRadio(g,!document.hidden&&radioPanels.includes(panel),t)
  if(g.power.cut!==wasCut){
    weatherKey=''
    if(g.power.cut)$('incoming').hidden=true
@@ -262,10 +263,13 @@ function time(){
    else if($('postStatus'))$('postStatus').textContent=postStatus(rimIndex,t)
  }
  if(outing==='signal')signalTick(t)
- if(outing==='camp')$('campWork').textContent=activityAt(g,campIndex,t)
+ if(outing==='camp')$('campWork').textContent=situation(g,campIndex,t)
+ if(outing==='visitor'&&!waiting(g,t))leave()
+ if(panel==='visitor'&&!document.querySelector('#veil button:active'))show('visitor',true)
+ if(panel==='confirm'&&pending?.id!==waiting(g,t)?.id){pending=null;goBack()}
  if(outing==='patrol'){
    const e=expedition(g,campIndex,t)
-   $('patrolName').textContent=e.title
+   $('patrolName').textContent=g.outside.visit?.order.i===campIndex?'Người đưa tin':e.title
    $('patrolState').textContent=e.label
  }
  if(outing==='aim')$('scopeStock').textContent=guardStock()
@@ -311,7 +315,6 @@ const spots={
  pet:['Miso','🐈',['pet','yarn','feather','treat'],''],
  wood:['Rừng thông','🌲',[],'Tâm thu gom cành khô cho lò sưởi khi cần.'],
  book:['Kệ sách','📚',['novel'],'Một cuốn truyện kẹp giữa những sổ tay làm vườn.'],
- radio:['Radio sóng ngắn','📻',[],''],
  wash:['Bồn rửa','🫧',[],''],
  meal:['Ăn uống','🍽️',[],''],
 }
@@ -338,7 +341,6 @@ function corner(name){
  if(name==='hearth')after=btn('Nhờ Tâm nhóm lửa','warmHouse','wide',!can(g,'flame'))
  if(name==='pet')intro='Thân thiết '+l.bond+' ♥ · '+(l.bond>=9?'Miso cuộn tròn sát bên Minh.':l.bond>=4?'Miso nhận ra tiếng chân của Minh.':'Một chú mèo mướp vàng đi lạc đã chọn ở lại.')
  if(name==='wash')intro=l.cup||l.plate!=null?'Trên bàn còn '+[l.cup?'tách cà phê':'',l.plate!=null?'đĩa '+items[l.plate][0].toLowerCase():''].filter(Boolean).join(' và ')+'.':'Bát đĩa đã xếp gọn vào tủ.'
- if(name==='radio')return [title,ic,radioList(now())]
  if(name==='pet'&&!fishCount(g))after=link(13,'Câu cá cho Miso','fish')
  if(name==='dog'){
    intro='Thân thiết '+l.dogBond+' ♥ · '+(l.dogBond>=5?'Bắp đã quen hơi Minh, thấy bạn là quẫy đuôi.':'Chú chó vàng đeo khăn xanh thích được xoa đầu.')
@@ -464,7 +466,7 @@ function staffMenu(t){
 }
 const field=fieldPanels({note,row,link,wide,btn,reqText})
 let proposed=null
-const radioPanels=['radio','channel','confirm','intercom','contact']
+const radioPanels=['intercom','contact']
 let speaking=bodyguardPost
 const intercomLink=()=>link('📻','Bộ đàm','intercom','Gọi từng người trong đội')
 function intercom(t){
@@ -701,51 +703,24 @@ function patrol(t){
  if(incoming)$('incoming').hidden=true
  if(panel==='guard')show('guard',true)
 }
-let stationIndex=0,pending=null
-function radioList(t){
- return intercomLink()+'<h2>Năm trại dưới núi</h2>'+signalCard(incident(g,t))+channels.map((c,i)=>{
-   const aid=request(g,i,'aid',t),trade=request(g,i,'trade',t)
-   const offer=fieldOffer(g,i,t)
-   const text=offer&&!offer.done?'Hẹn riêng · '+supplies(offer.reward):aid.done?(trade.done?'Đã xong hôm nay':'Đổi lấy '+receipt(trade.reward)):'Cần '+reqText(aid.cargo)
-   return '<button class="radioEntry" data-a="call-'+i+'" aria-label="Gọi '+c.name+'">'+icon(c.icon)+
-     '<span><strong>'+c.name+' · '+c.speaker+'</strong><small>'+text+'</small></span><b>Gọi</b></button>'
- }).join('')+caseLink()
+let pending=null
+function guestCard(t){
+ const v=waiting(g,t)
+ return v?row('🛶',v.guard+' báo có người gọi dưới chân đồi',camps[v.order.i].name+' · '+v.reason,btn('Nghe báo cáo','visitor')):''
 }
-function channelView(i,t){
- const c=contact(g,i)
- const line=(kind)=>{
-   const q=request(g,i,kind,t),trade=kind==='trade'
-   const active=g.drop?.order?.i===i&&g.drop.order.kind===kind
-   const ready=available(g,q.cargo)
-   return '<section class="proposal"><strong>'+(trade?'Đề nghị trao đổi':'Lời nhờ giúp')+'</strong><p>“'+q.message+'”</p>'+
-     (q.done?note('✓ Đã hoàn thành hôm nay'):active?wide('Theo dõi thùng','drop'):
-      '<small>Hiện có / cần gửi · '+reqText(q.cargo,true,q.anyFish)+'</small>'+
-      (trade?'<small>Nhận về · '+receipt(q.reward)+'</small>':'')+
-      btn(g.drop?'Tời đang bận':ready?(trade?'Nhận trao đổi':'Gửi giúp'):'Chưa đủ hàng','promise-'+kind,'wide'+(trade?'':' alt'),!!g.drop||!ready))+'</section>'
+function guestReport(v,t){
+ const i=v.order.i,c=contact(g,i)
+ const offer=kind=>{
+   const q=request(g,i,kind,t),trade=kind==='trade',ready=available(g,q.cargo)
+   if(q.done)return ''
+   return '<section class="proposal"><strong>'+(trade?'Đổi hàng':'Xin giúp đỡ')+'</strong><p>“'+q.message+'”</p>'+
+     '<small>Hiện có / cần gửi · '+reqText(q.cargo,true,q.anyFish)+'</small>'+
+     (trade?'<small>Nhận về · '+receipt(q.reward)+'</small>':'')+
+     btn(!ready?'Chưa đủ hàng':trade?'Xem trao đổi':'Xem tiếp tế','promise-'+kind+'-'+v.id,'wide'+(trade?' alt':''),!ready)+'</section>'
  }
- return '<div class="transceiver"><span class="vu" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span> '+c.frequency+' MHz · '+c.speaker+' · '+c.role+'</div>'+
-  signalFor(g,i,t)+field.meet(g,i,t)+line('trade')+line('aid')+
-  (i<=answers(g).length?wide((i===answers(g).length?'Tín hiệu lạ · ':'Xem lại · ')+episodes[i].title,'chapter-'+i,true):'')+
-  sheets.fold('story'+i,'Câu chuyện của '+c.name,()=>'<p>'+c.story+'</p>'+
-    (c.news?'<article><strong>Tin từ '+c.name+'</strong><p>“'+c.news+'”</p></article>':'')+
-    (c.reply?'<p><b>Lời nhắn gần nhất</b> · “'+c.reply+'”</p>':''))+
-  link(11,'Xem trại '+c.name,'camp-'+i)+
-  (trail.at(-1)?.panel==='radio'?'':link('📻','Gọi trại khác','radio'))+
-  '<small>Đề nghị mới vào 0 giờ Việt Nam.</small>'
-}
-function tune(i){
- if(!channels[i])return
- if(!useRadio(g,true))return show('radio')
- stationIndex=i
- $('incoming').hidden=true
- if(indoors&&panel!=='channel'){
-   const path=trailTo(trail,currentPage(),'channel')
-   close()
-   trail=path
-   strip('tuning','Minh đang đến máy radio',channels[i].name)
-   return World.interact('radio')
- }
- show('channel')
+ return note(v.message)+'<p>'+c.speaker+' · '+c.group+' · Chờ thêm '+Math.ceil((v.until-t)/1000)+' giây</p>'+
+   wide('Xem thuyền dưới chân đồi','lookGuest',true)+offer('aid')+offer('trade')+
+   wide('Từ chối và cho thuyền về','decline-'+v.id,true)
 }
 function caseLink(){
  const list=answers(g)
@@ -758,10 +733,10 @@ function casebook(){
   (end?wide('Xem kết cục · '+end[0],'ending'):wide('Theo tín hiệu · '+channels[list.length].name,'chapter-'+list.length))+
   episodes.map(({title,options},i)=>{
     const c=channels[i],choice=list[i]
-    return row(c.icon,(i+1)+'. '+title,c.name+' · '+c.frequency+' MHz'+
+    return row(c.icon,(i+1)+'. '+title,c.name+' · '+c.group+
        (choice==null?'':'<br>✓ '+options[choice][2]),i>list.length?'':btn(choice==null?'Xem':'Xem lại','chapter-'+i,'alt'))
   }).join('')+
-  '<p>Mỗi lần trả lời qua radio sẽ lưu một manh mối. Có ba kết cục. Xem lại không thay đổi lựa chọn cũ.</p>'
+  '<p>Chọn hướng điều tra để ghi lại manh mối trong hồ sơ cũ. Có ba kết cục. Xem lại không thay đổi lựa chọn cũ.</p>'
 }
 let chapter=0,cut=0
 function beginChapter(i,part=0){
@@ -773,9 +748,9 @@ function playCut(i,part){
  chapter=i;cut=part
  const e=episodes[i],choice=answers(g)[i],end=finale(g),c=channels[i]
  const replay=choice!=null,ending=part===3
- const heading=ending?end[0]:part===0?e.title:part===1?c.speaker+' · '+c.frequency+' MHz':e.options[choice][2]
+ const heading=ending?end[0]:part===0?e.title:part===1?'Hồ sơ · '+c.speaker:e.options[choice][2]
  const text=ending?end[1]:part===0?e.wide:part===1?e.close:e.options[choice][1]
- const next=ending?btn('Mở hồ sơ','caseExit'):part===0?btn('Nghe radio','listen'):
+ const next=ending?btn('Mở hồ sơ','caseExit'):part===0?btn('Đọc lời kể','listen'):
    part===1?(replay?btn('Đã chọn · '+e.options[choice][0],'recall'):
      e.options.map(([name],j)=>btn(name,'answer-'+j,j?'alt':'')).join('')):
      btn(i===4?'Xem kết cục':'Đến '+channels[i+1].name,'forwardCase')
@@ -784,7 +759,6 @@ function playCut(i,part){
  $('caseBar').hidden=false
  $('caseLabel').textContent=ending?'04:17   /   ĐOẠN KẾ':'04:17   /   '+(i+1)+' · '+c.name.toUpperCase()
  $('caseBar').dataset.cut=String(part)
- if(part===1)radioNoise()
 }
 function radioNoise(){
  if(!pref.sound||!ctx)return
@@ -800,12 +774,23 @@ function announce(code,from,detail){
  const alert=$('incoming')
  clearTimeout(callTimeout)
  alert.dataset.a=code
- alert.innerHTML='📻 '+from+'<small>'+detail+'</small>'
+ alert.innerHTML=(code==='visitor'?'🛶 ':'📻 ')+from+'<small>'+detail+'</small>'
  alert.hidden=false;ping()
  callTimeout=setTimeout(()=>alert.hidden=true,12500)
 }
 function broadcast(t){
- if(g.power.cut||outing||panel||document.hidden||$('hud').hidden||g.guard.raid||g.drop)return
+ if(outing||panel||document.hidden||$('hud').hidden||g.guard.raid||g.drop)return
+ const v=waiting(g,t)
+ if(v){
+   if(!v.announced){
+     v.announced=true
+     announce('visitor',v.guard+' báo lão đại',camps[v.order.i].name+' gọi dưới chân đồi · '+v.reason)
+     save()
+   }
+   return
+ }
+ if($('incoming').dataset.a==='visitor')$('incoming').hidden=true
+ if(g.power.cut)return
  const j=g.guard.errand
  if(j){
    const p=missionState(j,t)
@@ -816,26 +801,11 @@ function broadcast(t){
    }
    return
  }
- const l=g.life
- l.nextCall??=t+57000
- if(t<l.nextCall)return
- const i=(l.caller??-1)+1
- l.caller=i%channels.length;l.nextCall=t+180000
- const c=channels[l.caller]
- const aid=request(g,l.caller,'aid',t),trade=request(g,l.caller,'trade',t)
- const next=answers(g).length
- if(next<5&&l.signalHeard!==next){
-   l.signalHeard=next
-   return announce('chapter-'+next,channels[next].name,'Nghe tín hiệu 04:17')
- }
- const news=incident(g,t)
- if(news.stage==='ask'&&news.deadline-t>=15000&&(l.caller%2===0||aid.done&&trade.done))
-   return announce('signal',channels[news.lead].name+' gọi',news.title)
- if(aid.done&&trade.done)return
- announce('call-'+l.caller,c.name+' gọi',aid.done?'Đổi lấy '+receipt(trade.reward):'Cần '+reqText(aid.cargo))
 }
 function campList(){
- return camps.map((c,i)=>row(channels[i].icon,c.name+' · '+settlements[i].title,settlements[i].role+'<br>'+terraces[i][0]+' · +'+terraces[i][1].toFixed(1).replace('.',',')+' m<br>'+activityAt(g,i),btn('Xem','camp-'+i,'alt'))).join('')
+ return camps.map((c,i)=>row(channels[i].icon,c.name+' · '+channels[i].group,
+   situation(g,i,now())+'<br>'+settlements[i].title+' · '+terraces[i][0]+'<br>'+channels[i].story,
+   btn('Xem','camp-'+i,'alt'))).join('')
 }
 function packingList(){
  const n=count(cargo)
@@ -1086,8 +1056,8 @@ function followTeam(i){
 function scout(i){
  campIndex=i;World.observe(i)
  const c=camps[i]
- strip('camp',c.name+' · '+settlements[i].title,c.region+' · '+channels[i].speaker+'<br><span id="campWork">'+activityAt(g,i)+'</span>',
-   btn('Theo chân','followTeam-'+i)+btn('Gọi radio','call-'+i,'alt')+btn(g.drop?'Theo dõi':'Tiếp tế','supply','alt')+
+ strip('camp',c.name+' · '+channels[i].group,c.region+' · '+settlements[i].title+'<br><span id="campWork">'+situation(g,i,now())+'</span>',
+   btn('Theo chân','followTeam-'+i)+btn(g.drop?'Theo dõi':'Tiếp tế','supply','alt')+
    btn('Trại khác','nextCamp-'+((i+1)%camps.length),'quiet')+btn('Về vườn','leave','quiet'))
 }
 function pursuitStatus(){
@@ -1095,7 +1065,7 @@ function pursuitStatus(){
  if(!el||!d)return
  const i=d.winner<0?leading(d):d.winner,n=d.runners[i].pressure
  const text=runnerPosition(d,i).boat?camps[i].name+(d.phase==='return'?' đang chèo thuyền về bến':' đang nhận hàng trên sông'):
-   n?camps[i].name+' tăng tốc · '+n+' zombie bám theo':
+   n?camps[i].name+' bị chặn · '+n+' zombie bám theo':
    (d.winner<0?camps[i].name+' đang đến lấy thùng':'Đang mang '+count(d.cargo)+' phần về trại')
  if(el.textContent!==text)el.textContent=text
 
@@ -1104,7 +1074,7 @@ function follow(){
  const d=g.drop,c=camps[d?.winner??g.life.lastCamp]
  const info={
    lowering:['Đang hạ thùng',d&&reqText(d.cargo)],
-   approach:['Thùng đang treo trên sông',d?.order?channels[d.order.i].name+' đang ra bến lấy thuyền':'Các nhóm đang ra bến lấy thuyền'],
+   approach:['Thùng đang treo trên sông',d?.order?channels[d.order.i].name+' ở dưới tời':'Các nhóm đang ra bến lấy thuyền'],
    pickup:[c?.name+' tới trước!','Đang tháo dây khỏi thùng'],
    raising:['Đang kéo hàng lên',d?.reward&&receipt(d.reward)+' từ trại '+c?.name],
    return:[d?.reward?'Đã nhận '+receipt(d.reward):'Trở về trại '+c?.name,'Đang mang '+(d?count(d.cargo):0)+' phần về lều'],
@@ -1124,10 +1094,7 @@ function frame(dt){
  if(panel==='plot')placeCard()
  outingTime+=dt
  if(outing==='routine')workTick(now())
- if(outing==='tuning'&&World.atWork()){
-   outing='';$('outing').hidden=true;document.body.classList.remove('outing')
-   show('channel')
- }
+ syncOutside(g,now(),!document.hidden)
  if(outing==='fish'){
    if(fishing==='cast'&&outingTime>.933)fishState('wait')
    if(fishing==='wait'&&outingTime>biteAt){fishState('bite');ping(true)}
@@ -1146,7 +1113,7 @@ function deliveryTick(resume=false){
  if(event){
    save()
    if(outing==='follow')follow()
-   else if(event==='home'&&!panel)toast(g.life.lastReply?'📻 '+camps[g.life.lastCamp].name+' · '+g.life.lastReply:'💌 Trại '+camps[g.life.lastCamp].name+' đã nhận thùng. Xem nhật ký của Minh.')
+   else if(event==='home'&&!panel)toast(g.life.lastReply?'🛶 '+camps[g.life.lastCamp].name+' · '+g.life.lastReply:'💌 Trại '+camps[g.life.lastCamp].name+' đã nhận thùng. Xem nhật ký của Minh.')
    if(event==='paid'){
      if(outing!=='follow')toast('Đã nhận '+receipt(g.drop.reward))
    }
@@ -1174,6 +1141,7 @@ function hydroLoad(){
  return 'Phát '+hydroWatts+' W · Dùng '+draw+' W · Pin '+whText(wh)
 }
 function openArea(a){
+ if(a==='radio')return show('intercom')
  if(a==='suite')return act('suite')
  if(a==='steward')return show('steward')
  if(a==='bodyguard')return show('errands')
@@ -1198,13 +1166,15 @@ function openArea(a){
  if(a.startsWith('camp-'))return travel(false,()=>scout(+a.slice(5)))
  if(a==='drop'||a==='barter'){
    if(g.drop)return travel(false,delivery)
+   if(waiting(g,now()))return show('visitor')
+   if(g.outside?.visit)return toast('Có thuyền đang đi trên tuyến nhận hàng')
    cargo={};deal=a==='barter'?'ammo':'gift'
    return show('drop')
  }
  const history=trailTo(trail,currentPage(),a.startsWith('station-')?'craft':a)
  const open=()=>{trail=history;show(a)}
  if(a==='armory')return travel(true,openRacks)
- if(['bed','hearth','meal','sofa','book','radio','wash'].includes(a)||a.startsWith('station-')&&a!=='station-0')return travel(true,open)
+ if(['bed','hearth','meal','sofa','book','wash'].includes(a)||a.startsWith('station-')&&a!=='station-0')return travel(true,open)
  if(['wood','fish','fruit','station-0'].includes(a))return travel(false,open)
  show(a)
 }
@@ -1309,6 +1279,7 @@ function mountSection(el,html){
  el.hidden=!html
 }
 function show(name,keep=false,from=keep?null:currentPage()){
+ if(name==='radio')name='intercom'
  if(name!=='briefing')silence()
  if(first&&!keep)resetPad()
  if(name.startsWith('station-')){focusMachine=Number(name.slice(8));name='craft'}
@@ -1317,17 +1288,17 @@ function show(name,keep=false,from=keep?null:currentPage()){
  let title='',ico=12,body='',common='',tabs='',t=now()
  const display=(s,i,html)=>{title=s;ico=i;body=html}
  if(name==='territory'){
-   display('Địa bàn của Minh',11,territory(g,t)+link(10,'Báo cáo của đội','briefing','Nghe tình hình'))
+   display('Địa bàn của Minh',11,guestCard(t)+territory(g,t)+link(10,'Báo cáo của đội','briefing','Nghe tình hình'))
  }else if(name==='briefing'){
    display('Báo cáo cho lão đại',10,intercomLink()+briefing(g,t,btn,localVoice()?reading??{}:null))
  }else if(name==='power'){
    const p=syncPower(g,t),m=meter(g)
-   const devices=[['Tủ lạnh',m.fridge],['Radio'+(m.radio===4?' chờ':''),m.radio],['Hàng rào điện',m.fence],['Đèn rọi chòi gác',m.spots],
+   const devices=[['Tủ lạnh',m.fridge],['Bộ đàm'+(m.radio===4?' chờ':''),m.radio],['Hàng rào điện',m.fence],['Đèn rọi chòi gác',m.spots],
      ...machines.map(([label],i)=>[label,m.appliances[i]])]
    common=powerReadout(m)
    display('Bảng điện','⚡',powerControls(p,m,t,devices,sheets,outing?'':link('💧','Xem guồng nước','hydro')))
  }else if(radioPanels.includes(name)&&!useRadio(g,true,t)){
-   display('Radio','📻',note('Mất điện · Chờ sạc '+remaining(meter(g).wait))+wide('Xem bảng điện','power'))
+   display('Bộ đàm','📻',note('Mất điện · Chờ sạc '+remaining(meter(g).wait))+wide('Xem bảng điện','power'))
  }else if(name==='errands'){
    display(g.guard.errand?'Chuyến đi của Kiên':'Giao việc cho Kiên','🎒',field.desk(g,t))
  }else if(name==='task'&&proposed){
@@ -1340,13 +1311,13 @@ function show(name,keep=false,from=keep?null:currentPage()){
    display('Bộ đàm · '+callName(speaking),'📻',liveReport(speaking,t))
  }else if(spots[name]){
    display(...corner(name))
- }else if(name==='channel'){
-   const c=channels[stationIndex]
-   display(c.name,c.icon,channelView(stationIndex,t))
- }else if(name==='confirm'){
+ }else if(name==='visitor'){
+   const v=waiting(g,t)
+   display('Báo cáo dưới chân đồi','🛶',v?guestReport(v,t):note('Không còn ai chờ dưới chân đồi.'))
+ }else if(name==='confirm'&&pending){
    const c=channels[pending.i]
-   display('Hẹn giao hàng','📻',note(c.name+' · '+c.speaker)+
-     '<p>Minh đáp “Mình sẽ cho hạ thùng xuống. Nhờ trại chèo thuyền ra nhận hàng nhé!”</p>'+
+   display('Duyệt thả hàng','📦',note(c.name+' · '+c.speaker)+
+     '<p>Hạ hàng xuống thuyền bằng tời. Khách ở dưới chân đồi suốt chuyến.</p>'+
      row('📦','Gửi riêng cho '+c.name,reqText(pending.cargo))+
      (pending.reward?row('⚖️','Kéo lên',receipt(pending.reward)):note('Chuyến giúp đỡ này không đổi vật phẩm.'))+
      wide('Duyệt tiếp tế','dispatch'))
@@ -1388,13 +1359,12 @@ function show(name,keep=false,from=keep?null:currentPage()){
   sheets.fold('homeHelp','Sinh hoạt trong nhà',()=>row(17,'Đầu bếp Mai','Mai lo ba bữa. Khi Minh rảnh và độ no còn 80% trở xuống, Mai có thể tự phục vụ. Mở Ăn uống để dùng bữa hoặc gọi món.')+
     row(8,'Kho và tủ lạnh','Thực phẩm tươi và món đã nấu vào tủ lạnh. Xem tiến độ tại máy hoặc duyệt từng mẻ trong sổ công thức.')+
     row(19,'Nghỉ ngơi','Chọn Nghỉ ngơi để ngủ, chợp mắt hoặc đọc sách. Chỉ bạn mới có thể đánh thức Minh.'))+
-  sheets.fold('radioHelp','Radio, tiếp tế và phòng thủ',()=>row('📻','Tin từ hai trại','Mở Bản đồ rồi chạm bản tin. Chọn một lời góp ý qua radio hoặc xem hai trại tự quyết. Chạm tên trại còn lại để đổi góc nhìn. Hai trại dùng đồ của họ.')+row('📦','Chia sẻ đồ ăn','Chạm tời bên mép đá. Chọn tối đa 6 món rồi thả xuống. Nhóm tới đầu tiên mang thùng về. Theo dõi tại tời hoặc đọc nhật ký để biết ai nhận được.')+
+  sheets.fold('radioHelp','Khách dưới đồi và phòng thủ',()=>row('🛶','Lời cầu cứu','Khách đi bộ ra bến và chèo thuyền đến dưới tời. Khi đội gác báo, mở Bản đồ hoặc Địa bàn để xem thuyền, duyệt hàng hoặc từ chối. Sau hai phút họ tự quay về.')+row('📦','Chia sẻ đồ ăn','Chạm tời bên mép đá. Chọn tối đa 6 món rồi thả xuống. Nhóm tới đầu tiên mang thùng về. Theo dõi tại tời hoặc đọc nhật ký để biết ai nhận được.')+
   row('📻','Bộ đàm','Mở Canh gác → Bộ đàm. Chạm tên một thành viên để nghe báo cáo và theo dõi vị trí.')+
-  row('🎒','Giao việc cho Kiên','Trong Canh gác, chọn tìm thuốc, vật liệu hoặc hẹn riêng với một tổ bị kẹt. Hàng về kho khi Kiên về tới sân. Mở Kho đồ → Tủ vật tư để hồi sức hoặc duyệt cho đội chế tạo và sửa đồ.')+
-  row('📻','Radio của các trại','Chạm tên trại để nghe câu chuyện, xem đề nghị và gửi hàng cho đúng trại. Đọc nhật ký để xem hồi âm.')+
+  row('🎒','Giao việc cho Kiên','Trong Canh gác, chọn tìm thuốc, vật liệu hoặc chủ động đổi vật tư ở bờ ngoài. Hàng về kho khi Kiên về tới sân. Mở Kho đồ → Tủ vật tư để hồi sức hoặc duyệt cho đội chế tạo và sửa đồ.')+
   row('🛡️','Canh gác','Chạm khiên để xem các ca trực hoặc theo dõi đợt đột nhập. Các chòi tự bám mục tiêu. Minh có thể duyệt cấp đạn từ kho và cho phép tiếp tế.'))+
   sheets.fold('lakeHelp','Câu cá, thú cưng và ngắm cảnh',()=>row('🎣','Ngồi bên ao','Chạm cầu gỗ, đợi phao chìm rồi giật cần. Mở Kho đồ → Tủ lạnh → Sổ câu cá để xem 12 loài và kỷ lục.')+
-  row('🔭','Trên cao an toàn','Sông bao quanh đồi Minh. Zombie chỉ ở bờ ngoài. Trong Sinh hoạt, chọn Lên tháp để dùng ống nhòm hoặc Radio để kết nối với 5 trại.')+
+  row('🔭','Trên cao an toàn','Sông bao quanh đồi Minh. Zombie chỉ ở bờ ngoài. Trong Sinh hoạt, chọn Lên tháp để dùng ống nhòm hoặc Bộ đàm để liên lạc với người nhà.')+
   row('🐾','Chơi với thú cưng','Trong Sinh hoạt → Thư giãn, chọn Miso hoặc Bắp. Minh có thể tung bóng, bắt tay, hướng dẫn Bắp xoay vòng hoặc chơi với Miso bằng len và lông vũ.')+
   row(11,'Điều khiển camera','Kéo để xoay và nghiêng. Chụm hai ngón để thu phóng, kéo hai ngón để di chuyển. Chạm la bàn để trở về. Mắt Minh mở góc nhìn thứ nhất. Dùng cần trái để đi, vuốt nhìn quanh và chạm vật gần. Trên máy tính, dùng F, WASD, phím mũi tên và E.')))
  }else if(name==='weather'){
@@ -1438,7 +1408,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
   const places=ids=>grid(ids.map(i=>i==='suite'?tile('🛏️','Phòng Mai','Trong Nhà chung','suite'):
     tile(all[i][4],all[i][0],all[i][5],'loc-'+i)).join(''))
   const event=incident(g,t)
-  display('Bản đồ',11,page===0?signalCard(event)+campMap(event)+caseLink()+sheets.fold('camps','Hoạt động của năm trại',campList):
+  display('Bản đồ',11,page===0?guestCard(t)+signalCard(event)+campMap(event)+caseLink()+sheets.fold('camps','Hoạt động của năm trại',campList):
    page===1?summitLink()+link('🛡️','Ba lớp bảo vệ','rim','Chòi gác · Đường tuần · Rào điện')+
      link('⚡','Trạm thủy điện','hydro','Xem guồng')+
      places([0,1,16,'suite',7,2,3,4,5,6,15]):
@@ -1504,7 +1474,6 @@ function show(name,keep=false,from=keep?null:currentPage()){
  if(!title||stale)return
  if(sections[name])tabs=switcher(title,sections[name],sheets.current(name))
  $('incoming').hidden=true
- if(indoors&&['channel','confirm'].includes(panel)&&!['channel','confirm'].includes(name))World.depart()
  let content=$('content'),scroll=keep?content.scrollTop:0
  // Shared data and navigation stay mounted when only the list changes.
  mountSection($('sheetTop'),common)
@@ -1613,6 +1582,7 @@ function tap(a,i,x,y){
 }
 let first=false
 function worldLabel(kind){
+ if(kind==='visitor')return 'Người đưa tin vẫy gọi trên thuyền dưới chân đồi.'
  if(kind==='coast')return 'Sông và vịnh phía đông. Kéo để rà cảnh, chụm hai ngón để thu phóng.'
  if(kind==='armory')return 'Kho súng của Minh. Chạm một giá để xem gần, chạm lần nữa để xem toàn kho.'
  if(kind==='glass')return 'Ống nhòm trên tháp. Kéo để rà cảnh, chụm để thu phóng.'
@@ -1780,8 +1750,6 @@ function act(code,el){
  }
  if(a==='power')return show('power')
  if(panel==='power'&&a==='close')return close()
- if(['promise','dispatch','listen','answer','recall'].includes(a)&&!useRadio(g,true,t))
-   return toast('Radio đang chờ điện · '+remaining(meter(g).wait))
  if(outing){
    if(outing==='armory'&&indoors){
      if(a==='rackWall')return openRacks()
@@ -1794,13 +1762,6 @@ function act(code,el){
    if(outing==='signal'){
      if(a==='signalLook'){
        campIndex=i;return signalTick(t,true)
-     }
-     if(a==='replySignal'){
-       if(replySignal(g,i,Number(code.split('-')[2]),t)){
-         save();if(stale)return
-         radioNoise()
-       }else toast(g.power.cut?'Radio đang mất điện':'Tin đã thay đổi')
-       return signalTick(t)
      }
    }
    if(outing==='warehouse'){
@@ -1856,7 +1817,7 @@ function act(code,el){
    if(a==='leave'&&outing!=='walk')return leave()
    if(a==='followTeam'&&['camp','patrol'].includes(outing))return followTeam(i)
    if(a==='campView'&&outing==='patrol')return scout(i)
-   if(a==='call'&&outing==='camp'){leave();return tune(i)}
+   if(a==='visitor'&&outing==='visitor'){leave();return show('visitor')}
    if(a==='nextCamp'&&outing==='camp')return scout(i)
    if(a==='supply'&&['camp','follow'].includes(outing)){leave();return openArea('drop')}
    if(a==='recast'&&['catch','miss'].includes(fishing))return cast()
@@ -1877,7 +1838,7 @@ function act(code,el){
    if(result&&info)info.textContent=result
    return
  }
- if(a==='task'&&['errands','channel'].includes(panel)){
+ if(a==='task'&&panel==='errands'){
    const offer=previewOrder(g,num,t)
    if(!offer||offer.done||g.guard.errand)return show('errands')
    proposed=offer
@@ -1901,15 +1862,30 @@ function act(code,el){
    return show('contact')
  }
  if(a==='post'&&(panel==='contact'&&speaking===i||panel==='briefing'&&guards.includes(i)))return travel(false,()=>surveyRim(i))
- if(a==='call')return tune(i)
- if(a==='promise'&&panel==='channel'){
-   pending=request(g,stationIndex,num,t)
-   if(!pending||pending.done||g.drop||!available(g,pending.cargo))return show('channel',true)
+ if(a==='visitor')return show('visitor')
+ if(a==='lookGuest'&&waiting(g,t))return travel(false,()=>{
+   const v=waiting(g,now())
+   if(!v)return toast('Khách đã rời tời')
+   World.observe('visitor')
+   strip('visitor',channels[v.order.i].speaker+' gọi lên từ thuyền',v.reason,
+     btn('Nghe báo cáo','visitor')+btn('Về vườn','leave','alt'))
+ })
+ if(a==='decline'&&panel==='visitor'){
+   if(turnAway(g,i,t)){update();close();return toast('Đội gác đã cho thuyền quay về')}
+   return show('visitor',true)
+ }
+ if(a==='promise'&&panel==='visitor'){
+   const v=waiting(g,t)
+   if(!v||v.id!==Number(code.split('-')[2]))return show('visitor',true)
+   const q=request(g,v.order.i,num,t)
+   if(!q||q.done||g.drop||!available(g,q.cargo))return show('visitor',true)
+   pending={...q,id:v.id}
    return show('confirm')
  }
  if(a==='dispatch'&&panel==='confirm'&&pending){
-   if(!dispatch(g,pending.i,pending.kind,pending.day,t)){
-     goBack();return toast('Đề nghị đã đổi hoặc thiếu hàng. Hãy xem lại.')
+   const q=request(g,pending.i,pending.kind,t)
+   if(JSON.stringify(q?.cargo)!==JSON.stringify(pending.cargo)||!dispatch(g,pending.i,pending.kind,pending.day,t,pending.id)){
+     goBack();return toast('Khách đã rời đi hoặc hàng đã đổi. Hãy xem lại.')
    }
    pending=null;update();if(!stale)travel(false,delivery)
    return
@@ -1951,7 +1927,10 @@ function act(code,el){
    return show('drop',true)
  }
  if(a==='send'){
-   if(panel!=='drop'||!pack(g,cargo,t,deal))return
+   if(panel!=='drop')return
+   if(waiting(g,t))return show('visitor')
+   if(g.outside?.visit)return toast('Đợi thuyền rời tuyến nhận hàng')
+   if(!pack(g,cargo,t,deal))return
    cargo={};update();return travel(false,delivery)
  }
  if(a==='watchDuck')return travel(false,()=>{
@@ -2112,6 +2091,7 @@ window.addEventListener('keydown',e=>{
 })
 window.addEventListener('pagehide',()=>{silence();save()})
 try{
+ syncOutside(g,now(),false)
  await World.init(g,tap,frame)
  World.showFPS(pref.fps)
  $('hud').hidden=false;$('loading').hidden=true;mainUI();time();save()

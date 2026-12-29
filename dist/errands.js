@@ -8,11 +8,11 @@ import {toGate} from './household.js'
 import {camps,privateRoutes,privateDocks,trailPoint,davit} from './valley.js'
 
 const meetings=[
- ['Bếp ven đèo','Tổ bếp đang đưa trẻ nhỏ qua đèo, không thể ra tời.',{1:2},{medicine:1,cloth:3}],
- ['Trạm kiểm lâm','Đội tìm người phải giữ lối vào rừng, không thể đến tời.',{0:2},{cloth:2,metal:4,wood:3}],
- ['Khúc cua Dốc Đỏ','Xe cứu hộ gãy trục. Tổ sửa xe không thể kéo hàng đến tời.',{1:2},{metal:3,cloth:2,broken:1,ammo:8}],
- ['Lều y tế ven hồ','Tổ cứu thương đang giữ cáng, không thể rời bệnh nhân đến tời.',{8:2},{medicine:3,cloth:2}],
- ['Cột sóng phía nam','Đội điện báo đang giữ dây ăng-ten, không thể đến tời.',{16:1},{ammo:16,metal:3,broken:1}]
+ ['Bếp ven đèo','Kiên mang lúa mì tới bếp ven đèo đổi vải và thuốc.',{1:2},{medicine:1,cloth:3}],
+ ['Trạm kiểm lâm','Kiên ghé lối rừng đổi rau lấy đồ sửa chữa.',{0:2},{cloth:2,metal:4,wood:3}],
+ ['Khúc cua Dốc Đỏ','Kiên xuống bãi xe đổi lương thực lấy phụ tùng.',{1:2},{metal:3,cloth:2,broken:1,ammo:8}],
+ ['Lều y tế ven hồ','Kiên mang táo đi đổi thuốc tại trạm ven hồ.',{8:2},{medicine:3,cloth:2}],
+ ['Cột sóng phía nam','Kiên chủ động đến chân tháp đổi bột mì lấy vật tư.',{16:1},{ammo:16,metal:3,broken:1}]
 ]
 const searches={
  medicine:{i:3,title:'Tìm thuốc men',place:'Tủ cứu thương cũ',work:'Kiểm tra túi thuốc',reward:{medicine:2,cloth:1}},

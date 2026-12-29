@@ -1,3 +1,4 @@
+import {situation} from './outsiders.js'
 import {drawScout,workSite} from './scouts.js'
 // Patrols share the couriers' surveyed paths. There is no hidden combat or
 // debit to the pantry while the player is tending the farm or offline.
@@ -31,7 +32,7 @@ export const missions=[
   ['Kéo máy về xưởng','Kiểm tra cuộn dây đồng','Máy vẫn ấm dù bình xăng đã cạn.','hammer','gear','salvage'],
   ['Tiếp dầu cho chốt gác','Châm đèn bên bờ tây','Trên vỏ đèn có khắc một giờ khởi hành.','pail','box','fire'],
   ['Một nhịp cầu tạm','Đóng lại chốt trên ván cầu','Người gùi hàng vừa đi qua mà ván không còn rung.','hammer','kindling','mend'],
-  ['Bộ đàm bỏ quên','Lắp pin, thử gọi xe sau','Đầu dây bên kia đáp bằng hai tiếng còi.','gear','trailRadio','relay'],
+  ['Hòm đạn trên xe','Cạy nắp thùng đạn','Trong thùng còn một băng đạn.','hammer','box','latch'],
   ['Kho phụ tùng dã chiến','Xếp hộp ốc vào hòm dụng cụ','Tìm đủ chốt cho cả hai bánh xe kéo.','box','gear','sort'],
   ['Trạm nghỉ cho tài xế','Căng bạt che chỗ vá lốp','Bác tài đã treo một chiếc đèn trước lều.','hammer','lantern','shelter']
  ],[
@@ -44,12 +45,12 @@ export const missions=[
   ['Cháo ca khuya','Múc cháo cho gia đình bệnh nhân','Họ gửi lại chiếc thìa khắc một bông hoa.','pail','plate','meal'],
   ['Tủ thuốc lưu động','Phân túi cứu thương theo tuyến','Mỗi tổ đã nhận đúng túi ghi tên mình.','medkit','page','kit']
  ],[
-  ['Đo vùng mất sóng','Xoay ăng-ten tìm hướng sóng','Tiếng gọi bắt nguồn từ dưới chân đồi.','binoculars','page','signal'],
+  ['Tìm dấu chân','Dùng đèn đánh dấu đường về','Đã tìm được đường về.','binoculars','page','signal'],
   ['Người đưa thư cuối','Đổi thư trong hốc cây','Phong bì mới không có tên người gửi.','page','novel','cache'],
   ['Nối dây qua cầu','Tìm đoạn dây bị đứt','Tổng đài vừa nhận ba tiếng gõ.','yarn','hammer','repair'],
   ['Tổ đón đoàn xe','Kiểm tra ánh đèn ngoài bãi','Người trực đèo đã về cùng cuộn băng.','lantern','box','guide'],
-  ['Lời nhắn vượt núi','Đọc thư qua máy phát dã chiến','Có người nhận ra giọng mẹ trong bản tin.','trailRadio','page','relay'],
-  ['Cột sóng bỏ hoang','Dựng ăng-ten, thử bắt sóng','Đã đánh dấu được một kênh liên lạc mới.','hammer','gear','beacon'],
+  ['Sổ người lạc','Kiểm tra danh sách','Sổ còn một trang khô.','novel','page','class'],
+  ['Cột mốc bỏ hoang','Dựng cột mốc ở khe núi','Đã đánh dấu được một lối đi mới.','hammer','gear','beacon'],
   ['Ký hiệu ở ngã ba','Ghi ám hiệu lên bảng cho đoàn sau','Tổ chuyển thư đã chép lại từng ký hiệu.','page','novel','class'],
   ['Hộp thư trên đèo','Phân thư theo màu dấu sáp','Phong thư cuối cùng đã có địa chỉ.','box','novel','mail']
  ]
@@ -59,7 +60,8 @@ const tools={mail:'page',meal:'spoon',herb:'box',timber:'kindling',repair:'hamme
 const reach=[6.93,8.36,13.8,13.7,11.55]
 export function expedition(g,i,t=Date.now()){
  const period=42000,offset=(g.guard.seed>>>0)%period
- const local=t+offset+i*8143,index=Math.floor(local/period),s=local%period/1000
+ const r=g.outside?.runners[i]
+ const local=(r?.started??t)+offset+i*8143,index=Math.floor(local/period),s=local%period/1000
  // Seven is prime. For a nonzero stride the other seven jobs each
  // appear once before we revisit the anchor, with no repeats at a seam.
  const first=(g.guard.seed>>>(i*3))&7
@@ -68,6 +70,16 @@ export function expedition(g,i,t=Date.now()){
  const pos=index%8
  const n=(first+(pos===0?0:1+(key+pos*(1+key%6))%7))%8
  const [title,task,report,out,back,type]=missions[i][n]
+ if(r){
+   const {phase,d,failed}=r,backward=phase==='back',walking=phase==='out'||backward
+   const p=trailPoint(i,d,backward),shooting=t<r.flash
+   const work=phase==='work',elapsed=max(0,(t-r.since)/1000)
+   const prop=shooting?'rifle':failed?null:work&&Object.hasOwn(tools,type)?tools[type]:backward?'box':phase==='home'?null:out
+   const label=situation(g,i,t)
+   return {...p,i,title:phase==='home'?'Trong nơi trú ẩn':failed?'Rút lui':title,type:failed?'flee':type,
+     phase,d,s:work?13+elapsed*1.25:elapsed,walking,prop,report:r.report,shooting,
+     yaw:shooting?r.aim:p.yaw,step:walking?sin(d*5.7)*.92:0,label:work?task+' · '+label:label}
+ }
  const distance=min(reach[i],routes[i].at(-1).length-2)
  const time=distance/1.42,start=13-time,end=23+time
  const phase=s<start?'prepare':s<13?'out':s<23?'work':s<end?'back':'home'

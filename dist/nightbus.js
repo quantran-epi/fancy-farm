@@ -7,7 +7,7 @@ export const episodes=[
  {
   title:'Bát cơm thứ tám',
   wide:'Cô Mận đã úp bảy cái bát. Khi cô quay lại, cái thứ tám nằm cạnh chuông trường. Cơm bên trong còn nóng.',
-  close:'“Minh, nghe cô nói. Có tiếng trẻ con gọi cô lên xe. Câu ấy cứ lặp lại, cả tiếng ho ở cuối cũng giống hệt.”',
+  close:'“Có tiếng trẻ con gọi cô lên xe. Câu ấy cứ lặp lại, cả tiếng ho ở cuối cũng giống hệt.”',
   options:[
    ['Úp bát, chờ yên','Trên đáy bát có mảnh vé xe bằng giấy dầu. Mặt sau ghi 04:17 bằng nét chữ của cô lái xe Quyên.','Vé xe lúc 04:17'],
    ['Gõ chuông đáp','Cả bếp nín thở. Từ bên kia suối có ba vệt sáng ngắn. Lũ trẻ nhận ra hiệu đón khách của cô Quyên.','Ba chớp đèn đón khách']
@@ -15,7 +15,7 @@ export const episodes=[
  },{
   title:'Cây chỉ đường ngược',
   wide:'Anh Lâm vừa quay mũi tên về phía trại. Sáng nay nó lại chỉ ra vực. Trên thân cọc có một sợi chỉ đỏ ướt sũng.',
-  close:'“Một hàng dấu giày đi từ rừng ra, mũi giày lại hướng vào rừng. Anh nên nhìn xuống đất hay lên ngọn cây?”',
+  close:'“Một hàng dấu giày đi từ rừng ra, mũi giày lại hướng vào rừng. Cả đất lẫn ngọn cây đều có dấu vết.”',
   options:[
    ['Xem dấu gót','Vết gót lún sâu. Có người vừa đi lùi vừa kéo một chiếc cáng về đường đèo. Trên bùn in hai chữ Q và Y.','Vệt cáng của Quyên'],
    ['Lần theo chỉ đỏ','Từ ngọn thông, sợi chỉ dẫn tới dây chuông căng qua khe. Có người dùng mũi tên làm tay giật dây báo sương.','Dây báo sương']
@@ -23,7 +23,7 @@ export const episodes=[
  },{
   title:'Chiếc xe không chìa',
   wide:'Chị Vy tìm thấy xe khách màu vàng nằm nghiêng bên đèo. Ổ khóa trống. Hộc ắc quy trống. Đôi đèn pha vẫn nháy ba lần.',
-  close:'“Ghế lái nát rồi. Có dây đồng chui dưới sàn, còn máy bán vé vừa bật ra một cuống giấy mới. Em muốn chị xem gì trước?”',
+  close:'“Ghế lái nát rồi. Có dây đồng chui dưới sàn, còn máy bán vé vừa bật ra một cuống giấy mới. Tôi đã ghi lại cả hai đầu mối.”',
   options:[
    ['Mở máy bán vé','Mười hai vé được bấm cùng một giờ. Trong nắp máy là thư của Quyên. “Tôi đã đưa khách xuống hầm tránh sạt. Còn thiếu người giữ đèn.”','Danh sách mười hai khách'],
    ['Lần dây đồng','Dây nối tận máy phát guồng nước. Mỗi lần guồng quay, máy ghi âm trong xe phát lại lời gọi khách từ đêm sơ tán.','Máy phát chạy bằng nước']
@@ -31,15 +31,15 @@ export const episodes=[
  },{
   title:'Người bệnh không tên',
   wide:'Đội cáng vừa đưa một người phụ nữ về trạm. Bác Hà tháo găng tay cho cô. Trong lòng bàn tay là chiếc chìa khóa xe.',
-  close:'“Cô ấy chỉ vào máy radio rồi vẽ một vòng tròn lên chăn. Minh, cháu có nhận ra cô ấy muốn nói gì không?”',
+  close:'“Cô ấy chỉ vào chiếc chuông rồi vẽ một vòng tròn lên chăn. Trên ngón tay cô có vệt máu khô.”',
   options:[
    ['Hỏi về hành khách','Bác Hà đọc tên từng người. Đến tên cuối, cô nắm chặt tay bác. Quyên đã quay lại một mình vì người trực đèn còn ở dưới hầm.','Người thứ mười ba'],
-   ['Đưa cô máy radio','Quyên gõ chiếc chìa lên micro. Ba nhịp ngắn, im lặng, rồi một nhịp dài. Từ sau đồi có tiếng gõ trả lời.','Nhịp gọi người giữ đèn']
+   ['Đưa chuông cho cô','Quyên gõ chiếc chìa lên chuông. Ba nhịp ngắn, im lặng, rồi một nhịp dài. Từ sau đồi có tiếng gõ trả lời.','Nhịp gọi người giữ đèn']
   ]
  },{
   title:'Sau tiếng ho',
   wide:'Tuấn thu được hai tín hiệu chồng nhau. Bản ghi giọng đứa trẻ cứ lặp lại. Giữa hai vòng băng, một người đàn ông đang đếm bước.',
-  close:'“Mình khóa được sóng rồi. Anh ấy không nhìn thấy đường ra. Minh, ta gọi tên anh ấy hay cho cả năm trại cùng thắp đèn?”',
+  close:'“Mình đã tìm thấy cửa hầm. Anh ấy không nhìn thấy đường ra. Mọi người phân vân giữa gọi tên và thắp đèn.”',
   options:[
    ['Gọi tên trên vé','Tuấn đọc tên từng người. Đến tên “Lê Bình”, giọng đếm im bặt. Một giọng khàn đáp lại. “Có mặt. Cho tôi xin đường về.”','Tên người giữ đèn'],
    ['Thắp đèn năm trại','Từ rừng thông đến bên kia sông Mây, năm ngọn đèn lần lượt sáng lên. Dưới đèo, một đốm sáng nhấp nhô theo nhịp chân, mỗi lúc một gần.','Lối sáng qua suối']
@@ -47,7 +47,7 @@ export const episodes=[
  }
 ]
 export const endings=[
- ['Đủ mặt','Bình bước xuống cầu. Quyên gọi tên anh sau cùng rồi bấm nốt chiếc vé thứ mười ba. Lần này tiếng ho trên radio hóa thành tiếng cười.'],
+ ['Đủ mặt','Bình bước xuống cầu. Quyên gọi tên anh sau cùng rồi bấm nốt chiếc vé thứ mười ba. Lần này tiếng ho trong hầm hóa thành tiếng cười.'],
  ['Đường đèn','Bình lần theo đèn từ trại này sang trại khác. Sáng hôm sau, năm trại tháo máy phát lại trên xe và lập đường đèn dẫn người qua suối mỗi đêm.'],
  ['Chuyến về','Cô Mận đem bát cơm thứ tám ra cầu. Bình vừa nhận bát, chuông trường bỗng reo. Từ phía rừng xa, một giọng lạ hỏi “Xe còn chỗ không cô?”']
 ]
@@ -63,7 +63,7 @@ export function decide(g,i,choice){
  const options=g.life.nightBus??=[]
  options.push(choice)
  const [reply,,clue]=episodes[i].options[choice]
- log(g.life,'📻 '+channels[i].name+' · '+reply+'. Tìm thấy '+clue.toLowerCase()+'.')
+ log(g.life,'🚌 '+channels[i].name+' · '+reply+'. Tìm thấy '+clue.toLowerCase()+'.')
  const end=finale(g)
  if(end)log(g.life,'🚌 Chuyến xe 04:17 · '+end[0]+'. '+end[1])
  return true

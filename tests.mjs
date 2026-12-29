@@ -604,7 +604,7 @@ test('all camps collect by boat, one carrier returns, restored saves complete ex
    assert.ok(pack(g,{[id]:2}))
    assert.equal(release(g),true)
    let events=[],winner=-1
-   for(let j=0;j<1600&&g.drop;j++){
+   for(let j=0;j<2100&&g.drop;j++){
      const event=advance(g,1/30)
      if(!event)continue
      events.push(event)
@@ -969,7 +969,7 @@ test('restarting a quiet activity never duplicates daily rewards or chapters',()
 
 import {embark,hitInWater,sinkTime} from './dist/river-raid.js'
 import {campWork,climber,routesToCliff,fallTime,impactTime,lanes,sectors,perimeter,links,towers,wire,track,segments,postFor,raidEnd,raidStatus,shoot,tickGuard} from './dist/defense.js'
-import {quote,dispatch,leading} from './dist/valley.js'
+import {quote,dispatch,leading,count} from './dist/valley.js'
 import {request,contact,channels} from './dist/radio.js'
 import {marksman} from './dist/rig.js'
 
@@ -1254,8 +1254,27 @@ test('barter pays on ascent, never duplicates across reloads or pays for gifts',
  syncDelivery(g,t+3*DAY,true)
  assert.equal(g.guard.ammo,18)
 })
-test('all ten daily radio requests reserve a single courier and give unique replies and progress',()=>{
- assert.equal(new Set(channels.map(c=>c.frequency)).size,5)
+import {syncOutside,turnAway,waiting,situation} from './dist/outsiders.js'
+// Isolate commerce tests by keeping the trail clear. Spawn a real boat,
+// walk and row the whole path, then present its arrival token.
+function arrive(g,i,at){
+ const start=at-61000,guard=g.guard
+ g.guard=f.start(0,start).guard
+ delete g.outside
+ const o=syncOutside(g,start)
+ g.guard.down=Object.fromEntries(horde.map((_,k)=>[k,at+1]))
+ for(const [k,r] of o.runners.entries()){
+   r.next=at+1000;r.food=k===i?1:10
+ }
+ for(let n=1;n<=61;n++)syncOutside(g,start+1000*n)
+ g.guard=guard
+ const v=waiting(g,at)
+ assert.equal(v?.order.i,i)
+ return v.id
+}
+test('all ten daily in-person requests reserve a single courier and give unique replies and progress',()=>{
+ assert.ok(channels.every(c=>!('frequency' in c)))
+ assert.equal(new Set(channels.map(c=>c.group)).size,5)
  assert.equal(new Set(channels.map(c=>c.story)).size,5)
  for(let i=0;i<camps.length;i++){
    const g=f.start(0,t);g.inv.fill(60)
@@ -1263,7 +1282,7 @@ test('all ten daily radio requests reserve a single courier and give unique repl
    for(const kind of ['trade','aid']){
      const q=request(g,i,kind,t)
      const inv=g.inv.slice(),{ammo,guns}=g.guard
-     assert.ok(dispatch(g,i,kind,q.day,t))
+     assert.ok(dispatch(g,i,kind,q.day,t,arrive(g,i,t)))
      assert.equal(leading(g.drop),i)
      assert.ok(!dispatch(g,i,kind,q.day,t))
      release(g,t)
@@ -1285,10 +1304,10 @@ test('all ten daily radio requests reserve a single courier and give unique repl
    assert.equal(contact(g,(i+1)%5).n,0)
  }
 })
-test('an accepted radio offer crossing midnight pays its original quote, without blocking the new day',()=>{
+test('an accepted boat offer crossing midnight pays its original quote, without blocking the new day',()=>{
  const midnight=Date.parse('2026-12-27T00:00:00+07:00'),s=midnight-1500
  const g=f.start(0,s),q=request(g,2,'trade',s)
- assert.ok(dispatch(g,2,'trade',q.day,s))
+ assert.ok(dispatch(g,2,'trade',q.day,s,arrive(g,2,s)))
  syncDelivery(g,midnight+DAY,true)
  assert.equal(g.guard.guns,2);assert.equal(g.guard.ammo,18)
  assert.ok(!request(g,2,'trade',midnight).done)
@@ -1601,7 +1620,7 @@ test('mixed common fish work for cooking, Miso and the tower without spending ra
  g.inv[9]=1;g.inv[42]=1
  const q=request(g,4,'trade',t)
  assert.deepEqual(q.cargo,{9:1,42:1})
- assert.ok(dispatch(g,4,'trade',q.day,t))
+ assert.ok(dispatch(g,4,'trade',q.day,t,arrive(g,4,t)))
  assert.equal(fishCount(g),2);assert.equal(g.inv[51],2)
 })
 
@@ -1660,7 +1679,7 @@ test('common tilapia and goby are spent before rarer fish stored in earlier slot
  assert.ok(f.produce(g,f.recipeIndex.get(14),t))
  assert.equal(g.inv[48],2)
  assert.deepEqual(request(g,4,'trade',t).cargo,{48:2})
- assert.ok(dispatch(g,4,'trade',request(g,4,'trade',t).day,t))
+ assert.ok(dispatch(g,4,'trade',request(g,4,'trade',t).day,t,arrive(g,4,t)))
  assert.deepEqual(chooseFish(g,3),{45:2,47:1})
  assert.equal(g.inv[50],1)
 })
@@ -2010,7 +2029,7 @@ test('walkers pursue moving couriers from every camp but avoid the road, water, 
    const d=g.drop
    d.runners.forEach((r,k)=>r.wait=k===i?0:100)
    let pursued=false,moved=false,returning=false
-   for(let step=0;step<1500&&g.drop;step++){
+   for(let step=0;step<2100&&g.drop;step++){
      advance(g,1/30)
      const p=runnerPosition(d,i)
      for(const [id,a] of Object.entries(d.pursuit.actors)){
@@ -3031,7 +3050,7 @@ test('a pre-expansion saved delivery retains cargo, route fraction and recipient
   const g=f.start(0,t)
   g.inv.fill(20)
   const q=request(g,2,'trade',t)
-  assert.ok(dispatch(g,2,'trade',q.day,t))
+  assert.ok(dispatch(g,2,'trade',q.day,t,arrive(g,2,t)))
   release(g,t)
   const d=g.drop
   delete d.wideValley
@@ -4327,7 +4346,7 @@ test('articulated field crews work with both hands, leave equipment in place and
  assert.deepEqual(g,original)
 })
 
-import {incident,replySignal,settleSignal,stories,interval,actionTime,replyWindow} from './dist/incidents.js'
+import {incident,settleSignal,stories,interval,actionTime,replyWindow} from './dist/incidents.js'
 import {activityAt,fieldRole,drawResident,localWorker} from './dist/camp-scene.js'
 import {signalCard,signalClock,signalPanel,signalFor} from './dist/signal-view.js'
 const newsAt=Math.floor(t/interval)*interval
@@ -4352,16 +4371,15 @@ test('all twenty distinct two-camp signals rotate across every directed pairing 
    assert.deepEqual(g,before)
  }
 })
-test('all 40 answers drive two different visible camp jobs, use real meshes and change only the radio lease',()=>{
+test('all 40 archived branches drive visible local jobs, use real meshes and never bill the household',()=>{
  const names=new Set([...JSON.parse(fs.readFileSync('dist/models.json')),...scoutPack.spec].map(([n])=>n))
  for(let j=0;j<20;j++)for(let choice=0;choice<2;choice++){
    const now=newsAt+j*interval,g=f.start(0,now)
    g.guard.seed=123
    const event=incident(g,now),expected=structuredClone(g)
-   useRadio(expected,true,now)
-   assert.ok(replySignal(g,event.slot,choice,now))
+   g.life.signal={slot:event.slot,choice,sent:now,reported:false}
    const saved=structuredClone(g)
-   assert.equal(replySignal(g,event.slot,1-choice,now+1000),false)
+   incident(g,now+1000)
    assert.deepEqual(g,saved)
    const at=now+13000,e=incident(g,at)
    assert.equal(e.stage,'work');assert.equal(e.choice,choice)
@@ -4389,16 +4407,12 @@ test('all 40 answers drive two different visible camp jobs, use real meshes and 
    assert.deepEqual(g,expected)
  }
 })
-test('radio answers have a deadline, survive reload, settle once offline and stay in the correct garden',()=>{
+test('archived answers survive reload, settle once offline and stay in the correct garden',()=>{
  const g=f.start(0,newsAt),e=incident(g,newsAt)
  const before=structuredClone(g)
- assert.equal(replySignal(g,e.slot+1,0,newsAt),false)
- assert.equal(replySignal(g,e.slot,2,newsAt),false)
- assert.equal(replySignal(g,e.slot,1,e.deadline),false)
- assert.equal(replySignal(g,e.slot,0,e.end+50),false)
  assert.deepEqual(g,before)
  const sent=e.deadline-1
- assert.ok(replySignal(g,e.slot,1,sent))
+ g.life.signal={slot:e.slot,choice:1,sent,reported:false}
  assert.equal(settleSignal(g,sent+actionTime-1),false)
  const r=f.migrate(JSON.parse(JSON.stringify(g)),sent+actionTime)
  assert.equal(incident(r,sent+actionTime).stage,'done')
@@ -4416,7 +4430,6 @@ test('camp decisions keep running without power, billing, automatic gifts or off
  const g=f.start(0,newsAt),dark=structuredClone(g)
  dark.power.charge=0;syncPower(dark,newsAt)
  const off=structuredClone(dark),normal=structuredClone(g),choices=new Set()
- assert.equal(replySignal(dark,incident(dark,newsAt).slot,0,newsAt),false)
  for(let j=0;j<650;j++){
    const at=newsAt+j*interval+replyWindow,e=incident(dark,at)
    assert.deepEqual(e,incident(g,at));assert.equal(e.stage,'work')
@@ -4441,7 +4454,7 @@ test('map highlights both camps and exposes answers only while there is power an
      assert.ok(head.includes(camps[i].name)&&!info.includes('undefined'))
      assert.ok(actions.includes('[signalLook-'+(i===e.lead?e.other:e.lead)+']'))
      assert.ok(actions.includes('[leave]'))
-     assert.equal((actions.match(/replySignal/g)||[]).length,!cut&&elapsed<replyWindow?2:0)
+     assert.equal((actions.match(/replySignal/g)||[]).length,0)
    }
  }
 })
@@ -4458,7 +4471,7 @@ test('lock and winch repairs use the correct moving parts, and regular workers r
    const at=newsAt+interval*j,e=incident(g,at)
    const choice=e.branches.findIndex(b=>b.includes('latch')||b.includes('pulley'))
    if(choice<0)continue
-   assert.ok(replySignal(g,e.slot,choice,at))
+   g.life.signal={slot:e.slot,choice,sent:at,reported:false}
    const branch=e.branches[choice],i=branch.includes('latch')?e.other:e.lead
    const frame=dt=>meshes(fieldRole(incident(g,at+dt),i,at+dt),i)
    const name=branch.includes('latch')?'aidLid':'gear'
@@ -5962,4 +5975,128 @@ test('sky layers hide in rooms, overhead views and bad weather and stay still in
    paint(null,1,0,at+800,false,3)
    assert.ok(veil.hidden&&stars.hidden)
  }finally{if(prior===undefined)delete globalThis.ImageData;else globalThis.ImageData=prior}
+})
+
+test('outside parties encounter the real horde, retreat, lose food runs, spend their own rounds and recover',()=>{
+ const g=f.start(0,t),clear=structuredClone(g),snapshot=structuredClone(g)
+ clear.guard.down=Object.fromEntries(horde.map((_,i)=>[i,t+120000]))
+ const o=syncOutside(g,t)
+ syncOutside(clear,t)
+ const hunted=new Set()
+ for(let j=1;j<=140;j++){
+   const at=t+100*j
+   syncOutside(g,at)
+   for(const a of Object.values(o.pursuit.actors)){
+     if(a.target>=0)hunted.add(a.target)
+     assert.ok(!insideBend(a.x,a.z)&&shore(a.x,a.z)>0)
+   }
+   for(const [i,r] of o.runners.entries()){
+     const p=expedition(g,i,at)
+     assert.equal(p.d,r.d)
+     assert.ok(!p.boat&&p.d<docks[i].length)
+   }
+ }
+ assert.equal(hunted.size,5)
+ assert.ok(o.runners[0].lost>0&&o.runners[1].lost>0)
+ assert.ok(o.runners[3].hurt>t+14000&&o.runners[4].hurt>t+14000)
+ assert.ok(o.runners[2].rounds<4&&Object.keys(o.down).length)
+ assert.deepEqual(snapshot.guard,g.guard)
+ assert.deepEqual(snapshot.inv,g.inv)
+ assert.deepEqual(snapshot.power,g.power)
+ syncOutside(clear,t+34000)
+ assert.ok(clear.outside.runners.every(r=>!r.lost&&!r.wounds))
+ assert.ok(clear.outside.runners[0].food>o.runners[0].food)
+ assert.ok(!clear.outside.visit)
+ const saved=JSON.parse(JSON.stringify(g))
+ syncOutside(g,t+41000)
+ for(let i=14000;i<=41000;i+=250)syncOutside(saved,t+i)
+ assert.deepEqual(g.outside,saved.outside)
+ assert.ok(o.runners[0].trip>=2)
+ assert.ok(situation(g,2,t+41000).includes('viên đạn'))
+})
+test('a stranger must walk, row to the hoist and shout before an on-duty guard reports, even in a blackout',()=>{
+ const g=f.start(0,t)
+ g.power.cut=true;g.power.charge=0
+ assert.ok(beginActivity(g,'sleep',{inside:true},t))
+ const original=structuredClone(g),o=syncOutside(g,t),visits=new Set()
+ for(let j=1;j<=480;j++){
+   const at=t+100*j
+   syncOutside(g,at)
+   const v=o.visit
+   if(!v)continue
+   const i=v.order.i,p=runnerPosition(v,i)
+   visits.add(p.boat?'boat':'land')
+   assert.ok(p.y<0||!insideBend(p.x,p.z))
+   if(v.phase==='approach'){
+     assert.equal(waiting(g,at),null)
+     assert.ok(!alerts(g,at).some(x=>x[2]==='visitor'))
+     assert.equal(dispatch(g,i,'aid',request(g,i,'aid',at).day,at,v.id),false)
+     assert.deepEqual(g.life.journal,original.life.journal)
+   }else{
+     assert.equal(v.phase,'pickup')
+     assert.ok(p.boat&&Math.hypot(p.x-pickup[0],p.z-pickup[1])<.001)
+     assert.match(v.message,/lão đại.*dưới chân đồi/)
+     assert.ok(alerts(g,at).some(x=>x[2]==='visitor'&&x[0].includes(v.guard)))
+     visits.add('shout')
+   }
+ }
+ assert.deepEqual([...visits],['land','boat','shout'])
+ assert.equal(g.life.journal.filter(([,s])=>s.includes('đang gọi dưới chân đồi')).length,1)
+ assert.deepEqual(g.life.activity,original.life.activity)
+ assert.deepEqual(g.guard,original.guard)
+ assert.deepEqual(g.power,original.power)
+ assert.deepEqual(g.inv,original.inv)
+ const v=o.visit,i=v.order.i
+ assert.ok(!pack(g,{1:1},t+48000))
+ assert.equal(turnAway(g,v.id+1,t+48000),false)
+ assert.ok(turnAway(g,v.id,t+48000))
+ assert.equal(turnAway(g,v.id,t+48000),false)
+ assert.equal(waiting(g,t+48000),null)
+ syncOutside(g,t+110000,false)
+ assert.equal(o.visit,undefined)
+ assert.deepEqual(g.inv,original.inv)
+ assert.equal(g.life.contacts?.[i],undefined)
+})
+test('one physical visitor authorizes one handoff, expires offline and cannot leak to a different garden',()=>{
+ const g=f.start(0,t)
+ g.inv.fill(20)
+ const q=request(g,2,'aid',t)
+ assert.ok(!dispatch(g,2,'aid',q.day,t))
+ const id=arrive(g,2,t),untouched=g.inv.slice(),v=g.outside.visit
+ const expired=structuredClone(g)
+ assert.ok(!dispatch(g,1,'aid',q.day,t,id))
+ assert.ok(!dispatch(g,2,'aid',q.day,t,id-1))
+ assert.ok(!dispatch(g,2,'aid',q.day,v.until,id))
+ assert.deepEqual(g.inv,untouched)
+ syncOutside(expired,t+DAY,false)
+ assert.equal(expired.outside.visit,undefined)
+ assert.equal(expired.drop,null)
+ assert.deepEqual(expired.inv,untouched)
+ f.restoreMode(expired,1,null,t+DAY)
+ assert.equal(expired.outside,undefined)
+ assert.ok(dispatch(g,2,'aid',q.day,t,id))
+ assert.equal(g.outside.visit,undefined)
+ assert.deepEqual(runnerPosition(g.drop,2),runnerPosition(v,2))
+ assert.ok(!dispatch(g,2,'aid',q.day,t,id))
+ release(g,t)
+ const old=g.outside.runners[2].food
+ syncDelivery(g,t+90000,true)
+ assert.equal(g.life.lastCamp,2)
+ assert.equal(g.outside.runners[2].food,old+count(q.cargo))
+ assert.deepEqual(g.inv,untouched.map((n,k)=>n-(q.cargo[k]||0)))
+})
+test('the visitor waves and calls without paddling, using the same boat and no radio',()=>{
+ const g=f.start(0,t)
+ arrive(g,4,t)
+ const v=g.outside.visit,p=runnerPosition(v,4)
+ const wave=at=>{
+   const actors=[],boat=campBoat(actors,4,v,at)
+   rowBoat(actors,p,boat,at,4,false,true)
+   assert.ok(actors.some(a=>a[0]==='campHull'))
+   assert.ok(actors.every(a=>!['raidOar','minhHull','trailRadio'].includes(a[0])&&a.slice(1).every(Number.isFinite)))
+   return actors.filter(a=>a[0]==='grip').map(a=>a[1])
+ }
+ const first=wave(t)
+ assert.equal(first.length,2)
+ assert.notDeepEqual(first,wave(t+440))
 })

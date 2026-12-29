@@ -12,8 +12,10 @@
 - Giữ lòng sông rộng quanh đồi Minh. Không bắc cầu đi bộ hoặc tạo đường trên mặt nước nối bờ ngoài vào chân đồi. Các cầu xa qua vực và sông Mây chỉ phục vụ đường đi bên ngoài.
 - Vùng an toàn của Minh bao gồm toàn bộ bờ trong và chân vách. Zombie chỉ được xuất hiện, di chuyển và truy đuổi ở bờ ngoài. Không sinh zombie khi kẻ đột nhập ngã.
 - Năm trại dùng thuyền của họ để nhận hàng dưới tời, rồi trở về bờ ngoài. Người của Minh ra ngoài bằng thuyền riêng treo trên ròng rọc, hạ xuống khi đi và kéo lên khi về. Tời hàng và tời thuyền vận hành độc lập. Kẻ đột nhập phải bơi hoặc chèo thuyền tới bờ rồi mới leo dây.
-
 - Không người ngoài nào được lên sân nhà Minh. Khách ở trên thuyền dưới chân đồi. Đội gác nổ súng ngay khi nhận diện kẻ xâm nhập. Nếu hết đạn, chặn chúng ở vành đai, cắt dây leo khi cần.
+
+- Năm nhóm là người lạ. Không mở kênh radio hay cho họ gọi trực tiếp tới Minh. Bộ đàm chỉ dùng trong đội của Minh. Muốn cầu cứu, người của nhóm phải sống sót trên đường ra bến, tự chèo thuyền tới dưới tời và gọi lên. Lính trực báo cho lão đại khi khách đã đến. Không tự động ngắt sinh hoạt hoặc cam kết gửi hàng.
+- Dùng đúng thuyền đang chờ khi duyệt hàng cho khách. Kiểm tra lượt khách, hạn chờ, vị trí và hàng có sẵn trước khi trừ kho. Từ chối hoặc bỏ qua thì khách quay về tay không.
 
 ## Cập nhật bản chơi ngoại tuyến
 

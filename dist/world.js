@@ -168,7 +168,7 @@ function updateWalk(dt,paused){
 }
 let scale=1,sy,cy,sp,cp,game,tap,drag,frameT=0,ready=false
 const trees=[],lamps=[],waves=[],sparks=[]
-export const population=(now=Date.now())=>horde.length-Object.values(game.guard.down).filter(end=>end>now).length
+export const population=(now=Date.now())=>horde.filter((_,id)=>!(game.guard.down[id]>now||game.outside?.down[id]>now)).length
 const pond=(x,z)=>hypot((x-6.91)*1.159,(z-.52)*.765)-1.93+.067*sin(4*x+z)
 const onRoad=(x,z)=>min(abs(x-.31+.088*sin(z*1.75))-.77,
   z<-1.5&&z>-5?abs(x-storeX)-.57:15,
@@ -953,13 +953,16 @@ export function trailView(i){
 let closeCamp=false
 export function observe(i,close=false){
  view=i;closeCamp=close
- if(i==='drop'){
+ if(i==='visitor'){
+   focus(pickup[0],pickup[1],2.98,.49,.637)
+   valleyFocus(...pickup,sea)
+ }else if(i==='drop'){
    if(game.drop?.phase==='lowering')focusHoist()
    else {descentView=1;focus(1,10,1.53,.124,.739)}
  }else{
    const c=camps[i]
    if(close){
-     // Leave the lower part of the frame free for radio choices. Looking
+     // Leave the lower part of the frame free for the observation panel. Looking
      // slightly from the right separates the courier from the work area.
      const yaw=.195,pitch=.797,unit=baseScale()
      const bottom=H<=500&&W>H?132:220
@@ -1018,8 +1021,8 @@ export function scope(kind,spectator=false){
    const now=Date.now()
    for(let j=0;j<horde.length;j++){
      const id=zone++%horde.length
-     if(game.guard.down[id]>now)continue
-     const {x,z}=game.drop?.pursuit?.actors[id]||horde[id]
+     if(game.guard.down[id]>now||game.outside?.down[id]>now)continue
+     const {x,z}=game.drop?.pursuit?.actors[id]||game.outside?.pursuit?.actors[id]||horde[id]
      watchYaw=atan(x-hero.x,z-hero.z)
      focus(x,z,W<600?2.56:2.28,.12,1.005)
      valleyFocus(x,z)
@@ -1306,9 +1309,11 @@ export function fishingPhase(phase,id=9){
 }
 function direct(dt){
  if(watchingSteward)followChores()
+ if(view==='visitor')valleyFocus(...pickup,sea)
  if(view==='patrol'){
-   const p=expedition(game,patrolCamp)
-   valleyFocus(p.x,p.z)
+   const v=game.outside?.visit
+   const p=v?.order.i===patrolCamp?runnerPosition(v,patrolCamp):expedition(game,patrolCamp)
+   valleyFocus(p.x,p.z,p.y)
  }
  if(view==='raider'&&game.guard.raid){
    const raid=game.guard.raid,now=Date.now(),state=raidStatus(raid,now)
@@ -1444,7 +1449,7 @@ function valley(t,pose,person,hoistState,now){
  marks=[]
  cliff(game.guard.raid,pose,person,now)
  if(film)stage(game,film,pose,person,now)
- const d=game.drop,dim=patrolLight(now),event=incident(game,now)
+ const outside=game.outside,d=game.drop||outside?.visit,dim=patrolLight(now),event=incident(game,now)
  if(frustum.sees(winch[0],-2,9.3,5.85))cargoLift(liveActors,hoistState,d?.phase==='raising')
  if(!gpu)for(let i=0;i<54;i++){
    const x=((i*2.443+t*.536)%38)-19,z=riverZ(x)+.646*sin(3*i+.633*t)
@@ -1452,15 +1457,16 @@ function valley(t,pose,person,hoistState,now){
    pose('oeffae0',x,z,-.24*cos(x*.47),.073+.018*sin(i+t*4),floor-.304,0,.012)
  }
  for(const [id,o] of horde.entries()){
-   if(game.guard.down[id]>now)continue
+   if(game.guard.down[id]>now||game.outside?.down[id]>now)continue
    // These shots replay earlier events. Leave the live horde and aim IDs
    // unchanged, but keep foreground walkers out of the recorded action.
-   const current=d?.pursuit?.actors[id]||o
+   const hunt=d?.pursuit?.actors[id]?d:outside
+   const current=hunt?.pursuit?.actors[id]||o
    if(film&&hypot(current.x-film.site.x,current.z-film.site.z)<4.92)continue
    if(eyes&&!eyes.sees(current.x,current.y+.843,current.z,1.5))continue
    const [u,v]=project(current.x,current.y+.843,current.z)
    if(u< -scale||u>W+scale||v< -1.6*scale||v>H+1.6*scale)continue
-   const [px,pz,a,step]=walkerPose(d,id,t)
+   const [px,pz,a,step]=walkerPose(hunt,id,t)
    const floor=groundY(px,pz)
    pose('o4c5367',px,pz,0,.369*o.s,floor+.014,0,.012)
    person(px,pz,floor,a,o.s,step,'walker'+o.style,'shoe')
@@ -1468,7 +1474,7 @@ function valley(t,pose,person,hoistState,now){
  }
  for(const [i,c] of camps.entries()){
    const {x,z,coat}=c,floor=groundY(x,z),f=t*(.612+i*.039)+i*3.61
-   drawLocal(i,c,floor,t,pose,person)
+   drawLocal(i,c,floor,t,pose,person,outside?.runners[i],now)
    const clue=answers(game)[i]
    if(clue!=null)pose(clue===1?'lantern':'page',x-1.425,z+1.872,.44,.661,floor+.048)
    if(film?.i===i&&film.cut!==3)pose('lantern',x+.586,z+.723,.173,.718,floor)
@@ -1500,7 +1506,15 @@ function valley(t,pose,person,hoistState,now){
    const step=r&&r.d>0&&!['pickup','raising'].includes(d.phase)?.849*sin(r.step):0
    const trailY=p.y??floor
    const boat=(p.boat||frustum.sees(docks[i].x,sea,docks[i].z,2.55))&&campBoat(liveActors,i,d,now)
-   if(p.boat)rowBoat(liveActors,p,boat,now,i,!['pickup','raising'].includes(d.phase))
+   if(p.boat){
+     const calling=d.guest&&d.phase==='pickup'
+     rowBoat(liveActors,p,boat,now,i,['approach','return'].includes(d.phase),calling)
+     if(calling){
+       const y=boat.y+2.43+.088*sin(t*4)
+       pose('offd939',p.x,p.z,0,.068,y,0,.259)
+       pose('offd939',p.x,p.z,0,.072,y-.371)
+     }
+   }
    else{
      pose('o4c5367',p.x,p.z,0,.326,trailY+.012,0,.014)
      person(p.x,p.z,trailY-lift,p.yaw,.892,step,'scout'+coat,'boot')
@@ -1923,7 +1937,8 @@ function effects(t){
    }
  }
  if(view==='patrol'){
-   const p=expedition(game,patrolCamp)
+   const v=game.outside?.visit
+   const p=v?.order.i===patrolCamp?runnerPosition(v,patrolCamp):expedition(game,patrolCamp)
    const [x,y]=project(p.x,p.y+1.851,p.z)
    pen.save();pen.lineWidth=3;pen.strokeStyle='#ffeb93';pen.beginPath()
    pen.moveTo(x-6,y-6);pen.lineTo(x,y);pen.lineTo(x+6,y-6);pen.stroke();pen.restore()

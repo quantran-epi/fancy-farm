@@ -20,7 +20,7 @@ export function fieldPanels({note,row,link,wide,btn,reqText}){
    if(o.done)return note('✓ '+o.title+' · Đã đổi hôm nay')
    return '<section class="proposal"><strong>'+o.title+' · '+o.place+'</strong>'+
      '<p>'+o.reason+'</p><small>Gửi · '+reqText(o.cargo)+'</small><small>Nhận · '+supplies(o.reward)+'</small>'+
-     (g.guard.errand?link('🎒','Kiên đang bận','errands','Xem chuyến đi'):wide('Xem cuộc hẹn','task-'+o.key))+'</section>'
+     (g.guard.errand?link('🎒','Kiên đang bận','errands','Xem chuyến đi'):wide('Xem chuyến đi','task-'+o.key))+'</section>'
  }
  function meet(g,i,t){
    const offer=fieldOffer(g,i,t)
@@ -34,7 +34,7 @@ export function fieldPanels({note,row,link,wide,btn,reqText}){
    const list=orders(g,t)
    return (last&&t-last.at<30000?note('Kiên đã về · '+supplies(last.reward)):'')+
      (t>=b.staff[0].fed?link('🍽️','Kiên đang chờ bữa','crew','Kiên sẽ đi được sau khi ăn'):link('🛡️','Theo dõi Kiên','post-6','Trong sân'))+list.filter(o=>!o.cargo).map(o=>link(o.key==='medicine'?'🩹':'🧰',o.title,'task-'+o.key,o.place)).join('')+
-     '<h2>Hẹn riêng hôm nay</h2>'+list.filter(o=>o.cargo).map(o=>invitation(g,o)).join('')+
+     '<h2>Kiên đề xuất đổi hàng</h2>'+list.filter(o=>o.cargo).map(o=>invitation(g,o)).join('')+
      (last&&t-last.at>=30000?note('Chuyến gần nhất · '+last.place+' · '+clockText(minuteOf(last.at))+'<br>'+supplies(last.reward)):'')+
      link('🧰','Tủ vật tư','supplies','Đội hậu cần')
  }

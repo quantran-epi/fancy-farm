@@ -3,22 +3,21 @@ import {actionTime,incident,replyWindow} from './incidents.js'
 import {fieldRole} from './camp-scene.js'
 
 export function signalCard(e){
- const status=e.stage==='ask'?'Chờ góp ý':e.stage==='work'?'Đang phối hợp':'Đã có tin'
- return '<button class="signalCard" data-a="signal"><span aria-hidden="true">📻</span><span>'+
+ const status=e.stage==='ask'?'Đang chuẩn bị':e.stage==='work'?'Đang phối hợp':'Đã có tin'
+ return '<button class="signalCard" data-a="signal"><span aria-hidden="true">🔭</span><span>'+
     '<small>'+channels[e.lead].name+' + '+channels[e.other].name+'</small><strong>'+e.title+
     '</strong></span><b>'+status+' ›</b></button>'
 }
 export function signalPanel(e,i,t,cut,btn){
- const {stage,lead,other,slot,replied,branches,branch}=e
+ const {stage,lead,other,branch}=e
  const ask=stage==='ask',done=stage==='done',target=i===lead?other:lead
- const status=ask?(cut?'Radio mất điện · Chỉ xem':'Góp ý qua radio'):done?'Đã xong':replied?'Minh đã báo':'Hai trại tự chọn'
+ const status=ask?'Đang chuẩn bị':done?'Đã xong':'Hai trại tự xoay xở'
  const heading='<span class="signalMeta">'+channels[i].name+' · '+status+'</span>'+e.title
  const doing=index=>channels[index].name+' đang '+fieldRole(e,index,t).label.toLowerCase()+'.'
- const info=ask?channels[lead].speaker+' · “'+e.prompt+'”':done?branch[3]:
+ const info=ask?channels[lead].name+' và '+channels[other].name+' đang chọn cách ứng phó.':done?branch[3]:
    doing(i)+' '+doing(target)
  const bar='<div class="signalTimer"><span><i id="signalFill"></i></span><b id="signalTime"></b></div>'
- const choices=ask&&!cut?branches.map(([name],k)=>btn(name,'replySignal-'+slot+'-'+k,k?'alt':'')).join(''):''
- const actions=choices+btn('Xem '+channels[target].name,'signalLook-'+target,'quiet')+btn('Về vườn','leave','quiet')
+ const actions=btn('Xem '+channels[target].name,'signalLook-'+target,'quiet')+btn('Về vườn','leave','quiet')
  return [heading,info+bar,actions]
 }
 export function signalClock(e,t){

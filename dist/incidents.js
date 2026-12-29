@@ -1,9 +1,8 @@
-// Outer index is the caller. The first field in each row is its partner.
-// A branch describes work at BOTH sites and the report they send afterwards.
+// Outer index is the lead settlement. The first field in each row is its partner.
+// A branch describes work at BOTH sites and the outcome observed afterwards.
 import {minuteOf,skyAt} from './climate.js'
 import {log} from './life.js'
 import {channels} from './radio.js'
-import {useRadio} from './power.js'
 
 export const stories=[
  [
@@ -107,14 +106,6 @@ export function settleSignal(g,t=Date.now()){
  if(!r||r.reported||t<r.sent+actionTime)return false
  const {lead,other,title,branches}=schedule(g,r.slot)
  r.reported=true
- log(g.life,'📻 '+channels[lead].name+' và '+channels[other].name+' · '+title+' · '+branches[r.choice][3],r.sent+actionTime)
- return true
-}
-export function replySignal(g,slot,choice,t=Date.now()){
- const event=incident(g,t)
- if(slot!==event.slot||event.stage!=='ask'||(choice!==0&&choice!==1)||g.life.signal?.slot>=slot)return false
- if(!useRadio(g,true,t))return false
- settleSignal(g,t)
- g.life.signal={slot,choice,sent:t,reported:false}
+ log(g.life,'📋 '+channels[lead].name+' và '+channels[other].name+' · '+title+' · '+branches[r.choice][3],r.sent+actionTime)
  return true
 }

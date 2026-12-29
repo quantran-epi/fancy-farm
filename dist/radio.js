@@ -1,41 +1,41 @@
-// Camp frequencies use the same stable indices as the route grid. Each side
-// of the conversation can be fulfilled once per Sa Pa calendar day.
+// Stable camp IDs preserve the route grid, journal and trade history.
+// Only an actual guest at the foot of the cliff can present these quotes.
 import {chooseFish} from './lake.js'
 import {localDay} from './climate.js'
 import {log} from './life.js'
 export const channels=[
  {
-  name:'Bếp Lửa',frequency:'88,2',speaker:'Cô Mận',role:'Bếp trưởng',icon:'🍲',
-  story:'Cô từng nấu cơm cho trường nội trú. Hôm sơ tán, cô dắt sáu học trò theo đường bếp sau. Cả nhóm dựng lại bếp trường trên sườn núi và vẫn dọn thừa một bát chờ thầy giáo trở về.',
-  updates:['Tối qua có tiếng gõ ba nhịp bên kia suối. Đúng ám hiệu của thầy chủ nhiệm.','Thầy đã về cùng hai em nhỏ. Từ hôm nay cả bếp có thêm một tay thái rau!'],
+  name:'Bếp Lửa',group:'Gia đình cô Mận',speaker:'Cô Mận',role:'Mẹ của hai con',icon:'🍲',
+  story:'Bố mẹ và hai con trú trong bếp trường bỏ hoang. Một người trông con, người kia kiếm thức ăn. Hễ thấy zombie tới gần là bỏ gùi chạy.',
+  updates:['Cả nhà đã chèn lại cửa bếp bằng bàn học.','Hai đứa trẻ phụ bố gói cơm cho mẹ mang đi.'],
   trade:[[{0:3},{ammo:8,guns:0},'Cô đổi hộp đạn trong xe tiếp tế lấy cà rốt nấu súp.'],[{1:4},{ammo:5,guns:1},'Cô còn khẩu súng của bác bảo vệ. Đổi cho cô ít lúa mì làm bánh nhé.']],
   aid:[[{1:2},'Mấy đứa nhỏ chưa có gì ăn sáng. Minh chia cho cô ít lúa mì được không?','Sáng mai mỗi đứa có một chiếc bánh còn nóng.'],[{2:2},'Nồi canh tối nay chỉ còn nước dùng. Cho cô xin hai bắp cải nhé.','Bọn trẻ vừa húp cạn nồi canh.']]
  },
  {
-  name:'Thông Xanh',frequency:'90,5',speaker:'Anh Lâm',role:'Kiểm lâm',icon:'🌲',
-  story:'Ba kiểm lâm và một người dẫn đường đang giữ bể nước đầu nguồn. Họ để lại những dải vải xanh trên cây cho người lạc rừng tìm về trại.',
-  updates:['Có người buộc một dải vải lên gốc cây đổ. Đội anh đang lần theo dấu chân.','Tìm được hai người hái thuốc rồi. Họ chỉ cho cả đội một mạch nước mới.'],
-  trade:[[{8:3},{ammo:9,guns:0},'Đội tuần rừng cần táo mang theo. Anh có đạn khô để đổi.'],[{7:2,8:2},{ammo:6,guns:1},'Bọn anh dư một súng gác rừng. Đổi lấy sữa và táo cho chuyến đi xa.']],
+  name:'Thông Xanh',group:'Nhóm bạn leo núi',speaker:'Anh Lâm',role:'Người dẫn đường',icon:'🌲',
+  story:'Bốn người bạn lạc đoàn trên đèo. Họ trú ở chòi nhóm bạn, thay nhau canh suối và chạy tiếp sức về trại khi bị phát hiện.',
+  updates:['Cả nhóm đã gom đủ bạt che mưa.','Lâm tìm lại được chiếc ba lô của bạn dưới khe.'],
+  trade:[[{8:3},{ammo:9,guns:0},'Nhóm đi rừng cần táo mang theo. Anh có đạn khô để đổi.'],[{7:2,8:2},{ammo:6,guns:1},'Bọn anh dư một súng gác rừng. Đổi lấy sữa và táo cho chuyến đi xa.']],
   aid:[[{7:1},'Bạn dẫn đường vừa về sau một đêm mắc mưa. Còn chút sữa nào không Minh?','Cậu ấy đã uống hết sữa nóng và ngủ rồi.'],[{10:1},'Đội tìm người cần lương khô. Nhờ Minh gửi một ổ bánh mì.','Đội đã ăn bánh trước khi vào rừng.']]
  },
  {
-  name:'Dốc Đỏ',frequency:'93,1',speaker:'Chị Vy',role:'Thợ máy',icon:'🔧',
-  story:'Vy và bốn tài xế mắc kẹt khi đường đèo sạt lở. Họ tháo phụ tùng từ xe tải để dựng tời, sửa cổng và giữ cây cầu gỗ phía tây thông suốt.',
-  updates:['Máy phát nổ được vài nhịp rồi tắt. Nhưng tụi chị đã bắt được sóng từ một đoàn xe khác.','Đèn trên cầu đã sáng. Tối nay xe cứu trợ có thể nhìn thấy đường vào trại.'],
+  name:'Dốc Đỏ',group:'Băng xã hội đen',speaker:'Chị Vy',role:'Thủ lĩnh Dốc Đỏ',icon:'🔧',
+  story:'Vy và đàn em chiếm xưởng ven đèo, dùng xe tải chặn cổng. Họ bắn mở đường bằng số đạn nhặt được. Cạn đạn thì cả băng phải tháo chạy.',
+  updates:['Đàn em của Vy đã đẩy được xe chắn cửa.','Vy đổi ca gác để bảo vệ kho phụ tùng.'],
   trade:[[{1:4},{guns:1,ammo:6},'Tụi chị tìm thấy một thùng súng trong xe hộ tống. Cần lúa mì cho ca trực.'],[{6:3},{guns:0,ammo:10},'Chị có hộp đạn dự phòng. Đổi ba quả trứng cho tổ sửa cầu nhé.']],
-  aid:[[{0:2},'Đội sửa cầu phải trực xuyên đêm. Minh gửi ít cà rốt cho tụi chị nấu cháo nhé?','Tổ sửa cầu vừa ăn xong. Mọi người gửi lời cảm ơn!'],[{16:1},'Bột trong xe bị ướt hết rồi. Cho chị xin một túi bột mì nhé.','Chị nướng bánh trên nắp máy phát, thơm cả trại.']]
+  aid:[[{0:2},'Bọn chị phải trực xuyên đêm. Minh gửi ít cà rốt cho tụi chị nấu cháo nhé?','Người gác cổng vừa ăn xong. Mọi người gửi lời cảm ơn!'],[{16:1},'Bột trong xe bị ướt hết rồi. Cho chị xin một túi bột mì nhé.','Chị nướng bánh trên nắp máy phát, thơm cả trại.']]
  },
  {
-  name:'Sương Mai',frequency:'96,4',speaker:'Bác sĩ Hà',role:'Trạm xá dã chiến',icon:'🩺',
-  story:'Hà cùng hai điều dưỡng đưa bệnh nhân khỏi phòng khám trước khi sương phủ kín con dốc. Trạm xá nhà sàn ven Hồ Sương giờ là nơi người ở cả năm trại tới thay băng.',
-  updates:['Bác vừa tháo nẹp cho cô gái bị thương ở bờ suối. Cô ấy cứ hỏi khi nào được về dẫn đường.','Cô ấy đi được rồi, sáng nay còn mang cả bó lá thuốc về cho trạm.'],
+  name:'Sương Mai',group:'Ba gia đình chung trại',speaker:'Bác sĩ Hà',role:'Bác sĩ của ba nhà',icon:'🩺',
+  story:'Ba gia đình ở chung trạm xá ven hồ. Các nhà góp gạo, chia nhau gác. Họ tốn nhiều khẩu phần nhưng bác sĩ Hà giúp chữa thương nhanh.',
+  updates:['Ba nhà vừa ghép thêm một giường cho người bị thương.','Bọn trẻ đã chuyển vào gian trong của nhà sàn.'],
   trade:[[{5:3},{guns:0,ammo:9},'Bác có đạn của đoàn hộ tống để đổi dâu tây cho bữa phụ.'],[{3:3,2:1},{guns:1,ammo:5},'Trạm dư một khẩu súng. Minh đổi ít rau tươi cho bếp bệnh nhân được không?']],
   aid:[[{8:2},'Người mới tỉnh vẫn chưa ăn được cơm. Bác cần táo để ép nước.','Người bệnh uống được cả cốc rồi, Minh ạ.'],[{7:1},'Ca đêm cần sữa ấm cho bệnh nhân vừa tỉnh.','Sữa đến kịp lúc thay ca. Cảm ơn Minh.']]
  },
  {
-  name:'Đồi Xa',frequency:'101,7',speaker:'Tuấn',role:'Điện báo viên',icon:'📡',
-  story:'Tuấn và hai chị em thợ điện đưa máy phát thanh lên đồi khi thị trấn mất sóng. Mỗi tối họ đọc tên người thất lạc, rồi lặng nghe xem có ai trả lời.',
-  updates:['Có người gọi đúng tên em gái mình trên tần số cũ. Mình phải dựng ăng-ten cao hơn.','Đã nối được sóng với em mình rồi! Tụi mình sẽ tiếp âm cho trại khác tìm người thân.'],
+  name:'Đồi Xa',group:'Tổ cứu hộ mắc kẹt',speaker:'Tuấn',role:'Trưởng đội cứu hộ',icon:'📡',
+  story:'Ba nhân viên cứu hộ trú trong tháp quan sát cũ. Họ giữ sổ người thất lạc, tiết kiệm khẩu phần và đánh dấu lối tránh đàn zombie.',
+  updates:['Tuấn thấy dấu giày bên kia đèo.','Tổ cứu hộ đã dựng lại mái lều dưới chân tháp.'],
   trade:[[{9:2},{guns:0,ammo:8},'Đổi giúp mình hai con cá nhé. Hòm đạn trên tháp vẫn còn nguyên.'],[{1:3,6:1},{guns:1,ammo:7},'Mình đổi súng gác và đạn lấy lúa mì với trứng cho tổ trực đài.']],
   aid:[[{16:1},'Bọn mình phải trực đến sáng. Cậu còn bột mì để tụi mình làm bánh không?','Tụi mình vừa chia bánh, không ai phải bỏ ca.'],[{5:2},'Em út nhớ vườn dâu trước nhà. Cậu có thể gửi xuống hai quả không?','Nó cất hạt dâu lại rồi. Mai cả trại sẽ thử gieo.']]
  }
@@ -61,5 +61,5 @@ export function confirmRequest(l,order){
  const record=l.contacts[i]??={completed:0}
  if(record[kind]===day)return
  record[kind]=day;record.completed++;record.reply=reply
- log(l,'📻 '+channels[i].name+' · '+channels[i].speaker+' gọi Minh. “'+reply+'”')
+ log(l,'🛶 '+channels[i].name+' · Đã giao hàng dưới chân đồi. “'+reply+'”')
 }

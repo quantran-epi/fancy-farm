@@ -2,11 +2,17 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Người lạ và lời cầu cứu dưới chân đồi · 29/12/2026
+
+- [x] Gia đình cô Mận, nhóm bạn của Lâm, băng xã hội đen của Vy, ba gia đình ở trạm xá và đội cứu hộ của Tuấn có nơi trú cùng cách kiếm ăn khác nhau. Zombie thật trên bờ ngoài đuổi theo, làm họ mất chuyến, bỏ chạy, bị thương và phải nghỉ. Dốc Đỏ dùng đạn của băng.
+- [x] Người đi cầu cứu tự đi bộ rồi chèo thuyền. Tới dưới tời mới vẫy gọi, lính trực báo cho lão đại. Khách chờ hai phút, không ai lên đồi. Xem ở Báo cáo, Địa bàn hoặc Bản đồ. Duyệt hàng dùng đúng thuyền, từ chối hay bỏ qua không trừ kho. Không ngắt giấc ngủ. Bộ đàm chỉ gọi người nhà.
+- [x] Bỏ tần số, cuộc gọi và góp ý từ xa. Hai trại tự xử lý các sự kiện. Chuyến xe 04:17 dùng hồ sơ cũ. Giữ các chuyến hàng, nhật ký, tiến độ và ba vườn độc lập.
+- [x] 265/265 kiểm thử đạt. Đã kiểm tra luồng thao tác trong môi trường DOM mô phỏng và dựng khung hình 3D truy đuổi, nơi trú, thuyền gọi dưới vách bằng Mesa. PWA 38a4da8ecf877ea34c51.
+
 ## Chặn xâm nhập ở vành đai · 29/12/2026
 
 - [x] Chòi bắn ngay lúc nhận diện mục tiêu, mỗi lần hạ dùng một viên đạn trực. Đèn rọi giúp phát hiện sớm. Hết đạn và không còn chó hoặc rào điện hỗ trợ thì cắt dây ở vách. Không còn đường vào sân kể cả khi mở bản lưu cũ.
 - [x] Đã chạy bộ kiểm thử và kiểm lại mốc bắn, số đạn khi đổi ca, bảy sườn dốc và phương án hết đạn.
-- [ ] Tiếp theo xử lý các nhóm người lạ tự sinh tồn ngoài sông và báo cáo khách từ dưới chân đồi.
 
 ## Đêm đầy sao trên đỉnh núi · 29/12/2026
 

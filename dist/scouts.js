@@ -29,6 +29,10 @@ export function drawScout(p,pose){
  if(p.carry){
    const f=p.front?-.228:.228
    left=[-.313,.534+lift,f];right=[.313,.534+lift,f]
+ }else if(p.shooting){
+   right=[.23,.82,.29];left=[.14,.81,.69]
+   item('rifle',.18,.84,.47,.89)
+   item('offd939',.18,.88,1.14,.11+.046*beat)
  }else if(prop==='binoculars'){
    const h=work?1.21+nod:.66+lift,f=work?.693:.518
    item(prop,0,h,f,.849)

@@ -241,11 +241,11 @@ function relay(m){
 }
 
 export const settlements=[
- {id:'school',title:'Bếp trường',sign:'🍲',build:mess,angle:.24,pitch:.679,post:[-2.64,-.34],station:[-.78,.49],tool:'spoon',role:'Chia cơm cho học trò'},
+ {id:'school',title:'Bếp trường bỏ hoang',sign:'🍲',build:mess,angle:.24,pitch:.679,post:[-2.64,-.34],station:[-.78,.49],tool:'spoon',role:'Chia cơm cho hai con'},
  {id:'spring',title:'Chòi kiểm lâm',sign:'🌲',build:ranger,angle:-.307,pitch:.674,post:[2.61,.08],station:[-1.91,.52],tool:'binoculars',role:'Canh mạch nước đầu nguồn'},
- {id:'garage',title:'Xưởng cứu hộ',sign:'🔧',build:workshop,angle:.251,pitch:.586,post:[2.59,-.05],station:[-1.575,.472],tool:'hammer',role:'Sửa bộ tời kéo xe'},
+ {id:'garage',title:'Sào huyệt Dốc Đỏ',sign:'🔧',build:workshop,angle:.251,pitch:.586,post:[2.59,-.05],station:[-1.575,.472],tool:'hammer',role:'Canh xưởng và kho đạn'},
  {id:'clinic',title:'Trạm xá nhà sàn',sign:'🩺',build:infirmary,angle:-.234,pitch:.611,post:[-2.529,-.273],station:[-2.448,.638],tool:'medkit',role:'Soạn túi thuốc cho đội cáng'},
- {id:'uplink',title:'Đài tiếp sóng',sign:'📡',build:relay,angle:-.373,pitch:.702,post:[-2.586,-.112],station:[-.94,.378],tool:'page',role:'Ghi lại tín hiệu cầu cứu'}
+ {id:'uplink',title:'Tháp cứu hộ',sign:'📡',build:relay,angle:-.373,pitch:.702,post:[-2.586,-.112],station:[-.94,.378],tool:'page',role:'Ghi dấu người mất tích'}
 ]
 
 // All entrances keep the two-metre gap used by the delivery routes.
@@ -325,7 +325,31 @@ export function withSettlements(land){
  return {...land,items,props}
 }
 
-export function drawLocal(i,c,y,t,pose,person){
+export function drawLocal(i,c,y,t,pose,person,r,now){
+ // Behind the stockade, leave the centre clear for the running scout.
+ const x0=c.x,z0=c.z
+ if(i===0||i===3){
+   const count=i===0?2:3
+   for(let j=0;j<count;j++){
+     const px=x0+1.35+j*.48,pz=z0+1.76-.19*(j%2)
+     person(px,pz,y,-1.8+.31*sin(t+j),j===2?.78:.53+j*.047,.064*sin(t*2+j),'scout'+((j+i+1)%4),'boot')
+     pose('buns',px-.185,pz-.09,0,.19,y+.31+.028*cos(t+j))
+   }
+ }else if(i===2){
+   person(x0-1.91,z0+1.61,y,.25,.916,0,'scout2','boot')
+   pose('rifle',x0-1.76,z0+1.86,1.54,.817,y+.684,.33)
+   pose('armoryBox',x0-2.26,z0+1.97,.27,.72,y)
+ }else if(i===1){
+   person(x0+1.94,z0+1.52,y,.44+.43*sin(t*.59),.827,0,'scout1','boot')
+   pose('binoculars',x0+2.08,z0+1.81,.44,.56,y+.947)
+ }else{
+   pose('stretcher',x0+1.81,z0+1.66,1.39,.71,y+.136)
+   pose('medkit',x0+1.86,z0+1.66,1.39,.53,y+.32)
+ }
+ if(r?.hurt>now&&!r.d){
+   pose('sleepy',x0-1.41,z0+1.04,-.82,.625,y+.15+.017*sin(t*3))
+   pose('medkit',x0-1.82,z0+1.46,.43,.538,y)
+ }
  const {station:[x,z],tool}=settlements[i],u=c.x+x,v=c.z+z
  const a=t*(.83+i*.076)+i*1.37,phase=sin(a),lift=sin(a*4.31)
  const near=i===1,work=i===2,yaw=near?-.699+.488*phase:-1.487

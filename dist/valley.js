@@ -134,7 +134,7 @@ export function wander(o,t){
  const w=.372*sin(f),a=o.a+.193*sin(.44*t+o.phase)
  return [o.x+sin(a)*w,o.z+cos(a)*w,a+PI*(.5-.5*Math.tanh(4*cos(f))),.56*cos(f)*sin(f*4.86)]
 }
-const pursuit=buildPursuit(horde,routes.map(path=>path.filter(p=>!p.boat)),groundY,(x,z)=>
+export const pursuit=buildPursuit(horde,routes.map(path=>path.filter(p=>!p.boat)),groundY,(x,z)=>
  outerBank(x,z,.45)&&(valleyPoint(x,z)||beyond(x,z))&&shelter(x,z,.55)<0&&!nearBus(x,z)&&gap(x,z)>2.08)
 export const chaseSpace=pursuit.reserved
 export function walkerPose(drop,id,t){
@@ -157,7 +157,21 @@ function track(g,d,dt){
      if(!p.boat&&shelter(p.x,p.z,.69)<0)positions.set(i,p)
    }
  }
- pursuit.step(d,positions,g.guard.down,dt)
+ const o=g.outside
+ if(!o)return pursuit.step(d,positions,g.guard.down,dt)
+ const down={...g.guard.down}
+ for(const [id,until] of Object.entries(o.down))down[id]=max(down[id]||0,until)
+ pursuit.step(d,positions,down,dt)
+ for(const a of Object.values(d.pursuit.actors)){
+   const i=a.target,p=positions.get(i),r=d.runners[i]
+   if(!p||r.wounded||hypot(a.x-p.x,a.z-p.z,a.y-p.y)>1.39)continue
+   r.exposure=(r.exposure||0)+dt
+   if(r.exposure<.36)continue
+   r.wounded=true
+   const group=o.runners[i]
+   group.wounds++;group.hurt=d.pursuit.start+d.pursuit.elapsed*1000+(i===3?14000:41000)
+   group.report='Người nhận hàng bị thương trên đường mòn'
+ }
 }
 export const capacity=6
 export const count=cargo=>Object.values(cargo).reduce((n,v)=>n+v,0)
@@ -169,6 +183,10 @@ export function quote(n,deal){
 }
 export const receipt=({guns,ammo})=>(guns?guns+' súng và ':'')+ammo+' viên đạn'
 export function pack(g,cargo,t=Date.now(),deal='gift'){
+ if(g.outside?.visit)return false
+ return reserve(g,cargo,t,deal)
+}
+function reserve(g,cargo,t,deal='gift'){
  const keys=Object.keys(cargo)
  if(g.drop||!keys.length||count(cargo)>capacity||keys.some(k=>String(+k)!==k||!Number.isInteger(+k)||!Number.isInteger(cargo[k])||cargo[k]<1||!(g.inv[k]>=cargo[k])))return false
  const reward=quote(count(cargo),deal)
@@ -189,13 +207,17 @@ export function pack(g,cargo,t=Date.now(),deal='gift'){
  })}
  return true
 }
-// Only the camp that answered Minh's call sends a courier. Freeze the
-// quote before the walk, even if midnight passes on the way to the hoist.
-export function dispatch(g,i,kind,day,t=Date.now()){
+// Never take an order at a distance. Transfer the same hull to the lift
+// controller without starting a second courier or opening a route uphill.
+export function dispatch(g,i,kind,day,t=Date.now(),id){
+ const o=g.outside,v=o?.visit,end=routes[i]?.at(-1).length
+ if(!v||id!==v.id||v.phase!=='pickup'||v.order.i!==i||!(v.arrived<=t&&t<v.until)||v.runners[i].d!==end)return false
  const order=request(g,i,kind,t)
- if(!order||order.done||order.day!==day||!pack(g,order.cargo,t))return false
+ if(!order||order.done||order.day!==day||!reserve(g,order.cargo,t))return false
  g.drop.order=order;g.drop.reward=order.reward
- g.drop.runners[i].wait=0
+ Object.assign(g.drop.runners[i],{wait:0,d:end,step:v.runners[i].step})
+ o.nextVisit=t+90000
+ delete o.visit
  return true
 }
 // Older saves measured d from the old gates. Preserve the progress of
@@ -307,7 +329,7 @@ export function advance(g,dt){
    if(back&&r.d===0)continue
    const prev=r.d
    const speed=r.d>docks[i].length?r.boatSpeed??r.speed:r.speed
-   const stride=speed*dt*(r.pressure?1.14:1)
+   const stride=speed*dt*(r.pressure?.95:1)*(r.wounded?.81:1)
    r.d=back?max(0,r.d-stride*.924):Math.min(routes[i].at(-1).length,r.d+stride)
    let p=runnerPosition(d,i)
    if(used.some(o=>hypot(o.x-p.x,o.z-p.z)<(o.boat&&p.boat?2.12:.978))){
@@ -324,6 +346,12 @@ export function advance(g,dt){
    l.rescued??={};l.rescued[d.winner]=(l.rescued[d.winner]||0)+count(d.cargo)
    const c=camps[d.winner]
    l.lastCargo={...d.cargo};l.lastReward=d.reward??null;l.lastReply=d.order?.reply??null
+   const group=g.outside?.runners[d.winner]
+   if(group){
+     group.food=Math.min(10,group.food+count(d.cargo))
+     group.report='Vừa nhận '+count(d.cargo)+' phần tiếp tế'
+     group.failed=false
+   }
    if(d.order)confirmRequest(l,d.order)
    else log(l,c.name+' nhận '+count(d.cargo)+' phần. “'+c.thanks+'”')
    l.joy=Math.min(100,l.joy+10)

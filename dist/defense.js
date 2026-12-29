@@ -338,9 +338,9 @@ const shared=[
 ]
 const shifts=[
  [
-  ['Gõ chuông gọi học trò','hammer',2,1],['Bưng bánh mới ra lò','buns',0,3],
-  ['Thu bát sau bữa cơm','plate',3,0],['Chuyển sách cho lớp ghép','novel',2,1],
-  ['Chép lại bảng điểm danh','page',0,1],['Chẻ củi cho bếp sáng','kindling',3,0],
+  ['Gọi hai con vào bếp','hammer',2,1],['Bưng bánh mới ra lò','buns',0,3],
+  ['Thu bát sau bữa cơm','plate',3,0],['Dạy con đọc sách','novel',2,1],
+  ['Chép tên người mất tích','page',0,1],['Chẻ củi cho bếp sáng','kindling',3,0],
   ['Gói cơm cho đội tìm người','box',4,2],['Mang cháo xuống điểm hẹn','pail',0,2]
  ],[
   ['Lấy mẫu nước đầu nguồn','pail',1,0],['Đổi dải vải dẫn đường','yarn',0,3],
@@ -349,19 +349,19 @@ const shifts=[
   ['Thử đèn báo sương','lantern',1,3],['Mang bản đồ cho đội rừng','page',0,2]
  ],[
   ['Lắp bánh răng vào tời','gear',0,1],['Thử máy phát dự phòng','hammer',1,4],
-  ['Tháo phụ tùng xe tải','gear',3,0],['Đo lại nhịp cầu Hồ Tây','page',2,1],
+  ['Tháo phụ tùng xe tải','gear',3,0],['Đếm số đạn còn lại','page',2,1],
   ['Chuyển thùng ốc vít','box',3,1],['Tìm chỗ rò dầu dưới gầm xe','lantern',1,0],
-  ['Chọn ván thay mặt cầu','logs',0,2],['Tráng xô đựng dầu máy','pail',2,4]
+  ['Chọn ván gia cố cổng','logs',0,2],['Tráng xô đựng dầu máy','pail',2,4]
  ],[
   ['Khử trùng cáng trước ca','pail',0,1],['Chia thuốc theo giường','medkit',1,0],
   ['Cập nhật sổ trực trạm','novel',0,4],['Chuyển gạc cho đội cứu hộ','box',0,2],
   ['Đun nước rửa dụng cụ','pail',1,4],['Mang súp cho người bệnh','plate',2,1],
   ['Soạn túi sơ cứu dã ngoại','medkit',3,0],['Bàn giao phiếu chuyển trạm','page',0,3]
  ],[
-  ['Ghi tên người mất liên lạc','page',3,0],['Chỉnh hướng thu sóng','gear',0,1],
-  ['Kiểm tra đèn trên cột sóng','binoculars',2,1],['Ghi giờ phát lại bản tin','novel',1,0],
+  ['Ghi tên người mất liên lạc','page',3,0],['Kiểm tra khóa cổng tháp','gear',0,1],
+  ['Kiểm tra đèn trên cột sóng','binoculars',2,1],['Ghi vết chân quanh đèo','novel',1,0],
   ['Căng lại dây néo ăng-ten','hammer',4,3],['Đưa thư qua sông Mây','box',0,2],
-  ['Đọc mã đèn từ đồi phía bắc','lantern',1,3],['Chuyển sổ tần số cho ca đêm','novel',0,3]
+  ['Đọc mã đèn từ đồi phía bắc','lantern',1,3],['Bàn giao sổ tìm kiếm','novel',0,3]
  ]
 ].map(list=>list.concat(shared))
 export function campWork(g,i,t=Date.now()){

@@ -82,7 +82,7 @@ export function campBoat(out,i,d,now){
  return launch(out,i,d?.runners[i].d??0,d?.phase==='return',false,now)
 }
 // Both hands stay on the grips as the blades sweep and dip into the water.
-export function rowBoat(out,passenger,hullPose,now,i=-1,rowing=true){
+export function rowBoat(out,passenger,hullPose,now,i=-1,rowing=true,calling=false){
  const personal=i===-1,{x,z}=passenger
  const a=hullPose.a,phase=now*.0048+i*1.51,drive=rowing?sin(phase):0
  const s=personal?.929:scale,y=hullPose.y-.06+.026*drive
@@ -96,6 +96,13 @@ export function rowBoat(out,passenger,hullPose,now,i=-1,rowing=true){
    for(const name of ['trailFace'+[0,1,2,1,0][i],'trailHat'+i])part(name,0,.931*s,.054*drive)
  }
  for(const side of [-1,1]){
+   if(calling){
+     // A cupped hand to the mouth and a raised arm visible from the cliff.
+     const u=side<0?-.13:.58+.19*sin(phase),w=side<0?.31:.19
+     const hand=[x+u*dz+w*dx,y+(side<0?.99:1.27+.08*cos(phase)),z-u*dx+w*dz]
+     reach(out,hero,y,s,side,hand,a,0,.343)
+     continue
+   }
    const hand=[x+.411*side*dz+(.23+.205*drive)*dx,y+.668-.132*drive,z-.411*side*dx+(.23+.205*drive)*dz]
    const yaw=a+(side===1?0:PI)+side*.59*drive
    const dip=-.53-(rowing?.255*cos(phase):0)

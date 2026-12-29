@@ -222,6 +222,7 @@ export function migrate(g,t=Date.now()){
 // in place, including the saved revision used to detect another tab's writes.
 export function restoreMode(g,mode,data,t=Date.now()){
  const next=data?migrate(data,t):start(mode,t)
+ delete g.outside
  Object.assign(g,next,{revision:data?.revision})
 }
 export const station=i=>machines.findIndex(m=>m[2].includes(i))

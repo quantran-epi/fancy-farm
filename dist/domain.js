@@ -1,3 +1,4 @@
+import {waiting} from './outsiders.js'
 // The command desk reads the current shift, not the original roster.
 // Opening it never starts a job, pays for supplies or calls a camp.
 import {coverage} from './watch.js'
@@ -19,6 +20,8 @@ export function alerts(g,t){
  const {raid,armory}=g.guard
  const issues=[]
  if(raid)issues.push(['Khăn Đỏ · '+sectors[raid.sector].name,'Theo dõi','cliff'])
+ const v=waiting(g,t)
+ if(v)issues.push([v.message,'Xem khách','visitor'])
  if(armory.watch<=30)issues.push(['Đội gác còn '+armory.watch+' viên',armory.rounds?'Cấp đạn':'Xem kho',armory.rounds?'supplyWatch':'armory'])
  if(g.power.cut)issues.push(['Điện đang ngắt','Xem điện','power'])
  return issues

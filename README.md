@@ -40,19 +40,19 @@ WebGL 2 có gió, mây và hiệu ứng mặt nước. Máy dùng CPU vẫn xem 
 
 ## Năm trại ngoài thung lũng
 
-Mở **Bản đồ → Năm trại** và chạm tên trại. Chọn **Theo chân** để đi cùng đội tuần tra hoặc **Gọi radio** để nghe chuyện của nhóm, xem đề nghị trao đổi và lời nhờ giúp.
+Chọn **Bản đồ → Năm trại** để xem nhóm người lạ bên ngoài. Chạm trại, chọn **Theo chân** để quan sát người đi tìm thức ăn hoặc người đi cầu cứu. Họ tự lo vật tư, đạn và điện.
 
-| Trại | Vị trí | Dấu hiệu nhận biết | Việc trong ca |
+| Trại | Vị trí | Nhóm | Cách sinh tồn |
 | --- | --- | --- | --- |
-| Bếp Lửa | Sườn tây bắc | Bếp trường mái ngói, đồng hồ và quầy chia cơm | Cô Mận gọi học trò, gói cơm cho đội tìm người |
-| Thông Xanh | Rừng đông bắc | Chòi gác bằng gỗ, thang và bể nước | Đội kiểm lâm lấy mẫu nước, dò khói trong rừng |
-| Dốc Đỏ | Bờ bắc Hồ Tây | Xưởng mái tôn, xe tải và tời cứu hộ | Nhóm thợ máy tháo phụ tùng, sửa tời kéo xe |
-| Sương Mai | Ven Hồ Sương | Trạm xá nhà sàn, mái vòm và giường bệnh | Đội y tế khử trùng cáng, chia thuốc theo giường |
-| Đồi Xa | Nam sông Mây | Đài tiếp sóng, chảo thu và pin mặt trời | Đội điện báo ghi tên người mất liên lạc, đọc mã đèn |
+| Bếp Lửa | Sườn tây bắc | Gia đình cô Mận | Trú trong bếp trường, giữ con trong rào và rút sớm khi gặp zombie |
+| Thông Xanh | Rừng đông bắc | Nhóm bạn leo núi của Lâm | Nấp ở chòi kiểm lâm, chạy nhanh khi bị truy đuổi |
+| Dốc Đỏ | Bờ bắc Hồ Tây | Băng xã hội đen của Vy | Chiếm xưởng xe, dùng đạn riêng mở đường, hết đạn phải rút |
+| Sương Mai | Ven Hồ Sương | Ba gia đình ở cùng bác sĩ Hà | Chia lương thực, thay nhau băng bó nên hồi phục nhanh |
+| Đồi Xa | Nam sông Mây | Tổ cứu hộ của Tuấn | Dựng nơi trú trong tháp cũ, tiết kiệm từng khẩu phần |
 
-Mỗi trại luân phiên tám việc riêng và bốn việc chung. Người ở trại tự lo điện và vật tư. Minh quyết định khi nào gửi hàng.
+Zombie đuổi người trên bờ ngoài. Người bị chặn có thể mất chuyến, bị thương, phải chờ băng bó rồi mới ra ngoài. Sau một chuyến thất bại nhóm sẽ thử lục tìm gần cổng. Hàng Minh gửi chỉ bổ sung khẩu phần khi thuyền về trại.
 
-Không có cầu vào đồi Minh. Các cầu gỗ ở xa chỉ bắc qua hai vực và sông Mây. Năm trại có năm bến ở bờ ngoài. Zombie chỉ đuổi người trên đường bộ. Khăn Đỏ bơi hoặc chèo thuyền vào bờ rồi leo dây ở một trong bảy vách đá. Người của trại đi bộ từ cổng ra bến, chèo thuyền riêng đến nhận thùng trên sông rồi quay lại đúng bến. Tiến độ radio, quà đã gửi và các chuyến đang đi được giữ khi cập nhật.
+Không có cầu vào đồi Minh. Năm bến ở bờ ngoài dẫn tới điểm nhận hàng trên sông dưới chân vách. Khách ở trên thuyền suốt lúc chờ và nhận hàng. Các cầu phía xa chỉ phục vụ đường bên ngoài.
 
 ## Cài ứng dụng
 
@@ -96,14 +96,14 @@ Minh có thể theo dõi chuyến hàng hoặc về sân. Chuyến đi tiếp t�
 
 ## Bộ đàm và các chuyến xuống núi
 
-- Mở **Canh gác → Bộ đàm** hoặc **Sinh hoạt → Radio → Bộ đàm**. Chạm tên một trong 14 thành viên để nghe báo cáo trực tiếp.
+- Mở **Canh gác → Bộ đàm** hoặc **Sinh hoạt → Bộ đàm**. Chạm tên một trong 14 thành viên để nghe báo cáo trực tiếp.
 - Trong **Canh gác**, chạm **Xem** ở từng người để theo dõi trực tiếp. Bốn lính gác chòi đeo súng sau lưng, luân phiên quan sát, ghi sổ, nghe bộ đàm, xem giờ, ra hiệu và kiểm tra trang bị. Khi có kẻ đột nhập, chỉ chòi phụ trách ngắm mục tiêu từ lúc chúng vượt sông. Hết đạn thì tiếp tục theo dõi bằng ống nhòm. Chòi Đông Nam ở hướng 5 giờ. Đèn rọi quét các lối leo thuộc từng chòi.
 - Hải và Hùng thay nhau tuần phía tây, Dũng và Đạt thay nhau tuần phía đông. Mỗi người dẫn ba chó, đeo súng lục và bật đèn pin cá nhân khi trực đêm. Lúc dừng, họ quan sát, cho chó đánh hơi, ra hiệu ngồi, dàn đội hình, huýt sáo gọi chó hoặc thu dây. Bộ đàm báo cả lúc thả chó chặn địch và lúc gọi về.
-- Vào **Canh gác → Giao việc cho Kiên** để tìm thuốc, tìm vật liệu hoặc xem hai cuộc hẹn riêng trong ngày. Mỗi tổ bị kẹt báo rõ địa điểm, hàng cần và hàng đổi. Sau khi xác nhận, chọn **Theo dõi Kiên**. Kiên lên chiếc thuyền xanh của Minh, hạ thuyền bằng ròng rọc rồi chèo ra ngoài. Anh neo thuyền bên kia sông và đi bộ tới điểm hẹn. Khi về, Kiên đi ngược đúng tuyến và kéo thuyền lên vách. Tời chở hàng vẫn sử dụng được trong suốt chuyến đi.
+- Vào **Canh gác → Giao việc cho Kiên** để tìm thuốc, tìm vật liệu hoặc xem các chuyến đổi vật tư do Kiên đề xuất. Sau khi xác nhận, chọn **Theo dõi Kiên**. Kiên lên chiếc thuyền xanh của Minh, hạ thuyền bằng ròng rọc rồi chèo ra ngoài. Anh neo thuyền bên kia sông và đi bộ tới điểm hẹn. Khi về, Kiên đi ngược đúng tuyến và kéo thuyền lên vách. Tời chở hàng vẫn sử dụng được trong suốt chuyến đi.
 - Dùng **Theo dõi Kiên** để xem hành trình hoặc **Gọi Kiên qua bộ đàm** để hỏi vị trí, thời gian về và hàng mang theo. Khi đang ở màn hình vườn, chạm thông báo **Kiên gọi** để nghe tin từ điểm hẹn và lúc trở về. Kiên nhận một việc mỗi lần. Tắt game giữa chuyến vẫn giữ lại thỏa thuận. Kho chỉ nhận hàng khi Kiên về sân.
 - Mở **Kho đồ → Tủ vật tư**. Một túi thuốc hồi tối đa 25 sức lực. Hai sắt vụn và một vải chế thành một bộ dụng cụ. Minh có thể duyệt cho đội dùng một bộ để sửa một khẩu súng hỏng. Đạn và củi nhận từ chuyến đi được cộng thẳng vào dự trữ của Minh.
 
-## Canh gác và radio
+## Canh gác và bộ đàm
 
 Trong **Canh gác**, dòng đầu báo ai sắp thay ai. Mỗi vị trí ghi tên người trực và giờ bàn giao. Camera giữ nguyên vị trí hoặc theo cùng đàn chó qua lúc đổi ca.
 
@@ -122,7 +122,7 @@ Mỗi cặp dùng cùng trang bị trực và thay nhau dùng một giường t�
 - Trong phòng, tên và vai trò hiện cạnh từng người. Chạm nhãn **Minh · Lão đại** hoặc mở **Nhà chung → Phân công** để xem công việc của Mai, Kiên và Tâm, người đang trực từng chòi, từng đội chó và người thay ca. Giờ bàn giao theo giờ Việt Nam và cập nhật cả khi đổi người để ăn hoặc nghỉ trà. Chọn **Đội & bữa ăn** để xem tình hình bữa ăn hoặc trò chuyện.
 
 - Chạm khiên **Canh gác** để quan sát bờ ngoài hoặc chạm cảnh báo **Đột nhập!** để theo dõi nhóm Khăn Đỏ. Minh có thể xem từ nhiều góc. Lính trực chòi phát hiện và xử lý mục tiêu.
-- Mỗi đợt có cả người bơi và người chèo thuyền. Lính gác có thể hạ mục tiêu trước khi chúng cập bờ. Kẻ trúng đạn trên nước chìm tại chỗ. Nếu lọt qua, chúng lên bờ, chạy đến chân vách rồi mới thả dây leo. Tải lại game vẫn giữ đúng vị trí và số đạn đã dùng.
+- Mỗi đợt có cả người bơi và người chèo thuyền. Lính gác bắn ngay khi nhận diện kẻ xâm nhập. Kẻ trúng đạn trên nước chìm tại chỗ. Nếu hết đạn, kẻ leo dây vẫn bị chặn ở vành đai. Khi cần, lính cắt dây để chúng không thể vào sân. Tải lại game vẫn giữ đúng vị trí và số đạn đã dùng.
 - **Bờ trong an toàn trước zombie.** Dòng sông ngăn zombie tới bãi đất dưới chân vách của Minh. Khi kẻ đột nhập rơi xuống bờ, chỉ có một thoáng bụi khi chạm đất. Zombie vẫn lang thang và đuổi theo người giao hàng trên đất liền bên kia sông.
 - Trong nhà, chạm tủ **Kho súng** bên phải bàn ăn hoặc chọn **Canh gác → Mở kho**. Kho riêng của Minh có **36 khẩu và 300.000 viên** trên 12 giá 3D. Chạm một giá để xem gần, chạm lại để xem toàn kho. Mỗi hòm đạn chứa tối đa 12.500 viên.
 - Trong kho súng hoặc **Báo cáo**, Minh có thể duyệt cấp đạn cho đội gác đến mức dự trữ 180 viên tại chòi. Kho giảm đúng số đạn đã cấp.
@@ -130,35 +130,22 @@ Mỗi cặp dùng cùng trang bị trực và thay nhau dùng một giường t�
 - Khi đang chơi, đợt Khăn Đỏ đầu tiên xuất hiện sau khoảng **2–4 phút** và các đợt kế tiếp cách nhau **7–10 phút** tính từ khi đợt trước kết thúc. Mở **Canh gác** để xem thời gian còn lại. Game giữ lịch khi tải lại nhanh. Khi đóng game hoặc chuyển sang ứng dụng khác, các đợt đột nhập diễn ra **48 giờ thực một lần** tính từ lúc rời game. Nếu có đợt đột nhập đang diễn ra, đội gác xử lý nốt đợt đó.
 - Ba lớp bảo vệ từ ngoài vào là hàng chông và bốn chòi gác, hai tuyến tuần mỗi tuyến ba chó, rào thép gai có điện. Mở **Canh gác** để theo dõi từng vị trí, chia phần ăn, xem hoặc nạp đạn, điều khiển điện. Mỗi người trực 4 giờ rồi nghỉ 4 giờ. Cứ 40 phút đến lượt một cặp đổi ca. Khi đói họ vẫn trực, nhưng lính gác phát hiện chậm hơn và người dắt chó chưa thả chó được. Minh chia món một lần, cả đội ăn theo lượt. Bốn chòi và hai tuyến tuần luôn có người. Khi cả hai cùng thức, một người có thể tạm thay bạn trực để ăn hoặc uống trà. Chạm **Xem chòi** hoặc **Tuần chó** để theo người đang trực.
 - Trong **Canh gác** hoặc **Bảng điện**, mở **Đèn rọi** để bật tắt riêng từng chòi hoặc cả bốn. Mỗi đèn sáng dùng 6 W, cả bốn dùng 24 W, hàng rào dùng 16 W. Đèn đang bật tự tắt lúc bình minh và sáng lại khi trời tối. Đèn đã tắt bằng tay giữ nguyên trạng thái. Hai mạch riêng của nhà Minh cùng ngừng khi cạn pin. Khi đột nhập, người gác có thể tự phát hiện và bắn bằng đạn đã cấp. Nhật ký ghi bên nào chặn được kẻ đột nhập.
-- Chọn **Sinh hoạt → Radio** hoặc **Bản đồ → Năm trại → tên trại → Gọi radio**. Mở tên trại để thấy đề nghị trao đổi và lời nhờ giúp. Chạm **Câu chuyện của…** để đọc lai lịch và hồi âm. Hai đề nghị thay đổi lúc 0 giờ Việt Nam, mỗi đề nghị hoàn thành một lần mỗi ngày. Chỉ trại đã hẹn cử người ra nhận hàng. Chuyến đang đi giữ nguyên giao kèo qua nửa đêm và khi tải lại. Đọc hồi âm trong nhật ký hoặc gọi lại để nghe phần tiếp theo.
 
-| Trại | Liên lạc | Việc của nhóm |
-| --- | --- | --- |
-| Bếp Lửa | 88,2 MHz · Cô Mận | Nấu ăn cho học trò, tìm thầy giáo thất lạc |
-| Thông Xanh | 90,5 MHz · Anh Lâm | Giữ nguồn nước và tìm người lạc trong rừng |
-| Dốc Đỏ | 93,1 MHz · Chị Vy | Sửa cầu và máy phát điện |
-| Sương Mai | 96,4 MHz · Bác sĩ Hà | Chăm sóc bệnh nhân ở trạm xá dã chiến |
-| Đồi Xa | 101,7 MHz · Tuấn | Nối sóng để tìm người thân |
+## Khách gọi dưới chân đồi
+
+Khi thiếu thức ăn hoặc có người bị thương, trại cử người đi qua đường mòn rồi chèo thuyền tới tời. Người đưa tin có thể bị zombie chặn dọc đường. Chỉ khi thuyền tới nơi, khách mới vẫy tay gọi lên, lính trực báo cho Minh. Bộ đàm chỉ dành cho người nhà.
+
+Mở **Báo cáo**, **Địa bàn** hoặc **Bản đồ** khi có khách để xem thuyền, duyệt giúp đỡ, đổi hàng hoặc từ chối. Sau hai phút không có quyết định, thuyền quay về. Đội gác không tự gửi hàng hay đánh thức Minh. Hàng được hạ cho đúng thuyền đang chờ. Mỗi nhóm nhận tối đa một lần giúp đỡ và một lần trao đổi theo đề nghị mỗi ngày Sa Pa.
 
 ## Chuyến xe 04:17
 
-Một chiếc xe không có ắc quy vẫn nháy đèn trên đèo. Cô Mận nghe thấy tiếng một đứa trẻ gọi lên xe, lần nào cũng ho đúng lúc ấy. Chạm **Bản đồ → Năm trại → Chuyến xe 04:17 → Theo tín hiệu** hoặc vào **Sinh hoạt → Radio**. Chạm **Nghe radio** để nghe nhiễu sóng và đọc lời kể, rồi chọn cách đáp lại.
+Một chiếc xe không có ắc quy vẫn nháy đèn trên đèo. Cô Mận nghe thấy tiếng một đứa trẻ gọi lên xe, lần nào cũng ho đúng lúc ấy. Chạm **Bản đồ → Năm trại → Chuyến xe 04:17 → Theo tín hiệu**. Chọn **Đọc lời kể** để xem hồ sơ cũ rồi chọn hướng điều tra.
 
 Có năm chương nối tiếp nhau ở năm trại. Mỗi câu trả lời mở một manh mối, thay đổi cảnh sau đó và được ghi vào hồ sơ của vườn hiện tại. Có ba kết cục tùy cách Minh điều tra. Bạn có thể rời đi giữa chừng, tiếp tục từ trại kế tiếp hoặc xem lại các cảnh cũ. Xem lại giữ nguyên câu trả lời. Tín hiệu xuất hiện cả khi không có hàng để trao đổi.
 
-## Tin từ hai trại
+## Quan sát các nhóm bên ngoài
 
-Mở **Bản đồ → Năm trại** rồi chạm bản tin phía trên bản đồ. Hai trại có nhãn nền xanh đang liên lạc. Chọn một trong hai lời góp ý qua radio hoặc để họ tự quyết. Chạm **Xem** kèm tên trại để nhìn sang bên kia, rồi chọn **Về vườn** bất cứ lúc nào. Cũng có thể mở bản tin từ **Radio**.
-
-Có 20 sự kiện, mỗi sự kiện có hai cách xử lý. Chẳng hạn, khi cáng hỏng, Minh có thể đề nghị gia cố cáng hoặc dựng trạm tạm ngay bên xưởng. Tin mới đến mỗi 2 phút 30 giây. Sau 94 giây chưa có phản hồi, hai trại tự chọn theo thời tiết và giờ trong ngày. Họ thực hiện công việc trong 22 giây. Nếu Minh đã góp ý, kết quả được ghi một lần vào nhật ký, cả khi mở lại game sau đó.
-
-Minh không phải gửi hàng. Khi nhà mất điện, Minh vẫn có thể xem các trại tự giải quyết. Họ dùng vật dụng và nguồn điện riêng. Việc trả lời chỉ dùng máy radio của Minh.
-
-## Theo chân đội sinh tồn
-
-Mở **Bản đồ → Năm trại**, chạm tên trại trên sơ đồ rồi chọn **Theo chân**. Mũi tên vàng chỉ người dẫn đường. Chạm **Đội khác** để chuyển sang nhóm tiếp theo. Người đi tuần và người ra nhận thùng là hai thành viên khác nhau. Tổ tuần có đèn vào ban đêm, khi mưa hoặc lúc sương mù.
-
-Ngoài 12 việc trong trại, mỗi nhóm có tám chuyến đi riêng. Bếp Lửa đưa cơm và tìm người, Thông Xanh kiểm tra dấu chân và nguồn nước, Dốc Đỏ sửa đường đèo, Sương Mai chuyển cáng và đồ ấm, Đồi Xa dò sóng và chuyển thư. Các đội còn dựng lều, nấu súp, chăm vườn thuốc, thay băng, tập viết và thử máy vô tuyến. Mỗi trại có kiểu mũ riêng. Tám chuyến được xếp lại sau mỗi lượt, không lặp liên tiếp. Mỗi chuyến dài 42 giây, gồm chuẩn bị, lên đường, làm việc, quay về và báo tin. Năm trại ở cao độ khác nhau so với mặt đường qua suối. Người giao hàng tính cả quãng đường lên dốc và xuống dốc.
+Chạm thẻ phía trên bản đồ để xem hai nhóm đang ứng phó với cùng một sự cố. Có 20 tình huống với hai cách xử lý tùy thời tiết và giờ địa phương. Chạm tên nhóm còn lại để chuyển góc nhìn. Người ngoài tự chọn hành động và dùng vật tư riêng.
 
 ## GitHub Pages
 
@@ -457,7 +444,7 @@ Ba vườn lưu riêng trong localStorage trên trình duyệt hiện tại. Gam
 - `dist/catalog.js` chứa cây và công thức bổ sung. `dist/cookbook.js` quản lý tìm món và nguồn nguyên liệu. `dist/lake.js` xử lý câu cá, kỷ lục và lựa chọn cá trong kho. Khi sửa danh mục, chạy `node tools/guide.mjs` để cập nhật các bảng trên và `node tools/guide.mjs --check` để đối chiếu.
 - `dist/herds.js` quản lý bảy đàn, sinh con, ấp trứng và chuyển bản lưu cũ. `dist/expeditions.js` dựng các chuyến tuần tra. `dist/nightbus.js` chứa lời thoại, lựa chọn, kết cục và hoạt cảnh của Chuyến xe 04:17.
 - `dist/work.js` ghi lại lệnh của người chơi và áp dụng kết quả sau khi Minh tới nơi và thực hiện động tác.
-- `dist/defense.js` quản lý đổi ca, phòng thủ, tấn công, đạn và zombie. `dist/radio.js` quản lý liên lạc, câu chuyện và đề nghị riêng của năm trại.
+- `dist/defense.js` quản lý đổi ca, phòng thủ, tấn công, đạn và zombie. `dist/outsiders.js` quản lý kiếm ăn, truy đuổi và chuyến cầu cứu. `dist/radio.js` giữ hồ sơ, đề nghị và lịch sử trao đổi của năm nhóm.
 - `dist/rig.js` tính vị trí khớp tay, cán cần, dây câu và tay quay theo thời gian. Khi chỉnh mô hình trong Blender, giữ các điểm nối khớp với toạ độ trong tệp này và kiểm tra lại bằng `node --test tests.mjs`.
 - `dist/farm.js` quản lý vụ mùa, chăn nuôi, trao đổi và máy chế biến. `dist/climate.js` tính lịch, ánh sáng và thời tiết. `dist/life.js` quản lý bữa ăn, nhu cầu, sinh hoạt và nhật ký. `dist/valley.js` quản lý thùng tiếp tế, các trại và đường đi. `dist/game.js` xử lý điều khiển, lưu tiến độ và các màn hình. `dist/ambience.js` tạo hiệu ứng môi trường bằng Web Audio sau lần chạm đầu tiên.
 - `dist/world.js` dựng địa hình, chọn đối tượng và tìm đường trên lưới. `dist/gpu.js` dùng WebGL 2, instancing và bản đồ bóng. Bộ vẽ WebAssembly trong `engine.ts` xử lý chọn đối tượng và dự phòng khi thiếu WebGL 2. Tốc độ khung hình phụ thuộc thiết bị, đặc biệt ở chế độ tương thích.
