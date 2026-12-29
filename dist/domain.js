@@ -30,7 +30,7 @@ export function reserveCard(g,t){
  const bar=(label,value,ratio)=>'<div><span>'+label+'</span><b>'+value+'</b><i aria-hidden="true"><i style="width:'+Math.floor(100*ratio)+'%"></i></i></div>'
  return '<section class="foodReserve"><strong>Tự chủ lương thực</strong><span>Mục tiêu '+reserveDays+' ngày</span>'+
    bar('Bếp có thể nấu',pots+'/'+targetPots+' bữa',pots/targetPots)+
-   bar('Thức ăn cho đàn',span?remaining(span):'Thiếu ngay',span/goal)+
+   bar('Thức ăn cho đàn',span?remaining(span):'Tâm đang bù',span/goal)+
    '<small>Đội còn '+provisions(g,t).spare+' phần ăn. Ước tính từ kho cho 3 bữa mỗi ngày, chưa tính vụ sắp thu.</small></section>'
 }
 

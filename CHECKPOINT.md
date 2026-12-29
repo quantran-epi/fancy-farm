@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 29/12/2026
 
+## Cập nhật giữa hai lần kiểm kho · 29/12/2026
+
+- [x] Tâm nhận ra khi kho có thêm trứng dư, kiểm tra lại số lượng tại ổ để không dùng mất trứng cuối. Mai kiểm tra nhu cầu bữa phụ ngay khi điều chuyển nguyên liệu.
+- [x] Kiểm tra các bảng báo cáo ở khung điện thoại 390 × 844, 320 × 568 và 720 × 360. Kho thiếu có trạng thái Tâm đang bù. Không yêu cầu Minh duyệt lương thực.
+- [x] 257/257 kiểm thử đạt. Ba lượt 90 ngày vẫn đạt cả hai mục tiêu dự trữ sau 25,5 giờ. PWA fb1605bc5542e9bab7a5.
+
 ## Bữa phụ và ưu tiên đàn đang đói · 29/12/2026
 
 - [x] Qua thử giao diện với bản lưu ngày 4, có trường hợp Minh hết độ no, ba đàn thiếu thức ăn và bếp vừa mở sau giờ tối. Tâm ưu tiên cho ăn trước khi ấp, có thể lấy rau dư ngay từ lứa đầu nếu vẫn giữ đủ số bữa cần bảo vệ.

@@ -43,6 +43,11 @@ export function openKitchen(g,t){
  e.next=Math.min(e.next??t,t)
  return true
 }
+// Recheck once supplies actually move, even between kitchen rounds.
+function checkExtraMeal(g,t){
+ const k=g.estate.kitchen
+ if(!k.plate&&!k.pot&&g.life.hunger<=35)k.next=Math.min(k.next,t)
+}
 export function supplyGarden(g,t){
  const k=g.estate.kitchen
  for(const p of k.rows){
@@ -57,7 +62,7 @@ export function supplyGarden(g,t){
    p.last=t;p.wet=true;p.wetUntil=t+DAY
  }
  k.gardenAt=t+12*HOUR
- if(!k.plate&&!k.pot&&g.life.hunger<=35)k.next=Math.min(k.next,t)
+ checkExtraMeal(g,t)
  return true
 }
 // One rice crate plus a recipe makes a family pot. Prefer a different
@@ -108,6 +113,7 @@ export function balanceStores(g,t){
    const text=n>0?'Tâm chuyển '+n+' '+items[id][0].toLowerCase()+' từ bếp cho đàn '+herds[i].name+'.':
      'Tâm bổ sung '+(-n)+' thùng lúa từ kho cho bếp.'
    e.transfer={at:t,text}
+   checkExtraMeal(g,t)
    log(g.life,text,t)
    return true
  }

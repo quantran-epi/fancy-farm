@@ -5866,3 +5866,17 @@ test('a depleted evening save feeds the hungry pens before incubation and serves
  assert.deepEqual(back.estate.kitchen.stores,k.stores)
  assert.deepEqual(back.estate.kitchen.lastService,k.lastService)
 })
+test('a new spare egg wakes Tâm between rounds, but a single kitchen egg stays untouched',()=>{
+ const g=plantedFarm()
+ g.inv[6]=1
+ enlist(g,t)
+ assert.equal(g.steward,null)
+ g.inv[6]++
+ syncSteward(g,t+1000)
+ assert.equal(g.steward.key,'incubate')
+ const arrival=g.steward.steps.find(s=>s.key==='incubate').end
+ g.inv[6]--
+ syncSteward(g,arrival)
+ assert.equal(g.inv[6],1)
+ assert.equal(g.flocks[0].due,0)
+})

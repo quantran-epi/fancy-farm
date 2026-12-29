@@ -8,6 +8,7 @@ import {DAY,HOUR} from './climate.js'
 const kitchen=[1,5,24,3,2,4,21,0,26,23,22,25,53,54,59,60,61,62]
 const rounds=herds.map(h=>h.hours*HOUR)
 const ingredients=[...new Set(herds.flatMap(h=>h.foods))]
+const eggs=herds.filter(h=>h.hatch).map(h=>h.item)
 const fastest=()=>herds.map(h=>h.foods.reduce((a,b)=>items[b][2]<items[a][2]?b:a))
 const grace=5*60000
 export const reserveDays=7
@@ -32,7 +33,7 @@ export function freeStock(g){
 export function stockKey(g){
  const a=g.life.activity
  return [a?.pending?a.key:'',a?.id,a?.food,a?.recipe,g.fruit,...g.animals,
-   ...ingredients.map(id=>g.inv[id]),...ingredients.map(id=>g.estate?.kitchen?.stores[id]),
+   ...eggs.map(id=>g.inv[id]),...ingredients.map(id=>g.inv[id]),...ingredients.map(id=>g.estate?.kitchen?.stores[id]),
    ...g.plots.map(p=>p?.id??'-')].join(',')
 }
 function nextMeals(g,t){

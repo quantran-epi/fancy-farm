@@ -79,8 +79,8 @@ export function reportFrom(g,i,t,details=true){
    if(outlook){
      const span=feedReserve(g,t).span,e=g.estate
      const pots=e?.kitchen?kitchenReserve(g):null
-     const stock=span?'Kho đủ nuôi đàn '+remaining(span)+'. ':'Tôi đang lo thức ăn cho đàn. '
-     const plan=outlook.risk.length?'Tôi sẽ lo bù thức ăn cho '+outlook.risk.length+' đàn.':outlook.title+'.'
+     const stock=span?'Kho đủ nuôi đàn '+remaining(span)+'. ':'Kho đang thiếu khẩu phần. '
+     const plan=outlook.risk.length?'Tôi lo bù thức ăn cho '+outlook.risk.length+' đàn.':outlook.title+'.'
      const recent=e?.transfer&&t-e.transfer.at<DAY?' '+e.transfer.text:''
      const meals=pots==null?'':pots?'Bếp đủ nguyên liệu cho '+pots+' bữa. ':'Bếp đang gom nguyên liệu. '
      extra=meals+stock+'Dự báo 7 ngày · '+plan+recent
