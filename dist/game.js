@@ -409,6 +409,11 @@ const indoorTools=[['station-3','Nấu ăn',16],['meal','Ăn uống',17],['pet',
 let deal='gift',cargo={},outing='',outingTime=0,biteAt=0
 const labelDrop=()=>g.drop?'Theo dõi tiếp tế':'Thả đồ tiếp tế'
 const guardStock=()=>g.guard.guns+' súng · '+g.guard.ammo+' viên đạn'
+const raidLabel={
+ crossing:'Đang vượt sông',landing:'Đang lên bờ',climbing:'Đang leo dây',
+ ledge:'Kẻ đột nhập đã tới hàng chông',feeding:'Zombie kéo đến ăn xác dưới chân vách',
+ falling:'Kẻ đột nhập đang rơi…',sinking:'Mục tiêu đang chìm dưới sông',clear:'Đợt đột nhập đã kết thúc'
+}
 const breach=()=>g.guard.raid?sectors[g.guard.raid.sector].name:''
 let targetKind='',campIndex=0,lastRaidState=''
 let meatOrder=-1
@@ -632,7 +637,7 @@ function guardMenu(){
       (s.queued?' · Đã để phần':s.hungry?'':' · No '+remaining(s.fed-t))+
       '<br>'+callName(partner(i))+' thay lúc '+clockText(minuteOf(s.next)),btn('Xem','post-'+i,'alt'))
  }).join('')
- return (b.raid?row('🚩','Đột nhập · '+breach(),'Chòi đang theo dõi',btn('Xem ngay','cliff')):
+ return (b.raid?row('🚩','Đột nhập · '+breach(),raidLabel[raidStatus(b.raid,t)],btn('Xem ngay','cliff')):
    b.play?note('Dấu vết Khăn Đỏ · Có thể tới sau '+countdown(Math.min(b.next,b.play.next)-t)):'')+
    '<div class="choices watchQuick">'+btn('Xem chòi · '+watching.length+'/4','post-'+watching[0])+
      btn('Tuần chó · '+patrols.length+'/2','post-'+patrols[0])+'</div>'+
@@ -734,9 +739,17 @@ function scopeStatus(){
  const raid=targetKind==='raider',b=g.guard
  lastRaidState=raidStatus(b.raid)
  const title=raid?(b.raid?breach()+' · Nhóm Khăn Đỏ':'Vách núi đã an toàn'):'Ngắm zombie · '+World.population()+' con'
- const hint=raid&&lastRaidState==='ledge'?'Kẻ đột nhập đã tới hàng chông':raid&&lastRaidState==='feeding'?'Zombie kéo đến ăn xác dưới chân vách':raid&&lastRaidState==='falling'?'Kẻ đột nhập đang rơi…':!b.ammo?'Hết đạn · Đổi hàng tại tời':raid&&!b.raid?'Đợt đột nhập đã kết thúc':raid?b.raid.raiders.map(r=>raiderLook(b.raid,r)[3]).join(' · ')+'<br>Chạm vòng đỏ để hỗ trợ đội gác':'Chạm vòng xanh để bắn'
+ let hint=b.ammo?'Chạm vòng xanh để bắn':'Hết đạn · Đổi hàng tại tời'
+ if(raid){
+   const status=raidLabel[lastRaidState]
+   if(!['crossing','landing','climbing'].includes(lastRaidState))hint=status
+   else if(b.ammo){
+     const who=lastRaidState==='climbing'?b.raid.raiders.map(r=>raiderLook(b.raid,r)[3]).join(' · '):status
+     hint=who+'<br>Chạm vòng đỏ để bắn'
+   }
+ }
  strip('aim',title,hint,
-   (!raid&&b.raid?btn('Kẻ leo núi','cliff','danger'):'')+
+   (!raid&&b.raid?btn('Kẻ đột nhập','cliff','danger'):'')+
    btn(raid?'Zombie':'Đổi góc','hunt','alt')+
    (!b.ammo?btn('Đổi đạn','barter'):'')+btn('Về vườn','leave'))
  $('scopeStock').textContent=guardStock()
@@ -766,7 +779,7 @@ function patrol(t){
    if(!incoming&&!clear&&targetKind==='raider')toast(event)
  }else if(incoming&&!document.hidden&&!sleeping(g.life.activity?.key)){
    ping()
-   if(panel!=='guard')toast('🚩 Đột nhập · '+breach()+' · '+g.guard.raid.raiders.length+' kẻ đang leo vách')
+   if(panel!=='guard')toast('🚩 Đột nhập · '+breach()+' · '+g.guard.raid.raiders.length+' kẻ vượt sông')
  }
  if(outing==='rim')rimStatus()
  if(incoming)$('incoming').hidden=true
@@ -1500,7 +1513,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
   row('📻','Bộ đàm','Mở Canh gác → Bộ đàm. Chạm tên một thành viên để nghe báo cáo và theo dõi vị trí.')+
   row('🎒','Giao việc cho Kiên','Trong Canh gác, chọn tìm thuốc, vật liệu hoặc hẹn riêng với một tổ bị kẹt. Hàng về kho khi Kiên về tới sân. Mở Kho đồ → Tủ vật tư để hồi sức, chế tạo và sửa đồ.')+
   row('📻','Radio của các trại','Chạm tên trại để nghe câu chuyện, xem đề nghị và gửi hàng cho đúng trại. Đọc nhật ký để xem hồi âm.')+
-  row('🛡️','Canh gác','Chạm khiên để ngắm zombie hoặc xem nhóm Khăn Đỏ leo núi. Chòi gác phát hiện và bắn khi còn đạn. Chia đồ ăn cho cả đội tại Canh gác. Tại tời, chọn Đổi đạn hoặc Đổi súng trước khi thả thùng.'))+
+  row('🛡️','Canh gác','Chạm khiên để ngắm zombie. Khi có báo động Đột nhập, chạm vòng đỏ để bắn Khăn Đỏ ngay lúc chúng bơi hoặc chèo thuyền vào bờ. Chòi gác cũng bắn khi còn đạn. Chia đồ ăn cho cả đội tại Canh gác. Tại tời, chọn Đổi đạn hoặc Đổi súng trước khi thả thùng.'))+
   sheets.fold('lakeHelp','Câu cá, thú cưng và ngắm cảnh',()=>row('🎣','Ngồi bên ao','Chạm cầu gỗ, đợi phao chìm rồi giật cần. Mở Kho đồ → Tủ lạnh → Sổ câu cá để xem 12 loài và kỷ lục.')+
   row('🔭','Trên cao an toàn','Zombie đi dưới chân núi. Trong Sinh hoạt → Bên vách núi, chọn Tháp ngắm để dùng ống nhòm hoặc Radio để kết nối với 5 trại.')+
   row('🐾','Chơi với thú cưng','Trong Sinh hoạt → Quanh vườn, chọn Miso hoặc Bắp. Minh có thể tung bóng, bắt tay, hướng dẫn Bắp xoay vòng hoặc chơi với Miso bằng len và lông vũ.')+

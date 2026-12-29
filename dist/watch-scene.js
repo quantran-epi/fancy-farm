@@ -217,7 +217,7 @@ export function towerPose(b,post,now,state=stationDuty(b,sentries[post],now)){
 function bearing(b,i,t,now){
  const p=towers[i],target=threat(b,i,now)
  if(target&&stationDuty(b,sentries[i],now).active){
-   const aim=lanes[b.raid.sector][target.lane]
+   const aim=climber(b.raid,target,now)
    return atan2(aim.x-p.x,aim.z-p.z)
  }
  const [lo,hi]=sightlines[i]
@@ -275,7 +275,7 @@ export function watchLight(pen,project,scale,g,t,now,cutaway=-1){
        if(r.result!=='tower'||now-r.hit>540)continue
        const q=climber(raid,r,r.hit)
        const [u,v]=project(p.x,2.871,p.z)
-       const [dx,dy]=project(q.x,q.y+.763,q.z)
+       const [dx,dy]=project(q.x,q.aimY??q.y+.763,q.z)
        pen.strokeStyle='#ffd568';pen.lineWidth=2;pen.beginPath();pen.moveTo(u,v);pen.lineTo(dx,dy);pen.stroke()
      }
    }

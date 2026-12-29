@@ -2,6 +2,10 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Khăn Đỏ vượt sông trước khi leo dây · 29/12/2026
+
+- [x] Người bơi và thuyền chèo vào bờ theo 21 tuyến, di chuyển tới vách rồi mới leo dây. Minh và chòi gác bắn được khi địch còn dưới nước. Giữ cảnh zombie trên đất và tương thích bản lưu cũ.
+
 ## Thác đầu nguồn và dòng chảy · 29/12/2026
 
 - [x] Bổ sung hai thác, chuyển động dòng sông và trụ đỡ dưới cả ba cầu.

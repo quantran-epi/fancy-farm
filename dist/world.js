@@ -31,7 +31,8 @@ import {fishIds} from './lake.js'
 import {precipitation} from './precipitation.js'
 import {remaining,sunlight,storm,frost,snow,isRain} from './climate.js'
 import {bus,nearBus,groundY,riverZ,spans,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,spawn,horde,walkerPose,chaseSpace,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
-import {escortTarget,raidStatus,climber,raiderLook,lanes,perimeter,towers} from './defense.js'
+import {crossingPose,beachedSkiff,hitInWater} from './river-raid.js'
+import {escortTarget,raidStatus,climber,raiderLook,lanes,perimeter,towers,routesToCliff} from './defense.js'
 import {scavenger,livestock,barnWork,marksman,smooth,fieldWork,companions,petSpot,playSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
 import {warm,withPet,isDrink} from './life.js'
 import {machines,animalState,items,seeds,cropMeshes,crafts} from './farm.js'
@@ -960,6 +961,27 @@ export function observe(i,close=false){
 // The scope stores screen positions from the rendered frame. Tapping a
 // marker selects that same moving actor, never a nearby friendly scout.
 let marks=[],flash=null,watchYaw=0,zone=0,feedingView=false,cover=false
+// Keep swimmers and early arrivals together in the aiming area above
+// the toolbar. Use the same clock as the reticles, even after a reload.
+function riverCamera(raid,now){
+ const {x,z,a}=lanes[raid.sector][1]
+ const pitch=.932,sy=sin(a),cy=cos(a)
+ const rect=document.getElementById('outing')?.getBoundingClientRect?.()
+ const space=rect?.top>0?rect.top:H*.78
+ let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity
+ for(const r of raid.raiders){
+   const p=climber(raid,r,max(r.start,now))
+   if(!p)continue
+   const u=cy*(p.x-x)-sy*(p.z-z)
+   const v=sin(pitch)*(sy*(p.x-x)+cy*(p.z-z))+cos(pitch)*(.4-(p.aimY??p.y+.76))
+   left=min(left,u);right=max(right,u);top=min(top,v);bottom=max(bottom,v)
+ }
+ if(!Number.isFinite(left))return
+ const unit=max(1,min((W-36)/(right-left+3.52),space/(bottom-top+3.98),baseScale()*5.9))
+ const along=(left+right)/2,shift=((top+bottom)/2+(H-space)/(2*unit))/sin(pitch)
+ focus(x+cy*along+sy*shift,z-sy*along+cy*shift,unit/baseScale(),a,pitch)
+}
+const onRiver=status=>['crossing','landing','sinking'].includes(status)
 export function escort(enabled){
  cover=enabled
  marks=[];flash=null
@@ -971,6 +993,7 @@ export function scope(kind){
    const {x,z,a}=lanes[game.guard.raid.sector][1]
    const shift=(3.41+(H<540?1:0))/Math.tan(.527)
    watchYaw=atan(x-hero.x,z-hero.z)
+   if(onRiver(raidStatus(game.guard.raid)))return riverCamera(game.guard.raid,Date.now())
    focus(x+sin(a)*shift,z+cos(a)*shift,W<600?2.54:2.22,a,.527)
  }else{
    view='zombie'
@@ -1039,16 +1062,16 @@ function reticles(){
 // These local scavengers do not affect the 174 roaming patrols or the
 // pursuit targets on the trail. Both renderers use the same leg and jaw poses.
 function feast(p,lane,pose,person,[body,arm,size]){
- const {x,z,a,ground}=p
+ const {x,z,a,ground}=p,base=p.y
  const walker=scavenger(p,lane)
  const s=size*(1-smooth((ground-6.13)/1.02))
  if(s>.01){
    const angle=a+(lane===2?.64:-.64),u=sin(angle),v=cos(angle)
    const bx=x-u*.81*s,bz=z-v*.81*s
-   pose(body,bx,bz,angle-PI/2,s,floor+.319*s,-PI/2)
+   pose(body,bx,bz,angle-PI/2,s,base+.319*s,-PI/2)
    for(const side of [-1,1]){
-     pose('boot',bx+side*v*.165*s,bz-side*u*.165*s,angle-PI/2,s,floor+.14*s,.98)
-     pose(arm,x+side*v*.256*s,z-side*u*.256*s,angle-PI/2,s,floor+.15*s,-.2)
+     pose('boot',bx+side*v*.165*s,bz-side*u*.165*s,angle-PI/2,s,base+.14*s,.98)
+     pose(arm,x+side*v*.256*s,z-side*u*.256*s,angle-PI/2,s,base+.15*s,-.2)
    }
  }
  const {x:px,z:pz,yaw,kneel,bite,tilt,step,emerge,retreat}=walker
@@ -1065,7 +1088,7 @@ function feast(p,lane,pose,person,[body,arm,size]){
  // A short burst of dust marks the impact.
  for(let j=0;j<7&&ground<.68;j++){
    const f=ground/.68,d=f*.86
-   pose('of7da98',x+sin(j*2.4)*d,z+cos(j*2.4)*d,0,.125*(1-f),floor+.09+.47*sin(PI*f))
+   pose('of7da98',x+sin(j*2.4)*d,z+cos(j*2.4)*d,0,.125*(1-f),base+.09+.47*sin(PI*f))
  }
 }
 function cliff(raid,pose,person,now){
@@ -1075,7 +1098,22 @@ function cliff(raid,pose,person,now){
    const p=climber(raid,r,now)
    if(!p)continue
    const look=raiderLook(raid,r),[body,arm,size]=look
+   if(view==='raider'&&p.active)mark(index,p.x,p.aimY??p.y+.791,p.z)
+   if(p.stage==='swim'||p.stage==='boat'){
+     crossingPose(pose,p,look)
+     continue
+   }
+   if(r.via==='boat'&&!hitInWater(r))beachedSkiff(pose,routesToCliff[raid.sector][r.lane],now)
    if(p.ground>=0){feast(p,r.lane,pose,person,look);continue}
+   if(p.stage==='bank'){
+     const face=p.active?p.a:a+PI
+     if(p.active&&p.rope>0)pose('rope',x-.25*sin(a),z-.25*cos(a),a,.9,.27,0,(.33-floor)*p.rope)
+     const fall=p.fall??0
+     person(p.x,p.z,p.y-.44*fall,face,size,p.step,body,'boot')
+     for(const side of [-1,1])pose(arm,p.x+.34*size*side*cos(face),p.z-.34*size*side*sin(face),face-PI/2,size,
+       p.y+.79*size-.44*fall,-1.12-.69*p.step*side+1.91*p.rope)
+     continue
+   }
    if(p.active)pose('rope',x-.25*sin(a),z-.25*cos(a),a,.9,.27,0,max(.01,-p.y+.06))
    if(p.contact)for(let j=0;j<9;j++){
      const ray=now*.019+j*2.4,d=.19+.26*abs(sin(ray*1.83))
@@ -1086,7 +1124,6 @@ function cliff(raid,pose,person,now){
    for(const side of [-1,1]){
      pose(arm,p.x+.337*size*side*cos(angle),p.z-.337*size*side*sin(angle),angle-PI/2,size,p.y+.79*size,.61+.724*p.step*side+p.fall)
    }
-   if(view==='raider'&&p.active)mark(index,p.x,p.y+.791,p.z)
  }
 }
 // Full perimeter or a close view of a sentry or the moving patrol.
@@ -1266,25 +1303,23 @@ function direct(dt){
    valleyFocus(p.x,p.z)
  }
  if(view==='raider'&&game.guard.raid&&!feedingView){
-   const raid=game.guard.raid,now=Date.now()
-   const top=max(...raid.raiders.map(r=>climber(raid,r,now)?.y??floor))
+   const raid=game.guard.raid,now=Date.now(),state=raidStatus(raid,now)
    const {x,z,a}=lanes[raid.sector][1]
-   const lift=smooth((top+2.87)/2.71)
-   if(raidStatus(raid,now)==='ledge'||lift>0){
-     const k=raidStatus(raid,now)==='ledge'?1:lift
+   if(onRiver(state))riverCamera(raid,now)
+   else if(state==='feeding'){
+     feedingView=true
+     const pitch=.736
+     const bar=document.getElementById('outing')?.getBoundingClientRect?.().top
+     const space=bar>0?bar:H*.79
+     const unit=max(1,min((W-24)/7.85,space/4.84))
+     const shift=.85+(.4-floor-.43)/Math.tan(pitch)+(H-space)/(2*unit*sin(pitch))
+     focus(x+sin(a)*shift,z+cos(a)*shift,unit/baseScale(),a,pitch)
+   }else{
+     const top=max(...raid.raiders.map(r=>climber(raid,r,now)?.y??floor))
+     const k=state==='ledge'?1:smooth((top+2.87)/2.71)
      const shift=((3.41+(H<540?1:0))*(1-k)-.754*k)/Math.tan(.527+.32*k)
      focus(x+sin(a)*shift,z+cos(a)*shift,W<600?2.54:2.22,a,.527+.32*k)
    }
- }
- if(view==='raider'&&!feedingView&&raidStatus(game.guard.raid)==='feeding'){
-   feedingView=true
-   const {x,z,a}=lanes[game.guard.raid.sector][1]
-   const pitch=.736
-   const bar=document.getElementById('outing')?.getBoundingClientRect?.().top
-   const space=bar>0?bar:H*.79
-   const unit=max(1,min((W-24)/7.85,space/4.84))
-   const shift=.85+(.4-floor-.43)/Math.tan(pitch)+(H-space)/(2*unit*sin(pitch))
-   focus(x+sin(a)*shift,z+cos(a)*shift,unit/baseScale(),a,pitch)
  }
  if(view==='drop'){
    const d=game.drop

@@ -1,5 +1,12 @@
 # Last Survival · Điểm tiếp tục ngày 29/12/2026
 
+## Khăn Đỏ vượt sông trước khi leo dây · 29/12/2026
+
+- Tiếp nối main 77225e6. Mỗi đợt có người bơi và người chèo thuyền. Có 21 đường vào bảy vách, tránh cầu và đá chân thác. Thời gian qua sông tính từ lúc từng người xuất hiện là 8,2 giây cho thuyền và 14,3 giây cho người bơi. Họ lên bờ, đi bộ đến chân vách rồi mới thả dây. Mô hình thuyền và mái chèo dựng bằng tools/raiders.py.
+- Chạm Đột nhập! và chạm vòng đỏ ngay trên sông. Chòi phụ trách bám mục tiêu di động, vẫn cần đạn và giữ thời điểm phát hiện theo đèn, ca và bữa ăn. Trúng đạn trước khi tới bờ thì chìm tại chỗ trong 2,8 giây. Trên đất và vách vẫn có zombie kéo tới ăn trong 9 giây. Bộ đàm, sổ trực và ống ngắm theo từng giai đoạn.
+- Lưu cách vượt sông, giờ cập bờ và bắt đầu leo cho từng người. Bản lưu cũ đã leo dây tiếp tục tại chỗ. Giữ lịch chơi và lịch ngoại tuyến 48 giờ, không dùng tài nguyên của các trại.
+- 238/238 kiểm thử đạt, gồm bắn trúng hai loại mục tiêu, tải lại giữa đợt, trừ đạn đúng một lần và chọn đúng người qua hình chiếu WebGL. Đã dựng thử cảnh dọc và ngang bằng Mesa GLES. Chưa thử trên điện thoại thật. PWA 868ed9c8a411f3a5815b.
+
 ## Thác đầu nguồn và dòng chảy · 29/12/2026
 
 - Hai thác ở chân vách phía bắc cấp nước cho hai nhánh sông. Có bọt nước, đá phủ rêu, vệt nước trôi theo sông ra vịnh và trụ gỗ dưới cả ba cầu.

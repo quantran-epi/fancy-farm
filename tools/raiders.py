@@ -115,6 +115,31 @@ for i,(coat,skin,hair,w) in enumerate([
     rod((.221,-.127,0),(.433,.033,0),.161,charcoal)
     S(.449,.041,0,.11,.117,.116,skin if i==1 else leather,7)
     finish('sleeveRaid'+str(i),.078)
+# One-person river skiff. Local +Z points towards the bow.
+# Planks and gunwales sit above the waterline, the keel just below it.
+oak='9c542e'; trim='f2b967'; bottom='533333'
+block(0,-.027,-.105,.89,.128,1.49,bottom)
+for j in range(6):
+    block(0,.041,-.765+.251*j,.89,.065,.227,oak if j%2 else 'bf733b')
+for side in (-1,1):
+    for x,z,w,d,turn in [(.456,-.138,.09,1.48,0),(.225,.803,.093,.64,-side*.823)]:
+        B(x*side,.099,z,w,.373,d,oak,0,(0,turn,0))
+        B(x*side,.262,z,w+.028,.071,d+.019,trim,0,(0,turn,0))
+        B((x+.049)*side,.166,z,.025,.083,d,scarlet,0,(0,turn,0))
+    block(.454*side,.296,.072,.112,.111,.132,ink)
+block(0,.101,-.866,.922,.368,.079,oak)
+block(0,.259,-.873,.98,.061,.102,trim)
+block(0,.233,-.155,.872,.079,.287,trim)
+block(0,.184,.525,.845,.092,.241,'c97438')
+block(0,.137,.763,.413,.136,.255,scarlet)
+block(0,.284,.914,.178,.083,.185,brass)
+finish('raidSkiff',.17)
+# Grip at the origin. Blade swings down from the hand during the pull.
+block(.384,0,0,.89,.055,.056,trim)
+block(.384,0,0,.093,.077,.079,ink)
+B(.9,0,0,.361,.068,.176,'bd7135',.024)
+block(1.024,0,0,.054,.072,.175,scarlet)
+finish('raidOar',.075)
 index=json.dumps(models,separators=(',',':')).encode()
 index+=b' '*(-len(index)%4)
 print('bytes',len(buf),flush=True)

@@ -1,6 +1,7 @@
 // The shelf follows a curved southern edge, two straight flanks and the
 // rock wall behind the house. List vertices clockwise, including both rear
 // corners once. Combat, picking and the overview share these coordinates.
+import {riverRoute,embark,approach,hitInWater,sinkTime} from './river-raid.js'
 import {HOUR} from './climate.js'
 import {initWatch,stationDuty,posts,sentries,handlers} from './watch.js'
 import {securityLoad,syncPower} from './power.js'
@@ -68,6 +69,7 @@ export const sectors=[
  {name:'Vách cạnh tời',first:9}
 ]
 export const lanes=sectors.map(({first})=>[0,1,2].map(i=>perimeter[(first+i)%perimeter.length]))
+export const routesToCliff=lanes.map((face,i)=>face.map((p,j)=>riverRoute(p,i,j)))
 // Select the closest post to the middle lane, retaining saved tower IDs.
 const postsByFace=lanes.map(([,p])=>{
  const distances=towers.map(q=>hypot(q.x-p.x,q.z-p.z))
@@ -96,18 +98,32 @@ const dropAt=r=>r.hit??(r.stop+crossing)
 // The shot skips the ledge, but the body still lands. Keep every lane
 // alive through its own scavenger animation, including on a resumed game.
 const landedAt=r=>dropAt(r)+flight
-export const raidEnd=r=>landedAt(r)+feastTime
+export const raidEnd=r=>hitInWater(r)?r.hit+sinkTime:landedAt(r)+feastTime
 export function raidStatus(raid,t=Date.now()){
  if(!raid||raid.raiders.every(r=>t>=raidEnd(r)))return 'clear'
+ if(raid.raiders.some(r=>r.hit==null&&t<r.ashore))return 'crossing'
+ if(raid.raiders.some(r=>r.hit==null&&t<r.climb))return 'landing'
  if(raid.raiders.some(r=>r.hit==null&&t<r.stop))return 'climbing'
  if(raid.raiders.some(r=>r.hit==null&&t<dropAt(r)))return 'ledge'
- return raid.raiders.some(r=>t>=landedAt(r)&&t<raidEnd(r))?'feeding':'falling'
+ if(raid.raiders.some(r=>!hitInWater(r)&&t>=landedAt(r)&&t<raidEnd(r)))return 'feeding'
+ return raid.raiders.some(r=>hitInWater(r)&&t<raidEnd(r))?'sinking':'falling'
 }
 const ease=x=>clamp(x)**2*(3-2*clamp(x))
 export function climber(raid,r,t){
  if(t<r.start||t>=raidEnd(r))return null
  const lane=lanes[raid.sector][r.lane],{x,z,a,index}=lane
- const up=clamp((min(t,r.hit??r.stop)-r.start)/(r.stop-r.start))
+ // Saves from before the river still start directly on their rope.
+ const climb=r.climb??r.start
+ if(min(t,r.hit??t)<climb){
+   const p=approach(routesToCliff[raid.sector][r.lane],r,t,raiderLook(raid,r)[2])
+   if(p.stage==='bank'&&!p.active){
+     p.ground=(t-landedAt(r))/1000
+     p.fall=clamp((t-r.hit)/flight)
+     p.a=lane.a
+   }
+   return p
+ }
+ const up=clamp((min(t,r.hit??r.stop)-climb)/(r.stop-climb))
  const ms=t-r.stop,ground=(t-landedAt(r))/1000
  const fall=clamp((t-dropAt(r))/flight)
  const step=sin(up*66)
@@ -156,11 +172,14 @@ function startRaid(b,at,random){
  const looks=outfits.map((_,i)=>i),pick=waveRandom(b,at+41743)
  const sector=integer(random()*sectors.length),skip=random()<.45?integer(random()*3):-1
  const raiders=[]
+ const boatFirst=waveRandom(b,at+97331)()<.5
  for(let lane=0;lane<3;lane++){
    if(lane===skip)continue
    const start=at+raiders.length*1850
    const [outfit]=looks.splice(integer(pick()*looks.length),1)
-   raiders.push({lane,outfit,start,stop:start+18000+integer(random()*9500)})
+   const via=(raiders.length%2===0)===boatFirst?'boat':'swim'
+   const cross=embark(routesToCliff[sector][lane],start,via)
+   raiders.push({lane,outfit,start,...cross,stop:cross.climb+18000+integer(random()*9500)})
  }
  b.raid={sector,raiders}
 }
@@ -197,12 +216,12 @@ export function tickGuard(g,t=Date.now(),random,settle=false){
    const post=sentries[station],shift=stationDuty(b,post,at),onDuty=shift.active
    if(kind==='detect'){
      if(r.seen==null&&onDuty&&(at===r.start+8900||!shift.hungry&&light.lamps[station])){
-       r.seen=at;event=posts[post]+' phát hiện kẻ leo vách'
+       r.seen=at;event=posts[post]+(at<r.ashore?' phát hiện kẻ vượt sông':at<r.climb?' phát hiện kẻ lên bờ':' phát hiện kẻ leo vách')
      }
    }else if(kind==='fire'){
      if(onDuty&&b.armory.watch>0&&r.seen===at-1600&&at<r.stop){
        r.hit=at;r.result='tower';b.stops.tower++;b.armory.watch--
-       event=posts[post]+' đã bắn hạ một tên'
+       event=posts[post]+' đã bắn hạ một tên'+(hitInWater(r)?' trên sông':'')
      }
    }else if(kind==='release'){
      // Send one dog per open lane. Keep its route ID across reloads.
@@ -219,7 +238,9 @@ export function tickGuard(g,t=Date.now(),random,settle=false){
  const end=Number.isFinite(deadline)?deadline:t
  if(t<end)return event
  const reason=raiders.map(r=>r.result?stopLabel[r.result]:'Minh')
- const summary=[...new Set(reason)].map(s=>s+' ×'+reason.filter(k=>k===s).length).join(' · ')
+ const sank=raiders.filter(hitInWater).length
+ const summary=[...new Set(reason)].map(s=>s+' ×'+reason.filter(k=>k===s).length).join(' · ')+
+   (sank?' · Hạ trên sông ×'+sank:'')
  if(!settle)log(g.life,sectors[sector].name+' · '+summary+'.')
  else b.lastReport=sectors[sector].name+' · '+summary+'.'
  b.raid=null

@@ -461,6 +461,23 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   const original=Date.now,hit=original()-5000
   try{
     Date.now=()=>hit+4400
+    // Pick individual moving red reticles using the rendered projection.
+    const sector=4,raiders=['boat','swim'].map((via,i)=>({
+      lane:i+1,start:hit,stop:hit+42000,outfit:i,...embark(routesToCliff[sector][i+1],hit,via)
+    }))
+    state.guard.raid={sector,raiders}
+    world.scope('raider')
+    for(let i=0;i<22;i++)await step()
+    assert.ok(drawn('raidSkiff',1)&&drawn('raidOar',2))
+    assert.ok(!commands.some(([name])=>name==='rope'))
+    taps=[]
+    for(const actor of raiders){
+      const p=climber(state.guard.raid,actor,Date.now())
+      const [sy,cy,sp,cp]=orbit,[cx,cz,u,v]=lens
+      const x=p.x-cx,z=p.z-cz
+      tap(500*(1+u*(x*cy-z*sy)),350*(1+v*(sp*(x*sy+z*cy)+cp*(.4-p.aimY))))
+    }
+    assert.deepEqual(taps,[['raider',0],['raider',1]])
     const r={lane:1,outfit:2,start:hit-8400,stop:hit+13000,hit,result:'tower'}
     state.guard.raid={sector:4,raiders:[r]}
     world.scope('raider')
@@ -935,7 +952,8 @@ test('restarting a quiet activity never duplicates daily rewards or chapters',()
  }
 })
 
-import {campWork,climber,fallTime,feastTime,lanes,sectors,perimeter,links,towers,wire,track,segments,postFor,raidEnd,raidStatus,shoot,tickGuard} from './dist/defense.js'
+import {embark,hitInWater,sinkTime} from './dist/river-raid.js'
+import {campWork,climber,routesToCliff,fallTime,feastTime,lanes,sectors,perimeter,links,towers,wire,track,segments,postFor,raidEnd,raidStatus,shoot,tickGuard} from './dist/defense.js'
 import {quote,dispatch,leading} from './dist/valley.js'
 import {request,contact,channels} from './dist/radio.js'
 import {marksman} from './dist/rig.js'
@@ -989,6 +1007,72 @@ test('the entire rim forms one closed chain including the rear wall, both slopes
  assert.equal(sectors.length,7)
  for(const face of lanes)assert.equal(new Set(face).size,3)
 })
+test('every approach crosses water, walks the inner bank and only then reaches a rope',()=>{
+ for(const [sector,face] of routesToCliff.entries())for(const [lane,route] of face.entries()){
+   for(const via of ['swim','boat']){
+     const r={lane,start:t,stop:t+42000,...embark(route,t,via)},raid={sector,raiders:[r]}
+     assert.equal(climber(raid,r,t-1),null)
+     assert.ok(t<r.ashore&&r.ashore<r.climb&&r.climb<r.stop)
+     let d=Infinity
+     for(let at=t;at<r.ashore;at+=100){
+       const p=climber(raid,r,at)
+       assert.equal(p.stage,via)
+       assert.ok(p.active&&p.aimY>sea&&shore(p.x,p.z)<0)
+       assert.ok(!onSpan(p.x,p.z,.58)&&!onSouthBridge(p.x,p.z,.58))
+       const dist=Math.hypot(p.x-route.x,p.z-route.z)
+       assert.ok(dist<=d+.00001)
+       d=dist
+     }
+     const before=climber(raid,r,r.ashore-1),land=climber(raid,r,r.ashore)
+     assert.equal(raidStatus(raid,r.ashore-1),'crossing')
+     assert.equal(raidStatus(raid,r.ashore),'landing')
+     assert.ok(Math.hypot(before.x-land.x,before.z-land.z,before.y-land.y)<.01)
+     for(let at=r.ashore;at<r.climb;at+=60){
+       const p=climber(raid,r,at)
+       assert.equal(p.stage,'bank')
+       assert.equal(p.y,groundY(p.x,p.z))
+       assert.ok(shore(p.x,p.z)>-.0001)
+       if(p.rope>0)assert.ok(Math.hypot(p.x-route.x,p.z-route.z)<.001)
+     }
+     const foot=climber(raid,r,r.climb)
+     assert.equal(raidStatus(raid,r.climb),'climbing')
+     assert.deepEqual([foot.x,foot.z,foot.y],[route.x,route.z,floor])
+     assert.ok(climber(raid,r,(r.climb+r.stop)/2).y>foot.y)
+     r.hit=r.ashore
+     assert.ok(!hitInWater(r))
+     assert.equal(raidStatus(raid,r.hit+1350),'feeding')
+   }
+ }
+})
+test('Minh can sink a moving boat or swimmer once, including after reloading mid-crossing',()=>{
+ for(const via of ['boat','swim']){
+   const g=f.start(0,t),b=g.guard
+   b.next=t
+   // Omit lane zero so the reticle index differs from the lane ID.
+   const seq=[.36,.25,.05,.68,.59]
+   tickGuard(g,t,()=>seq.shift())
+   assert.deepEqual(b.raid.raiders.map(r=>r.lane),[1,2])
+   const index=b.raid.raiders.findIndex(r=>r.via===via)
+   assert.ok(index>=0)
+   const at=t+4800,copy=f.migrate(structuredClone(g),at),raid=copy.guard.raid
+   const r=raid.raiders[index],p=climber(raid,r,at)
+   assert.deepEqual(p,climber(b.raid,b.raid.raiders[index],at))
+   assert.ok(shoot(copy,'raider',index,at))
+   assert.ok(hitInWater(r)&&raidEnd(r)===at+sinkTime)
+   const back=f.migrate(structuredClone(copy),at+1400)
+   const saved=back.guard.raid.raiders[index],q=climber(back.guard.raid,saved,at+1400)
+   assert.ok(!q.active&&q.y<p.y&&q.x===p.x&&q.z===p.z)
+   assert.ok(!shoot(back,'raider',index,at+1400))
+   assert.equal(raidStatus({raiders:[saved]},at+1400),'sinking')
+   assert.equal(climber(raid,r,raidEnd(r)),null)
+   assert.equal(syncGuard(back,t+60000),'clear')
+   assert.equal(back.guard.ammo,b.ammo-1)
+   assert.equal(back.guard.armory.watch,b.armory.watch-1)
+   assert.equal(back.guard.repelled,1)
+   assert.equal(back.guard.stops.tower,1)
+   assert.equal(back.guard.zombies,0)
+ }
+})
 test('all seven faces have a lookout who detects first and spends issued ammo only once',()=>{
  for(let sector=0;sector<sectors.length;sector++){
    const g=f.start(0,t),b=g.guard
@@ -1004,10 +1088,11 @@ test('all seven faces have a lookout who detects first and spends issued ammo on
    for(const r of raid.raiders){
      assert.equal(climber(raid,r,r.start-1),null)
      const p=climber(raid,r,r.start+5000)
-     assert.ok(p.y< -1&&p.y>=floor&&radius(p.x,p.z)>1.1)
+     assert.ok(p.stage===r.via&&p.y<floor&&p.aimY>sea&&shore(p.x,p.z)<0)
    }
    for(let at=t+18000;at<=t+34000;at+=100)tickGuard(g,at)
    assert.equal(b.stops.tower,3)
+   assert.ok(raid.raiders.some(hitInWater))
    for(const r of raid.raiders){
      assert.ok(r.hit>r.seen)
      assert.ok(!shoot(g,'raider',r.lane,r.hit))
@@ -1049,10 +1134,15 @@ test('every fall has a walk, a moving bite and a retreat on all seven faces',()=
    }
  }
 })
-test('mixed shots resume mid-feast without extra casualties, ammunition or duplicate reports',()=>{
+test('legacy mixed shots resume mid-feast without extra casualties, ammunition or duplicate reports',()=>{
  const g=f.start(0,t),b=g.guard
  b.next=t
  tickGuard(g,t,()=>.95)
+ // Old saves already on the ropes must not be moved back to the water.
+ for(const r of b.raid.raiders){
+   delete r.via;delete r.ashore;delete r.climb
+   r.stop=r.start+23000
+ }
  assert.ok(shoot(g,'raider',0,t+5200))
  tickGuard(g,t+15000)
  assert.equal(b.stops.tower,2);assert.equal(b.repelled,1)

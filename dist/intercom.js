@@ -7,7 +7,7 @@ import {missionState,supplies,tripTime} from './errands.js'
 // only to the household. No tuning or walking to a camp radio is required.
 import {member,crewNames,posts,duty,isHandler,sentries,slotOf,partner} from './watch.js'
 import {bodyguardPost,escortPose,guardActions,salute} from './household.js'
-import {sectors} from './defense.js'
+import {sectors,threat} from './defense.js'
 import {securityLoad} from './power.js'
 import {patrolPose,towerPose} from './watch-scene.js'
 import {remaining} from './climate.js'
@@ -103,9 +103,10 @@ export function reportFrom(g,i,t,details=true){
  const {action}=towerPose(b,post,t,s)
  const gear='Đèn rọi '+(on?'bật':'tắt')+' · Đội gác còn '+b.armory.watch+' viên đạn'
  if(action==='alert'||action==='track'){
-   const loaded=action==='alert'
+   const loaded=action==='alert',target=threat(b,post,t)
+   const where=t<target.ashore?'kẻ vượt sông về phía ':t<target.climb?'kẻ vừa lên bờ ở ':'kẻ leo lên '
    return reply(loaded?'Bám mục tiêu':'Hết đạn · Bám mục tiêu',
-     (loaded?'tôi đang ngắm kẻ leo lên ':'tôi hết đạn, đang dùng ống nhòm bám theo kẻ leo lên ')+sectors[raid.sector].name+'.',gear)
+     (loaded?'tôi đang ngắm ':'tôi hết đạn, đang dùng ống nhòm bám theo ')+where+sectors[raid.sector].name+'.',gear)
  }
  const [label,line]=towerCalls[action]
  return reply((b.armory.watch?'':'Hết đạn · ')+label,line+' ở '+assignment(i)+'.'+(warning?' '+warning:''),gear)
