@@ -5662,3 +5662,84 @@ test('The same management and leisure toolbar stays available indoors and outdoo
  const world=fs.readFileSync('dist/world.js','utf8')
  assert.ok(world.includes("'care-'+i")&&!world.includes("'animal-'+i"))
 })
+
+import {feedReserve} from './dist/provisions.js'
+import {earlyRequest,reserveCard} from './dist/domain.js'
+import {kitchenReserve} from './dist/kitchen.js'
+test('shorter seasons keep earned progress in both gardens without issuing starter food twice',()=>{
+ const g=f.start(0,t)
+ assert.deepEqual([56,58,63].map(id=>g.inv[id]),[10,10,10])
+ assert.deepEqual([65,63,1,52,71].map(id=>f.items[id][2]),[1,1.5,5,7,10.5])
+ enlist(g,t)
+ assert.equal(g.estate.kitchen.portions[0].count,14)
+ delete g.harvestVersion
+ g.fruit=t+8*DAY
+ const rows=[g.plots[1],g.estate.kitchen.rows[0]]
+ for(const p of rows){p.duration*=2;p.grown=p.duration/4}
+ const before=structuredClone(g.inv)
+ f.migrate(g,t);f.migrate(g,t)
+ for(const p of rows){
+   assert.equal(p.duration,f.items[p.id][2]*DAY)
+   assert.equal(p.grown,p.duration/4)
+ }
+ assert.equal(g.fruit,t+4*DAY)
+ assert.deepEqual(g.inv,before)
+ assert.equal(g.estate.kitchen.portions.reduce((n,p)=>n+p.count,0),14)
+})
+test('seven-day reserves distinguish stock from standing crops and respect shared rations',()=>{
+ const g=quietFarm()
+ g.animals[0]=g.animals[6]=t+HOUR;g.inv[56]=2
+ f.plant(g,0,56,t)
+ g.plots[0].grown=g.plots[0].duration
+ assert.equal(feedReserve(g,t).span,HOUR)
+ assert.ok(farmOutlook(g,t).risk.every(r=>r.at>t+HOUR))
+ g.inv[56]=40
+ assert.equal(feedReserve(g,t).span,7*DAY)
+})
+test('advance warning proposes a specific ration and checks stock again at approval',()=>{
+ const g=quietFarm()
+ g.animals[0]=t+DAY
+ enlist(g,t)
+ const k=g.estate.kitchen
+ k.stores[52]=23
+ const before=structuredClone(g)
+ const req=earlyRequest(g,t)
+ assert.equal(req.span,DAY)
+ assert.ok(alerts(g,t).some(([msg,,code])=>msg.includes('Gà Mơ')&&code===req.code))
+ assert.match(reserveCard(g,t),/Tự chủ lương thực/)
+ assert.deepEqual(g,before)
+ k.stores[52]=22
+ assert.ok(!allowFeed(g,t,req.code))
+ k.stores[52]=23
+ assert.ok(allowFeed(g,t,req.code))
+ assert.ok(!allowFeed(g,t,req.code))
+ assert.equal(g.inv[52],2)
+ assert.equal(k.stores[52],21)
+})
+test('kitchen estimate needs real recipes as well as rice and never spends inventory',()=>{
+ const g=quietFarm()
+ enlist(g,t)
+ const k=g.estate.kitchen
+ k.stores={52:24}
+ assert.equal(kitchenReserve(g),0)
+ k.stores[24]=4;g.inv[7]=3
+ const before=structuredClone(g)
+ assert.equal(kitchenReserve(g),2)
+ assert.deepEqual(g,before)
+})
+test('late evening starts cover the first night and build a week of reserves without Minh working',()=>{
+ const start=Date.UTC(2026,11,29,13),g=f.start(0,start)
+ enlist(g,start)
+ for(let h=1;h<=24*10;h++){
+   const at=start+h*HOUR
+   syncSteward(g,at);syncLife(g,at)
+   assert.equal(provisions(g,at).missing,0)
+   assert.equal(feedRequest(g,at),null)
+   assert.equal(g.life.activity,null)
+   if(h>=7*24){
+     assert.equal(feedReserve(g,at).span,7*DAY)
+     assert.equal(kitchenReserve(g),21)
+   }
+ }
+ assert.equal(g.estate.kitchen.cooked,30)
+})

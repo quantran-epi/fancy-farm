@@ -10,6 +10,10 @@ Minh sống cùng Miso và Bắp trên đồi, bên kia sông là năm trại v�
 - **Báo cáo** đưa việc cần duyệt lên đầu. Minh có thể cấp đạn cho đội gác, thay đổi cách phục vụ bữa ăn và giao việc cho Kiên. Dùng **Bộ đàm** để gọi riêng từng người. Nếu máy có giọng tiếng Việt cài sẵn và âm thanh đang bật, chọn **Nghe** để đọc báo cáo thành tiếng.
 - **Kho đồ**, **Ăn uống** và **Nghỉ ngơi** luôn ở thanh dưới khi ở sân và trong nhà. **Sinh hoạt** có các thú vui, điểm ngắm cảnh và nơi ghé thăm. Trong góc nhìn thứ nhất, mở **Sinh hoạt** để xem địa bàn và báo cáo.
 
+**Tự chủ lương thực** trong Địa bàn cho biết nguyên liệu hiện có đủ nấu bao nhiêu trong 21 bữa và bảy đàn còn đủ ăn bao lâu, tối đa 7 ngày. Số phần đã sẵn sàng cho đội được ghi riêng. Ước tính dùng thực đơn của Mai và từng khẩu phần của đàn, chưa cộng rau đang lớn. Điện và máy bận có thể làm bữa tới muộn hơn.
+
+Tâm tính cả vụ sắp thu khi dự báo. Khi một đàn có nguy cơ thiếu trước vụ tiếp theo, Tâm báo tên đàn và thời gian còn lại trong **Báo cáo**. Chỉ bấm **Duyệt** nếu muốn chuyển lượng cụ thể từ bếp sang kho thức ăn. Nếu bếp chưa có phần dư, Tâm tự ưu tiên trồng bù.
+
 ## Nhìn qua mắt Minh
 
 Chạm **Mắt Minh** cạnh cụm camera ở sân hoặc trong nhà. Dùng cần bên trái để đi, vuốt khoảng trống để nhìn quanh và chụm hai ngón để thu phóng. Hướng chấm trắng vào vật ở gần. Khi chấm chuyển vàng, chạm tên thao tác hoặc chạm thẳng vào vật. Khi gặp Kiên, Tâm hay Mai, chạm vào họ để mở bảng giao việc. Chọn **Toàn cảnh** để trở về.

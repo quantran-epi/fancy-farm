@@ -1089,3 +1089,12 @@ body:has(#outing:not([hidden]) [data-a=rackWall]) #world{cursor:zoom-out}
  .estateGrid strong{font-size:18px}
  #content .dispatch .btn,#content .decision .btn{font-size:14px;padding-inline:9px}
 }
+
+#content .foodReserve{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;padding:12px;margin:9px 0;border:1px solid #bdd9be;border-radius:16px;background:#eff8e9;color:#12564e;line-height:1.25}
+.foodReserve strong{font-size:16px}
+.foodReserve>span{text-align:right;align-self:center;font-size:13px;font-weight:800}
+.foodReserve div{display:grid;gap:3px;font-size:14px}
+.foodReserve b{font-size:16px;font-variant-numeric:tabular-nums}
+.foodReserve i{display:block;height:7px;background:#d4e3cc;border-radius:6px}
+.foodReserve i i{background:#218777}
+#content .foodReserve small{grid-column:1/-1;color:#456044;margin:0;font-size:13px}

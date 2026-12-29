@@ -16,7 +16,7 @@ import {bodyguardPost,household,salute} from './household.js'
 import {guards,partner,slotOf,duty,isHandler,rationPlan,serve,coverage,member} from './watch.js'
 import {rearm} from './armory.js'
 import {careList,attention,gatherAtPen} from './care.js'
-import {alerts,territory,briefing,storeBatches,allowFeed} from './domain.js'
+import {alerts,territory,briefing,storeBatches,allowFeed,reserveCard} from './domain.js'
 import {settlements} from './settlements.js'
 import {sections,activities,trailTo,switcher,shortcut,sectionState} from './sheets.js'
 import {campMap} from './atlas.js'
@@ -455,7 +455,7 @@ function staffMenu(t){
    '<div class="choices">'+btn(offDuty(g,7,t)?'Xem Tâm ở Nhà chung':'Theo dõi Tâm','staffView')+
    (busy?btn('Hủy lệnh','staffCancel','alt'):'')+'</div>'+
    (last?'<small>Gần nhất · '+last+'</small>':'')+
-   careCard(t)+reserves
+   reserveCard(g,t)+reserves+careCard(t)
  const stats=attention(g,t)
  return header+link(14,'Xem đàn','animals',stats.ready+' đàn có sản phẩm · '+stats.hungry+' đàn đói')+
    link(4,'Xem vườn','loc-0',g.plots.filter(Boolean).length+'/'+g.plots.length+' ô đã trồng')+
@@ -1389,7 +1389,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
  }else if(name==='help'){
   display('Sổ tay của Minh',10,
   sheets.fold('gardenHelp','Địa bàn và báo cáo',()=>row(11,'Địa bàn','Xem các chòi, đội tuần, pin, bữa ăn, vườn và đàn vật nuôi. Chạm một mục để xem tại chỗ hoặc mở báo cáo.')+
-    row(10,'Nghe báo cáo','Mở Báo cáo để xem việc cần quyết định. Nút Nghe hiện khi bật tiếng và máy có giọng đọc tiếng Việt cài sẵn. Gọi từng người qua bộ đàm hoặc giao Kiên đi tìm vật tư.')+
+    row(10,'Nghe báo cáo','Tự chủ lương thực tính theo kho hiện có. Tâm tính cả vụ sắp thu khi dự báo. Mở Báo cáo để duyệt chuyển phần dư từ bếp. Nút Nghe hiện khi bật tiếng và máy có giọng đọc tiếng Việt cài sẵn. Gọi từng người qua bộ đàm hoặc giao Kiên đi tìm vật tư.')+
     row('👒','Quản gia Tâm','Tâm lo gieo trồng, tưới, thu hoạch và chăm đàn. Chạm vào luống để xem thời gian còn lại. Chạm từng đàn để xem sinh sản, giao ấp trứng hoặc duyệt làm thịt.'))+
   sheets.fold('homeHelp','Sinh hoạt trong nhà',()=>row(17,'Đầu bếp Mai','Mai lo ba bữa. Khi Minh rảnh và độ no còn 80% trở xuống, Mai có thể tự phục vụ. Mở Ăn uống để dùng bữa hoặc gọi món.')+
     row(8,'Kho và tủ lạnh','Thực phẩm tươi và món đã nấu vào tủ lạnh. Xem tiến độ tại máy hoặc duyệt từng mẻ trong sổ công thức.')+

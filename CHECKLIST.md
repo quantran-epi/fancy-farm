@@ -6,7 +6,8 @@
 
 - [x] Giảm một nửa vụ mùa cho 36 giống cây, vườn bếp và táo. Giữ tỷ lệ tăng trưởng khi nâng bản lưu. Giữ nguyên lịch sinh sản và trưởng thành. Vườn mới có thêm 10 đậu Hà Lan, 10 củ cải trắng, 10 xà lách và 14 suất ăn, chỉ cấp lúc bắt đầu.
 - [x] Tâm ưu tiên dự trữ 7 ngày. Mai giữ lúa cho 21 bữa và phần đệm. Chạy thử 90 ngày từ 0h, 6h, 20h, lấy mẫu 30 phút. Mỗi lượt nấu 270 bữa, không quan sát thấy đàn thiếu thức ăn hoặc ca gác bị trống.
-- [ ] Tiếp tục phần Tự chủ lương thực, cảnh báo sớm, kiểm thử đầy đủ và triển khai bản riêng.
+- [x] Sau faa94c3, Địa bàn và Quản gia hiện Tự chủ lương thực. Hai chỉ số riêng cho 21 bữa theo nguyên liệu, thực đơn và 7 ngày dự trữ theo lịch ăn đàn. Dự báo của Tâm tính cả vụ đang trồng và chỉ đề nghị chuyển phần dư trước hạn khi cần. Kiểm tra lại kho khi duyệt, không tự chia đồ với người ngoài.
+- [x] 245 kiểm thử cũ và 5 ca bổ sung đạt khi chạy riêng. PWA dc5c2321f6984a1421e7. Kiểm tra mới gồm nâng bản lưu, chống tính trùng khẩu phần, duyệt sớm, định lượng món và khởi đầu lúc 20h.
 
 ## Minh điều hành địa bàn · 29/12/2026
 

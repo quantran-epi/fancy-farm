@@ -1,7 +1,7 @@
 import {chefId,chefName,chefStatus} from './chef.js'
 import {offDuty} from './crew.js'
 import {items} from './farm.js'
-import {farmOutlook} from './provisions.js'
+import {farmOutlook,feedReserve} from './provisions.js'
 import {missionState,supplies,tripTime} from './errands.js'
 // The portable set shares Minh's radio power lease. Its channels belong
 // only to the household. No tuning or walking to a camp radio is required.
@@ -75,7 +75,10 @@ export function reportFrom(g,i,t,details=true){
  if(i===stewardPost){
    const j=g.steward,state=staffProgress(g,t)
    const outlook=details?farmOutlook(g,t):null
-   const extra=outlook?'Dự báo 7 ngày · '+outlook.title+'. Giống đề xuất cho vụ tới · '+items[outlook.next][0].toLowerCase()+'.':''
+   const span=details?feedReserve(g,t).span:0
+   const extra=outlook?(span?'Kho đủ cho đàn trong '+remaining(span)+'. ':'Đàn đang thiếu khẩu phần. ')+
+     'Dự báo 7 ngày · '+(g.estate?.enabled===false?'Đang tạm dừng chăm trại':outlook.title)+
+     '. Giống đề xuất cho vụ tới · '+items[outlook.next][0].toLowerCase()+'.':''
    if(pause)return reply(pause.label,pause.detail,extra)
    return reply(state,j&&!j.cancelled?'tôi đang '+j.title.toLowerCase()+'. Đã xong '+j.done+' trên '+j.total+' việc.':'tôi '+state.toLowerCase()+'.',extra)
  }

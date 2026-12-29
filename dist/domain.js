@@ -10,10 +10,11 @@ import {percent} from './electric-panel.js'
 import {attention} from './care.js'
 import {sectors} from './defense.js'
 import {herds} from './herds.js'
-import {nextFeed,freeStock} from './provisions.js'
+import {kitchenReserve,targetPots} from './kitchen.js'
+import {nextFeed,freeStock,reserveDays,feedReserve,farmOutlook} from './provisions.js'
 import {items,collect,animalState} from './farm.js'
 import {log,dayOf} from './life.js'
-import {clockText,minuteOf} from './climate.js'
+import {clockText,minuteOf,remaining,DAY} from './climate.js'
 
 // One explicit release per short ration. Protect Mai's next three meals
 // and avoid double-counting food that Tâm can already allocate.
@@ -34,8 +35,22 @@ export function feedRequest(g,t){
  }
  return {count}
 }
+// Request one missing ration before the deadline. Leave enough for
+// Mai's menu and invalidate the approval if the store has changed.
+export function earlyRequest(g,t){
+ if(!g.estate.enabled)return
+ const {i,span,stock}=feedReserve(g,t)
+ if(i<0||!span||!farmOutlook(g,t).risk.some(r=>r.i===i))return
+ const h=herds[i],stores=g.estate.kitchen.stores
+ for(const id of h.foods){
+   const n=h.qty-stock[id]
+   if(n>0&&stores[id]>=n+(id===52?targetPots:3))
+     return {id,n,span,herd:h.name,code:['allowFeed',id,n,i,stores[id],g.inv[id]].join('-')}
+ }
+ return {herd:h.name,span}
+}
 export function allowFeed(g,t,code){
- const req=feedRequest(g,t)
+ const req=feedRequest(g,t)??earlyRequest(g,t)
  if(!req?.code||req.code!==code)return false
  const {id,n}=req
  g.estate.kitchen.stores[id]-=n
@@ -57,10 +72,27 @@ export function alerts(g,t){
    const text=feed.count+' đàn thiếu thức ăn'
    if(feed.code)issues.push([text+' · Xin dùng '+feed.n+' '+items[feed.id][0].toLowerCase()+' từ bếp','Duyệt',feed.code])
    else issues.push([text+(g.estate.enabled?' · Tâm chờ vụ thu tiếp theo':''),'Xem đàn','animals'])
+ }else{
+   const req=earlyRequest(g,t)
+   if(req){
+     const text='Tâm · '+req.herd+' có thể thiếu thức ăn sau '+remaining(req.span)
+     if(req.code)issues.push([text+'. Xin chuyển '+req.n+' '+items[req.id][0].toLowerCase()+' từ bếp.','Duyệt',req.code])
+     else issues.push([text+'. Tôi sẽ ưu tiên trồng bù.','Xem kế hoạch','steward'])
+   }
  }
  const {missing}=provisions(g,t)
  if(missing)issues.push(['Thiếu '+missing+' phần ăn trong giờ tới','Xem bữa','crew'])
  return issues
+}
+
+export function reserveCard(g,t){
+ const {span}=feedReserve(g,t),pots=kitchenReserve(g)
+ const goal=reserveDays*DAY
+ const bar=(label,value,ratio)=>'<div><span>'+label+'</span><b>'+value+'</b><i aria-hidden="true"><i style="width:'+Math.floor(100*ratio)+'%"></i></i></div>'
+ return '<section class="foodReserve"><strong>Tự chủ lương thực</strong><span>Mục tiêu '+reserveDays+' ngày</span>'+
+   bar('Bếp có thể nấu',pots+'/'+targetPots+' bữa',pots/targetPots)+
+   bar('Thức ăn cho đàn',span?remaining(span):'Thiếu ngay',span/goal)+
+   '<small>Đội còn '+provisions(g,t).spare+' phần ăn. Ước tính từ kho cho 3 bữa mỗi ngày, chưa tính vụ sắp thu.</small></section>'
 }
 
 export function territory(g,t){
@@ -71,7 +103,7 @@ export function territory(g,t){
  const animals=g.flocks.reduce((n,f)=>n+f.adults+f.young.length,0)
  const metric=(a,label,value,hint)=>'<button data-a="'+a+'"><span>'+label+'</span><strong>'+value+'</strong><small>'+hint+'</small></button>'
  return '<div class="estateHead'+(raid?' alert':'')+'"><span>Ngày '+dayOf(g.life)+' · '+clockText(minuteOf(t))+'</span><strong>'+
- (raid?'Báo động · '+sectors[raid.sector].name:'Bờ trong an toàn trước zombie')+'</strong></div>'+
+ (raid?'Báo động · '+sectors[raid.sector].name:'Bờ trong an toàn trước zombie')+'</strong></div>'+reserveCard(g,t)+
  '<div class="estateGrid">'+
  metric('guard','Chòi gác',posts.length+'/4',armory.watch+' viên tại chòi')+
  metric('rim','Tuần tra',patrols.length+'/2 đội',patrols.length*3+' chó đang tuần')+
