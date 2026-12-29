@@ -39,6 +39,7 @@ layout(location=3) in vec3 origin;
 layout(location=4) in vec3 size;
 layout(location=5) in vec4 turn;
 uniform vec4 orbit;
+uniform float eyeY;
 uniform vec4 lens;
 uniform int pass;
 uniform vec4 sunlight;
@@ -61,9 +62,12 @@ void main(){
   vec2 rel=p.xz-lens.xy;
   float dz=dot(rel,orbit.xy);
   float vx=dot(rel,vec2(orbit.y,-orbit.x));
-  float vy=dot(vec2(p.y-.4,-dz),orbit.wz);
-  float vz=dot(vec2(p.y-.4,dz),orbit.zw);
-  gl_Position=vec4(vec2(vx,vy)*lens.zw,-vz/240.,1.);
+  float height=p.y-(eyeY>0.?eyeY:.4);
+  float vy=dot(vec2(height,-dz),orbit.wz);
+  float d=-dot(vec2(height,dz),orbit.zw);
+  // Positive w in front of Minh. Near 8 cm, far 240 m.
+  gl_Position=eyeY>0.?vec4(vec2(vx,vy)*lens.zw,1.000667*d-.160053,d)
+                     :vec4(vec2(vx,vy)*lens.zw,d/240.,1.);
 }`
 export const fragmentSource=`#version 300 es
 precision highp float;
@@ -129,6 +133,7 @@ layout(location=3) in vec3 origin;
 layout(location=4) in vec3 size;
 layout(location=5) in vec4 turn;
 uniform vec4 orbit;
+uniform float eyeY;
 uniform vec4 lens;
 uniform float uTime;
 uniform int uKind;
@@ -154,9 +159,12 @@ void main(){
   vec2 rel=p.xz-lens.xy;
   float dz=dot(rel,orbit.xy);
   float vx=dot(rel,vec2(orbit.y,-orbit.x));
-  float vy=dot(vec2(p.y-.4,-dz),orbit.wz);
-  float vz=dot(vec2(p.y-.4,dz),orbit.zw);
-  gl_Position=vec4(vec2(vx,vy)*lens.zw,-vz/240.,1.);
+  float height=p.y-(eyeY>0.?eyeY:.4);
+  float vy=dot(vec2(height,-dz),orbit.wz);
+  float d=-dot(vec2(height,dz),orbit.zw);
+  // Positive w in front of Minh. Near 8 cm, far 240 m.
+  gl_Position=eyeY>0.?vec4(vec2(vx,vy)*lens.zw,1.000667*d-.160053,d)
+                     :vec4(vec2(vx,vy)*lens.zw,d/240.,1.);
 }`
 const outerFragmentSource=`#version 300 es
 precision highp float;
@@ -215,7 +223,7 @@ export function gpuRenderer(canvas,geo,memory){
   const p=makeProgram(gl,vertexSource,fragmentSource)
   gl.useProgram(p)
   const loc=name=>gl.getUniformLocation(p,name)
-  const pass=loc('pass'),orbit=loc('orbit'),lens=loc('lens')
+  const pass=loc('pass'),orbit=loc('orbit'),lens=loc('lens'),eyeLoc=loc('eyeY')
   const groups=new Map(),meshes=new Map()
   let staticList=[],liveList=[],shadows=[],dirty=true,res=0
   function drawGroup(name,n){
@@ -275,7 +283,9 @@ export function gpuRenderer(canvas,geo,memory){
     for(const o of items){
       let x=o[1],y=o[2],z=o[3],a=o[4],s=o[5],q=o[8]
       if(shadow&&(!o[9]||Math.abs(x)>20||Math.abs(z)>20))continue
-      if(cam){
+      if(cam?.eye){
+        if(!cam.sees(x,y,z,Math.max(s,o[6],o[7])*(name.startsWith('crag')?13:6)))continue
+      }else if(cam){
         if(name.startsWith('crag')&&cam.cy<-.06)continue
         let dx=x-cam.x,dz=z-cam.z
         let m=s*(name.startsWith('crag')?5.1:batch.name==='cottage'?3.39:batch.name==='bridge'?2.8:name==='redBarn'?2.63:1.96)
@@ -378,7 +388,9 @@ export function gpuRenderer(canvas,geo,memory){
     let i=0
     for(const o of list){
       const x=o[1],y=o[2],z=o[3],a=o[4],sx=o[5],sy=o[6],sz=o[7],q=o[8]
-      if(cam){
+      if(cam?.eye){
+        if(!cam.sees(x,y,z,Math.max(sx,sy,sz)*pad*2))continue
+      }else if(cam){
         const dx=x-cam.x,dz=z-cam.z,m=Math.max(sx,sy,sz)*pad
         if(Math.abs(cam.cy*dx-cam.sy*dz)>cam.hw+m||Math.abs((dx*cam.sy+dz*cam.cy)*cam.sp+(.4-y)*cam.cp)>cam.hh+m*3.1)continue
       }
@@ -393,7 +405,7 @@ export function gpuRenderer(canvas,geo,memory){
       outerProg=makeProgram(gl,outerVertexSource,outerFragmentSource)
       gl.useProgram(outerProg)
       const ul=n=>gl.getUniformLocation(outerProg,n)
-      outerU={orbit:ul('orbit'),lens:ul('lens'),time:ul('uTime'),kind:ul('uKind'),fog:ul('uFogColor'),range:ul('uFogRange'),sun:ul('sunlight'),water:ul('water')}
+      outerU={eye:ul('eyeY'),orbit:ul('orbit'),lens:ul('lens'),time:ul('uTime'),kind:ul('uKind'),fog:ul('uFogColor'),range:ul('uFogRange'),sun:ul('sunlight'),water:ul('water')}
     }
     outerChunks=landscape.terrainChunks.map(ch=>{
       const g=makeOuterGroup(ch,1)
@@ -448,11 +460,13 @@ export function gpuRenderer(canvas,geo,memory){
       dirty=false
     }
     gl.viewport(0,0,canvas.width,canvas.height)
+    gl.uniform1f(eyeLoc,cam.eye||0)
     gl.uniform4f(orbit,cam.sy,cam.cy,cam.sp,cam.cp)
     gl.uniform4f(lens,cam.x,cam.z,1/cam.hw,1/cam.hh)
     gl.clearColor(0,0,0,0)
     liveList=cam.indoor?[]:ground.filter(g=>{
       if(g.name==='valley')return !outerActive
+      if(cam.eye)return true
       const k=g.items[0][0].slice(6),dx=+k[0]*14-21-cam.x,dz=+k[1]*14-21-cam.z
       return Math.abs(dx*cam.cy-dz*cam.sy)<cam.hw+10.15&&Math.abs((dx*cam.sy+dz*cam.cy)*cam.sp)<cam.hh+11.2
     })
@@ -470,6 +484,7 @@ export function gpuRenderer(canvas,geo,memory){
     if(!outerActive||!lastCam||lastCam.indoor||!outerProg)return
     const cam=lastCam
     gl.useProgram(outerProg)
+    gl.uniform1f(outerU.eye,cam.eye||0)
     gl.uniform4f(outerU.orbit,cam.sy,cam.cy,cam.sp,cam.cp)
     gl.uniform4f(outerU.lens,cam.x,cam.z,1/cam.hw,1/cam.hh)
     gl.uniform1f(outerU.time,t)
@@ -481,7 +496,8 @@ export function gpuRenderer(canvas,geo,memory){
     gl.uniform1i(outerU.kind,0)
     for(const ch of outerChunks){
       const dx=ch.cx-cam.x,dz=ch.cz-cam.z
-      if(Math.abs(cam.cy*dx-cam.sy*dz)>cam.hw+ch.radius||Math.abs((dx*cam.sy+dz*cam.cy)*cam.sp)>cam.hh+ch.radius*1.85)continue
+      if(cam.eye?!cam.sees(ch.cx,0,ch.cz,ch.radius):
+        Math.abs(cam.cy*dx-cam.sy*dz)>cam.hw+ch.radius||Math.abs((dx*cam.sy+dz*cam.cy)*cam.sp)>cam.hh+ch.radius*1.85)continue
       draw(ch)
     }
     // 2) Rigid landmarks & rocks (no breeze sway)
@@ -515,7 +531,7 @@ export function gpuRenderer(canvas,geo,memory){
     gl.uniform1i(outerU.kind,1)
     draw(outerWater)
     // 5) Drifting translucent valley & mountain clouds
-    if(clouds&&clouds.length&&Math.max(cam.hw,cam.hh)>20){
+    if(clouds&&clouds.length&&(cam.eye||Math.max(cam.hw,cam.hh)>20)){
       const cg=outerPropGroups.get('outerCloud')
       if(cg){
         gl.depthMask(false)
@@ -529,7 +545,7 @@ export function gpuRenderer(canvas,geo,memory){
     gl.useProgram(p)
   }
   function render(actors,t,wildActors,clouds){
-    if(outerActive&&lastCam&&!lastCam.indoor){
+    if(outerActive&&lastCam&&!lastCam.indoor&&!lastCam.eye){
       gl.clearColor(atmo.fog[0],atmo.fog[1],atmo.fog[2],1.)
     }else gl.clearColor(0,0,0,0)
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)

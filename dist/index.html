@@ -40,6 +40,18 @@
 <button aria-label="Phóng to" data-a="zoomIn" class="round">+</button>
 <button aria-label="Góc nhìn ban đầu" data-a="resetcam" class="round compass"><svg viewBox="0 0 40 40" width="90%" height="90%"><circle cx="20" cy="20" r="17.1" fill="#fcf5ce" stroke="#ae6d31" stroke-width="1.6"/><path stroke="#ad8251" stroke-width="2" d="M20 4v4m0 24v4M4 20h4m24 0h4"/><g transform="rotate(32 20 20)"><path d="M20 4L14 20H26Z" fill="#ed4d31" stroke="#9b3723"/><path d="M20 36L14 20H26Z" fill="#458d98" stroke="#31637a"/><circle fill="#ffcd52" stroke="#985939" cx="20" cy="20" r="3"/></g></svg></button>
 <button aria-label="Thu nhỏ" data-a="zoomOut" class="round">−</button>
+<button id="first" class="round" data-a="first" aria-label="Góc nhìn thứ nhất của Minh" title="Góc nhìn thứ nhất (F)">
+<svg viewBox="0 0 40 40" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+<path d="M4 13V9Q4 6 7 6H12M28 6H33Q36 6 36 9V13M4 27V31Q4 34 7 34H12M28 34H33Q36 34 36 31V27"/>
+<path d="M4 20Q20 1 36 20Q20 39 4 20Z" fill="#fff7d5" stroke="#734522"/><circle cx="20" cy="20" r="6.2" fill="#28b9a3" stroke="#15615d"/><circle cx="20" cy="20" r="3" fill="#193f45" stroke="none"/><circle cx="22" cy="18" r="1.5" fill="white" stroke="none"/></svg>
+<span>Mắt Minh</span></button>
+</div>
+<div id="walkUI">
+ <button data-a="first" id="backView" aria-label="Về góc nhìn toàn cảnh"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M11 5 4 12l7 7M4 12h16"/></svg>Toàn cảnh</button>
+ <b id="aimDot" aria-hidden="true"></b>
+ <div id="walkPad" role="group" aria-label="Cần di chuyển Minh"><i></i></div>
+ <button id="reach" data-a="reach" hidden></button>
+ <button id="walkMenu" data-a="activities">Sinh hoạt</button>
 </div>
 <button class="corner round play" data-a="activities"><i class="art i13"></i><span>Sinh hoạt</span></button>
 <nav id="tools" aria-label="Dụng cụ">

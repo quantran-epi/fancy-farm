@@ -1,0 +1,146 @@
+// Eye-space forward is -Z at yaw zero. Reuse the farm's yaw and pitch signs.
+import {bedCenter} from './steward.js'
+import {petSpot,hoist} from './rig.js'
+import {lodge,mill} from './yard-plan.js'
+import {storeX,storeZ} from './warehouse.js'
+import {summit} from './summit.js'
+import {turbineX,turbineZ} from './hydro.js'
+import {cabinet} from './armory.js'
+import {items,machines} from './farm.js'
+
+const {min,max,abs,sin,cos,hypot}=Math
+const clamp=(x,a,b)=>max(a,min(b,x))
+export function eyeCamera(hero,look,w,h,inside){
+ const {yaw,pitch,zoom}=look,{x,z}=hero
+ const sy=sin(yaw),cy=cos(yaw),sp=sin(pitch),cp=cos(pitch)
+ // Limit distortion on both tall phones and ultrawide monitors.
+ const focal=max(.62*min(w,h),.39*max(w,h))*zoom
+ const hw=w/(2*focal),hh=h/(2*focal),side=hypot(1,hw),top=hypot(1,hh)
+ const eye=inside?1.48:1.63
+ return {x,z,eye,yaw,pitch,zoom,sy,cy,sp,cp,hw,hh,focal,indoor:inside,
+   across(a,c,r){
+     // Wildlife supplies XZ before sampling terrain height. Allow a
+     // conservative 20 m vertical range at the edge of the valley.
+     return this.sees(a,0,c,r+20)
+   },
+   sees(a,b,c,r){
+     const dx=a-x,dz=c-z,y=b-eye,along=dx*sy+dz*cy,d=-along*cp-y*sp
+     return d+r>.08&&abs(dx*cy-dz*sy)<=hw*d+side*r&&abs(y*cp-along*sp)<=hh*d+top*r
+   },
+   project(a,b,c){
+     const dx=a-x,dz=c-z,y=b-eye,along=dx*sy+dz*cy,d=-along*cp-y*sp
+     if(d<.08)return [-1e6,-1e6,d]
+     return [w/2+focal*(dx*cy-dz*sy)/d,h/2+focal*(along*sp-y*cp)/d,d]
+   }
+ }
+}
+
+// Normalize diagonal keys but retain analog speed. Small substeps prevent
+// crossing a fence on a slow frame. Slide along a wall instead of sticking.
+export function stepHero(hero,yaw,right,forward,dt,free){
+ const length=hypot(right,forward)
+ if(!length)return false
+ const speed=2.48*min(.14,dt)/max(1,length)
+ const n=max(1,Math.ceil(speed*length/.045))
+ const dx=(right*cos(yaw)-forward*sin(yaw))*speed/n
+ const dz=(-forward*cos(yaw)-right*sin(yaw))*speed/n
+ const {x,z}=hero
+ for(let i=0;i<n;i++){
+   if(dx&&free(hero.x+dx,hero.z))hero.x+=dx
+   if(dz&&free(hero.x,hero.z+dz))hero.z+=dz
+ }
+ return x!==hero.x||z!==hero.z
+}
+
+// After a scripted action Minh may be at a work mark inside a pen or on
+// a seat. Return to the nearest walkable aisle before enabling free movement.
+export function stand(hero,free){
+ if(free(hero.x,hero.z))return
+ for(let r=1;r<=56;r++){
+   for(let j=0;j<8*r;j++){
+     const a=j*Math.PI/(4*r),x=hero.x+.1*r*sin(a),z=hero.z+.1*r*cos(a)
+     if(free(x,z)){Object.assign(hero,{x,z});return}
+   }
+ }
+}
+
+// The existing game owns every action and cost. A projected hot spot is
+// available only within reach, in front, and under the reticle or fingertip.
+export function nearby(cam,game,trees,u=0,v=0){
+ let best=null,score=Infinity
+ const add=(key,label,x,y,z,reach,r=.65,id=-1)=>{
+   const distance=hypot(x-cam.x,z-cam.z)
+   if(distance>reach)return
+   const [px,py,d]=cam.project(x,y,z)
+   if(d<.08||px<0||px>cam.hw*cam.focal*2||py<0||py>cam.hh*cam.focal*2)return
+   const delta=hypot(px-cam.hw*cam.focal-u,py-cam.hh*cam.focal-v)
+   const s=delta/max(24,min(cam.focal*.43,r*cam.focal/d))
+   if(s<=1&&s<score){best={key,label,id};score=s}
+ }
+ for(const dog of [true,false]){
+   const [x,z]=petSpot(cam.indoor,dog)
+   add(dog?'dog':'pet',dog?'Chơi với Bắp':'Chơi với Miso',x,.37,z,2.65,.53)
+ }
+ if(cam.indoor){
+   add('door','Ra vườn',.05,1.25,4.1,3.7,.98)
+   add('armory','Tủ súng',cabinet.x,1.25,cabinet.z,2.8,1)
+   add('bed','Giường ngủ',-4.12,1.07,-2.34,3.6,1.36)
+   add('sofa','Nghỉ trên ghế',-2.54,.84,2.87,3.4,1.19)
+   add('hearth','Lò sưởi',-4.77,.98,.02,3.4,1)
+   add('meal','Bàn ăn',3.16,1,.56,3.5,1.24)
+   add('book','Đọc sách',-1.3,1.51,-3.8,3.3,.93)
+   add('radio','Bộ đàm',-2.46,1.12,1.08,3.3,.72)
+   add('wash','Rửa bát',5.04,1.18,-.72,3.2,1)
+   add('fridge','Tủ lạnh',5.05,1.22,-3.22,2.8,.83)
+   for(let i=1;i<4;i++){
+     const [name,,,x,z]=machines[i]
+     add('station-'+i,name,x,1.06,z,3.35,.81)
+   }
+ }else{
+   for(let i=0;i<game.plots.length;i++){
+     const [x,z]=bedCenter(i),p=game.plots[i]
+     const title=p?(p.grown>=p.duration?'Thu hoạch':items[p.id][0]):'Gieo hạt'
+     add('plot',title+' · Ô '+(i+1),x,p ? .49 : .22,z,4.1,.87,i)
+   }
+   add('home','Vào nhà',-4.97,1.19,-2.41,4.3,1.42)
+   add('visitBarn','Chuồng mái đỏ',-.11,1.36,-4.53,4.6,1.72)
+   add('lodge','Nhà chung',lodge.x,1.18,lodge.door,3.8,1.39)
+   add('warehouse','Nhà kho',storeX,1.21,storeZ+1.25,3.85,1.35)
+   add('craft','Cối xay',mill.x,1.51,mill.z+1.42,3.3,1.36)
+   add('summit','Lên tháp',summit.x,1.85,summit.z+.77,2.85,.86)
+   add('animals','Chăm đàn',-5.95,.84,1.95,4.1,1.55)
+   add('fish','Câu cá',6.91,.38,2.2,3.62,1.5)
+   add('hydro','Thủy điện',turbineX,1.15,turbineZ,3.8,1.28)
+   add('drop','Thả tiếp tế',hoist.x,1.15,hoist.z,3.25,.93)
+   for(const [x,z,s,kind] of trees)if(kind==='apple')add('fruit','Hái táo',x,1.58,z,3.4,1.1*s)
+ }
+ return best
+}
+
+export function walker(){
+ const keys=new Set(),look={yaw:0,pitch:.12,zoom:1}
+ let x=0,y=0
+ return {look,
+   stop(){keys.clear();x=y=0},
+   key(k,down){
+     if(!/^(Key[WASD]|Arrow(Up|Down|Left|Right))$/.test(k))return false
+     if(down)keys.add(k);else keys.delete(k)
+     return true
+   },
+   stick(dx,dy){x=dx;y=dy},
+   turn(dx,dy){
+     look.yaw-=dx/look.zoom
+     look.pitch=clamp(look.pitch+dy/look.zoom,-1.18,1.39)
+   },
+   magnify(factor){look.zoom=clamp(look.zoom*factor,.86,2.25)},
+   advance(hero,dt,free){
+     const held=k=>Number(keys.has(k))
+     const turn=held('ArrowRight')-held('ArrowLeft')
+     const tilt=held('ArrowDown')-held('ArrowUp')
+     this.turn(turn*dt*1.9,tilt*dt*1.45)
+     const moved=stepHero(hero,look.yaw,x+held('KeyD')-held('KeyA'),y+held('KeyW')-held('KeyS'),dt,free)
+     hero.a=look.yaw+Math.PI
+     return moved||!!turn||!!tilt
+   }
+ }
+}

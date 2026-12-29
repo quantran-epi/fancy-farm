@@ -936,3 +936,37 @@ body:has(#outing[data-kind=lenses]:not([hidden])) #tint::after{
 #mealBell:active{transform:translateX(-50%) translateY(2px)}
 @media(orientation:portrait){#mealBell{bottom:calc(var(--bottom) + 194px)}}
 @media(max-height:500px){#mealBell{bottom:calc(var(--bottom) + 77px);max-width:55vw;padding:5px 10px}}
+
+/* The eye switch shares the camera rail. Keep both thumbs free in walk mode. */
+body:not(.outing) #hud .camctrl #first{display:flex;width:46px;height:46px;padding:0;line-height:1.15;color:#754422}
+#first span{position:absolute;top:calc(100% + 4px);font-size:12px;white-space:nowrap;color:#fff8d9;text-shadow:0 1px 2px #302612;paint-order:stroke fill;-webkit-text-stroke:3px #433124}
+#walkUI,body.outing #first,body.first:not(.outing) #hud>:not(#walkUI,.clock){display:none}
+body.first:not(.outing) #hud #walkUI{display:block;position:absolute;inset:0;--pad:clamp(106px,27vmin,142px);--dx:max(var(--gap),env(safe-area-inset-left),16px)}
+body.first:not(.outing) #hud .clock{display:flex;top:var(--top);left:auto;right:max(var(--gap),env(safe-area-inset-right),12px);transform:none;zoom:1;max-width:calc(100% - 154px);font-size:clamp(12px,3.4vw,16px);height:44px;gap:7px;white-space:nowrap;padding:0 13px 0 38px}
+body.first:not(.outing) #hud .clock .weatherIcon{width:32px;left:4px;font-size:24px}
+#walkUI button{position:absolute;min-height:46px;border-radius:28px;padding:9px 16px 11px;line-height:1.15;border:1.5px solid #fff5d3a6;background:#19352edd;color:#fff8e2;box-shadow:0 3px 8px #18262050,inset 0 -3px 0 #0002;font-size:15px;gap:6px;touch-action:manipulation}
+#walkUI #backView{top:var(--top);left:var(--dx);padding-inline:10px 15px}
+#walkUI #walkMenu,#walkUI #reach{bottom:calc(var(--bottom) + 8px);right:max(var(--dx),env(safe-area-inset-right));max-width:calc(100% - var(--pad) - 2 * var(--dx) - 10px)}
+#walkUI #reach{bottom:calc(var(--bottom) + 66px);background:linear-gradient(#ffefab,#ffc451);border:2px solid #fff1b8;color:#5f331a;box-shadow:0 3px 0 #92562f,0 6px 14px #452b1452,inset 0 -4px 0 #ee9c36;min-height:52px;font-size:16px}
+#walkUI #reach::before{content:"";border:3px solid #875221;border-width:3px 3px 0 0;width:7px;height:7px;rotate:45deg;flex:none;margin-right:3px}
+#aimDot{position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:50%;transform:translate(-50%,-50%);background:#fff;box-shadow:0 0 0 1.5px #3926178f,0 2px 5px #0006}
+#walkUI:has(#reach:not([hidden])) #aimDot{background:#ffd044;outline:2px solid white;outline-offset:4px;filter:drop-shadow(0 1px 2px #482902)}
+#walkPad{position:absolute;pointer-events:auto;touch-action:none;left:var(--dx);bottom:calc(var(--bottom) + 8px);width:var(--pad);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;border:2px solid #fff8d799;box-shadow:inset 0 3px 15px #1d1f234a,0 3px 10px #30231133;background:#21332f55;cursor:move}
+#walkPad::before,#walkPad::after{content:"";position:absolute;background:#fff9dfad;width:74%;height:3px;border-radius:8px}
+#walkPad::after{rotate:90deg}
+#walkPad i{width:42%;aspect-ratio:1;border-radius:50%;background:linear-gradient(145deg,#fffcec,#ffeab2);border:2px solid #fff1d4;box-shadow:inset 0 -4px #ecbf67,0 4px 8px #3c220963;z-index:1}
+body.first:not(.outing) #toast{bottom:auto;top:calc(var(--top) + 63px);max-width:calc(100vw - 32px);font-size:14px;pointer-events:none}
+body.first:not(.outing) #fps{display:none}
+@media(orientation:portrait) and (max-width:630px){
+ body:not(.outing) #hud .camctrl #first{grid-column:3;color:#ffe5a2;width:44px;height:44px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ body:not(.outing) #hud .camctrl{display:flex;flex-direction:column;gap:6px;top:48%;bottom:auto}
+ body:not(.outing) #hud .camctrl #first{order:-1}
+ #first span{display:none}
+}
+@media(max-width:360px){
+ body.first:not(.outing) #hud .clock{padding-inline:34px 7px;gap:4px;max-width:calc(100% - 145px)}
+ #walkUI #backView{font-size:14px}
+ #walkUI #reach{font-size:14px;padding-inline:9px}
+}

@@ -94,7 +94,7 @@ function serving(g,now){
  const p=g.estate?.kitchen?.plate
  return p?.serving!=null&&now>=p.serving&&!g.life.activity&&chefShift(now)==='kitchen'?p:null
 }
-export function serveActor(out,g,t,now,place,hero){
+export function serveActor(out,g,t,now,place,hero,firstPerson=false){
  const p=serving(g,now)
  if(!p)return false
  const {sin,cos,PI,atan2}=Math,phase=Math.min(1,(now-p.serving)/serviceTime)
@@ -114,6 +114,7 @@ export function serveActor(out,g,t,now,place,hero){
  const h=1.057-.085*offer,w=.55+.136*offer,lower=smooth((phase-.68)/.13)
  if(!accepted)chef.object('dish'+p.id,[0,h,w],.9)
  for(const side of [-1,1])chef.hold(side,[side*(.212+.09*lower),h+.045-.36*lower,w-.07-.43*lower])
+ if(firstPerson)return true
  if(seated){
    if(accepted)houseWork(out,{key:'eat',id:p.id},t,hero)
    else{

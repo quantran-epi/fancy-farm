@@ -4,6 +4,14 @@
 
 Minh, mèo Miso và chó Bắp sống trên một mỏm núi có vườn rau, chuồng trại, kho và hồ câu. 174 zombie lang thang dưới thung lũng. Vách đá giữ cho căn nhà an toàn suốt đêm. Người chơi có thể trồng trọt, nấu ăn và giúp những người sống sót ở năm trại mà không cần chiến đấu.
 
+## Nhìn qua mắt Minh
+
+Chạm **Mắt Minh** cạnh cụm camera ở sân hoặc trong nhà. Dùng cần bên trái để đi, vuốt khoảng trống để nhìn quanh và chụm hai ngón để thu phóng. Hướng chấm trắng vào vật ở gần. Khi chấm chuyển vàng, chạm tên thao tác hoặc chạm thẳng vào vật. Chọn **Toàn cảnh** để trở về.
+
+Thử nhìn xuống luống rau để xem lúc thu hoạch, đi dọc lối giữa hai dãy luống rồi rẽ trái ở chỗ tháp gỗ. Đến trước cửa xanh và chọn **Vào nhà**. Đến gần lò nướng, chạm **Lò nướng** để xem món có thể làm. Quay lại cửa xanh để **Ra vườn**. Khi chọn nhiều ô, làm việc, câu cá, ngắm qua tháp hoặc thăm công trình riêng, camera sẽ theo hoạt cảnh rồi trở lại góc nhìn của Minh.
+
+Trên máy tính, nhấn **F** để đổi góc nhìn, **W A S D** để đi, kéo chuột hoặc dùng phím mũi tên để nhìn, lăn chuột để thu phóng và nhấn **E** để tương tác. **Esc** đóng bảng đang mở trước khi thoát góc nhìn. Tải lại trò chơi sẽ mở ở góc toàn cảnh.
+
 ## Ngắm cảnh dưới chân núi
 
 Mở **Sinh hoạt → Tháp ngắm** hoặc chọn cảnh trong **Bản đồ → Ngắm cảnh**. Minh lên tháp riêng, dùng ống nhòm để rà cảnh và thu phóng. Chọn **Hạ ống** rồi **Xuống tháp** để về sân. Bạn có thể theo dõi đàn hươu trên ruộng bậc thang, ngắm Thác Bạc và nhìn xuống vòm đá bên sông Mây. Chọn **Trở về góc nhìn ban đầu** để quay lại sân. Các điểm này chỉ di chuyển camera. Thú rừng và zombie ở xa hoạt động độc lập với năm trại và vùng phòng thủ của Minh.

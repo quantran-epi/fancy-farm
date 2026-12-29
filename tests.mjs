@@ -169,9 +169,11 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   for(const [name,offset] of roomPack.spec)meshes.set(lodgeBase+offset,name)
   for(const [name,offset] of scoutPack.spec)meshes.set(scoutBase+offset,name)
   for(const [name,offset] of gardenPack.spec)meshes.set(gardenBase+offset,name)
-  let vao,bound,uploaded=0
+  let vao,bound,uploaded=0,eyeHeight=0
   const gl=new Proxy({FRAMEBUFFER_COMPLETE:1},{get:(o,n)=>{
    if(n in o)return o[n]
+   if(n==='getUniformLocation')return (program,id)=>id
+   if(n==='uniform1f')return (id,val)=>{if(id==='eyeY')eyeHeight=val}
    if(n==='createVertexArray')return ()=>({})
    if(n==='bindVertexArray')return v=>{vao=v}
    if(n==='createBuffer')return ()=>({})
@@ -255,6 +257,28 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   const drawn=(name,count)=>commands.some(([mesh,n])=>mesh===name&&n===count)
   let ms=1000
   const step=async()=>{commands.length=0;loop(ms+=150);await Promise.resolve()}
+  // The hero remains the camera origin while passing through the two
+  // sides of the front door. Other scripted shots use the overview again.
+  world.firstPerson(true);await step()
+  assert.equal(eyeHeight,1.63)
+  assert.ok(!drawn('torso',1))
+  for(const inside of [true,false]){
+    let crossed=false
+    world.journey(inside?'inside':'outside',()=>{
+      world.enter(inside)
+      world.arrival(inside,()=>{world.depart();crossed=true})
+    })
+    for(let i=0;i<90&&!crossed;i++){
+      await step()
+      assert.ok(eyeHeight>0)
+    }
+    assert.ok(crossed)
+    await step()
+    assert.equal(eyeHeight,inside?1.48:1.63)
+  }
+  world.firstPerson(false);await step()
+  assert.equal(eyeHeight,0)
+  assert.ok(drawn('torso',1))
   for(const kind of ['fish','drop']){
     if(kind==='drop')assert.ok(pack(state,{1:1}))
     let arrived=0
@@ -1809,7 +1833,7 @@ test('CPU renderer reuses the padded frame on pan, resamples after a turn and ke
  const canvas={style:{},setPointerCapture:noop,getContext:k=>k==='2d'?ctx:null,addEventListener:noop}
  let loop
  const api={window:globalThis,addEventListener:noop,innerWidth:390,innerHeight:816,devicePixelRatio:1,
-   ImageData:class{constructor(_,w,h){this.width=w;this.height=h}},
+   ImageData:class{constructor(data,w,h){this.data=data;this.width=w;this.height=h}},
    requestAnimationFrame:cb=>{loop=cb},fetch:async url=>new Response(fs.readFileSync('dist/'+url)),
    document:{hidden:false,querySelector:q=>q==='#world'?canvas:{...canvas},getElementById:()=>({hidden:true})}}
  for(const [key,value] of Object.entries(api)){previous.set(key,globalThis[key]);globalThis[key]=value}
@@ -1830,6 +1854,11 @@ test('CPU renderer reuses the padded frame on pan, resamples after a turn and ke
    assert.deepEqual(clicks,[['plot',5]])
    world.swivel(.16);loop(1801)
    assert.notEqual(draws.at(-1)[0],draws.at(-2)[0])
+   world.firstPerson(true)
+   loop(1901)
+   const frame=draws.at(-1)[0]
+   assert.ok(frame.data.filter((v,i)=>i%4===3&&v===255).length>frame.width*frame.height*.7)
+   world.firstPerson(false);loop(2001)
  }finally{
    for(const [k,v] of previous)if(v===undefined)delete globalThis[k];else globalThis[k]=v
  }
@@ -4786,4 +4815,84 @@ test('a week of rest with the household on duty feeds Minh, restores energy and 
  assert.ok(Math.abs(g.life.hunger-saved.life.hunger)<.001)
  assert.deepEqual(g.inv,saved.inv)
  assert.deepEqual(g.life.contacts,contacts)
+})
+
+import {eyeCamera,nearby,walker,stand,stepHero} from './dist/eyes.js'
+import {cabinInterior} from './dist/cabin-view.js'
+
+test('first person projects forward at screen centre, rejects rear points and scales by depth at any aspect ratio',()=>{
+ for(const [w,h] of [[320,568],[390,844],[740,360],[1920,1080]]){
+   for(const yaw of [0,.4,Math.PI,7.8])for(const pitch of [-1,.15,1.2]){
+     const eye=eyeCamera({x:1,z:3},{yaw,pitch,zoom:1},w,h,false)
+     const ahead=(d,m=0)=>[1-d*eye.sy*eye.cp+m*eye.cy,eye.eye-d*eye.sp,3-d*eye.cy*eye.cp-m*eye.sy]
+     const [x,y,d]=eye.project(...ahead(3))
+     assert.ok(Math.abs(x-w/2)<.001&&Math.abs(y-h/2)<.001&&Math.abs(d-3)<.001)
+     assert.ok(eye.sees(...ahead(3),.1)&&!eye.sees(...ahead(-1),.1))
+     assert.ok(eye.project(...ahead(-2))[2]<0)
+     assert.ok(Math.abs(eye.project(...ahead(2,.3))[0]-x-(eye.project(...ahead(4,.3))[0]-x)*2)<.001)
+   }
+ }
+})
+test('keyboard and stick walk relative to gaze, slide along solid obstacles and stop on blur',()=>{
+ const hero={x:0,z:0},walk=walker(),free=(x,z)=>x<.15||x>.26
+ walk.key('KeyW',true);walk.key('KeyD',true)
+ walk.advance(hero,.1,free)
+ assert.ok(hero.x<.15&&hero.x>.1&&hero.z<-.17)
+ walk.stop()
+ walk.stick(0,1);walk.look.yaw=Math.PI/2
+ const before={...hero}
+ walk.advance(hero,.1,free)
+ assert.ok(Math.abs(hero.x-before.x+.248)<1e-6)
+ walk.stop()
+ assert.equal(walk.advance(hero,.1,free),false)
+ walk.turn(0,9);walk.magnify(10)
+ assert.ok(walk.look.pitch<Math.PI/2&&walk.look.zoom<=2.25)
+ Object.assign(hero,{x:.17,z:0})
+ stand(hero,free);assert.ok(free(hero.x,hero.z))
+ const start={x:0,z:0}
+ stepHero(start,0,1,0,5,free)
+ assert.ok(start.x<.15,'large time gaps cannot skip a barrier')
+})
+test('the reticle, taps, both door directions and kitchen equipment use existing gameplay actions',()=>{
+ const g=f.start(0,t)
+ const target=(x,z,inside=false,yaw=0)=>eyeCamera({x,z},{yaw,pitch:.1,zoom:1},390,844,inside)
+ assert.equal(nearby(target(-5,-1.1),g,[]).key,'home')
+ assert.equal(nearby(target(.12,1.62,true,Math.PI),g,[]).key,'door')
+ assert.equal(nearby(target(.43,-1,true),g,[]).key,'station-1')
+ assert.equal(nearby(target(5,-1.7,true),g,[]).key,'fridge')
+ assert.equal(nearby(target(.3,-2),g,[]).key,'visitBarn')
+ const cam=eyeCamera({x:.31,z:2.1},{yaw:.8,pitch:.52,zoom:1},390,740,false)
+ assert.equal(nearby(cam,g,[]).id,1)
+ const [x,y]=cam.project(-3.23,.49,.4)
+ assert.equal(nearby(cam,g,[],x-195,y-370).id,0)
+ assert.equal(nearby(cam,g,[],500,600),null)
+ assert.equal(nearby(target(.31,2.1),g,[]),null,'cannot work the barn from the far end of the garden')
+})
+test('perspective rasterizer clips near faces, rejects rear geometry and restores orthographic state',async()=>{
+ const {instance:{exports:e}}=await WebAssembly.instantiate(fs.readFileSync('dist/engine.wasm'),{env:{abort(){throw Error('aborted')}}})
+ const [start,n,faces]=cabinInterior(e.memory)
+ assert.ok(start+12*n+6*faces<=65536)
+ const w=128,h=96,buf=e.camera(w,h,68,0,0,0,0),p=65536
+ const bytes=new DataView(e.memory.buffer)
+ const frame=new Uint32Array(e.memory.buffer,buf,w*h)
+ function render(a,b,c,eye=true){
+   e.camera(w,h,68,0,0,0,0)
+   if(eye)e.perspective(1)
+   e.begin(0)
+   for(const [i,[x,y,z]] of [[-400,600,a],[400,600,b],[0,1400,c]].entries()){
+     for(const [j,v] of [x,y,z].entries())bytes.setInt16(p+12*i+2*j,v,true)
+     bytes.setUint8(p+12*i+9,255)
+     bytes.setUint16(p+36+i*2,i,true)
+   }
+   e.draw(p,3,1,0,0,0,0,0,1,1,1,0);e.begin(3)
+   return frame.filter(Boolean).length
+ }
+ assert.equal(render(500,500,500),0)
+ const near=render(-600,-600,-600),far=render(-1200,-1200,-1200)
+ assert.ok(near>3*far&&far>100)
+ for(const z of [0,200,-60]){
+   assert.ok(render(-500,-500,z)>0)
+   assert.ok(render(z,z,-500)>0)
+ }
+ assert.ok(render(500,500,500,false)>0)
 })

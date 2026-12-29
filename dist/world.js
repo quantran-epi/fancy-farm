@@ -1,3 +1,5 @@
+import {eyeCamera,walker,stand,nearby} from './eyes.js'
+import {cabinInterior} from './cabin-view.js'
 import {lodge,mill,atLodge,atMill} from './yard-plan.js'
 import {kitchenActor,inSuite,suite,serveActor} from './chef.js'
 import {furnish,roomActors,roomLabels,roomSpace,tagAt} from './quarters.js'
@@ -53,6 +55,74 @@ let trip=null,view=null,onFrame,workTarget=null
 let barn=false,indoor=false,hero,route=[],walkPhase=0,lastFrame=0,activity='',appleReady=true
 const base=()=>indoor?houseView(W,H,baseScale()):{x:-.25,z:1.0,yaw:.111,pitch:.643,zoom:1}
 const cam=base(),target={...cam}
+const walk=walker()
+let wanted=false,eyes=null,previousRoom=false,actionLabel='',throughDoor=false
+const walkable=(x,z)=>clearPath(x,z)&&(indoor||!lamps.some(([a,,b])=>hypot(x-a,z-b)<.18))
+export function firstPerson(enabled){
+ wanted=enabled;throughDoor=false
+ if(enabled){
+   if(!trip&&!activity)route=[]
+   previousRoom=indoor
+   Object.assign(walk.look,{yaw:0,pitch:.13,zoom:1})
+ }
+ releaseWalk()
+ changed=true
+}
+export function releaseWalk(){
+ walk.stop()
+ points.clear();drag=null
+}
+export function moveStick(x,y){if(eyes)walk.stick(x,y)}
+export function walkKey(key,down){return eyes&&walk.key(key,down)}
+export function useNearby(u=W/2,v=H/2){
+ if(!eyes||!wanted||throughDoor)return
+ const point=nearby(eyes,game,trees,u-W/2,v-H/2)
+ if(point)tap(point.key,point.id,u,v)
+}
+function updateWalk(dt,paused){
+ // Guided sequences own the camera until they finish. Keep the actual
+ // orbit camera independent so zoom and framing return unchanged.
+ const allowed=wanted&&view==null&&!barn&&!activity&&!returnView&&(throughDoor||
+   !trip&&!route.length&&document.getElementById('outing').hidden)
+ if(!allowed&&!eyes)return
+ if(allowed!==!!eyes){
+   releaseWalk();crop=null;shadowDirty=changed=true
+   if(!allowed){eyes=null;canvas.style.background='';return}
+   if(!throughDoor)stand(hero,walkable)
+ }
+ if(previousRoom!==indoor){
+   Object.assign(walk.look,{yaw:indoor?0:PI,pitch:.13,zoom:1})
+   previousRoom=indoor
+   shadowDirty=changed=true
+ }
+ if(throughDoor){
+   // Look at the actual door during the approach, then face into the
+   // destination room when crossing the threshold under the short fade.
+   const {kind}=trip||{}
+   if(kind==='inside'||kind==='outside'){
+     const dx=hero.x-(indoor?.05:-4.96),dz=hero.z-(indoor?4.1:-2.52)
+     const delta=atan(dx,dz)-walk.look.yaw
+     const ease=1-Math.exp(-min(.15,dt)*7)
+     walk.look.yaw+=atan(sin(delta),cos(delta))*ease
+     walk.look.pitch+=(.1-walk.look.pitch)*ease
+     walk.look.zoom+=(1-walk.look.zoom)*ease
+   }
+   changed=true
+ }else if(paused)walk.stop()
+ else if(walk.advance(hero,min(dt,.14),walkable))changed=true
+ if(!changed)return
+ // Keep the eye just outside the solid exterior shell when the door swings.
+ const point=throughDoor&&!indoor&&hero.z< -2.04?{x:hero.x,z:-2.04}:hero
+ eyes=eyeCamera(point,walk.look,W,H,indoor)
+ const label=nearby(eyes,game,trees)?.label||''
+ if(actionLabel!==label){
+   actionLabel=label
+   const el=document.getElementById('reach')
+   el.hidden=!label;el.textContent=label
+ }
+ const skyColor=lightLevel>.42?'#142349, #586391':sunset>.4?'#8ca1dc, #ffd6a3':sky>=2?'#8cacc7, #dae1e5':'#58b9ef, #d9f6ff'
+ canvas.style.background=indoor?'#bc8055':'linear-gradient('+skyColor+' '+clamp(50-eyes.focal*Math.tan(eyes.pitch)*100/H,0,100)+'%)'
+}
 let scale=1,sy,cy,sp,cp,game,tap,drag,frameT=0,ready=false
 const trees=[],lamps=[],waves=[],sparks=[]
 export const population=(now=Date.now())=>horde.length-Object.values(game.guard.down).filter(end=>end>now).length
@@ -343,6 +413,7 @@ let selectedBed=-1
 export function markPlot(index){selectedBed=index}
 export function plotPoint(index){
  const [x,z]=fields[index]
+ if(eyes)return [W/2,H/2,38]
  const [left,top]=project(x,.53,z)
  return [left,top,max(38,1.38*scale)]
 }
@@ -400,6 +471,7 @@ function resize(){
  changed=true
 }
 function project(x,y,z){
+ if(eyes)return eyes.project(x,y,z)
  let b=sy*(x-cam.x)+cy*(z-cam.z)
  return [W/2+scale*(cy*(x-cam.x)-sy*(z-cam.z)),H/2+scale*(sp*b+cp*(.4-y)),sp*(y-.4)+cp*b]
 }
@@ -435,12 +507,17 @@ function meshRadius(name){
 }
 function vector(obj,mode){
  let [name,x,y,z,r,s,h,t,q]=obj
- if(!gpu&&mode===3){
+ if(eyes&&mode!==1&&mode!==2){
+   if(!eyes.sees(x,y,z,meshRadius(name)*max(abs(s),abs(h),abs(t))))return
+   // Keep nearby crops and people detailed while simplifying distant
+   // forests and the valley floor on software renderers.
+   if(y< -2||(x-eyes.x)**2+(z-eyes.z)**2>144)name=reduced.get(name)||name
+ }else if(!gpu&&mode===3){
    const dx=x-cam.x,dz=z-cam.z
    const gap=max(abs(cy*dx-sy*dz)-W/(2*scale),abs(sp*(sy*dx+cy*dz)+cp*(.4-y))-H/(2*scale))
    if(gap>0&&gap>meshRadius(name)*max(abs(s),abs(h),abs(t))+2/(scale*D))return
  }
- if(mode==0&&!indoor){
+ if(!eyes&&mode==0&&!indoor){
    if(name.startsWith('crag')&&cy<-.06)return
    let [u,v]=project(x,y,z),m=s*scale*(name.startsWith('crag')?11:s>=.7?4:2)
    if(u< -m-overscan||u>W+m+overscan||v< -m-overscan||v>H+m*1.62+overscan)return
@@ -482,9 +559,10 @@ function fixed(){
  sy=sin(cam.yaw);cy=cos(cam.yaw);sp=sin(cam.pitch);cp=cos(cam.pitch)
  scale=baseScale()*cam.zoom
  const feet=indoor?[]:[[-5.954,1.976,.785],[-6.84,3.219,.301],[-5.866,4.218,.308],[-6.184,3.239,.286]].filter((_,i)=>i?game.flocks[0].adults>=i:game.flocks[1].adults>0).map(([x,z,s])=>['o878e81',x,.049,z,0,s,.038,s,0,true])
- const low=farView(distant,scale,qualityLevel,indoor||barn||view==='warehouse'||view==='rim')
+ const low=!eyes&&farView(distant,scale,qualityLevel,indoor||barn||view==='warehouse'||view==='rim')
  if(shadowDirty){
    visible=scene.concat(...plots.map(p=>p.list))
+   if(eyes&&indoor)visible.push(['innerCabin',0,0,0,0,1,1,1,0,false])
    // In the patrol camera only, cut through the post directly overhead.
    if(cutaway>=0){
      const {x,z}=towers[cutaway]
@@ -498,7 +576,7 @@ function fixed(){
  }
  if(gpu){
    shadowDirty=false
-   frustum=viewBounds()
+   frustum=eyes||viewBounds()
    gpu.camera(frustum)
    changed=false;return
  }
@@ -507,12 +585,14 @@ function fixed(){
  const old=shadowDirty?null:crop?.cache
  const panning=(cam.x!==target.x||cam.z!==target.z||view==='drop'||view==='patrol')&&
     cam.pitch===target.pitch&&cam.yaw===target.yaw&&cam.zoom===target.zoom
- crop=viewport(old,cam,canvas.width,canvas.height,D,scale,panning)
+ crop=eyes?{left:0,top:0,cache:{pad:0}}:viewport(old,cam,canvas.width,canvas.height,D,scale,panning)
  if(crop.cache===old){changed=false;return}
  const {pad}=crop.cache,w=canvas.width+pad*2,h=canvas.height+pad*2
  overscan=pad/D
- frustum=viewBounds(overscan)
- const buf=eng.camera(w,h,D*scale,cam.yaw,cam.pitch,cam.x,cam.z)
+ frustum=eyes||viewBounds(overscan)
+ const buf=eyes?eng.camera(w,h,D*eyes.focal,eyes.yaw,eyes.pitch,eyes.x,eyes.z):
+   eng.camera(w,h,D*scale,cam.yaw,cam.pitch,cam.x,cam.z)
+ if(eyes)eng.perspective(eyes.eye)
  frame=new ImageData(new Uint8ClampedArray(eng.memory.buffer,buf,w*h*4),w,h)
  let a=visible
  if(shadowDirty){
@@ -523,13 +603,13 @@ function fixed(){
  }
  eng.begin(0)
  // On a wide panorama the far edge can lie beyond the original 50 m.
- if(!indoor&&max(w,h)>45*D*scale)new Float32Array(eng.memory.buffer,buf-w*h*4,w*h).fill(-210)
+ if(!eyes&&!indoor&&max(w,h)>45*D*scale)new Float32Array(eng.memory.buffer,buf-w*h*4,w*h).fill(-210)
  // Fill the software depth buffer front-to-back. Pixels hidden by
  // buildings and the shelf do not need a second shadow calculation.
  scenery.forEach(o=>vector(o,0))
  if(!indoor)objects.forEach(([name,x,z])=>{
    let p=project(x,0,z)
-   if(p[0]>=-10.3*scale-overscan&&p[0]<=W+10.3*scale+overscan&&p[1]>=-14*scale-overscan&&p[1]<=H+9*scale+overscan)
+   if(eyes?eyes.sees(x,-3,z,14):p[0]>=-10.3*scale-overscan&&p[0]<=W+10.3*scale+overscan&&p[1]>=-14*scale-overscan&&p[1]<=H+9*scale+overscan)
     vector([name,0,0,0,0,1,1,1,0],2)
  })
  if(!indoor)softwareValley.scenery(frustum)
@@ -1017,6 +1097,7 @@ function followChores(){
  if(!p.barn){target.x=p.x;target.z=p.z}
 }
 export function depart(){
+ throughDoor=false
  if(view==='suite'){
    const from=suiteOrigin
    suiteOrigin=null
@@ -1060,6 +1141,7 @@ export function depart(){
  trip=view=null;go()
 }
 export function journey(kind,ready,resume=false){
+ throughDoor=!!(eyes&&wanted&&(kind==='inside'||kind==='outside'))
  if(kind==='summit'&&resume){
    route=[];activity=''
    Object.assign(hero,{x:ladder[0],z:ladder[1]})
@@ -1251,6 +1333,7 @@ function valley(t,pose,person,hoistState,now){
    // unchanged, but keep foreground walkers out of the recorded action.
    const current=d?.pursuit?.actors[id]||o
    if(film&&hypot(current.x-film.site.x,current.z-film.site.z)<4.92)continue
+   if(eyes&&!eyes.sees(current.x,current.y+.843,current.z,1.5))continue
    const [u,v]=project(current.x,current.y+.843,current.z)
    if(u< -scale||u>W+scale||v< -1.6*scale||v>H+1.6*scale)continue
    const [px,pz,a,step]=walkerPose(d,id,t)
@@ -1306,7 +1389,7 @@ function animate(t){
  onFrame?.(dt)
  let pose=(name,x,z,a,s,y=0,roll=0,h=s,w=s)=>{
   const [u,v]=project(x,y,z),pad=scale*max(2.47*s,h)
-  if(u< -pad||u>W+pad||v< -pad||v>H+pad)return
+  if(eyes?!eyes.sees(x,y,z,pad/scale):u< -pad||u>W+pad||v< -pad||v>H+pad)return
   liveActors.push([name,x,y,z,a,w,h,s,roll])
  }
  const lift=indoor?null:hoistPose(game.drop)
@@ -1337,7 +1420,7 @@ function animate(t){
    else if(['lowering','raising'].includes(game.drop?.phase))grip=1
    else if(game.drop?.phase==='approach')grip=1-smooth(game.drop.age/.395)
  }
- if(!trip&&!route.length){
+ if(!eyes&&!trip&&!route.length){
    const aim=grip?operator.a:cover||['zombie','raider'].includes(view)?watchYaw:cam.yaw
    hero.a+=atan(sin(aim-hero.a),cos(aim-hero.a))*min(1,dt*2.08)
  }
@@ -1410,6 +1493,8 @@ function animate(t){
    // Both characters and the hand target share the companion transform below.
  }else if(trip?.kind==='fish'&&!route.length&&trip.age>.349){
    if(!trip.fish)pose('seated',hero.x,hero.z,hero.a,.928,.005+.118*(1-smooth((trip.age-.349)/.4))+.015*cos(t*3),.016*sin(t*1.8))
+ }else if(eyes){
+   if(!trip)serveActor(liveActors,game,t,Date.now(),indoor?'house':'yard',hero,true)
  }else{
    const onRug=indoor&&((abs(hero.x+2.618)<2.326&&abs(hero.z-1.667)<1.98)||(abs(hero.x-3.367)<1.879&&abs(hero.z-.73)<2.02))
    const y=onRug?.086:.013+dock+steps
@@ -1464,7 +1549,7 @@ function animate(t){
      if(i===1&&q[0]?.end<=now&&q[0].id===10)pose('buns',x,z+.778,0,.638,.597)
    }
  }
- updatePins(now,hens,cows)
+ if(!eyes)updatePins(now,hens,cows)
  drawLive(t)
 }
 function drawLive(t){
@@ -1545,6 +1630,7 @@ function updatePins(t,hens,cows){
 let lightLevel=0,sky=0,sunset=0
 export function weather(night,weatherId,dusk=0,time=Date.now()){
  lightLevel=night;sky=weatherId;sunset=dusk
+ if(eyes)changed=true
  if(gpu){
   gpu.setAtmosphere(night,weatherId,dusk,sunlight(time,night,weatherId,dusk))
   changed=true
@@ -1555,8 +1641,20 @@ export function weather(night,weatherId,dusk=0,time=Date.now()){
 }
 const obscured=(u,v,d)=>!gpu&&depthAt(u,v)>d
 const glow=()=>lightLevel
+function rain(t){
+   pen.strokeStyle='#d5eeffc9';pen.lineWidth=1.38;pen.beginPath()
+   for(let i=0;i<round(W*H/3200);i++){
+     let x=(((i*153.82-109*t)%(W+50))+W+50)%(W+50),y=(i*257.78+669*t)%(H+40)-20
+     pen.moveTo(x,y);pen.lineTo(x-2.9,y+14)
+   }
+   pen.stroke()
+}
 function effects(t){
  pen.clearRect(0,0,W,H)
+ if(eyes){
+   if(!indoor&&sky===2&&!reducedMotion?.matches)rain(t)
+   return
+ }
  const oval=(x,y,w,h,c)=>{pen.fillStyle=c;pen.beginPath();pen.ellipse(x,y,w,h,0,0,PI*2);pen.fill()}
  if(!gpu)for(let [x,z,a] of waves){
 
@@ -1704,12 +1802,7 @@ function effects(t){
    pen.fillStyle='#fff6d3';pen.fillText(text,x,y-5);pen.restore()
  }
  if(sky===2){
-   pen.strokeStyle='#d5eeffc9';pen.lineWidth=1.38;pen.beginPath()
-   for(let i=0;i<round(W*H/3200);i++){
-     let x=(((i*153.82-109*t)%(W+50))+W+50)%(W+50),y=(i*257.78+669*t)%(H+40)-20
-     pen.moveTo(x,y);pen.lineTo(x-2.9,y+14)
-   }
-   pen.stroke()
+   rain(t)
  }else{
   for(let [x,y,z,a] of sparks){
    let [u,v,d]=project(x+.45*sin(t*.52+a),y+.242*cos(a+t),z)
@@ -1809,14 +1902,16 @@ function render(ms){
  const covered=view==='rim'&&isHandler(selectedPost)?
    towers.findIndex(p=>hypot(target.x-p.x,target.z-p.z)<3.72):-1
  if(covered!==cutaway){cutaway=covered;shadowDirty=changed=true}
+ updateWalk(delta*.001,paused)
  if(!gpu&&slowFrame){
    // Do not bounce between two framebuffers on a short pause between
    // touch samples or when a plot is rebuilt during a camera move.
    if(changed&&!shadowDirty)lastMotion=ms
-   const moving=highDensity*highDensity*W*H>471000&&(ms-lastMotion<144&&lastMotion>0)
+   const budget=eyes?315000:471000
+   const moving=highDensity*highDensity*W*H>budget&&lastMotion>0&&ms-lastMotion<(eyes?288:144)
    if(moving!==preview){
      preview=moving
-     D=moving?min(highDensity,sqrt(471000/W/H)):highDensity
+     D=moving?min(highDensity,sqrt(budget/W/H)):highDensity
      canvas.width=round(W*D);canvas.height=round(H*D);changed=true
    }
  }
@@ -1846,7 +1941,9 @@ function adjust(){
  if(indoor)target.yaw=clamp(target.yaw,-.135,1.234)
  changed=true
 }
-export function magnify(val){target.zoom=clamp(target.zoom*val,indoor?.478:.24,indoor?4.37:4.17);adjust()}
+export function magnify(val){
+ if(eyes){walk.magnify(val);changed=true;return}
+ target.zoom=clamp(target.zoom*val,indoor?.478:.24,indoor?4.37:4.17);adjust()}
 export function swivel(step){target.yaw+=step;adjust()}
 const points=new Map()
 function pinch(){
@@ -1873,12 +1970,13 @@ function controls(){
  canvas.onclick=()=>{
    const point=pendingTap
    pendingTap=null
-   if(point)hit(...point)
+   if(point){if(eyes)useNearby(...point);else hit(...point)}
  }
  canvas.oncontextmenu=e=>e.preventDefault()
  canvas.onwheel=e=>{
    e.preventDefault()
    const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?H:1)
+   if(eyes)return magnify(Math.exp(-pixels*.0011))
    gesture(e.clientX,e.clientY,e.clientX,e.clientY,0,Math.exp(-pixels*.0011))
  }
  canvas.onpointerdown=e=>{
@@ -1889,7 +1987,7 @@ function controls(){
  }
  canvas.onpointermove=e=>{
    const p=points.get(e.pointerId)
-   if(!p||!drag||points.size>2)return
+   if(!p||!drag||points.size>2||throughDoor)return
    let x=e.clientX,y=e.clientY,dx=x-p.x,dy=y-p.y
    if(hypot(x-drag.x,y-drag.y)>8)drag.moved=true
    if(!drag.moved)return
@@ -1897,11 +1995,15 @@ function controls(){
      let [d,a,c,b]=pinch()
      p.x=x;p.y=y
      let [d1,a1,c1,b1]=pinch()
+     if(eyes){if(min(d,d1)>12)magnify(d1/d);return}
      if(min(d,d1)>12)gesture(c,b,c1,b1,atan(sin(a1-a),cos(a1-a)),d1/d)
    }else{
-     if(drag.pan||view==='lenses')gesture(p.x,p.y,x,y)
+     if(eyes){
+       const k=2.55/max(330,min(W,H))
+       walk.turn(dx*k,dy*k*.82);changed=true
+     }else if(drag.pan||view==='lenses')gesture(p.x,p.y,x,y)
      else {target.yaw-=dx*.0051;target.pitch=clamp(target.pitch+dy*.0028,.43,1.159)}
-     p.x=x;p.y=y;adjust()
+     p.x=x;p.y=y;if(!eyes)adjust()
    }
  }
  function end(e){
@@ -2082,6 +2184,7 @@ export async function init(state,onTap,tick){
  if(data.length+65536>lodgeBase||data.length!==spec.at(-1)[1]+spec.at(-1)[2]*12+spec.at(-1)[3]*6)throw Error('Thiếu mô hình')
  new Uint8Array(eng.memory.buffer,65536,data.length).set(data)
  for(let [n,p,l,f] of spec)geo[n]=[p+65536,l,f]
+ geo.innerCabin=cabinInterior(eng.memory)
  reduced=distantSet(geo)
  terrain()
  try{gpu=gpuRenderer(canvas,geo,eng.memory);gpu?.quality(qualityLevel);gpu?.setOuter(outerWorld,wildWorld)}

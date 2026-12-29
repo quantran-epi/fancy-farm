@@ -1,6 +1,10 @@
-# Last Survival · Tiến độ ngày 28/12/2026
+# Last Survival · Tiến độ ngày 29/12/2026
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
+
+## Góc nhìn thứ nhất của Minh · 29/12/2026
+
+- [x] Di chuyển và tương tác qua mắt Minh trong sân và nhà, đổi qua lại với góc toàn cảnh. Có điều khiển cảm ứng và bàn phím.\n- [x] Khép vách phía đông và phía nam, thêm trần và cửa khi ở trong phòng. Kiểm tra va chạm, chọn vật, qua cửa, khôi phục camera, kết xuất WebGL và WebAssembly. 214/214 kiểm thử đạt. Gói ngoại tuyến bbac403c1adfc9bd12ee.
 
 ## Đã phát hành bản phục vụ lão đại · 28/12/2026
 

@@ -1,10 +1,13 @@
-// A compact orthographic triangle renderer. Coordinates are metres, Y up.
+// A compact orthographic and first-person triangle renderer. Coordinates are metres, Y up.
 // Memory is shared with the scene builder and the 2D canvas.
 const TEMP:i32=7500000, SM:i32=10000000, BASE:i32=20000000, SW:i32=1536
+let eye:f32=0
+// 0 selects the original orthographic camera. The others are eye heights in metres.
+export function perspective(height:f32):void{eye=height}
 let w:i32=0,h:i32=0,bytes:i32=0,out:i32=0,depth:i32=0
 let sy:f32=0,cy:f32=1,sp:f32=0,cp:f32=1,zoom:f32=1,ox:f32=0,oz:f32=0
 export function camera(W:i32,H:i32,scale:f32,yaw:f32,pitch:f32,tx:f32,tz:f32):i32 {
-  w=W;h=H;bytes=w*h*4;zoom=scale
+  eye=0;w=W;h=H;bytes=w*h*4;zoom=scale
   sy=Mathf.sin(yaw);cy=Mathf.cos(yaw);sp=Mathf.sin(pitch);cp=Mathf.cos(pitch);ox=tx;oz=tz
   let mem=BASE+bytes*4
   if(mem>(memory.size()<<16)) memory.grow((mem>>16)+1-memory.size())
@@ -53,7 +56,9 @@ function triangle(a:i32,b:i32,c:i32,mode:i32):void{
       let r=red+u*rx+vv*ry,g=grn+u*gx+vv*gy,bl=blu+u*bux+vv*buy
       if(mode==2){
         let tx=(f32(x)-f32(w)*.5)/zoom,tz=(f32(y)-f32(h)*.5)/zoom
-        let ht=sp*(z-50)-cp*tz+.4,lz=tz*sp+(z-50)*cp
+        let along=z-50,origin:f32=.4
+        if(eye>0){along=-1/z;tx*=-along;tz*=-along;origin=eye}
+        let ht=sp*along-cp*tz+origin,lz=tz*sp+along*cp
         let sx=(ox+cy*tx+sy*lz+.56*ht)*48+768,sz=(oz-sy*tx+cy*lz-.29*ht)*48+768
         let ao=shade(sx,sz,Mathf.max(.014,ht+.025),1.22)
         r*=1-.302*ao;g*=1-.208*ao;bl=bl*(1-.121*ao)+8*ao
@@ -61,6 +66,39 @@ function triangle(a:i32,b:i32,c:i32,mode:i32):void{
       store<i32>(out+offset,0xff000000|chan(r)|(chan(g)<<8)|(chan(bl)<<16))
     }
   }
+}
+// Between the 1536² shadow buffer and storeBase (19,440,000).
+// Front vertices hold screen coordinates and reciprocal view depth.
+// Keep rejected ones in camera space to clip faces crossing the near plane.
+const CLIP:i32=19437500, NEAR:f32=.08
+@inline function crossing(front:i32,back:i32,dst:i32):void{
+  const half:f32=.5
+  let d:f32=1/load<f32>(front+8),u=(d-NEAR)/(d-(load<f32>(back+8)+NEAR))
+  for(let i=0;i<2;i++){
+    let origin=f32(i==0?w:h)*half
+    let v=(load<f32>(front+i*4)-origin)*d
+    store<f32>(dst+i*4,origin+(v+(load<f32>(back+i*4)-v)*u)/NEAR)
+  }
+  store<f32>(dst+8,1/NEAR)
+  for(let i=12;i<=20;i+=4){
+    let c=load<f32>(front+i)
+    store<f32>(dst+i,c+u*(load<f32>(back+i)-c))
+  }
+}
+function clipped(a:i32,b:i32,c:i32,mode:i32):void{
+  // Output a triangle or quad in the original winding order.
+  let n=0,prev=c,inside=load<f32>(prev+8)>0
+  for(let j=0;j<3;j++){
+    let p=j==0?a:j==1?b:c,keep=load<f32>(p+8)>0
+    if(keep!=inside){
+      crossing(keep?p:prev,keep?prev:p,CLIP+24*n)
+      n++
+    }
+    if(keep){memory.copy(CLIP+24*n,p,24);n++}
+    prev=p;inside=keep
+  }
+  triangle(CLIP,CLIP+24,CLIP+48,mode)
+  if(n==4)triangle(CLIP,CLIP+48,CLIP+72,mode)
 }
 export function draw(p:i32,num:i32,faces:i32,mode:i32,X:f32,Y:f32,Z:f32,rot:f32,sx:f32,syy:f32,sz:f32,roll:f32):void{
   let sn=Mathf.sin(rot),cs=Mathf.cos(rot),rs=Mathf.sin(roll),rc=Mathf.cos(roll)
@@ -75,9 +113,20 @@ export function draw(p:i32,num:i32,faces:i32,mode:i32,X:f32,Y:f32,Z:f32,rot:f32,
       continue
     }
     let dz=(x-ox)*sy+(z-oz)*cy
-    store<f32>(k,f32(w)*.5+((x-ox)*cy-(z-oz)*sy)*zoom)
-    store<f32>(k+4,f32(h)*.5+((.4-y)*cp+dz*sp)*zoom)
-    store<f32>(k+8,50+sp*(y-.4)+cp*dz)
+    let vx=((x-ox)*cy-(z-oz)*sy)*zoom
+    if(eye>0){
+      let d=sp*(eye-y)-cp*dz,vy=((eye-y)*cp+dz*sp)*zoom
+      if(d>=NEAR){
+        store<f32>(k,f32(w)*.5+vx/d);store<f32>(k+4,f32(h)*.5+vy/d);store<f32>(k+8,1/d)
+      }else{
+        // Use the signed distance to NEAR as a nonpositive tag.
+        store<f32>(k,vx);store<f32>(k+4,vy);store<f32>(k+8,d-NEAR)
+      }
+    }else{
+      store<f32>(k,f32(w)*.5+vx)
+      store<f32>(k+4,f32(h)*.5+((.4-y)*cp+dz*sp)*zoom)
+      store<f32>(k+8,50+sp*(y-.4)+cp*dz)
+    }
     let r=f32(load<u8>(p+9)),g=f32(load<u8>(p+10)),b=f32(load<u8>(p+11))
     if(mode!=2){
       let nx=f32(load<i8>(p+6))*.007874,ny=f32(load<i8>(p+7))*.007874,nz=f32(load<i8>(p+8))*.007874
@@ -91,7 +140,13 @@ export function draw(p:i32,num:i32,faces:i32,mode:i32,X:f32,Y:f32,Z:f32,rot:f32,
     store<f32>(k+12,r);store<f32>(k+16,g);store<f32>(k+20,b)
   }
   for(let i=0;i<faces;i++,p+=6){
-    triangle(TEMP+load<u16>(p)*24,TEMP+load<u16>(p+2)*24,TEMP+load<u16>(p+4)*24,mode)
+    let a=TEMP+load<u16>(p)*24,b=TEMP+load<u16>(p+2)*24,c=TEMP+load<u16>(p+4)*24
+    if(eye>0&&mode!=1){
+      let count=i32(load<f32>(a+8)>0)+i32(load<f32>(b+8)>0)+i32(load<f32>(c+8)>0)
+      if(count==0)continue
+      if(count<3){clipped(a,b,c,mode);continue}
+    }
+    triangle(a,b,c,mode)
   }
 }
 export function pick(x:i32,y:i32):f32{

@@ -1,4 +1,10 @@
-# Last Survival · Điểm tiếp tục ngày 28/12/2026
+# Last Survival · Điểm tiếp tục ngày 29/12/2026
+
+## Góc nhìn thứ nhất của Minh · 29/12/2026
+
+- Từ main 5b76ba7. Chọn Mắt Minh cạnh la bàn hoặc nhấn F. Cần trái và WASD để đi, vuốt hoặc dùng phím mũi tên để nhìn, chụm hoặc lăn để thu phóng, chạm hoặc E để tương tác. Có thể đi trong sân, nhà Minh và qua cửa hai chiều. Hoạt cảnh riêng, chọn nhiều ô, làm việc, thăm kho, Nhà chung và chuồng vẫn dùng camera có sẵn. Trở về tự động khi xong. Tùy chọn góc nhìn chỉ dùng trong phiên, không thay đổi bản lưu.
+- dist/eyes.js tính phối cảnh, hướng đi, giới hạn thao tác và vật ở tâm nhìn. dist/world.js dùng lối đi hiện có, trả Minh về lối trống sau khi làm việc, không vẽ đầu Minh che camera. Giữ cách tính phần ăn Mai phục vụ. dist/cabin-view.js khép trần, hai tường còn thiếu và cửa ở riêng góc trong nhà. dist/gpu.js và engine.ts cùng dùng mặt cắt gần 8 cm. Chạy npm run build để tạo lại dist/engine.wasm rồi kiểm tra gói ngoại tuyến khi sửa engine.
+- PWA bbac403c1adfc9bd12ee, 214/214 kiểm thử đạt, kiểm tra hướng dẫn và biên dịch cả hai chương trình đổ bóng với OpenGL ES 3.2. Thử trình duyệt CPU 320 × 568, 390 × 740, 740 × 360. Chọn đúng luống dưa, lò nướng, cửa ra vườn. Máy dựng cảnh bằng CPU vẫn có thể chậm khi xoay. Chưa đo trên điện thoại thật. Đọc AGENTS.md và kéo main trước khi tiếp tục.
 
 ## Đã phát hành bản phục vụ lão đại · 28/12/2026
 

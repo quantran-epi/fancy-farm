@@ -916,6 +916,7 @@ function packingList(){
  '<div class="packbar"><strong>'+preview+'</strong>'+btn('Thả thùng · '+n+'/'+capacity,'send','wide',!n||!gift&&!offer)+'</div>'
 }
 function strip(kind,title,description,actions=''){
+ if(first)resetPad()
  document.body.classList.toggle('cinema',kind==='story')
  document.body.classList.toggle('survey',kind==='rim')
  document.body.classList.toggle('barnview',kind==='barn'||kind==='warehouse'||kind==='lodge')
@@ -1374,6 +1375,7 @@ function mountSection(el,html){
  el.hidden=!html
 }
 function show(name,keep=false,from=keep?null:currentPage()){
+ if(first&&!keep)resetPad()
  if(name!=='seed')endSelection()
  if(name.startsWith('station-')){focusMachine=Number(name.slice(8));name='craft'}
  if(name==='craft'&&!keep&&focusMachine>=machines.length)focusMachine=0
@@ -1467,7 +1469,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
   sheets.fold('lakeHelp','Câu cá, thú cưng và ngắm cảnh',()=>row('🎣','Ngồi bên ao','Chạm cầu gỗ, đợi phao chìm rồi giật cần. Mở Kho đồ → Tủ lạnh → Sổ câu cá để xem 12 loài và kỷ lục.')+
   row('🔭','Trên cao an toàn','Zombie đi dưới chân núi. Trong Sinh hoạt → Bên vách núi, chọn Tháp ngắm để dùng ống nhòm hoặc Radio để kết nối với 5 trại.')+
   row('🐾','Chơi với thú cưng','Trong Sinh hoạt → Quanh vườn, chọn Miso hoặc Bắp. Minh có thể tung bóng, bắt tay, hướng dẫn Bắp xoay vòng hoặc chơi với Miso bằng len và lông vũ.')+
-  row(11,'Điều khiển camera','Kéo để xoay và nghiêng. Chụm hai ngón để thu phóng, kéo hai ngón để di chuyển. Chạm la bàn để trở về.')))
+  row(11,'Điều khiển camera','Kéo để xoay và nghiêng. Chụm hai ngón để thu phóng, kéo hai ngón để di chuyển. Chạm la bàn để trở về. Mắt Minh mở góc nhìn thứ nhất. Dùng cần trái để đi, vuốt nhìn quanh và chạm vật gần. Trên máy tính, dùng F, WASD, phím mũi tên và E.')))
  }else if(name==='weather'){
   display('Sa Pa · Lào Cai',3,note(air.date+' · Mùa '+seasons[air.season].toLowerCase()+' · '+air.clock+' (UTC+7)')+
     row(air.icon,air.label,'Thời tiết mô phỏng theo mùa và từng giờ, kể cả khi vắng mặt.')+
@@ -1702,13 +1704,59 @@ function tap(a,i,x,y){
  if(stale||panel||outing||!active||$('hud').hidden)return
  if(a==='plot')clickPlot(i)
  else if(a==='home')travel(true)
+ else if(a==='door')travel(false)
  else if(a){if(a==='craft')focusMachine=0;openArea(a)}
  else toast('Chạm cây để thu hoạch hoặc ô đất để gieo hạt')
 }
+let first=false
+function toggleView(){
+ if(outing||panel||!active||stale||$('hud').hidden)return
+ first=!first
+ resetPad()
+ World.firstPerson(first)
+ document.body.classList.toggle('first',first)
+ $('world').setAttribute('aria-label',first?'Góc nhìn của Minh. Kéo để nhìn quanh, chạm vật gần để tương tác.':'Sống giữa mùa zombie. Kéo để xoay, chụm hai ngón để thu phóng.')
+ $('toast').hidden=true
+ if(first)toast(matchMedia('(pointer:coarse)').matches?'Cần trái để đi · Vuốt để nhìn · Chạm vật ở gần':'W A S D để đi · Kéo để nhìn · E tương tác · F trở về')
+}
+const walkPad=$('walkPad')
+let joystick=null
+function resetPad(){
+ joystick=null
+ walkPad.firstElementChild.style.transform=''
+ World.releaseWalk()
+}
+function steer(e){
+ if(joystick?.id!==e.pointerId)return
+ const {x,y,r}=joystick,dx=e.clientX-x,dy=e.clientY-y,d=Math.hypot(dx,dy)
+ const amount=Math.min(1,Math.max(0,(d/r-.12)/.88))/Math.max(1,d)
+ walkPad.firstElementChild.style.transform='translate('+dx*amount*r+'px,'+dy*amount*r+'px)'
+ World.moveStick(dx*amount,-dy*amount)
+}
+walkPad.onpointerdown=e=>{
+ if(joystick||e.button!==0)return
+ const box=walkPad.getBoundingClientRect()
+ joystick={id:e.pointerId,x:box.left+box.width/2,y:box.top+box.height/2,r:box.width*.315}
+ walkPad.setPointerCapture(e.pointerId)
+ steer(e)
+}
+walkPad.onpointermove=steer
+walkPad.onlostpointercapture=walkPad.onpointerup=walkPad.onpointercancel=e=>{
+ if(e.pointerId!==joystick?.id)return
+ joystick=null
+ walkPad.firstElementChild.style.transform=''
+ World.moveStick(0,0)
+}
+window.addEventListener('blur',resetPad)
+window.addEventListener('resize',resetPad)
+document.addEventListener('visibilitychange',resetPad)
+window.addEventListener('keyup',e=>World.walkKey(e.code,false))
 function act(code,el){
  let [a,num]=code.split('-'),i=Number(num),t=now()
  if(a==='refresh'){location.reload();return}
  if(stale||!active&&a!=='mode')return
+ if(a==='first')return toggleView()
+ if(a==='reach')return World.useNearby()
  ping()
  if(['guard','power'].includes(panel)&&['beam','beamsOn','beamsOff'].includes(a)){
    const index=a==='beam'?i:null
@@ -2006,7 +2054,7 @@ function act(code,el){
  })
  if(a==='camp')return openArea(code)
  if(a==='door'||a==='home')return travel(!indoors)
- if(a==='photo'){close();$('hud').hidden=true;$('unhide').hidden=false;return}
+ if(a==='photo'){close();if(first)toggleView();$('hud').hidden=true;$('unhide').hidden=false;return}
  if(a==='unhide'){$('hud').hidden=false;$('unhide').hidden=true;return}
  if(a==='eat')return routine('eat',true,{id:i,name:items[i][0]})
  if(a==='do'){
@@ -2029,6 +2077,7 @@ function act(code,el){
  if(a==='fps'){pref.fps=!pref.fps;World.showFPS(pref.fps);save();show('settings',true);return}
  if(a==='quality'){pref.quality=i;save();World.quality(i);show('settings',true);return}
  if(a==='station')return ['craft','detail','bag','fridge','activities'].includes(panel)?show(code):openArea(code)
+ if(first&&['see','loc','homeView','resetcam','center'].includes(a)){close();toggleView()}
  if(a==='see'){
    return travel(i>0,()=>World.go(machines[i][3],machines[i][4]-.41,i===0?1.84:2.019))
  }
@@ -2131,6 +2180,16 @@ document.addEventListener('click',e=>{
 })
 window.addEventListener('keydown',e=>{
  if(!active)return
+ if(!outing&&!panel&&!e.altKey&&!e.metaKey&&!e.ctrlKey){
+   if(e.code==='KeyF'||(first&&e.key==='Escape')){
+     if(!e.repeat)toggleView()
+     return
+   }
+   if(first){
+     if(World.walkKey(e.code,true)){e.preventDefault();return}
+     if(e.code==='KeyE'){if(!e.repeat)World.useNearby();return}
+   }
+ }
  if(e.key==='Escape'&&['shelf','power','crew','chef'].includes(panel))return close()
  if(outing==='warehouse'&&e.key!=='Escape')return
  if(e.key==='Escape'&&outing==='lenses')return showSummit()
