@@ -2,6 +2,12 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Chặn xâm nhập ở vành đai · 29/12/2026
+
+- [x] Chòi bắn ngay lúc nhận diện mục tiêu, mỗi lần hạ dùng một viên đạn trực. Đèn rọi giúp phát hiện sớm. Hết đạn và không còn chó hoặc rào điện hỗ trợ thì cắt dây ở vách. Không còn đường vào sân kể cả khi mở bản lưu cũ.
+- [x] Đã chạy bộ kiểm thử và kiểm lại mốc bắn, số đạn khi đổi ca, bảy sườn dốc và phương án hết đạn.
+- [ ] Tiếp theo xử lý các nhóm người lạ tự sinh tồn ngoài sông và báo cáo khách từ dưới chân đồi.
+
 ## Đêm đầy sao trên đỉnh núi · 29/12/2026
 
 - [x] Khi trời quang sau hoàng hôn, Minh có thể ngắm dải Ngân Hà, trăng lưỡi liềm, sao lấp lánh và sao băng từ sân hoặc trên tháp. Hướng nhìn và ống nhòm dùng cùng một bầu trời. Sao nhạt dần lúc bình minh và khuất khi có mây, sương, mưa hoặc tuyết.

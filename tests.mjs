@@ -1109,7 +1109,7 @@ test('all seven faces have a lookout who detects first and spends issued ammo on
    assert.equal(b.stops.tower,3)
    assert.ok(raid.raiders.some(hitInWater))
    for(const r of raid.raiders){
-     assert.ok(r.hit>r.seen)
+     assert.equal(r.hit,r.seen)
      assert.ok(!shoot(g,'raider',r.lane,r.hit))
      assert.equal(climber(raid,r,raidEnd(r)),null)
    }
@@ -1187,7 +1187,7 @@ test('old saves from the removed aftermath finish once without spending extra am
 })
 
 test('an unattended approach reaches the dogs then the fence, with no free automatic traps',()=>{
- for(const [dogs,powered,reason] of [[1,1,'dogs'],[0,1,'wire'],[0,0,'breach']]){
+ for(const [dogs,powered,reason] of [[1,1,'dogs'],[0,1,'wire'],[0,0,'cut']]){
    const g=f.start(0,t),b=g.guard
    b.next=t+18000
    b.armory.watch=0
@@ -3540,7 +3540,8 @@ test('a night-time outage affects only the raid deadlines before the battery res
  tickGuard(g,b.next,()=>.98)
  const copy=f.migrate(structuredClone(g),night+10*60000)
  assert.equal(copy.power.cut,false)
- assert.equal(copy.guard.stops.breach,2)
+ assert.equal(copy.guard.stops.cut,2)
+ assert.equal(copy.guard.stops.breach,0)
  assert.equal(copy.guard.stops.wire,0)
  assert.equal(copy.guard.stops.stakes,1)
  assert.equal(copy.guard.raid,null)
@@ -3559,8 +3560,8 @@ test('the northeast relief guard takes over an active target, using the same lam
    assert.equal(onWatch(b,4,at+6000),12)
    const copy=f.migrate(structuredClone(g),at+11000)
    assert.equal(copy.guard.raid.raiders[0].seen,lit?at+5400:at+8900)
-   assert.equal(copy.guard.raid.raiders[0].hit,lit?at+7000:at+10500)
-   assert.equal(copy.guard.armory.watch,lit?177:179)
+   assert.equal(copy.guard.raid.raiders[0].hit,lit?at+5400:at+8900)
+   assert.equal(copy.guard.armory.watch,lit?177:178)
  }
 })
 
@@ -3678,7 +3679,7 @@ test('seven Red Scarf models have unique silhouettes, separate arms, stable iden
 })
 
 import {intercept} from './dist/watch-scene.js'
-test('vaults, canine interception, wire sparks and breaches meet the actual three rings on every slope',()=>{
+test('no attacker passes the perimeter even on a legacy breach or when the rope is cut',()=>{
  for(let sector=0;sector<sectors.length;sector++){
    const r={lane:1,start:0,stop:20000,responder:3},raid={sector,raiders:[r]}
    const lane=lanes[sector][1],i=lane.index
@@ -3687,15 +3688,14 @@ test('vaults, canine interception, wire sparks and breaches meet the actual thre
    assert.ok(Math.hypot(dog.x-track[i].x,dog.z-track[i].z)<.65)
    assert.equal(intercept(raid,5,0,r.stop,11),undefined)
    assert.equal(intercept(raid,3,0,r.stop+11000,11),undefined)
-   let last=-1
-   for(const result of ['stakes','dogs','wire','breach']){
+   for(const result of ['stakes','dogs','wire','breach','cut']){
      r.result=result
      const p=climber(raid,r,r.stop+1800)
-     assert.ok(p.y>=0&&depth(p)>last)
+     assert.ok(depth(p)<depth(wire[i]))
+     if(['stakes','cut','breach'].includes(result))assert.ok(depth(p)<.01&&p.y<0)
      assert.equal(p.contact,result==='wire')
      if(result==='dogs')assert.ok(Math.hypot(p.x-track[i].x,p.z-track[i].z)<.01)
-     if(result==='breach')assert.ok(depth(p)>depth(wire[i]))
-     last=depth(p)
+
      assert.equal(raidStatus(raid,r.stop+2000),'ledge')
      assert.ok(climber(raid,r,r.stop+fallTime).ground>=0)
    }

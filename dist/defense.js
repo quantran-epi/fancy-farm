@@ -132,22 +132,22 @@ export function climber(raid,r,t){
  if(ms>=0&&r.hit==null){
    const result=r.result??'stakes',barrier=wire[index],route=track[index]
    const vault=clamp(ms/850),run=ease((ms-720)/1040),back=ease((ms-2170)/1280)
-   const trackPart=result==='stakes'?0:ease(vault)*(1-back)
-   const depth=result==='wire'?.71:result==='breach'?1.64:0
+   const trackPart=result==='dogs'||result==='wire'?ease(vault)*(1-back):0
+   const depth=result==='wire'?.71:0
    const inner=depth*run*(1-back)
    dx=(route.x-x)*trackPart+(barrier.x-route.x)*inner
    dz=(route.z-z)*trackPart+(barrier.z-route.z)*inner
    contact=result==='wire'&&ms>=1510&&ms<=2200
    y=-.18+.225*ease(vault)+sin(PI*vault)*(result==='stakes'?.743:1.296)
    y+=.966*sin(PI*back)+(contact?.106*Math.abs(sin(ms*.064)):0)
-   if(result==='breach')y+=.872*sin(PI*run)
+   if(!trackPart)y=-.18-.24*sin(PI*run)
    turn=PI*ease((ms-1850)/480)
    gait=sin(ms*.014)*(contact?.27:.84)
  }
  return {x:x+dx+sin(a)*fall*.85,z:z+dz+cos(a)*fall*.85,a,turn,contact,
    y:y+(floor-y)*fall*fall,step:gait,fall,ground,active:t<(r.hit??r.stop)}
 }
-export const stopLabel={tower:'Chòi gác',stakes:'Chông nhọn',dogs:'Đội tuần chó',wire:'Rào điện',breach:'Lọt vào sân',legacy:'Vách núi'}
+export const stopLabel={tower:'Chòi gác',stakes:'Chông nhọn',dogs:'Đội tuần chó',wire:'Rào điện',cut:'Cắt dây leo',breach:'Chặn ở mép vách',legacy:'Vách núi'}
 export function threat(b,i,t){
  if(!b.raid||postFor(b.raid.sector)!==i)return
  return b.raid.raiders.find(r=>r.hit==null&&!r.result&&t>=r.start&&t<r.stop)
@@ -183,7 +183,7 @@ function startRaid(b,at,random){
  }
  b.raid={sector,raiders}
 }
-// Detection, shot and interception are distinct deadlines. Resolve them
+// Fire at identification. Resolve all lanes
 // in time order across all lanes, including when only one round remains.
 export function tickGuard(g,t=Date.now(),random,settle=false){
  const b=g.guard
@@ -202,8 +202,9 @@ export function tickGuard(g,t=Date.now(),random,settle=false){
    const add=(at,kind)=>{if(at>after&&at<=t&&at<=r.stop)events.push({at,kind,r})}
    for(const delay of [5400,8900]){
      if(r.seen==null)add(r.start+delay,'detect')
-     if(r.seen==null||r.seen===r.start+delay)add(r.start+delay+1600,'fire')
    }
+   // Older saves can contain a detected target still awaiting the old firing delay.
+   if(r.seen!=null&&!r.checkedShot)add(Math.max(r.seen,after+1),'fire')
    if(r.lane!==0)add(r.stop-7200,'release')
    add(r.stop,'stop')
  }
@@ -215,12 +216,13 @@ export function tickGuard(g,t=Date.now(),random,settle=false){
    // Before the northeast post was built its slope belonged to the east.
    if(station===3&&at<b.team[sentries[3]].joined)station=1
    const post=sentries[station],shift=stationDuty(b,post,at),onDuty=shift.active
-   if(kind==='detect'){
-     if(r.seen==null&&onDuty&&(at===r.start+8900||!shift.hungry&&light.lamps[station])){
-       r.seen=at;event=posts[post]+(at<r.ashore?' phát hiện kẻ vượt sông':at<r.climb?' phát hiện kẻ lên bờ':' phát hiện kẻ leo vách')
-     }
-   }else if(kind==='fire'){
-     if(onDuty&&b.armory.watch>0&&r.seen===at-1600&&at<r.stop){
+   if(kind==='detect'||kind==='fire'){
+     if(!onDuty||r.checkedShot)continue
+     if(kind==='detect'&&at!==r.start+8900&&(shift.hungry||!light.lamps[station]))continue
+     r.seen??=at
+     r.checkedShot=true
+     event=posts[post]+' báo có kẻ xâm nhập, chòi hết đạn'
+     if(b.armory.watch>0&&at<r.stop){
        r.hit=at;r.result='tower';b.stops.tower++;b.armory.watch--
        event=posts[post]+' đã bắn hạ một tên'+(hitInWater(r)?' trên sông':'')
      }
@@ -229,9 +231,9 @@ export function tickGuard(g,t=Date.now(),random,settle=false){
      const ready=handlers.filter(i=>canRelease(b,i,at)&&canRelease(b,i,r.stop))
      if(ready.length)r.responder=ready[(r.lane-1)%ready.length]
    }else{
-     r.result=r.lane===0?'stakes':handlers.some(i=>canRelease(b,i,at))?'dogs':light.fence?'wire':'breach'
-     b.stops[r.result]++
-     event=r.result==='breach'?'Có kẻ lọt vào sân rồi bỏ chạy':stopLabel[r.result]+' đã chặn một tên'
+     r.result=r.lane===0?'stakes':handlers.some(i=>canRelease(b,i,at))?'dogs':light.fence?'wire':'cut'
+     b.stops[r.result]=(b.stops[r.result]||0)+1
+     event=stopLabel[r.result]+' đã chặn một tên'
    }
  }
  raid.checked=t

@@ -13,6 +13,8 @@
 - Vùng an toàn của Minh bao gồm toàn bộ bờ trong và chân vách. Zombie chỉ được xuất hiện, di chuyển và truy đuổi ở bờ ngoài. Không sinh zombie khi kẻ đột nhập ngã.
 - Năm trại dùng thuyền của họ để nhận hàng dưới tời, rồi trở về bờ ngoài. Người của Minh ra ngoài bằng thuyền riêng treo trên ròng rọc, hạ xuống khi đi và kéo lên khi về. Tời hàng và tời thuyền vận hành độc lập. Kẻ đột nhập phải bơi hoặc chèo thuyền tới bờ rồi mới leo dây.
 
+- Không người ngoài nào được lên sân nhà Minh. Khách ở trên thuyền dưới chân đồi. Đội gác nổ súng ngay khi nhận diện kẻ xâm nhập. Nếu hết đạn, chặn chúng ở vành đai, cắt dây leo khi cần.
+
 ## Cập nhật bản chơi ngoại tuyến
 
 - Sau khi sửa nội dung trong `dist/`, chạy `node tools/pwa.mjs` trước `npm test` và đẩy cả `dist/offline.js`. Tệp này giúp ứng dụng nhận đúng phiên bản mới, gồm cả mô hình 3D. Giữ dữ liệu lưu của Minh khi thay bộ đệm.

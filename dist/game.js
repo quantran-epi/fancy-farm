@@ -586,7 +586,7 @@ function guardMenu(){
    wide('Quan sát bờ ngoài · '+World.population()+' zombie','hunt')+
    link('📦',g.drop?labelDrop():'Duyệt tiếp tế hoặc đổi hàng','drop')+
    sheets.fold('guard','Nhật ký phòng thủ',()=>note('Đã đẩy lui '+b.repelled+' tên · Hạ '+b.zombies+' zombie')+
-    '<p>Đội gác hạ '+b.stops.tower+' · Chông chặn '+b.stops.stakes+' · Chó đuổi '+b.stops.dogs+' · Rào điện chặn '+b.stops.wire+' · Lọt vào sân '+b.stops.breach+'.</p>')
+    '<p>Đội gác hạ '+b.stops.tower+' · Chông chặn '+b.stops.stakes+' · Chó đuổi '+b.stops.dogs+' · Rào điện chặn '+b.stops.wire+' · Cắt dây leo '+(b.stops.cut||0)+'.</p>')
 }
 let rimIndex=-1
 function postStatus(i,t){
