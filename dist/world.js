@@ -1,3 +1,4 @@
+import {outsideFrame} from './outsiders.js'
 import {campBoat,privateBoat,cargoLift,rowBoat} from './boats.js'
 import {riverBank} from './river.js'
 import {shore,sea,beachRise} from './coast.js'
@@ -943,7 +944,13 @@ function composeShot(){
  const lift=(.4-groundY(x,z)-.79)/Math.tan(pitch)+min(78,H*.116)/(px*sin(pitch))
  focus(x+lift*sin(yaw),z+lift*cos(yaw),zoom,yaw,pitch)
 }
-let patrolCamp=0
+let patrolCamp=0,visibleOutside,trackedScout
+function trackScout(now){
+ const v=visibleOutside?.visit,tour=expedition(game,patrolCamp,now,visibleOutside)
+ const p=v?.order.i===patrolCamp?runnerPosition(v,patrolCamp):tour
+ trackedScout={tour,target:p}
+ valleyFocus(p.x,p.z,p.y)
+}
 export function trailView(i){
  patrolCamp=i;view='patrol'
  const p=expedition(game,i)
@@ -1310,11 +1317,6 @@ export function fishingPhase(phase,id=9){
 function direct(dt){
  if(watchingSteward)followChores()
  if(view==='visitor')valleyFocus(...pickup,sea)
- if(view==='patrol'){
-   const v=game.outside?.visit
-   const p=v?.order.i===patrolCamp?runnerPosition(v,patrolCamp):expedition(game,patrolCamp)
-   valleyFocus(p.x,p.z,p.y)
- }
  if(view==='raider'&&game.guard.raid){
    const raid=game.guard.raid,now=Date.now(),state=raidStatus(raid,now)
    const {x,z,a}=lanes[raid.sector][1]
@@ -1449,7 +1451,7 @@ function valley(t,pose,person,hoistState,now){
  marks=[]
  cliff(game.guard.raid,pose,person,now)
  if(film)stage(game,film,pose,person,now)
- const outside=game.outside,d=game.drop||outside?.visit,dim=patrolLight(now),event=incident(game,now)
+ const outside=visibleOutside,d=game.drop||outside?.visit,dim=patrolLight(now),event=incident(game,now)
  if(frustum.sees(winch[0],-2,9.3,5.85))cargoLift(liveActors,hoistState,d?.phase==='raising')
  if(!gpu)for(let i=0;i<54;i++){
    const x=((i*2.443+t*.536)%38)-19,z=riverZ(x)+.646*sin(3*i+.633*t)
@@ -1474,7 +1476,7 @@ function valley(t,pose,person,hoistState,now){
  }
  for(const [i,c] of camps.entries()){
    const {x,z,coat}=c,floor=groundY(x,z),f=t*(.612+i*.039)+i*3.61
-   drawLocal(i,c,floor,t,pose,person,outside?.runners[i],now)
+   if(frustum.sees(x,floor+1,z,5))drawLocal(i,c,floor,t,pose,person,outside?.runners[i],now)
    const clue=answers(game)[i]
    if(clue!=null)pose(clue===1?'lantern':'page',x-1.425,z+1.872,.44,.661,floor+.048)
    if(film?.i===i&&film.cut!==3)pose('lantern',x+.586,z+.723,.173,.718,floor)
@@ -1485,7 +1487,7 @@ function valley(t,pose,person,hoistState,now){
      drawResident(c,floor,w,pose)
    }
    if(game.life.rescued?.[i])pose('supply',x+1.471,z-.322,0,.697,floor)
-   const tour=expedition(game,i,now)
+   const tour=view==='patrol'&&patrolCamp===i?trackedScout.tour:expedition(game,i,now,outside)
    const r=d?.runners[i],p=r&&r.d>0?runnerPosition(d,i):{x:spawn(i)[0],z:spawn(i)[1],yaw:PI-.39*sin(f*.699)}
    const opening=d&&(!d.order||d.order.i===i)&&r.d<2.434&&(['approach','pickup','return'].includes(d.phase))&&(r.d>0||d.phase==='approach'&&d.age>=r.wait-.45)
    const passing=tour.d>0&&tour.d<2.49
@@ -1530,7 +1532,6 @@ function playTime(now){return max(0,now-(game.life.activity?.workingAt??now))/10
 function animate(t){
  liveActors=[]
  const dt=clamp(t-lastFrame,0,gpu?.234:.479);lastFrame=t
- onFrame?.(dt)
  if(view==='armory')return drawLive(t)
  let pose=(name,x,z,a,s,y=0,roll=0,h=s,w=s)=>{
   const [u,v]=project(x,y,z),pad=scale*max(2.47*s,h)
@@ -1937,8 +1938,7 @@ function effects(t){
    }
  }
  if(view==='patrol'){
-   const v=game.outside?.visit
-   const p=v?.order.i===patrolCamp?runnerPosition(v,patrolCamp):expedition(game,patrolCamp)
+   const p=trackedScout.target
    const [x,y]=project(p.x,p.y+1.851,p.z)
    pen.save();pen.lineWidth=3;pen.strokeStyle='#ffeb93';pen.beginPath()
    pen.moveTo(x-6,y-6);pen.lineTo(x,y);pen.lineTo(x+6,y-6);pen.stroke();pen.restore()
@@ -2032,6 +2032,11 @@ function render(ms){
    if(paused){measure(null);frameTime(null)}
  }
  if(document.hidden||ms-frameT<(paused?80:gpu?0:30)&&!changed)return
+ // A single time sample drives the follow camera, bodies and markers.
+ onFrame?.(clamp(ms*.001-lastFrame,0,gpu?.234:.479))
+ const outsideTime=Date.now()
+ visibleOutside=indoor?null:outsideFrame(game.outside,outsideTime)
+ if(view==='patrol')trackScout(outsideTime)
  // Sample before easing. At low frame rates the old one-frame lag could
  // leave the dogs off screen even when their handler was centred.
  const following=view==='rim'&&isHandler(selectedPost)
@@ -2052,7 +2057,7 @@ function render(ms){
    for(const key of ['yaw','zoom','x','z','pitch']){
      if(target[key]===cam[key])continue
      let diff=target[key]-cam[key]
-     const catchUp=following&&(key==='x'||key==='z')&&delta>310
+     const catchUp=(following||view==='patrol')&&(key==='x'||key==='z')&&delta>310
      cam[key]=catchUp||abs(diff)<(gpu?.00012:.0016)?target[key]:cam[key]+ease*diff
      changed=true
    }

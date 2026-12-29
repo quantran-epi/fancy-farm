@@ -58,9 +58,9 @@ export const missions=[
 const {min,max,sin,cos}=Math
 const tools={mail:'page',meal:'spoon',herb:'box',timber:'kindling',repair:'hammer',salvage:'hammer',class:'page',relay:'trailRadio',beacon:'hammer',guide:null}
 const reach=[6.93,8.36,13.8,13.7,11.55]
-export function expedition(g,i,t=Date.now()){
+export function expedition(g,i,t=Date.now(),outside=g.outside){
  const period=42000,offset=(g.guard.seed>>>0)%period
- const r=g.outside?.runners[i]
+ const r=outside?.runners[i]
  const local=(r?.started??t)+offset+i*8143,index=Math.floor(local/period),s=local%period/1000
  // Seven is prime. For a nonzero stride the other seven jobs each
  // appear once before we revisit the anchor, with no repeats at a seam.

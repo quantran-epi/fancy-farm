@@ -2,6 +2,12 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Theo chân ở cự ly gần · 29/12/2026
+
+- [x] Vị trí người kiếm ăn, thuyền và zombie được nội suy giữa hai bước mô phỏng. Camera theo chân, mũi tên và nhân vật dùng cùng vị trí. Dữ liệu chuyển động tạm không vào bản lưu.
+- [x] Kiểm thử 60 mẫu mỗi giây cho người kiếm ăn và người chèo thuyền, kiểm tra cả truy đuổi và mở lại game. 266/266 đạt. PWA af711aa6d9f89251b75d.
+- [ ] Tiếp tục làm quân số, ngoại hình riêng và các chuyến cướp lương thực của Dốc Đỏ ở bờ ngoài.
+
 ## Người lạ và lời cầu cứu dưới chân đồi · 29/12/2026
 
 - [x] Gia đình cô Mận, nhóm bạn của Lâm, băng xã hội đen của Vy, ba gia đình ở trạm xá và đội cứu hộ của Tuấn có nơi trú cùng cách kiếm ăn khác nhau. Zombie thật trên bờ ngoài đuổi theo, làm họ mất chuyến, bỏ chạy, bị thương và phải nghỉ. Dốc Đỏ dùng đạn của băng.

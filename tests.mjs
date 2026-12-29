@@ -6100,3 +6100,35 @@ test('the visitor waves and calls without paddling, using the same boat and no r
  assert.equal(first.length,2)
  assert.notDeepEqual(first,wave(t+440))
 })
+
+import {outsideFrame} from './dist/outsiders.js'
+test('zoomed camp follow interpolates walkers, couriers and pursuers at display cadence without touching a save',()=>{
+ const g=f.start(0,t),o=syncOutside(g,t)
+ const samples=(from,read)=>{
+   const result=[]
+   for(let n=0;n<60;n++){
+     const at=t+from+n*1000/60
+     syncOutside(g,at)
+     const intact=JSON.stringify(o)
+     result.push(read(outsideFrame(o,at)))
+     assert.equal(JSON.stringify(o),intact)
+   }
+   assert.equal(new Set(result).size,60)
+   const deltas=result.slice(1).map((x,j)=>x-result[j])
+   assert.ok(Math.max(...deltas)-Math.min(...deltas)<.00001)
+ }
+ samples(1800,x=>x.runners[0].d)
+ let id
+ for(let at=t+4000;at<t+10000&&!id;at+=100){
+   syncOutside(g,at)
+   id=Object.keys(o.pursuit.actors).find(id=>o.pursuit.actors[id].walking)
+ }
+ assert.ok(id)
+ const a=outsideFrame(o,o.last+2).pursuit.actors[id],b=outsideFrame(o,o.last+80).pursuit.actors[id]
+ assert.ok(Math.hypot(a.x-b.x,a.z-b.z)>0)
+ samples(16000,x=>x.visit.runners[x.visit.order.i].d)
+ const copy=structuredClone(o)
+ assert.equal(outsideFrame(copy,o.last+50),copy)
+ syncOutside(g,t+DAY,false)
+ assert.equal(outsideFrame(o,t+DAY),o)
+})

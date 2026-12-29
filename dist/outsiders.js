@@ -1,6 +1,6 @@
 // World time, independent of the camera and Minh's resources. Positions
 // use the same trail, shore, pursuit grid and saved zombie IDs as a drop.
-import {camps,trailPoint,routes,docks,pursuit,shelter} from './valley.js'
+import {camps,trailPoint,routes,docks,pursuit,shelter,horde} from './valley.js'
 import {request} from './radio.js'
 import {coverage,crewNames} from './watch.js'
 import {log} from './life.js'
@@ -148,8 +148,39 @@ function danger(g,o,t){
    state(r,'back',t)
  }
 }
+// Keep only the final two ticks for drawing. The interpolation cache is
+// not part of the save, combat, inventory or the arrival check at the lift.
+const previous=new WeakMap()
+function remember(o){
+ const actors={}
+ for(const [id,a] of Object.entries(o.pursuit.actors))actors[id]={...a}
+ const v=o.visit
+ previous.set(o,{actors,distances:o.runners.map(r=>r.d),
+   guest:v&&{id:v.id,...v.runners[v.order.i]}})
+}
+export function outsideFrame(o,t){
+ const prev=previous.get(o)
+ if(!prev||t<o.last||t>=o.last+step)return o
+ const k=(t-o.last)/step,blend=(a,b)=>a+(b-a)*k
+ const runners=o.runners.map((r,i)=>r.d===prev.distances[i]?r:{...r,d:blend(prev.distances[i],r.d)})
+ let visit=o.visit
+ if(visit&&visit.id===prev.guest?.id&&visit.phase!=='pickup'){
+   const i=visit.order.i,r=visit.runners[i]
+   visit={...visit,runners:visit.runners.slice()}
+   visit.runners[i]={...r,d:blend(prev.guest.d,r.d),step:blend(prev.guest.step,r.step)}
+ }
+ const actors={}
+ for(const [id,a] of Object.entries(o.pursuit.actors)){
+   const b=prev.actors[id]||{...horde[id],blend:0,step:0,yaw:horde[id].a}
+   const turn=a.yaw-b.yaw
+   actors[id]={...a,x:blend(b.x,a.x),y:blend(b.y,a.y),z:blend(b.z,a.z),
+    yaw:b.yaw+k*Math.atan2(Math.sin(turn),Math.cos(turn)),step:blend(b.step,a.step),blend:blend(b.blend,a.blend)}
+ }
+ return {...o,runners,visit,pursuit:{...o.pursuit,actors}}
+}
 export function syncOutside(g,t=Date.now(),visible=true){
  const o=g.outside??=init(t)
+ if(!visible||t-o.last>180000)previous.delete(o)
  if(t-o.last>180000){
    // Long absence: return everyone to shelter, consume their own food
    // and expire requests. Never issue a new request on behalf of a save.
@@ -161,6 +192,7 @@ export function syncOutside(g,t=Date.now(),visible=true){
    delete o.visit;o.last=t;o.nextVisit=t+15000;o.pursuit={start:t,elapsed:0,actors:{}};o.down={}
  }
  while(t-o.last>=step){
+   if(visible&&t-o.last<2*step)remember(o)
    o.last+=step
    const at=o.last,live=visible
    if(live)launch(g,o,at)
