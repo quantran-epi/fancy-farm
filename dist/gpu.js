@@ -491,7 +491,7 @@ export function gpuRenderer(canvas,geo,memory){
     if(outerActive&&!cam.indoor){
       for(const [name,g] of outerPropGroups){
         if(name==='outerCloud'||!g.items.length)continue
-        uploadOuter(g,g.items,cam,name==='outerArch'||name==='outerPeakCrag'?16:name==='outerWaterfallLedge'?10:6)
+        uploadOuter(g,g.items,cam,name.startsWith('camp_')?g.radius:name==='outerArch'||name==='outerPeakCrag'?16:name==='outerWaterfallLedge'?10:6)
       }
     }
   }

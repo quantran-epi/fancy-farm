@@ -338,8 +338,9 @@ function createPopulations(){
   const i=shelter(x,z,2)
   if(i!==-1){
    const c=sites[i],dx=x-c.x,dz=z-c.z
-   if(abs(dx)>abs(dz))x=c.x+Math.sign(dx)*5.4
-   else z=c.z+(dz>0?5:-5.6)
+   const p=c.plot
+   if(abs(dx)>abs(dz))x=c.x+(dx>0?p.right+2.4:p.left-2.4)
+   else z=c.z+(dz>0?p.front+2.4:p.rear-2.4)
   }
   if(outsideCore(x,z))return [x,z]
   const dL=x+30.2,dR=30.2-x,dB=30.2-z,dT=z+15.5

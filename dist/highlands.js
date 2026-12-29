@@ -1,5 +1,6 @@
 // Shared by the two terrain meshes, the pathfinder and the actors.
 // Each site keeps its radio index. Heights are metres above the valley floor.
+import {territories,insidePlot} from './territories.js'
 const {abs,hypot,max,min,cos,sin}=Math
 export const floor=-5.86
 export const bus=[-16.4,15.5]
@@ -20,6 +21,7 @@ export const sites=[
  {x:59,z:27.5,h:2.3,bridge:4,region:'Ven Hồ Sương',via:[[59,33,2.3],[48,32,2.2],[40,28,2.6],[33,24,2.8],[27,22,2.1],[17,22,2.1],[15,22,1.45],[10,21,.78],[7,20.4,.14]]},
  {x:-1,z:96,h:5.4,bridge:4,region:'Đồi phía nam sông Mây',via:[[-1,102,5.4],[12,102,5.1],[17,97,4.5],[16,93,4],[9,91,3.7],[9,71,3.7],[7,60,3.2],[2,47,2.2],[-3,36,2.6],[0,30,2.7],[0,26,2.25],[1,21,0]]}
 ]
+sites.forEach((c,i)=>c.plot=territories[i])
 export const terraces=sites.map(c=>[c.region,c.h])
 export const passes=sites.map(c=>[[c.x,c.z+2.12,c.h],...c.via])
 export const spans=sites.flatMap(({via,bridge},camp)=>{
@@ -31,8 +33,7 @@ export const spans=sites.flatMap(({via,bridge},camp)=>{
 export const onSpan=(x,z,pad=0)=>spans.some(b=>b.yaw?
  abs(x-b.x)<=b.length/2+pad&&abs(z-b.z)<.99+pad:
  abs(z-b.z)<=b.length/2+pad&&abs(x-b.x)<.99+pad)
-export const shelter=(x,z,pad=0)=>sites.findIndex(c=>
- abs(x-c.x)<3.14+pad&&z-c.z<2.766+pad&&z-c.z> -3.33-pad)
+export const shelter=(x,z,pad=0)=>sites.findIndex(c=>insidePlot(c.plot,x-c.x,z-c.z,pad))
 function ramp(x){
  const t=min(1,max(0,x))
  return t*t*(3-2*t)
@@ -74,9 +75,11 @@ export function gradePass(x,z,h){
   h+=(surface-h)*ramp((4.6-path.distance)/3)*(z<12?ramp((abs(x)-10.86)/1.56):1)
  }
  for(const c of sites){
-  const a=abs(x-c.x),b=abs(z-c.z+.28)
-  if(a>9||b>9)continue
-  const d=hypot(max(0,a-4.65),max(0,b-4.55))
+  const a=x-c.x,b=z-c.z,p=c.plot
+  if(abs(a)>13||abs(b)>13)continue
+  // One terrain cell of level shoulder around each yard keeps the
+  // coarse outer mesh flat even where the retaining wall turns.
+  const d=hypot(max(0,p.left-1.6-a,a-p.right-1.6),max(0,p.rear-1.6-b,b-p.front-1.6))
   h+=(c.h-h)*ramp(1-d/4)
  }
  return h

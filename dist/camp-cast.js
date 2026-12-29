@@ -21,6 +21,7 @@ export function cast(g,i,now,outside=g.outside,event=incident(g,now)){
  const peer=g.guard.errand?.i===i&&traderPose(g.guard.errand,now)
  const w=fieldRole(event,i,now)||localWorker(g,i,now)
  const worker=peer?{...peer,away:true,s:t}:{...w,x:x+w.x,z:z+w.z,y}
+ scout.away=scout.d>0
  const raid=outside?.raid,alert=alarm(raid,i)
  if(alert&&!scout.away){
    scout.x-=.39*alert;scout.z-=.91*alert
@@ -33,7 +34,6 @@ export function cast(g,i,now,outside=g.outside,event=incident(g,now)){
    worker.prop='hammer';worker.step=Math.sin(t*10)*(1-alert)
  }
  const actors=[scout,courier,worker]
- scout.away=scout.d>0
  if(!scout.away){
    scout.wounded=r?.hurt>now
    scout.yaw=.12+.31*Math.sin(t*.61)

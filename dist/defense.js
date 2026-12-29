@@ -329,7 +329,7 @@ export function coverShot(g,id,t=Date.now()){
 // and block to keep the same scene on reload, also while the app is closed.
 // The first worker stays at the local workbench. The runner uses the
 // open aisle to its right, clear of the workbench, story prop and dispatch.
-const stops=[[.59,.081],[1.377,.373],[.41,1.39],[1.068,1.676],[.958,.953]]
+import {territories} from './territories.js'
 const shared=[
  ['Đưa phần ăn cho người gác','buns',0,2],
  ['Kiểm tra chốt cổng','hammer',1,3],
@@ -376,6 +376,7 @@ export function campWork(g,i,t=Date.now()){
  }
  const [label,prop,from,to]=order[slot%tasks.length]
  // Leave and return to the common meeting point between jobs.
+ const stops=territories[i].stops
  const path=[stops[4],stops[from],stops[to],stops[from],stops[to],stops[4]]
  const j=integer(u*5),[a,b]=path[j],[c,d]=path[j+1],p=clamp((u*5-j)*1.32)
  const work=p===1&&j<4

@@ -113,5 +113,17 @@ export function buildPursuit(horde,routes,groundY,open){
      a.walking=travel>0
    }
  }
- return {step,reserved:(x,z)=>reserved.has(key(x,z))}
+ // Reuse saved goals only on the same patch. Expanding a fence can
+ // move a patrol or invalidate a node while its target is still travelling.
+ function restore(d){
+   if(!d?.pursuit)return
+   for(const [id,a] of Object.entries(d.pursuit.actors)){
+     const goal=patches.get(+id)?.[a.goal]
+     if(goal&&dist2(goal,a)<=(cell*1.42)**2&&open(a.x,a.z))continue
+     const runner=d.runners[a.target]??(a.target===d.runners.length?d.raid:null)
+     if(runner?.pressure>0)runner.pressure--
+     delete d.pursuit.actors[id]
+   }
+ }
+ return {step,restore,reserved:(x,z)=>reserved.has(key(x,z))}
 }

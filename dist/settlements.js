@@ -1,6 +1,7 @@
 // Camp models use local metres. Positive Z points to the working gate.
 // Keep the central path and the story prop at (+1.982, +1.397) clear.
 import {MeshBuilder} from './landscape.js'
+import {gateZ} from './territories.js'
 import {sites,floor} from './highlands.js'
 
 const {sin,cos,PI,hypot}=Math
@@ -113,7 +114,7 @@ function ranger(m){
  roof(m,-1.23,3.31,-1.962,3.16,2.55,.94,moss,[36,85,71])
  for(const x of [-.79,-.24])m.box(x,1.02,-.481,.084,2.18,.1,cocoa,-.286)
  for(let j=0;j<8;j++)m.box(-.515,.146+j*.253,-.219-j*.074,.664,.067,.093,pine)
- for(const [x,z,h] of [[.91,-2.91,3.69],[2.56,-2.47,4.81],[2.746,-.86,2.74]]){
+ for(const [x,z,h] of [[2.66,-2.91,3.34],[2.83,-1.73,3.81],[2.746,-.86,2.74]]){
    m.cone(x,0,z,.123,.093,h*.48,7,bark)
    for(let j=0;j<3;j++)m.cone(x,h*(.26+j*.17),z,h*(.206-j*.037),.014,h*.4,8,[33+17*j,100+24*j,72+4*j])
  }
@@ -241,64 +242,228 @@ function relay(m){
 }
 
 export const settlements=[
- {id:'school',title:'Bếp trường bỏ hoang',sign:'🍲',build:mess,angle:.24,pitch:.679,post:[-2.64,-.34],station:[-.78,.49],tool:'spoon',role:'Chia cơm cho hai con'},
- {id:'spring',title:'Chòi kiểm lâm',sign:'🌲',build:ranger,angle:-.307,pitch:.674,post:[2.61,.08],station:[-1.91,.52],tool:'binoculars',role:'Canh mạch nước đầu nguồn'},
- {id:'garage',title:'Sào huyệt Dốc Đỏ',sign:'♠',build:workshop,angle:.251,pitch:.586,post:[2.59,-.05],station:[-1.575,.472],tool:'hammer',role:'Canh xưởng và kho đạn'},
- {id:'clinic',title:'Trạm xá nhà sàn',sign:'🩺',build:infirmary,angle:-.234,pitch:.611,post:[-2.529,-.273],station:[-2.448,.638],tool:'medkit',role:'Soạn túi thuốc cho đội cáng'},
- {id:'uplink',title:'Tháp cứu hộ',sign:'📡',build:relay,angle:-.373,pitch:.702,post:[-2.586,-.112],station:[-.94,.378],tool:'page',role:'Ghi dấu người mất tích'}
+ {id:'school',title:'Bếp trường bỏ hoang',sign:'🍲',build:mess,angle:.113,pitch:.766,post:[-2.64,-.34],station:[-.78,.49],tool:'spoon',role:'Chia cơm cho hai con'},
+ {id:'spring',title:'Chòi kiểm lâm',sign:'🌲',build:ranger,angle:.319,pitch:.986,post:[2.61,.08],station:[-2.32,.96],tool:'binoculars',role:'Canh mạch nước đầu nguồn'},
+ {id:'garage',title:'Sào huyệt Dốc Đỏ',sign:'♠',build:workshop,angle:.184,pitch:.764,post:[2.59,-.05],station:[-1.575,.472],tool:'hammer',role:'Canh xưởng và kho đạn'},
+ {id:'clinic',title:'Trạm xá nhà sàn',sign:'🩺',build:infirmary,angle:-.132,pitch:.824,post:[-2.529,-.273],station:[-2.448,.638],tool:'medkit',role:'Soạn túi thuốc cho đội cáng'},
+ {id:'uplink',title:'Tháp cứu hộ',sign:'📡',build:relay,angle:.194,pitch:.907,post:[-2.586,-.112],station:[-.91,-.034],tool:'page',role:'Ghi dấu người mất tích'}
 ]
 
-// All entrances keep the two-metre gap used by the delivery routes.
-// The north retaining wall, side panels and railings use local materials.
-function perimeter(m,i){
+// Every boundary follows its surveyed edge. The rotating leaf uses the
+// same construction as the walls and has its hinge at local (0,0).
+function fence(m,i,x,z,u,v,gate=false){
+ const len=hypot(u-x,v-z),a=Math.atan2(z-v,u-x),c=cos(a),s=sin(a)
  const base=[timber,cocoa,iron,timber,night][i],trim=[sun,leaf,brick,jade,lilac][i]
- function segment(x,z,len,side,front=false){
-   const box=(u,y,w,h,d,c)=>m.box(x+(side?0:u),y,z+(side?u:0),side?d:w,h,side?w:d,c)
-   const high=front?.53:i===1?1.15:.922
-   box(0,.092,len,.21,.159,base)
-   if(i===0){
-     // Stone skirting and cream wooden pickets.
-     const n=Math.round(len/.318)
-     for(let k=0;k<n;k++)box(len*((k+.5)/n-.5),high*.51,.229,high+.117,.094,cream)
-     box(0,high*.644,len,.109,.152,timber)
-   }else if(i===1){
-     const n=Math.round(len/.258)
-     for(let k=0;k<n;k++){
-       const u=len*((k+.5)/n-.5),h=high+.16*sin(k*1.74)**2
-       const a=x+(side?0:u),b=z+(side?u:0)
-       m.cone(a,-.031,b,.157,.126,h,6,k%2?timber:cocoa)
-       m.cone(a,h-.031,b,.126,.011,.183,6,pine)
-     }
-   }else if(i===2){
-     const n=Math.round(len/.519)
-     for(let k=0;k<n;k++)box(len*((k+.5)/n-.5),high*.48,len/n+.002,high,.124,k%3?iron:trim)
-     box(0,high,len,.116,.167,steel)
-   }else if(i===3){
-     // Low washed railings and a boardwalk edge.
-     for(const h of [.4,.92])box(0,h*high,len,.121,.124,white)
-     box(0,.103,len,.12,.263,pine)
-   }else{
-     box(0,high*.574,len,.448,.147,night)
-     box(0,high,len,.082,.164,steel)
+ const front=gate||Math.min(z,v)>1.29
+ const high=gate?.86:front?.59:[.99,1.25,1.59,.96,.92][i]
+ const bar=(d,y,w,h,depth,col,roll=0,f=0)=>m.box(x+d*c+f*s,y,z-d*s+f*c,w,h,depth,col,0,a,roll)
+ const rail=(y,h,d,col)=>bar(len/2,y,len+.018,h,d,col)
+ if(i===0){
+   rail(.156,.28,.195,[153,107,72])
+   const n=Math.ceil(len/.337)
+   for(let k=0;k<n;k++){
+     const d=len*(k+.5)/n
+     bar(d,high*.55,len/n*.79,high,.101,gate?pine:cream)
+     bar(d,high*1.04,.165,.165,.105,gate?pine:cream,PI/4)
    }
-   const count=Math.ceil(len/1.56)
-   for(let k=0;k<=count;k++){
-     const u=len*(k/count-.5)
-     box(u,high*.53,.173,high+.21,.175,base)
-     box(u,high*1.06+.113,.219,.123,.218,trim)
+   rail(high*.57,.117,.157,timber)
+ }else if(i===1){
+   const n=Math.ceil(len/.315)
+   for(let k=0;k<n;k++){
+     const d=len*(k+.5)/n,h=high+.174*sin(k*1.74)**2
+     m.cone(x+d*c,-.04,z-d*s,.181,.148,h,6,k%2?timber:cocoa)
+     m.cone(x+d*c,h-.04,z-d*s,.149,.002,.239,6,pine)
+   }
+   rail(high*.45,.105,.35,[208,167,91])
+ }else if(i===2){
+   const n=Math.ceil(len/.61)
+   rail(.13,.26,.39,[77,75,75])
+   for(let k=0;k<n;k++){
+     const d=(k+.5)*len/n
+     bar(d,high*.54,len/n+.006,high,.178,k%4?iron:[141,55,41])
+     bar(d,high*.57,.048,high*.87,.24,steel)
+     if(front)bar(d,high*.53,.145,high*.9,.265,sun,-.48)
+   }
+   rail(high+.053,.145,.29,shadow)
+   if(!front)rail(high+.35,.044,.046,steel)
+ }else if(i===3){
+   rail(.122,.235,.242,pine)
+   for(const y of [.48,.98])rail(high*y,.126,.14,gate?jade:white)
+   if(gate)for(const dir of [-1,1])bar(1,.54,1.92,.106,.149,cream,dir*.33)
+ }else{
+   rail(high*.51,high,.327,night)
+   rail(high+.028,.093,.37,steel)
+   const n=Math.ceil(len/.45)
+   for(let k=0;k<n;k++)bar(len*(k+.5)/n,high*.8,len/n,.109,.34,k%2?sun:shadow)
+ }
+ const count=Math.ceil(len/1.64)
+ for(let j=0;j<count;j++){
+   const d=j*len/count
+   if(j===0&&x===1&&z===gateZ)continue
+   bar(d,high*.56,.165,high*1.15+.234,.186,base)
+   bar(d,high*1.12+.13,.215,.124,.216,trim)
+ }
+}
+export function gateMesh(i){
+ const m=new MeshBuilder()
+ fence(m,i,0,0,1.99,0,true)
+ return m.build('entry_'+i)
+}
+function perimeter(m,i){
+ const p=sites[i].plot
+ for(const e of p.edges){
+   // The origin is in the kernel of all five plots. A triangle fan gives
+   // the coarse terrain a crisp edge and a walkable, level surface.
+   m.tri([0,.014,0],[e.x,.014,e.z],[e.u,.014,e.v],p.ground)
+   if(e!==p.edges.at(-1))fence(m,i,e.x,e.z,e.u,e.v)
+ }
+ for(const x of [-1.05,1.05])m.box(x,.467,gateZ,.151,.95,.16,[timber,cocoa,iron,timber,night][i])
+ for(let k=0;k<5;k++)m.box(.025*sin(k*3),.032,2.481-k*.429,1.29,.055,.395,[pine,timber,steel,pine,iron][i],0,.029*sin(k*7))
+}
+function planters(m,x,z,n){
+ for(let k=0;k<n;k++){
+   const u=x+.96*k
+   m.box(u,.127,z,.897,.211,2.45,cocoa)
+   for(const dir of [-1,1])m.box(u+.416*dir,.184,z,.071,.25,2.55,pine)
+   for(let j=0;j<4;j++){
+     const v=z-.877+.577*j
+     for(const dir of [-1,1])m.box(u+dir*.12,.37,v,.24,.207,.317,dir===1?leaf:[123,174,48],0,.27,.51*dir)
+     m.blob(u,.411,v,.143,.147,.156,6,3,k%2?[244,132,34]:[178,210,76])
    }
  }
- segment(0,-3.279,6,false)
- for(const s of [-1,1]){
-   segment(3*s,-.284,5.99,true)
-   segment(2*s,2.711,2,false,true)
+}
+function laundry(m,x,z){
+ for(const u of [x-1.17,x+1.17])m.box(u,.821,z,.086,1.642,.093,timber)
+ m.box(x,1.512,z,2.41,.037,.037,cocoa)
+ for(let j=0;j<4;j++){
+   const u=x-.824+j*.552
+   m.box(u,1.246,z,.421,.555,.069,[cream,berry,glass,sun][j],-.126)
+   m.box(u,1.029,z+.029,.43,.055,.08,white)
  }
- for(let k=0;k<4;k++)m.box(.05*sin(k*3),.024,2.375-k*.408,1.186,.062,.36,[pine,timber,steel,pine,iron][i],0,.08*sin(k*7))
+}
+function allotment(m){
+ planters(m,-4.85,-.07,2)
+ barrel(m,-3.29,.93,.283,.646,[92,147,166])
+ laundry(m,-4.17,-2.03)
+ for(let j=0;j<5;j++)m.box(-3.21,.03,-1.68+j*.64,.356,.056,.513,[221,184,128])
+ for(const x of [1.44,2.9]){
+   m.box(x,.165,2.456,.733,.31,.317,timber)
+   for(let j=-1;j<=1;j++){
+     const u=x+.221*j
+     m.box(u,.394,2.456,.042,.29,.049,leaf)
+     m.blob(u,.565+.049*j,2.456,.12,.107,.12,5,3,j?berry:sun)
+   }
+ }
+}
+// Orange bivouac tucked into the point uphill, with a log walk to the
+// lookout and a second flight of steps along the rock face.
+function bivouac(m){
+ const x=.81,z=-4.702,w=2.249,h=1.91
+ for(let j=-3;j<=3;j++)m.box(x+j*.323,.076,z+.24,.311,.103,1.876,timber)
+ for(const side of [-1,1]){
+   m.box(x+side*w*.25,h*.5+.129,z,hypot(w*.5,h),.085,1.582,[238,122,35],0,0,-side*Math.atan2(h,w/2))
+   m.box(x+side*w*.25,h*.5+.115,z+.789,hypot(w*.5,h),.11,.086,cream,0,0,-side*Math.atan2(h,w/2))
+ }
+ m.tri([x-w/2,.14,z+.754],[x+w/2,.14,z+.754],[x,h+.128,z+.754],shadow)
+ m.box(x,.23,z+.78,.81,.169,.34,leaf)
+ m.box(x,h+.131,z,.105,.103,1.82,timber)
+ for(let j=0;j<6;j++)m.box(.419,.053,-3.609+j*.418,.736,.075,.322,pine)
+ for(let j=0;j<3;j++){
+   const u=3.075-j*.213,v=-2.17+j*1.031
+   m.blob(u,.124,v,.467,.473,.537,6,3,[94,105,92])
+ }
+}
+function watchBox(m,x,z){
+ for(const side of [-1,1])for(const back of [-1,1]){
+   const u=x+side*.754,v=z+back*.754
+   m.box(u,2.14,v,.153,4.32,.153,iron)
+   m.box(u,.31,v,.29,.62,.29,shadow)
+ }
+ for(const side of [-1,1])line(m,x+.735*side,.358,x-.735*side,2.467,z+.752,.132,[176,78,45])
+ m.box(x,2.543,z,2.071,.181,1.978,shadow)
+ m.box(x,2.992,z,1.859,.749,1.831,brick)
+ m.box(x,3.7,z,1.45,.68,1.42,[40,54,61])
+ for(let k=-1;k<=1;k++)m.box(x+k*.499,3.713,z+.726,.394,.423,.062,glass)
+ m.box(x,4.18,z,2.247,.248,2.048,shadow)
+ m.box(x,5.013,z,.078,1.491,.078,steel)
+ m.box(x+.55,5.398,z,1.099,.632,.07,brick)
+ m.box(x+.55,5.398,z+.05,.261,.261,.062,shadow,0,0,.785)
+}
+function motorPool(m){
+ watchBox(m,-5.323,-2.131)
+ // Corrugated freight container used as a locked store.
+ const x=4.509,z=-2.086
+ m.box(x,1.135,z,2.921,2.217,3.717,[151,49,35])
+ for(let k=0;k<=10;k++)m.box(x,2.28,z-1.8+k*.36,3.007,.095,.111,brick)
+ for(const side of [-1,1]){
+   const u=x+.727*side
+   m.box(u,1.13,z+1.86,1.361,1.992,.09,brick)
+   for(const dir of [-1,1])m.box(u+.474*dir,1.11,z+1.94,.073,1.931,.065,steel)
+   m.box(u,1.087,z+1.983,.971,.081,.079,shadow)
+ }
+ for(let k=0;k<6;k++){
+   const u=-5.09+.77*(k%3)
+   barrel(m,u,.014+.781*Math.floor(k/3),.337,.846,k%2?brick:iron)
+ }
+ for(const side of [-1,1]){
+   for(let j=0;j<5;j++)m.box(side*(1.3+j*.934),.036,1.88,.493,.03,.095,sun)
+   m.box(side*1.051,.036,1.023,.099,.03,2.685,cream)
+   for(let k=0;k<3;k++)m.box(side*(2.739+k*1.076),.33,3.26,.964,.569,.361,k%2?iron:shadow)
+ }
+ for(let j=0;j<7;j++)m.box(-2.67+.89*j,1.03,-4.51,.84,2.034,.72,[112,70,52])
+}
+function cottage(m,x,z,paint,trim){
+ for(const a of [-1,1])for(const b of [-1,1])m.box(x+1.068*a,.312,z+.793*b,.16,.686,.16,cocoa)
+ m.box(x,.57,z+.187,2.849,.16,2.436,pine)
+ m.box(x,1.347,z,2.56,1.377,1.787,[227,182,116])
+ m.box(x-.586,1.259,z+.925,.72,1.223,.09,paint)
+ windowPane(m,x+.518,1.452,z+.914,.773,.589)
+ roof(m,x,2.026,z,2.95,2.26,.838,paint,trim)
+ steps(m,x-.59,z+1.526,4,.904)
+ for(let j=-2;j<=2;j++)m.box(x+j*.48,2.482,z+.566,.055,.08,1.39,trim,.641)
+}
+function hamlet(m){
+ cottage(m,-4.916,-2.537,[175,76,51],[253,155,68])
+ cottage(m,.015,-4.96,[50,105,143],[103,187,206])
+ cottage(m,4.89,-2.412,[175,111,43],[251,201,84])
+ for(const dir of [-1,1]){
+   for(let j=0;j<7;j++)m.box(dir*(1.717+.53*j),.047,.325,.491,.069,1.004,pine)
+   for(let j=0;j<4;j++)m.box(3.014*dir,.043,-.381-j*.823,.813,.064,.762,timber)
+ }
+ planters(m,5.946,1.526,1)
+ laundry(m,-4.58,1.397)
+ barrel(m,-6.338,.989,.317,.88,jade)
+ barrel(m,-6.122,1.759,.364,.904,iron)
+ for(const [x,z] of [[-2.76,2.05],[3.49,1.709]]){
+   m.box(x,.376,z,1.368,.115,.445,timber)
+   for(const side of [-1,1])m.box(x+side*.483,.161,z,.115,.329,.232,cocoa)
+ }
+}
+function ridge(m){
+ // Stone revetment outside the steel barrier and a high-visibility rescue mark.
+ for(const e of sites[4].plot.edges.slice(0,-1)){
+   const n=Math.ceil(e.len/.8)
+   for(let j=0;j<n;j++){
+     const t=(j+.5)/n
+     if(Math.abs(e.x+e.dx*t)<1.41)continue
+     m.blob(e.x+e.dx*t-e.dz/e.len*.28,-.084,e.z+e.dz*t+e.dx/e.len*.28,.568,.358+.18*sin(j*4.1)**2,.585,6,3,iron)
+   }
+ }
+ const x=-1.731,z=.675
+ m.blob(x,.038,z,.893,.026,.891,18,2,[64,83,99])
+ for(let j=0;j<14;j++){
+   const a=j*PI/7
+   m.box(x+cos(a)*.793,.074,z+sin(a)*.793,.36,.025,.098,j%2?sun:cream,0,PI/2-a)
+ }
+ for(const dir of [-1,1])m.box(x+dir*.24,.076,z,.143,.029,.832,cream)
+ m.box(x,.078,z,.476,.033,.16,cream)
 }
 export function campMesh(i){
  const s=settlements[i],m=new MeshBuilder()
- s.build(m)
  perimeter(m,i)
+ s.build(m)
+ const yards=[allotment,bivouac,motorPool,hamlet,ridge]
+ yards[i](m)
  // Different worktables share nothing with the farm's stock or power grid.
  const [x,z]=s.station
  if(i===2||i===3||i===4){
@@ -310,7 +475,7 @@ export function campMesh(i){
      m.box(x-.203,1.217,z,.035,.604,.035,steel)
    }
  }
- return m.build('camp_'+s.id)
+ return {...m.build('camp_'+s.id),radius:sites[i].plot.radius}
 }
 
 // Keep authored structures separate from the random vegetation pass. One

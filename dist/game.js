@@ -823,9 +823,12 @@ function raidCard(){
  return row('⚠️',o.raid?'Dốc Đỏ đi cướp':'Vụ cướp gần nhất · '+clockText(minuteOf(o.lastRaid.at)),robberyStatus(o),
    o.raid?btn('Theo dõi','pillage'):btn('Xem trại','camp-'+o.lastRaid.target,'alt'))
 }
+function plotLabel(c){
+ return c.plot.name+' · '+Math.round(c.plot.area)+' m²'
+}
 function campList(){
  return camps.map((c,i)=>row(channels[i].icon,c.name+' · '+channels[i].group,
-   census(g,i,now())+'<br>'+situation(g,i,now())+'<br>'+settlements[i].title+' · '+terraces[i][0]+'<br>'+channels[i].story,
+   plotLabel(c)+'<br>'+census(g,i,now())+'<br>'+situation(g,i,now())+'<br>'+settlements[i].title+' · '+terraces[i][0]+'<br>'+channels[i].story,
    btn('Xem','camp-'+i,'alt'))).join('')
 }
 function packingList(){
@@ -1093,7 +1096,7 @@ function inspectMember(k){
 function scout(i){
  campIndex=i;World.observe(i)
  const c=camps[i]
- strip('camp',c.name+' · '+channels[i].group,c.region+' · '+settlements[i].title+'<br><span id="campWork">'+census(g,i,now())+' · '+situation(g,i,now())+'</span>',
+ strip('camp',c.name+' · '+channels[i].group,plotLabel(c)+'<br><span id="campWork">'+census(g,i,now())+' · '+situation(g,i,now())+'</span>',
    (g.outside?.raid&&[gang,g.outside.raid.target].includes(i)?btn('Xem vụ cướp','pillage'):'')+
    btn('Thành viên','member-1','alt')+btn('Theo chân','followTeam-'+i)+btn(g.drop?'Theo dõi':'Tiếp tế','supply','alt')+
    btn('Trại khác','nextCamp-'+((i+1)%camps.length),'quiet')+btn('Về vườn','leave','quiet'))

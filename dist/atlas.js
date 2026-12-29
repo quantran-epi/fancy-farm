@@ -66,6 +66,10 @@ function paths(){
  return `<g stroke="#93633d" stroke-width="2.45">${trails}</g>
  <g stroke="#ffebac" stroke-width="1.45" stroke-dasharray="2 2">${trails}</g>${decks}${boats}`
 }
+function footprints(){
+ return camps.map(({x,z,plot})=>
+  `<polygon class="territory" points="${line(plot.outline)}" transform="translate(${x} ${z})" stroke="#fff2bc" stroke-width="1.1" fill="${plot.ink}"/>`).join('')
+}
 function marker(x,z,title,action,home=false,live=false){
  return `<button class="atlasMark${home?' atlasHome':live?' atlasLive':''}" style="left:${(x+100)/2}%;top:${(z+40)/1.55}%" data-a="${action}" aria-label="${home?'Về sân nhà Minh':'Đến trại '+title}">${title}</button>`
 }
@@ -89,7 +93,7 @@ export function campMap(event,raid){
   <path fill="url(#hills)" d="M-100 -40H100V115H-100Z"/>
   <path fill="#80b773" d="M-100 32Q-53 2 -14 39T100 21V-40H-100ZM-100 88Q-58 66 -28 95T100 90V115H-100Z"/>
   <path fill="#b1d278" d="M-100 35Q-58 18 -30 40T32 24Q56 5 100 30V48Q63 32 29 56T-41 52Q-66 36 -100 63Z"/>
-  ${landmarks()}${riverNetwork()}${paths()}
+  ${landmarks()}${riverNetwork()}${paths()}${footprints()}
   <text x="-55" y="73" text-anchor="middle" fill="#286061" font-size="6" font-style="italic" font-weight="900">Sông Mây</text>
 `
  return cached+raidLine(raid)+`</svg> ${camps.map((c,i)=>marker(c.x,c.z,c.name,'camp-'+i,false,event?.lead===i||event?.other===i)).join('')}

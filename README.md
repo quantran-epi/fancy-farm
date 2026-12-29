@@ -40,15 +40,15 @@ WebGL 2 có gió, mây và hiệu ứng mặt nước. Máy dùng CPU vẫn xem 
 
 ## Năm trại ngoài thung lũng
 
-Chọn **Bản đồ → Năm trại** để xem nhóm người lạ bên ngoài. Chạm trại, chọn **Theo chân** để quan sát người đi tìm thức ăn hoặc người đi cầu cứu. Chọn **Thành viên** để quan sát lần lượt từng người, xem tên và vai trò. Người đi xa vẫn tính trong quân số trại. Mỗi nhóm tự lo vật tư, đạn và điện.
+Chọn **Bản đồ → Năm trại** để xem nhóm người lạ bên ngoài. Chạm trại, chọn **Theo chân** để quan sát người đi tìm thức ăn hoặc người đi cầu cứu. Chọn **Thành viên** để quan sát lần lượt từng người, xem tên và vai trò. Người đi xa vẫn tính trong quân số trại. Mỗi nhóm tự lo vật tư, đạn và điện. Các vùng màu dưới tên trại trên bản đồ thể hiện ranh giới thực tế. Diện tích trong rào được làm tròn đến mét vuông.
 
-| Trại | Vị trí | Nhóm | Cách sinh tồn |
-| --- | --- | --- | --- |
-| Bếp Lửa | Sườn tây bắc | Gia đình cô Mận · 5 người | Trú trong bếp trường, giữ con trong rào và rút sớm khi gặp zombie |
-| Thông Xanh | Rừng đông bắc | Nhóm bạn leo núi của Lâm · 4 người | Nấp ở chòi kiểm lâm, chạy nhanh khi bị truy đuổi |
-| Dốc Đỏ | Bờ bắc Hồ Tây | Băng xã hội đen của Vy · 7 người | Chiếm xưởng xe, dùng đạn riêng mở đường, hết đạn phải rút |
-| Sương Mai | Ven Hồ Sương | Ba gia đình ở cùng bác sĩ Hà · 9 người | Chia lương thực, thay nhau băng bó nên hồi phục nhanh |
-| Đồi Xa | Nam sông Mây | Tổ cứu hộ của Tuấn · 3 người | Dựng nơi trú trong tháp cũ, tiết kiệm từng khẩu phần |
+| Trại | Vị trí | Nhóm | Địa bàn | Cách sinh tồn |
+| --- | --- | --- | --- | --- |
+| Bếp Lửa | Sườn tây bắc | Gia đình cô Mận · 5 người | 52 m² · Bếp trường, vườn rau bên hông và hàng rào gỗ | Trú trong bếp trường, giữ con trong rào và rút sớm khi gặp zombie |
+| Thông Xanh | Rừng đông bắc | Nhóm bạn leo núi của Lâm · 4 người | 47 m² · Chòi cao, lều dã ngoại và hàng cọc nhọn theo sườn núi | Nấp ở chòi kiểm lâm, chạy nhanh khi bị truy đuổi |
+| Dốc Đỏ | Bờ bắc Hồ Tây | Băng xã hội đen của Vy · 7 người | 112 m² · Bãi xe, tháp canh, kho container và rào thép | Chiếm xưởng xe, dùng đạn riêng mở đường, hết đạn phải rút |
+| Sương Mai | Ven Hồ Sương | Ba gia đình ở cùng bác sĩ Hà · 9 người | 119 m² · Ba nhà sàn, trạm xá và lối ván nối các nhà | Chia lương thực, thay nhau băng bó nên hồi phục nhanh |
+| Đồi Xa | Nam sông Mây | Tổ cứu hộ của Tuấn · 3 người | 35 m² · Mỏm đá, chảo thu và dấu cứu hộ | Dựng nơi trú trong tháp cũ, tiết kiệm từng khẩu phần |
 
 Zombie đuổi người trên bờ ngoài. Người bị chặn có thể mất chuyến, bị thương, phải chờ băng bó rồi mới ra ngoài. Sau một chuyến thất bại nhóm sẽ thử lục tìm gần cổng. Hàng Minh gửi chỉ bổ sung khẩu phần khi thuyền về trại.
 

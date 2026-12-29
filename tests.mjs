@@ -993,7 +993,7 @@ test('all camps shuffle twelve jobs per block and resume the same job on reload'
    for(let j=0;j<12;j++){
      const time=(120000+j)*24000,w=campWork(g,i,time)
      assert.deepEqual(w,campWork(saved,i,time))
-     assert.ok(Math.abs(w.x)<2.7&&Math.abs(w.z)<2)
+     assert.equal(shelter(camps[i].x+w.x,camps[i].z+w.z),i)
      seen.add(w.label)
    }
    assert.equal(seen.size,12)
@@ -3125,7 +3125,7 @@ test('mobile controls retain the group and disclosure during refresh and reset b
  assert.ok(!fold().includes('Gửi'))
 })
 
-import {settlements,withSettlements,drawLocal} from './dist/settlements.js'
+import {settlements,withSettlements,drawLocal,gateMesh} from './dist/settlements.js'
 test('five distinct structures sit on their terraces and leave their southern gates open',()=>{
  const land=createLandscape(),world=withSettlements(land)
  assert.equal(world.items.length,land.items.length+5)
@@ -3166,7 +3166,7 @@ test('each camp has eight local shifts and its own animated work station without
    for(let j=0;j<288;j++){
      const work=campWork(g,i,120000*24000+j*1000)
      assert.ok(meshes.has(work.prop),work.prop)
-     assert.ok(work.z<2&&work.z>=0&&work.x>0)
+     assert.equal(shelter(c.x+work.x,c.z+work.z),i)
      seen.add(work.label)
    }
    jobs.push(seen)
@@ -6333,4 +6333,60 @@ test('software follow reuses only the static overlap and keeps fresh colour, dep
  assert.ok(Math.hypot(follow.cache.x-moved.x,follow.cache.z-moved.z)<.012)
  assert.ok(!next(cache,{...moved,pitch:.71}).shift)
  assert.ok(!next(cache,{...moved,x:111}).shift)
+})
+
+import {territories,insidePlot,gateZ} from './dist/territories.js'
+test('camp boundaries, terrain, gates, jobs and map agree on five different footprints',()=>{
+ const areas=new Set(),g=f.start(0,t),o=syncOutside(g,t)
+ assert.equal(territories.length,camps.length)
+ const shape=campMap()
+ assert.equal((shape.match(/<polygon class="territory"/g)||[]).length,5)
+ let bytes=0
+ for(const [i,c] of camps.entries()){
+   const p=c.plot
+   assert.equal(p,territories[i])
+   assert.ok(shape.includes('fill="'+p.ink+'"'))
+   areas.add(Math.round(p.area))
+   assert.equal(shelter(c.x,c.z+gateZ-.01),i)
+   assert.equal(shelter(c.x,c.z+gateZ+.01),-1)
+   assert.equal(insidePlot(p,p.left-.5,0),false)
+   for(const e of p.edges){
+     assert.ok(e.x*e.v-e.z*e.u<=0,'yard surface fan must be inside the fence')
+     for(let j=0;j<=10;j++){
+       const x=c.x+e.x+e.dx*j/10,z=c.z+e.z+e.dz*j/10
+       assert.equal(shelter(x,z),i)
+       assert.ok(Math.abs(groundY(x,z)-floor-c.h)<1e-6,c.name+' on sloped ground')
+     }
+   }
+   const gate=gateMesh(i)
+   bytes+=packScenery(gate).bytes.length
+   assert.equal(gate.name,'entry_'+i)
+   for(let n=0;n<gate.positions.length;n+=3){
+     const x=gate.positions[n],z=gate.positions[n+2]
+     assert.ok(Math.abs(-1+x*Math.cos(1.54)+z*Math.sin(1.54))>.72,c.name+' gate clearance')
+   }
+   for(const actor of cast(g,i,t))assert.equal(shelter(actor.x,actor.z),i)
+   for(let k=0;k<600;k++){
+     const w=campWork(g,i,t+k*487)
+     assert.equal(shelter(c.x+w.x,c.z+w.z),i)
+   }
+ }
+ assert.ok(o.runners.every(r=>r.d===0))
+ assert.equal(areas.size,5)
+ assert.ok(camps[3].plot.area>3*camps[4].plot.area&&camps[2].plot.area>2*camps[1].plot.area)
+ assert.ok(outfitBase+gunzipSync(fs.readFileSync('dist/outsiders.bin.gz')).length+1+bytes<20500000)
+})
+test('loading after extended walls drops blocked pursuit goals and keeps active trips and loot',()=>{
+ const g=f.start(0,t),o=syncOutside(g,t)
+ syncOutside(g,t+68000)
+ assert.ok(o.raid)
+ const raid=structuredClone(o.raid)
+ const id=166
+ o.pursuit.actors[id]={x:camps[2].x+5.21,z:camps[2].z+2.27,goal:99999,target:5,blend:1}
+ o.raid.pressure++
+ const copy=f.migrate(structuredClone(g),t+68000)
+ assert.ok(!copy.outside.pursuit.actors[id])
+ assert.deepEqual(copy.outside.raid,raid)
+ assert.deepEqual(copy.outside.runners.map(r=>r.food),o.runners.map(r=>r.food))
+ assert.doesNotThrow(()=>syncOutside(copy,t+71000))
 })

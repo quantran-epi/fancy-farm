@@ -23,7 +23,8 @@ import {summit,ladder,ascent,onLadder,summitOptics} from './summit.js'
 import {ramparts,watchParty,watchLight,walkRing,patrolPose,patrolCamera} from './watch-scene.js'
 import {cabinetScene,cabinet,atCabinet,rackPlan,rackScene} from './armory.js'
 import {plantingView} from './planting.js'
-import {withSettlements,settlements,drawLocal} from './settlements.js'
+import {gateZ} from './territories.js'
+import {gateMesh,withSettlements,settlements,drawLocal} from './settlements.js'
 import {yard,duckNeck} from './yard.js'
 import {gardenScene,gardenLife,groundLight} from './garden.js'
 import {gardenBase,distanceBase,distantSet,distantObject,farView} from './detail.js'
@@ -46,7 +47,7 @@ import {machines,animalState,items,seeds,cropMeshes,crafts} from './farm.js'
 import {gpuRenderer} from './gpu.js'
 import {createLandscape,outerHeight,waterfalls,unpackWilds} from './landscape.js'
 import {innerRise} from './highlands.js'
-import {valleyCPU} from './valley-cpu.js'
+import {valleyCPU,packScenery} from './valley-cpu.js'
 import {createWildlife} from './wildlife.js'
 const {cos,sin,PI,abs,min,max,sqrt,hypot,round}=Math;
 let seed=19758
@@ -429,12 +430,11 @@ function world(){
      put('lamp',x+side*1.119,z+2.69,.701,.42,floor)
      lamps.push([x+side*1.119,floor+1.285,z+2.69,'camp'])
    }
-   for(let k=0;k<4;k++){
-     const x1=x-2.64+k*1.798,z1=z-4.066-.26*sin(k*3+i)
-     if(bank(x1,z1)>.338&&!chaseSpace(x1,z1)&&!roadNear(x1,z1,1.184)&&!horde.some(o=>hypot(x1-o.x,z1-o.z)<1.237))put(i%2?'fir':'oak',x1,z1,.756+.104*sin(i+k),k,groundY(x1,z1)-.07)
+   for(const [u,v,tree] of c.plot.trees){
+     const x1=x+u,z1=z+v
+     if(bank(x1,z1)>.338&&!chaseSpace(x1,z1)&&!roadNear(x1,z1,1.184)&&!horde.some(o=>hypot(x1-o.x,z1-o.z)<1.237))put(tree,x1,z1,.755+.091*sin(i+u),u,groundY(x1,z1)-.07)
    }
-   if(i===1)put('logs',x-2.355,z+1.456,.64,-.23,floor)
-   if(i===4)put('crate',x-2.371,z+.952,.663,.249,floor)
+   if(i===1)put('logs',x-1.792,z+1.832,.56,-.23,floor)
    put(campProps[i],x+1.982,z+1.397,i===4?.917:.844,-.453,floor)
    if(i===0)put('cookfire',x+sx,z+sz,.924,.07,floor)
    else put('lantern',x+sx-.268,z+sz+.151,.455,.461,floor+(i===1?0:.588))
@@ -992,10 +992,16 @@ export function observe(i,close=false){
      return focus(c.x+.677+lift*sin(yaw),c.z+.811+lift*cos(yaw),zoom,yaw,pitch)
    }
    const {angle:yaw,pitch}=settlements[i]
-   const unit=max(W/48,min(H/(H<560?23.91:21.551),W/(W/H<.76?18.97:23.142)))
-   const zoom=clamp(min(W*.887/8.2,H*.655/7.25)/unit,.88,3.19)
-   const lift=(.4-groundY(c.x,c.z)-1.214)/Math.tan(pitch)+min(62,H*.112)/(unit*zoom*sin(pitch))
-   focus(c.x+lift*sin(yaw),c.z+lift*cos(yaw),zoom,yaw,pitch)
+   // Keep small yards visibly compact and fit the full silhouette of
+   // large camps above the action strip, including their uphill roofs.
+   const p=c.plot,x=(p.right+p.left)/2,z=(p.front+p.rear)/2
+   const width=p.right-p.left,depth=p.front-p.rear
+   const across=width*cos(yaw)+depth*abs(sin(yaw))
+   const tall=(depth*cos(yaw)+width*abs(sin(yaw)))*sin(pitch)+4.21*cos(pitch)
+   const reserve=min(H*.29,W>H?142:196)
+   const unit=baseScale(),zoom=clamp(min(W*.932/max(10.3,across+.69),(H-reserve)*.91/max(9.1,tall))/unit,.55,3.22)
+   const lift=(.4-groundY(c.x,c.z)-1.61)/Math.tan(pitch)+reserve*.374/(unit*zoom*sin(pitch))
+   focus(c.x+x+lift*sin(yaw),c.z+z+lift*cos(yaw),zoom,yaw,pitch)
  }
 }
 // The scope stores screen positions from the rendered frame. Tapping a
@@ -1489,7 +1495,7 @@ function valley(t,pose,person,hoistState,now){
    if(view==='zombie'||cover&&escortTarget(d,id))mark(id,px,floor+.85*o.s,pz)
  }
  for(const [i,c] of camps.entries()){
-   const {x,z}=c,floor=groundY(x,z),home=frustum.sees(x,floor+1,z,5)
+   const {x,z}=c,floor=groundY(x,z),home=frustum.sees(x,floor+1,z,c.plot.radius)
    const follow=(view==='member'||view==='patrol')&&patrolCamp===i
    const r=d?.runners[i]
    const heist=i===gang&&outside?.raid
@@ -1516,7 +1522,7 @@ function valley(t,pose,person,hoistState,now){
    const passing=tour.d>0&&tour.d<2.49
    const gangGate=heist?smooth((heist.d-1.21)/1.39)*smooth((5.92-heist.d)/1.3):0
    const gate=alarm(outside?.raid,i)?0:max(gangGate,opening?smooth((2.434-r.d)/.74):0,passing?smooth(tour.d/.48)*smooth((2.49-tour.d)/.88):0)
-   pose('stockGate',x-1,z+2.711,1.54*gate,1,floor,0,.794)
+   pose('entry_'+i,x-1,z+gateZ,1.54*gate,1,floor)
    const [tx,ty]=project(tour.x,tour.y+.8,tour.z)
    const inFrame=tx> -scale*2&&tx<W+scale*2&&ty> -scale*2&&ty<H+scale*2
    if(inFrame&&(!film||hypot(tour.x-film.site.x,tour.z-film.site.z)>4.92))drawExpedition(tour,pose,person,dim)
@@ -2387,6 +2393,15 @@ export async function init(state,onTap,tick){
  if(data.length+65536>lodgeBase||data.length!==spec.at(-1)[1]+spec.at(-1)[2]*12+spec.at(-1)[3]*6)throw Error('Thiếu mô hình')
  new Uint8Array(eng.memory.buffer,65536,data.length).set(data)
  for(let [n,p,l,f] of spec)geo[n]=[p+65536,l,f]
+ // Pack the five moving gates beside the outsider outfits. Their meshes
+ // are generated from the same materials as the surrounding fence.
+ let ptr=outfitBase+outfitData.length+(outfitData.length%2)
+ for(const i of camps.keys()){
+   const mesh=gateMesh(i),{bytes,count,faces}=packScenery(mesh)
+   if(ptr+bytes.length>20500000)throw Error('Vượt bộ nhớ cổng trại')
+   new Uint8Array(eng.memory.buffer,ptr,bytes.length).set(bytes)
+   geo[mesh.name]=[ptr,count,faces];ptr+=bytes.length
+ }
  geo.innerCabin=cabinInterior(eng.memory)
  reduced=distantSet(geo)
  terrain()

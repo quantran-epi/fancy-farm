@@ -1,6 +1,12 @@
-# Last Survival · Tiến độ ngày 29/12/2026
+# Last Survival · Tiến độ ngày 30/12/2026
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
+
+## Năm địa bàn có hình dáng và quy mô riêng · 30/12/2026
+
+- [x] Bếp Lửa 52 m² có vườn bên hông bếp trường. Thông Xanh 47 m² ôm theo sườn rừng, có chòi trên cao và lều. Dốc Đỏ 112 m² có bãi xe, tháp gác, rào thép và kho container. Sương Mai 119 m² có ba nhà sàn và trạm xá. Đồi Xa 35 m² là chốt cứu hộ trên mỏm đá.
+- [x] Bản đồ vẽ viền từng khu và hiển thị diện tích khi xem trại. Góc máy, cổng động, vị trí gác, đường làm việc, nền đất, nơi thú rừng và zombie được phép đi đều theo mặt bằng trong dist/territories.js. Hai zombie cũ được dời ra ngoài rào. Khi tải bản lưu giữ chuyến đi, hàng và đồ cướp, loại điểm đuổi không còn hợp lệ.
+- [x] 274/274 kiểm thử đạt. Đã dựng năm cảnh trên WebGL qua Mesa và CPU, kiểm tra màn hình Bản đồ, theo chân, xem thành viên trong DOM mô phỏng. PWA f161795a396440b55b40.
 
 ## Giảm khựng khi camera bám sát người ngoài trại · 29/12/2026
 

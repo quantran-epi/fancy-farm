@@ -126,7 +126,10 @@ function scatter(){
  for(const path of passes){
   const [x,z]=path[1],[a,b]=path[2],len=hypot(a-x,b-z),dx=(a-x)/len,dz=(b-z)/len
   for(const [along,side] of [[4.9,2.51],[5.7,-2.24],[10.3,2.45]]){
-   const u=x+along*dx-side*dz,v=z+along*dz+side*dx
+   // Follow the same shoulder past any extended stockade before
+   // placing a patrol. Reserve its full idle sway as well as body width.
+   let u=x+along*dx-side*dz,v=z+along*dz+side*dx
+   while(shelter(u,v,1.22)>=0){u+=.5*dx;v+=.5*dz}
    out.push({x:u,z:v,y:groundY(u,v),a:r()*PI*2,phase:r()*6,s:.8+r()*.15,style:out.length%3})
   }
  }
@@ -234,14 +237,7 @@ export function migrateTrails(d,restore=false){
  if(!d)return
  // Reject stale chase positions on reload before they can be targeted or
  // put pressure on a courier. Keep valid runners, cargo and payments.
- if(restore&&d.pursuit){
-   for(const [id,a] of Object.entries(d.pursuit.actors)){
-     if(outerBank(a.x,a.z,0))continue
-     const runner=d.runners[a.target]
-     if(runner?.pressure>0)runner.pressure--
-     delete d.pursuit.actors[id]
-   }
- }
+ if(restore)pursuit.restore(d)
  // Reset only cached navigation for in-flight couriers from the inland map.
  if(!d.coastal){
   if(d.pursuit)d.pursuit.actors={}

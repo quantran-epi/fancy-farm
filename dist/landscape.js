@@ -4,6 +4,7 @@
 // stone arch, alpine peaks, drifting valley clouds and diverse multi-species forests.
 import {riverStructures,addCascades} from './river-scene.js'
 import {shore,sea,beachRise,seaTiles} from './coast.js'
+import {territories} from './territories.js'
 import {floor,riverZ,gully,innerRise as elevation,gradePass,shelter,trailAt} from './highlands.js'
 
 const {sin,cos,abs,min,max,sqrt,hypot,floor:fl,PI}=Math
@@ -357,7 +358,8 @@ function terrainColor(x,z,y,slope){
 
  const trail=trailAt(x,z)
  if(trail&&trail.distance<1.4)col=mix3(col,[193,155,98],smooth(1.4,.28,trail.distance))
- if(shelter(x,z,.42)>=0)col=[174,144,90]
+ const site=shelter(x,z,.36)
+ if(site>=0)col=territories[site].ground
  const j=n*18
  return [clamp(col[0]+j,0,255),clamp(col[1]+j*.9,0,255),clamp(col[2]+j*.7,0,255)]
 }
