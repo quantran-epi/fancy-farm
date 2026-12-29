@@ -659,13 +659,14 @@ function fixed(){
  const old=shadowDirty?null:crop?.cache
  const panning=(cam.x!==target.x||cam.z!==target.z||view==='drop'||view==='patrol'||view==='member')&&
     cam.pitch===target.pitch&&cam.yaw===target.yaw&&cam.zoom===target.zoom
- crop=eyes?{left:0,top:0,cache:{pad:0}}:viewport(old,cam,canvas.width,canvas.height,D,scale,panning)
+ const follow=(view==='patrol'||view==='member')&&max(canvas.width,canvas.height)<32*D*scale
+ crop=eyes?{left:0,top:0,cache:{pad:0}}:viewport(old,cam,canvas.width,canvas.height,D,scale,panning,follow)
  if(crop.cache===old){changed=false;return}
  const {pad}=crop.cache,w=canvas.width+pad*2,h=canvas.height+pad*2
  overscan=pad/D
  frustum=eyes||viewBounds(overscan)
  const buf=eyes?eng.camera(w,h,D*eyes.focal,eyes.yaw,eyes.pitch,eyes.x,eyes.z):
-   eng.camera(w,h,D*scale,cam.yaw,cam.pitch,cam.x,cam.z)
+   eng.camera(w,h,D*scale,cam.yaw,cam.pitch,crop.cache.x,crop.cache.z)
  if(eyes)eng.perspective(eyes.eye)
  frame=new ImageData(new Uint8ClampedArray(eng.memory.buffer,buf,w*h*4),w,h)
  let a=visible
@@ -675,7 +676,8 @@ function fixed(){
    for(let o of feet)vector(o,1)
    shadowDirty=false
  }
- eng.begin(0)
+ if(crop.shift)eng.scroll(...crop.shift)
+ else eng.begin(0)
  // On a wide panorama the far edge can lie beyond the original 50 m.
  if(!eyes&&!indoor&&max(w,h)>45*D*scale)new Float32Array(eng.memory.buffer,buf-w*h*4,w*h).fill(-210)
  // Fill the software depth buffer front-to-back. Pixels hidden by
@@ -1737,7 +1739,9 @@ function drawLive(t){
   gpu.render(liveActors,waterTime,outside?wildWorld.sample(t,frustum):null,outside?outerWorld.sampleClouds(waterTime):null)
   return
  }
- eng.begin(3);for(let o of liveActors)vector(o,3)
+ if(crop.cache.pad&&(view==='patrol'||view==='member'))eng.liveCrop(crop.left,crop.top,canvas.width,canvas.height)
+ else eng.begin(3)
+ for(let o of liveActors)vector(o,3)
  if(!indoor)softwareValley.wildlife(frustum,t)
  ctx.putImageData(frame,-crop.left,-crop.top,crop.left,crop.top,canvas.width,canvas.height)
 }

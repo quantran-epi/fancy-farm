@@ -1,11 +1,17 @@
 # Last Survival · Điểm tiếp tục ngày 29/12/2026
 
+## Giảm khựng khi camera bám sát người ngoài trại · 29/12/2026
+
+- [x] Chế độ CPU giữ lại màu và độ sâu phần nền còn nhìn thấy khi đi hết mép ảnh đệm, chỉ vẽ các dải mới. Người và vật chuyển động được vẽ lại trong vùng màn hình. Đổi góc, thay mức zoom hoặc đổi cảnh vẫn dựng lại nền. WebGL tiếp tục dùng nội suy theo khung hình.
+- [x] Đo khi theo Kha trên khung 527 × 729, 16 lần mỗi cách xen kẽ. Trung vị cập nhật nền giảm từ 161,2 ms xuống 50,8 ms trên máy kiểm thử. Chưa đo FPS trên điện thoại thật. Kiểm tra màu và độ sâu khi cuộn cả hai chiều, không giữ bóng nhân vật cũ.
+- [x] 272/272 kiểm thử đạt. PWA 86ec36cd0236bbee8944.
+
 ## Dốc Đỏ cướp lương thực ở bờ ngoài · 29/12/2026
 
 - [x] Kha và Rắn rời xưởng, đi bộ, dùng thuyền riêng và áp sát cổng một trong bốn trại khác. Người lớn giữ cổng, trẻ lùi vào trong. Zombie có thể rượt đuổi, buộc chúng quay đầu hoặc bỏ đồ. Dùng quân số và đạn riêng. Bốn tuyến hoàn toàn ngoài khu của Minh.
 - [x] Bản đồ → Theo dõi có vạch đường và chấm đỏ. Có thể xem từ trại bị nhắm tới hoặc Dốc Đỏ. Sau khoảng 60 giây chơi có thể xuất phát, nghỉ 4–6 phút sau khi về. Trại mất 1–2 phần khi bị cướp thành công. Dốc Đỏ chỉ cộng phần thật sự mang về. Lưu và mở lại tính nốt chuyến đang dở, không mở chuyến mới khi vắng mặt.
 - [x] 271/271 kiểm thử đạt. Đã kiểm tra luồng theo dõi ở Bản đồ và trại trong DOM mô phỏng, dựng cảnh chèo thuyền, phá cổng, vác đồ bằng WebGL qua Mesa và CPU. PWA ba0b6c555ec539486aca.
-- Gợi ý kiểm tra tiếp trên máy thật bằng Cài đặt → FPS, phóng gần lúc bám theo thuyền và gặp zombie. Phép thử 60 mẫu vị trí/giây không đo được FPS của điện thoại.
+- Gợi ý kiểm tra tiếp trên máy thật bằng Cài đặt → Hiện FPS, phóng gần lúc bám theo thuyền và gặp zombie. Phép thử 60 mẫu vị trí/giây không đo được FPS của điện thoại.
 
 ## 28 người lạ tại năm trại · 29/12/2026
 

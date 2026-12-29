@@ -6298,3 +6298,39 @@ test('a robbery resumes at the saved position with smooth camera samples and equ
  syncOutside(g,o.nextRaid)
  assert.ok(o.raid&&o.raid.target!==o.lastRaid.target)
 })
+
+test('software follow reuses only the static overlap and keeps fresh colour, depth and actors on every edge',async()=>{
+ const {instance:{exports:e}}=await WebAssembly.instantiate(fs.readFileSync('dist/engine.wasm'),{env:{abort(){throw Error('aborted')}}})
+ const data=gunzipSync(fs.readFileSync('dist/village.bin.gz'))
+ const models=JSON.parse(fs.readFileSync('dist/models.json'))
+ new Uint8Array(e.memory.buffer,65536,data.length).set(data)
+ const w=427,h=354,px=69,pitch=.81,yaw=-.42,s=Math.sin(yaw),c=Math.cos(yaw)
+ const draw=([,p,n,f],mode,x,z)=>e.draw(65536+p,n,f,mode,x,0,z,.17,1,1,1,0)
+ const tree=models.find(([name])=>name==='oak')
+ const camera=(dx,dy)=>e.camera(w,h,px,yaw,pitch,(dx*c+dy*s/Math.sin(pitch))/px,(-dx*s+dy*c/Math.sin(pitch))/px)
+ const read=(ptr,x,y)=>[new Uint32Array(e.memory.buffer,ptr,w*h)[x+y*w],e.pick(x,y)]
+ for(const [dx,dy] of [[97,0],[-72,111],[0,-68],[57,-129],[-79,-86],[84,87]]){
+   camera(0,0);e.begin(0);draw(models[0],0,0,0);e.begin(3)
+   draw(tree,3,0,0)
+   const ptr=camera(dx,dy)
+   e.scroll(dx,dy);draw(models[0],0,0,0)
+   e.liveCrop(14,20,w-28,h-40);draw(tree,3,1.8,1.2)
+   const pixels=[]
+   for(let y=20;y<h-20;y+=9)for(let x=14;x<w-14;x+=9)pixels.push([x,y,...read(ptr,x,y)])
+   camera(dx,dy);e.begin(0);draw(models[0],0,0,0);e.begin(3);draw(tree,3,1.8,1.2)
+   for(const [x,y,rgb,d] of pixels){
+     const [full,depth]=read(ptr,x,y)
+     assert.ok(Math.abs(depth-d)<.002,'depth at '+[dx,dy,x,y])
+     for(const shift of [0,8,16,24])assert.ok(Math.abs((rgb>>>shift&255)-(full>>>shift&255))<=1,'colour at '+[dx,dy,x,y])
+   }
+ }
+ const pose={x:10,z:11,yaw,pitch,zoom:2}
+ const next=(cache,cam)=>viewport(cache,cam,527,729,1,95,true,true)
+ const {cache}=next(null,pose)
+ const moved={...pose,x:pose.x+2.5,z:pose.z+.34}
+ const follow=next(cache,moved)
+ assert.ok(follow.shift)
+ assert.ok(Math.hypot(follow.cache.x-moved.x,follow.cache.z-moved.z)<.012)
+ assert.ok(!next(cache,{...moved,pitch:.71}).shift)
+ assert.ok(!next(cache,{...moved,x:111}).shift)
+})

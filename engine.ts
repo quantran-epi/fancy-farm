@@ -13,11 +13,50 @@ export function camera(W:i32,H:i32,scale:f32,yaw:f32,pitch:f32,tx:f32,tz:f32):i3
   if(mem>(memory.size()<<16)) memory.grow((mem>>16)+1-memory.size())
   return BASE+2*bytes
 }
+// Orthographic follow mode can reuse the overlapping rectangle of the
+// static colour and depth buffers. All other passes reset this rectangle.
+let keepLeft:i32=0,keepRight:i32=0,keepTop:i32=0,keepBottom:i32=0
+let left:i32=0,right:i32=0,top:i32=0,bottom:i32=0
 export function begin(mode:i32):void{
+  keepBottom=keepTop=0
+  left=top=0;right=mode==1?SW:w;bottom=mode==1?SW:h
   if(mode==1){memory.fill(SM,0,SW*SW*4);return}
   out=BASE+(mode==0?0:2*bytes);depth=out+bytes
   if(mode==0){memory.fill(out,0,bytes*2)}
   else memory.copy(out,BASE,2*bytes)
+}
+// dx and dy are camera motion in whole pixels. Use the live buffer as
+// scratch space before drawing this frame's actors, never last frame's actors.
+export function scroll(dx:i32,dy:i32):void{
+  if(eye>0||dx<=-w||dx>=w||dy<=-h||dy>=h){begin(0);return}
+  let scratch=BASE+2*bytes
+  memory.copy(scratch,BASE,2*bytes)
+  begin(0)
+  keepLeft=max(0,-dx);keepRight=min(w,w-dx)
+  keepTop=max(0,-dy);keepBottom=min(h,h-dy)
+  let delta=(dy*w+dx)*4,len=(keepRight-keepLeft)*4
+  let dz=f32(dy)*cp/(zoom*sp)
+  for(let y=keepTop;y<keepBottom;y++){
+    let offset=(y*w+keepLeft)*4
+    memory.copy(out+offset,scratch+offset+delta,len)
+    let end=offset+len
+    for(;offset<end;offset+=4){
+      let z=load<f32>(scratch+bytes+offset+delta)
+      if(z!=0)store<f32>(depth+offset,z-dz)
+    }
+  }
+}
+// Actors change every frame, but the overscan margin is never displayed.
+export function liveCrop(x:i32,y:i32,width:i32,height:i32):void{
+  keepBottom=keepTop=0
+  left=max(0,x);right=min(w,x+width);top=max(0,y);bottom=min(h,y+height)
+  out=BASE+2*bytes;depth=out+bytes
+  if(right<=left)return
+  for(let row=top;row<bottom;row++){
+    let p=(row*w+left)*4,len=(right-left)*4
+    memory.copy(out+p,BASE+p,len)
+    memory.copy(depth+p,BASE+bytes+p,len)
+  }
 }
 @inline function sampleShadow(x:f32,z:f32,y:f32):f32{
   let xx=i32(x),zz=i32(z)
@@ -36,18 +75,26 @@ function triangle(a:i32,b:i32,c:i32,mode:i32):void{
   let dx=bx-ax,dy=by-ay,ex=cx-ax,ey=yy-ay,det=dx*ey-ex*dy
   if(det>=-.0001)return
   let row=mode==1?SW:w
-  let x0=max(0,i32(Mathf.ceil(Mathf.min(ax,Mathf.min(bx,cx))))),x1=min(row-1,i32(Mathf.floor(Mathf.max(ax,Mathf.max(bx,cx)))))
-  let y0=max(0,i32(Mathf.ceil(Mathf.min(ay,Mathf.min(by,yy))))),y1=min((mode==1?SW:h)-1,i32(Mathf.floor(Mathf.max(ay,Mathf.max(by,yy)))))
+  let x0=max(left,i32(Mathf.ceil(Mathf.min(ax,Mathf.min(bx,cx))))),x1=min(right-1,i32(Mathf.floor(Mathf.max(ax,Mathf.max(bx,cx)))))
+  let y0=max(top,i32(Mathf.ceil(Mathf.min(ay,Mathf.min(by,yy))))),y1=min(bottom-1,i32(Mathf.floor(Mathf.max(ay,Mathf.max(by,yy)))))
   if(x1<x0||y1<y0)return
+  if(y0>=keepTop&&y1<keepBottom&&x0>=keepLeft&&x1<keepRight)return
   let iz=load<f32>(a+8),jz=load<f32>(b+8)-iz,kz=load<f32>(c+8)-iz
   let red=load<f32>(a+12),grn=load<f32>(a+16),blu=load<f32>(a+20)
   let rx=load<f32>(b+12)-red,ry=load<f32>(c+12)-red,gx=load<f32>(b+16)-grn,gy=load<f32>(c+16)-grn,bux=load<f32>(b+20)-blu,buy=load<f32>(c+20)-blu
   let ux=ey/det,uy=-ex/det,vx=-dy/det,vy=dx/det
   let addr=mode==1?SM:depth
   for(let y=y0;y<=y1;y++){
-    let u=(f32(x0)-ax)*ux+(f32(y)-ay)*uy,vv=(f32(x0)-ax)*vx+(f32(y)-ay)*vy
-    let offset=(y*row+x0)*4
-    for(let x=x0;x<=x1;x++,u+=ux,vv+=vx,offset+=4){
+    let start=x0,end=x1
+    if(y>=keepTop&&y<keepBottom){
+      // The overlap touches either edge, leaving at most one new span.
+      if(keepLeft==0)start=max(start,keepRight)
+      else end=min(end,keepLeft-1)
+      if(start>end)continue
+    }
+    let u=(f32(start)-ax)*ux+(f32(y)-ay)*uy,vv=(f32(start)-ax)*vx+(f32(y)-ay)*vy
+    let offset=(y*row+start)*4
+    for(let x=start;x<=end;x++,u+=ux,vv+=vx,offset+=4){
       if(u<-.00002||vv<-.00002||u+vv>1.00002)continue
       let z=iz+u*jz+vv*kz
       if(z<=load<f32>(addr+offset))continue
