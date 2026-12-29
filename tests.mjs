@@ -4896,3 +4896,24 @@ test('perspective rasterizer clips near faces, rejects rear geometry and restore
  }
  assert.ok(render(500,500,500,false)>0)
 })
+
+import {giveWay} from './dist/eyes.js'
+test('Kiên and Tâm leave room to pass, and staff interactions target the person actually in view',()=>{
+ const g=f.start(0,t),view=eyeCamera({x:.31,z:2.1},{yaw:0,pitch:.13,zoom:1},390,740,false)
+ for(const x of [.04,.73]){
+   const person={x,z:2.07,a:.1,d:234.2}
+   const side=giveWay(person,view)
+   assert.ok(Math.abs(side.x-view.x)>.59)
+   assert.deepEqual(person,{x,z:2.07,a:.1,d:234.2})
+   assert.equal(giveWay(person,null),person)
+   assert.equal(side.d,person.d)
+ }
+ const job={x:.31,z:2.1,key:'sow'}
+ assert.equal(giveWay(job,view),job)
+ for(const key of ['bodyguard','steward','chef']){
+   const actors=[[key,.31,.02,.42]]
+   assert.equal(nearby(view,g,[],0,0,actors).key,key)
+   actors[0][3]=3.8
+   assert.equal(nearby(view,g,[],0,0,actors),null)
+ }
+})

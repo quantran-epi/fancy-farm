@@ -64,9 +64,24 @@ export function stand(hero,free){
  }
 }
 
+// Give a passing walker the outer edge of the lane, without changing
+// patrol time or the job coordinates shared with the radio and save.
+export function giveWay(person,cam){
+ if(!cam||person.key||person.stage||person.y<-.2)return person
+ const d=hypot(person.x-cam.x,person.z-cam.z)
+ if(d>=1.6)return person
+ const k=clamp((1.6-d)/.91,0,1),blend=k*k*(3-2*k)
+ const vertical=person.z>-.98&&person.z<5.5&&abs(person.x-.3)<1.05
+ if(!vertical&&(person.z>-.98||person.z< -2.1))return person
+ const axis=vertical?'x':'z',lo=vertical?-.31:-1.98,hi=vertical?.93:-1.03
+ const side=cam[axis]<(lo+hi)*.5?hi:lo
+ return {...person,[axis]:person[axis]+(side-person[axis])*blend}
+}
+const names={bodyguard:'Vệ sĩ Kiên',steward:'Quản gia Tâm',chef:'Đầu bếp Mai'}
+
 // The existing game owns every action and cost. A projected hot spot is
 // available only within reach, in front, and under the reticle or fingertip.
-export function nearby(cam,game,trees,u=0,v=0){
+export function nearby(cam,game,trees,u=0,v=0,actors=[]){
  let best=null,score=Infinity
  const add=(key,label,x,y,z,reach,r=.65,id=-1)=>{
    const distance=hypot(x-cam.x,z-cam.z)
@@ -77,6 +92,10 @@ export function nearby(cam,game,trees,u=0,v=0){
    const s=delta/max(24,min(cam.focal*.43,r*cam.focal/d))
    if(s<=1&&s<score){best={key,label,id};score=s}
  }
+ for(const [name,x,y,z] of actors){
+   if(Object.hasOwn(names,name)&&y>-.24)add(name,names[name],x,y+1.23,z,2.88,.56)
+ }
+ if(best)return best
  for(const dog of [true,false]){
    const [x,z]=petSpot(cam.indoor,dog)
    add(dog?'dog':'pet',dog?'Chơi với Bắp':'Chơi với Miso',x,.37,z,2.65,.53)

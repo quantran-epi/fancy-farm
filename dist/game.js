@@ -1717,7 +1717,7 @@ function toggleView(){
  document.body.classList.toggle('first',first)
  $('world').setAttribute('aria-label',first?'Góc nhìn của Minh. Kéo để nhìn quanh, chạm vật gần để tương tác.':'Sống giữa mùa zombie. Kéo để xoay, chụm hai ngón để thu phóng.')
  $('toast').hidden=true
- if(first)toast(matchMedia('(pointer:coarse)').matches?'Cần trái để đi · Vuốt để nhìn · Chạm vật ở gần':'W A S D để đi · Kéo để nhìn · E tương tác · F trở về')
+ if(first)toast((matchMedia('(pointer:coarse)').matches||innerWidth<=630)?'Cần trái để đi · Vuốt để nhìn · Chạm vật ở gần':'W A S D để đi · Kéo để nhìn · E tương tác · F trở về')
 }
 const walkPad=$('walkPad')
 let joystick=null

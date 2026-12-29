@@ -2,9 +2,14 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Gặp người trong sân và nhà · 29/12/2026
+
+- [x] Kiên và Tâm tránh đứng chắn sát camera khi đi ngang. Chạm nhân vật trong tầm nhìn để mở bảng tương ứng. Giữ quy tắc của AGENTS.md, 215/215 kiểm thử đạt. PWA c2feec8c47d6821e178b.
+
 ## Góc nhìn thứ nhất của Minh · 29/12/2026
 
-- [x] Di chuyển và tương tác qua mắt Minh trong sân và nhà, đổi qua lại với góc toàn cảnh. Có điều khiển cảm ứng và bàn phím.\n- [x] Khép vách phía đông và phía nam, thêm trần và cửa khi ở trong phòng. Kiểm tra va chạm, chọn vật, qua cửa, khôi phục camera, kết xuất WebGL và WebAssembly. 214/214 kiểm thử đạt. Gói ngoại tuyến bbac403c1adfc9bd12ee.
+- [x] Di chuyển và tương tác qua mắt Minh trong sân và nhà, đổi qua lại với góc toàn cảnh. Có điều khiển cảm ứng và bàn phím.
+- [x] Khép vách phía đông và phía nam, thêm trần và cửa khi ở trong phòng. Kiểm tra va chạm, chọn vật, qua cửa, khôi phục camera, kết xuất WebGL và WebAssembly. 214/214 kiểm thử đạt. Gói ngoại tuyến bbac403c1adfc9bd12ee.
 
 ## Đã phát hành bản phục vụ lão đại · 28/12/2026
 

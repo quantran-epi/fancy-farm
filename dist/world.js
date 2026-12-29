@@ -1,4 +1,4 @@
-import {eyeCamera,walker,stand,nearby} from './eyes.js'
+import {eyeCamera,walker,stand,nearby,giveWay} from './eyes.js'
 import {cabinInterior} from './cabin-view.js'
 import {lodge,mill,atLodge,atMill} from './yard-plan.js'
 import {kitchenActor,inSuite,suite,serveActor} from './chef.js'
@@ -57,7 +57,13 @@ const base=()=>indoor?houseView(W,H,baseScale()):{x:-.25,z:1.0,yaw:.111,pitch:.6
 const cam=base(),target={...cam}
 const walk=walker()
 let wanted=false,eyes=null,previousRoom=false,actionLabel='',throughDoor=false
-const walkable=(x,z)=>clearPath(x,z)&&(indoor||!lamps.some(([a,,b])=>hypot(x-a,z-b)<.18))
+function walkable(x,z){
+ if(!clearPath(x,z))return false
+ if(!indoor)return !lamps.some(([a,,b])=>hypot(x-a,z-b)<.18)
+ // Leave the cook room to work. A moving cook must never trap Minh.
+ return !liveActors.some(([name,a,,b])=>name==='chef'&&hypot(x-a,z-b)<.59&&
+   hypot(x-a,z-b)<hypot(hero.x-a,hero.z-b))
+}
 export function firstPerson(enabled){
  wanted=enabled;throughDoor=false
  if(enabled){
@@ -76,7 +82,7 @@ export function moveStick(x,y){if(eyes)walk.stick(x,y)}
 export function walkKey(key,down){return eyes&&walk.key(key,down)}
 export function useNearby(u=W/2,v=H/2){
  if(!eyes||!wanted||throughDoor)return
- const point=nearby(eyes,game,trees,u-W/2,v-H/2)
+ const point=nearby(eyes,game,trees,u-W/2,v-H/2,liveActors)
  if(point)tap(point.key,point.id,u,v)
 }
 function updateWalk(dt,paused){
@@ -114,12 +120,6 @@ function updateWalk(dt,paused){
  // Keep the eye just outside the solid exterior shell when the door swings.
  const point=throughDoor&&!indoor&&hero.z< -2.04?{x:hero.x,z:-2.04}:hero
  eyes=eyeCamera(point,walk.look,W,H,indoor)
- const label=nearby(eyes,game,trees)?.label||''
- if(actionLabel!==label){
-   actionLabel=label
-   const el=document.getElementById('reach')
-   el.hidden=!label;el.textContent=label
- }
  const skyColor=lightLevel>.42?'#142349, #586391':sunset>.4?'#8ca1dc, #ffd6a3':sky>=2?'#8cacc7, #dae1e5':'#58b9ef, #d9f6ff'
  canvas.style.background=indoor?'#bc8055':'linear-gradient('+skyColor+' '+clamp(50-eyes.focal*Math.tan(eyes.pitch)*100/H,0,100)+'%)'
 }
@@ -1507,12 +1507,12 @@ function animate(t){
  companions(liveActors,indoor,ritual,t,petTime,game.life.activity?.treatId)
  const hens=animalState(game,0,now),cows=animalState(game,1,now)
  if(!indoor){
-  const worker=stewardPose(game,now)
+  const worker=giveWay(stewardPose(game,now),eyes)
   if(!worker.barn&&!worker.room&&!offDuty(game,7,now)){
     if(approach>0)worker.y=.198*smooth((-worker.z-2.383)/.363)
     stewardActor(liveActors,worker,t)
   }
-  const kien=kienPosition(now),job=game.guard.errand
+  const kien=giveWay(kienPosition(now),eyes),job=game.guard.errand
   if(!offDuty(game,6,now))walkingStaff(liveActors,kien,true,t)
   if(job){
     const {x,y,z,a,stage,returning}=kien
@@ -1550,6 +1550,14 @@ function animate(t){
    }
  }
  if(!eyes)updatePins(now,hens,cows)
+ else{
+   const label=nearby(eyes,game,trees,0,0,liveActors)?.label||''
+   if(actionLabel!==label){
+     actionLabel=label
+     const el=document.getElementById('reach')
+     el.hidden=!label;el.textContent=label
+   }
+ }
  drawLive(t)
 }
 function drawLive(t){

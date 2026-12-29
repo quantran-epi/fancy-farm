@@ -6,7 +6,7 @@ Minh, mèo Miso và chó Bắp sống trên một mỏm núi có vườn rau, ch
 
 ## Nhìn qua mắt Minh
 
-Chạm **Mắt Minh** cạnh cụm camera ở sân hoặc trong nhà. Dùng cần bên trái để đi, vuốt khoảng trống để nhìn quanh và chụm hai ngón để thu phóng. Hướng chấm trắng vào vật ở gần. Khi chấm chuyển vàng, chạm tên thao tác hoặc chạm thẳng vào vật. Chọn **Toàn cảnh** để trở về.
+Chạm **Mắt Minh** cạnh cụm camera ở sân hoặc trong nhà. Dùng cần bên trái để đi, vuốt khoảng trống để nhìn quanh và chụm hai ngón để thu phóng. Hướng chấm trắng vào vật ở gần. Khi chấm chuyển vàng, chạm tên thao tác hoặc chạm thẳng vào vật. Khi gặp Kiên, Tâm hay Mai, chạm vào họ để mở bảng giao việc. Chọn **Toàn cảnh** để trở về.
 
 Thử nhìn xuống luống rau để xem lúc thu hoạch, đi dọc lối giữa hai dãy luống rồi rẽ trái ở chỗ tháp gỗ. Đến trước cửa xanh và chọn **Vào nhà**. Đến gần lò nướng, chạm **Lò nướng** để xem món có thể làm. Quay lại cửa xanh để **Ra vườn**. Khi chọn nhiều ô, làm việc, câu cá, ngắm qua tháp hoặc thăm công trình riêng, camera sẽ theo hoạt cảnh rồi trở lại góc nhìn của Minh.
 

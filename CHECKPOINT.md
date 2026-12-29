@@ -1,5 +1,10 @@
 # Last Survival · Điểm tiếp tục ngày 29/12/2026
 
+## Gặp người trong sân và nhà · 29/12/2026
+
+- Tiếp sau 92ce28f. Ở tầm mắt, Kiên và Tâm nhường lối khi đi ngang Minh. Hiển thị đúng người ở gần bằng vị trí nhân vật đang vẽ. Chạm vào Kiên, Tâm hoặc Mai để giao việc. Không thay đổi lịch, thức ăn hay tiến độ công việc. Đã thử trực tiếp đi từ lối giữa hai dãy rau, rẽ trái, vào nhà theo cửa xanh và tiếp tục điều khiển ở bếp. Khi mở lại vẫn ở toàn cảnh.
+- Bản ngoại tuyến c2feec8c47d6821e178b. Chạy npm run build, node tools/guide.mjs --check và npm test, 215/215 đạt. Chưa kiểm thử thiết bị di động thật.
+
 ## Góc nhìn thứ nhất của Minh · 29/12/2026
 
 - Từ main 5b76ba7. Chọn Mắt Minh cạnh la bàn hoặc nhấn F. Cần trái và WASD để đi, vuốt hoặc dùng phím mũi tên để nhìn, chụm hoặc lăn để thu phóng, chạm hoặc E để tương tác. Có thể đi trong sân, nhà Minh và qua cửa hai chiều. Hoạt cảnh riêng, chọn nhiều ô, làm việc, thăm kho, Nhà chung và chuồng vẫn dùng camera có sẵn. Trở về tự động khi xong. Tùy chọn góc nhìn chỉ dùng trong phiên, không thay đổi bản lưu.
