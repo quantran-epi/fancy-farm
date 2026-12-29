@@ -5349,3 +5349,66 @@ test('the sea is drawn in bounded patches with no cracks from CPU packing',()=>{
   assert.ok(seaTiles.some(t=>Math.hypot(x-t.cx,z-t.cz)<t.radius))
  }
 })
+
+import {mainChannel,eastChannel,insideBend,southBridge,onSouthBridge} from './dist/river.js'
+test('a continuous broad river encloses three sides of the refuge and joins the sea',()=>{
+ for(const channel of [mainChannel,eastChannel]){
+  for(const [i,[u,v]] of channel.slice(1).entries()){
+   const [x,z]=channel[i],len=Math.hypot(u-x,v-z)
+   for(let j=0;j<=20;j++){
+    const a=x+(u-x)*j/20,b=z+(v-z)*j/20
+    for(const d of [-2,0,2])assert.ok(shore(a+d*(v-z)/len,b-d*(u-x)/len)<0)
+   }
+  }
+ }
+ assert.ok(insideBend(0,0)&&insideBend(...winch))
+ for(let z=-10;z<6;z+=.1)for(const x of [-17,16.5])assert.ok(shore(x,z)<-1.9)
+ for(let x=-10;x<26;x+=.2)assert.ok(shore(x,12.7)<-1)
+ for(const o of horde)for(let time=0;time<87;time+=.75){
+  const [x,z]=wander(o,time)
+  assert.ok(!insideBend(x,z)&&shore(x,z)>.23)
+ }
+})
+test('couriers enter the inner bank by exactly one of three bridges, never through the water',()=>{
+ for(const [i,path] of routes.entries()){
+  let entries=0
+  for(let j=1;j<path.length;j++){
+   const a=path[j-1],b=path[j]
+   for(let k=0;k<10;k++){
+    const x=a.x+(b.x-a.x)*k/10,z=a.z+(b.z-a.z)*k/10
+    if(shore(x,z)<0){
+     assert.ok(i<2?onSpan(x,z):onSouthBridge(x,z))
+     assert.equal(groundY(x,z),floor+(i<2?spans[i]:southBridge).h)
+    }
+   }
+   if(insideBend(a.x,a.z)!==insideBend(b.x,b.z)){
+    assert.ok(crossing(a.x,a.z)&&crossing(b.x,b.z))
+    entries++
+   }
+  }
+  assert.equal(entries,1)
+ }
+ for(const face of lanes)for(const [lane,p] of face.entries()){
+  const x=p.x+.85*Math.sin(p.a),z=p.z+.85*Math.cos(p.a)
+  for(let ground=0;ground<9;ground+=.1){
+   const walker=scavenger({x,z,a:p.a,ground},lane)
+   assert.ok(shore(walker.x,walker.z)>.3)
+  }
+ }
+})
+test('the new crossings preserve delivery progress and discard stale pursuit nodes only once',()=>{
+ const g=f.start(0,t)
+ assert.ok(pack(g,{1:1},t))
+ release(g,t)
+ const d=g.drop
+ delete d.riverBend
+ d.phase='approach'
+ d.pursuit.actors[5]={goal:9999}
+ d.runners[3].d=74.52586274586196/2
+ const next=f.migrate(structuredClone(g),t).drop
+ assert.ok(next.riverBend)
+ assert.ok(Math.abs(next.runners[3].d/routes[3].at(-1).length-.5)<1e-6)
+ assert.deepEqual(next.cargo,d.cargo)
+ assert.deepEqual(next.pursuit.actors,{})
+ assert.deepEqual(f.migrate({...structuredClone(g),drop:structuredClone(next)},t).drop,next)
+})

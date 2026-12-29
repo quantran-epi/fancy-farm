@@ -1,5 +1,6 @@
 // World coordinates are in metres. The refuge is a ledge in a north wall,
 // never an island. Use the same boundary for terrain, agents and picking.
+import {insideBend,onSouthBridge,southBridge} from './river.js'
 import {shore,beachRise} from './coast.js'
 import {channels,request,confirmRequest} from './radio.js'
 import {buildPursuit} from './pursuit.js'
@@ -27,22 +28,23 @@ export const campNear=(x,z,pad=4)=>camps.findIndex(c=>hypot(c.x-x,c.z-z)<pad)
 export const valleyPoint=(x,z)=>z> -7.65&&radius(x,z)>1.219&&abs(x)<27&&z<27
 const beyond=(x,z)=>abs(x)>28||z>28||z< -9.2
 export function bank(x,z){
- if(!beyond(x,z))return Math.min(shore(x,z),gully(x,z)-1.829,abs(z-riverZ(x))-.981)
+ if(!beyond(x,z))return Math.min(shore(x,z),gully(x,z)-1.829,x< -18?abs(z-riverZ(x))-.981:100)
  let margin=Math.min(shore(x,z),outerGorgeDist(x,z))
  if(abs(x)>27)margin=Math.min(margin,abs(z-mainRiverZ(x))-1.84)
  for(const l of lakes)margin=Math.min(margin,(hypot((x-l.x)/l.rx,(z-l.z)/l.rz)-1.06)*Math.min(l.rx,l.rz))
  return margin
 }
-export const crossing=(x,z)=>onSpan(x,z)||bridges.some(b=>abs(x-b)<.42&&abs(z-riverZ(b))<2.039)
+export const crossing=(x,z)=>onSpan(x,z)||onSouthBridge(x,z)
 export const grove=(x,z)=>sin(.579*x+z*.323)+cos(.524*z-.27*x)+.714*sin(.799*x-.69*z)
 export function elevation(x,z){
+ if(onSouthBridge(x,z))return southBridge.h
  if(onSpan(x,z))return trailAt(x,z).h
  if(beyond(x,z)){
   const path=trailAt(x,z)
   if(path?.distance<=1.6&&shelter(x,z,6)<0&&!onSpan(x,z,4))return path.h
   return outerHeight(x,z)-floor
  }
- return beachRise(shore(x,z),innerRise(x,z))
+ return beachRise(shore(x,z),innerRise(x,z),x,z)
 }
 export const groundY=(x,z)=>floor+elevation(x,z)
 const junction=i=>passes[i].at(-1).slice(0,2)
@@ -52,17 +54,19 @@ function scatter(){
  const r=()=>((state=Math.imul(1664525,state)+1013904223>>>0)/4294967296)
  const out=[]
  const paths=camps.flatMap((_,i)=>{
-   const p=[junction(i),...[[[-12.4,8.5],[-4,9]],[[12.9,8.7],[6,9]],[[-5,22],[-5,9]],[[7,22],[7,9]],[[4.885,26],[5,18],[1,15],[1,9]]][i],winch]
+   const p=[junction(i),...[[[-12.4,8.5],[-4,9]],[[12.9,8.7],[6,9]],[[-6,20],[1,19],[1,9]],[[7,20],[1,19],[1,9]],[[1,22],[1,9]]][i],winch]
    return p.slice(1).map(([x,z],j)=>[...p[j],x-p[j][0],z-p[j][1]])
  })
  for(let j=0;j<27000&&out.length<159;j++){
-   let x=r()*52.8-26.4,z=r()*33.5-7.216
-   if(trailAt(x,z)?.distance<2||nearBus(x,z)||!valleyPoint(x,z)||shelter(x,z,1.55)>=0||gap(x,z)<2.68||bank(x,z)<.954||grove(x,z)>1.679)continue
+   // Spread the displaced walkers onto the far banks, not the refuge.
+   const outer=out.length>=88
+   let x=outer?r()*80-40:r()*52.8-26.4,z=r()*(outer?45:33.5)-7.216
+   if(insideBend(x,z)||trailAt(x,z)?.distance<2||nearBus(x,z)||(!valleyPoint(x,z)&&!beyond(x,z))||shelter(x,z,1.55)>=0||gap(x,z)<2.68||bank(x,z)<.954||grove(x,z)>1.679)continue
    if(paths.some(([a,b,u,v])=>{
      const k=max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v)))
      return (x-a-k*u)**2+(z-b-k*v)**2<1.673**2
    }))continue
-   if(out.length<29&&j<900&&radius(x,z)>2.11)continue
+   if(out.length<29&&j<900&&radius(x,z)>2.44)continue
    if(out.some(o=>hypot(x-o.x,z-o.z)<(j<6000?1.454:1.246)))continue
    out.push({x,z,y:groundY(x,z),a:r()*PI*2,phase:r()*6,s:.731+r()*.249,style:out.length%3})
  }
@@ -121,7 +125,10 @@ function buildRoutes(){
    // Sample the actual route to the junction, then take the costed path
    // to the winch. Share these points with patrols, chase and save logic.
    for(const [u,v] of passes[i].slice(1)){
-    const [x,z]=path.at(-1),steps=Math.ceil(hypot(u-x,v-z)/stride)
+    const [x,z]=path.at(-1),count=Math.ceil(hypot(u-x,v-z)/stride)
+    // A waypoint at the midpoint of each level deck keeps escort and
+    // scouting animations on the same crossing for odd-length spans.
+    const steps=count+(onSpan((u+x)/2,(v+z)/2)?count%2:0)
     for(let n=1;n<=steps;n++)path.push([x+(u-x)*n/steps,z+(v-z)*n/steps])
    }
    let k=index(...junction(i))
@@ -137,7 +144,7 @@ function buildRoutes(){
 }
 export const routes=buildRoutes()
 const pursuit=buildPursuit(horde,routes,groundY,(x,z)=>
- (valleyPoint(x,z)||beyond(x,z))&&bank(x,z)>.45&&shelter(x,z,.55)<0&&!nearBus(x,z)&&gap(x,z)>2.08)
+ !insideBend(x,z)&&(valleyPoint(x,z)||beyond(x,z))&&bank(x,z)>.45&&shelter(x,z,.55)<0&&!nearBus(x,z)&&gap(x,z)>2.08)
 export const chaseSpace=pursuit.reserved
 export function walkerPose(drop,id,t){
  const o=horde[id],a=drop?.pursuit?.actors[id]
@@ -180,7 +187,7 @@ export function pack(g,cargo,t=Date.now(),deal='gift'){
  if(deal!=='gift'&&!reward)return false
  for(const k of keys)g.inv[k]-=cargo[k]
  const delivery=g.life.deliveries||0
- g.drop={wideValley:true,coastal:true,last:t,reward,cargo:{...cargo},phase:'loading',age:0,winner:-1,runners:camps.map((c,i)=>{
+ g.drop={wideValley:true,coastal:true,riverBend:true,last:t,reward,cargo:{...cargo},phase:'loading',age:0,winner:-1,runners:camps.map((c,i)=>{
    const needs=keys.some(k=>c.likes.includes(+k))
    // A long-distance runner sets a faster pace. Keep all five groups
    // competitive on a general drop, including the far bank of Sông Mây.
@@ -203,6 +210,7 @@ export function dispatch(g,i,kind,day,t=Date.now()){
 // each runner, including any handoff or payment already made at the lift.
 // Cached pursuit node numbers depend on the old terrain and cannot be reused.
 const oldLengths=[19.281622,20.11394,24.717901,23.581101,30.45436]
+const coastalLengths=[78.32265622595452,80.68272080365556,82.15340133531748,74.52586274586196,127.72929777596887]
 export function migrateTrails(d){
  if(!d)return
  // Reset only cached navigation for in-flight couriers from the inland map.
@@ -211,16 +219,17 @@ export function migrateTrails(d){
   for(const r of d.runners)delete r.pressure
   d.coastal=true
  }
- if(d.wideValley)return
+ if(d.wideValley&&d.riverBend)return
+ const lengths=d.wideValley?coastalLengths:oldLengths
  for(const [i,r] of d.runners.entries()){
   const length=routes[i].at(-1).length
-  r.d=length*Math.min(1,max(0,r.d/oldLengths[i]))
+  r.d=length*Math.min(1,max(0,r.d/lengths[i]))
   if(i===d.winner&&['pickup','raising'].includes(d.phase))r.d=length
-  r.speed=Math.min(5.6,r.speed*length/oldLengths[i])
+  r.speed=d.wideValley?r.speed*length/lengths[i]:Math.min(5.6,r.speed*length/lengths[i])
   delete r.pressure
  }
  if(d.pursuit)d.pursuit.actors={}
- d.wideValley=true
+ d.wideValley=true;d.riverBend=true
 }
 export const loweringSeconds=2.95
 export function release(g,t=Date.now()){

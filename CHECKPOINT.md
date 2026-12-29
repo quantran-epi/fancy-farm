@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 29/12/2026
 
+## Sông lớn bảo vệ đồi Minh · 29/12/2026
+
+- Sông rộng ôm ba mặt tây, nam, đông và thông ra vịnh. Phía bắc vẫn là vách đá. Chạm mặt sông hoặc vào Bản đồ → Ngắm cảnh → Sông ôm đồi để xem cả ba cầu. Bản đồ năm trại và các góc ngắm đã đổi theo địa hình, giữ chỉ số góc ngắm cũ.
+- Cầu tây và đông dẫn hai đội phía bắc đến tời. Ba đội còn lại dùng cầu nam. 174 zombie lang thang và đuổi người ở bờ ngoài. Bảy vách đột nhập vẫn có chỗ rơi và hoạt cảnh sau khi rơi. Giữ tỉ lệ đường đã đi, hàng và đơn giao khi nâng bản lưu, xóa các nút truy đuổi cũ một lần.
+- 236/236 kiểm thử đạt. PWA 8d868c28f46b5c06db59.
+
 ## Tối ưu cảnh biển · 29/12/2026
 
 - Chia mặt biển thành 26 mảnh dùng chung biên, loại phần khuất ngoài khung hình trên cả CPU và WebGL 2. Khi CPU đã mất hơn 107 ms cho một khung cảnh tĩnh, chuyển thẳng giữa các góc trên tháp. Giữ chuyển động máy quay thông thường trên WebGL 2.

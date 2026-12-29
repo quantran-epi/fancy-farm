@@ -3,6 +3,7 @@
 import {cropMeshes} from './farm.js'
 import {isDrink,isBowl,withPet} from './life.js'
 import {winch,floor,loweringSeconds} from './valley.js'
+import {shore} from './coast.js'
 import {feastTime} from './defense.js'
 const {atan2,cos,sin,hypot,PI,sqrt,max,min,abs}=Math
 export const smooth=v=>{v=max(0,min(1,v));return v*v*(3-2*v)}
@@ -445,10 +446,15 @@ export function scavenger({a,x,z,ground},lane){
  const side=lane===2?-1:1,elapsed=ground-.13*lane
  const remaining=feastTime/1000-ground
  const walk=smooth(elapsed/1.73),leave=smooth((1.76-remaining)/1.76)
- const offset=1-walk+leave
  const toward=a+side*(lane===1?.62:.927)
- const along=.69*sin(toward-a)+offset*side*(lane===1?.49:1.91)
- const back=.69*cos(toward-a)+offset*(lane===1?1.19:.58)
+ // Keep even the initial emergence and last retreat on the cliff side
+ // of the river, while preserving the final kneeling pose.
+ const dx=(lane===1?.49:1.91)*side,dz=lane===1?1.19:.58
+ const startX=x-.69*sin(toward)-dx*cos(a)-dz*sin(a)
+ const startZ=z-.69*cos(toward)+dx*sin(a)-dz*cos(a)
+ const offset=(1-walk+leave)*(shore(startX,startZ)<.41?.49:1)
+ const along=.69*sin(toward-a)+offset*dx
+ const back=.69*cos(toward-a)+offset*dz
  const yaw=toward+side*(lane===1?-.46:.27)*offset+PI*smooth(leave*5)
  const phase=elapsed*(8.3+lane*.53)+lane*1.7
  const kneel=smooth((elapsed-1.56)/.48)*(1-smooth((2.15-remaining)/.47))

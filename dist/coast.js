@@ -1,5 +1,6 @@
 // East-facing tidal inlet. Positive distances are on land. The two
 // coves meet beneath the existing road bridge at (22,5).
+import {riverBank,insideBend,onSouthBridge} from './river.js'
 import {floor,riverZ} from './highlands.js'
 const {sin,cos,min,max,abs}=Math
 const join=(a,b,k)=>min(a,b)-max(0,k-abs(a-b))**2/(4*k)
@@ -9,6 +10,11 @@ const blend=(x,a,b)=>{
 }
 export const sea=floor-.318
 export function shore(x,z){
+ const river=riverBank(x,z)
+ if(x<8)return river
+ return join(river,tidalBank(x,z),1.18)
+}
+function tidalBank(x,z){
  if(x<8||z< -49||z>56)return 100
  const far=blend(x,78,137)
  const swell=.39*sin(.63*x)+.23*cos(1.07*x)
@@ -27,30 +33,34 @@ export function shore(x,z){
 }
 
 // The same beach profile feeds footsteps, the inner grid and distant tiles.
-export function beachRise(distance,original){
+export function beachRise(distance,original,x,z){
+ // A short rocky lip at the foot of the hill keeps the winch, the
+ // approach to the bridges and the landing ledges dry and level.
+ if(distance>0&&distance<1.5&&insideBend(x,z))distance*=2.84
  if(distance>=1.5)return original
  if(distance<0)return -.318-1.65*blend(-distance,0,1.5)
  const sand=-.318+.48*blend(distance,0,.93)
- return sand+(original-sand)*blend(distance,.52,1.5)
+ const height=sand+(original-sand)*blend(distance,.52,1.5)
+ return onSouthBridge(x,z,.13)?min(0,height):height
 }
 
 // Use indexed rows with more samples at the coast. The sheet reaches
 // slightly beneath the sand. Depth testing defines the actual waterline.
 export function seaTiles(Builder){
  const columns=[]
- for(let i=0;i<=88;i++)columns.push(9+i*.25)
+ for(let i=-128;i<=88;i++)columns.push(9+i*.25)
  for(let i=1;i<=69;i++)columns.push(31+i*.7)
  for(let x=80;x<=152;x+=1.5)columns.push(x)
  const rows=[]
- for(let z=-52;z< -9;z+=1)rows.push(z)
- for(let i=0;i<=124;i++)rows.push(-9+i*.25)
+ for(let z=-52;z< -14;z+=1)rows.push(z)
+ for(let i=-20;i<=124;i++)rows.push(-9+i*.25)
  for(let z=23;z<=58;z++)rows.push(z)
  // Share the boundary row/column between tiles, never a triangle. Use
  // a single packing scale on CPU so neighbouring edges round identically.
  const tiles=[]
  const cuts=[0,rows.indexOf(-9),rows.indexOf(5),rows.indexOf(22),rows.length-1]
  for(let i=0;i<columns.length-1;){
-  const end=min(columns.length-1,i+(i<88?44:i<157?23:16))
+  const end=min(columns.length-1,i+(i<128?32:i<216?44:i<285?23:16))
   for(let row=1;row<cuts.length;row++){
    const j=cuts[row-1],k=cuts[row]
    const m=new Builder()
@@ -77,7 +87,8 @@ function buildPatch(m,columns,rows){
    const deep=blend(x,20,64)*(1-shallow)
    const ray=sin(x*2.8+z*7.1+cos(z*2.6))*.5+.5*sin(x*1.83-z*3.24+.8*cos(.56*x+z))
    const gleam=ray*8+max(0,ray-.63)*64
-   const rgb=[12+shallow*56-deep*3,153+shallow*39-48*deep,177+shallow*5-deep*20]
+   const fresh=1-blend(x,9,21)
+   const rgb=[12+shallow*56-deep*3,153+shallow*39-48*deep+fresh*6,177+shallow*5-deep*20-fresh*8]
    const id=m.pos.length/3
    row[j]=id
    m.pos.push(x,sea,z);m.norm.push(0,1,0)
@@ -89,6 +100,8 @@ function buildPatch(m,columns,rows){
  }
 }
 
+// The overview reuses the original stream's saved camera slot.
+export const riverView=['Sông ôm đồi',0,5.6,.406,'🏞️','Ba cầu dẫn vào chân đồi',.04,1.04,-3]
 // Append at the end of both location lists. Existing saves store numeric IDs.
 export const coastViews=[
  ['Vịnh Cá Heo',22.65,13.15,1.57,'🐬','Cá heo nối đuôi nhau nhảy sóng',.06,.78,sea],

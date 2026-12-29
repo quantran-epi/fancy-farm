@@ -1,19 +1,24 @@
 // Shared by the two terrain meshes, the pathfinder and the actors.
 // Each site keeps its radio index. Heights are metres above the valley floor.
+import {southBridge} from './river.js'
 const {abs,hypot,max,min,cos,sin}=Math
 export const floor=-5.86
 export const bus=[-16.4,15.5]
 export const nearBus=(x,z)=>abs(x-bus[0])<2.33&&abs(z-bus[1])<1.98
-export const riverZ=x=>11.628+.641*sin(x*.471)+.39*cos(x*.828)
-export const bridges=[-5,1,7]
+const streamZ=x=>11.628+.641*sin(x*.471)+.39*cos(x*.828)
+export const riverZ=x=>{
+ const t=ramp(1-abs(x-southBridge.x)/10)
+ return streamZ(x)+(southBridge.z-streamZ(x))*t
+}
+export const bridges=[southBridge.x]
 export const gully=(x,z)=>abs(abs(x)-22.059-1.02*sin(z*.414+Math.sign(x)*1.93)-.506*cos(z*.613))
 
 // From the south gate to a junction on the old valley's routing grid.
 // The north trails stay upstream of the falls. The two lake trails pass
 // between the terraced slopes and the water. The last crosses Sông Mây.
 export const sites=[
- {x:-68,z:-13,h:6.2,bridge:4,region:'Sườn tây bắc',via:[[-68,-7,6.2],[-60,-2,5.4],[-43,-1,3.6],[-31,4,1.1],[-27,5,.85],[-17,5,.85],[-15,5,.46]]},
- {x:72,z:-14,h:7.4,bridge:4,region:'Rừng đông bắc',via:[[72,-8,7.4],[62,-3,5.6],[45,0,4.4],[32,4,2.8],[27,5,1.8],[17,5,1.8],[15,5,1.05]]},
+ {x:-68,z:-13,h:6.2,bridge:4,region:'Sườn tây bắc',via:[[-68,-7,6.2],[-60,-2,5.4],[-43,-1,3.6],[-31,4,1.1],[-27,5,.64],[-12.5,5,.64],[-11.5,5.5,.21]]},
+ {x:72,z:-14,h:7.4,bridge:4,region:'Rừng đông bắc',via:[[72,-8,7.4],[62,-3,5.6],[45,0,4.4],[32,4,2.8],[27,5,.74],[12.5,5,.74],[11.5,5.5,.23]]},
  {x:-60,z:28.5,h:3.2,bridge:4,region:'Bờ bắc Hồ Tây',via:[[-60,34,3.2],[-49,32,3.1],[-46,28,2.6],[-35,24,2.4],[-27,22,1.7],[-17,22,1.7],[-15,22,1.2]]},
  {x:59,z:27.5,h:2.3,bridge:4,region:'Ven Hồ Sương',via:[[59,33,2.3],[48,32,2.2],[40,28,2.6],[33,24,2.8],[27,22,2.1],[17,22,2.1],[15,22,1.45]]},
  {x:-1,z:96,h:5.4,bridge:4,region:'Đồi phía nam sông Mây',via:[[-1,102,5.4],[12,102,5.1],[17,97,4.5],[16,93,4],[9,91,3.7],[9,71,3.7],[7,60,3.2],[2,47,2.2],[-3,36,2.6],[0,30,2.7],[0,26,2.7]]}
@@ -62,13 +67,13 @@ export function gradePass(x,z,h){
  const path=z<12&&abs(x)<10.86?null:trailAt(x,z)
  if(path){
   // Keep the bed below the deck. Build up both abutments at the ends.
-  const bridge=spans.find(b=>b.yaw?abs(x-b.x)<5&&abs(z-b.z)<5:abs(z-b.z)<10&&abs(x-b.x)<5)
+  const bridge=spans.find(b=>b.yaw?abs(x-b.x)<b.length/2&&abs(z-b.z)<5:abs(z-b.z)<b.length/2&&abs(x-b.x)<5)
   let surface=path.h
   if(bridge){
    const inset=bridge.length/2-abs(bridge.yaw?x-bridge.x:z-bridge.z)
    surface+=ramp((inset-.35)/1.7)*(min(h,path.h-.54)-surface)
   }
-  h+=(surface-h)*ramp((4.6-path.distance)/3)*(z<12?ramp((abs(x)-10.86)/2):1)
+  h+=(surface-h)*ramp((4.6-path.distance)/3)*(z<12?ramp((abs(x)-10.86)/1.56):1)
  }
  for(const c of sites){
   const a=abs(x-c.x),b=abs(z-c.z+.28)
@@ -93,7 +98,7 @@ function naturalRise(x,z){
  const ledge=ramp((z-16+1.63*sin(x*.47))/1.62)
  let h=bankRise*(.4+wave+ridge*(x<0?1.78:2.66)+(z>river?.3*ledge+1.28*hill:0))
  for(const b of bridges){
-   const d=hypot(max(0,abs(x-b)-.72),max(0,abs(z-riverZ(b))-2.02))
+   const d=hypot(max(0,abs(x-b)-.72),max(0,abs(z-riverZ(b))-southBridge.length/2-.35))
    h=Math.min(h,d*.57)
  }
  const yard=ramp((3.42-hypot(x-bus[0],z-bus[1]))/1.37)

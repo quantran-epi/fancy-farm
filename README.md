@@ -14,9 +14,9 @@ Trên máy tính, nhấn **F** để đổi góc nhìn, **W A S D** để đi, k
 
 ## Ngắm cảnh dưới chân núi
 
-Đồi nhà Minh nối với đất liền phía tây và phía nam. Ở phía đông, dòng sông mở ra vịnh biển có đảo đá vôi. Chọn **Sinh hoạt → Ngắm biển** để Minh lên tháp, hoặc chạm vào mặt biển khi đang xem khu đất từ trên cao.
+Sông lớn ôm chân đồi phía tây, nam và đông rồi đổ ra vịnh có đảo đá vôi. Phía bắc tựa vách núi. Chạm mặt sông hoặc chọn **Bản đồ → Ngắm cảnh → Sông ôm đồi** để thấy toàn bộ khu đất và ba cầu vào chân đồi. Chọn **Sinh hoạt → Ngắm biển** để Minh lên tháp, hoặc chạm vào mặt biển khi đang xem khu đất từ trên cao.
 
-Dùng hai mũi tên để đổi giữa **Vịnh Cá Heo**, **Ngoài khơi**, **Bãi Rùa** và **Cửa sông**. Chờ một chút để thấy cá heo nhảy theo đàn, cá voi phun nước rồi nâng đuôi khi lặn, rùa biển ngoi đầu lên thở. Kéo để rà cảnh và chụm hai ngón để thu phóng. Chọn **Về tháp** để xem toàn cảnh hoặc **Xuống tháp** để trở lại sân. Cũng có thể chọn thẳng từng điểm ở **Bản đồ → Ngắm cảnh**.
+Dùng hai mũi tên để đổi giữa **Sông ôm đồi**, **Vịnh Cá Heo**, **Ngoài khơi**, **Bãi Rùa** và **Cửa sông**. Chờ một chút để thấy cá heo nhảy theo đàn, cá voi phun nước rồi nâng đuôi khi lặn, rùa biển ngoi đầu lên thở. Kéo để rà cảnh và chụm hai ngón để thu phóng. Chọn **Về tháp** để xem toàn cảnh hoặc **Xuống tháp** để trở lại sân. Cũng có thể chọn thẳng từng điểm ở **Bản đồ → Ngắm cảnh**.
 
 Chọn **Sinh hoạt → Tháp ngắm** hoặc chạm **Lên tháp** khi đứng gần thang. Khi lên đến sàn, Minh nhìn về phía nam, qua vườn rau và hai chòi gác. Kéo để xoay 360° hoặc cúi nhìn xuống sân. La bàn phía trên hiển thị hướng và độ phóng đại.
 
@@ -40,7 +40,7 @@ Mở **Bản đồ → Năm trại** và chạm tên trại. Chọn **Theo chân
 
 Mỗi trại luân phiên tám việc riêng và bốn việc chung. Người ở trại tự lo điện và vật tư. Minh quyết định khi nào gửi hàng.
 
-Bốn cầu gỗ bắc qua hai vực và một cầu dài vượt sông Mây nối các trại với ba cầu cũ dưới chân núi. Người chạy tiếp tế đi từ cổng tới ròng rọc và mang thùng về đúng trại. Tiến độ radio, quà đã gửi và các chuyến đang đi được giữ khi cập nhật.
+Hai đội từ phía bắc vào bằng cầu tây và cầu đông. Ba đội còn lại vượt vực hoặc sông Mây rồi qua cầu nam đến tời. Zombie lang thang và đuổi người ở bờ ngoài, không vượt sông hay băng qua cầu. Kẻ đột nhập vẫn có thể leo lên bảy vách đá. Người chạy tiếp tế đi từ cổng tới ròng rọc và mang thùng về đúng trại. Tiến độ radio, quà đã gửi và các chuyến đang đi được giữ khi cập nhật.
 
 ## Cài ứng dụng
 

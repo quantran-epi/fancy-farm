@@ -1,3 +1,4 @@
+import {southBridge,onSouthBridge,riverBank} from './river.js'
 import {shore,sea,beachRise} from './coast.js'
 import {eyeCamera,walker,stand,nearby,giveWay} from './eyes.js'
 import {cabinInterior} from './cabin-view.js'
@@ -29,7 +30,7 @@ import {herds,barnIds,stall,pondId,herdJob,atBarn,meatSource} from './herds.js'
 import {fishIds} from './lake.js'
 import {precipitation} from './precipitation.js'
 import {remaining,sunlight,storm,frost,snow,isRain} from './climate.js'
-import {bus,nearBus,groundY,riverZ,bridges,spans,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,spawn,horde,walkerPose,chaseSpace,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
+import {bus,nearBus,groundY,riverZ,spans,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,spawn,horde,walkerPose,chaseSpace,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
 import {escortTarget,raidStatus,climber,raiderLook,lanes,perimeter,towers} from './defense.js'
 import {scavenger,livestock,barnWork,marksman,smooth,fieldWork,companions,petSpot,playSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
 import {warm,withPet,isDrink} from './life.js'
@@ -204,10 +205,10 @@ function terrain(){
     }
     if(dist>.979){
       const dust=sin(.783*x+cos(.45*z))*9+noise*.81
-      const side=gully(x,z)+wave*.088,stream=abs(z-riverZ(x))+.065*smooth
+      const side=gully(x,z)+wave*.088,stream=x< -18?abs(z-riverZ(x))+.065*smooth:100
       const coast=shore(x,z)
-      if(coast<1.5&&!(x<10.55&&stream<1.022)){
-        const rise=beachRise(coast,innerRise(x,z))
+      if(coast<1.5&&stream>=1.022){
+        const rise=beachRise(coast,innerRise(x,z),x,z)
         const rock=rise>.56,algae=coast<0
         const c=rock?[126,112,99]:algae?[62,146,146]:[231,197,133]
         return [x,floor+rise,z,c[0]+dust,c[1]+noise,c[2]+dust]
@@ -359,13 +360,13 @@ function world(){
    }
  }
  // The trail and each patrol's full sweep stay clear of tree trunks.
- for(const x of bridges)put('footbridge',x,riverZ(x),1,0,floor+.023,1.049,1)
+
  // Short joined sections retain the plank spacing and rails across a ravine.
- for(const {x,z,h,length,yaw} of spans){
+ for(const {x,z,h,length,yaw} of [...spans,southBridge]){
    const sections=Math.ceil(length/4),span=length/sections
    for(let j=0;j<sections;j++){
      const d=(j+.5)*span-length*.5
-     put('footbridge',x+d*sin(yaw),z+d*cos(yaw),1,yaw,floor+h+.023,span/4,1)
+     put('footbridge',x+d*sin(yaw),z+d*cos(yaw),1,yaw,floor+h+.023,span/3.85,1)
    }
  }
  put('lostBus',...bus,.866,-1.262,groundY(...bus)-.08)
@@ -385,7 +386,7 @@ function world(){
    if(nearBus(x,z)||(!valleyPoint(x,z)&&abs(x)<27&&z<27)||shelter(x,z,.932)>=0||roadNear(x,z,1.054))continue
    const far=abs(x)>27.99||z>27.99,margin=bank(x,z)
    if(shore(x,z)<.32)continue
-   if(!far&&(margin<.067||bridges.some(a=>abs(x-a)<1.288&&abs(z-riverZ(a))<2.284)))continue
+   if(!far&&(margin<.067||onSouthBridge(x,z,.62)))continue
    const forest=grove(x,z)>1.054
    const east=x>7&&z>riverZ(x)&&x<19&&z<23
    if(east&&margin>.4&&i%3){
@@ -1414,7 +1415,7 @@ function valley(t,pose,person,hoistState,now){
  if(hoistState.attached)pose(d.phase==='raising'?'armoryBox':'supply',...winch,.018,.889,hoistState.height)
  if(!gpu)for(let i=0;i<54;i++){
    const x=((i*2.443+t*.536)%38)-19,z=riverZ(x)+.646*sin(3*i+.633*t)
-   if(x>10.5)continue
+   if(x> -18)continue
    pose('oeffae0',x,z,-.24*cos(x*.47),.073+.018*sin(i+t*4),floor-.304,0,.012)
  }
  const landing=raidCut>=0?lanes[raidCut]:null
@@ -2203,7 +2204,7 @@ function hit(u,v){
  if(!indoor&&y<=sea+.06){
    const side=(u-W/2)/scale,depth=((v-H/2)/scale-cp*(.4-sea))/sp
    const sx=cam.x+cy*side+sy*depth,sz=cam.z-sy*side+cy*depth
-   if(shore(sx,sz)<-.08)return tap('coast',-1,u,v)
+   if(shore(sx,sz)<-.08)return tap(riverBank(sx,sz)<0&&sx<14?'river':'coast',-1,u,v)
  }
  if(y< -12)return
  if(near(...petSpot(indoor,true),.645))return tap('dog',-1,u,v)

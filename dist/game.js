@@ -39,7 +39,7 @@ import {leading,bus,camps,terraces,count,capacity,quote,receipt,dispatch,pack,re
 import {syncLife,log,dayOf,warm,fresh,revisit,petGames,withPet,meals,isDrink,rituals,can,clockText,stopActivity,sleeping,elapsed} from './life.js'
 import {brief,planWork,advanceWork,eligiblePlot,gardenRoute,harvestRoute} from './work.js'
 import * as World from './world.js'
-import {coastViews} from './coast.js'
+import {coastViews,riverView} from './coast.js'
 import {scenicOverlooks} from './landscape.js'
 import {animalState,machines,migrate,restoreMode,duration,station,items,seeds,crafts,modes,start,available,recipeNeeds,recipeIndex,grow,harvestPlan} from './farm.js'
 const $=s=>document.getElementById(s),now=Date.now
@@ -695,10 +695,10 @@ function viewSight(index){
  sight=(index+sights.length)%sights.length
  if(g.life.activity?.key==='watch')g.life.activity.sight=sight
  World.vista(sights[sight])
- const c=coastViews.indexOf(sights[sight])
- if(c>=0)return strip('coast',coastViews[c][0]+' · '+(c+1)+'/'+coastViews.length,coastViews[c][5],
-   '<button type="button" class="btn alt" data-a="prevSight" aria-label="Cảnh biển trước">‹</button>'+
-   '<button type="button" class="btn" data-a="nextSight" aria-label="Cảnh biển tiếp theo">›</button>'+
+ const c=waterViews.indexOf(sights[sight])
+ if(c>=0)return strip('coast',waterViews[c][0]+' · '+(c+1)+'/'+waterViews.length,waterViews[c][5],
+   '<button type="button" class="btn alt" data-a="prevSight" aria-label="Cảnh sông biển trước">‹</button>'+
+   '<button type="button" class="btn" data-a="nextSight" aria-label="Cảnh sông biển tiếp theo">›</button>'+
    btn('Về tháp','lower','alt')+downButton())
  strip('lenses',sights[sight][0]+' · '+(sight+1)+'/'+sights.length,'Kéo để rà cảnh · Chụm hai ngón để thu phóng',
    btn('‹ Trước','prevSight','alt')+btn('Tiếp ›','nextSight')+btn('Hạ ống','lower','alt'))
@@ -1280,6 +1280,7 @@ function openArea(a){
  if(a==='steward'){meatOrder=-1;return show('steward')}
  if(a==='bodyguard')return show('errands')
  if(a==='summit')return climb()
+ if(a==='river')return climb(riverView)
  if(a==='coast')return climb(coastViews[0])
  if(a==='hydro')return travel(false,()=>{
    World.hydroView()
@@ -1556,9 +1557,10 @@ function show(name,keep=false,from=keep?null:currentPage()){
    page===1?summitLink()+link('🛡️','Ba lớp bảo vệ','rim','Chòi gác · Đường tuần · Rào điện')+
      link('⚡','Trạm thủy điện','hydro','Xem guồng')+
      places([0,1,16,'suite',7,2,3,4,5,6,15]):
+   link('🏞️','Sông ôm đồi','river','Ba cầu · Từ vách núi ra biển')+
    places(coastViews.map((_,i)=>i+locations.length+scenicOverlooks.length))+
    places(scenicOverlooks.map((_,i)=>i+locations.length))+
-     sheets.fold('valley','Các điểm dưới chân núi',()=>places([8,9,10,11,12,13,14]))+
+     sheets.fold('valley','Các điểm dưới chân núi',()=>places([9,10,11,12,13,14]))+
      link('📷','Ẩn giao diện','photo'))
  }else if(name==='activities'){
    display('Sinh hoạt','🏡',link('🐬','Ngắm biển','coast','Cá heo · Cá voi · Rùa biển')+crewLink(t)+chefLink(t)+staffLink()+activities.map(([label,actions])=>'<section class="taskGroup"><h2>'+label+'</h2><div class="activities">'+
@@ -1642,10 +1644,11 @@ function show(name,keep=false,from=keep?null:currentPage()){
  if(name==='plot')placeCard(true)
  if(name==='seed'){if(!stage.children.length)startSelection();else refreshSelection()}
 }
-const locations=[['Vườn rau',.31,2.14,1.64,4,'Gieo và thu hoạch'],['Nhà của Minh',0,0,1,12,'Vào trong nhà'],['Chuồng trại',-5.98,2.41,2.11,14,'Gà và bò sữa'],['Cối xay',mill.x,mill.z,1.89,'🌾','Xay bột mì'],['Hồ trên núi',6.67,.87,1.98,13,'Câu cá'],['Chuồng mái đỏ',-.31,-6.438,1.86,8,'Heo, cừu, ngỗng, cút'],['Vườn cây',-7.47,-1.52,1.874,'🍎','Hái táo và nhặt củi'],['Góc bếp',2.152,-2.433,1.653,16,'Lò, máy trộn, nồi'],['Suối giữa rừng',1,11.96,1.269,'🌊','Ba cầu gỗ'],['Vực đá',-20,5.38,1.469,'⛰️','Vách núi phía tây'],['Rừng thông',19.1,15.378,1.376,'🌲','Sườn núi phía đông'],
+const locations=[['Vườn rau',.31,2.14,1.64,4,'Gieo và thu hoạch'],['Nhà của Minh',0,0,1,12,'Vào trong nhà'],['Chuồng trại',-5.98,2.41,2.11,14,'Gà và bò sữa'],['Cối xay',mill.x,mill.z,1.89,'🌾','Xay bột mì'],['Hồ trên núi',6.67,.87,1.98,13,'Câu cá'],['Chuồng mái đỏ',-.31,-6.438,1.86,8,'Heo, cừu, ngỗng, cút'],['Vườn cây',-7.47,-1.52,1.874,'🍎','Hái táo và nhặt củi'],['Góc bếp',2.152,-2.433,1.653,16,'Lò, máy trộn, nồi'],riverView,['Vực đá',-20,5.38,1.469,'⛰️','Vách núi phía tây'],['Rừng thông',33,24,1.18,'🌲','Sườn núi phía đông'],
  ['Thềm đất đỏ',-12.3,18.9,1.037,'🪨','Đường đèo phía tây'],['Đồng lau',12.5,19.3,1.067,'🌾','Lối lên Hồ Sương'],
  ['Đồi cỏ',.4,22.49,1.12,'🌿','Lối mòn đi về phía nam'],['Xe khách bỏ lại',...bus,1.971,'🚌','Bên đèo đất đỏ'],['Nhà kho',storeX,storeZ,2,8,'Sau hồ, cạnh cối xay'],
  ['Nhà chung',lodge.x,lodge.z,2,'🏠','Mái xanh bên chuồng đỏ']]
+const waterViews=[riverView,...coastViews]
 const sights=[scenicOverlooks.at(-1),...camps.map(c=>[c.name,c.x,c.z,1.92]),...scenicOverlooks.slice(0,-1),...locations.slice(8,15),...coastViews]
 function switchMode(m){
  save()
@@ -1750,7 +1753,7 @@ function tap(a,i,x,y){
 }
 let first=false
 function worldLabel(kind){
- if(kind==='coast')return 'Vịnh phía đông. Kéo để rà cảnh, chụm hai ngón để thu phóng.'
+ if(kind==='coast')return 'Sông và vịnh phía đông. Kéo để rà cảnh, chụm hai ngón để thu phóng.'
  if(kind==='armory')return 'Kho súng của Minh. Chạm một giá để xem gần, chạm lần nữa để xem toàn kho.'
  if(kind==='glass')return 'Ống nhòm trên tháp. Kéo để rà cảnh, chụm để thu phóng.'
  if(kind==='deck')return 'Mắt Minh trên tháp. Kéo để nhìn quanh.'
@@ -1948,15 +1951,15 @@ function act(code,el){
    }
    if(outing==='summit'){
      if(a==='deck')return showDeck()
-     if(a==='lenses')return viewSight(coastViews.includes(sights[sight])?0:sight)
+     if(a==='lenses')return viewSight(waterViews.includes(sights[sight])?0:sight)
      if(a==='descend')return downLadder()
    }
    if(outing==='coast'){
      if(a==='lower')return showSummit()
      if(a==='descend')return downLadder()
      if(a==='prevSight'||a==='nextSight'){
-       const n=coastViews.length
-       return viewSight(sights.length-n+(coastViews.indexOf(sights[sight])+(a==='prevSight'?-1:1)+n)%n)
+       const next=waterViews.indexOf(sights[sight])+(a==='prevSight'?-1:1)
+       return viewSight(sights.indexOf(waterViews[(next+waterViews.length)%waterViews.length]))
      }
    }
    if(outing==='lenses'){
@@ -2075,6 +2078,7 @@ function act(code,el){
    }
  }
  if(a==='summit')return climb()
+ if(a==='river')return climb(riverView)
  if(a==='coast')return climb(coastViews[0])
  if(a==='rim')return travel(false,()=>surveyRim())
  if(a==='cliff'&&!g.guard.raid)return show('guard')

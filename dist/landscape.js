@@ -157,9 +157,9 @@ const streamLevel=x=>floor-.31-smooth(31,34,abs(x))*(x<0?10.89:10.29)
 // Continuous world height outside the ±28m core.
 export function outerHeight(x,z){
  const d=shore(x,z)
- if(d<0)return floor+beachRise(d,0)
+ if(d<0)return floor+beachRise(d,0,x,z)
  const base=landHeight(x,z)
- return d>=1.5?base:floor+beachRise(d,base-floor)
+ return d>=1.5?base:floor+beachRise(d,base-floor,x,z)
 }
 function landHeight(x,z){
  const seamDist=max(0,max(abs(x)-27.85,z-27.85,-9.2-z))
