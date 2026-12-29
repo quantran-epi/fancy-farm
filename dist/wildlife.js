@@ -1,6 +1,7 @@
 // Procedural low-poly wildlife ecosystem inhabiting the outer valleys,
 // meadows, chasm rims, alpine ridges, bamboo groves and highland lakes.
 // Completely independent of Minh's farm, camps, power grid and zombie horde.
+import {shore} from './coast.js'
 import {floor,sites,shelter,trailAt} from './highlands.js'
 import {outerHeight,lakes,meadows,southRiverZ} from './landscape.js'
 
@@ -266,7 +267,7 @@ function createPopulations(){
  // Wild boars in pine forests & bamboo edges
  const boarZones=[
   {x:42,z:64,r:7,n:3},{x:72,z:59,r:8,n:3},
-  {x:-68,z:26,r:7,n:3},{x:58,z:12,r:7,n:2}
+  {x:-68,z:26,r:7,n:3},{x:48,z:32,r:6,n:2}
  ]
  for(const bz of boarZones){
   for(let i=0;i<bz.n;i++){
@@ -352,7 +353,7 @@ function createPopulations(){
  const hordeSpecs=[
   // Dense hordes (8–10 walkers)
   {cx:-24,cz:62,r:9.5,n:9,density:'dense'},
-  {cx:68,cz:16,r:10.5,n:8,density:'dense'},
+  {cx:88,cz:43,r:8.5,n:8,density:'dense'},
   {cx:-76,cz:36,r:11.0,n:8,density:'dense'},
   {cx:24,cz:96,r:12.0,n:10,density:'dense'},
   // Medium roving packs (4–5 walkers)
@@ -432,7 +433,7 @@ export function createWildlife(packed=null){
    // Gentle figure-eight / elliptical loop so creatures stay grounded and varied
    const x=c.cx+cos(a)*c.rx
    const z=c.cz+sin(a)*(c.kind==='fox'?c.rz*sin(a*.5):c.rz)
-   if((camera&&!camera.across(x,z,4))||shelter(x,z,1.5)>=0)continue
+   if(shore(x,z)<.58||(camera&&!camera.across(x,z,4))||shelter(x,z,1.5)>=0)continue
    const dx=-sin(a)*c.rx*c.speed
    const dz=c.kind==='fox'
     ?c.rz*(cos(a)*sin(a*.5)+.5*sin(a)*cos(a*.5))*c.speed
@@ -524,7 +525,7 @@ export function createWildlife(packed=null){
     pitch=behavior==='stalk'?.22:behavior==='sprint'?.18:.07*sin(t*rate+z.phase)
     if(behavior==='stalk')scaleY=z.scale*.92
    }
-   if((camera&&!camera.across(x,zPos,3))||trailAt(x,zPos)?.distance<1.42)continue
+   if(shore(x,zPos)<.65||(camera&&!camera.across(x,zPos,3))||trailAt(x,zPos)?.distance<1.42)continue
    const y=outerHeight(x,zPos)
    list.push(['wildZombie'+z.variant,x,y+bob,zPos,yaw,z.scale,scaleY,z.scale,pitch])
   }

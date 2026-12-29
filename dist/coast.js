@@ -1,0 +1,68 @@
+// East-facing tidal inlet. Positive distances are on land. The two
+// coves meet beneath the existing road bridge at (22,5).
+import {floor,riverZ} from './highlands.js'
+const {sin,cos,min,max,hypot}=Math
+const blend=(x,a,b)=>{
+ const k=max(0,min(1,(x-a)/(b-a)))
+ return k*k*(3-2*k)
+}
+export const sea=floor-.318
+export function shore(x,z){
+ if(x<8||z< -49||z>56)return 100
+ const far=blend(x,78,137)
+ const swell=.39*sin(.63*x)+.23*cos(1.07*x)
+ const flood=blend(x,11,22)
+ const north=-2.23-5.05*flood+swell
+ const south=2.22+.43*flood-.18*sin(x*1.12)
+ const cove=max(9.49+.045*z*z-x,north-z,z-south, x-33+.24*(z+2)**2)
+ // Preserve both ends of the footbridge and the upper trail to the NE camp.
+ const strait=max(18.9-x,x-25.15,1-z,z-9)
+ const mouth=blend(x,11,20)
+ const river=riverZ(x)
+ const a=river-1+(7.35+swell-river+1)*mouth-10*blend(x,32,82)-35*far
+ const b=river+1+(18.18+1.35*sin(x*.4)-river-1)*mouth+2.4*blend(x,30,72)+29*far
+ const bay=max(10.5-x,a-z,z-b)
+ return min(cove,strait,bay)
+}
+
+// The same beach profile feeds footsteps, the inner grid and distant tiles.
+export function beachRise(distance,original){
+ if(distance>=1.5)return original
+ if(distance<0)return -.318-1.65*blend(-distance,0,1.5)
+ const sand=-.318+.48*blend(distance,0,.93)
+ return sand+(original-sand)*blend(distance,.52,1.5)
+}
+
+// Use indexed rows with more samples at the coast. The sheet reaches
+// slightly beneath the sand. Depth testing defines the actual waterline.
+export function addSea(m){
+ const columns=[]
+ for(let i=0;i<=88;i++)columns.push(9+i*.25)
+ for(let i=1;i<=69;i++)columns.push(31+i*.7)
+ for(let x=80;x<=152;x+=1.5)columns.push(x)
+ const rows=[]
+ for(let z=-52;z< -9;z+=1)rows.push(z)
+ for(let i=0;i<=124;i++)rows.push(-9+i*.25)
+ for(let z=23;z<=58;z++)rows.push(z)
+ let last=[]
+ for(const x of columns){
+  const row=[]
+  for(let j=0;j<rows.length;j++){
+   const z=rows[j],d=-shore(x,z)
+   if(d< -(x<31?.38:x<80?.94:1.8))continue
+   const foam=1-blend(d,-.03,.23)
+   const shallow=1-blend(d,.1,3.7)
+   const deep=blend(x,20,64)*(1-shallow)
+   const ray=sin(x*2.8+z*7.1+cos(z*2.6))*.5+.5*sin(x*1.83-z*3.24)
+   const gleam=ray*8+max(0,ray-.63)*64
+   const rgb=[12+shallow*56-deep*3,153+shallow*39-48*deep,177+shallow*5-deep*20]
+   const id=m.pos.length/3
+   row[j]=id
+   m.pos.push(x,sea,z);m.norm.push(0,1,0)
+   for(const c of rgb)m.col.push(min(247,(c+gleam)*(1-foam*.82)+237*foam*.82)/255)
+   if(row[j-1]!=null&&last[j-1]!=null&&last[j]!=null)
+     m.idx.push(last[j-1],last[j],row[j-1],last[j],id,row[j-1])
+  }
+  last=row
+ }
+}

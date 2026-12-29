@@ -1,3 +1,4 @@
+import {shore,sea,beachRise} from './coast.js'
 import {eyeCamera,walker,stand,nearby,giveWay} from './eyes.js'
 import {cabinInterior} from './cabin-view.js'
 import {lodge,mill,atLodge,atMill} from './yard-plan.js'
@@ -204,6 +205,13 @@ function terrain(){
     if(dist>.979){
       const dust=sin(.783*x+cos(.45*z))*9+noise*.81
       const side=gully(x,z)+wave*.088,stream=abs(z-riverZ(x))+.065*smooth
+      const coast=shore(x,z)
+      if(coast<1.5&&!(x<10.55&&stream<1.022)){
+        const rise=beachRise(coast,innerRise(x,z))
+        const rock=rise>.56,algae=coast<0
+        const c=rock?[126,112,99]:algae?[62,146,146]:[231,197,133]
+        return [x,floor+rise,z,c[0]+dust,c[1]+noise,c[2]+dust]
+      }
       if(side<1.858){
         if(side<.703)return [x,floor-4.797,z,21+dust*.39,71+noise,96+noise*.83]
         const cut=clamp((side-.703)/1.155,0,1),light=24+cut*54+9*cos(31*cut)+noise*.43
@@ -365,6 +373,7 @@ function world(){
    const x=between(-32,32),z=between(-7.4,31)
    if(nearBus(x,z)||(!valleyPoint(x,z)&&abs(x)<27&&z<27)||shelter(x,z,.932)>=0||roadNear(x,z,1.054))continue
    const far=abs(x)>27.99||z>27.99,margin=bank(x,z)
+   if(shore(x,z)<.32)continue
    if(!far&&(margin<.067||bridges.some(a=>abs(x-a)<1.288&&abs(z-riverZ(a))<2.284)))continue
    const forest=grove(x,z)>1.054
    const east=x>7&&z>riverZ(x)&&x<19&&z<23
@@ -1390,6 +1399,7 @@ function valley(t,pose,person,hoistState,now){
  if(hoistState.attached)pose(d.phase==='raising'?'armoryBox':'supply',...winch,.018,.889,hoistState.height)
  if(!gpu)for(let i=0;i<54;i++){
    const x=((i*2.443+t*.536)%38)-19,z=riverZ(x)+.646*sin(3*i+.633*t)
+   if(x>10.5)continue
    pose('oeffae0',x,z,-.24*cos(x*.47),.073+.018*sin(i+t*4),floor-.304,0,.012)
  }
  const landing=raidCut>=0?lanes[raidCut]:null

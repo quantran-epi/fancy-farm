@@ -5254,3 +5254,20 @@ test('the same valley point stays centred throughout binocular zoom, lowering an
    assert.equal(look.zoom,2)
  }
 })
+
+import {shore,sea} from './dist/coast.js'
+test('the east estuary opens to sea, leaving all camps, drops and cliff landings on dry ground',()=>{
+ for(let x=11;x<=136;x+=.25){
+  assert.ok(shore(x,riverZ(x))<0)
+  assert.ok(outerHeight(x,riverZ(x))<sea)
+ }
+ for(let z=0;z<12;z+=.1)assert.ok(shore(22,z)<0)
+ assert.ok(shore(10,0)<0&&shore(12,5)>0&&shore(-12,0)>0)
+ for(const {x,z} of camps)assert.ok(shore(x,z)>5)
+ for(const face of lanes)for(const {x,z,a} of face){
+  for(let d=0;d<=.851;d+=.05)assert.ok(shore(x+d*Math.sin(a),z+d*Math.cos(a))>.24)
+ }
+ for(const [name,x,y,z] of createLandscape().items)
+   if(name==='outerIslet')assert.ok(shore(x,z)<0&&y===sea)
+   else assert.ok(shore(x,z)>1.04)
+})

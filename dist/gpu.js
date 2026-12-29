@@ -493,7 +493,7 @@ export function gpuRenderer(canvas,geo,memory){
       }
     }
   }
-  const rigidProps=new Set(['outerArch','outerBoulder','outerPeakCrag','outerRiverRock','outerWaterfallLedge','outerLily'])
+  const rigidProps=new Set(['outerIslet','outerArch','outerBoulder','outerPeakCrag','outerRiverRock','outerWaterfallLedge','outerLily'])
   const rigid=name=>name.startsWith('camp_')||rigidProps.has(name)
   function renderOuter(t,wildActors,clouds){
     if(!outerActive||!lastCam||lastCam.indoor||!outerProg)return

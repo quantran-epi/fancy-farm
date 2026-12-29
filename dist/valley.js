@@ -1,5 +1,6 @@
 // World coordinates are in metres. The refuge is a ledge in a north wall,
 // never an island. Use the same boundary for terrain, agents and picking.
+import {shore,beachRise} from './coast.js'
 import {channels,request,confirmRequest} from './radio.js'
 import {buildPursuit} from './pursuit.js'
 import {log} from './life.js'
@@ -26,8 +27,8 @@ export const campNear=(x,z,pad=4)=>camps.findIndex(c=>hypot(c.x-x,c.z-z)<pad)
 export const valleyPoint=(x,z)=>z> -7.65&&radius(x,z)>1.219&&abs(x)<27&&z<27
 const beyond=(x,z)=>abs(x)>28||z>28||z< -9.2
 export function bank(x,z){
- if(!beyond(x,z))return Math.min(gully(x,z)-1.829,abs(z-riverZ(x))-.981)
- let margin=outerGorgeDist(x,z)
+ if(!beyond(x,z))return Math.min(shore(x,z),gully(x,z)-1.829,abs(z-riverZ(x))-.981)
+ let margin=Math.min(shore(x,z),outerGorgeDist(x,z))
  if(abs(x)>27)margin=Math.min(margin,abs(z-mainRiverZ(x))-1.84)
  for(const l of lakes)margin=Math.min(margin,(hypot((x-l.x)/l.rx,(z-l.z)/l.rz)-1.06)*Math.min(l.rx,l.rz))
  return margin
@@ -41,7 +42,7 @@ export function elevation(x,z){
   if(path?.distance<=1.6&&shelter(x,z,6)<0&&!onSpan(x,z,4))return path.h
   return outerHeight(x,z)-floor
  }
- return innerRise(x,z)
+ return beachRise(shore(x,z),innerRise(x,z))
 }
 export const groundY=(x,z)=>floor+elevation(x,z)
 const junction=i=>passes[i].at(-1).slice(0,2)

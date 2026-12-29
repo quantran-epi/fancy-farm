@@ -2,6 +2,7 @@
 // Extends seamlessly to ~272m x 212m with Sa Pa-inspired hills, terraced slopes,
 // deep misty chasms, winding rivers, twin waterfalls, highland lakes, a natural
 // stone arch, alpine peaks, drifting valley clouds and diverse multi-species forests.
+import {shore,sea,beachRise,addSea} from './coast.js'
 import {floor,riverZ,gully,innerRise as elevation,gradePass,shelter,trailAt} from './highlands.js'
 
 const {sin,cos,abs,min,max,sqrt,hypot,floor:fl,PI}=Math
@@ -63,7 +64,7 @@ export const peaks=[
  {name:'Đỉnh Mây',x:88,z:82,r:36,h:28},
  {name:'Núi Chòm Tây',x:-94,z:22,r:32,h:25},
  {name:'Đỉnh Lũng Cú Nam',x:-86,z:94,r:34,h:24},
- {name:'Đỉnh Đá Vôi Đông',x:98,z:12,r:30,h:26},
+ {name:'Mũi Đá Vôi',x:94,z:-24,r:22,h:19},
  {name:'Sống Núi Xa Nam',x:12,z:116,r:44,h:23}
 ]
 
@@ -71,7 +72,6 @@ export const stoneArch={x:-4,z:64.5,yaw:.12,span:10.5,height:9.6}
 
 export const waterfalls=[
  {x:-31,z:mainRiverZ(-31),topY:floor-.3,botY:floor-11.2,width:3.8,yaw:-PI/2},
- {x:31,z:mainRiverZ(31),topY:floor-.3,botY:floor-10.6,width:3.8,yaw:PI/2},
  {x:-25.5,z:-24.5,topY:floor+14.5,botY:floor-6.5,width:3.1,yaw:.25},
  {x:31.0,z:-23.0,topY:floor+16.2,botY:floor-6.8,width:3.4,yaw:-.22},
  {x:39.2,z:50.5,topY:floor-1.3,botY:floor-9.6,width:3.2,yaw:-.82},
@@ -156,6 +156,12 @@ const streamLevel=x=>floor-.31-smooth(31,34,abs(x))*(x<0?10.89:10.29)
 
 // Continuous world height outside the ±28m core.
 export function outerHeight(x,z){
+ const d=shore(x,z)
+ if(d<0)return floor+beachRise(d,0)
+ const base=landHeight(x,z)
+ return d>=1.5?base:floor+beachRise(d,base-floor)
+}
+function landHeight(x,z){
  const seamDist=max(0,max(abs(x)-27.85,z-27.85,-9.2-z))
  const seam=innerSeamSample(x,z)
  const outerBlend=smooth(0,11.5,seamDist)
@@ -218,8 +224,8 @@ export function outerHeight(x,z){
   if(gd<-1.4)h=min(h,canyonDepth-.6)
  }
 
- // Main east/west stream extension outside ±27m
- if(abs(x)>27){
+ // Stream continues to the west. To the east the bed is tidal.
+ if(x< -27){
   const rs=abs(z-mainRiverZ(x))
   if(rs<3.4){
    const rt=smooth(3.4,.9,rs)
@@ -254,7 +260,7 @@ export function outerHeight(x,z){
  h=mix(seam,h,outerBlend)
  // Cut the stream bed and plunge pools AFTER blending the old map edge.
  // A lip above the pool hides the top edge of the cascade, not its face.
- if(abs(x)>28&&abs(x)<98&&abs(z-12)<14){
+ if(x< -28&&x> -98&&abs(z-12)<14){
   const d=abs(z-mainRiverZ(x))
   const k=smooth(28,30,abs(x))*smooth(4.8,1.35,d)*smooth(98,93,abs(x))
   h=mix(h,streamLevel(x)-1.1,k)
@@ -271,6 +277,7 @@ export function outerHeight(x,z){
 
 // Compute biome vertex color matching the warm, vibrant Blender palette of Village.blend.
 function terrainColor(x,z,y,slope){
+ if(shore(x,z)<1.1)return [216,183,122]
  const n=noise2(x*.13+7,z*.13-5)-.5
  const macro=fbm(x*.032-3,z*.032+9,3)
  const distFromCenter=hypot(x,z-12)
@@ -560,11 +567,12 @@ function buildOuterWater(){
   ribbon(pts,2.2,waterDeep,foam)
  }
 
- // Western & eastern outer continuation of main valley stream
- for(const sign of [-1,1]){
+ // The east branch now opens directly into the sea.
+ addSea(m)
+ {
   const pts=[]
   for(let d=0;d<=68;d++){
-   const x=sign*(28+d)
+   const x=-(28+d)
    if(d===4){ribbon(pts,1.33,waterMid,waterShallow);pts.length=0;continue}
    pts.push([x,streamLevel(x),mainRiverZ(x)])
   }
@@ -755,6 +763,28 @@ function buildPropLibrary(){
   const m=new MeshBuilder();m.cone(0,0,0,.65,.65,.08,8,[88,184,70]);lib.outerLily=m.build('outerLily')
  }
 
+ // Limestone islets with a dark tidal notch and a cap of shrubs.
+ {
+  const m=new MeshBuilder()
+  let ring
+  for(const [y,r,tint] of [[-.8,1.36],[.06,1.07,[61,108,115]],[.21,.87,[93,119,123]],
+     [.34,.99,[143,153,143]],[1.35,.72,[167,161,140]],[1.56,.6,[109,148,76]],[1.61,0,[136,175,69]]]){
+   const next=Array.from({length:11},(_,i)=>{
+    const a=i*2*PI/11,k=r*(1+.146*sin(i*4.7)+.067*cos(i*2.1+y))
+    return [cos(a)*k+y*.13,y+(y>.25?.12*r*sin(i*1.6):0),sin(a)*k*.84]
+   })
+   if(ring)for(let i=0;i<11;i++){
+    const j=(i+1)%11
+    const c=tint.map(v=>v*(.95+.099*cos(4.2*i)))
+    if(!r)m.tri(ring[i],next[i],ring[j],c)
+    else m.quad(ring[i],next[i],next[j],ring[j],c)
+   }
+   ring=next
+  }
+  m.blob(.44,1.62,-.16,.37,.32,.36,7,4,[73,139,82],.16)
+  m.blob(.09,1.61,.12,.34,.21,.28,7,4,[121,170,61],.17)
+  lib.outerIslet=m.build('outerIslet')
+ }
  return lib
 }
 
@@ -924,7 +954,12 @@ function scatterWorld(){
   clouds.push({x,y,z,yaw:between(-.3,.3),sx:between(1.4,3.1),sy:between(.8,1.4),sz:between(1.2,2.4),speed:between(.35,.9),phase:rng()*PI*2})
  }
 
- return {items:items.filter(([,x,,z])=>shelter(x,z,2.1)<0&&!(trailAt(x,z)?.distance<2.12)),clouds}
+ const dry=items.filter(([,x,,z])=>shore(x,z)>1.05&&shelter(x,z,2.1)<0&&!(trailAt(x,z)?.distance<2.12))
+ for(const [x,z,w,h] of [[31,15.4,.95,.74],[32.1,15.8,.46,.33],[39,8.24,1.23,1.17],
+    [40.29,8.05,.51,.56],[54.8,6.1,1.78,1.91],[56.6,7.7,.95,.96],[58,7.52,.56,.43],
+    [66.3,17.8,1.32,2.1],[86,3.48,2.72,3.5],[89,3.18,1.32,1.37],[107,22,3.78,3.6]])
+  dry.push(['outerIslet',x,sea,z,x,w,h,w,0])
+ return {items:dry,clouds}
 }
 
 // Unpack Blender-format wilds.bin.gz (<I indexLen><json index><buf>) into Float32/Uint16 meshes

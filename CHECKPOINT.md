@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 29/12/2026
 
+## Vịnh phía đông · 29/12/2026
+
+- Giữ vách núi phía bắc và đường bộ phía tây, phía nam. Sông dưới chân núi chảy vào vịnh phía đông. Đặt bờ cát, đảo đá vôi và eo biển dưới cây cầu dẫn tới trại đông bắc. Địa hình này là hư cấu, thời tiết vẫn theo Sa Pa.
+- Dùng cùng một đường bờ cho địa hình, cây, động vật và lộ trình. Đã qua 229/229 kiểm thử gồm 7 vách, 5 trại và 174 zombie. PWA 71ec7d2b88fe64432ba4.
+- Tiếp theo làm sinh vật biển và các góc ngắm từ tháp.
+
 ## Zombie đến ăn xác dưới chân vách · 29/12/2026
 
 - Mỗi kẻ đột nhập rơi xuống đều có 9 giây diễn hoạt sau khi chạm đất, bao gồm các trường hợp Minh hoặc chòi gác bắn hạ. Mỗi điểm rơi có một zombie đi tới, quỳ xuống ăn rồi rời đi. Những zombie này chỉ xuất hiện trong cảnh đột nhập, tách khỏi 174 con tuần dưới thung lũng.
