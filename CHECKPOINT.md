@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 29/12/2026
 
+## Zombie đến ăn xác dưới chân vách · 29/12/2026
+
+- Mỗi kẻ đột nhập rơi xuống đều có 9 giây diễn hoạt sau khi chạm đất, bao gồm các trường hợp Minh hoặc chòi gác bắn hạ. Mỗi điểm rơi có một zombie đi tới, quỳ xuống ăn rồi rời đi. Những zombie này chỉ xuất hiện trong cảnh đột nhập, tách khỏi 174 con tuần dưới thung lũng.
+- Bấm Đột nhập! để theo dõi. Khi hết kẻ leo và vượt rào, máy quay hạ xuống chân núi, tránh cây và zombie lang thang che khuất. Tính thời gian theo từng lần chạm đất để mở lại đúng lúc, không trừ đạn lần hai. Giữ lịch 48 giờ khi vắng mặt.
+- Đã dựng thử cả 7 vách, kiểm tra cả hai hướng màn hình và qua 228/228 bài kiểm thử, cập nhật PWA 70ede8d67660bed41b73.
+
 ## Kho súng 3D riêng của Minh · 29/12/2026
 
 - Chạm tủ trong nhà hoặc chọn Canh gác → Mở kho. Hiện 12 giá treo, 3 mẫu súng Blender và 24 hòm khi đầy. Chạm từng giá để xem gần rồi chạm lại để xem toàn bộ. Camera tự căn theo màn hình và trở về đúng góc nhìn trong nhà.

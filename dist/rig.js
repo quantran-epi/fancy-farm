@@ -3,6 +3,7 @@
 import {cropMeshes} from './farm.js'
 import {isDrink,isBowl,withPet} from './life.js'
 import {winch,floor,loweringSeconds} from './valley.js'
+import {feastTime} from './defense.js'
 const {atan2,cos,sin,hypot,PI,sqrt,max,min,abs}=Math
 export const smooth=v=>{v=max(0,min(1,v));return v*v*(3-2*v)}
 const mix=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t)
@@ -434,5 +435,27 @@ export function barnWork(out,h,side,z,t,key,spot,foodId=h.feed){
      hold(k,[k*.123,.524+.078*pull,.696])
      object('offffff',[k*.122,.381,.709],.018,0,0,.078+.038*pull)
    }
+ }
+}
+
+// One scavenger per landing. Open the outer paths away from the other
+// lanes and let the middle walker come from behind the rocks. Use the
+// age of the impact for the entire motion so reopening resumes mid-bite.
+export function scavenger({a,x,z,ground},lane){
+ const side=lane===2?-1:1,elapsed=ground-.13*lane
+ const remaining=feastTime/1000-ground
+ const walk=smooth(elapsed/1.73),leave=smooth((1.76-remaining)/1.76)
+ const offset=1-walk+leave
+ const toward=a+side*(lane===1?.62:.927)
+ const along=.69*sin(toward-a)+offset*side*(lane===1?.49:1.91)
+ const back=.69*cos(toward-a)+offset*(lane===1?1.19:.58)
+ const yaw=toward+side*(lane===1?-.46:.27)*offset+PI*smooth(leave*5)
+ const phase=elapsed*(8.3+lane*.53)+lane*1.7
+ const kneel=smooth((elapsed-1.56)/.48)*(1-smooth((2.15-remaining)/.47))
+ return {
+   x:x-along*cos(a)-back*sin(a),z:z+along*sin(a)-back*cos(a),
+   yaw,step:.85*sin(elapsed*12.7)*(1-kneel),kneel,
+   bite:kneel*(.5+.5*sin(phase)),tilt:.11*sin(phase*.47),
+   retreat:leave,emerge:smooth(elapsed/.36)
  }
 }

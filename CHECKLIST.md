@@ -2,6 +2,10 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Zombie đến ăn xác dưới chân vách · 29/12/2026
+
+- [x] Zombie đi đến từng kẻ đột nhập rơi xuống, quỳ ăn và rời đi, gồm cả các phát bắn của Minh và đội gác.
+
 ## Kho súng 3D riêng của Minh · 29/12/2026
 
 - [x] Kho riêng 36 khẩu, 300.000 viên, giá súng 3D tương tác theo tồn kho, nâng bản lưu một lần và giữ riêng trang bị.

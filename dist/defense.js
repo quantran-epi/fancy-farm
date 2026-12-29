@@ -91,21 +91,24 @@ export function newGuard(t){
 // The ledge encounter includes a vault, contact, retreat and fall. A
 // marksman hit on the cliff skips the ledge and falls from its exact pose.
 const flight=1350,crossing=3450
-export const fallTime=crossing+flight,feastTime=7300
+export const fallTime=crossing+flight,feastTime=9000
 const dropAt=r=>r.hit??(r.stop+crossing)
-export const raidEnd=r=>dropAt(r)+flight+(r.hit==null?feastTime:0)
+// The shot skips the ledge, but the body still lands. Keep every lane
+// alive through its own scavenger animation, including on a resumed game.
+const landedAt=r=>dropAt(r)+flight
+export const raidEnd=r=>landedAt(r)+feastTime
 export function raidStatus(raid,t=Date.now()){
- if(!raid)return 'clear'
+ if(!raid||raid.raiders.every(r=>t>=raidEnd(r)))return 'clear'
  if(raid.raiders.some(r=>r.hit==null&&t<r.stop))return 'climbing'
  if(raid.raiders.some(r=>r.hit==null&&t<dropAt(r)))return 'ledge'
- return raid.raiders.some(r=>r.hit==null&&t>=r.stop+fallTime&&t<raidEnd(r))?'feeding':'falling'
+ return raid.raiders.some(r=>t>=landedAt(r)&&t<raidEnd(r))?'feeding':'falling'
 }
 const ease=x=>clamp(x)**2*(3-2*clamp(x))
 export function climber(raid,r,t){
  if(t<r.start||t>=raidEnd(r))return null
  const lane=lanes[raid.sector][r.lane],{x,z,a,index}=lane
  const up=clamp((min(t,r.hit??r.stop)-r.start)/(r.stop-r.start))
- const ms=t-r.stop,ground=(t-dropAt(r)-flight)/1000
+ const ms=t-r.stop,ground=(t-landedAt(r))/1000
  const fall=clamp((t-dropAt(r))/flight)
  const step=sin(up*66)
  let y=max(floor,floor+(-.18-floor)*up+.044*step)

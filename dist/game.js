@@ -728,7 +728,7 @@ function scopeStatus(){
  const raid=targetKind==='raider',b=g.guard
  lastRaidState=raidStatus(b.raid)
  const title=raid?(b.raid?breach()+' · Nhóm Khăn Đỏ':'Vách núi đã an toàn'):'Ngắm zombie · '+World.population()+' con'
- const hint=raid&&lastRaidState==='ledge'?'Kẻ đột nhập đã tới hàng chông':raid&&lastRaidState==='feeding'?'Dưới chân vách núi':raid&&lastRaidState==='falling'?'Kẻ đột nhập đang rơi…':!b.ammo?'Hết đạn · Đổi hàng tại tời':raid&&!b.raid?'Đợt đột nhập đã kết thúc':raid?b.raid.raiders.map(r=>raiderLook(b.raid,r)[3]).join(' · ')+'<br>Chạm vòng đỏ để hỗ trợ đội gác':'Chạm vòng xanh để bắn'
+ const hint=raid&&lastRaidState==='ledge'?'Kẻ đột nhập đã tới hàng chông':raid&&lastRaidState==='feeding'?'Zombie kéo đến ăn xác dưới chân vách':raid&&lastRaidState==='falling'?'Kẻ đột nhập đang rơi…':!b.ammo?'Hết đạn · Đổi hàng tại tời':raid&&!b.raid?'Đợt đột nhập đã kết thúc':raid?b.raid.raiders.map(r=>raiderLook(b.raid,r)[3]).join(' · ')+'<br>Chạm vòng đỏ để hỗ trợ đội gác':'Chạm vòng xanh để bắn'
  strip('aim',title,hint,
    (!raid&&b.raid?btn('Kẻ leo núi','cliff','danger'):'')+
    btn(raid?'Zombie':'Đổi góc','hunt','alt')+

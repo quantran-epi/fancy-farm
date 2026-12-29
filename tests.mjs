@@ -456,6 +456,22 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   await step()
   assert.ok(drawn('crewHouse',1))
   assert.ok(!commands.some(([name])=>name==='crewBed'||name==='kitchen'))
+  // A shot must still draw the victim and a kneeling scavenger in the
+  // raid scope. Keep this deterministic even on a slow software GPU.
+  const original=Date.now,hit=original()-5000
+  try{
+    Date.now=()=>hit+4400
+    const r={lane:1,outfit:2,start:hit-8400,stop:hit+13000,hit,result:'tower'}
+    state.guard.raid={sector:4,raiders:[r]}
+    world.scope('raider')
+    for(let i=0;i<22;i++)await step()
+    assert.ok(drawn('intruder1',1)&&drawn('kneel1',1)&&drawn('gnaw1',1))
+    Date.now=()=>raidEnd(r)
+    await step()
+    assert.ok(!commands.some(([name])=>['intruder1','kneel1','gnaw1'].includes(name)))
+    state.guard.raid=null
+    world.depart()
+  }finally{Date.now=original}
  }finally{for(let [key,value] of previous){if(value===undefined)delete globalThis[key];else globalThis[key]=value}}
 })
 
@@ -1005,6 +1021,61 @@ test('all seven faces have a lookout who detects first and spends issued ammo on
    assert.equal(copy.guard.ammo,0)
  }
 })
+import {scavenger} from './dist/rig.js'
+test('every fall has a walk, a moving bite and a retreat on all seven faces',()=>{
+ for(const sector of lanes.keys())for(const lane of [0,1,2]){
+   for(const result of ['tower','Minh','stakes','dogs','wire','breach']){
+     const r={start:t,stop:t+18500,lane}
+     if(result!=='Minh')r.result=result
+     if(result==='tower'||result==='Minh')r.hit=t+7600
+     const raid={sector,raiders:[r]},land=r.hit==null?r.stop+fallTime:r.hit+1350
+     assert.equal(raidStatus(raid,land-1),'falling')
+     assert.equal(raidStatus(raid,land),'feeding')
+     assert.equal(raidEnd(r),land+feastTime)
+     const p=climber(raid,r,land)
+     assert.ok(!p.active&&p.ground===0&&p.y===floor)
+     const at=age=>scavenger(climber(raid,r,land+age),lane)
+     const distance=q=>Math.hypot(q.x-p.x,q.z-p.z)
+     assert.ok(distance(at(500))>distance(at(1200))&&distance(at(1200))>distance(at(2550)))
+     assert.notEqual(at(625).step,at(900).step)
+     const bite=at(2650)
+     assert.equal(bite.kneel,1);assert.ok(distance(bite)<.71)
+     assert.ok(Math.abs(bite.x+.69*Math.sin(bite.yaw)-p.x)<.001)
+     assert.ok(Math.abs(bite.z+.69*Math.cos(bite.yaw)-p.z)<.001)
+     assert.notEqual(at(2910).bite,bite.bite)
+     assert.ok(distance(at(feastTime-300))>distance(bite))
+     assert.equal(climber(raid,r,raidEnd(r)),null)
+     assert.equal(raidStatus(raid,raidEnd(r)),'clear')
+   }
+ }
+})
+test('mixed shots resume mid-feast without extra casualties, ammunition or duplicate reports',()=>{
+ const g=f.start(0,t),b=g.guard
+ b.next=t
+ tickGuard(g,t,()=>.95)
+ assert.ok(shoot(g,'raider',0,t+5200))
+ tickGuard(g,t+15000)
+ assert.equal(b.stops.tower,2);assert.equal(b.repelled,1)
+ const spent=[b.ammo,b.armory.watch,b.repelled,b.stops.tower]
+ const end=Math.max(...b.raid.raiders.map(raidEnd)),now=end-4300
+ assert.equal(raidStatus(b.raid,now),'feeding')
+ const copy=f.migrate(JSON.parse(JSON.stringify(g)),now),saved=copy.guard.raid
+ assert.deepEqual(saved.raiders,b.raid.raiders)
+ assert.equal(raidStatus(saved,now),'feeding')
+ assert.equal(climber(saved,saved.raiders[0],now),null)
+ const last=saved.raiders.at(-1)
+ assert.equal(scavenger(climber(saved,last,now),last.lane).kneel,1)
+ assert.ok(!shoot(copy,'raider',2,now))
+ assert.equal(syncGuard(copy,end-1),undefined)
+ assert.equal(syncGuard(copy,end),'clear')
+ const log=structuredClone(copy.life.journal)
+ syncGuard(copy,end+2000)
+ assert.deepEqual(copy.life.journal,log)
+ const h=copy.guard
+ assert.deepEqual([h.ammo,h.armory.watch,h.repelled,h.stops.tower],spent)
+ assert.equal(h.zombies,0)
+})
+
 test('an unattended approach reaches the dogs then the fence, with no free automatic traps',()=>{
  for(const [dogs,powered,reason] of [[1,1,'dogs'],[0,1,'wire'],[0,0,'breach']]){
    const g=f.start(0,t),b=g.guard

@@ -30,7 +30,7 @@ import {precipitation} from './precipitation.js'
 import {remaining,sunlight,storm,frost,snow,isRain} from './climate.js'
 import {bus,nearBus,groundY,riverZ,bridges,spans,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,spawn,horde,walkerPose,chaseSpace,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
 import {escortTarget,raidStatus,climber,raiderLook,lanes,perimeter,towers} from './defense.js'
-import {livestock,barnWork,marksman,smooth,fieldWork,companions,petSpot,playSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
+import {scavenger,livestock,barnWork,marksman,smooth,fieldWork,companions,petSpot,playSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
 import {warm,withPet,isDrink} from './life.js'
 import {machines,animalState,items,seeds,cropMeshes,crafts} from './farm.js'
 import {gpuRenderer} from './gpu.js'
@@ -483,6 +483,7 @@ function resize(){
  if(view==='warehouse')storeCamera()
  if(view==='suite')suiteCamera()
  if(view==='armory')visitArmory(chosenRack)
+ if(view==='raider')feedingView=false
  if(view==='lodge')roomCamera()
  if(view==='rim')inspectRim(selectedPost)
  if(!onDeck()&&view!=='lenses'&&!route.length&&['summit','descend'].includes(trip?.kind))summitView(trip.settled)
@@ -587,6 +588,11 @@ function fixed(){
  if(shadowDirty){
    visible=scene.concat(...plots.map(p=>p.list))
    if(eyes&&indoor)visible.push(['innerCabin',0,0,0,0,1,1,1,0,false])
+   // Only in the raid scope, cut away foreground trees hiding the foot of the cliff.
+   if(raidCut>=0){
+     const {x,z}=lanes[raidCut][1]
+     visible=visible.filter(([id,u,y,v])=>y> -3||hypot(u-x,v-z)>5.8||!['fir','oak','tree','cherry'].includes(id))
+   }
    // In the patrol camera only, cut through the post directly overhead.
    if(cutaway>=0){
      const {x,z}=towers[cutaway]
@@ -1009,40 +1015,36 @@ function reticles(){
  }
  pen.restore()
 }
-// Scavengers emerge from the rocks only after a fall. They are
-// part of this short encounter, separate from the 174 roaming patrols.
-function feast(p,pose,person,[body,arm,size]){
+// These local scavengers do not affect the 174 roaming patrols or the
+// pursuit targets on the trail. Both renderers use the same leg and jaw poses.
+function feast(p,lane,pose,person,[body,arm,size]){
  const {x,z,a,ground}=p
- const fade=smooth((ground-4.75)/1.15),s=size*(1-fade)
- const u=sin(a),v=cos(a)
+ const walker=scavenger(p,lane)
+ const s=size*(1-smooth((ground-6.13)/1.02))
  if(s>.01){
+   const angle=a+(lane===2?.64:-.64),u=sin(angle),v=cos(angle)
    const bx=x-u*.81*s,bz=z-v*.81*s
-   pose(body,bx,bz,a-PI/2,s,floor+.319*s,-PI/2)
+   pose(body,bx,bz,angle-PI/2,s,floor+.319*s,-PI/2)
    for(const side of [-1,1]){
-     pose('boot',bx+side*v*.165*s,bz-side*u*.165*s,a-PI/2,s,floor+.14*s,.98)
-     pose(arm,x+side*v*.256*s,z-side*u*.256*s,a-PI/2,s,floor+.15*s,-.2)
+     pose('boot',bx+side*v*.165*s,bz-side*u*.165*s,angle-PI/2,s,floor+.14*s,.98)
+     pose(arm,x+side*v*.256*s,z-side*u*.256*s,angle-PI/2,s,floor+.15*s,-.2)
    }
  }
- for(const side of [-1,1]){
-   const i=side===1?1:0,adult=.795
-   const time=ground-.28*i,approach=smooth(time/1.27),exit=smooth((time-5.82)/1.15)
-   const theta=a+side*1.42,dist=.694+1.49*(1-approach+exit)
-   const px=x+sin(theta)*dist,pz=z+cos(theta)*dist
-   const size=adult*smooth(time/.39)*(1-exit)
-   if(size<.01)continue
-   const yaw=theta+PI
-   if(approach<1||exit>0){
-     person(px,pz,floor,yaw+PI*smooth(exit*4),size,sin(time*15)*.86,'walker'+i,'shoe')
-   }else{
-     const bite=.5+.5*sin(time*9.1+side)
-     pose('kneel'+i,px,pz,yaw,size,floor)
-     pose('gnaw'+i,px+.348*sin(yaw),pz+.348*cos(yaw),yaw,size,floor+size*(.937-.244*bite),.09*sin(time*4.3))
-   }
+ const {x:px,z:pz,yaw,kneel,bite,tilt,step,emerge,retreat}=walker
+ const i=lane%2,adult=.794+.035*i,y=groundY(px,pz)
+ if(kneel<.5){
+   const height=y-1.44*(1-emerge+smooth((retreat-.68)/.32))-.51*kneel
+   person(px,pz,height,yaw,adult,step,'walker'+i,'shoe')
+ }else{
+   pose('kneel'+i,px,pz,yaw,adult,y)
+   const reach=.31+.092*bite
+   pose('gnaw'+i,px+reach*sin(yaw),pz+reach*cos(yaw),yaw,adult,
+     y+adult*(.974-.307*bite)+.38*(1-kneel),tilt)
  }
- for(let j=0;j<7&&ground<5.86;j++){
-   const f=(ground*1.13+j*.571)%1
-   const d=f*(ground<1?.96:.49)
-   pose('of7da98',x+sin(j*2.4)*d,z+cos(j*2.4)*d,0,.125*(1-f),floor+.22+f*.58)
+ // A short burst of dust marks the impact.
+ for(let j=0;j<7&&ground<.68;j++){
+   const f=ground/.68,d=f*.86
+   pose('of7da98',x+sin(j*2.4)*d,z+cos(j*2.4)*d,0,.125*(1-f),floor+.09+.47*sin(PI*f))
  }
 }
 function cliff(raid,pose,person,now){
@@ -1052,7 +1054,7 @@ function cliff(raid,pose,person,now){
    const p=climber(raid,r,now)
    if(!p)continue
    const look=raiderLook(raid,r),[body,arm,size]=look
-   if(p.ground>=0){feast(p,pose,person,look);continue}
+   if(p.ground>=0){feast(p,r.lane,pose,person,look);continue}
    if(p.active)pose('rope',x-.25*sin(a),z-.25*cos(a),a,.9,.27,0,max(.01,-p.y+.06))
    if(p.contact)for(let j=0;j<9;j++){
      const ray=now*.019+j*2.4,d=.19+.26*abs(sin(ray*1.83))
@@ -1077,7 +1079,7 @@ function followKien(){
  target.x=x+lift*sin(target.yaw);target.z=z+lift*cos(target.yaw)
  target.zoom=stage&&stage!=='yard'?2.68:W<600?3.93:3.52
 }
-let selectedPost=-1,cutaway=-1
+let selectedPost=-1,cutaway=-1,raidCut=-1
 export function inspectRim(index=-1){
  view='rim';selectedPost=index
  if(index<0){
@@ -1249,11 +1251,15 @@ function direct(dt){
      focus(x+sin(a)*shift,z+cos(a)*shift,W<600?2.54:2.22,a,.527+.32*k)
    }
  }
- if(view==='raider'&&game.guard.raid&&raidStatus(game.guard.raid)==='feeding'&&!feedingView){
+ if(view==='raider'&&!feedingView&&raidStatus(game.guard.raid)==='feeding'){
    feedingView=true
    const {x,z,a}=lanes[game.guard.raid.sector][1]
-   focus(x,z,W<600?2.62:2.95,a,.827)
-   valleyFocus(x+.84*sin(a),z+.84*cos(a))
+   const pitch=.736
+   const bar=document.getElementById('outing')?.getBoundingClientRect?.().top
+   const space=bar>0?bar:H*.79
+   const unit=max(1,min((W-24)/7.85,space/4.84))
+   const shift=.85+(.4-floor-.43)/Math.tan(pitch)+(H-space)/(2*unit*sin(pitch))
+   focus(x+sin(a)*shift,z+cos(a)*shift,unit/baseScale(),a,pitch)
  }
  if(view==='drop'){
    const d=game.drop
@@ -1386,11 +1392,14 @@ function valley(t,pose,person,hoistState,now){
    const x=((i*2.443+t*.536)%38)-19,z=riverZ(x)+.646*sin(3*i+.633*t)
    pose('oeffae0',x,z,-.24*cos(x*.47),.073+.018*sin(i+t*4),floor-.304,0,.012)
  }
+ const landing=raidCut>=0?lanes[raidCut]:null
  for(const [id,o] of horde.entries()){
    if(game.guard.down[id]>now)continue
    // These shots replay earlier events. Leave the live horde and aim IDs
    // unchanged, but keep foreground walkers out of the recorded action.
    const current=d?.pursuit?.actors[id]||o
+   if(landing&&!d?.pursuit?.actors[id]&&landing.some(p=>
+     hypot(current.x-p.x-sin(p.a),current.z-p.z-cos(p.a))<1.59))continue
    if(film&&hypot(current.x-film.site.x,current.z-film.site.z)<4.92)continue
    if(eyes&&!eyes.sees(current.x,current.y+.843,current.z,1.5))continue
    const [u,v]=project(current.x,current.y+.843,current.z)
@@ -1961,7 +1970,10 @@ function render(ms){
  }
  const covered=view==='rim'&&isHandler(selectedPost)?
    towers.findIndex(p=>hypot(target.x-p.x,target.z-p.z)<3.72):-1
- if(covered!==cutaway){cutaway=covered;shadowDirty=changed=true}
+ const face=view==='raider'&&game.guard.raid?game.guard.raid.sector:-1
+ if(covered!==cutaway||face!==raidCut){
+   cutaway=covered;raidCut=face;shadowDirty=changed=true
+ }
  updateWalk(delta*.001,paused)
  if(!gpu&&slowFrame){
    // Do not bounce between two framebuffers on a short pause between
