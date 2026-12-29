@@ -9,56 +9,11 @@ import {meter} from './power.js'
 import {percent} from './electric-panel.js'
 import {attention} from './care.js'
 import {sectors} from './defense.js'
-import {herds} from './herds.js'
 import {kitchenReserve,targetPots} from './kitchen.js'
-import {nextFeed,freeStock,reserveDays,feedReserve,farmOutlook} from './provisions.js'
-import {items,collect,animalState} from './farm.js'
+import {reserveDays,feedReserve} from './provisions.js'
+import {items,collect} from './farm.js'
 import {log,dayOf} from './life.js'
 import {clockText,minuteOf,remaining,DAY} from './climate.js'
-
-// One explicit release per short ration. Protect Mai's next three meals
-// and avoid double-counting food that Tâm can already allocate.
-export function feedRequest(g,t){
- const waiting=herds.map((_,i)=>i).filter(i=>animalState(g,i,t).status==='hungry')
- if(!waiting.length)return null
- const stock=freeStock(g),stores=g.estate.kitchen.stores
- const allocated=nextFeed(g,t)
- for(const {i,food} of allocated)stock[food]-=herds[i].qty
- const missing=waiting.filter(i=>!allocated.some(r=>r.i===i))
- if(!missing.length)return null
- const count=missing.length
- if(g.estate.enabled)for(const i of missing){
-   for(const id of herds[i].foods){
-     const n=herds[i].qty-stock[id]
-     if(n>0&&stores[id]>=3+n)return {count,id,n,code:'allowFeed-'+id+'-'+n}
-   }
- }
- return {count}
-}
-// Request one missing ration before the deadline. Leave enough for
-// Mai's menu and invalidate the approval if the store has changed.
-export function earlyRequest(g,t){
- if(!g.estate.enabled)return
- const {i,span,stock}=feedReserve(g,t)
- if(i<0||!span||!farmOutlook(g,t).risk.some(r=>r.i===i))return
- const h=herds[i],stores=g.estate.kitchen.stores
- for(const id of h.foods){
-   const n=h.qty-stock[id]
-   if(n>0&&stores[id]>=n+(id===52?targetPots:3))
-     return {id,n,span,herd:h.name,code:['allowFeed',id,n,i,stores[id],g.inv[id]].join('-')}
- }
- return {herd:h.name,span}
-}
-export function allowFeed(g,t,code){
- const req=feedRequest(g,t)??earlyRequest(g,t)
- if(!req?.code||req.code!==code)return false
- const {id,n}=req
- g.estate.kitchen.stores[id]-=n
- g.inv[id]+=n
- g.estate.next=Math.min(g.estate.next,t)
- log(g.life,'Bếp chuyển '+n+' '+items[id][0].toLowerCase()+' cho Tâm lo bữa ăn của đàn.',t)
- return true
-}
 
 export function alerts(g,t){
  const {raid,armory}=g.guard
@@ -66,22 +21,6 @@ export function alerts(g,t){
  if(raid)issues.push(['Khăn Đỏ · '+sectors[raid.sector].name,'Theo dõi','cliff'])
  if(armory.watch<=30)issues.push(['Đội gác còn '+armory.watch+' viên',armory.rounds?'Cấp đạn':'Xem kho',armory.rounds?'supplyWatch':'armory'])
  if(g.power.cut)issues.push(['Điện đang ngắt','Xem điện','power'])
- if(!g.estate.enabled)issues.push(['Tâm đang tạm dừng chăm trại','Giao Tâm lo','staffAuto'])
- const feed=feedRequest(g,t)
- if(feed){
-   const text=feed.count+' đàn thiếu thức ăn'
-   if(feed.code)issues.push([text+' · Xin dùng '+feed.n+' '+items[feed.id][0].toLowerCase()+' từ bếp','Duyệt',feed.code])
-   else issues.push([text+(g.estate.enabled?' · Tâm chờ vụ thu tiếp theo':''),'Xem đàn','animals'])
- }else{
-   const req=earlyRequest(g,t)
-   if(req){
-     const text='Tâm · '+req.herd+' có thể thiếu thức ăn sau '+remaining(req.span)
-     if(req.code)issues.push([text+'. Xin chuyển '+req.n+' '+items[req.id][0].toLowerCase()+' từ bếp.','Duyệt',req.code])
-     else issues.push([text+'. Tôi sẽ ưu tiên trồng bù.','Xem kế hoạch','steward'])
-   }
- }
- const {missing}=provisions(g,t)
- if(missing)issues.push(['Thiếu '+missing+' phần ăn trong giờ tới','Xem bữa','crew'])
  return issues
 }
 
@@ -117,7 +56,7 @@ export function territory(g,t){
 }
 
 export function briefing(g,t,btn,reader=null){
- const b=g.guard,{posts,patrols}=coverage(b,t),k=g.estate.kitchen
+ const b=g.guard,{posts,patrols}=coverage(b,t)
  const requests=alerts(g,t)
  const lead=requests.map(([text,action,code])=>'<div class="decision"><strong>'+text+'</strong>'+btn(action,code)+'</div>').join('')
  const card=(i,action)=>{
@@ -127,8 +66,8 @@ export function briefing(g,t,btn,reader=null){
      (extra?'<small>'+extra+'</small>':'')+'<div class="choices">'+action+(reader?btn(reader.id===i?'Dừng đọc':'Nghe','readReport-'+i,'alt'):'')+'</div></article>'
  }
  return (lead||'<div class="note">Không có việc khẩn · '+clockText(minuteOf(t))+'</div>')+
-   card(stewardPost,btn('Quản gia','steward','alt')+btn('Xem đàn','animals','alt'))+
-   card(chefId,btn('Thực đơn','chef','alt')+btn(k.autoServe===false?'Giao Mai lo':'Tự chọn giờ ăn','autoServe','alt'))+
+   card(stewardPost,btn('Chi tiết trang trại','steward','alt'))+
+   card(chefId,btn('Thực đơn','chef','alt'))+
    card(bodyguardPost,btn(b.errand?'Xem nhiệm vụ':'Giao việc','errands','alt'))+
    card(posts[0],btn('Xem chòi','post-'+posts[0],'alt')+
      (b.armory.watch>30&&b.armory.watch<180&&b.armory.rounds?btn('Cấp đạn','supplyWatch') :''))+

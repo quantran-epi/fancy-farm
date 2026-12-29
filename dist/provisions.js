@@ -1,7 +1,7 @@
 // A forecast is always a copy. Only the animation at the pen can debit food.
 // The farm and herds modules are also imported by migration, so read their
 // catalogues lazily, after module initialization.
-import {items,crafts,recipeNeeds} from './farm.js'
+import {items,crafts,recipeNeeds,seeds} from './farm.js'
 import {herds} from './herds.js'
 import {DAY,HOUR} from './climate.js'
 
@@ -32,7 +32,8 @@ export function freeStock(g){
 export function stockKey(g){
  const a=g.life.activity
  return [a?.pending?a.key:'',a?.id,a?.food,a?.recipe,g.fruit,...g.animals,
-   ...ingredients.map(id=>g.inv[id]),...g.plots.map(p=>p?.id??'-')].join(',')
+   ...ingredients.map(id=>g.inv[id]),...ingredients.map(id=>g.estate?.kitchen?.stores[id]),
+   ...g.plots.map(p=>p?.id??'-')].join(',')
 }
 function nextMeals(g,t){
  const a=g.life.activity
@@ -101,7 +102,7 @@ export function feedReserve(g,t){
      due[i]=at+rounds[i]
    }
    const i=due.indexOf(at)
-   if(i!==-1)return {span:at-t,i,stock}
+   if(i!==-1)return {span:at-t,i,stock,short:herds.map((_,j)=>j).filter(j=>due[j]===at)}
  }
  return {span:until-t,i:-1,stock}
 }
@@ -152,7 +153,7 @@ function suggested({projected,food,days}){
  if(food!=null&&days<reserveDays)return food
  if(projected[23]<3)return 23
  const spare=kitchen.find(id=>projected[id]<3)
- return spare??food??kitchen.reduce((a,b)=>projected[b]<projected[a]?b:a)
+ return spare??food??seeds.reduce((a,b)=>projected[b]<projected[a]?b:a)
 }
 
 export const pickSeed=(g,t,steps)=>suggested(forecast(g,t,steps))

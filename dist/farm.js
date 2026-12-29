@@ -153,6 +153,11 @@ export function migrate(g,t=Date.now()){
  restoreFlocks(g,t);upgradeSeasons(g,t)
  upgradeHarvest(g,t)
  g.steward??=null;g.estate??=null
+ // Automatic care used to be optional. Resume a paused estate on load.
+ if(g.estate&&!g.estate.enabled){
+   g.estate.enabled=true
+   g.estate.next=Math.min(g.estate.next??t,t)
+ }
  syncSteward(g,t)
  syncFlocks(g,t)
  if(g.plots.length>plotLimit){

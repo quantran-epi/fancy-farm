@@ -7,12 +7,12 @@ Minh sống cùng Miso và Bắp trên đồi, bên kia sông là năm trại v�
 ## Một vòng địa bàn
 
 - **Địa bàn** hiển thị số chòi có người trực, đội tuần chó, điện, suất ăn, luống rau và vật nuôi. Chạm từng ô để xem chi tiết hoặc đến nơi.
-- **Báo cáo** đưa việc cần duyệt lên đầu. Minh có thể cấp đạn cho đội gác, thay đổi cách phục vụ bữa ăn và giao việc cho Kiên. Dùng **Bộ đàm** để gọi riêng từng người. Nếu máy có giọng tiếng Việt cài sẵn và âm thanh đang bật, chọn **Nghe** để đọc báo cáo thành tiếng.
+- **Báo cáo** đưa việc cần duyệt lên đầu. Tâm báo lượng lương thực và cách xử lý. Minh có thể cấp đạn cho đội gác và giao việc cho Kiên. Dùng **Bộ đàm** để gọi riêng từng người. Nếu máy có giọng tiếng Việt cài sẵn và âm thanh đang bật, chọn **Nghe** để đọc báo cáo thành tiếng.
 - **Kho đồ**, **Ăn uống** và **Nghỉ ngơi** luôn ở thanh dưới khi ở sân và trong nhà. **Sinh hoạt** có các thú vui, điểm ngắm cảnh và nơi ghé thăm. Trong góc nhìn thứ nhất, mở **Sinh hoạt** để xem địa bàn và báo cáo.
 
 **Tự chủ lương thực** trong Địa bàn cho biết nguyên liệu hiện có đủ nấu bao nhiêu trong 21 bữa và bảy đàn còn đủ ăn bao lâu, tối đa 7 ngày. Số phần đã sẵn sàng cho đội được ghi riêng. Ước tính dùng thực đơn của Mai và từng khẩu phần của đàn, chưa cộng rau đang lớn. Điện và máy bận có thể làm bữa tới muộn hơn.
 
-Tâm tính cả vụ sắp thu khi dự báo. Khi một đàn có nguy cơ thiếu trước vụ tiếp theo, Tâm báo tên đàn và thời gian còn lại trong **Báo cáo**. Chỉ bấm **Duyệt** nếu muốn chuyển lượng cụ thể từ bếp sang kho thức ăn. Nếu bếp chưa có phần dư, Tâm tự ưu tiên trồng bù.
+Tâm tính cả vụ sắp thu, tự trồng bù và điều chuyển nguyên liệu giữa bếp và kho thức ăn của nhà. Minh đọc **Báo cáo** hoặc gọi Tâm qua **Bộ đàm** để nghe tình hình và lần điều chuyển gần nhất trong 24 giờ qua. Việc chăm trại tự chạy cả khi mở lại bản lưu từng tạm dừng.
 
 ## Nhìn qua mắt Minh
 
@@ -81,14 +81,14 @@ Minh có thể theo dõi chuyến hàng hoặc về sân. Chuyến đi tiếp t�
 
 - Phòng riêng của Mai nằm bên phải khu sinh hoạt trong **Nhà chung**, tách khỏi tám giường của đội gác, Kiên và Tâm. Chạm cửa trượt, nội thất hoặc nút **Phòng Mai** để xem gần. Từ sân, chọn **Bản đồ → Khuôn viên → Phòng Mai** hoặc **Sinh hoạt → Đầu bếp Mai → Xem phòng của Mai**. Chạm **Trở về** để quay lại góc nhìn trước.
 - Theo giờ Việt Nam, Mai về đọc sách lúc 21:30, đóng cửa lúc 21:40, ngủ từ 22:00 đến 05:00 và trở lại bếp lúc 05:20. Cửa đóng vẫn xem được phòng và Mai đang ngủ. Tâm nghỉ tại Nhà chung cùng đội gác.
-- Mở **Báo cáo** và chọn **Quản gia** để xem việc của Tâm, theo dõi hoặc thay đổi chế độ tự chăm trại. Khi rảnh, Tâm về Nhà chung đọc sách. Tâm dọn bát đĩa còn lại khi thay khăn và bổ sung củi lúc sắp hết, tối đa một bó mỗi ngày.
-- **Tâm** lo 17 luống lúa và 40 luống rau bếp, độc lập với 12 ô ở vườn chính. Cứ khoảng 12 giờ Tâm ghé tưới, thu các luống đủ ngày ẩm và gieo lại. Nguyên liệu dư chuyển vào kho của Minh. Khi tạm dừng tự chăm trại, Tâm vẫn lo vườn bếp và khăn sạch.
+- Mở **Báo cáo** và chọn **Chi tiết trang trại** để theo dõi Tâm và xem dự trữ. Khi rảnh, Tâm về Nhà chung đọc sách. Tâm dọn bát đĩa còn lại khi thay khăn và bổ sung củi lúc sắp hết, tối đa một bó mỗi ngày.
+- **Tâm** lo 17 luống lúa và 40 luống rau bếp, độc lập với 12 ô ở vườn chính. Cứ khoảng 12 giờ Tâm ghé tưới, thu các luống đủ ngày ẩm và gieo lại. Nguyên liệu dư chuyển vào kho của Minh.
 - **Mai** tự chuẩn bị trước 20 phút cho bữa sáng 07:00, trưa 12:00 và tối 18:00 theo giờ Việt Nam. Mỗi mẻ dùng một thùng lúa cùng nguyên liệu của một trong 22 món, nấu bằng thiết bị của nhà Minh. Mất điện thì máy chờ thủy điện sạc lại. Mai ưu tiên đổi món, tránh nguyên liệu Minh đã đặt và thức ăn chăn nuôi. Bếp để phần riêng cho Minh và chia cho 12 lính, Kiên và Tâm theo ca. Khi thiếu suất, cả đội dùng thêm đồ ăn sẵn còn dư. Bữa ăn chạy tự động cả khi đóng game.
-- Mặc định, Mai tự mang món tới khi Minh rảnh và độ no còn 80% trở xuống. Minh ăn xong, Mai dọn bát. Mỗi lần chỉ dùng đúng một phần Mai đã nấu, kể cả khi đóng game. Mai không đánh thức Minh hay dừng việc đang làm. Khi Tâm tự chăm trại, Minh hồi sức và vui hơn trong thời gian rảnh.
-- Tại **Báo cáo**, chọn **Tự chọn giờ ăn** để Mai chờ Minh đến bàn. Có thể nhờ Mai cất món vào tủ lạnh. Chọn **Giao Mai lo** để tự phục vụ trở lại. Trong **Thực đơn**, Minh có thể gọi món khi bếp rảnh, bàn trống và Mai đang làm việc.
-- Tâm tự tưới, thu hoạch, hái táo, gieo lại, cho ăn, nhặt trứng, vắt sữa và xén lông. Khi mở lại game, thời gian đã qua được tính theo đồng hồ thực. Nếu hết thức ăn phù hợp trong kho của Minh, đàn phải chờ có thêm thức ăn.
+- Mặc định, Mai tự mang món tới khi Minh rảnh và độ no còn 80% trở xuống. Minh ăn xong, Mai dọn bát. Mỗi lần chỉ dùng đúng một phần Mai đã nấu, kể cả khi đóng game. Mai không đánh thức Minh hay dừng việc đang làm. Minh hồi sức và vui hơn trong thời gian rảnh.
+- Tại **Đầu bếp Mai**, chọn **Tự chọn** để Mai chờ Minh đến bàn. Có thể nhờ Mai cất món vào tủ lạnh. Chọn **Giao Mai lo** để tự phục vụ trở lại. Trong **Thực đơn**, Minh có thể gọi món khi bếp rảnh, bàn trống và Mai đang làm việc.
+- Tâm tự tưới, thu hoạch, hái táo, gieo lại, cho ăn, nhặt trứng, vắt sữa và xén lông. Khi mở lại game, thời gian đã qua được tính theo đồng hồ thực. Khi thiếu thức ăn, Tâm kiểm tra phần dư ở bếp và ưu tiên trồng bù.
 - Tâm dự tính lịch ăn và thu hoạch trong 13 ngày. Khi nhiều đàn cùng ăn một loại cây, Tâm ưu tiên đàn ít lựa chọn, giữ phần cho đàn sắp đến bữa và thay bằng loại nhanh trồng nếu có thể. Tâm để riêng nguyên liệu khi Minh đã chọn nấu hoặc cho ăn. Mỗi phần chỉ được trừ lúc tới máng.
-- Mở **Dự báo 7 ngày** để xem đàn nào có thể thiếu, khi nào luống trống và nên gieo gì. Tâm ưu tiên dự trữ bảy ngày thức ăn cho đàn rồi trồng thêm dưa leo và nguyên liệu bếp. Dự báo giả định tưới và thu hoạch đúng hạn. Kho vơi trước khi cây chín vẫn có thể khiến đàn phải chờ.
+- Mở **Dự báo 7 ngày** để xem đàn nào có thể thiếu, khi nào luống trống và Tâm sắp gieo gì. Tâm ưu tiên dự trữ bảy ngày thức ăn cho đàn rồi luân canh cả 36 giống để kho có đủ loại nông sản. Dự báo giả định tưới và thu hoạch đúng hạn. Kho vơi trước khi cây chín vẫn có thể khiến đàn phải chờ.
 - Tại **Địa bàn**, chọn **Vật nuôi** rồi mở đàn cần xem. Lệnh làm thịt phải xác nhận cho từng con, giữ lại ít nhất hai con trưởng thành. Có thể hủy trước khi Tâm hoàn tất. Tâm không tự làm thịt.
 - Kiên đeo súng sau lưng khi tuần tra và chỉ nâng súng khi có kẻ đang đột nhập. Lúc dừng chân, anh có thể dùng ống nhòm, nghe bộ đàm, xem sổ trực, nhìn về hàng rào, kiểm tra trang bị hoặc giãn vai. Chạm Kiên hoặc mở **Canh gác → Giao việc cho Kiên** để theo dõi hoặc ra lệnh. Người của Minh gọi Minh là “lão đại” và luôn trung thành với Minh.
 
@@ -116,8 +116,8 @@ Trong **Canh gác**, dòng đầu báo ai sắp thay ai. Mỗi vị trí ghi tê
 
 Mỗi cặp dùng cùng trang bị trực và thay nhau dùng một giường tại Nhà chung. Người nghỉ tắm, ăn, ngủ, đọc sách hoặc chơi cờ. Lệnh **Mời nghỉ** chỉ xuất hiện khi có người sẵn sàng thay đủ 10 phút. Nếu người thay đang ngủ thì bữa được để phần. Kiên và Tâm vẫn có lịch và công việc riêng.
 
-- **Nhà chung** nằm ngay bên phải chuồng đỏ, trước cối xay. Chạm mái xanh hoặc chọn Nhà chung trên bản đồ để Minh bước vào. Có thể ngồi uống cà phê, trò chuyện với người vừa tan ca, xem lịch hoặc chia bữa. **Ra sân** đưa Minh về đúng hiên nhà chung.
-- Trong phòng, tên và vai trò hiện cạnh từng người. Chạm nhãn **Minh · Lão đại** hoặc mở **Nhà chung → Phân công** để xem công việc của Mai, Kiên và Tâm, người đang trực từng chòi, từng đội chó và người thay ca. Giờ bàn giao theo giờ Việt Nam và cập nhật cả khi đổi người để ăn hoặc nghỉ trà. Chọn **Đội & bữa ăn** để chia phần hoặc trò chuyện.
+- **Nhà chung** nằm ngay bên phải chuồng đỏ, trước cối xay. Chạm mái xanh hoặc chọn Nhà chung trên bản đồ để Minh bước vào. Có thể ngồi uống cà phê, trò chuyện với người vừa tan ca, xem lịch hoặc ăn cùng mọi người. **Ra sân** đưa Minh về đúng hiên nhà chung.
+- Trong phòng, tên và vai trò hiện cạnh từng người. Chạm nhãn **Minh · Lão đại** hoặc mở **Nhà chung → Phân công** để xem công việc của Mai, Kiên và Tâm, người đang trực từng chòi, từng đội chó và người thay ca. Giờ bàn giao theo giờ Việt Nam và cập nhật cả khi đổi người để ăn hoặc nghỉ trà. Chọn **Đội & bữa ăn** để xem tình hình bữa ăn hoặc trò chuyện.
 
 - Chạm khiên **Canh gác** để quan sát bờ ngoài hoặc chạm cảnh báo **Đột nhập!** để theo dõi nhóm Khăn Đỏ. Minh có thể xem từ nhiều góc. Lính trực chòi phát hiện và xử lý mục tiêu.
 - Mỗi đợt có cả người bơi và người chèo thuyền. Lính gác có thể hạ mục tiêu trước khi chúng cập bờ. Kẻ trúng đạn trên nước chìm tại chỗ. Nếu lọt qua, chúng lên bờ, chạy đến chân vách rồi mới thả dây leo. Tải lại game vẫn giữ đúng vị trí và số đạn đã dùng.
@@ -221,9 +221,9 @@ Tâm chọn giống dựa vào nhu cầu của đàn vật nuôi và các món t
 Mở **Địa bàn** và chọn **Vật nuôi** để xem bảy đàn. Gà và bò ở sân, vịt bơi dưới hồ. Heo, cừu, ngỗng và cút ở chuồng mái đỏ. Chạm vịt trên hồ hay ô chuồng trong nhà mái đỏ để mở đúng đàn.
 
 - Khi đàn đói, chạm vào tên đàn để xem lượng thức ăn có trong kho và lượng cần cho một bữa. Tâm tự chọn thức ăn phù hợp.
-- Khi kho thiếu thức ăn và bếp còn dư, Tâm có thể xin chuyển nguyên liệu ở **Báo cáo**. Sau khi duyệt, bếp vẫn giữ ít nhất ba đơn vị của loại đó. Nếu thiếu, Tâm chờ vụ thu tiếp theo.
+- Nếu đàn sắp thiếu trong 24 giờ tới và cây chưa kịp chín, Tâm chuyển phần dư từ bếp mà vẫn giữ số bữa dự trữ, riêng lúa giữ ít nhất 21 thùng khi chuyển sớm. Khi đàn đã đói, Tâm có thể dùng thêm nhưng vẫn chừa ba đơn vị của loại đó và bảo vệ ba bữa tiếp theo nếu bếp có đủ. Khi đàn đủ ăn cả tuần, Tâm dùng lúa dư để bù cho bếp nếu còn dưới ba thùng.
 - Tâm thu sản phẩm khi tới chuồng. Có thể theo dõi sản lượng và thời gian còn lại mà không làm thay đổi kho.
-- **Gia cầm** đẻ trứng. Chọn **Giao Tâm ấp 1 trứng** để dùng một quả tại ổ ấp. Trứng còn lại vẫn dùng để nấu ăn được.
+- **Gia cầm** đẻ trứng. Tâm tự ấp từng quả ở ổ khi đàn chưa vượt số con ban đầu, tính cả con non. Luôn để lại ít nhất một trứng cho bếp ngoài phần đang dành cho món ăn.
 - **Gia súc** sinh con sau khi được cho ăn. Heo sinh ba con mỗi lứa, bò và cừu sinh một con. Ấp trứng, mang thai và trưởng thành tính theo ngày thực. Lứa đang dở trong bản lưu cũ giữ tỷ lệ tiến độ khi chuyển sang lịch mới. Trứng vẫn nở và con non vẫn lớn khi bạn đóng game.
 - **Làm thịt** cần Minh xác nhận. Khi xong, Tâm cất thịt vào tủ lạnh. Chạm thịt trong tủ để xem công thức.
 - Vườn cũ giữ lại số sữa đã thu ở mục sữa bò, trứng, len và thời gian chờ của các đàn còn lại.

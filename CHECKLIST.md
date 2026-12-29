@@ -2,11 +2,18 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Tâm tự lo lương thực, Minh nghe báo cáo · 29/12/2026
+
+- [x] Tâm tự cân đối bếp và thức ăn cho bảy đàn, xét vụ sắp thu và phần đã giữ cho bữa ăn. Thiếu trong 24 giờ thì bù phần dư. Khi đàn đủ ăn cả tuần, lúa dư có thể bù cho bếp. Bản lưu cũ từng tạm dừng sẽ tự tiếp tục.
+- [x] Bỏ yêu cầu duyệt chuyển đồ, chia suất, bật lại tự chăm trại và ấp trứng. Tâm luân canh 36 giống, ấp từng trứng dư, giữ ít nhất một trứng cho bếp và ngừng khi tổng số con vượt đàn ban đầu. Không tự làm thịt hoặc gửi hàng ra ngoài.
+- [x] Báo cáo và bộ đàm nêu dự trữ, dự báo, lần điều chuyển gần nhất trong 24 giờ. Xem báo cáo không tiêu vật tư. Mai tự chia bữa, Minh vẫn có thể ngồi ăn cùng đội.
+- [x] 255 kiểm thử đạt. Ba lượt mô phỏng 90 ngày bắt đầu 0h, 6h, 20h, mỗi lượt nấu 270 bữa. Lấy mẫu 30 phút không thấy thiếu khẩu phần, bỏ trống vị trí canh gác hay hụt dự trữ tuần sau khi đạt. PWA f07301f2ec2d6cf468d5.
+
 ## Mùa vụ dư dả · 29/12/2026
 
 - [x] Rút thời gian đủ ẩm của 36 giống và vườn bếp xuống còn 1/4 so với 9dd5a87. Vụ ngắn nhất 6 giờ, dứa 63 giờ, táo 42 giờ mỗi lứa. Giữ lịch đàn, giờ sinh hoạt và tỷ lệ đã lớn của cả hai đời bản lưu.
 - [x] 251 kiểm thử đạt. Mô phỏng 10 ngày từ 0h, 6h và 20h, lấy mẫu 30 phút. Cả ba lần có đủ thức ăn 7 ngày cho đàn sau 18,5 giờ và đủ nguyên liệu cho 21 bữa sau 25,5 giờ, duy trì đến hết lượt.
-- [ ] Tâm tự điều phối thức ăn và báo cáo, bỏ yêu cầu Minh duyệt việc nhà.
+- [x] Tâm tự điều phối thức ăn và báo cáo, bỏ yêu cầu Minh duyệt việc nhà.
 
 ## Dự trữ 7 ngày · 29/12/2026
 

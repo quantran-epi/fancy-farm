@@ -10,7 +10,7 @@ export function offDuty(g,i,t){
  const s=duty(g.guard,i,t),m=member(g.guard,i)
  const state=(key,label,until,detail)=>({key,label,until,detail,meal:m.meal})
  if(s.active)return i===7?state('standby','Chờ việc ở Nhà chung',null,'tôi đang đọc sách ở Nhà chung, sẵn sàng nhận việc.'):null
- if(s.eating)return state('eat','Đang ăn',m.eatingUntil,'tôi đang ăn, cảm ơn lão đại đã để phần.')
+ if(s.eating)return state('eat','Đang ăn',m.eatingUntil,'tôi đang dùng bữa ở Nhà chung.')
  if(s.visiting)return state('visit','Nghỉ trà',m.visitUntil,'tôi đang ngồi ở bàn ăn. Lão đại vào ngồi cùng nhé!')
  if(!s.resting)return null
  const back=' Tôi trở lại sau '+remaining(s.next-t)+'.'
@@ -18,7 +18,7 @@ export function offDuty(g,i,t){
  const start=t-s.elapsed
  if(s.elapsed<8*minute)return state('wash','Nghỉ ca · Tắm',start+8*minute,'tôi đang tắm sau ca trực.'+back)
  if(paired?s.elapsed>=guardSleep&&s.elapsed<guardWake:s.elapsed<98*minute)return state('sleep','Nghỉ ca · Ngủ',start+(paired?guardWake:98*minute),'tôi để bộ đàm ở chế độ nghỉ.'+back)
- if(s.hungry&&!s.queued)return state('wait','Cần phần ăn',null,'tôi vừa dậy, xin lão đại để cho tôi một phần ăn.')
+ if(s.hungry&&!s.queued)return state('wait','Chờ bữa',null,'tôi vừa dậy, đang chờ suất ăn của bếp.')
  return (Math.floor(start/(8*HOUR))+i)%2?
    state('read','Nghỉ ca · Đọc sách',s.next,'tôi đang đọc dở một cuốn sách.'+back):
    state('play','Nghỉ ca · Xếp cờ',s.next,'tôi đang thử giải thế cờ hôm qua.'+back)

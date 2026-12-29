@@ -10,7 +10,8 @@ import {bodyguardPost,escortPose,guardActions,salute} from './household.js'
 import {sectors,threat} from './defense.js'
 import {securityLoad} from './power.js'
 import {patrolPose,towerPose} from './watch-scene.js'
-import {remaining} from './climate.js'
+import {remaining,DAY} from './climate.js'
+import {kitchenReserve} from './kitchen.js'
 
 export const stewardPost=bodyguardPost+1
 export const roster=[bodyguardPost,stewardPost,...[3,5,...sentries].flatMap(i=>[i,partner(i)])]
@@ -64,24 +65,30 @@ export function reportFrom(g,i,t,details=true){
      const when=remaining(m.mealAt-t)
      extra='Đã để '+items[m.meal][0].toLowerCase()+' · Ăn sau '+when+'. '+extra
    }else if(s.hungry&&s.active&&!(i===bodyguardPost&&b.errand)){
-     state+=' · Cần phần ăn'
-     detail+=' Xin lão đại để phần cho tôi.'
+     state+=' · Chờ phần ăn'
+     detail+=' Tôi đang chờ suất ăn từ bếp.'
      if(isHandler(i))extra='Vẫn tuần tra, chưa thể thả chó. '+extra
    }
    return {state,voice:salute(detail),extra}
  }
  const pause=offDuty(g,i,t)
- if(pause&&pause.key!=='standby')return reply(pause.label,pause.detail,pause.key==='eat'?items[pause.meal][0]:'Nhà chung')
  if(i===stewardPost){
    const j=g.steward,state=staffProgress(g,t)
    const outlook=details?farmOutlook(g,t):null
-   const span=details?feedReserve(g,t).span:0
-   const extra=outlook?(span?'Kho đủ cho đàn trong '+remaining(span)+'. ':'Đàn đang thiếu khẩu phần. ')+
-     'Dự báo 7 ngày · '+(g.estate?.enabled===false?'Đang tạm dừng chăm trại':outlook.title)+
-     '. Giống đề xuất cho vụ tới · '+items[outlook.next][0].toLowerCase()+'.':''
+   let extra=''
+   if(outlook){
+     const span=feedReserve(g,t).span,e=g.estate
+     const pots=e?.kitchen?kitchenReserve(g):null
+     const stock=span?'Kho đủ nuôi đàn '+remaining(span)+'. ':'Tôi đang lo thức ăn cho đàn. '
+     const plan=outlook.risk.length?'Tôi sẽ lo bù thức ăn cho '+outlook.risk.length+' đàn.':outlook.title+'.'
+     const recent=e?.transfer&&t-e.transfer.at<DAY?' '+e.transfer.text:''
+     const meals=pots==null?'':pots?'Bếp đủ nguyên liệu cho '+pots+' bữa. ':'Bếp đang gom nguyên liệu. '
+     extra=meals+stock+'Dự báo 7 ngày · '+plan+recent
+   }
    if(pause)return reply(pause.label,pause.detail,extra)
    return reply(state,j&&!j.cancelled?'tôi đang '+j.title.toLowerCase()+'. Đã xong '+j.done+' trên '+j.total+' việc.':'tôi '+state.toLowerCase()+'.',extra)
  }
+ if(pause)return reply(pause.label,pause.detail,pause.key==='eat'?items[pause.meal][0]:'Nhà chung')
  const raid=b.raid,warning=raid?'Báo động tại '+sectors[raid.sector].name+'.':''
  if(i===bodyguardPost){
    if(b.errand){

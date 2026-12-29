@@ -7,7 +7,7 @@ import {pickSeed,freeStock,nextFeed,stockKey} from './provisions.js'
 import {duty,member} from './watch.js'
 import {log} from './life.js'
 import {lodge} from './yard-plan.js'
-import {openKitchen,syncKitchen,supplyGarden} from './kitchen.js'
+import {openKitchen,syncKitchen,supplyGarden,balanceStores} from './kitchen.js'
 import {finishRound} from './mess.js'
 
 export const homeSpot=[lodge.x,lodge.door+.099]
@@ -114,6 +114,12 @@ function planRound(g,t){
  g.steward=job
  return true
 }
+// Raise one replacement beyond the founding flock. Keep an egg
+// for the kitchen and respect any meal already being prepared.
+function needsEgg(g,id){
+ const h=herds[id],f=g.flocks[id]
+ return h.hatch&&!f.due&&f.adults+f.young.length<=h.count&&freeStock(g)[h.item]>1
+}
 function complete(g,job,step){
  const {key,field,crop,end:t}=step,{id,food}=job
  if(step.pantry)return supplyGarden(g,t)
@@ -137,7 +143,7 @@ function complete(g,job,step){
  if(!eligible(g,key,id,food,t))return false
  if(key==='collect')return milk(g,id,t)
  if(key==='feed')return (!job.auto||freeStock(g)[food]>=herds[id].qty)&&feed(g,id,t,food)
- if(key==='incubate')return incubate(g,id,t)
+ if(key==='incubate')return (!job.auto||needsEgg(g,id))&&incubate(g,id,t)
  return key==='butcher'&&job.confirmed===true&&!job.auto&&g.flocks[id].adults===step.adults&&butcher(g,id,'Tâm',t)
 }
 function advanceJob(g,t){
@@ -212,7 +218,11 @@ function planChores(g,t){
    if(!busyWith(g,{},{id:i})&&run('feed',i,food))return true
  }
  if(g.life.activity?.key!=='fruit'&&run('fruit'))return true
- return run('sow')
+ if(run('sow'))return true
+ for(const i of herds.keys()){
+   if(needsEgg(g,i)&&!busyWith(g,{},{id:i})&&run('incubate',i))return true
+ }
+ return false
 }
 // Enlist once when this garden is first opened with a steward. Never
 // backdate a new employee across the lifetime of an older save.
@@ -255,7 +265,7 @@ export function syncSteward(g,t=Date.now()){
    if(planRound(g,e.next)){changed=true;continue}
    const round=Math.min(e.care.tidyAt,e.kitchen.gardenAt)
    if(!e.enabled){e.next=round;continue}
-   if(planChores(g,e.next)){delete e.idleKey;changed=true;continue}
+   if(planChores(g,e.next)||balanceStores(g,e.next)){delete e.idleKey;changed=true;continue}
    e.idleKey=stockKey(g)
    // Rest until a biological deadline, a dry bed, or the next hourly round.
    const deadlines=[g.fruit,...g.animals]

@@ -4728,7 +4728,7 @@ test('an old disabled kitchen and a pending Tâm delivery migrate once, without 
  assert.equal(g.estate.care.served,11)
  assert.equal(g.estate.care.cleaned,2)
  assert.equal(g.inv[10],1)
- assert.ok(!g.steward)
+ assert.notEqual(g.steward?.key,'supper')
  assert.equal(g.estate.kitchen.cooked,0)
  assert.deepEqual(g.estate.kitchen.stores,{})
  g.fruit=0
@@ -4760,7 +4760,11 @@ test('Tâm waits only in the lodge, leaves at its door and walks back even after
    assert.equal(last.u,first.x)
    assert.equal(last.v,first.z)
    syncSteward(game,last.end)
-   idle(f.migrate(game,last.end),last.end)
+   idle(game,last.end)
+   f.migrate(game,last.end)
+   assert.ok(game.estate.enabled)
+   if(game.steward)assert.deepEqual([game.steward.steps[0].x,game.steward.steps[0].z],[first.x,first.z])
+   else idle(game,last.end)
  }
 })
 test('Tâm still brings clean linen between shifts, independently of the kitchen',()=>{
@@ -5604,7 +5608,7 @@ test('the last bridge-era save moves to the boat route without changing the rewa
  assert.equal(a.inv[1],2)
 })
 
-import {territory,briefing,alerts,storeBatches,feedRequest,allowFeed} from './dist/domain.js'
+import {territory,briefing,alerts,storeBatches} from './dist/domain.js'
 test('Minh can inspect live shifts and hear reports without assigning jobs or spending stock',()=>{
  const g=f.start(0,t)
  enlist(g,t)
@@ -5612,33 +5616,77 @@ test('Minh can inspect live shifts and hear reports without assigning jobs or sp
  const html=territory(g,t)+briefing(g,t,(label,code)=>'['+code+']',{})
  for(const text of ['4/4','2/2','Vườn rau','Vật nuôi','Bếp của Mai','Tâm','Kiên','Thưa lão đại','[post-','[readReport-','[errands]'])assert.ok(html.includes(text),text)
  assert.deepEqual(g,before)
- g.guard.armory.watch=0;g.estate.enabled=false
+ g.guard.armory.watch=0
  const actions=alerts(g,t).map(a=>a[2])
- assert.ok(actions.includes('supplyWatch')&&actions.includes('staffAuto'))
+ assert.ok(actions.includes('supplyWatch')&&!actions.includes('staffAuto'))
  assert.doesNotMatch(briefing(g,t,(label,code)=>code),/readReport-/)
 })
-test('One ration may be released by approval only, reserving three units for the kitchen',()=>{
- const g=f.start(0,t)
- g.plots.fill(null) // No imminent wheat harvest to feed the hens first.
+function plantedFarm(){
+ const g=quietFarm()
+ for(const i of g.plots.keys()){
+   f.plant(g,i,23,t)
+   f.water(g,i,t)
+ }
+ return g
+}
+test('Tâm self-serves only the missing feed and waits for arrival before filling the trough',()=>{
+ const g=plantedFarm()
+ g.animals[0]=0
+ g.inv[52]=1
  enlist(g,t)
- g.inv.fill(0);g.animals.fill(t+1e6);g.animals[0]=0
  const k=g.estate.kitchen
+ k.stores[52]=3
+ syncSteward(g,t+1000)
+ assert.equal(g.steward,null)
+ assert.equal(g.inv[52],1)
  k.stores[52]=4
- assert.equal(feedRequest(g,t).code,undefined)
- k.stores[52]=5
- const {code}=feedRequest(g,t)
- assert.equal(code,'allowFeed-52-2')
- assert.ok(alerts(g,t).some(a=>a[2]===code))
- assert.equal(k.stores[52],5)
- assert.equal(allowFeed(g,t,'allowFeed-52-3'),false)
- assert.equal(allowFeed(g,t,code),true)
- assert.equal(allowFeed(g,t,code),false)
+ syncSteward(g,t+2000)
  assert.equal(k.stores[52],3)
  assert.equal(g.inv[52],2)
+ assert.equal(g.steward.key,'feed')
+ const at=g.steward.steps.find(s=>s.key==='feed').end
+ syncSteward(g,at-1)
+ assert.equal(g.animals[0],0)
+ assert.equal(g.inv[52],2)
+ const back=f.migrate(structuredClone(g),at)
+ f.migrate(back,at)
+ assert.ok(back.animals[0]>at)
+ assert.equal(back.inv[52],0)
+ assert.equal(back.estate.kitchen.stores[52],3)
+ assert.ok(!back.life.activity)
+ assert.match(reportFrom(back,7,at).extra,/Tâm chuyển 1 .*Gà Mơ/)
+})
+test('a blocked pen does not prevent another from being fed',()=>{
+ const g=plantedFarm()
+ g.animals[0]=g.animals[2]=0
+ enlist(g,t)
+ g.estate.kitchen.stores={58:5}
+ syncSteward(g,t+1000)
+ assert.equal(g.steward.id,2)
+ syncSteward(g,t+50000)
+ assert.equal(g.animals[0],0)
+ assert.ok(g.animals[2]>t)
+ assert.equal(g.estate.kitchen.stores[58],3)
+ assert.equal(g.inv[58],0)
+})
+test('a previously paused estate resumes without a prompt and hatches only a spare egg at the nest',()=>{
+ const g=plantedFarm()
+ enlist(g,t)
+ g.estate.enabled=false
+ g.inv[6]=2
+ f.migrate(g,t)
+ assert.ok(g.estate.enabled)
+ assert.equal(g.steward.key,'incubate')
+ const at=g.steward.steps.find(s=>s.key==='incubate').end
+ syncSteward(g,at-1)
+ assert.equal(g.inv[6],2)
+ assert.equal(g.flocks[0].due,0)
+ syncSteward(g,at)
+ assert.equal(g.inv[6],1)
+ assert.equal(g.flocks[0].due,at+herds[0].hatch*DAY)
+ syncSteward(g,at+DAY)
+ assert.equal(g.inv[6],1)
  assert.ok(!g.life.activity)
- syncSteward(g,t+600000)
- assert.ok(g.animals[0]>t)
- assert.equal(g.inv[52],0)
 })
 test('Automatic storage waits for the machine and never collects a chef pot or duplicates output',()=>{
  const g=f.start(0,t),n=g.inv[10]
@@ -5664,7 +5712,7 @@ test('The same management and leisure toolbar stays available indoors and outdoo
 })
 
 import {feedReserve} from './dist/provisions.js'
-import {earlyRequest,reserveCard} from './dist/domain.js'
+import {reserveCard} from './dist/domain.js'
 import {kitchenReserve} from './dist/kitchen.js'
 test('shorter seasons keep earned progress in both gardens without issuing starter food twice',()=>{
  const g=f.start(0,t)
@@ -5710,25 +5758,49 @@ test('seven-day reserves distinguish stock from standing crops and respect share
  g.inv[56]=40
  assert.equal(feedReserve(g,t).span,7*DAY)
 })
-test('advance warning proposes a specific ration and checks stock again at approval',()=>{
- const g=quietFarm()
+test('Tâm anticipates a shortfall without approval and keeps 21 rice for Mai',()=>{
+ const g=plantedFarm()
  g.animals[0]=t+6*HOUR
  enlist(g,t)
  const k=g.estate.kitchen
+ k.stores[52]=22
+ syncSteward(g,t+1000)
+ assert.equal(g.inv[52],0)
  k.stores[52]=23
  const before=structuredClone(g)
- const req=earlyRequest(g,t)
- assert.equal(req.span,6*HOUR)
- assert.ok(alerts(g,t).some(([msg,,code])=>msg.includes('Gà Mơ')&&code===req.code))
- assert.match(reserveCard(g,t),/Tự chủ lương thực/)
+ const html=briefing(g,t+1000,(label,code)=>'['+code+']')
+ assert.doesNotMatch(html,/allowFeed|staffAuto|autoServe|Xin chuyển|Xin dùng|[Dd]uyệt/)
+ assert.match(html,/Bếp đang gom nguyên liệu/)
+ assert.match(reserveCard(g,t+1000),/Tự chủ lương thực/)
  assert.deepEqual(g,before)
- k.stores[52]=22
- assert.ok(!allowFeed(g,t,req.code))
- k.stores[52]=23
- assert.ok(allowFeed(g,t,req.code))
- assert.ok(!allowFeed(g,t,req.code))
+ syncSteward(g,t+2000)
+ syncSteward(g,t+3000)
  assert.equal(g.inv[52],2)
  assert.equal(k.stores[52],21)
+ assert.equal(g.animals[0],t+6*HOUR)
+ assert.equal(g.life.activity,null)
+})
+test('standing crops cover a deadline before Tâm borrows from the kitchen',()=>{
+ const g=plantedFarm()
+ g.plots[0]=null
+ f.plant(g,0,56,t);f.water(g,0,t)
+ g.plots[0].grown=g.plots[0].duration-HOUR
+ g.animals[0]=t+6*HOUR
+ enlist(g,t)
+ g.estate.kitchen.stores[52]=23
+ syncSteward(g,t+1000)
+ assert.equal(g.inv[52],0)
+ assert.equal(g.estate.kitchen.stores[52],23)
+})
+test('when the kitchen runs low Tâm tops it up only from rice left after a week of feeds',()=>{
+ const g=plantedFarm()
+ g.animals[0]=t+6*HOUR
+ g.inv[52]=11
+ enlist(g,t)
+ assert.equal(g.inv[52],10)
+ assert.equal(g.estate.kitchen.stores[52],1)
+ assert.equal(feedReserve(g,t).span,7*DAY)
+ assert.deepEqual(g.life.activity,null)
 })
 test('kitchen estimate needs real recipes as well as rice and never spends inventory',()=>{
  const g=quietFarm()
@@ -5748,7 +5820,7 @@ test('late evening starts cover the first night and build a week of reserves wit
    const at=start+h*HOUR
    syncSteward(g,at);syncLife(g,at)
    assert.equal(provisions(g,at).missing,0)
-   assert.equal(feedRequest(g,at),null)
+   assert.ok(feedReserve(g,at).span>0)
    assert.equal(g.life.activity,null)
    if(h>=30){
      assert.equal(feedReserve(g,at).span,7*DAY)

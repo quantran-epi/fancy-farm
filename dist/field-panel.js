@@ -33,7 +33,7 @@ export function fieldPanels({note,row,link,wide,btn,reqText}){
    if(pause)return note('Kiên · '+pause.label)+wide('Nhà chung','crew')
    const list=orders(g,t)
    return (last&&t-last.at<30000?note('Kiên đã về · '+supplies(last.reward)):'')+
-     (t>=b.staff[0].fed?link('🍽️','Kiên đang đói','crew','Để phần trước khi cử đi'):link('🛡️','Theo dõi Kiên','post-6','Trong sân'))+list.filter(o=>!o.cargo).map(o=>link(o.key==='medicine'?'🩹':'🧰',o.title,'task-'+o.key,o.place)).join('')+
+     (t>=b.staff[0].fed?link('🍽️','Kiên đang chờ bữa','crew','Kiên sẽ đi được sau khi ăn'):link('🛡️','Theo dõi Kiên','post-6','Trong sân'))+list.filter(o=>!o.cargo).map(o=>link(o.key==='medicine'?'🩹':'🧰',o.title,'task-'+o.key,o.place)).join('')+
      '<h2>Hẹn riêng hôm nay</h2>'+list.filter(o=>o.cargo).map(o=>invitation(g,o)).join('')+
      (last&&t-last.at>=30000?note('Chuyến gần nhất · '+last.place+' · '+clockText(minuteOf(last.at))+'<br>'+supplies(last.reward)):'')+
      link('🧰','Tủ vật tư','supplies','Đội hậu cần')

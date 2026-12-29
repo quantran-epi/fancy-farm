@@ -9,14 +9,14 @@ import {fieldPanels} from './field-panel.js'
 import {fieldOffer,previewOrder,sendKien,settleErrand,useSupplies,supplies,missionState,tripTime} from './errands.js'
 import {choices as menuChoices,orderDish,storePlate,setService} from './kitchen.js'
 import {provisions} from './mess.js'
-import {enlist,orderSteward,setAutomatic,cancelOrder} from './steward.js'
+import {enlist,orderSteward,cancelOrder} from './steward.js'
 import {chefId,chefStatus,chefShift,roomStatus} from './chef.js'
 import {roster,householdRadio,stewardPost,callName,assignment,reportFrom,staffProgress} from './intercom.js'
-import {bodyguardPost,household,salute} from './household.js'
-import {guards,partner,slotOf,duty,isHandler,rationPlan,serve,coverage,member} from './watch.js'
+import {bodyguardPost,household} from './household.js'
+import {guards,partner,slotOf,duty,isHandler,rationPlan,coverage,member} from './watch.js'
 import {rearm} from './armory.js'
 import {careList,attention,gatherAtPen} from './care.js'
-import {alerts,territory,briefing,storeBatches,allowFeed,reserveCard} from './domain.js'
+import {alerts,territory,briefing,storeBatches,reserveCard} from './domain.js'
 import {settlements} from './settlements.js'
 import {sections,activities,trailTo,switcher,shortcut,sectionState} from './sheets.js'
 import {campMap} from './atlas.js'
@@ -439,19 +439,19 @@ function careCard(t){
    '<br>Tâm lo nguyên liệu · '+(k.stores[52]||0)+' thùng lúa · '+Object.values(k.stores).filter(n=>n>0).length+' loại nông sản')
 }
 function staffMenu(t){
- const {enabled,last,priority}=g.estate,j=g.steward
+ const {last,priority,transfer}=g.estate,j=g.steward
  const busy=priority||j&&!j.auto
  const outlook=farmOutlook(g,t)
  const reserves=sheets.fold('feedPlan','Dự báo 7 ngày · '+outlook.title,()=>{
    const due=outlook.risk.map(({i,at})=>row(herds[i].icon,herds[i].name,at<=t?'Đang thiếu':'Có thể thiếu sau '+remaining(at-t))).join('')
    const wait=g.plots.every(Boolean)?Math.min(...g.plots.map(p=>p.duration-p.grown)):null
-   const when=wait==null?'Giống Tâm đề xuất':wait>0?'Ô trống sau '+remaining(wait):'Vụ kế tiếp'
+   const when=wait==null?'Tâm sẽ gieo':wait>0?'Ô trống sau '+remaining(wait):'Vụ kế tiếp'
    return due+row(itemIcon(outlook.next),when,items[outlook.next][0]+' · '+remaining(items[outlook.next][2]*DAY)+' đủ ẩm')+
      (outlook.held?note('Giữ cho Minh · '+reqText(outlook.held)):'')+
      '<small>Tính theo kho và các luống thu đúng hạn nếu được tưới đủ. Mỗi phần chỉ tính cho một đàn.</small>'
  })
- const header=note(salute(enabled?'tôi sẽ lo vườn và đàn vật nuôi.':'tôi vẫn lo ruộng lúa và rau cho bếp.')+' Chỉ làm thịt khi lão đại xác nhận.')+
-   row('👒',enabled?'Tự chăm trại · Bật':'Tự chăm trại · Tắt',staffStatus(t),btn(enabled?'Tạm dừng':'Bật lại','staffAuto','alt'))+
+ const header=row('👒','Công việc của Tâm',staffStatus(t))+
+   (transfer&&t-transfer.at<DAY?note(transfer.text):'')+
    '<div class="choices">'+btn(offDuty(g,7,t)?'Xem Tâm ở Nhà chung':'Theo dõi Tâm','staffView')+
    (busy?btn('Hủy lệnh','staffCancel','alt'):'')+'</div>'+
    (last?'<small>Gần nhất · '+last+'</small>':'')+
@@ -522,7 +522,7 @@ function talkTo(i,t){
 function crewLink(t){
  const count=roster.filter(i=>offDuty(g,i,t)).length
  const hungry=roster.filter(i=>{const s=duty(g.guard,i,t);return s.hungry&&!s.queued}).length
- return link('🍽️','Nhà chung','crew',hungry?hungry+' người cần ăn':count?count+' người đang nghỉ':roster.length+' người · Ăn và đổi ca')
+ return link('🍽️','Nhà chung','crew',hungry?hungry+' người chờ bữa':count?count+' người đang nghỉ':roster.length+' người · Ăn và đổi ca')
 }
 function crewMenu(t){
  const {stock,needs}=rationPlan(g,t,true)
@@ -531,18 +531,11 @@ function crewMenu(t){
  const {posts:watching,patrols}=coverage(g.guard,t)
  const join=g.life.hunger<99.5&&!(t<g.life.table?.until)
  const dish=id=>{
-   const n=Math.min(g.inv[id],needs.length),together=Math.min(g.inv[id],needs.length+1)
-   const actions=(n?btn('Duyệt '+n+' phần','share-'+id):'')+
-     (join&&(!n||together>1)?btn(n?'Ăn cùng · '+together+' phần':'Minh ăn · 1 phần','dine-'+id,'alt'):'')
-   const names=needs.slice(0,n).map(callName)
-   const list=names.join(', ')+(join&&n>1&&together===n?'<br>Ăn cùng · Minh thay '+names.at(-1):'')
-   return '<div class="dishChoice">'+row(itemIcon(id),items[id][0]+' × '+g.inv[id],list)+
-     '<div class="choices">'+actions+'</div></div>'
+   const count=Math.min(g.inv[id],needs.length+1)
+   return row(itemIcon(id),items[id][0],count>1?'Cùng '+(count-1)+' người':'Một phần',btn('Dùng bữa','dine-'+id,'alt'))
  }
- const portions=!needs.length&&!join?note('Mọi người đã có phần hoặc đang bận.'):'<h2>'+(needs.length?'Có thể để phần cho '+needs.length+' người':'Bữa ăn của Minh')+'</h2>'+
-   (!stock.length?note('Tâm và Mai đang lo nguồn thực phẩm cho cả nhà.'):
-    (needs.length&&join?'<small>Ai đói nhất nhận trước. Ăn cùng đã tính phần Minh.</small>':'')+
-    stock.slice(0,2).map(dish).join('')+(stock.length>2?sheets.fold('moreFood','Chọn món khác',()=>stock.slice(2).map(dish).join('')):''))
+ const menu=join?stock.filter(id=>!needs.length||g.inv[id]>1):[]
+ const portions=menu.length?sheets.fold('moreFood','Ngồi ăn cùng tại Nhà chung',()=>menu.map(dish).join('')):''
  const rows=order.map(i=>{
    const s=duty(g.guard,i,t),p=offDuty(g,i,t)
    const state=p?.key==='eat'?'Ăn '+items[p.meal][0].toLowerCase():p?.label??reportFrom(g,i,t,false).state
@@ -551,7 +544,7 @@ function crewMenu(t){
      canVisit(g,i,t)?btn('Mời nghỉ','tea-'+i,'alt'):''
    const symbol=p?.key==='eat'?itemIcon(p.meal):p?({wash:'🚿',sleep:'💤',wait:'🍽️',visit:'☕',standby:'📖',read:'📖',play:'♟️'})[p.key]:i===7?'👒':isHandler(i)?'🐕':'🛡️'
    const food=s.queued?'Đã để phần · Ăn sau '+remaining(member(g.guard,i).mealAt-t):
-     s.hungry?(p&&p.key!=='wait'||i===bodyguardPost&&g.guard.errand?'Cần phần ăn':''):'No thêm '+remaining(s.fed-t)
+     s.hungry?(p&&p.key!=='wait'||i===bodyguardPost&&g.guard.errand?'Chờ bữa':''):'No thêm '+remaining(s.fed-t)
    return row(symbol,callName(i)+' · '+assignment(i),status+(food?'<br>'+food:''),action)
  }).join('')
  const guest=here.find(i=>duty(g.guard,i,t).visiting)
@@ -1323,7 +1316,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
  let title='',ico=12,body='',common='',tabs='',t=now()
  const display=(s,i,html)=>{title=s;ico=i;body=html}
  if(name==='territory'){
-   display('Địa bàn của Minh',11,territory(g,t)+link(10,'Báo cáo của đội','briefing','Xem và quyết định'))
+   display('Địa bàn của Minh',11,territory(g,t)+link(10,'Báo cáo của đội','briefing','Nghe tình hình'))
  }else if(name==='briefing'){
    display('Báo cáo cho lão đại',10,intercomLink()+briefing(g,t,btn,localVoice()?reading??{}:null))
  }else if(name==='power'){
@@ -1371,7 +1364,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
     g.life.journal.map(([m,text])=>'<article><strong>'+dateText(m*60000-OFFSET)+' · '+clockText(m)+'</strong><p>'+text+'</p></article>').join(''))
  }else if(name==='profile'){
    display('Minh · Lão đại',0,note('Ngày '+dayOf(g.life)+' · '+modes[g.mode])+
-    needs()+'<p>Khi Tâm tự chăm trại, Minh hồi sức lúc rảnh. Mai có thể tự phục vụ bữa ăn. Chỉ bạn mới có thể đánh thức Minh.</p>'+
+    needs()+'<p>Tâm lo trang trại, Mai lo bữa ăn. Minh hồi sức khi rảnh. Chỉ bạn mới có thể đánh thức Minh.</p>'+
     row('🔥','Lò sưởi · '+g.life.wood+' củi',warm(g.life)?'Ấm đến '+clockText(g.life.fire):'Đã tắt',btn('Xem lò','hearth'))+
     link(10,'Nhật ký của Minh','diary'))
  }else if(name==='install'){
@@ -1389,8 +1382,8 @@ function show(name,keep=false,from=keep?null:currentPage()){
  }else if(name==='help'){
   display('Sổ tay của Minh',10,
   sheets.fold('gardenHelp','Địa bàn và báo cáo',()=>row(11,'Địa bàn','Xem các chòi, đội tuần, pin, bữa ăn, vườn và đàn vật nuôi. Chạm một mục để xem tại chỗ hoặc mở báo cáo.')+
-    row(10,'Nghe báo cáo','Tự chủ lương thực tính theo kho hiện có. Tâm tính cả vụ sắp thu khi dự báo. Mở Báo cáo để duyệt chuyển phần dư từ bếp. Nút Nghe hiện khi bật tiếng và máy có giọng đọc tiếng Việt cài sẵn. Gọi từng người qua bộ đàm hoặc giao Kiên đi tìm vật tư.')+
-    row('👒','Quản gia Tâm','Tâm lo gieo trồng, tưới, thu hoạch và chăm đàn. Chạm vào luống để xem thời gian còn lại. Chạm từng đàn để xem sinh sản, giao ấp trứng hoặc duyệt làm thịt.'))+
+    row(10,'Nghe báo cáo','Tự chủ lương thực tính theo kho hiện có. Tâm tự cân đối bếp và kho thức ăn, rồi báo lại cho Minh. Nút Nghe hiện khi bật tiếng và máy có giọng đọc tiếng Việt cài sẵn. Gọi từng người qua bộ đàm hoặc giao Kiên đi tìm vật tư.')+
+    row('👒','Quản gia Tâm','Tâm lo gieo trồng, tưới, thu hoạch và chăm đàn. Chạm vào luống để xem thời gian còn lại. Chạm từng đàn để xem sinh sản, tiến độ ấp trứng hoặc xác nhận làm thịt.'))+
   sheets.fold('homeHelp','Sinh hoạt trong nhà',()=>row(17,'Đầu bếp Mai','Mai lo ba bữa. Khi Minh rảnh và độ no còn 80% trở xuống, Mai có thể tự phục vụ. Mở Ăn uống để dùng bữa hoặc gọi món.')+
     row(8,'Kho và tủ lạnh','Thực phẩm tươi và món đã nấu vào tủ lạnh. Xem tiến độ tại máy hoặc duyệt từng mẻ trong sổ công thức.')+
     row(19,'Nghỉ ngơi','Chọn Nghỉ ngơi để ngủ, chợp mắt hoặc đọc sách. Chỉ bạn mới có thể đánh thức Minh.'))+
@@ -1417,7 +1410,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
     modes.map((label,i)=>row(12,label,i===g.mode?'Đang ở đây':read(i,null)?'Đã lưu':'Vườn mới',btn(i===g.mode?'Đang chơi':'Mở','mode-'+i,'',i===g.mode))).join(''))
  }else if(name==='plot'){
    const p=g.plots[selected]
-   if(!p)display('Ô '+(selected+1)+' · Đất trống',4,note(g.estate.enabled?'Tâm sẽ chọn giống cho vụ tiếp theo.':'Tâm đang tạm dừng chăm trại.')+staffLink())
+   if(!p)display('Ô '+(selected+1)+' · Đất trống',4,note('Tâm sẽ chọn giống và gieo vụ tiếp theo.')+staffLink())
    else{
    const {left,at,percent,dry,waterAgain}=harvestPlan(p,t)
    const hint=dry?'Cây tạm ngừng lớn cho đến khi được tưới hoặc có mưa.':
@@ -1711,24 +1704,13 @@ function act(code,el){
  }
  if(a==='chef')return show('chef')
  if(panel==='briefing'&&a==='readReport')return readReport(i,t)
- if(panel==='briefing'&&a==='allowFeed'){
-   const ok=allowFeed(g,t,code)
-   if(ok)update()
-   if(!stale){show('briefing',true);toast(ok?'Tâm đã nhận nguyên liệu từ bếp.':'Khẩu phần vừa thay đổi.')}
-   return
- }
  if(panel==='briefing'&&a==='supplyWatch'){
    const msg=rearm(g.guard,'watch')
    if(msg){log(g.life,msg,t);update()}
    if(!stale){show('briefing',true);toast(msg||'Không cần cấp thêm đạn.')}
    return
  }
- if(panel==='briefing'&&a==='staffAuto'){
-   setAutomatic(g,true,t);update()
-   if(!stale)show('briefing',true)
-   return
- }
- if(['chef','briefing'].includes(panel)&&a==='autoServe'){
+ if(panel==='chef'&&a==='autoServe'){
    setService(g,g.estate.kitchen.autoServe===false,t)
    save();time()
    if(!stale)show(panel,true)
@@ -1764,9 +1746,9 @@ function act(code,el){
    if(a==='close')return close()
    if(a==='sit')return visitRoom()
    if(a==='chat')return talkTo(i,t)
-   if(['tea','share','dine'].includes(a)){
+   if(['tea','dine'].includes(a)){
      const returning=a==='tea'&&duty(g.guard,i,t).visiting
-     const result=a==='tea'?teaBreak(g,i,t):a==='dine'?sitDown(g,i,t):serve(g,i,t,true)
+     const result=a==='tea'?teaBreak(g,i,t):sitDown(g,i,t)
      if(!result){show('crew',true);return toast('Ca trực hoặc số phần ăn vừa thay đổi.')}
      update()
      if(stale)return
@@ -1925,9 +1907,8 @@ function act(code,el){
      World.followSteward()
      strip('stewardView','Quản gia Tâm','<span id="staffState">'+staffStatus(now())+'</span>',btn('Quản gia','staffMenu','alt')+btn('Về vườn','leave'))
    })
-   if(a==='staffAuto'||a==='staffCancel'){
-     if(a==='staffAuto')setAutomatic(g,!g.estate.enabled,t)
-     else cancelOrder(g,t)
+   if(a==='staffCancel'){
+     cancelOrder(g,t)
      save();return show('steward',true)
    }
  }
@@ -1970,9 +1951,8 @@ function act(code,el){
    if(a==='expandHerd'&&herds[i])return expandHerd(i)
    if(a==='prepareMeat'&&i===herdIndex&&g.flocks[i]?.adults>2)return expandHerd(i,true)
    if(a==='keepHerd')return expandHerd(herdIndex)
-   if((a==='approveMeat'&&confirmMeat||a==='approveEgg')&&i===herdIndex&&herds[i]){
-     const meat=a==='approveMeat'
-     const ok=orderSteward(g,{key:meat?'butcher':'incubate',id:i,confirmed:meat},t)
+   if(a==='approveMeat'&&confirmMeat&&i===herdIndex&&herds[i]){
+     const ok=orderSteward(g,{key:'butcher',id:i,confirmed:true},t)
      confirmMeat=false
      if(ok)update()
      if(!stale){

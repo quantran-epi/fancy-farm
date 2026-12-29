@@ -42,7 +42,7 @@ export function careList(g,t,expanded,confirm,icon){
    const due=f.due?(h.hatch?'Trứng nở':'Dự sinh')+' lúc '+appointment(f.due):
      h.hatch?'Ấp trứng trong '+h.hatch+' ngày':'Mang thai '+h.birth+' ngày · '+(h.litter??1)+' con mỗi lứa'
    const young=f.young.length?'Con tiếp theo lớn lúc '+appointment(f.young[0]):'Con non lớn sau '+h.grow+' ngày'
-   const incubation=h.hatch&&!f.due?(g.inv[h.item]?'<button class="btn" data-a="approveEgg-'+i+'">Giao Tâm ấp 1 trứng · Có '+g.inv[h.item]+'</button>':'<small>Cần 1 '+names(h.item)+' để ấp.</small>'):''
+   const incubation=h.hatch&&!f.due?'<small>'+(f.adults+f.young.length>h.count?'Đàn đã đủ con giống.':'Tâm sẽ ấp khi có trứng dư.')+'</small>':''
    const meat=f.adults<=2?'<small>Giữ lại một cặp bố mẹ.</small>':confirm?
      '<div class="meatCheck" role="group" aria-label="Xác nhận làm thịt"><strong>Giao Tâm làm thịt 1 '+h.kind+'?</strong><p>Còn '+(f.adults-1)+' con trưởng thành. Nhận '+h.portions+' phần thịt vào tủ lạnh. Không thể hoàn tác.</p><div><button class="btn alt" data-a="keepHerd">Giữ lại</button><button class="btn danger" data-a="approveMeat-'+i+'">Xác nhận</button></div></div>':
      '<button class="meatLink" data-a="prepareMeat-'+i+'">Giao Tâm làm thịt 1 '+h.kind+'…</button>'

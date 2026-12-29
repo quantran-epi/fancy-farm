@@ -3,7 +3,7 @@
 import {DAY,HOUR,OFFSET,localDay,minuteOf} from './climate.js'
 import {advancePlot,items,crafts,recipeIndex,station,duration} from './farm.js'
 import {herds} from './herds.js'
-import {freeStock,reserveDays} from './provisions.js'
+import {freeStock,reserveDays,feedReserve,farmOutlook} from './provisions.js'
 import {syncPower} from './power.js'
 import {syncGuard} from './defense.js'
 import {log,eat,syncLife} from './life.js'
@@ -80,9 +80,9 @@ function options(g,k=g.estate.kitchen,stock=freeStock(g),forecast=false){
 // Estimate family pots from ingredients on hand, using Mai's real menu,
 // inventory exclusions and rotation. A paid pot is counted only once.
 // Cooking time, electricity and upcoming crops are separate live signals.
-export function kitchenReserve(g){
+export function kitchenReserve(g,stores=g.estate.kitchen.stores){
  const k=g.estate.kitchen,stock=freeStock(g)
- const plan={stores:{...k.stores},recent:k.recent}
+ const plan={stores:{...stores},recent:k.recent}
  let pots=k.pot?1:0
  while(pots<targetPots&&plan.stores[rice]){
    const choice=options(g,plan,stock,true)[0]
@@ -95,6 +95,44 @@ export function kitchenReserve(g){
    pots++
  }
  return pots
+}
+// Tâm reconciles the two household inventories between trips. Actual
+// feeding still requires a trip to the pen. Never open a camp's stock.
+export function balanceStores(g,t){
+ const e=g.estate,{stores}=e.kitchen
+ const {span,stock,short}=feedReserve(g,t)
+ function move(id,n,i){
+   stores[id]=(stores[id]||0)-n
+   g.inv[id]+=n
+   const text=n>0?'Tâm chuyển '+n+' '+items[id][0].toLowerCase()+' từ bếp cho đàn '+herds[i].name+'.':
+     'Tâm bổ sung '+(-n)+' thùng lúa từ kho cho bếp.'
+   e.transfer={at:t,text}
+   log(g.life,text,t)
+   return true
+ }
+ // Only use rice left after the full week of animal meals.
+ if(!short){
+   const n=Math.min(3-(stores[rice]||0),stock[rice])
+   return n>0&&move(rice,-n)
+ }
+ // Plant first. Bridge a gap in the next day only when no standing
+ // crop will cover it in time. The next round replays the updated stock.
+ if(span>DAY)return false
+ const risk=span?farmOutlook(g,t).risk:null
+ for(const i of short){
+   if(risk&&!risk.some(r=>r.i===i&&r.at<=t+span))continue
+   const h=herds[i]
+   for(const id of h.foods){
+     const n=h.qty-stock[id],left=(stores[id]||0)-n
+     if(n<=0||left<(span&&id===rice?targetPots:3))continue
+     // Keep every projected pot for advance transfers. When an animal
+     // is already hungry, protect at least the next day's family meals.
+     const keep=Math.min(kitchenReserve(g),span?targetPots:3)
+     if(kitchenReserve(g,{...stores,[id]:left})<keep)continue
+     return move(id,n,i)
+   }
+ }
+ return false
 }
 export function choices(g){return options(g).map(o=>o.id)}
 function startPot(g,t,id,due){
