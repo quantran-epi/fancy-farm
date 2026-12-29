@@ -4,11 +4,10 @@
 // engine.draw consumes it immediately and writes vertices from TEMP up.
 import {distanceBase} from './detail.js'
 const TEMP=7500000
-export function packScenery({positions,normals,colors,indices}){
+export function packScenery({positions,normals,colors,indices,unit=1}){
  const count=positions.length/3,bytes=new Uint8Array(count*12+indices.byteLength)
  const start=distanceBase-bytes.length
  if(start<TEMP+count*24)throw Error('Mô hình vượt vùng đỉnh tạm')
- let unit=1
  for(const p of positions)unit=Math.max(unit,Math.ceil(Math.abs(p)/32))
  const view=new DataView(bytes.buffer)
  for(let i=0;i<count;i++)for(let j=0;j<3;j++){
@@ -47,6 +46,8 @@ export function valleyCPU(eng,land,life){
    for(const chunk of land.terrainChunks)
     if(camera.sees(chunk.cx,0,chunk.cz,chunk.radius))draw(chunk,identity)
    draw(land.waterMesh,identity)
+   for(const tile of land.seaTiles)
+    if(camera.sees(tile.cx,tile.cy,tile.cz,tile.radius))draw(tile,identity)
    instances(camera,land.items,land.props)
   },
   wildlife(camera,t){instances(camera,life.sample(t,camera),life.meshes)}

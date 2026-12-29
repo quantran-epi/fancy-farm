@@ -2,6 +2,10 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Tối ưu cảnh biển · 29/12/2026
+
+- [x] Bỏ qua các mảnh biển ngoài khung hình và chuyển thẳng giữa các điểm ngắm trên CPU chậm. Cần đo hiệu năng WebGL 2 trên điện thoại thật.
+
 ## Ngắm biển từ tháp · 29/12/2026
 
 - [x] Minh ngắm cá heo, cá voi, rùa và cửa sông từ tháp. Có đường tắt trong Sinh hoạt, đổi góc, về tháp và xuống sân.

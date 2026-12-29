@@ -2,7 +2,7 @@
 // Extends seamlessly to ~272m x 212m with Sa Pa-inspired hills, terraced slopes,
 // deep misty chasms, winding rivers, twin waterfalls, highland lakes, a natural
 // stone arch, alpine peaks, drifting valley clouds and diverse multi-species forests.
-import {shore,sea,beachRise,addSea} from './coast.js'
+import {shore,sea,beachRise,seaTiles} from './coast.js'
 import {floor,riverZ,gully,innerRise as elevation,gradePass,shelter,trailAt} from './highlands.js'
 
 const {sin,cos,abs,min,max,sqrt,hypot,floor:fl,PI}=Math
@@ -567,8 +567,7 @@ function buildOuterWater(){
   ribbon(pts,2.2,waterDeep,foam)
  }
 
- // The east branch now opens directly into the sea.
- addSea(m)
+ // Only the west branch continues as a narrow stream.
  {
   const pts=[]
   for(let d=0;d<=68;d++){
@@ -1021,7 +1020,7 @@ export function createLandscape(packed=null){
   }
  }
  const {items,clouds}=scatterWorld()
- cached={terrainChunks,waterMesh,props,items,clouds,
+ cached={terrainChunks,waterMesh,seaTiles:seaTiles(MeshBuilder),props,items,clouds,
   sampleClouds(t){
    return clouds.map(c=>{
     const x=((c.x+t*c.speed+136)%272)-136

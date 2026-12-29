@@ -484,7 +484,7 @@ export function quality(q){
  if(ready){gpu?.quality(q);resize()}
 }
 export function hardware(){return Boolean(gpu)}
-let highDensity=1,preview=false,slowFrame=false,lastMotion=0
+let highDensity=1,preview=false,slowFrame=false,lastMotion=0,cutToView=false
 let crop=null,overscan=0
 function depthAt(x,y){
  const depth=eng.pick(round(x*D)+crop.left,round(y*D)+crop.top)
@@ -1137,6 +1137,9 @@ export function lookout(raised=false){
 export function vista(spot){
  if(trip?.kind!=='summit'||!trip.settled)return
  releaseWalk()
+ // Avoid rebuilding the entire valley for every intermediate camera pose
+ // when the last software projection took longer than a tenth of a second.
+ cutToView=!gpu&&slowFrame
  if(!spot){view=null;summitView(true);return}
  view='lenses'
  const [,x,z,zoom,,,angle,pitch,h]=spot
@@ -1146,6 +1149,7 @@ export function vista(spot){
 export function descend(ready){
  if(trip?.kind!=='summit'||!trip.settled)return
  releaseWalk()
+ cutToView=!gpu&&slowFrame&&view==='lenses'
  view=null
  trip={kind:'descend',age:0,yaw:trip.yaw,ready}
  summitView(false)
@@ -1979,7 +1983,13 @@ function render(ms){
  }else if(view==='rim'&&selectedPost===bodyguardPost)followKien()
  const delta=Math.max(1,ms-frameT)
  frameT=ms
- {
+ const cut=cutToView
+ cutToView=false
+ if(cut){
+   Object.assign(cam,target)
+   lastMotion=0
+   changed=true
+ }else{
    const ease=1-Math.exp(-Math.min(delta,gpu?104:360)/(drag?36:trip||view!=null?263:102))
    for(const key of ['yaw','zoom','x','z','pitch']){
      if(target[key]===cam[key])continue
@@ -1999,7 +2009,7 @@ function render(ms){
  if(!gpu&&slowFrame){
    // Do not bounce between two framebuffers on a short pause between
    // touch samples or when a plot is rebuilt during a camera move.
-   if(changed&&!shadowDirty)lastMotion=ms
+   if(changed&&!shadowDirty&&!cut)lastMotion=ms
    const budget=eyes?315000:471000
    const moving=highDensity*highDensity*W*H>budget&&lastMotion>0&&ms-lastMotion<(eyes?288:144)
    if(moving!==preview){

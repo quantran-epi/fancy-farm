@@ -36,7 +36,7 @@ export function beachRise(distance,original){
 
 // Use indexed rows with more samples at the coast. The sheet reaches
 // slightly beneath the sand. Depth testing defines the actual waterline.
-export function addSea(m){
+export function seaTiles(Builder){
  const columns=[]
  for(let i=0;i<=88;i++)columns.push(9+i*.25)
  for(let i=1;i<=69;i++)columns.push(31+i*.7)
@@ -45,6 +45,27 @@ export function addSea(m){
  for(let z=-52;z< -9;z+=1)rows.push(z)
  for(let i=0;i<=124;i++)rows.push(-9+i*.25)
  for(let z=23;z<=58;z++)rows.push(z)
+ // Share the boundary row/column between tiles, never a triangle. Use
+ // a single packing scale on CPU so neighbouring edges round identically.
+ const tiles=[]
+ const cuts=[0,rows.indexOf(-9),rows.indexOf(5),rows.indexOf(22),rows.length-1]
+ for(let i=0;i<columns.length-1;){
+  const end=min(columns.length-1,i+(i<88?44:i<157?23:16))
+  for(let row=1;row<cuts.length;row++){
+   const j=cuts[row-1],k=cuts[row]
+   const m=new Builder()
+   buildPatch(m,columns.slice(i,end+1),rows.slice(j,k+1))
+   if(!m.idx.length)continue
+   const mesh=m.build('sea'+tiles.length)
+   const left=columns[i],right=columns[end],top=rows[j],bottom=rows[k]
+   tiles.push({...mesh,cx:(left+right)/2,cz:(top+bottom)/2,cy:sea,
+     radius:Math.hypot(right-left,bottom-top)*.5+.01,unit:5})
+  }
+  i=end
+ }
+ return tiles
+}
+function buildPatch(m,columns,rows){
  let last=[]
  for(const x of columns){
   const row=[]

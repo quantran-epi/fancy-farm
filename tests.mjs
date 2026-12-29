@@ -2678,6 +2678,7 @@ test('vast outer landscape stitches cleanly around the core, has deep chasms, al
  }
  for(const ch of world.terrainChunks)checkMesh(ch)
  checkMesh(world.waterMesh)
+ for(const mesh of world.seaTiles)checkMesh(mesh)
  for(const m of Object.values(world.props))checkMesh(m)
  // Chasms plunge deeply beneath the valley floor; northern peaks soar above it
  assert.ok(outerHeight(-4,71)<floor-9)
@@ -2795,7 +2796,7 @@ test('outer wild zombies cluster unevenly across the map, exhibit diverse behavi
 import {packScenery} from './dist/valley-cpu.js'
 test('all panorama meshes fit the software renderer without touching the farm model libraries',()=>{
  const world=createLandscape(),wild=createWildlife()
- for(const mesh of [...world.terrainChunks,world.waterMesh,...Object.values(world.props),...Object.values(wild.meshes)]){
+ for(const mesh of [...world.terrainChunks,world.waterMesh,...world.seaTiles,...Object.values(world.props),...Object.values(wild.meshes)]){
   const {start,count,bytes,unit}=packScenery(mesh)
   assert.ok(start>=7500000+count*24)
   assert.ok(start+bytes.length<=distanceBase)
@@ -5325,4 +5326,26 @@ test('upgrading to the estuary clears obsolete chase nodes once and keeps the de
  assert.ok(!saved.drop.runners[0].pressure)
  assert.ok(saved.drop.coastal)
  assert.deepEqual(f.migrate(structuredClone(saved),t).drop,saved.drop)
+})
+
+test('the sea is drawn in bounded patches with no cracks from CPU packing',()=>{
+ const {seaTiles}=createLandscape()
+ assert.ok(seaTiles.length>1)
+ const joins=new Map()
+ for(const tile of seaTiles){
+  const {positions:p}=tile,{bytes,unit}=packScenery(tile)
+  const data=new DataView(bytes.buffer)
+  for(let i=0;i<p.length;i+=3){
+   assert.ok(Math.hypot(p[i]-tile.cx,p[i+2]-tile.cz)<=tile.radius)
+   const key=p[i]+','+p[i+2]
+   const packed=[0,2,4].map(o=>data.getInt16(i*4+o,true)*unit)
+   if(joins.has(key))assert.deepEqual(packed,joins.get(key))
+   else joins.set(key,packed)
+  }
+ }
+ // Test both sides of every sea tile boundary at river height.
+ for(let x=11;x<136;x+=.25){
+  const z=riverZ(x)
+  assert.ok(seaTiles.some(t=>Math.hypot(x-t.cx,z-t.cz)<t.radius))
+ }
 })

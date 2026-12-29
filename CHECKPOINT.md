@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 29/12/2026
 
+## Tối ưu cảnh biển · 29/12/2026
+
+- Chia mặt biển thành 26 mảnh dùng chung biên, loại phần khuất ngoài khung hình trên cả CPU và WebGL 2. Khi CPU đã mất hơn 107 ms cho một khung cảnh tĩnh, chuyển thẳng giữa các góc trên tháp. Giữ chuyển động máy quay thông thường trên WebGL 2.
+- 233/233 kiểm thử đạt. Đã đi qua cả Sinh hoạt và Bản đồ, xem 4 cảnh, về tháp và xuống sân. Bản PWA feb779311c970c167c19.
+- Trình duyệt đám mây chỉ có CPU, vẫn thấy 1–6 FPS. Chưa đo FPS trên thiết bị thật có WebGL 2. Khi tiếp tục, kiểm tra trên điện thoại, nhất là chuyển giữa Cửa sông và Ngoài khơi.
+
 ## Ngắm biển từ tháp · 29/12/2026
 
 - Chọn Sinh hoạt → Ngắm biển để Minh đi lên tháp. Cũng có thể chạm mặt biển ngoài sân hoặc chọn điểm trong Bản đồ → Ngắm cảnh. Có 4 góc gồm Vịnh Cá Heo, Ngoài khơi, Bãi Rùa và Cửa sông. Dùng mũi tên, Về tháp hoặc Xuống tháp.

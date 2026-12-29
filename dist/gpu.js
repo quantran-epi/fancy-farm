@@ -344,7 +344,7 @@ export function gpuRenderer(canvas,geo,memory){
   const roomLight=[-.56,.29,1,0]
   let daylight=roomLight,previousSun=null
   // --- Outer vast natural world & wildlife pipeline (WebGL 2 only) ---
-  let outerProg=null,outerU=null,outerChunks=[],outerWater=null
+  let outerProg=null,outerU=null,outerChunks=[],outerWater=null,seaTiles=[]
   let outerPropGroups=new Map(),outerWildlifeGroups=new Map()
   let outerActive=false,lastCam=null
   let atmo={ice:0,night:0,sky:0,dusk:0,fog:[.70,.84,.96],range:[38,158]}
@@ -422,13 +422,15 @@ export function gpuRenderer(canvas,geo,memory){
       const ul=n=>gl.getUniformLocation(outerProg,n)
       outerU={eye:ul('eyeY'),orbit:ul('orbit'),lens:ul('lens'),time:ul('uTime'),kind:ul('uKind'),fog:ul('uFogColor'),range:ul('uFogRange'),sun:ul('sunlight'),water:ul('water'),ice:ul('iceCover')}
     }
-    outerChunks=landscape.terrainChunks.map(ch=>{
+    function stationary(ch){
       const g=makeOuterGroup(ch,1)
       uploadOuter(g,[['',0,0,0,0,1,1,1,0]],null)
+      g.cy=ch.cy
       return g
-    })
-    outerWater=makeOuterGroup(landscape.waterMesh,1)
-    uploadOuter(outerWater,[['',0,0,0,0,1,1,1,0]],null)
+    }
+    outerChunks=landscape.terrainChunks.map(stationary)
+    outerWater=stationary(landscape.waterMesh)
+    seaTiles=landscape.seaTiles.map(stationary)
     outerPropGroups=new Map()
     const grouped=new Map()
     for(const item of landscape.items){
@@ -546,6 +548,7 @@ export function gpuRenderer(canvas,geo,memory){
     gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
     gl.uniform1i(outerU.kind,1)
     draw(outerWater)
+    for(const tile of seaTiles)if(cam.sees(tile.cx,tile.cy,tile.cz,tile.radius))draw(tile)
     // 5) Drifting translucent valley & mountain clouds
     if(clouds&&clouds.length&&(cam.eye||Math.max(cam.hw,cam.hh)>20)){
       const cg=outerPropGroups.get('outerCloud')
