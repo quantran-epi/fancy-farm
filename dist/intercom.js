@@ -75,7 +75,7 @@ export function reportFrom(g,i,t,details=true){
  if(i===stewardPost){
    const j=g.steward,state=staffProgress(g,t)
    const outlook=details?farmOutlook(g,t):null
-   const extra=outlook?'Dự báo 3 ngày · '+outlook.title+'. Giống đề xuất cho vụ tới · '+items[outlook.next][0].toLowerCase()+'.':''
+   const extra=outlook?'Dự báo 7 ngày · '+outlook.title+'. Giống đề xuất cho vụ tới · '+items[outlook.next][0].toLowerCase()+'.':''
    if(pause)return reply(pause.label,pause.detail,extra)
    return reply(state,j&&!j.cancelled?'tôi đang '+j.title.toLowerCase()+'. Đã xong '+j.done+' trên '+j.total+' việc.':'tôi '+state.toLowerCase()+'.',extra)
  }

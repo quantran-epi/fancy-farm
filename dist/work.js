@@ -2,9 +2,8 @@ import {storageFor} from './warehouse.js'
 import {herds,incubate,butcher} from './herds.js'
 // Save the intent while Minh walks. Inventory, props and deadlines change
 // in one transaction only after the renderer confirms he reached the spot.
-import {DAY} from './climate.js'
 import {beginActivity,syncLife} from './life.js'
-import {improveMachines,collect,feed,harvest,items,milk,plant,produce,water} from './farm.js'
+import {appleSeason,improveMachines,collect,feed,harvest,items,milk,plant,produce,water} from './farm.js'
 
 const delay={
  reap:1650,fruit:1650,sow:1400,water:1400,feedHen:1050,feedCow:1050,
@@ -115,7 +114,7 @@ function apply(g,a,t){
  case 'fruit':{
    if(g.fruit>t)return false
    const n=3
-   g.inv[8]+=n;g.fruit=t+14*DAY
+   g.inv[8]+=n;g.fruit=t+appleSeason
    return {message:'+'+n+' quả táo vào tủ lạnh'}
  }
  case 'incubate':return incubate(g,id,t)&&{message:'Đã đặt trứng vào ổ ấp'}

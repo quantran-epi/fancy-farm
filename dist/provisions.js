@@ -10,6 +10,7 @@ const rounds=herds.map(h=>h.hours*HOUR)
 const ingredients=[...new Set(herds.flatMap(h=>h.foods))]
 const fastest=()=>herds.map(h=>h.foods.reduce((a,b)=>items[b][2]<items[a][2]?b:a))
 const grace=5*60000
+export const reserveDays=7
 
 // Minh may be walking to the stove or to a trough. Respect that intent
 // without spending anything, including if he later cancels the action.
@@ -89,6 +90,22 @@ export function nextFeed(g,t){
  return allot(freeStock(g),nextMeals(g,t),t)
 }
 
+// Count only paid stock on the shelves. Replay each feed deadline in
+// order so shared ingredients are never counted twice. No future harvest
+// is credited until Tâm has actually brought it home.
+export function feedReserve(g,t){
+ const stock=freeStock(g),due=nextMeals(g,t),until=t+reserveDays*DAY
+ for(let at=Math.min(...due);at<until;at=Math.min(...due)){
+   for(const {i,food} of allot(stock,due,at)){
+     stock[food]-=herds[i].qty
+     due[i]=at+rounds[i]
+   }
+   const i=due.indexOf(at)
+   if(i!==-1)return {span:at-t,i,stock}
+ }
+ return {span:until-t,i:-1,stock}
+}
+
 // Run the actual meal calendar against today's store, standing crops and
 // earlier beds in THIS sowing trip. A dry plot is assumed to be watered.
 // A missed meal stays pending until supplies arrive, exactly as in play.
@@ -102,7 +119,7 @@ export function forecast(g,t,steps=[]){
  for(const p of g.plots)if(p)add(p.id,t+Math.max(0,p.duration-p.grown))
  for(const s of steps)if(s.key==='sow')add(s.crop,s.end+items[s.crop][2]*DAY)
  deliveries.sort((a,b)=>a.at-b.at)
- const until=t+13*DAY,shortage=[],slack=new Map(),first=herds.map(()=>Infinity)
+ const until=t+(reserveDays+6)*DAY,shortage=[],slack=new Map(),first=herds.map(()=>Infinity)
  let at=t,k=0
  while(at<=until){
    while(k<deliveries.length&&deliveries[k].at<=at)stock[deliveries[k++].id]+=3
@@ -130,9 +147,10 @@ export function forecast(g,t,steps=[]){
  return {projected,food,days,shortage}
 }
 function suggested({projected,food,days}){
- // Dedicated, directly edible reserve. No herd can consume cucumbers.
- if(projected[23]===0||projected[23]<3&&days>=2)return 23
- if(food!=null&&days<4)return food
+ // Start the next crop while a week of feed remains, allowing for
+ // that crop's own growing time. Fill spare beds with produce for Minh.
+ if(food!=null&&days<reserveDays)return food
+ if(projected[23]<3)return 23
  const spare=kitchen.find(id=>projected[id]<3)
  return spare??food??kitchen.reduce((a,b)=>projected[b]<projected[a]?b:a)
 }
@@ -143,7 +161,7 @@ export function farmOutlook(g,t){
  const planned=job?.key==='sow'&&!job.cancelled?
    job.steps.slice(job.index).filter(s=>s.key==='sow'&&!g.plots[s.field]):[]
  const plan=forecast(g,t,planned)
- const risk=plan.shortage.filter(r=>r.at<t+3*DAY).sort((a,b)=>a.at-b.at)
+ const risk=plan.shortage.filter(r=>r.at<t+reserveDays*DAY).sort((a,b)=>a.at-b.at)
  const title=risk.length?risk.length+' đàn có thể thiếu thức ăn':'Đủ cho cả '+herds.length+' đàn'
  return {title,risk,next:suggested(plan),held:personalOrder(g)}
 }

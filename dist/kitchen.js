@@ -3,7 +3,7 @@
 import {DAY,HOUR,OFFSET,localDay,minuteOf} from './climate.js'
 import {advancePlot,items,crafts,recipeIndex,station,duration} from './farm.js'
 import {herds} from './herds.js'
-import {freeStock} from './provisions.js'
+import {freeStock,reserveDays} from './provisions.js'
 import {syncPower} from './power.js'
 import {syncGuard} from './defense.js'
 import {log,eat,syncLife} from './life.js'
@@ -11,6 +11,7 @@ import {shareMeals} from './mess.js'
 
 const minute=60000,lead=20*minute
 const rice=52
+export const targetPots=reserveDays*3
 const vegetables=[24,58,70,25,3,66,61,59,22,57,2,0,4,21,54,68,65,63,23,5]
 export const menu=[18,35,163,99,19,161,109,165,28,164,11,100,166,36,37,108,13,119,103,31,27,39]
 export function mealAfter(t){
@@ -33,6 +34,12 @@ export function openKitchen(g,t){
    for(let i=0;i<n;i++)rows.push({id,duration,grown:Math.ceil(duration*(i+1)/n),last:t,wetUntil:t+DAY,wet:true})
  }
  e.kitchen={rows,stores:{},spent:{},gardenAt:t+minute,next:t,due:mealAfter(t-HOUR),portions:[],recent:[],cooked:0,harvests:0}
+ // Prepared soup belongs to a new home only. Consume it through the
+ // normal service queue, with the same shift handovers as a cooked pot.
+ if(g.starterMeals){
+   e.kitchen.portions.push({id:35,count:g.starterMeals,at:t})
+   delete g.starterMeals
+ }
  e.next=Math.min(e.next??t,t)
  return true
 }
@@ -45,7 +52,7 @@ export function supplyGarden(g,t){
      k.stores[id]=(k.stores[id]||0)+3
      p.grown=0;k.harvests++
      // Surplus produce goes back to the personal pantry and feed stores.
-     if(k.stores[id]>9){k.stores[id]-=3;g.inv[id]+=3}
+     if(k.stores[id]>(id===rice?targetPots+3:9)){k.stores[id]-=3;g.inv[id]+=3}
    }
    p.last=t;p.wet=true;p.wetUntil=t+DAY
  }
@@ -54,13 +61,12 @@ export function supplyGarden(g,t){
 }
 // One rice crate plus a recipe makes a family pot. Prefer a different
 // dish each time. Never draw animal feed from the main inventory.
-function options(g){
- const k=g.estate.kitchen,stock=freeStock(g)
+function options(g,k=g.estate.kitchen,stock=freeStock(g),forecast=false){
  const orders=[]
  for(const id of menu){
    const i=recipeIndex.get(id),machine=station(i)
    const a=g.life.activity
-   if(g.queues[machine].length||a?.pending&&a.key==='cook'&&station(a.recipe)===machine)continue
+   if(!forecast&&(g.queues[machine].length||a?.pending&&a.key==='cook'&&station(a.recipe)===machine))continue
    const needs={...crafts[i][1],[rice]:1},bill=[]
    for(const [key,n] of Object.entries(needs)){
      const part=+key,fromGarden=Math.min(k.stores[part]||0,n),rest=n-fromGarden
@@ -70,6 +76,25 @@ function options(g){
    if(bill.length===Object.keys(needs).length)orders.push({id,i,machine,bill})
  }
  return orders.sort((a,b)=>k.recent.indexOf(a.id)-k.recent.indexOf(b.id))
+}
+// Estimate family pots from ingredients on hand, using Mai's real menu,
+// inventory exclusions and rotation. A paid pot is counted only once.
+// Cooking time, electricity and upcoming crops are separate live signals.
+export function kitchenReserve(g){
+ const k=g.estate.kitchen,stock=freeStock(g)
+ const plan={stores:{...k.stores},recent:k.recent}
+ let pots=k.pot?1:0
+ while(pots<targetPots&&plan.stores[rice]){
+   const choice=options(g,plan,stock,true)[0]
+   if(!choice)break
+   for(const {part,fromGarden,rest} of choice.bill){
+     if(fromGarden)plan.stores[part]-=fromGarden
+     stock[part]-=rest
+   }
+   plan.recent=[...plan.recent.filter(n=>n!==choice.id),choice.id]
+   pots++
+ }
+ return pots
 }
 export function choices(g){return options(g).map(o=>o.id)}
 function startPot(g,t,id,due){

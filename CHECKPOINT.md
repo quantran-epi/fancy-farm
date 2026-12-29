@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 29/12/2026
 
+## Dự trữ 7 ngày · 29/12/2026
+
+- [x] Giảm một nửa vụ mùa cho 36 giống cây, vườn bếp và táo. Giữ tỷ lệ tăng trưởng khi nâng bản lưu. Giữ nguyên lịch sinh sản và trưởng thành. Vườn mới có thêm 10 đậu Hà Lan, 10 củ cải trắng, 10 xà lách và 14 suất ăn, chỉ cấp lúc bắt đầu.
+- [x] Tâm ưu tiên dự trữ 7 ngày. Mai giữ lúa cho 21 bữa và phần đệm. Chạy thử 90 ngày từ 0h, 6h, 20h, lấy mẫu 30 phút. Mỗi lượt nấu 270 bữa, không quan sát thấy đàn thiếu thức ăn hoặc ca gác bị trống.
+- [ ] Tiếp tục phần Tự chủ lương thực, cảnh báo sớm, kiểm thử đầy đủ và triển khai bản riêng.
+
 ## Minh điều hành địa bàn · 29/12/2026
 
 - Tiếp nối main 146e7f3. Minh vẫn đi lại, vào từng nơi, ngắm cảnh trên tháp, câu cá thư giãn ở hồ, ăn, ngủ, đọc sách và chơi với Miso, Bắp. Không thêm cơ chế đánh bắt sông biển khi chưa chốt ý tưởng.

@@ -442,11 +442,11 @@ function staffMenu(t){
  const {enabled,last,priority}=g.estate,j=g.steward
  const busy=priority||j&&!j.auto
  const outlook=farmOutlook(g,t)
- const reserves=sheets.fold('feedPlan','Dự báo 3 ngày · '+outlook.title,()=>{
+ const reserves=sheets.fold('feedPlan','Dự báo 7 ngày · '+outlook.title,()=>{
    const due=outlook.risk.map(({i,at})=>row(herds[i].icon,herds[i].name,at<=t?'Đang thiếu':'Có thể thiếu sau '+remaining(at-t))).join('')
    const wait=g.plots.every(Boolean)?Math.min(...g.plots.map(p=>p.duration-p.grown)):null
    const when=wait==null?'Giống Tâm đề xuất':wait>0?'Ô trống sau '+remaining(wait):'Vụ kế tiếp'
-   return due+row(itemIcon(outlook.next),when,items[outlook.next][0]+' · '+items[outlook.next][2]+' ngày trồng')+
+   return due+row(itemIcon(outlook.next),when,items[outlook.next][0]+' · '+remaining(items[outlook.next][2]*DAY)+' đủ ẩm')+
      (outlook.held?note('Giữ cho Minh · '+reqText(outlook.held)):'')+
      '<small>Tính theo kho và các luống thu đúng hạn nếu được tưới đủ. Mỗi phần chỉ tính cho một đàn.</small>'
  })
@@ -1458,7 +1458,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
    display('Vật nuôi',14,staffLink()+careList(g,t,herdIndex,confirmMeat,icon))
  }else if(name==='fruit'){
    display('Vườn táo','🍎',note(g.fruit>t?'Táo sẽ chín sau '+remaining(g.fruit-t)+'<br>'+appointment(g.fruit):'Táo đã chín đỏ!')+
-   '<p>Tâm phụ trách thu hái. Mỗi lứa được 3 quả, 14 ngày có lứa mới.</p>'+staffLink())
+   '<p>Tâm phụ trách thu hái. Mỗi lứa được 3 quả, 7 ngày có lứa mới.</p>'+staffLink())
  }else if(name==='craft'){
    const power=meter(g)
    const j=focusMachine,q=g.queues[j],[machine,ic]=machines[j]

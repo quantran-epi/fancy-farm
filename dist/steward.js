@@ -1,8 +1,8 @@
 // Commands are durable, finite jobs. Tâm never borrows Minh's activity
 // slot. Walking, work and the trip back all use the same real clock.
-import {items,seeds,animalState,grow,feed,milk,plant,water,harvest} from './farm.js'
+import {appleSeason,items,seeds,animalState,grow,feed,milk,plant,water,harvest} from './farm.js'
 import {herds,syncFlocks,incubate,butcher,atBarn,stall,pondId} from './herds.js'
-import {DAY,HOUR} from './climate.js'
+import {HOUR} from './climate.js'
 import {pickSeed,freeStock,nextFeed,stockKey} from './provisions.js'
 import {duty,member} from './watch.js'
 import {log} from './life.js'
@@ -121,7 +121,7 @@ function complete(g,job,step){
  if(job.auto&&busyWith(g,step,job))return false
  if(key==='fruit'){
    if(g.fruit>t)return false
-   g.inv[8]+=3;g.fruit=t+14*DAY
+   g.inv[8]+=3;g.fruit=t+appleSeason
    return true
  }
  if(key==='sow'){

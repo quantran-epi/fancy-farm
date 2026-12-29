@@ -15,7 +15,7 @@ test('each crop can be planted once and yields 3 only at maturity',()=>{
   assert.equal(f.plant(g,10,id,t),false)
   const p=g.plots[10],end=t+p.duration
   for(let at=t;at<end;at=p.wetUntil)f.water(g,10,at)
-  assert.ok(p.duration>=2*DAY&&p.duration<=21*DAY)
+  assert.ok(p.duration>=DAY&&p.duration<=10.5*DAY)
   assert.equal(f.harvest(g,10,end-1),false);assert.ok(f.harvest(g,10,end))
   assert.equal(f.harvest(g,10,end+1),false);assert.equal(g.inv[id],n+3)
  }
@@ -1367,7 +1367,7 @@ test('a cancelled walk changes nothing, and each outdoor job starts its own dead
  advanceWork(g,false,t+500)
  stopActivity(g,t+800)
  assert.equal(g.fruit,0);assert.equal(g.inv[8],0)
- run('fruit',{},t+1000);assert.equal(g.fruit,t+9000+14*DAY);assert.equal(g.inv[8],3)
+ run('fruit',{},t+1000);assert.equal(g.fruit,t+9000+7*DAY);assert.equal(g.inv[8],3)
  run('sow',{id:2,fields:[10,11]},t+10000)
  assert.equal(g.plots[10].last,t+18000)
  g.plots[10].wetUntil=0;g.plots[10].wet=false
@@ -1474,7 +1474,7 @@ test('all 36 seeds use distinct meshes, mature once and fit the expanded recipe 
    const g=f.start(0,t)
    assert.ok(f.plant(g,10,id,t))
    const p=g.plots[10],end=t+p.duration
-   assert.ok(p.duration>=2*DAY&&p.duration<=21*DAY)
+   assert.ok(p.duration>=DAY&&p.duration<=10.5*DAY)
    for(let at=t;at<end;at=p.wetUntil)f.water(g,10,at)
    assert.ok(!f.harvest(g,10,end-1))
    const before=g.inv[id]
@@ -3275,7 +3275,7 @@ test('animal visits show production and rations, with only decisions for Tâm',(
  assert.ok(!view(0).includes('approveMeat-')&&view(0,true).includes('approveMeat-0'))
  assert.deepEqual(g,before)
  g.animals.fill(0)
- g.inv[1]=5
+ g.inv.fill(0);g.inv[1]=5
  assert.match(view(),/Đủ lúa mì/)
  assert.match(view(0),/lúa mì 5\/2/)
  for(let i=0;i<herds.length;i++){
@@ -4133,7 +4133,7 @@ test('a field is available only from its harvest date, a sowing route counts eac
  const plan=forecast(g,t,[{key:'sow',crop:1,end:t+5000},{key:'water',crop:1,end:t+7900}])
  assert.equal(plan.projected[1],6)
  assert.deepEqual(g,before)
- assert.match(reportFrom(g,7,t).extra,/Dự báo 3 ngày/)
+ assert.match(reportFrom(g,7,t).extra,/Dự báo 7 ngày/)
 })
 test('ninety days with weekly kitchen withdrawals remain solvent and deterministic on reload',()=>{
  const g=f.start(0,t)
@@ -4693,6 +4693,7 @@ test('legacy overlapping rest and simultaneous dinner saves retain paid meals an
 import {provisions} from './dist/mess.js'
 function hungryWatch(){
  const g=quietFarm()
+ delete g.starterMeals // Simulate an exhausted opening reserve.
  for(const m of g.guard.team)m.fed=t
  g.inv[10]=7
  return g

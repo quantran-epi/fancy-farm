@@ -42,11 +42,15 @@ for(const [id,[name,icon,hours]] of Object.entries(plants)){
  cropMeshes[id]='garden'+id
 }
 export const seeds=Object.keys(cropMeshes).map(Number).sort((a,b)=>items[a][2]-items[b][2])
+// One clock for all 36 seed types, including the kitchen's staggered rows.
+for(const id of seeds)items[id][2]/=2
+export const appleSeason=7*DAY
+const openingStock={1:4,16:1,56:10,58:10,63:10}
 // The three original save keys are retained. They now use identical rules.
 export const plotLimit=12
 export const modes=['Nhà trên núi','Vườn thứ hai','Vườn thứ ba']
 export function start(mode=0,t=Date.now()){
- return {seasonsVersion:1,steward:null,estate:null,power:newPower(t),guard:newGuard(t),life:life(t),mode,started:t,inv:items.map((_,i)=>i===1?4:i===16?1:0),
+ return {harvestVersion:1,starterMeals:14,seasonsVersion:1,steward:null,estate:null,power:newPower(t),guard:newGuard(t),life:life(t),mode,started:t,inv:items.map((_,i)=>openingStock[i]??0),
  plots:[1,1,3,4,0,0,2,3,5,5,null,null].map(id=>id==null?null:crop(id,t,1)),animals:herds.map(h=>h.item==null?0:t-1),flocks:newFlocks(),queues:[[],[],[],[]],fruit:0,fastMachines:false,drop:null}
 }
 export const available=(g,req)=>Object.entries(req).every(([id,n])=>g.inv[id]>=n)
@@ -110,6 +114,20 @@ for(const [key,[name,icon,machine,minutes,,,req]] of Object.entries(additions)){
  crafts.push([Number(key),req,minutes])
 }
 export const recipeIndex=new Map(crafts.map(([id],i)=>[id,i]))
+// Preserve the earned fraction at the last simulation tick. Offline
+// catch-up then runs on the new clock, including the permanent kitchen beds.
+function upgradeHarvest(g,t){
+ if(g.harvestVersion)return
+ for(const p of [...g.plots,...(g.estate?.kitchen?.rows??[])]){
+   if(!p||p.grown==null||!seeds.includes(p.id)||!(p.duration>0))continue
+   const duration=items[p.id][2]*DAY
+   p.grown=Math.min(duration,Math.floor(p.grown*duration/p.duration))
+   p.duration=duration
+ }
+ const last=Math.min(t,g.life.last??t)
+ if(g.fruit>last)g.fruit=last+Math.ceil((g.fruit-last)/2)
+ g.harvestVersion=1
+}
 export function migrate(g,t=Date.now()){
  for(const key of ['coins','xp','gems','score','level','limit','finished','counts','claimed'])delete g[key]
  g.guard??=newGuard(t)
@@ -131,6 +149,7 @@ export function migrate(g,t=Date.now()){
  }
  while(g.inv.length<items.length)g.inv.push(0)
  restoreFlocks(g,t);upgradeSeasons(g,t)
+ upgradeHarvest(g,t)
  g.steward??=null;g.estate??=null
  syncSteward(g,t)
  syncFlocks(g,t)

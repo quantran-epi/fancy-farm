@@ -84,7 +84,7 @@ Minh có thể theo dõi chuyến hàng hoặc về sân. Chuyến đi tiếp t�
 - Tại **Báo cáo**, chọn **Tự chọn giờ ăn** để Mai chờ Minh đến bàn. Có thể nhờ Mai cất món vào tủ lạnh. Chọn **Giao Mai lo** để tự phục vụ trở lại. Trong **Thực đơn**, Minh có thể gọi món khi bếp rảnh, bàn trống và Mai đang làm việc.
 - Tâm tự tưới, thu hoạch, hái táo, gieo lại, cho ăn, nhặt trứng, vắt sữa và xén lông. Khi mở lại game, thời gian đã qua được tính theo đồng hồ thực. Nếu hết thức ăn phù hợp trong kho của Minh, đàn phải chờ có thêm thức ăn.
 - Tâm dự tính lịch ăn và thu hoạch trong 13 ngày. Khi nhiều đàn cùng ăn một loại cây, Tâm ưu tiên đàn ít lựa chọn, giữ phần cho đàn sắp đến bữa và thay bằng loại nhanh trồng nếu có thể. Tâm để riêng nguyên liệu khi Minh đã chọn nấu hoặc cho ăn. Mỗi phần chỉ được trừ lúc tới máng.
-- Mở **Dự báo 3 ngày** để xem đàn nào có thể thiếu, khi nào luống trống và nên gieo gì. Tâm giữ dưa leo cho Minh, ưu tiên thức ăn cho bảy đàn và trồng thêm nguyên liệu bếp khi còn dư thời gian. Dự báo giả định tưới và thu hoạch đúng hạn. Kho vơi trước khi cây chín vẫn có thể khiến đàn phải chờ.
+- Mở **Dự báo 7 ngày** để xem đàn nào có thể thiếu, khi nào luống trống và nên gieo gì. Tâm ưu tiên dự trữ bảy ngày thức ăn cho đàn rồi trồng thêm dưa leo và nguyên liệu bếp. Dự báo giả định tưới và thu hoạch đúng hạn. Kho vơi trước khi cây chín vẫn có thể khiến đàn phải chờ.
 - Tại **Địa bàn**, chọn **Vật nuôi** rồi mở đàn cần xem. Lệnh làm thịt phải xác nhận cho từng con, giữ lại ít nhất hai con trưởng thành. Có thể hủy trước khi Tâm hoàn tất. Tâm không tự làm thịt.
 - Kiên đeo súng sau lưng khi tuần tra và chỉ nâng súng khi có kẻ đang đột nhập. Lúc dừng chân, anh có thể dùng ống nhòm, nghe bộ đàm, xem sổ trực, nhìn về hàng rào, kiểm tra trang bị hoặc giãn vai. Chạm Kiên hoặc mở **Canh gác → Giao việc cho Kiên** để theo dõi hoặc ra lệnh. Người của Minh gọi Minh là “lão đại” và luôn trung thành với Minh.
 
@@ -188,27 +188,27 @@ Có thể triển khai toàn bộ nội dung trong `dist/` lên máy chủ web t
 
 ### 36 giống cây
 
-Tâm chọn giống dựa vào nhu cầu của đàn vật nuôi và các món trong bếp. Hành lá cần 2 ngày đủ ẩm, xà lách cần 3 ngày. Các vụ kéo dài từ 2 đến 21 ngày. Vụ đã gieo trong bản lưu cũ giữ thời lượng cũ.
+Tâm chọn giống dựa vào nhu cầu của đàn vật nuôi và các món trong bếp. Hành lá cần 1 ngày đủ ẩm, xà lách cần 1 ngày 12 giờ. Vụ mới dài từ 1 đến 10 ngày 12 giờ. Vườn táo cho một lứa mỗi 7 ngày. Cây trong bản lưu cũ giữ tỷ lệ đã lớn. Vườn mới có thêm 10 đậu Hà Lan, 10 củ cải trắng, 10 xà lách và 14 suất ăn ban đầu cho đội.
 
 <!-- crops -->
 
 | Thời gian đủ ẩm | Giống cây |
 | --- | --- |
-| 2 ngày | Hành lá, Bạc hà |
-| 3 ngày | Nấm hương, Xà lách, Húng quế |
-| 4 ngày | Củ cải trắng, Cải bó xôi |
-| 5 ngày | Dưa leo |
-| 6 ngày | Đậu Hà Lan, Bí ngòi |
-| 7 ngày | Cà rốt |
-| 8 ngày | Đậu nành, Hành tây |
-| 9 ngày | Bắp cải, Khoai tây, Bông cải xanh, Ớt đỏ |
-| 10 ngày | Lúa mì, Dâu tây, Đậu phộng, Tỏi, Cà tím |
-| 11 ngày | Ớt chuông, Khoai lang |
-| 12 ngày | Cà chua, Ngô ngọt, Gừng |
-| 14 ngày | Dưa hấu, Lúa tẻ, Dưa lưới, Việt quất, Chanh vàng |
-| 18 ngày | Bí ngô, Nho tím |
-| 19 ngày | Mía tím |
-| 21 ngày | Dứa |
+| 1 ngày | Hành lá, Bạc hà |
+| 1 ngày 12 giờ | Nấm hương, Xà lách, Húng quế |
+| 2 ngày | Củ cải trắng, Cải bó xôi |
+| 2 ngày 12 giờ | Dưa leo |
+| 3 ngày | Đậu Hà Lan, Bí ngòi |
+| 3 ngày 12 giờ | Cà rốt |
+| 4 ngày | Đậu nành, Hành tây |
+| 4 ngày 12 giờ | Bắp cải, Khoai tây, Bông cải xanh, Ớt đỏ |
+| 5 ngày | Lúa mì, Dâu tây, Đậu phộng, Tỏi, Cà tím |
+| 5 ngày 12 giờ | Ớt chuông, Khoai lang |
+| 6 ngày | Cà chua, Ngô ngọt, Gừng |
+| 7 ngày | Dưa hấu, Lúa tẻ, Dưa lưới, Việt quất, Chanh vàng |
+| 9 ngày | Bí ngô, Nho tím |
+| 9 ngày 12 giờ | Mía tím |
+| 10 ngày 12 giờ | Dứa |
 
 <!-- /crops -->
 
