@@ -4,12 +4,11 @@ export const sections={
  map:['Năm trại','Khuôn viên','Ngắm cảnh'],
  crew:['Đội & bữa ăn','Phân công']
 }
-// The HUD already offers the diary, barn, map, power and guard posts.
-// Keep all three small groups visible without any menu of menus.
+// Leisure and visits are available even when the staff are busy.
 export const activities=[
- ['Trong nhà',[[16,'Nấu ăn','station-3'],[17,'Ăn uống','meal'],[19,'Nghỉ ngơi','sofa'],['🔥','Lò sưởi','hearth']]],
- ['Quanh vườn',[[18,'Miso','pet'],['🐕','Bắp','dog'],['🍎','Hái táo','fruit'],[13,'Câu cá','fish']]],
- ['Bên vách núi',[['📻','Radio','radio'],['📦','Tiếp tế','drop'],['🔭','Tháp ngắm','summit'],['🛡️','Canh gác','guard']]]
+ ['Thư giãn',[[18,'Miso','pet'],['🐕','Bắp','dog'],[13,'Câu cá','fish'],['📚','Đọc sách','book']]],
+ ['Ngắm cảnh',[['🔭','Lên tháp','summit'],['🏞️','Sông','river'],['🐬','Vịnh biển','coast'],['🦆','Hồ vịt','watchDuck']]],
+ ['Ghé thăm',[[12,'Nhà chung','lodge'],[14,'Chuồng','visitBarn'],['🔥','Lò sưởi','hearth'],['📻','Radio','radio']]]
 ]
 
 // Sections, storage drawers and machine selectors are siblings. Only

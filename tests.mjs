@@ -419,7 +419,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   f.restoreMode(state,1,null);world.enter(false,true);await step()
   assert.ok(drawn('grip',14)) // Seven guards. Tâm waits inside the lodge.
   f.restoreMode(state,0,JSON.parse(saved));world.enter(false,true);await step()
-  assert.ok(drawn('grip',15))
+  assert.ok(drawn('grip',14)) // Restoring a moving winch no longer puts Minh at the handle.
   assert.equal(state.inv[1],3)
   world.inspectRim()
   for(let i=0;i<30;i++)await step()
@@ -480,6 +480,14 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
       tap(500*(1+u*(x*cy-z*sy)),350*(1+v*(sp*(x*sy+z*cy)+cp*(.4-p.aimY))))
     }
     assert.deepEqual(taps,[['raider',0],['raider',1]])
+    world.scope('raider',true)
+    await step()
+    taps=[]
+    const pos=climber(state.guard.raid,raiders[0],Date.now())
+    const [sn,cs,pitchS,pitchC]=orbit,[ox,oz,xScale,yScale]=lens
+    const dx=pos.x-ox,dz=pos.z-oz
+    tap(500*(1+xScale*(dx*cs-dz*sn)),350*(1+yScale*(pitchS*(dx*sn+dz*cs)+pitchC*(.4-pos.aimY))))
+    assert.deepEqual(taps,[]) // Observation through Minh's scope cannot fire.
     const r={lane:1,outfit:2,start:hit-8400,stop:hit+13000,hit,result:'tower'}
     Date.now=()=>hit+1500
     state.guard.raid={sector:4,raiders:[r]}
@@ -2630,7 +2638,7 @@ test('PWA manifest, icons and offline release match the actual game at both depl
  assert.equal(manifest.name,'Last Survival')
  assert.equal(manifest.short_name,manifest.name)
  assert.ok(html.includes('apple-mobile-web-app-title" content="Last Survival"'))
- assert.ok(html.includes('<title>Last Survival')&&html.includes('Hồ sơ Last Survival'))
+ assert.ok(html.includes('<title>Last Survival')&&html.includes('Hồ sơ Minh · Lão đại'))
  assert.ok(fs.readFileSync('index.html','utf8').includes('<title>Last Survival</title>'))
  for(const scope of ['https://example.org/','https://example.org/fancy-farm/dist/']){
    for(const key of ['scope','id','start_url'])assert.equal(new URL(manifest[key],scope).href,scope)
@@ -3065,7 +3073,7 @@ test('the north-up map exposes all five actual camp positions and a separate hom
 import {sections,activities,trailTo,sectionState,switcher,shortcut} from './dist/sheets.js'
 test('twelve activity shortcuts are visible without navigating tabs or duplicating the outdoor toolbar',()=>{
  const commands=activities.flatMap(([,choices])=>choices.map(c=>c[2]))
- assert.deepEqual(commands.sort(),['station-3','meal','sofa','hearth','pet','dog','fruit','fish','guard','summit','drop','radio'].sort())
+ assert.deepEqual(commands.sort(),['pet','dog','fish','book','summit','river','coast','watchDuck','lodge','visitBarn','hearth','radio'].sort())
  assert.deepEqual(Object.keys(sections),['map','crew'])
  assert.deepEqual(sections.crew,['Đội & bữa ăn','Phân công'])
  for(const [key,labels] of Object.entries(sections))for(const [i,label] of labels.entries()){
@@ -3254,21 +3262,22 @@ test('sow then water is resumable per bed, respects rain and stops before untouc
 })
 
 import {attention,careChoice,careList,rations,gatherAtPen} from './dist/care.js'
-test('one animal list exposes named rations and ready produce without navigating or spending',()=>{
+test('animal visits show production and rations, with only decisions for Tâm',()=>{
  const g=f.start(0,t)
  const before=structuredClone(g)
  assert.deepEqual(attention(g,t),{ready:6,hungry:1})
  const view=(index=-1,ask=false)=>careList(g,t,index,ask,String)
  const first=view()
  assert.equal((first.match(/data-flock=/g)||[]).length,7)
- assert.equal((first.match(/data-a="animal-/g)||[]).length,6)
+ assert.equal((first.match(/Chờ Tâm nhận/g)||[]).length,6)
+ assert.doesNotMatch(first,/data-a="(animal-|ration-|butcher-|incubate-)/)
  assert.ok(!first.includes('butcher-')&&!first.includes('prepareMeat'))
- assert.ok(!view(0).includes('butcher-')&&view(0,true).includes('butcher-0'))
+ assert.ok(!view(0).includes('approveMeat-')&&view(0,true).includes('approveMeat-0'))
  assert.deepEqual(g,before)
  g.animals.fill(0)
  g.inv[1]=5
- assert.match(view(),/Cho ăn 2 lúa mì/)
- assert.match(view(0),/Cần 2/)
+ assert.match(view(),/Đủ lúa mì/)
+ assert.match(view(0),/lúa mì 5\/2/)
  for(let i=0;i<herds.length;i++){
    const meals=rations(g,i)
    assert.equal(meals.length,herds[i].foods.length)
@@ -5592,4 +5601,63 @@ test('the last bridge-era save moves to the boat route without changing the rewa
  assert.equal(a.guard.ammo,16)
  assert.equal(a.life.deliveries,1)
  assert.equal(a.inv[1],2)
+})
+
+import {territory,briefing,alerts,storeBatches,feedRequest,allowFeed} from './dist/domain.js'
+test('Minh can inspect live shifts and hear reports without assigning jobs or spending stock',()=>{
+ const g=f.start(0,t)
+ enlist(g,t)
+ const before=structuredClone(g)
+ const html=territory(g,t)+briefing(g,t,(label,code)=>'['+code+']',{})
+ for(const text of ['4/4','2/2','Vườn rau','Vật nuôi','Bếp của Mai','Tâm','Kiên','Thưa lão đại','[post-','[readReport-','[errands]'])assert.ok(html.includes(text),text)
+ assert.deepEqual(g,before)
+ g.guard.armory.watch=0;g.estate.enabled=false
+ const actions=alerts(g,t).map(a=>a[2])
+ assert.ok(actions.includes('supplyWatch')&&actions.includes('staffAuto'))
+ assert.doesNotMatch(briefing(g,t,(label,code)=>code),/readReport-/)
+})
+test('One ration may be released by approval only, reserving three units for the kitchen',()=>{
+ const g=f.start(0,t)
+ g.plots.fill(null) // No imminent wheat harvest to feed the hens first.
+ enlist(g,t)
+ g.inv.fill(0);g.animals.fill(t+1e6);g.animals[0]=0
+ const k=g.estate.kitchen
+ k.stores[52]=4
+ assert.equal(feedRequest(g,t).code,undefined)
+ k.stores[52]=5
+ const {code}=feedRequest(g,t)
+ assert.equal(code,'allowFeed-52-2')
+ assert.ok(alerts(g,t).some(a=>a[2]===code))
+ assert.equal(k.stores[52],5)
+ assert.equal(allowFeed(g,t,'allowFeed-52-3'),false)
+ assert.equal(allowFeed(g,t,code),true)
+ assert.equal(allowFeed(g,t,code),false)
+ assert.equal(k.stores[52],3)
+ assert.equal(g.inv[52],2)
+ assert.ok(!g.life.activity)
+ syncSteward(g,t+600000)
+ assert.ok(g.animals[0]>t)
+ assert.equal(g.inv[52],0)
+})
+test('Automatic storage waits for the machine and never collects a chef pot or duplicates output',()=>{
+ const g=f.start(0,t),n=g.inv[10]
+ assert.ok(f.produce(g,0,t))
+ const q=g.queues[1],end=q[0].end
+ assert.equal(storeBatches(g,end-1),false)
+ assert.equal(g.inv[10],n)
+ assert.equal(storeBatches(g,end),true)
+ assert.equal(storeBatches(g,end),false)
+ assert.equal(g.inv[10],n+1)
+ q.push({id:10,start:t,end,chef:true})
+ assert.equal(storeBatches(g,end),false)
+ assert.equal(q.length,1)
+ assert.equal(g.inv[10],n+1)
+})
+test('The same management and leisure toolbar stays available indoors and outdoors',()=>{
+ const html=fs.readFileSync('dist/index.html','utf8')
+ const tools=html.split('<nav id="tools"')[1].split('</nav>')[0]
+ assert.deepEqual(Array.from(tools.matchAll(/data-a="([^"]+)"/g),m=>m[1]),['territory','briefing','bag','meal','sofa'])
+ assert.doesNotMatch(html,/data-a="(sow|seed|harvest|water|reap|plant|feed)(-|")/)
+ const world=fs.readFileSync('dist/world.js','utf8')
+ assert.ok(world.includes("'care-'+i")&&!world.includes("'animal-'+i"))
 })

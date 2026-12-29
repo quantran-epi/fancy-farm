@@ -19,6 +19,8 @@
 
 ## Người của Minh
 
+- Minh điều hành địa bàn, nghe báo cáo và quyết định. Giữ quyền ghé thăm, quan sát mọi nơi và các sinh hoạt thư giãn. Tại ruộng, chuồng, bếp, kho, tời và chòi gác chỉ hiển thị tình trạng, lệnh cho người phụ trách hoặc lựa chọn phê duyệt. Mở bảng xem không tự trừ đồ hay bắt Minh làm việc.
+
 - Đội gác, hai đội tuần chó, Kiên, Tâm và Mai tuyệt đối trung thành với Minh. Khi nói với Minh, họ gọi Minh là “lão đại”. Không áp dụng quan hệ này cho người của năm trại dưới núi.
 - Không đặt tên Quân cho lính. Đạt thay ca với Dũng ở Đội tuần 2. Giữ mã thành viên khi sửa tên để bảo toàn lịch trực và bản lưu.
 - Kiên mang súng tuần tra bên trong sân nhà. Tâm tự chăm vườn và đàn vật nuôi, được dùng thức ăn phù hợp từ kho của Minh. Lệnh của Minh được ưu tiên. Chỉ làm thịt một con khi Minh chọn đàn và xác nhận. Không tự động làm thịt, tiêu vật tư của trại khác hoặc chia đồ cho người ngoài.

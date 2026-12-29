@@ -2,6 +2,13 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Minh điều hành địa bàn · 29/12/2026
+
+- [x] Giữ vào xem từng khu trong vai lão đại, dùng chung thanh điều hành trong nhà và ngoài sân, thay công việc tay chân bằng thăm trại và chỉ thị.
+- [x] Báo cáo theo ca, cảnh báo thiếu khẩu phần, duyệt cấp đạn, quản lý bữa ăn, chuyển nguyên liệu và giao việc cho Tâm, Kiên, Mai. Có đọc báo cáo khi máy hỗ trợ giọng Việt cục bộ.
+- [x] Giữ cơ chế xác nhận làm thịt và tiếp tế. Minh xem phòng thủ, máy và tời tự vận hành. Kiểm tra 245/245 và làm mới danh sách ngoại tuyến.
+- [ ] Thử trên điện thoại thật với giọng Việt. Đánh bắt sông biển đang ở bước ý tưởng.
+
 ## Bờ sông của Minh an toàn trước zombie · 29/12/2026
 
 - [x] Bỏ cảnh zombie kéo tới khi kẻ đột nhập ngã. Giữ bờ trong, vách núi và khu vườn an toàn trước zombie cả khi tải lại. Kiểm tra 21 lối vào và năm tuyến tiếp tế.

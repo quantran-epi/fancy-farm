@@ -9,14 +9,14 @@ import {fieldPanels} from './field-panel.js'
 import {fieldOffer,previewOrder,sendKien,settleErrand,useSupplies,supplies,missionState,tripTime} from './errands.js'
 import {choices as menuChoices,orderDish,storePlate,setService} from './kitchen.js'
 import {provisions} from './mess.js'
-import {enlist,orderSteward,setAutomatic,cancelOrder,availableBeds} from './steward.js'
+import {enlist,orderSteward,setAutomatic,cancelOrder} from './steward.js'
 import {chefId,chefStatus,chefShift,roomStatus} from './chef.js'
 import {roster,householdRadio,stewardPost,callName,assignment,reportFrom,staffProgress} from './intercom.js'
 import {bodyguardPost,household,salute} from './household.js'
 import {guards,partner,slotOf,duty,isHandler,rationPlan,serve,coverage,member} from './watch.js'
 import {rearm} from './armory.js'
-import {careList,attention,careChoice,gatherAtPen,rations} from './care.js'
-import {plantingSelection,bindPlanting} from './planting.js'
+import {careList,attention,gatherAtPen} from './care.js'
+import {alerts,territory,briefing,storeBatches,allowFeed} from './domain.js'
 import {settlements} from './settlements.js'
 import {sections,activities,trailTo,switcher,shortcut,sectionState} from './sheets.js'
 import {campMap} from './atlas.js'
@@ -30,18 +30,18 @@ import {expedition} from './expeditions.js'
 import {herds,pondId,herdJob,syncFlocks} from './herds.js'
 import {categories,findRecipes,sourceFor} from './cookbook.js'
 import {species,fishIds,fishCount,chooseFish,landFish,rarity,period,weightText} from './lake.js'
-import {flexibleFish,seedGroups,ingredients} from './catalog.js'
+import {flexibleFish,ingredients} from './catalog.js'
 import {appointment,countdown,climate,skyForecast,isRain,seasons,dateText,OFFSET,remaining,minuteOf,HOUR,DAY} from './climate.js'
 import {atmosphere} from './ambience.js'
 import {channels,contact,request} from './radio.js'
-import {coverShot,raidStatus,patrolTick,raiderLook,shoot,sectors} from './defense.js'
+import {raidStatus,patrolTick,sectors} from './defense.js'
 import {runnerPosition,leading,bus,camps,terraces,count,capacity,quote,receipt,dispatch,pack,release,syncDelivery} from './valley.js'
 import {syncLife,log,dayOf,warm,fresh,revisit,petGames,withPet,meals,isDrink,rituals,can,clockText,stopActivity,sleeping,elapsed} from './life.js'
-import {brief,planWork,advanceWork,eligiblePlot,gardenRoute,harvestRoute} from './work.js'
+import {brief,planWork,advanceWork} from './work.js'
 import * as World from './world.js'
 import {coastViews,riverView} from './coast.js'
 import {scenicOverlooks} from './landscape.js'
-import {animalState,machines,migrate,restoreMode,duration,station,items,seeds,crafts,modes,start,available,recipeNeeds,recipeIndex,grow,harvestPlan} from './farm.js'
+import {produce,machines,migrate,restoreMode,duration,station,items,seeds,crafts,modes,start,available,recipeNeeds,recipeIndex,grow,harvestPlan} from './farm.js'
 const $=s=>document.getElementById(s),now=Date.now
 const pad=n=>String(n).padStart(2,'0')
 const icon=id=>String(id).startsWith('item')?'<i aria-hidden="true" class="art harvestIcon" style="background-image:var(--'+id+')"></i>':typeof id==='number'?'<i aria-hidden="true" class="art i'+id+'"></i>':'<span class="emoji" aria-hidden="true">'+id+'</span>'
@@ -67,8 +67,6 @@ const previous=read(pref.mode,null)
 delete pref.record;delete pref.clock;delete pref.weather
 const g=migrate(previous??start(pref.mode))
 pref.quality??=1;World.quality(pref.quality)
-let seedTab=0
-const groups=['Tất cả',...Object.keys(seedGroups)]
 let focusMachine=0,indoors=false,ambient
 pref.ambient??=true
 function syncAir(){ambient?.(pref.ambient&&!stale&&!document.hidden,indoors,warm(g.life),sky)}
@@ -122,7 +120,8 @@ function newerSave(){
 }
 function pauseOldTab(){
  if(stale)return
- stale=true;active=false;fishing=null;endSelection();$('veil').dataset.panel='stale'
+ silence()
+ stale=true;active=false;fishing=null;$('veil').dataset.panel='stale'
  if(outing)leave()
  $('hud').hidden=false;$('unhide').hidden=true
  $('veil').hidden=false;$('hud').inert=true
@@ -160,7 +159,31 @@ function gain(text,x,y){
  ping(true);const el=document.createElement('div');el.className='gain';el.innerText=text;el.style.left=World.clamp(x,85,innerWidth-85)+'px';el.style.top=Math.max(128,y)+'px'
  document.body.append(el);setTimeout(()=>el.remove(),1150)
 }
-function close(){endSelection();World.markPlot(-1);trail=[];if(indoors&&['channel','confirm'].includes(panel))World.depart();panel='';fishing=null;$('veil').hidden=true;$('hud').inert=false;$('content').innerHTML='';$('toast').hidden=true}
+// Opt-in narration uses a Vietnamese voice installed on this device only.
+let reading=null
+function localVoice(){
+ if(!pref.sound||!window.SpeechSynthesisUtterance)return
+ return window.speechSynthesis?.getVoices().find(v=>v.localService&&/^vi([-_]|$)/i.test(v.lang))
+}
+function silence(){
+ if(!reading)return
+ reading=null
+ window.speechSynthesis.cancel()
+}
+function readReport(i,t){
+ const stop=reading?.id===i
+ silence()
+ const report=reportFrom(g,i,t,i===stewardPost),voice=localVoice()
+ if(!stop&&voice&&report){
+   const line=new SpeechSynthesisUtterance(callName(i)+'. '+report.voice+' '+report.extra)
+   line.voice=voice;line.lang=voice.lang
+   reading={id:i,line}
+   line.onend=line.onerror=()=>{if(reading?.line===line)reading=null}
+   window.speechSynthesis.speak(line)
+ }
+ show('briefing',true)
+}
+function close(){silence();World.markPlot(-1);trail=[];if(indoors&&['channel','confirm'].includes(panel))World.depart();panel='';fishing=null;$('veil').hidden=true;$('hud').inert=false;$('content').innerHTML='';$('toast').hidden=true}
 function powerBadge(){
  const {wh,draw,net}=meter(g),cut=g.power.cut,all=g.power.lights.every(Boolean)
  $('charge').textContent=percent(wh)+'%'
@@ -174,56 +197,6 @@ function powerBadge(){
 }
 const sheets=sectionState()
 const link=(image,label,action,hint)=>shortcut(icon(image),label,action,hint)
-let sowPlan=null
-const stage=$('seedField')
-function frameSelection(){
- if(panel!=='seed'||!sowPlan)return
- const targets=World.frameBeds(stage.getBoundingClientRect())
- for(const el of stage.children){
-   const {left,top,width,height}=targets[+el.dataset.bed]
-   Object.assign(el.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'})
- }
-}
-function refreshSelection(){
- if(!sowPlan||panel!=='seed')return
- const count=sowPlan.selected.size,max=sowPlan.free.length
- $('title').textContent=count?'Gieo vào '+count+' ô':'Chọn ô trống'
- $('seedStage').firstElementChild.textContent=max>1?'Chạm hoặc vuốt để chọn ô trống':'Đã chọn ô trống cuối cùng'
- for(const el of stage.children){
-   const on=sowPlan.selected.has(+el.dataset.bed)
-   el.setAttribute('aria-pressed',on)
-   el.firstElementChild.textContent=on?'✓':'+'
- }
- const all=$('selectFree')
- if(all)all.textContent=count===max?'Bỏ chọn hết':'Chọn cả '+max+' ô'
- for(const el of $('content').querySelectorAll('.seedTray button'))el.disabled=!count
-}
-function startSelection(){
- $('seedStage').hidden=false
- stage.innerHTML=sowPlan.free.map(i=>'<button data-bed="'+i+'" aria-label="Ô trống '+(i+1)+'"><b></b></button>').join('')
- refreshSelection()
- frameSelection()
-}
-function endSelection(){
- if(!sowPlan)return
- sowPlan=null
- $('seedStage').hidden=true
- stage.replaceChildren()
- World.frameBeds(null)
-}
-bindPlanting(stage,()=>sowPlan,refreshSelection)
-if(typeof ResizeObserver!=='undefined')new ResizeObserver(frameSelection).observe(stage)
-window.addEventListener('resize',()=>{if(sowPlan)requestAnimationFrame(frameSelection)})
-function cropBadge(id,count,label){
- const el=$(id)
- if(!el)return
- const button=el.parentElement
- if(el.textContent===String(count))return
- el.textContent=count
- el.hidden=!count
- button.disabled=!count
- button.setAttribute('aria-label',label+' · '+count+' ô')
-}
 function mainUI(){
  powerBadge()
  const warning=Boolean(g.guard.raid)
@@ -235,26 +208,16 @@ function mainUI(){
  $('rest').textContent=Math.round(g.life.rest)+'%'
  $('joyfill').style.width=g.life.joy+'%'
  $('joytxt').textContent='♥ '+Math.round(g.life.joy)+'%'
- if(!indoors){
-   const ripe=harvestRoute(g.plots).length,dry=gardenRoute(g.plots,'water').length
-   const {ready,hungry}=attention(g,now()),badge=$('careCount')
-   if(badge.textContent!==String(ready+hungry)){
-     badge.textContent=ready+hungry;badge.hidden=!ready&&!hungry
-   }
-   badge.parentElement.setAttribute('aria-label','Vật nuôi · '+ready+' đàn có sản phẩm · '+hungry+' đàn đói')
-   cropBadge('vacant',gardenRoute(g.plots,'sow').length,'Gieo hạt')
-   cropBadge('dryBeds',dry,'Tưới hết')
-   cropBadge('ripe',ripe,'Thu hoạch hết')
-   $('ripe').parentElement.classList.toggle('active',ripe>0&&!dry)
-   $('dryBeds').parentElement.classList.toggle('active',dry>0)
- }
+ const badge=$('alerts'),n=g.estate?.kitchen?alerts(g,now()).length:0
+ badge.hidden=!n
+ if(badge.textContent!==String(n))badge.textContent=n
 }
 function update(rebuild=false){
  save();World.sync(rebuild);mainUI()
 }
 let air=climate(now())
 let lastSave=0
-document.addEventListener('visibilitychange',()=>{if(stale)return;time();deliveryTick(!document.hidden);syncAir();if(document.hidden)save()})
+document.addEventListener('visibilitychange',()=>{if(stale)return;time();deliveryTick(!document.hidden);syncAir();if(document.hidden){silence();save()}})
 function time(){
  const t=now(),l=g.life
  const lit=warm(l)
@@ -265,12 +228,13 @@ function time(){
    else if(!panel&&!outing)toast('Kiên đã về · '+supplies(g.guard.lastTrip.reward))
    if(outing==='rim'&&rimIndex===bodyguardPost)rimStatus()
  }
- const oldPlate=g.estate?.kitchen?.plate?.at
+ const oldPlate=g.estate?.kitchen?.plate?.at,table=g.life.plate+'|'+g.life.cup
  const changed=enlist(g,t)
+ const stocked=storeBatches(g,t)
  syncLife(g,t)
  const kitchen=g.estate.kitchen
- if(changed){
-   save();World.sync(indoors&&oldPlate!==kitchen.plate?.at)
+ if(changed||stocked){
+   save();World.sync(indoors&&oldPlate!==kitchen.plate?.at||stocked||indoors&&table!==g.life.plate+'|'+g.life.cup)
    if(oldPlate&&kitchen.lastService?.at>t-1200&&!panel&&!outing&&!document.hidden)
      toast('Mai đã phục vụ '+items[kitchen.lastService.id][0].toLowerCase()+' · No '+Math.round(l.hunger)+'%')
  }
@@ -303,8 +267,9 @@ function time(){
    $('patrolName').textContent=e.title
    $('patrolState').textContent=e.label
  }
+ if(outing==='aim')$('scopeStock').textContent=guardStock()
  if(outing==='aim'&&targetKind==='zombie'){
-   const title='Ngắm zombie · '+World.population(t)+' con'
+   const title='Bờ ngoài · '+World.population(t)+' con'
    const el=$('outing').querySelector('strong')
    if(el.textContent!==title)el.textContent=title
  }
@@ -340,13 +305,13 @@ const progress=f=>'<div class="progressbar"><div style="width:'+Math.min(100,Mat
 const spots={
  bed:['Giường cạnh cửa sổ','🛏️',['sleep','nap'],'Minh ngủ đến khi bạn bấm Thức dậy. Một giờ thực hồi 12,5% sức lực, kể cả lúc đóng trò chơi.'],
  sofa:['Nghỉ ngơi','🛋️',['nap','sleep','novel'],''],
- hearth:['Lò sưởi','🔥',['flame','wood'],''],
+ hearth:['Lò sưởi','🔥',[],''],
  dog:['Bắp','🐕',['dog','dogPaw','dogBall','dogSpin','dogTreat'],''],
  pet:['Miso','🐈',['pet','yarn','feather','treat'],''],
- wood:['Gốc thông già','🌲',['wood'],'Mỗi ngày gom một bó cành rụng để giữ ấm căn nhà.'],
+ wood:['Rừng thông','🌲',[],'Tâm thu gom cành khô cho lò sưởi khi cần.'],
  book:['Kệ sách','📚',['novel'],'Một cuốn truyện kẹp giữa những sổ tay làm vườn.'],
  radio:['Radio sóng ngắn','📻',[],''],
- wash:['Bồn rửa','🫧',['tidy'],''],
+ wash:['Bồn rửa','🫧',[],''],
  meal:['Ăn uống','🍽️',[],''],
 }
 function needs(){
@@ -368,24 +333,24 @@ function ritual(key){
 function corner(name){
  let [title,ic,keys,intro]=spots[name],l=g.life,after=''
  if(name==='sofa')intro='Sức lực '+Math.round(l.rest)+'% · Niềm vui '+Math.round(l.joy)+'%'
- if(name==='hearth')intro='Còn '+l.wood+' củi · '+(warm(l)?'Lửa cháy đến '+clockText(l.fire)+'. Khi ấm, Minh thấy vui hơn.':'Lò đã nguội, thêm củi để sưởi ấm.')
+ if(name==='hearth')intro='Còn '+l.wood+' củi · '+(warm(l)?'Lửa cháy đến '+clockText(l.fire)+'. Khi ấm, Minh thấy vui hơn.':'Lò đã nguội.')
+ if(name==='hearth')after=btn('Nhờ Tâm nhóm lửa','warmHouse','wide',!can(g,'flame'))
  if(name==='pet')intro='Thân thiết '+l.bond+' ♥ · '+(l.bond>=9?'Miso cuộn tròn sát bên Minh.':l.bond>=4?'Miso nhận ra tiếng chân của Minh.':'Một chú mèo mướp vàng đi lạc đã chọn ở lại.')
  if(name==='wash')intro=l.cup||l.plate!=null?'Trên bàn còn '+[l.cup?'tách cà phê':'',l.plate!=null?'đĩa '+items[l.plate][0].toLowerCase():''].filter(Boolean).join(' và ')+'.':'Bát đĩa đã xếp gọn vào tủ.'
  if(name==='radio')return [title,ic,radioList(now())]
  if(name==='pet'&&!fishCount(g))after=link(13,'Câu cá cho Miso','fish')
  if(name==='dog'){
    intro='Thân thiết '+l.dogBond+' ♥ · '+(l.dogBond>=5?'Bắp đã quen hơi Minh, thấy bạn là quẫy đuôi.':'Chú chó vàng đeo khăn xanh thích được xoa đầu.')
-   if(!g.inv[10])after=link(16,'Nướng bánh cho Bắp','station-1')
+   if(!g.inv[10])after=link(16,'Xem bánh mì','detail-0')
  }
  if(name==='meal'){
    intro='No bụng '+Math.round(l.hunger)+'% · Sức lực '+Math.round(l.rest)+'%'
    const dishes=Object.keys(meals).reverse().filter(id=>g.inv[id]>0)
    const food=dishes.map(i=>row(itemIcon(i),items[i][0]+' × '+g.inv[i],'+'+meals[i]+' no bụng',
      l.hunger>=99.5?'':btn(isDrink(+i)?'Uống':'Ăn','eat-'+i))).join('')
-   const tidy=l.cup||l.plate!=null?ritual('tidy'):''
+   const tidy=l.cup||l.plate!=null?'<small>Tâm sẽ dọn bàn trong lượt tiếp theo.</small>':''
    return [title,ic,note(l.hunger>=99.5?'Minh đã no':intro)+plateCard()+chefLink(now())+tidy+
-     (food||note('Chưa có đồ ăn trong tủ lạnh.'))+ritual('coffee')+
-     link(16,'Nấu ăn','station-3')+(!food?link('🍎','Hái táo','fruit'):'')]
+     (food||note('Chưa có đồ ăn trong tủ lạnh.'))+ritual('coffee')]
  }
  return [title,ic,note(intro)+keys.map(ritual).join('')+after]
 }
@@ -395,20 +360,17 @@ function scene(inside,reset=true,restore=false){
    document.body.classList.remove('asleep')
    indoors=inside;weatherKey='';selected=-1
    document.body.classList.toggle('inside',inside)
-   $('tools').innerHTML=inside?indoorTools:outdoorTools
    $('door').innerHTML=icon(inside?4:12)+'<span>'+(inside?'Ra vườn':'Vào nhà')+'</span>'
    World.enter(inside,restore)
  }
  if(reset)World.go()
  mainUI()
 }
-const outdoorTools=$('tools').innerHTML
-const indoorTools=[['station-3','Nấu ăn',16],['meal','Ăn uống',17],['pet','Miso',18],['sofa','Nghỉ ngơi',19],['fridge','Tủ lạnh','❄️']].map(([a,s,ic])=>'<button data-a="'+a+'">'+icon(ic)+'<span>'+s+'</span></button>').join('')
 // The packed box belongs to the save. Walking, camera and rod animation
 // are local to this view. A restored box never debits the pantry twice.
 let deal='gift',cargo={},outing='',outingTime=0,biteAt=0
-const labelDrop=()=>g.drop?'Theo dõi tiếp tế':'Thả đồ tiếp tế'
-const guardStock=()=>g.guard.guns+' súng · '+g.guard.ammo+' viên đạn'
+const labelDrop=()=>g.drop?'Theo dõi tiếp tế':'Duyệt tiếp tế'
+const guardStock=()=>g.guard.armory.watch+' viên tại chòi'
 const raidLabel={
  crossing:'Đang vượt sông',landing:'Đang lên bờ',climbing:'Đang leo dây',
  ledge:'Kẻ đột nhập đã tới hàng chông',landed:'Kẻ đột nhập đã ngã xuống bờ',
@@ -416,7 +378,6 @@ const raidLabel={
 }
 const breach=()=>g.guard.raid?sectors[g.guard.raid.sector].name:''
 let targetKind='',campIndex=0,lastRaidState=''
-let meatOrder=-1
 const staffLink=()=>link('👒','Quản gia Tâm','steward',staffStatus(now()))
 const staffStatus=t=>staffProgress(g,t)
 const chefLink=t=>link('👩‍🍳','Đầu bếp Mai','chef',chefStatus(g,t))
@@ -440,7 +401,7 @@ function plateCard(){
  const {at,id}=plate,full=g.life.hunger>=99.5
  if(plate.serving!=null)return row(itemIcon(id),items[id][0],'“Thưa lão đại, mời dùng bữa ạ!” · Mai')
  return row(itemIcon(id),items[id][0]+' · '+clockText(minuteOf(at)),'“Lão đại, mời dùng bữa ạ!” · Mai')+
-   '<div class="choices">'+btn(full?'Minh đã no':'Đến bàn ăn','plated-'+at,'',full)+btn('Cất vào tủ lạnh','keepDish-'+at,'alt',g.power.cut)+'</div>'
+   '<div class="choices">'+btn(full?'Minh đã no':'Đến bàn ăn','plated-'+at,'',full)+btn('Nhờ Mai cất món','keepDish-'+at,'alt',g.power.cut)+'</div>'
 }
 function chefMenu(t){
  const phase=chefShift(t),k=g.estate.kitchen
@@ -463,7 +424,7 @@ function chefMenu(t){
    '<p>Mỗi mẻ cho cả nhà dùng một thùng lúa và nguyên liệu bên dưới.</p>'+
    ids.map(id=>{
      const i=recipeIndex.get(id)
-     return row(itemIcon(id),items[id][0],remaining(duration(g,i))+' · '+reqText(crafts[i][1]),btn('Nấu','orderDish-'+id))
+     return row(itemIcon(id),items[id][0],remaining(duration(g,i))+' · '+reqText(crafts[i][1]),btn('Gọi món','orderDish-'+id))
    }).join(''))
  return heading+order+room+careCard(t)
 }
@@ -481,11 +442,10 @@ function staffMenu(t){
  const {enabled,last,priority}=g.estate,j=g.steward
  const busy=priority||j&&!j.auto
  const outlook=farmOutlook(g,t)
- const shortage=outlook.risk.filter(r=>r.at<=t).map(r=>herds[r.i])
  const reserves=sheets.fold('feedPlan','Dự báo 3 ngày · '+outlook.title,()=>{
    const due=outlook.risk.map(({i,at})=>row(herds[i].icon,herds[i].name,at<=t?'Đang thiếu':'Có thể thiếu sau '+remaining(at-t))).join('')
    const wait=g.plots.every(Boolean)?Math.min(...g.plots.map(p=>p.duration-p.grown)):null
-   const when=wait==null?'Nên gieo tiếp':wait>0?'Ô trống sau '+remaining(wait):'Gieo sau khi thu hoạch'
+   const when=wait==null?'Giống Tâm đề xuất':wait>0?'Ô trống sau '+remaining(wait):'Vụ kế tiếp'
    return due+row(itemIcon(outlook.next),when,items[outlook.next][0]+' · '+items[outlook.next][2]+' ngày trồng')+
      (outlook.held?note('Giữ cho Minh · '+reqText(outlook.held)):'')+
      '<small>Tính theo kho và các luống thu đúng hạn nếu được tưới đủ. Mỗi phần chỉ tính cho một đàn.</small>'
@@ -496,31 +456,10 @@ function staffMenu(t){
    (busy?btn('Hủy lệnh','staffCancel','alt'):'')+'</div>'+
    (last?'<small>Gần nhất · '+last+'</small>':'')+
    careCard(t)+reserves
- if(duty(g.guard,7,t).eating)return header+note('Tâm sẽ nhận việc ngay sau bữa ăn.')
- if(busy)return header+note('Tâm đang ưu tiên lệnh của lão đại.')
- const field=(label,action)=>{
-   const n=availableBeds(g,action).length
-   return btn(label+' · '+n,'staffDo-'+action,'alt',!n)
- }
- return header+'<h2>Giao việc trong vườn</h2><div class="choices">'+field('Thu hoạch','reap')+field('Tưới','water')+'</div>'+
-   sheets.fold('staffseed','Gieo và tưới · '+availableBeds(g,'sow').length+' ô trống',()=>availableBeds(g,'sow').length?
-     grid(seeds.map(id=>tile(itemIcon(id),items[id][0],items[id][2]+' ngày','staffDo-sow-'+id)).join('')):note('Vườn chưa có ô trống.'))+
-   '<h2>Chăm đàn và làm thịt</h2>'+herds.map((h,i)=>{
-     const f=g.flocks[i],state=animalState(g,i,t)
-     const status=state.status==='ready'?h.verb:shortage.includes(h)?'Thiếu thức ăn':state.status==='hungry'?'Đói':'Đang nuôi'
-     return sheets.fold('staffpen'+i,h.icon+' '+h.name+' · '+f.adults+' con · '+status,()=>{
-       const portions=state.status==='hungry'?h.foods.map(food=>row(itemIcon(food),items[food][0],'Có '+g.inv[food]+' · Cần '+h.qty,btn('Cho ăn','staffDo-feed-'+i+'-'+food,'alt',g.inv[food]<h.qty))).join(''):''
-       const slaughter=meatOrder===i?
-        note('Làm thịt 1 '+h.kind+' để lấy '+h.portions+' phần thịt. Còn '+(f.adults-1)+' con trưởng thành.')+
-        '<div class="choices">'+btn('Hủy','staffMeat','alt')+btn('Xác nhận làm thịt','staffDo-butcher-'+i,'danger',f.adults<=2)+'</div>':
-        btn(f.adults<=2?'Giữ lại hai con giống':'Làm thịt 1 con','staffMeat-'+i,'wide alt',f.adults<=2)
-       const next=shortage.includes(h)&&rations(g,i)[0]
-       const hint=next?note(next.key==='feed'?'Phần này đang được dự tính cho việc khác.':next.key==='full'?'Chưa có cây phù hợp. Cần đợi một ô trống.':
-         items[next.food][0]+' · '+({water:'Cần tưới ô '+(next.field+1),reap:'Có thể thu hoạch',sow:'Có thể gieo ngay',wait:'Còn '+remaining(next.left)+' nếu đủ ẩm'})[next.key]):''
-       return hint+portions+(state.status==='ready'?wide(h.verb,'staffDo-collect-'+i):'')+
-         (h.hatch&&!f.due&&g.inv[h.item]?wide('Ấp 1 trứng','staffDo-incubate-'+i,true):'')+slaughter
-     })
-   }).join('')
+ const stats=attention(g,t)
+ return header+link(14,'Xem đàn','animals',stats.ready+' đàn có sản phẩm · '+stats.hungry+' đàn đói')+
+   link(4,'Xem vườn','loc-0',g.plots.filter(Boolean).length+'/'+g.plots.length+' ô đã trồng')+
+   link('🍎','Vườn táo','fruit',g.fruit>t?remaining(g.fruit-t):'Táo đã chín')
 }
 const field=fieldPanels({note,row,link,wide,btn,reqText})
 let proposed=null
@@ -593,7 +532,7 @@ function crewMenu(t){
  const join=g.life.hunger<99.5&&!(t<g.life.table?.until)
  const dish=id=>{
    const n=Math.min(g.inv[id],needs.length),together=Math.min(g.inv[id],needs.length+1)
-   const actions=(n?btn('Chia '+n+' phần','share-'+id):'')+
+   const actions=(n?btn('Duyệt '+n+' phần','share-'+id):'')+
      (join&&(!n||together>1)?btn(n?'Ăn cùng · '+together+' phần':'Minh ăn · 1 phần','dine-'+id,'alt'):'')
    const names=needs.slice(0,n).map(callName)
    const list=names.join(', ')+(join&&n>1&&together===n?'<br>Ăn cùng · Minh thay '+names.at(-1):'')
@@ -601,7 +540,7 @@ function crewMenu(t){
      '<div class="choices">'+actions+'</div></div>'
  }
  const portions=!needs.length&&!join?note('Mọi người đã có phần hoặc đang bận.'):'<h2>'+(needs.length?'Có thể để phần cho '+needs.length+' người':'Bữa ăn của Minh')+'</h2>'+
-   (!stock.length?note('Chưa có món để chia. Hái táo hoặc thu hoạch rau trong vườn nhé.'):
+   (!stock.length?note('Tâm và Mai đang lo nguồn thực phẩm cho cả nhà.'):
     (needs.length&&join?'<small>Ai đói nhất nhận trước. Ăn cùng đã tính phần Minh.</small>':'')+
     stock.slice(0,2).map(dish).join('')+(stock.length>2?sheets.fold('moreFood','Chọn món khác',()=>stock.slice(2).map(dish).join('')):''))
  const rows=order.map(i=>{
@@ -650,10 +589,9 @@ function guardMenu(){
    row('🧰','Kho súng trong nhà',reserve(b.armory),btn('Mở kho','armory','alt'))+
    '<h2>Điện bảo vệ · '+(m.fence+m.spots)+' W</h2>'+
    row('⚡','Rào thép gai',m.fence?'Đang có điện · 16 W':g.power.defense?'Mất điện':'Đã ngắt',btn(g.power.defense?'Ngắt':'Bật','defense','alt'))+
-   '<h2>Minh · '+guardStock()+'</h2>'+
-   (b.ammo&&b.guns?wide('Ngắm zombie · '+World.population()+' con','hunt'):'')+
-   link('📦',g.drop?labelDrop():'Đổi hàng lấy súng và đạn','barter')+
-   sheets.fold('guard','Nhật ký phòng thủ',()=>note('Minh đẩy lui '+b.repelled+' tên · Hạ '+b.zombies+' zombie')+
+   wide('Quan sát bờ ngoài · '+World.population()+' zombie','hunt')+
+   link('📦',g.drop?labelDrop():'Duyệt tiếp tế hoặc đổi hàng','drop')+
+   sheets.fold('guard','Nhật ký phòng thủ',()=>note('Đã đẩy lui '+b.repelled+' tên · Hạ '+b.zombies+' zombie')+
     '<p>Đội gác hạ '+b.stops.tower+' · Chông chặn '+b.stops.stakes+' · Chó đuổi '+b.stops.dogs+' · Rào điện chặn '+b.stops.wire+' · Lọt vào sân '+b.stops.breach+'.</p>')
 }
 let rimIndex=-1
@@ -732,37 +670,21 @@ function downLadder(){
 }
 function watch(kind){
  targetKind=kind==='raider'&&g.guard.raid?'raider':'zombie'
- World.scope(targetKind)
+ World.scope(targetKind,true)
  scopeStatus()
 }
 function scopeStatus(){
  const raid=targetKind==='raider',b=g.guard
  lastRaidState=raidStatus(b.raid)
- const title=raid?(b.raid?breach()+' · Nhóm Khăn Đỏ':'Vách núi đã an toàn'):'Ngắm zombie · '+World.population()+' con'
- let hint=b.ammo?'Chạm vòng xanh để bắn':'Hết đạn · Đổi hàng tại tời'
- if(raid){
-   const status=raidLabel[lastRaidState]
-   if(!['crossing','landing','climbing'].includes(lastRaidState))hint=status
-   else if(b.ammo){
-     const who=lastRaidState==='climbing'?b.raid.raiders.map(r=>raiderLook(b.raid,r)[3]).join(' · '):status
-     hint=who+'<br>Chạm vòng đỏ để bắn'
-   }
- }
+ const title=raid?(b.raid?breach()+' · Nhóm Khăn Đỏ':'Vách núi đã an toàn'):'Bờ ngoài · '+World.population()+' con'
+ const hint=raid?raidLabel[lastRaidState]:'Đội gác theo dõi bờ sông'
  strip('aim',title,hint,
    (!raid&&b.raid?btn('Kẻ đột nhập','cliff','danger'):'')+
-   btn(raid?'Zombie':'Đổi góc','hunt','alt')+
-   (!b.ammo?btn('Đổi đạn','barter'):'')+btn('Về vườn','leave'))
+   btn(raid?'Bờ ngoài':'Đổi góc','hunt','alt')+btn('Về vườn','leave'))
  $('scopeStock').textContent=guardStock()
 }
 function startWatch(kind){
- travel(false,()=>{
-   strip('walk','Minh ra chốt gác','Đang chuẩn bị súng')
-   World.journey('guard',()=>{
-     if(outing!=='walk')return
-     if(kind==='raider'&&!g.guard.raid){leave();return toast('Đợt đột nhập đã kết thúc.')}
-     watch(kind)
-   })
- })
+ return travel(false,()=>watch(kind))
 }
 function patrol(t){
  const event=patrolTick(g,t,!document.hidden)
@@ -774,7 +696,7 @@ function patrol(t){
  if(stale)return
  const incoming=event==='incoming',clear=event==='clear'
  if(outing==='aim'){
-   if(incoming&&targetKind==='raider')World.scope('raider')
+   if(incoming&&targetKind==='raider')World.scope('raider',true)
    if(incoming||clear||targetKind==='raider')scopeStatus()
    if(!incoming&&!clear&&targetKind==='raider')toast(event)
  }else if(incoming&&!document.hidden&&!sleeping(g.life.activity?.key)){
@@ -784,19 +706,6 @@ function patrol(t){
  if(outing==='rim')rimStatus()
  if(incoming)$('incoming').hidden=true
  if(panel==='guard')show('guard',true)
-}
-function report(){
- if(!pref.sound||!ctx)return
- const t=ctx.currentTime,o=ctx.createOscillator(),volume=ctx.createGain()
- o.type='triangle';o.frequency.setValueAtTime(337,t);o.frequency.exponentialRampToValueAtTime(39,t+.127)
- volume.gain.setValueAtTime(.24,t);volume.gain.exponentialRampToValueAtTime(.0001,t+.23)
- o.connect(volume).connect(ctx.destination);o.start();o.stop(t+.24)
-}
-function fire(kind,id){
- if(!g.guard.ammo)return toast('Hết đạn. Chọn Đổi đạn để tiếp tế.')
- if(kind!==targetKind||!shoot(g,kind,id))return
- World.shot(id);report();save()
- if(!stale)scopeStatus()
 }
 let stationIndex=0,pending=null
 function radioList(t){
@@ -944,8 +853,8 @@ function packingList(){
  const offer=quote(n,deal),gift=deal==='gift'
  const preview=gift?'Tặng cho trại đến trước':offer?'Nhận '+receipt(offer):deal==='rifle'?'Cần ít nhất 4 món để đổi súng':'Chọn ít nhất 1 món để đổi đạn'
  return note(gift?'Chọn tối đa '+capacity+' món từ kho và tủ lạnh.':deal==='ammo'?'Mỗi món đổi được 2 viên đạn.':'4 món đổi 1 súng và 4 viên đạn. Mỗi món thêm được 2 viên.')+
- (lines||note('Hái táo hoặc thu hoạch rau để gửi.'))+
- '<div class="packbar"><strong>'+preview+'</strong>'+btn('Thả thùng · '+n+'/'+capacity,'send','wide',!n||!gift&&!offer)+'</div>'
+ (lines||note('Kho chưa có hàng để gửi.'))+
+ '<div class="packbar"><strong>'+preview+'</strong>'+btn('Duyệt gửi · '+n+'/'+capacity,'send','wide',!n||!gift&&!offer)+'</div>'
 }
 const reserve=s=>s.guns+' khẩu · '+s.rounds.toLocaleString('vi-VN')+' viên'
 let rackIndex=-1,rackWatch
@@ -954,9 +863,7 @@ function openRacks(index=-1){
  rackIndex=index;rackWatch=s.watch
  const hint=index<0?'Chạm một giá để xem gần':'Giá '+String(index+1).padStart(2,'0')+' · Chạm để xem toàn kho'
  strip('armory','Kho súng <span>'+reserve(s)+'</span>',hint,
-   btn('Nạp cho Minh<span>'+b.ammo+'/60 viên</span>','rearm-minh','',!s.rounds||b.ammo>=60)+
    btn('Cấp đội gác<span>'+s.watch+'/180 viên</span>','rearm-watch','',!s.rounds||s.watch>=180)+
-   btn((b.guns>=2?'Đã có dự phòng':'Lấy 1 súng')+'<span>Minh có '+b.guns+' khẩu</span>','rearm-spare','',!s.guns||b.guns>=2)+
    btn(index<0?'Về nhà':'Xem toàn kho',index<0?'leave':'rackWall','alt'))
  World.visitArmory(index)
 }
@@ -975,8 +882,6 @@ function strip(kind,title,description,actions=''){
  $('outing').innerHTML='<div aria-live="polite"><strong>'+title+'</strong><small>'+description+'</small></div><div class="choices">'+actions+'</div>'
 }
 function leave(){
- careReturn=null
- escorting=false
  // Crossing the house threshold ends a walk, not the queued climb.
  if(!stale&&(['routine','fish'].includes(outing)||(g.life.activity?.key==='watch'&&!g.life.activity.pending))){
    const restoreProps=indoors&&['novel','eat','coffee'].includes(g.life.activity?.key)
@@ -1043,7 +948,6 @@ function workTick(t){
  const feeding=herdJob(a.key)||['feedHen','feedCow'].includes(a.key)
  if(brief(a.key)&&!feeding){
    if(a.key==='repair'||indoors)World.sync(true)
-   if(careReturn){finishCare(result.message);return}
    leave()
    if(result.message)gain(result.message,innerWidth/2,innerHeight*.55)
    return
@@ -1110,7 +1014,6 @@ function routine(key,inside,options={}){
  // Save the command before the door animation, including if the user
  // closes the browser on the very next frame. Scene changes rebuild props.
  if(!planWork(g,key,{...options,inside}))return toast('Hiện chưa thể thực hiện.')
- careReturn=panel==='animals'?{scroll:$('content').scrollTop,expanded:herdIndex}:null
  save()
  if(!stale)travel(inside,()=>playRoutine())
 }
@@ -1193,7 +1096,6 @@ function scout(i){
    btn('Theo chân','followTeam-'+i)+btn('Gọi radio','call-'+i,'alt')+btn(g.drop?'Theo dõi':'Tiếp tế','supply','alt')+
    btn('Trại khác','nextCamp-'+((i+1)%camps.length),'quiet')+btn('Về vườn','leave','quiet'))
 }
-let escorting=false
 function pursuitStatus(){
  const d=g.drop,el=$('courierStatus')
  if(!el||!d)return
@@ -1202,10 +1104,7 @@ function pursuitStatus(){
    n?camps[i].name+' tăng tốc · '+n+' zombie bám theo':
    (d.winner<0?camps[i].name+' đang đến lấy thùng':'Đang mang '+count(d.cargo)+' phần về trại')
  if(el.textContent!==text)el.textContent=text
- if(escorting){
-   const hint=(n?'Chạm vòng vàng':'Đang quan sát')+' · '+g.guard.ammo+' đạn'
-   if($('scopeStock').textContent!==hint)$('scopeStock').textContent=hint
- }
+
 }
 function follow(){
  const d=g.drop,c=camps[d?.winner??g.life.lastCamp]
@@ -1218,22 +1117,13 @@ function follow(){
    home:['Trại '+c?.name+' đã nhận hàng',g.life.lastReply||(g.life.lastReward?'Minh nhận '+receipt(g.life.lastReward):c?.thanks)]
  }[d?.phase||'home']
  const walking=['approach','return'].includes(d?.phase)
- if(!d||!g.guard.ammo)escorting=false
- const scope=walking&&escorting
- World.escort(scope)
- const assist=walking&&d.pursuit&&g.guard.guns?btn(scope?'Ngừng ngắm':g.guard.ammo?'Yểm trợ':'Hết đạn','escort',scope?'alt':'',!g.guard.ammo):''
  strip('follow',info[0],walking?'<span id="courierStatus"></span>':info[1],
-   (!d?btn('Thả thêm','supply'):assist)+btn('Về vườn','leave','alt'))
- $('scopeStock').hidden=!scope
+   (!d?btn('Gửi thêm','supply'):'')+btn('Về vườn','leave','alt'))
  pursuitStatus()
 }
 function delivery(){
- if(g.drop?.phase==='loading'){
-   strip('walk','Minh đang đến chỗ tời',reqText(g.drop.cargo))
-   World.journey('drop',()=>{
-     if(outing==='walk'&&release(g)){save();delivery()}
-   })
- }else if(g.drop){World.observe('drop');follow()}
+ if(g.drop?.phase==='loading'&&release(g))save()
+ if(!stale&&g.drop){World.observe('drop');follow()}
 }
 function frame(dt){
  if(!active||stale)return
@@ -1291,7 +1181,7 @@ function hydroLoad(){
 }
 function openArea(a){
  if(a==='suite')return act('suite')
- if(a==='steward'){meatOrder=-1;return show('steward')}
+ if(a==='steward')return show('steward')
  if(a==='bodyguard')return show('errands')
  if(a==='summit')return climb()
  if(a==='river')return climb(riverView)
@@ -1321,7 +1211,7 @@ function openArea(a){
  const open=()=>{trail=history;show(a)}
  if(a==='armory')return travel(true,openRacks)
  if(['bed','hearth','meal','sofa','book','radio','wash'].includes(a)||a.startsWith('station-')&&a!=='station-0')return travel(true,open)
- if(['wood','fish','fruit','seed','station-0'].includes(a))return travel(false,open)
+ if(['wood','fish','fruit','station-0'].includes(a))return travel(false,open)
  show(a)
 }
 
@@ -1353,8 +1243,8 @@ function prepTime(i){
 }
 function makeButton(i){
  if(g.power.cut)return btn('Chờ điện','power','alt')
- const k=station(i),[id]=crafts[i]
- return btn(g.queues[k].length>=2?'Đầy máy':ingredients.has(id)?'Làm':'Làm món','make-'+i,'',g.queues[k].length>=2)
+ const full=g.queues[station(i)].length>=2
+ return btn(full?'Đã đủ hai mẻ':'Duyệt chế biến 1 mẻ','approveBatch-'+i,'',full)
 }
 function recipeRow(i,all=false){
  const [id]=crafts[i],req=recipeNeeds(g,i),ready=available(g,req)
@@ -1365,9 +1255,8 @@ function recipeRow(i,all=false){
    return need>0?[need+' '+(any?'cá bất kỳ':items[key][0].toLowerCase())]:[]
  })
  const desc=info+(ready?'':'<br>Thiếu '+missing.join(', '))
- const action=ready&&!g.power.cut&&g.queues[station(i)].length<2?makeButton(i):''
  return '<div class="row dishRow">'+
-   '<button class="dishLink" data-a="detail-'+i+'">'+icon(itemIcon(id))+'<span><strong>'+items[id][0]+'</strong><small>'+desc+'</small></span></button>'+action+'</div>'
+   '<button class="dishLink" data-a="detail-'+i+'">'+icon(itemIcon(id))+'<span><strong>'+items[id][0]+'</strong><small>'+desc+'</small></span></button></div>'
 }
 function cookbookList(){
  const list=findRecipes(g,$('findDish').value,cookbookFilter)
@@ -1386,27 +1275,22 @@ function recipePage(i){
    const desc=have>=n?'Đã đủ':'Thiếu '+(n-have)+' · '+(generic?'Câu ở hồ':sourceFor(id))
    return row(itemIcon(id),label+' · '+have+'/'+n,desc,parent==null||have>=n?'':btn('Cách làm','detail-'+parent,'alt'))
  }).join('')
- const task=available(g,req)?makeButton(i):''
+ const task=available(g,req)?'<small>Máy dùng nguyên liệu trong kho và tự cất thành phẩm.</small>'+makeButton(i):''
  return note(machines[k][0]+' · '+prepTime(i))+
    '<h2>Nguyên liệu</h2>'+rows+
    (any?'<p class="guide">Dùng '+base[9]+' con cá bất kỳ. Ưu tiên cá thường, sau đó mới đến cá hiếm.</p>':'')+
    (task?'<div class="makeNow">'+task+'</div>':'')+(trail.at(-1)?.panel==='craft'&&focusMachine===k?'':link('⚙️','Xem '+machines[k][0].toLowerCase(),'station-'+k))
 }
 
-let herdIndex=-1,confirmMeat=false,careReturn=null
+let herdIndex=-1,confirmMeat=false
 function openHerd(i=-1){
  herdIndex=i;confirmMeat=false
  show('animals')
  if(i>=0)$('content').querySelector('[data-flock="'+i+'"]')?.scrollIntoView({block:'nearest'})
 }
 function finishCare(receipt){
- const from=careReturn
  leave()
  if(stale)return
- if(from){
-   openHerd(from.expanded)
-   $('content').scrollTop=from.scroll
- }
  if(receipt){ping(true);toast(receipt)}
 }
 function expandHerd(i,confirm=false){
@@ -1431,14 +1315,18 @@ function mountSection(el,html){
  el.hidden=!html
 }
 function show(name,keep=false,from=keep?null:currentPage()){
+ if(name!=='briefing')silence()
  if(first&&!keep)resetPad()
- if(name!=='seed')endSelection()
  if(name.startsWith('station-')){focusMachine=Number(name.slice(8));name='craft'}
  if(name==='craft'&&!keep&&focusMachine>=machines.length)focusMachine=0
  if(from&&(panel!==name||name==='detail'))trail=trailTo(trail,from,name)
  let title='',ico=12,body='',common='',tabs='',t=now()
  const display=(s,i,html)=>{title=s;ico=i;body=html}
- if(name==='power'){
+ if(name==='territory'){
+   display('Địa bàn của Minh',11,territory(g,t)+link(10,'Báo cáo của đội','briefing','Xem và quyết định'))
+ }else if(name==='briefing'){
+   display('Báo cáo cho lão đại',10,intercomLink()+briefing(g,t,btn,localVoice()?reading??{}:null))
+ }else if(name==='power'){
    const p=syncPower(g,t),m=meter(g)
    const devices=[['Tủ lạnh',m.fridge],['Radio'+(m.radio===4?' chờ':''),m.radio],['Hàng rào điện',m.fence],['Đèn rọi chòi gác',m.spots],
      ...machines.map(([label],i)=>[label,m.appliances[i]])]
@@ -1464,10 +1352,10 @@ function show(name,keep=false,from=keep?null:currentPage()){
  }else if(name==='confirm'){
    const c=channels[pending.i]
    display('Hẹn giao hàng','📻',note(c.name+' · '+c.speaker)+
-     '<p>Minh đáp “Mình sẽ hạ thùng xuống. Nhờ trại chèo thuyền ra nhận hàng nhé!”</p>'+
+     '<p>Minh đáp “Mình sẽ cho hạ thùng xuống. Nhờ trại chèo thuyền ra nhận hàng nhé!”</p>'+
      row('📦','Gửi riêng cho '+c.name,reqText(pending.cargo))+
      (pending.reward?row('⚖️','Kéo lên',receipt(pending.reward)):note('Chuyến giúp đỡ này không đổi vật phẩm.'))+
-     wide('Xác nhận và thả thùng','dispatch'))
+     wide('Duyệt tiếp tế','dispatch'))
  }else if(name==='steward'){
    display('Quản gia Tâm','👒',staffMenu(t))
  }else if(name==='chef'){
@@ -1482,7 +1370,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
     note('Ngày '+dayOf(g.life)+' · '+g.life.bond+' ♥ Miso · '+g.life.dogBond+' ♥ Bắp')+
     g.life.journal.map(([m,text])=>'<article><strong>'+dateText(m*60000-OFFSET)+' · '+clockText(m)+'</strong><p>'+text+'</p></article>').join(''))
  }else if(name==='profile'){
-   display('Minh · Last Survival',0,note('Ngày '+dayOf(g.life)+' · '+modes[g.mode])+
+   display('Minh · Lão đại',0,note('Ngày '+dayOf(g.life)+' · '+modes[g.mode])+
     needs()+'<p>Khi Tâm tự chăm trại, Minh hồi sức lúc rảnh. Mai có thể tự phục vụ bữa ăn. Chỉ bạn mới có thể đánh thức Minh.</p>'+
     row('🔥','Lò sưởi · '+g.life.wood+' củi',warm(g.life)?'Ấm đến '+clockText(g.life.fire):'Đã tắt',btn('Xem lò','hearth'))+
     link(10,'Nhật ký của Minh','diary'))
@@ -1492,33 +1380,28 @@ function show(name,keep=false,from=keep?null:currentPage()){
   const toggle=(id,label)=>'<button class="settingToggle" data-a="'+id+'" role="switch" aria-checked="'+!!pref[id]+'"><span>'+label+'</span><i></i></button>'
   const quality=['Tiết kiệm','Cao','Siêu nét']
   display('Cài đặt',12,appRow()+
-    '<div class="soundSettings">'+toggle('sound','Tiếng chạm và thu hoạch')+toggle('ambient','Âm thanh thiên nhiên')+'</div>'+
+    '<div class="soundSettings">'+toggle('sound','Tiếng chạm và đọc báo cáo')+toggle('ambient','Âm thanh thiên nhiên')+'</div>'+
     sheets.fold('picture','Hình ảnh · '+quality[pref.quality],()=>switcher('Chất lượng',quality,pref.quality,quality.map((_,i)=>'quality-'+i))+
       toggle('fps','Hiện FPS')+'<small>'+(World.hardware()?'WebGL 2':'Chế độ tương thích')+' · 95% khung hình gần nhất được vẽ trong thời gian P95 hoặc nhanh hơn.</small>')+
     sheets.fold('progress','Vườn và lưu · '+modes[g.mode],()=>link(11,'Đổi nông trại','modes')+
       row(8,'Tiến độ',transient?'Trình duyệt đang chặn lưu dữ liệu.':'Tự lưu trên trình duyệt này',btn('Lưu ngay','save')))+
     link(10,'Hướng dẫn chơi','help'))
  }else if(name==='help'){
-  display('Sổ tay nông trại',10,
-  sheets.fold('gardenHelp','Gieo trồng và chăm đàn',()=>row(6,'Chạm vào cây đã chín','Mỗi ô cho 3 nông sản. Bấm Thu hết để Minh đi từng luống chín. Số trên liềm là số ô sẵn sàng thu hoạch.')+
-  row(4,'Chọn ô rồi chạm hạt để gieo','Vuốt qua nhiều ô trống hoặc chọn cả vườn. Hạt miễn phí. Số trên hạt là nông sản đang có. Tưới sau gieo giúp đất đủ ẩm 24 giờ. Bấm Tưới hết khi thấy số trên bình tưới.')+
-  row('🍽️','Nhà chung','Mở Nhà chung → Phân công để xem ai phụ trách từng việc và giờ thay ca. Mai nấu cho cả nhà và tự mang món đến khi Minh rảnh, độ no còn 80% trở xuống. Vào Sinh hoạt → Đầu bếp Mai để đặt món hoặc tự chọn giờ ăn. Đội & bữa ăn cho phép chia thêm món cho 12 lính, Kiên và Tâm. Ai sắp đói nhất nhận trước. Kiên và Tâm hoàn thành việc đã nhận rồi mới về ăn. Khi đói, Tâm vẫn chăm trại giữa các giờ nghỉ và Kiên chỉ đi khi được giao việc.')+
-  row('👒','Giao việc cho quản gia','Mở Sinh hoạt → Quản gia Tâm để theo dõi, giao việc hoặc tạm dừng. Xem Dự báo 3 ngày để biết đàn nào sắp thiếu và nên gieo gì. Tâm tự chăm trại cả khi đóng game. Chỉ làm thịt một con khi lão đại xác nhận và luôn giữ lại ít nhất hai con giống.')+
-  row(14,'Chạm vào chuồng hoặc vật nuôi','Nút cạnh đàn cho biết món và lượng sẽ dùng. Chạm tên đàn để đổi món hoặc xem sinh sản. Nhặt trứng hoặc vắt sữa một lần, Minh tự cất vào tủ lạnh sau khi làm xong.'))+
-  sheets.fold('homeHelp','Sinh hoạt và nấu ăn',()=>row('⏳','Thời gian thực','Đóng game vẫn tính thời gian. Minh tự làm xong việc ngắn. Khi đọc sách hoặc nghỉ ngơi, bấm Dừng để kết thúc. Khi Minh ngủ, chỉ nút Thức dậy mới đánh thức được Minh.')+
-  row('🛏️','Phòng riêng của Mai','Trong Nhà chung, chạm cửa phòng bên phải hoặc chọn Phòng Mai. Khi cửa đóng, bạn vẫn xem được phòng. Mai ngủ từ 22:00 đến 05:00. Tâm ngủ ở Nhà chung cùng đội gác.')+
-  row('❄️','Kho khô và tủ lạnh','Kho chứa ngũ cốc, bột, đậu khô, đường và len. Thực phẩm tươi và món đã làm vào tủ lạnh. Chạm tủ trong bếp hoặc chuyển ngăn ở Kho đồ.')+
-  row(16,'Sổ công thức','Mở Kho đồ để tìm theo tên món hoặc nguyên liệu. Chạm tên món để biết cách kiếm nguyên liệu. Các món Đủ đồ có thể làm ngay nếu máy còn chỗ.')+
-  row(12,'Vào nhà','Chạm nhà mái đỏ hoặc nút Vào nhà. Chạm giường để ngủ, radio để nghe tin, bếp để nấu, bàn để ăn.')+
-  row(0,'Cuộc sống của Minh','Chạm nền đất để bước đi. Hái táo, câu cá ở hồ, gom củi và chơi cùng Miso và Bắp. Chạm ảnh Minh để xem mức no, sức lực và niềm vui.'))+
+  display('Sổ tay của Minh',10,
+  sheets.fold('gardenHelp','Địa bàn và báo cáo',()=>row(11,'Địa bàn','Xem các chòi, đội tuần, pin, bữa ăn, vườn và đàn vật nuôi. Chạm một mục để xem tại chỗ hoặc mở báo cáo.')+
+    row(10,'Nghe báo cáo','Mở Báo cáo để xem việc cần quyết định. Nút Nghe hiện khi bật tiếng và máy có giọng đọc tiếng Việt cài sẵn. Gọi từng người qua bộ đàm hoặc giao Kiên đi tìm vật tư.')+
+    row('👒','Quản gia Tâm','Tâm lo gieo trồng, tưới, thu hoạch và chăm đàn. Chạm vào luống để xem thời gian còn lại. Chạm từng đàn để xem sinh sản, giao ấp trứng hoặc duyệt làm thịt.'))+
+  sheets.fold('homeHelp','Sinh hoạt trong nhà',()=>row(17,'Đầu bếp Mai','Mai lo ba bữa. Khi Minh rảnh và độ no còn 80% trở xuống, Mai có thể tự phục vụ. Mở Ăn uống để dùng bữa hoặc gọi món.')+
+    row(8,'Kho và tủ lạnh','Thực phẩm tươi và món đã nấu vào tủ lạnh. Xem tiến độ tại máy hoặc duyệt từng mẻ trong sổ công thức.')+
+    row(19,'Nghỉ ngơi','Chọn Nghỉ ngơi để ngủ, chợp mắt hoặc đọc sách. Chỉ bạn mới có thể đánh thức Minh.'))+
   sheets.fold('radioHelp','Radio, tiếp tế và phòng thủ',()=>row('📻','Tin từ hai trại','Mở Bản đồ rồi chạm bản tin. Chọn một lời góp ý qua radio hoặc xem hai trại tự quyết. Chạm tên trại còn lại để đổi góc nhìn. Hai trại dùng đồ của họ.')+row('📦','Chia sẻ đồ ăn','Chạm tời bên mép đá. Chọn tối đa 6 món rồi thả xuống. Nhóm tới đầu tiên mang thùng về. Theo dõi tại tời hoặc đọc nhật ký để biết ai nhận được.')+
   row('📻','Bộ đàm','Mở Canh gác → Bộ đàm. Chạm tên một thành viên để nghe báo cáo và theo dõi vị trí.')+
-  row('🎒','Giao việc cho Kiên','Trong Canh gác, chọn tìm thuốc, vật liệu hoặc hẹn riêng với một tổ bị kẹt. Hàng về kho khi Kiên về tới sân. Mở Kho đồ → Tủ vật tư để hồi sức, chế tạo và sửa đồ.')+
+  row('🎒','Giao việc cho Kiên','Trong Canh gác, chọn tìm thuốc, vật liệu hoặc hẹn riêng với một tổ bị kẹt. Hàng về kho khi Kiên về tới sân. Mở Kho đồ → Tủ vật tư để hồi sức hoặc duyệt cho đội chế tạo và sửa đồ.')+
   row('📻','Radio của các trại','Chạm tên trại để nghe câu chuyện, xem đề nghị và gửi hàng cho đúng trại. Đọc nhật ký để xem hồi âm.')+
-  row('🛡️','Canh gác','Chạm khiên để ngắm zombie. Khi có báo động Đột nhập, chạm vòng đỏ để bắn Khăn Đỏ ngay lúc chúng bơi hoặc chèo thuyền vào bờ. Chòi gác cũng bắn khi còn đạn. Chia đồ ăn cho cả đội tại Canh gác. Tại tời, chọn Đổi đạn hoặc Đổi súng trước khi thả thùng.'))+
+  row('🛡️','Canh gác','Chạm khiên để xem các ca trực hoặc theo dõi đợt đột nhập. Các chòi tự bám mục tiêu. Minh có thể duyệt cấp đạn từ kho và cho phép tiếp tế.'))+
   sheets.fold('lakeHelp','Câu cá, thú cưng và ngắm cảnh',()=>row('🎣','Ngồi bên ao','Chạm cầu gỗ, đợi phao chìm rồi giật cần. Mở Kho đồ → Tủ lạnh → Sổ câu cá để xem 12 loài và kỷ lục.')+
-  row('🔭','Trên cao an toàn','Sông bao quanh đồi Minh. Zombie chỉ ở bờ ngoài. Trong Sinh hoạt → Bên vách núi, chọn Tháp ngắm để dùng ống nhòm hoặc Radio để kết nối với 5 trại.')+
-  row('🐾','Chơi với thú cưng','Trong Sinh hoạt → Quanh vườn, chọn Miso hoặc Bắp. Minh có thể tung bóng, bắt tay, hướng dẫn Bắp xoay vòng hoặc chơi với Miso bằng len và lông vũ.')+
+  row('🔭','Trên cao an toàn','Sông bao quanh đồi Minh. Zombie chỉ ở bờ ngoài. Trong Sinh hoạt, chọn Lên tháp để dùng ống nhòm hoặc Radio để kết nối với 5 trại.')+
+  row('🐾','Chơi với thú cưng','Trong Sinh hoạt → Thư giãn, chọn Miso hoặc Bắp. Minh có thể tung bóng, bắt tay, hướng dẫn Bắp xoay vòng hoặc chơi với Miso bằng len và lông vũ.')+
   row(11,'Điều khiển camera','Kéo để xoay và nghiêng. Chụm hai ngón để thu phóng, kéo hai ngón để di chuyển. Chạm la bàn để trở về. Mắt Minh mở góc nhìn thứ nhất. Dùng cần trái để đi, vuốt nhìn quanh và chạm vật gần. Trên máy tính, dùng F, WASD, phím mũi tên và E.')))
  }else if(name==='weather'){
   const [current,...later]=skyForecast(t)
@@ -1532,33 +1415,23 @@ function show(name,keep=false,from=keep?null:currentPage()){
  }else if(name==='modes'){
   display('Nông trại',11,'<p>Ba bản lưu riêng trên thiết bị này đều theo giờ thực. Các vườn cũ được giữ nguyên đồ đạc.</p>'+
     modes.map((label,i)=>row(12,label,i===g.mode?'Đang ở đây':read(i,null)?'Đã lưu':'Vườn mới',btn(i===g.mode?'Đang chơi':'Mở','mode-'+i,'',i===g.mode))).join(''))
- }else if(name==='seed'){
-  if(panel!=='seed'){
-    seedTab=0
-    sowPlan=plantingSelection(g.plots,selected)
-    if(!sowPlan.free.length){endSelection();return toast('Vườn đã kín. Thu hoạch trước khi gieo thêm.')}
-  }
-  const types=seedTab?seeds.filter(id=>seedGroups[groups[seedTab]].includes(id)):seeds
-  const all=sowPlan.free.length>1?'<button class="btn alt" data-a="selectFree" id="selectFree">Chọn cả '+sowPlan.free.length+' ô</button>':''
-  common='<div class="sowOptions">'+all+'<label><input type="checkbox" id="irrigate" '+(pref.irrigate===false?'':'checked')+'>Tưới sau gieo</label></div>'
-  tabs=switcher('Loại cây',groups,seedTab,groups.map((_,k)=>'family-'+k))
-  display('Gieo hạt',4,'<div class="seedTray">'+types.map(i=>
-    '<button class="tile" data-a="plant-'+i+'">'+icon(itemIcon(i))+'<strong>'+items[i][0]+'</strong><small>'+remaining(items[i][2]*DAY)+'</small>'+
-      '<b>Có '+g.inv[i]+'</b></button>').join('')+'</div>')
  }else if(name==='plot'){
-   const p=g.plots[selected];if(!p){close();return}
+   const p=g.plots[selected]
+   if(!p)display('Ô '+(selected+1)+' · Đất trống',4,note(g.estate.enabled?'Tâm sẽ chọn giống cho vụ tiếp theo.':'Tâm đang tạm dừng chăm trại.')+staffLink())
+   else{
    const {left,at,percent,dry,waterAgain}=harvestPlan(p,t)
-   const hint=dry?'Cây tạm ngừng lớn. Tưới ngay và giữ ẩm để thu đúng hẹn.':
-     waterAgain?'Nếu trời không mưa, tưới lại lúc '+appointment(p.wetUntil)+'.':'Đất đủ ẩm đến khi thu hoạch.'
+   const hint=dry?'Cây tạm ngừng lớn cho đến khi được tưới hoặc có mưa.':
+     waterAgain?'Đất giữ ẩm đến '+appointment(p.wetUntil)+'.':'Đất đủ ẩm đến khi thu hoạch.'
    const status=left?(dry?'Đất khô':'Đủ ẩm'):'Đã chín'
    display(items[p.id][0]+' · Ô '+(selected+1),itemIcon(p.id),
      '<div class="bedPanel"><div class="bedDisc" style="--amount:'+percent+'%" role="progressbar" aria-label="Cây đã lớn" aria-valuenow="'+percent+'">'+
      icon(itemIcon(p.id))+'<b>'+percent+'%</b></div><div class="bedReadout">'+
-     '<strong>'+(left?'Còn '+countdown(left):'Thu hoạch ngay')+'</strong>'+
+     '<strong>'+(left?'Còn '+countdown(left):'Chờ Tâm thu hoạch')+'</strong>'+
      (left?'<span>Dự kiến thu · Giờ Việt Nam</span><time>'+appointment(at)+'</time>':'<span>Đã đủ thời gian sinh trưởng</span>')+
      '</div></div><div class="bedFoot"><span class="'+(dry?'bedDry':'bedWet')+'">'+status+'</span>'+
      '<span>3 phần · '+(storageFor(p.id)==='kho'?'Kho khô':'Tủ lạnh')+'</span></div>'+
-     (left?'<p class="bedHint">'+hint+'</p>'+(dry?wide('Tưới ngay','oneWater'):''):wide('Thu hoạch','oneHarvest')))
+     (left?'<p class="bedHint">'+hint+'</p>':'')+staffLink())
+   }
  }else if(name==='casebook'){
   display('Chuyến xe 04:17','📻',casebook())
  }else if(name==='map'){
@@ -1579,38 +1452,28 @@ function show(name,keep=false,from=keep?null:currentPage()){
      sheets.fold('valley','Các điểm dưới chân núi',()=>places([9,10,11,12,13,14]))+
      link('📷','Ẩn giao diện','photo'))
  }else if(name==='activities'){
-   display('Sinh hoạt','🏡',link('🐬','Ngắm biển','coast','Cá heo · Cá voi · Rùa biển')+crewLink(t)+chefLink(t)+staffLink()+activities.map(([label,actions])=>'<section class="taskGroup"><h2>'+label+'</h2><div class="activities">'+
-     actions.map(([image,title,code])=>tile(image,code==='drop'&&g.drop?'Theo dõi':title,'',code)).join('')+'</div></section>').join(''))
+   display('Sinh hoạt','🏡',(first?link(11,'Địa bàn','territory')+link(10,'Báo cáo','briefing'):'')+activities.map(([label,actions])=>'<section class="taskGroup"><h2>'+label+'</h2><div class="activities">'+
+     actions.map(([image,title,code])=>tile(image,title,'',code)).join('')+'</div></section>').join(''))
  }else if(name==='animals'){
    display('Vật nuôi',14,staffLink()+careList(g,t,herdIndex,confirmMeat,icon))
  }else if(name==='fruit'){
    display('Vườn táo','🍎',note(g.fruit>t?'Táo sẽ chín sau '+remaining(g.fruit-t)+'<br>'+appointment(g.fruit):'Táo đã chín đỏ!')+
-   '<p>Mỗi lần hái được 3 quả. Lứa táo tiếp theo chín sau 14 ngày.</p>'+btn('Hái táo','pick','wide',g.fruit>t))
+   '<p>Tâm phụ trách thu hái. Mỗi lứa được 3 quả, 14 ngày có lứa mới.</p>'+staffLink())
  }else if(name==='craft'){
    const power=meter(g)
-   const j=focusMachine,q=g.queues[j],[machine,ic,recipes]=machines[j]
+   const j=focusMachine,q=g.queues[j],[machine,ic]=machines[j]
    const labels=machines.map(([label],k)=>{
      const jobs=g.queues[k]
      return label+(jobs[0]?.end<=t?' ✓':jobs.length?' · '+jobs.length:'')
    })
    tabs=switcher('Máy chế biến',labels,j,machines.map((_,i)=>'station-'+i))
-   let jobs=q.map(({id,start,end,chef},k)=>{
+   const jobs=q.map(({id,start,end,chef})=>{
      let done=end<=t,wait=start>t
-     return row(itemIcon(id),(chef?'Mai · ':'')+items[id][0],done?(chef?'Mai đang dọn món':'Đã xong · Nhận vào '+storageFor(id)):g.power.cut?'Chờ điện · '+remaining(power.wait):wait?'Chờ máy · '+remaining(start-t):('Đang chạy · '+remaining(end-t)+progress((t-start)/(end-start))),!k&&!chef&&done?btn('Nhận','collect-'+j):'')
+     return row(itemIcon(id),(chef?'Mai · ':'')+items[id][0],done?(chef?'Mai đang dọn món':'Đang chuyển vào '+storageFor(id)):g.power.cut?'Chờ điện · '+remaining(power.wait):wait?'Chờ máy · '+remaining(start-t):('Đang chạy · '+remaining(end-t)+progress((t-start)/(end-start))))
    }).join('')
-   const readyToCook=i=>available(g,recipeNeeds(g,i))
-   const readyCount=recipes.filter(readyToCook).length
-   const choices=[...recipes].sort((a,b)=>Number(readyToCook(b))-Number(readyToCook(a)))
-   const limit=4
-   const entry=choices.slice(0,limit).map(i=>recipeRow(i)).join('')+
-     (choices.length>limit?sheets.fold('machine'+j,'Xem thêm '+(choices.length-limit)+' công thức',()=>choices.slice(limit).map(i=>recipeRow(i)).join('')):'')
-   const status=g.power.cut?'Mất điện · Sạc lại sau '+remaining(power.wait):
-     q.length===2?'Hàng chờ đã đầy':q.length?'Còn 1 chỗ trống':'Sẵn sàng'
-   common='<div class="kitchenStrip"><b>'+crafts.length+' công thức</b>'+btn('Tìm món','cookbook','alt')+'</div>'
-   display('Bếp và máy',ic,'<div class="machineState"><strong>'+status+'</strong><span>'+machineWatts[j]+' W khi chạy</span></div>'+jobs+
-     '<h2>'+(readyCount?readyCount+' công thức đủ nguyên liệu':'Chọn món để tìm nguyên liệu')+'</h2>'+entry+
-     sheets.fold('kitchen','Quản lý máy',()=>link('⚙️','Đến '+machine.toLowerCase(),'see-'+j)+
-     (g.fastMachines?note('Máy đã chạy nhanh gấp đôi'):row('⚙️','Nâng cấp máy','Giảm một nửa thời gian chế biến · Có '+g.life.wood+' củi',btn('6 củi','upgradeMachine','alt',g.life.wood<6)))))
+   display('Bếp và máy',ic,note(machine+' · '+machineWatts[j]+' W khi chạy')+
+     (jobs||'<p>Máy đang nghỉ.</p>')+chefLink(t)+link('📖','Sổ công thức','cookbook',crafts.length+' công thức')+
+     link('⚙️','Xem '+machine.toLowerCase(),'see-'+j))
  }else if(name==='cookbook'){
    display('Sổ công thức','📖',cookbookList())
  }else if(name==='detail'){
@@ -1634,7 +1497,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
    const info=cold?'<div class="fridgeLinks">'+(g.power.cut?link('⚡','Mất điện','power'):link(17,'Ăn uống','meal'))+link(13,'Sổ câu cá','fishbook')+'</div>':
      link(8,'Vào nhà kho','warehouse',g.life.wood+' củi')+link('🧰','Tủ vật tư','supplies','Thuốc và dụng cụ')
    display('Kho đồ',8,info+
-     (rows?'<small class="stockHint">Chạm nguyên liệu để tìm món.</small>'+rows:note(cold?'Chưa có đồ tươi. Thử hái táo hoặc câu cá.':'Chưa có đồ khô. Thu hoạch lúa hoặc đậu để cất vào kho.')))
+     (rows?'<small class="stockHint">Chạm nguyên liệu để tìm món.</small>'+rows:note(cold?'Chưa có đồ tươi. Tâm sẽ cất nông sản sau khi thu hoạch.':'Chưa có đồ khô. Tâm sẽ cất ngũ cốc và đậu ở đây.')))
    // Recipe search works with items in either drawer.
    common='<div class="stockTools">'+btn('Bếp và máy','station-3')+btn('Sổ công thức','cookbook','alt')+'</div>'
  }else if(name==='drop'){
@@ -1658,9 +1521,8 @@ function show(name,keep=false,from=keep?null:currentPage()){
  document.querySelector('.close').hidden=false
  World.markPlot(name==='plot'?selected:-1)
  if(name==='plot')placeCard(true)
- if(name==='seed'){if(!stage.children.length)startSelection();else refreshSelection()}
 }
-const locations=[['Vườn rau',.31,2.14,1.64,4,'Gieo và thu hoạch'],['Nhà của Minh',0,0,1,12,'Vào trong nhà'],['Chuồng trại',-5.98,2.41,2.11,14,'Gà và bò sữa'],['Cối xay',mill.x,mill.z,1.89,'🌾','Xay bột mì'],['Hồ trên núi',6.67,.87,1.98,13,'Câu cá'],['Chuồng mái đỏ',-.31,-6.438,1.86,8,'Heo, cừu, ngỗng, cút'],['Vườn cây',-7.47,-1.52,1.874,'🍎','Hái táo và nhặt củi'],['Góc bếp',2.152,-2.433,1.653,16,'Lò, máy trộn, nồi'],riverView,['Vực đá',-20,5.38,1.469,'⛰️','Vách núi phía tây'],['Rừng thông',33,24,1.18,'🌲','Sườn núi phía đông'],
+const locations=[['Vườn rau',.31,2.14,1.64,4,'Xem các luống rau'],['Nhà của Minh',0,0,1,12,'Vào trong nhà'],['Chuồng trại',-5.98,2.41,2.11,14,'Gà và bò sữa'],['Cối xay',mill.x,mill.z,1.89,'🌾','Xay bột mì'],['Hồ trên núi',6.67,.87,1.98,13,'Câu cá'],['Chuồng mái đỏ',-.31,-6.438,1.86,8,'Heo, cừu, ngỗng, cút'],['Vườn cây',-7.47,-1.52,1.874,'🍎','Xem vườn táo'],['Góc bếp',2.152,-2.433,1.653,16,'Lò, máy trộn, nồi'],riverView,['Vực đá',-20,5.38,1.469,'⛰️','Vách núi phía tây'],['Rừng thông',33,24,1.18,'🌲','Sườn núi phía đông'],
  ['Thềm đất đỏ',-12.3,18.9,1.037,'🪨','Đường đèo phía tây'],['Đồng lau',12.5,19.3,1.067,'🌾','Lối lên Hồ Sương'],
  ['Đồi cỏ',.4,22.49,1.12,'🌿','Lối mòn đi về phía nam'],['Xe khách bỏ lại',...bus,1.971,'🚌','Bên đèo đất đỏ'],['Nhà kho',storeX,storeZ,2,8,'Sau hồ, cạnh cối xay'],
  ['Nhà chung',lodge.x,lodge.z,2,'🏠','Mái xanh bên chuồng đỏ']]
@@ -1724,15 +1586,7 @@ function showHarvest(field,id){
 
 function clickPlot(i){
  grow(g)
- const p=g.plots[i]
- if(!p){selected=i;show('seed');return}
- if(eligiblePlot(p,'reap'))return garden('reap',[i])
  selected=i;show('plot')
-}
-function garden(key,fields,crop,irrigate=false){
- const field=fields[0],id=g.plots[field]?.id??crop
- const title=({sow:irrigate?'Gieo và tưới ':'Gieo ',water:'Tưới ',reap:'Thu hoạch '})[key]+(fields.length>1?fields.length+' ô':items[id][0].toLowerCase())
- routine(key,false,{field,fields,id,title,irrigate,...(fields.length>1||irrigate?{tour:true,done:0}:{})})
 }
 function tap(a,i,x,y){
  if(!stale&&active&&!panel&&outing==='armory'&&a==='rack')return openRacks(i)
@@ -1752,21 +1606,13 @@ function tap(a,i,x,y){
    return openHerd(i)
  }
  if(!stale&&active&&outing==='rim'&&a==='rim')return surveyRim(i)
- if(!stale&&active&&outing==='follow'&&escorting&&a==='escort'){
-   if(coverShot(g,i)){
-     World.shot(i);report();save()
-     if(!stale&&g.guard.ammo)pursuitStatus()
-     else if(!stale)follow()
-   }
-   return
- }
- if(!stale&&outing==='aim'&&active)return fire(a,i)
+ if(outing==='aim')return
  if(stale||panel||outing||!active||$('hud').hidden)return
  if(a==='plot')clickPlot(i)
  else if(a==='home')travel(true)
  else if(a==='door')travel(false)
  else if(a){if(a==='craft')focusMachine=0;openArea(a)}
- else toast('Chạm cây để thu hoạch hoặc ô đất để gieo hạt')
+
 }
 let first=false
 function worldLabel(kind){
@@ -1864,10 +1710,28 @@ function act(code,el){
    return
  }
  if(a==='chef')return show('chef')
- if(panel==='chef'&&a==='autoServe'){
+ if(panel==='briefing'&&a==='readReport')return readReport(i,t)
+ if(panel==='briefing'&&a==='allowFeed'){
+   const ok=allowFeed(g,t,code)
+   if(ok)update()
+   if(!stale){show('briefing',true);toast(ok?'Tâm đã nhận nguyên liệu từ bếp.':'Khẩu phần vừa thay đổi.')}
+   return
+ }
+ if(panel==='briefing'&&a==='supplyWatch'){
+   const msg=rearm(g.guard,'watch')
+   if(msg){log(g.life,msg,t);update()}
+   if(!stale){show('briefing',true);toast(msg||'Không cần cấp thêm đạn.')}
+   return
+ }
+ if(panel==='briefing'&&a==='staffAuto'){
+   setAutomatic(g,true,t);update()
+   if(!stale)show('briefing',true)
+   return
+ }
+ if(['chef','briefing'].includes(panel)&&a==='autoServe'){
    setService(g,g.estate.kitchen.autoServe===false,t)
    save();time()
-   if(!stale)show('chef',true)
+   if(!stale)show(panel,true)
    return
  }
  if(['meal','chef'].includes(panel)&&['plated','keepDish','orderDish'].includes(a)){
@@ -1960,7 +1824,7 @@ function act(code,el){
    }
    if(outing==='pond'&&a==='duckPanel'){leave();return openHerd(pondId)}
    if(outing==='barn'&&a==='choosePen'){leave();openHerd();$('herdBarn').scrollIntoView({block:'start'});return}
-   if(outing==='stewardView'&&a==='staffMenu'){leave();meatOrder=-1;return show('steward')}
+   if(outing==='stewardView'&&a==='staffMenu'){leave();return show('steward')}
    if(outing==='deck'||outing==='glass'){
      if(a==='raise'||a==='lower')return showDeck(a==='raise')
      if(a==='orbit')return showSummit()
@@ -1992,9 +1856,6 @@ function act(code,el){
    if(outing==='aim'){
      if(a==='hunt'||a==='cliff')return watch(a==='hunt'?'zombie':'raider')
      if(a==='barter'){leave();return openArea(a)}
-   }
-   if(a==='escort'&&outing==='follow'&&g.guard.ammo&&['approach','return'].includes(g.drop?.phase)){
-     escorting=!escorting;follow();return
    }
    if(a==='zoomIn'||a==='zoomOut')return World.magnify(a==='zoomIn'?1.18:.847)
    if(a==='leave'&&outing!=='walk')return leave()
@@ -2044,7 +1905,7 @@ function act(code,el){
    if(useRadio(g,true,t))radioNoise()
    return show('contact')
  }
- if(a==='post'&&panel==='contact'&&speaking===i)return travel(false,()=>surveyRim(i))
+ if(a==='post'&&(panel==='contact'&&speaking===i||panel==='briefing'&&guards.includes(i)))return travel(false,()=>surveyRim(i))
  if(a==='call')return tune(i)
  if(a==='promise'&&panel==='channel'){
    pending=request(g,stationIndex,num,t)
@@ -2058,7 +1919,7 @@ function act(code,el){
    pending=null;update();if(!stale)travel(false,delivery)
    return
  }
- if(a==='steward'){meatOrder=-1;return show('steward')}
+ if(a==='steward')return show('steward')
  if(panel==='steward'){
    if(a==='staffView')return travel(false,()=>{
      World.followSteward()
@@ -2067,21 +1928,7 @@ function act(code,el){
    if(a==='staffAuto'||a==='staffCancel'){
      if(a==='staffAuto')setAutomatic(g,!g.estate.enabled,t)
      else cancelOrder(g,t)
-     meatOrder=-1;save();return show('steward',true)
-   }
-   if(a==='staffMeat'){
-     meatOrder=herds[i]?i:-1
-     return show('steward',true)
-   }
-   if(a==='staffDo'){
-     const [,key,id,food]=code.split('-')
-     const confirmed=key==='butcher'&&meatOrder===+id
-     meatOrder=-1
-     if(!orderSteward(g,{key,id:+id,food:+food,confirmed},t)){
-       show('steward',true);return toast('Việc đã thay đổi hoặc Tâm đang thực hiện lệnh khác.')
-     }
-     save();show('steward');toast('Rõ, lão đại! Tôi sẽ làm ngay.')
-     return
+     save();return show('steward',true)
    }
  }
  if(panel==='guard'){
@@ -2114,29 +1961,29 @@ function act(code,el){
    cargo={};update();return travel(false,delivery)
  }
  if(a==='watchDuck')return travel(false,()=>{
-   strip('pond','Vịt Cỏ','Cả đàn bơi quanh cầu câu',btn('Chăm vịt','duckPanel')+btn('Về vườn','leave','alt'))
+   strip('pond','Vịt Cỏ','Cả đàn bơi quanh cầu câu',btn('Xem đàn','duckPanel')+btn('Về vườn','leave','alt'))
    World.go(6.91,.42,3.34)
  })
  if(a==='animals')return openHerd()
  if(a==='care'&&herds[i])return openHerd(i)
  if(panel==='animals'){
    if(a==='expandHerd'&&herds[i])return expandHerd(i)
-   if(a==='ration'){
-     syncFlocks(g,t);grow(g,t)
-     const r=careChoice(g,i,code,t)
-     if(!r){show('animals',true);return toast('Tình trạng đã đổi. Chọn lại món trên dòng của đàn.')}
-     if(r.key!=='feed')return garden(r.key,[r.field],r.food,r.key==='sow')
-     return routine(i>1?'barnFeed':i?'feedCow':'feedHen',false,{id:i,food:r.food,title:'Cho '+herds[i].name+' ăn '+items[r.food][0].toLowerCase()})
-   }
    if(a==='prepareMeat'&&i===herdIndex&&g.flocks[i]?.adults>2)return expandHerd(i,true)
    if(a==='keepHerd')return expandHerd(herdIndex)
-   if(a==='butcher'&&confirmMeat&&i===herdIndex&&g.flocks[i]?.adults>2)
-     return routine('butcher',false,{id:i,title:'Làm thịt · '+herds[i].name})
-   if(a==='incubate'&&i===herdIndex&&herds[i]?.hatch&&!g.flocks[i].due&&g.inv[herds[i].item])
-     return routine('incubate',false,{id:i,title:'Ấp trứng · '+herds[i].name})
+   if((a==='approveMeat'&&confirmMeat||a==='approveEgg')&&i===herdIndex&&herds[i]){
+     const meat=a==='approveMeat'
+     const ok=orderSteward(g,{key:meat?'butcher':'incubate',id:i,confirmed:meat},t)
+     confirmMeat=false
+     if(ok)update()
+     if(!stale){
+       show('animals',true)
+       toast(ok?'Tâm · “Rõ, lão đại. Tôi nhận lệnh.”':'Tâm đang bận hoặc tình trạng đàn đã thay đổi.')
+     }
+     return
+   }
  }
  if(a==='visitBarn')return travel(false,()=>{
-   strip('barn','Chuồng mái đỏ','Chạm vào một đàn để chăm sóc',btn('Chọn đàn','choosePen')+btn('Ra sân','leave','alt'))
+   strip('barn','Chuồng mái đỏ','Chạm từng đàn để xem báo cáo',btn('Xem đàn','choosePen')+btn('Ra sân','leave','alt'))
    World.visitBarn()
  })
  if(a==='camp')return openArea(code)
@@ -2144,8 +1991,8 @@ function act(code,el){
  if(a==='photo'){close();if(first)toggleView();$('hud').hidden=true;$('unhide').hidden=false;return}
  if(a==='unhide'){$('hud').hidden=false;$('unhide').hidden=true;return}
  if(a==='eat')return routine('eat',true,{id:i,name:items[i][0]})
- if(a==='do'){
-   const inside=withPet(num)?indoors:num!=='wood'
+ if(a==='do'&&['sleep','nap','novel','coffee','pet','dog','treat','dogTreat',...petGames].includes(num)){
+   const inside=withPet(num)?indoors:true
    return routine(num,inside,num==='treat'?{treatId:+Object.keys(chooseFish(g,1)??{})[0]}:{})
  }
  if(a==='uses'&&i===152)return openArea('drop')
@@ -2183,50 +2030,21 @@ function act(code,el){
   const [,x,z,f]=spot
   return travel(i===1||i===7,()=>{if(i!==1)World.go(x,z,f)})
  }
- if(a==='family'&&panel==='seed'&&groups[i]){seedTab=i;return show('seed')}
- if(a==='seed'){selected=-1;return openArea('seed')}
- if(a==='selectFree'&&panel==='seed'){sowPlan.all();return refreshSelection()}
- if(a==='plant'&&panel==='seed'&&seeds.includes(i)){
-   const fields=sowPlan.route()
-   if(!fields.length||fields.length!==sowPlan.selected.size)return toast('Chọn ô trống để gieo.')
-   pref.irrigate=$('irrigate').checked
-   write('settings',pref)
-   return garden('sow',fields,i,pref.irrigate)
- }
- if(a==='waterAll'||a==='harvestAll'){
-   const key=a==='waterAll'?'water':'reap'
-   grow(g,t)
-   const fields=gardenRoute(g.plots,key)
-   if(!fields.length){mainUI();return toast(key==='water'?'Không có cây cần tưới':'Chưa có cây chín')}
-   return garden(key,fields)
- }else if(a==='oneHarvest'||a==='oneWater'){
-    const key=a==='oneWater'?'water':'reap'
-    grow(g,t)
-    if(panel!=='plot'||!eligiblePlot(g.plots[selected],key))return show('plot',true)
-    close();return garden(key,[selected])
- }else if(a==='upgradeMachine'){
-   if(g.fastMachines||g.life.wood<6)return
-   return routine('repair',false,{title:'Nâng cấp máy chế biến',id:3})
- }else if(a==='pick'){
-    if(g.fruit>t)return
-    return routine('fruit',false,{title:'Hái táo'})
- }else if(a==='animal'){
-   syncFlocks(g,t)
-   const h=herds[i]
-   if(!h)return
-   if(animalState(g,i,t).status==='hungry')return openHerd(i)
-   if(h.item!=null&&g.animals[i]<=t)return routine(i>1?'barnCollect':i?'milk':'eggs',false,{id:i,title:h.verb+' · '+h.name})
+ if(a==='warmHouse'&&panel==='hearth'){
+   if(!can(g,'flame'))return
+   if(offDuty(g,stewardPost,t)?.key==='sleep')return toast('Tâm đang ngủ.')
+   g.life.wood--;g.life.fire=Math.max(g.life.fire,g.life.minutes)+360
+   log(g.life,'Tâm đã nhóm lò theo lệnh của lão đại.',t)
+   update(true);if(!stale)show('hearth',true)
    return
- }else if(a==='make'){
-    if(syncPower(g,t).cut)return toast('Chờ thủy điện sạc pin · '+remaining(meter(g).wait))
-    const k=station(i)
-    if(k<0||g.queues[k].length>=2||!available(g,recipeNeeds(g,i)))return toast('Kiểm tra nguyên liệu và hàng chờ.')
-    return routine('cook',k!==0,{recipe:i,title:machines[k][0]+' · '+items[crafts[i][0]][0],id:k,machine:k})
- }else if(a==='collect'){
-    const id=g.queues[i][0]?.id
-    if(id==null||g.queues[i][0].chef||g.queues[i][0].end>t)return
-    return routine('collect',i!==0,{title:'Cất '+items[id][0].toLowerCase()+' vào '+storageFor(id),id,machine:i})
- }else openArea(a)
+ }
+ if(a==='approveBatch'&&panel==='detail'&&i===detailIndex){
+   if(!produce(g,i,t))return toast('Máy bận, mất điện hoặc nguyên liệu đã thay đổi.')
+   log(g.life,'Lão đại duyệt chế biến · '+items[crafts[i][0]][0],t)
+   update();if(stale)return
+   show('station-'+station(i));return toast('Máy sẽ tự chuyển thành phẩm vào kho hoặc tủ lạnh.')
+ }
+ openArea(a)
 }
 // Drag the heading to dismiss a sheet. Scrolling its content stays native.
 const handle=document.querySelector('.sheet header')
@@ -2299,7 +2117,7 @@ window.addEventListener('keydown',e=>{
  if(e.key==='ArrowLeft'||e.key==='ArrowRight')World.swivel(e.key==='ArrowLeft'?-.137:.137)
  if(['+','=','-'].includes(e.key))World.magnify(e.key==='-'?.91:1.098)
 })
-window.addEventListener('pagehide',save)
+window.addEventListener('pagehide',()=>{silence();save()})
 try{
  await World.init(g,tap,frame)
  World.showFPS(pref.fps)
@@ -2310,6 +2128,6 @@ try{
  setInterval(()=>{
   if(!active||stale||document.hidden)return
   time();World.sync()
-  if(['crew','chef','steward','power','activities','fridge',...radioPanels,'errands','guard','map','animals','craft','plot','fruit','hearth','sofa','meal','pet','dog','profile','bed','wash','wood','book'].includes(panel)&&!document.querySelector('#veil button:active'))show(panel,true)
+  if(['territory','briefing','crew','chef','steward','power','activities','fridge',...radioPanels,'errands','guard','map','animals','craft','plot','fruit','hearth','sofa','meal','pet','dog','profile','bed','wash','wood','book'].includes(panel)&&!document.querySelector('#veil button:active'))show(panel,true)
  },500)
 }catch(err){console.error(err);$('loading').innerHTML='<b>Chưa mở được nông trại</b><p>Hãy tải lại trên trình duyệt hỗ trợ WebAssembly.</p><button class="btn" onclick="location.reload()">Tải lại</button>'}

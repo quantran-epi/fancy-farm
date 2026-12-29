@@ -1062,3 +1062,30 @@ body:has(#outing:not([hidden]) [data-a=rackWall]) #world{cursor:zoom-out}
  #outing[data-kind=coast] small{display:none}
  #outing[data-kind=coast] strong{font-size:15px}
 }
+
+/* Minh's command desk */
+#tools button{position:relative}
+#tools #alerts{background:#bd392b;color:#fff8df;border-color:#fff2b3;font-variant-numeric:tabular-nums}
+.estateHead{display:grid;gap:3px;border-radius:18px;padding:14px 16px;color:#fff8df;background:linear-gradient(110deg,#12685e,#1e8980);box-shadow:inset 0 -3px #123d3926}
+.estateHead span{font-size:14px;color:#cff5d5;font-weight:800}
+.estateHead strong{font-size:18px;line-height:1.25}
+.estateHead.alert{background:#a63f29}
+.estateHead.alert span{color:#ffebbe}
+.estateGrid,.estateLinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:9px 0}
+#content :is(.estateGrid,.estateLinks) button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;padding:10px 12px;border:1.5px solid #e1bd7d;border-radius:16px;background:#fffaf0;box-shadow:0 2px #e6c48d;gap:3px;white-space:normal;color:#68401e;min-width:0}
+.estateGrid span,.estateLinks span{font-size:14px;font-weight:850}
+.estateGrid strong,.estateLinks strong{color:#11665c;line-height:1.16;font-size:21px;font-weight:1000;font-variant-numeric:tabular-nums}
+.estateLinks strong{font-size:16px}
+#content :is(.estateGrid,.estateLinks) small{font-size:13px;line-height:1.22;margin:0}
+#content .decision{display:flex;align-items:center;justify-content:space-between;gap:7px;margin:8px 0;padding:9px 11px;border-radius:14px;background:#ffe1b0;color:#8c3919}
+#content .decision .btn{flex:none}
+#content .dispatch{border-radius:16px;border:1px solid #e3c393;background:#fffbec;margin:10px 0;padding:13px}
+#content .dispatch strong{color:#11665c}
+#content .dispatch p{margin:6px 0;line-height:1.34}
+#content .dispatch .choices{justify-content:flex-start;margin-top:9px;flex-wrap:wrap}
+#veil[data-panel=animals] .careToggle{flex:1;width:100%}
+@media(max-width:390px){
+ #content :is(.estateGrid,.estateLinks) button{padding:9px}
+ .estateGrid strong{font-size:18px}
+ #content .dispatch .btn,#content .decision .btn{font-size:14px;padding-inline:9px}
+}

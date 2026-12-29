@@ -98,9 +98,9 @@ export function useSupplies(g,key,t){
  if(key==='medicine'&&s.medicine>0&&g.life.rest<100){
    s.medicine--;g.life.rest=Math.min(100,g.life.rest+25);text='Minh dùng một túi thuốc hồi sức.'
  }else if(key==='kit'&&s.metal>=2&&s.cloth>=1){
-   s.metal-=2;s.cloth--;s.kit=(s.kit||0)+1;text='Minh chế tạo một bộ dụng cụ.'
+   s.metal-=2;s.cloth--;s.kit=(s.kit||0)+1;text='Đội hậu cần đã chế tạo một bộ dụng cụ.'
  }else if(key==='repair'&&s.kit>0&&s.broken>0){
-   s.kit--;s.broken--;g.guard.guns++;text='Minh khôi phục một khẩu súng.'
+   s.kit--;s.broken--;g.guard.guns++;text='Đội hậu cần đã khôi phục một khẩu súng.'
  }else return false
  log(g.life,text,t)
  return text

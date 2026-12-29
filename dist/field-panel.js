@@ -36,7 +36,7 @@ export function fieldPanels({note,row,link,wide,btn,reqText}){
      (t>=b.staff[0].fed?link('🍽️','Kiên đang đói','crew','Để phần trước khi cử đi'):link('🛡️','Theo dõi Kiên','post-6','Trong sân'))+list.filter(o=>!o.cargo).map(o=>link(o.key==='medicine'?'🩹':'🧰',o.title,'task-'+o.key,o.place)).join('')+
      '<h2>Hẹn riêng hôm nay</h2>'+list.filter(o=>o.cargo).map(o=>invitation(g,o)).join('')+
      (last&&t-last.at>=30000?note('Chuyến gần nhất · '+last.place+' · '+clockText(minuteOf(last.at))+'<br>'+supplies(last.reward)):'')+
-     link('🧰','Tủ vật tư','supplies','Chế tạo và sửa chữa')
+     link('🧰','Tủ vật tư','supplies','Đội hậu cần')
  }
  function check(g,j,t){
    const pause=offDuty(g,6,t)
@@ -51,10 +51,10 @@ export function fieldPanels({note,row,link,wide,btn,reqText}){
  function cabinet(g){
    const s=g.guard.materials??{}
    const stock=supplies({metal:s.metal,cloth:s.cloth,broken:s.broken})
-   return note((stock||'Kiên có thể tìm thêm vật liệu dưới núi.')+'<small role="status" id="materialUpdate"></small>')+
+   return note('Hậu cần · '+(stock||'Kiên có thể tìm thêm vật liệu dưới núi.')+'<small role="status" id="materialUpdate"></small>')+
      row('🩹','Túi thuốc · '+(s.medicine||0),'Hồi 25 sức lực · Hiện có '+Math.round(g.life.rest)+'/100',btn('Dùng','stock-medicine','',!s.medicine||g.life.rest>=100))+
-     row('🧰','Bộ dụng cụ · '+(s.kit||0),'Cần 2 sắt vụn và 1 vải',btn('Chế tạo','stock-kit','',!(s.metal>=2&&s.cloth>=1)))+
-     row('🔧','Sửa súng hỏng','Cần 1 súng hỏng và 1 bộ dụng cụ',btn('Sửa','stock-repair','',!s.broken||!s.kit))+
+     row('🧰','Bộ dụng cụ · '+(s.kit||0),'Cần 2 sắt vụn và 1 vải',btn('Duyệt chế tạo','stock-kit','',!(s.metal>=2&&s.cloth>=1)))+
+     row('🔧','Sửa súng hỏng','Cần 1 súng hỏng và 1 bộ dụng cụ',btn('Duyệt sửa','stock-repair','',!s.broken||!s.kit))+
      link('🎒',g.guard.errand?'Chuyến đi của Kiên':'Giao việc cho Kiên','errands')
  }
  return {desk,meet,check,cabinet}

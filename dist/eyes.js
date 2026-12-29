@@ -109,7 +109,7 @@ export function nearby(cam,game,trees,u=0,v=0,actors=[]){
    add('meal','Bàn ăn',3.16,1,.56,3.5,1.24)
    add('book','Đọc sách',-1.3,1.51,-3.8,3.3,.93)
    add('radio','Bộ đàm',-2.46,1.12,1.08,3.3,.72)
-   add('wash','Rửa bát',5.04,1.18,-.72,3.2,1)
+   add('wash','Bồn rửa',5.04,1.18,-.72,3.2,1)
    add('fridge','Tủ lạnh',5.05,1.22,-3.22,2.8,.83)
    for(let i=1;i<4;i++){
      const [name,,,x,z]=machines[i]
@@ -118,7 +118,7 @@ export function nearby(cam,game,trees,u=0,v=0,actors=[]){
  }else{
    for(let i=0;i<game.plots.length;i++){
      const [x,z]=bedCenter(i),p=game.plots[i]
-     const title=p?(p.grown>=p.duration?'Thu hoạch':items[p.id][0]):'Gieo hạt'
+     const title=p?items[p.id][0]:'Đất trống'
      add('plot',title+' · Ô '+(i+1),x,p ? .49 : .22,z,4.1,.87,i)
    }
    add('home','Vào nhà',-4.97,1.19,-2.41,4.3,1.42)
@@ -127,11 +127,11 @@ export function nearby(cam,game,trees,u=0,v=0,actors=[]){
    add('warehouse','Nhà kho',storeX,1.21,storeZ+1.25,3.85,1.35)
    add('craft','Cối xay',mill.x,1.51,mill.z+1.42,3.3,1.36)
    add('summit','Lên tháp',summit.x,1.85,summit.z+.77,2.85,.86)
-   add('animals','Chăm đàn',-5.95,.84,1.95,4.1,1.55)
+   add('animals','Xem đàn',-5.95,.84,1.95,4.1,1.55)
    add('fish','Câu cá',6.91,.38,2.2,3.62,1.5)
    add('hydro','Thủy điện',turbineX,1.15,turbineZ,3.8,1.28)
-   add('drop','Thả tiếp tế',hoist.x,1.15,hoist.z,3.25,.93)
-   for(const [x,z,s,kind] of trees)if(kind==='apple')add('fruit','Hái táo',x,1.58,z,3.4,1.1*s)
+   add('drop','Tiếp tế',hoist.x,1.15,hoist.z,3.25,.93)
+   for(const [x,z,s,kind] of trees)if(kind==='apple')add('fruit','Vườn táo',x,1.58,z,3.4,1.1*s)
  }
  return best
 }

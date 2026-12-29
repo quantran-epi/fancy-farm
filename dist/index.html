@@ -26,7 +26,7 @@
 <b id="bearing"></b><span id="lensPower"></span>
 </div>
 <main id="hud" hidden><div id="pins"></div>
-<button class="panel profile" data-a="profile" aria-label="Hồ sơ Last Survival"><span class="portrait"><i class="art i0"></i></span><span class="name">Last Survival</span><span class="bar"><b id="joyfill"></b><em id="joytxt"></em></span></button>
+<button class="panel profile" data-a="profile" aria-label="Hồ sơ Minh · Lão đại"><span class="portrait"><i class="art i0"></i></span><span class="name">Lão đại Minh</span><span class="bar"><b id="joyfill"></b><em id="joytxt"></em></span></button>
 <button class="panel clock" data-a="weather" aria-label="Thời gian và thời tiết"><i class="art i3" id="sky"></i><span id="day"></span><span class="divide"></span><span id="time"></span></button>
 <div id="electric" class="panel">
 <button id="energy" data-a="power" aria-label="Bảng điện"><svg width="21" height="26" viewBox="0 0 24 28" aria-hidden="true"><path d="M12 2h9l-7 10h7L6 27l4-12H3z" fill="#ffbb24" stroke="#924313" stroke-width="2" stroke-linejoin="round"/></svg><b id="charge"></b><span id="flow"></span></button>
@@ -62,12 +62,12 @@
  <button id="walkMenu" data-a="activities">Sinh hoạt</button>
 </div>
 <button class="corner round play" data-a="activities"><i class="art i13"></i><span>Sinh hoạt</span></button>
-<nav id="tools" aria-label="Dụng cụ">
-<button data-a="seed"><i class="art i4"></i><span>Gieo hạt</span><b id="vacant" hidden></b></button>
-<button data-a="waterAll"><i class="art i5"></i><span>Tưới hết</span><b id="dryBeds" hidden></b></button>
-<button data-a="harvestAll" class="reapAll" aria-label="Thu hoạch hết"><i class="art i6"></i><span>Thu hết</span><b hidden id="ripe"></b></button>
-<button data-a="animals"><i class="art i14"></i><span>Vật nuôi</span><b hidden id="careCount"></b></button>
+<nav id="tools" aria-label="Địa bàn và sinh hoạt">
+<button data-a="territory"><i class="art i11"></i><span>Địa bàn</span></button>
+<button data-a="briefing"><i class="art i10"></i><span>Báo cáo</span><b hidden id="alerts"></b></button>
 <button data-a="bag"><i class="art i8"></i><span>Kho đồ</span></button>
+<button data-a="meal"><i class="art i17"></i><span>Ăn uống</span></button>
+<button data-a="sofa"><i class="art i19"></i><span>Nghỉ ngơi</span></button>
 </nav>
 <button class="corner round store" id="door" data-a="door"><i class="art i12"></i><span>Vào nhà</span></button>
 <button id="mealBell" data-a="chef" aria-live="polite" hidden></button>
@@ -79,7 +79,6 @@
 <aside id="outing" class="panel" hidden></aside><div id="curtain"></div>
 <button id="unhide" class="round" hidden data-a="unhide" aria-label="Hiện giao diện">☰</button>
 <div id="veil" hidden role="dialog" aria-modal="true" aria-labelledby="title">
-<div id="seedStage" hidden><span></span><div id="seedField" role="group" aria-label="Ô trống trong vườn"></div></div>
 <section class="sheet"><header><button id="back" class="round" hidden data-a="back" aria-label="Quay lại">‹</button><span id="headingIcon"></span><h1 id="title"></h1><button data-a="close" aria-label="Đóng" class="close">×</button></header>
 <div id="searchBox" hidden><input id="findDish" type="search" placeholder="Tìm món hoặc nguyên liệu…" aria-label="Tìm món hoặc nguyên liệu" autocomplete="off" autocapitalize="off" enterkeyhint="search"></div>
 <div id="sheetTop" hidden></div><div id="sheetTabs" hidden></div>

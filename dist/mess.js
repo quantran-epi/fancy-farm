@@ -1,6 +1,6 @@
 // Household catering uses the same watch rotations as a manual meal.
 // Keep one serving of every item for Minh, all feed, and pending recipes.
-import {HOUR} from './climate.js'
+import {HOUR,localDay} from './climate.js'
 import {rationPlan,serve,member} from './watch.js'
 import {freeStock} from './provisions.js'
 import {herds} from './herds.js'
@@ -47,6 +47,15 @@ export function finishRound(g,key,t){
  const c=g.estate.care
  c.tidied=t
  c.cleaned++
+ const l=g.life
+ if(!['eat','coffee','tidy'].includes(l.activity?.key)){
+   l.plate=null;l.cup=false
+ }
+ // One bundle per local day, sharing the old gathering allowance.
+ const day=1+localDay(t)-l.firstDay
+ if(l.wood<3&&l.visits.wood!==day&&l.activity?.key!=='wood'){
+   l.wood+=3;l.visits.wood=day
+ }
  const span=2*HOUR,start=g.guard.watchStart
  c.tidyAt=start+(Math.floor((t-start)/span)+1)*span
  return true

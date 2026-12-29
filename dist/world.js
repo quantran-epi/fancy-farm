@@ -705,7 +705,6 @@ export function enter(value,restore=false){
  if(!restore&&indoor===value&&hero)return
  film=null;barn=false;indoor=value
  hero=indoor?{x:.25,z:.5,a:.36}:{x:.31,z:2.1,a:.42}
- if(restore&&!indoor&&game.drop?.phase==='lowering')Object.assign(hero,operator)
  Object.assign(target,base());Object.assign(cam,target)
  route=[];activity=''
  trip=view=null;world();shadowDirty=changed=true
@@ -986,7 +985,9 @@ export function escort(enabled){
  cover=enabled
  marks=[];flash=null
 }
-export function scope(kind){
+let observing=false
+export function scope(kind,spectator=false){
+ observing=spectator
  view=kind
  marks=[]
  if(kind==='raider'&&game.guard.raid){
@@ -1200,6 +1201,7 @@ function followChores(){
  if(!p.barn){target.x=p.x;target.z=p.z}
 }
 export function depart(){
+ observing=false
  throughDoor=false
  if(view==='armory'){
    view=null
@@ -1581,7 +1583,7 @@ function animate(t){
  const ritual=atWork()?activity:''
  if(!route.length&&(trip?.kind==='summit'||trip?.kind==='descend')){
    if(!onDeck())onLadder(liveActors,trip.kind==='summit'?trip.age:ascent-trip.age,t,trip.yaw??.16)
- }else if(cover&&!grip||['zombie','raider'].includes(view)||trip?.kind==='guard'&&!route.length){
+ }else if(cover&&!grip||!observing&&['zombie','raider'].includes(view)||trip?.kind==='guard'&&!route.length){
    marksman(liveActors,hero,t,flash?1-smooth((Date.now()-flash.time)/240):0)
  }else if(ritual&&workTarget){
    fieldWork(liveActors,game.life.activity??{key:ritual},...workTarget,t)
@@ -1731,7 +1733,7 @@ function updatePins(t,hens,cows){
     let food=i?'🥕':'🌾',prod=i?'🥛':'🥚',busy=s.status==='eating'||s.status==='working'
     let label=busy?(s.status==='eating'?food:'⏱')+' '+remaining(s.end-t):s.status==='ready'?prod+' ×'+s.amount:food
     const a=i?[-6.18,1.808,1.553]:[-5.736,1.122,4.068]
-    pin(i,...a,busy&&overview?'':label,s.status==='ready'?'animal-'+i:'care-'+i,(i?'Bò Sữa':'Gà Mơ')+' · '+(s.status==='ready'?(i?'Vắt sữa':'Nhặt trứng'):s.status==='hungry'?'Cần cho ăn':'Đang sản xuất'),busy?'progress':s.status)
+    pin(i,...a,busy&&overview?'':label,'care-'+i,(i?'Bò Sữa':'Gà Mơ')+' · '+(s.status==='ready'?'Chờ Tâm nhận':s.status==='hungry'?'Đang đói':'Đang sản xuất'),busy?'progress':s.status)
  })
  if(!indoor){
     for(const [i,c] of camps.entries()){
@@ -1740,13 +1742,13 @@ function updatePins(t,hens,cows){
     pin('hydro',turbineX,1.768,turbineZ-.779,overview?'':'⚡ Thủy điện','hydro','Xem trạm thủy điện của Minh','station')
     pin('lodge',lodge.x,2.601,lodge.z+1.41,view==null?'Nhà chung':'','lodge','Vào nhà chung của đội gác','station')
     pin('warehouse',storeX,3.64,storeZ,overview?'':'Nhà kho','warehouse','Vào nhà kho','station')
-    pin('lift',winch[0],1.563,winch[1],game.drop?'📦 Theo dõi':overview?'📦':'📦 Thả đồ','drop',game.drop?'Theo dõi tiếp tế':'Thả đồ tiếp tế','ready')
+    pin('lift',winch[0],1.563,winch[1],game.drop?'📦 Theo dõi':overview?'📦':'📦 Tiếp tế','drop',game.drop?'Theo dõi tiếp tế':'Duyệt tiếp tế','ready')
  }
  for(let i=0;i<4;i++){
    if(indoor!==(i>0))continue
    let q=game.queues[i],job=q[0],ready=job&&job.end<=t,[machine,,,x,z]=machines[i]
    let txt=job?(ready?items[job.id][1]+' ✓':game.power.cut?'⚡ Chờ điện':'⏱ '+remaining(job.end-t)):''
-   pin('m'+i,x,i?1.82:5.473,z,txt,ready?'collect-'+i:'station-'+i,machine+' · '+(ready?'Nhận thành phẩm':'Chế biến'),ready?'ready':job?'progress':'station')
+   pin('m'+i,x,i?1.82:5.473,z,txt,'station-'+i,machine+' · Xem tiến độ',ready?'ready':job?'progress':'station')
  }
 }
 let lightLevel=0,sky=0,sunset=0
@@ -1906,7 +1908,7 @@ function effects(t){
    pen.moveTo(x-6,y-6);pen.lineTo(x,y);pen.lineTo(x+6,y-6);pen.stroke();pen.restore()
  }
  if(!indoor&&view!=='warehouse')watchLight(pen,project,scale,game,t,Date.now(),cutaway)
- if(cover||view==='zombie'||view==='raider')reticles()
+ if(!observing&&(cover||view==='zombie'||view==='raider'))reticles()
  if(view==='drop'&&game.drop&&['approach','pickup','return'].includes(game.drop.phase)){
    const d=game.drop,idx=d.winner<0?leading(d):d.winner,p=runnerPosition(d,idx)
    const [x,y]=project(p.x,p.y+2.211,p.z)
@@ -2206,6 +2208,7 @@ function hit(u,v){
    if(id>=0)tap('rim',id,u,v)
    return
  }
+ if(observing)return
  if(cover||view==='raider'||view==='zombie'){
    let best=null,d=cover?clamp(.48*scale,18,33):clamp(.69*scale,25,52)
    for(const m of marks){

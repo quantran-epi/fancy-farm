@@ -1,5 +1,13 @@
 # Last Survival · Điểm tiếp tục ngày 29/12/2026
 
+## Minh điều hành địa bàn · 29/12/2026
+
+- Tiếp nối main 146e7f3. Minh vẫn đi lại, vào từng nơi, ngắm cảnh trên tháp, câu cá thư giãn ở hồ, ăn, ngủ, đọc sách và chơi với Miso, Bắp. Không thêm cơ chế đánh bắt sông biển khi chưa chốt ý tưởng.
+- Trong nhà và ngoài sân dùng chung Địa bàn, Báo cáo, Kho đồ, Ăn uống và Nghỉ ngơi. Góc nhìn thứ nhất mở Địa bàn và Báo cáo qua Sinh hoạt. Chạm đất, cây, đàn vật nuôi, chuồng, táo, kho và máy để xem. Không trả các nút gieo, tưới, thu hoạch, cho ăn, thu trứng, vắt sữa, nhóm lửa hay sửa máy thủ công cho Minh.
+- dist/domain.js đọc số liệu thật của 4 chòi, 2 đội tuần chó, điện, trại, suất ăn và lịch Mai. Báo cáo có Tâm, Mai, Kiên, đại diện hai nhóm trực theo ca và các việc cần quyết. Có thể gọi từng người qua bộ đàm. Nút Nghe dùng giọng tiếng Việt cục bộ của thiết bị khi bật tiếng. Không tự đọc. Thiết bị thiếu giọng vẫn xem được bản chữ.
+- Tâm chăm vườn và đàn, dọn bàn và bổ sung củi. Thiếu thức ăn mới đề nghị duyệt chuyển từng khẩu phần từ bếp, giữ lại ít nhất 3 đơn vị mỗi loại được chuyển. Tâm kiểm tra đàn và kho khi đến chỗ làm. Lệnh làm thịt vẫn phải xác nhận riêng. Mai phụ trách bữa ăn. Máy tự chuyển thành phẩm đã duyệt vào kho phù hợp, chừa mẻ của Mai và lượt nhận dở từ bản lưu cũ. Đội gác tự chiến đấu, Minh quan sát và duyệt cấp đạn. Duyệt tiếp tế xong tời tự vận hành. Vẫn xử lý các việc đã lưu dở để tránh mất hoặc nhân đôi hàng.
+- npm test qua 245/245, kể cả kiểm tra camera với WebGL mô phỏng, không phát sinh công việc khi xem, xuất dư bếp, bảo vệ mẻ của Mai và thanh công cụ. node tools/guide.mjs --check và git diff --check đạt. PWA 070b1784773a579cc45d. Đã mở thử trên trình duyệt qua Địa bàn, Báo cáo, Xem đàn và Gà Mơ. Cần thử thêm cảm ứng trên điện thoại thực cùng giọng đọc vi-VN cài sẵn.
+
 ## Bờ sông của Minh an toàn trước zombie · 29/12/2026
 
 - Tiếp nối main 0519d16. Đã bỏ zombie xuất hiện cạnh kẻ ngã ở bảy vách, cảnh ăn xác, thông báo và cú chuyển góc máy đi kèm. Sau khi chạm đất chỉ còn hiệu ứng va chạm 0,9 giây. Người bị hạ khi đang bơi hoặc chèo thuyền vẫn chìm tại chỗ.
