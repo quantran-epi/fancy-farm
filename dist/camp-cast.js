@@ -1,6 +1,7 @@
 // One pose per member. The census, close-up camera and 3D actors all read
 // the same slots even when a runner leaves, changes to a boat or comes back.
-import {parties} from './camp-people.js'
+import {raidActors,alarm} from './raids.js'
+import {parties,gang,raidingPair} from './camp-people.js'
 import {runnerPosition,groundY,camps} from './valley.js'
 import {expedition} from './expeditions.js'
 import {traderPose} from './errands.js'
@@ -20,6 +21,17 @@ export function cast(g,i,now,outside=g.outside,event=incident(g,now)){
  const peer=g.guard.errand?.i===i&&traderPose(g.guard.errand,now)
  const w=fieldRole(event,i,now)||localWorker(g,i,now)
  const worker=peer?{...peer,away:true,s:t}:{...w,x:x+w.x,z:z+w.z,y}
+ const raid=outside?.raid,alert=alarm(raid,i)
+ if(alert&&!scout.away){
+   scout.x-=.39*alert;scout.z-=.91*alert
+ }
+ if(alert&&!peer){
+   // One of the adults braces the gate, leaving the workbench unattended.
+   worker.x+=(x+.43-worker.x)*alert
+   worker.z+=(z+1.92-worker.z)*alert
+   worker.yaw*=1-alert;worker.s=t;worker.type='shift';worker.phase='work'
+   worker.prop='hammer';worker.step=Math.sin(t*10)*(1-alert)
+ }
  const actors=[scout,courier,worker]
  scout.away=scout.d>0
  if(!scout.away){
@@ -29,12 +41,17 @@ export function cast(g,i,now,outside=g.outside,event=incident(g,now)){
  const carrying=scout.type==='rescue'&&(scout.phase==='work'||scout.phase==='back'&&scout.d>.42)
  for(let k=3;k<party.length;k++){
    const [u,v,a,prop]=party[k].post
+   const hide=party[k].scale<.6?alert:0
    const wave=Math.sin(t*(.51+k*.019)+k),ready=!!party[k].gun
    if(i===3&&k===3&&carrying){
      const x=scout.x+1.268*Math.sin(scout.yaw),z=scout.z+1.268*Math.cos(scout.yaw)
      actors.push({x,z,y:groundY(x,z),yaw:scout.yaw,helper:true,away:true})
-   }else actors.push({x:x+u,z:z+v,y,yaw:a+wave*(ready?.45:.146),s:t+k*3,prop,
+   }else actors.push({x:x+u,z:z+v-1.02*hide,y,yaw:a+Math.PI*hide+wave*(ready?.45:.146),s:t+k*3,prop,
      ready,phase:prop?'work':'stand',step:.032*wave})
+ }
+ if(i===gang&&raid){
+   const pair=raidActors(raid,now)
+   raidingPair.forEach((slot,j)=>actors[slot]=pair[j])
  }
  for(const [k,p] of actors.entries()){p.member=party[k];p.i=i}
  return actors

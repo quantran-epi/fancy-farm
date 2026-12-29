@@ -1,4 +1,5 @@
-import {parties} from './camp-people.js'
+import {robberyStatus} from './raids.js'
+import {gang,raidingPair,parties} from './camp-people.js'
 import {census} from './camp-cast.js'
 import {syncOutside,situation,waiting,turnAway} from './outsiders.js'
 import {starlight} from './stars.js'
@@ -221,9 +222,16 @@ function update(rebuild=false){
 let air=climate(now())
 let lastSave=0
 document.addEventListener('visibilitychange',()=>{if(stale)return;syncOutside(g,now(),false);time();deliveryTick(!document.hidden);syncAir();if(document.hidden){silence();save()}})
+let seenRaid
 function time(){
  const t=now(),l=g.life
  syncOutside(g,t,!document.hidden)
+ const raid=g.outside.raid
+ if(seenRaid!==raid?.id){
+   seenRaid=raid?.id
+   if(!panel&&!outing&&!document.hidden&&!l.activity&&raid?.phase==='out')
+     toast('Dốc Đỏ đi cướp '+camps[raid.target].name+' · Mở Bản đồ để theo dõi')
+ }
  const lit=warm(l)
  if(settleSignal(g,t))save()
  if(settleErrand(g,t)){
@@ -265,6 +273,11 @@ function time(){
    else if($('postStatus'))$('postStatus').textContent=postStatus(rimIndex,t)
  }
  if(outing==='signal')signalTick(t)
+ if(outing==='robbery'){
+   const status=$('raidStatus')
+   if(raid&&+status.dataset.id!==raid.id)watchGang()
+   else status.textContent=robberyStatus(g.outside)
+ }
  if(outing==='camp')$('campWork').textContent=census(g,campIndex,t)+' · '+situation(g,campIndex,t)
  if(outing==='visitor'&&!waiting(g,t))leave()
  if(panel==='visitor'&&!document.querySelector('#veil button:active'))show('visitor',true)
@@ -804,6 +817,12 @@ function broadcast(t){
    return
  }
 }
+function raidCard(){
+ const o=g.outside
+ if(!o?.raid&&!o?.lastRaid)return ''
+ return row('⚠️',o.raid?'Dốc Đỏ đi cướp':'Vụ cướp gần nhất · '+clockText(minuteOf(o.lastRaid.at)),robberyStatus(o),
+   o.raid?btn('Theo dõi','pillage'):btn('Xem trại','camp-'+o.lastRaid.target,'alt'))
+}
 function campList(){
  return camps.map((c,i)=>row(channels[i].icon,c.name+' · '+channels[i].group,
    census(g,i,now())+'<br>'+situation(g,i,now())+'<br>'+settlements[i].title+' · '+terraces[i][0]+'<br>'+channels[i].story,
@@ -1055,6 +1074,14 @@ function followTeam(i){
  strip('patrol','<span id="patrolName">'+e.title+'</span>',camps[i].name+' · <span id="patrolState">'+e.label+'</span>',
    btn('Về trại','campView-'+i,'alt')+btn('Đội khác','followTeam-'+((i+1)%camps.length))+btn('Về vườn','leave','alt'))
 }
+function watchGang(){
+ const r=g.outside.raid
+ if(!r)return scout(gang)
+ campIndex=gang
+ World.inspectMember(gang,raidingPair[0])
+ strip('robbery','Kha và Rắn · Dốc Đỏ','<span id="raidStatus" data-id="'+r.id+'">'+robberyStatus(g.outside)+'</span>',
+   btn('Xem '+camps[r.target].name,'campView-'+r.target,'alt')+btn('Dốc Đỏ','campView-'+gang,'alt')+btn('Về vườn','leave','quiet'))
+}
 function inspectMember(k){
  const list=parties[campIndex],m=list[k]
  if(!m)return
@@ -1067,6 +1094,7 @@ function scout(i){
  campIndex=i;World.observe(i)
  const c=camps[i]
  strip('camp',c.name+' · '+channels[i].group,c.region+' · '+settlements[i].title+'<br><span id="campWork">'+census(g,i,now())+' · '+situation(g,i,now())+'</span>',
+   (g.outside?.raid&&[gang,g.outside.raid.target].includes(i)?btn('Xem vụ cướp','pillage'):'')+
    btn('Thành viên','member-1','alt')+btn('Theo chân','followTeam-'+i)+btn(g.drop?'Theo dõi':'Tiếp tế','supply','alt')+
    btn('Trại khác','nextCamp-'+((i+1)%camps.length),'quiet')+btn('Về vườn','leave','quiet'))
 }
@@ -1418,7 +1446,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
   const places=ids=>grid(ids.map(i=>i==='suite'?tile('🛏️','Phòng Mai','Trong Nhà chung','suite'):
     tile(all[i][4],all[i][0],all[i][5],'loc-'+i)).join(''))
   const event=incident(g,t)
-  display('Bản đồ',11,page===0?guestCard(t)+signalCard(event)+campMap(event)+caseLink()+sheets.fold('camps','Hoạt động của năm trại',campList):
+  display('Bản đồ',11,page===0?guestCard(t)+raidCard()+signalCard(event)+campMap(event,g.outside.raid)+caseLink()+sheets.fold('camps','Hoạt động của năm trại',campList):
    page===1?summitLink()+link('🛡️','Ba lớp bảo vệ','rim','Chòi gác · Đường tuần · Rào điện')+
      link('⚡','Trạm thủy điện','hydro','Xem guồng')+
      places([0,1,16,'suite',7,2,3,4,5,6,15]):
@@ -1592,6 +1620,7 @@ function tap(a,i,x,y){
 }
 let first=false
 function worldLabel(kind){
+ if(kind==='robbery')return 'Theo dõi băng Dốc Đỏ đi cướp ở bờ ngoài.'
  if(kind==='visitor')return 'Người đưa tin vẫy gọi trên thuyền dưới chân đồi.'
  if(kind==='coast')return 'Sông và vịnh phía đông. Kéo để rà cảnh, chụm hai ngón để thu phóng.'
  if(kind==='armory')return 'Kho súng của Minh. Chạm một giá để xem gần, chạm lần nữa để xem toàn kho.'
@@ -1827,7 +1856,8 @@ function act(code,el){
    if(a==='leave'&&outing!=='walk')return leave()
    if(a==='followTeam'&&['camp','patrol'].includes(outing))return followTeam(i)
    if(a==='member'&&['camp','member'].includes(outing))return inspectMember(i)
-   if(a==='campView'&&['patrol','member'].includes(outing))return scout(i)
+   if(a==='pillage'&&outing==='camp')return watchGang()
+   if(a==='campView'&&['patrol','member','robbery'].includes(outing))return scout(i)
    if(a==='visitor'&&outing==='visitor'){leave();return show('visitor')}
    if(a==='nextCamp'&&outing==='camp')return scout(i)
    if(a==='supply'&&['camp','follow'].includes(outing)){leave();return openArea('drop')}
@@ -1969,6 +1999,7 @@ function act(code,el){
    strip('barn','Chuồng mái đỏ','Chạm từng đàn để xem báo cáo',btn('Xem đàn','choosePen')+btn('Ra sân','leave','alt'))
    World.visitBarn()
  })
+ if(a==='pillage'&&panel==='map')return travel(false,watchGang)
  if(a==='camp')return openArea(code)
  if(a==='door'||a==='home')return travel(!indoors)
  if(a==='photo'){close();if(first)toggleView();$('hud').hidden=true;$('unhide').hidden=false;return}

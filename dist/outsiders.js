@@ -1,6 +1,8 @@
 // World time, independent of the camera and Minh's resources. Positions
 // use the same trail, shore, pursuit grid and saved zombie IDs as a drop.
 import {camps,trailPoint,routes,docks,pursuit,shelter,horde} from './valley.js'
+import {alarm,advanceRaid,raidEncounter,raidPoint,robberyStatus} from './raids.js'
+import {gang} from './camp-people.js'
 import {request} from './radio.js'
 import {coverage,crewNames} from './watch.js'
 import {log} from './life.js'
@@ -95,7 +97,7 @@ function forage(r,i,t,blocked){
    if(!r.d){
      state(r,'home',t)
      if(!r.failed){
-       r.food=min(10,r.food+r.loot)
+       r.food=max(r.food,min(10,r.food+r.loot))
        r.report='Đã mang về '+r.loot+' phần ăn'
        if(i===2)r.rounds=min(4,r.rounds+1)
      }
@@ -118,12 +120,18 @@ function danger(g,o,t){
    const p=trailPoint(i,d)
    if(shelter(p.x,p.z,.69)<0)targets.set(i,p)
  }
- pursuit.step(o,targets,down,dt)
+ const raidSlot=o.runners.length
+ if(o.raid){
+   const p=raidPoint(o.raid)
+   if(!p.boat&&shelter(p.x,p.z,.69)<0)targets.set(raidSlot,p)
+ }
+ pursuit.step(o.raid?{pursuit:o.pursuit,runners:[...o.runners,o.raid]}:o,targets,down,dt)
  for(const [id,a] of Object.entries(o.pursuit.actors)){
    const i=a.target,p=targets.get(i)
    if(!p||a.blend<.85)continue
    const r=o.runners[i],dist=hypot(p.x-a.x,p.z-a.z,p.y-a.y)
    if(dist>2.25)continue
+   if(i===raidSlot){raidEncounter(o,id,a,p,t,dist);continue}
    if(o.visit?.order.i===i){
      const v=o.visit,m=v.runners[i]
      if(dist<1.26)m.exposure=(m.exposure||0)+1
@@ -155,7 +163,7 @@ function remember(o){
  const actors={}
  for(const [id,a] of Object.entries(o.pursuit.actors))actors[id]={...a}
  const v=o.visit
- previous.set(o,{actors,distances:o.runners.map(r=>r.d),
+ previous.set(o,{actors,raid:o.raid&&{id:o.raid.id,d:o.raid.d},distances:o.runners.map(r=>r.d),
    guest:v&&{id:v.id,...v.runners[v.order.i]}})
 }
 export function outsideFrame(o,t){
@@ -176,12 +184,17 @@ export function outsideFrame(o,t){
    actors[id]={...a,x:blend(b.x,a.x),y:blend(b.y,a.y),z:blend(b.z,a.z),
     yaw:b.yaw+k*Math.atan2(Math.sin(turn),Math.cos(turn)),step:blend(b.step,a.step),blend:blend(b.blend,a.blend)}
  }
- return {...o,runners,visit,pursuit:{...o.pursuit,actors}}
+ let raid=o.raid
+ if(raid&&prev.raid?.id===raid.id)raid={...raid,d:blend(prev.raid.d,raid.d)}
+ return {...o,runners,visit,raid,pursuit:{...o.pursuit,actors}}
 }
 export function syncOutside(g,t=Date.now(),visible=true){
  const o=g.outside??=init(t)
  if(!visible||t-o.last>180000)previous.delete(o)
  if(t-o.last>180000){
+   // Even the longest trip takes under 140 s. Finish an active trip
+   // in fixed steps once, without launching raids on an absent player.
+   if(o.raid)syncOutside(g,o.last+150000,false)
    // Long absence: return everyone to shelter, consume their own food
    // and expire requests. Never issue a new request on behalf of a save.
    for(const [i,r] of o.runners.entries()){
@@ -199,8 +212,9 @@ export function syncOutside(g,t=Date.now(),visible=true){
    if(o.visit)transit(g,o,o.visit,at,live)
    for(const [i,r] of o.runners.entries()){
      const reserved=o.visit?.order.i===i||g.drop&&(!g.drop.order||g.drop.order.i===i)
-     forage(r,i,at,reserved)
+     forage(r,i,at,reserved||alarm(o.raid,i))
    }
+   advanceRaid(o,at,dt,live,g.guard.seed)
    danger(g,o,at)
  }
  return o
@@ -211,5 +225,7 @@ export function situation(g,i,t){
  const v=g.outside.visit
  const state=v?.order.i===i?(v.phase==='pickup'?'Đang gọi dưới chân đồi':v.phase==='return'?'Thuyền đang về':'Đang đi cầu cứu'):
   r.hurt>t&&!r.d?'Băng bó trong trại':r.failed?r.report:r.pressure?'Zombie đang truy đuổi':r.phase==='home'?r.report:r.phase==='back'?'Đang mang đồ về':'Đang tìm thức ăn'
- return state+' · '+r.food+' phần ăn'+(i===2?' · '+r.rounds+' viên đạn':'')
+ const raid=g.outside.raid
+ const threat=raid&&(i===gang||i===raid.target)?robberyStatus(g.outside)+' · ':''
+ return threat+state+' · '+r.food+' phần ăn'+(i===2?' · '+r.rounds+' viên đạn':'')
 }

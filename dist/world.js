@@ -1,7 +1,9 @@
+import {gang,raidingPair} from './camp-people.js'
+import {alarm} from './raids.js'
 import {cast} from './camp-cast.js'
 import {drawScout} from './scouts.js'
 import {outsideFrame} from './outsiders.js'
-import {campBoat,privateBoat,cargoLift,rowBoat} from './boats.js'
+import {gangBoat,campBoat,privateBoat,cargoLift,rowBoat} from './boats.js'
 import {riverBank} from './river.js'
 import {shore,sea,beachRise} from './coast.js'
 import {nightSky,starAim,starlight} from './stars.js'
@@ -956,7 +958,9 @@ function trackScout(now){
 }
 export function inspectMember(i,k){
  patrolCamp=i;selectedMember=k;view='member'
- focus(0,0,clamp(min(W/4.18,H/4.74)/baseScale(),2.41,4.17),.119,.53)
+ const pair=i===gang&&raidingPair.includes(k)&&game.outside?.raid
+ if(pair)focus(0,0,clamp(min(W/5.73,H/6.07)/baseScale(),2.2,3.67),-.42,.819)
+ else focus(0,0,clamp(min(W/4.18,H/4.74)/baseScale(),2.41,4.17),.119,.53)
  trackScout(Date.now())
 }
 export function trailView(i){
@@ -1486,12 +1490,19 @@ function valley(t,pose,person,hoistState,now){
    const {x,z}=c,floor=groundY(x,z),home=frustum.sees(x,floor+1,z,5)
    const follow=(view==='member'||view==='patrol')&&patrolCamp===i
    const r=d?.runners[i]
-   if(!home&&!follow&&!r?.d&&!outside?.runners[i]?.d&&!game.guard.errand&&!frustum.sees(docks[i].x,sea,docks[i].z,2.55))continue
+   const heist=i===gang&&outside?.raid
+   if(!heist&&!home&&!follow&&!r?.d&&!outside?.runners[i]?.d&&!game.guard.errand&&!frustum.sees(docks[i].x,sea,docks[i].z,2.55))continue
    const actors=follow?trackedScout.actors:cast(game,i,now,outside,event)
    const [tour,p,w]=actors
    if(home){
      drawLocal(i,c,floor,t,pose)
-     for(let k=3;k<actors.length;k++)if(!actors[k].helper)drawScout(actors[k],pose)
+     for(let k=3;k<actors.length;k++)if(!actors[k].helper&&!actors[k].raiding)drawScout(actors[k],pose)
+   }
+   if(heist){
+     const pair=raidingPair.map(k=>actors[k])
+     gangBoat(liveActors,heist,pair,now,pose)
+     drawScout(pair[0],pose)
+     if(!pair[1].boat)drawScout(pair[1],pose)
    }
    const clue=answers(game)[i]
    if(clue!=null)pose(clue===1?'lantern':'page',x-1.425,z+1.872,.44,.661,floor+.048)
@@ -1501,7 +1512,8 @@ function valley(t,pose,person,hoistState,now){
    if(game.life.rescued?.[i])pose('supply',x+1.471,z-.322,0,.697,floor)
    const opening=d&&(!d.order||d.order.i===i)&&r.d<2.434&&(['approach','pickup','return'].includes(d.phase))&&(r.d>0||d.phase==='approach'&&d.age>=r.wait-.45)
    const passing=tour.d>0&&tour.d<2.49
-   const gate=max(opening?smooth((2.434-r.d)/.74):0,passing?smooth(tour.d/.48)*smooth((2.49-tour.d)/.88):0)
+   const gangGate=heist?smooth((heist.d-1.21)/1.39)*smooth((5.92-heist.d)/1.3):0
+   const gate=alarm(outside?.raid,i)?0:max(gangGate,opening?smooth((2.434-r.d)/.74):0,passing?smooth(tour.d/.48)*smooth((2.49-tour.d)/.88):0)
    pose('stockGate',x-1,z+2.711,1.54*gate,1,floor,0,.794)
    const [tx,ty]=project(tour.x,tour.y+.8,tour.z)
    const inFrame=tx> -scale*2&&tx<W+scale*2&&ty> -scale*2&&ty<H+scale*2
@@ -2058,7 +2070,7 @@ function render(ms){
    for(const key of ['yaw','zoom','x','z','pitch']){
      if(target[key]===cam[key])continue
      let diff=target[key]-cam[key]
-     const catchUp=(following||view==='patrol')&&(key==='x'||key==='z')&&delta>310
+     const catchUp=(following||view==='patrol'||view==='member')&&(key==='x'||key==='z')&&delta>310
      cam[key]=catchUp||abs(diff)<(gpu?.00012:.0016)?target[key]:cam[key]+ease*diff
      changed=true
    }

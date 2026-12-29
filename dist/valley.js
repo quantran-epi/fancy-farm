@@ -67,7 +67,7 @@ function shoreline([x,z],[u,v]){
  }
  return [x+(u-x)*lo,z+(v-z)*lo]
 }
-function buildRoute(trail,i,personal=false){
+function buildRoute(trail,i,personal=false,outer=null){
  const path=[]
  const add=(x,z,boat)=>{
    const last=path.at(-1),y=boat?sea:groundY(x,z)
@@ -81,7 +81,8 @@ function buildRoute(trail,i,personal=false){
  }
  add(...spawn(i),false)
  for(const point of trail.slice(1))join(point,false)
- const water=channelsIn[i].slice()
+ const water=outer?outer.slice(1):channelsIn[i].slice()
+ if(outer)join(outer[0],false)
  if(personal){
    // Moor separately when a supply run and Kiên's mission overlap.
    const [u,v]=water[0],offset=[-2.2,-1.87,2.16,-2.16,-2.15][i]
@@ -92,9 +93,12 @@ function buildRoute(trail,i,personal=false){
  }
  join(shoreline([path.at(-1).x,path.at(-1).z],water[0]),false)
  for(const point of water)join(point,true)
- join(personal?[davit.x,davit.waterZ]:pickup,true)
+ if(!outer)join(personal?[davit.x,davit.waterZ]:pickup,true)
  return path
 }
+// Separate outer moorings. These trails end on open water and do not
+// contain a link to either of the winches below the refuge.
+export const outerRoute=(i,points)=>buildRoute(passes[i],i,false,points)
 export const routes=passes.map((trail,i)=>buildRoute(trail,i))
 export const privateRoutes=passes.map((trail,i)=>buildRoute(trail,i,true))
 export const privateDocks=privateRoutes.map(path=>path.findLast(p=>!p.boat))
@@ -267,7 +271,10 @@ export function runnerPosition(drop,i){
  return trailPoint(i,drop.runners[i].d,drop.phase==='return')
 }
 export function trailPoint(i,d,returning=false,personal=false){
- const path=(personal?privateRoutes:routes)[i],distance=Math.min(d,path.at(-1).length)
+ return pathPoint((personal?privateRoutes:routes)[i],d,returning,(personal?privateDocks:docks)[i].length)
+}
+export function pathPoint(path,d,returning,launch,landing=Infinity){
+ const distance=Math.min(d,path.at(-1).length)
  let first=1,last=path.length-1
  while(first<last){
    const middle=(first+last)>>1
@@ -277,7 +284,7 @@ export function trailPoint(i,d,returning=false,personal=false){
  const a=path[first-1],b=path[first]
  const t=(distance-a.length)/(b.length-a.length)
  const x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t
- const boat=b.boat&&distance>(personal?privateDocks:docks)[i].length
+ const boat=distance>launch&&distance<landing
  return {x,z,y:boat?sea:groundY(x,z),boat,yaw:atan2(b.x-a.x,b.z-a.z)+(returning?PI:0)}
 }
 export function leading(drop){

@@ -1,6 +1,7 @@
 // North is up. Use world coordinates throughout so a moved gate or bridge
 // also moves on the map. Buttons remain native, focusable touch targets.
 import {mainChannel,eastChannel} from './river.js'
+import {raidTracks,raidPoint} from './raids.js'
 import {shore} from './coast.js'
 import {camps,routes,spans} from './valley.js'
 import {lakes,mainRiverZ,southRiverZ,eastStreamX,westStreamX} from './landscape.js'
@@ -69,7 +70,15 @@ function marker(x,z,title,action,home=false,live=false){
  return `<button class="atlasMark${home?' atlasHome':live?' atlasLive':''}" style="left:${(x+100)/2}%;top:${(z+40)/1.55}%" data-a="${action}" aria-label="${home?'Về sân nhà Minh':'Đến trại '+title}">${title}</button>`
 }
 let cached
-export function campMap(event){
+const raidLines=[]
+function raidLine(r){
+ if(!r)return ''
+ const {x,z}=raidPoint(r)
+ const route=raidLines[r.target]??=line(raidTracks[r.target].path.filter((_,j)=>j%3===0).map(p=>[p.x,p.z]))
+ return `<polyline points="${route}" stroke="#a92820" stroke-width="1.75" stroke-dasharray="3 2"/>
+ <circle cx="${x}" cy="${z}" r="2.35" stroke="#fff1c1" stroke-width="1" fill="#b4211e"/>`
+}
+export function campMap(event,raid){
  cached??=`<div class="atlas" role="group" aria-label="Vị trí năm trại và nhà Minh">
  <svg viewBox="-100 -40 200 155" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round">
   <defs>
@@ -82,9 +91,8 @@ export function campMap(event){
   <path fill="#b1d278" d="M-100 35Q-58 18 -30 40T32 24Q56 5 100 30V48Q63 32 29 56T-41 52Q-66 36 -100 63Z"/>
   ${landmarks()}${riverNetwork()}${paths()}
   <text x="-55" y="73" text-anchor="middle" fill="#286061" font-size="6" font-style="italic" font-weight="900">Sông Mây</text>
- </svg>
 `
- return cached+` ${camps.map((c,i)=>marker(c.x,c.z,c.name,'camp-'+i,false,event?.lead===i||event?.other===i)).join('')}
+ return cached+raidLine(raid)+`</svg> ${camps.map((c,i)=>marker(c.x,c.z,c.name,'camp-'+i,false,event?.lead===i||event?.other===i)).join('')}
  ${marker(0,0,'Nhà Minh','homeView',true)}
  </div>`
 }

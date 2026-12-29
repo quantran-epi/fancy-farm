@@ -1,3 +1,4 @@
+import {skiffPose} from './raids.js'
 import {parties,outfitArms} from './camp-people.js'
 // Cargo stops over the river. Minh's private tender travels on its own
 // retractable davit. Both winches can operate at the same time.
@@ -83,8 +84,8 @@ export function campBoat(out,i,d,now){
  return launch(out,i,d?.runners[i].d??0,d?.phase==='return',false,now)
 }
 // Both hands stay on the grips as the blades sweep and dip into the water.
-export function rowBoat(out,passenger,hullPose,now,i=-1,rowing=true,calling=false){
- const personal=i===-1,member=parties[i]?.[1],{x,z}=passenger
+export function rowBoat(out,passenger,hullPose,now,i=-1,rowing=true,calling=false,member=parties[i]?.[1]){
+ const personal=i===-1,{x,z}=passenger
  const a=hullPose.a,phase=now*.0048+i*1.51,drive=rowing?sin(phase):0
  const s=personal?.929:scale,y=hullPose.y-.06+.026*drive
  const dx=sin(a),dz=cos(a),hero={x,z,a}
@@ -114,4 +115,16 @@ export function rowBoat(out,passenger,hullPose,now,i=-1,rowing=true,calling=fals
    if(rowing&&cos(phase)>.21)out.push(['ripple',hand[0]+.83*cos(yaw),sea+.039,hand[2]-.83*sin(yaw),yaw,.21,1,.16,0])
  }
  if(!personal)outfitArms(out,start,member)
+}
+
+// The raiders' own skiff stays at the landing while its crew walks inland.
+export function gangBoat(out,r,crew,now,pose){
+ const boat=skiffPose(r),{x,z,a}=boat
+ boat.y+=.026*sin(now*.003)
+ for(const name of ['tender','campHull'])out.push([name,x,boat.y,z,a,1,1,1.43,0])
+ const [,rear]=crew
+ if(rear.boat){
+   rowBoat(out,rear,boat,now,rear.i,true,false,rear.member)
+   if(rear.prop)pose('box',x-.99*sin(a),z-.99*cos(a),a,.64,boat.y+.28)
+ }
 }

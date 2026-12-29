@@ -25,7 +25,7 @@ export function drawScout(p,pose){
  // person keeps the same weapon on sentry duty, out on the road and afloat.
  const armed=member.gun&&!p.carry&&!p.wounded&&(p.shooting||!work&&!prop||p.ready)
  if(member.gun&&!armed)item(member.gun,-.11,.628,-.311,.96,1.02)
- for(const side of [-1,1]){
+ if(!p.boat)for(const side of [-1,1]){
    const [u,,v]=at(.161*side,0,0)
    pose('boot',u,v,a-PI/2,scale,y+.464*scale,side*(.57*step+crouch*2.9))
  }

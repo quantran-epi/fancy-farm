@@ -52,6 +52,10 @@ Chọn **Bản đồ → Năm trại** để xem nhóm người lạ bên ngoài
 
 Zombie đuổi người trên bờ ngoài. Người bị chặn có thể mất chuyến, bị thương, phải chờ băng bó rồi mới ra ngoài. Sau một chuyến thất bại nhóm sẽ thử lục tìm gần cổng. Hàng Minh gửi chỉ bổ sung khẩu phần khi thuyền về trại.
 
+Khi Dốc Đỏ đi cướp, mở **Bản đồ → Theo dõi**. Vạch đỏ đứt đoạn chỉ đường, chấm đỏ đánh dấu vị trí hiện tại. Kha và Rắn đi bộ, chèo thuyền rồi áp sát cổng trại. Người lớn giữ cổng, trẻ nhỏ lùi vào trong. Zombie có thể chặn toán cướp hoặc khiến chúng bỏ hàng. Nếu cướp được, trại mất một hoặc hai phần ăn. Dốc Đỏ chỉ nhận số còn mang được về tới xưởng.
+
+Lượt đầu có thể khởi hành sau khoảng một phút chơi nếu trại khác còn đồ ăn. Sau mỗi chuyến, Dốc Đỏ nghỉ 4–6 phút. Khi đóng game, chuyến đang đi vẫn được tính tiếp và không phát sinh chuyến mới. Mọi thuyền, đạn và lương thực cho vụ cướp đều thuộc các nhóm ngoài đồi.
+
 Không có cầu vào đồi Minh. Năm bến ở bờ ngoài dẫn tới điểm nhận hàng trên sông dưới chân vách. Khách ở trên thuyền suốt lúc chờ và nhận hàng. Các cầu phía xa chỉ phục vụ đường bên ngoài.
 
 ## Cài ứng dụng

@@ -6174,3 +6174,127 @@ test('one fixed roster per camp follows each person from home to the trail and b
  const leader=parties[2][1]
  for(const n of [leader.hat,leader.coat,leader.gun])assert.equal(out.filter(([name])=>name===n).length,1)
 })
+
+import {raidTracks,raidPoint,raidActors,skiffPose,advanceRaid,robberyStatus} from './dist/raids.js'
+import {gangBoat} from './dist/boats.js'
+test('four robbery routes stay on the outer bank, using separate moorings and a two-person boat',()=>{
+ for(const [target,track] of raidTracks.entries()){
+   if(target===2){assert.equal(track,null);continue}
+   const modes=new Set(),r={target,phase:'out'}
+   for(let d=0;d<track.limit+3.1;d+=.14){
+     r.d=d
+     const p=raidPoint(r),boat=skiffPose(r)
+     assert.ok(!insideBend(p.x,p.z)&&!insideBend(boat.x,boat.z))
+     assert.ok(p.boat?shore(p.x,p.z)<.001:shore(p.x,p.z)>-.001)
+     assert.ok(shore(boat.x,boat.z)<0&&Math.hypot(boat.x-pickup[0],boat.z-pickup[1])>3)
+     const crew=raidActors(r,t)
+     assert.deepEqual(crew.map(m=>m.member.name),['Kha','Rắn'])
+     for(const m of crew)assert.ok(!insideBend(m.x,m.z))
+     modes.add(p.boat?'water':d<track.end?'home':'target')
+   }
+   assert.deepEqual([...modes],['home','water','target'])
+   r.d=(track.start+track.end)/2+3.1
+   const crew=raidActors(r,t),out=[]
+   assert.ok(crew.every(p=>p.boat))
+   gangBoat(out,r,crew,t,()=>{})
+   assert.equal(out.filter(([n])=>n==='tender').length,1)
+   assert.equal(out.filter(([n])=>n==='raidOar').length,2)
+   assert.equal(out.filter(([n])=>n===crew[1].member.gun).length,1)
+   assert.ok(campMap(null,r).includes('<circle cx="'+raidPoint(r).x+'"'))
+   assert.ok(!campMap().includes('#b4211e'))
+ }
+})
+
+test('two known gang members leave, face zombies, siege another camp and bank only surviving loot',()=>{
+ const outcomes=new Set()
+ for(const seed of [1,2,3,4,5,6,14]){
+   const g=f.start(0,t)
+   g.guard.seed=seed
+   const initial=structuredClone(g),o=syncOutside(g,t)
+   syncOutside(g,t+60000)
+   assert.ok(!o.raid)
+   syncOutside(g,t+66000)
+   const r=o.raid,actors=cast(g,2,t+66000)
+   assert.equal(actors.length,7)
+   assert.equal(actors.filter(a=>a.away&&a.raiding).length,2)
+   assert.ok(situation(g,r.target,t+66000).includes(camps[r.target].name))
+   let pursued=false,siege=false
+   for(let at=t+66500;at<t+215000&&o.raid;at+=500){
+     syncOutside(g,at)
+     if(r.pressure)pursued=true
+     if(!siege&&r.phase==='siege'){
+       const victim=cast(g,r.target,at)
+       assert.equal(victim[2].prop,'hammer')
+       assert.equal(cast(g,2,at)[6].prop,'hammer')
+       siege=true
+     }
+   }
+   assert.ok(pursued&&o.lastRaid)
+   assert.ok(siege||r.reason.includes('zombie'))
+   assert.equal(o.lastRaid.delivered,r.haul)
+   outcomes.add(r.haul?'success':r.stolen?'lost':r.reason.includes('zombie')?'blocked':'defended')
+   assert.deepEqual(g.guard,initial.guard)
+   assert.deepEqual(g.inv,initial.inv)
+   assert.deepEqual(g.power,initial.power)
+   assert.equal(cast(g,2,o.last).filter(p=>p.raiding).length,0)
+   assert.equal(g.drop,initial.drop)
+ }
+ assert.deepEqual(outcomes,new Set(['success','lost','blocked','defended']))
+})
+
+test('theft debits once at the gate, settles once at home, and cannot start a new raid offline',()=>{
+ const g=f.start(0,t),o=syncOutside(g,t),v=o.runners[0],home=o.runners[2]
+ o.raid={id:t,target:0,d:10,phase:'siege',until:t+100,roll:99,rounds:7,contact:0,stolen:0,haul:0}
+ const before=structuredClone(g)
+ advanceRaid(o,t+100,.1,true,0)
+ assert.equal(v.food,1);assert.equal(home.food,5)
+ assert.equal(o.raid.haul,2)
+ assert.match(robberyStatus(o),/2 phần ăn/)
+ const copy=JSON.parse(JSON.stringify(g))
+ syncOutside(copy,t+5000,false)
+ assert.equal(copy.outside.runners[0].food,1)
+ assert.equal(copy.outside.runners[2].food,7)
+ assert.equal(copy.outside.lastRaid.delivered,2)
+ assert.ok(!copy.outside.raid)
+ syncOutside(copy,t+10000,false)
+ assert.equal(copy.outside.runners[2].food,7)
+ const offline=structuredClone(g)
+ syncOutside(offline,t+DAY,false)
+ assert.equal(offline.outside.lastRaid.delivered,2)
+ assert.ok(!offline.outside.raid&&!offline.outside.raidIndex)
+ const outcome=structuredClone(offline.outside.lastRaid)
+ syncOutside(offline,t+2*DAY,false)
+ assert.deepEqual(offline.outside.lastRaid,outcome)
+ const stopped=before.outside
+ stopped.raid.roll=0
+ advanceRaid(stopped,t+100,.1,true,0)
+ assert.equal(stopped.runners[0].food,3)
+ assert.equal(stopped.raid.haul,0)
+ assert.match(robberyStatus(stopped),/giữ được cổng/)
+})
+
+test('a robbery resumes at the saved position with smooth camera samples and equal outcomes',()=>{
+ const g=f.start(0,t)
+ g.guard.seed=14
+ const o=syncOutside(g,t)
+ syncOutside(g,t+73000)
+ const positions=new Set()
+ for(let n=0;n<60;n++){
+   const at=t+73000+n*1000/60
+   syncOutside(g,at)
+   const p=cast(g,2,at,outsideFrame(o,at))[5]
+   positions.add(p.x+','+p.z)
+ }
+ assert.equal(positions.size,60)
+ const copy=JSON.parse(JSON.stringify(g))
+ for(let at=t+74000;at<=t+200000;at+=500)syncOutside(g,at)
+ syncOutside(copy,t+200000)
+ assert.deepEqual(copy.outside,g.outside)
+ assert.equal(o.lastRaid.delivered,1)
+ assert.ok(o.nextRaid>o.lastRaid.at)
+ for(let at=o.last+500;at<o.nextRaid;at+=500)syncOutside(g,at)
+ syncOutside(g,o.nextRaid-100)
+ assert.ok(!o.raid)
+ syncOutside(g,o.nextRaid)
+ assert.ok(o.raid&&o.raid.target!==o.lastRaid.target)
+})

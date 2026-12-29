@@ -1,5 +1,12 @@
 # Last Survival · Điểm tiếp tục ngày 29/12/2026
 
+## Dốc Đỏ cướp lương thực ở bờ ngoài · 29/12/2026
+
+- [x] Kha và Rắn rời xưởng, đi bộ, dùng thuyền riêng và áp sát cổng một trong bốn trại khác. Người lớn giữ cổng, trẻ lùi vào trong. Zombie có thể rượt đuổi, buộc chúng quay đầu hoặc bỏ đồ. Dùng quân số và đạn riêng. Bốn tuyến hoàn toàn ngoài khu của Minh.
+- [x] Bản đồ → Theo dõi có vạch đường và chấm đỏ. Có thể xem từ trại bị nhắm tới hoặc Dốc Đỏ. Sau khoảng 60 giây chơi có thể xuất phát, nghỉ 4–6 phút sau khi về. Trại mất 1–2 phần khi bị cướp thành công. Dốc Đỏ chỉ cộng phần thật sự mang về. Lưu và mở lại tính nốt chuyến đang dở, không mở chuyến mới khi vắng mặt.
+- [x] 271/271 kiểm thử đạt. Đã kiểm tra luồng theo dõi ở Bản đồ và trại trong DOM mô phỏng, dựng cảnh chèo thuyền, phá cổng, vác đồ bằng WebGL qua Mesa và CPU. PWA ba0b6c555ec539486aca.
+- Gợi ý kiểm tra tiếp trên máy thật bằng Cài đặt → FPS, phóng gần lúc bám theo thuyền và gặp zombie. Phép thử 60 mẫu vị trí/giây không đo được FPS của điện thoại.
+
 ## 28 người lạ tại năm trại · 29/12/2026
 
 - [x] Bếp Lửa 5 người, Thông Xanh 4, Dốc Đỏ 7, Sương Mai 9, Đồi Xa 3. Bản đồ → trại → Thành viên cho xem từng người, tên và vai trò. Quân số ở nhà và ngoài trại cùng lấy từ danh sách này, kể cả khi bị thương, chèo thuyền hay khiêng cáng.
@@ -10,7 +17,6 @@
 
 - [x] Vị trí người kiếm ăn, thuyền và zombie được nội suy giữa hai bước mô phỏng. Camera theo chân, mũi tên và nhân vật dùng cùng vị trí. Dữ liệu chuyển động tạm không vào bản lưu.
 - [x] Kiểm thử 60 mẫu mỗi giây cho người kiếm ăn và người chèo thuyền, kiểm tra cả truy đuổi và mở lại game. 266/266 đạt. PWA af711aa6d9f89251b75d.
-- [ ] Tiếp tục làm các chuyến cướp lương thực của Dốc Đỏ ở bờ ngoài.
 
 ## Người lạ và lời cầu cứu dưới chân đồi · 29/12/2026
 
