@@ -10,7 +10,7 @@ import {stewardPose,bedCenter} from './steward.js'
 import {bodyguardPost,escortPose,walkingStaff,stewardActor} from './household.js'
 import {offDuty} from './crew.js'
 import {sentries,handlers,isHandler} from './watch.js'
-import {summit,ladder,ascent,onLadder} from './summit.js'
+import {summit,ladder,ascent,onLadder,summitOptics} from './summit.js'
 import {ramparts,watchParty,watchLight,walkRing,patrolPose,patrolCamera} from './watch-scene.js'
 import {cabinetScene,cabinet,atCabinet} from './armory.js'
 import {plantingView} from './planting.js'
@@ -78,30 +78,41 @@ export function releaseWalk(){
  walk.stop()
  points.clear();drag=null
 }
-export function moveStick(x,y){if(eyes)walk.stick(x,y)}
-export function walkKey(key,down){return eyes&&walk.key(key,down)}
+const onDeck=()=>view==='deck'||view==='glass'
+export function moveStick(x,y){if(eyes&&!onDeck())walk.stick(x,y)}
+export function walkKey(key,down){
+ if(onDeck())return key.startsWith('Arrow')&&walk.key(key,down)
+ return eyes&&walk.key(key,down)
+}
 export function useNearby(u=W/2,v=H/2){
- if(!eyes||!wanted||throughDoor)return
+ if(!eyes||!wanted||throughDoor||onDeck())return
  const point=nearby(eyes,game,trees,u-W/2,v-H/2,liveActors)
  if(point)tap(point.key,point.id,u,v)
 }
 function updateWalk(dt,paused){
  // Guided sequences own the camera until they finish. Keep the actual
  // orbit camera independent so zoom and framing return unchanged.
- const allowed=wanted&&view==null&&!barn&&!activity&&!returnView&&(throughDoor||
+ const optics=onDeck()?trip.optics:null
+ const allowed=!!optics||wanted&&view==null&&!barn&&!activity&&!returnView&&(throughDoor||
    !trip&&!route.length&&document.getElementById('outing').hidden)
  if(!allowed&&!eyes)return
  if(allowed!==!!eyes){
    releaseWalk();crop=null;shadowDirty=changed=true
    if(!allowed){eyes=null;canvas.style.background='';return}
-   if(!throughDoor)stand(hero,walkable)
+   if(!throughDoor&&!optics)stand(hero,walkable)
  }
  if(previousRoom!==indoor){
    Object.assign(walk.look,{yaw:indoor?0:PI,pitch:.13,zoom:1})
    previousRoom=indoor
    shadowDirty=changed=true
  }
- if(throughDoor){
+ if(optics){
+   if(paused)walk.stop()
+   if(walk.rotate(min(dt,.14),optics.look))changed=true
+   if(optics.focus(min(dt,.14),reducedMotion?.matches))changed=true
+   const yaw=optics.look.yaw+PI
+   trip.yaw=(yaw%(2*PI)+2*PI)%(2*PI)
+ }else if(throughDoor){
    // Look at the actual door during the approach, then face into the
    // destination room when crossing the threshold under the short fade.
    const {kind}=trip||{}
@@ -119,7 +130,17 @@ function updateWalk(dt,paused){
  if(!changed)return
  // Keep the eye just outside the solid exterior shell when the door swings.
  const point=throughDoor&&!indoor&&hero.z< -2.04?{x:hero.x,z:-2.04}:hero
- eyes=eyeCamera(point,walk.look,W,H,indoor)
+ if(optics){
+   eyes=eyeCamera(optics.position(),optics.look,W,H,false)
+   const bearing=document.getElementById('bearing'),heading=optics.heading()
+   if(bearing&&bearing.textContent!==heading){
+     bearing.textContent=heading
+     const needle=document.getElementById('needle')
+     if(needle)needle.style.transform='rotate('+eyes.yaw+'rad)'
+   }
+   const lens=document.getElementById('lensPower'),power=String(round(eyes.zoom*10)/10).replace('.',',')+'×'
+   if(lens&&lens.textContent!==power)lens.textContent=power
+ }else eyes=eyeCamera(point,walk.look,W,H,indoor)
  const skyColor=lightLevel>.42?'#142349, #586391':sunset>.4?'#8ca1dc, #ffd6a3':sky>=2?'#8cacc7, #dae1e5':'#58b9ef, #d9f6ff'
  canvas.style.background=indoor?'#bc8055':'linear-gradient('+skyColor+' '+clamp(50-eyes.focal*Math.tan(eyes.pitch)*100/H,0,100)+'%)'
 }
@@ -461,7 +482,7 @@ function resize(){
  if(view==='suite')suiteCamera()
  if(view==='lodge')roomCamera()
  if(view==='rim')inspectRim(selectedPost)
- if(view!=='lenses'&&!route.length&&['summit','descend'].includes(trip?.kind))summitView(trip.settled)
+ if(!onDeck()&&view!=='lenses'&&!route.length&&['summit','descend'].includes(trip?.kind))summitView(trip.settled)
  let budget=(gpu?[2350000,5400000,8600000]:[1350000,2850000,4260000])[qualityLevel]
  D=min((gpu?[max(1,devicePixelRatio*.76),max(1.5,devicePixelRatio),max(2,devicePixelRatio*1.25)]:[1,max(1.35,devicePixelRatio),max(1.6,devicePixelRatio)])[qualityLevel],sqrt(budget/W/H))
  highDensity=D;preview=false
@@ -1061,8 +1082,17 @@ function summitView(top){
  const lift=(.4-(top?summit.height+.58:2.19))/Math.tan(pitch)+min(61,H*.107)/(zoom*baseScale()*sin(pitch))
  focus(summit.x+lift*sin(yaw),summit.z+lift*cos(yaw),zoom,yaw,pitch)
 }
+export function lookout(raised=false){
+ if(trip?.kind!=='summit'||!trip.settled)return
+ releaseWalk()
+ trip.optics??=summitOptics()
+ trip.optics.raise(raised)
+ view=raised?'glass':'deck'
+ changed=true
+}
 export function vista(spot){
  if(trip?.kind!=='summit'||!trip.settled)return
+ releaseWalk()
  if(!spot){view=null;summitView(true);return}
  view='lenses'
  const [,x,z,zoom,,,angle,pitch,h]=spot
@@ -1071,6 +1101,7 @@ export function vista(spot){
 }
 export function descend(ready){
  if(trip?.kind!=='summit'||!trip.settled)return
+ releaseWalk()
  view=null
  trip={kind:'descend',age:0,yaw:trip.yaw,ready}
  summitView(false)
@@ -1471,7 +1502,7 @@ function animate(t){
  const steps=indoor?0:abs(hero.x+4.98)<.736?.204*smooth((-hero.z-1.56)/.812):abs(hero.x-lodge.x)<.588?.198*smooth((-hero.z-2.383)/.363):0
  const ritual=atWork()?activity:''
  if(!route.length&&(trip?.kind==='summit'||trip?.kind==='descend')){
-   onLadder(liveActors,trip.kind==='summit'?trip.age:ascent-trip.age,t,trip.yaw??.16)
+   if(!onDeck())onLadder(liveActors,trip.kind==='summit'?trip.age:ascent-trip.age,t,trip.yaw??.16)
  }else if(cover&&!grip||['zombie','raider'].includes(view)||trip?.kind==='guard'&&!route.length){
    marksman(liveActors,hero,t,flash?1-smooth((Date.now()-flash.time)/240):0)
  }else if(ritual&&workTarget){
@@ -1550,7 +1581,7 @@ function animate(t){
    }
  }
  if(!eyes)updatePins(now,hens,cows)
- else{
+ else if(!onDeck()){
    const label=nearby(eyes,game,trees,0,0,liveActors)?.label||''
    if(actionLabel!==label){
      actionLabel=label
@@ -1950,6 +1981,7 @@ function adjust(){
  changed=true
 }
 export function magnify(val){
+ if(onDeck()){trip.optics.magnify(val);changed=true;return}
  if(eyes){walk.magnify(val);changed=true;return}
  target.zoom=clamp(target.zoom*val,indoor?.478:.24,indoor?4.37:4.17);adjust()}
 export function swivel(step){target.yaw+=step;adjust()}
@@ -2008,7 +2040,7 @@ function controls(){
    }else{
      if(eyes){
        const k=2.55/max(330,min(W,H))
-       walk.turn(dx*k,dy*k*.82);changed=true
+       walk.turn(dx*k,dy*k*.82,onDeck()?trip.optics.look:walk.look);changed=true
      }else if(drag.pan||view==='lenses')gesture(p.x,p.y,x,y)
      else {target.yaw-=dx*.0051;target.pitch=clamp(target.pitch+dy*.0028,.43,1.159)}
      p.x=x;p.y=y;if(!eyes)adjust()

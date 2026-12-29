@@ -16,7 +16,7 @@ export function eyeCamera(hero,look,w,h,inside){
  // Limit distortion on both tall phones and ultrawide monitors.
  const focal=max(.62*min(w,h),.39*max(w,h))*zoom
  const hw=w/(2*focal),hh=h/(2*focal),side=hypot(1,hw),top=hypot(1,hh)
- const eye=inside?1.48:1.63
+ const eye=hero.eye??(inside?1.48:1.63)
  return {x,z,eye,yaw,pitch,zoom,sy,cy,sp,cp,hw,hh,focal,indoor:inside,
    across(a,c,r){
      // Wildlife supplies XZ before sampling terrain height. Allow a
@@ -147,19 +147,23 @@ export function walker(){
      return true
    },
    stick(dx,dy){x=dx;y=dy},
-   turn(dx,dy){
-     look.yaw-=dx/look.zoom
-     look.pitch=clamp(look.pitch+dy/look.zoom,-1.18,1.39)
+   turn(dx,dy,aim=look){
+     aim.yaw-=dx/aim.zoom
+     aim.pitch=clamp(aim.pitch+dy/aim.zoom,-1.18,1.39)
    },
    magnify(factor){look.zoom=clamp(look.zoom*factor,.86,2.25)},
+   rotate(dt,aim=look){
+     const turn=keys.has('ArrowRight')-keys.has('ArrowLeft')
+     const tilt=keys.has('ArrowDown')-keys.has('ArrowUp')
+     if(!turn&&!tilt)return false
+     this.turn(turn*dt*1.9,tilt*dt*1.45,aim)
+     return true
+   },
    advance(hero,dt,free){
-     const held=k=>Number(keys.has(k))
-     const turn=held('ArrowRight')-held('ArrowLeft')
-     const tilt=held('ArrowDown')-held('ArrowUp')
-     this.turn(turn*dt*1.9,tilt*dt*1.45)
+     const rotated=this.rotate(dt),held=k=>Number(keys.has(k))
      const moved=stepHero(hero,look.yaw,x+held('KeyD')-held('KeyA'),y+held('KeyW')-held('KeyS'),dt,free)
      hero.a=look.yaw+Math.PI
-     return moved||!!turn||!!tilt
+     return moved||rotated
    }
  }
 }

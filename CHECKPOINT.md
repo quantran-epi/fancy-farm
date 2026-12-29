@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 29/12/2026
 
+## Mắt Minh trên tháp ngắm · 29/12/2026
+
+- Từ main 569e547. Sinh hoạt → Tháp ngắm hoặc Lên tháp ở chân thang. Lên tới sàn sẽ tự nhìn qua mắt Minh. Kéo hoặc dùng phím mũi tên để nhìn 360°, E nâng và hạ ống nhòm 2×–8×, F đổi giữa Mắt Minh và Toàn cảnh. La bàn và độ phóng đại hiện trên cùng. Toàn cảnh → Ngắm cảnh giữ 20 góc máy cũ. Cảnh trèo thang vẫn dùng camera ngoài. Góc xoay và zoom chỉ nhớ trong chuyến này.
+- Đã sửa lệnh lên tháp bị hủy khi đi từ nhà ra vườn. Thử trên Chrome CPU 390 × 740, 320 × 568, 740 × 360, từ nhà lên tháp, nâng hạ, đổi góc, xem cảnh, mở lại bản lưu và xuống sân. Điều chỉnh góc mở và phần đá ở đỉnh núi sau khi xem thử. Chưa thử điện thoại thật.
+- PWA b4462296bbf8c5aaf071. Lần chạy toàn bộ đạt 216/217 do phép thử đếm cả ống nhòm của người khác trong tầm nhìn. Đã sửa kiểm tra theo vị trí trên sàn tháp, 3/3 kiểm thử liên quan đạt. Chạy lại npm test để xác nhận toàn bộ.
+
 ## Gặp người trong sân và nhà · 29/12/2026
 
 - Tiếp sau 92ce28f. Ở tầm mắt, Kiên và Tâm nhường lối khi đi ngang Minh. Hiển thị đúng người ở gần bằng vị trí nhân vật đang vẽ. Chạm vào Kiên, Tâm hoặc Mai để giao việc. Không thay đổi lịch, thức ăn hay tiến độ công việc. Đã thử trực tiếp đi từ lối giữa hai dãy rau, rẽ trái, vào nhà theo cửa xanh và tiếp tục điều khiển ở bếp. Khi mở lại vẫn ở toàn cảnh.

@@ -788,7 +788,10 @@ function scatterWorld(){
    const py=outerHeight(px,pz)
    const sx=i===0?between(1.65,2.25):between(1.2,1.6)
    const sy=sx*between(.68,.92)
-   items.push(['outerPeakCrag',px,py-2.6,pz,rng()*PI*2,sx,sy,sx*between(.9,1.15),0])
+   // From the deck, the lower faces used to overhang the narrow ridges.
+   // Sink the shoulders into the slope and keep the peak's silhouette.
+   const width=sx*.68
+   items.push(['outerPeakCrag',px,py-4.3*sy,pz,rng()*PI*2,width,sy,width*between(.9,1.15),0])
   }
  }
  // Flanking broad granite outcrops along the northern mountain wall

@@ -169,16 +169,24 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   for(const [name,offset] of roomPack.spec)meshes.set(lodgeBase+offset,name)
   for(const [name,offset] of scoutPack.spec)meshes.set(scoutBase+offset,name)
   for(const [name,offset] of gardenPack.spec)meshes.set(gardenBase+offset,name)
-  let vao,bound,uploaded=0,eyeHeight=0
+  let vao,bound,uploaded=0,eyeHeight=0,orbit,lens,deckPair=false
   const gl=new Proxy({FRAMEBUFFER_COMPLETE:1},{get:(o,n)=>{
    if(n in o)return o[n]
    if(n==='getUniformLocation')return (program,id)=>id
    if(n==='uniform1f')return (id,val)=>{if(id==='eyeY')eyeHeight=val}
+   if(n==='uniform4f')return (id,...v)=>{if(id==='orbit')orbit=v;if(id==='lens')lens=v}
    if(n==='createVertexArray')return ()=>({})
    if(n==='bindVertexArray')return v=>{vao=v}
    if(n==='createBuffer')return ()=>({})
    if(n==='bindBuffer')return (_,b)=>{bound=b;if(b?.name)vao.name=b.name}
-   if(n==='bufferData')return (_,data)=>{if(data instanceof Uint8Array){bound.name=vao.name=meshes.get(data.byteOffset);uploaded++}}
+   if(n==='bufferData')return (_,data)=>{if(data instanceof Uint8Array){bound.name=vao.name=meshes.get(data.byteOffset);uploaded++}else if(vao&&typeof data==='number')bound.mesh=vao.name}
+   if(n==='bufferSubData')return (_,offset,data,start,count)=>{
+     // Other lookouts and camp residents can hold binoculars in view.
+     // Only Minh's pair is mounted above the observation platform.
+     if(bound.mesh==='binoculars')for(let i=start;i<start+count;i+=10){
+       if(data[i+1]>summit.height&&Math.hypot(data[i]-summit.x,data[i+2]-summit.z)<1)deckPair=true
+     }
+   }
    if(n==='getParameter')return ()=>8192
    if(n==='checkFramebufferStatus'||n==='getShaderParameter'||n==='getProgramParameter')return ()=>1
    if(n==='drawElementsInstanced')return (...args)=>{commands.push([vao.name,args[4]]);assert.ok(args[1]>0&&args[4]>0)}
@@ -186,7 +194,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   }})
   const canvas={style:{},setPointerCapture:noop,getContext(kind){return kind==='2d'?ctx:gl},addEventListener:noop}
   mock('fetch',async url=>new Response(fs.readFileSync('dist/'+url)))
-  mock('document',{hidden:false,querySelector:q=>q==='#world'?canvas:{...canvas},getElementById:q=>({hidden:true})})
+  mock('document',{hidden:false,querySelector:q=>q==='#world'?canvas:{...canvas},getElementById:q=>({hidden:true,style:{}})})
   mock('window',globalThis);mock('addEventListener',noop)
   mock('innerWidth',1000);mock('innerHeight',700);mock('devicePixelRatio',2)
   let loop=()=>{},taps=[]
@@ -256,7 +264,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   // Change the destination before Minh has stepped off the dock.
   const drawn=(name,count)=>commands.some(([mesh,n])=>mesh===name&&n===count)
   let ms=1000
-  const step=async()=>{commands.length=0;loop(ms+=150);await Promise.resolve()}
+  const step=async()=>{commands.length=0;deckPair=false;loop(ms+=150);await Promise.resolve()}
   // The hero remains the camera origin while passing through the two
   // sides of the front door. Other scripted shots use the overview again.
   world.firstPerson(true);await step()
@@ -302,7 +310,30 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   for(let i=0;i<65&&!climbed;i++)await step()
   assert.equal(climbed,1)
   await step()
-  assert.ok(drawn('summitDeck',1)&&drawn('binoculars',2))
+  assert.ok(drawn('summitDeck',1)&&deckPair&&drawn('binoculars',2))
+  world.lookout();await step()
+  assert.ok(Math.abs(eyeHeight-summit.height-1.262)<1e-6)
+  assert.ok(!deckPair&&!drawn('torso',1))
+  const bearing=[...orbit],field=[...lens]
+  assert.equal(world.walkKey('KeyW',true),false)
+  taps=[]
+  tap(500,350);world.useNearby()
+  assert.deepEqual(taps,[])
+  world.lookout(true)
+  for(let i=0;i<5;i++)await step()
+  assert.deepEqual(orbit,bearing)
+  assert.deepEqual(lens.slice(0,2),field.slice(0,2))
+  assert.ok(Math.abs(lens[2]/field[2]-3)<.001)
+  world.walkKey('ArrowRight',true);await step();world.walkKey('ArrowRight',false)
+  const turned=[...orbit]
+  assert.notDeepEqual(turned,bearing)
+  world.lookout(false)
+  for(let i=0;i<5;i++)await step()
+  assert.deepEqual(orbit,turned)
+  assert.deepEqual(lens.slice(2),field.slice(2))
+  world.vista();await step()
+  assert.equal(eyeHeight,0)
+  assert.ok(drawn('binoculars',2))
   world.vista(['Toàn cảnh',0,34,.27])
   for(let i=0;i<6;i++)await step()
   world.magnify(1.25);world.vista();await step()
@@ -311,6 +342,15 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   for(let i=0;i<36;i++)await step()
   assert.equal(down,1)
   assert.ok(drawn('binoculars',1))
+  world.firstPerson(true);await step()
+  world.journey('summit',()=>world.lookout(true),true)
+  await step()
+  assert.ok(eyeHeight>summit.height)
+  world.descend(()=>world.depart());await step()
+  assert.equal(eyeHeight,0)
+  for(let i=0;i<35;i++)await step()
+  assert.equal(eyeHeight,1.63)
+  world.firstPerson(false);await step()
   globalThis.Date=previous.get('Date')
   world.journey('warehouse',()=>world.visitStore())
   for(let i=0;i<58;i++)await step()
@@ -3053,7 +3093,7 @@ test('the paired watch eats only food explicitly shared by Minh',()=>{
  }
 })
 
-import {onLadder,ascent,summit,ladder} from './dist/summit.js'
+import {onLadder,ascent,summit,ladder,summitOptics} from './dist/summit.js'
 test('Minh climbs inside the wire, holds the binoculars and descends the same ladder',()=>{
  const pose=(t,a=.16)=>{
    const out=[]
@@ -4915,5 +4955,45 @@ test('Kiên and Tâm leave room to pass, and staff interactions target the perso
    assert.equal(nearby(view,g,[],0,0,actors).key,key)
    actors[0][3]=3.8
    assert.equal(nearby(view,g,[],0,0,actors),null)
+ }
+})
+
+test('the deck compass wraps through north while the camera stays above the rail and within the platform',()=>{
+ const optics=summitOptics(),walk=walker()
+ const actor=[]
+ onLadder(actor,ascent,0,.16)
+ assert.ok(Math.abs(actor.at(-1)[2]-optics.position().eye)<1e-6)
+ for(const [degrees,name] of [[0,'Bắc'],[90,'Đông'],[180,'Nam'],[270,'Tây'],[405,'Đông Bắc'],[-450,'Tây']]){
+   optics.look.yaw=-degrees*Math.PI/180
+   assert.equal(optics.heading(),name+' · '+(degrees%360+360)%360+'°')
+ }
+ for(let i=0;i<200;i++){
+   walk.turn(.19,Math.sin(i/10)*.51,optics.look)
+   const {x,z,eye}=optics.position()
+   assert.ok(Math.hypot(x-summit.x,z-summit.z)<.61&&eye>4.7)
+ }
+ assert.deepEqual(walk.look,{yaw:0,pitch:.12,zoom:1})
+})
+
+test('the same valley point stays centred throughout binocular zoom, lowering and raising again',()=>{
+ for(const [w,h] of [[320,568],[390,740],[740,360],[1440,900]]){
+   const scope=summitOptics(),{look}=scope
+   const eye=()=>eyeCamera(scope.position(),look,w,h,false)
+   const cam=eye()
+   const point=[cam.x-30*cam.sy*cam.cp,cam.eye-30*cam.sp,cam.z-30*cam.cy*cam.cp]
+   const centre=()=>{
+     const [u,v]=eye().project(...point)
+     assert.ok(Math.hypot(u-w/2,v-h/2)<1e-6)
+   }
+   scope.magnify(1.2);scope.focus(0,true)
+   scope.raise(true);scope.magnify(99)
+   for(let frame=0;frame<50;frame++){scope.focus(1/60);centre()}
+   assert.equal(look.zoom,8)
+   scope.raise(false);scope.focus(.01,true);centre()
+   assert.equal(look.zoom,1.2)
+   scope.raise(true);scope.focus(.01,true);centre()
+   assert.equal(look.zoom,8)
+   scope.magnify(.01);scope.focus(.01,true)
+   assert.equal(look.zoom,2)
  }
 })

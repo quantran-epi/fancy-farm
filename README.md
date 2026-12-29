@@ -8,13 +8,17 @@ Minh, mèo Miso và chó Bắp sống trên một mỏm núi có vườn rau, ch
 
 Chạm **Mắt Minh** cạnh cụm camera ở sân hoặc trong nhà. Dùng cần bên trái để đi, vuốt khoảng trống để nhìn quanh và chụm hai ngón để thu phóng. Hướng chấm trắng vào vật ở gần. Khi chấm chuyển vàng, chạm tên thao tác hoặc chạm thẳng vào vật. Khi gặp Kiên, Tâm hay Mai, chạm vào họ để mở bảng giao việc. Chọn **Toàn cảnh** để trở về.
 
-Thử nhìn xuống luống rau để xem lúc thu hoạch, đi dọc lối giữa hai dãy luống rồi rẽ trái ở chỗ tháp gỗ. Đến trước cửa xanh và chọn **Vào nhà**. Đến gần lò nướng, chạm **Lò nướng** để xem món có thể làm. Quay lại cửa xanh để **Ra vườn**. Khi chọn nhiều ô, làm việc, câu cá, ngắm qua tháp hoặc thăm công trình riêng, camera sẽ theo hoạt cảnh rồi trở lại góc nhìn của Minh.
+Thử nhìn xuống luống rau để xem lúc thu hoạch, đi dọc lối giữa hai dãy luống rồi rẽ trái ở chỗ tháp gỗ. Đến trước cửa xanh và chọn **Vào nhà**. Đến gần lò nướng, chạm **Lò nướng** để xem món có thể làm. Quay lại cửa xanh để **Ra vườn**. Khi chọn nhiều ô, làm việc, câu cá hoặc thăm công trình riêng, camera sẽ theo hoạt cảnh rồi trở lại góc nhìn của Minh.
 
 Trên máy tính, nhấn **F** để đổi góc nhìn, **W A S D** để đi, kéo chuột hoặc dùng phím mũi tên để nhìn, lăn chuột để thu phóng và nhấn **E** để tương tác. **Esc** đóng bảng đang mở trước khi thoát góc nhìn. Tải lại trò chơi sẽ mở ở góc toàn cảnh.
 
 ## Ngắm cảnh dưới chân núi
 
-Mở **Sinh hoạt → Tháp ngắm** hoặc chọn cảnh trong **Bản đồ → Ngắm cảnh**. Minh lên tháp riêng, dùng ống nhòm để rà cảnh và thu phóng. Chọn **Hạ ống** rồi **Xuống tháp** để về sân. Bạn có thể theo dõi đàn hươu trên ruộng bậc thang, ngắm Thác Bạc và nhìn xuống vòm đá bên sông Mây. Chọn **Trở về góc nhìn ban đầu** để quay lại sân. Các điểm này chỉ di chuyển camera. Thú rừng và zombie ở xa hoạt động độc lập với năm trại và vùng phòng thủ của Minh.
+Chọn **Sinh hoạt → Tháp ngắm** hoặc chạm **Lên tháp** khi đứng gần thang. Khi lên đến sàn, Minh nhìn về phía nam, qua vườn rau và hai chòi gác. Kéo để xoay 360° hoặc cúi nhìn xuống sân. La bàn phía trên hiển thị hướng và độ phóng đại.
+
+Chọn **Ống nhòm** để soi đúng điểm ở giữa màn hình. Chụm hai ngón, lăn chuột hoặc nhấn **+ / −** để chỉnh từ 2× đến 8×. **Hạ ống** giữ nguyên hướng, lần nâng kế tiếp nhớ mức phóng đại. **Toàn cảnh** cho phép xoay bên ngoài tháp. Chọn **Mắt Minh** để nhìn từ trên sàn trở lại. Trên máy tính, dùng các phím mũi tên để nhìn, **E** để nâng hoặc hạ ống, **F** để đổi góc nhìn. Chọn **Xuống tháp** để về sân.
+
+Để xem những nơi bị cây cối hoặc vách núi che khuất, chọn **Bản đồ → Ngắm cảnh** hoặc **Toàn cảnh → Ngắm cảnh** trên tháp. Các góc máy riêng cho phép quan sát cả Thác Bạc, ruộng bậc thang và năm trại ở xa. Chọn **Hạ ống** để về góc toàn cảnh trên tháp.
 
 WebGL 2 có gió, mây và hiệu ứng mặt nước. Máy dùng CPU vẫn xem được các góc và đàn thú. Dữ liệu dùng chung trong `dist/wilds.bin.gz` được tạo từ `tools/wilds.py`.
 

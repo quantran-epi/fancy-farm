@@ -674,11 +674,19 @@ function surveyRim(index=-1){
 }
 const summitLink=()=>link('🔭','Tháp ngắm của Minh','summit','Lên tháp dùng ống nhòm')
 let sight=0
+const downButton=()=>btn('Xuống tháp','descend','alt')
+function showDeck(raised=false){
+ if(g.life.activity?.key==='watch')delete g.life.activity.sight
+ World.lookout(raised)
+ strip(raised?'glass':'deck',raised?'Ống nhòm':'Mắt Minh',
+   raised?'Kéo để rà cảnh · 2× đến 8×':'Kéo để nhìn quanh',
+   btn(raised?'Hạ ống':'Ống nhòm',raised?'lower':'raise')+btn('Toàn cảnh','orbit','alt')+downButton())
+}
 function showSummit(){
  if(g.life.activity?.key==='watch')delete g.life.activity.sight
  World.vista()
  strip('summit','Tháp ngắm của Minh','Kéo để xoay quanh tháp',
-   btn('Dùng ống nhòm','lenses')+btn('Xuống tháp','descend','alt'))
+   btn('Mắt Minh','deck')+btn('Ngắm cảnh','lenses','alt')+downButton())
 }
 function viewSight(index){
  sight=(index+sights.length)%sights.length
@@ -700,7 +708,7 @@ function ascend(){
  World.journey('summit',()=>{
    if(a.pending){advanceWork(g,true);save();if(stale)return}
    if(a.sight!=null)viewSight(a.sight)
-   else showSummit()
+   else showDeck()
  },!a.pending)
 }
 function downLadder(){
@@ -921,6 +929,9 @@ function strip(kind,title,description,actions=''){
  document.body.classList.toggle('survey',kind==='rim')
  document.body.classList.toggle('barnview',kind==='barn'||kind==='warehouse'||kind==='lodge')
  $('scopeStock').hidden=kind!=='aim'
+ const deck=kind==='deck'||kind==='glass'
+ $('towerDial').hidden=!deck
+ $('world').setAttribute('aria-label',worldLabel(kind))
  $('outing').dataset.kind=kind
  outing=kind;outingTime=0
  $('outing').hidden=false;document.body.classList.add('outing')
@@ -929,7 +940,8 @@ function strip(kind,title,description,actions=''){
 function leave(){
  careReturn=null
  escorting=false
- if(!stale&&(['routine','fish'].includes(outing)||g.life.activity?.key==='watch')){
+ // Crossing the house threshold ends a walk, not the queued climb.
+ if(!stale&&(['routine','fish'].includes(outing)||(g.life.activity?.key==='watch'&&!g.life.activity.pending))){
    const restoreProps=indoors&&['novel','eat','coffee'].includes(g.life.activity?.key)
    stopActivity(g);update(restoreProps)
  }
@@ -941,6 +953,8 @@ function leave(){
    return roomStrip(now())
  }
  outing='';fishing=null
+ $('towerDial').hidden=true
+ $('world').setAttribute('aria-label',worldLabel())
  $('outing').hidden=true;document.body.classList.remove('outing','crossing','survey','barnview')
 }
 function travel(inside,done=()=>{}){
@@ -1709,13 +1723,18 @@ function tap(a,i,x,y){
  else toast('Chạm cây để thu hoạch hoặc ô đất để gieo hạt')
 }
 let first=false
+function worldLabel(kind){
+ if(kind==='glass')return 'Ống nhòm trên tháp. Kéo để rà cảnh, chụm để thu phóng.'
+ if(kind==='deck')return 'Mắt Minh trên tháp. Kéo để nhìn quanh.'
+ return first&&!kind?'Góc nhìn của Minh. Kéo để nhìn quanh, chạm vật gần để tương tác.':'Sống giữa mùa zombie. Kéo để xoay, chụm hai ngón để thu phóng.'
+}
 function toggleView(){
  if(outing||panel||!active||stale||$('hud').hidden)return
  first=!first
  resetPad()
  World.firstPerson(first)
  document.body.classList.toggle('first',first)
- $('world').setAttribute('aria-label',first?'Góc nhìn của Minh. Kéo để nhìn quanh, chạm vật gần để tương tác.':'Sống giữa mùa zombie. Kéo để xoay, chụm hai ngón để thu phóng.')
+ $('world').setAttribute('aria-label',worldLabel())
  $('toast').hidden=true
  if(first)toast((matchMedia('(pointer:coarse)').matches||innerWidth<=630)?'Cần trái để đi · Vuốt để nhìn · Chạm vật ở gần':'W A S D để đi · Kéo để nhìn · E tương tác · F trở về')
 }
@@ -1886,7 +1905,13 @@ function act(code,el){
    if(outing==='pond'&&a==='duckPanel'){leave();return openHerd(pondId)}
    if(outing==='barn'&&a==='choosePen'){leave();openHerd();$('herdBarn').scrollIntoView({block:'start'});return}
    if(outing==='stewardView'&&a==='staffMenu'){leave();meatOrder=-1;return show('steward')}
+   if(outing==='deck'||outing==='glass'){
+     if(a==='raise'||a==='lower')return showDeck(a==='raise')
+     if(a==='orbit')return showSummit()
+     if(a==='descend')return downLadder()
+   }
    if(outing==='summit'){
+     if(a==='deck')return showDeck()
      if(a==='lenses')return viewSight(sight)
      if(a==='descend')return downLadder()
    }
@@ -2180,6 +2205,17 @@ document.addEventListener('click',e=>{
 })
 window.addEventListener('keydown',e=>{
  if(!active)return
+ if(!panel&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&['summit','deck','glass'].includes(outing)){
+   if(e.code==='KeyF'){
+     if(!e.repeat)act(outing==='summit'?'deck':'orbit')
+     return
+   }
+   if(outing!=='summit'){
+     if(World.walkKey(e.code,true)){e.preventDefault();return}
+     if(e.code==='KeyE'){if(!e.repeat)act(outing==='deck'?'raise':'lower');return}
+     if(e.key==='Escape'){if(!e.repeat)act(outing==='glass'?'lower':'descend');return}
+   }
+ }
  if(!outing&&!panel&&!e.altKey&&!e.metaKey&&!e.ctrlKey){
    if(e.code==='KeyF'||(first&&e.key==='Escape')){
      if(!e.repeat)toggleView()
