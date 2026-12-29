@@ -25,7 +25,7 @@ test('dry plots pause, water lasts a day, historical rain counts only after it s
  const at=Math.floor(t/HOUR)*HOUR
  f.plant(g,10,4,at)
  const p=g.plots[10]
- assert.equal(skyAt(at)===2||f.water(g,10,at),true)
+ assert.equal(isRain(skyAt(at))||f.water(g,10,at),true)
  assert.ok(!f.water(g,10,at+1))
  f.advancePlot(p,at+2*DAY,dry)
  assert.equal(p.grown,DAY);assert.ok(!p.wet)
@@ -693,7 +693,7 @@ test('switching slots and reloading partway through each phase preserves the pai
  assert.equal(g.life.deliveries,undefined)
 })
 
-import {appointment,countdown,HOUR,DAY,season,climate,skyAt,localDay} from './dist/climate.js'
+import {appointment,countdown,HOUR,DAY,season,climate,skyAt,localDay,skyForecast,skyStep,storm,snow,frost,isRain,thunderAge} from './dist/climate.js'
 test('Sa Pa uses Vietnam date boundaries and the same weather after a reload',()=>{
  const midnight=Date.UTC(2026,0,31,17)
  assert.equal(climate(midnight-1).clock,'23:59')
@@ -702,15 +702,71 @@ test('Sa Pa uses Vietnam date boundaries and the same weather after a reload',()
  assert.equal(localDay(midnight)-localDay(midnight-1),1)
  assert.equal(season(midnight-1),3)
  for(let m=0;m<12;m++)assert.equal(season(Date.UTC(2026,m,15)),[3,0,0,0,1,1,1,2,2,2,3,3][m])
- const types=new Set()
- for(let i=0;i<365*24;i++){
-   const t=midnight+i*HOUR
-   assert.equal(skyAt(t),skyAt(t+HOUR-1))
-   types.add(skyAt(t))
+ const types=new Set(),storms=[0,0,0,0]
+ let changes=0,prev=-1
+ assert.equal(skyStep,180000)
+ for(let i=0;i<365*DAY/skyStep;i++){
+   const t=midnight+i*skyStep,id=skyAt(t)
+   assert.equal(id,skyAt(t+skyStep-1))
+   if(id!==prev)changes++
+   if(id===storm)storms[season(t)]++
+   if(id===snow||id===frost)assert.equal(season(t),3)
+   prev=id;types.add(id)
  }
- assert.equal(types.size,4)
+ assert.equal(types.size,7)
+ assert.ok(changes>365*24*4)
+ assert.ok(storms[1]>Math.max(storms[0],storms[2],storms[3]))
  assert.ok(climate(midnight+11*HOUR).night<.01)
  assert.equal(climate(midnight).night,1)
+})
+
+test('the half-hour outlook crosses midnight and matches replay after evicting the weather cache',()=>{
+ for(let d=0;d<365;d+=5){
+   const start=Date.UTC(2026,0,d+1,16,47,17),end=start+30*60000
+   const list=skyForecast(start)
+   assert.equal(list[0].at,start)
+   for(let at=start;at<end;at+=18000){
+     const p=list.findLast(item=>item.at<=at)
+     skyAt(at+2048*skyStep)
+     assert.equal(p.sky,skyAt(at))
+     assert.ok(p.icon&&p.label&&p.clock)
+   }
+   assert.deepEqual(skyForecast(start),list)
+ }
+})
+test('a brief storm in a dry hour irrigates exactly its own interval plus 24 hours online and offline',()=>{
+ const at=Math.floor(t/HOUR)*HOUR,begin=at+2*skyStep,end=begin+skyStep
+ const weather=x=>x>=begin&&x<end?storm:x<begin?frost:snow
+ const p={last:at,grown:0,duration:3*DAY,wet:false,wetUntil:0},back=structuredClone(p)
+ f.advancePlot(p,begin-1,weather)
+ assert.equal(p.wet,false)
+ f.advancePlot(p,begin,weather)
+ assert.equal(p.wet,true)
+ for(let x=begin;x<at+2*DAY;x+=487900)f.advancePlot(p,x,weather)
+ f.advancePlot(p,at+2*DAY,weather);f.advancePlot(back,at+2*DAY,weather)
+ assert.deepEqual(back,p)
+ assert.equal(p.grown,DAY+skyStep)
+ assert.equal(p.wetUntil,end+DAY)
+ assert.deepEqual(fishWeights(t,storm),fishWeights(t,2))
+})
+import {precipitation} from './dist/precipitation.js'
+test('storm, frost and snow use distinct marks, reduced motion avoids lightning and moving drops',()=>{
+ let flash=0
+ while(thunderAge(flash)<400||thunderAge(flash)>600)flash+=100
+ const marks=(sky,reduced=false,t=2)=>{
+   const calls=[]
+   const pen=new Proxy({createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},
+     {get:(o,key)=>o[key]??((...args)=>{assert.ok(args.every(Number.isFinite));calls.push([key,...args])})})
+   precipitation(pen,390,844,sky,t,flash,reduced)
+   return calls
+ }
+ const count=(calls,key)=>calls.filter(c=>c[0]===key).length
+ assert.ok(count(marks(storm),'lineTo')>count(marks(2),'lineTo'))
+ assert.equal(count(marks(storm),'fillRect'),1)
+ assert.equal(count(marks(storm,true),'fillRect'),0)
+ assert.ok(count(marks(snow),'arc')>50)
+ assert.deepEqual(marks(snow,true),marks(snow,true,6))
+ assert.ok(count(marks(frost),'lineTo')>50)
 })
 
 import {stableWork} from './dist/rig.js'
@@ -2708,7 +2764,7 @@ test('changing the sun refreshes shadow depth once and the water shader follows 
  const uniform=(key,...v)=>uniforms.set(key,v)
  const gl=new Proxy({FRAMEBUFFER_COMPLETE:1,DEPTH_BUFFER_BIT:256,COLOR_BUFFER_BIT:16384,
   getShaderParameter:()=>true,getProgramParameter:()=>true,checkFramebufferStatus:()=>1,
-  getParameter:()=>2048,getUniformLocation:(_,key)=>key,uniform4f:uniform,uniform2f:uniform,
+  getParameter:()=>2048,getUniformLocation:(_,key)=>key,uniform4f:uniform,uniform2f:uniform,uniform1f:uniform,
   clear:mask=>{if(mask===256)shadows++}
  },{get:(obj,key)=>obj[key]??(()=>{})})
  const renderer=gpuRenderer({width:640,height:480,getContext:()=>gl},{valley:[0,3,1]},{buffer:new ArrayBuffer(48)})
@@ -2722,13 +2778,22 @@ test('changing the sun refreshes shadow depth once and the water shader follows 
  assert.deepEqual(uniforms.get('water'),[12,0])
  frame(noonVN+30000,2)
  assert.deepEqual(uniforms.get('water'),[12,1])
+ frame(noonVN,storm)
+ assert.ok(uniforms.get('water')[1]>1)
+ for(const sky of [snow,frost]){
+   frame(noonVN,sky)
+   assert.deepEqual(uniforms.get('water'),[12,0])
+   assert.ok(uniforms.get('iceCover')[0]>0)
+   assert.ok(uniforms.get('sunlight').every(Number.isFinite))
+ }
  assert.equal(shadows,1)
  frame(noonVN+HOUR,0)
  assert.equal(shadows,2)
  assert.deepEqual(uniforms.get('sunlight'),sunlight(noonVN+HOUR,0,0,0))
  cam.indoor=true
  frame(noonVN+2*HOUR,0)
- frame(noonVN+3*HOUR,2)
+ frame(noonVN+3*HOUR,snow)
+ assert.deepEqual(uniforms.get('iceCover'),[0])
  assert.equal(shadows,3)
 })
 
@@ -2966,7 +3031,7 @@ test('projected buttons cover the actual garden at phone sizes and after rotatio
 })
 test('sow then water is resumable per bed, respects rain and stops before untouched beds',()=>{
  let dry=t
- while(skyAt(dry)===2||skyAt(dry+8000)===2)dry+=3600000
+ while(isRain(skyAt(dry))||isRain(skyAt(dry+8000)))dry+=3600000
  let g=f.start(0,dry)
  const fields=[10,11],id=63
  assert.ok(planWork(g,'sow',{field:10,fields,id,irrigate:true,tour:true,done:0},dry))

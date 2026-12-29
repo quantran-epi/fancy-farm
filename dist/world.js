@@ -26,7 +26,8 @@ import {stage,filmSite,answers,finale} from './nightbus.js'
 import {campProps,expedition,drawExpedition,patrolLight} from './expeditions.js'
 import {herds,barnIds,stall,pondId,herdJob,atBarn,meatSource} from './herds.js'
 import {fishIds} from './lake.js'
-import {remaining,sunlight} from './climate.js'
+import {precipitation} from './precipitation.js'
+import {remaining,sunlight,storm,frost,snow,isRain} from './climate.js'
 import {bus,nearBus,groundY,riverZ,bridges,spans,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,spawn,horde,walkerPose,chaseSpace,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
 import {escortTarget,raidStatus,climber,raiderLook,lanes,perimeter,towers} from './defense.js'
 import {livestock,barnWork,marksman,smooth,fieldWork,companions,petSpot,playSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
@@ -141,7 +142,7 @@ function updateWalk(dt,paused){
    const lens=document.getElementById('lensPower'),power=String(round(eyes.zoom*10)/10).replace('.',',')+'×'
    if(lens&&lens.textContent!==power)lens.textContent=power
  }else eyes=eyeCamera(point,walk.look,W,H,indoor)
- const skyColor=lightLevel>.42?'#142349, #586391':sunset>.4?'#8ca1dc, #ffd6a3':sky>=2?'#8cacc7, #dae1e5':'#58b9ef, #d9f6ff'
+ const skyColor=sky===storm?'#263756, #788eab':lightLevel>.42?'#142349, #586391':sky===snow||sky===frost?'#92b2ce, #e6f5ff':sunset>.4?'#8ca1dc, #ffd6a3':sky>=2?'#8cacc7, #dae1e5':'#58b9ef, #d9f6ff'
  canvas.style.background=indoor?'#bc8055':'linear-gradient('+skyColor+' '+clamp(50-eyes.focal*Math.tan(eyes.pitch)*100/H,0,100)+'%)'
 }
 let scale=1,sy,cy,sp,cp,game,tap,drag,frameT=0,ready=false
@@ -1676,24 +1677,14 @@ export function weather(night,weatherId,dusk=0,time=Date.now()){
  }
  let bg=document.querySelector('#tint')
  const inside=indoor||barn||view==='warehouse',on=lightOn(game,barn?2:view==='warehouse'?3:0)
- bg.style.backgroundColor=inside?(on?'rgba(56,28,84,'+night*.21+')':'rgba(23,29,83,'+night*.559+')'):night>.03?'rgba(27,33,104,'+night*.468+')':dusk>.05?'rgba(255,117,31,'+dusk*.222+')':sky===3?'#bedbea55':sky===2?'#375d883b':sky===1?'#507caa21':'transparent'
+ bg.style.backgroundColor=inside?(on?'rgba(56,28,84,'+night*.21+')':'rgba(23,29,83,'+night*.559+')'):night>.03?'rgba(27,33,104,'+night*.468+')':sky===storm?'#19396864':sky===snow?'#b7d9f53d':sky===frost?'#94c5eb4c':dusk>.05?'rgba(255,117,31,'+dusk*.222+')':sky===3?'#bedbea55':sky===2?'#375d883b':sky===1?'#507caa21':'transparent'
 }
 const obscured=(u,v,d)=>!gpu&&depthAt(u,v)>d
 const glow=()=>lightLevel
-function rain(t){
-   pen.strokeStyle='#d5eeffc9';pen.lineWidth=1.38;pen.beginPath()
-   for(let i=0;i<round(W*H/3200);i++){
-     let x=(((i*153.82-109*t)%(W+50))+W+50)%(W+50),y=(i*257.78+669*t)%(H+40)-20
-     pen.moveTo(x,y);pen.lineTo(x-2.9,y+14)
-   }
-   pen.stroke()
-}
 function effects(t){
  pen.clearRect(0,0,W,H)
- if(eyes){
-   if(!indoor&&sky===2&&!reducedMotion?.matches)rain(t)
-   return
- }
+ if(!indoor)precipitation(pen,W,H,sky,t,Date.now(),reducedMotion?.matches)
+ if(eyes)return
  const oval=(x,y,w,h,c)=>{pen.fillStyle=c;pen.beginPath();pen.ellipse(x,y,w,h,0,0,PI*2);pen.fill()}
  if(!gpu)for(let [x,z,a] of waves){
 
@@ -1771,13 +1762,16 @@ function effects(t){
    pen.fillText('♥',x,y+4*sin(t*5))
  }
  if(indoor){
-   if(sky===2){
+   if((isRain(sky)||sky===snow)&&!reducedMotion?.matches){
      pen.strokeStyle='#dcfbffbb';pen.lineWidth=max(1,scale*.011);pen.beginPath()
-     for(let i=0;i<32;i++){
-       const x=(i*.708%1-.5)*1.79,y=2.898-((i*.237+t*(.6+i%3*.19))%1)*1.271
+     for(let i=0;i<(sky===storm?62:32);i++){
+       const x=(i*.708%1-.5)*1.79,y=2.898-((i*.237+t*(sky===snow?.14:sky===storm?1.56:.6+i%3*.19))%1)*1.271
        const at=y=>i%2?project(-3.964+x,y,-3.994):project(-5.577,y,2.2+x)
        const [u,v,d]=at(y)
-       if(!obscured(u,v,d+.027)){pen.moveTo(u,v);pen.lineTo(...at(y-.157).slice(0,2))}
+       if(!obscured(u,v,d+.027)){
+         if(sky===snow)oval(u,v,1.56,1.56,'#f1faffed')
+         else{pen.moveTo(u,v);pen.lineTo(...at(y-.157).slice(0,2))}
+       }
      }
      pen.stroke()
    }
@@ -1840,9 +1834,7 @@ function effects(t){
    pen.fillStyle='#462a24e8';pen.beginPath();pen.roundRect(x-w/2,y-23,w,26,13);pen.fill()
    pen.fillStyle='#fff6d3';pen.fillText(text,x,y-5);pen.restore()
  }
- if(sky===2){
-   rain(t)
- }else{
+ if(sky<2){
   for(let [x,y,z,a] of sparks){
    let [u,v,d]=project(x+.45*sin(t*.52+a),y+.242*cos(a+t),z)
    let bright=.45+.49*sin(t*2+a)
@@ -1862,7 +1854,7 @@ function effects(t){
   }
   // Butterflies flitting across sunlit meadows by day, glowing fireflies by night
   const atNight=lightLevel>.25
-  for(const ins of wildWorld.pops.insects){
+  if(sky<2)for(const ins of wildWorld.pops.insects){
    const px=ins.x+sin(t*ins.speed+ins.phase)*2.1
    const pz=ins.z+cos(t*ins.speed*.8+ins.phase)*1.8
    if(!frustum.across(px,pz,1))continue
@@ -1872,7 +1864,7 @@ function effects(t){
    if(atNight){
     const b=.35+.65*max(0,sin(t*2.6+ins.phase))
     oval(u,v,2.1,2.1,'rgba(255,244,150,'+b+')')
-   }else if(sky!==2){
+   }else{
     const flap=max(.5,abs(sin(t*11+ins.phase))*2.6)
     oval(u,v,flap,1.5,ins.hue)
    }

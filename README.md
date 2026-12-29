@@ -167,7 +167,7 @@ Có thể triển khai toàn bộ nội dung trong `dist/` lên máy chủ web t
 
 ## Một ngày trên núi
 
-- Đồng hồ lấy giờ thiết bị và hiển thị theo UTC+7 tại Sa Pa, Lào Cai. Mỗi giờ trong game dài đúng một giờ thật. Xuân từ tháng 2 đến 4, hạ từ 5 đến 7, thu từ 8 đến 10 và đông từ 11 đến tháng 1. Trò chơi ước tính bình minh và hoàng hôn theo ngày trong năm. Chạm đồng hồ để xem. Mưa, nắng, mây và sương mù được mô phỏng theo ngày, giờ và mùa, không cần kết nối dịch vụ thời tiết.
+- Đồng hồ lấy giờ thiết bị và hiển thị theo UTC+7 tại Sa Pa, Lào Cai. Mỗi giờ trong game dài đúng một giờ thật. Xuân từ tháng 2 đến 4, hạ từ 5 đến 7, thu từ 8 đến 10 và đông từ 11 đến tháng 1. Trò chơi ước tính bình minh và hoàng hôn theo ngày trong năm. Chạm đồng hồ để xem dự báo 30 phút. Thời tiết mô phỏng có thể đổi mỗi 3 phút thực, kể cả khi mất mạng. Mùa xuân hay có sương và mưa, mùa hạ nhiều dông bão, mùa thu thường quang hơn. Mùa đông có băng giá và tuyết rơi. Mưa thường và mưa bão tưới cây. Băng và tuyết không tính là một lần tưới.
 - Chọn **Cài đặt → Hình ảnh → Hiện FPS** để xem bộ vẽ và tốc độ khung hình ngay khi chơi. Đóng bảng để bắt đầu đo. Xoay, chụm quanh vị trí muốn xem hoặc cuộn tại con trỏ chuột.
 - Chạm đường đất hoặc sàn gỗ để Minh đi tới. Kéo để xoay và nghiêng, chụm hai ngón để thu phóng, dùng hai ngón để di chuyển. Trên máy tính có thể cuộn, kéo bằng chuột phải, dùng phím trái, phải, cộng, trừ. Chạm la bàn để đặt lại góc nhìn.
 - Chạm ảnh Minh để xem độ no, sức lực và niềm vui. Minh vẫn đói dần khi bạn vắng mặt. Chọn **Sinh hoạt → Nghỉ ngơi → Đi ngủ** hoặc chạm giường. Ngủ hồi 12,5% sức lực mỗi giờ và kéo dài đến khi bấm **Thức dậy**, kể cả lúc đầy sức. Bấm **Dừng**, **Rời bàn** hoặc **Đứng dậy** để kết thúc các sinh hoạt kéo dài như đọc sách hay dùng bữa. Các động tác lặp lại chỉ sử dụng một phần nguyên liệu mỗi lượt.
@@ -431,7 +431,7 @@ Mở từng bảng dưới đây để xem định lượng cho một mẻ và t
 
 ## Lưu và mở lại
 
-Ba vườn lưu riêng trong localStorage trên trình duyệt hiện tại. Game tính bù thời gian đã trôi qua khi mở lại, kể cả mưa từng giờ, tăng trưởng, chế biến, vật nuôi, tiếp tế và chỉ số sinh tồn. Game dùng đồng hồ máy, nên đổi giờ hệ thống có thể ảnh hưởng kết quả. Mỗi lần chơi nên dùng một thẻ. Bản lưu không tự chuyển giữa các địa chỉ web, trình duyệt hay thiết bị.
+Ba vườn lưu riêng trong localStorage trên trình duyệt hiện tại. Game tính bù thời gian đã trôi qua khi mở lại, kể cả các cơn mưa ngắn, tăng trưởng, chế biến, vật nuôi, tiếp tế và chỉ số sinh tồn. Game dùng đồng hồ máy, nên đổi giờ hệ thống có thể ảnh hưởng kết quả. Mỗi lần chơi nên dùng một thẻ. Bản lưu không tự chuyển giữa các địa chỉ web, trình duyệt hay thiết bị.
 
 ## Phát triển
 

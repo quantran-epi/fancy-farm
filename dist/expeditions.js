@@ -83,7 +83,7 @@ export function expedition(g,i,t=Date.now()){
 }
 export function patrolLight(t){
  const m=minuteOf(t)%1440
- return m<330||m>=1080||skyAt(t)===2||skyAt(t)===3
+ return m<330||m>=1080||skyAt(t)>=2
 }
 
 export function drawExpedition(p,pose,person,dim){

@@ -9,7 +9,7 @@ import {flexibleFish,plants,additions} from './catalog.js'
 import {initWatch,crewNames} from './watch.js'
 import {issueStock} from './armory.js'
 import {newGuard,syncGuard,scheduleWatch,awayHours} from './defense.js'
-import {DAY,HOUR,skyAt} from './climate.js'
+import {DAY,HOUR,skyAt,nextSkyCheck,isRain} from './climate.js'
 import {life,alignLife,log} from './life.js'
 // All deadlines are absolute. A single harvest or delivery is one transaction.
 export const items=[
@@ -60,13 +60,13 @@ function crop(id,t,fraction=0){
 export function advancePlot(p,t,weather=skyAt){
  if(!p||p.grown>=p.duration||t<p.last)return
  while(p.last<t){
-   const next=Math.min(t,(Math.floor(p.last/HOUR)+1)*HOUR)
-   if(weather(p.last)===2)p.wetUntil=Math.max(p.wetUntil,next+DAY)
+   const next=Math.min(t,nextSkyCheck(p.last))
+   if(isRain(weather(p.last)))p.wetUntil=Math.max(p.wetUntil,next+DAY)
    p.grown+=Math.max(0,Math.min(next,p.wetUntil)-p.last)
    p.last=next
    if(p.grown>=p.duration){p.grown=p.duration;p.wet=false;return}
  }
- if(weather(t)===2)p.wetUntil=Math.max(p.wetUntil,t+DAY)
+ if(isRain(weather(t)))p.wetUntil=Math.max(p.wetUntil,t+DAY)
  p.wet=p.wetUntil>t
 }
 // Estimate assumes the bed stays wet. The ETA slides while growth is paused.

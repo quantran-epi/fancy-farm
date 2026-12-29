@@ -1,4 +1,4 @@
-import {minuteOf,skyAt} from './climate.js'
+import {minuteOf,skyAt,isRain} from './climate.js'
 
 // Slot 9 used to hold every fish. It now holds perch, without losing old catches.
 // name, base weight, most active period, min and max record in grams, model colours
@@ -30,7 +30,7 @@ export function fishWeights(t,weather=skyAt(t)){
  const time=period(t)
  return fishIds.map(id=>{
    const [,base,active]=species[id]
-   return base*(active===time||active==='Mưa'&&weather===2?3:1)
+   return base*(active===time||active==='Mưa'&&isRain(weather)?3:1)
  })
 }
 // Only call on a successful hook, never on cast or on restoring the seat.

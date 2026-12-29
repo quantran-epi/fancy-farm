@@ -1,5 +1,10 @@
 # Last Survival · Điểm tiếp tục ngày 29/12/2026
 
+## Thời tiết Sa Pa theo phút · 29/12/2026
+
+- Thời tiết có thể đổi mỗi 3 phút thật theo mùa và giờ Sa Pa. Bấm đồng hồ để xem dự báo 30 phút. Có mưa giông, chớp và sấm, tuyết và sương giá mùa đông. Lịch tính cục bộ, nhất quán cả khi đóng game.
+- Mưa và giông tưới vườn, tuyết và sương giá không tưới. Đã kiểm tra 224/224 bài, biên dịch và liên kết shader trên Mesa GLES, cập nhật bộ nhớ đệm PWA.
+
 ## Đột nhập theo phút khi chơi và mỗi 48 giờ khi vắng mặt · 29/12/2026
 
 - Thay lịch ở mục dưới theo yêu cầu mới. Khi chơi, đợt đầu sau 2–4 phút, sau đó cách nhau 7–10 phút. Mở Canh gác để xem thời gian còn lại. Không đánh thức Minh khi có cảnh báo.

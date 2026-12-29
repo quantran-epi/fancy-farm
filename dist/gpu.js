@@ -1,9 +1,17 @@
+import {storm,snow,frost,rainLevel} from './climate.js'
 // Same Blender vertex and transform formats as the offline renderer.
 // Reuse the shadow texture until geometry or the minute's sun direction changes.
 // Both the farm and extended valley shade the same world-space water surface.
 const lighting=`
 uniform vec4 sunlight;
 uniform vec2 water; // seconds, rain intensity
+uniform float iceCover;
+vec3 coat(vec3 base,vec2 xz,float up){
+  if(iceCover<=0.||up<.28)return base;
+  float coverage=.78+.13*sin(xz.x*2.3+xz.y*1.3)+.09*cos(xz.y*5.8-xz.x);
+  float mask=smoothstep(.28,.89,up)*coverage*iceCover;
+  return mix(base,vec3(.82,.916,.98)+.04*base,mask);
+}
 vec3 sunDirection(){return normalize(vec3(sunlight.x,1.,sunlight.y));}
 vec3 sunColor(){return mix(vec3(1.),vec3(1.24,.94,.71),sunlight.w);}
 vec3 surface(vec3 base,vec2 p,float stream,float bank,float exposure){
@@ -97,10 +105,12 @@ void main(){
   if(pass==2){
     float a=(1.-visibility(lightPos,.0018))*sunlight.z;
     if(norm.x>.5)c=surface(c,groundPos,norm.y,norm.z,1.-a*.8);
+    else c=coat(c,groundPos,1.);
     c=c*(1.-a*vec3(.302,.208,.121))+vec3(0.,0.,.031)*a;
     c*=mix(vec3(1.),sunColor(),.36*(1.-a));
   }else{
     vec3 N=normalize(norm);
+    if(pass==0)c=coat(c,groundPos,N.y);
     float lit=max(0.,dot(N,sunDirection()));
     float vis=pass==3?1.:visibility(lightPos,.0026+.003*(1.-lit));
     vis=mix(1.,vis,sunlight.z);
@@ -208,6 +218,7 @@ void main(){
   }else{
     float sheen=pow(max(0.,dot(N,normalize(vec3(-.32,.83,.54)))),16.);
     c+=.028*sheen*s;
+    if(uKind==0||uKind==2)c=coat(c,worldPos.xz,N.y);
   }
   // Gentle atmospheric perspective beyond the inner farm valley
   float dist=length(worldPos.xz-lens.xy);
@@ -329,18 +340,21 @@ export function gpuRenderer(canvas,geo,memory){
   const ground=assign(Object.keys(geo).filter(x=>x.startsWith('ground')).map(name=>[name,0,0,0,0,1,1,1,0]),2)
   ground.unshift(...assign([['valley',0,0,0,0,4,1,4,0]],2))
   ground.forEach(g=>upload(g))
-  const sunLoc=loc('sunlight'),waterLoc=loc('water')
+  const sunLoc=loc('sunlight'),waterLoc=loc('water'),iceLoc=loc('iceCover')
   const roomLight=[-.56,.29,1,0]
   let daylight=roomLight,previousSun=null
   // --- Outer vast natural world & wildlife pipeline (WebGL 2 only) ---
   let outerProg=null,outerU=null,outerChunks=[],outerWater=null
   let outerPropGroups=new Map(),outerWildlifeGroups=new Map()
   let outerActive=false,lastCam=null
-  let atmo={night:0,sky:0,dusk:0,fog:[.70,.84,.96],range:[38,158]}
+  let atmo={ice:0,night:0,sky:0,dusk:0,fog:[.70,.84,.96],range:[38,158]}
   function computeFog(){
     const {night,sky,dusk}=atmo
     let fog=[.70,.84,.96],start=40,end=162
-    if(sky===3){fog=[.79,.85,.89];start=28;end=108}
+    if(sky===storm){fog=[.33,.42,.54];start=16;end=84}
+    else if(sky===snow){fog=[.78,.87,.94];start=13;end=79}
+    else if(sky===frost){fog=[.69,.81,.92];start=25;end=122}
+    else if(sky===3){fog=[.79,.85,.89];start=28;end=108}
     else if(sky===2){fog=[.45,.56,.67];start=32;end=128}
     else if(sky===1){fog=[.62,.74,.85];start=36;end=148}
     if(dusk>.05){
@@ -356,6 +370,7 @@ export function gpuRenderer(canvas,geo,memory){
   computeFog()
   function setAtmosphere(night,sky,dusk,light){
     daylight=light
+    atmo.ice=sky===snow?.83:sky===frost?.41:0
     atmo.night=night;atmo.sky=sky;atmo.dusk=dusk;computeFog()
   }
   function makeOuterGroup(mesh,initialCap=16){
@@ -405,7 +420,7 @@ export function gpuRenderer(canvas,geo,memory){
       outerProg=makeProgram(gl,outerVertexSource,outerFragmentSource)
       gl.useProgram(outerProg)
       const ul=n=>gl.getUniformLocation(outerProg,n)
-      outerU={eye:ul('eyeY'),orbit:ul('orbit'),lens:ul('lens'),time:ul('uTime'),kind:ul('uKind'),fog:ul('uFogColor'),range:ul('uFogRange'),sun:ul('sunlight'),water:ul('water')}
+      outerU={eye:ul('eyeY'),orbit:ul('orbit'),lens:ul('lens'),time:ul('uTime'),kind:ul('uKind'),fog:ul('uFogColor'),range:ul('uFogRange'),sun:ul('sunlight'),water:ul('water'),ice:ul('iceCover')}
     }
     outerChunks=landscape.terrainChunks.map(ch=>{
       const g=makeOuterGroup(ch,1)
@@ -491,7 +506,8 @@ export function gpuRenderer(canvas,geo,memory){
     gl.uniform3f(outerU.fog,atmo.fog[0],atmo.fog[1],atmo.fog[2])
     gl.uniform2f(outerU.range,atmo.range[0],atmo.range[1])
     gl.uniform4f(outerU.sun,...daylight)
-    gl.uniform2f(outerU.water,t,atmo.sky===2?1:0)
+    gl.uniform2f(outerU.water,t,rainLevel(atmo.sky))
+    gl.uniform1f(outerU.ice,atmo.ice)
     // 1) Outer chunked terrain (culled per chunk for high FPS)
     gl.uniform1i(outerU.kind,0)
     for(const ch of outerChunks){
@@ -550,7 +566,8 @@ export function gpuRenderer(canvas,geo,memory){
     }else gl.clearColor(0,0,0,0)
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
     renderOuter(t,wildActors,clouds)
-    gl.uniform2f(waterLoc,t,atmo.sky===2?1:0)
+    gl.uniform2f(waterLoc,t,rainLevel(atmo.sky))
+    gl.uniform1f(iceLoc,lastCam?.indoor?0:atmo.ice)
     gl.uniform1i(pass,2)
     for(const b of liveList)draw(b)
     gl.uniform1i(pass,0)

@@ -31,7 +31,7 @@ import {herds,pondId,herdJob,syncFlocks} from './herds.js'
 import {categories,findRecipes,sourceFor} from './cookbook.js'
 import {species,fishIds,fishCount,chooseFish,landFish,rarity,period,weightText} from './lake.js'
 import {flexibleFish,seedGroups,ingredients} from './catalog.js'
-import {appointment,countdown,climate,seasons,dateText,OFFSET,remaining,minuteOf,HOUR,DAY} from './climate.js'
+import {appointment,countdown,climate,skyForecast,isRain,seasons,dateText,OFFSET,remaining,minuteOf,HOUR,DAY} from './climate.js'
 import {atmosphere} from './ambience.js'
 import {channels,contact,request} from './radio.js'
 import {coverShot,raidStatus,patrolTick,raiderLook,shoot,sectors} from './defense.js'
@@ -324,10 +324,10 @@ function time(){
   weatherKey=minutes
   $('day').textContent=air.date+' · '+seasons[season]
   $('time').textContent=air.clock
-  $('sky').textContent=night>.48&&sky===0?'🌙':air.icon
+  $('sky').textContent=air.icon
   $('sky').className='weatherIcon'
   document.body.classList.toggle('night',night>.37)
-  document.body.classList.toggle('rain',sky===2)
+  document.body.classList.toggle('rain',isRain(sky))
   document.body.dataset.season=season
   World.weather(night,sky,dusk,t)
   if(panel==='weather')show(panel,true)
@@ -1489,10 +1489,14 @@ function show(name,keep=false,from=keep?null:currentPage()){
   row('🐾','Chơi với thú cưng','Trong Sinh hoạt → Quanh vườn, chọn Miso hoặc Bắp. Minh có thể tung bóng, bắt tay, hướng dẫn Bắp xoay vòng hoặc chơi với Miso bằng len và lông vũ.')+
   row(11,'Điều khiển camera','Kéo để xoay và nghiêng. Chụm hai ngón để thu phóng, kéo hai ngón để di chuyển. Chạm la bàn để trở về. Mắt Minh mở góc nhìn thứ nhất. Dùng cần trái để đi, vuốt nhìn quanh và chạm vật gần. Trên máy tính, dùng F, WASD, phím mũi tên và E.')))
  }else if(name==='weather'){
+  const [current,...later]=skyForecast(t)
+  const details=['Tầm nhìn xa, hợp để ngắm thung lũng.','Mây che nắng trên đỉnh núi.','Mưa đang tưới vườn và ruộng lúa.','Sương che các sườn núi phía xa.','Mưa lớn đang tưới cây. Có gió giật và sấm.','Tuyết rơi, kiểm tra độ ẩm trước khi tưới.','Sương giá phủ trên mái nhà và cây rừng.']
   display('Sa Pa · Lào Cai',3,note(air.date+' · Mùa '+seasons[air.season].toLowerCase()+' · '+air.clock+' (UTC+7)')+
-    row(air.icon,air.label,'Thời tiết mô phỏng theo mùa và từng giờ, kể cả khi vắng mặt.')+
+    row(current.icon,current.label,details[current.sky])+
+    '<h2>Dự báo 30 phút tới</h2>'+
+    (later.map(p=>row(p.icon,p.clock+' · '+p.label,details[p.sky])).join('')||'<p>Thời tiết ổn định trong nửa giờ tới.</p>')+
     row('🌄','Bình minh '+air.sunrise+' · Hoàng hôn '+air.sunset,'Ước tính theo ngày trong năm tại Sa Pa.')+
-    '<p>Đồng hồ chạy theo giờ Việt Nam. Trời mưa tự tưới cây, kể cả khi bạn đóng trò chơi.</p>')
+    '<p>Thời tiết có thể đổi mỗi 3 phút thực. Mưa và dông bão tưới cây cả khi đóng game.</p>')
  }else if(name==='modes'){
   display('Nông trại',11,'<p>Ba bản lưu riêng trên thiết bị này đều theo giờ thực. Các vườn cũ được giữ nguyên đồ đạc.</p>'+
     modes.map((label,i)=>row(12,label,i===g.mode?'Đang ở đây':read(i,null)?'Đã lưu':'Vườn mới',btn(i===g.mode?'Đang chơi':'Mở','mode-'+i,'',i===g.mode))).join(''))

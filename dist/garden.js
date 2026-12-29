@@ -1,5 +1,5 @@
 import {lodge,mill} from './yard-plan.js'
-import {minuteOf} from './climate.js'
+import {minuteOf,storm} from './climate.js'
 const {PI,sin,cos,abs,max,min}=Math
 const rootX=-.31,rootZ=-6.438,size=1.071,yaw=.13
 function joint(x,z){
@@ -22,8 +22,8 @@ export function gardenLife(pose,now,t,sky,dark,reduced){
  pose('barnHour',...hour,yaw,size,2.544*size,-(m%720)*PI/360)
  pose('barnMinute',...minute,yaw,size,2.544*size,-(m%60)*PI/30)
  const breeze=.42*sin(t*.343)+.113*sin(t*1.502)+.21*cos(t*.215)
- pose('weatherCock',...pivot,yaw+(reduced?0:breeze*(sky===2?1.61:1)),size,4.969*size)
- if(reduced||dark>.38||sky===2||sky===3)return
+ pose('weatherCock',...pivot,yaw+(reduced?0:breeze*(sky===storm?2.62:sky===2?1.61:1)),size,4.969*size)
+ if(reduced||dark>.38||sky>=2)return
  for(const [index,x0,z0] of [[0,-3.44,5.48],[1,2.44,5.465],[2,3.26,-.922]]){
    const phase=t*(.73+.088*index)+index*4
    // A smooth take-off, loop above the bed and a pause on the flowers.

@@ -2,6 +2,10 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Thời tiết Sa Pa theo phút · 29/12/2026
+
+- [x] Thời tiết theo phút, giông có sấm chớp, tuyết và sương giá mùa đông, dự báo và tưới vườn ngoại tuyến.
+
 ## Đột nhập theo phút khi chơi và mỗi 48 giờ khi vắng mặt · 29/12/2026
 
 - [x] Chuyển nhịp đột nhập khi chơi sang phút, khi vắng mặt sang 48 giờ. Đã kiểm tra lịch cũ và số đạn khi tính bù.

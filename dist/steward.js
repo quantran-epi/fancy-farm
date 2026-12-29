@@ -225,7 +225,7 @@ export function syncSteward(g,t=Date.now()){
  if(!e)return false
  let changed=openKitchen(g,t)
  // A hand delivery, cancelled order or newly vacated bed can unblock
- // a sleeping steward between hourly weather checks.
+ // a sleeping steward between hourly rounds.
  if(!g.steward&&e.next>t){
    if(e.enabled&&e.idleKey&&e.idleKey!==stockKey(g))e.next=t
  }
@@ -257,7 +257,7 @@ export function syncSteward(g,t=Date.now()){
    if(!e.enabled){e.next=round;continue}
    if(planChores(g,e.next)){delete e.idleKey;changed=true;continue}
    e.idleKey=stockKey(g)
-   // Rest until a biological deadline, a dry bed, or the next weather hour.
+   // Rest until a biological deadline, a dry bed, or the next hourly round.
    const deadlines=[g.fruit,...g.animals]
    for(const p of g.plots)if(p)deadlines.push(p.wetUntil,p.last+p.duration-p.grown)
    e.next=Math.min(round,(Math.floor(e.next/HOUR)+1)*HOUR,...deadlines.filter(d=>d>e.next))
