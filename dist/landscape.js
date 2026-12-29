@@ -2,6 +2,7 @@
 // Extends seamlessly to ~272m x 212m with Sa Pa-inspired hills, terraced slopes,
 // deep misty chasms, winding rivers, twin waterfalls, highland lakes, a natural
 // stone arch, alpine peaks, drifting valley clouds and diverse multi-species forests.
+import {riverStructures,addCascades} from './river-scene.js'
 import {shore,sea,beachRise,seaTiles} from './coast.js'
 import {floor,riverZ,gully,innerRise as elevation,gradePass,shelter,trailAt} from './highlands.js'
 
@@ -612,6 +613,7 @@ function buildOuterWater(){
   }
  }
 
+ addCascades(m)
  return m.build('outerWater')
 }
 
@@ -1011,7 +1013,7 @@ let cached=null,cachedPacked=false
 export function createLandscape(packed=null){
  const hasPacked=Boolean(packed&&Object.keys(packed).length)
  if(cached&&(!hasPacked||cachedPacked))return cached
- const terrainChunks=buildOuterTerrain()
+ const terrainChunks=buildOuterTerrain().concat(riverStructures(MeshBuilder))
  const waterMesh=buildOuterWater()
  const props=buildPropLibrary()
  if(hasPacked){

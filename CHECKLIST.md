@@ -2,6 +2,10 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Thác đầu nguồn và dòng chảy · 29/12/2026
+
+- [x] Bổ sung hai thác, chuyển động dòng sông và trụ đỡ dưới cả ba cầu.
+
 ## Sông lớn bảo vệ đồi Minh · 29/12/2026
 
 - [x] Sông bảo vệ ba mặt đồi, ba cầu vào chân núi, năm tuyến đến tời, bản đồ và góc ngắm toàn cảnh.

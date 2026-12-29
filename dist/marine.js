@@ -1,6 +1,7 @@
 // Sculpt in local metres, nose along +X. Both renderers rotate pitch before
 // heading, so the nose, the spout and the tail follow the same diving arc.
 import {MeshBuilder} from './landscape.js'
+import {riverMotion} from './river-scene.js'
 import {sea} from './coast.js'
 const {PI,sin,cos,atan2,hypot,abs,max,min}=Math
 const ink=[17,40,60],white=[236,255,249],foam=[174,242,239]
@@ -210,6 +211,7 @@ function glitter(out,t,x,z,rx,rz){
  }
 }
 export function sampleSea(out,t,camera){
+ riverMotion(out,t,camera)
  const near=(x,z,r)=>!camera||camera.sees(x,sea,z,r)
  if(near(22,13,8)){
   glitter(out,t,22.6,12.5,5.8,3.67)

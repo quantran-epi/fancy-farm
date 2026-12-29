@@ -1,5 +1,10 @@
 # Last Survival · Điểm tiếp tục ngày 29/12/2026
 
+## Thác đầu nguồn và dòng chảy · 29/12/2026
+
+- Hai thác ở chân vách phía bắc cấp nước cho hai nhánh sông. Có bọt nước, đá phủ rêu, vệt nước trôi theo sông ra vịnh và trụ gỗ dưới cả ba cầu.
+- Đã dựng thử cảnh bằng bộ kết xuất CPU. PWA 272f5ba2e1eaab5869ed. Kiểm tra tiếp trên điện thoại thật khi có thiết bị.
+
 ## Sông lớn bảo vệ đồi Minh · 29/12/2026
 
 - Sông rộng ôm ba mặt tây, nam, đông và thông ra vịnh. Phía bắc vẫn là vách đá. Chạm mặt sông hoặc vào Bản đồ → Ngắm cảnh → Sông ôm đồi để xem cả ba cầu. Bản đồ năm trại và các góc ngắm đã đổi theo địa hình, giữ chỉ số góc ngắm cũ.
