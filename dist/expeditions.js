@@ -1,3 +1,4 @@
+import {parties} from './camp-people.js'
 import {situation} from './outsiders.js'
 import {drawScout,workSite} from './scouts.js'
 // Patrols share the couriers' surveyed paths. There is no hidden combat or
@@ -36,7 +37,7 @@ export const missions=[
   ['Kho phụ tùng dã chiến','Xếp hộp ốc vào hòm dụng cụ','Tìm đủ chốt cho cả hai bánh xe kéo.','box','gear','sort'],
   ['Trạm nghỉ cho tài xế','Căng bạt che chỗ vá lốp','Bác tài đã treo một chiếc đèn trước lều.','hammer','lantern','shelter']
  ],[
-  ['Cáng cứu thương','Cố định cáng, chuẩn bị vượt dốc','Đã đưa người bị thương về trạm.','medkit','stretcher','rescue'],
+  ['Cáng tiếp tế','Gom túi cứu thương lên cáng','Đã đưa thuốc về trạm.','medkit','stretcher','rescue'],
   ['Áo ấm qua suối','Đưa áo cho người chờ ở bờ đá','Trong túi áo có sơ đồ đường vòng.','produce152','page','guide'],
   ['Tìm hòm thất lạc','Soi ký hiệu trên hòm','Đã tìm thấy túi thuốc của trạm xá.','lantern','medkit','cache'],
   ['Lấy nước cho trạm','Đánh dấu mực nước dâng','Đêm nay trạm sẽ đổi đường chuyển cáng.','pail','pail','water'],
@@ -77,7 +78,8 @@ export function expedition(g,i,t=Date.now(),outside=g.outside){
    const prop=shooting?'rifle':failed?null:work&&Object.hasOwn(tools,type)?tools[type]:backward?'box':phase==='home'?null:out
    const label=situation(g,i,t)
    return {...p,i,title:phase==='home'?'Trong nơi trú ẩn':failed?'Rút lui':title,type:failed?'flee':type,
-     phase,d,s:work?13+elapsed*1.25:elapsed,walking,prop,report:r.report,shooting,
+     phase,d,s:work?13+elapsed*1.25:elapsed,walking,prop,report:r.report,shooting,kick:shooting?max(0,(r.flash-t)/460):0,
+     ready:i===2&&!work&&!failed&&(!backward||shooting),
      yaw:shooting?r.aim:p.yaw,step:walking?sin(d*5.7)*.92:0,label:work?task+' · '+label:label}
  }
  const distance=min(reach[i],routes[i].at(-1).length-2)
@@ -101,13 +103,13 @@ export function patrolLight(t){
 export function drawExpedition(p,pose,person,dim){
  const {x,y,z,yaw,step,s,type,prop,phase}=p
  const work=phase==='work',returning=phase==='back'&&p.d>.42
- const dx=sin(yaw),dz=cos(yaw),coat=camps[p.i].coat
+ const dx=sin(yaw),dz=cos(yaw)
  const point=(f,r=0)=>[x+f*dx+r*dz,z+f*dz-r*dx]
  const carry=type==='rescue'&&(returning||work)
  const scout=(f,front)=>{
    const [px,pz]=point(f),py=groundY(px,pz)
    pose('o4c5367',px,pz,0,.29,py+.014,0,.016)
-   drawScout({...p,x:px,y:py,z:pz,front,carry},pose)
+   drawScout({...p,member:parties[p.i][front?3:0],x:px,y:py,z:pz,front,carry},pose)
    return py
  }
  scout(0,false)
@@ -115,12 +117,9 @@ export function drawExpedition(p,pose,person,dim){
    const h=(y+scout(1.268,true))/2+.024*Math.abs(step)+.018*sin(s*4.1)
    const [u,v]=point(.634)
    pose('stretcher',u,v,yaw,.711,h+.156)
-   pose('sleepy',u,v,yaw,.498,h+.476)
+   pose('medkit',u,v,yaw,.61,h+.373)
  }
- if((work||returning)&&type==='guide'){
-   const [u,v]=point(work?.967:-.967,work?.19:0)
-   person(u,v,groundY(u,v),yaw+(work?Math.PI:0),.77,step*.87,'scout'+(coat+1)%4,'boot')
- }
+ if(work&&type==='guide')pose('lantern',...point(.897,.17),yaw,.584,y+.03)
  if(dim&&prop!=='lantern')pose('lantern',...point(-.126,-.324),yaw,.517,y+.435+.03*step)
  if(work){
    // Equipment stays on the ground while the worker turns to head home.

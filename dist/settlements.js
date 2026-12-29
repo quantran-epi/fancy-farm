@@ -243,7 +243,7 @@ function relay(m){
 export const settlements=[
  {id:'school',title:'Bếp trường bỏ hoang',sign:'🍲',build:mess,angle:.24,pitch:.679,post:[-2.64,-.34],station:[-.78,.49],tool:'spoon',role:'Chia cơm cho hai con'},
  {id:'spring',title:'Chòi kiểm lâm',sign:'🌲',build:ranger,angle:-.307,pitch:.674,post:[2.61,.08],station:[-1.91,.52],tool:'binoculars',role:'Canh mạch nước đầu nguồn'},
- {id:'garage',title:'Sào huyệt Dốc Đỏ',sign:'🔧',build:workshop,angle:.251,pitch:.586,post:[2.59,-.05],station:[-1.575,.472],tool:'hammer',role:'Canh xưởng và kho đạn'},
+ {id:'garage',title:'Sào huyệt Dốc Đỏ',sign:'♠',build:workshop,angle:.251,pitch:.586,post:[2.59,-.05],station:[-1.575,.472],tool:'hammer',role:'Canh xưởng và kho đạn'},
  {id:'clinic',title:'Trạm xá nhà sàn',sign:'🩺',build:infirmary,angle:-.234,pitch:.611,post:[-2.529,-.273],station:[-2.448,.638],tool:'medkit',role:'Soạn túi thuốc cho đội cáng'},
  {id:'uplink',title:'Tháp cứu hộ',sign:'📡',build:relay,angle:-.373,pitch:.702,post:[-2.586,-.112],station:[-.94,.378],tool:'page',role:'Ghi dấu người mất tích'}
 ]
@@ -325,43 +325,18 @@ export function withSettlements(land){
  return {...land,items,props}
 }
 
-export function drawLocal(i,c,y,t,pose,person,r,now){
- // Behind the stockade, leave the centre clear for the running scout.
- const x0=c.x,z0=c.z
- if(i===0||i===3){
-   const count=i===0?2:3
-   for(let j=0;j<count;j++){
-     const px=x0+1.35+j*.48,pz=z0+1.76-.19*(j%2)
-     person(px,pz,y,-1.8+.31*sin(t+j),j===2?.78:.53+j*.047,.064*sin(t*2+j),'scout'+((j+i+1)%4),'boot')
-     pose('buns',px-.185,pz-.09,0,.19,y+.31+.028*cos(t+j))
-   }
- }else if(i===2){
-   person(x0-1.91,z0+1.61,y,.25,.916,0,'scout2','boot')
-   pose('rifle',x0-1.76,z0+1.86,1.54,.817,y+.684,.33)
-   pose('armoryBox',x0-2.26,z0+1.97,.27,.72,y)
- }else if(i===1){
-   person(x0+1.94,z0+1.52,y,.44+.43*sin(t*.59),.827,0,'scout1','boot')
-   pose('binoculars',x0+2.08,z0+1.81,.44,.56,y+.947)
- }else{
-   pose('stretcher',x0+1.81,z0+1.66,1.39,.71,y+.136)
-   pose('medkit',x0+1.86,z0+1.66,1.39,.53,y+.32)
- }
- if(r?.hurt>now&&!r.d){
-   pose('sleepy',x0-1.41,z0+1.04,-.82,.625,y+.15+.017*sin(t*3))
-   pose('medkit',x0-1.82,z0+1.46,.43,.538,y)
- }
+// People are posed by camp-cast. Leave the work tools on the benches
+// when a worker moves away, instead of spawning another worker here.
+export function drawLocal(i,c,y,t,pose){
  const {station:[x,z],tool}=settlements[i],u=c.x+x,v=c.z+z
- const a=t*(.83+i*.076)+i*1.37,phase=sin(a),lift=sin(a*4.31)
- const near=i===1,work=i===2,yaw=near?-.699+.488*phase:-1.487
- person(u+(near?.15:.734),v+(near?.29:.053*phase),y,yaw,.79,.04*lift,'scout'+(c.coat+1)%4,'boot')
- if(i===0){
-   pose('fire',u,v,0,.764,y+.242,.114*cos(a*9),.806+.151*sin(a*11))
-   pose(tool,u+.383,v+.147*phase,0,.91,y+.77+.061*lift,.277*phase)
- }else if(near){
-   pose(tool,u-.091+.15*phase,v+.539,yaw,.689,y+.947+.048*lift)
- }else{
-   pose(tool,u+.378,v,1.64,.611,y+.897+(work?.213:.051)*lift,(work?.711:.164)*lift)
-   if(work)pose('gear',u-.119,v,.33*a,.65,y+.661)
-   if(i===3)pose('page',u-.165,v,0,.521,y+.618)
+ if(i===0)pose('fire',u,v,0,.764,y+.242,.114*cos(t*9),.806+.151*sin(t*11))
+ if(i===2){
+   pose('armoryBox',c.x+1.68,c.z+.47,.27,.79,y)
+   pose('gear',u-.119,v,.33*t,.65,y+.661)
  }
+ if(i===4){
+   pose('stretcher',c.x+1.81,c.z+1.66,1.39,.71,y+.136)
+   pose('medkit',c.x+1.86,c.z+1.66,1.39,.53,y+.32)
+ }
+ pose(tool,u,v,.19+.053*sin(t*.82),.61,y+(i===0?.54:.418),.14)
 }

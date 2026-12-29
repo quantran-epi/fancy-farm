@@ -1,3 +1,4 @@
+import {parties} from './camp-people.js'
 import {drawScout,workSite} from './scouts.js'
 import {campWork} from './defense.js'
 import {incident,actionTime} from './incidents.js'
@@ -48,8 +49,8 @@ export function activityAt(g,i,t=Date.now()){
  return role?e.title+' · '+role.label:campWork(g,i,t).label
 }
 export function drawResident(c,y,worker,pose){
- const {x:dx,z:dz,yaw,progress,type,s}=worker,x=c.x+dx,z=c.z+dz
+ const {x:dx,z:dz,yaw,progress,type,s}=worker,x=worker.member?dx:c.x+dx,z=worker.member?dz:c.z+dz
  const point=(f,r)=>[x+f*sin(yaw)+r*cos(yaw),z+f*cos(yaw)-r*sin(yaw)]
- drawScout({...worker,x,y,z},pose)
+ drawScout({...worker,member:parties[worker.i][2],x,y,z},pose)
  if(type!=='shift')workSite(worker.site??type,s,point,()=>y,yaw,pose,progress)
 }

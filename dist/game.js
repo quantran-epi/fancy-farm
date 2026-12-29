@@ -1,3 +1,5 @@
+import {parties} from './camp-people.js'
+import {census} from './camp-cast.js'
 import {syncOutside,situation,waiting,turnAway} from './outsiders.js'
 import {starlight} from './stars.js'
 import {lodge,mill} from './yard-plan.js'
@@ -263,7 +265,7 @@ function time(){
    else if($('postStatus'))$('postStatus').textContent=postStatus(rimIndex,t)
  }
  if(outing==='signal')signalTick(t)
- if(outing==='camp')$('campWork').textContent=situation(g,campIndex,t)
+ if(outing==='camp')$('campWork').textContent=census(g,campIndex,t)+' · '+situation(g,campIndex,t)
  if(outing==='visitor'&&!waiting(g,t))leave()
  if(panel==='visitor'&&!document.querySelector('#veil button:active'))show('visitor',true)
  if(panel==='confirm'&&pending?.id!==waiting(g,t)?.id){pending=null;goBack()}
@@ -804,7 +806,7 @@ function broadcast(t){
 }
 function campList(){
  return camps.map((c,i)=>row(channels[i].icon,c.name+' · '+channels[i].group,
-   situation(g,i,now())+'<br>'+settlements[i].title+' · '+terraces[i][0]+'<br>'+channels[i].story,
+   census(g,i,now())+'<br>'+situation(g,i,now())+'<br>'+settlements[i].title+' · '+terraces[i][0]+'<br>'+channels[i].story,
    btn('Xem','camp-'+i,'alt'))).join('')
 }
 function packingList(){
@@ -1053,11 +1055,19 @@ function followTeam(i){
  strip('patrol','<span id="patrolName">'+e.title+'</span>',camps[i].name+' · <span id="patrolState">'+e.label+'</span>',
    btn('Về trại','campView-'+i,'alt')+btn('Đội khác','followTeam-'+((i+1)%camps.length))+btn('Về vườn','leave','alt'))
 }
+function inspectMember(k){
+ const list=parties[campIndex],m=list[k]
+ if(!m)return
+ World.inspectMember(campIndex,k)
+ strip('member',m.name+' · '+(k+1)+'/'+list.length,camps[campIndex].name+' · '+m.role,
+   btn('‹ Trước','member-'+((k+list.length-1)%list.length),'alt')+btn('Tiếp ›','member-'+((k+1)%list.length))+
+   btn('Về trại','campView-'+campIndex,'alt')+btn('Về vườn','leave','quiet'))
+}
 function scout(i){
  campIndex=i;World.observe(i)
  const c=camps[i]
- strip('camp',c.name+' · '+channels[i].group,c.region+' · '+settlements[i].title+'<br><span id="campWork">'+situation(g,i,now())+'</span>',
-   btn('Theo chân','followTeam-'+i)+btn(g.drop?'Theo dõi':'Tiếp tế','supply','alt')+
+ strip('camp',c.name+' · '+channels[i].group,c.region+' · '+settlements[i].title+'<br><span id="campWork">'+census(g,i,now())+' · '+situation(g,i,now())+'</span>',
+   btn('Thành viên','member-1','alt')+btn('Theo chân','followTeam-'+i)+btn(g.drop?'Theo dõi':'Tiếp tế','supply','alt')+
    btn('Trại khác','nextCamp-'+((i+1)%camps.length),'quiet')+btn('Về vườn','leave','quiet'))
 }
 function pursuitStatus(){
@@ -1816,7 +1826,8 @@ function act(code,el){
    if(a==='zoomIn'||a==='zoomOut')return World.magnify(a==='zoomIn'?1.18:.847)
    if(a==='leave'&&outing!=='walk')return leave()
    if(a==='followTeam'&&['camp','patrol'].includes(outing))return followTeam(i)
-   if(a==='campView'&&outing==='patrol')return scout(i)
+   if(a==='member'&&['camp','member'].includes(outing))return inspectMember(i)
+   if(a==='campView'&&['patrol','member'].includes(outing))return scout(i)
    if(a==='visitor'&&outing==='visitor'){leave();return show('visitor')}
    if(a==='nextCamp'&&outing==='camp')return scout(i)
    if(a==='supply'&&['camp','follow'].includes(outing)){leave();return openArea('drop')}

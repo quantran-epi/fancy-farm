@@ -1,10 +1,11 @@
+import {parties,outfitArms} from './camp-people.js'
 // Hand targets, the held object and the head use the same local coordinates.
 // Both the trail teams and the workers inside each gate use these poses.
 import {reach,smooth} from './rig.js'
 const {sin,cos,PI}=Math
 export function drawScout(p,pose){
  const {x,y,z,yaw:a,step=0,s:t,prop,type,i}=p
- const scale=.786,work=p.phase==='work'
+ const member=p.member??parties[i][0],scale=member.scale,work=p.phase==='work'
  const dx=sin(a),dz=cos(a),beat=sin(t*4.1),swing=sin(t*2.37)
  const tap=(.5-.5*cos(t*5))**2
  const stoop=work&&['track','water','seed','medic','cache','herb','mend','latch','kit','brace'].includes(type)
@@ -15,11 +16,15 @@ export function drawScout(p,pose){
    const [u,v,w]=at(r,h,f)
    pose(name,u,w,a+turn,size*scale,v,roll)
  }
- item('trailJacket',0,0,0,1,-.028*step)
+ item(member.coat,0,0,0,1,-.028*step)
  const look=work&&prop==='binoculars'?0:sin(1.79*t)*.16
  const nod=.016*beat,lean=stoop?.132:0
- for(const mesh of ['trailFace'+[0,1,2,1,0][i],'trailHat'+i])item(mesh,0,.931+nod,lean,1,.017*beat,look)
+ for(const mesh of [member.face,member.hat])item(mesh,0,.931+nod,lean,1,.017*beat,look)
  const arms=[]
+ // Holster long guns behind the shoulder when hands are busy. The same
+ // person keeps the same weapon on sentry duty, out on the road and afloat.
+ const armed=member.gun&&!p.carry&&!p.wounded&&(p.shooting||!work&&!prop||p.ready)
+ if(member.gun&&!armed)item(member.gun,-.11,.628,-.311,.96,1.02)
  for(const side of [-1,1]){
    const [u,,v]=at(.161*side,0,0)
    pose('boot',u,v,a-PI/2,scale,y+.464*scale,side*(.57*step+crouch*2.9))
@@ -29,10 +34,22 @@ export function drawScout(p,pose){
  if(p.carry){
    const f=p.front?-.228:.228
    left=[-.313,.534+lift,f];right=[.313,.534+lift,f]
- }else if(p.shooting){
-   right=[.23,.82,.29];left=[.14,.81,.69]
-   item('rifle',.18,.84,.47,.89)
-   item('offd939',.18,.88,1.14,.11+.046*beat)
+ }else if(p.wounded){
+   left=[-.089,.643,.345];right=[.238,.588,.387]
+   item('medkit',0,.382,.438,.63)
+ }else if(armed){
+   const fired=p.shooting,kick=fired?p.kick??0:0
+   const angle=fired?-PI/2:-2.655,roll=fired?-.035+.162*kick:-.21+.054*swing
+   const f=fired?.225-.083*kick:.364,u=fired?.111:.187,h=fired?.866:.745+.026*beat
+   // Stock, barrel and hand targets use the same two rotations.
+   const line=d=>[u+d*cos(angle)*cos(roll),h+d*sin(roll),f-d*sin(angle)*cos(roll)]
+   item(member.gun,u,h,f,1,roll,angle)
+   right=[u,h-.083,f];left=line(.361);left[1]-=.041
+   if(fired&&kick>.33){
+     const muzzle=line(member.gun==='gunPump'?1.1:member.gun==='gunDrum'?.79:1.03)
+     muzzle[1]+=.068
+     item('offd939',...muzzle,.126*kick)
+   }
  }else if(prop==='binoculars'){
    const h=work?1.21+nod:.66+lift,f=work?.693:.518
    item(prop,0,h,f,.849)
@@ -69,6 +86,7 @@ export function drawScout(p,pose){
    left=[-.264,h,.481];right=[.264,h,.481]
  }else if(work)right=[.538+.115*sin(t*5),1.309+.1*beat,.198]
  for(const side of [-1,1])reach(arms,{x,z,a},base,scale,side,at(...(side<0?left:right)),a,0,.37*scale)
+ outfitArms(arms,0,member)
  for(const [name,u,h,v,yaw,sx,sy,sz,roll] of arms)pose(name,u,v,yaw,sz,h,roll,sy,sx)
 }
 

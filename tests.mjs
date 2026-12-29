@@ -167,6 +167,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   for(const [name,offset] of unpackStore(gunzipSync(fs.readFileSync('dist/household.bin.gz')),householdBase).spec)meshes.set(householdBase+offset,name)
   for(const [name,offset] of exteriorPack.spec)meshes.set(houseBase+offset,name)
   for(const [name,offset] of roomPack.spec)meshes.set(lodgeBase+offset,name)
+  for(const [name,offset] of outfitPack.spec)meshes.set(outfitBase+offset,name)
   for(const [name,offset] of scoutPack.spec)meshes.set(scoutBase+offset,name)
   for(const [name,offset] of gardenPack.spec)meshes.set(gardenBase+offset,name)
   let vao,bound,uploaded=0,eyeHeight=0,orbit,lens,deckPair=false
@@ -1892,11 +1893,16 @@ test('feeding starts one litter per pair, never supplies free pork and protects 
 
 import {expedition,drawExpedition,missions,campProps} from './dist/expeditions.js'
 import {nearBus,bus} from './dist/valley.js'
+import {outfitBase} from './dist/warehouse.js'
+import {parties} from './dist/camp-people.js'
+import {cast,census} from './dist/camp-cast.js'
+import {drawScout} from './dist/scouts.js'
+const outfitPack=unpackStore(gunzipSync(fs.readFileSync('dist/outsiders.bin.gz')),outfitBase)
 const scoutPack=unpackStore(gunzipSync(fs.readFileSync('dist/scouts.bin.gz')),scoutBase)
 test('each camp sends eight distinct teams out along safe trails and recovers the same action after reload',()=>{
  const g=f.start(0,t),copy=structuredClone(g),titles=new Set()
  const models=new Set(JSON.parse(fs.readFileSync('dist/models.json')).map(([name])=>name))
- for(const [name] of scoutPack.spec)models.add(name)
+ for(const [name] of [...scoutPack.spec,...outfitPack.spec])models.add(name)
  assert.ok(4390000+16*(89*89*12+88*88*12)+(17*17+16*16)*12<=scoutBase)
  assert.ok(scoutBase+scoutPack.data.length<=7500000)
  assert.ok(models.has('lostBus'))
@@ -4328,7 +4334,7 @@ test('articulated field crews work with both hands, leave equipment in place and
        drawExpedition(e,(...v)=>parts.push(v),()=>{},true)
        const hands=parts.filter(([name])=>name==='grip')
        assert.equal(hands.length,e.type==='rescue'?4:2)
-       assert.ok(parts.some(([name])=>name==='trailHat'+i))
+       assert.ok(parts.some(([name])=>name===parties[i][0].hat))
        names.add(e.title);gestures.add(e.type)
        return {e,parts,hands}
      }
@@ -4372,7 +4378,7 @@ test('all twenty distinct two-camp signals rotate across every directed pairing 
  }
 })
 test('all 40 archived branches drive visible local jobs, use real meshes and never bill the household',()=>{
- const names=new Set([...JSON.parse(fs.readFileSync('dist/models.json')),...scoutPack.spec].map(([n])=>n))
+ const names=new Set([...JSON.parse(fs.readFileSync('dist/models.json')),...scoutPack.spec,...outfitPack.spec].map(([n])=>n))
  for(let j=0;j<20;j++)for(let choice=0;choice<2;choice++){
    const now=newsAt+j*interval,g=f.start(0,now)
    g.guard.seed=123
@@ -4400,7 +4406,7 @@ test('all 40 archived branches drive visible local jobs, use real meshes and nev
        assert.ok(Math.abs(v[0]-c.x)<2.99&&Math.abs(v[1]-c.z)<2.711,name)
        parts.push(name)
      })
-     assert.ok(parts.includes('trailHat'+i))
+     assert.ok(parts.includes(parties[i][2].hat))
      assert.equal(parts.filter(p=>p==='grip').length,2)
    }
    delete g.life.signal
@@ -4485,7 +4491,7 @@ test('lock and winch repairs use the correct moving parts, and regular workers r
    const at=newsAt+j*1000,w=localWorker(g,i,at)
    const parts=meshes(w,i)
    assert.equal(w.label,campWork(g,i,at).label)
-   assert.ok(parts.some(v=>v[0]==='trailHat'+i))
+   assert.ok(parts.some(v=>v[0]===parties[i][2].hat))
    assert.equal(parts.filter(v=>v[0]==='grip').length,2)
  }
 })
@@ -6131,4 +6137,40 @@ test('zoomed camp follow interpolates walkers, couriers and pursuers at display 
  assert.equal(outsideFrame(copy,o.last+50),copy)
  syncOutside(g,t+DAY,false)
  assert.equal(outsideFrame(o,t+DAY),o)
+})
+
+test('one fixed roster per camp follows each person from home to the trail and boat',()=>{
+ const g=f.start(0,t),o=syncOutside(g,t)
+ assert.deepEqual(parties.map(p=>p.length),[5,4,7,9,3])
+ assert.equal(new Set(parties.flat().map(p=>p.name)).size,28)
+ assert.equal(parties.flat().filter(p=>p.gun).length,7)
+ assert.equal(new Set(parties[2].map(p=>p.gun)).size,3)
+ assert.ok(outfitBase+outfitPack.data.length<=20500000)
+ for(const dt of [0,18000,43000,63000,72000]){
+   syncOutside(g,t+dt)
+   const before=structuredClone(g)
+   for(const [i,group] of parties.entries()){
+     const people=cast(g,i,t+dt)
+     assert.deepEqual(people.map(p=>p.member),group)
+     assert.ok(census(g,i,t+dt).startsWith(group.length+' người'))
+     for(const p of people){
+       assert.ok([p.x,p.y,p.z,p.yaw].every(Number.isFinite))
+       if(p.member.scale<.6)assert.ok(!p.away)
+       if(i===2){
+         const parts=[]
+         drawScout(p,(name,...v)=>{parts.push(name);assert.ok(v.every(Number.isFinite),name)})
+         for(const name of [p.member.gun,p.member.coat,p.member.hat])assert.equal(parts.filter(n=>n===name).length,1)
+       }
+     }
+   }
+   assert.deepEqual(g,before)
+ }
+ o.runners[2].hurt=t+90000;o.runners[2].d=0
+ const injured=cast(g,2,t+73000)
+ assert.equal(injured[0].wounded,true)
+ assert.equal(injured.length,7)
+ const out=[]
+ rowBoat(out,{x:0,z:0},{y:0,a:.3},t,2)
+ const leader=parties[2][1]
+ for(const n of [leader.hat,leader.coat,leader.gun])assert.equal(out.filter(([name])=>name===n).length,1)
 })

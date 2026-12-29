@@ -1,3 +1,5 @@
+import {cast} from './camp-cast.js'
+import {drawScout} from './scouts.js'
 import {outsideFrame} from './outsiders.js'
 import {campBoat,privateBoat,cargoLift,rowBoat} from './boats.js'
 import {riverBank} from './river.js'
@@ -8,9 +10,9 @@ import {cabinInterior} from './cabin-view.js'
 import {lodge,mill,atLodge,atMill} from './yard-plan.js'
 import {kitchenActor,inSuite,suite,serveActor} from './chef.js'
 import {furnish,roomActors,roomLabels,roomSpace,tagAt} from './quarters.js'
-import {drawResident,fieldRole,localWorker} from './camp-scene.js'
+import {drawResident} from './camp-scene.js'
 import {incident} from './incidents.js'
-import {fieldPose,traderPose} from './errands.js'
+import {fieldPose} from './errands.js'
 import {stewardPose,bedCenter} from './steward.js'
 import {bodyguardPost,escortPose,walkingStaff,stewardActor} from './household.js'
 import {offDuty} from './crew.js'
@@ -25,7 +27,7 @@ import {gardenScene,gardenLife,groundLight} from './garden.js'
 import {gardenBase,distanceBase,distantSet,distantObject,farView} from './detail.js'
 import {turbineX,turbineZ,turbineScale,inPlant,runHydro} from './hydro.js'
 import {machineRunning,lightOn} from './power.js'
-import {houseBase,lodgeBase,scoutBase,storeBase,hydroBase,armoryBase,watchBase,raiderBase,householdBase,unpackStore,storeX,storeZ,shelves,arrangeStore} from './warehouse.js'
+import {outfitBase,houseBase,lodgeBase,scoutBase,storeBase,hydroBase,armoryBase,watchBase,raiderBase,householdBase,unpackStore,storeX,storeZ,shelves,arrangeStore} from './warehouse.js'
 import {anchoredMove,frameMeter,frameStats,viewport,houseView} from './camera.js'
 import {stage,filmSite,answers,finale} from './nightbus.js'
 import {campProps,expedition,drawExpedition,patrolLight} from './expeditions.js'
@@ -33,7 +35,7 @@ import {herds,barnIds,stall,pondId,herdJob,atBarn,meatSource} from './herds.js'
 import {fishIds} from './lake.js'
 import {precipitation} from './precipitation.js'
 import {remaining,sunlight,storm,frost,snow,isRain} from './climate.js'
-import {bus,nearBus,groundY,riverZ,spans,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,pickup,davit,docks,spawn,horde,walkerPose,chaseSpace,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
+import {bus,nearBus,groundY,riverZ,spans,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,pickup,davit,docks,horde,walkerPose,chaseSpace,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
 import {crossingPose,beachedSkiff,hitInWater} from './river-raid.js'
 import {escortTarget,impactTime,raidStatus,climber,raiderLook,lanes,perimeter,towers,routesToCliff} from './defense.js'
 import {livestock,barnWork,marksman,smooth,fieldWork,companions,petSpot,playSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
@@ -653,7 +655,7 @@ function fixed(){
  // A pan can reuse the static colour and depth images. Zoom, rotation,
  // resizing and a changed scene always invalidate that projection.
  const old=shadowDirty?null:crop?.cache
- const panning=(cam.x!==target.x||cam.z!==target.z||view==='drop'||view==='patrol')&&
+ const panning=(cam.x!==target.x||cam.z!==target.z||view==='drop'||view==='patrol'||view==='member')&&
     cam.pitch===target.pitch&&cam.yaw===target.yaw&&cam.zoom===target.zoom
  crop=eyes?{left:0,top:0,cache:{pad:0}}:viewport(old,cam,canvas.width,canvas.height,D,scale,panning)
  if(crop.cache===old){changed=false;return}
@@ -944,12 +946,18 @@ function composeShot(){
  const lift=(.4-groundY(x,z)-.79)/Math.tan(pitch)+min(78,H*.116)/(px*sin(pitch))
  focus(x+lift*sin(yaw),z+lift*cos(yaw),zoom,yaw,pitch)
 }
-let patrolCamp=0,visibleOutside,trackedScout
+let patrolCamp=0,visibleOutside,trackedScout,selectedMember=0
 function trackScout(now){
- const v=visibleOutside?.visit,tour=expedition(game,patrolCamp,now,visibleOutside)
- const p=v?.order.i===patrolCamp?runnerPosition(v,patrolCamp):tour
- trackedScout={tour,target:p}
+ const actors=cast(game,patrolCamp,now,visibleOutside)
+ const courier=visibleOutside?.visit?.order.i===patrolCamp
+ const p=actors[view==='member'?selectedMember:courier?1:0]
+ trackedScout={actors,target:p}
  valleyFocus(p.x,p.z,p.y)
+}
+export function inspectMember(i,k){
+ patrolCamp=i;selectedMember=k;view='member'
+ focus(0,0,clamp(min(W/4.18,H/4.74)/baseScale(),2.41,4.17),.119,.53)
+ trackScout(Date.now())
 }
 export function trailView(i){
  patrolCamp=i;view='patrol'
@@ -1475,31 +1483,26 @@ function valley(t,pose,person,hoistState,now){
    if(view==='zombie'||cover&&escortTarget(d,id))mark(id,px,floor+.85*o.s,pz)
  }
  for(const [i,c] of camps.entries()){
-   const {x,z,coat}=c,floor=groundY(x,z),f=t*(.612+i*.039)+i*3.61
-   if(frustum.sees(x,floor+1,z,5))drawLocal(i,c,floor,t,pose,person,outside?.runners[i],now)
+   const {x,z}=c,floor=groundY(x,z),home=frustum.sees(x,floor+1,z,5)
+   const follow=(view==='member'||view==='patrol')&&patrolCamp===i
+   const r=d?.runners[i]
+   if(!home&&!follow&&!r?.d&&!outside?.runners[i]?.d&&!game.guard.errand&&!frustum.sees(docks[i].x,sea,docks[i].z,2.55))continue
+   const actors=follow?trackedScout.actors:cast(game,i,now,outside,event)
+   const [tour,p,w]=actors
+   if(home){
+     drawLocal(i,c,floor,t,pose)
+     for(let k=3;k<actors.length;k++)if(!actors[k].helper)drawScout(actors[k],pose)
+   }
    const clue=answers(game)[i]
    if(clue!=null)pose(clue===1?'lantern':'page',x-1.425,z+1.872,.44,.661,floor+.048)
    if(film?.i===i&&film.cut!==3)pose('lantern',x+.586,z+.723,.173,.718,floor)
-   const resident=fieldRole(event,i,now)
-   const [cx,cy]=project(x,floor+.81,z)
-   if((film?.i!==i||film.cut===3)&&cx> -4*scale&&cx<W+4*scale&&cy> -4*scale&&cy<H+4*scale){
-     const w=resident&&!film?resident:localWorker(game,i,now)
-     drawResident(c,floor,w,pose)
-   }
+   if(w.away)drawScout(w,pose)
+   else if(home&&(film?.i!==i||film.cut===3))drawResident(c,floor,w,pose)
    if(game.life.rescued?.[i])pose('supply',x+1.471,z-.322,0,.697,floor)
-   const tour=view==='patrol'&&patrolCamp===i?trackedScout.tour:expedition(game,i,now,outside)
-   const r=d?.runners[i],p=r&&r.d>0?runnerPosition(d,i):{x:spawn(i)[0],z:spawn(i)[1],yaw:PI-.39*sin(f*.699)}
    const opening=d&&(!d.order||d.order.i===i)&&r.d<2.434&&(['approach','pickup','return'].includes(d.phase))&&(r.d>0||d.phase==='approach'&&d.age>=r.wait-.45)
    const passing=tour.d>0&&tour.d<2.49
    const gate=max(opening?smooth((2.434-r.d)/.74):0,passing?smooth(tour.d/.48)*smooth((2.49-tour.d)/.88):0)
    pose('stockGate',x-1,z+2.711,1.54*gate,1,floor,0,.794)
-   // The courier and the patrol are distinct people. Keep the courier
-   // behind the sentry while the gate is in use.
-   if(!r?.d){
-     const aside=resident||film?.i===i?1:smooth((1.57-tour.d)/.69)
-     const departing=opening&&d.phase==='approach'?smooth(1+(d.age-r.wait)/.45):0
-     p.x-=.718*aside*(1-departing)
-   }
    const [tx,ty]=project(tour.x,tour.y+.8,tour.z)
    const inFrame=tx> -scale*2&&tx<W+scale*2&&ty> -scale*2&&ty<H+scale*2
    if(inFrame&&(!film||hypot(tour.x-film.site.x,tour.z-film.site.z)>4.92))drawExpedition(tour,pose,person,dim)
@@ -1519,7 +1522,7 @@ function valley(t,pose,person,hoistState,now){
    }
    else{
      pose('o4c5367',p.x,p.z,0,.326,trailY+.012,0,.014)
-     person(p.x,p.z,trailY-lift,p.yaw,.892,step,'scout'+coat,'boot')
+     if(home||r?.d)drawScout({...p,y:trailY-lift,step,ready:!r?.d},pose)
    }
    const angle=p.boat?boat.a:p.yaw,space=p.boat?.726:.473
    const cargo=(name,size)=>pose(name,p.x+space*sin(angle),p.z+space*cos(angle),angle,size,trailY+.312+.025*abs(step))
@@ -1668,8 +1671,6 @@ function animate(t){
       if(kien.boat)pose('supply',x-.68*sin(boat.a),z-.68*cos(boat.a),boat.a,.55,y+.26)
       else pose('supply',x-.34*sin(a),z-.34*cos(a),a,.53,y+.62)
     }
-    const peer=traderPose(job,now)
-    if(peer)person(peer.x,peer.z,peer.y,peer.yaw,.84,peer.step,'scout'+peer.coat,'boot')
     if(stage==='work'){
       const u=x+.78*sin(a),v=z+.78*cos(a)
       pose(job.key==='salvage'?'crate':'supply',u,v,a,.73,groundY(u,v))
@@ -1937,7 +1938,7 @@ function effects(t){
      if(film?.i===4||finale(game))beacon(camps[4].x+1.982,groundY(camps[4].x,camps[4].z)+4.318,camps[4].z+1.397,.64)
    }
  }
- if(view==='patrol'){
+ if(view==='patrol'||view==='member'){
    const p=trackedScout.target
    const [x,y]=project(p.x,p.y+1.851,p.z)
    pen.save();pen.lineWidth=3;pen.strokeStyle='#ffeb93';pen.beginPath()
@@ -2036,7 +2037,7 @@ function render(ms){
  onFrame?.(clamp(ms*.001-lastFrame,0,gpu?.234:.479))
  const outsideTime=Date.now()
  visibleOutside=indoor?null:outsideFrame(game.outside,outsideTime)
- if(view==='patrol')trackScout(outsideTime)
+ if(view==='patrol'||view==='member')trackScout(outsideTime)
  // Sample before easing. At low frame rates the old one-frame lag could
  // leave the dogs off screen even when their handler was centred.
  const following=view==='rim'&&isHandler(selectedPost)
@@ -2349,20 +2350,20 @@ export async function init(state,onTap,tick){
  onFrame=tick
  game=state;tap=onTap;radii.clear()
  const asset=url=>fetch(url,{cache:'no-cache'})
- const [wasm,spec,bin,store,hydro,far,garden,cache,watch,raidModels,staffModels,scoutModels,roomModels,houseModels,wildRaw]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer()),asset('warehouse.bin.gz').then(r=>r.arrayBuffer()),asset('hydro.bin.gz').then(r=>r.arrayBuffer()),asset('distance.bin.gz').then(r=>r.arrayBuffer()),asset('garden.bin.gz').then(r=>r.arrayBuffer()),asset('armory.bin.gz').then(r=>r.arrayBuffer()),asset('watch.bin.gz').then(r=>r.arrayBuffer()),asset('raiders.bin.gz').then(r=>r.arrayBuffer()),asset('household.bin.gz').then(r=>r.arrayBuffer()),asset('scouts.bin.gz').then(r=>r.arrayBuffer()),asset('quarters.bin.gz').then(r=>r.arrayBuffer()),asset('bunkhouse.bin.gz').then(r=>r.arrayBuffer()),asset('wilds.bin.gz').then(r=>r.arrayBuffer()).catch(()=>null)])
+ const [wasm,spec,bin,store,hydro,far,garden,cache,watch,raidModels,staffModels,scoutModels,roomModels,houseModels,outfits,wildRaw]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer()),asset('warehouse.bin.gz').then(r=>r.arrayBuffer()),asset('hydro.bin.gz').then(r=>r.arrayBuffer()),asset('distance.bin.gz').then(r=>r.arrayBuffer()),asset('garden.bin.gz').then(r=>r.arrayBuffer()),asset('armory.bin.gz').then(r=>r.arrayBuffer()),asset('watch.bin.gz').then(r=>r.arrayBuffer()),asset('raiders.bin.gz').then(r=>r.arrayBuffer()),asset('household.bin.gz').then(r=>r.arrayBuffer()),asset('scouts.bin.gz').then(r=>r.arrayBuffer()),asset('quarters.bin.gz').then(r=>r.arrayBuffer()),asset('bunkhouse.bin.gz').then(r=>r.arrayBuffer()),asset('outsiders.bin.gz').then(r=>r.arrayBuffer()),asset('wilds.bin.gz').then(r=>r.arrayBuffer()).catch(()=>null)])
  eng=(await WebAssembly.instantiate(wasm,{env:{abort(){throw Error('Bộ nhớ 3D')}}})).instance.exports
  const decode=async src=>{
    const bytes=new Uint8Array(src)
    return bytes[0]===31&&bytes[1]===139?new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()):bytes
  }
- const [data,shop,plant,lod,art,cacheData,watchData,raidData,staffData,scoutData,roomData,houseData]=await Promise.all([decode(bin),decode(store),decode(hydro),decode(far),decode(garden),decode(cache),decode(watch),decode(raidModels),decode(staffModels),decode(scoutModels),decode(roomModels),decode(houseModels)])
+ const [data,shop,plant,lod,art,cacheData,watchData,raidData,staffData,scoutData,roomData,houseData,outfitData]=await Promise.all([decode(bin),decode(store),decode(hydro),decode(far),decode(garden),decode(cache),decode(watch),decode(raidModels),decode(staffModels),decode(scoutModels),decode(roomModels),decode(houseModels),decode(outfits)])
  // Procedural meshes remain usable if an older offline copy lacks the pack.
  let wilds=null
  if(wildRaw)try{wilds=unpackWilds(await decode(wildRaw))}
  catch(error){console.warn('Dùng mô hình dự phòng',error.message)}
  outerWorld=withSettlements(createLandscape(wilds))
  wildWorld=createWildlife(wilds)
- for(const [bytes,base] of [[shop,storeBase],[plant,hydroBase],[lod,distanceBase],[art,gardenBase],[cacheData,armoryBase],[watchData,watchBase],[raidData,raiderBase],[staffData,householdBase],[scoutData,scoutBase],[roomData,lodgeBase],[houseData,houseBase]]){
+ for(const [bytes,base] of [[shop,storeBase],[plant,hydroBase],[lod,distanceBase],[art,gardenBase],[cacheData,armoryBase],[watchData,watchBase],[raidData,raiderBase],[staffData,householdBase],[scoutData,scoutBase],[roomData,lodgeBase],[houseData,houseBase],[outfitData,outfitBase]]){
    const pack=unpackStore(bytes,base)
    new Uint8Array(eng.memory.buffer,base,pack.data.length).set(pack.data)
    for(const [name,p,l,f] of pack.spec)geo[name]=[base+p,l,f]

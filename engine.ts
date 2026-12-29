@@ -1,6 +1,6 @@
 // A compact orthographic and first-person triangle renderer. Coordinates are metres, Y up.
 // Memory is shared with the scene builder and the 2D canvas.
-const TEMP:i32=7500000, SM:i32=10000000, BASE:i32=20000000, SW:i32=1536
+const TEMP:i32=7500000, SM:i32=10000000, BASE:i32=20500000, SW:i32=1536
 let eye:f32=0
 // 0 selects the original orthographic camera. The others are eye heights in metres.
 export function perspective(height:f32):void{eye=height}

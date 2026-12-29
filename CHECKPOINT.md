@@ -1,10 +1,16 @@
 # Last Survival · Điểm tiếp tục ngày 29/12/2026
 
+## 28 người lạ tại năm trại · 29/12/2026
+
+- [x] Bếp Lửa 5 người, Thông Xanh 4, Dốc Đỏ 7, Sương Mai 9, Đồi Xa 3. Bản đồ → trại → Thành viên cho xem từng người, tên và vai trò. Quân số ở nhà và ngoài trại cùng lấy từ danh sách này, kể cả khi bị thương, chèo thuyền hay khiêng cáng.
+- [x] Dốc Đỏ có bảy người vũ trang, ba kiểu súng, mang sau vai khi bận tay. Các gia đình có người lớn và trẻ nhỏ, đội cứu hộ có đồng phục. Dựng lại bằng blender -b --factory-startup --python-exit-code 1 -P tools/outsiders.py. Bổ sung vùng nhớ mô hình trong engine.ts và kho đồ họa.
+- [x] 267/267 kiểm thử đạt. Đã xem khung hình 3D các trại và kiểm tra luồng xem từng người, quay về trại, theo chân trong DOM mô phỏng. PWA ef73e91640d6f1f5ae76.
+
 ## Theo chân ở cự ly gần · 29/12/2026
 
 - [x] Vị trí người kiếm ăn, thuyền và zombie được nội suy giữa hai bước mô phỏng. Camera theo chân, mũi tên và nhân vật dùng cùng vị trí. Dữ liệu chuyển động tạm không vào bản lưu.
 - [x] Kiểm thử 60 mẫu mỗi giây cho người kiếm ăn và người chèo thuyền, kiểm tra cả truy đuổi và mở lại game. 266/266 đạt. PWA af711aa6d9f89251b75d.
-- [ ] Tiếp tục làm quân số, ngoại hình riêng và các chuyến cướp lương thực của Dốc Đỏ ở bờ ngoài.
+- [ ] Tiếp tục làm các chuyến cướp lương thực của Dốc Đỏ ở bờ ngoài.
 
 ## Người lạ và lời cầu cứu dưới chân đồi · 29/12/2026
 

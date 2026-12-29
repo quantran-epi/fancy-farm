@@ -1,3 +1,4 @@
+import {parties,outfitArms} from './camp-people.js'
 // Cargo stops over the river. Minh's private tender travels on its own
 // retractable davit. Both winches can operate at the same time.
 import {davit,winch,docks,privateDocks,trailPoint,privateRoutes,routes} from './valley.js'
@@ -83,7 +84,7 @@ export function campBoat(out,i,d,now){
 }
 // Both hands stay on the grips as the blades sweep and dip into the water.
 export function rowBoat(out,passenger,hullPose,now,i=-1,rowing=true,calling=false){
- const personal=i===-1,{x,z}=passenger
+ const personal=i===-1,member=parties[i]?.[1],{x,z}=passenger
  const a=hullPose.a,phase=now*.0048+i*1.51,drive=rowing?sin(phase):0
  const s=personal?.929:scale,y=hullPose.y-.06+.026*drive
  const dx=sin(a),dz=cos(a),hero={x,z,a}
@@ -92,9 +93,11 @@ export function rowBoat(out,passenger,hullPose,now,i=-1,rowing=true,calling=fals
    part('bodyguard',0,0,0)
    part('rifle',-.19,.81,-.34,0,1.05)
  }else{
-   part('trailJacket',0,0,0)
-   for(const name of ['trailFace'+[0,1,2,1,0][i],'trailHat'+i])part(name,0,.931*s,.054*drive)
+   part(member.coat,0,0,0)
+   if(member.gun)part(member.gun,-.12,.59,-.281,0,1.035)
+   for(const name of [member.face,member.hat])part(name,0,.931*s,.054*drive)
  }
+ const start=out.length
  for(const side of [-1,1]){
    if(calling){
      // A cupped hand to the mouth and a raised arm visible from the cliff.
@@ -110,4 +113,5 @@ export function rowBoat(out,passenger,hullPose,now,i=-1,rowing=true,calling=fals
    out.push(['raidOar',...hand,yaw,1,1,1,dip])
    if(rowing&&cos(phase)>.21)out.push(['ripple',hand[0]+.83*cos(yaw),sea+.039,hand[2]-.83*sin(yaw),yaw,.21,1,.16,0])
  }
+ if(!personal)outfitArms(out,start,member)
 }
