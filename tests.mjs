@@ -3255,10 +3255,10 @@ test('the northeast relief guard takes over an active target, using the same lam
  }
 })
 
-test('quiet start, eight to twelve hours between raids and no rerolls or stacked attacks on upgrade',()=>{
+test('quiet start, seven to ten hours between raids and no rerolls or stacked attacks on upgrade',()=>{
  for(let n=0;n<24;n++){
    const g=f.start(0,t),b=g.guard
-   assert.ok(b.next>=t+2*HOUR&&b.next<=t+4*HOUR)
+   assert.ok(b.next>=t+2*HOUR&&b.next<=t+3*HOUR)
    assert.equal(syncGuard(g,b.next-1),undefined)
    const initial=b.next
    assert.equal(f.migrate(structuredClone(g),initial-1).guard.next,initial)
@@ -3266,7 +3266,7 @@ test('quiet start, eight to twelve hours between raids and no rerolls or stacked
    const raid=b.raid
    syncGuard(g,initial+60000)
    const delay=b.next-Math.max(...raid.raiders.map(raidEnd))
-   assert.ok(delay>=8*HOUR&&delay<=12*HOUR)
+   assert.ok(delay>=7*HOUR&&delay<=10*HOUR)
    assert.equal(f.migrate(structuredClone(g),initial+2*HOUR).guard.next,b.next)
  }
  const old=f.start(0,t)
@@ -3279,6 +3279,20 @@ test('quiet start, eight to twelve hours between raids and no rerolls or stacked
  const saved=structuredClone(old.guard.raid.raiders)
  f.migrate(old,old.guard.next+100)
  assert.deepEqual(old.guard.raid.raiders,saved)
+})
+
+test('keep a previously scheduled late raid, then use the new interval from the last departure',()=>{
+ const g=f.start(0,t),oldTime=t+11*HOUR
+ g.guard.next=oldTime
+ const saved=f.migrate(structuredClone(g),t+10*HOUR)
+ assert.equal(saved.guard.next,oldTime)
+ assert.equal(syncGuard(saved,oldTime-1),undefined)
+ assert.equal(syncGuard(saved,oldTime),'incoming')
+ for(const [draw,hours] of [[0,7],[1-Number.EPSILON,10]]){
+   const play=structuredClone(saved),raid=play.guard.raid
+   assert.equal(tickGuard(play,oldTime+60000,()=>draw),'clear')
+   assert.equal(play.guard.next,Math.max(...raid.raiders.map(raidEnd))+hours*HOUR)
+ }
 })
 
 import {outfits,raiderLook} from './dist/defense.js'

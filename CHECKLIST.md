@@ -2,6 +2,10 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Khăn Đỏ đột nhập thường xuyên hơn · 29/12/2026
+
+- [x] Rút ngắn thời gian chờ giữa hai đợt đột nhập, giữ giờ đã lưu và kiểm tra 218/218 bài.
+
 ## Mắt Minh trên tháp ngắm · 29/12/2026
 
 - [x] Góc nhìn từ sàn tháp, xoay tự do, la bàn, ống nhòm giữ hướng và mức zoom, trở lại toàn cảnh hoặc xuống sân. Đã thử cả hành trình từ trong nhà và mở lại trên tháp. Gói b4462296bbf8c5aaf071.

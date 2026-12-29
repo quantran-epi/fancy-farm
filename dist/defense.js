@@ -77,7 +77,7 @@ export const postFor=sector=>postsByFace[sector]
 // Give new and upgraded farms a quiet start. Persist the actual deadline,
 // not a countdown, so reloading never rolls it again.
 export function scheduleWatch(b,t){
- if(!b.raid)b.next=t+2*HOUR+integer(waveRandom(b,t)()*(2*HOUR+1))
+ if(!b.raid)b.next=t+2*HOUR+integer(waveRandom(b,t)()*(HOUR+1))
  b.slowRaids=true
  return b
 }
@@ -217,7 +217,9 @@ export function tickGuard(g,t=Date.now(),random,settle=false){
  if(!settle)log(g.life,sectors[sector].name+' · '+summary+'.')
  else b.lastReport=sectors[sector].name+' · '+summary+'.'
  b.raid=null
- b.next=end+8*HOUR+integer((random??waveRandom(b,end))()*(4*HOUR+1))
+ // Keep existing deadlines in old saves. Shorten only the next rest
+ // period after the last raider has actually left the cliff.
+ b.next=end+7*HOUR+integer((random??waveRandom(b,end))()*(3*HOUR+1))
  return 'clear'
 }
 // Resume at the scheduled instant, not the time the app was reopened.

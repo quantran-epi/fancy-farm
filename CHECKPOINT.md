@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 29/12/2026
 
+## Khăn Đỏ đột nhập thường xuyên hơn · 29/12/2026
+
+- Vườn mới có 2–3 giờ yên ổn ban đầu. Sau mỗi đợt, Khăn Đỏ quay lại sau 7–10 giờ thực tính từ khi tên cuối cùng rời vách, trước đây là 8–12 giờ. Số kẻ đột nhập và sức phòng thủ giữ nguyên.
+- Không đổi giờ đã lưu hay đợt đang diễn ra. Đã kiểm tra hai đầu khoảng thời gian, tính bù ngoại tuyến và chạy đủ 218/218 kiểm thử. Đã cập nhật bộ đệm PWA.
+- Việc tiếp theo là tăng nhịp thay đổi thời tiết ở Sa Pa và thêm mưa bão, băng tuyết theo mùa.
+
 ## Mắt Minh trên tháp ngắm · 29/12/2026
 
 - Từ main 569e547. Sinh hoạt → Tháp ngắm hoặc Lên tháp ở chân thang. Lên tới sàn sẽ tự nhìn qua mắt Minh. Kéo hoặc dùng phím mũi tên để nhìn 360°, E nâng và hạ ống nhòm 2×–8×, F đổi giữa Mắt Minh và Toàn cảnh. La bàn và độ phóng đại hiện trên cùng. Toàn cảnh → Ngắm cảnh giữ 20 góc máy cũ. Cảnh trèo thang vẫn dùng camera ngoài. Góc xoay và zoom chỉ nhớ trong chuyến này.
