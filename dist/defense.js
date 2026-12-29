@@ -74,11 +74,14 @@ const postsByFace=lanes.map(([,p])=>{
  return distances.indexOf(min(...distances))
 })
 export const postFor=sector=>postsByFace[sector]
-// Give new and upgraded farms a quiet start. Persist the actual deadline,
-// not a countdown, so reloading never rolls it again.
+// The saved deadline is for an unattended farm. Old hourly saves are
+// anchored at their last real visit so no obsolete waves get replayed.
+const minute=60000
+export const awayHours=48
 export function scheduleWatch(b,t){
- if(!b.raid)b.next=t+2*HOUR+integer(waveRandom(b,t)()*(HOUR+1))
- b.slowRaids=true
+ if(!b.raid)b.next=t+awayHours*HOUR
+ b.awayHours=awayHours
+ delete b.slowRaids
  return b
 }
 export function newGuard(t){
@@ -217,9 +220,10 @@ export function tickGuard(g,t=Date.now(),random,settle=false){
  if(!settle)log(g.life,sectors[sector].name+' · '+summary+'.')
  else b.lastReport=sectors[sector].name+' · '+summary+'.'
  b.raid=null
- // Keep existing deadlines in old saves. Shorten only the next rest
- // period after the last raider has actually left the cliff.
- b.next=end+7*HOUR+integer((random??waveRandom(b,end))()*(3*HOUR+1))
+ // Space offline starts exactly 48 hours apart, independent of fight
+ // length. Leaving in the middle of a fight still saves the full break.
+ b.next=max(raiders[0]?.start??end,b.play?.last??0)+awayHours*HOUR
+ if(b.play)b.play.next=end+7*minute+integer(waveRandom(b,end)()*(3*minute+1))
  return 'clear'
 }
 // Resume at the scheduled instant, not the time the app was reopened.
@@ -240,6 +244,29 @@ export function syncGuard(g,t=Date.now()){
    delete b.lastReport
  }
  return b.raid&&previous!==b.raid?'incoming':event
+}
+// The fast encounter clock runs only on the visible farm. A background
+// simulation, including a kitchen catch-up, only ever sees the long clock.
+// Persist the deadline through quick reloads and brief switches between apps.
+export function patrolTick(g,t,visible){
+ const b=g.guard
+ if(!visible){
+   if(b.play&&!b.play.away){
+     b.play.last=t;b.play.away=true
+     if(!b.raid)b.next=t+awayHours*HOUR
+   }
+   return syncGuard(g,t)
+ }
+ if(!b.play||t-b.play.last>minute){
+   b.play={next:t+2*minute+integer(waveRandom(b,t)()*(2*minute+1))}
+ }
+ b.play.last=t;b.play.away=false
+ // Use the last visible tick as a fallback when the OS kills the app
+ // without delivering a visibilitychange or pagehide event.
+ if(!b.raid&&b.play.next<=t)b.next=min(b.next,b.play.next)
+ const event=syncGuard(g,t)
+ if(!b.raid)b.next=t+awayHours*HOUR
+ return event
 }
 export function shoot(g,kind,id,t=Date.now()){
  const b=g.guard

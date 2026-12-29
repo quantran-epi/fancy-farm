@@ -2,6 +2,10 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Đột nhập theo phút khi chơi và mỗi 48 giờ khi vắng mặt · 29/12/2026
+
+- [x] Chuyển nhịp đột nhập khi chơi sang phút, khi vắng mặt sang 48 giờ. Đã kiểm tra lịch cũ và số đạn khi tính bù.
+
 ## Khăn Đỏ đột nhập thường xuyên hơn · 29/12/2026
 
 - [x] Rút ngắn thời gian chờ giữa hai đợt đột nhập, giữ giờ đã lưu và kiểm tra 218/218 bài.

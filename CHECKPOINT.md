@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 29/12/2026
 
+## Đột nhập theo phút khi chơi và mỗi 48 giờ khi vắng mặt · 29/12/2026
+
+- Thay lịch ở mục dưới theo yêu cầu mới. Khi chơi, đợt đầu sau 2–4 phút, sau đó cách nhau 7–10 phút. Mở Canh gác để xem thời gian còn lại. Không đánh thức Minh khi có cảnh báo.
+- Khi rời game, đợt đầu sau đúng 48 giờ, mỗi 48 giờ thêm một đợt. Đợt đang diễn ra được giải quyết một lần. Giữ lịch khi tải lại nhanh. Bản lưu giờ cũ lấy mốc lần chơi cuối.
+- 221/221 kiểm thử đạt, gồm một tuần ngoại tuyến, rời giữa đợt, mở lại và xem trong tab ẩn. Đã cập nhật PWA. Tiếp theo cập nhật thời tiết theo mùa và kho súng 3D của Minh.
+
 ## Khăn Đỏ đột nhập thường xuyên hơn · 29/12/2026
 
 - Vườn mới có 2–3 giờ yên ổn ban đầu. Sau mỗi đợt, Khăn Đỏ quay lại sau 7–10 giờ thực tính từ khi tên cuối cùng rời vách, trước đây là 8–12 giờ. Số kẻ đột nhập và sức phòng thủ giữ nguyên.

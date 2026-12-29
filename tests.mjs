@@ -3200,7 +3200,7 @@ test('existing watch keeps stocks, four old identities and historic three-lamp c
  assert.equal(g.guard.team.length,6)
 })
 
-import {syncGuard} from './dist/defense.js'
+import {syncGuard,patrolTick} from './dist/defense.js'
 test('resuming an entire day resolves the same raids and ammunition as play, once per deadline',()=>{
  const g=f.start(0,noonVN)
  g.guard.seed=4137;g.guard.next=noonVN+HOUR*2
@@ -3255,44 +3255,93 @@ test('the northeast relief guard takes over an active target, using the same lam
  }
 })
 
-test('quiet start, seven to ten hours between raids and no rerolls or stacked attacks on upgrade',()=>{
- for(let n=0;n<24;n++){
-   const g=f.start(0,t),b=g.guard
-   assert.ok(b.next>=t+2*HOUR&&b.next<=t+3*HOUR)
-   assert.equal(syncGuard(g,b.next-1),undefined)
-   const initial=b.next
-   assert.equal(f.migrate(structuredClone(g),initial-1).guard.next,initial)
-   assert.equal(syncGuard(g,initial),'incoming')
-   const raid=b.raid
-   syncGuard(g,initial+60000)
-   const delay=b.next-Math.max(...raid.raiders.map(raidEnd))
-   assert.ok(delay>=7*HOUR&&delay<=10*HOUR)
-   assert.equal(f.migrate(structuredClone(g),initial+2*HOUR).guard.next,b.next)
- }
+test('hourly saves adopt the 48-hour away interval once, without resetting an active raid',()=>{
  const old=f.start(0,t)
- delete old.guard.slowRaids;old.guard.next=t-1000
- f.migrate(old,t)
- assert.ok(old.guard.next>=t+2*HOUR)
+ delete old.guard.awayHours;old.guard.slowRaids=true;old.guard.next=t+7*HOUR
+ f.migrate(old,t+20*HOUR)
+ assert.equal(old.guard.next,t+48*HOUR)
  assert.equal(old.guard.raid,null)
- syncGuard(old,old.guard.next)
- delete old.guard.slowRaids
+ assert.equal(old.guard.armory.watch,180)
+ f.migrate(old,t+47*HOUR)
+ assert.equal(old.guard.next,t+48*HOUR)
+ const at=old.guard.next
+ assert.equal(syncGuard(old,at),'incoming')
+ delete old.guard.awayHours
  const saved=structuredClone(old.guard.raid.raiders)
- f.migrate(old,old.guard.next+100)
+ f.migrate(old,at+100)
  assert.deepEqual(old.guard.raid.raiders,saved)
+ assert.equal(syncGuard(old,at+60000),'clear')
+ assert.equal(old.guard.next,at+48*HOUR)
+})
+test('an offline week has exactly three raids, with no extra charge at reload or in a hidden tab',()=>{
+ const g=f.start(0,t),leave=t+101000
+ patrolTick(g,t,true);patrolTick(g,t+50000,true);patrolTick(g,leave,false)
+ const saved=structuredClone(g)
+ for(let i=1;i<=3;i++){
+   const at=leave+i*48*HOUR
+   assert.equal(g.guard.next,at)
+   assert.equal(patrolTick(g,at-1,false),undefined)
+   assert.equal(patrolTick(g,at,false),'incoming')
+   assert.equal(patrolTick(g,at+60000,false),'clear')
+ }
+ const end=leave+7*DAY
+ f.migrate(saved,end)
+ assert.equal(saved.guard.next,leave+8*DAY)
+ assert.deepEqual(saved.guard.stops,g.guard.stops)
+ assert.deepEqual(saved.guard.armory,g.guard.armory)
+ const again=f.migrate(structuredClone(saved),end)
+ assert.deepEqual(again.guard,saved.guard)
+})
+test('a fight still in progress at closing resolves once and the next wave waits 48 hours',()=>{
+ const g=f.start(0,t)
+ g.guard.next=t
+ patrolTick(g,t,true)
+ const stopped=t+2500
+ patrolTick(g,stopped,false)
+ assert.ok(g.guard.raid)
+ const at=stopped+48*HOUR
+ const back=f.migrate(structuredClone(g),at-1)
+ assert.equal(back.guard.raid,null)
+ assert.equal(back.guard.next,at)
+ assert.equal(syncGuard(back,at),'incoming')
 })
 
-test('keep a previously scheduled late raid, then use the new interval from the last departure',()=>{
- const g=f.start(0,t),oldTime=t+11*HOUR
- g.guard.next=oldTime
- const saved=f.migrate(structuredClone(g),t+10*HOUR)
- assert.equal(saved.guard.next,oldTime)
- assert.equal(syncGuard(saved,oldTime-1),undefined)
- assert.equal(syncGuard(saved,oldTime),'incoming')
- for(const [draw,hours] of [[0,7],[1-Number.EPSILON,10]]){
-   const play=structuredClone(saved),raid=play.guard.raid
-   assert.equal(tickGuard(play,oldTime+60000,()=>draw),'clear')
-   assert.equal(play.guard.next,Math.max(...raid.raiders.map(raidEnd))+hours*HOUR)
+test('visible patrol: first wave after 2–4 minutes, then 7–10 minutes, with no reroll on quick reload',()=>{
+ const min=60000
+ for(let i=1;i<=12;i++){
+   const g=f.start(0,t),b=g.guard
+   b.seed=i*230904
+   patrolTick(g,t,true)
+   const first=b.play.next
+   assert.ok(first>=t+2*min&&first<=t+4*min)
+   for(let at=t;at<first;at+=30000)assert.equal(patrolTick(g,at,true),undefined)
+   const copy=f.migrate(structuredClone(g),first-1)
+   assert.equal(patrolTick(copy,first-1,true),undefined)
+   assert.equal(copy.guard.play.next,first)
+   assert.equal(patrolTick(copy,first,true),'incoming')
+   const {raid}=copy.guard
+   assert.equal(patrolTick(copy,first+50000,true),'clear')
+   const end=Math.max(...raid.raiders.map(raidEnd)),second=copy.guard.play.next
+   assert.ok(second>=end+7*min&&second<=end+10*min)
+   for(let at=first+50000;at<second;at+=30000)assert.equal(patrolTick(copy,at,true),undefined)
+   assert.equal(patrolTick(copy,second,true),'incoming')
  }
+})
+test('hiding the farm never applies fast raids to offline time, returning brings them back',()=>{
+ const g=f.start(0,t)
+ patrolTick(g,t,true)
+ const ref=structuredClone(g)
+ delete ref.guard.play
+ patrolTick(g,t,false)
+ for(let i=1;i<=18;i++)patrolTick(g,t+i*HOUR,false)
+ const back=t+18*HOUR
+ syncGuard(ref,back)
+ assert.deepEqual(g.guard.armory,ref.guard.armory)
+ assert.deepEqual(g.guard.stops,ref.guard.stops)
+ assert.equal(g.guard.next,ref.guard.next)
+ patrolTick(g,back,true)
+ assert.ok(g.guard.play.next>=back+120000&&g.guard.play.next<=back+240000)
+ assert.equal(g.guard.next,back+48*HOUR)
 })
 
 import {outfits,raiderLook} from './dist/defense.js'

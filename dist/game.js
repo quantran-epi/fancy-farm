@@ -34,7 +34,7 @@ import {flexibleFish,seedGroups,ingredients} from './catalog.js'
 import {appointment,countdown,climate,seasons,dateText,OFFSET,remaining,minuteOf,HOUR,DAY} from './climate.js'
 import {atmosphere} from './ambience.js'
 import {channels,contact,request} from './radio.js'
-import {coverShot,raidStatus,syncGuard,raiderLook,shoot,sectors} from './defense.js'
+import {coverShot,raidStatus,patrolTick,raiderLook,shoot,sectors} from './defense.js'
 import {leading,bus,camps,terraces,count,capacity,quote,receipt,dispatch,pack,release,syncDelivery} from './valley.js'
 import {syncLife,log,dayOf,warm,fresh,revisit,petGames,withPet,meals,isDrink,rituals,can,clockText,stopActivity,sleeping,elapsed} from './life.js'
 import {brief,planWork,advanceWork,eligiblePlot,gardenRoute,harvestRoute} from './work.js'
@@ -630,7 +630,8 @@ function guardMenu(){
       (s.queued?' · Đã để phần':s.hungry?'':' · No '+remaining(s.fed-t))+
       '<br>'+callName(partner(i))+' thay lúc '+clockText(minuteOf(s.next)),btn('Xem','post-'+i,'alt'))
  }).join('')
- return (b.raid?row('🚩','Đột nhập · '+breach(),'Chòi đang theo dõi',btn('Xem ngay','cliff')):'')+
+ return (b.raid?row('🚩','Đột nhập · '+breach(),'Chòi đang theo dõi',btn('Xem ngay','cliff')):
+   b.play?note('Dấu vết Khăn Đỏ · Có thể tới sau '+countdown(Math.min(b.next,b.play.next)-t)):'')+
    '<div class="choices watchQuick">'+btn('Xem chòi · '+watching.length+'/4','post-'+watching[0])+
      btn('Tuần chó · '+patrols.length+'/2','post-'+patrols[0])+'</div>'+
    note(assignment(soon)+' · '+callName(partner(soon))+' thay '+callName(soon)+' sau '+remaining(when-t))+
@@ -744,7 +745,7 @@ function startWatch(kind){
  })
 }
 function patrol(t){
- const event=syncGuard(g,t)
+ const event=patrolTick(g,t,!document.hidden)
  if(!event){
    if(outing==='aim'&&targetKind==='raider'&&lastRaidState!==raidStatus(g.guard.raid,t))scopeStatus()
    return
@@ -756,7 +757,10 @@ function patrol(t){
    if(incoming&&targetKind==='raider')World.scope('raider')
    if(incoming||clear||targetKind==='raider')scopeStatus()
    if(!incoming&&!clear&&targetKind==='raider')toast(event)
- }else if(incoming&&!panel&&!outing)ping()
+ }else if(incoming&&!document.hidden&&!sleeping(g.life.activity?.key)){
+   ping()
+   if(panel!=='guard')toast('🚩 Đột nhập · '+breach()+' · '+g.guard.raid.raiders.length+' kẻ đang leo vách')
+ }
  if(outing==='rim')rimStatus()
  if(incoming)$('incoming').hidden=true
  if(panel==='guard')show('guard',true)
