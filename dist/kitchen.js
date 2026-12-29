@@ -57,6 +57,7 @@ export function supplyGarden(g,t){
    p.last=t;p.wet=true;p.wetUntil=t+DAY
  }
  k.gardenAt=t+12*HOUR
+ if(!k.plate&&!k.pot&&g.life.hunger<=35)k.next=Math.min(k.next,t)
  return true
 }
 // One rice crate plus a recipe makes a family pot. Prefer a different
@@ -124,7 +125,8 @@ export function balanceStores(g,t){
    const h=herds[i]
    for(const id of h.foods){
      const n=h.qty-stock[id],left=(stores[id]||0)-n
-     if(n<=0||left<(span&&id===rice?targetPots:3))continue
+     const floor=id===rice?(span?targetPots:3):(span?3:1)
+     if(n<=0||left<floor)continue
      // Keep every projected pot for advance transfers. When an animal
      // is already hungry, protect at least the next day's family meals.
      const keep=Math.min(kitchenReserve(g),span?targetPots:3)
@@ -231,6 +233,17 @@ function step(g,t){
    if(p.ready&&t>=p.due&&awake)changed=setTable(g,t)||changed
    else if(!p.ready&&job?.end>t)next=Math.min(next,job.end)
    else if(p.due>t)next=Math.min(next,p.due)
+ }
+ // On a depleted save, don't wait until tomorrow's breakfast. Pay for
+ // one extra pot on the normal stove without moving the next mealtime.
+ if(!k.pot&&!k.plate&&awake&&m<1270&&k.due-t>HOUR&&k.autoServe!==false&&
+    !g.life.activity&&!(g.life.table?.until>t)&&!(k.lastService?.at>t-2*HOUR)){
+   syncLife(g,t)
+   if(g.life.hunger<=35&&startPot(g,t,null,t)){
+     log(g.life,'Mai chuẩn bị bữa phụ cho lão đại · '+items[k.pot.id][0]+'.',t)
+     next=Math.min(next,g.queues[k.pot.machine][0].end)
+     changed=true
+   }
  }
  if(!k.pot&&t>=k.due-lead){
    if(t>k.due+2*HOUR){k.due=mealAfter(t);delete k.wait}

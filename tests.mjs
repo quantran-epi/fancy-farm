@@ -5829,3 +5829,40 @@ test('late evening starts cover the first night and build a week of reserves wit
  }
  assert.equal(g.estate.kitchen.cooked,30)
 })
+test('a depleted evening save feeds the hungry pens before incubation and serves Minh a real extra pot',()=>{
+ const at=Date.UTC(2026,11,29,13,52)
+ const g=f.start(0,at)
+ delete g.starterMeals
+ g.life.hunger=0;g.inv.fill(0)
+ g.plots.fill(null)
+ for(let i=0;i<12;i++){f.plant(g,i,71,at);f.water(g,i,at)}
+ g.animals.fill(at+20*DAY)
+ for(const i of [1,2,4])g.animals[i]=0
+ g.inv[6]=3
+ g.fruit=at+DAY
+ enlist(g,at)
+ const k=g.estate.kitchen,due=k.due
+ assert.equal(g.steward,null)
+ assert.equal(k.cooked,0)
+ syncSteward(g,at+2*60000)
+ assert.ok(k.pot)
+ assert.equal(k.stores[52],2)
+ assert.equal(k.cooked,0)
+ assert.equal(g.life.hunger,0)
+ const back=structuredClone(g)
+ for(let s=121;s<=1200;s++)syncSteward(g,at+s*1000)
+ assert.ok(g.animals.every(end=>end>at))
+ assert.ok(g.flocks[0].due>at)
+ assert.equal(k.cooked,1)
+ assert.equal(k.due,due)
+ assert.ok(k.lastService.at>at)
+ assert.ok(g.life.hunger>0)
+ assert.equal(g.life.activity,null)
+ const end=at+20*60000
+ f.migrate(back,end);f.migrate(back,end)
+ assert.equal(back.estate.kitchen.cooked,1)
+ assert.deepEqual(back.inv,g.inv)
+ assert.deepEqual(back.animals,g.animals)
+ assert.deepEqual(back.estate.kitchen.stores,k.stores)
+ assert.deepEqual(back.estate.kitchen.lastService,k.lastService)
+})

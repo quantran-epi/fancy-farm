@@ -219,6 +219,8 @@ function planChores(g,t){
  }
  if(g.life.activity?.key!=='fruit'&&run('fruit'))return true
  if(run('sow'))return true
+ // Leave the next trip to food distribution until every trough is served.
+ if(g.animals.some(end=>!end))return false
  for(const i of herds.keys()){
    if(needsEgg(g,i)&&!busyWith(g,{},{id:i})&&run('incubate',i))return true
  }

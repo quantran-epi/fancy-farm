@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 29/12/2026
 
+## Bữa phụ và ưu tiên đàn đang đói · 29/12/2026
+
+- [x] Qua thử giao diện với bản lưu ngày 4, có trường hợp Minh hết độ no, ba đàn thiếu thức ăn và bếp vừa mở sau giờ tối. Tâm ưu tiên cho ăn trước khi ấp, có thể lấy rau dư ngay từ lứa đầu nếu vẫn giữ đủ số bữa cần bảo vệ.
+- [x] Mai tự nấu thêm khi độ no còn tối đa 35%, cách bữa chính hơn một giờ, trong giờ nhận món và Minh đang rảnh, bật phục vụ tự động. Bữa phụ dùng bếp, điện, nguyên liệu và lịch phục vụ thật. Không dời bữa chính hay đánh thức Minh.
+- [x] 256 kiểm thử đạt. Tái hiện kho cạn lúc 20:52, trong 20 phút mô phỏng cả ba đàn đã ăn và Minh được phục vụ, kết quả trùng khi mở lại. Kiểm tra lại 3 lượt 90 ngày ở bước 30 phút, không ghi nhận thiếu suất hay ca gác trống. PWA d78495bad28466329b74.
+
 ## Tâm tự lo lương thực, Minh nghe báo cáo · 29/12/2026
 
 - [x] Tâm tự cân đối bếp và thức ăn cho bảy đàn, xét vụ sắp thu và phần đã giữ cho bữa ăn. Thiếu trong 24 giờ thì bù phần dư. Khi đàn đủ ăn cả tuần, lúa dư có thể bù cho bếp. Bản lưu cũ từng tạm dừng sẽ tự tiếp tục.
