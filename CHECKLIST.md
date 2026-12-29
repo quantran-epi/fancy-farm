@@ -2,6 +2,11 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Sông rộng và tời thuyền riêng của Minh · 29/12/2026
+
+- [x] Mở rộng lòng sông, bỏ cả ba cầu vào đồi Minh, giữ các cầu ngoài khu phòng thủ.
+- [x] Năm trại nhận hàng bằng thuyền. Kiên dùng thuyền riêng có ròng rọc nâng hạ. Có góc ngắm tời thuyền và chuyển tiếp bản lưu.
+
 ## Khăn Đỏ vượt sông trước khi leo dây · 29/12/2026
 
 - [x] Người bơi và thuyền chèo vào bờ theo 21 tuyến, di chuyển tới vách rồi mới leo dây. Minh và chòi gác bắn được khi địch còn dưới nước. Giữ cảnh zombie trên đất và tương thích bản lưu cũ.

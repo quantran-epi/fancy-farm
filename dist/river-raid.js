@@ -1,6 +1,6 @@
 // The same shoreline drives the terrain, swimming, landing and damage.
 // Distances run outwards from the foot of a rope. Bend the eastern
-// approaches south of the bridge and away from the headwater rocks.
+// approaches round the rocks in the inlet and at the falls.
 import {shore,sea} from './coast.js'
 import {groundY} from './valley.js'
 const {sin,cos,PI,min,max,round}=Math
@@ -55,7 +55,7 @@ export function approach(route,r,t,size){
      hullX:x+hull*dx,hullZ:z+hull*dz,aimY:y+size*(boat?.97:1.26),ground:-1}
  }
  // Reach the rock before the rope pays out. Stand on the local beach
- // surface even where the bank ramps up beside the eastern bridge.
+ // surface even where the bank ramps up along the eastern inlet.
  const walk=clamp((at-r.ashore)/(r.climb-r.ashore-610))
  const d=bank*(1-walk),px=x+d*dx,pz=z+d*dz
  const y=groundY(px,pz)

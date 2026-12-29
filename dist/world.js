@@ -1,4 +1,5 @@
-import {southBridge,onSouthBridge,riverBank} from './river.js'
+import {campBoat,privateBoat,cargoLift,rowBoat} from './boats.js'
+import {riverBank} from './river.js'
 import {shore,sea,beachRise} from './coast.js'
 import {eyeCamera,walker,stand,nearby,giveWay} from './eyes.js'
 import {cabinInterior} from './cabin-view.js'
@@ -30,7 +31,7 @@ import {herds,barnIds,stall,pondId,herdJob,atBarn,meatSource} from './herds.js'
 import {fishIds} from './lake.js'
 import {precipitation} from './precipitation.js'
 import {remaining,sunlight,storm,frost,snow,isRain} from './climate.js'
-import {bus,nearBus,groundY,riverZ,spans,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,spawn,horde,walkerPose,chaseSpace,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
+import {bus,nearBus,groundY,riverZ,spans,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,pickup,davit,docks,spawn,horde,walkerPose,chaseSpace,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
 import {crossingPose,beachedSkiff,hitInWater} from './river-raid.js'
 import {escortTarget,raidStatus,climber,raiderLook,lanes,perimeter,towers,routesToCliff} from './defense.js'
 import {scavenger,livestock,barnWork,marksman,smooth,fieldWork,companions,petSpot,playSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
@@ -363,7 +364,7 @@ function world(){
  // The trail and each patrol's full sweep stay clear of tree trunks.
 
  // Short joined sections retain the plank spacing and rails across a ravine.
- for(const {x,z,h,length,yaw} of [...spans,southBridge]){
+ for(const {x,z,h,length,yaw} of spans){
    const sections=Math.ceil(length/4),span=length/sections
    for(let j=0;j<sections;j++){
      const d=(j+.5)*span-length*.5
@@ -372,7 +373,7 @@ function world(){
  }
  put('lostBus',...bus,.866,-1.262,groundY(...bus)-.08)
  // Pocket beaches and tidal rocks beneath the east headland. Keep the
- // stones in the shallows, away from the road, the swimmers and the deck.
+ // stones in the shallows, away from the swimmers and boats.
  for(const [x,z,r] of [[11.47,-1.87,.55],[12.19,-1.91,.37],[13,1.63,.27],[17.37,2,.44],
     [18.91,3.55,.38],[19.34,6.56,.53],[19.86,6.96,.28],[17.69,8.28,.42],[24.82,7.04,.38],
     [25.4,7.38,.46],[24.91,3.35,.39],[25.6,2.27,.23],[14.8,14.21,.32],[19.87,18.49,.59],
@@ -387,7 +388,7 @@ function world(){
    if(nearBus(x,z)||(!valleyPoint(x,z)&&abs(x)<27&&z<27)||shelter(x,z,.932)>=0||roadNear(x,z,1.054))continue
    const far=abs(x)>27.99||z>27.99,margin=bank(x,z)
    if(shore(x,z)<.32)continue
-   if(!far&&(margin<.067||onSouthBridge(x,z,.62)))continue
+   if(!far&&margin<.067)continue
    const forest=grove(x,z)>1.054
    const east=x>7&&z>riverZ(x)&&x<19&&z<23
    if(east&&margin>.4&&i%3){
@@ -884,8 +885,8 @@ function focus(x,z,zoom,yaw,pitch){
  Object.assign(target,{x,z,zoom,yaw:a,pitch})
  changed=true
 }
-function valleyFocus(x,z){
- const lift=(.4-groundY(x,z)-.74)/Math.tan(target.pitch)
+function valleyFocus(x,z,y=groundY(x,z)){
+ const lift=(.4-y-.74)/Math.tan(target.pitch)
  target.x=x+lift*sin(target.yaw);target.z=z+lift*cos(target.yaw)
 }
 let descentView=0
@@ -896,7 +897,7 @@ function focusHoist(){
 function followCrate(progress){
  // Apply the camera move incrementally so zoom and rotation still work.
  const k=smooth((progress-.22)/.78),delta=k-descentView
- target.z+=8.085*delta
+ target.z+=11.92*delta
  target.pitch=clamp(target.pitch+.234*delta,.43,1.159)
  target.yaw+=.591*delta
  target.zoom=clamp(target.zoom*(3.165-1.635*k)/(3.165-1.635*descentView),.478,3.481)
@@ -1327,17 +1328,17 @@ function direct(dt){
      followCrate(d.age/loweringSeconds)
    }else if(d?.phase==='raising'){
      const k=smooth(d.age/loweringSeconds)
-     focus(1.183,14.6-k*8.078,1.53+k*1.1,.124-.591*k,.739-.234*k)
+     focus(1.183,18.442-k*11.92,1.53+k*1.1,.124-.591*k,.739-.234*k)
    }else if(d?.phase==='approach'){
      if(descentView<1)followCrate(1)
      // Keep the first group in view as they approach, then track the carrier.
      const p=runnerPosition(d,leading(d)),k=smooth(d.age/1.321)
-     valleyFocus(winch[0]+k*(p.x-winch[0]),winch[1]+k*(p.z-winch[1]))
+     valleyFocus(pickup[0]+k*(p.x-pickup[0]),pickup[1]+k*(p.z-pickup[1]),sea+k*(p.y-sea))
    }else if(d?.phase==='return'||!d){
      if(d?.reward&&d.age<.4)focus(1,10,1.53,.124,.739)
      const c=d?runnerPosition(d,d.winner):camps[game.life.lastCamp]
-     if(c)valleyFocus(c.x,c.z)
-   }else valleyFocus(...winch)
+     if(c)valleyFocus(c.x,c.z,c.y)
+   }else valleyFocus(...pickup,sea)
  }
  if(!trip)return
  const m=trip,k=m.kind
@@ -1445,9 +1446,7 @@ function valley(t,pose,person,hoistState,now){
  cliff(game.guard.raid,pose,person,now)
  if(film)stage(game,film,pose,person,now)
  const d=game.drop,dim=patrolLight(now),event=incident(game,now)
- liveActors.push(hoistState.crank)
- pose('rope',...winch,0,1,1.632,0,hoistState.rope)
- if(hoistState.attached)pose(d.phase==='raising'?'armoryBox':'supply',...winch,.018,.889,hoistState.height)
+ if(frustum.sees(winch[0],-2,9.3,5.85))cargoLift(liveActors,hoistState,d?.phase==='raising')
  if(!gpu)for(let i=0;i<54;i++){
    const x=((i*2.443+t*.536)%38)-19,z=riverZ(x)+.646*sin(3*i+.633*t)
    if(x> -18)continue
@@ -1504,10 +1503,16 @@ function valley(t,pose,person,hoistState,now){
    const lift=lifting?.145*sin(PI*d.age/.86):0
    const step=r&&r.d>0&&!['pickup','raising'].includes(d.phase)?.849*sin(r.step):0
    const trailY=p.y??floor
-   pose('o4c5367',p.x,p.z,0,.326,trailY+.012,0,.014)
-   person(p.x,p.z,trailY-lift,p.yaw,.892,step,'scout'+coat,'boot')
-   if(d?.reward&&d.winner<0&&r.d>0)pose('armoryBox',p.x+.473*sin(p.yaw),p.z+.473*cos(p.yaw),p.yaw,.638,trailY+.334)
-   if(['raising','return'].includes(d?.phase)&&d.winner===i)pose('supply',p.x+.473*sin(p.yaw),p.z+.473*cos(p.yaw),p.yaw,.727,trailY+.312+.025*abs(step))
+   const boat=(p.boat||frustum.sees(docks[i].x,sea,docks[i].z,2.55))&&campBoat(liveActors,i,d,now)
+   if(p.boat)rowBoat(liveActors,p,boat,now,i,!['pickup','raising'].includes(d.phase))
+   else{
+     pose('o4c5367',p.x,p.z,0,.326,trailY+.012,0,.014)
+     person(p.x,p.z,trailY-lift,p.yaw,.892,step,'scout'+coat,'boot')
+   }
+   const angle=p.boat?boat.a:p.yaw,space=p.boat?.726:.473
+   const cargo=(name,size)=>pose(name,p.x+space*sin(angle),p.z+space*cos(angle),angle,size,trailY+.312+.025*abs(step))
+   if(d?.reward&&d.winner<0&&r.d>0)cargo('armoryBox',.638)
+   if(['raising','return'].includes(d?.phase)&&d.winner===i)cargo('supply',.727)
  }
 }
 
@@ -1643,10 +1648,15 @@ function animate(t){
     stewardActor(liveActors,worker,t)
   }
   const kien=giveWay(kienPosition(now),eyes),job=game.guard.errand
-  if(!offDuty(game,6,now))walkingStaff(liveActors,kien,true,t)
+  const boat=(job||frustum.sees(davit.x,1,8,3.24))&&privateBoat(liveActors,job,kien,now)
+  if(kien.stage==='boat')rowBoat(liveActors,kien,boat,now)
+  else if(!offDuty(game,6,now))walkingStaff(liveActors,kien,true,t)
   if(job){
     const {x,y,z,a,stage,returning}=kien
-    if(job.cargo||returning)pose('supply',x-.34*sin(a),z-.34*cos(a),a,.53,y+.62)
+    if(job.cargo||returning){
+      if(kien.boat)pose('supply',x-.68*sin(boat.a),z-.68*cos(boat.a),boat.a,.55,y+.26)
+      else pose('supply',x-.34*sin(a),z-.34*cos(a),a,.53,y+.62)
+    }
     const peer=traderPose(job,now)
     if(peer)person(peer.x,peer.z,peer.y,peer.yaw,.84,peer.step,'scout'+peer.coat,'boot')
     if(stage==='work'){
@@ -2264,6 +2274,7 @@ function hit(u,v){
  if(!offDuty(game,6,Date.now())&&y>(guard.y??0)+.13&&near(guard.x,guard.z,.472))return tap('bodyguard',-1,u,v)
  if(y>=0&&near(summit.x,summit.z,1.104))return tap('summit',-1,u,v)
  if(swimming.some(([a,b])=>near(a,b,.392)))return tap('duck',pondId,u,v)
+ if(near(davit.x,davit.z,1))return tap('bodyguard',-1,u,v)
  if(near(...winch,1)||near(hoist.x,hoist.z,.759))return tap('drop',-1,u,v)
  if(y> -1.5&&(towers.some(p=>near(p.x,p.z,1.18))||perimeter.some(p=>near(p.x,p.z,1.24))))return tap('guard',-1,u,v)
 

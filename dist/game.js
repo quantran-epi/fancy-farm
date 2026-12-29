@@ -35,7 +35,7 @@ import {appointment,countdown,climate,skyForecast,isRain,seasons,dateText,OFFSET
 import {atmosphere} from './ambience.js'
 import {channels,contact,request} from './radio.js'
 import {coverShot,raidStatus,patrolTick,raiderLook,shoot,sectors} from './defense.js'
-import {leading,bus,camps,terraces,count,capacity,quote,receipt,dispatch,pack,release,syncDelivery} from './valley.js'
+import {runnerPosition,leading,bus,camps,terraces,count,capacity,quote,receipt,dispatch,pack,release,syncDelivery} from './valley.js'
 import {syncLife,log,dayOf,warm,fresh,revisit,petGames,withPet,meals,isDrink,rituals,can,clockText,stopActivity,sleeping,elapsed} from './life.js'
 import {brief,planWork,advanceWork,eligiblePlot,gardenRoute,harvestRoute} from './work.js'
 import * as World from './world.js'
@@ -1198,7 +1198,8 @@ function pursuitStatus(){
  const d=g.drop,el=$('courierStatus')
  if(!el||!d)return
  const i=d.winner<0?leading(d):d.winner,n=d.runners[i].pressure
- const text=n?camps[i].name+' tăng tốc · '+n+' zombie bám theo':
+ const text=runnerPosition(d,i).boat?camps[i].name+(d.phase==='return'?' đang chèo thuyền về bến':' đang nhận hàng trên sông'):
+   n?camps[i].name+' tăng tốc · '+n+' zombie bám theo':
    (d.winner<0?camps[i].name+' đang đến lấy thùng':'Đang mang '+count(d.cargo)+' phần về trại')
  if(el.textContent!==text)el.textContent=text
  if(escorting){
@@ -1210,7 +1211,7 @@ function follow(){
  const d=g.drop,c=camps[d?.winner??g.life.lastCamp]
  const info={
    lowering:['Đang hạ thùng',d&&reqText(d.cargo)],
-   approach:['Thùng đã chạm đất',d?.order?channels[d.order.i].name+' đang đến nhận hàng':'Các nhóm đang tìm đường qua bầy zombie'],
+   approach:['Thùng đang treo trên sông',d?.order?channels[d.order.i].name+' đang ra bến lấy thuyền':'Các nhóm đang ra bến lấy thuyền'],
    pickup:[c?.name+' tới trước!','Đang tháo dây khỏi thùng'],
    raising:['Đang kéo hàng lên',d?.reward&&receipt(d.reward)+' từ trại '+c?.name],
    return:[d?.reward?'Đã nhận '+receipt(d.reward):'Trở về trại '+c?.name,'Đang mang '+(d?count(d.cargo):0)+' phần về lều'],
@@ -1294,6 +1295,7 @@ function openArea(a){
  if(a==='bodyguard')return show('errands')
  if(a==='summit')return climb()
  if(a==='river')return climb(riverView)
+ if(a==='davit')return climb(boatView)
  if(a==='coast')return climb(coastViews[0])
  if(a==='hydro')return travel(false,()=>{
    World.hydroView()
@@ -1462,7 +1464,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
  }else if(name==='confirm'){
    const c=channels[pending.i]
    display('Hẹn giao hàng','📻',note(c.name+' · '+c.speaker)+
-     '<p>Minh đáp “Mình sẽ hạ thùng xuống. Nhờ trại cử người đến bên tời nhé!”</p>'+
+     '<p>Minh đáp “Mình sẽ hạ thùng xuống. Nhờ trại chèo thuyền ra nhận hàng nhé!”</p>'+
      row('📦','Gửi riêng cho '+c.name,reqText(pending.cargo))+
      (pending.reward?row('⚖️','Kéo lên',receipt(pending.reward)):note('Chuyến giúp đỡ này không đổi vật phẩm.'))+
      wide('Xác nhận và thả thùng','dispatch'))
@@ -1570,7 +1572,8 @@ function show(name,keep=false,from=keep?null:currentPage()){
    page===1?summitLink()+link('🛡️','Ba lớp bảo vệ','rim','Chòi gác · Đường tuần · Rào điện')+
      link('⚡','Trạm thủy điện','hydro','Xem guồng')+
      places([0,1,16,'suite',7,2,3,4,5,6,15]):
-   link('🏞️','Sông ôm đồi','river','Ba cầu · Từ vách núi ra biển')+
+   link('🏞️','Sông ôm đồi','river','Từ vách núi ra biển')+
+   link('🛶','Tời thuyền','davit','Thuyền riêng của Minh')+
    places(coastViews.map((_,i)=>i+locations.length+scenicOverlooks.length))+
    places(scenicOverlooks.map((_,i)=>i+locations.length))+
      sheets.fold('valley','Các điểm dưới chân núi',()=>places([9,10,11,12,13,14]))+
@@ -1661,8 +1664,9 @@ const locations=[['Vườn rau',.31,2.14,1.64,4,'Gieo và thu hoạch'],['Nhà c
  ['Thềm đất đỏ',-12.3,18.9,1.037,'🪨','Đường đèo phía tây'],['Đồng lau',12.5,19.3,1.067,'🌾','Lối lên Hồ Sương'],
  ['Đồi cỏ',.4,22.49,1.12,'🌿','Lối mòn đi về phía nam'],['Xe khách bỏ lại',...bus,1.971,'🚌','Bên đèo đất đỏ'],['Nhà kho',storeX,storeZ,2,8,'Sau hồ, cạnh cối xay'],
  ['Nhà chung',lodge.x,lodge.z,2,'🏠','Mái xanh bên chuồng đỏ']]
-const waterViews=[riverView,...coastViews]
-const sights=[scenicOverlooks.at(-1),...camps.map(c=>[c.name,c.x,c.z,1.92]),...scenicOverlooks.slice(0,-1),...locations.slice(8,15),...coastViews]
+const boatView=['Tời thuyền',.26,8.32,2.32,'🛶','Thuyền riêng của Minh · Kiên dùng khi ra ngoài',.68,.61,0]
+const waterViews=[riverView,boatView,...coastViews]
+const sights=[scenicOverlooks.at(-1),...camps.map(c=>[c.name,c.x,c.z,1.92]),...scenicOverlooks.slice(0,-1),...locations.slice(8,15),...coastViews,boatView]
 function switchMode(m){
  save()
  if(stale)return
@@ -2092,6 +2096,7 @@ function act(code,el){
  }
  if(a==='summit')return climb()
  if(a==='river')return climb(riverView)
+ if(a==='davit')return climb(boatView)
  if(a==='coast')return climb(coastViews[0])
  if(a==='rim')return travel(false,()=>surveyRim())
  if(a==='cliff'&&!g.guard.raid)return show('guard')

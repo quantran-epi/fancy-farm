@@ -2,8 +2,8 @@
 // In Blender the rod and arm links run along X, the crank turns around Z.
 import {cropMeshes} from './farm.js'
 import {isDrink,isBowl,withPet} from './life.js'
-import {winch,floor,loweringSeconds} from './valley.js'
-import {shore} from './coast.js'
+import {winch,pickup,loweringSeconds} from './valley.js'
+import {shore,sea} from './coast.js'
 import {feastTime} from './defense.js'
 const {atan2,cos,sin,hypot,PI,sqrt,max,min,abs}=Math
 export const smooth=v=>{v=max(0,min(1,v));return v*v*(3-2*v)}
@@ -93,13 +93,15 @@ export function hoistPose(drop){
  const {x,z,scale:s}=hoist,y=.931*s
  const attached=['lowering','approach','pickup','raising'].includes(drop?.phase)
  const descent=drop?.phase==='lowering'?smooth(drop.age/loweringSeconds):drop?.phase==='raising'?1-smooth(drop.age/loweringSeconds):1
- const height=.566+(floor-.566)*descent
  const rewind=drop?.phase==='return'&&!drop.reward?1-smooth(drop.age/1.946):0
- const rope=attached ? .768-height : (.768-floor)*rewind
+ const travel=attached?descent:rewind
+ const head=winch[1]+(pickup[1]-winch[1])*smooth(travel/.5)
+ const height=.566+(sea+.32-.566)*smooth((travel-.18)/.82)
+ const rope=attached||rewind>0 ? .768-height : .064
  const turn=6*PI*(attached?descent:rewind)
  // Project the centre of the wooden grip through the same transform as the crank.
  const handle=[x-.422*s,y+.234*s*cos(turn),z-.234*s*sin(turn)]
- return {crank:['crank',x,y,z,-PI/2,s,s,s,turn],handle,rope:max(.064,rope),height,attached}
+ return {z:head,crank:['crank',x,y,z,-PI/2,s,s,s,turn],handle,rope:max(.064,rope),height,attached}
 }
 export function crankArm(out,hero,y,s,handle,weight){
  const rest=[hero.x+.106*s*sin(hero.a)-.363*s*cos(hero.a),y+.44*s,hero.z+.106*s*cos(hero.a)+.363*s*sin(hero.a)]

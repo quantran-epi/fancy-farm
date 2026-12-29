@@ -14,7 +14,7 @@ Trên máy tính, nhấn **F** để đổi góc nhìn, **W A S D** để đi, k
 
 ## Ngắm cảnh dưới chân núi
 
-Sông lớn ôm chân đồi phía tây, nam và đông rồi đổ ra vịnh có đảo đá vôi. Phía bắc tựa vách núi. Chạm mặt sông hoặc chọn **Bản đồ → Ngắm cảnh → Sông ôm đồi** để thấy toàn bộ khu đất và ba cầu vào chân đồi. Chọn **Sinh hoạt → Ngắm biển** để Minh lên tháp, hoặc chạm vào mặt biển khi đang xem khu đất từ trên cao.
+Sông lớn ôm chân đồi phía tây, nam và đông rồi đổ ra vịnh có đảo đá vôi. Phía bắc tựa vách núi. Chạm mặt sông hoặc chọn **Bản đồ → Ngắm cảnh → Sông ôm đồi** để thấy lòng sông rộng bao quanh khu đất. Chọn **Bản đồ → Ngắm cảnh → Tời thuyền** để nhìn gần chiếc thuyền riêng treo bên vách. Chọn **Sinh hoạt → Ngắm biển** để Minh lên tháp, hoặc chạm vào mặt biển khi đang xem khu đất từ trên cao.
 
 Dùng hai mũi tên để đổi giữa **Sông ôm đồi**, **Vịnh Cá Heo**, **Ngoài khơi**, **Bãi Rùa** và **Cửa sông**. Chờ một chút để thấy cá heo nhảy theo đàn, cá voi phun nước rồi nâng đuôi khi lặn, rùa biển ngoi đầu lên thở. Kéo để rà cảnh và chụm hai ngón để thu phóng. Chọn **Về tháp** để xem toàn cảnh hoặc **Xuống tháp** để trở lại sân. Cũng có thể chọn thẳng từng điểm ở **Bản đồ → Ngắm cảnh**.
 
@@ -40,7 +40,7 @@ Mở **Bản đồ → Năm trại** và chạm tên trại. Chọn **Theo chân
 
 Mỗi trại luân phiên tám việc riêng và bốn việc chung. Người ở trại tự lo điện và vật tư. Minh quyết định khi nào gửi hàng.
 
-Hai đội từ phía bắc vào bằng cầu tây và cầu đông. Ba đội còn lại vượt vực hoặc sông Mây rồi qua cầu nam đến tời. Zombie lang thang và đuổi người ở bờ ngoài, không vượt sông hay băng qua cầu. Khăn Đỏ bơi hoặc chèo thuyền vào bờ rồi leo dây ở một trong bảy vách đá. Người chạy tiếp tế đi từ cổng tới ròng rọc và mang thùng về đúng trại. Tiến độ radio, quà đã gửi và các chuyến đang đi được giữ khi cập nhật.
+Không có cầu vào đồi Minh. Các cầu gỗ ở xa chỉ bắc qua hai vực và sông Mây. Năm trại có năm bến ở bờ ngoài. Zombie chỉ đuổi người trên đường bộ. Khăn Đỏ bơi hoặc chèo thuyền vào bờ rồi leo dây ở một trong bảy vách đá. Người của trại đi bộ từ cổng ra bến, chèo thuyền riêng đến nhận thùng trên sông rồi quay lại đúng bến. Tiến độ radio, quà đã gửi và các chuyến đang đi được giữ khi cập nhật.
 
 ## Cài ứng dụng
 
@@ -63,7 +63,7 @@ Khi phát triển, chạy `node tools/pwa.mjs` sau khi sửa tài nguyên và tr
 
 ## Chuyến tiếp tế
 
-Chạm tời hoặc chọn **Sinh hoạt → Tiếp tế**. Khi người từ các trại chạy đến lấy thùng, zombie gần đường sẽ quay lại đuổi theo. Người giao tự tăng tốc. Zombie không thể vào trại, leo lên vườn hay lấy mất hàng. Minh có thể theo dõi hoặc trở về chăm vườn. Chuyến đi vẫn tiếp tục khi đóng trang.
+Chạm tời hoặc chọn **Sinh hoạt → Tiếp tế**. Minh quay tời đưa thùng ra trên mặt nước. Người của trại tăng tốc khi bị zombie đuổi trên đường ra bến. Họ chèo thuyền tới tháo dây và chở hàng về. Khi đổi hàng, Minh kéo thùng của trại lên bằng tời. Zombie không thể vào trại, leo lên vườn hay lấy mất hàng. Minh có thể theo dõi hoặc trở về chăm vườn. Chuyến đi vẫn tiếp tục khi đóng trang.
 
 Nếu muốn giúp, chọn **Yểm trợ** khi người giao đang đi. Chạm vòng vàng trên zombie bám đuôi để bắn, rồi chọn **Ngừng ngắm** hoặc **Về vườn**. Mỗi phát dùng một viên đạn từ kho canh gác. Tắt yểm trợ hoặc về vườn sẽ không tiêu thêm đạn.
 
@@ -87,7 +87,7 @@ Nếu muốn giúp, chọn **Yểm trợ** khi người giao đang đi. Chạm v
 - Mở **Canh gác → Bộ đàm** hoặc **Sinh hoạt → Radio → Bộ đàm**. Chạm tên một trong 14 thành viên để nghe báo cáo trực tiếp.
 - Trong **Canh gác**, chạm **Xem** ở từng người để theo dõi trực tiếp. Bốn lính gác chòi đeo súng sau lưng, luân phiên quan sát, ghi sổ, nghe bộ đàm, xem giờ, ra hiệu và kiểm tra trang bị. Khi có kẻ đột nhập, chỉ chòi phụ trách ngắm mục tiêu từ lúc chúng vượt sông. Hết đạn thì tiếp tục theo dõi bằng ống nhòm. Chòi Đông Nam ở hướng 5 giờ. Đèn rọi quét các lối leo thuộc từng chòi.
 - Hải và Hùng thay nhau tuần phía tây, Dũng và Đạt thay nhau tuần phía đông. Mỗi người dẫn ba chó, đeo súng lục và bật đèn pin cá nhân khi trực đêm. Lúc dừng, họ quan sát, cho chó đánh hơi, ra hiệu ngồi, dàn đội hình, huýt sáo gọi chó hoặc thu dây. Bộ đàm báo cả lúc thả chó chặn địch và lúc gọi về.
-- Vào **Canh gác → Giao việc cho Kiên** để tìm thuốc, tìm vật liệu hoặc xem hai cuộc hẹn riêng trong ngày. Mỗi tổ bị kẹt báo rõ địa điểm, hàng cần và hàng đổi. Khi Minh xác nhận, Kiên giữ hàng và rời sân. Các giao dịch thông thường của trại qua tời vẫn độc lập.
+- Vào **Canh gác → Giao việc cho Kiên** để tìm thuốc, tìm vật liệu hoặc xem hai cuộc hẹn riêng trong ngày. Mỗi tổ bị kẹt báo rõ địa điểm, hàng cần và hàng đổi. Sau khi xác nhận, chọn **Theo dõi Kiên**. Kiên lên chiếc thuyền xanh của Minh, hạ thuyền bằng ròng rọc rồi chèo ra ngoài. Anh neo thuyền bên kia sông và đi bộ tới điểm hẹn. Khi về, Kiên đi ngược đúng tuyến và kéo thuyền lên vách. Tời chở hàng vẫn sử dụng được trong suốt chuyến đi.
 - Dùng **Theo dõi Kiên** để xem hành trình hoặc **Gọi Kiên qua bộ đàm** để hỏi vị trí, thời gian về và hàng mang theo. Khi đang ở màn hình vườn, chạm thông báo **Kiên gọi** để nghe tin từ điểm hẹn và lúc trở về. Kiên nhận một việc mỗi lần. Tắt game giữa chuyến vẫn giữ lại thỏa thuận. Kho chỉ nhận hàng khi Kiên về sân.
 - Mở **Kho đồ → Tủ vật tư**. Một túi thuốc hồi tối đa 25 sức lực. Hai sắt vụn và một vải chế thành một bộ dụng cụ. Dùng một bộ để sửa một khẩu súng hỏng. Đạn và củi nhận từ chuyến đi được cộng thẳng vào dự trữ của Minh.
 

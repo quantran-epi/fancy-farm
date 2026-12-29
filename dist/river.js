@@ -1,5 +1,5 @@
 // Metres, north up. Widths are half-widths, measured normal to the
-// current. The two headwaters meet the estuary east of the southern pier.
+// current. The two headwaters meet the estuary east of the hill.
 export const mainChannel=[
  [-17.35,-10.33,2.35],[-16.92,-6.1,2.85],[-17.26,-1.8,3.12],
  [-17.05,3.86,3.15],[-15.65,7.15,3.05],[-12.37,9.92,2.82],
@@ -16,17 +16,25 @@ const tributary=[[-19.3,11.51,1.03],[-16.52,11.37,1.23],[-12.37,9.92,2.82]]
 // a nearest-point search on every segment in the world.
 const reaches=[mainChannel,eastChannel,tributary].flatMap(channel=>
  channel.slice(1).map(([u,v,w],i)=>{
-  const [x,z,r]=channel[i],a=u-x,b=v-z,pad=max(w,r)+2.6
+  const [x,z,r]=channel[i],a=u-x,b=v-z,pad=max(w,r)+7.8
   return {x,z,r,a,b,dr:w-r,inv:1/(a*a+b*b),
     left:min(x,u)-pad,right:max(x,u)+pad,top:min(z,v)-pad,bottom:max(z,v)+pad}
  }))
 export function riverBank(x,z){
- if(x< -22||x>27||z< -16||z>21)return 100
+ if(x< -28||x>30||z< -17||z>24)return 100
  let d=100
  for(const s of reaches){
   if(x<s.left||x>s.right||z<s.top||z>s.bottom)continue
   const dx=x-s.x,dz=z-s.z,t=max(0,min(1,(dx*s.a+dz*s.b)*s.inv))
   d=min(d,sqrt((dx-s.a*t)**2+(dz-s.b*t)**2)-s.r-t*s.dr)
+ }
+ // Widen towards the valley, leaving the cliff, beaches and landing
+ // points on the inner bank intact. The wider pools feed the two coves.
+ if(d<9&&!insideBend(x,z)){
+   const head=min(1,max(0,(z+11)/6))
+   const cove=max(0,1-((z-4.5)/5.8)**2)**2*min(1,max(0,(abs(x)-14)/4))
+   const bus=min(1,max(0,(Math.hypot(x+16.4,z-15.5)-3.32)/4.7))
+   d-=head*(bus*2.92+cove*2.21)
  }
  return d+.112*sin(x*1.42+z*.91)+.073*cos(z*1.72-x*.86)
 }
@@ -42,8 +50,4 @@ export function insideBend(x,z){
   if((b>z)!==(v>z)&&x<a+(z-b)*(u-a)/(v-b))inside=!inside
  }
  return inside
-}
-export const southBridge={x:1,z:13.86,length:9.72,yaw:0,h:0}
-export function onSouthBridge(x,z,pad=0){
- return abs(x-southBridge.x)<=.83+pad&&abs(z-southBridge.z)<=southBridge.length/2+pad
 }

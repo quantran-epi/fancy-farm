@@ -1,10 +1,11 @@
 // Field parties are separated from their home camps. Only their own
 // offers need a rendezvous. The camps' regular lift orders stay independent.
+import {sea} from './coast.js'
 import {localDay} from './climate.js'
 import {duty} from './watch.js'
 import {log} from './life.js'
 import {toGate} from './household.js'
-import {camps,routes,trailPoint,winch,groundY} from './valley.js'
+import {camps,privateRoutes,privateDocks,trailPoint,davit} from './valley.js'
 
 const meetings=[
  ['Bếp ven đèo','Tổ bếp đang đưa trẻ nhỏ qua đèo, không thể ra tời.',{1:2},{medicine:1,cloth:3}],
@@ -31,17 +32,20 @@ export function orders(g,t){
  return [...Object.entries(searches).map(([key,s])=>({...s,key,day:localDay(t)})),
    ...meetings.map((_,i)=>fieldOffer(g,i,t)).filter(Boolean)]
 }
-const anchor={x:winch[0]-.68,z:winch[1]+.25}
-const bottom=groundY(anchor.x,anchor.z)
-const climb=5700,wait=12000
+const anchor={x:davit.x,z:davit.z}
+const climb=7200,wait=12000
+function itinerary(i,cargo){
+ const length=privateRoutes[i].at(-1).length
+ const distance=length-privateDocks[i].length*(cargo?.63:.74)
+ return {length,distance}
+}
 function plan(b,offer,t){
  const approach=toGate(b,t),gate=approach.at(-1)
  approach.push({...anchor,d:gate.d+Math.hypot(anchor.x-gate.x,anchor.z-gate.z)})
  const gateAt=t+Math.ceil(approach.at(-1).d*720),footAt=gateAt+climb
- const length=routes[offer.i].at(-1).length
- const distance=length*(offer.cargo ? .54 : .39)
+ const {length,distance}=itinerary(offer.i,offer.cargo)
  const arrival=footAt+Math.ceil(distance*750),back=arrival+wait
- return {...offer,approach,length,distance,start:t,gateAt,footAt,arrival,back,end:back+arrival-t}
+ return {...offer,approach,length,distance,byBoat:true,start:t,gateAt,footAt,arrival,back,end:back+arrival-t}
 }
 export function previewOrder(g,key,t){
  const offer=orders(g,t).find(o=>o.key===key)
@@ -67,7 +71,15 @@ export function sendKien(g,key,day,t){
 }
 export function settleErrand(g,t){
  const b=g.guard,j=b.errand
- if(!j||t<j.end)return false
+ if(!j)return false
+ if(t<j.end){
+   // Keep the promised ETA, trade debit and reward for an old mission.
+   if(!j.byBoat){
+     Object.assign(j,itinerary(j.i,j.cargo),{byBoat:true})
+     Object.assign(j.approach.at(-1),anchor)
+   }
+   return false
+ }
  b.materials??={}
  for(const [k,n] of Object.entries(j.reward)){
    const dest=k==='ammo'?b:k==='wood'?g.life:b.materials
@@ -97,12 +109,15 @@ const clamp=k=>Math.max(0,Math.min(1,k))
 export function missionState(j,t){
  const returning=t>=j.back,work=t>=j.arrival&&!returning
  const at=Math.max(j.start,returning?j.start+j.end-t:t)
- const stage=work?'work':at<j.gateAt?'yard':at<j.footAt?'rope':'trail'
- const state=work?j.work:stage==='yard'?returning?'Về tới sân':'Ra lối xuống núi':
-   stage==='rope'?returning?'Đang lên vách':'Đang xuống vách':returning?'Đang mang hàng về':'Đang đi tới '+j.place
  const progress=clamp((at-j.footAt)/(j.arrival-j.footAt))
- const detail=stage==='trail'?'Còn '+Math.ceil(j.distance*(returning?progress:1-progress))+' m tới '+(returning?'chân núi':j.place)+'.':
-   work?'Tôi đã tới '+j.place+'.':returning?'Tôi sắp về tới sân.':'Tôi đang tới '+j.place+'.'
+ const sailing=j.length-progress*j.distance>privateDocks[j.i].length
+ const stage=work?'work':at<j.gateAt?'yard':at<j.footAt?'rope':sailing?'boat':'trail'
+ const state=work?j.work:stage==='yard'?returning?'Về tới sân':'Ra chỗ treo thuyền':
+   stage==='rope'?returning?'Kéo thuyền lên vách':'Hạ thuyền xuống vách':
+   stage==='boat'?returning?'Chèo thuyền mang hàng về':'Chèo thuyền qua sông':
+   returning?'Đang mang hàng về':'Đang đi tới '+j.place
+ const detail=stage==='trail'||stage==='boat'?'Còn '+Math.ceil(j.distance*(returning?progress:1-progress))+' m tới '+(returning?'tời thuyền':j.place)+'.':
+   work?'Tôi đã tới '+j.place+'.':stage==='rope'?'Tôi đang giữ dây ròng rọc.':returning?'Tôi sắp về tới sân.':'Tôi đang tới '+j.place+'.'
  return {state,stage,at,returning,work,progress,detail,eta:Math.max(0,Math.ceil((j.end-t)/1000))}
 }
 // Reverse exactly the same paths and use terrain heights on both legs.
@@ -114,18 +129,23 @@ export function fieldPose(j,t){
    const d=(at-j.start)/(j.gateAt-j.start)*j.approach.at(-1).d
    const n=j.approach.findIndex(p=>p.d>d),a=j.approach[n-1],b=j.approach[n]
    const f=(d-a.d)/(b.d-a.d)
-   return {x:a.x+f*(b.x-a.x),z:a.z+f*(b.z-a.z),y:0,a:Math.atan2(b.x-a.x,b.z-a.z)+turn,step,stage,returning}
+   const boarding=n===j.approach.length-1?.69*Math.sin(Math.PI*f):0
+   return {x:a.x+f*(b.x-a.x),z:a.z+f*(b.z-a.z),y:boarding,a:Math.atan2(b.x-a.x,b.z-a.z)+turn,step,stage,returning}
  }
- if(stage==='rope')return {...anchor,y:bottom*(at-j.gateAt)/climb,a:Math.PI,step:step*.4,stage,returning}
- const pos=trailPoint(j.i,j.length-progress*j.distance,!returning)
- const blend=clamp(1-progress*j.distance/2)
- const x=pos.x+(anchor.x-winch[0])*blend,z=pos.z+(anchor.z-winch[1])*blend
+ if(stage==='rope'){
+   const f=clamp((at-j.gateAt)/(j.footAt-j.gateAt))
+   const extend=clamp(f/.32),descent=clamp((f-.32)/.68)
+   return {x:anchor.x,z:anchor.z+(davit.waterZ-anchor.z)*extend,y:sea*descent,
+     a:0,step:0,stage,returning,boat:true}
+ }
+ const distance=j.length-progress*j.distance
+ const pos=trailPoint(j.i,distance,!returning,true)
  const a=pos.yaw+(work&&!j.cargo ? .65*Math.sin((t-j.arrival)/800) : 0)
- return {x,y:groundY(x,z),z,a,step,stage,returning}
+ return {...pos,a,step,stage,returning,distance}
 }
 export function traderPose(j,t){
  if(!j.cargo||t<j.arrival-8500||t>j.back+8500)return
  const offset=Math.max(0,j.arrival-t,t-j.back)
- const p=trailPoint(j.i,j.length-j.distance-1.55-offset*.0015,t>j.back)
+ const p=trailPoint(j.i,j.length-j.distance-1.55-offset*.0015,t>j.back,true)
  return {...p,step:Math.sin(offset*.009),coat:camps[j.i].coat}
 }

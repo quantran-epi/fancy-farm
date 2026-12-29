@@ -9,6 +9,8 @@
 - Các lệnh bật, tắt, tự ngắt lúc bình minh và sự cố hết pin của Minh chỉ tác động đến nhà, sân vườn, chuồng và kho của Minh. Không nối đèn trại, đèn tuần tra, đèn hiệu, radio hay thiết bị của người ngoài vào lưới điện này. Khi Minh liên lạc, chỉ tính điện cho máy radio của Minh.
 - Không tự động lấy hoặc chia sẻ vật tư, thức ăn hoặc đồ trong kho của Minh cho trại. Trao đổi và tiếp tế chỉ diễn ra khi người chơi chủ động chọn và xác nhận theo cơ chế trong game. Giao dịch không tạo quyền dùng chung tài nguyên.
 - Khi sửa mô phỏng, giao diện, cảnh 3D, tính bù thời gian hoặc chuyển bản lưu cũ, kiểm thử tính độc lập ở cả hai chiều. Thay đổi trạng thái trại không làm đổi lượng điện của Minh. Mất điện hay tắt đèn ở nhà không làm tối các trại.
+- Giữ lòng sông rộng quanh đồi Minh. Không bắc cầu đi bộ hoặc tạo đường trên mặt nước nối bờ ngoài vào chân đồi. Các cầu xa qua vực và sông Mây chỉ phục vụ đường đi bên ngoài.
+- Năm trại dùng thuyền của họ để nhận hàng dưới tời, rồi trở về bờ ngoài. Người của Minh ra ngoài bằng thuyền riêng treo trên ròng rọc, hạ xuống khi đi và kéo lên khi về. Tời hàng và tời thuyền vận hành độc lập. Kẻ đột nhập phải bơi hoặc chèo thuyền tới bờ rồi mới leo dây.
 
 ## Cập nhật bản chơi ngoại tuyến
 

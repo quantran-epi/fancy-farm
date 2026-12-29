@@ -96,6 +96,46 @@ for sign in [-1,1]:
     C(.177*sign,.341,0,.171,.295,brown,1,0,10,(0,0,pi/2))
 for j in range(7):C(.074*(j-3),.341,0,.191,.047,sand,1,0,10,(0,0,pi/2))
 finish('trailPulley')
+# Open wooden tender with raised gunwales, brass cleats and a flat cargo well.
+# Longitudinal axis +Z. A separate livery marks the household's private boat.
+def plank(x,y,z,w,h,d,color,a=0):
+    B(x,y,z,w,h,d,color,0,(0,a,0))
+plank(0,-.016,-.102,.994,.123,1.886,night)
+for j in range(6):
+    plank(0,.053,-.894+.3*j,.987,.05,.28,'bf7743' if j%2 else 'ac6338')
+for side in [-1,1]:
+    for x,z,d,turn in [(.505,-.17,1.811,0),(.252,.942,.66,-side*.882)]:
+        plank(x*side,.115,z,.091,.402,d,brown,turn)
+        plank(x*side,.32,z,.128,.058,d+.05,sand,turn)
+    plank(.512*side,.356,0,.149,.083,.132,brass)
+plank(0,.118,-1.042,1.072,.371,.092,brown)
+plank(0,.312,-1.042,1.125,.066,.122,sand)
+for z in [-.65,.56]:plank(0,.221,z,1,.07,.263,'e0a159')
+plank(0,.184,.862,.453,.163,.237,brass)
+finish('tender',.15)
+for name,col in [('minhHull','138487'),('campHull','bf623b')]:
+    for side in [-1,1]:
+        plank(.555*side,.174,-.17,.024,.179,1.793,col)
+        plank(.291*side,.174,.974,.026,.179,.655,col,-side*.882)
+        if name=='minhHull':
+            for z in [-.764,.52]:
+                plank(.572*side,.176,z,.016,.164,.079,cream)
+    plank(0,.163,-1.094,1.044,.172,.025,col)
+    finish(name,.09)
+# Rope sheave, axle and a radial spoke that turns with the travelling tackle.
+for z in [-.067,.067]:
+    C(0,0,z,.168,.057,night,1,0,10,(pi/2,0,0))
+    plank(0,0,z*1.48,.232,.04,.016,brass)
+C(0,0,0,.117,.139,brass,1,0,10,(pi/2,0,0))
+C(0,0,0,.047,.244,cream,1,0,8,(pi/2,0,0))
+finish('sheave')
+# Slim extending arm with its local pivot at the base.
+plank(0,0,.5,.115,.124,1,night)
+plank(0,.066,.5,.081,.013,1,brass)
+finish('boom')
+plank(0,.5,0,.168,1,.179,brown)
+for y in [.061,.16,.924]:plank(0,y,0,.207,.048,.219,brass if y>.9 else night)
+finish('davitPost')
 index=json.dumps(models,separators=(',',':')).encode()
 index+=b' '*(-len(index)%4)
 print('bytes',len(buf),flush=True)

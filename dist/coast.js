@@ -1,6 +1,6 @@
 // East-facing tidal inlet. Positive distances are on land. The two
-// coves meet beneath the existing road bridge at (22,5).
-import {riverBank,insideBend,onSouthBridge} from './river.js'
+// coves meet at the eastern inlet.
+import {riverBank,insideBend} from './river.js'
 import {floor,riverZ} from './highlands.js'
 const {sin,cos,min,max,abs}=Math
 const join=(a,b,k)=>min(a,b)-max(0,k-abs(a-b))**2/(4*k)
@@ -35,20 +35,20 @@ function tidalBank(x,z){
 // The same beach profile feeds footsteps, the inner grid and distant tiles.
 export function beachRise(distance,original,x,z){
  // A short rocky lip at the foot of the hill keeps the winch, the
- // approach to the bridges and the landing ledges dry and level.
+ // cliff path and the landing ledges dry and level.
  if(distance>0&&distance<1.5&&insideBend(x,z))distance*=2.84
  if(distance>=1.5)return original
  if(distance<0)return -.318-1.65*blend(-distance,0,1.5)
- const sand=-.318+.48*blend(distance,0,.93)
- const height=sand+(original-sand)*blend(distance,.52,1.5)
- return onSouthBridge(x,z,.13)?min(0,height):height
+ const sand=-.318+.272*blend(distance,0,1.04)
+ const height=sand+(original-sand)*blend(distance,.41,1.5)
+ return height
 }
 
 // Use indexed rows with more samples at the coast. The sheet reaches
 // slightly beneath the sand. Depth testing defines the actual waterline.
 export function seaTiles(Builder){
  const columns=[]
- for(let i=-128;i<=88;i++)columns.push(9+i*.25)
+ for(let i=-148;i<=88;i++)columns.push(9+i*.25)
  for(let i=1;i<=69;i++)columns.push(31+i*.7)
  for(let x=80;x<=152;x+=1.5)columns.push(x)
  const rows=[]
@@ -60,7 +60,7 @@ export function seaTiles(Builder){
  const tiles=[]
  const cuts=[0,rows.indexOf(-9),rows.indexOf(5),rows.indexOf(22),rows.length-1]
  for(let i=0;i<columns.length-1;){
-  const end=min(columns.length-1,i+(i<128?32:i<216?44:i<285?23:16))
+  const end=min(columns.length-1,i+(i<148?37:i<236?44:i<305?23:16))
   for(let row=1;row<cuts.length;row++){
    const j=cuts[row-1],k=cuts[row]
    const m=new Builder()
@@ -101,7 +101,7 @@ function buildPatch(m,columns,rows){
 }
 
 // The overview reuses the original stream's saved camera slot.
-export const riverView=['Sông ôm đồi',0,5.6,.406,'🏞️','Ba cầu dẫn vào chân đồi',.04,1.04,-3]
+export const riverView=['Sông ôm đồi',0,5.6,.406,'🏞️','Hai thác đầu nguồn · Bến thuyền dưới vách',.04,1.04,-3]
 // Append at the end of both location lists. Existing saves store numeric IDs.
 export const coastViews=[
  ['Vịnh Cá Heo',22.65,13.15,1.57,'🐬','Cá heo nối đuôi nhau nhảy sóng',.06,.78,sea],

@@ -1,5 +1,12 @@
 # Last Survival · Điểm tiếp tục ngày 29/12/2026
 
+## Sông rộng và tời thuyền riêng của Minh · 29/12/2026
+
+- Đã tháo cầu tây, đông và nam vào chân đồi, cả trụ đỡ, đường đi bộ và ký hiệu trên bản đồ. Các cầu xa qua vực và sông Mây vẫn nằm bên ngoài. Lòng sông nới về phía ngoài, đo tại ba mặt cắt tây, nam và đông được khoảng 9,7 m, 10,1 m và 12,3 m. Giữ tuyến bơi và chèo của Khăn Đỏ cùng bảy vách leo.
+- Năm trại dùng thuyền riêng từ năm bến ngoài để nhận hàng dưới tời ngay trên sông, rồi chèo về bến và đi bộ về trại. Zombie chỉ đuổi người trên đường bộ. Lộ trình, hàng gửi và tiền công bằng vật tư của chuyến cũ được chuyển sang đường mới một lần.
+- Bản đồ → Ngắm cảnh → Tời thuyền cho xem thuyền xanh của Minh. Canh gác → Giao việc cho Kiên → Theo dõi Kiên để xem hạ thuyền bằng ròng rọc, chèo qua sông, neo bên kia, đi bộ, quay về và kéo thuyền lên. Tời thuyền và tời tiếp tế hoạt động đồng thời. Mô hình dựng bằng tools/scouts.py. Quy tắc tách biệt đã ghi ở AGENTS.md.
+- Đạt 240/240 kiểm thử, node tools/guide.mjs --check và git diff --check. Đã xem cảnh dọc và ngang trên Mesa GLES, chạy thử bộ vẽ CPU. Chưa thử trên điện thoại vật lý. PWA 18240768ba34146d1378.
+
 ## Khăn Đỏ vượt sông trước khi leo dây · 29/12/2026
 
 - Tiếp nối main 77225e6. Mỗi đợt có người bơi và người chèo thuyền. Có 21 đường vào bảy vách, tránh cầu và đá chân thác. Thời gian qua sông tính từ lúc từng người xuất hiện là 8,2 giây cho thuyền và 14,3 giây cho người bơi. Họ lên bờ, đi bộ đến chân vách rồi mới thả dây. Mô hình thuyền và mái chèo dựng bằng tools/raiders.py.

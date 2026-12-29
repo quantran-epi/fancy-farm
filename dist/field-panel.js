@@ -45,7 +45,7 @@ export function fieldPanels({note,row,link,wide,btn,reqText}){
    return (t>=g.guard.staff[0].fed?note('Kiên đang đói. Khi xác nhận, Kiên sẽ ưu tiên lệnh của lão đại.'):'')+note(j.place+' · Khoảng '+tripTime(Math.ceil((j.end-j.start)/1000)))+
      (j.cargo?row('📦','Hàng gửi · Có / cần',reqText(j.cargo,true)): '')+
      row('🎒','Khi Kiên về',supplies(j.reward))+
-     '<p>Kiên sẽ rời sân. Minh có thể gọi bộ đàm suốt chuyến đi.'+(j.cargo?' Trừ hàng khi xác nhận.':'')+'</p>'+
+     '<p>Kiên sẽ hạ thuyền riêng bằng ròng rọc, chèo qua sông rồi đi bộ. Khi về, Kiên kéo thuyền lên vách. Minh có thể gọi bộ đàm suốt chuyến đi.'+(j.cargo?' Trừ hàng khi xác nhận.':'')+'</p>'+
      btn(ready?'Xác nhận cử Kiên đi':'Chưa đủ hàng','sendKien','wide',!ready)
  }
  function cabinet(g){

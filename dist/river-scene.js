@@ -1,7 +1,6 @@
-// River details use the same centre lines, water height and deck spans as
+// River details use the same centre lines and water height as
 // navigation. Static masonry is cached with the terrain on CPU and GPU.
-import {mainChannel,eastChannel,southBridge} from './river.js'
-import {spans,floor} from './highlands.js'
+import {mainChannel,eastChannel} from './river.js'
 import {shore,sea} from './coast.js'
 const {sin,cos,atan2,hypot}=Math
 const falls=[mainChannel[0],eastChannel[0]]
@@ -28,20 +27,6 @@ function crags(m,x,z){
   }
  }
 }
-function supports(m,{x,z,yaw,length,h}){
- const sections=Math.ceil(length/4)
- for(let j=1;j<sections;j++){
-  const d=length*(j/sections-.5),u=x+d*sin(yaw),v=z+d*cos(yaw),top=floor+h
-  const foot=top-3.36
-  for(const side of [-1,1]){
-   const a=u+.76*side*cos(yaw),b=v-.76*side*sin(yaw)
-   m.cone(a,foot,b,.217,.157,3.2,8,[111,69,54])
-   for(let n=0;n<2;n++)m.cone(a,top-.52-n*.16,b,.18,.18,.089,8,[182,134,78])
-   m.blob(a,sea-.14,b,.373,.336,.356,7,4,slate,.21)
-  }
-  m.box(u,top-.311,v,2.24,.203,.33,[142,85,52],0,yaw)
- }
-}
 export function riverStructures(Builder){
  const chunks=[]
  function place(name,cx,cz,radius,build){
@@ -50,8 +35,6 @@ export function riverStructures(Builder){
   chunks.push({...m.build(name),cx,cz,radius})
  }
  for(const [x,z] of falls)place('headwater'+x,x,z,9,m=>crags(m,x,z))
- for(const deck of [spans[0],spans[1],southBridge])
-  place('piers'+deck.x,deck.x,deck.z,deck.length*.55+3,m=>supports(m,deck))
  return chunks
 }
 
@@ -76,7 +59,7 @@ export function addCascades(m){
 }
 
 // Distance along the flow, independent of frame rate. A fleck can cross
-// several bends and drift under a bridge before dissolving in the inlet.
+// several bends and pass the moorings before dissolving in the inlet.
 function current(channel){
  let distance=0
  const path=channel.slice(1).map(([u,v,w],i)=>{

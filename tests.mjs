@@ -564,7 +564,7 @@ test('a meal stays active offline without charging again or reapplying its benef
  assert.equal(loaded.life.plate,null)
 })
 
-import {camps,pack,release,advance,runnerPosition,routes,winch,horde,radius,wander,loweringSeconds,floor} from './dist/valley.js'
+import {camps,pack,release,advance,runnerPosition,routes,winch,pickup,davit,privateRoutes,docks,privateDocks,trailPoint,horde,radius,wander,loweringSeconds,floor} from './dist/valley.js'
 import {angler,crankArm,hoistPose,operator,fishingYaw} from './dist/rig.js'
 test('a crate requires real stock and is paid for once, no automatic supplies on a new day',()=>{
  const g=f.start(),inv=g.inv.slice()
@@ -580,7 +580,7 @@ test('a crate requires real stock and is paid for once, no automatic supplies on
  assert.equal(advance(g,.5),undefined);assert.equal(g.drop.phase,'loading')
  assert.equal(release(g),true);assert.equal(release(g),false)
 })
-test('all camps can reach the winch, one carrier returns, restored saves complete exactly once',()=>{
+test('all camps collect by boat, one carrier returns, restored saves complete exactly once',()=>{
  const winners=new Set()
  for(let i=0;i<100;i++){
    let g=f.start()
@@ -597,7 +597,7 @@ test('all camps can reach the winch, one carrier returns, restored saves complet
      if(event==='found'){
        winner=g.drop.winner
        const p=runnerPosition(g.drop,winner)
-       assert.ok(Math.hypot(p.x-winch[0],p.z-winch[1])<.714)
+       assert.ok(p.boat&&Math.hypot(p.x-pickup[0],p.z-pickup[1])<.961)
      }
      g=f.migrate(JSON.parse(JSON.stringify(g)))
    }
@@ -693,8 +693,8 @@ test('crank, wrist, rope and crate stay aligned during descent and rewind after 
  let old=0
  for(let i=0;i<=120;i++){
    const age=loweringSeconds*i/120
-   const {handle,crank,rope,height,attached}=hoistPose({phase:'lowering',age})
-   assert.ok(attached&&rope>old)
+   const {handle,crank,rope,height,attached,z}=hoistPose({phase:'lowering',age})
+   assert.ok(attached&&rope>=old&&z>=winch[1]&&z<=pickup[1])
    old=rope
    coincident([1.632-rope],[height+.864])
    const arm=[]
@@ -702,7 +702,8 @@ test('crank, wrist, rope and crate stay aligned during descent and rewind after 
    checkArms(arm,[transform(crank,0,.234,.422)])
  }
  const landed=hoistPose({phase:'pickup',age:.2})
- assert.equal(landed.height,floor)
+ assert.ok(Math.abs(landed.height-sea-.32)<.001)
+ assert.equal(landed.z,pickup[1])
  assert.equal(landed.rope,old)
  assert.equal(hoistPose({phase:'return',age:0}).rope,old)
  assert.deepEqual(hoistPose({phase:'return',age:2}),hoistPose(null))
@@ -897,8 +898,8 @@ test('garden, cooking and outdoor work have moving hands, renderable tools and n
    assert.notDeepEqual(frames[0],frames.at(-1))
  }
 })
-import {bank,crossing,shelter,bridges,riverZ} from './dist/valley.js'
-test('palisades exclude patrols, scouts leave via their gate and cross rivers on bridge decks',()=>{
+import {bank,crossing,shelter,riverZ} from './dist/valley.js'
+test('palisades exclude patrols, scouts leave via their gate and only board at the waterline',()=>{
  for(const o of horde)for(let time=0;time<80;time+=.41){
    const [x,z]=wander(o,time)
    assert.equal(shelter(x,z,.77),-1)
@@ -910,12 +911,12 @@ test('palisades exclude patrols, scouts leave via their gate and cross rivers on
      const p=path[j-1],q=path[j]
      for(let u=0;u<=1;u+=.125){
        const x=p.x+(q.x-p.x)*u,z=p.z+(q.z-p.z)*u
-       if(bank(x,z)<0)assert.ok(crossing(x,z))
+       if(bank(x,z)<-.0001)assert.ok(q.boat||crossing(x,z))
        const c=camps[shelter(x,z,.215)]
        if(c)assert.ok(Math.abs(x-c.x)<.615&&z-c.z>1.6)
      }
    }
-   if(i>1)assert.ok(bridges.some(b=>path.some(p=>p.x===b&&Math.abs(p.z-riverZ(b))<.31)))
+   assert.ok(path.some(p=>p.boat)&&Math.abs(shore(docks[i].x,docks[i].z))<.001)
  }
 })
 import {syncDelivery} from './dist/valley.js'
@@ -1018,7 +1019,7 @@ test('every approach crosses water, walks the inner bank and only then reaches a
        const p=climber(raid,r,at)
        assert.equal(p.stage,via)
        assert.ok(p.active&&p.aimY>sea&&shore(p.x,p.z)<0)
-       assert.ok(!onSpan(p.x,p.z,.58)&&!onSouthBridge(p.x,p.z,.58))
+       assert.ok(!onSpan(p.x,p.z,.58))
        const dist=Math.hypot(p.x-route.x,p.z-route.z)
        assert.ok(dist<=d+.00001)
        d=dist
@@ -1030,7 +1031,7 @@ test('every approach crosses water, walks the inner bank and only then reaches a
      for(let at=r.ashore;at<r.climb;at+=60){
        const p=climber(raid,r,at)
        assert.equal(p.stage,'bank')
-       assert.equal(p.y,groundY(p.x,p.z))
+       assert.equal(p.y,p.boat?sea:groundY(p.x,p.z))
        assert.ok(shore(p.x,p.z)>-.0001)
        if(p.rope>0)assert.ok(Math.hypot(p.x-route.x,p.z-route.z)<.001)
      }
@@ -1667,7 +1668,7 @@ test('rice can be milled twice, baked with scallions and eaten across reloads',(
 })
 
 import {elevation,groundY,terraces} from './dist/valley.js'
-test('five level camp yards rise above the stream and all three bridges meet level banks',()=>{
+test('five camp yards and cliff landings stay dry above the wider river',()=>{
  assert.equal(new Set(terraces.map(([,height])=>height)).size,5)
  assert.ok(Math.max(...terraces.map(([,height])=>height))>2.5)
  for(const [i,c] of camps.entries()){
@@ -1675,7 +1676,7 @@ test('five level camp yards rise above the stream and all three bridges meet lev
      assert.ok(Math.abs(elevation(c.x+dx,c.z+dz)-terraces[i][1])<.001,'yard '+i)
    }
  }
- for(const x of bridges)for(let dz=-2;dz<=2;dz+=.1)assert.equal(groundY(x,riverZ(x)+dz),floor)
+ for(let z=10.65;z<20;z+=.1)assert.ok(groundY(1,z)<sea)
  assert.equal(groundY(...winch),floor)
  for(const arr of lanes)for(const {x,z,a} of arr){
    assert.equal(groundY(x+.85*Math.sin(a),z+.85*Math.cos(a)),floor)
@@ -1687,14 +1688,14 @@ test('scouts follow the slope in both directions and travel distance accounts fo
    let rise=0
    for(let j=1;j<path.length;j++){
      const a=path[j-1],b=path[j]
-     const dy=groundY(b.x,b.z)-groundY(a.x,a.z)
+     const dy=b.y-a.y
      assert.ok(Math.abs(dy)<.61*Math.hypot(b.x-a.x,b.z-a.z))
      assert.ok(Math.abs(b.length-a.length-Math.hypot(b.x-a.x,b.z-a.z,dy))<1e-6)
      rise+=Math.abs(dy)
      r.d=(a.length+b.length)/2
      for(d.phase of ['approach','return']){
        const p=runnerPosition(d,i)
-       assert.equal(p.y,groundY(p.x,p.z))
+       assert.equal(p.y,p.boat?sea:groundY(p.x,p.z))
      }
    }
    assert.ok(rise>=terraces[i][1]-.001)
@@ -2976,25 +2977,27 @@ test('changing the sun refreshes shadow depth once and the water shader follows 
 })
 
 import {spans,trailAt,onSpan} from './dist/highlands.js'
-test('five scattered camps have flat clear yards, a protected gate and a real crossing on each approach',()=>{
+test('five camps keep flat yards and only distant ravines and Sông Mây retain their spans',()=>{
  const land=createLandscape(),wild=createWildlife()
  assert.equal(camps.length,5)
- assert.equal(spans.length,camps.length)
+ assert.deepEqual(spans.map(b=>b.camp),[2,3,4])
  assert.ok(camps.some(c=>c.z>90)&&camps.some(c=>c.x< -60)&&camps.some(c=>c.x>60))
  for(const [i,c] of camps.entries()){
   assert.equal(c.name,channels[i].name)
   for(const other of camps.slice(i+1))assert.ok(Math.hypot(c.x-other.x,c.z-other.z)>36)
   for(const dx of [-3,0,3])for(const dz of [-3.3,0,2.7])
    assert.ok(Math.abs(outerHeight(c.x+dx,c.z+dz)-floor-c.h)<1e-6)
-  const b=spans[i]
-  assert.ok(routes[i].some(p=>Math.hypot(p.x-b.x,p.z-b.z)<.25))
-  for(let d=-b.length/2;d<=b.length/2;d+=.25){
-   const x=b.x+d*Math.sin(b.yaw),z=b.z+d*Math.cos(b.yaw)
-   assert.ok(onSpan(x,z)&&crossing(x,z))
-   assert.ok(Math.abs(groundY(x,z)-floor-b.h)<1e-6)
+  const b=spans.find(b=>b.camp===i)
+  if(b){
+   assert.ok(routes[i].some(p=>Math.hypot(p.x-b.x,p.z-b.z)<.25))
+   for(let d=-b.length/2;d<=b.length/2;d+=.25){
+    const x=b.x+d*Math.sin(b.yaw),z=b.z+d*Math.cos(b.yaw)
+    assert.ok(onSpan(x,z)&&crossing(x,z))
+    assert.ok(Math.abs(groundY(x,z)-floor-b.h)<1e-6)
+   }
   }
   assert.equal(routes[i][0].x,c.x)
-  assert.ok(routes[i].at(-1).length>70)
+  assert.ok(routes[i].at(-1).length>Math.hypot(c.x-pickup[0],c.z-pickup[1]))
  }
  for(const [,x,,z] of land.items){
   assert.equal(shelter(x,z,2.1),-1)
@@ -3901,7 +3904,7 @@ test('field positions track the yard, cliff, route and meeting on both legs with
        stages.add(q.stage)
        p=q
      }
-     assert.deepEqual([...stages],['yard','rope','trail','work'])
+     assert.deepEqual([...stages],['yard','rope','boat','trail','work'])
      assert.match(reportFrom(g,6,j.gateAt+1).state,/xuống vách/)
      assert.equal(reportFrom(g,6,j.arrival+1000).state,o.work)
      assert.match(reportFrom(g,6,j.back+1000).voice,/mang về/)
@@ -3951,22 +3954,55 @@ test('every assigned climbing lane is covered by its tower sweep',()=>{
  }
 })
 
-test('Kiên grips the same rope on descent and return and the slung rifle stays with him',()=>{
+import {privateBoat,campBoat,cargoLift,rowBoat} from './dist/boats.js'
+test('the private boat lowers, rows, waits and returns on its own slings during a cargo delivery',()=>{
  const g=f.start(0,t)
  assert.ok(sendKien(g,'salvage',orders(g,t)[1].day,t))
  const j=g.guard.errand
- for(const at of [j.gateAt+2500,j.end-(j.gateAt+2500-t)]){
+ assert.ok(pack(g,{1:1},t)&&release(g,t))
+ const scene=at=>{
    const p=fieldPose(j,at),actors=[]
-   walkingStaff(actors,p,true,at/1000)
-   const rope=actors.find(a=>a[0]==='rope')
+   const seat=privateBoat(actors,j,p,at)
+   if(p.stage==='boat')rowBoat(actors,p,seat,at)
+   else walkingStaff(actors,p,true,at/1000)
+   const tender=actors.find(a=>a[0]==='tender')
+   assert.equal(actors.filter(a=>a[0]==='minhHull').length,1)
    assert.equal(actors.filter(a=>a[0]==='rifle').length,1)
-   assert.equal(actors.filter(a=>a[0]==='grip').length,2)
-   for(const grip of actors.filter(a=>a[0]==='grip')){
-     assert.equal(grip[1],rope[1])
-     assert.equal(grip[3],rope[3])
-   }
    assert.ok(actors.every(a=>a.slice(1).every(Number.isFinite)))
+   return {p,actors,tender}
  }
+ const rest=scene(t)
+ assert.deepEqual(rest.tender.slice(1,4),[davit.x,0,davit.z])
+ const mid=(j.gateAt+j.footAt)/2
+ const lower=scene(mid),raised=scene(j.end-(mid-t))
+ assert.deepEqual(lower.tender,raised.tender)
+ assert.ok(lower.tender[2]<0&&lower.tender[2]>sea)
+ assert.equal(lower.actors.filter(a=>a[0]==='rope').length,6)
+ assert.equal(lower.actors.filter(a=>a[0]==='grip').length,2)
+ const water=scene(j.footAt+2500)
+ assert.ok(water.p.boat&&water.p.stage==='boat')
+ assert.equal(water.actors.filter(a=>a[0]==='raidOar').length,2)
+ assert.notDeepEqual(water.actors.filter(a=>a[0]==='raidOar'),scene(j.footAt+2700).actors.filter(a=>a[0]==='raidOar'))
+ assert.deepEqual(scene(j.arrival).tender.slice(1,4).filter((_,i)=>i!==1),
+   scene(j.back).tender.slice(1,4).filter((_,i)=>i!==1))
+ assert.ok(!scene(j.arrival).p.boat)
+ const saved=f.migrate(structuredClone(g),mid)
+ assert.deepEqual(fieldPose(saved.guard.errand,mid),lower.p)
+ const legacy=structuredClone(g)
+ delete legacy.guard.errand.byBoat
+ legacy.guard.errand.length=79.79744776848787
+ legacy.guard.errand.approach.at(-1).z=winch[1]+.25
+ const migrated=f.migrate(legacy,mid)
+ assert.equal(migrated.guard.errand.end,j.end)
+ assert.deepEqual(fieldPose(migrated.guard.errand,mid),lower.p)
+ assert.deepEqual(migrated.guard.errand.reward,j.reward)
+ assert.deepEqual(migrated.inv,g.inv)
+ const out=lower.actors
+ cargoLift(out,hoistPose({phase:'pickup'}),false)
+ campBoat(out,2,g.drop,mid)
+ assert.equal(out.filter(a=>a[0]==='campHull').length,1)
+ assert.ok(out.some(a=>a[0]==='supply'&&a[3]===pickup[1]))
+ assert.deepEqual(scene(j.end).tender,rest.tender)
 })
 
 test('Kiên keeps the rifle slung for six idle actions and raises it only for a live intrusion',()=>{
@@ -5365,7 +5401,7 @@ test('the east estuary opens to sea, leaving all camps, drops and cliff landings
 
 import {coastViews} from './dist/coast.js'
 import {sampleSea} from './dist/marine.js'
-test('all four marine views frame open water, including the channel under the eastern bridge',()=>{
+test('all four marine views frame open water, including the eastern inlet',()=>{
  assert.equal(coastViews.length,4)
  for(const [,x,z,zoom,,,yaw,pitch,height] of coastViews){
   assert.ok(shore(x,z)<0)
@@ -5440,7 +5476,7 @@ test('the sea is drawn in bounded patches with no cracks from CPU packing',()=>{
  }
 })
 
-import {mainChannel,eastChannel,insideBend,southBridge,onSouthBridge} from './dist/river.js'
+import {mainChannel,eastChannel,insideBend} from './dist/river.js'
 test('a continuous broad river encloses three sides of the refuge and joins the sea',()=>{
  for(const channel of [mainChannel,eastChannel]){
   for(const [i,[u,v]] of channel.slice(1).entries()){
@@ -5459,25 +5495,37 @@ test('a continuous broad river encloses three sides of the refuge and joins the 
   assert.ok(!insideBend(x,z)&&shore(x,z)>.23)
  }
 })
-test('couriers enter the inner bank by exactly one of three bridges, never through the water',()=>{
- for(const [i,path] of routes.entries()){
-  let entries=0
-  for(let j=1;j<path.length;j++){
-   const a=path[j-1],b=path[j]
-   for(let k=0;k<10;k++){
-    const x=a.x+(b.x-a.x)*k/10,z=a.z+(b.z-a.z)*k/10
-    if(shore(x,z)<0){
-     assert.ok(i<2?onSpan(x,z):onSouthBridge(x,z))
-     assert.equal(groundY(x,z),floor+(i<2?spans[i]:southBridge).h)
-    }
+test('the widened channel stays open and all five camps and private errands use boats in both directions',()=>{
+ for(const [x,z,dx,dz] of [[-17,0,1,0],[1,15,0,1],[17,5,1,0]]){
+   let width=0
+   for(let off=-12;off<12;off+=.05){
+     const u=x+off*dx,v=z+off*dz
+     if(shore(u,v)<0){width+=.05;assert.ok(!onSpan(u,v))}
    }
-   if(insideBend(a.x,a.z)!==insideBend(b.x,b.z)){
-    assert.ok(crossing(a.x,a.z)&&crossing(b.x,b.z))
-    entries++
-   }
-  }
-  assert.equal(entries,1)
+   assert.ok(width>9.2)
  }
+ for(const personal of [false,true])for(const [i,path] of (personal?privateRoutes:routes).entries()){
+   const dock=(personal?privateDocks:docks)[i]
+   assert.ok(Math.hypot(docks[i].x-privateDocks[i].x,docks[i].z-privateDocks[i].z)>1.7)
+   let boarded=false
+   for(let j=1;j<path.length;j++){
+     const a=path[j-1],b=path[j]
+     if(b.boat)boarded=true
+     assert.equal(b.boat,boarded)
+     for(let k=0;k<10;k++){
+       const d=a.length+(b.length-a.length)*(k+.5)/10
+       for(const back of [false,true]){
+         const {x,z,y,boat}=trailPoint(i,d,back,personal)
+         assert.equal(boat,d>dock.length)
+         if(boat)assert.ok(shore(x,z)<.0001&&y===sea&&!onSpan(x,z))
+         else assert.ok(shore(x,z)>-.0001&&!insideBend(x,z)&&y===groundY(x,z))
+       }
+     }
+   }
+   assert.ok(boarded)
+ }
+})
+test('zombies still have dry ground to reach victims below all seven cliffs',()=>{
  for(const face of lanes)for(const [lane,p] of face.entries()){
   const x=p.x+.85*Math.sin(p.a),z=p.z+.85*Math.cos(p.a)
   for(let ground=0;ground<9;ground+=.1){
@@ -5486,7 +5534,7 @@ test('couriers enter the inner bank by exactly one of three bridges, never throu
   }
  }
 })
-test('the new crossings preserve delivery progress and discard stale pursuit nodes only once',()=>{
+test('the boat routes preserve older delivery progress and discard stale pursuit nodes only once',()=>{
  const g=f.start(0,t)
  assert.ok(pack(g,{1:1},t))
  release(g,t)
@@ -5501,4 +5549,25 @@ test('the new crossings preserve delivery progress and discard stale pursuit nod
  assert.deepEqual(next.cargo,d.cargo)
  assert.deepEqual(next.pursuit.actors,{})
  assert.deepEqual(f.migrate({...structuredClone(g),drop:structuredClone(next)},t).drop,next)
+})
+
+test('the last bridge-era save moves to the boat route without changing the reward or billing twice',()=>{
+ const g=f.start(0,t)
+ assert.ok(pack(g,{1:2},t,'ammo')&&release(g,t))
+ const d=g.drop
+ d.phase='approach'
+ delete d.byBoat
+ d.runners[0].d=77.56695864370886*.88
+ d.pursuit.actors[1]={goal:9999}
+ const a=f.migrate(structuredClone(g),t)
+ assert.equal(a.drop.byBoat,true)
+ assert.ok(runnerPosition(a.drop,0).boat)
+ assert.ok(Math.abs(a.drop.runners[0].d/routes[0].at(-1).length-.88)<.0001)
+ assert.deepEqual(a.drop.pursuit.actors,{})
+ assert.deepEqual(f.migrate(structuredClone(a),t).drop,a.drop)
+ syncDelivery(a,t+DAY,true)
+ syncDelivery(a,t+DAY*2,true)
+ assert.equal(a.guard.ammo,16)
+ assert.equal(a.life.deliveries,1)
+ assert.equal(a.inv[1],2)
 })

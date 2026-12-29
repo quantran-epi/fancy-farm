@@ -1,34 +1,32 @@
 // Shared by the two terrain meshes, the pathfinder and the actors.
 // Each site keeps its radio index. Heights are metres above the valley floor.
-import {southBridge} from './river.js'
 const {abs,hypot,max,min,cos,sin}=Math
 export const floor=-5.86
 export const bus=[-16.4,15.5]
 export const nearBus=(x,z)=>abs(x-bus[0])<2.33&&abs(z-bus[1])<1.98
 const streamZ=x=>11.628+.641*sin(x*.471)+.39*cos(x*.828)
 export const riverZ=x=>{
- const t=ramp(1-abs(x-southBridge.x)/10)
- return streamZ(x)+(southBridge.z-streamZ(x))*t
+ const t=ramp(1-abs(x-1)/10)
+ return streamZ(x)+(13.86-streamZ(x))*t
 }
-export const bridges=[southBridge.x]
 export const gully=(x,z)=>abs(abs(x)-22.059-1.02*sin(z*.414+Math.sign(x)*1.93)-.506*cos(z*.613))
 
-// From the south gate to a junction on the old valley's routing grid.
-// The north trails stay upstream of the falls. The two lake trails pass
-// between the terraced slopes and the water. The last crosses Sông Mây.
+// Trails end at outer moorings. Only the remote ravines and Sông Mây
+// have footbridges. No deck joins either bank to the refuge.
 export const sites=[
- {x:-68,z:-13,h:6.2,bridge:4,region:'Sườn tây bắc',via:[[-68,-7,6.2],[-60,-2,5.4],[-43,-1,3.6],[-31,4,1.1],[-27,5,.64],[-12.5,5,.64],[-11.5,5.5,.21]]},
- {x:72,z:-14,h:7.4,bridge:4,region:'Rừng đông bắc',via:[[72,-8,7.4],[62,-3,5.6],[45,0,4.4],[32,4,2.8],[27,5,.74],[12.5,5,.74],[11.5,5.5,.23]]},
- {x:-60,z:28.5,h:3.2,bridge:4,region:'Bờ bắc Hồ Tây',via:[[-60,34,3.2],[-49,32,3.1],[-46,28,2.6],[-35,24,2.4],[-27,22,1.7],[-17,22,1.7],[-15,22,1.2]]},
- {x:59,z:27.5,h:2.3,bridge:4,region:'Ven Hồ Sương',via:[[59,33,2.3],[48,32,2.2],[40,28,2.6],[33,24,2.8],[27,22,2.1],[17,22,2.1],[15,22,1.45]]},
- {x:-1,z:96,h:5.4,bridge:4,region:'Đồi phía nam sông Mây',via:[[-1,102,5.4],[12,102,5.1],[17,97,4.5],[16,93,4],[9,91,3.7],[9,71,3.7],[7,60,3.2],[2,47,2.2],[-3,36,2.6],[0,30,2.7],[0,26,2.7]]}
+ {x:-68,z:-13,h:6.2,region:'Sườn tây bắc',via:[[-68,-7,6.2],[-60,-2,5.4],[-43,-1,3.6],[-31,4,1.1],[-26,5,.12]]},
+ {x:72,z:-14,h:7.4,region:'Rừng đông bắc',via:[[72,-8,7.4],[62,-3,5.6],[45,0,4.4],[32,4,1.33],[26,5,.02]]},
+ {x:-60,z:28.5,h:3.2,bridge:4,region:'Bờ bắc Hồ Tây',via:[[-60,34,3.2],[-49,32,3.1],[-46,28,2.6],[-35,24,2.4],[-27,22,1.7],[-17,22,1.7],[-15,22,1.2],[-9,21,.67],[-6,19.9,.16]]},
+ {x:59,z:27.5,h:2.3,bridge:4,region:'Ven Hồ Sương',via:[[59,33,2.3],[48,32,2.2],[40,28,2.6],[33,24,2.8],[27,22,2.1],[17,22,2.1],[15,22,1.45],[10,21,.78],[7,20.4,.14]]},
+ {x:-1,z:96,h:5.4,bridge:4,region:'Đồi phía nam sông Mây',via:[[-1,102,5.4],[12,102,5.1],[17,97,4.5],[16,93,4],[9,91,3.7],[9,71,3.7],[7,60,3.2],[2,47,2.2],[-3,36,2.6],[0,30,2.7],[0,26,2.25],[1,21,0]]}
 ]
 export const terraces=sites.map(c=>[c.region,c.h])
 export const passes=sites.map(c=>[[c.x,c.z+2.12,c.h],...c.via])
-export const spans=sites.map(({via,bridge})=>{
+export const spans=sites.flatMap(({via,bridge},camp)=>{
+ if(bridge==null)return []
  // A level section crossing one of the two gorges or the southern river.
  const [x,z,h]=via[bridge],[a,b]=via[bridge+1]
- return {x:(x+a)/2,z:(z+b)/2,h,length:hypot(x-a,z-b),yaw:x===a?0:Math.PI/2}
+ return [{camp,x:(x+a)/2,z:(z+b)/2,h,length:hypot(x-a,z-b),yaw:x===a?0:Math.PI/2}]
 })
 export const onSpan=(x,z,pad=0)=>spans.some(b=>b.yaw?
  abs(x-b.x)<=b.length/2+pad&&abs(z-b.z)<.99+pad:
@@ -97,10 +95,6 @@ function naturalRise(x,z){
  const hill=ramp((10.1-hypot(x-.4,z-22.5)+wave)/5.7)
  const ledge=ramp((z-16+1.63*sin(x*.47))/1.62)
  let h=bankRise*(.4+wave+ridge*(x<0?1.78:2.66)+(z>river?.3*ledge+1.28*hill:0))
- for(const b of bridges){
-   const d=hypot(max(0,abs(x-b)-.72),max(0,abs(z-riverZ(b))-southBridge.length/2-.35))
-   h=Math.min(h,d*.57)
- }
  const yard=ramp((3.42-hypot(x-bus[0],z-bus[1]))/1.37)
  h+=(1.14-h)*yard
  return h*foot*ramp((side-1.84)/1.24)*ramp((shore-1.32)/.56)

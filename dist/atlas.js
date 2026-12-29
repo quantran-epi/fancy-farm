@@ -1,6 +1,6 @@
 // North is up. Use world coordinates throughout so a moved gate or bridge
 // also moves on the map. Buttons remain native, focusable touch targets.
-import {mainChannel,eastChannel,southBridge} from './river.js'
+import {mainChannel,eastChannel} from './river.js'
 import {shore} from './coast.js'
 import {camps,routes,spans} from './valley.js'
 import {lakes,mainRiverZ,southRiverZ,eastStreamX,westStreamX} from './landscape.js'
@@ -20,7 +20,7 @@ function riverNetwork(){
  const south=water(curve(-100,100,x=>[x,southRiverZ(x)]),5.4)
  const stream=water(curve(-100,-12,x=>[x,mainRiverZ(x)]),2.7)
  // Sample the same tidal boundary as the terrain instead of drawing a
- // narrow stream through the ocean. The strait is under the east bridge.
+ // narrow stream through the ocean. Follow the eastern strait.
  const cuts=[]
  for(let x=18;x<=102;x+=.5){
   let a=12,b=12
@@ -32,7 +32,8 @@ function riverNetwork(){
  const bay='<polygon points="'+sea+'" fill="#53bbce" stroke="#378a98" stroke-width="1.4"/>'+
   '<ellipse cx="21" cy="-1" rx="11" ry="5" fill="#65d3de"/>'+
   '<path d="M32 12q2 2 4 0t4 0M56 10q2 2 4 0t4 0M84 13q2 2 4 0t4 0" stroke="#cefaff" stroke-width="1.1"/>'
- const bend=water(line(mainChannel),6.2)+water(line(eastChannel),5.6)
+ const bend=water(line(mainChannel.map(([x,z])=>[x-Math.max(0,1-z/10)*.9,z+(z>8?1.4:0)])),9)+
+   water(line(eastChannel.map(([x,z])=>[x+1.35,z])),8.8)
  const falls=[-1,1].map(sign=>water(curve(-4,southRiverZ(24*sign)+2,z=>[
   sign*(22.059+Math.max(0,z-27)*.061+1.02*Math.sin(z*.414+sign*1.93)+.506*Math.cos(z*.613)),z]),2.3))
  const creeks=[eastStreamX,westStreamX].map(fn=>water(curve(48,74,z=>[fn(z),z]),1.8))
@@ -50,14 +51,19 @@ function landmarks(){
 }
 function paths(){
  const trails=routes.map(path=>{
-  const points=path.filter((_,i)=>i%3===0||i===path.length-1).map(p=>[p.x,p.z])
+  const land=path.filter(p=>!p.boat)
+  const points=land.filter((_,i)=>i%3===0||i===land.length-1).map(p=>[p.x,p.z])
   return `<polyline points="${line(points)}"/>`
  }).join('')
- const decks=[...spans,southBridge].map(({x,z,length,yaw})=>
+ const boats=routes.map(path=>{
+   const points=path.filter(p=>p.boat).map(p=>[p.x,p.z])
+   return `<polyline points="${line(points)}" stroke="#f5fffc" stroke-width=".67" stroke-dasharray="1 2"/>`
+ }).join('')
+ const decks=spans.map(({x,z,length,yaw})=>
   `<g transform="translate(${x} ${z}) rotate(${yaw?90:0})"><path d="M0 ${-length/2}v${length}" stroke="#834827" stroke-width="3.5"/><path d="M0 ${-length/2}v${length}" stroke="#f3c386" stroke-width="2.2" stroke-dasharray=".9 .65"/></g>`
  ).join('')
  return `<g stroke="#93633d" stroke-width="2.45">${trails}</g>
- <g stroke="#ffebac" stroke-width="1.45" stroke-dasharray="2 2">${trails}</g>${decks}`
+ <g stroke="#ffebac" stroke-width="1.45" stroke-dasharray="2 2">${trails}</g>${decks}${boats}`
 }
 function marker(x,z,title,action,home=false,live=false){
  return `<button class="atlasMark${home?' atlasHome':live?' atlasLive':''}" style="left:${(x+100)/2}%;top:${(z+40)/1.55}%" data-a="${action}" aria-label="${home?'Về sân nhà Minh':'Đến trại '+title}">${title}</button>`
