@@ -406,7 +406,7 @@ const spots={
  pet:['Miso','🐈',['pet','yarn','feather','treat'],''],
  wood:['Rừng thông','🌲',[],'Tâm thu gom cành khô cho lò sưởi khi cần.'],
  book:['Kệ sách','📚',['novel'],'Một cuốn truyện kẹp giữa những sổ tay làm vườn.'],
- wash:['Bồn rửa','🫧',[],''],
+ wash:['Bồn rửa','🫧',['tidy'],''],
  meal:['Ăn uống','🍽️',[],''],
 }
 function needs(){
@@ -814,14 +814,9 @@ function showDeck(raised=false){
  World.lookout(raised)
  strip(raised?'glass':'deck',raised?'Ống nhòm':'Mắt Minh',
    raised?'Kéo để rà cảnh · 2× đến 8×':'Kéo để nhìn quanh',
-   btn(raised?'Hạ ống':'Ống nhòm',raised?'lower':'raise')+btn('Toàn cảnh','orbit','alt')+downButton())
+   btn(raised?'Hạ ống':'Ống nhòm',raised?'lower':'raise')+btn('Ngắm cảnh','lenses','alt')+downButton())
 }
-function showSummit(){
- if(g.life.activity?.key==='watch')delete g.life.activity.sight
- World.vista()
- strip('summit','Tháp ngắm của Minh','Kéo để xoay quanh tháp',
-   btn('Mắt Minh','deck')+btn('Ngắm cảnh','lenses','alt')+downButton())
-}
+function showSummit(){showDeck()}
 function viewSight(index){
  sight=(index+sights.length)%sights.length
  if(g.life.activity?.key==='watch')g.life.activity.sight=sight
@@ -2267,7 +2262,7 @@ function act(code,el){
    if(outing==='stewardView'&&a==='staffMenu'){leave();return show('steward')}
    if(outing==='deck'||outing==='glass'){
      if(a==='raise'||a==='lower')return showDeck(a==='raise')
-     if(a==='orbit')return showSummit()
+     if(a==='lenses')return viewSight(sight)
      if(a==='descend')return downLadder()
    }
    if(outing==='summit'){
@@ -2451,7 +2446,7 @@ function act(code,el){
  if(a==='photo'){close();$('hud').hidden=true;$('unhide').hidden=false;return}
  if(a==='unhide'){$('hud').hidden=false;$('unhide').hidden=true;return}
  if(a==='eat')return routine('eat',true,{id:i,name:items[i][0]})
- if(a==='do'&&['sleep','nap','novel','coffee','pet','dog','treat','dogTreat',...petGames].includes(num)){
+ if(a==='do'&&['sleep','nap','novel','coffee','tidy','pet','dog','treat','dogTreat',...petGames].includes(num)){
    const inside=withPet(num)?indoors:true
    return routine(num,inside,num==='treat'?{treatId:+Object.keys(chooseFish(g,1)??{})[0]}:{})
  }
@@ -2563,10 +2558,6 @@ window.addEventListener('keydown',e=>{
    return
  }
  if(!panel&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&['summit','deck','glass'].includes(outing)){
-   if(e.code==='KeyF'){
-     if(!e.repeat)act(outing==='summit'?'deck':'orbit')
-     return
-   }
    if(outing!=='summit'){
      if(World.walkKey(e.code,true)){e.preventDefault();return}
      if(e.code==='KeyE'){if(!e.repeat)act(outing==='deck'?'raise':'lower');return}

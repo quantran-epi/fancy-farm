@@ -37,13 +37,17 @@ export function summitOptics(){
 }
 // Play the same motion in reverse on the way down. Each hand holds a
 // stationary rung while the other hand reaches two steps higher.
-export function onLadder(out,age,t,yaw){
+export function ladderPose(age,yaw){
  const {x,z,height}=summit
  const step=max(0,min(12,(age-.24)*12/3.25))
  const land=smooth((age-3.49)/.71),turn=smooth((age-3.86)/.72)
  const raise=smooth((age-4.18)/.62),y=.015+step*.31+.072*sin(land*PI)
  const a=PI+(yaw-PI)*turn
- const p={x,z:ladder[1]+(deckZ-ladder[1])*land,a}
+ return {x,z:ladder[1]+(deckZ-ladder[1])*land,a,y,step,land,raise}
+}
+export function onLadder(out,age,t,yaw){
+ const p=ladderPose(age,yaw)
+ const {x,a,y,step,land,raise}=p,{height}=summit
  const s=.94,c=cos(a),d=sin(a)
  const xyz=(u,v,w)=>[x+c*u+d*w,y+v,p.z+c*w-d*u]
  const body=(id,u,v,w,angle=0,roll=0)=>out.push([id,...xyz(u,v,w),a+angle,s,s,s,roll])

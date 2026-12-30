@@ -51,3 +51,8 @@
 - Mai là đầu bếp của nhà Minh. Mai ngủ ở phòng riêng tách khỏi khu giường luân phiên của đội lính canh. Phòng riêng của Mai nằm trong Nhà chung, có cửa thông với khu sinh hoạt. Mai làm việc tại bếp nhà Minh và về Nhà chung khi hết ca. Khi Mai ngủ, chỉ đóng cửa. Vẫn hiển thị phòng, nội thất và Mai ngủ trên giường. Không che phòng hay khóa góc nhìn theo giờ.
 - Khi nghỉ ngơi hoặc ngủ, quản gia Tâm về Nhà chung cùng đội lính canh. Tâm có giường trong Nhà chung. Giữa các công việc, Tâm chờ ở Nhà chung. Mỗi chuyến làm việc ngoài nhà bắt đầu và kết thúc tại cửa Nhà chung. Không dùng phòng riêng của Mai làm chỗ nghỉ của Tâm hay lính gác.
 - Tâm tự cân đối kho, bếp, vụ mùa, khẩu phần và ấp trứng dư. Minh đọc hoặc nghe báo cáo, không cần duyệt chuyển lương thực nội bộ, chia bữa hay bật lại việc chăm trại. Khi mở báo cáo chỉ đọc dữ liệu. Mai phụ trách nấu bữa cho Minh và người trong nhà. Bếp hoạt động mặc định, dùng điện riêng của Minh. Mặc định Mai phục vụ lão đại khi Minh rảnh, độ no còn 80% trở xuống. Người chơi vẫn có thể tắt tự phục vụ, tự chọn giờ ăn, gọi món, thức dậy hoặc dừng công việc. Không đánh thức Minh hoặc ngắt việc đang làm.
+
+## Góc nhìn và điều khiển của Minh
+
+- Chơi bằng mắt Minh xuyên suốt cả hành trình, hành động và lúc tải lại. Theo đúng vị trí tay, dụng cụ và độ cao của tư thế. Không bật lại toàn cảnh qua giao diện hoặc phím F. Drone là cách quan sát Minh từ bên ngoài. Giữ vị trí và mô phỏng khi xem bản đồ.
+- Thanh chính có Minh, Căn cứ, Bản đồ, Kho. Mỗi bảng giải quyết một việc, dùng chung màn hình giữa các đường tắt. Không khôi phục nhật ký hay tán gẫu, không ngắt giấc ngủ và hành động bằng cảnh báo.

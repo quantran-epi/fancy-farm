@@ -286,7 +286,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   let ms=1000
   const step=async()=>{commands.length=0;deckPair=false;loop(ms+=150);await Promise.resolve()}
   // The hero remains the camera origin while passing through the two
-  // sides of the front door. Other scripted shots use the overview again.
+  // sides of the front door. Keep the same perspective while climbing down.
   world.firstPerson(true);await step()
   assert.equal(eyeHeight,1.63)
   assert.ok(!drawn('torso',1))
@@ -367,7 +367,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   await step()
   assert.ok(eyeHeight>summit.height)
   world.descend(()=>world.depart());await step()
-  assert.equal(eyeHeight,0)
+  assert.ok(eyeHeight>summit.height)
   for(let i=0;i<35;i++)await step()
   assert.equal(eyeHeight,1.63)
   world.firstPerson(false);await step()
@@ -9073,4 +9073,32 @@ test('retired diaries and chat have no interface or reward',async()=>{
  const text=['index.html','game.js'].map(n=>fs.readFileSync('dist/'+n,'utf8')).join('')
  assert.doesNotMatch(text,/Nhật ký|Trò chuyện|Mời nghỉ|talkTo|data-a="diary"/)
  assert.equal('chat' in await import('./dist/crew.js'),false)
+})
+
+test('Minh sees his own hands from the chair, at the sink and with a book, in portrait and landscape',async()=>{
+ const {actionEye,eyeRig,climbEye}=await import('./dist/minh-view.js')
+ const {houseWork}=await import('./dist/rig.js')
+ const {eyeCamera}=await import('./dist/eyes.js')
+ for(const [key,item] of [['eat','dish10'],['coffee','coffee'],['tidy','sponge'],['novel','novel']]){
+   const pose=actionEye(key),look={yaw:0,pitch:0,zoom:1}
+   const rig=eyeRig(),eye=rig.track(key,pose,look,1)
+   for(const [w,h] of [[320,688],[844,390],[1440,900]]){
+     const cam=eyeCamera(eye,look,w,h,true)
+     for(const at of [0,.6,1.4,2.7]){
+       const actors=[]
+       houseWork(actors,{key,id:10},at)
+       assert.equal(actors.filter(p=>p[0]==='grip').length,2)
+       const [,x,y,z]=actors.find(p=>p[0]===item)
+       const [u,v,d]=cam.project(x,y,z)
+       assert.ok(d>.08&&u>0&&u<w&&v>0&&v<h,key+' '+[u,v,d])
+     }
+   }
+   look.yaw+=.3
+   const angle=look.yaw
+   rig.track(key,pose,look,.1)
+   assert.equal(look.yaw,angle)
+ }
+ assert.ok(actionEye('sleep')[3]<1.48&&actionEye('nap')[4]<0)
+ assert.ok(climbEye(4.8,.16)[3]>summit.height)
+ assert.ok(climbEye(2,.16)[3]>climbEye(0,.16)[3])
 })

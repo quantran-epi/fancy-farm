@@ -13,10 +13,11 @@ import {gangBoat,campBoat,privateBoat,cargoLift,rowBoat} from './boats.js'
 import {riverBank} from './river.js'
 import {shore,sea,beachRise} from './coast.js'
 import {nightSky,starAim,starlight} from './stars.js'
+import {actionEye,climbEye,eyeRig} from "./minh-view.js"
 import {eyeCamera,walker,stand,nearby,giveWay} from './eyes.js'
 import {cabinInterior} from './cabin-view.js'
 import {lodge,mill,atLodge,atMill} from './yard-plan.js'
-import {kitchenActor,inSuite,suite,serveActor} from './chef.js'
+import {serving,kitchenActor,inSuite,suite,serveActor} from './chef.js'
 import {furnish,roomActors,roomLabels,roomSpace,tagAt} from './quarters.js'
 import {drawResident} from './camp-scene.js'
 import {incident} from './incidents.js'
@@ -47,7 +48,7 @@ import {remaining,sunlight,storm,frost,snow,isRain} from './climate.js'
 import {bus,nearBus,groundY,riverZ,spans,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,pickup,davit,docks,horde,walkerPose,chaseSpace,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
 import {crossingPose,beachedSkiff,hitInWater} from './river-raid.js'
 import {escortTarget,impactTime,raidStatus,climber,raiderLook,lanes,perimeter,towers,routesToCliff} from './defense.js'
-import {livestock,barnWork,marksman,smooth,fieldWork,companions,petSpot,playSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
+import {reach,livestock,barnWork,marksman,smooth,fieldWork,companions,petSpot,playSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
 import {warm,withPet,isDrink} from './life.js'
 import {machines,animalState,items,seeds,cropMeshes,crafts} from './farm.js'
 import {gpuRenderer} from './gpu.js'
@@ -75,7 +76,30 @@ let trip=null,view=null,onFrame,workTarget=null
 let barn=false,indoor=false,hero,route=[],walkPhase=0,lastFrame=0,activity='',appleReady=true
 const base=()=>indoor?houseView(W,H,baseScale()):{x:-.25,z:1.0,yaw:.111,pitch:.643,zoom:1}
 const cam=base(),target={...cam}
-const walk=walker()
+const walk=walker(),head=eyeRig()
+let walking=false,settling=false
+function bodyView(){
+ const {x,z,a}=hero,k=trip?.kind
+ const base=indoor?1.48:1.63
+ if(route.length)return ['route',[x,z,a,base,.14],true]
+ if(k==='summit'||k==='descend')return ['ladder',climbEye(k==='summit'?trip.age:ascent-trip.age,trip.yaw??.16),true]
+ if(k==='fish')return ['fish',[x,z,fishingYaw,1.1,.39]]
+ if(k==='drop'||game.drop&&hypot(x-operator.x,z-operator.z)<.05)return ['drop',[x,z,operator.a,1.54,.52]]
+ if(k)return [k,[x,z,a,base,.12],true]
+ if(view==='suite')return [view,[suite.doorX+.38,suite.doorZ,-1.22,1.46,.21]]
+ if(view==='lodge')return [view+nearTable,nearTable?[-2.63,1.53,PI/2,1.3,.44]:[-2.63,1.53,PI/2,1.38,.16]]
+ if(view==='warehouse')return [view,[x,z,PI,1.5,.2]]
+ if(activity)return [activity,actionEye(activity,hero,indoor,workTarget,barn?stall(game.life.activity.id).side:0)]
+ if(barn)return [view,[x,z,PI,1.48,.22]]
+ if(view==='hydro')return [view,[turbineX,turbineZ+2.68,PI,1.59,.16]]
+ if(view==='gun'){
+   const gun=gunMounts[selectedGun]
+   return [view+selectedGun,[gun.x-1.64*sin(gun.a),gun.z-1.64*cos(gun.a),gun.a,gun.y+1.53,.43]]
+ }
+ if(view==='zombie'||view==='raider')return [view+watchYaw,[x,z,watchYaw,1.53,.34]]
+ if(serving(game,Date.now()))return ['served',[x,z,atan((indoor?1.66:.31)-x,(indoor?-.82:-1.53)-z),base,.43]]
+}
+
 let wanted=false,eyes=null,previousRoom=false,actionLabel='',throughDoor=false
 function walkable(x,z){
  if(!clearPath(x,z))return false
@@ -121,25 +145,26 @@ export function useNearby(u=W/2,v=H/2){
  if(point)tap(point.key,point.id,u,v)
 }
 function updateWalk(dt,paused){
- // Guided sequences own the camera until they finish. Keep the actual
- // orbit camera independent so zoom and framing return unchanged.
  const optics=onDeck()?trip.optics:null
- const allowed=piloting()||!!optics||wanted&&view==null&&!barn&&!activity&&!returnView&&(throughDoor||
-   !trip&&!route.length&&document.getElementById('outing').hidden)
+ const local=view==null||['stable','lodge','suite','warehouse','hydro','gun','zombie','raider'].includes(view)
+ const allowed=piloting()||!!optics||wanted&&local
  if(!allowed&&!eyes)return
  if(allowed!==!!eyes){
-   releaseWalk();crop=null;shadowDirty=changed=true
+   releaseWalk();head.reset();crop=null;shadowDirty=changed=true
    if(!allowed){
      eyes=null;canvas.style.background='';skyWindow.hidden=true;tint.style.maskImage=''
      return
    }
-   if(!throughDoor&&!optics&&!piloting())stand(hero,walkable)
+   if(!view&&!trip&&!activity&&!route.length)stand(hero,walkable)
  }
  if(previousRoom!==indoor){
    Object.assign(walk.look,{yaw:indoor?0:PI,pitch:.13,zoom:1})
    previousRoom=indoor
+   head.reset()
    shadowDirty=changed=true
  }
+ let point=hero
+ walking=false
  if(piloting()){
    changed=true
  }else if(optics){
@@ -148,24 +173,29 @@ function updateWalk(dt,paused){
    if(optics.focus(min(dt,.14),reducedMotion?.matches))changed=true
    const yaw=optics.look.yaw+PI
    trip.yaw=(yaw%(2*PI)+2*PI)%(2*PI)
- }else if(throughDoor){
-   // Look at the actual door during the approach, then face into the
-   // destination room when crossing the threshold under the short fade.
-   const {kind}=trip||{}
-   if(kind==='inside'||kind==='outside'){
-     const dx=hero.x-(indoor?.05:-4.96),dz=hero.z-(indoor?4.1:-2.52)
-     const delta=atan(dx,dz)-walk.look.yaw
-     const ease=1-Math.exp(-min(.15,dt)*7)
-     walk.look.yaw+=atan(sin(delta),cos(delta))*ease
-     walk.look.pitch+=(.1-walk.look.pitch)*ease
-     walk.look.zoom+=(1-walk.look.zoom)*ease
+ }else{
+   const pose=bodyView(),reduced=reducedMotion?.matches
+   if(paused)walk.stop()
+   if(pose){
+     if(!paused)walk.rotate(min(dt,.14))
+     point=head.track(pose[0],pose[1],walk.look,dt,pose[2],reduced)
+     settling=true
+     if(!eyes||point.x!==eyes.x||point.z!==eyes.z||point.eye!==eyes.eye||
+       eyes.yaw!==walk.look.yaw||eyes.pitch!==walk.look.pitch||eyes.zoom!==walk.look.zoom)changed=true
+   }else{
+     if(settling){stand(hero,walkable);settling=false;changed=true}
+     const x=hero.x,z=hero.z
+     if(!paused&&document.getElementById('outing').hidden&&walk.advance(hero,min(dt,.14),walkable))changed=true
+     const distance=hypot(hero.x-x,hero.z-z)
+     walking=distance>0
+     if(walking)walkPhase+=distance*5.1
+     const bob=walking&&!reduced?.019*sin(walkPhase*2):0
+     point=head.walk(hero,(indoor?1.48:1.63)+bob,walk.look,dt,reduced)
+     if(point.x!==hero.x||point.z!==hero.z||point.eye!==(indoor?1.48:1.63)+bob)changed=true
    }
-   changed=true
- }else if(paused)walk.stop()
- else if(walk.advance(hero,min(dt,.14),walkable))changed=true
+   if(throughDoor&&!indoor&&point.z< -2.04)point={...point,z:-2.04}
+ }
  if(!changed)return
- // Keep the eye just outside the solid exterior shell when the door swings.
- const point=throughDoor&&!indoor&&hero.z< -2.04?{x:hero.x,z:-2.04}:hero
  if(piloting()){
    eyes=flightCamera(game.fleet.flight,Date.now(),W,H)
  }else if(optics){
@@ -650,7 +680,7 @@ function fixed(){
  const low=!eyes&&farView(distant,scale,qualityLevel,indoor||barn||view==='warehouse'||view==='rim')
  if(shadowDirty){
    visible=scene.concat(...plots.map(p=>p.list))
-   if(eyes&&indoor)visible.push(['innerCabin',0,0,0,0,1,1,1,0,false])
+   if(eyes&&indoor&&!barn&&view==null)visible.push(['innerCabin',0,0,0,0,1,1,1,0,false])
    // Only in the raid scope, cut away foreground trees hiding the foot of the cliff.
    if(raidCut>=0){
      const {x,z}=lanes[raidCut][1]
@@ -1282,6 +1312,14 @@ export function vista(spot){
  // Avoid rebuilding the entire valley for every intermediate camera pose
  // when the last software projection took longer than a tenth of a second.
  cutToView=!gpu&&slowFrame
+ if(wanted){
+   lookout(!!spot)
+   if(spot){
+     const [,x,z,,,,,,h]=spot
+     Object.assign(trip.optics.look,{yaw:atan(summit.x-x,summit.z-z),pitch:clamp(atan(summit.height+1.25-(h??groundY(x,z)),hypot(x-summit.x,z-summit.z)),-.9,1.24)})
+   }
+   return
+ }
  if(!spot){view=null;summitView(true);return}
  view='lenses'
  const [,x,z,zoom,,,angle,pitch,h]=spot
@@ -1697,7 +1735,7 @@ function animate(t){
    return drawLive(t)
  }
  if(view==='warehouse'){
-   person(hero.x,hero.z,.072,hero.a,.87,stride,'torso','boot')
+   if(!eyes)person(hero.x,hero.z,.072,hero.a,.87,stride,'torso','boot')
    return drawLive(t)
  }
  if(barn){
@@ -1753,7 +1791,16 @@ function animate(t){
  }else if(trip?.kind==='fish'&&!route.length&&trip.age>.349){
    if(!trip.fish)pose('seated',hero.x,hero.z,hero.a,.928,.005+.118*(1-smooth((trip.age-.349)/.4))+.015*cos(t*3),.016*sin(t*1.8))
  }else if(eyes&&!piloting()){
-   if(!trip)serveActor(liveActors,game,t,Date.now(),indoor?'house':'yard',hero,true)
+   if(!trip&&!route.length&&!serveActor(liveActors,game,t,Date.now(),indoor?'house':'yard',hero)){
+     if(grip)crankArm(liveActors,hero,0,hs,lift.handle,grip)
+   }
+   if((walking||route.length)&&!grip){
+     for(const side of [-1,1]){
+       const swing=side*sin(walkPhase),a=hero.a
+       const u=side*.315,w=.28+.185*swing
+       reach(liveActors,hero,0,hs,side,[hero.x+cos(a)*u+sin(a)*w,.58+.105*swing,hero.z-sin(a)*u+cos(a)*w],a,0,.357)
+     }
+   }
  }else{
    const onRug=indoor&&((abs(hero.x+2.618)<2.326&&abs(hero.z-1.667)<1.98)||(abs(hero.x-3.367)<1.879&&abs(hero.z-.73)<2.02))
    const y=onRug?.086:.013+dock+steps
@@ -1826,6 +1873,9 @@ function animate(t){
  drawLive(t)
 }
 function drawLive(t){
+ // These four monolithic player meshes include the head. Keep every
+ // articulated limb and prop. Crew uniforms and their bodies are separate.
+ if(eyes&&!piloting())liveActors=liveActors.filter(([id])=>!['torso','angler','seated','sleepy'].includes(id))
  const field={now:Date.now(),rescue:game.rescue}
  if(distant)for(const actor of liveActors){
    const name=reduced.get(actor[0])
@@ -1920,7 +1970,7 @@ function effects(t){
  pen.clearRect(0,0,W,H)
  if(view==='armory')return
  if(!indoor)precipitation(pen,W,H,sky,t,Date.now(),reducedMotion?.matches)
- if(eyes)return
+ if(eyes){if(!observing&&(cover||view==='zombie'||view==='raider'))reticles();return}
  const oval=(x,y,w,h,c)=>{pen.fillStyle=c;pen.beginPath();pen.ellipse(x,y,w,h,0,0,PI*2);pen.fill()}
  if(!gpu)for(let [x,z,a] of waves){
 
@@ -2257,7 +2307,10 @@ function controls(){
  canvas.onclick=()=>{
    const point=pendingTap
    pendingTap=null
-   if(point){if(eyes)useNearby(...point);else hit(...point)}
+   if(point){
+     if(!eyes||['raider','zombie','lodge','stable','warehouse','hydro','gun'].includes(view)||cover)hit(...point)
+     else useNearby(...point)
+   }
  }
  canvas.oncontextmenu=e=>e.preventDefault()
  canvas.onwheel=e=>{
@@ -2318,8 +2371,10 @@ function hit(u,v){
  }
  if(view==='suite')return
  if(view==='lodge'){
-   const [px,,pz]=unproject(u,v)
-   if(inSuite(px,pz))return tap('suite',-1,u,v)
+   if(!eyes){
+     const [px,,pz]=unproject(u,v)
+     if(inSuite(px,pz))return tap('suite',-1,u,v)
+   }
    const id=tagAt(roomBadges,u,v)
    if(id!=null)return tap(id===-1?'roles':'guest',id,u,v)
    let best=-1,delta=Infinity
@@ -2369,6 +2424,7 @@ function hit(u,v){
    if(id>=0)tap('rim',id,u,v)
    return
  }
+ if(eyes&&view==='hydro')return tap('hydro',-1,u,v)
  if(observing)return
  if(cover||view==='raider'||view==='zombie'){
    let best=null,d=cover?clamp(.48*scale,18,33):clamp(.69*scale,25,52)

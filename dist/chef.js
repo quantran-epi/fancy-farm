@@ -90,7 +90,7 @@ export function diningRound(g,now){
 }
 // A personal serving uses the same paid plate as the manual table option.
 // The chef and dish change hands once, including after a reload mid-walk.
-function serving(g,now){
+export function serving(g,now){
  const p=g.estate?.kitchen?.plate
  return p?.serving!=null&&now>=p.serving&&!g.life.activity&&chefShift(now)==='kitchen'?p:null
 }

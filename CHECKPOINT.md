@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 30/12/2026
 
+## Giữ mắt Minh khi đi, làm việc, ăn ngủ và leo tháp · 30/12/2026
+
+- [x] world.js nhận cơ chế chuyển tư thế trong minh-view.js. Tầm mắt đi theo đường, cửa, bàn, giường, ghế, ao, công việc nhà và nông trại. Bỏ phần thân chứa đầu của Minh khi nhìn gần, vẫn vẽ tay, vật dụng, sách, thìa, cần câu, thú cưng và chăn. Quay đầu sau khi ổn định tư thế. Tôn trọng giảm chuyển động. Dùng chung toạ độ bậc thang với tay trong summit.js, không chuyển ra ngoài lúc xuống, ngắm điểm từ ống nhòm. Drone vẫn độc lập. Tắt các nút che góc nhìn khi sinh hoạt.
+- [x] Kiểm tra Chromium CPU ở 390×844 với bản lưu thử có sẵn bánh mì. Đã vào nhà, ăn, rời bàn, ngủ, tải lại vẫn nằm trên giường, chủ động dậy, đọc sách, lên và xuống tháp. Bộ kiểm thử đầy đủ 378/378 trước khi thêm bài kiểm tra chiếu tay, đồ ăn, sách, bọt biển trên 3 cỡ màn hình. 4/4 bài liên quan đạt sau chỉnh thang, giảm vẽ lại khi đứng yên và cập nhật PWA.
+- [ ] Còn phải tách bảng quản lý và cảnh báo. Kiểm tra các luồng quan sát bản đồ, phòng đặc biệt, điểm tương tác, bản lưu cũ, hiệu năng và chạy lại tất cả ở cuối.
+
 ## Mở game ở tầm mắt Minh và rút thanh chính còn bốn mục · 30/12/2026
 
 - [x] Bước 2. Khởi động mắt Minh sau World.init. Thanh dưới còn Minh, Căn cứ, Bản đồ, Kho. Xoá nút trở lại toàn cảnh và phím F trên sân. Giữ WASD, phím E, cần đi bộ, chạm và vuốt. Ẩn ghim toàn cảnh cũ trên HUD. Ăn, nghỉ chỉ mở bảng chọn, Minh di chuyển khi chọn hành động. Có Dừng khi đi đến chỗ thực hiện.

@@ -1248,3 +1248,4 @@ article.frontCard.band{border-left-color:#af4230}
 .briefTabs button[aria-pressed=true]{color:#fff9e7;background:#196354;border-color:#11473c}
 #content .briefTabs+.dispatch{margin-top:6px}
 body.first #pins{display:none}
+body.first:has(#outing:is([data-kind=routine],[data-kind=walk],[data-kind=fish]):not([hidden])) #hud :is(.camctrl,#electric){display:none}
