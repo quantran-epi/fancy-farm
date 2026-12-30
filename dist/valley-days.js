@@ -183,6 +183,7 @@ export function marketDay(g,t){
    if(peacefulRoutes(w,t))return
    const previous=n.market
    delete n.market
+   if(t<previous.until&&w.next===previous.until)w.next=Math.max(t+60000,previous.previousNext??0)
    return record(w,t,'closing',[],t>=previous.until?'Tan phiên chợ':'Đường chợ đổi chủ',
      t>=previous.until?'Các sạp đã dọn. Đoàn cuối cùng rời bến trước khi thỏa thuận hết hạn.':
        'Một bên đã rời địa bàn. Các đoàn tạm dừng đi chợ cho tới khi có người đứng ra bảo đảm an toàn.',previous)
@@ -205,7 +206,8 @@ export function marketDay(g,t){
  const e=record(w,t,'market',[...guests,...gangs],'Chợ phiên bờ sông',
    guests.map(i=>districts[i].name).join(', ')+' góp mỗi nơi một phần ăn cho bữa cơm chung. Bốn băng đồng ý ngừng đánh và cướp hàng trong '+duration+' giờ để đưa người đi chợ.',
    w.groups[guests[0]].project.pages.at(-1))
- n.market={...e,until:t+duration*HOUR}
+ n.market={...e,until:t+duration*HOUR,previousNext:w.next}
+ w.next=Math.max(w.next,n.market.until)
  n.fairAfter=t+2*DAY
  return e
 }

@@ -74,10 +74,11 @@ function wound(r,t,i){
  r.wounds++;r.hurt=t+(i===3?14000:41000)
  r.report=i===3?'Các nhà thay nhau băng bó':'Bị thương, rút về băng bó'
 }
-function forage(r,i,t,blocked){
+function forage(r,i,t,blocked,town){
  if(r.vacant)return
  if(t>=r.meal){
    r.meal+=rationTime[i]*1000
+   if(r.food>0&&town)town.served=min(town.list.length,(town.served||0)+1)
    r.food=max(0,r.food-1)
  }
  if(r.phase==='home'){
@@ -218,7 +219,7 @@ export function syncOutside(g,t=Date.now(),visible=true){
    if(o.visit)transit(g,o,o.visit,at,live)
    for(const [i,r] of o.runners.entries()){
      const reserved=o.visit?.order.i===i||g.drop&&(!g.drop.order||g.drop.order.i===i)
-     forage(r,i,at,reserved||alarm(o.raid,i))
+     forage(r,i,at,reserved||alarm(o.raid,i),g.frontier?.towns?.[i])
    }
    advanceRaid(o,at,dt,live&&!peacefulRoutes(g.frontier,at),g.guard.seed)
    danger(g,o,at)

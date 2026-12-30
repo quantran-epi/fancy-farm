@@ -1,3 +1,4 @@
+import {settleResidents,liveShift} from './residents.js'
 import {minuteOf,storm,skyAt} from './climate.js'
 import {syncDays,peacefulRoutes} from './valley-days.js'
 import {chooseBattle} from './valley-pressure.js'
@@ -33,7 +34,7 @@ export function casualties(g,i,n,t){
  s.spirit=max(0,s.spirit-10*lost)
  // Remaining households evacuate together when the camp has no watch.
  if(s.people<(i===2?7:districts[i].hostile?5:3)||s.spirit<=0){
-   if(busy(g,i)){s.people=i===2?max(7,s.people):max(3,s.people);s.evacuation=true;return lost}
+   if(busy(g,i)){s.people=i===2?max(7,s.people):max(3,s.people);s.evacuation=true;settleResidents(w,i);return lost}
    const name=faction(g,i)
    if(s.people>=2&&s.apprentice)s.successor=s.apprentice
    delete s.project
@@ -48,6 +49,7 @@ export function casualties(g,i,n,t){
    if(r)Object.assign(r,{escortUntil:0,vacant:true,d:0,phase:'home',food:0,failed:false,hurt:0,pressure:0})
    report(g,t,name+' đã tan rã. Người còn lại rời đi tìm chỗ trú.')
  }
+ settleResidents(w,i)
  return lost
 }
 function rebuild(g,i,at){
@@ -56,6 +58,7 @@ function rebuild(g,i,at){
  s.leader=previous.successor||leaders[(i+cycle*3)%leaders.length]
  s.people=max(3,s.people-(i+cycle)%3)
  s.tended=at
+ settleResidents(w,i)
  const r=g.outside?.runners[i]
  if(r)Object.assign(r,{vacant:false,food:6,meal:at+45000,phase:'home',next:at+3500,cooldown:0,hurt:0,
    d:0,wounds:0,detour:false,report:'Nhóm mới đang sửa cổng',rounds:i===2?4:0})
@@ -186,6 +189,7 @@ export function syncConflict(g,t,live=false){
  sustain(g,t)
  const playing=live&&t-w.last<180000
  if(playing){
+   liveShift(g,t)
    syncCommunity(g,t)
    syncDays(g,t)
  }

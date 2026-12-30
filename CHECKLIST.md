@@ -2,9 +2,14 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Cư dân · Danh tính, nhu cầu và ký ức · 30/12/2026
+
+- [x] Sau 1722649, khởi tạo 104 người ở 10 địa bàn. Mỗi người có mã riêng, tên, tuổi, tính cách, độ đói, mệt, tinh thần, tay nghề và ký ức. Mỗi năm phút khi chơi, họ cân nhắc nhu cầu và tình hình để chọn việc. Khẩu phần của năm trại gần đồi được trừ một lần trên tuyến kiếm ăn sẵn có.
+- [x] Nâng cấp bản lưu cũ, thay người khi tái lập và đồng bộ lịch giao tranh với thời gian họp chợ. 331/331 kiểm thử đạt. PWA 79653ade6531f6296114. Tiếp theo mở hồ sơ từng người và bổ sung quan hệ, chia nhóm, quyết định chung.
+
 ## Mô phỏng từng cư dân · Kế hoạch từ ea84fbc · 30/12/2026
 
-- [ ] Tạo danh tính bền vững cho cư dân ở 10 địa bàn bên ngoài. Tính nhu cầu, tính cách, mục tiêu, việc đang làm và ký ức riêng. Kết nối với kho của trại và bản lưu cũ.
+- [x] Tạo danh tính bền vững cho cư dân ở 10 địa bàn bên ngoài. Tính nhu cầu, tính cách, mục tiêu, việc đang làm và ký ức riêng. Kết nối với kho của trại và bản lưu cũ.
 - [ ] Cho cư dân tự kết bạn, xích mích, yêu đương và lập gia đình. Chỉ ghép đôi người trưởng thành phù hợp, có sự đồng thuận hai bên. Cho cá nhân cân nhắc lãnh đạo, lập liên minh, rời nhóm hoặc hợp nhóm theo hoàn cảnh.
 - [ ] Để nhu cầu và lựa chọn thực tế của từng người dẫn tới sự kiện, thương lượng, tranh chấp và hệ quả tiếp theo. Thay việc chọn kịch bản cho các sự kiện tự phát bằng bản tin rút từ hành động đã xảy ra. Giữ hồ sơ và vụ đang dở của bản cũ.
 - [ ] Hiển thị cuộc sống từng người trong giao diện hiện có. Đối chiếu nhiều lựa chọn từ cùng bản lưu, mô phỏng dài ngày, kiểm tra bản lưu và màn hình nhỏ. Giữ miền an toàn, lòng trung thành và quân số đội Minh. Không sinh chuỗi thảm họa khi vắng mặt.

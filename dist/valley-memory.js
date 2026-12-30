@@ -1,5 +1,6 @@
 // Only the groups present at an event can act on its memory. References in
 // the journal are snapshots, never recursive copies of the previous episode.
+import {personalEvent} from './residents.js'
 import {DAY} from './climate.js'
 const minute=60000
 // Bound each relationship to the actual signatories, independently of the
@@ -44,6 +45,7 @@ export function record(w,at,type,ids,title,detail,parent,reason=''){
  const event={id:++n.serial,at,type,cast,title,detail,reason}
  if(parent)event.after={id:parent.id,title:parent.title}
  remember(w,event)
+ if(['supply','watch','visit','held','loss','market'].includes(type))personalEvent(w,event)
  n.events.unshift(event)
  n.events.length=Math.min(36,n.events.length)
  return event
@@ -62,6 +64,7 @@ export function decision(g,i,t,action,value){
  const detail=s.leader+(value<0?' dè chừng người trên đồi.':' tin tưởng đội gác hơn.')
  const prior=reputation(w,i,t)
  const entry=record(w,t,'decision',[i],title,detail,old||prior)
+ personalEvent(w,entry,value)
  const lasting=stamp(entry,(prior?.value||0)+value)
  n.decisions[i]={...entry,value:lasting.value,weight,until:t+24*minute,refused:value<0}
  return entry

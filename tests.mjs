@@ -7926,3 +7926,55 @@ test('Village lessons use the current craft, real props and a live partner, and 
  }
  assert.equal(titles.size,8)
 })
+
+import {initResidents,liveShift,chooseTask,task,leaderOf} from './dist/residents.js'
+test('Resident IDs, work and memories survive old slots, losses and resettlement',()=>{
+ const g=f.start(0,t),w=g.frontier,flat=()=>w.towns.flatMap(s=>s.list)
+ assert.equal(flat().length,104)
+ assert.equal(new Set(flat().map(p=>p.id)).size,104)
+ assert.ok(flat().every(p=>task(p)&&p.name))
+ for(const [i,s] of w.groups.entries())assert.equal(leaderOf(w.towns[i]).name,s.leader)
+ const old=structuredClone(g)
+ delete old.frontier.towns
+ const upgraded=f.migrate(old,t)
+ assert.deepEqual(upgraded.frontier.towns,w.towns)
+ const source=w.towns[0].list.map(p=>p.id)
+ rememberMinh(g,0,t,'giúp trại',2)
+ const m=leaderOf(w.towns[0])
+ assert.equal(m.esteem,2)
+ assert.equal(m.log[0].text,'Minh giúp trại')
+ const reload=f.migrate(JSON.parse(JSON.stringify(g)),t+1000)
+ assert.deepEqual(leaderOf(reload.frontier.towns[0]),m)
+ casualties(g,0,100,t+2000)
+ assert.equal(w.towns[0].list.length,0)
+ syncConflict(g,t+600000,false)
+ assert.equal(w.towns[0].list.length,w.groups[0].people)
+ assert.ok(!flat().some(p=>source.includes(p.id)))
+ assert.equal(leaderOf(w.towns[0]).esteem,0)
+})
+test('Resident utility responds to needs, keeps children away from combat and consumes a ration only once',()=>{
+ const g=f.start(0,t),w=g.frontier,o=syncOutside(g,t)
+ const before=structuredClone(g)
+ const kid=w.towns[0].list.at(-1)
+ assert.ok(kid.age<18&&[1,14].includes(chooseTask(kid,{danger:true})))
+ const p=w.towns[8].list[0]
+ p.hunger=97
+ const s=w.groups[8]
+ const r=o.runners[1],a=w.towns[1].list[1]
+ a.hunger=98
+ w.towns[1].served=1
+ assert.ok(liveShift(g,w.thinkAt))
+ assert.equal(p.action,2)
+ assert.equal(s.food,before.frontier.groups[8].food-1)
+ assert.equal(a.action,2)
+ assert.equal(w.towns[1].served,0)
+ assert.equal(r.food,before.outside.runners[1].food)
+ assert.equal(chooseTask({...p,hunger:0,fatigue:100},{dark:true}),1)
+ assert.equal(chooseTask({...p,hunger:0,fatigue:0},{lowWater:true}),3)
+ assert.deepEqual(g.inv,before.inv)
+ assert.deepEqual(g.guard,before.guard)
+ assert.deepEqual(g.outposts,before.outposts)
+ const snapshot=structuredClone(g)
+ assert.equal(liveShift(g,t+181000),false)
+ assert.deepEqual(g,snapshot)
+})
