@@ -35,8 +35,8 @@ export function scanStations(g,now,enabled){
      const post=next.posts[key]=same?.length>=3?{since:prior.since,ids:same}:{since:now,ids}
      if(now-post.since<2500||alert&&c.pack.length<=alert.contact.pack.length)continue
      alert={target,contact:c,blockedRoute:true,gain:{},reward:{broken:1,metal:2}}
-     alert.reason=contactName(alert)+' bị '+c.pack.length+' zombie vây ở '+contactPlace(alert)
-     alert.work='Mở đường cho '+contactName(alert)
+     alert.reason=contactName(alert)+' báo '+c.pack.length+' zombie áp sát '+contactPlace(alert)
+     alert.work='Giải vây '+contactPlace(alert)
    }
  }
  if(!alert&&!need)return null

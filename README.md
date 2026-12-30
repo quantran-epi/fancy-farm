@@ -66,7 +66,7 @@ Sau khi cử trạm đi giải vây, góc nhìn tự theo xe từ bãi tới tr�
 
 ### Cử lính cứu viện
 
-Trạm trưởng báo khi một lính ngoài rào bị ít nhất ba zombie chặn hai hướng liên tục 2,5 giây hoặc khi kho trạm chỉ còn đủ nước hay thức ăn cho một bữa. Mở **Báo cáo → Xem vị trí** hoặc chạm thẳng thông báo bị vây để thấy tên lính, trạm, phía hàng rào và đám zombie đang chặn đường. Chọn **Cử lính** để xem thời gian, chi phí và trạm sẵn sàng. Chạm **Cử M…** để ra lệnh ngay. Nếu Minh không can thiệp, sau hai phút trạm tự xử lý.
+Trạm trưởng báo khi lính tuần bên trong phát hiện ít nhất ba zombie áp sát hàng rào từ hai hướng liên tục 2,5 giây hoặc khi kho trạm chỉ còn đủ nước hay thức ăn cho một bữa. Mở **Báo cáo → Xem vị trí** hoặc chạm thẳng thông báo bị vây để thấy tên lính, trạm, phía hàng rào và đám zombie đang chặn đường. Chọn **Cử lính** để xem thời gian, chi phí và trạm sẵn sàng. Chạm **Cử M…** để ra lệnh ngay. Nếu Minh không can thiệp, sau hai phút trạm tự xử lý.
 
 - **Tổ 3 người** gồm tổ trưởng, quân y và lính tiếp vận. Khi phải giải vây hoặc mở đường qua zombie, **tổ 4 người** có thêm lính yểm trợ. Minh chọn trạm một lần, trạm trưởng tự phân công.
 - **4–5 người ở lại**. Trạm trưởng, lính gác cổng, lính tuần tra và người tăng gia luôn ở trạm. Lính yểm trợ ứng trực khi không cần đi cùng. Trạm vẫn thi hành lệnh cũ và tự phòng thủ.

@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 30/12/2026
 
+## Lính gác trong trạm · 30/12/2026
+
+- [x] Kéo main e2d4e43. Hai lính dự bị mỗi trạm trước đây đi dọc phía ngoài tường. Dời vào hai lối bên trong, thu gọn luống rau và dời vị trí quân y. Tách vị trí lính khỏi điểm phát hiện zombie bên ngoài. Cảnh giải vây và đường xe vẫn diễn ra khi Minh điều quân. Khi tải bản lưu cũ, người giữ rào cũng ở trong.
+- [x] Kiểm tra cả 56 người qua 181 thời điểm, cả lúc vây và sau khi mở lại. Bộ kiểm thử đạt 369/369. PWA 41a73f7e4241ae6504d2.
+- [ ] Tiếp theo rút gọn giao diện của Minh còn tên nhóm trên bản đồ và các lệnh theo ngữ cảnh. Giữ nguyên mô phỏng, diễn biến, sinh hoạt và hoạt cảnh.
+
 ## Sửa lỗi kẹt ở Đang nhóm lửa trên núi · 30/12/2026
 
 - [x] Đã kéo main b96490e, tái hiện ở localhost và GitHub Pages trên Chromium. game.js nạp relief-scene.js trước, kéo theo vòng valley.js → valley-memory.js → residents.js → frontier.js → valley.js. frontier.js đọc camps trước khi khởi tạo. Lỗi xảy ra trước cả khối bắt lỗi World.init, trang chỉ hiện màn hình chờ.

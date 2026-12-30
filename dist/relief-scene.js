@@ -3,7 +3,7 @@
 import {bases} from './outpost-sites.js'
 import {groundY} from './valley.js'
 import {roadPose} from './station-roads.js'
-import {contactName,releaseAt,trappedPost,ramp} from './perimeter.js'
+import {contactPlace,releaseAt,trappedPost,ramp} from './perimeter.js'
 const {sin,cos,atan2,hypot,min,max,ceil}=Math
 export function responsePose(j,k,t){
  const b=bases[j.target],c=j.contact,side=c.side
@@ -23,7 +23,7 @@ export function responsePose(j,k,t){
  const run=moving&&walk>0
  const shooting=!moving&&(k===0||k===3)&&t<releaseAt(j)+500
  const heading=progress<horizontal?atan2(x-door,turn-b.z-5.17):Math.PI
- const aim=shooting?atan2(c.x+side*1.7-u,c.z+(k===3?1:0)-z):atan2(c.x-u,c.z-z)
+ const aim=shooting?atan2(b.x+side*5.92-u,c.z+(k===3?1:0)-z):atan2(c.x-u,c.z-z)
  return {x:u,z,y:groundY(u,z)+.035,yaw:moving?heading+(returning?Math.PI:0):aim,s:elapsed+k,
    step:run?.84*sin(t*.011+k):0,phase:moving||shooting?'move':'work',
    prop:shooting?null:['trailRadio','medkit','box','binoculars'][k],
@@ -45,8 +45,8 @@ export function reliefStatus(j,t){
  if(t>=j.back)return 'Về M'+(j.source+1)+' sau '+seconds(j.end)
  if(!j.contact)return j.work+' · '+seconds(j.back)
  if(t<j.arrival+1800)return 'Tổ cứu viện xuống xe'
- if(t<j.arrival+9300)return 'Tiếp cận '+contactName(j)+' ngoài rào'
+ if(t<j.arrival+9300)return 'Tiếp cận '+contactPlace(j)
  if(t<releaseAt(j))return 'Đang mở lối · '+j.contact.pack.length+' zombie'
- if(t<j.back-9300)return contactName(j)+' đã thoát vây · Quân y kiểm tra'
+ if(t<j.back-9300)return 'Trạm đã thoát vây · Kiểm tra hàng rào'
  return 'Tổ cứu viện trở lại xe · '+seconds(j.back)
 }

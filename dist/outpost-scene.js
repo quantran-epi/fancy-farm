@@ -128,8 +128,8 @@ export function baseMesh(i){
    m.box(a*1.021,1.36,3.574,.135,.116,.172,gold)
  }
  for(const z of rows){
-   m.box(-2.555*d,.131,z,2.72,.166,.882,wood)
-   m.box(-2.555*d,.206,z,2.59,.083,.773,[98,62,43])
+   m.box(-2.31*d,.131,z,2.19,.166,.882,wood)
+   m.box(-2.31*d,.206,z,2.06,.083,.773,[98,62,43])
  }
  // Two marked bays. Keep the centre path open for the gate sentry.
  for(const a of [-1,1]){
@@ -223,7 +223,7 @@ function readyUnit(i,away,t,pose,recovering,now,q){
  const team=squads[i]
  if(away<1)drawScout({x:x+2.105*d,y:y+.08,z:z+.53,yaw:d*(1.1+.28*sin(t)),s:t,
    member:team[0],phase:'work',prop:'trailRadio'},pose)
- if(away<2)drawScout({x:x+3.57*d,y:y+.08,z:z+.656,yaw:-d*1.16,s:t+.84,
+ if(away<2)drawScout({x:x+2.97*d,y:y+.08,z:z+.44,yaw:-d*1.16,s:t+.84,
    member:team[1],phase:'work',type:'kit',prop:'medkit'},pose)
  for(let k=max(away,2);k<team.length;k++){
    if(k===2&&recovering){
@@ -232,7 +232,7 @@ function readyUnit(i,away,t,pose,recovering,now,q){
    }
    const pinned=q?.target===i&&q.contact?.slot===k&&now<releaseAt(q)+5500
    const p=pinned?trappedPost(q,now):perimeterPost(i,k,now)
-   drawScout({...p,s:t+k,member:team[k],phase:'move',prop:pinned?'trailRadio':k===2?'box':null},pose)
+   drawScout({...p,s:t+k,member:team[k],phase:'move',prop:pinned?'trailRadio':null},pose)
  }
 }
 const fieldKit=['trailRadio','medkit','box',null]
@@ -334,7 +334,7 @@ export function drawOutposts(game,frustum,now,pose){
    }
    for(const [j,bed] of fieldState(s,now).entries())for(let k=-1;k<=1;k++){
      const size=.329+.518*bed.progress
-     pose(bed.progress<.18?'sprout':cropMeshes[bed.id],x-2.555*d+k*.742,z+rows[j],k*.769,size,y+.247)
+     pose(bed.progress<.18?'sprout':cropMeshes[bed.id],x-2.31*d+k*.61,z+rows[j],k*.769,size,y+.247)
    }
  }
 }

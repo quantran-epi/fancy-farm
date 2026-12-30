@@ -8844,3 +8844,32 @@ test('Rescue scene can load first and uses the same five locations as valley tra
  `],{cwd:new URL('.',import.meta.url),encoding:'utf8',timeout:15000})
  assert.equal(probe.status,0,probe.error?.message||probe.stderr)
 })
+
+import {trappedPost,blockerPose} from './dist/perimeter.js'
+test('All 56 off-mission soldiers patrol inside the fences, even when a legacy rescue is loaded',()=>{
+ const g=f.start(0,patrolClock)
+ for(let tick=0;tick<=180;tick++){
+   const now=patrolClock+tick*150,heads=new Map()
+   drawOutposts(g,{sees:()=>true},now,(name,x,z)=>{
+     if(!name.startsWith('coat'))return
+     const b=baseAt(x,z,-.38)
+     assert.ok(b,'standing outside at '+x+','+z)
+     heads.set(b,(heads.get(b)||0)+1)
+   })
+   for(const b of bases)assert.equal(heads.get(b),8)
+ }
+ const at=observeSiege(g,5),q=g.rescue.call
+ const old=structuredClone(q)
+ old.contact.x=bases[q.target].x+5.1*q.contact.side
+ old.contact.z=bases[q.target].z-1.4
+ for(const save of [q,old]){
+   for(const now of [at,at+10000,q.until+3100,q.until+5500]){
+     const p=trappedPost(save,now)
+     assert.equal(baseAt(p.x,p.z,-.38),bases[q.target])
+     for(const walker of save.contact.pack){
+       const z=blockerPose(save,walker,now)
+       assert.ok(!baseAt(z.x,z.z))
+     }
+   }
+ }
+})

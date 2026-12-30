@@ -596,7 +596,7 @@ function watchRelief(j,site=false){
  watchingSite=site
  const side=j.contact?.side??1
  World.followTraveler(t=>reliefFocus(j,t,site),site?1.36:1.59,side*(site?1.27:.75))
- const title='M'+(j.source+1)+' · '+bases[j.source].squad[0]+' dẫn '+(j.size-1)+' lính'+(j.contact?' cứu '+contactName(j):' tiếp tế')
+ const title='M'+(j.source+1)+' · '+bases[j.source].squad[0]+' dẫn '+(j.size-1)+' lính'+(j.contact?' giải vây M'+(j.target+1):' tiếp tế')
  const switcher=j.contact?'<span id="switchTeam">'+btn(site?'Theo đội':'Hiện trường','switchRelief','alt')+'</span>':''
  strip('relief',title,'<span id="reliefStatus">'+reliefStatus(j,now())+'</span>',switcher+btn('Về vườn','leave','quiet'))
 }
@@ -604,7 +604,7 @@ function watchSiege(id){
  const q=distress(g,now())
  if(q?.id!==id||!q.contact)return toast('Tín hiệu đã kết thúc')
  World.followTraveler(t=>trappedPost(q,t),1.32,q.contact.side*1.27)
- strip('siege',contactName(q)+' · '+contactPlace(q),q.contact.pack.length+' zombie chặn hai lối · Còn <span id="siegeTime">'+Math.ceil((q.until-now())/1000)+' giây</span>',
+ strip('siege',contactName(q)+' · '+contactPlace(q),q.contact.pack.length+' zombie sát rào · Còn <span id="siegeTime">'+Math.ceil((q.until-now())/1000)+' giây</span>',
    btn('Cử lính','baseCall-'+q.target)+btn('Về vườn','leave','alt'))
 }
 function watchBase(i){
@@ -1019,7 +1019,7 @@ function broadcast(t){
  if(q?.contact&&($('incoming').dataset.a==='siege-'+q.id&&!$('incoming').hidden||g.life.activity))return
  if(q&&!q.announced&&!g.power.cut){
    q.announced=true
-   if(q.contact)announce('siege-'+q.id,contactName(q)+' bị '+q.contact.pack.length+' zombie vây',contactPlace(q)+' · Xem vị trí')
+   if(q.contact)announce('siege-'+q.id,contactName(q)+' báo '+q.contact.pack.length+' zombie sát rào',contactPlace(q)+' · Xem vị trí')
    else announce('stations',bases[q.target].captain+' · '+destination(q)+' cầu cứu',q.reason+' · Chọn trạm cử lính')
    save()
    return
@@ -1909,7 +1909,7 @@ function tap(a,i,x,y){
 let first=false
 function worldLabel(kind){
  if(kind==='drone')return 'Drone của Minh. Lái bằng cần trái hoặc WASD. Vuốt để nhìn, chụm để thu phóng.'
- if(kind==='siege')return 'Xem lính bị vây ngoài rào. Kéo để xoay, chụm để thu phóng.'
+ if(kind==='siege')return 'Xem điểm hàng rào bị vây. Kéo để xoay, chụm để thu phóng.'
  if(kind==='relief')return 'Theo tổ cứu viện. Kéo để xoay, chụm để thu phóng.'
  if(kind==='convoy')return 'Theo đoàn sơ tán. Kéo để xoay, chụm để thu phóng.'
  if(kind==='fairWalk')return 'Theo người đi chợ. Kéo để xoay, chụm để thu phóng.'
