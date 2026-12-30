@@ -14,7 +14,7 @@
 <title>Last Survival • Sống giữa mùa zombie</title>
 <link rel="stylesheet" href="style.css"><link rel="preload" href="icons.webp" as="image">
 </head>
-<body>
+<body class="first">
 <div id="skyWindow" hidden aria-hidden="true"><canvas id="galaxy" hidden></canvas><canvas id="starlight" hidden></canvas></div>
 <canvas id="world" aria-label="Sống giữa mùa zombie. Kéo để xoay, chụm hai ngón để thu phóng."></canvas>
 <div id="tint"></div><canvas id="fx"></canvas><div class="edges"></div>
@@ -39,7 +39,6 @@
 <button class="round setting" data-a="settings" aria-label="Cài đặt"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M10 2h4l.7 2.6 2.1.9 2.4-1.1 2.3 3.2-1.7 2.2.2 2.6 2 1.7-1.4 3.8-2.8-.3-2 1.6-.3 2.6-4.2.3-1-2.5-2.3-.9-2.4 1.1-2.5-3.2 1.7-2.2-.3-2.5-2.4-1.8 1.5-3.8 2.8.4 2-1.5Z"/><circle cx="12" cy="12" r="3.5"/></svg></button>
 </div>
 <div class="left">
-<button class="round side" data-a="map"><i class="art i11"></i><span>Bản đồ</span></button>
 <button class="round side" id="sentry" data-a="guard" aria-label="Canh gác">
 <svg width="85%" height="85%" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 44 10 42 26Q39 38 24 45 9 38 6 26L4 10Z" fill="#ffb231" stroke="#864225" stroke-width="2.5"/><path d="M24 8 39 13 37 26Q34 34 24 39 14 34 11 26L9 13Z" fill="#278b8a" stroke="#fff0a0" stroke-width="2"/><path d="M24 11 37 15 35 25Q33 32 24 37Z" fill="#156574"/><g fill="none" stroke="#fff6c7" stroke-width="2.7" stroke-linecap="round"><circle cx="24" cy="23" r="7"/><path d="M24 13v5m0 10v5M14 23h5m10 0h5"/></g></svg>
 <span id="sentryLabel">Canh gác</span></button>
@@ -48,28 +47,18 @@
 <button aria-label="Phóng to" data-a="zoomIn" class="round">+</button>
 <button aria-label="Góc nhìn ban đầu" data-a="resetcam" class="round compass"><svg viewBox="0 0 40 40" width="90%" height="90%"><circle cx="20" cy="20" r="17.1" fill="#fcf5ce" stroke="#ae6d31" stroke-width="1.6"/><path stroke="#ad8251" stroke-width="2" d="M20 4v4m0 24v4M4 20h4m24 0h4"/><g transform="rotate(32 20 20)"><path d="M20 4L14 20H26Z" fill="#ed4d31" stroke="#9b3723"/><path d="M20 36L14 20H26Z" fill="#458d98" stroke="#31637a"/><circle fill="#ffcd52" stroke="#985939" cx="20" cy="20" r="3"/></g></svg></button>
 <button aria-label="Thu nhỏ" data-a="zoomOut" class="round">−</button>
-<button id="first" class="round" data-a="first" aria-label="Góc nhìn thứ nhất của Minh" title="Góc nhìn thứ nhất (F)">
-<svg viewBox="0 0 40 40" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
-<path d="M4 13V9Q4 6 7 6H12M28 6H33Q36 6 36 9V13M4 27V31Q4 34 7 34H12M28 34H33Q36 34 36 31V27"/>
-<path d="M4 20Q20 1 36 20Q20 39 4 20Z" fill="#fff7d5" stroke="#734522"/><circle cx="20" cy="20" r="6.2" fill="#28b9a3" stroke="#15615d"/><circle cx="20" cy="20" r="3" fill="#193f45" stroke="none"/><circle cx="22" cy="18" r="1.5" fill="white" stroke="none"/></svg>
-<span>Mắt Minh</span></button>
 </div>
 <div id="walkUI">
- <button data-a="first" id="backView" aria-label="Về góc nhìn toàn cảnh"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M11 5 4 12l7 7M4 12h16"/></svg>Toàn cảnh</button>
  <b id="aimDot" aria-hidden="true"></b>
  <div id="walkPad" role="group" aria-label="Cần di chuyển Minh"><i></i></div>
  <button id="reach" data-a="reach" hidden></button>
- <button id="walkMenu" data-a="activities">Sinh hoạt</button>
 </div>
-<button class="corner round play" data-a="activities"><i class="art i13"></i><span>Sinh hoạt</span></button>
-<nav id="tools" aria-label="Địa bàn và sinh hoạt">
-<button data-a="territory"><i class="art i11"></i><span>Địa bàn</span></button>
-<button data-a="briefing"><i class="art i10"></i><span>Báo cáo</span><b hidden id="alerts"></b></button>
-<button data-a="bag"><i class="art i8"></i><span>Kho đồ</span></button>
-<button data-a="meal"><i class="art i17"></i><span>Ăn uống</span></button>
-<button data-a="sofa"><i class="art i19"></i><span>Nghỉ ngơi</span></button>
+<nav id="tools" aria-label="Điều hướng chính">
+<button data-a="activities"><i class="art i0"></i><span>Minh</span></button>
+<button data-a="territory"><i class="art i12"></i><span>Căn cứ</span><b hidden id="alerts"></b></button>
+<button data-a="map"><i class="art i11"></i><span>Bản đồ</span></button>
+<button data-a="bag"><i class="art i8"></i><span>Kho</span></button>
 </nav>
-<button class="corner round store" id="door" data-a="door"><i class="art i12"></i><span>Vào nhà</span></button>
 <button id="mealBell" data-a="chef" aria-live="polite" hidden></button>
 <button id="incoming" hidden></button>
 </main>

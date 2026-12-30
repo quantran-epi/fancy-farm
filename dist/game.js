@@ -217,6 +217,7 @@ const link=(image,label,action,hint)=>shortcut(icon(image),label,action,hint)
 function mainUI(){
  powerBadge()
  const warning=Boolean(g.guard.raid)
+ $('sentry').hidden=!warning
  $('sentry').classList.toggle('warning',warning)
  $('sentry').dataset.a=warning?'cliff':'guard'
  $('sentryLabel').textContent=warning?'Đột nhập!':'Canh gác'
@@ -453,7 +454,6 @@ function scene(inside,reset=true,restore=false){
    document.body.classList.remove('asleep')
    indoors=inside;weatherKey='';selected=-1
    document.body.classList.toggle('inside',inside)
-   $('door').innerHTML=icon(inside?4:12)+'<span>'+(inside?'Ra vườn':'Vào nhà')+'</span>'
    World.enter(inside,restore)
  }
  if(reset)World.go()
@@ -1043,7 +1043,7 @@ function openRacks(index=-1){
  World.visitArmory(index)
 }
 function strip(kind,title,description,actions=''){
- if(first)resetPad()
+ resetPad()
  document.body.classList.toggle('cinema',kind==='story')
  document.body.classList.toggle('survey',kind==='rim')
  document.body.classList.toggle('barnview',kind==='barn'||kind==='warehouse'||kind==='lodge')
@@ -1172,7 +1172,7 @@ function routineBar(){
    return
  }
  if(a.pending||brief(key)){
-   strip('routine',title,'<span id="routineStats">Minh đang đi tới…</span>')
+   strip('routine',title,'<span id="routineStats">Đang đi tới…</span>',btn('Dừng','leave','alt'))
    return
  }
  const action=sleeping(key)?'Thức dậy':key==='eat'?'Rời bàn':withPet(key)?'Chơi xong':'Dừng'
@@ -1432,7 +1432,7 @@ function openArea(a){
  const history=trailTo(trail,currentPage(),a.startsWith('station-')?'craft':a)
  const open=()=>{trail=history;show(a)}
  if(a==='armory')return travel(true,openRacks)
- if(['bed','hearth','meal','sofa','book','wash'].includes(a)||a.startsWith('station-')&&a!=='station-0')return travel(true,open)
+ if(a.startsWith('station-')&&a!=='station-0')return travel(true,open)
  if(['wood','fish','fruit','station-0'].includes(a))return travel(false,open)
  show(a)
 }
@@ -1539,7 +1539,7 @@ function mountSection(el,html){
 function show(name,keep=false,from=keep?null:currentPage()){
  if(name==='radio')name='intercom'
  if(name!=='briefing')silence()
- if(first&&!keep)resetPad()
+ if(!keep)resetPad()
  if(name.startsWith('station-')){focusMachine=Number(name.slice(8));name='craft'}
  if(name==='craft'&&!keep&&focusMachine>=machines.length)focusMachine=0
  if(from&&(panel!==name||name==='detail'))trail=trailTo(trail,from,name)
@@ -1686,7 +1686,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
      sheets.fold('valley','Các điểm dưới chân núi',()=>places([9,10,11,12,13,14]))+
      link('📷','Ẩn giao diện','photo'))
  }else if(name==='activities'){
-   display('Sinh hoạt','🏡',(first?link(11,'Địa bàn','territory')+link(10,'Báo cáo','briefing'):'')+activities.map(([label,actions])=>'<section class="taskGroup"><h2>'+label+'</h2><div class="activities">'+
+   display('Minh',0,'<div class="activities">'+tile(17,'Ăn uống','','meal')+tile(19,'Nghỉ ngơi','','sofa')+tile(indoors?4:12,indoors?'Ra vườn':'Vào nhà','','door')+tile(0,'Sức khỏe','','profile')+'</div>'+activities.map(([label,actions])=>'<section class="taskGroup"><h2>'+label+'</h2><div class="activities">'+
      actions.map(([image,title,code])=>tile(image,title,'',code)).join('')+'</div></section>').join(''))
  }else if(name==='animals'){
    display('Vật nuôi',14,staffLink()+careList(g,t,herdIndex,confirmMeat,icon))
@@ -1848,7 +1848,6 @@ function tap(a,i,x,y){
  else if(a){if(a==='craft')focusMachine=0;openArea(a)}
 
 }
-let first=false
 function worldLabel(kind){
  if(kind==='drone')return 'Drone của Minh. Lái bằng cần trái hoặc WASD. Vuốt để nhìn, chụm để thu phóng.'
  if(kind==='siege')return 'Xem điểm hàng rào bị vây. Kéo để xoay, chụm để thu phóng.'
@@ -1863,17 +1862,7 @@ function worldLabel(kind){
  if(kind==='armory')return 'Kho súng của Minh. Chạm một giá để xem gần, chạm lần nữa để xem toàn kho.'
  if(kind==='glass')return 'Ống nhòm trên tháp. Kéo để rà cảnh, chụm để thu phóng.'
  if(kind==='deck')return 'Mắt Minh trên tháp. Kéo để nhìn quanh.'
- return first&&!kind?'Góc nhìn của Minh. Kéo để nhìn quanh, chạm vật gần để tương tác.':'Sống giữa mùa zombie. Kéo để xoay, chụm hai ngón để thu phóng.'
-}
-function toggleView(){
- if(outing||panel||!active||stale||$('hud').hidden)return
- first=!first
- resetPad()
- World.firstPerson(first)
- document.body.classList.toggle('first',first)
- $('world').setAttribute('aria-label',worldLabel())
- $('toast').hidden=true
- if(first)toast((matchMedia('(pointer:coarse)').matches||innerWidth<=630)?'Cần trái để đi · Vuốt để nhìn · Chạm vật ở gần':'W A S D để đi · Kéo để nhìn · E tương tác · F trở về')
+ return !kind?'Góc nhìn của Minh. Kéo để nhìn quanh, chạm vật gần để tương tác.':'Sống giữa mùa zombie. Kéo để xoay, chụm hai ngón để thu phóng.'
 }
 const pilotKeys=new Set(),flightActions={KeyM:'airMap',KeyV:'airCam',KeyR:'airReturn',Escape:'airReturn',Space:'airHover',Minus:'zoomOut',Equal:'zoomIn'}
 let stick=[0,0],lastTelemetry=0
@@ -1986,7 +1975,6 @@ function act(code,el){
    const air=climate(t)
    if(starlight(air.night,air.sky)<=.3)return show('weather',true)
    return travel(false,()=>{
-     if(!first)toggleView()
      World.gazeUp(now())
      toast('Vuốt để nhìn quanh · Chụm hai ngón để thu phóng')
    })
@@ -2060,7 +2048,6 @@ function act(code,el){
  }
  if(a==='drones'&&!outing)return show('drones')
  if(panel==='drones'&&(a==='takeoff'||a==='resumeAir'))return startPiloting(a==='takeoff'?i:null)
- if(a==='first')return toggleView()
  if(a==='reach')return World.useNearby()
  ping()
  if(a==='viewGun'&&sentries[i]!=null){
@@ -2461,7 +2448,7 @@ function act(code,el){
  if(a==='pillage'&&panel==='map')return travel(false,watchGang)
  if(a==='camp')return openArea(code)
  if(a==='door'||a==='home')return travel(!indoors)
- if(a==='photo'){close();if(first)toggleView();$('hud').hidden=true;$('unhide').hidden=false;return}
+ if(a==='photo'){close();$('hud').hidden=true;$('unhide').hidden=false;return}
  if(a==='unhide'){$('hud').hidden=false;$('unhide').hidden=true;return}
  if(a==='eat')return routine('eat',true,{id:i,name:items[i][0]})
  if(a==='do'&&['sleep','nap','novel','coffee','pet','dog','treat','dogTreat',...petGames].includes(num)){
@@ -2484,7 +2471,6 @@ function act(code,el){
  if(a==='fps'){pref.fps=!pref.fps;World.showFPS(pref.fps);save();show('settings',true);return}
  if(a==='quality'){pref.quality=i;save();World.quality(i);show('settings',true);return}
  if(a==='station')return ['craft','detail','bag','fridge','activities'].includes(panel)?show(code):openArea(code)
- if(first&&['see','loc','homeView','resetcam','center'].includes(a)){close();toggleView()}
  if(a==='see'){
    return travel(i>0,()=>World.go(machines[i][3],machines[i][4]-.41,i===0?1.84:2.019))
  }
@@ -2588,14 +2574,8 @@ window.addEventListener('keydown',e=>{
    }
  }
  if(!outing&&!panel&&!e.altKey&&!e.metaKey&&!e.ctrlKey){
-   if(e.code==='KeyF'||(first&&e.key==='Escape')){
-     if(!e.repeat)toggleView()
-     return
-   }
-   if(first){
-     if(World.walkKey(e.code,true)){e.preventDefault();return}
-     if(e.code==='KeyE'){if(!e.repeat)World.useNearby();return}
-   }
+   if(World.walkKey(e.code,true)){e.preventDefault();return}
+   if(e.code==='KeyE'){if(!e.repeat)World.useNearby();return}
  }
  if(e.key==='Escape'&&['shelf','power','crew','chef'].includes(panel))return close()
  if(outing==='armory'&&rackIndex>=0&&e.key==='Escape')return openRacks()
@@ -2612,6 +2592,8 @@ window.addEventListener('pagehide',()=>{silence();save()})
 try{
  syncOutside(g,now(),false)
  await World.init(g,tap,frame)
+ World.firstPerson(true)
+ $('world').setAttribute('aria-label',worldLabel())
  World.showFPS(pref.fps)
  $('hud').hidden=false;$('loading').hidden=true;mainUI();time();save()
  deliveryTick(true)

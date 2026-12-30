@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 30/12/2026
 
+## Mở game ở tầm mắt Minh và rút thanh chính còn bốn mục · 30/12/2026
+
+- [x] Bước 2. Khởi động mắt Minh sau World.init. Thanh dưới còn Minh, Căn cứ, Bản đồ, Kho. Xoá nút trở lại toàn cảnh và phím F trên sân. Giữ WASD, phím E, cần đi bộ, chạm và vuốt. Ẩn ghim toàn cảnh cũ trên HUD. Ăn, nghỉ chỉ mở bảng chọn, Minh di chuyển khi chọn hành động. Có Dừng khi đi đến chỗ thực hiện.
+- [x] 4 bài chọn lọc về thanh công cụ, phép chiếu và phần đã bỏ đạt. Chromium 390×844 vào cảnh thật, mở cả bốn bảng. Còn các bảng cũ trong Căn cứ và Kho, đang chuyển sang bước 3.
+- [ ] Camera đang tự chuyển ra ngoài khi có route, trip, activity. Hạng mục tiếp theo xử lý khoảng chuyển tiếp, tầm mắt, tránh vẽ đầu của Minh và duy trì tay, vật đang cầm, thang, tháp, drone.
+
 ## Gỡ hai nhật ký, tán gẫu và lời mời nghỉ trà · 30/12/2026
 
 - [x] Bước 1. Gỡ nhật ký Minh và phòng thủ, câu chuyện ngẫu nhiên, thưởng +3 niềm vui, mời lính nghỉ và thông báo tự động về kho/bữa ăn. Chạm người ở nhà chung để xem nhiệm vụ. Vẫn mô phỏng lịch ăn, ngủ, thay ca, hồi phục. Dữ liệu nhật ký cũ vẫn đọc được. Giữ logic hoàn tất ca nghỉ trà từ bản lưu trước.

@@ -5746,7 +5746,8 @@ test('Automatic storage waits for the machine and never collects a chef pot or d
 test('The same management and leisure toolbar stays available indoors and outdoors',()=>{
  const html=fs.readFileSync('dist/index.html','utf8')
  const tools=html.split('<nav id="tools"')[1].split('</nav>')[0]
- assert.deepEqual(Array.from(tools.matchAll(/data-a="([^"]+)"/g),m=>m[1]),['territory','briefing','bag','meal','sofa'])
+ assert.deepEqual(Array.from(tools.matchAll(/data-a="([^"]+)"/g),m=>m[1]),['activities','territory','map','bag'])
+ assert.doesNotMatch(html,/data-a="(first|briefing|diary)"/i)
  assert.doesNotMatch(html,/data-a="(sow|seed|harvest|water|reap|plant|feed)(-|")/)
  const world=fs.readFileSync('dist/world.js','utf8')
  assert.ok(world.includes("'care-'+i")&&!world.includes("'animal-'+i"))

@@ -956,16 +956,10 @@ body:has(#outing:is([data-kind=lenses],[data-kind=glass]):not([hidden])) #tint::
 @media(orientation:portrait){#mealBell{bottom:calc(var(--bottom) + 194px)}}
 @media(max-height:500px){#mealBell{bottom:calc(var(--bottom) + 77px);max-width:55vw;padding:5px 10px}}
 
-/* The eye switch shares the camera rail. Keep both thumbs free in walk mode. */
-body:not(.outing) #hud .camctrl #first{display:flex;width:46px;height:46px;padding:0;line-height:1.15;color:#754422}
-#first span{position:absolute;top:calc(100% + 4px);font-size:12px;white-space:nowrap;color:#fff8d9;text-shadow:0 1px 2px #302612;paint-order:stroke fill;-webkit-text-stroke:3px #433124}
-#walkUI,body.outing #first,body.first:not(.outing) #hud>:not(#walkUI,.clock){display:none}
+#walkUI,body:not(.outing) #hud .camctrl{display:none}
 body.first:not(.outing) #hud #walkUI{display:block;position:absolute;inset:0;--pad:clamp(106px,27vmin,142px);--dx:max(var(--gap),env(safe-area-inset-left),16px)}
-body.first:not(.outing) #hud .clock{display:flex;top:var(--top);left:auto;right:max(var(--gap),env(safe-area-inset-right),12px);transform:none;zoom:1;max-width:calc(100% - 154px);font-size:clamp(12px,3.4vw,16px);height:44px;gap:7px;white-space:nowrap;padding:0 13px 0 38px}
-body.first:not(.outing) #hud .clock .weatherIcon{width:32px;left:4px;font-size:24px}
 #walkUI button{position:absolute;min-height:46px;border-radius:28px;padding:9px 16px 11px;line-height:1.15;border:1.5px solid #fff5d3a6;background:#19352edd;color:#fff8e2;box-shadow:0 3px 8px #18262050,inset 0 -3px 0 #0002;font-size:15px;gap:6px;touch-action:manipulation}
-#walkUI #backView{top:var(--top);left:var(--dx);padding-inline:10px 15px}
-#walkUI #walkMenu,#walkUI #reach{bottom:calc(var(--bottom) + 8px);right:max(var(--dx),env(safe-area-inset-right));max-width:calc(100% - var(--pad) - 2 * var(--dx) - 10px)}
+#walkUI #reach{bottom:calc(var(--bottom) + 8px);right:max(var(--dx),env(safe-area-inset-right));max-width:calc(100% - var(--pad) - 2 * var(--dx) - 10px)}
 #walkUI #reach{bottom:calc(var(--bottom) + 66px);background:linear-gradient(#ffefab,#ffc451);border:2px solid #fff1b8;color:#5f331a;box-shadow:0 3px 0 #92562f,0 6px 14px #452b1452,inset 0 -4px 0 #ee9c36;min-height:52px;font-size:16px}
 #walkUI #reach::before{content:"";border:3px solid #875221;border-width:3px 3px 0 0;width:7px;height:7px;rotate:45deg;flex:none;margin-right:3px}
 #aimDot{position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:50%;transform:translate(-50%,-50%);background:#fff;box-shadow:0 0 0 1.5px #3926178f,0 2px 5px #0006}
@@ -974,22 +968,24 @@ body.first:not(.outing) #hud .clock .weatherIcon{width:32px;left:4px;font-size:2
 #walkPad::before,#walkPad::after{content:"";position:absolute;background:#fff9dfad;width:74%;height:3px;border-radius:8px}
 #walkPad::after{rotate:90deg}
 #walkPad i{width:42%;aspect-ratio:1;border-radius:50%;background:linear-gradient(145deg,#fffcec,#ffeab2);border:2px solid #fff1d4;box-shadow:inset 0 -4px #ecbf67,0 4px 8px #3c220963;z-index:1}
-body.first:not(.outing) #toast{bottom:auto;top:calc(var(--top) + 63px);max-width:calc(100vw - 32px);font-size:14px;pointer-events:none}
-body.first:not(.outing) #fps{display:none}
-@media(orientation:portrait) and (max-width:630px){
- body:not(.outing) #hud .camctrl #first{grid-column:3;color:#ffe5a2;width:44px;height:44px}
+/* Keep the walking surface clear of both the quick action and the dock. */
+body.first:not(.outing) #hud #tools{width:min(359px,calc(100vw - 24px));padding:5px;gap:5px;zoom:1;border-radius:22px}
+body.first:not(.outing) #hud #tools button{flex:1;min-width:0;height:62px;border-radius:16px;font-size:14px;gap:0;padding:1px 0 4px}
+body.first:not(.outing) #hud #tools i{font-size:38px}
+body.first:not(.outing) #hud #walkPad{bottom:calc(var(--bottom) + 92px);--pad:clamp(94px,24vmin,128px)}
+body.first:not(.outing) #hud #reach{bottom:calc(var(--bottom) + 109px);font-size:15px;padding-inline:12px}
+body.first:not(.outing) #toast{bottom:calc(var(--bottom) + 202px);font-size:14px;pointer-events:none}
+body.first:not(.outing) #hud .left{top:calc(var(--top) + 119px);bottom:auto;left:var(--gap);right:auto;transform:none;width:auto}
+body.first:not(.outing) #hud .left:has([hidden]){display:none}
+@media(min-width:680px) and (orientation:landscape){
+ body.first:not(.outing) #hud #walkPad{bottom:calc(var(--bottom) + 12px)}
+ body.first:not(.outing) #hud #reach{bottom:calc(var(--bottom) + 16px);max-width:calc(50vw - 206px)}
 }
-@media(max-height:550px) and (orientation:landscape){
- body:not(.outing) #hud .camctrl{display:flex;flex-direction:column;gap:6px;top:48%;bottom:auto}
- body:not(.outing) #hud .camctrl #first{order:-1}
- #first span{display:none}
+@media(max-height:450px){
+ body.first:not(.outing) #hud #tools{width:270px}
+ body.first:not(.outing) #hud #tools button{font-size:12px;height:47px}
+ body.first:not(.outing) #hud #tools i{font-size:26px}
 }
-@media(max-width:360px){
- body.first:not(.outing) #hud .clock{padding-inline:34px 7px;gap:4px;max-width:calc(100% - 145px)}
- #walkUI #backView{font-size:14px}
- #walkUI #reach{font-size:14px;padding-inline:9px}
-}
-
 /* Keep the compass and magnification out of the optical centre. */
 #towerDial{
  position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);
@@ -1251,3 +1247,4 @@ article.frontCard.band{border-left-color:#af4230}
 .briefTabs button{flex:1 0 auto;line-height:1.2;font-size:14px;min-height:42px;background:#f6d8a3;color:#674020;border:1px solid #d7ac69;border-radius:13px;padding:7px 8px}
 .briefTabs button[aria-pressed=true]{color:#fff9e7;background:#196354;border-color:#11473c}
 #content .briefTabs+.dispatch{margin-top:6px}
+body.first #pins{display:none}
