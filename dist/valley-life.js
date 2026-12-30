@@ -1,5 +1,5 @@
 import {civil,districts,faction,reserveFood,availablePeople} from './frontier.js'
-import {society,tie,tradeTie,decisionAt,record,connect,validMemory,randomValley} from './valley-memory.js'
+import {society,tie,tradeTie,decisionAt,record,connect,validMemory,randomValley,bond,reputation} from './valley-memory.js'
 const {min,max,hypot}=Math
 const trades=['bếp trường','đội kiểm lâm','bãi xe','trạm xá','đài quan sát','bến thuyền','kho chợ','đội săn','bến cá','xưởng sửa xe']
 const jobs=['mở bếp chung','dẫn đường rừng','','dựng điểm sơ cứu','lập chốt quan sát','','','','canh bến','sửa cổng']
@@ -15,7 +15,7 @@ export function circumstances(g,i,t){
    spare:{food:max(0,food-keep-1),water:max(0,s.water-2*s.people-1),meds:max(0,s.meds-1-hurt)},
    threatened:s.owner!=null||!!s.captive||s.fear>=20||s.spirit<50||r?.failed||r?.pressure>0,
    guarded:s.protectedUntil>t||s.pact?.until>t&&s.pact.cycle===s.cycle&&s.pact.mode>=2,
-   choice:decisionAt(w,i,t)}
+   choice:decisionAt(w,i,t),memory:reputation(w,i,t)}
 }
 export function distance(a,b){
  return hypot(districts[a].x-districts[b].x,districts[a].z-districts[b].z)
@@ -55,9 +55,10 @@ export function communityPlans(g,t){
      const reverse=tradeTie(w,i,j,t),old=tradeTie(w,j,i,t)
      const debt=reverse?.type==='supply'&&!reverse.repaid
      const close=max(0,10-distance(i,j)/18)
-     const friendly=donor.choice?.weight||0
-     const priority=close+friendly*4+(need.choice?.weight||0)*2+h.trust/16+(debt?13:0)-(old&&t-old.at<210000?22:0)
-     const parent=debt?reverse:donor.choice&&!donor.choice.refused?donor.choice:need.choice||recent
+     const link=bond(w,i,j,t)
+     const friendly=donor.choice?.weight??(donor.memory?.value||0)/3
+     const priority=close+2*(link?.value||0)+friendly*4+(need.choice?.weight||0)*2+h.trust/16+(debt?13:0)-(old&&t-old.at<210000?22:0)
+     const parent=debt?reverse:donor.choice&&!donor.choice.refused?donor.choice:need.choice||recent||link||donor.memory
      for(const key of Object.keys(units)){
        const qty=min(need.missing[key],donor.spare[key],key==='water'?5:key==='food'?3:1)
        if(!qty)continue
@@ -67,13 +68,13 @@ export function communityPlans(g,t){
        plans.push({i,j,key,qty,score,parent,reason,debt,type:'supply'})
      }
      if(h.cautiousUntil>t||supported||civil.some(k=>tie(w,j,k,t)?.type==='watch')||donor.hurt||Object.values(donor.missing).some(Boolean))continue
-     if(!debt&&!need.threatened&&friendly<=0&&!(need.choice?.weight>0))continue
+     if(!debt&&!need.threatened&&!(donor.choice?.weight>0)&&!(need.choice?.weight>0))continue
      const reason=debt?districts[j].name+' vẫn nhớ chuyến hàng trước.':
        s.captive?'Có người bị bắt, lối vào trại vắng người canh.':
        g.outside?.runners[i]?.failed?'Người đi kiếm ăn phải bỏ hàng chạy về.':
        g.outside?.runners[i]?.pressure>0?'Zombie đang đuổi theo người của trại.':s.owner!=null?'Đường vào trại đang bị chặn.':
        need.threatened?'Đội tuần phát hiện đường về không an toàn.':
-       friendly>0?'Nhờ Minh hỗ trợ, '+h.leader+' có thể cử người sang giúp.':
+       donor.choice?.weight>0?'Nhờ Minh hỗ trợ, '+h.leader+' có thể cử người sang giúp.':
        'Còn '+donor.ready+' người khỏe ở '+districts[j].name+', đủ để chia ca.'
      plans.push({i,j,type:'watch',score:(debt?63:need.threatened?44:10)+priority,parent,reason,debt})
    }

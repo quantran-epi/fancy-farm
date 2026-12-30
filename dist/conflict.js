@@ -1,3 +1,4 @@
+import {minuteOf,storm,skyAt} from './climate.js'
 import {chooseBattle} from './valley-pressure.js'
 // One live encounter at a time. Resolve an already started siege on return,
 // but never replay a pile of missed attacks against an absent player.
@@ -76,10 +77,20 @@ function startBattle(g,t){
  report(g,t,'⚠ '+title)
  beginChapter(g,b)
 }
+// Give both sides time to regroup. After mobilisation, distance between
+// clashes depends on attrition, the weather and how many bands can still move.
+function regroup(w,b){
+ const t=b.end,night=minuteOf(t)%1440
+ const tired=w.groups.filter((s,i)=>districts[i].hostile&&(!s.people||s.injured||s.secured>t||s.spirit<45)).length
+ const slow=(night<330||night>=1260?4:0)+(skyAt(t)===storm?8:0)+tired*2
+ const lull=w.round>2&&(b.roll<18||tired>=3)
+ const delay=3+b.roll%5+slow+(lull?25+tired*8:0)
+ return t+delay*minute+(b.roll*379%60)*1000
+}
 function settleBattle(g,b){
  const w=g.frontier,{from,target,kind,ally,roll,end:t}=b,a=w.groups[from],v=w.groups[target]
  w.battle=null
- w.next=t+(155+roll)*1000
+ w.next=regroup(w,b)
  if(!a.people||!v.people||a.cycle!==b.sourceCycle||v.cycle!==b.targetCycle)return
  const muster=availablePeople(v,t)
  const j=g.rescue?.job
@@ -87,6 +98,7 @@ function settleBattle(g,b){
  const help=(posted||v.protectedUntil>t?55:0)+(b.support||0)+(honor(g,target,t)?52:0)+(w.scoutedUntil>t?8:0)
  const support=ally!=null&&w.groups[ally].people&&!(w.groups[ally].secured>t)&&
    (b.allyCycle==null||w.groups[ally].cycle===b.allyCycle)
+ a.lastClash=v.lastClash=t
  const attack=b.size*5+(support?11:0)+roll%22+(w.rage||0)
  const watch=watchAt(w,target,t)
  const defense=(watch?8:0)+muster*2+v.spirit/6+help+(b.intel||0)+(v.ammo>0?11:0)
@@ -119,7 +131,7 @@ function settleBattle(g,b){
    v.injured=min(v.people,1+roll%2);v.heal=t+(v.meds?2:5)*minute
    if(v.meds)v.meds--
    v.spirit=max(0,v.spirit-12);v.fear=min(100,v.fear+11)
-   if((roll%4===0||v.spirit<22)&&!busy(g,target))outcome+=' · '+casualties(g,target,1,t)+' người thiệt mạng'
+   if((v.spirit<22||roll%12===0&&attack-defense>12)&&!busy(g,target))outcome+=' · '+casualties(g,target,1,t)+' người thiệt mạng'
  }
  if(watch)outcome+=' · '+districts[watch.cast[0][0]].name+' báo động sớm'
  const origin=w.society?.events.find(e=>e.id===b.origin)
@@ -147,6 +159,13 @@ function sustain(g,t){
    const cut=s.owner!=null
    s.water=max(0,min(4*s.people,s.water+(cut?-2:2)*periods))
    if(i>=5)s.food=max(0,min(s.people*4,s.food+(cut?-2:1)*periods))
+   // Recovery starts after fifteen uneventful minutes. Heal morale on
+   // the same boundaries on screen and after an absence.
+   const peaceful=s.tended-Math.max(s.tended-periods*180000,(s.lastClash??0)+15*minute)
+   const rest=floor(peaceful/180000)
+   if(rest>0&&!cut&&!s.captive&&s.water&&reserveFood(g,i).food&&w.battle?.target!==i&&w.battle?.from!==i){
+     if(s.spirit<70)s.spirit=min(70,s.spirit+rest)
+   }
    if(districts[i].hostile)s.ammo=min(districts[i].size*14,s.ammo+periods*3)
    if(cut&&s.water&&w.groups[s.owner]?.people){
      const n=min(periods,s.water);s.water-=n;w.groups[s.owner].water+=n

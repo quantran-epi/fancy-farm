@@ -29,6 +29,9 @@ export function beginChapter(g,b){
  const site=witness.i
  const scene=makeScene(g,b,witness)
  const story=scene?{scene}:{index:nextStory(w,b.kind)}
+ const headlines=w.society.headlines??=[]
+ headlines.unshift(chapterStory(story).title)
+ headlines.length=Math.min(headlines.length,24)
  const {at:id,from,target,end}=b
  // Leave enough time for a pickup to go out after the encounter, without
  // delaying the next battle (at least 155 s after the present one).

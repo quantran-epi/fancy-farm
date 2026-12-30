@@ -7159,7 +7159,8 @@ test('Valley wars cover all six scenarios and never spend Minh stock or start of
  syncConflict(g,t+200000,false)
  assert.equal(g.frontier.battle,undefined)
  const seen=new Set()
- for(let at=t+201000;at<t+5500000;at+=10000){
+ // Simulate a full day to allow quiet stretches between encounters.
+ for(let at=t+201000;at<t+DAY&&seen.size<battleKinds.length;at+=10000){
    syncConflict(g,at,true)
    const b=g.frontier.battle
    if(!b)continue
@@ -7714,4 +7715,48 @@ test('Refusal raises exposure without predetermining the next victim across all 
  }
  const [declined,helped,unanswered]=totals
  assert.ok(helped<unanswered&&unanswered<declined&&declined<300)
+})
+
+import {bond,reputation,decision as rememberMinh,record as valleyEntry} from './dist/valley-memory.js'
+test('Long memory outlives headlines and urgent orders without renewing a pact or binding successors',()=>{
+ const g=f.start(0,t),w=g.frontier
+ rememberMinh(g,0,t,'giúp Bếp Lửa',2)
+ valleyEntry(w,t,'supply',[1,0],'Chia nước','')
+ valleyEntry(w,t,'loss',[6,7],'Tranh lối đi','')
+ for(let i=0;i<50;i++)valleyEntry(w,t+i,'gather',[8],'Về bến','')
+ const h=f.migrate(JSON.parse(JSON.stringify(g)),t+DAY),v=h.frontier
+ assert.equal(v.society.events.length,36)
+ assert.ok(!decisionAt(v,0,t+DAY)&&!v.groups[0].pact)
+ assert.equal(reputation(v,0,t+DAY).value,2)
+ assert.equal(reputation(v,0,t+6*DAY).value,1)
+ assert.ok(!reputation(v,0,t+7*DAY))
+ assert.equal(bond(v,0,1,t+DAY).value,2)
+ assert.ok(!bond(v,0,1,t+7*DAY))
+ const before=structuredClone(h)
+ const html=frontPanel(h,t+DAY,{btn:()=>'',note:()=>''})
+ assert.match(html,/Còn nhớ ơn · Minh giúp Bếp Lửa/)
+ assert.match(html,/Thân với Thông Xanh/)
+ assert.ok(proposals(h,t+DAY).some(p=>p.from===7&&p.target===6&&p.after?.id===3))
+ assert.deepEqual(h,before)
+ casualties(h,0,100,t+DAY)
+ syncConflict(h,t+DAY+600000,false)
+ assert.equal(v.groups[0].cycle,1)
+ assert.ok(!reputation(v,0,t+DAY+600000)&&!bond(v,1,0,t+DAY+600000))
+ assert.ok(!v.groups[1].neighbours[0])
+})
+
+test('Village tensions ebb with time and leave longer quiet stretches after hard fighting',()=>{
+ const g=f.start(0,t),w=g.frontier
+ g.guard.seed=157
+ const gaps=[],history=[]
+ for(let at=t;at<t+6*HOUR;at+=10000){
+   const before=w.battle
+   syncConflict(g,at,true)
+   if(before&&!w.battle)gaps.push((w.next-before.end)/60000)
+   if(!before&&w.thread&&w.battle)history.push(chapterStory(w.thread).title)
+ }
+ assert.ok(gaps.some(n=>n>25)&&gaps.some(n=>n<15))
+ assert.ok(history.length>8&&history.length<50)
+ assert.equal(new Set(history.slice(0,10)).size,10)
+ assert.ok(w.society.headlines.length<=24)
 })

@@ -1,4 +1,4 @@
-import {decision,decisionAt} from './valley-memory.js'
+import {decision,decisionAt,reputation} from './valley-memory.js'
 import {civil,districts,faction} from './frontier.js'
 import {coverage,crewNames} from './watch.js'
 import {log} from './life.js'
@@ -118,15 +118,19 @@ export function diplomacy(g,t,live){
  w.visitAfter??=w.last+16000
  if(!live||t<w.visitAfter)return
  const ready=i=>{
-   const d=decisionAt(w,i,t)
+   const d=decisionAt(w,i,t),past=reputation(w,i,t)
    return w.groups[i].people&&!w.groups[i].pact&&g.outside?.visit?.order.i!==i&&
-     !(d?.refused&&t-d.at<6*minute)
+     !(d?.refused&&t-d.at<6*minute)&&
+     !(past?.value<=-2&&t-past.at<2*60*minute&&!w.groups[i].captive)&&
+     (!(w.groups[i].askedAgain>t)||w.battle?.target===i)
  }
  const start=w.rotation||0
  const i=civil.includes(w.battle?.target)&&ready(w.battle.target)?w.battle.target:
    civil.map((_,j)=>civil[(j+start)%civil.length]).find(ready)
  if(i==null)return
  w.rotation=(civil.indexOf(i)+1)%civil.length
+ // Space out routine requests from the same household. A siege is urgent.
+ w.groups[i].askedAgain=t+(w.groups[i].fear>=20?15:45)*minute
  w.envoy={i,cycle:w.groups[i].cycle,lane:i<5?i:i===8?3:0,id:t,arrive:t+travel,until:t+travel+2*minute}
 }
 export function negotiation(g,t,btn){

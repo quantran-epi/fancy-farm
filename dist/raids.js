@@ -134,7 +134,9 @@ export function advanceRaid(o,t,dt,live,seed){
    const home=o.runners[gang]
    home.food+=r.haul
    o.lastRaid={target:r.target,at:t,stolen:r.stolen,delivered:r.haul,reason:r.reason||''}
-   o.nextRaid=t+240000+(r.roll%121)*1000
+   // A loaded skiff or a wounded, empty-handed crew won't head straight
+   // back out. The gang regroups and eats from its own stock.
+   o.nextRaid=t+(12+min(8,home.food)*3+(r.reason?8:0)+r.roll%13)*60000
    delete o.raid
  }
 }

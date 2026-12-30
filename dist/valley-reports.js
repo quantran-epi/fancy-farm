@@ -1,5 +1,5 @@
-import {clockText,minuteOf} from './climate.js'
-const stamp=t=>clockText(minuteOf(t))
+import {clockText,minuteOf,dateText} from './climate.js'
+const stamp=t=>dateText(t)+' · '+clockText(minuteOf(t))
 export function latestNews(w){
  const e=w.society?.events[0]
  if(!e)return ''

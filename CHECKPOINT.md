@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 30/12/2026
 
+## Thung lũng · Ký ức của từng thế hệ và nhịp giao tranh · 30/12/2026
+
+- [x] Quyết định của Minh tác động trực tiếp 24 phút, sau đó dư âm còn tới 7 ngày. Các trại ghi nhớ lần chia hàng, hỗ trợ, xung đột và chọn người giúp hoặc đối thủ từ các mối quan hệ ấy. Xem trong Thế lực thung lũng. Khi trại đổi người, xóa quan hệ của nhóm cũ. Không gia hạn cam kết bảo hộ.
+- [x] Các phe phải tập hợp lại sau trận, có thể nghỉ lâu hơn khi đêm xuống, bão hoặc nhiều bên kiệt sức. Giãn chuyến đi cướp, giảm tử vong, tránh lặp tiêu đề của 24 vụ gần đây. Tin có ngày và giờ.
+- [x] Đạt 324/324 kiểm thử. Mô phỏng riêng 7 ngày với seed 157, 718 vụ so với 2.004 trước đây. Còn nhiều ca gác lặp lại. Bước tiếp theo là sinh hoạt dài ngày và những khoảng yên bình. PWA a6479a774587691a7af6.
+
 ## Thung lũng · Cân bằng hệ quả khi từ chối · 30/12/2026
 
 - [x] Điều chỉnh cách băng nhóm đánh giá trại vừa bị Minh từ chối. Trại ổn định ít bị tác động hơn trại đang hoảng sợ. Tình trạng kho, đường tiếp cận và tổ canh vẫn có thể khiến băng chọn nơi khác.
