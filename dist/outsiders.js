@@ -1,3 +1,4 @@
+import {decision} from './valley-memory.js'
 // World time, independent of the camera and Minh's resources. Positions
 // use the same trail, shore, pursuit grid and saved zombie IDs as a drop.
 import {camps,trailPoint,routes,docks,pursuit,shelter,horde} from './valley.js'
@@ -21,6 +22,7 @@ export function waiting(g,t){
 export function turnAway(g,id,t){
  const v=waiting(g,t)
  if(!v||id!==v.id)return false
+ decision(g,v.order.i,t,'từ chối tiếp tế cho '+camps[v.order.i].name,-1)
  v.phase='return';v.age=0
  g.outside.runners[v.order.i].report='Thuyền quay về tay không'
  return true

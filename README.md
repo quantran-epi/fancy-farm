@@ -8,6 +8,8 @@ Minh sống cùng Miso và Bắp trên đồi, bên kia sông là năm trại v�
 
 Mở **Địa bàn → Thế lực thung lũng** để xem quân số, kho riêng và quan sát mười địa bàn. Dốc Đỏ có 18 người. Các ký hiệu mới trên bản đồ gồm KĐ (Khăn Đỏ), CĐ (Chợ Đen), BS (Bầy Sói), LC (Làng Chài) và XM (Xưởng Máy). Chạm một điểm trong bản đồ drone để bay tới đó. Năm trại cũ giữ tuyến đi thuyền và các giao dịch đang thực hiện.
 
+**Bản tin thung lũng** cho biết nguyên nhân, kết quả và số bản tin liên quan. Khi thiếu nước, thức ăn hoặc thuốc, các trại có thể tự kiếm hoặc dùng kho riêng giúp nhau. Một trại từng nhận hàng có thể trả ơn bằng chuyến tiếp tế hoặc cùng canh đường trong 6 phút. Mỗi nhóm nhớ quyết định gần nhất của Minh trong 24 phút. Sau khi Minh từ chối, họ chờ ít nhất 6 phút mới cử đại diện xin bảo hộ lần nữa. Nhóm đến sau không thừa hưởng nợ cũ.
+
 **Chiến sự** có sáu tình huống, từ cướp kho, bắt người đến chiếm địa bàn. Mở **Thế lực thung lũng** để xem người còn khỏe, kho, tinh thần, lòng tin, nỗi sợ, báo cáo và trận đang diễn ra. Khi một nhóm tan rã, người sống sót tập hợp lại hoặc người mới đến sau 4–7 phút thật. Đóng game không tạo thêm trận tranh chấp.
 
 **Dấu vết sau mỗi trận** · Có 60 câu chuyện. Mỗi loại tranh chấp có 10 vụ. Game rút ngẫu nhiên và nhớ từng vụ đã gặp cho đến khi đủ bộ. Một trại thứ ba giữ manh mối. Đưa drone tới cách trại tối đa 10 m để ghi hình. Phát hiện trước khi giao tranh kết thúc giúp bên phòng thủ được báo trước. Sau trận có thêm 135 giây để hộ tống tại trại có nhân chứng hoặc chiếm căn cứ bên tấn công. Thỏa thuận bảo kê hoặc đổi đặc quyền còn hiệu lực ở trại có nhân chứng cũng giúp mở lối. Đội phải làm xong việc tại chỗ trước hạn. Minh có thể chỉ đọc kết quả. Thung lũng tiếp tục sống sau cả 60 câu chuyện.

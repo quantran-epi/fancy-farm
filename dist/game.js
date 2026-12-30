@@ -1,3 +1,4 @@
+import {newsPanel} from './valley-reports.js'
 import {choicesAt,commandPanel,deploy,medevac,surveyDistricts,sendRecon,withdraw} from './operations.js'
 import {atFoot,agree} from './diplomacy.js'
 import {syncConflict,battleTitle} from './conflict.js'
@@ -246,13 +247,13 @@ function time(){
    }
  }
  syncOutside(g,t,!document.hidden)
- const prior=g.frontier.battle,chapter=g.frontier.thread
+ const prior=g.frontier.battle,chapter=g.frontier.thread,serial=g.frontier.society?.serial
  if(!document.hidden&&surveyDistricts(g,t)){
    save()
    if(!panel&&!l.activity)toast('Đã ghi hình manh mối · Xem Thế lực thung lũng')
  }
  syncConflict(g,t,!document.hidden)
- if(prior!==g.frontier.battle||chapter!==g.frontier.thread){
+ if(prior!==g.frontier.battle||chapter!==g.frontier.thread||serial!==g.frontier.society?.serial){
    save()
    if(prior!==g.frontier.battle&&g.frontier.battle&&!panel&&!outing&&!l.activity&&!document.hidden)toast(battleTitle(g.frontier.battle)+' · Xem Thế lực')
  }
@@ -1517,6 +1518,8 @@ function show(name,keep=false,from=keep?null:currentPage()){
    display(board?'Nhà chung':'Nhà chung · '+roster.length+' người',board?'📋':'🍽️',board?crewBoard(g,t):crewMenu(t))
  }else if(name==='operation'){
    display('Chỉ huy chiến dịch','📻',commandPanel(g,t,opTarget,opKind,btn))
+ }else if(name==='news'){
+   display('Bản tin thung lũng','📋',newsPanel(g.frontier))
  }else if(name==='chronicles'){
    display('Sổ vụ việc','📖',chroniclePanel(g.frontier))
  }else if(name==='front'){
@@ -1923,6 +1926,7 @@ function act(code,el){
    })
  }
  if(outing==='drone')return pilotAction(a,i)
+ if(a==='news'&&panel==='front')return show('news')
  if(a==='chronicles'&&panel==='front')return show('chronicles')
  if(panel==='front'&&!outing&&['leadView','leadFly','leadEscort'].includes(a)){
    const q=currentLead(g.frontier,i,t)

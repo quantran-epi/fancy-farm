@@ -1,3 +1,4 @@
+import {latestNews} from './valley-reports.js'
 import {deals,negotiation} from './diplomacy.js'
 import {chapterCard} from './chronicle-panel.js'
 import {battleTitle} from './conflict.js'
@@ -12,7 +13,7 @@ import {districts,faction,reserveFood,availablePeople} from './frontier.js'
 export function frontPanel(g,t,{btn,note}){
  const w=g.frontier
  const j=g.rescue?.job
- return (j?.operation?btn('M'+(j.source+1)+' · '+j.work+' · Theo dõi','operation-'+j.target,'wide'):'')+battlePanel(g,t,btn)+negotiation(g,t,btn)+note('Bốn băng nhóm · Sáu cộng đồng · Bảy trạm của Minh')+
+ return (j?.operation?btn('M'+(j.source+1)+' · '+j.work+' · Theo dõi','operation-'+j.target,'wide'):'')+battlePanel(g,t,btn)+negotiation(g,t,btn)+(latestNews(w)||note('Bốn băng nhóm · Sáu cộng đồng · Bảy trạm của Minh'))+
   [true,false].map(hostile=>'<h2>'+(hostile?'Băng nhóm':'Cộng đồng')+'</h2>'+
   districts.filter(d=>d.hostile===hostile).map(d=>{
    const i=d.i,s=w.groups[i],stock=reserveFood(g,i)

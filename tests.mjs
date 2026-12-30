@@ -7473,3 +7473,82 @@ test('Chapters offer generation-safe phone controls and a saved report without l
  assert.doesNotMatch(report,/data-a|undefined|NaN/)
  assert.deepEqual(g,saved)
 })
+
+import {communityPlans,syncCommunity,watchAt} from './dist/valley-life.js'
+import {decisionAt,tie} from './dist/valley-memory.js'
+import {newsPanel} from './dist/valley-reports.js'
+test('Valley neighbours move real supplies then repay the right generation by guarding its route',()=>{
+ const g=f.start(0,t),w=g.frontier
+ g.guard.seed=1
+ w.groups[4].food=0
+ const before=structuredClone(g)
+ const aid=syncCommunity(g,t+25000)
+ const j=aid.cast[0][0]
+ assert.equal(aid.type,'supply')
+ assert.equal(aid.cast[1][0],4)
+ assert.equal(w.groups[4].food,3)
+ assert.equal(w.groups[j].food,before.frontier.groups[j].food-3)
+ assert.ok(!syncCommunity(g,t+25000))
+ const resumed=f.migrate(JSON.parse(JSON.stringify(g)),t+30000)
+ const back=syncCommunity(resumed,t+130000)
+ assert.equal(back.type,'watch')
+ assert.equal(back.after.id,aid.id)
+ assert.equal(back.cast[0][0],4)
+ assert.equal(back.cast[1][0],j)
+ assert.equal(watchAt(resumed.frontier,j,t+130000).id,back.id)
+ assert.ok(tie(resumed.frontier,j,4,t+130000).repaid)
+ assert.ok(!watchAt(resumed.frontier,j,t+490000))
+ assert.ok(!communityPlans(resumed,t+130000).some(p=>p.j===4&&p.type==='watch'))
+ for(const k of ['inv','guard','outposts','power'])assert.deepEqual(g[k],before[k])
+ const copy=structuredClone(resumed)
+ assert.ok(newsPanel(resumed.frontier).includes('Tiếp nối #'+aid.id))
+ assert.deepEqual(resumed,copy)
+ casualties(resumed,4,100,t+131000)
+ assert.ok(!watchAt(resumed.frontier,j,t+131001))
+ assert.ok(!tie(resumed.frontier,j,4,t+131001))
+})
+test('Actual runner inventories, wounded neighbours, isolation, and power loss affect only local help',()=>{
+ const g=f.start(0,t),w=g.frontier,o=syncOutside(g,t)
+ g.power.cut=true
+ o.runners[3].hurt=t+60000
+ w.groups[3].meds=0
+ const before=structuredClone(g)
+ const aid=syncCommunity(g,t+25000)
+ assert.equal(aid.type,'supply')
+ assert.equal(w.groups[3].meds,1)
+ assert.equal(w.groups[aid.cast[0][0]].meds,before.frontier.groups[aid.cast[0][0]].meds-1)
+ o.runners[1].food=0
+ const help=syncCommunity(g,t+130000)
+ assert.equal(help.cast[1][0],1)
+ assert.ok(o.runners[1].food>0)
+ assert.equal(w.groups[1].food,before.frontier.groups[1].food)
+ for(const i of region.civil)if(i!==1)casualties(g,i,100,t+131000)
+ w.groups[1].water=0
+ assert.equal(syncCommunity(g,t+231000).type,'gather')
+ assert.ok(w.groups[1].water>0)
+ for(const key of ['inv','power','guard','outposts'])assert.deepEqual(g[key],before[key])
+})
+test('A protection decision persists across reload, refusal delays a return and a silent absence generates no new work',()=>{
+ const g=f.start(0,t),w=g.frontier
+ diplomacy(g,t+16000,true)
+ const e=w.envoy
+ diplomacy(g,e.arrive,true)
+ const yes=structuredClone(g)
+ assert.ok(agree(g,e.id,0,e.arrive))
+ assert.ok(agree(yes,e.id,1,e.arrive))
+ assert.equal(decisionAt(w,e.i,e.arrive).refused,true)
+ assert.equal(decisionAt(yes.frontier,e.i,e.arrive).weight,2)
+ assert.ok(!agree(g,e.id,1,e.arrive))
+ assert.equal(w.society.serial,1)
+ const copy=f.migrate(structuredClone(yes),e.arrive+100)
+ const help=syncCommunity(copy,e.arrive+500)
+ assert.ok(help.cast.some(([i])=>i===e.i))
+ assert.equal(help.after.id,1)
+ diplomacy(g,e.arrive+15000,false)
+ w.rotation=0
+ diplomacy(g,e.arrive+65000,true)
+ assert.notEqual(w.envoy.i,e.i)
+ syncConflict(g,t+DAY,false)
+ assert.equal(w.society.serial,1)
+ assert.ok(!decisionAt(w,e.i,t+DAY))
+})

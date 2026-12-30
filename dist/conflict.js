@@ -3,6 +3,8 @@
 import {districts,gangs,civil,settlement,faction,reserveFood,availablePeople} from './frontier.js'
 import {honor,diplomacy} from './diplomacy.js'
 import {beginChapter,finishChapter} from './chronicles.js'
+import {syncCommunity,watchAt} from './valley-life.js'
+import {forgetGroup,record} from './valley-memory.js'
 import {log} from './life.js'
 const {min,max,floor}=Math
 const minute=60000
@@ -31,8 +33,12 @@ export function casualties(g,i,n,t){
    if(busy(g,i)){s.people=i===2?max(7,s.people):max(3,s.people);s.evacuation=true;return lost}
    const name=faction(g,i)
    s.people=0;s.injured=0;s.arrival=t+(4+(s.cycle+i)%4)*minute
+   forgetGroup(w,i)
    delete s.owner;delete s.pact;delete s.captive
-   for(const v of w.groups)if(v.owner===i)delete v.owner
+   for(const v of w.groups){
+     if(v.owner===i)delete v.owner
+     if(v.captive?.by===i)delete v.captive
+   }
    const r=g.outside?.runners[i]
    if(r)Object.assign(r,{escortUntil:0,vacant:true,d:0,phase:'home',food:0,failed:false,hurt:0,pressure:0})
    report(g,t,name+' đã tan rã. Người còn lại rời đi tìm chỗ trú.')
@@ -82,7 +88,8 @@ function settleBattle(g,b){
  const posted=j?.operation&&!j.aborted&&j.target===target&&j.arrival<=t&&t<j.back
  const help=(posted||v.protectedUntil>t?55:0)+(b.support||0)+(honor(g,target,t)?52:0)+(w.scoutedUntil>t?8:0)
  const attack=b.size*5+(ally!=null?11:0)+roll%22+(w.rage||0)
- const defense=muster*2+v.spirit/6+help+(b.intel||0)+(v.ammo>0?11:0)
+ const watch=watchAt(w,target,t)
+ const defense=(watch?8:0)+muster*2+v.spirit/6+help+(b.intel||0)+(v.ammo>0?11:0)
  const noise=attack+defense>66
  const surge=noise&&roll%3===0
  if(v.ammo>0)v.ammo-=min(4,v.ammo)
@@ -114,7 +121,9 @@ function settleBattle(g,b){
    v.spirit=max(0,v.spirit-12);v.fear=min(100,v.fear+11)
    if((roll%4===0||v.spirit<22)&&!busy(g,target))outcome+=' · '+casualties(g,target,1,t)+' người thiệt mạng'
  }
- if(w.thread?.id===b.at)w.thread.outcome=outcome
+ if(watch)outcome+=' · '+districts[watch.cast[0][0]].name+' báo động sớm'
+ const event=record(w,t,defense>=attack||surge?'held':'loss',[from,target],battleTitle(b),outcome,watch)
+ if(w.thread?.id===b.at){w.thread.outcome=outcome;w.thread.battleId=event.id}
  report(g,t,battleTitle(b)+' · '+outcome)
 }
 function sustain(g,t){
@@ -151,7 +160,9 @@ export function syncConflict(g,t,live=false){
  finishChapter(g,t,report)
  diplomacy(g,t,live)
  sustain(g,t)
- if(live&&t-w.last<180000&&!w.battle&&t>=w.next){
+ const playing=live&&t-w.last<180000
+ if(playing)syncCommunity(g,t)
+ if(playing&&!w.battle&&t>=w.next){
    startBattle(g,t)
    if(w.battle){
      const b=w.battle

@@ -1,3 +1,4 @@
+import {decision} from './valley-memory.js'
 // Campaigns reserve the same four seats, supplies and vehicle as relief.
 import {districts,reserveFood} from './frontier.js'
 import {report,casualties} from './conflict.js'
@@ -47,6 +48,7 @@ export function withdraw(g,id,t){
  const travel=min(t-j.start,j.arrival-j.start)
  j.preArrival=t<j.arrival;j.back=t;j.arrival=min(t,j.arrival);j.end=t+max(1000,travel)
  j.aborted=true;j.helped=true;j.reward={}
+ if(g.frontier.groups[j.target].cycle===j.cycle)decision(g,j.target,t,'rút quân khỏi '+districts[j.target].name,-1)
  report(g,t,'M'+(j.source+1)+' nhận lệnh rút khỏi '+districts[j.target].name+'.')
  return true
 }
@@ -79,6 +81,7 @@ export function completeOperation(g,j){
  chapterMission(g,j)
  const surveyed=reconAt(g,i,at)||s.surveyed>at
  const b=w.battle
+ const effective=j.kind===2?!!s.captive:j.kind===3?s.stolen>0:true
  let result='Đã hoàn thành'
  switch(j.kind){
    case 0:
@@ -120,7 +123,8 @@ export function completeOperation(g,j){
      break
    }
  }
- if(!districts[i].hostile)s.trust=min(100,s.trust+10)
+ if(effective)decision(g,i,at,'ra lệnh '+operations[j.kind].toLowerCase()+' tại '+districts[i].name,j.kind===5?-2:2)
+ if(!districts[i].hostile&&effective)s.trust=min(100,s.trust+10)
  if(j.kind>=4||j.kind===2){
    const unit=g.outposts[j.source]
    const name=bases[j.source].squad[2]

@@ -1,3 +1,4 @@
+import {decision} from './valley-memory.js'
 // World coordinates are in metres. The refuge is a ledge in a north wall,
 // never an island. Use the same boundary for terrain, agents and picking.
 import {insideBend} from './river.js'
@@ -356,6 +357,7 @@ export function advance(g,dt){
      group.report='Vừa nhận '+count(d.cargo)+' phần tiếp tế'
      group.failed=false
    }
+   decision(g,d.winner,d.last??g.frontier?.last,(d.reward?'đổi hàng với ':'gửi tiếp tế cho ')+c.name,1)
    if(d.order)confirmRequest(l,d.order)
    else log(l,c.name+' nhận '+count(d.cargo)+' phần. “'+c.thanks+'”')
    l.joy=Math.min(100,l.joy+10)

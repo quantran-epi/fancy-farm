@@ -1,3 +1,4 @@
+import {decision,decisionAt} from './valley-memory.js'
 import {civil,districts,faction} from './frontier.js'
 import {coverage,crewNames} from './watch.js'
 import {log} from './life.js'
@@ -59,6 +60,7 @@ export function agree(g,id,mode,t){
  const i=e.i,s=w.groups[i],r=g.outside?.runners[i]
  if(allowed(s,t))return false
  e.handled=true;e.until=t
+ decision(g,i,t,['từ chối bảo hộ ','giúp miễn phí ','nhận hộ tống ','ký bảo kê với ','đổi đặc quyền với '][mode]+faction(g,i),mode?mode===1?2:1:-1)
  if(mode){
    s.trust=Math.min(100,s.trust+(mode===1?24:mode===3?9:14))
    s.fear=Math.max(0,s.fear-8)
@@ -115,7 +117,11 @@ export function diplomacy(g,t,live){
  }
  w.visitAfter??=w.last+16000
  if(!live||t<w.visitAfter)return
- const ready=i=>w.groups[i].people&&!w.groups[i].pact&&g.outside?.visit?.order.i!==i
+ const ready=i=>{
+   const d=decisionAt(w,i,t)
+   return w.groups[i].people&&!w.groups[i].pact&&g.outside?.visit?.order.i!==i&&
+     !(d?.refused&&t-d.at<6*minute)
+ }
  const start=w.rotation||0
  const i=civil.includes(w.battle?.target)&&ready(w.battle.target)?w.battle.target:
    civil.map((_,j)=>civil[(j+start)%civil.length]).find(ready)

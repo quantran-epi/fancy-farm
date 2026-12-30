@@ -1,0 +1,116 @@
+import {civil,districts,faction,reserveFood,availablePeople} from './frontier.js'
+import {society,tie,decisionAt,record,connect,validMemory,randomValley} from './valley-memory.js'
+const {min,max,hypot}=Math
+const trades=['bếp trường','đội kiểm lâm','bãi xe','trạm xá','đài quan sát','bến thuyền','kho chợ','đội săn','bến cá','xưởng sửa xe']
+const jobs=['mở bếp chung','dẫn đường rừng','','dựng điểm sơ cứu','lập chốt quan sát','','','','canh bến','sửa cổng']
+const units={food:'phần ăn',water:'bình nước',meds:'túi thuốc'}
+const keyFor={0:'food',1:'meds',3:'meds',8:'food',9:'water'}
+export function circumstances(g,i,t){
+ const w=g.frontier,s=w.groups[i],r=g.outside?.runners[i]
+ const food=reserveFood(g,i).food,keep=r?3:Math.max(3,s.people)
+ const hurt=max(t<s.heal?s.injured:0,r?.hurt>t?1:0)
+ return {i,food,keep,water:s.water,meds:s.meds,hurt,ready:availablePeople(s,t),
+   missing:{food:max(0,keep-food),water:max(0,2*s.people-s.water),meds:hurt&&!s.meds?1:0},
+   spare:{food:max(0,food-keep-1),water:max(0,s.water-2*s.people-1),meds:max(0,s.meds-1-hurt)},
+   threatened:s.owner!=null||!!s.captive||s.fear>=20||s.spirit<50||r?.failed||r?.pressure>0,
+   guarded:s.protectedUntil>t||s.pact?.until>t&&s.pact.cycle===s.cycle&&s.pact.mode>=2,
+   choice:decisionAt(w,i,t)}
+}
+export function distance(a,b){
+ return hypot(districts[a].x-districts[b].x,districts[a].z-districts[b].z)
+}
+export function lastEvent(w,i,t,types){
+ return w.society?.events.find(e=>e.at<=t&&t-e.at<1200000&&e.cast.some(([j])=>i===j)&&
+   (!types||types.includes(e.type))&&validMemory(w,e))
+}
+export function watchAt(w,i,t){
+ for(const k of civil){
+   const edge=tie(w,k,i,t)
+   if(edge?.type==='watch'&&w.groups[k].owner==null&&availablePeople(w.groups[k],t)>1)return edge
+ }
+}
+// Build possible projects from shortages first, then rank partners by
+// profession, distance, prior contact, unsettled debts and safety.
+export function communityPlans(g,t){
+ const w=g.frontier,plans=[]
+ const camps=civil.filter(i=>w.groups[i].people&&!w.groups[i].evacuation).map(i=>circumstances(g,i,t))
+ for(const need of camps){
+   const i=need.i,s=w.groups[i]
+   const recent=lastEvent(w,i,t,['loss','raid','decision','rescue','supply','watch'])
+   const supported=watchAt(w,i,t)
+   const other=camps.filter(v=>v.i!==i&&v.ready>=2&&w.groups[v.i].owner==null&&w.battle?.target!==v.i)
+   for(const donor of other){
+     const j=donor.i,h=w.groups[j]
+     const reverse=tie(w,i,j,t),old=tie(w,j,i,t)
+     const debt=reverse?.type==='supply'&&!reverse.repaid
+     const close=max(0,10-distance(i,j)/18)
+     const friendly=donor.choice?.weight||0
+     const priority=close+friendly*4+(need.choice?.weight||0)*2+h.trust/16+(debt?13:0)-(old&&t-old.at<210000?22:0)
+     const parent=debt?reverse:donor.choice&&!donor.choice.refused?donor.choice:recent
+     for(const key of Object.keys(units)){
+       const qty=min(need.missing[key],donor.spare[key],key==='water'?5:key==='food'?3:1)
+       if(!qty)continue
+       const score=90+priority+(keyFor[j]===key?13:0)+(key==='meds'?45:need[key]===0?30:0)+qty
+       const reason=key==='meds'?need.hurt+' người bị thương, trại hết thuốc.':
+         'Kho '+districts[i].name+' còn '+need[key]+' '+units[key]+' cho '+s.people+' người.'
+       plans.push({i,j,key,qty,score,parent,reason,debt,type:'supply'})
+     }
+     if(supported||civil.some(k=>tie(w,j,k,t)?.type==='watch')||donor.hurt||Object.values(donor.missing).some(Boolean))continue
+     if(!debt&&!need.threatened&&friendly<=0&&!(need.choice?.weight>0))continue
+     const reason=debt?districts[j].name+' vẫn nhớ chuyến hàng trước.':
+       s.captive?'Có người bị bắt, lối vào trại vắng người canh.':s.owner!=null?'Đường vào trại đang bị chặn.':
+       need.threatened?'Đội tuần phát hiện đường về không an toàn.':
+       friendly>0?'Nhờ Minh hỗ trợ, '+h.leader+' có thể cử người sang giúp.':
+       'Còn '+donor.ready+' người khỏe ở '+districts[j].name+', đủ để chia ca.'
+     plans.push({i,j,type:'watch',score:(debt?63:need.threatened?44:10)+priority,parent,reason,debt})
+   }
+   // A stranded community looks for a local solution even if every
+   // potential partner is gone. This is work in its own territory.
+   for(const key of Object.keys(units)){
+     if(!need.missing[key]||!need.ready)continue
+     plans.push({type:'gather',i,key,qty:min(2,need.missing[key]),score:55,parent:recent,
+       reason:'Thiếu '+need.missing[key]+' '+units[key]+' so với mức dự trữ của trại.'})
+   }
+ }
+ return plans
+}
+function stock(g,i,key){
+ return key==='food'?reserveFood(g,i):g.frontier.groups[i]
+}
+function applyPlan(g,p,t){
+ const w=g.frontier,{i,j,type,key,qty,parent,reason,debt}=p,s=w.groups[i]
+ const to=faction(g,i),from=j==null?'':faction(g,j)
+ let title,detail
+ if(type==='gather'){
+   const verb={food:'tìm củ rừng',water:'hứng nước suối',meds:'hái lá thuốc'}
+   stock(g,i,key)[key]+=qty
+   title=to+' tự '+verb[key]
+   detail=s.leader+' mang về '+qty+' '+units[key]+'.'
+ }else if(type==='supply'){
+   const src=stock(g,j,key),dst=stock(g,i,key)
+   src[key]-=qty;dst[key]+=qty
+   title=from+(debt?' trả ơn ':' tiếp tế ')+to
+   detail=w.groups[j].leader+' chuyển '+qty+' '+units[key]+' từ '+trades[j]+'. '+to+' có '+dst[key]+', '+from+' còn '+src[key]+'.'
+ }else{
+   title=from+' '+jobs[j]+' giúp '+to
+   detail='Hai đội thay phiên cảnh giới trong 6 phút. Nếu bị tấn công, '+to+' được báo động sớm.'
+ }
+ const event=record(w,t,type,j==null?[i]:[j,i],title,detail,parent,reason)
+ if(j!=null){
+   if(debt)tie(w,i,j,t).repaid=true
+   connect(w,event,type==='watch'?6:18)
+   if(type==='supply'&&debt)tie(w,j,i,t).repaid=true
+ }
+ return event
+}
+export function syncCommunity(g,t){
+ const w=g.frontier,n=society(w)
+ if(t<n.next)return
+ const plans=communityPlans(g,t)
+ n.next=t+65000+Math.floor(30000*randomValley(g))
+ if(!plans.length)return
+ // A narrow jitter breaks ties without drowning out an actual emergency.
+ for(const p of plans)p.score+=7*randomValley(g)
+ const p=plans.reduce((a,b)=>a.score>b.score?a:b)
+ return applyPlan(g,p,t)
+}

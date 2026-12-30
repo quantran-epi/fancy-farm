@@ -1,3 +1,4 @@
+import {decision} from './valley-memory.js'
 // One shared radio channel for field relief. A guest can only ask through
 // the guard at the lift. A station captain may request help over the radio.
 import {completeOperation,resting} from './operations.js'
@@ -97,6 +98,7 @@ function assist(g,j){
    // Replay an accepted hand-off at its deadline, before later meals.
    const r=syncOutside(g,j.back,false).runners[j.target]
    r.food+=3;r.hurt=0;r.failed=false
+   decision(g,j.target,j.back,'đưa đội cứu viện tới '+destination(j),2)
    r.report='Đã nhận 3 phần ăn từ '+stationName(j.source)
  }else{
    syncOutposts(g,j.back)

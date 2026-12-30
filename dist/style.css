@@ -1191,3 +1191,9 @@ article.frontCard.band{border-left-color:#af4230}
 .caseFile small{color:#78522c;margin-top:3px}
 .caseFile[open] summary{border-bottom:1px solid #e8d7ac;padding-bottom:7px}
 .atlas .clueSite{outline:3px solid #ffdf67;outline-offset:1px;box-shadow:0 0 0 6px #674207;z-index:2}
+
+.valleyNews,.newsItem{display:grid;gap:4px;padding:11px 13px;margin:9px 0;background:#fffaeb;color:#5f4228;text-align:left;line-height:1.36;border:1px solid #d2ac65;border-radius:14px;overflow-wrap:anywhere}
+.valleyNews{width:100%;min-height:52px;box-shadow:0 2px #cdaa71}
+.valleyNews span,.newsItem small{font-size:14px;color:#226356}
+.valleyNews b,.newsItem b{font-size:16px}
+#content .newsItem p{margin:1px 0;font-size:15px}

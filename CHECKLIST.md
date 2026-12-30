@@ -2,6 +2,13 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Sự kiện tự phát · Tương trợ và ký ức của từng nhóm · 30/12/2026
+
+- [x] Từ main 8188d2c, các cộng đồng kiểm tra kho thật, dân số, người khỏe và nhu cầu. Trại có dư tự chuyển nước, thức ăn hoặc thuốc. Khi hết khó, họ có thể trả ơn bằng hàng hoặc canh đường 6 phút. Việc này chỉ dùng tài nguyên của người ngoài.
+- [x] Ghi lại lựa chọn bảo hộ, giao hàng, cứu viện, hoàn thành nhiệm vụ, rút quân và từ chối. Xem sự việc liên quan trong Bản tin thung lũng. Hết thế hệ thì xóa ràng buộc cũ. Không chạy bù hàng loạt khi ngoại tuyến.
+- [x] 317/317 kiểm thử đạt. PWA 1239c768626ca55bdf48.
+- [ ] Tiếp theo thay lịch luân phiên giao tranh bằng tính toán động cơ, chọn đối tượng và nhân chứng theo những quan hệ này.
+
 ## Thung lũng · 5/5 hoàn tất · Theo dấu trên bản đồ và xem lại 12 vụ gần nhất · 30/12/2026
 
 - [x] Bản 60 vụ đã lên main tại 117e22f. Địa bàn → Thế lực thung lũng có thẻ vụ đang diễn ra, bay drone đến nơi, xem trại 3D hoặc chọn trạm hộ tống. Viền vàng đánh dấu trại có manh mối trên cả hai bản đồ. Dùng người trong trại để diễn hoạt cảnh. Sổ vụ việc ghi diễn biến, kết cục và thay đổi của trại.
