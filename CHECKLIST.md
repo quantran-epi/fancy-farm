@@ -2,12 +2,19 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Bàn giao sau 5 giai đoạn · Đạo cụ theo nghề · 30/12/2026
+
+- [x] Từ a2a7c64. PWA 76f0798a49fecc606258. Mười nghề dùng chung dist/work-kit.js cho nhãn và đạo cụ khi làm nghề. Người đi tuần di chuyển, người làm việc tại chỗ đứng vững. Sửa cảnh Khăn Đỏ đồng loạt giơ búa. Dữ liệu trò chơi giữ nguyên. 355/355 kiểm thử, hướng dẫn đồng bộ. Mở lại chợ và zoom Khăn Đỏ trên Chromium cảm ứng. Đo riêng cảnh gần sau khi đổi nghề còn 216 so với 315 lệnh dựng mỗi khung khi bỏ qua tối ưu, không phải số FPS toàn game.
+- [x] Mốc khởi đầu f79a03c. Kế hoạch 61ef4ad. GĐ1 f68f1e2 đồng bộ người. GĐ2 9f1c23d bến chợ 3D. GĐ3 9d2536e băng nhóm. GĐ4 ba9274d tái định cư. GĐ5 a2a7c64 tối ưu và mô phỏng dài ngày. Các mục ngay dưới mô tả tập tin, luật và giới hạn từng phần.
+- [x] Phiên sau kéo main mới nhất, đọc AGENTS.md, CHECKPOINT.md và CHECKLIST.md. Kiểm tra bằng node tools/guide.mjs --check, npm test, node tools/bench-residents.mjs và node tools/check-valley.mjs, thêm --trails cho tuyến kiếm ăn. Mỗi lần thay dist chạy node tools/pwa.mjs trước npm test. Mở Địa bàn → Thế lực thung lũng, xem Cư dân, Lịch sử địa bàn ở trại từng thay đổi, Xem chợ phiên khi có đình chiến. Không áp lại bản nháp 10 cảnh cũ trong stash.
+- [ ] Việc chưa xác minh là cảm ứng, FPS, lưu và mở lại PWA trên điện thoại thật. Môi trường hiện chỉ có Chromium giả lập. Nếu tiếp tục cải thiện hoạt cảnh, ưu tiên hành trình đi chợ và sơ tán giữa hai địa bàn, hiện chỉ dựng tại điểm đầu và cuối. Giữ bờ ngoài riêng, không mở đường lên đồi hoặc lấy vật tư của Minh.
+
 ## GĐ5 · Tối ưu góc gần và kiểm tra mô phỏng dài ngày · 30/12/2026
 
 - [x] Từ ba9274d, PWA c791d82b65ae10f53736. dist/front-scene.js và world.js bỏ tính tay chân cho người chắc chắn khuất ngoài màn hình, giữ biên cho vật cầm tay. Không giảm tốc độ cập nhật. Dùng lại mẫu trang phục, bỏ tính lại ca khi trại không thay đổi. Kiểm thử đối chiếu các bộ phận còn thấy ở 4 góc. node tools/bench-residents.mjs tại Khăn Đỏ giảm 325 còn 221 lệnh dựng mỗi khung, thời gian riêng phần dựng tư thế từ 0,074 xuống 0,052 ms trong lần đo này.
 - [x] 354/354 kiểm thử, hướng dẫn đồng bộ. Chạy node tools/check-valley.mjs 3 lượt 7 ngày. Thêm --trails chạy 3 lượt 24 giờ, bước 2 giây, có syncOutside. Không trùng mã, không kho âm, danh sách khớp quân số, 7 trạm đủ 8 người mỗi trạm. Không thấy hồ sơ còn báo hồi phục ở năm trại xa đã hết thương tích trong các mẫu mỗi phút.
 - [x] Chromium cảm ứng giả lập 320×640, 740×375, 390×844, cả CPU và WebGL phần mềm. Không tràn ngang hay lỗi JS. Ở góc gần Khăn Đỏ máy thử báo CPU 30 FPS, WebGL SwiftShader 14 FPS, không dùng để suy ra tốc độ máy thật.
-- [ ] Chưa có điện thoại thật trong môi trường. Cần kiểm tra trực tiếp khi có thiết bị. Khi soi gần thấy nhóm mới vào trại cầm quá nhiều búa cùng lúc. Tiếp theo đa dạng đạo cụ nghề, kiểm tra lại camera và xác nhận GitHub Pages.
+- [x] Đạo cụ nghề đã được cập nhật trong bản kế tiếp. Kiểm thử điện thoại thật vẫn đang chờ thiết bị.
 
 ## GĐ4 · Sơ tán, dựng lại địa bàn và ký ức qua các thế hệ · 30/12/2026
 
@@ -107,7 +114,7 @@
 - [x] Tám cảnh phối hợp mới dựa trên việc đã làm của Bếp Lửa, Thông Xanh, Sương Mai và Đồi Xa. Ngừng ghép hoạt động khi trại vắng, bị chiếm, có người bị bắt hoặc bận giao tranh. Đội chuyển đồ nghỉ giữa chuyến, thuốc khẩn vẫn được ưu tiên. Thu gọn tin cũ trên màn hình nhỏ.
 - [x] Đạt 329/329 kiểm thử và kiểm tra hướng dẫn. Thử Địa bàn, Thế lực thung lũng, Chuyện từng nhà trong Chrome trên ba kích thước màn hình bằng CPU và WebGL, chưa thử máy thật. PWA e61e71a4e49c640824a9.
 - [x] Sau khi thêm thời gian nghỉ, mô phỏng 6 giờ liên tục (seed 157, bước 2 giây, gồm syncOutside và syncConflict) cho 35 vụ với 32 tiêu đề, lặp tiêu đề lần đầu ở vụ 29. Bản gốc cùng điều kiện có 72 vụ, lặp từ vụ 9. Mô phỏng riêng syncConflict trong 7 ngày (bước 5 giây) có 732 vụ, 3 phiên chợ, cả 7 ngày có diễn biến. Các số liệu là một lượt mô phỏng, không ấn định tần suất.
-- [ ] Có thể mở rộng thêm các kiểu tin báo và những thay đổi lâu dài ở từng trại. Hiện nội dung viết sẵn vẫn có thể lặp. Chợ được mô phỏng bằng tin, kho và trạng thái ngừng giao tranh, chưa có cảnh chợ 3D riêng.
+- [x] Các mốc sau đã bổ sung tin báo nhân chứng, lịch sử địa bàn, ký ức cư dân và chợ 3D. Các sự kiện cùng loại vẫn có thể lặp.
 
 ## Thung lũng · Chuyện từng nhà và chợ phiên bờ sông · 30/12/2026
 

@@ -1,3 +1,4 @@
+import {tradeKit} from './work-kit.js'
 import {parties,outfitArms} from './camp-people.js'
 // Hand targets, the held object and the head use the same local coordinates.
 // Both the trail teams and the workers inside each gate use these poses.
@@ -12,10 +13,12 @@ export function residentPose(actor,p,cargo){
  actor.resident=p.id
  actor.duty=a
  actor.wounded=actor.wounded||a===9
- actor.ready=a===5&&!!actor.member?.gun
- actor.prop=actor.ready?null:dutyProps[a]
- actor.phase=a===9||a===1?'rest':'work'
- if(a!==5)actor.step=0
+ const prop=a===7?tradeKit(p)[1]:dutyProps[a]
+ const patrol=a===5||a===7&&!prop
+ actor.ready=patrol&&!!actor.member?.gun
+ actor.prop=actor.ready?null:prop
+ actor.phase=a===9||a===1?'rest':patrol&&actor.ready?'move':'work'
+ if(!patrol)actor.step=0
  if(a===11){
    actor.exchange=true
    actor.prop=cargo==='water'?'pail':cargo==='meds'?'medkit':'box'

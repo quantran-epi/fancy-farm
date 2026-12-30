@@ -1,3 +1,4 @@
+import {tradeKit} from './work-kit.js'
 import {fairSite,marketPier,drawFair} from './fair.js'
 import {projectRole} from './valley-days.js'
 import {MeshBuilder} from './landscape.js'
@@ -131,9 +132,9 @@ export function drawFrontier(g,frustum,now,pose){
      // A close camera can see only part of a camp. Cull before building
      // arms and props. The margin includes gait, headgear and held objects.
      if(close&&!frustum.sees(u,y+.74,v,2.18))continue
-     const patrol=k%3!==1,a=sin(t*.89)
-     const px=u+(patrol?.38*a:0),pz=v+.156*cos(t*.89)
-     drawScout(residentPose({x:px,z:pz,y,yaw:patrol?1.42*cos(t*.89):.5*a,member:fieldMember(i,k),s:t,
+     const patrol=p?p.action===5||p.action===7&&!tradeKit(p)[1]:k%3!==1,a=sin(t*.89)
+     const px=u+(patrol?.38*a:0),pz=v+(patrol?.156*cos(t*.89):0)
+     drawScout(residentPose({x:px,z:pz,y,yaw:patrol?1.42*cos(t*.89):.28*Math.sin(k*3.78)+.06*a,member:fieldMember(i,k),s:t,
        step:patrol?.66*sin(t*8)*cos(t*.89):0,phase:patrol?'move':'work',prop:patrol?null:d.hostile?'binoculars':'box'},p,s.handoff?.key),pose)
    }
  }
@@ -154,7 +155,6 @@ export function drawConflict(g,frustum,now,pose,person){
    const cover=combat&&b.ambush?1-progress:0
    for(let k=0;k<count;k++){
      const x=d.x+(k-(count-1)*.5)*1.02+(k%2?1:-1)*cover*3.1,z=d.z+(i>=5?5.22:4.28)+(1-progress)*(cover?2.3:7.5)+.44*(k%2)
-
      const y=groundY(x,z),s=time+k
      if(frustum.hw<12&&!frustum.sees(x,y+.74,z,2.18))continue
      const shoot=combat&&progress===1&&s%2<.26

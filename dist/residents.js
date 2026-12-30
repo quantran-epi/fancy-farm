@@ -1,3 +1,4 @@
+import {tradeKit} from './work-kit.js'
 // Stable identities belong to people. A post on the map is just an address.
 import {parties} from './camp-people.js'
 import {districts,reserveFood} from './frontier.js'
@@ -9,7 +10,7 @@ const middle=['Minh','Thanh','Ngọc','Thiên','Hà','An','Hoài','Khánh','Gia'
 const craft=['bếp','lâm nghiệp','cơ khí','y tế','trinh sát','đường sông','buôn bán','săn bắt','đánh cá','sửa xe']
 const traits=['Thận trọng','Hào hiệp','Tham vọng','Kiên nhẫn','Hiếu kỳ','Độc lập']
 const duties=['Học nghề','Đang nghỉ','Dùng bữa','Đi lấy nước','Kiếm thức ăn','Giữ cổng','Chăm người ốm','Làm nghề','Chăm gia đình','Đang hồi phục','Bị bắt','Đi giao hàng','Lên đường','Tổ chức ca trực','Đang đi học','Đi chợ phiên','Sửa lại nơi ở']
-export const task=p=>duties[p.action]
+export const task=p=>p.action===7?tradeKit(p)[0]:duties[p.action]
 export const personality=p=>traits[p.trait]
 export const leaderOf=town=>town?.list.find(p=>p.id===town.chief)
 export const adult=p=>p.age>=18

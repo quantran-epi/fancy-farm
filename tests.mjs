@@ -8505,3 +8505,16 @@ test('Close-up culling drops offscreen poses and preserves visible mesh coordina
  assert.ok(saved>0)
  assert.deepEqual(g,before)
 })
+test('A close look at the wharf sees different work, attached weapons and matching occupations on reload',()=>{
+ const g=f.start(0,t),w=g.frontier,group=w.towns[5].list
+ const duties=list=>list.map(p=>{
+   const a=residentPose({member:parties[2][0],step:.41},p)
+   return [task(p),a.prop,a.ready,a.step]
+ })
+ const jobs=duties(group)
+ assert.ok(jobs.filter(j=>j[2]).length>=6)
+ assert.ok(jobs.filter(j=>j[1]==='hammer').length<5)
+ assert.ok(jobs.some(([label,prop])=>label==='Quan sát bờ sông'&&prop==='binoculars'))
+ assert.ok(jobs.some(([label,prop])=>label==='Soạn hàng'&&prop==='box'))
+ assert.deepEqual(duties(f.migrate(JSON.parse(JSON.stringify(g)),t+1000).frontier.towns[5].list),jobs)
+})
