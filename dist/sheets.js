@@ -47,3 +47,10 @@ export function sectionState(){
   reset(){expanded.clear();for(const name in chosen)delete chosen[name]}
  }
 }
+
+// Keep the quickest ready station visible. All alternatives stay on this sheet.
+export function stationChoices(routes,button,fold,key){
+ const sorted=routes.slice().sort((a,b)=>Number(!!a.blocked)-Number(!!b.blocked)||a.travel-b.travel)
+ const rest=()=>'<div class="responders">'+sorted.slice(1).map(button).join('')+'</div>'
+ return button(sorted[0],0)+(sorted.length>1?(fold?fold(key,'Chọn trạm khác',rest):rest()):'')
+}

@@ -11,7 +11,7 @@ const searches={
  salvage:{i:2,title:'Tìm vật liệu',place:'Bãi xe bỏ lại',work:'Tháo phụ tùng',reward:{metal:3,cloth:2,broken:1}}
 }
 export const tripTime=n=>n<60?n+' giây':Math.floor(n/60)+' phút '+n%60+' giây'
-const labels={metal:'sắt vụn',cloth:'vải',broken:'súng hỏng',kit:'bộ dụng cụ',medicine:'túi thuốc',ammo:'viên đạn',wood:'củi'}
+const labels={metal:'mảnh sắt',cloth:'tấm vải',broken:'khẩu súng hỏng',kit:'bộ dụng cụ',medicine:'túi thuốc',ammo:'viên đạn',wood:'củi'}
 export const supplies=stock=>Object.entries(stock).filter(([,n])=>n>0).map(([k,n])=>n+' '+labels[k]).join(' · ')
 export function orders(g,t){
  return Object.entries(searches).map(([key,s])=>({...s,key,day:localDay(t)}))

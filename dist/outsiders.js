@@ -14,7 +14,7 @@ const startFood=[3,6,5,4,5],rationTime=[49,54,45,36,59]
 function init(t){
  return {last:t,nextVisit:t+15000,down:{},pursuit:{start:t,elapsed:0,actors:{}},
   runners:camps.map((_,i)=>({phase:'home',d:0,since:t,next:t+900+i*1400,food:startFood[i],
-    meal:t+1000*rationTime[i],trip:0,wounds:0,lost:0,rounds:i===2?4:0,cooldown:0,report:'Đang kiểm lại khẩu phần'}))}
+    meal:t+1000*rationTime[i],trip:0,wounds:0,lost:0,rounds:i===2?4:0,cooldown:0,report:'Đang kiểm tra kho lương thực'}))}
 }
 export function waiting(g,t){
  const v=g.outside?.visit
@@ -41,7 +41,7 @@ function launch(g,o,t){
  const r=o.runners[i]
  o.visit={id:t,order:{i},phase:'approach',age:0,winner:-1,guest:true,
    blockedRoute:r.hurt<=t&&r.food>2,
-   reason:r.hurt>t?'Có người bị thương khi kiếm ăn':r.food<=2?'Sắp hết khẩu phần':'Zombie chặn đường tiếp tế',
+   reason:r.hurt>t?'Có người bị thương khi kiếm ăn':r.food<=0?'Đã hết lương thực':r.food<=2?'Sắp hết lương thực':'Zombie chặn đường tiếp tế',
    runners:camps.map(()=>({d:0,wait:0,step:0}))}
  r.cooldown=t+300000
 }
@@ -61,7 +61,7 @@ function transit(g,o,v,t,publish){
    if(post==null||!publish){v.phase='return';return}
    v.phase='pickup';v.age=0;v.arrived=t;v.until=t+120000;v.guard=crewNames[post]
    group.visited=t;group.detour=false
-   v.message=v.guard+' báo “Thưa lão đại, có người của '+camps[i].name+' đang gọi dưới chân đồi. '+v.reason+'. Họ vẫn ở trên thuyền.”'
+   v.message=v.guard+' báo “Thưa lão đại, nhóm '+camps[i].name+' đang gọi dưới chân đồi. '+v.reason+'.”'
    log(g.life,v.message,t)
  }else if(back&&!r.d){
    o.nextVisit=t+25000;delete o.visit
@@ -228,7 +228,7 @@ export function syncOutside(g,t=Date.now(),visible=true){
 }
 export function situation(g,i,t){
  const r=g.outside?.runners[i]
- if(!r)return 'Đang kiểm lại khẩu phần'
+ if(!r)return 'Đang kiểm tra kho lương thực'
  if(r.vacant)return 'Khu đất bỏ trống · đang chờ nhóm mới'
  const v=g.outside.visit
  const state=v?.order.i===i?(v.phase==='pickup'?'Đang gọi dưới chân đồi':v.phase==='return'?'Thuyền đang về':'Đang đi cầu cứu'):

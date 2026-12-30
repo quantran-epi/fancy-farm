@@ -6573,7 +6573,8 @@ test('No rotating SOS, no catch-up, no false report from one flank or a wounded 
 test('Map, message, roster and wildlife show the exact trapped unit and a single pack after reload',()=>{
  const g=f.start(0,patrolClock)
  const at=observeSiege(g,5),q=g.rescue.call,c=q.contact
- assert.ok(q.reason.includes(contactName(q))&&q.reason.includes(contactPlace(q)))
+ assert.ok(q.reason.includes(q.contact.pack.length+' zombie')&&q.reason.includes(q.contact.side>0?'đông':'tây'))
+ assert.ok(!q.reason.includes(contactPlace(q)))
  assert.ok(alerts(g,at).some(a=>a[2]==='siege-'+q.id))
  assert.ok(campMap(null,null,null,q).includes('data-a="siege-'+q.id+'"'))
  const snapshot=outerWalkers(at)
@@ -6676,10 +6677,11 @@ test('All seven stations send three or four responders, maintain the garrison an
    assert.equal(headcount(g,target,j.arrival),8+size)
    assert.equal(headcount(g,target,j.back),8)
    const offer=requestCard(original,q,at,rescueBtn),ready=rescueBoard(g,j.arrival,rescueBtn)
-   assert.ok(offer.includes('Cử '+size+' người · '+(8-size)+' người ở lại'))
-   assert.ok(offer.includes('−'+size*6+' viên đạn'))
+   assert.ok(offer.includes('Cử '+size+' người')&&offer.includes('suất ăn')&&offer.includes('lít nước'))
+   assert.ok(offer.includes(size*6+' viên đạn'))
    assert.ok(ready.includes('followRelief-'+j.start))
-   for(const [k,name] of bases[source].squad.entries())assert.equal(ready.includes(' '+name+' · ')||ready.includes(' '+name+'</small>'),k<size)
+   assert.ok(ready.includes(size+' người')&&ready.includes('về trạm'))
+   assert.ok(!ready.includes('Tổ trưởng'))
    const roster=dutyRoster(g,source,j.arrival)
    for(const name of bases[source].watch)assert.ok(roster.includes(name))
    assert.ok(roster.includes('Đi cứu viện · '+bases[source].squad.slice(0,size).join(', ')))
@@ -9005,4 +9007,23 @@ test('Each attack advances in stages, uses four rounds, sends civilians into cov
    assert.equal(frontPose(d,b,1,b.end),undefined)
  }
  assert.equal(walks.size,6)
+})
+
+test('One clear decision shows the fastest available response and keeps every alternative on the same sheet',()=>{
+ const g=f.start(0,t),s=sectionState()
+ const q={target:1,at:t,id:t,until:t+120000,item:'water',reason:'Đã hết nước uống',gain:{water:6},reward:{medicine:1}}
+ g.rescue.call=q
+ const show=()=>requestCard(g,q,t,rescueBtn,false,s.fold)
+ const first=rescuers(g,q)[0]
+ g.outposts[first.source].ammo=0
+ const html=show()
+ assert.equal((html.match(/<p>/g)||[]).length,1)
+ assert.equal((html.match(/data-a="rescue-/g)||[]).length,1)
+ assert.ok(html.includes('rescue-'+rescuers(g,q)[0].source+'-'+t)&&html.includes('6 lít nước')&&html.includes('1 túi thuốc'))
+ assert.ok(!html.includes('Thưa lão đại'))
+ s.toggle('help'+t)
+ assert.equal((show().match(/data-a="rescue-/g)||[]).length,6)
+ const op=ops.commandPanel(g,t,0,0,rescueBtn,s.fold)
+ assert.equal((op.match(/data-a="deployUnit-/g)||[]).length,1)
+ assert.ok(op.includes('suất ăn')&&op.includes('viên đạn'))
 })

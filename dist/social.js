@@ -45,7 +45,7 @@ export function spendTime(w,i,a,b,t){
  const duo=a.name+' và '+b.name
  if(trust<=-35&&before>-35){
    return story(w,i,a,b,t,'dispute',duo+' bất hòa',
-     (a.hunger>75||b.hunger>75?'Hai người tranh cãi về cách chia khẩu phần':'Hai người bất đồng về cách điều hành')+' ở '+districts[i].name+'.')
+     (a.hunger>75||b.hunger>75?'Hai người tranh cãi về cách chia thức ăn':'Hai người bất đồng về cách điều hành')+' ở '+districts[i].name+'.')
  }
  if(trust>=45&&before<45&&a.partner!==b.id){
    if(!ab.friend){

@@ -1,3 +1,4 @@
+import {stationChoices} from './sheets.js'
 import {decision} from './valley-memory.js'
 // Campaigns reserve the same four seats, supplies and vehicle as relief.
 import {districts,reserveFood} from './frontier.js'
@@ -143,21 +144,19 @@ export function medevac(g,source,until,t){
  s.wounded.until=t
  return true
 }
-export function commandPanel(g,t,i,kind,btn){
- const w=g.frontier,d=districts[i],s=w.groups[i]
- const choices=choicesAt(g,i)
- const j=g.rescue.job
- const medical=g.outposts.map((m,k)=>resting(m,t)?'<p>M'+(k+1)+' · '+m.wounded.name+' hồi phục sau '+ceil((m.wounded.until-t)/1000)+' giây.</p>'+
-   btn('Duyệt 1 túi thuốc','healUnit-'+k+'-'+m.wounded.until,'alt',!(g.guard.materials?.medicine>0)):'').join('')
- return '<p>'+d.name+' · '+s.people+' người · '+(s.surveyed>t?'Đã trinh sát':'Chưa trinh sát')+'</p>'+
-   '<div class="choices">'+btn('Drone trinh sát','reconSite-'+i,'alt',!!g.life.activity||!!g.fleet.flight?.dockAt)+btn('Xem địa bàn','frontLook-'+i,'alt')+'</div>'+
-   medical+(j?'<p>Xe M'+(j.source+1)+' · '+j.work+' · Trở về sau '+ceil((j.end-t)/1000)+' giây</p>'+
-   (j.operation&&t<j.back?btn('Rút quân','retreat-'+j.start,'wide alt'):''):
-   '<div class="choices">'+choices.map(n=>btn(operations[n],'opKind-'+n,n===kind?'':'alt')).join('')+'</div>'+
-   (!choices.includes(kind)?'<p>Chưa có nhiệm vụ thích hợp.</p>':'<p>Chọn trạm để điều quân bằng bộ đàm. Giữ lại ít nhất bốn người trực.</p>'+
-    bases.map((b,k)=>planOperation(g,i,kind,k,t)).sort((a,b)=>a.travel-b.travel).map(p=>{
-      const k=p.source
-      return '<article class="frontCard"><div><b>M'+(k+1)+' · '+bases[k].captain+'</b><small>'+p.size+' người · Đến sau '+p.travel/1000+' giây · '+p.food+' phần ăn · '+p.water+' nước · '+p.ammo+' đạn</small></div>'+
-       btn(p.blocked||'Cử đi','deployUnit-'+k+'-'+i+'-'+s.cycle+'-'+kind,'',!!p.blocked)+'</article>'
-    }).join('')))+btn('Bản đồ','valleyMap','wide alt')
+export function commandPanel(g,t,i,kind,btn,fold){
+ const s=g.frontier.groups[i],j=g.rescue.job,choices=choicesAt(g,i)
+ const watch=btn('Xem trại','frontLook-'+i,'alt')+btn('Trinh sát','reconSite-'+i,'alt',!!g.life.activity||!!g.fleet.flight?.dockAt)
+ const medical=g.outposts.map((m,k)=>resting(m,t)?btn('M'+(k+1)+' · Chữa cho '+m.wounded.name+' bằng 1 túi thuốc','healUnit-'+k+'-'+m.wounded.until,'wide alt',!(g.guard.materials?.medicine>0)):'').join('')
+ const mission=choices.includes(kind)&&!j
+ const routes=mission?bases.map((_,k)=>planOperation(g,i,kind,k,t)):[]
+ const p=routes[0]
+ const info=j?'Đội M'+(j.source+1)+' đang làm nhiệm vụ. Còn '+ceil((j.end-t)/1000)+' giây nữa về trạm.':
+    p?'Cử '+p.size+' người, mang theo '+p.food+' suất ăn, '+p.water+' lít nước và '+p.ammo+' viên đạn.':'Hiện chưa cần điều quân.'
+ const send=({source:k,travel,blocked},n)=>btn((blocked?'':'Cử ')+'M'+(k+1)+' · '+(blocked||'Đến sau '+travel/1000+' giây'),
+   'deployUnit-'+k+'-'+i+'-'+s.cycle+'-'+kind,n===0?'wide':'alt',!!blocked)
+ return '<div class="choices">'+(j?'':choices.map(n=>btn(operations[n],'opKind-'+n,n===kind?'':'alt')).join(''))+'</div>'+
+   '<p>'+info+'</p>'+(mission?stationChoices(routes,send,fold,'unit'+i):
+     j?.operation&&t<j.back?btn('Rút quân','retreat-'+j.start,'wide alt'):'')+medical+
+   '<div class="choices">'+watch+btn('Bản đồ','valleyMap','alt')+'</div>'
 }

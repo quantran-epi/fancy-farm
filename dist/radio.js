@@ -27,14 +27,14 @@ export const channels=[
  },
  {
   name:'Sương Mai',group:'Ba gia đình chung trại',speaker:'Bác sĩ Hà',role:'Bác sĩ của ba nhà',icon:'🩺',
-  story:'Ba nhà Hà, Liên và Vân cùng ở trạm xá ven hồ, mỗi nhà hai người lớn và một con nhỏ. Các nhà góp gạo, chia nhau gác. Họ tốn nhiều khẩu phần nhưng bác sĩ Hà giúp chữa thương nhanh.',
+  story:'Ba nhà Hà, Liên và Vân cùng ở trạm xá ven hồ, mỗi nhà hai người lớn và một con nhỏ. Các nhà góp gạo, chia nhau gác. Họ cần nhiều lương thực nhưng bác sĩ Hà giúp chữa thương nhanh.',
   updates:['Ba nhà vừa ghép thêm một giường cho người bị thương.','Bọn trẻ đã chuyển vào gian trong của nhà sàn.'],
   trade:[[{5:3},{guns:0,ammo:9},'Bác có đạn của đoàn hộ tống để đổi dâu tây cho bữa phụ.'],[{3:3,2:1},{guns:1,ammo:5},'Trạm dư một khẩu súng. Minh đổi ít rau tươi cho bếp bệnh nhân được không?']],
   aid:[[{8:2},'Người mới tỉnh vẫn chưa ăn được cơm. Bác cần táo để ép nước.','Người bệnh uống được cả cốc rồi, Minh ạ.'],[{7:1},'Ca đêm cần sữa ấm cho bệnh nhân vừa tỉnh.','Sữa đến kịp lúc thay ca. Cảm ơn Minh.']]
  },
  {
   name:'Đồi Xa',group:'Tổ cứu hộ mắc kẹt',speaker:'Tuấn',role:'Trưởng đội cứu hộ',icon:'📡',
-  story:'Ba nhân viên cứu hộ trú trong tháp quan sát cũ. Họ giữ sổ người thất lạc, tiết kiệm khẩu phần và đánh dấu lối tránh đàn zombie.',
+  story:'Ba nhân viên cứu hộ trú trong tháp quan sát cũ. Họ giữ sổ người thất lạc, dùng lương thực dè sẻn và đánh dấu lối tránh đàn zombie.',
   updates:['Tuấn thấy dấu giày bên kia đèo.','Tổ cứu hộ đã dựng lại mái lều dưới chân tháp.'],
   trade:[[{9:2},{guns:0,ammo:8},'Đổi giúp mình hai con cá nhé. Hòm đạn trên tháp vẫn còn nguyên.'],[{1:3,6:1},{guns:1,ammo:7},'Mình đổi súng gác và đạn lấy lúa mì với trứng cho tổ trực đài.']],
   aid:[[{16:1},'Bọn mình phải trực đến sáng. Cậu còn bột mì để tụi mình làm bánh không?','Tụi mình vừa chia bánh, không ai phải bỏ ca.'],[{5:2},'Em út nhớ vườn dâu trước nhà. Cậu có thể gửi xuống hai quả không?','Nó cất hạt dâu lại rồi. Mai cả trại sẽ thử gieo.']]

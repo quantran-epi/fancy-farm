@@ -2,6 +2,12 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Cầu cứu và ra lệnh · 30/12/2026
+
+- [x] Thuyền đến chân đồi mới báo. Hiện lý do, thời gian chờ, lựa chọn tiếp tế, đổi hàng hoặc cử lính. Phân biệt hết và sắp hết lương thực. Chỉ hiện vật phẩm và số lượng liên quan.
+- [x] Màn cứu viện và điều quân đưa trạm sẵn sàng đến nhanh nhất lên trước. Có thể đổi trạm ngay tại chỗ. Chi phí, thời gian và đồ nhận về lấy từ nhiệm vụ thật. Rút gọn cuộc gọi, kết quả, lời xin bảo hộ và thông báo.
+- [x] Đã mở thuyền và các lựa chọn trên Chromium 390 px. Đã sửa xuống dòng ở nút đổi hàng, kiểm tra lại bốn bài liên quan sau khi chỉnh lời báo. Chạy lại toàn bộ khi hoàn tất phần báo cáo.
+
 ## Giao tranh ở thung lũng · 30/12/2026
 
 - [x] Sáu mục tiêu có đường áp sát khác nhau. Toán đánh chặn tản ra, đội phong tỏa giữ khoảng cách, người cảnh giới quan sát hai bên. Bốn phát bắn luân phiên theo số đạn đã trừ khi xuất phát. Người trấn giữ đi tuần sau giao tranh.

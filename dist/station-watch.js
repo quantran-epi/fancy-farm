@@ -2,7 +2,7 @@
 // Transient observations are deliberately not serialised or replayed offline.
 import {outerWalkers} from './wildlife.js'
 import {bank} from './valley.js'
-import {surrounded,contactName,contactPlace} from './perimeter.js'
+import {surrounded,contactPlace} from './perimeter.js'
 const scans=new WeakMap()
 export function scanStations(g,now,enabled){
  const r=g.rescue
@@ -22,7 +22,7 @@ export function scanStations(g,now,enabled){
    if(s[item]<=s.crew&&(!need||need.left>s[item])){
      const water=item==='water',amount=water?6:5
      need={target,item,left:s[item],gain:{[item]:amount},reward:water?{medicine:1,cloth:2}:{metal:3,cloth:1},
-       reason:'Kho chỉ còn '+s[item]+(water?' lít nước':' phần ăn')+' cho '+s.crew+' người',
+       reason:s[item]?'Còn '+s[item]+(water?' lít nước':' suất ăn')+' cho '+s.crew+' người':water?'Đã hết nước uống':'Đã hết lương thực',
        work:water?'Giao nước sạch':'Giao lương thực'}
    }
    for(const k of [2,3]){
@@ -35,7 +35,7 @@ export function scanStations(g,now,enabled){
      const post=next.posts[key]=same?.length>=3?{since:prior.since,ids:same}:{since:now,ids}
      if(now-post.since<2500||alert&&c.pack.length<=alert.contact.pack.length)continue
      alert={target,contact:c,blockedRoute:true,gain:{},reward:{broken:1,metal:2}}
-     alert.reason=contactName(alert)+' báo '+c.pack.length+' zombie áp sát '+contactPlace(alert)
+     alert.reason=c.pack.length+' zombie đang áp sát hàng rào phía '+(c.side>0?'đông':'tây')
      alert.work='Giải vây '+contactPlace(alert)
    }
  }

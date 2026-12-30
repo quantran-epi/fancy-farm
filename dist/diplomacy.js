@@ -136,10 +136,11 @@ export function diplomacy(g,t,live){
 export function negotiation(g,t,btn){
  const e=atFoot(g,t)
  if(!e)return ''
- const s=g.frontier.groups[e.i],benefit=benefits[e.i]
- return '<article class="frontCard"><div><b>'+faction(g,e.i)+' xin bảo hộ</b><small>'+e.guard+' báo · Còn '+Math.ceil((e.until-t)/1000)+' giây</small></div>'+
- btn('Xem thuyền','envoyView')+
- '<p>“Thưa lão đại, '+s.leader+' cử người chờ dưới chân đồi. Xin lão đại quyết định.”</p>'+
- '<p>Miễn phí giúp họ hồi phục ngay. Hộ tống che chở một trận trong 6 phút. Bảo kê nhận '+benefit[2]+' × '+benefit[0].toLowerCase()+' mỗi 6 phút khi trại đủ sức. Đặc quyền trong 30 phút · '+benefit[3]+'.</p>'+
- '<div class="choices">'+[1,2,3,4,0].map(k=>btn(deals[k],'pact-'+k+'-'+e.id,k===3?'':'alt')).join('')+'</div></article>'
+ const [name,,n,bonus]=benefits[e.i]
+ const options=['Từ chối','Giúp họ chữa thương','Hộ tống một lần trong 6 phút',
+   'Bảo vệ 30 phút · Nhận '+n+' '+name.toLowerCase()+' mỗi 6 phút nếu trại đủ hàng',
+   'Bảo vệ 30 phút · '+bonus]
+ return '<p>'+faction(g,e.i)+' xin Minh bảo vệ. Thuyền sẽ đợi thêm '+Math.ceil((e.until-t)/1000)+' giây.</p>'+
+   [1,2,3,4].map(k=>btn(options[k],'pact-'+k+'-'+e.id,'wide'+(k===1?'':' alt'))).join('')+
+   '<div class="choices">'+btn('Xem thuyền','envoyView','alt')+btn('Từ chối','pact-0-'+e.id,'alt')+'</div>'
 }

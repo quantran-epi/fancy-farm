@@ -25,7 +25,7 @@ export function guestRequest(g,t){
  if(!v||g.drop||!g.outside.runners[v.order.i])return null
  const target=v.order.i
  if(v.runners[target]?.d!==routes[target].at(-1).length)return null
- return {guest:true,id:v.id,until:v.until,target,blockedRoute:v.blockedRoute,reason:v.reason,work:'Hộ tống và giao 3 phần ăn',reward:gifts[target]}
+ return {guest:true,id:v.id,until:v.until,target,blockedRoute:v.blockedRoute,reason:v.reason,work:'Hộ tống và giao 3 suất ăn',reward:gifts[target]}
 }
 export function missionLoad(q){
  const size=q.blockedRoute?4:3
@@ -41,7 +41,7 @@ export function rescuers(g,q){
      resting(s,g.frontier?.last??q.at)?'Đang chữa thương':
      s.crew-load.size<minimumWatch?'Thiếu người trực':
      g.rescue.call?.target===source?'Đang cầu cứu':
-     s.food<load.food+s.crew?'Thiếu phần ăn':s.water<load.water+s.crew?'Thiếu nước':
+     s.food<load.food+s.crew?'Thiếu suất ăn':s.water<load.water+s.crew?'Thiếu nước':
      s.ammo<load.ammo+6?'Thiếu đạn':''
    // Four seats, one vehicle per station. Allow for loading at the gate.
    const travel=q.guest?1000*(8+Math.ceil(Math.hypot(to.x-x,to.z-z)/6.5)):stationRoute(source,q.target).travel
@@ -62,7 +62,7 @@ export function dispatchRescue(g,source,id,guest,t){
  }else r.call=null
  const arrival=t+route.travel
  r.job={...q,source,road:!guest,truck:source,size:route.size,start:t,arrival,back:t+route.duration-route.travel,end:t+route.duration,helped:false}
- log(g.life,'📻 '+bases[source].captain+' báo “Rõ, lão đại! Đã cử tổ '+route.size+' người đi xe bán tải M'+(source+1)+' tới '+destination(q)+'. Còn '+(s.crew-route.size)+' người tại trạm.”',t)
+ log(g.life,'M'+(source+1)+' đã cử '+route.size+' người đến '+destination(q)+'.',t)
  return true
 }
 export function declineRescue(g,id,t){
@@ -95,7 +95,7 @@ function assist(g,j){
    const r=syncOutside(g,j.back,false).runners[j.target]
    r.food+=3;r.hurt=0;r.failed=false
    decision(g,j.target,j.back,'đưa đội cứu viện tới '+destination(j),2)
-   r.report='Đã nhận 3 phần ăn từ '+stationName(j.source)
+   r.report='Đã nhận 3 suất ăn từ '+stationName(j.source)
  }else{
    syncOutposts(g,j.back)
    const s=g.outposts[j.target]
@@ -144,6 +144,6 @@ export function syncRescue(g,t,live=false){
  const signal=scanStations(g,t,live)
  if(!signal)return changed
  const q=r.call={...signal,id:t,at:t,until:t+120000,guest:false}
- log(g.life,'📻 '+bases[q.target].captain+' báo “Thưa lão đại, '+stationName(q.target)+' cần chi viện. '+q.reason+'.”',t)
+ log(g.life,stationName(q.target)+' cần chi viện. '+q.reason+'.',t)
  return true
 }

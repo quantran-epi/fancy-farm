@@ -13,7 +13,7 @@ import {fleetPanel,flightHUD,updateHUD,chartPoint} from './drone-panel.js'
 import {syncRescue,distress,guestRequest,dispatchRescue,declineRescue,destination,headcount,rescueStage} from './rescue.js'
 import {requestCard,rescueBoard,dutyRoster} from './rescue-panel.js'
 import {bases} from './outpost-sites.js'
-import {equipment,stationSize,orders as baseOrders,syncOutposts,issueOrder,fieldState} from './outposts.js'
+import {stationSize,orders as baseOrders,syncOutposts,issueOrder,fieldState} from './outposts.js'
 import {robberyStatus} from './raids.js'
 import {gang,raidingPair,parties} from './camp-people.js'
 import {syncOutside,waiting,turnAway} from './outsiders.js'
@@ -51,7 +51,7 @@ import {species,fishIds,fishCount,chooseFish,landFish,rarity,period,weightText} 
 import {flexibleFish,ingredients} from './catalog.js'
 import {appointment,countdown,climate,skyForecast,isRain,seasons,dateText,OFFSET,remaining,minuteOf,HOUR,DAY} from './climate.js'
 import {atmosphere} from './ambience.js'
-import {channels,contact,request} from './radio.js'
+import {channels,request} from './radio.js'
 import {raidStatus,patrolTick,sectors,syncGuard,postFor,burstRounds,switchTurret} from './defense.js'
 import {runnerPosition,leading,bus,camps,count,capacity,quote,receipt,dispatch,pack,release,syncDelivery} from './valley.js'
 import {syncLife,log,dayOf,warm,fresh,revisit,petGames,withPet,meals,isDrink,rituals,can,clockText,stopActivity,sleeping,elapsed} from './life.js'
@@ -559,18 +559,18 @@ let selectedBase=0,viewedBase=0
 function stationsLink(){
  const q=distress(g,now()),j=g.rescue.job
  return link('📻',q?'Cầu cứu · '+destination(q):j?'M'+(j.source+1)+' đang cứu viện':'Trạm gác của Minh','stations',
-   q?q.reason:j?.road?reliefStatus(j,now()):j?rescueStage(j,now()):'Gọi 7 trạm trưởng · Ra lệnh')
+   q?q.reason:j?.road?reliefStatus(j,now()):j?rescueStage(j,now()):'Gọi trạm trưởng')
 }
 function baseDuty(i,t){
  const j=g.rescue.job
  const here=headcount(g,i,t)
  const duty=g.guard.raid?.sector===i?'Chặn địch':distress(g,t)?.target===i?'Cầu cứu':
-   j?.source===i?(j.size??1)+' đi cứu viện':here>stationSize?'Có chi viện':baseOrders[g.outposts[i].order][0]
- return here+' tại trạm · '+duty
+   j?.source===i?(j.size??1)+' người đi cứu viện':here>stationSize?'Có chi viện':baseOrders[g.outposts[i].order][0]
+ return here+' người tại trạm · '+duty
 }
 function baseStatus(i){
  const s=g.outposts[i]
- return baseDuty(i,now())+' · '+s.food+' phần ăn'
+ return baseDuty(i,now())+' · '+s.food+' suất ăn'
 }
 let trackingJob,watchingSite
 function watchRelief(j,site=false){
@@ -598,28 +598,27 @@ function watchBase(i){
    btn('Bộ đàm','baseCall-'+i)+(g.guard.raid?.sector===i?btn('Xem sông','riverWatch','danger'):btn('Trạm tiếp','lookBase-'+((i+1)%bases.length),'alt'))+btn('Về vườn','leave','alt'))
 }
 function stationList(t){
- return (!outing?frontLink():'')+rescueBoard(g,t,btn,null,!outing||outing==='outpost'&&!g.rescue.job?.guest)+bases.map(({captain,name},i)=>{
+ const urgent=distress(g,t)||g.rescue.job
+ const list=()=>bases.map(({captain,name},i)=>{
    const alert=g.guard.raid?.sector===i||distress(g,t)?.target===i
    return '<button class="radioEntry" data-a="baseCall-'+i+'">'+icon(alert?'🚩':'🛡️')+
-     '<span><strong>M'+(i+1)+' · '+name+' · '+captain+'</strong><small>'+sectors[i].name+' · '+
-     baseDuty(i,t)+'</small></span><b>Gọi</b></button>'
+     '<span><strong>M'+(i+1)+' · '+name+'</strong><small>'+baseDuty(i,t)+'</small></span><b>Gọi '+captain+'</b></button>'
  }).join('')
+ return rescueBoard(g,t,btn,null,!outing||outing==='outpost'&&!g.rescue.job?.guest,sheets.fold)+
+   (urgent?sheets.fold('allStations','Gọi trạm trưởng',list):list())+(!outing?frontLink():'')
 }
 function stationCall(i,t){
- if(outing==='siege')return requestCard(g,distress(g,t),t,btn,true)
- const {captain,name}=bases[i],s=g.outposts[i],active=g.guard.raid?.sector===i
- const at=Math.max(s.lastIntercept||0,s.lastDefense||0)
- const report=at?dateText(at)+' · '+clockText(minuteOf(at))+' · '+(at===s.lastIntercept?'Drone đã chặn địch trên sông':'Đã chặn địch ngoài rào'):'Chưa có giao tranh'
- const fields=fieldState(s,t)
- return '<div class="transceiver">M'+(i+1)+' · '+name+' · '+sectors[i].name+'</div>'+
-   rescueBoard(g,t,btn,i,g.rescue.job?.source===i&&(!outing||outing==='outpost'&&!g.rescue.job.guest))+dutyRoster(g,i,t)+'<article><strong>Trạm trưởng '+captain+'</strong><p>“Thưa lão đại, '+(active?'địch đang áp sát. ':'')+
-   'trạm đang thực hiện lệnh '+baseOrders[s.order][0]+'. '+(s.ammo?'Chúng tôi tự lo lương thực.':'Trạm hết đạn, đã khóa cổng!')+'”</p></article>'+
-   (!g.life.activity&&(!outing||outing==='outpost')?wide('Quan sát trạm '+name,'lookBase-'+i):'')+
-   baseOrders.map(([order,hint],j)=>row(j===2?'🌱':'🛡️',order,hint,btn(s.order===j?'Đã nhận':'Ra lệnh','postOrder-'+i+'-'+j,'',s.order===j))).join('')+
-   row('🎯',s.ammo.toLocaleString('vi-VN')+' viên còn lại',equipment)+
-   row('🛡️','Tại trạm ×'+s.defended+' · Trên sông ×'+s.intercepts,report)+
-   row('🌾',s.food+' phần ăn · '+s.water+' lít nước',s.harvests+' lượt thu hoạch · Tự tưới, thu và gieo lại')+
-   fields.map(({id,progress,left})=>row(itemIcon(id),items[id][0]+' · '+Math.floor(progress*100)+'%', 'Thu sau '+remaining(left))).join('')
+ if(outing==='siege')return requestCard(g,distress(g,t),t,btn,true,sheets.fold)
+ const s=g.outposts[i],active=g.guard.raid?.sector===i
+ const help=rescueBoard(g,t,btn,i,g.rescue.job?.source===i&&(!outing||outing==='outpost'&&!g.rescue.job.guest),sheets.fold)
+ const goods=(s.food?s.food+' suất ăn':'Hết lương thực')+', '+(s.water?s.water+' lít nước':'hết nước uống')+' và '+(s.ammo?s.ammo+' viên đạn':'hết đạn')
+ const report=(active?'Có người đang áp sát. ':'')+headcount(g,i,t)+' người đang ở trạm. '+(s.food?'Còn ':'')+goods+'.'
+ const orders=()=>'<div class="choices">'+baseOrders.map(([order],k)=>btn(order,'postOrder-'+i+'-'+k,k===s.order?'alt':'',k===s.order)).join('')+'</div>'
+ return (help||note(report))+
+   (!g.life.activity&&(!outing||outing==='outpost')?wide('Xem trạm M'+(i+1),'lookBase-'+i,!!help):'')+
+   (help?sheets.fold('orders'+i,'Lệnh tại trạm',orders):orders())+
+   sheets.fold('base'+i,'Quân số và dự trữ',()=>dutyRoster(g,i,t)+(help?note(report):'')+
+     fieldState(s,t).map(({id,left})=>row(itemIcon(id),items[id][0],left?'Thu hoạch sau '+remaining(left):'Đã đến lúc thu hoạch')).join(''))
 }
 let speaking=bodyguardPost
 const intercomLink=()=>link('📻','Bộ đàm','intercom','Gọi từng người trong đội')
@@ -924,23 +923,31 @@ function patrol(t){
  if(panel==='guard')show('guard',true)
 }
 let pending=null
+function guestReason(v){
+ // Migrate the wording of a boat already in transit without editing its save.
+ return v.reason==='Sắp hết khẩu phần'?'Sắp hết lương thực':v.reason
+}
 function guestCard(t){
  const v=waiting(g,t)
- return v?row('🛶',v.guard+' báo có người gọi dưới chân đồi',camps[v.order.i].name+' · '+v.reason,btn('Nghe báo cáo','visitor')):''
+ return v?row('🛶',camps[v.order.i].name+' cầu cứu',guestReason(v),btn('Xem','visitor')):''
+}
+function goodsText(cargo){
+ return Object.entries(cargo).map(([id,n])=>n+' '+items[id][0].toLowerCase()).join(', ')
 }
 function guestReport(v,t){
- const i=v.order.i,c=contact(g,i)
+ const i=v.order.i
  const offer=kind=>{
-   const q=request(g,i,kind,t),trade=kind==='trade',ready=available(g,q.cargo)
-   if(q.done)return ''
-   return '<section class="proposal"><strong>'+(trade?'Đổi hàng':'Xin giúp đỡ')+'</strong><p>“'+q.message+'”</p>'+
-     '<small>Hiện có / cần gửi · '+reqText(q.cargo,true,q.anyFish)+'</small>'+
-     (trade?'<small>Nhận về · '+receipt(q.reward)+'</small>':'')+
-     btn(!ready?'Chưa đủ hàng':trade?'Xem trao đổi':'Xem tiếp tế','promise-'+kind+'-'+v.id,'wide'+(trade?' alt':''),!ready)+'</section>'
+   const q=request(g,i,kind,t),trade=kind==='trade'
+   if(!q||q.done)return ''
+   const ready=available(g,q.cargo)
+   const goods=q.anyFish&&!ready?Object.values(q.cargo).reduce((a,b)=>a+b,0)+' con cá':goodsText(q.cargo)
+   const label=(trade?'Đổi ':'Gửi ')+goods+(trade?' lấy '+receipt(q.reward):'')
+   return btn(label+(ready?'':' (chưa đủ)'),'promise-'+kind+'-'+v.id,'wide offerText'+(trade?' alt':''),!ready)
  }
- return note(v.message)+'<p>'+c.speaker+' · '+c.group+' · Chờ thêm '+Math.ceil((v.until-t)/1000)+' giây</p>'+
-   requestCard(g,guestRequest(g,t),t,btn)+wide('Xem thuyền dưới chân đồi','lookGuest',true)+offer('aid')+offer('trade')+
-   wide('Từ chối và cho thuyền về','decline-'+v.id,true)
+ const q=guestRequest(g,t)
+ return note(guestReason(v)+'. Thuyền sẽ đợi thêm '+Math.ceil((v.until-t)/1000)+' giây.')+
+   offer('aid')+offer('trade')+(q?sheets.fold('aid'+v.id,'Cử lính đến trại',()=>requestCard(g,q,t,btn,false,sheets.fold)):'')+
+   '<div class="choices">'+btn('Xem thuyền','lookGuest','alt')+btn('Từ chối','decline-'+v.id,'alt')+'</div>'
 }
 function casebook(){
  const list=answers(g),end=finale(g)
@@ -1001,7 +1008,7 @@ function broadcast(t){
  if(q&&!q.announced&&!g.power.cut){
    q.announced=true
    if(q.contact)announce('siege-'+q.id,contactName(q)+' báo '+q.contact.pack.length+' zombie sát rào',contactPlace(q)+' · Xem vị trí')
-   else announce('stations',bases[q.target].captain+' · '+destination(q)+' cầu cứu',q.reason+' · Chọn trạm cử lính')
+   else announce('stations',destination(q)+' cầu cứu',q.reason)
    save()
    return
  }
@@ -1009,7 +1016,7 @@ function broadcast(t){
  if(v){
    if(!v.announced){
      v.announced=true
-     announce('visitor',v.guard+' báo lão đại',camps[v.order.i].name+' gọi dưới chân đồi · '+v.reason)
+     announce('visitor',camps[v.order.i].name+' cầu cứu',guestReason(v)+' · Thuyền đang chờ')
      save()
    }
    return
@@ -1018,7 +1025,7 @@ function broadcast(t){
  const envoy=atFoot(g,t)
  if(envoy&&!envoy.announced){
    envoy.announced=true
-   announce('front',envoy.guard+' báo lão đại',districts[envoy.i].name+' xin bảo hộ · Thuyền dưới chân đồi')
+   announce('front',districts[envoy.i].name+' xin bảo hộ','Thuyền đang đợi dưới chân đồi')
    save()
    return
  }
@@ -1583,14 +1590,11 @@ function show(name,keep=false,from=keep?null:currentPage()){
    display(...corner(name))
  }else if(name==='visitor'){
    const v=waiting(g,t)
-   display('Báo cáo dưới chân đồi','🛶',v?guestReport(v,t):note('Không còn ai chờ dưới chân đồi.'))
+   display(v?camps[v.order.i].name+' cầu cứu':'Dưới chân đồi','🛶',v?guestReport(v,t):note('Không còn ai chờ dưới chân đồi.'))
  }else if(name==='confirm'&&pending){
    const c=channels[pending.i]
-   display('Duyệt thả hàng','📦',note(c.name+' · '+c.speaker)+
-     '<p>Hạ hàng xuống thuyền bằng tời. Khách ở dưới chân đồi suốt chuyến.</p>'+
-     row('📦','Gửi riêng cho '+c.name,reqText(pending.cargo))+
-     (pending.reward?row('⚖️','Kéo lên',receipt(pending.reward)):note('Chuyến giúp đỡ này không đổi vật phẩm.'))+
-     wide('Duyệt tiếp tế','dispatch'))
+   display('Gửi cho '+c.name,'📦',note('Gửi '+goodsText(pending.cargo)+(pending.reward?'. Nhận lại '+receipt(pending.reward):'. Tặng cho trại.'))+
+     wide(pending.reward?'Đổi hàng':'Thả hàng xuống thuyền','dispatch'))
  }else if(name==='steward'){
    display('Quản gia Tâm','👒',staffMenu(t))
  }else if(name==='chef'){
@@ -1599,7 +1603,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
    const board=sheets.current('crew')===1
    display(board?'Nhà chung':'Nhà chung · '+roster.length+' người',board?'📋':'🍽️',board?crewBoard(g,t):crewMenu(t))
  }else if(name==='operation'){
-   display('Chỉ huy chiến dịch','📻',commandPanel(g,t,opTarget,opKind,btn))
+   display(districts[opTarget].name,'📻',commandPanel(g,t,opTarget,opKind,btn,sheets.fold))
  }else if(name==='front'){
    display('Xin bảo hộ','🛶',negotiation(g,t,btn)||note('Thuyền đã rời bến.'))
  }else if(name==='drones'){
@@ -2253,7 +2257,7 @@ function act(code,el){
    const order=Number(code.split('-')[2])
    syncGuard(g,t)
    if(issueOrder(g,i,order,t)){
-     const msg=bases[i].captain+' · “Rõ, lão đại! Đã nhận lệnh '+baseOrders[order][0]+'.”'
+     const msg=bases[i].captain+' đã nhận lệnh '+baseOrders[order][0].toLowerCase()+'.'
      log(g.life,msg,t)
      save()
      if(!stale){radioNoise();show(panel,true);toast(msg)}
@@ -2382,7 +2386,7 @@ function act(code,el){
    const v=waiting(g,now())
    if(!v)return toast('Khách đã rời tời')
    World.observe('visitor')
-   strip('visitor',channels[v.order.i].speaker+' gọi lên từ thuyền',v.reason,
+   strip('visitor',channels[v.order.i].speaker+' gọi lên từ thuyền',guestReason(v),
      btn('Nghe báo cáo','visitor')+btn('Về vườn','leave','alt'))
  })
  if(a==='decline'&&panel==='visitor'){

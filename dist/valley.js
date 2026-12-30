@@ -189,7 +189,7 @@ export function quote(n,deal){
  if(deal==='rifle'&&n>=4)return {guns:1,ammo:4+(n-4)*2}
  return null
 }
-export const receipt=({guns,ammo})=>(guns?guns+' súng và ':'')+ammo+' viên đạn'
+export const receipt=({guns,ammo})=>(guns?guns+' khẩu súng và ':'')+ammo+' viên đạn'
 export function pack(g,cargo,t=Date.now(),deal='gift'){
  if(g.outside?.visit||g.outside?.runners.every(r=>r.vacant))return false
  return reserve(g,cargo,t,deal)
