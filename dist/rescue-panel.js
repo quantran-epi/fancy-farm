@@ -21,7 +21,7 @@ export function dutyRoster(g,i,t){
    (ready.length?'<small>Ứng trực · '+ready.join(', ')+'</small>':'')+
    (away?'<small>Đi cứu viện · '+b.squad.slice(0,away).join(', ')+'</small>':'')+'</div>'
 }
-export function requestCard(g,q,t,btn){
+export function requestCard(g,q,t,btn,atScene=false){
  if(!q)return ''
  const guest=q.guest,busy=g.rescue.job
  const {size,food,water,ammo}=missionLoad(q)
@@ -31,7 +31,7 @@ export function requestCard(g,q,t,btn){
  const choices=rescuers(g,q)
  return '<section class="proposal rescue"><strong>'+title+'</strong><small>Còn '+timer(q.until-t)+' để quyết định</small>'+
    '<p>'+reason+'</p>'+
-   (q.contact?btn('Xem vị trí','siege-'+q.id,'wide alt'):guest?'':'<small>Trạm sẽ nhận '+recovery(q.gain)+'</small>')+
+   (q.contact&&!atScene?btn('Xem vị trí','siege-'+q.id,'wide alt'):guest||q.contact?'':'<small>Trạm sẽ nhận '+recovery(q.gain)+'</small>')+
    '<div class="bounty">Khi lính về · '+supplies(q.reward)+'</div>'+
    (g.power.cut?'<small>Bộ đàm mất điện. Chờ sạc để cử lính.</small>':busy?
     '<small>Chờ lính M'+(busy.source+1)+' về · '+timer(busy.end-t)+'</small>':

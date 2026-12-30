@@ -8787,6 +8787,8 @@ test('All 42 relief drives stay on outer roads or their decks and the camera fol
 test('The same four responders approach the trapped scout on foot and ride back with no duplicate reward',()=>{
  const g=f.start(0,patrolClock)
  const at=observeSiege(g,5),q=g.rescue.call
+ assert.match(requestCard(g,q,at,rescueBtn),/Xem vị trí/)
+ assert.doesNotMatch(requestCard(g,q,at,rescueBtn,true),/Xem vị trí/)
  assert.ok(dispatchRescue(g,2,q.id,false,at))
  const j=g.rescue.job
  assert.ok(j.road)
@@ -8794,6 +8796,10 @@ test('The same four responders approach the trapped scout on foot and ride back 
  assert.match(reliefStatus(j,j.arrival+11000),/mở lối/)
  assert.match(reliefStatus(j,j.arrival+18000),/thoát vây/)
  assert.equal(j.contact.slot,q.contact.slot)
+ for(const at of [j.arrival,j.back]){
+   const xs=[0,1,2,3].map(k=>responsePose(j,k,at).x).sort((a,b)=>a-b)
+   assert.ok(xs.slice(1).every((x,i)=>x-xs[i]>.9))
+ }
  for(let k=0;k<4;k++){
    const p=responsePose(j,k,j.arrival+11000)
    assert.ok(Math.hypot(p.x-q.contact.x,p.z-q.contact.z)<3.5)

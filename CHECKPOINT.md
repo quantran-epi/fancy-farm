@@ -1,11 +1,17 @@
 # Last Survival · Điểm tiếp tục ngày 30/12/2026
 
+## Chốt kiểm tra giải vây · 30/12/2026
+
+- [x] 737a0e1 và d13130c đã triển khai trên GitHub Pages. Thử trên Chromium với bản lưu mô phỏng ở 390×844, 320×568 và 740×380. Chạm cảnh báo Sang ở rào tây M6, cử M3, xem xe qua cầu, đổi góc nhìn, xem đội mở lối, về vườn rồi vào Báo cáo → Theo đội, theo tới lúc xe về nhận vật tư.
+- [x] Tách vị trí xuống xe của bốn lính. Từ hiện trường chỉ mở bảng chọn đội. Giữ tin báo vây trên màn hình khi có khách tới cùng lúc. Hai kiểm thử trực tiếp cho cảnh báo và đội cứu viện đạt. PWA ce78cd84e6fba47812d5.
+- [ ] Chưa thử trên điện thoại thật. Lần sau kiểm tra đội hình xuống xe trên thiết bị và góc nhìn tại các trạm còn lại.
+
 ## Theo tổ giải vây M1–M7 · 30/12/2026
 
 - [x] Từ 737a0e1. Đường và cầu ngoài đồi, thời gian chạy theo chiều dài tuyến. Cùng dữ liệu cho xe, camera và bản đồ. Minh chọn trạm mới xuất quân. Chuyển Hiện trường ↔ Theo đội khi xe chạy. Bốn lính xuống xe, tới đúng người bị vây, mở lối, kiểm tra đồng đội rồi về bãi. Chạm Báo cáo → Theo đội hoặc trạm trên bản đồ để mở lại.
 - [x] 366/366 kiểm thử. Lấy mẫu mỗi 0,1 giây cả hai chiều trên 42 cặp trạm, không rơi vào bờ trong, địa bàn người ngoài hoặc mất xe. Kiểm tra vị trí bốn người đi bộ, tải lại ba giai đoạn và chỉ nhận thưởng một lần. Hướng dẫn đồng bộ. PWA 57b507fd973aed37173c.
 - [x] Áp dụng tuyến mới cho các chuyến nội bộ M1–M7. Chuyến cũ, giao hàng cho khách và chiến dịch tại địa bàn khác giữ cơ chế cũ.
-- [ ] Thử từ thông báo đến lúc xe về trên màn hình nhỏ và đối chiếu bản triển khai.
+- [x] Đã thử từ thông báo tới khi xe về. GitHub Pages triển khai thành công ở d13130c.
 
 ## Cảnh báo từ hiện trường · 30/12/2026
 

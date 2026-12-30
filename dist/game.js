@@ -623,6 +623,7 @@ function stationList(t){
  }).join('')
 }
 function stationCall(i,t){
+ if(outing==='siege')return requestCard(g,distress(g,t),t,btn,true)
  const {captain,name}=bases[i],s=g.outposts[i],active=g.guard.raid?.sector===i
  const at=Math.max(s.lastIntercept||0,s.lastDefense||0)
  const report=at?dateText(at)+' · '+clockText(minuteOf(at))+' · '+(at===s.lastIntercept?'Drone đã chặn địch trên sông':'Đã chặn địch ngoài rào'):'Chưa có giao tranh'
@@ -1015,6 +1016,7 @@ function broadcast(t){
  if(outing||panel||document.hidden||$('hud').hidden||g.guard.raid||g.drop)return
  const q=distress(g,t)
  if(!q&&($('incoming').dataset.a==='stations'||$('incoming').dataset.a?.startsWith('siege-')))$('incoming').hidden=true
+ if(q?.contact&&($('incoming').dataset.a==='siege-'+q.id&&!$('incoming').hidden||g.life.activity))return
  if(q&&!q.announced&&!g.power.cut){
    q.announced=true
    if(q.contact)announce('siege-'+q.id,contactName(q)+' bị '+q.contact.pack.length+' zombie vây',contactPlace(q)+' · Xem vị trí')

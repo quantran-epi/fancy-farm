@@ -9,7 +9,7 @@ export function responsePose(j,k,t){
  const b=bases[j.target],c=j.contact,side=c.side
  const elapsed=(t-j.arrival)/1000,left=(j.back-t)/1000
  const lane=k%2?.42:-.36
- const door=b.x-b.driveSide*(k<2?2.45:3.9)
+ const door=b.x-b.driveSide*(3.225+(side===b.driveSide?1:-1)*(k-1.5)*.97)
  const walk=min(ramp((elapsed-k*.42)/7.8),ramp((left-(3-k)*.42)/7.8))
  // Dismount on the gate side. Stay outside the wall and clear both bays.
  const turn=b.z+4.49+lane*.63
