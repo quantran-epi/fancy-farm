@@ -169,7 +169,7 @@ function applyPlan(g,p,t){
    detail='Hai đội thay phiên cảnh giới trong 6 phút. Nếu bị tấn công, '+to+' được báo động sớm.'
  }
  const event=record(w,t,type,j==null?[i]:[j,i],title,detail,parent,reason)
- if(key)event.goods=key
+ if(key){event.goods=key;event.qty=qty}
  if(type==='trade'||type==='supply'){
    // Cargo is already posted once above. The carriers only stage the handover.
    for(const k of [i,j]){

@@ -17,7 +17,7 @@ function stamp(e,value){
  return {id,cast,title,at,value:Math.max(-6,Math.min(6,value))}
 }
 function remember(w,e){
- const delta={supply:2,trade:2,watch:1,visit:2,loss:-3,held:-1,raid:-2}[e.type]
+ const delta={betrayal:-6,compact:2,supply:2,trade:2,watch:1,visit:2,loss:-3,held:-1,raid:-2}[e.type]
  if(!delta||!validMemory(w,e)||e.cast.length!==2)return
  const [[i],[j]]=e.cast
  for(const [a,b] of [[i,j],[j,i]]){
@@ -45,7 +45,7 @@ export function record(w,at,type,ids,title,detail,parent,reason=''){
  const event={id:++n.serial,at,type,cast,title,detail,reason}
  if(parent)event.after={id:parent.id,title:parent.title}
  remember(w,event)
- if(['supply','trade','care','watch','visit','held','loss','market'].includes(type))personalEvent(w,event)
+ if(['betrayal','compact','supply','trade','care','watch','visit','held','loss','market'].includes(type))personalEvent(w,event)
  if(['supply','trade','watch','visit','alliance'].includes(type)&&ids.length===2&&ids.every(i=>i<5&&i!==2)){
    n.field=event
  }
@@ -100,6 +100,7 @@ export function forgetGroup(w,i){
  const n=w.society
  if(!n)return
  delete n.decisions[i]
+ for(const s of w.groups)if(s===w.groups[i]||s.compact?.other===i)delete s.compact
  delete w.groups[i].neighbours
  for(const s of w.groups)if(s.neighbours)delete s.neighbours[i]
  for(const ledger of [n.ties,n.patrols||{}]){

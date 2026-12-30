@@ -121,11 +121,13 @@ export function drawConflict(g,frustum,now,pose,person){
    const progress=combat?Math.min(1,Math.max(0,(now-b.at-22000)/33000)):1
    if(progress<=0)continue
    const count=combat?b.size:2
+   const cover=combat&&b.ambush?1-progress:0
    for(let k=0;k<count;k++){
-     const x=d.x+(k-(count-1)*.5)*1.02,z=d.z+(i>=5?5.22:4.28)+(1-progress)*7.5+.44*(k%2)
+     const x=d.x+(k-(count-1)*.5)*1.02+(k%2?1:-1)*cover*3.1,z=d.z+(i>=5?5.22:4.28)+(1-progress)*(cover?2.3:7.5)+.44*(k%2)
      const y=groundY(x,z),s=time+k
      const shoot=combat&&progress===1&&s%2<.26
-     drawScout({x,y,z,yaw:PI+.18*sin(s),s,member:fieldMember(attacking,k),
+     const side=combat&&b.joint&&k===count-1&&w.groups[b.ally]?.cycle===b.allyCycle?b.ally:attacking
+     drawScout({x,y,z,yaw:PI+.18*sin(s)+(k%2?1:-1)*cover,s,member:fieldMember(side,k),
        phase:'move',step:progress<1?.84*sin(s*8):0,shooting:shoot,ready:true,kick:shoot?sin(s*11)**2:0},pose)
    }
    if(combat&&now>b.clash+12000){

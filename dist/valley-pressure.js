@@ -1,5 +1,6 @@
 // Plans are proposals, not orders. The winning plan is frozen at departure
 // so later stock movements cannot rewrite why a party set out.
+import {compact,partnerFor} from './band-politics.js'
 import {minuteOf,skyAt,storm} from './climate.js'
 import {leaderOf,adult,task,variation} from './residents.js'
 import {civil,gangs,districts,faction} from './frontier.js'
@@ -38,7 +39,13 @@ export function proposals(g,t,ready=()=>true){
      // the effect below normal route variation, even across many bidders.
      const approach=v.choice?.refused?2+min(3,s.fear/15):-1.5*(v.choice?.weight??(v.memory?.value||0)/3)
      const feud=bond(w,from,target,t)
-     if(feud?.value>=2)continue
+     const agreement=compact(w,from,t)
+     const partner=agreement?.other===target
+     // Repeated failed campaigns can turn even a well-fed ally against
+     // its partner. A target with nothing to steal is never a candidate.
+     const grudge=partner&&agreement.defeats>=2
+     const betrayal=partner&&((u.missing.food||grudge)&&v.spare.food?'food':(u.missing.water||grudge)&&v.spare.water?'water':null)
+     if(partner&&!betrayal||!partner&&feud?.value>=2)continue
      const risk=(s.reinforced>t?s.gateBonus:0)+(v.guarded?40:0)+(guard?12:0)+min(12,v.ready)+a.fear/9
      const base=25+mood-distance(from,target)/16+approach-risk+s.fear/10+(70-s.spirit)/12-
        recent.slice(0,2).reduce((p,r)=>p+(r.from===from?6:0)+(r.target===target?12:0),0)
@@ -51,6 +58,13 @@ export function proposals(g,t,ready=()=>true){
          ...(cause?{after:{id:cause.id,title:cause.title,type:cause.type}}:{})})
      }
      const src=faction(g,from),dest=faction(g,target)
+     if(betrayal){
+       const unit=betrayal==='food'?'phần ăn':'bình nước'
+       push(betrayal==='food'?0:1,93+min(12,u.missing[betrayal]),(grudge?src+' thua '+agreement.defeats+' lần khi cùng xuất quân':src+' thiếu '+u.missing[betrayal]+' '+unit)+
+         ' trong khi đồng minh '+dest+' dư '+v.spare[betrayal]+'. '+a.leader+' quyết định phá giao ước.',agreement)
+       plans.at(-1).betrayal=true
+       continue
+     }
      if(districts[target].hostile){
        const rival=lastEvent(w,target,t,['loss','held'])
        const edge=rival?.cast.some(([i])=>i===from)
@@ -61,13 +75,29 @@ export function proposals(g,t,ready=()=>true){
          src+' có '+u.ready+' người khỏe, '+dest+' còn '+v.ready+'. Hai băng cùng muốn giữ lối qua '+landmarks[target]+'.',edge?rival:revenge?feud:null)
        continue
      }
+     // Intercept an identifiable recent route rather than inventing a
+     // shipment. Both sides of barter have a different incoming cargo.
+     const shipment=lastEvent(w,target,t,['trade','supply'],e=>t-e.at<8*60000&&
+       !!(e.cast[1]?.[0]===target?e.goods:e.payment?.key))
+     if(shipment){
+       const inbound=shipment.cast[1][0]===target
+       const key=inbound?shipment.goods:shipment.payment.key
+       const other=shipment.cast[inbound?0:1][0]
+       if(v[key]>0&&(!s.lastIntercept||s.lastIntercept!==shipment.id)){
+         const goods={food:'lương thực',water:'nước',meds:'thuốc'}[key]
+         push(4,33+(u.missing[key]?40:0),a.leader+' phát hiện tuyến '+faction(g,other)+' → '+dest+
+          ' vừa chuyển '+goods+'. Toán phục kích chờ đoàn khuân hàng trở về.',shipment)
+         const amount=inbound?shipment.qty:shipment.payment.qty
+         plans.at(-1).ambush={key,other,id:shipment.id,...(amount>0?{amount}:{})}
+       }
+     }
      if(v.food>0){
        const hungry=u.missing.food>0
        push(0,(hungry?67:0)+min(13,v.food),
          (hungry?src+' còn '+u.food+' phần ăn cho '+a.people+' người. ':a.leader+' phát hiện kho dự trữ. ')+dest+' đang giữ '+v.food+' phần.',hungry?lastEvent(w,from,t,['loss']):null)
        // An active hand-off, harvest or a well-stocked transport hub,
        // never a fictional delivery from the player's own warehouse.
-       if(route||v.food>=v.keep)push(4,route?26:8,
+       if(!shipment&&(route||v.food>=v.keep))push(4,route?26:8,
          route?'Người của '+a.leader+' đang bám theo dấu xe trên tuyến tiếp tế.':
           dest+' có '+v.food+' phần ăn. '+a.leader+' cho người đón đường chở hàng.',route)
      }
@@ -88,13 +118,14 @@ export function chooseBattle(g,t,ready){
  for(const p of plans)p.score+=16*randomValley(g)
  const selected=plans.reduce((a,b)=>a.score>b.score?a:b)
  const {from,target,kind,reason,after}=selected
- const ally=kind===3?plans.find(p=>p.from!==from&&p.target===target)?.from:undefined
+ const ally=partnerFor(w,selected,plans,t)
  const size=min(circumstances(g,from,t).ready-1,3+floor(4*randomValley(g)))
  const roll=floor(100*randomValley(g))
  const recent=n.recent??=[]
  recent.unshift({from,target,kind})
  recent.length=min(recent.length,6)
- return {from,target,kind,reason,after,ally,size,roll}
+ return {from,target,kind,reason,after,ally,size,roll,
+   ...(selected.ambush?{ambush:selected.ambush}:{}),...(selected.betrayal?{betrayal:true}:{})}
 }
 export function witnessFor(g,b){
  const w=g.frontier,rank=[]

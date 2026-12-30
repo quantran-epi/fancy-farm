@@ -2,6 +2,12 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## GĐ3 · Giao ước, phản bội và phục kích theo tuyến hàng · 30/12/2026
+
+- [x] Từ 9f1c23d, PWA 2da96e257ec0273a3489. dist/band-politics.js, valley-pressure.js và conflict.js. Chỉ bốn băng được lập giao ước 2 giờ khi cùng phong tỏa, trả đạn hỗ trợ, chia phần thực lấy được. Có thể lật kèo khi thiếu ăn, thiếu nước hoặc cùng thua 2 trận và bên kia có kho dư. Đổi thế hệ hủy giao ước. Thẻ trại có thời hạn. Không mở liên lạc với Minh.
+- [x] Phục kích chỉ dựa trên lượt nhận hàng 8 phút gần đây, phân biệt hàng trả với hàng giao. Chặn theo số còn trong kho và lượng thực chở. Bị phát hiện sớm hoặc có cứu viện thì mất lợi thế. Không truy thu khi offline. Giữ quyền bất tử của lính Minh.
+- [x] 351/351 kiểm thử đạt, hướng dẫn đồng bộ. Hai lượt syncConflict 48 giờ từ 07h Sa Pa 30/12/2026, seed 0 và 157, bước 20 giây, tải lại mỗi 6 giờ. Ghi nhận 15 và 7 giao ước, mỗi lượt 5 lần phản bội, 6 và 3 vụ phục kích. Các lượt này không chạy tuyến kiếm ăn. GĐ4 tiếp tục từ council.transfer, conflict.rebuild và workshop.finishJob, lưu lịch sử theo địa bàn tách khỏi hợp đồng từng nhóm.
+
 ## GĐ2 · Hoạt cảnh sinh hoạt và chợ phiên 3D ở bờ ngoài · 30/12/2026
 
 - [x] Từ f68f1e2, PWA 09c99821821d27bd279a. Địa bàn → Thế lực thung lũng → Xem chợ phiên khi thỏa thuận đang hiệu lực. Bến 44, 22.5 trong dist/fair.js. Ba sạp có mái, khách và hàng chỉ xuất hiện trong phiên. Mỗi trại cử tối đa một người lớn còn rảnh, giữ ID qua bản lưu, không vẽ lặp ở trại. Bữa góp lấy đúng một lần như cũ. Cảnh mô phỏng trao hàng tại bến, không tự sinh giao dịch. Người dự chợ chuyển thẳng đến bến, chưa có hoạt cảnh đi suốt tuyến.
@@ -19,7 +25,7 @@
 - [x] Đã kéo main. Mốc đối chiếu 346 kiểm thử. Khởi tạo start(0, Date.UTC(2026,11,30,0)), guard.seed = 0, chạy syncOutside rồi syncConflict mỗi 2 giây. Tại giây 358 Xưởng Máy có 6/6 người khỏe nhưng hai hồ sơ vẫn báo hồi phục, đổi toàn bộ hành động không làm thay đổi 74 lệnh dựng hình.
 - [x] GĐ1. Đồng bộ ngay khi bị thương, khỏi, bị bắt, trở về, đổi việc. Giữ mã người và đồng bộ hoạt cảnh với hồ sơ. Không tính thêm ca làm hoặc khẩu phần.
 - [x] GĐ2. Dựng chăm sóc, bữa ăn, nghỉ, canh tác, mang hàng và chợ phiên có người ở bờ ngoài. Dùng giao dịch, thời hạn và hàng thật.
-- [ ] GĐ3. Để các băng chọn mục tiêu theo nhu cầu, liên minh, phản bội và phục kích. Chỉ các nhóm ngoài, giữ các thỏa thuận ngừng bắn.
+- [x] GĐ3. Để các băng chọn mục tiêu theo nhu cầu, liên minh, phản bội và phục kích. Chỉ các nhóm ngoài, giữ các thỏa thuận ngừng bắn.
 - [ ] GĐ4. Di cư, tái lập, thay đổi địa bàn và ký ức nhiều thế hệ. Không truyền nợ hoặc quyền bảo hộ sang nhóm mới, không có kết thúc.
 - [ ] GĐ5. Đo và tối ưu khi quan sát gần, mô phỏng dài ngày, kiểm tra di động và bản phát hành. Ghi rõ máy thật hay giả lập.
 - [x] Mỗi mốc đọc đầu CHECKPOINT.md và AGENTS.md, chạy node tools/pwa.mjs khi đổi dist, node tools/guide.mjs --check và npm test. Đẩy từng phần kèm CHECKLIST.md và CHECKPOINT.md ngay lên main. Bản nháp cũ trong stash có trước mô phỏng cư dân, không áp lại lên main.

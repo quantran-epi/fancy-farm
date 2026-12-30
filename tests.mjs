@@ -8390,3 +8390,49 @@ test('Rest, bites, growing food and first aid use distinct moving hands and loca
    assert.notDeepEqual(parts,pose(a,1.28))
  }
 })
+import {compact,mobilize,presentAlly,ambushScore,loot} from './dist/band-politics.js'
+test('Only outside bands form limited compacts, divide one stock, and betray for a real shortage',()=>{
+ const g=f.start(0,t),w=g.frontier,hill=structuredClone([g.guard,g.inv,g.outposts,g.power])
+ const a=w.groups[5],b=w.groups[7],buyer=w.groups[9]
+ const pact={from:5,ally:7,target:9,at:t,allyCycle:b.cycle}
+ const ammo=b.ammo
+ mobilize(w,pact)
+ assert.equal(b.ammo,ammo-2)
+ assert.ok(presentAlly(w,pact,t))
+ assert.equal(compact(w,7,t).other,5)
+ assert.equal(compact(w,7,t+2*HOUR),undefined)
+ assert.ok(!proposals(g,t).some(p=>p.from===5&&p.target===7))
+ const stock=[a.food,b.food,buyer.food]
+ loot(g,pact,'food',5,true)
+ assert.deepEqual([a.food,b.food,buyer.food],[stock[0]+3,stock[1]+2,stock[2]-5])
+ const copy=f.migrate(JSON.parse(JSON.stringify(g)),t+1000)
+ assert.equal(compact(copy.frontier,5,t+1000).other,7)
+ casualties(copy,7,100,t+2000)
+ assert.equal(compact(copy.frontier,5,t+2500),undefined)
+ a.food=0
+ const plan=proposals(g,t+1000).find(p=>p.from===5&&p.target===7)
+ assert.ok(plan.betrayal)
+ mobilize(w,{...plan,at:t+1000})
+ assert.ok(!compact(w,5,t+2000)&&!compact(w,7,t+2000))
+ assert.ok(bond(w,5,7,t+2000).value<0)
+ assert.equal(w.society.events[0].type,'betrayal')
+ assert.deepEqual([g.guard,g.inv,g.outposts,g.power],hill)
+})
+test('An ambush follows the paid leg of a recent swap and only takes cargo that is still there',()=>{
+ const g=f.start(0,t),w=g.frontier
+ const e=valleyEntry(w,t,'trade',[8,9],'Đổi hàng','')
+ e.goods='water';e.payment={key:'meds',qty:1}
+ const pick=at=>proposals(g,at).find(p=>p.ambush&&p.target===8)
+ const plan=pick(t+1)
+ assert.deepEqual(plan.ambush,{id:e.id,key:'meds',other:9,amount:1})
+ assert.ok(ambushScore(plan,w,null,null,0)>0)
+ assert.ok(ambushScore(plan,w,{},null,0)<0)
+ assert.ok(ambushScore(plan,w,null,null,55)<0)
+ assert.ok(!pick(t+480000))
+ w.groups[8].lastIntercept=e.id
+ assert.ok(!pick(t+2000))
+ w.groups[8].meds=0
+ const stock=w.groups[plan.from].meds
+ loot(g,plan,'meds',1,false)
+ assert.equal(w.groups[plan.from].meds,stock)
+})

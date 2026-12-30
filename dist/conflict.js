@@ -1,3 +1,4 @@
+import {mobilize,presentAlly,loot,ambushScore} from './band-politics.js'
 import {council,warning} from './council.js'
 import {socialTime} from './social.js'
 import {settleResidents,liveShift,syncDuties} from './residents.js'
@@ -68,7 +69,7 @@ function rebuild(g,i,at){
  report(g,at,faction(g,i)+' · '+s.leader+(previous.successor?' tiếp quản và dẫn ':' dẫn ')+s.people+' người '+(cycle%2&&!previous.successor?'từ nơi khác đến.':'tái lập trại.'))
 }
 export function battleTitle(b){
- return districts[b.from].name+' → '+districts[b.target].name+' · '+battleKinds[b.kind]
+ return districts[b.from].name+' → '+districts[b.target].name+' · '+(b.betrayal?'Phản bội đồng minh':b.ambush?'Phục kích đoàn hàng':battleKinds[b.kind])
 }
 function startBattle(g,t){
  const w=g.frontier
@@ -79,9 +80,11 @@ function startBattle(g,t){
  const b=w.battle={...plan,at:t,clash:t+55000,end:t+95000,
    sourceCycle:w.groups[from].cycle,targetCycle:w.groups[target].cycle}
  if(ally!=null)b.allyCycle=w.groups[ally].cycle
+ mobilize(w,b)
+ if(b.ambush)w.groups[target].lastIntercept=b.ambush.id
  w.round=(w.round||0)+1
  const title=battleTitle(b)+(ally!=null?' · Liên minh với '+districts[ally].name:'')
- b.origin=record(w,t,'threat',[from,target],title,plan.reason,plan.after).id
+ b.origin=record(w,t,'threat',[from,target],title,b.reason,b.after).id
  report(g,t,'⚠ '+title)
  beginChapter(g,b)
 }
@@ -104,8 +107,7 @@ function settleBattle(g,b){
  const j=g.rescue?.job
  const posted=j?.operation&&!j.aborted&&j.target===target&&j.arrival<=t&&t<j.back
  const help=(posted||v.protectedUntil>t?55:0)+(b.support||0)+(honor(g,target,t)?52:0)+(w.scoutedUntil>t?8:0)
- const support=ally!=null&&w.groups[ally].people&&!(w.groups[ally].secured>t)&&
-   (b.allyCycle==null||w.groups[ally].cycle===b.allyCycle)
+ const support=presentAlly(w,b,t)
  a.lastClash=v.lastClash=t
  const attack=b.size*5+(support?11:0)+roll%22+(w.rage||0)
  const watch=watchAt(w,target,t)
@@ -114,20 +116,27 @@ function settleBattle(g,b){
  const gate=v.reinforced>t?v.gateBonus:0
  const defense=gate+local+(watch?8:sentry!=null?6:0)+muster*2+v.spirit/6+help+(b.intel||0)+(v.ammo>0?11:0)
  const noise=attack+defense>66
+ const surprise=ambushScore(b,w,watch,sentry,help)
  const surge=noise&&roll%3===0
  if(v.ammo>0)v.ammo-=min(4,v.ammo)
  let outcome
- if(defense>=attack||surge){
+ if(defense>=attack+surprise||surge){
    outcome=surge?'Tiếng súng kéo zombie tới, toán cướp tháo chạy':'Giữ được cổng'
+   if(b.joint&&support){
+     for(const i of [from,ally]){
+       const pact=w.groups[i].compact
+       pact.defeats=(pact.defeats||0)+1
+     }
+   }
    a.spirit=max(0,a.spirit-9)
    a.injured=min(a.people,1+roll%2);a.heal=t+minute*3
    if(roll%3===0||help>0)casualties(g,from,1,t)
    v.spirit=min(100,v.spirit+9)
  }else{
-   const dest=reserveFood(g,target),home=reserveFood(g,from)
-   if(kind===1){
-     const n=min(8,v.water);v.water-=n;a.water+=n
-     outcome=n?'Mất '+n+' bình nước sạch':'Bể đã cạn, toán cướp rút lui tay không'
+   if(b.ambush){
+     outcome=loot(g,b,b.ambush.key,min(b.ambush.key==='meds'?1:3,b.ambush.amount??1),support)
+   }else if(kind===1){
+     outcome=loot(g,b,'water',8,support)
    }else if(kind===2&&v.people>3&&!v.captive){
      v.captive={by:from,until:t+12*minute}
      outcome='Một người bị bắt, chờ giải cứu'
@@ -135,20 +144,19 @@ function settleBattle(g,b){
      v.owner=from;v.until=t+8*minute
      outcome='Bị chiếm đóng 8 phút'
    }else{
-     const n=min(dest.food,2+roll%4)
-     dest.food-=n;home.food+=n;v.stolen=(v.stolen||0)+n
-     outcome=n?'Bị cướp '+n+' phần ăn':'Kho đã trống, toán cướp rút lui tay không'
+     outcome=loot(g,b,'food',2+roll%4,support)
    }
    v.injured=min(v.people,1+roll%2);v.heal=t+(v.meds?2:5)*minute
    if(v.meds)v.meds--
    v.spirit=max(0,v.spirit-12);v.fear=min(100,v.fear+11)
    if((v.spirit<22||roll%12===0&&attack-defense>12)&&!busy(g,target))outcome+=' · '+casualties(g,target,1,t)+' người thiệt mạng'
  }
+ if(surprise)outcome+=surprise<0?' · Phát hiện phục kích sớm':' · Đoàn hàng bị đánh bất ngờ'
  if(gate)outcome+=' · Cổng gia cố +'+gate
  if(watch)outcome+=' · '+districts[watch.cast[0][0]].name+' báo động sớm'
  if(sentry!=null)outcome+=' · '+districts[sentry].name+' báo động theo liên minh'
  const origin=w.society?.events.find(e=>e.id===b.origin)
- const event=record(w,t,defense>=attack||surge?'held':'loss',[from,target],battleTitle(b),outcome,origin)
+ const event=record(w,t,defense>=attack+surprise||surge?'held':'loss',[from,target],battleTitle(b),outcome,origin)
  if(watch)event.via={id:watch.id,title:watch.title}
  if(w.thread?.id===b.at){w.thread.outcome=outcome;w.thread.battleId=event.id}
  report(g,t,battleTitle(b)+' · '+outcome)
