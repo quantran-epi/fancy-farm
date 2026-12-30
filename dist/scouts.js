@@ -3,6 +3,22 @@ import {parties,outfitArms} from './camp-people.js'
 // Both the trail teams and the workers inside each gate use these poses.
 import {reach,smooth} from './rig.js'
 const {sin,cos,PI}=Math
+// Match a local 3D body to the same resident as the roster. Travellers,
+ // story actors and fighters retain their dedicated animation while away.
+const dutyProps=['page',null,'buns','pail','wateringCan','binoculars','medkit','hammer','novel',null,null,'box',null,'page','novel']
+export function residentPose(actor,p){
+ if(!p||actor.away||actor.helper||actor.raiding||actor.shooting)return actor
+ const a=p.action
+ actor.resident=p.id
+ actor.duty=a
+ actor.wounded=actor.wounded||a===9
+ actor.ready=a===5&&!!actor.member?.gun
+ actor.prop=actor.ready?null:dutyProps[a]
+ actor.phase=a===9||a===1?'rest':'work'
+ if(a!==5)actor.step=0
+ if(a===6)actor.type='medic'
+ return actor
+}
 export function drawScout(p,pose){
  const {x,y,z,yaw:a,step=0,s:t,prop,type,i}=p
  const member=p.member??parties[i][0],scale=member.scale,work=p.phase==='work'

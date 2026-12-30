@@ -3,7 +3,7 @@ import {MeshBuilder} from './landscape.js'
 import {districts} from './frontier.js'
 import {parties} from './camp-people.js'
 import {witnessRole,drawEvidence} from './witness.js'
-import {drawScout} from './scouts.js'
+import {drawScout,residentPose} from './scouts.js'
 import {groundY} from './valley.js'
 const {sin,cos,PI,abs}=Math
 const paints=[[184,53,39],[123,68,142],[69,102,72],[42,147,164],[228,148,37]]
@@ -80,8 +80,13 @@ export function drawFrontier(g,frustum,now,pose){
    if(i===2||i===6||i===9)vehicle(pose,x+2.6,i===2?groundY(x+2.6,z+5):y,z+(i===2?5:2.54))
    if(i===2)continue
    const lead=witnessRole(g,i,now)||projectRole(g,i,now)
-   for(let k=0;k<s.people-(s.captive?1:0);k++){
-     if(!k&&lead){
+   const list=g.frontier.towns?.[i]?.list
+   const who=g.frontier.thread?.site===i?g.frontier.thread?.scene?.witness?.id:s.project?.actor
+   const seat=lead?Math.max(0,list?.findIndex(p=>p.id===who)??0):-1
+   for(let k=0;k<s.people;k++){
+     const p=list?.[k]
+     if(p?.action===10||s.captive&&k===s.people-1&&!list?.some(q=>q.action===10))continue
+     if(k===seat&&![6,9].includes(p?.action)){
        const actor={...lead,x:x+lead.x,z:z+lead.z,y,member:fieldMember(i,k)}
        drawScout(actor,pose)
        drawEvidence(actor,pose)
@@ -92,8 +97,8 @@ export function drawFrontier(g,frustum,now,pose){
      const v=z-.36+Math.floor(l/6)*.935
      const patrol=k%3!==1,a=sin(t*.89)
      const px=u+(patrol?.38*a:0),pz=v+.156*cos(t*.89)
-     drawScout({x:px,z:pz,y,yaw:patrol?1.42*cos(t*.89):.5*a,member:fieldMember(i,k),s:t,
-       step:patrol?.66*sin(t*8)*cos(t*.89):0,phase:patrol?'move':'work',prop:patrol?null:d.hostile?'binoculars':'box'},pose)
+     drawScout(residentPose({x:px,z:pz,y,yaw:patrol?1.42*cos(t*.89):.5*a,member:fieldMember(i,k),s:t,
+       step:patrol?.66*sin(t*8)*cos(t*.89):0,phase:patrol?'move':'work',prop:patrol?null:d.hostile?'binoculars':'box'},p),pose)
    }
  }
 }

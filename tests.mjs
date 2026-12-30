@@ -8327,3 +8327,27 @@ test('The civil roster shows a live reserve and earlier memories after the bulle
  assert.doesNotMatch(render(),/Tủ thuốc|Ký ức trước đó/)
  assert.deepEqual(saved,before)
 })
+
+test('Wounds, custody and discharge change the same live bodies without a second work shift',()=>{
+ const g=f.start(0,t),w=g.frontier,s=w.groups[9],list=w.towns[9].list
+ const draw=()=>{const a=[];drawFrontier(g,{sees:x=>x===region.districts[9].x},t,(...p)=>a.push(p));return a}
+ const base=draw(),stores=[s.food,s.water],next=w.thinkAt
+ Object.assign(s,{injured:2,heal:t+45000})
+ syncConflict(g,t)
+ const patients=list.filter(p=>p.action===9)
+ assert.equal(patients.length,2)
+ assert.equal(list.filter(p=>p.action===6).length,1)
+ assert.notDeepEqual(draw(),base)
+ const copy=f.migrate(JSON.parse(JSON.stringify(g)),t+1000)
+ assert.deepEqual(copy.frontier.towns[9].list.filter(p=>p.action===9).map(p=>p.id),patients.map(p=>p.id))
+ syncConflict(g,t+45000)
+ assert.ok(!list.some(p=>[6,9].includes(p.action)))
+ assert.deepEqual(draw(),base)
+ s.captive={by:5,until:t+50000}
+ syncConflict(g,t+46000)
+ assert.equal(list.filter(p=>p.action===10).length,1)
+ syncConflict(g,t+50000)
+ assert.ok(!list.some(p=>p.action===10))
+ assert.deepEqual(stores,[s.food,s.water])
+ assert.equal(w.thinkAt,next)
+})

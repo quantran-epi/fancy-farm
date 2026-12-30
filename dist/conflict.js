@@ -1,6 +1,6 @@
 import {council,warning} from './council.js'
 import {socialTime} from './social.js'
-import {settleResidents,liveShift} from './residents.js'
+import {settleResidents,liveShift,syncDuties} from './residents.js'
 import {minuteOf,storm,skyAt} from './climate.js'
 import {syncDays,peacefulRoutes} from './valley-days.js'
 import {chooseBattle} from './valley-pressure.js'
@@ -194,6 +194,7 @@ export function syncConflict(g,t,live=false){
  finishChapter(g,t,report)
  diplomacy(g,t,live)
  sustain(g,t)
+ syncDuties(g,t)
  const playing=live&&t-w.last<180000
  if(playing){
    if(liveShift(g,t)){socialTime(g,t);council(g,t)}

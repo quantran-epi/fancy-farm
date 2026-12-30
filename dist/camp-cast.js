@@ -9,6 +9,7 @@ import {traderPose} from './errands.js'
 import {fieldRole,localWorker} from './camp-scene.js'
 import {incident} from './incidents.js'
 import {witnessRole} from './witness.js'
+import {residentPose} from './scouts.js'
 import {smooth} from './rig.js'
 
 export function cast(g,i,now,outside=g.outside,event=incident(g,now)){
@@ -58,7 +59,17 @@ export function cast(g,i,now,outside=g.outside,event=incident(g,now)){
    const pair=raidActors(raid,now)
    raidingPair.forEach((slot,j)=>actors[slot]=pair[j])
  }
- for(const [k,p] of actors.entries()){p.member=party[k];p.i=i}
+ const town=g.frontier?.towns?.[i]
+ for(const [k,p] of actors.entries()){
+   p.member=party[k];p.i=i
+   const resident=town?.list[k]
+   if(!resident||alert||p.boat||p.away||p.raiding||p.helper)continue
+   if(k===2&&w.type!=='shift'&&![1,6,9].includes(resident.action))continue
+   if(k===0&&p.phase!=='home'&&!p.wounded)continue
+   if(k===2&&resident.action===7)continue
+   residentPose(p,resident)
+   if(k===2)p.type='shift'
+ }
  return actors
 }
 export function census(g,i,now){

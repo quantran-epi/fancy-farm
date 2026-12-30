@@ -1,9 +1,15 @@
 # Last Survival · Điểm tiếp tục ngày 30/12/2026
 
+## GĐ1 · Đồng bộ hồ sơ, ca trực và hoạt cảnh khi có thương tích · 30/12/2026
+
+- [x] Từ 61ef4ad, PWA 287ef7ccf9fc3162c8a1. dist/residents.js giữ đúng người bị thương qua bản lưu và ca làm. syncDuties trong syncConflict xử lý thương tích, người bị giữ, người đi đường, người chăm sóc và hồi phục trước khi tính hoạt động trại. Tách khỏi khẩu phần và tiến độ 5 phút. dist/camp-cast.js và front-scene.js dùng residentPose trong scouts.js để chọn đạo cụ theo mã người và công việc.
+- [x] 347/347 kiểm thử đạt, hướng dẫn đồng bộ. Kiểm thử Wounds, custody kiểm tra ca mới, tải lại, hồi phục sau 45 giây, bị bắt, được trả về và số bữa. Không tác động kho Minh.
+- [ ] GĐ2 tiếp tục từ hoạt cảnh cơ bản, làm rõ động tác tay, nghỉ, chăm sóc, chợ và giao thương. Đối chiếu nhãn theo chân khi người đổi việc, ưu tiên chuyến đi, diễn viên nhiệm vụ và nhân chứng đang diễn.
+
 ## Năm giai đoạn đã duyệt · Mốc xuất phát f79a03c · 30/12/2026
 
 - [x] Đã kéo main. Mốc đối chiếu 346 kiểm thử. Khởi tạo start(0, Date.UTC(2026,11,30,0)), guard.seed = 0, chạy syncOutside rồi syncConflict mỗi 2 giây. Tại giây 358 Xưởng Máy có 6/6 người khỏe nhưng hai hồ sơ vẫn báo hồi phục, đổi toàn bộ hành động không làm thay đổi 74 lệnh dựng hình.
-- [ ] GĐ1. Đồng bộ ngay khi bị thương, khỏi, bị bắt, trở về, đổi việc. Giữ mã người và đồng bộ hoạt cảnh với hồ sơ. Không tính thêm ca làm hoặc khẩu phần.
+- [x] GĐ1. Đồng bộ ngay khi bị thương, khỏi, bị bắt, trở về, đổi việc. Giữ mã người và đồng bộ hoạt cảnh với hồ sơ. Không tính thêm ca làm hoặc khẩu phần.
 - [ ] GĐ2. Dựng chăm sóc, bữa ăn, nghỉ, canh tác, mang hàng và chợ phiên có người ở bờ ngoài. Dùng giao dịch, thời hạn và hàng thật.
 - [ ] GĐ3. Để các băng chọn mục tiêu theo nhu cầu, liên minh, phản bội và phục kích. Chỉ các nhóm ngoài, giữ các thỏa thuận ngừng bắn.
 - [ ] GĐ4. Di cư, tái lập, thay đổi địa bàn và ký ức nhiều thế hệ. Không truyền nợ hoặc quyền bảo hộ sang nhóm mới, không có kết thúc.

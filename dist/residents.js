@@ -127,6 +127,55 @@ export function chooseTask(p,c){
  ]
  return scores.reduce((a,b)=>a[1]>=b[1]?a:b)[0]
 }
+// Reconcile the roster at the same instant as a clash, release, return or
+// recovery. No food, fatigue, progress, dice or shift time is consumed here.
+function interrupts(g,i,t){
+ const w=g.frontier,s=w.groups[i],town=w.towns[i],list=town.list,r=g.outside?.runners[i]
+ if(!list.length)return
+ const captive=s.captive?list.findLast(adult):null
+ const away=k=>k===0&&r?.d>0||k===1&&(g.outside?.visit?.order.i===i||g.drop?.runners?.[i]?.d>0)||
+    i===2&&g.outside?.raid&&(k===5||k===6)
+ let count=s.heal>t?s.injured:0
+ const fallen=new Set()
+ // Keep the same people across shifts and saves. Prefer people actually
+ // inside and leave the scout free to bring back food.
+ if(count)for(const p of list){
+   if(fallen.size>=count)break
+   const k=list.indexOf(p)
+   if(p.action===9&&p!==captive&&adult(p)&&!away(k)&&!(k===0&&r))fallen.add(p)
+ }
+ for(let k=list.length-1;k>=0&&fallen.size<count;k--){
+   const p=list[k]
+   if(p!==captive&&adult(p)&&!away(k))fallen.add(p)
+ }
+ if(r?.hurt>t&&!away(0))fallen.add(list[0])
+ let medic,changed=false
+ for(let k=0;k<list.length;k++){
+   const p=list[k]
+   const next=p===captive?10:away(k)?12:fallen.has(p)?9:0
+   if(next&&p.action!==next){
+     if(![6,9,10,12].includes(p.action))p.resume=p.action
+     p.action=next;changed=true
+   }else if(!next&&([9,10,12].includes(p.action)||p.action===6&&(!fallen.size||medic))){
+     p.action=p.resume??(p.id===town.chief?13:adult(p)?7:14)
+     delete p.resume
+     changed=true
+   }
+   if(p.action===6)medic=p
+ }
+ if(!medic&&fallen.size){
+   medic=list.filter(p=>adult(p)&&![1,2,5,9,10,12].includes(p.action)&&p.id!==s.project?.actor)
+     .sort((a,b)=>Number(b.skill===3)-Number(a.skill===3)||b.ability-a.ability)[0]
+   if(medic){medic.resume=medic.action;medic.action=6;changed=true}
+ }
+ if(changed&&town.watch!=null){
+   town.watch=list.filter(p=>p.action===5).length
+   town.medic=medic?1:0
+ }
+}
+export function syncDuties(g,t){
+ for(const {i} of districts)interrupts(g,i,t)
+}
 // Work credit is earned only on live shifts. Waiting offline does not
 // turn a missed meal or an interrupted job into a completed one.
 function workShift(w,i,p,t){
@@ -146,22 +195,18 @@ export function liveShift(g,t){
    if(!s.people||s.evacuation)continue
    const list=town.list,food=reserveFood(g,i)
    const danger=s.owner!=null||w.battle?.target===i||g.outside?.raid?.target===i
-   let wounded=s.heal>t?s.injured:0,guard=0,care=0,produce=0,water=0
+   interrupts(g,i,t)
+   let guard=0,care=0,produce=0,water=0
    const dependents=list.some(p=>!adult(p))
-   const ready=list.filter(adult)
-   const captive=s.captive?ready.at(-1):null
+   const wounds=list.some(p=>p.action===9)
    const queue=list.slice().sort((a,b)=>b.hunger-a.hunger)
    for(const p of queue){
-     const slot=list.indexOf(p)
-     const away=slot===0&&r?.d>0||slot===1&&g.outside?.visit?.order.i===i||
-       i===2&&g.outside?.raid&&(slot===5||slot===6)
-     const hurt=p!==captive&&!away&&wounded>0&&adult(p)
-     if(hurt)wounded--
-     const action=chooseTask(p,{captive:p===captive,hurt:hurt||slot===0&&r?.hurt>t,away,
+     const action=chooseTask(p,{captive:p.action===10,hurt:p.action===9,away:p.action===12,
        project:(s.project?.job?s.project.actor===p.id:s.project?.worker===p.name)&&s.project.phase===0&&!danger&&!s.captive&&food.food&&s.water,
-       dark,danger,unwatched:!guard,wounds:!care&&s.injured&&s.heal>t,dependents,
+       dark,danger,unwatched:!guard,wounds:!care&&wounds,dependents,
        lowWater:s.water+water<2*s.people,lowFood:food.food+produce<(r?3:s.people),
        chief:p.id===town.chief,canEat:r?town.served>0:food.food>0})
+     delete p.resume
      p.action=action
      if(!danger&&!s.captive&&food.food&&s.water&&!(skyAt(t)===storm&&[1,4,8].includes(i)))workShift(w,i,p,t)
      if(action===10)continue
