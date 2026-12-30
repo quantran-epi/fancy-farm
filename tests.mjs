@@ -3900,23 +3900,27 @@ test('all fourteen lodge members report current duties to Minh without consuming
  assert.equal(reportFrom(g,15,noonVN),null)
 })
 
-import {orders,fieldOffer,sendKien,settleErrand,useSupplies,fieldPose,traderPose,missionState} from './dist/errands.js'
-test('Kiên reserves only confirmed goods, does not take a second order and delivers once after midnight',()=>{
+import {orders,previewOrder,sendKien,settleErrand,useSupplies,fieldPose,traderPose,missionState} from './dist/errands.js'
+// Fixture for already paid trips from pre-rescue saves, including the
+// original rendezvous distance. These are no longer offered to players.
+function legacyTrade(g,i,at){
+ const plan=previewOrder(g,'salvage',at)
+ const length=privateRoutes[i].at(-1).length,distance=length-privateDocks[i].length*.63
+ const arrival=plan.footAt+Math.ceil(distance*750),back=arrival+12000
+ return {...plan,key:'meet'+i,i,title:'Gặp '+camps[i].name,work:'Kiểm hàng với '+camps[i].name,
+   cargo:{1:2},reward:{metal:3,cloth:2,broken:1,ammo:8},length,distance,arrival,back,end:back+arrival-at}
+}
+test('Kiên rejects every retired exchange but delivers already paid cargo exactly once after midnight',()=>{
  const at=noonVN+12*HOUR-10000,g=f.start(0,at),b=g.guard
- const offer=fieldOffer(g,2,at),initial=structuredClone(g)
- assert.equal(sendKien(g,'meet3',offer.day,at),false)
- assert.equal(sendKien(g,'meet2',offer.day-1,at),false)
- assert.equal(sendKien(g,'meet0',offer.day,at),false)
+ const offer=legacyTrade(g,2,at),initial=structuredClone(g)
+ assert.deepEqual(orders(g,at).map(o=>o.key),['medicine','salvage'])
+ for(let i=0;i<camps.length;i++)assert.equal(sendKien(g,'meet'+i,offer.day,at),false)
  assert.deepEqual(g,initial)
- assert.ok(sendKien(g,'meet2',offer.day,at))
- const j=b.errand
- assert.equal(g.inv[1],2)
+ const j=b.errand=offer
+ g.inv[1]-=2
  assert.equal(sendKien(g,'salvage',offer.day,at),false)
- assert.equal(sendKien(g,'meet2',offer.day,at),false)
  assert.equal(g.drop,null)
  assert.equal(b.materials,undefined)
- assert.equal(fieldOffer(g,2,at).done,true)
- assert.equal(fieldOffer(g,2,j.end),null)
  assert.equal(traderPose(j,at),undefined)
  assert.ok(traderPose(j,j.arrival))
  assert.equal(settleErrand(g,j.end-1),false)
@@ -3935,11 +3939,12 @@ test('field positions track the yard, cliff, route and meeting on both legs with
  const seen=new Set()
  for(let n=0;n<5;n++){
    const at=noonVN+n*DAY+5081
-   for(const o of orders(f.start(0,noonVN),at)){
+   const saved=f.start(0,noonVN)
+   for(const o of [...orders(saved,at),legacyTrade(saved,n,at)]){
      const g=f.start(0,noonVN),b=g.guard
      g.inv.fill(10)
-     if(o.cargo)seen.add(o.i)
-     assert.ok(sendKien(g,o.key,o.day,at))
+     if(o.cargo){seen.add(o.i);b.errand=legacyTrade(g,o.i,at)}
+     else assert.ok(sendKien(g,o.key,o.day,at))
      const j=b.errand,prev=escortPose(b,at)
      const stages=new Set()
      let p={...prev,y:0}
@@ -6514,4 +6519,133 @@ test('Outpost gunners, workers, rotating turret and drone use live station and r
  const active=draws(t+3610)
  assert.equal(active.filter(([key])=>key==='baseDrone').length,1)
  assert.ok(active.find(([key])=>key==='baseDrone')[1]>-30)
+})
+
+import {syncRescue,distress,guestRequest,rescuers,dispatchRescue,declineRescue,headcount} from './dist/rescue.js'
+import {rescueBoard,requestCard} from './dist/rescue-panel.js'
+const rescueBtn=(text,action,cls,disabled)=>'<button data-a="'+action+'" '+(disabled?'disabled':'')+'>'+text+'</button>'
+test('Station SOS only starts online and cannot send anyone without a current authorized call',()=>{
+ const g=f.start(0,t),at=t+46000
+ delete g.rescue
+ f.migrate(g,t)
+ assert.equal(syncRescue(g,t+DAY),false)
+ assert.equal(g.rescue.call,null)
+ assert.ok(!dispatchRescue(g,1,at,false,at))
+ g.power.cut=true
+ assert.equal(syncRescue(g,at,true),false)
+ g.power.cut=false
+ assert.ok(syncRescue(g,at,true))
+ const q=distress(g,at),source=(q.target+1)%7
+ assert.ok(alerts(g,at).some(x=>x[2]==='stations'))
+ assert.match(campMap(null,null,null,q),/atlasBase help/)
+ assert.equal((rescueBoard(g,at,rescueBtn).match(/data-a="rescue-/g)||[]).length,6)
+ const stocks=structuredClone(g.outposts)
+ for(const i of [q.target,7,-1,1.5,NaN])assert.ok(!dispatchRescue(g,i,q.id,false,at))
+ for(const [key,n] of [['food',3],['water',3],['ammo',9]]){
+   const old=g.outposts[source][key]
+   g.outposts[source][key]=n
+   assert.ok(!dispatchRescue(g,source,q.id,false,at))
+   g.outposts[source][key]=old
+ }
+ g.guard.raid={sector:source}
+ assert.ok(!dispatchRescue(g,source,q.id,false,at))
+ g.guard.raid=null
+ g.power.cut=true
+ assert.ok(!dispatchRescue(g,source,q.id,false,at))
+ assert.ok(!declineRescue(g,q.id,at))
+ g.power.cut=false
+ assert.ok(!dispatchRescue(g,source,q.id-1,false,at))
+ assert.ok(!dispatchRescue(g,source,q.id,true,at))
+ assert.ok(!dispatchRescue(g,source,q.id,false,q.until))
+ const ignored=structuredClone(g)
+ assert.ok(syncRescue(ignored,q.until))
+ assert.equal(ignored.rescue.call,null)
+ assert.ok(!declineRescue(g,q.id+1,at))
+ assert.ok(declineRescue(g,q.id,at))
+ assert.ok(!dispatchRescue(g,source,q.id,false,at))
+ assert.deepEqual(g.outposts,stocks)
+ assert.deepEqual(ignored.outposts,stocks)
+ assert.equal(g.guard.materials,undefined)
+})
+test('All seven stations answer in rotation, keep two guards home and collect only on return across reloads',()=>{
+ const g=f.start(0,t),visited=new Set(),kinds=new Set()
+ for(let n=0;n<7;n++){
+   const at=g.rescue.next
+   assert.ok(syncRescue(g,at,true))
+   const q=distress(g,at),target=q.target
+   visited.add(target);kinds.add(q.reason)
+   const [{source,duration}]=rescuers(g,q)
+   issueOrder(g,source,2,at)
+   const original=structuredClone(g),before=g.outposts[source]
+   assert.ok(dispatchRescue(g,source,q.id,false,at))
+   const j=g.rescue.job
+   assert.equal(j.end,at+duration)
+   assert.ok(!dispatchRescue(g,source,q.id,false,at))
+   assert.deepEqual(g.inv,original.inv)
+   assert.deepEqual(g.guard,original.guard)
+   assert.equal(before.order,2)
+   assert.deepEqual([before.food,before.water,before.ammo],[original.outposts[source].food-1,original.outposts[source].water-1,original.outposts[source].ammo-6])
+   assert.equal(headcount(g,source,j.arrival),2)
+   assert.equal(headcount(g,target,j.arrival),4)
+   assert.equal(headcount(g,target,j.back),3)
+   const boots=i=>{
+     let count=0
+     drawOutposts(g,{sees:x=>x===bases[i].x},j.arrival,key=>{if(key==='boot')count++})
+     return count
+   }
+   assert.equal(boots(source),4)
+   assert.equal(boots(target),8)
+   assert.match(rescueBoard(g,j.arrival,rescueBtn),/Cứu viện/)
+   assert.equal((campMap(null,null,null,null,j).match(/atlasBase assisting/g)||[]).length,2)
+   const resume=f.migrate(JSON.parse(JSON.stringify(g)),j.end-1)
+   assert.deepEqual(resume.guard.materials,original.guard.materials)
+   assert.ok(resume.rescue.job.helped)
+   const [[key,bonus]]=Object.entries(q.gain)
+   assert.equal(resume.outposts[target][key],original.outposts[target][key]+bonus)
+   assert.ok(syncRescue(resume,j.end))
+   assert.equal(syncRescue(resume,j.end),false)
+   assert.equal(headcount(resume,source,j.end),3)
+   assert.equal(resume.outposts[target][key],original.outposts[target][key]+bonus)
+   for(const [k,v] of Object.entries(j.reward))assert.equal(resume.guard.materials[k],(original.guard.materials?.[k]||0)+v)
+   syncRescue(g,j.end)
+   assert.deepEqual(g.guard.materials,resume.guard.materials)
+   assert.ok(!g.guard.errand)
+ }
+ assert.equal(visited.size,7)
+ assert.equal(kinds.size,3)
+})
+test('Only a waiting physical messenger can request a station detachment, independently of Kiên and the lift',()=>{
+ const g=f.start(0,t)
+ assert.equal(guestRequest(g,t),null)
+ const id=arrive(g,2,t),v=waiting(g,t),q=guestRequest(g,t)
+ assert.match(requestCard(g,q,t,rescueBtn),/rescueGuest-/)
+ assert.ok(!dispatchRescue(g,2,id-1,true,t))
+ assert.ok(!dispatchRescue(g,2,id,true,v.until))
+ const end=v.runners[2].d
+ v.runners[2].d--
+ assert.ok(!dispatchRescue(g,2,id,true,t))
+ v.runners[2].d=end
+ assert.ok(sendKien(g,'salvage',orders(g,t)[0].day,t))
+ const before=structuredClone(g)
+ assert.ok(dispatchRescue(g,2,id,true,t))
+ assert.equal(g.outside.visit.phase,'return')
+ assert.equal(waiting(g,t),null)
+ assert.ok(!dispatch(g,2,'aid',request(g,2,'aid',t).day,t,id))
+ assert.ok(!dispatchRescue(g,2,id,true,t))
+ assert.deepEqual(g.guard,before.guard)
+ assert.deepEqual(g.inv,before.inv)
+ assert.equal(g.outposts[2].food,before.outposts[2].food-4)
+ const j=g.rescue.job,control=structuredClone(g)
+ syncOutside(control,j.back,false)
+ syncRescue(g,j.back)
+ assert.equal(g.outside.runners[2].food,control.outside.runners[2].food+3)
+ assert.equal(g.guard.materials,undefined)
+ const r=JSON.parse(JSON.stringify(g))
+ syncRescue(r,j.end)
+ assert.deepEqual(r.guard.materials,q.reward)
+ assert.deepEqual(r.outside.runners,g.outside.runners)
+ f.restoreMode(g,1,null,j.end)
+ assert.equal(g.rescue.job,null)
+ assert.equal(g.rescue.last,null)
+ assert.equal(g.guard.materials,undefined)
 })

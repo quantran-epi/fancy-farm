@@ -1,5 +1,4 @@
-// Field parties are separated from their home camps. Only their own
-// offers need a rendezvous. The camps' regular lift orders stay independent.
+// Kiên searches independently. Finish already paid legacy trades on load.
 import {sea} from './coast.js'
 import {localDay} from './climate.js'
 import {duty} from './watch.js'
@@ -7,13 +6,6 @@ import {log} from './life.js'
 import {toGate} from './household.js'
 import {camps,privateRoutes,privateDocks,trailPoint,davit} from './valley.js'
 
-const meetings=[
- ['Bếp ven đèo','Kiên mang lúa mì tới bếp ven đèo đổi vải và thuốc.',{1:2},{medicine:1,cloth:3}],
- ['Trạm kiểm lâm','Kiên ghé lối rừng đổi rau lấy đồ sửa chữa.',{0:2},{cloth:2,metal:4,wood:3}],
- ['Khúc cua Dốc Đỏ','Kiên xuống bãi xe đổi lương thực lấy phụ tùng.',{1:2},{metal:3,cloth:2,broken:1,ammo:8}],
- ['Lều y tế ven hồ','Kiên mang táo đi đổi thuốc tại trạm ven hồ.',{8:2},{medicine:3,cloth:2}],
- ['Cột sóng phía nam','Kiên chủ động đến chân tháp đổi bột mì lấy vật tư.',{16:1},{ammo:16,metal:3,broken:1}]
-]
 const searches={
  medicine:{i:3,title:'Tìm thuốc men',place:'Tủ cứu thương cũ',work:'Kiểm tra túi thuốc',reward:{medicine:2,cloth:1}},
  salvage:{i:2,title:'Tìm vật liệu',place:'Bãi xe bỏ lại',work:'Tháo phụ tùng',reward:{metal:3,cloth:2,broken:1}}
@@ -21,16 +13,8 @@ const searches={
 export const tripTime=n=>n<60?n+' giây':Math.floor(n/60)+' phút '+n%60+' giây'
 const labels={metal:'sắt vụn',cloth:'vải',broken:'súng hỏng',kit:'bộ dụng cụ',medicine:'túi thuốc',ammo:'viên đạn',wood:'củi'}
 export const supplies=stock=>Object.entries(stock).filter(([,n])=>n>0).map(([k,n])=>n+' '+labels[k]).join(' · ')
-export function fieldOffer(g,i,t){
- const day=localDay(t),index=(day-g.life.firstDay+2)%meetings.length
- if(!Number.isInteger(i)||!meetings[i]||(i!==index&&i!==(index+1)%meetings.length))return null
- const [place,reason,cargo,reward]=meetings[i]
- return {key:'meet'+i,i,day,place,reason,cargo,reward,title:'Gặp '+camps[i].name,work:'Kiểm hàng với '+camps[i].name,
-   done:g.guard.trades?.[i]===day}
-}
 export function orders(g,t){
- return [...Object.entries(searches).map(([key,s])=>({...s,key,day:localDay(t)})),
-   ...meetings.map((_,i)=>fieldOffer(g,i,t)).filter(Boolean)]
+ return Object.entries(searches).map(([key,s])=>({...s,key,day:localDay(t)}))
 }
 const anchor={x:davit.x,z:davit.z}
 const climb=7200,wait=12000
@@ -51,20 +35,13 @@ export function previewOrder(g,key,t){
  const offer=orders(g,t).find(o=>o.key===key)
  return offer&&plan(g.guard,offer,t)
 }
-// Rebuild the quote at confirmation. Never accept costs or rewards from
-// the modal, and never debit a stale or duplicate request.
+// Resolve by key so saves and stale UI cannot start retired exchanges.
 export function sendKien(g,key,day,t){
  const b=g.guard
  const shift=duty(b,6,t)
  if(b.errand||shift.resting||shift.eating||shift.visiting)return false
  const j=previewOrder(g,key,t)
- if(!j||j.done||day!==j.day)return false
- if(j.cargo){
-   if(Object.entries(j.cargo).some(([k,n])=>!(g.inv[k]>=n)))return false
-   for(const [k,n] of Object.entries(j.cargo))g.inv[k]-=n
-   b.trades??={}
-   b.trades[j.i]=day
- }
+ if(!j||day!==j.day)return false
  b.errand=j
  log(g.life,'📻 Kiên nhận lệnh xuống núi · '+j.title+' · '+j.place,t)
  return true

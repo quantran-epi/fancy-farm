@@ -25,6 +25,7 @@
 
 - Bảy trạm M1–M7 thuộc đội Minh, tách khỏi năm nhóm người lạ. Mỗi trạm có một trạm trưởng gọi Minh là “lão đại”, nhận lệnh qua bộ đàm nội bộ. Lệnh giữ nguyên đến khi Minh đổi.
 - Từng trạm tự lo canh tác, nước, điện và đạn. Không trừ kho nhà hoặc kho nhóm người lạ. Chỉ chặn kẻ đột nhập trong đợt tấn công, không nhắm vào khách, người đưa hàng hay đồng đội.
+- Chỉ điều lính sau khi Minh chọn trạm và có lời cầu cứu còn hiệu lực. Trạm cử một lính, giữ hai người và giữ nguyên lệnh thường trực. Trừ kho của trạm cử đi. Nhập thưởng vào tủ vật tư đúng một lần khi lính về. Người ngoài vẫn phải đến dưới tời, mỗi thuyền chỉ được duyệt một phương án. Kiên chỉ nhận lệnh tìm thuốc hoặc vật liệu. Hoàn tất các chuyến đã trả hàng ở bản lưu cũ.
 
 ## Người của Minh
 

@@ -1105,3 +1105,17 @@ body:has(#outing:not([hidden]) [data-a=rackWall]) #world{cursor:zoom-out}
 .foodReserve i{display:block;height:7px;background:#d4e3cc;border-radius:6px}
 .foodReserve i i{background:#218777}
 #content .foodReserve small{grid-column:1/-1;color:#456044;margin:0;font-size:13px}
+.rescue{background:#fff9e8;border-color:#cc9f5b}
+.rescue>strong{display:block;font-size:18px;color:#164c43}
+.rescue .bounty{background:#ddf1d3;color:#26572d;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:15px;font-weight:900}
+.responders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.responders .btn{display:block;padding:7px 3px;min-height:54px;background:linear-gradient(#247566,#145349);border-color:#103f38;box-shadow:inset 0 1px #71b79a,0 2px #103f38;text-shadow:none;font-size:14px}
+.responders small{font-size:13px;color:#fff3bf}
+.responders .btn:disabled{background:#e5ddc9;color:#645647;border-color:#b6a58e;box-shadow:none;opacity:1;filter:none}
+.responders .btn:disabled small{color:inherit}
+.journey{display:flex;gap:3px;margin-top:10px;font-size:13px;color:#766546;font-weight:900}
+.journey span{flex:1;padding:5px 0;border-radius:7px;background:#eee6d0;text-align:center}
+.journey .done{background:#d5e6cf;color:#23553c}
+.journey .current{background:#19695d;color:#fff}
+.atlasBase.help{background:#ae401a;border-color:#fff2a6;box-shadow:0 0 0 3px #c8482066}
+.atlasBase.assisting{background:#1d5aab;border-color:#e1fbff}

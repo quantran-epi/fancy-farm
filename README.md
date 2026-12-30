@@ -16,6 +16,14 @@ Vào **Bộ đàm → Trạm gác của Minh**, chọn M1–M7 để nghe trạm
 
 Lệnh có hiệu lực đến khi Minh thay đổi. Năm nhóm người ngoài vẫn chỉ có thể đến dưới chân đồi để cầu cứu.
 
+### Cử lính cứu viện
+
+Khi trạm trưởng báo nguy, chạm thông báo hoặc mở **Báo cáo → Cử lính**. Xem lý do, thời gian cả chuyến và vật phẩm nhận được. Chạm **Cử M…** để ra lệnh ngay. Trạm đủ điều kiện và đến nhanh nhất đứng đầu. Bạn có thể để trạm tự xử lý hoặc bỏ qua trong hai phút.
+
+- Một lính lên đường, hai người ở lại. Trạm cử lính tự chi 1 phần ăn, 1 lít nước và 6 viên đạn. Trạm đang bị tấn công, cần cứu hoặc thiếu dự trữ phải giữ người ở lại.
+- Khi người ngoài đã tới dưới tời cầu cứu, Minh có thể cử lính giao thêm 3 phần ăn tại trại. Thuyền của khách quay về ngay. Mỗi lượt khách chỉ chọn một cách hỗ trợ.
+- Mở **Trạm gác của Minh** để theo dõi chuyến đi. Trên bản đồ, màu cam báo trạm cần giúp và màu xanh lam đánh dấu các trạm đang tham gia. Trạm được cứu thu hồi hàng tại chỗ. Vật phẩm trả công vào **Tủ vật tư** khi lính quay về, kể cả khi bạn đóng game. Mỗi lần chỉ điều một chuyến.
+
 ## Một vòng địa bàn
 
 - **Địa bàn** hiển thị số chòi có người trực, đội tuần chó, điện, suất ăn, luống rau và vật nuôi. Chạm từng ô để xem chi tiết hoặc đến nơi.
@@ -115,8 +123,8 @@ Minh có thể theo dõi chuyến hàng hoặc về sân. Chuyến đi tiếp t�
 - Mở **Canh gác → Bộ đàm** hoặc **Sinh hoạt → Bộ đàm**. Chạm tên một trong 14 thành viên để nghe báo cáo trực tiếp.
 - Trong **Canh gác**, chạm **Xem** ở từng người để theo dõi trực tiếp. Bốn lính gác chòi đeo súng sau lưng, luân phiên quan sát, ghi sổ, nghe bộ đàm, xem giờ, ra hiệu và kiểm tra trang bị. Khi có kẻ đột nhập, chỉ chòi phụ trách ngắm mục tiêu từ lúc chúng vượt sông. Hết đạn thì tiếp tục theo dõi bằng ống nhòm. Chòi Đông Nam ở hướng 5 giờ. Đèn rọi quét các lối leo thuộc từng chòi.
 - Hải và Hùng thay nhau tuần phía tây, Dũng và Đạt thay nhau tuần phía đông. Mỗi người dẫn ba chó, đeo súng lục và bật đèn pin cá nhân khi trực đêm. Lúc dừng, họ quan sát, cho chó đánh hơi, ra hiệu ngồi, dàn đội hình, huýt sáo gọi chó hoặc thu dây. Bộ đàm báo cả lúc thả chó chặn địch và lúc gọi về.
-- Vào **Canh gác → Giao việc cho Kiên** để tìm thuốc, tìm vật liệu hoặc xem các chuyến đổi vật tư do Kiên đề xuất. Sau khi xác nhận, chọn **Theo dõi Kiên**. Kiên lên chiếc thuyền xanh của Minh, hạ thuyền bằng ròng rọc rồi chèo ra ngoài. Anh neo thuyền bên kia sông và đi bộ tới điểm hẹn. Khi về, Kiên đi ngược đúng tuyến và kéo thuyền lên vách. Tời chở hàng vẫn sử dụng được trong suốt chuyến đi.
-- Dùng **Theo dõi Kiên** để xem hành trình hoặc **Gọi Kiên qua bộ đàm** để hỏi vị trí, thời gian về và hàng mang theo. Khi đang ở màn hình vườn, chạm thông báo **Kiên gọi** để nghe tin từ điểm hẹn và lúc trở về. Kiên nhận một việc mỗi lần. Tắt game giữa chuyến vẫn giữ lại thỏa thuận. Kho chỉ nhận hàng khi Kiên về sân.
+- Vào **Canh gác → Giao việc cho Kiên** để tìm thuốc hoặc vật liệu. Lính trạm phụ trách các chuyến cứu viện đổi vật phẩm. Sau khi xác nhận, chọn **Theo dõi Kiên**. Kiên lên chiếc thuyền xanh của Minh, hạ thuyền bằng ròng rọc rồi chèo ra ngoài. Anh neo thuyền bên kia sông và đi bộ tới chỗ tìm đồ. Khi về, Kiên đi ngược đúng tuyến và kéo thuyền lên vách. Tời chở hàng vẫn sử dụng được trong suốt chuyến đi.
+- Dùng **Theo dõi Kiên** để xem hành trình hoặc **Gọi Kiên qua bộ đàm** để hỏi vị trí, thời gian về và hàng mang theo. Khi đang ở màn hình vườn, chạm thông báo **Kiên gọi** để nghe tin từ chỗ tìm đồ và lúc trở về. Kiên nhận một việc mỗi lần. Tắt game giữa chuyến vẫn giữ lại hành trình. Kho chỉ nhận hàng khi Kiên về sân.
 - Mở **Kho đồ → Tủ vật tư**. Một túi thuốc hồi tối đa 25 sức lực. Hai sắt vụn và một vải chế thành một bộ dụng cụ. Minh có thể duyệt cho đội dùng một bộ để sửa một khẩu súng hỏng. Đạn và củi nhận từ chuyến đi được cộng thẳng vào dự trữ của Minh.
 
 ## Canh gác và bộ đàm

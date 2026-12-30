@@ -1,3 +1,4 @@
+import {distress,destination} from './rescue.js'
 import {waiting} from './outsiders.js'
 // The command desk reads the current shift, not the original roster.
 // Opening it never starts a job, pays for supplies or calls a camp.
@@ -20,6 +21,8 @@ export function alerts(g,t){
  const {raid,armory}=g.guard
  const issues=[]
  if(raid)issues.push(['Khăn Đỏ · '+sectors[raid.sector].name,'Theo dõi','cliff'])
+ const sos=distress(g,t)
+ if(sos&&!g.power.cut)issues.push([destination(sos)+' cầu cứu · '+sos.reason,'Cử lính','stations'])
  const v=waiting(g,t)
  if(v)issues.push([v.message,'Xem khách','visitor'])
  if(armory.watch<=30)issues.push(['Đội gác còn '+armory.watch+' viên',armory.rounds?'Cấp đạn':'Xem kho',armory.rounds?'supplyWatch':'armory'])

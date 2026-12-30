@@ -83,11 +83,12 @@ function raidLine(r){
  return `<polyline points="${route}" stroke="#a92820" stroke-width="1.75" stroke-dasharray="3 2"/>
  <circle cx="${x}" cy="${z}" r="2.35" stroke="#fff1c1" stroke-width="1" fill="#b4211e"/>`
 }
-function stationMark({x,z,name,captain},i,attack){
- const title='M'+(i+1)+' · '+name+' · Trạm trưởng '+captain
- return `<button class="atlasBase${attack===i?' invaded':''}" style="left:${(x+100)/2}%;top:${(z+40)/1.55}%" data-a="lookBase-${i}" title="${title}" aria-label="Xem trạm ${title}">M${i+1}</button>`
+function stationMark({x,z,name,captain},i,attack,q,j){
+ const status=q?.target===i?'help':j&&(j.source===i||!j.guest&&j.target===i)?'assisting':''
+ const title='M'+(i+1)+' · '+name+' · Trạm trưởng '+captain+(status==='help'?' · Cầu cứu':status?' · Cứu viện':'')
+ return `<button class="atlasBase${attack===i?' invaded':status?' '+status:''}" style="left:${(x+100)/2}%;top:${(z+40)/1.55}%" data-a="lookBase-${i}" title="${title}" aria-label="Xem trạm ${title}">M${i+1}</button>`
 }
-export function campMap(event,raid,attack){
+export function campMap(event,raid,attack,q,j){
  cached??=`<div class="atlas" role="group" aria-label="Nhà Minh, bảy trạm gác và năm nhóm người lạ">
  <svg viewBox="-100 -40 200 155" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round">
   <defs>
@@ -103,6 +104,6 @@ export function campMap(event,raid,attack){
 `
  return cached+raidLine(raid)+`</svg> ${camps.map((c,i)=>marker(c.x,c.z,c.name,'camp-'+i,false,event?.lead===i||event?.other===i)).join('')}
  ${marker(0,0,'Nhà Minh','homeView',true)}
- ${bases.map((b,i)=>stationMark(b,i,attack)).join('')}
+ ${bases.map((b,i)=>stationMark(b,i,attack,q,j)).join('')}
  </div>`
 }

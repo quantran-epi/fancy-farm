@@ -2,6 +2,12 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Cứu viện liên trạm · 30/12/2026
+
+- [x] Mở thông báo hoặc Báo cáo → Cử lính. Trạm trưởng cầu cứu trong 2 phút. Chọn trạm, để tự xử lý hoặc bỏ qua. Ba tình huống gồm hộ tống đội lấy nước, kéo xe lương thực và đưa tổ trinh sát về. Lần đầu sau 45 giây khi có điện và đang chơi. Mỗi chuyến chỉ cử một người, giữ hai người tại trạm và giữ nguyên lệnh thường trực.
+- [x] Người ngoài phải tới đúng tời trước khi xin viện trợ. Chọn lính trạm thì thuyền về, lính mang thêm 3 phần ăn đến trại. Không trừ kho nhà. Kiên chỉ tìm thuốc và vật liệu, hoàn tất chuyến đổi hàng đã trả trước từ bản lưu cũ.
+- [x] Trạm gác của Minh hiển thị thời gian cả chuyến, chi phí, tiến độ và thưởng. Bản đồ đánh dấu trạm, cảnh 3D cập nhật quân số lúc cử đi và chi viện. Mô phỏng thời gian giữa các điểm theo khoảng cách, chưa có cảnh bám theo lính trên đường. Tủ vật tư chỉ nhận một lần khi lính về. Kiểm thử 283/283, PWA bb3c347cf1a808933cf0.
+
 ## Bảy trạm gác 3D và đánh chặn trên sông · 30/12/2026
 
 - [x] Bản đồ → Thung lũng → M1–M7. M1 Suối Đá do Long chỉ huy, M2 Đồi Trúc do Tùng, M3 Sống Núi do Trí, M4 Đèo Mây do Hoàng, M5 Rừng Sồi do Duy, M6 Thung Lũng do Huy, M7 Bến Nam do Khánh. Đổi trạm, gọi trạm trưởng, xem hướng vượt sông khi có báo động.

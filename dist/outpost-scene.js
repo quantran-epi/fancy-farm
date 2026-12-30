@@ -1,3 +1,4 @@
+import {headcount} from './rescue.js'
 // Station coordinates are local metres, Z+ toward the gate. A single rigid
 // draw per compound, with crew, crops and weapon joints animated separately.
 import {MeshBuilder} from './landscape.js'
@@ -219,13 +220,16 @@ export function drawOutposts(game,frustum,now,pose){
    if(s.order!==1)aircraft(pose,x+2.59*d,y+.296,z-2.394,t,0)
    else if(!raid)aircraft(pose,x+3.27*sin(t*.44),y+4.64+.283*sin(t*2),z+2.13+1.32*cos(t*.44),t,t*.44+1.57)
    for(let k=-1;k<=1;k++)pose('gunViper',x+2.59*d+k*.384,z-1.462,0,.945,y+.64,1.49)
-   const radio=now-s.since<7000&&s.since>s.joined||t%19<4
+   const count=headcount(game,i,now)
+   const radio=game.rescue?.call?.target===i||now-s.since<7000&&s.since>s.joined||t%19<4
    drawScout({x:x+2.59*d,z:z-1.701,y:y+2.213,yaw:-.27*d+.69*sin(t*.54),s:t,member:leaders[i],
      phase:'work',prop:radio?'trailRadio':'binoculars'},pose)
    // A continuous oval leaves the worker's aisle, gate and gun platform clear.
    const cycle=t*.568,px=x+d*(.689+.53*sin(cycle)),pz=z+.856+1.756*cos(cycle)
-   drawScout({x:px,y:y+.08,z:pz,yaw:threat?atan2(threat.u-px,threat.v-pz):atan2(d*.53*cos(cycle),-1.756*sin(cycle)),
+   if(count>=3)drawScout({x:px,y:y+.08,z:pz,yaw:threat?atan2(threat.u-px,threat.v-pz):atan2(d*.53*cos(cycle),-1.756*sin(cycle)),
      member:soldier,s:t,step:sin(t*8),phase:'move'},pose)
+   if(count===4)drawScout({x:x-.065*d,y:y+.08,z:z+2.898,yaw:PI+.28*sin(t*2),s:t,
+     member:soldier,phase:'work',prop:'trailRadio'},pose)
    const work=t*(s.order===2?.423:.283),wz=z+1.46+1.113*sin(work)
    const watering=abs(cos(work))<.74
    drawScout({x:x-.677*d,y:y+.073,z:wz,yaw:-d*1.571,member:gardener,s:t,step:watering?0:.58*cos(t*7),
