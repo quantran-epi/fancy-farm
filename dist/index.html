@@ -38,11 +38,6 @@
 <button class="panel meter" data-a="sofa" aria-label="Sức lực và nghỉ ngơi"><i class="art i19"></i><b id="rest"></b></button>
 <button class="round setting" data-a="settings" aria-label="Cài đặt"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M10 2h4l.7 2.6 2.1.9 2.4-1.1 2.3 3.2-1.7 2.2.2 2.6 2 1.7-1.4 3.8-2.8-.3-2 1.6-.3 2.6-4.2.3-1-2.5-2.3-.9-2.4 1.1-2.5-3.2 1.7-2.2-.3-2.5-2.4-1.8 1.5-3.8 2.8.4 2-1.5Z"/><circle cx="12" cy="12" r="3.5"/></svg></button>
 </div>
-<div class="left">
-<button class="round side" id="sentry" data-a="guard" aria-label="Canh gác">
-<svg width="85%" height="85%" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 44 10 42 26Q39 38 24 45 9 38 6 26L4 10Z" fill="#ffb231" stroke="#864225" stroke-width="2.5"/><path d="M24 8 39 13 37 26Q34 34 24 39 14 34 11 26L9 13Z" fill="#278b8a" stroke="#fff0a0" stroke-width="2"/><path d="M24 11 37 15 35 25Q33 32 24 37Z" fill="#156574"/><g fill="none" stroke="#fff6c7" stroke-width="2.7" stroke-linecap="round"><circle cx="24" cy="23" r="7"/><path d="M24 13v5m0 10v5M14 23h5m10 0h5"/></g></svg>
-<span id="sentryLabel">Canh gác</span></button>
-</div>
 <div class="camctrl">
 <button aria-label="Phóng to" data-a="zoomIn" class="round">+</button>
 <button aria-label="Góc nhìn ban đầu" data-a="resetcam" class="round compass"><svg viewBox="0 0 40 40" width="90%" height="90%"><circle cx="20" cy="20" r="17.1" fill="#fcf5ce" stroke="#ae6d31" stroke-width="1.6"/><path stroke="#ad8251" stroke-width="2" d="M20 4v4m0 24v4M4 20h4m24 0h4"/><g transform="rotate(32 20 20)"><path d="M20 4L14 20H26Z" fill="#ed4d31" stroke="#9b3723"/><path d="M20 36L14 20H26Z" fill="#458d98" stroke="#31637a"/><circle fill="#ffcd52" stroke="#985939" cx="20" cy="20" r="3"/></g></svg></button>
@@ -55,12 +50,14 @@
 </div>
 <nav id="tools" aria-label="Điều hướng chính">
 <button data-a="activities"><i class="art i0"></i><span>Minh</span></button>
-<button data-a="territory"><i class="art i12"></i><span>Căn cứ</span><b hidden id="alerts"></b></button>
+<button data-a="territory"><i class="art i12"></i><span>Căn cứ</span></button>
 <button data-a="map"><i class="art i11"></i><span>Bản đồ</span></button>
 <button data-a="bag"><i class="art i8"></i><span>Kho</span></button>
 </nav>
-<button id="mealBell" data-a="chef" aria-live="polite" hidden></button>
-<button id="incoming" hidden></button>
+<aside id="incoming" aria-label="Cần xử lý" hidden>
+ <button id="noticeAction"><span id="noticeText" aria-live="polite"></span><b id="noticeLabel"></b></button>
+ <button id="noticeNext" data-a="noticeNext" aria-label="Việc tiếp theo" hidden></button>
+</aside>
 </main>
 <div id="fps" hidden></div>
 <div id="scopeStock" hidden></div>

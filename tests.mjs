@@ -5656,7 +5656,7 @@ test('Minh can inspect live shifts and hear reports without assigning jobs or sp
  assert.deepEqual(g,before)
  g.guard.armory.watch=0
  const actions=alerts(g,t).map(a=>a[2])
- assert.ok(actions.includes('supplyWatch')&&!actions.includes('staffAuto'))
+ assert.ok(actions.includes('guard')&&!actions.includes('staffAuto'))
  assert.doesNotMatch(fs.readFileSync('dist/game.js','utf8'),/reportTab|briefing/)
 })
 function plantedFarm(){
@@ -6578,7 +6578,7 @@ test('Map, message, roster and wildlife show the exact trapped unit and a single
  const at=observeSiege(g,5),q=g.rescue.call,c=q.contact
  assert.ok(q.reason.includes(q.contact.pack.length+' zombie')&&q.reason.includes(q.contact.side>0?'đông':'tây'))
  assert.ok(!q.reason.includes(contactPlace(q)))
- assert.ok(alerts(g,at).some(a=>a[2]==='siege-'+q.id))
+ assert.ok(alerts(g,at).some(a=>a[2]==='dispatchTeam'&&a[4]==='sos'+q.id))
  assert.ok(campMap(null,null,null,q).includes('data-a="siege-'+q.id+'"'))
  const snapshot=outerWalkers(at)
  for(const p of c.pack)assert.deepEqual(snapshot.find(v=>v.id===p.id),p)
@@ -6621,7 +6621,7 @@ test('Station SOS only starts online and cannot send anyone without a current au
  g.power.cut=false
  assert.ok(syncRescue(g,at,true))
  const q=distress(g,at),source=(q.target+1)%7
- assert.ok(alerts(g,at).some(x=>x[2]==='stations'))
+ assert.ok(alerts(g,at).some(x=>x[2]==='dispatchTeam'))
  assert.match(campMap(null,null,null,q),/atlasBase help/)
  assert.equal((rescueBoard(g,at,rescueBtn).match(/data-a="rescue-/g)||[]).length,6)
  const stocks=structuredClone(g.outposts)
@@ -8804,7 +8804,7 @@ test('The same four responders approach the trapped scout on foot and ride back 
  assert.ok(dispatchRescue(g,2,q.id,false,at))
  const j=g.rescue.job
  assert.ok(j.road)
- assert.ok(alerts(g,at).some(a=>a[2]==='followRelief-'+j.start))
+ assert.ok(!alerts(g,at).some(a=>a[2]==='followRelief-'+j.start),'an assigned team does not ask again')
  assert.match(reliefStatus(j,j.arrival+11000),/mở lối/)
  assert.match(reliefStatus(j,j.arrival+18000),/thoát vây/)
  assert.equal(j.contact.slot,q.contact.slot)
@@ -9098,4 +9098,24 @@ test('Minh sees his own hands from the chair, at the sink and with a book, in po
  assert.ok(actionEye('sleep')[3]<1.48&&actionEye('nap')[4]<0)
  assert.ok(climbEye(4.8,.16)[3]>summit.height)
  assert.ok(climbEye(2,.16)[3]>climbEye(0,.16)[3])
+})
+
+test('live notices stay in priority order, clear on resolution and never interrupt sleep',()=>{
+ const g=f.start(0,t)
+ enlist(g,t)
+ g.life.activity={key:'sleep',since:t}
+ g.guard.raid={start:t,sector:2}
+ g.guard.armory.watch=2
+ g.outposts[0].wounded={name:'Thành',until:t+30000}
+ g.estate.kitchen.autoServe=false
+ g.estate.kitchen.plate={at:t,id:10}
+ const before=structuredClone(g)
+ const list=alerts(g,t)
+ assert.equal(list[0][2],'cliff')
+ assert.ok(list.some(n=>n[2]==='meal')&&list.some(n=>n[2]==='medical'))
+ assert.equal(new Set(list.map(n=>n[4])).size,list.length)
+ assert.deepEqual(g,before)
+ g.guard.raid=null
+ assert.ok(!alerts(g,t+30001).some(n=>['cliff','medical'].includes(n[2])))
+ assert.equal(g.life.activity.key,'sleep')
 })

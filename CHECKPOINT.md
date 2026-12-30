@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 30/12/2026
 
+## Ưu tiên một cảnh báo sống và tương tác trực tiếp tại căn cứ · 30/12/2026
+
+- [x] Bước 4. domain.alerts lấy sự kiện đang hiệu lực. Một thẻ có nút chuyển nếu có nhiều việc. Kiểm tra lại mã trước khi mở, chỉ phát tiếng một lần trong phiên, không ngắt ngủ hoặc chuyển cảnh. Không phát lại tiến độ đi đường. Tách Quân y khỏi nhiệm vụ, chỉ tiêu thuốc khi lão đại chọn và trạng thái vết thương vẫn đúng.
+- [x] Tâm ngắm nhận các drone trên mái và ụ súng, dẫn thẳng tới điều khiển. Các điểm khuôn viên dẫn đường bằng lưới đi bộ thay vì chỉ đổi góc máy. Vào chuồng qua lối đi. Đã thử 11 luồng ở 320 px, gồm huỷ làm thịt, trạm M3, kho và cài app. Không tràn ngang. 35 bài chọn lọc đạt và 4 bài đạt sau khi thêm kiểm tra cảnh báo không đánh thức. Cập nhật offline.js.
+- [ ] Người chơi mới chọn 1–3 giờ thực để phản hồi. Cần sửa thời hạn, chuỗi sự kiện, cách hiển thị và giữ khách qua thời gian vắng mặt. syncOutside ở outsiders.js đang xoá cả thuyền đang chờ khi rời hơn 180 giây. Cuối cùng làm bước 5, rà PWA và toàn bộ bộ kiểm thử.
+
 ## Tách màn hình theo từng việc và bỏ bảng báo cáo trùng lặp · 30/12/2026
 
 - [x] Bước 3. Căn cứ là danh mục bốn nhóm điều hướng. Tách Điện chỉ đọc, Chiếu sáng gồm đèn rọi, Phòng thủ gồm ụ súng và hàng rào. Bỏ Báo cáo nhiều thẻ. Căn cứ → Bộ đàm chọn M1–M7. Lệnh trạm, điều quân, cứu viện cho khách và xác nhận làm thịt mở từng trang riêng trong cùng hộp thoại. Tên trạm trưởng để trong phần thông tin.

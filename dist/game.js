@@ -216,19 +216,11 @@ const sheets=sectionState()
 const link=(image,label,action,hint)=>shortcut(icon(image),label,action,hint)
 function mainUI(){
  powerBadge()
- const warning=Boolean(g.guard.raid)
- $('sentry').hidden=!warning
- $('sentry').classList.toggle('warning',warning)
- $('sentry').dataset.a=warning?'cliff':'guard'
- $('sentryLabel').textContent=warning?'Đột nhập!':'Canh gác'
- $('sentry').setAttribute('aria-label',warning?'Kẻ đột nhập ở '+breach():'Canh gác')
  $('hunger').textContent=Math.round(g.life.hunger)+'%'
  $('rest').textContent=Math.round(g.life.rest)+'%'
  $('joyfill').style.width=g.life.joy+'%'
  $('joytxt').textContent='♥ '+Math.round(g.life.joy)+'%'
- const badge=$('alerts'),n=g.estate?.kitchen?alerts(g,now()).length:0
- badge.hidden=!n
- if(badge.textContent!==String(n))badge.textContent=n
+
 }
 function update(rebuild=false){
  save();World.sync(rebuild);mainUI()
@@ -276,10 +268,8 @@ function time(){
    if(g.power.cut)$('incoming').hidden=true
    if(['cookbook','detail'].includes(panel))show(panel,true)
    save()
-   toast(g.power.cut?'Cạn điện · Máy tạm dừng để sạc pin':'Đã có điện · Máy tiếp tục chạy')
  }
  broadcast(t)
- inviteToTable()
  if(outing==='drone'&&!stale){
    if(!g.fleet.flight)endFlight()
    else if(g.fleet.flight.dockAt&&panel==='airMap'){close();toast('Drone đang tự về mái kho')}
@@ -473,20 +463,6 @@ const breach=()=>g.guard.raid?sectors[g.guard.raid.sector].name:''
 let opTarget=0,opKind=0,viewedDistrict=0,targetKind='',campIndex=0,lastRaidState=''
 const staffLink=()=>link('👒','Quản gia Tâm','steward',staffStatus(now()))
 const staffStatus=t=>staffProgress(g,t)
-function inviteToTable(){
- const k=g.estate?.kitchen,plate=k?.plate,el=$('mealBell')
- if(k?.autoServe!==false){el.hidden=true;return}
- el.hidden=!plate||!!panel||!!outing||!$('incoming').hidden||!!g.life.activity||stale
- if(!plate)return
- const text='Mai mời lão đại dùng bữa · '+items[plate.id][0]
- if(el.textContent!==text)el.textContent=text
- if(!plate.invited&&!document.hidden&&!sleeping(g.life.activity?.key)){
-   plate.invited=true
-   ping(true)
-
-   save()
- }
-}
 function plateCard(){
  const plate=g.estate?.kitchen?.plate
  if(!plate)return ''
@@ -552,7 +528,7 @@ function staffMenu(t){
 }
 const field=fieldPanels({note,row,link,wide,btn,reqText})
 let proposed=null
-const radioPanels=['intercom','contact','stations','stationCall','dispatchTeam','guestTeam']
+const radioPanels=['intercom','contact','stations','stationCall','dispatchTeam','guestTeam','medical']
 let selectedBase=0,viewedBase=0
 function baseDuty(i,t){
  const j=g.rescue.job
@@ -597,7 +573,8 @@ function stationList(t){
    return '<button class="radioEntry" data-a="baseCall-'+i+'">'+icon(alert?'🚩':'🛡️')+
      '<span><strong>'+name+'</strong><small>'+baseDuty(i,t)+'</small></span><b>Gọi '+captain+'</b></button>'
  }).join('')
- return (urgent?wide('Điều quân · '+destination(urgent),'dispatchTeam'):'')+list()
+ return (urgent?wide('Điều quân · '+destination(urgent),'dispatchTeam'):'')+
+   (g.outposts.some(s=>s.wounded?.until>t)?wide('Quân y','medical',true):'')+list()
 }
 function stationCall(i,t){
  const s=g.outposts[i],active=g.guard.raid?.sector===i
@@ -867,9 +844,6 @@ function patrol(t){
    if(incoming&&targetKind==='raider')World.scope('raider',true)
    if(incoming||clear||targetKind==='raider')scopeStatus()
    if(!incoming&&!clear&&targetKind==='raider')toast(event)
- }else if(incoming&&!document.hidden&&!sleeping(g.life.activity?.key)){
-   ping()
-   if(panel!=='guard')toast('🚩 M'+(g.guard.raid.sector+1)+' · '+breach()+' · '+g.guard.raid.raiders.length+' kẻ vượt sông')
  }
  if(outing==='rim')rimStatus()
  if(outing==='outpost'&&(incoming||clear))watchBase(viewedBase)
@@ -941,56 +915,33 @@ function radioNoise(){
  filter.type='bandpass';filter.frequency.value=1270
  src.buffer=noise;src.connect(filter).connect(ctx.destination);src.start(t)
 }
-let callTimeout
-function announce(code,from,detail){
- const alert=$('incoming')
- clearTimeout(callTimeout)
- alert.dataset.a=code
- alert.innerHTML=(code==='visitor'||code==='front'?'🛶 ':'📻 ')+from+'<small>'+detail+'</small>'
- alert.hidden=false;ping()
- callTimeout=setTimeout(()=>alert.hidden=true,12500)
-}
+// A single live decision. Expired events vanish, unrelated jobs never
+// wake Minh, take focus, change the camera or pay the cost of the action.
+let currentNotice='',nextNotice=''
+const heard=new Set()
 function broadcast(t){
- if(outing||panel||document.hidden||$('hud').hidden||g.guard.raid||g.drop)return
- const q=distress(g,t)
- if(!q&&($('incoming').dataset.a==='stations'||$('incoming').dataset.a?.startsWith('siege-')))$('incoming').hidden=true
- if(q?.contact&&($('incoming').dataset.a==='siege-'+q.id&&!$('incoming').hidden||g.life.activity))return
- if(q&&!q.announced&&!g.power.cut){
-   q.announced=true
-   if(q.contact)announce('siege-'+q.id,contactName(q)+' báo '+q.contact.pack.length+' zombie sát rào',contactPlace(q)+' · Xem vị trí')
-   else announce('stations',destination(q)+' cầu cứu',q.reason)
-   save()
-   return
+ const el=$('incoming')
+ if(panel||outing||document.hidden||$('hud').hidden||stale||g.life.activity){el.hidden=true;return}
+ const list=alerts(g,t),keys=new Set(list.map(a=>a[4]))
+ for(const id of heard)if(!keys.has(id))heard.delete(id)
+ if(!list.length){el.hidden=true;currentNotice=nextNotice='';return}
+ const top=list[0]
+ if(top[3]==='danger'&&!heard.has(top[4]))nextNotice=''
+ const notice=list.find(a=>a[4]===nextNotice)??top
+ const [title,label,action,tone,id]=notice
+ currentNotice=id
+ if(!heard.has(id)){
+   if(tone==='danger'||tone==='meal'||tone==='request')ping(tone==='meal')
+   heard.add(id)
  }
- const v=waiting(g,t)
- if(v){
-   if(!v.announced){
-     v.announced=true
-     announce('visitor',camps[v.order.i].name+' cầu cứu',guestReason(v)+' · Thuyền đang chờ')
-     save()
-   }
-   return
- }
- if($('incoming').dataset.a==='visitor')$('incoming').hidden=true
- const envoy=atFoot(g,t)
- if(envoy&&!envoy.announced){
-   envoy.announced=true
-   announce('front',districts[envoy.i].name+' xin bảo hộ','Thuyền đang đợi dưới chân đồi')
-   save()
-   return
- }
- if(!envoy&&$('incoming').dataset.a==='front')$('incoming').hidden=true
- if(g.power.cut)return
- const j=g.guard.errand
- if(j){
-   const p=missionState(j,t)
-   const message=p.returning?'Đang mang hàng về':p.work?'Đã đến '+j.place:''
-   if(message&&j.notice!==message){
-     j.notice=message
-     announce('contact-'+bodyguardPost,'Kiên gọi',message)
-   }
-   return
- }
+ el.dataset.tone=tone;el.hidden=false
+ const go=$('noticeAction'),more=$('noticeNext')
+ if(go.dataset.a!==action)go.dataset.a=action
+ if($('noticeText').textContent!==title)$('noticeText').textContent=title
+ if($('noticeLabel').textContent!==label)$('noticeLabel').textContent=label
+ more.hidden=list.length<2
+ const pos=(list.indexOf(notice)+1)+'/'+list.length
+ if(more.textContent!==pos)more.textContent=pos
 }
 function packingList(){
  const n=count(cargo)
@@ -1345,7 +1296,7 @@ function deliveryTick(resume=false){
  if(event){
    save()
    if(outing==='follow')follow()
-   else if(event==='home'&&!panel)toast(g.life.lastReply?'🛶 '+camps[g.life.lastCamp].name+' · '+g.life.lastReply:'💌 Trại '+camps[g.life.lastCamp].name+' đã nhận thùng. Xem nhật ký của Minh.')
+   else if(event==='home'&&!panel)toast(g.life.lastReply?'🛶 '+camps[g.life.lastCamp].name+' · '+g.life.lastReply:'💌 Trại '+camps[g.life.lastCamp].name+' đã nhận thùng.')
    if(event==='paid'){
      if(outing!=='follow')toast('Đã nhận '+receipt(g.drop.reward))
    }
@@ -1381,6 +1332,7 @@ function openArea(a){
  if(a==='river')return climb(riverView)
  if(a==='davit')return climb(boatView)
  if(a==='coast')return climb(coastViews[0])
+ if(a==='drones')return show('drones')
  if(a==='hydro')return travel(false,()=>{
    World.hydroView()
    strip('hydro','Trạm thủy điện','<span id="hydroLoad">'+hydroLoad()+'</span>',
@@ -1548,6 +1500,13 @@ function show(name,keep=false,from=keep?null:currentPage()){
    display('Tủ vật tư','🧰',field.cabinet(g))
  }else if(name==='stations'){
    display('Bộ đàm · M1–M7','📻',stationList(t))
+ }else if(name==='medical'){
+   const all=g.outposts.map((post,i)=>{
+     const w=post.wounded
+     return w?.until>t?row('🩹',bases[i].name+' · '+w.name,'Tự hồi phục sau '+remaining(w.until-t),
+       btn('Dùng 1 túi thuốc','healUnit-'+i+'-'+w.until,'alt',!(g.guard.materials?.medicine>0))):''
+   }).join('')
+   display('Quân y','🩹',all||note('Không có người bị thương.'))
  }else if(name==='dispatchTeam'){
    const q=distress(g,t)
    const detail=outing==='siege'&&q?requestCard(g,q,t,btn,true,sheets.fold):rescueBoard(g,t,btn,null,!outing||outing==='outpost'&&!g.rescue.job?.guest,sheets.fold)
@@ -1820,6 +1779,7 @@ function tap(a,i,x,y){
  if(!stale&&active&&outing==='rim'&&a==='rim')return surveyRim(i)
  if(outing==='aim')return
  if(stale||panel||outing||!active||$('hud').hidden)return
+ if(a==='gunControl')return show('guard')
  if(a==='plot')clickPlot(i)
  else if(a==='home')travel(true)
  else if(a==='door')travel(false)
@@ -1947,6 +1907,15 @@ document.addEventListener('visibilitychange',resetPad)
 window.addEventListener('keyup',e=>{pilotKeys.delete(e.code);World.walkKey(e.code,false)})
 function act(code,el){
  let [a,num]=code.split('-'),i=Number(num),t=now()
+ if(a==='noticeNext'){
+   const list=alerts(g,t)
+   if(list.length)nextNotice=list[(list.findIndex(q=>q[4]===currentNotice)+1)%list.length][4]
+   return broadcast(t)
+ }
+ if(el===$('noticeAction')){
+   if(panel||outing||g.life.activity||!alerts(g,t).some(x=>x[4]===currentNotice&&x[2]===code))return broadcast(t)
+   nextNotice=''
+ }
  if(a==='refresh'){location.reload();return}
  if(stale||!active&&a!=='mode')return
  if(panel==='weather'&&a==='stargaze'&&!outing&&!g.life.activity){
@@ -1968,17 +1937,24 @@ function act(code,el){
    opTarget=i;opKind=choicesAt(g,i)[0]??0
    return show('operation')
  }
+ if(panel==='medical'&&a==='healUnit'){
+   if(!useRadio(g,true,t))return toast('Bộ đàm đang mất điện')
+   if(!medevac(g,i,Number(code.split('-')[2]),t))return show(panel,true)
+   update()
+   if(!stale)show(panel,true)
+   return
+ }
  if(panel==='operation'&&!outing){
    if(a==='opKind'&&choicesAt(g,opTarget).includes(i)){opKind=i;return show('operation',true)}
    if(a==='reconSite'&&i===opTarget){
      const battery=g.fleet.battery
      return startPiloting(g.fleet.flight?null:battery.indexOf(Math.max(...battery)),i)
    }
-   if(['deployUnit','retreat','healUnit'].includes(a)){
+   if(['deployUnit','retreat'].includes(a)){
      const [,,dest,cycle,kind]=code.split('-').map(Number)
      if(!useRadio(g,true,t))return toast('Bộ đàm đang mất điện')
      syncGuard(g,t)
-     const ok=a==='retreat'?withdraw(g,i,t):a==='healUnit'?medevac(g,i,dest,t):
+     const ok=a==='retreat'?withdraw(g,i,t):
        dest===opTarget&&kind===opKind&&deploy(g,dest,cycle,kind,i,t)
      if(ok){save();radioNoise()}
      if(!stale)show('operation',true)
@@ -2392,7 +2368,7 @@ function act(code,el){
  }
  if(a==='watchDuck')return travel(false,()=>{
    strip('pond','Vịt Cỏ','Cả đàn bơi quanh cầu câu',btn('Xem đàn','duckPanel')+btn('Về vườn','leave','alt'))
-   World.go(6.91,.42,3.34)
+   World.approach(6.91,.42)
  })
  if(a==='animals')return openHerd()
  if(a==='care'&&herds[i])return openHerd(i)
@@ -2417,8 +2393,12 @@ function act(code,el){
    }
  }
  if(a==='visitBarn')return travel(false,()=>{
-   strip('barn','Chuồng mái đỏ','Chạm từng đàn để xem báo cáo',btn('Xem đàn','choosePen')+btn('Ra sân','leave','alt'))
-   World.visitBarn()
+   strip('walk','Đến chuồng','Đang đi tới cửa chuồng')
+   World.journey('barn',()=>{
+    if(outing!=='walk')return
+    strip('barn','Chuồng mái đỏ','Chạm từng đàn để xem báo cáo',btn('Xem đàn','choosePen')+btn('Ra sân','leave','alt'))
+    World.visitBarn()
+   })
  })
  if(a==='pillage'&&panel==='map')return travel(false,watchGang)
  if(a==='camp')return openArea(code)
@@ -2449,7 +2429,7 @@ function act(code,el){
  if(a==='quality'){pref.quality=i;save();World.quality(i);show('settings',true);return}
  if(a==='station')return ['craft','detail','bag','fridge','activities'].includes(panel)?show(code):openArea(code)
  if(a==='see'){
-   return travel(i>0,()=>World.go(machines[i][3],machines[i][4]-.41,i===0?1.84:2.019))
+   return travel(i>0,()=>World.approach(machines[i][3],machines[i][4]))
  }
  if(a==='sound'||a==='ambient'){pref[a]=!pref[a];unlock();syncAir();save();show('settings',true);return}
  if(a==='save'){save();toast(transient?'Trình duyệt đang chặn lưu dữ liệu':'Đã lưu trên thiết bị');return}
@@ -2463,8 +2443,8 @@ function act(code,el){
   const spot=locations[i]??scenicOverlooks[i-locations.length]??coastViews[i-locations.length-scenicOverlooks.length]
   if(!spot)return
   if(i>=8)return climb(spot)
-  const [,x,z,f]=spot
-  return travel(i===1||i===7,()=>{if(i!==1)World.go(x,z,f)})
+  const [,x,z]=spot
+  return travel(i===1||i===7,()=>{if(i!==1)World.approach(x,z)})
  }
  if(a==='warmHouse'&&panel==='hearth'){
    if(!can(g,'flame'))return

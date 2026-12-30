@@ -1,5 +1,9 @@
 # Last Survival · Tiến độ ngày 30/12/2026
 
+## Ưu tiên một cảnh báo sống và tương tác trực tiếp tại căn cứ · 30/12/2026
+
+- [x] Bước 4. domain.alerts lấy sự kiện đang hiệu lực. Một thẻ có nút chuyển nếu có nhiều việc. Kiểm tra lại mã trước khi mở, chỉ phát tiếng một lần trong phiên, không ngắt ngủ hoặc chuyển cảnh. Không phát lại tiến độ đi đường. Tách Quân y khỏi nhiệm vụ, chỉ tiêu thuốc khi lão đại chọn và trạng thái vết thương vẫn đúng.
+
 ## Tách màn hình theo từng việc và bỏ bảng báo cáo trùng lặp · 30/12/2026
 
 - [x] Bước 3. Căn cứ là danh mục bốn nhóm điều hướng. Tách Điện chỉ đọc, Chiếu sáng gồm đèn rọi, Phòng thủ gồm ụ súng và hàng rào. Bỏ Báo cáo nhiều thẻ. Căn cứ → Bộ đàm chọn M1–M7. Lệnh trạm, điều quân, cứu viện cho khách và xác nhận làm thịt mở từng trang riêng trong cùng hộp thoại. Tên trạm trưởng để trong phần thông tin.

@@ -1,3 +1,5 @@
+import {atFoot} from './diplomacy.js'
+import {capacityWh,meter} from './power.js'
 import {distress,destination} from './rescue.js'
 import {waiting} from './outsiders.js'
 // The command desk reads the current shift, not the original roster.
@@ -10,18 +12,26 @@ import {items,collect} from './farm.js'
 import {log} from './life.js'
 import {remaining,DAY} from './climate.js'
 
+// Priority order, action and stable event identity. This is a projection
+// of live state only. There is no inbox, extra save field or event history.
 export function alerts(g,t){
- const {raid,armory}=g.guard
- const issues=[]
- if(raid)issues.push(['Khăn Đỏ · '+sectors[raid.sector].name,'Theo dõi','cliff'])
+ const {raid,armory}=g.guard,issues=[]
+ const add=(text,label,action,tone,id=action)=>issues.push([text,label,action,tone,id])
+ if(raid)add('Đột nhập · '+sectors[raid.sector].name,'Quan sát','cliff','danger','raid'+raid.start)
  const sos=distress(g,t)
- if(sos&&!g.power.cut)issues.push([destination(sos)+' cầu cứu · '+sos.reason,sos.contact?'Xem vị trí':'Cử lính',sos.contact?'siege-'+sos.id:'stations'])
- const j=g.rescue.job
- if(j?.road)issues.push(['M'+(j.source+1)+' · '+j.work,'Theo đội','followRelief-'+j.start])
- const v=waiting(g,t)
- if(v)issues.push([v.guard+' báo có thuyền cầu cứu dưới chân đồi.','Xem yêu cầu','visitor'])
- if(armory.watch<=30)issues.push(['Đội gác còn '+armory.watch+' viên',armory.rounds?'Cấp đạn':'Xem kho',armory.rounds?'supplyWatch':'armory'])
- if(g.power.cut)issues.push(['Điện đang ngắt','Xem điện','power'])
+ if(sos&&!g.power.cut)add(destination(sos)+' cầu cứu · '+sos.reason,'Điều quân','dispatchTeam',sos.contact?'danger':'request','sos'+sos.id)
+ const v=waiting(g,t),envoy=atFoot(g,t)
+ if(v)add(v.guard+' báo có thuyền cầu cứu dưới chân đồi.','Xem yêu cầu','visitor','request','boat'+v.id)
+ if(envoy)add(envoy.guard+' báo có người xin bảo hộ','Xem đề nghị','front','request','pact'+envoy.id)
+ const i=g.outposts.findIndex(m=>m.wounded?.until>t)
+ if(i>=0&&!g.power.cut)add('M'+(i+1)+' · '+g.outposts[i].wounded.name+' bị thương','Quân y','medical','warning','wound'+g.outposts[i].wounded.until)
+ if(g.power.cut)add('Cạn pin · Đang chờ thủy điện sạc','Xem điện','power','warning')
+ const k=g.estate?.kitchen,p=k?.plate
+ if(p&&k.autoServe===false&&!p.serving)add('Mai mời dùng bữa · '+items[p.id][0],'Ăn uống','meal','meal','meal'+p.at)
+ if(armory.watch<=30)add('Chòi gác còn '+armory.watch+' viên','Phòng thủ','guard','warning')
+ const m=meter(g)
+ if(!g.power.cut&&m.net<0&&m.wh<capacityWh*.1)add('Pin còn dưới 10%','Giảm đèn','lights','warning')
+ if(k&&provisions(g,t).missing)add('Không đủ suất cho ca tới','Dự trữ','reserve','warning')
  return issues
 }
 

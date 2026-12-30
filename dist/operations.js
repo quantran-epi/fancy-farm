@@ -147,7 +147,6 @@ export function medevac(g,source,until,t){
 export function commandPanel(g,t,i,kind,btn,fold){
  const s=g.frontier.groups[i],j=g.rescue.job,choices=choicesAt(g,i)
  const watch=btn('Xem trại','frontLook-'+i,'alt')+btn('Trinh sát','reconSite-'+i,'alt',!!g.life.activity||!!g.fleet.flight?.dockAt)
- const medical=g.outposts.map((m,k)=>resting(m,t)?btn('M'+(k+1)+' · Chữa cho '+m.wounded.name+' bằng 1 túi thuốc','healUnit-'+k+'-'+m.wounded.until,'wide alt',!(g.guard.materials?.medicine>0)):'').join('')
  const mission=choices.includes(kind)&&!j
  const routes=mission?bases.map((_,k)=>planOperation(g,i,kind,k,t)):[]
  const p=routes[0]
@@ -157,6 +156,6 @@ export function commandPanel(g,t,i,kind,btn,fold){
    'deployUnit-'+k+'-'+i+'-'+s.cycle+'-'+kind,n===0?'wide':'alt',!!blocked)
  return '<div class="choices">'+(j?'':choices.map(n=>btn(operations[n],'opKind-'+n,n===kind?'':'alt')).join(''))+'</div>'+
    '<p>'+info+'</p>'+(mission?stationChoices(routes,send,fold,'unit'+i):
-     j?.operation&&t<j.back?btn('Rút quân','retreat-'+j.start,'wide alt'):'')+medical+
+     j?.operation&&t<j.back?btn('Rút quân','retreat-'+j.start,'wide alt'):'')+
    '<div class="choices">'+watch+btn('Bản đồ','valleyMap','alt')+'</div>'
 }

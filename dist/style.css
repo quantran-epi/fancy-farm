@@ -1249,3 +1249,23 @@ article.frontCard.band{border-left-color:#af4230}
 #content .briefTabs+.dispatch{margin-top:6px}
 body.first #pins{display:none}
 body.first:has(#outing:is([data-kind=routine],[data-kind=walk],[data-kind=fish]):not([hidden])) #hud :is(.camctrl,#electric){display:none}
+
+/* The one current decision sits between status and the sight line. */
+body.first:not(.outing) #hud #incoming{
+ pointer-events:auto;display:flex;flex-direction:row;justify-content:space-between;gap:0;align-items:stretch;
+ background:#193f38f2;border:1px solid #ffdf99;padding:0;margin:0;overflow:hidden;
+ top:calc(var(--top) + 100px);left:50%;transform:translateX(-50%);
+ width:max-content;max-width:min(430px,94vw);box-shadow:0 4px 14px #20190f4a
+}
+#hud #incoming[data-tone=danger]{background:#842e20f5!important}
+#noticeAction,#noticeNext{pointer-events:auto;min-height:46px;font-size:14px;color:#fff8e5;line-height:1.24;background:none;border:none;box-shadow:none;gap:10px;padding:7px 12px}
+#noticeAction{text-align:left;min-width:0}
+#noticeAction span{overflow-wrap:anywhere}
+#noticeAction b{white-space:nowrap;color:#ffe297}
+#noticeNext{border-left:1px solid #fff5;min-width:44px;font-variant-numeric:tabular-nums}
+@media(min-width:880px),(orientation:landscape){
+ body.first:not(.outing) #hud #incoming{top:calc(var(--top) + 64px)}
+}
+@media(max-width:360px){
+ #noticeAction,#noticeNext{font-size:12px;padding-inline:8px}
+}

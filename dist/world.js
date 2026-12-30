@@ -77,7 +77,7 @@ let barn=false,indoor=false,hero,route=[],walkPhase=0,lastFrame=0,activity='',ap
 const base=()=>indoor?houseView(W,H,baseScale()):{x:-.25,z:1.0,yaw:.111,pitch:.643,zoom:1}
 const cam=base(),target={...cam}
 const walk=walker(),head=eyeRig()
-let walking=false,settling=false
+let walking=false,settling=false,arriveAt=null
 function bodyView(){
  const {x,z,a}=hero,k=trip?.kind
  const base=indoor?1.48:1.63
@@ -88,6 +88,10 @@ function bodyView(){
  if(k)return [k,[x,z,a,base,.12],true]
  if(view==='suite')return [view,[suite.doorX+.38,suite.doorZ,-1.22,1.46,.21]]
  if(view==='lodge')return [view+nearTable,nearTable?[-2.63,1.53,PI/2,1.3,.44]:[-2.63,1.53,PI/2,1.38,.16]]
+ if(watchingSteward&&view==null){
+   const p=stewardPose(game,Date.now())
+   return ['steward',[x,z,atan(p.x-x,p.z-z),base,.13],true]
+ }
  if(view==='warehouse')return [view,[x,z,PI,1.5,.2]]
  if(activity)return [activity,actionEye(activity,hero,indoor,workTarget,barn?stall(game.life.activity.id).side:0)]
  if(barn)return [view,[x,z,PI,1.48,.22]]
@@ -140,7 +144,7 @@ export function walkKey(key,down){
  return eyes&&walk.key(key,down)
 }
 export function useNearby(u=W/2,v=H/2){
- if(!eyes||!wanted||throughDoor||onDeck()||piloting())return
+ if(!eyes||!wanted||throughDoor||onDeck()||piloting()||trip||activity)return
  const point=nearby(eyes,game,trees,u-W/2,v-H/2,liveActors)
  if(point)tap(point.key,point.id,u,v)
 }
@@ -184,6 +188,12 @@ function updateWalk(dt,paused){
        eyes.yaw!==walk.look.yaw||eyes.pitch!==walk.look.pitch||eyes.zoom!==walk.look.zoom)changed=true
    }else{
      if(settling){stand(hero,walkable);settling=false;changed=true}
+     if(arriveAt){
+       const dx=hero.x-arriveAt.x,dz=hero.z-arriveAt.z
+       if(hypot(dx,dz)>.15)walk.look.yaw=atan(dx,dz)
+       walk.look.pitch=.34
+       arriveAt=null;changed=true
+     }
      const x=hero.x,z=hero.z
      if(!paused&&document.getElementById('outing').hidden&&walk.advance(hero,min(dt,.14),walkable))changed=true
      const distance=hypot(hero.x-x,hero.z-z)
@@ -749,7 +759,15 @@ function clearPath(x,z){
  if(x>=5.716&&x<=7.167&&z>=3.32&&z<5.262)return true
  return pond(x,z)>.43&&!(z>-.982&&z<5.689&&x> -8.04&&x<5.356&&(x<-.663||x>1.141))&&!(x< -2.618&&z< -1.991)&&!(abs(x+.315)<2.238&&z< -3.671)&&!trees.some(([a,b,s])=>hypot(x-a,z-b)<s*.627)
 }
+// A map selection now walks to a reachable approach, then turns towards
+// the subject. No inventory action is dispatched by the navigation.
+export function approach(x,z){
+ walkTo(x,z)
+ arriveAt={x,z}
+ changed=true
+}
 export function walkTo(x,z){
+ arriveAt=null
  activity=''
  // Flood the reachable floor on a quarter-metre grid. Approach occupied
  // furniture from the closest free square instead of cutting corners.
@@ -776,7 +794,7 @@ export function walkTo(x,z){
 }
 export function enter(value,restore=false){
  if(!restore&&indoor===value&&hero)return
- film=null;barn=false;indoor=value
+ arriveAt=null;film=null;barn=false;indoor=value
  hero=indoor?{x:.25,z:.5,a:.36}:{x:.31,z:2.1,a:.42}
  Object.assign(target,base());Object.assign(cam,target)
  route=[];activity=''
@@ -1790,6 +1808,8 @@ function animate(t){
    // Both characters and the hand target share the companion transform below.
  }else if(trip?.kind==='fish'&&!route.length&&trip.age>.349){
    if(!trip.fish)pose('seated',hero.x,hero.z,hero.a,.928,.005+.118*(1-smooth((trip.age-.349)/.4))+.015*cos(t*3),.016*sin(t*1.8))
+ }else if(wanted&&!eyes){
+   // Remote observations are never an external camera on Minh.
  }else if(eyes&&!piloting()){
    if(!trip&&!route.length&&!serveActor(liveActors,game,t,Date.now(),indoor?'house':'yard',hero)){
      if(grip)crankArm(liveActors,hero,0,hs,lift.handle,grip)

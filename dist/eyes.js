@@ -3,6 +3,8 @@ import {bedCenter} from './steward.js'
 import {petSpot,hoist} from './rig.js'
 import {lodge,mill} from './yard-plan.js'
 import {storeX,storeZ} from './warehouse.js'
+import {hangar} from './flight.js'
+import {gunMounts} from './watch-scene.js'
 import {summit} from './summit.js'
 import {turbineX,turbineZ} from './hydro.js'
 import {cabinet} from './armory.js'
@@ -124,6 +126,8 @@ export function nearby(cam,game,trees,u=0,v=0,actors=[]){
    add('home','Vào nhà',-4.97,1.19,-2.41,4.3,1.42)
    add('visitBarn','Chuồng mái đỏ',-.11,1.36,-4.53,4.6,1.72)
    add('lodge','Nhà chung',lodge.x,1.18,lodge.door,3.8,1.39)
+   for(const d of hangar)add('drones','Điều khiển drone',d.x,d.y+.14,d.z,5.4,.57)
+   for(const g of gunMounts)add('gunControl','Phòng thủ · Ụ súng',g.x,g.y+.49,g.z,6,.9)
    add('warehouse','Nhà kho',storeX,1.21,storeZ+1.25,3.85,1.35)
    add('craft','Cối xay',mill.x,1.51,mill.z+1.42,3.3,1.36)
    add('summit','Lên tháp',summit.x,1.85,summit.z+.77,2.85,.86)
