@@ -5,7 +5,7 @@ import {droneMeshes,drawDrones,flightCamera} from './drone-scene.js'
 import {bases} from './outpost-sites.js'
 import {defenseMeshes,drawOutposts,riverDrone,withOutposts} from './outpost-scene.js'
 import {gang,raidingPair} from './camp-people.js'
-import {alarm} from './raids.js'
+import {gateScene,alarm} from './raids.js'
 import {cast} from './camp-cast.js'
 import {drawScout} from './scouts.js'
 import {outsideFrame} from './outsiders.js'
@@ -975,12 +975,18 @@ function trackScout(now){
  const courier=visibleOutside?.visit?.order.i===patrolCamp
  const p=actors[view==='member'?selectedMember:courier?1:0]
  trackedScout={actors,target:p}
+ // Keep both hands and the people behind the gate in frame as the pair separates.
+ const raid=p.raiding&&visibleOutside?.raid
+ if(raid){
+   const blend=alarm(raid,raid.target),c=camps[raid.target]
+   if(blend)return valleyFocus(p.x+(c.x+.31-p.x)*blend,p.z+(c.z+2.95-p.z)*blend,p.y)
+ }
  valleyFocus(p.x,p.z,p.y)
 }
 export function inspectMember(i,k){
  patrolCamp=i;selectedMember=k;view='member'
  const pair=i===gang&&raidingPair.includes(k)&&game.outside?.raid
- if(pair)focus(0,0,clamp(min(W/5.73,H/6.07)/baseScale(),2.2,3.67),-.42,.819)
+ if(pair)focus(0,0,clamp(min(W/5.73,H/6.07)/baseScale(),2.2,3.67),-1.22,.811)
  else focus(0,0,clamp(min(W/4.18,H/4.74)/baseScale(),2.41,4.17),.119,.53)
  trackScout(Date.now())
 }
@@ -1605,7 +1611,7 @@ function valley(t,pose,person,hoistState,now){
    const opening=d&&(!d.order||d.order.i===i)&&r.d<2.434&&(['approach','pickup','return'].includes(d.phase))&&(r.d>0||d.phase==='approach'&&d.age>=r.wait-.45)
    const passing=tour.d>0&&tour.d<2.49
    const gangGate=heist?smooth((heist.d-1.21)/1.39)*smooth((5.92-heist.d)/1.3):0
-   const gate=alarm(outside?.raid,i)?0:max(gangGate,opening?smooth((2.434-r.d)/.74):0,passing?smooth(tour.d/.48)*smooth((2.49-tour.d)/.88):0)
+   const gate=alarm(outside?.raid,i)?(gateScene(outside.raid,now)?.gate||0):max(gangGate,opening?smooth((2.434-r.d)/.74):0,passing?smooth(tour.d/.48)*smooth((2.49-tour.d)/.88):0)
    pose('entry_'+i,x-1,z+gateZ,1.54*gate,1,floor)
    const [tx,ty]=project(tour.x,tour.y+.8,tour.z)
    const inFrame=tx> -scale*2&&tx<W+scale*2&&ty> -scale*2&&ty<H+scale*2

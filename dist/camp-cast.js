@@ -1,7 +1,7 @@
 // One pose per member. The census, close-up camera and 3D actors all read
 // the same slots even when a runner leaves, changes to a boat or comes back.
 import {projectRole} from './valley-days.js'
-import {raidActors,alarm} from './raids.js'
+import {raidActors,alarm,gateScene} from './raids.js'
 import {parties,gang,raidingPair} from './camp-people.js'
 import {runnerPosition,groundY,camps} from './valley.js'
 import {expedition} from './expeditions.js'
@@ -22,7 +22,7 @@ export function cast(g,i,now,outside=g.outside,event=incident(g,now)){
  courier.step=atGate&&!['pickup','raising'].includes(d.phase)?.849*Math.sin(boat.step):0
  courier.s=t;courier.away=atGate
  const peer=g.guard.errand?.i===i&&traderPose(g.guard.errand,now)
- const raid=outside?.raid,alert=alarm(raid,i)
+ const raid=outside?.raid,alert=alarm(raid,i),scene=alert&&gateScene(raid,now)
  const w=(!alert&&witnessRole(g,i,now))||fieldRole(event,i,now)||projectRole(g,i,now)||localWorker(g,i,now)
  const worker=peer?{...peer,away:true,s:t}:{...w,x:x+w.x,z:z+w.z,y}
  scout.away=scout.d>0
@@ -30,11 +30,17 @@ export function cast(g,i,now,outside=g.outside,event=incident(g,now)){
    scout.x-=.39*alert;scout.z-=.91*alert
  }
  if(alert&&!peer){
-   // One of the adults braces the gate, leaving the workbench unattended.
-   worker.x+=(x+.43-worker.x)*alert
-   worker.z+=(z+1.92-worker.z)*alert
-   worker.yaw*=1-alert;worker.s=t;worker.type='shift';worker.phase='work'
-   worker.prop='hammer';worker.step=Math.sin(t*10)*(1-alert)
+   const angle=1.54*(scene?.gate||0)
+   const reach=1.38
+   worker.x+=(x-1+reach*Math.cos(angle)-worker.x)*alert
+   worker.z+=(z+2.19-reach*Math.sin(angle)-worker.z)*alert
+   worker.yaw*=1-alert;worker.s=t;worker.type='shift';worker.phase='move'
+   worker.prop=null;worker.brace=alert;worker.duck=.091*alert
+   worker.step=Math.sin(t*10)*Math.min(.8,alert*(1-alert)*3+.24*Math.sin(angle*2))
+   if(!atGate){
+     courier.x-=.36*alert;courier.yaw=.67*alert
+     courier.duck=.16*alert;courier.step=.82*Math.sin(t*10)*Math.sin(Math.PI*alert)
+   }
  }
  const actors=[scout,courier,worker]
  if(!scout.away){
@@ -57,12 +63,22 @@ export function cast(g,i,now,outside=g.outside,event=incident(g,now)){
  }
  if(i===gang&&raid){
    const pair=raidActors(raid,now)
+   if(alarm(raid,raid.target)&&outside.runners[raid.target].food>0&&!raid.haul){
+     const c=camps[raid.target],x=c.x+.4,z=c.z+2.29
+     pair[1].cache={x,z,y:groundY(x,z)}
+   }
    raidingPair.forEach((slot,j)=>actors[slot]=pair[j])
  }
  const town=g.frontier?.towns?.[i]
  for(const [k,p] of actors.entries()){
    p.member=party[k];p.i=i
    const resident=town?.list[k]
+   if(alert&&k>=3&&!p.away&&!p.raiding){
+     p.prop=null;p.phase='move';p.duck=alert*(p.ready?.12:.22)
+     p.yaw=Math.atan2(x-p.x,z+3.5-p.z)
+     if(p.ready)p.aim=alert
+     else p.step=.78*Math.sin(t*10+k)*Math.sin(Math.PI*alert)
+   }
    if(resident?.action===15||resident?.action===10){
      p.absent=true;p.away=false;continue
    }

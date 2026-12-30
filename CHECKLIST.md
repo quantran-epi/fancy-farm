@@ -2,6 +2,12 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Cảnh ở cổng trại · 30/12/2026
+
+- [x] Kha tách ra cảnh giới, Rắn xô cửa, bị đẩy lùi và cúi với lấy thùng. Người trong trại giữ cửa, trẻ lùi vào trong. Cổng, nhân vật và góc máy dùng cùng thời điểm.
+- [x] Chỉ nhấc thùng khi thật sự cướp được đồ. Thất bại thì bỏ chạy tay trắng. Giữ nguyên đường đi, giao tranh với zombie và cách tính lương thực.
+- [x] Kiểm tra 4 trại với 2 kết quả, xem trực tiếp góc theo dõi trên Chromium 390 px. 371/371 bài kiểm thử đạt. Tiếp theo là sinh hoạt, cứu viện, giao tranh giữa các nhóm và các màn ra lệnh.
+
 ## Bản đồ cho Minh · 30/12/2026
 
 - [x] Hiện tên tối đa 10 nhóm đang sống trên hai bản đồ. Chạm thẳng vào nhóm để xem cảnh hoặc ra lệnh. Giữ đường đến trạm, nhà, cứu viện và các cuộc gặp.

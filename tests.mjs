@@ -6192,7 +6192,7 @@ test('one fixed roster per camp follows each person from home to the trail and b
  for(const n of [leader.hat,leader.coat,leader.gun])assert.equal(out.filter(([name])=>name===n).length,1)
 })
 
-import {raidTracks,raidPoint,raidActors,skiffPose,advanceRaid,robberyStatus} from './dist/raids.js'
+import {gateScene,raidTracks,raidPoint,raidActors,skiffPose,advanceRaid,robberyStatus} from './dist/raids.js'
 import {gangBoat} from './dist/boats.js'
 test('four robbery routes stay on the outer bank, using separate moorings and a two-person boat',()=>{
  for(const [target,track] of raidTracks.entries()){
@@ -6241,8 +6241,8 @@ test('two known gang members leave, face zombies, siege another camp and bank on
      if(r.pressure)pursued=true
      if(!siege&&r.phase==='siege'){
        const victim=cast(g,r.target,at)
-       assert.equal(victim[2].prop,'hammer')
-       assert.equal(cast(g,2,at)[6].prop,'hammer')
+       assert.equal(victim[2].brace,1)
+       assert.equal(cast(g,2,at)[6].prop,null)
        siege=true
      }
    }
@@ -8899,4 +8899,43 @@ test('Minh sees ten names on both maps and no private milestones, while valley h
  assert.ok(!frontPanel(g,t+80002,{btn:rescueBtn}).includes('>Xưởng Máy</button>'))
  syncConflict(g,t+900000,false)
  assert.ok(frontPanel(g,t+900001,{btn:rescueBtn}).includes('>Xưởng Máy</button>'))
+})
+
+test('Raiders cover, force the gate and reach for real stock. Only the winner actually lifts it',()=>{
+ for(const target of [0,1,3,4])for(const won of [false,true]){
+   const g=f.start(0,t),o=syncOutside(g,t),c=camps[target],home=o.runners[target]
+   home.food=5;home.escortUntil=won?0:t+20000
+   const r=o.raid={id:t,target,d:3.1+raidTracks[target].limit,phase:'siege',until:t+8200,roll:99,rounds:7,contact:0,stolen:0,haul:0}
+   const snapshot=structuredClone(g),angles=[],positions=[]
+   for(let ms=0;ms<8200;ms+=100){
+     const at=t+ms,[cover,thief]=cast(g,2,at).slice(5,7)
+     const group=cast(g,target,at),block=group[2]
+     assert.ok(group.filter(a=>a.member.scale<.6).every(a=>a.duck>0&&!a.prop))
+     assert.ok(block.brace&&block.z<c.z+gateZ&&thief.z>c.z+gateZ)
+     assert.ok(!thief.prop&&thief.cache&&!block.prop)
+     angles.push(gateScene(r,at).gate);positions.push(cover.x)
+     for(const p of [cover,thief,block])drawScout(p,(name,...v)=>{
+       assert.notEqual(name,'hammer')
+       assert.ok(v.every(Number.isFinite))
+     })
+     if(ms===2300)assert.equal(cover.aim,1)
+     if(ms===8100)assert.ok(thief.grab>.99&&thief.duck>.2)
+   }
+   assert.ok(Math.max(...angles)>.7&&Math.max(...positions)-Math.min(...positions)>1)
+   assert.deepEqual(g,snapshot)
+   advanceRaid(o,t+8200,.1,true,1)
+   assert.equal(home.food,won?3:5)
+   const lift=ms=>{
+     const items=[]
+     const p=cast(g,2,t+8200+ms)[6]
+     assert.equal(p.prop,won?'box':null)
+     drawScout(p,(name,x,z,a,s,y)=>{if(name==='box')items.push(y)})
+     assert.equal(items.length,1)
+     return items[0]
+   }
+   const floor=lift(0)
+   advanceRaid(o,t+8600,.4,true,1)
+   const height=lift(400)
+   assert.ok(won?height>floor+.22:height===floor)
+ }
 })

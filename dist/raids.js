@@ -1,6 +1,6 @@
 // Inter-camp raids stay entirely on the far bank. The two gang members
 // share a skiff and a single cargo ledger, separate from Minh and his guard.
-import {outerRoute,pathPoint,camps} from './valley.js'
+import {outerRoute,pathPoint,camps,groundY} from './valley.js'
 import {parties,gang,raidingPair} from './camp-people.js'
 import {smooth} from './rig.js'
 const {min,max,hypot,sin,cos,atan2,PI}=Math
@@ -37,8 +37,44 @@ export function skiffPose(r){
 export function alarm(r,i){
  return r?.target===i?smooth((r.d-walkIn-raidTracks[i].limit+6)/6):0
 }
+// Both sides and the gate sample the same clock. The decision to take
+// supplies still belongs exclusively to defend(), including after a reload.
+export function gateScene(r,t){
+ if(!r||!r.until)return null
+ const age=8.2+(t-r.until)*.001
+ const retreat=r.phase==='back'?walkIn+raidTracks[r.target].limit-r.d:0
+ if(retreat>=4.1||age<0)return null
+ const open=(smooth((age-2.1)/1.65)*.53-smooth((age-3.9)/.89)*.31+smooth((age-5)/1.42)*.54)
+ const close=smooth((retreat-(r.haul?.68:0))/1.24)
+ return {age,retreat,gate:open*(1-close),grab:smooth((age-6.34)/1.75)*(1-smooth(retreat/1.14))}
+}
+function atEntrance(p,r,scene,j){
+ const {age,retreat,grab}=scene,c=camps[r.target]
+ const move=(start,duration)=>smooth((age-start)/duration)
+ const clear=smooth((retreat-1.05)/3.05),turn=smooth((retreat-.47)/1.64)
+ const flank=move(.1,1.8)-move(4.94,2.38)
+ const push=move(.56,1.53),pushBack=move(3.91,.97)-move(4.98,1.39)
+ const dx=j?-.62+1.02*push-.36*pushBack:.62+1.16*flank+.52*move(5.05,1.76)
+ const dz=j?3.48-.32*push+.52*pushBack-.43*move(5.28,1.39):3.48+.73*flank+.47*move(5.14,1.73)
+ const heading=j?PI-.49*(push-move(1.58,.69))-.24*pushBack:
+   PI+.32*flank-.74*(move(3.41,1.08)-move(4.62,.86))-.24*move(5.3,1.75)
+ const yaw=heading+(j?-1:1)*PI*turn
+ p.yaw=yaw+atan2(sin(p.yaw-yaw),cos(p.yaw-yaw))*clear
+ p.x+=(c.x+dx-p.x)*(1-clear)
+ p.z+=(c.z+dz+min(retreat,2.8)*(j?.73:.58)-p.z)*(1-clear)
+ p.y=groundY(p.x,p.z)
+ const gait=j?push*(1-push)+pushBack*(1-pushBack)+grab*(1-grab):flank*(1-flank)
+ p.step=(1-clear)*min(.83,gait*3.1+min(1,retreat)*.78)*sin(age*10+j)+p.step*clear
+ p.aim=j?0:move(.31,1.28)*(1-turn)
+ p.duck=j?.23*grab+.083*pushBack:.12*flank+.037*p.aim
+ if(j){
+   p.brace=move(1.55,.59)*(1-move(3.75,.32)+move(4.91,.41)-move(5.98,.41))
+   p.grab=grab
+   if(r.haul)p.lift=1-grab
+ }
+}
 export function raidActors(r,t){
- const boat=skiffPose(r),atGate=r.phase==='siege'
+ const boat=skiffPose(r),scene=gateScene(r,t)
  const back=r.phase==='back',sign=back?-1:1,trail=raidTracks[r.target]
  const edge=min(r.d-walkIn-trail.start,trail.end+walkIn-r.d)
  const boarding=smooth((edge+.58)/1.89),line=smooth((r.d-walkIn)/1.77)
@@ -66,9 +102,10 @@ export function raidActors(r,t){
    const flank=(j?1:-1)*(.43*(1-line)*smooth(r.d/walkIn)+.62*fan+.204*line*(1-fan)*(1-boarding))
    p.x+=flank*cos(p.yaw)*sign;p.z-=flank*sin(p.yaw)*sign
    const shooting=!j&&t<r.flash,s=t/1000
+   p.step=sign*.89*sin(5.35*r.d+j*2)*(1-boarding)
+   if(scene)atEntrance(p,r,scene,j)
    return {...p,member,i:gang,boat:j?(p.boat||boarding>.46):edge>0,s,away:distance>0,raiding:true,
-    step:atGate?0:sign*.89*sin(5.35*r.d+j*2)*(1-boarding),phase:atGate&&j?'work':'move',
-    prop:j?(r.haul?'box':atGate?'hammer':null):null,shooting,
+    phase:'move',prop:j&&r.haul?'box':null,shooting,
     yaw:shooting?r.aim:p.yaw,kick:shooting?(r.flash-t)/460:0}
  })
 }
