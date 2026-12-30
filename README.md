@@ -8,7 +8,7 @@ Minh sống cùng Miso và Bắp trên đồi, bên kia sông là năm trại v�
 
 Chạm **M1–M7** trên **Bản đồ → Thung lũng** để xem từng trạm và gọi bộ đàm ngay trong cảnh. Khi có báo động, chuyển giữa trạm và hướng vượt sông bằng nút trên màn hình.
 
-Vào **Bộ đàm → Trạm gác của Minh**, chọn M1–M7 để nghe trạm trưởng báo cáo và ra lệnh. Mỗi trạm có ba người, giếng, kho riêng và ba luống rau màu. Họ tự tưới, ăn, thu hoạch và gieo lại sau 2–4 ngày thật tùy cây, kể cả khi tắt game. Chỉ bộ đàm của Minh dùng điện trên đồi.
+Vào **Bộ đàm → Trạm gác của Minh**, chọn M1–M7 để nghe trạm trưởng báo cáo và ra lệnh. Mỗi trạm có **8 người**, giếng, kho riêng và ba luống rau màu. Bảng bộ đàm ghi tên từng người theo nhiệm vụ. Họ tự tưới, ăn, thu hoạch và gieo lại sau 2–4 ngày thật tùy cây, kể cả khi tắt game. Chỉ bộ đàm của Minh dùng điện trên đồi.
 
 - **Giữ trạm** cho lính tuần tra và chặn kẻ áp sát hàng rào.
 - **Chặn từ xa** điều thêm drone yểm trợ một hướng trên sông. Trạm tự trừ đạn, chòi trên đồi tiếp tục bảo vệ khi drone hết đạn.
@@ -20,9 +20,11 @@ Lệnh có hiệu lực đến khi Minh thay đổi. Năm nhóm người ngoài 
 
 Khi trạm trưởng báo nguy, chạm thông báo hoặc mở **Báo cáo → Cử lính**. Xem lý do, thời gian cả chuyến và vật phẩm nhận được. Chạm **Cử M…** để ra lệnh ngay. Trạm đủ điều kiện và đến nhanh nhất đứng đầu. Bạn có thể để trạm tự xử lý hoặc bỏ qua trong hai phút.
 
-- Một lính lên đường, hai người ở lại. Trạm cử lính tự chi 1 phần ăn, 1 lít nước và 6 viên đạn. Trạm đang bị tấn công, cần cứu hoặc thiếu dự trữ phải giữ người ở lại.
+- **Tổ 3 người** gồm tổ trưởng, quân y và lính tiếp vận. Khi phải giải vây hoặc mở đường qua zombie, **tổ 4 người** có thêm lính yểm trợ. Minh chọn trạm một lần, trạm trưởng tự phân công.
+- **4–5 người ở lại**. Trạm trưởng, lính gác cổng, lính tuần tra và người tăng gia luôn ở trạm. Lính yểm trợ ứng trực khi không cần đi cùng. Trạm vẫn thi hành lệnh cũ và tự phòng thủ.
+- Trạm chi 1 phần ăn, 1 lít nước và 6 viên đạn cho mỗi người đi. Trạm phải giữ đủ một bữa và nước cho cả đội cùng đạn phòng thủ. Trạm đang bị tấn công, cần cứu hoặc thiếu dự trữ sẽ báo lý do chưa thể cử tổ đi.
 - Khi người ngoài đã tới dưới tời cầu cứu, Minh có thể cử lính giao thêm 3 phần ăn tại trại. Thuyền của khách quay về ngay. Mỗi lượt khách chỉ chọn một cách hỗ trợ.
-- Mở **Trạm gác của Minh** để theo dõi chuyến đi. Trên bản đồ, màu cam báo trạm cần giúp và màu xanh lam đánh dấu các trạm đang tham gia. Trạm được cứu thu hồi hàng tại chỗ. Vật phẩm trả công vào **Tủ vật tư** khi lính quay về, kể cả khi bạn đóng game. Mỗi lần chỉ điều một chuyến.
+- Mở **Trạm gác của Minh** để theo dõi chuyến đi. Trên bản đồ, màu cam báo trạm cần giúp và màu xanh lam đánh dấu các trạm đang tham gia. Chạm **Xem** để quan sát nơi nhận cứu viện. Tổ đến trước cổng, hỗ trợ, rồi mang vật phẩm về. Trạm được cứu thu hồi hàng tại chỗ. Vật phẩm trả công vào **Tủ vật tư** khi lính quay về, kể cả khi bạn đóng game. Mỗi lần chỉ điều một chuyến.
 
 ## Một vòng địa bàn
 

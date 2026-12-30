@@ -1,7 +1,7 @@
 import {syncRescue,distress,guestRequest,dispatchRescue,declineRescue,destination,headcount,rescueStage} from './rescue.js'
-import {requestCard,rescueBoard} from './rescue-panel.js'
+import {requestCard,rescueBoard,dutyRoster} from './rescue-panel.js'
 import {bases} from './outpost-sites.js'
-import {equipment,orders as baseOrders,syncOutposts,issueOrder,fieldState} from './outposts.js'
+import {equipment,stationSize,orders as baseOrders,syncOutposts,issueOrder,fieldState} from './outposts.js'
 import {robberyStatus} from './raids.js'
 import {gang,raidingPair,parties} from './camp-people.js'
 import {census} from './camp-cast.js'
@@ -234,7 +234,7 @@ function time(){
    save()
    if(trip&&!g.rescue.job){
      if(panel==='supplies')show('supplies',true)
-     if(!panel&&!outing&&!document.hidden)toast('Lính M'+(trip.source+1)+' đã về · '+supplies(trip.reward))
+     if(!panel&&!outing&&!document.hidden)toast('Tổ M'+(trip.source+1)+' đã về · '+supplies(trip.reward))
    }
  }
  syncOutside(g,t,!document.hidden)
@@ -504,12 +504,14 @@ function stationsLink(){
 }
 function baseDuty(i,t){
  const j=g.rescue.job
- return distress(g,t)?.target===i?'Đang cầu cứu':j?.source===i?'1 lính đi cứu viện':
-   headcount(g,i,t)===4?'Đang được chi viện':g.guard.raid?.sector===i?'Đang chặn địch':baseOrders[g.outposts[i].order][0]
+ const here=headcount(g,i,t)
+ const duty=g.guard.raid?.sector===i?'Chặn địch':distress(g,t)?.target===i?'Cầu cứu':
+   j?.source===i?(j.size??1)+' đi cứu viện':here>stationSize?'Có chi viện':baseOrders[g.outposts[i].order][0]
+ return here+' tại trạm · '+duty
 }
 function baseStatus(i){
  const s=g.outposts[i]
- return baseDuty(i,now())+' · '+s.ammo.toLocaleString('vi-VN')+' viên · '+s.food+' phần ăn'
+ return baseDuty(i,now())+' · '+s.food+' phần ăn'
 }
 function watchBase(i){
  viewedBase=i
@@ -519,11 +521,11 @@ function watchBase(i){
    btn('Bộ đàm','baseCall-'+i)+(g.guard.raid?.sector===i?btn('Xem sông','riverWatch','danger'):btn('Trạm tiếp','lookBase-'+((i+1)%bases.length),'alt'))+btn('Về vườn','leave','alt'))
 }
 function stationList(t){
- return rescueBoard(g,t,btn)+bases.map(({captain,name},i)=>{
-   const s=g.outposts[i],alert=g.guard.raid?.sector===i||distress(g,t)?.target===i
+ return rescueBoard(g,t,btn,null,!outing||outing==='outpost'&&!g.rescue.job?.guest)+bases.map(({captain,name},i)=>{
+   const alert=g.guard.raid?.sector===i||distress(g,t)?.target===i
    return '<button class="radioEntry" data-a="baseCall-'+i+'">'+icon(alert?'🚩':'🛡️')+
      '<span><strong>M'+(i+1)+' · '+name+' · '+captain+'</strong><small>'+sectors[i].name+' · '+
-     baseDuty(i,t)+' · '+s.food+' phần</small></span><b>Gọi</b></button>'
+     baseDuty(i,t)+'</small></span><b>Gọi</b></button>'
  }).join('')
 }
 function stationCall(i,t){
@@ -532,7 +534,7 @@ function stationCall(i,t){
  const report=at?dateText(at)+' · '+clockText(minuteOf(at))+' · '+(at===s.lastIntercept?'Drone đã chặn địch trên sông':'Đã chặn địch ngoài rào'):'Chưa có giao tranh'
  const fields=fieldState(s,t)
  return '<div class="transceiver">M'+(i+1)+' · '+name+' · '+sectors[i].name+'</div>'+
-   rescueBoard(g,t,btn,i)+'<article><strong>Trạm trưởng '+captain+' · '+headcount(g,i,t)+' người tại trạm</strong><p>“Thưa lão đại, '+(active?'địch đang áp sát. ':'')+
+   rescueBoard(g,t,btn,i,g.rescue.job?.source===i&&(!outing||outing==='outpost'&&!g.rescue.job.guest))+dutyRoster(g,i,t)+'<article><strong>Trạm trưởng '+captain+'</strong><p>“Thưa lão đại, '+(active?'địch đang áp sát. ':'')+
    'trạm đang thực hiện lệnh '+baseOrders[s.order][0]+'. '+(s.ammo?'Chúng tôi tự lo lương thực.':'Trạm hết đạn, đã khóa cổng!')+'”</p></article>'+
    (!g.life.activity&&(!outing||outing==='outpost')?wide('Quan sát trạm '+name,'lookBase-'+i):'')+
    baseOrders.map(([order,hint],j)=>row(j===2?'🌱':'🛡️',order,hint,btn(s.order===j?'Đã nhận':'Ra lệnh','postOrder-'+i+'-'+j,'',s.order===j))).join('')+
@@ -1477,7 +1479,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
   sheets.fold('radioHelp','Khách dưới đồi và phòng thủ',()=>row('🛶','Lời cầu cứu','Khách đi bộ ra bến và chèo thuyền đến dưới tời. Khi đội gác báo, mở Bản đồ hoặc Địa bàn để xem thuyền, duyệt hàng hoặc từ chối. Sau hai phút họ tự quay về.')+row('📦','Chia sẻ đồ ăn','Chạm tời bên mép đá. Chọn tối đa 6 món rồi thả xuống. Nhóm tới đầu tiên mang thùng về. Theo dõi tại tời hoặc đọc nhật ký để biết ai nhận được.')+
   row('📻','Bộ đàm','Mở Canh gác → Bộ đàm. Chạm tên một thành viên để nghe báo cáo và theo dõi vị trí.')+
   row('🛡️','Bảy trạm gác','Chạm M1–M7 trên Bản đồ để xem trạm. Trong Bộ đàm, chọn Trạm gác của Minh để ra lệnh. Mỗi trạm tự túc và chặn địch tại hàng rào. Chọn Chặn từ xa để điều drone bảo vệ một hướng trên sông.')+
-  row('📻','Cứu viện','Chạm lời cầu cứu trong Báo cáo hoặc Trạm gác của Minh. Chọn trạm để cử một lính đi. Trạm đó tự lo chi phí, hai người ở lại giữ trạm. Khi lính về, đồ nhận được vào Tủ vật tư. Người ngoài phải đến dưới tời nhờ giúp trước.')+
+  row('📻','Cứu viện','Chạm lời cầu cứu trong Báo cáo hoặc Trạm gác của Minh. Mỗi trạm có 8 người. Tổ 3 người đi cứu viện, thêm 1 người yểm trợ nếu cần giải vây. Ít nhất 4 người ở lại trạm. Khi lính về, đồ nhận được vào Tủ vật tư. Người ngoài phải đến dưới tời nhờ giúp trước.')+
   row('🎒','Giao việc cho Kiên','Trong Canh gác, chọn tìm thuốc hoặc vật liệu ở bờ ngoài. Hàng về kho khi Kiên về tới sân. Mở Kho đồ → Tủ vật tư để hồi sức hoặc duyệt cho đội chế tạo và sửa đồ.')+
   row('🛡️','Canh gác','Chạm khiên để xem các ca trực hoặc theo dõi đợt đột nhập. Các chòi tự bám mục tiêu. Minh có thể duyệt cấp đạn từ kho và cho phép tiếp tế.'))+
   sheets.fold('lakeHelp','Câu cá, thú cưng và ngắm cảnh',()=>row('🎣','Ngồi bên ao','Chạm cầu gỗ, đợi phao chìm rồi giật cần. Mở Kho đồ → Tủ lạnh → Sổ câu cá để xem 12 loài và kỷ lục.')+
@@ -1897,7 +1899,7 @@ function act(code,el){
    if(stale)return
    radioNoise()
    show(guest?'stations':panel,false,null)
-   toast(refuse?'Đã giao trạm tự xử lý':bases[i].captain+' · “Rõ, lão đại! Lính đã lên đường.”')
+   toast(refuse?'Đã giao trạm tự xử lý':bases[i].captain+' · “Rõ, lão đại! Tổ '+g.rescue.job.size+' người đã lên đường.”')
    return
  }
  if(a==='postOrder'){

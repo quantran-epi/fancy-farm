@@ -10,4 +10,20 @@ export const bases=[
  {name:'Bến Nam',captain:'Khánh',x:-9,z:55,h:2.67,color:[.89,.62,.16]}
 ]
 
+// Stable slots. The captain, sentry, patrol and grower never deploy.
+// The mobile unit moves as a group, with an optional fourth escort.
+const units=[
+ ['Hưng','Thành','Xuân','Tài','Đông','Khoa','Việt'],
+ ['Trung','Lý','Thịnh','Đăng','Thiện','Tín','Nam Anh'],
+ ['Hậu','Tuấn Vĩ','Thế','Tuấn Anh','Toàn','Khôi','Mạnh'],
+ ['Trường','Nghĩa','Hiếu','Lân','Quý','Nhân','Hào'],
+ ['Tú','Phước','Hà Nam','Thắng','Lương','Kiệt','Vũ'],
+ ['Hồ','Hiệp','Phát','Châu','Trực','Sang','Công'],
+ ['Nguyên','Dương','Văn','Hoài','Khánh An','Phi','Trọng']
+]
+for(const [i,b] of bases.entries()){
+ b.watch=units[i].slice(0,3)
+ b.squad=units[i].slice(3)
+}
+
 export const baseAt=(x,z,pad=0)=>bases.find(b=>Math.abs(x-b.x)<4.45+pad&&Math.abs(z-b.z)<3.78+pad)

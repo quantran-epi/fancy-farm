@@ -1,7 +1,7 @@
 // One shared radio channel for field relief. A guest can only ask through
 // the guard at the lift. A station captain may request help over the radio.
 import {bases} from './outpost-sites.js'
-import {syncOutposts} from './outposts.js'
+import {syncOutposts,stationSize,minimumWatch,foodLimit,waterLimit,deployed} from './outposts.js'
 import {camps,routes} from './valley.js'
 import {waiting,syncOutside} from './outsiders.js'
 import {log} from './life.js'
@@ -10,7 +10,7 @@ import {supplies} from './errands.js'
 const incidents=[
  {reason:'Đội lấy nước mắc kẹt bên suối',work:'Hộ tống đội lấy nước',gain:{water:6},reward:{medicine:1,cloth:2}},
  {reason:'Xe chở lương thực sa lầy',work:'Kéo xe và dỡ hàng',gain:{food:5},reward:{metal:3,cloth:1}},
- {reason:'Tổ trinh sát bị vây bên hòm tiếp tế',work:'Mở đường đưa đồng đội về',gain:{ammo:24},reward:{broken:1,metal:2}}
+ {blockedRoute:true,reason:'Tổ trinh sát bị vây bên hòm tiếp tế',work:'Mở đường đưa đồng đội về',gain:{ammo:24},reward:{broken:1,metal:2}}
 ]
 const gifts=[{cloth:3,medicine:1},{metal:3,cloth:2},{broken:1,metal:3},{medicine:2},{kit:1,metal:1}]
 const pause=240000
@@ -26,19 +26,25 @@ export function guestRequest(g,t){
  if(!v||g.drop||!g.outside.runners[v.order.i])return null
  const target=v.order.i
  if(v.runners[target]?.d!==routes[target].at(-1).length)return null
- return {guest:true,id:v.id,until:v.until,target,reason:v.reason,work:'Hộ tống và giao 3 phần ăn',reward:gifts[target]}
+ return {guest:true,id:v.id,until:v.until,target,blockedRoute:v.blockedRoute,reason:v.reason,work:'Hộ tống và giao 3 phần ăn',reward:gifts[target]}
+}
+export function missionLoad(q){
+ const size=q.blockedRoute?4:3
+ return {size,food:size+(q.guest?3:0),water:size,ammo:6*size}
 }
 export function rescuers(g,q){
  const to=(q.guest?camps:bases)[q.target]
- const food=q.guest?4:1
+ const load=missionLoad(q)
  return bases.flatMap(({x,z},source)=>{
    if(!q.guest&&source===q.target)return []
    const s=g.outposts[source]
    const blocked=g.guard.raid?.sector===source?'Đang giao tranh':
+     s.crew-load.size<minimumWatch?'Thiếu người trực':
      g.rescue.call?.target===source?'Đang cầu cứu':
-     s.food<food+3?'Thiếu phần ăn':s.water<4?'Thiếu nước':s.ammo<10?'Thiếu đạn':''
+     s.food<load.food+s.crew?'Thiếu phần ăn':s.water<load.water+s.crew?'Thiếu nước':
+     s.ammo<load.ammo+6?'Thiếu đạn':''
    const travel=1000*(8+Math.ceil(Math.hypot(to.x-x,to.z-z)/2.6))
-   return [{source,blocked,food,travel,duration:travel*2+18000}]
+   return [{source,blocked,...load,travel,duration:travel*2+18000}]
  }).sort((a,b)=>Number(!!a.blocked)-Number(!!b.blocked)||a.travel-b.travel)
 }
 export function dispatchRescue(g,source,id,guest,t){
@@ -47,15 +53,15 @@ export function dispatchRescue(g,source,id,guest,t){
  const route=rescuers(g,q).find(p=>p.source===source)
  if(!route||route.blocked)return false
  const s=g.outposts[source]
- s.food-=route.food;s.water--;s.ammo-=6
+ s.food-=route.food;s.water-=route.water;s.ammo-=route.ammo
  if(guest){
    const v=g.outside.visit
    v.phase='return';v.age=0
    g.outside.runners[q.target].report=stationName(source)+' đang tới cứu viện'
  }else r.call=null
  const arrival=t+route.travel
- r.job={...q,source,start:t,arrival,back:arrival+18000,end:t+route.duration,helped:false}
- log(g.life,'📻 '+bases[source].captain+' báo “Rõ, lão đại! Đã cử một lính tới '+destination(q)+', hai người ở lại giữ trạm.”',t)
+ r.job={...q,source,size:route.size,start:t,arrival,back:arrival+18000,end:t+route.duration,helped:false}
+ log(g.life,'📻 '+bases[source].captain+' báo “Rõ, lão đại! Đã cử tổ '+route.size+' người tới '+destination(q)+'. Còn '+(s.crew-route.size)+' người tại trạm.”',t)
  return true
 }
 export function declineRescue(g,id,t){
@@ -68,11 +74,12 @@ export function declineRescue(g,id,t){
 export function rescueStage(j,t){
  return t<j.arrival?'Đang đến '+destination(j):t<j.back?j.work:'Đang mang vật phẩm về M'+(j.source+1)
 }
+export function visiting(j,i,t){
+ return j&&!j.guest&&j.target===i&&t>=j.arrival&&t<j.back?(j.size??1):0
+}
 export function headcount(g,i,t){
  const j=g.rescue?.job
- if(!j||t<j.start||t>=j.end)return 3
- if(j.source===i)return 2
- return !j.guest&&j.target===i&&t>=j.arrival&&t<j.back?4:3
+ return (g.outposts[i].crew??stationSize)-deployed(j,i,t)+visiting(j,i,t)
 }
 function assist(g,j){
  if(j.guest){
@@ -83,7 +90,7 @@ function assist(g,j){
  }else{
    syncOutposts(g,j.back)
    const s=g.outposts[j.target]
-   for(const [k,n] of Object.entries(j.gain))s[k]=Math.min(k==='food'?120:k==='water'?90:Infinity,s[k]+n)
+   for(const [k,n] of Object.entries(j.gain))s[k]=Math.min(k==='food'?foodLimit:k==='water'?waterLimit:Infinity,s[k]+n)
  }
  j.helped=true
  log(g.life,'✓ '+destination(j)+' đã được hỗ trợ · '+j.work,j.back)
@@ -97,11 +104,13 @@ export function syncRescue(g,t,live=false){
    assist(g,j);changed=true
  }
  if(j&&t>=j.end){
+   // A meal can fall between the hand-off and the return, even offline.
+   syncOutposts(g,j.end)
    const stock=g.guard.materials??={}
    for(const [k,n] of Object.entries(j.reward))stock[k]=(stock[k]||0)+n
-   r.last={source:j.source,target:j.target,guest:j.guest,reward:j.reward,at:j.end}
+   r.last={size:j.size??1,source:j.source,target:j.target,guest:j.guest,reward:j.reward,at:j.end}
    r.job=null;r.next=Math.max(r.next,j.end+pause)
-   log(g.life,'🎒 Lính M'+(j.source+1)+' đã về từ '+destination(j)+' · Tủ vật tư nhận '+supplies(j.reward),j.end)
+   log(g.life,'🎒 Tổ '+(j.size??1)+' người của M'+(j.source+1)+' đã về từ '+destination(j)+' · Tủ vật tư nhận '+supplies(j.reward),j.end)
    changed=true
  }
  if(r.call&&t>=r.call.until){

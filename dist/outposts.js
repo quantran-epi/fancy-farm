@@ -8,32 +8,40 @@ export const orders=[
 ]
 export const equipment='6 súng trường tấn công · 2 súng bắn tỉa · 1 ụ súng tự động · 1 drone vũ trang'
 const crops=[0,2,1,3,22,21],days=[2,3,4,3,3,4]
+export const stationSize=1+bases[0].watch.length+bases[0].squad.length
+export const minimumWatch=1+bases[0].watch.length
+export const foodLimit=216,waterLimit=144
+// Jobs saved before the expansion already paid for one soldier.
+export const deployed=(j,i,t)=>j?.source===i&&t>=j.start&&t<j.end?(j.size??1):0
 const shift=6*HOUR
 export function newOutposts(t){
  return bases.map((_,i)=>({
    joined:t,since:t,order:0,ammo:24000,defended:0,intercepts:0,
-   tended:t,water:48,food:45,harvests:0,
+   crew:stationSize,tended:t,water:88,food:96,harvests:0,
    beds:[0,1,2].map(j=>({seed:(i+j*2)%crops.length,age:j*18*HOUR,extra:0}))
  }))
 }
 // Each detachment has its own well, seed stock and pantry. Charge work
 // only for real time spent on a particular order, including partial shifts.
-function tend(s,until){
+function tend(s,until,away=0){
  const elapsed=until-s.tended
  if(elapsed<=0)return
+ const old=s.crew==null,crew=(s.crew??3)-away
  const shifts=Math.floor((until-s.joined)/shift)-Math.floor((s.tended-s.joined)/shift)
  s.tended=until
  if(shifts){
    const rain=isRain(skyAt(until))
-   s.water=Math.min(90,s.water+(rain?9:6)-3-(rain?0:3))
-   if(Math.floor((until-s.joined)/shift)%4!==0)s.food=Math.max(0,s.food-3)
+   const well=old?6:14
+   s.water=Math.min(old?90:waterLimit,s.water+well+(rain?3:0)-crew-(rain?0:3))
+   if(Math.floor((until-s.joined)/shift)%4!==0)s.food=Math.max(0,s.food-crew)
  }
  for(const bed of s.beds){
    const duration=days[bed.seed]*DAY
    bed.age+=elapsed
    if(s.order===2)bed.extra+=elapsed
    if(bed.age>=duration){
-     s.food=Math.min(120,s.food+12+Math.floor(6*bed.extra/duration))
+     const yieldSize=old?12:36
+     s.food=Math.min(old?120:foodLimit,s.food+yieldSize+Math.floor(yieldSize*.5*bed.extra/duration))
      s.harvests++
      bed.seed=(bed.seed+1)%crops.length
      bed.age-=duration
@@ -43,9 +51,16 @@ function tend(s,until){
 }
 export function syncOutposts(g,t){
  g.outposts??=newOutposts(t)
- for(const s of g.outposts){
+ for(const [i,s] of g.outposts.entries()){
    const first=s.joined+(Math.floor((s.tended-s.joined)/shift)+1)*shift
-   for(let at=first;at<=t;at+=shift)tend(s,at)
+   for(let at=first;at<=t;at+=shift)tend(s,at,deployed(g.rescue?.job,i,at))
+   if(s.crew==null){
+     // Settle old shifts at their old rates first. New recruits bring
+     // their own provisions once, including when the store was empty.
+     s.crew=stationSize
+     s.food+=(stationSize-3)*9
+     s.water+=(stationSize-3)*4
+   }
  }
 }
 export function fieldState(s,t){

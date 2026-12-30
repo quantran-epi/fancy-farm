@@ -37,6 +37,7 @@ function launch(g,o,t){
  if(i<0)return
  const r=o.runners[i]
  o.visit={id:t,order:{i},phase:'approach',age:0,winner:-1,guest:true,
+   blockedRoute:r.hurt<=t&&r.food>2,
    reason:r.hurt>t?'Có người bị thương khi kiếm ăn':r.food<=2?'Sắp hết khẩu phần':'Zombie chặn đường tiếp tế',
    runners:camps.map(()=>({d:0,wait:0,step:0}))}
  r.cooldown=t+300000

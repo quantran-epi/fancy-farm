@@ -1119,3 +1119,5 @@ body:has(#outing:not([hidden]) [data-a=rackWall]) #world{cursor:zoom-out}
 .journey .current{background:#19695d;color:#fff}
 .atlasBase.help{background:#ae401a;border-color:#fff2a6;box-shadow:0 0 0 3px #c8482066}
 .atlasBase.assisting{background:#1d5aab;border-color:#e1fbff}
+.stationCrew{padding:10px 12px;border:1px solid #afc69c;border-radius:14px;background:#ecf5db;color:#184d40;margin:8px 0}
+.stationCrew small{color:#355c42;line-height:1.4}

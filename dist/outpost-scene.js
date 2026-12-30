@@ -1,11 +1,11 @@
-import {headcount} from './rescue.js'
+import {visiting} from './rescue.js'
 // Station coordinates are local metres, Z+ toward the gate. A single rigid
 // draw per compound, with crew, crops and weapon joints animated separately.
 import {MeshBuilder} from './landscape.js'
 import {bases} from './outpost-sites.js'
 import {floor} from './highlands.js'
-import {groundY} from './valley.js'
-import {fieldState} from './outposts.js'
+import {groundY,camps} from './valley.js'
+import {fieldState,deployed} from './outposts.js'
 import {drawScout} from './scouts.js'
 import {cropMeshes} from './farm.js'
 
@@ -168,6 +168,43 @@ function uniform(coat,hat,face,gun='gunViper'){
 }
 const leaders=['Amber','Blue','Denim','Lime','Cloud','Rose','Beanie'].map((hat,i)=>uniform('Storm',hat,i%3))
 const soldier=uniform('Indigo','Shade',1),gardener=uniform('Hike','Denim',0)
+const sentry=uniform('Storm','Beanie',2,'gunPump')
+const squads=bases.map((_,i)=>[
+ uniform('Rescue',leaders[i].hat.slice(4),1),
+ uniform('Medic','Cloud',2),
+ uniform('Hike','Amber',0),
+ uniform('Indigo','Lime',2)
+])
+// The same people and equipment reappear at the destination. Keep the
+// visitor lane, turret and centre of the gate clear on both sides.
+function readyUnit(i,away,t,pose){
+ const {x,z,h}=bases[i],d=side(i),y=floor+h
+ const team=squads[i]
+ if(away<1)drawScout({x:x+2.105*d,y:y+.08,z:z+.53,yaw:d*(1.1+.28*sin(t)),s:t,
+   member:team[0],phase:'work',prop:'trailRadio'},pose)
+ if(away<2)drawScout({x:x+3.57*d,y:y+.08,z:z+.656,yaw:-d*1.16,s:t+.84,
+   member:team[1],phase:'work',type:'kit',prop:'medkit'},pose)
+ for(let k=max(away,2);k<team.length;k++){
+   const u=k===2?d:-d,cycle=t*.57+k*2.4
+   const yaw=atan2(.19*u*cos(cycle),-2.13*sin(cycle))
+   drawScout({x:x+u*(5.1+.19*sin(cycle)),z:z+2.13*cos(cycle),y,yaw,s:t+k,
+     member:team[k],phase:'move',prop:k===2?'box':null,step:sin(t*8+k)*abs(sin(cycle))},pose)
+ }
+}
+const fieldKit=['trailRadio','medkit','box',null]
+function onSite(j,site,now,pose){
+ const {x,z}=site,t=(now-j.arrival)*.001,left=(j.back-now)*.001
+ const f=min(1,t/1.4,left/1.4),walk=1-f,team=squads[j.source]
+ for(let k=0;k<(j.size??1);k++){
+   const side=k%2?1:-1,u=x+side*(k<2?1.38:2.93)
+   const v=z+(j.guest?4.98:4.58)+walk*.83+(k>1?.16:0)
+   const a=PI+side*(k<2?.34:.7)+(k===3?-2.24:0)
+   const face=left<1.4?a+PI*walk:a
+   drawScout({x:u,z:v,y:groundY(u,v),yaw:face,s:t+k,member:team[k],
+     step:sin(t*9+k)*walk,phase:walk||k===3?'move':'work',
+     type:k===1?'medic':null,prop:fieldKit[k]},pose)
+ }
+}
 function aircraft(pose,x,y,z,t,a){
  pose('baseDrone',x,z,a,1,y)
  for(let j=0;j<4;j++){
@@ -205,6 +242,11 @@ function perimeterThreat(raid,s,now,x,z,pose){
  return {u,v,ms}
 }
 export function drawOutposts(game,frustum,now,pose){
+ const j=game.rescue?.job
+ if(j?.guest&&now>=j.arrival&&now<j.back){
+   const c=camps[j.target]
+   if(frustum.sees(c.x,floor+c.h+1,c.z+5,4.1))onSite(j,c,now,pose)
+ }
  for(const [i,b] of bases.entries()){
    const {x,z}=b,y=floor+b.h,d=side(i)
    if(!frustum.sees(x,y+1.24,z,7.48))continue
@@ -220,16 +262,18 @@ export function drawOutposts(game,frustum,now,pose){
    if(s.order!==1)aircraft(pose,x+2.59*d,y+.296,z-2.394,t,0)
    else if(!raid)aircraft(pose,x+3.27*sin(t*.44),y+4.64+.283*sin(t*2),z+2.13+1.32*cos(t*.44),t,t*.44+1.57)
    for(let k=-1;k<=1;k++)pose('gunViper',x+2.59*d+k*.384,z-1.462,0,.945,y+.64,1.49)
-   const count=headcount(game,i,now)
+   readyUnit(i,deployed(j,i,now),t,pose)
+   if(visiting(j,i,now))onSite(j,b,now,pose)
    const radio=game.rescue?.call?.target===i||now-s.since<7000&&s.since>s.joined||t%19<4
    drawScout({x:x+2.59*d,z:z-1.701,y:y+2.213,yaw:-.27*d+.69*sin(t*.54),s:t,member:leaders[i],
      phase:'work',prop:radio?'trailRadio':'binoculars'},pose)
    // A continuous oval leaves the worker's aisle, gate and gun platform clear.
-   const cycle=t*.568,px=x+d*(.689+.53*sin(cycle)),pz=z+.856+1.756*cos(cycle)
-   if(count>=3)drawScout({x:px,y:y+.08,z:pz,yaw:threat?atan2(threat.u-px,threat.v-pz):atan2(d*.53*cos(cycle),-1.756*sin(cycle)),
+   const cycle=t*.568,px=x+d*(.633+.385*sin(cycle)),pz=z+.496+1.423*cos(cycle)
+   drawScout({x:px,y:y+.08,z:pz,yaw:threat?atan2(threat.u-px,threat.v-pz):atan2(d*.385*cos(cycle),-1.423*sin(cycle)),
      member:soldier,s:t,step:sin(t*8),phase:'move'},pose)
-   if(count===4)drawScout({x:x-.065*d,y:y+.08,z:z+2.898,yaw:PI+.28*sin(t*2),s:t,
-     member:soldier,phase:'work',prop:'trailRadio'},pose)
+   const gx=x+.495*d,gz=z+2.82
+   drawScout({x:gx,y:y+.08,z:gz,yaw:threat?atan2(threat.u-gx,threat.v-gz):.54*sin(t*.91),s:t,
+     member:sentry,phase:'guard',ready:true},pose)
    const work=t*(s.order===2?.423:.283),wz=z+1.46+1.113*sin(work)
    const watering=abs(cos(work))<.74
    drawScout({x:x-.677*d,y:y+.073,z:wz,yaw:-d*1.571,member:gardener,s:t,step:watering?0:.58*cos(t*7),

@@ -1,5 +1,12 @@
 # Last Survival · Điểm tiếp tục ngày 30/12/2026
 
+## Tăng quân cho bảy trạm và cứu viện theo tổ · 30/12/2026
+
+- [x] M1–M7 có 8 người mỗi trạm, tổng 56 người có tên riêng. Một trạm trưởng, một người gác cổng, một người tuần tra và một người tăng gia luôn ở lại. Minh chọn trạm như trước. Tổ trưởng, quân y và tiếp vận cùng đi. Lính yểm trợ đi thêm nếu cần giải vây hoặc mở đường qua zombie. Mỗi lần điều một tổ. Kiên không tham gia.
+- [x] Danh bạ, bộ đàm và cảnh 3D cập nhật theo người đi, người đang ở trạm và quân chi viện. Chạm Xem trong báo cáo chuyến đi để quan sát điểm đến. Tổ xuất hiện ở cổng trạm hoặc cổng trại khách trong thời gian làm nhiệm vụ. Hành trình giữa hai nơi vẫn tính theo khoảng cách, chưa có camera bám dọc đường.
+- [x] Chi phí tính theo quân số. Trạm để dành ít nhất một bữa và nước cho cả đội cùng đạn phòng thủ. Không tính lại bữa của người đã mang khẩu phần đi. Tăng sản lượng và nước giếng. Bản lưu cũ tính xong các ca cũ, bổ sung quân và đồ mang theo một lần, giữ nguyên chuyến đã xuất phát.
+- [x] 287/287 kiểm thử đạt. Đã mô phỏng đủ ba tình huống trên giao diện và kiểm thử phòng thủ cả bảy trạm khi tổ 4 người vắng mặt. PWA ad9495ac3705786497ec.
+
 ## Cứu viện liên trạm · 30/12/2026
 
 - [x] Mở thông báo hoặc Báo cáo → Cử lính. Trạm trưởng cầu cứu trong 2 phút. Chọn trạm, để tự xử lý hoặc bỏ qua. Ba tình huống gồm hộ tống đội lấy nước, kéo xe lương thực và đưa tổ trinh sát về. Lần đầu sau 45 giây khi có điện và đang chơi. Mỗi chuyến chỉ cử một người, giữ hai người tại trạm và giữ nguyên lệnh thường trực.
