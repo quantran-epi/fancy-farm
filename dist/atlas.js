@@ -99,13 +99,13 @@ function raidLine(r){
  return `<polyline points="${route}" stroke="#a92820" stroke-width="1.75" stroke-dasharray="3 2"/>
  <circle cx="${x}" cy="${z}" r="2.35" stroke="#fff1c1" stroke-width="1" fill="#b4211e"/>`
 }
-function stationMark({x,z,name,captain},i,attack,q,j,air){
- const status=q?.target===i?'help':j&&(j.source===i||!j.guest&&j.target===i)?'assisting':''
+function stationMark({x,z,name,captain},i,attack,posts,j,air){
+ const status=posts?.[i]?.sweep?'holding':j&&(j.source===i||!j.guest&&j.target===i)?'assisting':''
  const follow=j?.road&&(j.source===i||j.target===i)
- const title=name+' · Trạm trưởng '+captain+(status==='help'?' · Cầu cứu':status?' · Cứu viện':'')
- return `<button class="atlasBase${attack===i?' invaded':status?' '+status:''}" style="left:${(x+100)/2}%;top:${(z+40)/1.55}%" data-a="${!air&&q?.target===i&&q.contact?'siege-'+q.id:!air&&follow?'followRelief-'+j.start:'lookBase-'+i}" title="${title}" aria-label="Xem trạm ${title}">M${i+1}</button>`
+ const title=name+' · Trạm trưởng '+captain+(status==='holding'?' · Giữ rào':status?' · Cứu viện':'')
+ return `<button class="atlasBase${attack===i?' invaded':status?' '+status:''}" style="left:${(x+100)/2}%;top:${(z+40)/1.55}%" data-a="${!air&&follow?'followRelief-'+j.start:'lookBase-'+i}" title="${title}" aria-label="Xem trạm ${title}">M${i+1}</button>`
 }
-export function campMap(event,raid,attack,q,j,air=false,site,groups){
+export function campMap(event,raid,attack,posts,j,air=false,site,groups){
  cached??=`<div class="atlas" role="group" aria-label="Nhà Minh, bảy trạm gác và các nhóm sinh tồn">
  <svg preserveAspectRatio="none" viewBox="-100 -40 200 155" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round">
   <defs>
@@ -123,6 +123,6 @@ export function campMap(event,raid,attack,q,j,air=false,site,groups){
  return cached+raidLine(raid)+active.map(anchor).join('')+'</svg>'+
    active.map(d=>groupPin(d,event,site)).join('')+
    '<button class="atlasMark atlasHome" style="left:50%;top:25.80645%" data-a="homeView" aria-label="Về sân nhà Minh">Nhà Minh</button>'+
-   bases.map((b,i)=>stationMark(b,i,attack,q,j,air)).join('')+
+   bases.map((b,i)=>stationMark(b,i,attack,posts,j,air)).join('')+
    (air?'<span id="airDot" aria-label="Drone của Minh">▲</span>':'')+'</div>'
 }

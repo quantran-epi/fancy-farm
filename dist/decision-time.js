@@ -2,7 +2,7 @@
 // elapsed time, not an opportunity to restart or replay a decision.
 import {HOUR} from './climate.js'
 export const replyFor=Object.freeze({
- station:HOUR,visitor:2*HOUR,protection:3*HOUR,chapter:2*HOUR,rescue:HOUR,blockade:HOUR
+ visitor:2*HOUR,protection:3*HOUR,chapter:2*HOUR,rescue:HOUR,blockade:HOUR
 })
 export function timeLeft(ms){
  const seconds=Math.max(0,Math.ceil(ms/1000))
@@ -17,7 +17,6 @@ export function extendLiveDecisions(g,t){
  }
  const boat=g.outside?.visit
  if(boat?.phase==='pickup')extend(boat,'arrived','visitor')
- extend(g.rescue?.call,'at','station')
  extend(g.frontier?.envoy,'arrive','protection')
  extend(g.frontier?.thread,'end','chapter',135000)
 }

@@ -21,7 +21,7 @@ export function fieldPanels({note,row,link,wide,btn,reqText}){
    const list=orders(g,t)
    return (last&&t-last.at<30000?note('Kiên đã về · '+supplies(last.reward)):'')+
      (t>=b.staff[0].fed?link('🍽️','Kiên đang chờ bữa','crew','Kiên sẽ đi được sau khi ăn'):link('🛡️','Theo dõi Kiên','post-6','Trong sân'))+list.map(o=>link(o.key==='medicine'?'🩹':'🧰',o.title,'task-'+o.key,o.place)).join('')+
-     link('📻','Cứu viện','stations','Chỉ cử lính trạm khi có lời cầu cứu')+
+     link('📻','Bộ đàm','stations','Gọi trạm M1–M7')+
      (last&&t-last.at>=30000?note('Chuyến gần nhất · '+last.place+' · '+clockText(minuteOf(last.at))+'<br>'+supplies(last.reward)):'')+
      link('🧰','Tủ vật tư','supplies','Đội hậu cần')
  }

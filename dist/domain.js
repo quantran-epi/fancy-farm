@@ -1,8 +1,6 @@
-import {contactName,contactPlace} from './perimeter.js'
 import {timeLeft} from './decision-time.js'
 import {atFoot} from './diplomacy.js'
 import {capacityWh,meter} from './power.js'
-import {distress,destination} from './rescue.js'
 import {waiting} from './outsiders.js'
 // The command desk reads the current shift, not the original roster.
 // Opening it never starts a job, pays for supplies or calls a camp.
@@ -20,13 +18,6 @@ export function alerts(g,t){
  const {raid,armory}=g.guard,issues=[]
  const add=(text,label,action,tone,id=action)=>issues.push([text,label,action,tone,id])
  if(raid)add('Đột nhập · '+sectors[raid.sector].name,'Quan sát','cliff','danger','raid'+raid.start)
- const sos=distress(g,t)
- if(sos&&!g.power.cut){
-   const left=timeLeft(sos.until-t)
-   if(sos.contact)add(contactName(sos)+' · '+contactPlace(sos)+' · '+sos.contact.pack.length+' zombie · '+left,
-     'Xem vị trí','siege-'+sos.id,'danger','sos'+sos.id)
-   else add(destination(sos)+' cầu cứu · '+left+' · '+sos.reason,'Điều quân','dispatchTeam','request','sos'+sos.id)
- }
  const v=waiting(g,t),envoy=atFoot(g,t)
  if(v)add(v.guard+' báo thuyền cầu cứu · '+timeLeft(v.until-t),'Xem yêu cầu','visitor','request','boat'+v.id)
  if(envoy)add(envoy.guard+' báo có người xin bảo hộ · '+timeLeft(envoy.until-t),'Xem đề nghị','front','request','pact'+envoy.id)

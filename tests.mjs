@@ -6538,22 +6538,31 @@ test('Outpost gunners, workers, rotating turret and drone use live station and r
  assert.ok(active.find(([key])=>key==='baseDrone')[1]>-30)
 })
 
-import {syncRescue,distress,guestRequest,rescuers,dispatchRescue,declineRescue,headcount} from './dist/rescue.js'
+import {syncRescue,guestRequest,rescuers,dispatchRescue,headcount} from './dist/rescue.js'
 import {rescueBoard,requestCard,dutyRoster} from './dist/rescue-panel.js'
 const rescueBtn=(text,action,cls,disabled)=>'<button data-a="'+action+'" '+(disabled?'disabled':'')+'>'+text+'</button>'
 import {outerWalkers} from './dist/wildlife.js'
 import {perimeterPost,contactName,contactPlace,surrounded} from './dist/perimeter.js'
 const patrolClock=Date.UTC(2026,11,30,0)
-function observeSiege(g,target){
- // Keep the other stations in recovery and observe the actual moving pack.
- g.rescue.rest=bases.map((_,i)=>i===target?0:patrolClock+DAY)
+function observeDefense(g,target){
  for(let now=patrolClock;now<patrolClock+600000;now+=500){
    syncRescue(g,now,true)
-   if(g.rescue.call)return now
+   assert.equal(g.rescue.call,null)
+   if(g.outposts[target].sweep)return now
  }
  assert.fail('No contact at M'+(target+1))
 }
-test('No rotating SOS, no catch-up, no false report from one flank or a wounded patrol',()=>{
+// Fixtures reproduce trips already paid for in old versions. New games
+// cannot initiate these transfers or claim their rewards.
+function paidTrip(g,at,target,source,item='water',contact=null){
+ const size=contact?4:3,travel=stationRoute(source,target).travel,arrival=at+travel
+ const back=arrival+(contact?29000:18000),gain=contact?{}:{[item]:item==='water'?6:5}
+ const s=g.outposts[source]
+ s.food-=size+(gain.food||0);s.water-=size+(gain.water||0);s.ammo-=size*6
+ return g.rescue.job={target,source,at,contact,item,gain,size,start:at,arrival,back,end:back+travel,road:true,truck:source,
+   work:contact?'Giải vây':'Tiếp tế',reward:contact?{broken:1,metal:2}:{cloth:2,medicine:1}}
+}
+test('No station request or offline attack, and walkers on a single flank do not trigger a sweep',()=>{
  const g=f.start(0,patrolClock)
  g.rescue={round:2,next:patrolClock,call:{at:patrolClock,until:patrolClock+60000,target:1}}
  f.migrate(g,patrolClock)
@@ -6573,103 +6582,110 @@ test('No rotating SOS, no catch-up, no false report from one flank or a wounded 
  for(let ts=at-2500;ts<=at;ts+=500)syncRescue(wounded,ts,true)
  assert.equal(wounded.rescue.call,null)
 })
-test('Map, message, roster and wildlife show the exact trapped unit and a single pack after reload',()=>{
- const g=f.start(0,patrolClock)
- const at=observeSiege(g,5),q=g.rescue.call,c=q.contact
- assert.ok(q.reason.includes(q.contact.pack.length+' zombie')&&q.reason.includes(q.contact.side>0?'đông':'tây'))
- assert.ok(!q.reason.includes(contactPlace(q)))
- const signal=alerts(g,at).find(a=>a[4]==='sos'+q.id)
- assert.equal(signal[2],'siege-'+q.id)
- assert.ok(signal[0].includes(contactName(q))&&signal[0].includes(contactPlace(q)))
- assert.ok(campMap(null,null,null,q).includes('data-a="siege-'+q.id+'"'))
- const snapshot=outerWalkers(at)
- for(const p of c.pack)assert.deepEqual(snapshot.find(v=>v.id===p.id),p)
- assert.deepEqual(perimeterPost(q.target,c.slot,at).x,c.x)
- const copy=f.migrate(structuredClone(g),at+12000)
- assert.deepEqual(copy.rescue.call,q)
- const bodies=[]
- drawOutposts(copy,{sees:()=>true},at+12000,(name,x,z)=>{if(name.startsWith('coat'))bodies.push({x,z})})
- assert.equal(bodies.filter(p=>p.x===c.x&&p.z===c.z).length,1)
- assert.equal(bodies.length,56)
- const frame=createWildlife().sample(0,null,{now:at+12000,rescue:copy.rescue})
- assert.ok(frame.filter(([name,x,,z])=>name.startsWith('wildZombie')&&Math.hypot(x-c.x,z-c.z)<3).length>=3)
- const before=structuredClone(copy.outposts)
- assert.ok(declineRescue(copy,q.id,at+12000))
- syncRescue(copy,at+18000,true)
- assert.equal(copy.rescue.call,null)
- assert.deepEqual(copy.outposts,before)
-})
-test('Reserve requests reflect the shortage and expire as soon as the pantry recovers',()=>{
- const g=f.start(0,t)
- g.outposts[4].water=3
- syncRescue(g,t,true)
- const q=g.rescue.call
- assert.equal(q.item,'water')
- g.outposts[4].water=32
- assert.ok(!dispatchRescue(g,1,q.id,false,t+1))
- syncRescue(g,t+2,true)
- assert.equal(g.rescue.call,null)
-})
-test('Station SOS only starts online and cannot send anyone without a current authorized call',()=>{
- const g=f.start(0,t),at=t+46000
- delete g.rescue
- f.migrate(g,t)
- assert.equal(syncRescue(g,t+DAY),false)
- assert.equal(g.rescue.call,null)
- assert.ok(!dispatchRescue(g,1,at,false,at))
- g.outposts[0].water=4
- g.power.cut=true
- assert.equal(syncRescue(g,at,true),false)
- g.power.cut=false
- assert.ok(syncRescue(g,at,true))
- const q=distress(g,at),source=(q.target+1)%7
- assert.ok(alerts(g,at).some(x=>x[2]==='dispatchTeam'))
- assert.match(campMap(null,null,null,q),/atlasBase help/)
- assert.equal((rescueBoard(g,at,rescueBtn).match(/data-a="rescue-/g)||[]).length,6)
- const stocks=structuredClone(g.outposts)
- for(const i of [q.target,7,-1,1.5,NaN])assert.ok(!dispatchRescue(g,i,q.id,false,at))
- for(const [key,n] of [['food',10],['water',10],['ammo',23],['crew',6]]){
-   const old=g.outposts[source][key]
-   g.outposts[source][key]=n
-   assert.ok(!dispatchRescue(g,source,q.id,false,at))
-   g.outposts[source][key]=old
+test('Seven fortified stations repel real walkers locally even during blackouts without calling Minh',()=>{
+ for(let i=0;i<7;i++){
+   const g=f.start(0,patrolClock),station=g.outposts[i]
+   g.power.cut=true
+   g.life.activity={key:'sleep',since:patrolClock}
+   const before=structuredClone(g)
+   const at=observeDefense(g,i),q=station.sweep,c=q.contact
+   assert.ok(q.spent===2*c.pack.length)
+   assert.equal(station.ammo,24000-q.spent)
+   assert.ok(!g.rescue.call&&!g.rescue.job)
+   assert.ok(!alerts(g,at).some(a=>a[4].startsWith('sos')))
+   assert.match(frontPanel(g,at,{btn:rescueBtn}),/atlasBase holding/)
+   assert.doesNotMatch(frontPanel(g,at,{btn:rescueBtn}),/Cầu cứu|siege-/)
+   for(const key of ['inv','life','guard','power','outside','frontier'])assert.deepEqual(g[key],before[key])
+   const snapshot=outerWalkers(at)
+   for(const p of c.pack)assert.deepEqual(snapshot.find(v=>v.id===p.id),p)
+   const copy=f.migrate(JSON.parse(JSON.stringify(g)),at+2000)
+   const frames=[]
+   drawOutposts(copy,{sees:x=>x===bases[i].x},at+2000,(...a)=>frames.push(a))
+   const guns=frames.filter(([name])=>name==='baseTurret')
+   assert.equal(guns.length,2)
+   assert.ok(guns.every(([name,x,z,a,scale,y])=>y>c.y+3.5))
+   assert.ok(guns.some(([name,x,z,a,scale,y,tilt])=>Math.sign(x-bases[i].x)===c.side&&tilt<-.2))
+   assert.equal(frames.filter(([name])=>name==='offd939').length,2)
+   assert.equal(frames.filter(([name])=>name.startsWith('coat')).length,8)
+   const frame=createWildlife().sample(0,null,{now:at+2000,outposts:copy.outposts,rescue:copy.rescue})
+   assert.ok(frame.filter(([name,x,,z])=>name.startsWith('wildZombie')&&Math.hypot(x-c.x,z-c.z)<4.2).length>=3)
+   const back=f.migrate(copy,q.released+60000)
+   assert.ok(!back.outposts[i].sweep&&!back.rescue.job&&!back.rescue.call)
+   assert.equal(back.outposts[i].lastSweep.count,c.pack.length)
+   assert.equal(back.outposts[i].ammo,station.ammo)
+   assert.equal(back.outposts[i].crew,8)
+   assert.equal(back.guard.materials,undefined)
  }
- g.guard.raid={sector:source}
- assert.ok(!dispatchRescue(g,source,q.id,false,at))
- g.guard.raid=null
- g.power.cut=true
- assert.ok(!dispatchRescue(g,source,q.id,false,at))
- assert.ok(!declineRescue(g,q.id,at))
- g.power.cut=false
- assert.ok(!dispatchRescue(g,source,q.id-1,false,at))
- assert.ok(!dispatchRescue(g,source,q.id,true,at))
- assert.ok(!dispatchRescue(g,source,q.id,false,q.until))
- const ignored=structuredClone(g)
- assert.ok(syncRescue(ignored,q.until))
- assert.equal(ignored.rescue.call,null)
- assert.ok(!declineRescue(g,q.id+1,at))
- assert.ok(declineRescue(g,q.id,at))
- assert.ok(!dispatchRescue(g,source,q.id,false,at))
- assert.deepEqual(g.outposts,stocks)
- assert.deepEqual(ignored.outposts,stocks)
- assert.equal(g.guard.materials,undefined)
 })
-test('All seven stations send three or four responders, maintain the garrison and collect only on return across reloads',()=>{
+test('With empty magazines the perimeter holds without muzzle flash or borrowing rounds',()=>{
+ const g=f.start(0,patrolClock)
+ for(const s of g.outposts)s.ammo=0
+ const at=observeDefense(g,5),s=g.outposts[5],events=[]
+ assert.equal(s.sweep.spent,0)
+ drawOutposts(g,{sees:x=>x===bases[5].x},at+2000,name=>events.push(name))
+ assert.ok(!events.includes('offd939'))
+ assert.equal(events.filter(n=>n==='baseTurret').length,2)
+ syncRescue(g,at+DAY,false)
+ assert.equal(s.ammo,0)
+ assert.ok(!s.sweep&&!g.rescue.job&&!g.rescue.call)
+ assert.equal(g.guard.armory.rounds,300000)
+})
+test('Low stores are replenished by local shifts and never ask for supplies or empty another stockpile',()=>{
+ const g=f.start(0,t),s=g.outposts[4]
+ s.water=0;s.food=0;s.ammo=0
+ const before=structuredClone(g),normal=f.start(0,t)
+ syncRescue(g,t,true)
+ assert.equal(g.rescue.call,null)
+ assert.ok(!dispatchRescue(g,1,t,false,t))
+ assert.match(ops.planOperation(g,8,0,4,t).blocked,/dự trữ/)
+ syncOutposts(g,t+6*HOUR)
+ assert.ok(s.water>0&&s.food>0)
+ syncOutposts(g,t+3*DAY);syncOutposts(normal,t+3*DAY)
+ assert.ok(s.water>=32&&s.food>0)
+ assert.equal(s.ammo,0)
+ for(let i=0;i<7;i++)if(i!==4)assert.deepEqual(g.outposts[i],normal.outposts[i])
+ for(const key of ['inv','guard','power','outside'])assert.deepEqual(g[key],before[key])
+})
+test('A pending legacy SOS is retired without charging a truck or accepting stale commands',()=>{
+ const g=f.start(0,t),at=t+46000
+ const original=structuredClone(g.outposts)
+ for(const q of [{target:3,item:'water'},{target:2,contact:{slot:3}}]){
+   g.rescue.call={...q,id:at,at,until:at+HOUR}
+   g.rescue.rest=[at+HOUR]
+   assert.equal(requestCard(g,g.rescue.call,at,rescueBtn),'')
+   assert.deepEqual(rescuers(g,g.rescue.call),[])
+   assert.ok(!dispatchRescue(g,1,at,false,at))
+   f.migrate(g,at)
+   assert.ok(!g.rescue.call&&!g.rescue.job&&!g.rescue.rest)
+   assert.deepEqual(g.outposts,original)
+   assert.equal(g.guard.materials,undefined)
+ }
+})
+test('Guest aid respects ammunition, watch strength, isolated power and reserves',()=>{
+ const g=f.start(0,t),id=arrive(g,2,t)
+ const s=g.outposts[1],old=structuredClone(s)
+ for(const [key,n] of [['water',32],['food',24],['ammo',23],['crew',6]]){
+   s[key]=n
+   assert.ok(!dispatchRescue(g,1,id,true,t))
+   Object.assign(s,old)
+ }
+ g.guard.raid={sector:1}
+ assert.ok(!dispatchRescue(g,1,id,true,t))
+ g.guard.raid=null;g.power.cut=true
+ assert.ok(!dispatchRescue(g,1,id,true,t))
+ assert.deepEqual(s,old)
+})
+test('Legacy transfers at all seven stations maintain the garrison and collect only on return across reloads',()=>{
  const visited=new Set(),kinds=new Set()
  for(let n=0;n<7;n++){
    const g=f.start(0,patrolClock)
    const at=patrolClock+46000
    const key=n%2?'food':'water'
-   g.outposts[n][key]=5
-   assert.ok(syncRescue(g,at,true))
-   const q=distress(g,at),target=q.target
-   visited.add(target);kinds.add(q.item)
-   const [{source,duration}]=rescuers(g,q)
+   const target=n,source=(n+1)%7
+   visited.add(target);kinds.add(key)
    issueOrder(g,source,2,at)
    const original=structuredClone(g),before=g.outposts[source]
-   assert.ok(dispatchRescue(g,source,q.id,false,at))
-   const j=g.rescue.job
-   assert.equal(j.end,at+duration)
+   const j=paidTrip(g,at,target,source,key),q=j
    assert.ok(!dispatchRescue(g,source,q.id,false,at))
    assert.deepEqual(g.inv,original.inv)
    assert.deepEqual(g.guard,original.guard)
@@ -6681,9 +6697,7 @@ test('All seven stations send three or four responders, maintain the garrison an
    assert.equal(headcount(g,target,j.arrival-1),8)
    assert.equal(headcount(g,target,j.arrival),8+size)
    assert.equal(headcount(g,target,j.back),8)
-   const offer=requestCard(original,q,at,rescueBtn),ready=rescueBoard(g,j.arrival,rescueBtn)
-   assert.ok(offer.includes('Cử '+size+' người')&&offer.includes('suất ăn')&&offer.includes('lít nước'))
-   assert.ok(offer.includes(size*6+' viên đạn'))
+   const ready=rescueBoard(g,j.arrival,rescueBtn)
    assert.ok(ready.includes('followRelief-'+j.start))
    assert.ok(ready.includes(size+' người')&&ready.includes('về trạm'))
    assert.ok(!ready.includes('Tổ trưởng'))
@@ -6759,11 +6773,9 @@ test('Each station has a distinct roster and can still defend its own sector whi
  for(let i=0;i<7;i++){
    const g=f.start(0,patrolClock),b=g.guard
    b.seed=i
-   const at=observeSiege(g,(i+1)%7)
-   const q=distress(g,at)
-   assert.notEqual(q.target,i)
+   const at=patrolClock+5000
    assert.ok(issueOrder(g,i,1,at))
-   assert.ok(dispatchRescue(g,i,q.id,false,at))
+   assert.ok(ops.deploy(g,8,0,1,i,at))
    assert.equal(g.rescue.job.size,4)
    assert.equal(headcount(g,i,at+100),4)
    b.next=at+100
@@ -6783,11 +6795,7 @@ test('Each station has a distinct roster and can still defend its own sector whi
 })
 test('Extra personnel are supplied once in legacy slots and never re-charge a soldier already travelling',()=>{
  const g=f.start(0,t),at=t+45000
- g.outposts[0].water=5
- syncRescue(g,at,true)
- const q=distress(g,at),i=rescuers(g,q)[0].source
- dispatchRescue(g,i,q.id,false,at)
- const j=g.rescue.job
+ const i=1,j=paidTrip(g,at,0,i)
  delete j.size;delete j.truck
  for(const s of g.outposts){delete s.crew;s.food=45;s.water=48}
  const s=g.outposts[i];s.food--;s.water--;s.ammo=23994
@@ -6803,11 +6811,7 @@ test('Extra personnel are supplied once in legacy slots and never re-charge a so
 })
 test('A rescue spanning a meal pays only for those present at the station, on screen or offline',()=>{
  const g=f.start(0,t),at=t+6*HOUR-10000
- g.outposts[0].water=5
- syncRescue(g,at,true)
- const q=distress(g,at),i=rescuers(g,q)[0].source
- assert.ok(dispatchRescue(g,i,q.id,false,at))
- const j=g.rescue.job,copy=structuredClone(g)
+ const i=1,j=paidTrip(g,at,0,i),q=j,copy=structuredClone(g)
  syncOutposts(g,t+6*HOUR)
  assert.equal(g.outposts[i].food,96-3-5)
  assert.equal(g.outposts[q.target].food,96-8)
@@ -6870,13 +6874,9 @@ test('Seven numbered pickups fit in the existing model pool, with independent wh
 test('One station pickup travels with each authorized squad and returns with the reward exactly once',()=>{
  for(let i=0;i<bases.length;i++){
    const g=f.start(0,t),at=t+45000
-   g.outposts[(i+1)%7].food=4
-   syncRescue(g,at,true)
-   const q=g.rescue.call,option=rescuers(g,q).find(p=>p.source===i)
-   assert.equal(option.travel,stationRoute(i,q.target).travel)
-   const home=truckPose(i,null,at)
-   assert.ok(dispatchRescue(g,i,q.id,false,at))
-   const j=g.rescue.job
+   const target=(i+1)%7,home=truckPose(i,null,at)
+   const j=paidTrip(g,at,target,i,'food')
+   const option={duration:stationRoute(i,target).travel*2+18000}
    assert.equal(j.truck,i)
    assert.equal(j.end-at,option.duration)
    assert.match(rescueStage(j,at),/Xe M/)
@@ -8809,11 +8809,8 @@ test('All 42 relief drives stay on outer roads or their decks and the camera fol
 })
 test('The same four responders approach the trapped scout on foot and ride back with no duplicate reward',()=>{
  const g=f.start(0,patrolClock)
- const at=observeSiege(g,5),q=g.rescue.call
- assert.match(requestCard(g,q,at,rescueBtn),/Xem vị trí/)
- assert.doesNotMatch(requestCard(g,q,at,rescueBtn,true),/Xem vị trí/)
- assert.ok(dispatchRescue(g,2,q.id,false,at))
- const j=g.rescue.job
+ const field=f.start(0,patrolClock),at=observeDefense(field,5),q=field.outposts[5].sweep
+ const j=paidTrip(g,at,5,2,null,q.contact)
  assert.ok(j.road)
  assert.ok(!alerts(g,at).some(a=>a[2]==='followRelief-'+j.start),'an assigned team does not ask again')
  assert.match(reliefStatus(j,j.arrival+11000),/mở lối/)
@@ -8881,12 +8878,12 @@ test('All 56 off-mission soldiers patrol inside the fences, even when a legacy r
    })
    for(const b of bases)assert.equal(heads.get(b),8)
  }
- const at=observeSiege(g,5),q=g.rescue.call
+ const at=observeDefense(g,5),q=g.outposts[5].sweep
  const old=structuredClone(q)
  old.contact.x=bases[q.target].x+5.1*q.contact.side
  old.contact.z=bases[q.target].z-1.4
  for(const save of [q,old]){
-   for(const now of [at,at+10000,q.until+3100,q.until+5500]){
+   for(const now of [at,at+10000,q.released+3100,q.released+5500]){
      const p=trappedPost(save,now)
      assert.equal(baseAt(p.x,p.z,-.38),bases[q.target])
      for(const walker of save.contact.pack){
@@ -9025,18 +9022,18 @@ test('Each attack advances in stages, uses four rounds, sends civilians into cov
 
 test('One clear decision shows the fastest available response and keeps every alternative on the same sheet',()=>{
  const g=f.start(0,t),s=sectionState()
- const q={target:1,at:t,id:t,until:t+120000,item:'water',reason:'Đã hết nước uống',gain:{water:6},reward:{medicine:1}}
- g.rescue.call=q
- const show=()=>requestCard(g,q,t,rescueBtn,false,s.fold)
+ arrive(g,2,t)
+ const q=guestRequest(g,t)
+ const show=()=>requestCard(g,q,t,rescueBtn,s.fold)
  const first=rescuers(g,q)[0]
  g.outposts[first.source].ammo=0
  const html=show()
  assert.equal((html.match(/<p>/g)||[]).length,1)
- assert.equal((html.match(/data-a="rescue-/g)||[]).length,1)
- assert.ok(html.includes('rescue-'+rescuers(g,q)[0].source+'-'+t)&&html.includes('6 lít nước')&&html.includes('1 túi thuốc'))
+ assert.equal((html.match(/data-a="rescueGuest-/g)||[]).length,1)
+ assert.ok(html.includes('rescueGuest-'+rescuers(g,q)[0].source+'-'+q.id)&&html.includes('3 suất ăn')&&html.includes('viên đạn'))
  assert.ok(!html.includes('Thưa lão đại'))
- s.toggle('help'+t)
- assert.equal((show().match(/data-a="rescue-/g)||[]).length,6)
+ s.toggle('help'+q.id)
+ assert.equal((show().match(/data-a="rescueGuest-/g)||[]).length,7)
  const op=ops.commandPanel(g,t,0,0,rescueBtn,s.fold)
  assert.equal((op.match(/data-a="deployUnit-/g)||[]).length,1)
  assert.ok(op.includes('suất ăn')&&op.includes('viên đạn'))
@@ -9133,14 +9130,6 @@ test('live notices stay in priority order, clear on resolution and never interru
 
 import {timeLeft} from './dist/decision-time.js'
 test('Real decision windows are measured from actual arrival, work offline and close at the deadline',()=>{
- const g=f.start(0,t),at=t+46000
- g.outposts[0].water=4
- syncRescue(g,at,true)
- const q=distress(g,at)
- assert.equal(q.until-q.at,HOUR)
- assert.ok(distress(g,q.until-1))
- assert.equal(distress(g,q.until),null)
- assert.match(alerts(g,at)[0][0],/1 giờ/)
  assert.equal(timeLeft(3000001),'51 phút')
  assert.equal(timeLeft(3659999),'1 giờ 1 phút')
  assert.equal(timeLeft(59000),'59 giây')
@@ -9180,16 +9169,13 @@ test('Legacy live offers get one extension from the original start, without revi
  const e=g.frontier.envoy
  diplomacy(g,e.arrive,true)
  e.until=e.arrive+120000
- g.outposts[0].water=4
- syncRescue(g,t+46000,true)
- const q=g.rescue.call
- q.until=q.at+120000
+ g.rescue.call={target:0,at:t+46000,until:t+166000,item:'water'}
  const old=structuredClone(g)
  f.migrate(g,t+50000)
  f.migrate(g,t+60000)
  assert.equal(g.outside.visit.until,v.arrived+2*HOUR)
  assert.equal(g.frontier.envoy.until,e.arrive+3*HOUR)
- assert.equal(g.rescue.call.until,q.at+HOUR)
+ assert.equal(g.rescue.call,null)
  const late=t+5*60000
  f.migrate(old,late)
  syncOutside(old,late,false)

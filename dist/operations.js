@@ -7,7 +7,7 @@ import {districts,reserveFood} from './frontier.js'
 import {report,casualties} from './conflict.js'
 import {chapterMission,spotClue} from './chronicles.js'
 import {bases} from './outpost-sites.js'
-import {syncOutposts,minimumWatch} from './outposts.js'
+import {syncOutposts,minimumWatch,supplyBlock} from './outposts.js'
 import {airPosition,flyTo} from './flight.js'
 
 export const operations=['Hộ tống','Đóng quân','Giải cứu','Thu hồi hàng','Giải vây','Chiếm căn cứ']
@@ -37,9 +37,9 @@ export function planOperation(g,i,kind,source,t){
  const deadline=operationDeadline(w,i,kind),finish=t+travel+duration
  const late=deadline>0&&finish>=deadline
  const blocked=late?'Không kịp':g.rescue.job?'Xe đang làm nhiệm vụ':g.power.cut?'Mất điện bộ đàm':
-  g.guard.raid?.sector===source?'Đang giao tranh':g.rescue.call?.target===source?'Trạm đang cầu cứu':
+  g.guard.raid?.sector===source?'Đang giao tranh':
   resting(s,t)?'Đang chữa thương':s.crew-size<minimumWatch?'Thiếu quân trực':
-  s.food<food+s.crew||s.water<water+s.crew?'Thiếu nhu yếu phẩm':s.ammo<ammo+6?'Thiếu đạn':''
+  supplyBlock(s,{food,water,ammo})
  return {source,travel,duration,food,water,ammo,size,blocked,deadline,finish,late}
 }
 export function deploy(g,i,cycle,kind,source,t,expected){

@@ -4,14 +4,13 @@ import {timeLeft} from './decision-time.js'
 // The map is Minh's view of the valley. Keep the ledger, relationships,
 // stories and personal memories with the simulation, off the command desk.
 import {campMap} from './atlas.js'
-import {distress} from './rescue.js'
 import {peacefulRoutes} from './valley-days.js'
 import {atFoot} from './diplomacy.js'
 import {districts} from './frontier.js'
 
 export function frontPanel(g,t,{btn},air=false){
  const w=g.frontier,j=g.rescue?.job
- const map=campMap(null,null,g.guard.raid?.sector,distress(g,t),j,air,null,w.groups)
+ const map=campMap(null,null,g.guard.raid?.sector,g.outposts,j,air,null,w.groups)
  if(air)return map
  const legend='<div class="atlasKey"><span>Cộng đồng</span><span class="band">Băng nhóm</span><span class="station">Trạm Minh</span></div>'
  const visitor=atFoot(g,t)

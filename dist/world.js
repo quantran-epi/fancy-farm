@@ -1071,9 +1071,9 @@ export function observeOutpost(i){
  const b=bases[i]
  if(!b)return
  view='outpost';visibleBase=i
- const yaw=i%2?-.254:.254,pitch=i===6?1.164:.776,reserve=min(H*.28,W>H?134:181)
- const unit=baseScale(),zoom=clamp(min(W/14.42,(H-reserve)/13.48)/unit,.52,3.22)
- const lift=(.4-floor-b.h-1.64)/Math.tan(pitch)+reserve*.39/(unit*zoom*sin(pitch))
+ const yaw=i%2?-.254:.254,pitch=i===6?1.164:.961,reserve=min(H*.28,W>H?134:181)
+ const unit=baseScale(),zoom=clamp(min(W/14.62,(H-reserve)/15.18)/unit,.52,3.22)
+ const lift=(.4-floor-b.h-2.06)/Math.tan(pitch)+reserve*.39/(unit*zoom*sin(pitch))
  focus(b.x+lift*sin(yaw),b.z+1.18+lift*cos(yaw),zoom,yaw,pitch)
 }
 let closeCamp=false
@@ -1896,7 +1896,7 @@ function drawLive(t){
  // These four monolithic player meshes include the head. Keep every
  // articulated limb and prop. Crew uniforms and their bodies are separate.
  if(eyes&&!piloting())liveActors=liveActors.filter(([id])=>!['torso','angler','seated','sleepy'].includes(id))
- const field={now:Date.now(),rescue:game.rescue}
+ const field={now:Date.now(),rescue:game.rescue,outposts:game.outposts}
  if(distant)for(const actor of liveActors){
    const name=reduced.get(actor[0])
    if(name)actor[0]=name

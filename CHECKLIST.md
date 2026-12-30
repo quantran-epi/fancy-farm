@@ -1,5 +1,12 @@
 # Last Survival · Tiến độ ngày 31/12/2026
 
+## M1–M7 tự phòng thủ và tự lo dự trữ · 31/12/2026
+
+- [x] Theo yêu cầu mới, thay cơ chế báo vây nội bộ ở mốc 262596a. Bảy trạm không cầu cứu Minh. Tự xử lý zombie khi cùng nhóm áp sát từ hai phía đủ 2,5 giây, kể cả nhà Minh mất điện. Đọc kết quả qua Căn cứ → Bộ đàm → M1–M7. Không gọi xe, không tự chuyển đồ, không tạo thưởng. Xóa yêu cầu cũ chưa duyệt. Chuyến đã trả phí hoàn tất đúng một lần. Giữ khách dưới đồi và lệnh của Minh ở trại ngoài.
+- [x] Tường có trụ gia cố, cổng bọc thép, chòi chỉ huy có người trực cao hơn, hai tháp súng máy nòng đôi có cơ cấu xoay, hạ nòng và nhả đạn theo mục tiêu. Chỉ trừ đạn của trạm. Hết đạn thì giữ cửa. Giữ một ngày ăn uống trước khi cử đội, tăng thu gom và lấy nước tại chỗ khi cần.
+- [x] 388/388 bài đạt. Đã thử 7 trạm, mất điện, hết đạn, bản lưu cũ và các chuyến bên ngoài. PWA 0a8f7585eae7403b9a28.
+- [ ] Bước 5 còn đối chiếu hình ảnh, bản ngoại tuyến và sửa các hướng dẫn cũ.
+
 ## Bước 5 · Kiểm tra hạn điều quân · 31/12/2026
 
 - [x] Từ 03316cf. Đã xác nhận lần triển khai trước và chạy 383 bài ban đầu. Hạn hộ tống, khống chế bên gây chuyện, giải cứu và giải vây tính lúc xong tại hiện trường. Chặn lệnh quá muộn hoặc lệnh cũ khi vụ đã khép. Giữ chuyến đã trả phí trong bản lưu cũ, không cộng công giải cứu hoặc giải vây trễ hạn.

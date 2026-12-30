@@ -565,10 +565,13 @@ export function createWildlife(packed=null){
 
   // The camera and radio read the same live walkers, even after reloading.
   const clock=field?.now??t*1000,r=field?.rescue
-  const incident=r?.job?.contact?r.job:r?.call?.contact?r.call:r?.clearing
+  const locks=new Map()
+  const bind=q=>{if(q?.contact)for(const p of q.contact.pack)locks.set(p.id,{q,p})}
+  bind(r?.job)
+  if(field?.outposts)for(const s of field.outposts)bind(s.sweep)
   for(const [id,z] of pops.outerZombies.entries()){
-   const bound=incident?.contact?.pack.find(p=>p.id===id)
-   const p=bound?blockerPose(incident,bound,clock):roamingZombie(id,clock,camera)
+   const bound=locks.get(id)
+   const p=bound?blockerPose(bound.q,bound.p,clock):roamingZombie(id,clock,camera)
    if(bound)p.y=outerHeight(p.x,p.z)
    if(!p||camera&&!camera.across(p.x,p.z,3))continue
    list.push(['wildZombie'+z.variant,p.x,p.y+p.bob,p.z,p.yaw,z.scale,p.scaleY,z.scale,p.pitch])

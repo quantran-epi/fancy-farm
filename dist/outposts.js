@@ -6,13 +6,19 @@ export const orders=[
  ['Chặn từ xa','Điều drone đánh chặn trên sông, tiếp tục giữ trạm.'],
  ['Tăng gia','Tăng sản lượng đến 50%, vẫn trực chiến tại trạm.']
 ]
-export const equipment='6 súng trường tấn công · 2 súng bắn tỉa · 1 ụ súng tự động · 1 drone vũ trang'
+export const equipment='6 súng trường tấn công · 2 súng bắn tỉa · 2 tháp súng máy nòng đôi · 1 drone vũ trang'
 const crops=[0,2,1,3,22,21],days=[2,3,4,3,3,4]
 export const stationSize=1+bases[0].watch.length+bases[0].squad.length
 export const minimumWatch=1+bases[0].watch.length
 export const foodLimit=216,waterLimit=144
 // Jobs saved before the expansion already paid for one soldier.
 export const deployed=(j,i,t)=>j?.source===i&&t>=j.start&&t<j.end?(j.size??1):0
+// Hold one day of food and water for the whole roster before volunteering.
+export function supplyBlock(s,{food,water,ammo}){
+ if(s.food<food+3*s.crew)return 'Giữ suất ăn dự trữ'
+ if(s.water<water+4*s.crew)return 'Giữ nước dự trữ'
+ return s.ammo<ammo+6?'Thiếu đạn':''
+}
 const shift=6*HOUR
 export function newOutposts(t){
  return bases.map((_,i)=>({
@@ -30,6 +36,10 @@ function tend(s,until,away=0){
  const shifts=Math.floor((until-s.joined)/shift)-Math.floor((s.tended-s.joined)/shift)
  s.tended=until
  if(shifts){
+   // When stocks run low, the grower gathers food between harvests
+   // and draws extra water locally. Never charge Minh or another post.
+   if(!old&&s.food<3*s.crew)s.food+=2*s.crew
+   if(!old&&s.water<4*s.crew)s.water+=14
    const rain=isRain(skyAt(until))
    const well=old?6:14
    s.water=Math.min(old?90:waterLimit,s.water+well+(rain?3:0)-crew-(rain?0:3))
