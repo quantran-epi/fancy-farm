@@ -1,5 +1,8 @@
 // Permanent coordinates are separate from the group currently occupying them.
-import {camps,floor} from './valley.js'
+// Read static locations directly. The valley simulation itself depends on
+// the district roster via valley-memory and residents during module startup.
+import {sites,floor} from './highlands.js'
+import {channels} from './radio.js'
 import {parties} from './camp-people.js'
 const additions=[
  ['Khăn Đỏ',-35,44,-2.17],['Chợ Đen',68,106,-1.21],['Bầy Sói',-81,-1,1.14],
@@ -19,7 +22,7 @@ const origins=[
 ]
 export const gangs=[2,5,6,7],civil=[0,1,3,4,8,9]
 export const districts=origins.map(([leader,size,trade,gear],i)=>{
- const [name,x,z,y]=i<5?[camps[i].name,camps[i].x,camps[i].z,floor+camps[i].h]:additions[i-5]
+ const [name,x,z,y]=i<5?[channels[i].name,sites[i].x,sites[i].z,floor+sites[i].h]:additions[i-5]
  return {i,name,x,y,z,leader,size,trade,gear,hostile:gangs.includes(i)}
 })
 export function settlement(i,cycle=0){

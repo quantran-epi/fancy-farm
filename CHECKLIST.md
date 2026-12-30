@@ -2,6 +2,13 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Sửa lỗi kẹt ở Đang nhóm lửa trên núi · 30/12/2026
+
+- [x] Đã kéo main b96490e, tái hiện ở localhost và GitHub Pages trên Chromium. game.js nạp relief-scene.js trước, kéo theo vòng valley.js → valley-memory.js → residents.js → frontier.js → valley.js. frontier.js đọc camps trước khi khởi tạo. Lỗi xảy ra trước cả khối bắt lỗi World.init, trang chỉ hiện màn hình chờ.
+- [x] frontier.js lấy vị trí, độ cao từ highlands.js và tên từ radio.js, bỏ phụ thuộc vào mô phỏng valley.js. dist/index.html bắt cả lỗi nạp mô-đun và cho tải lại. Giữ nguyên ID, thứ tự trại và dữ liệu lưu. PWA 41dc29d2afd9bb0720c7.
+- [x] Hai kiểm thử Cold game entry và Rescue scene can chạy Node ở tiến trình mới, tái hiện đúng lỗi trước khi sửa. Bộ cũ nạp farm.js sớm nên không lộ lỗi. 368/368 kiểm thử đạt, node tools/guide.mjs --check đạt. Chromium CPU và WebGL vào được Địa bàn của Minh, bản CPU mở lại được khi ngoại tuyến.
+- [ ] Khi kiểm tra bản phát hành mới, mở trực tiếp /fancy-farm/dist/ bằng phiên trình duyệt mới và thử bấm Địa bàn. Nếu PWA còn giữ bản cũ, đóng tất cả cửa sổ game rồi mở lại khi có mạng. Không xóa dữ liệu lưu. Chưa kiểm thử trên điện thoại thật.
+
 ## Chốt kiểm tra giải vây · 30/12/2026
 
 - [x] 737a0e1 và d13130c đã triển khai trên GitHub Pages. Thử trên Chromium với bản lưu mô phỏng ở 390×844, 320×568 và 740×380. Chạm cảnh báo Sang ở rào tây M6, cử M3, xem xe qua cầu, đổi góc nhìn, xem đội mở lối, về vườn rồi vào Báo cáo → Theo đội, theo tới lúc xe về nhận vật tư.

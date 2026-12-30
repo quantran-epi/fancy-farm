@@ -8817,3 +8817,30 @@ test('The same four responders approach the trapped scout on foot and ride back 
    assert.deepEqual(copy.guard.materials,j.reward)
  }
 })
+
+import {spawnSync} from 'node:child_process'
+test('Cold game entry reaches the renderer without preloading the farm or valley',()=>{
+ // This suite imports farm.js up front. A fresh module registry is essential
+ // to catch cycles that only fail in the actual browser entry order.
+ const probe=spawnSync(process.execPath,['--input-type=module','-e',`
+   const renderer=new Error('renderer reached')
+   globalThis.document={querySelector(selector){
+     if(selector==='#world')throw renderer
+     throw Error('Unexpected query '+selector)
+   }}
+   try{await import('./dist/game.js');throw Error('Renderer not started')}
+   catch(error){if(error!==renderer)throw error}
+ `],{cwd:new URL('.',import.meta.url),encoding:'utf8',timeout:15000})
+ assert.equal(probe.status,0,probe.error?.message||probe.stderr)
+})
+test('Rescue scene can load first and uses the same five locations as valley travel',()=>{
+ const probe=spawnSync(process.execPath,['--input-type=module','-e',`
+   import assert from 'node:assert/strict'
+   import './dist/relief-scene.js'
+   import {camps,floor} from './dist/valley.js'
+   import {districts} from './dist/frontier.js'
+   assert.deepEqual(districts.slice(0,5).map(d=>[d.name,d.x,d.z,d.y]),
+     camps.map(c=>[c.name,c.x,c.z,floor+c.h]))
+ `],{cwd:new URL('.',import.meta.url),encoding:'utf8',timeout:15000})
+ assert.equal(probe.status,0,probe.error?.message||probe.stderr)
+})
