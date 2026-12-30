@@ -1,3 +1,4 @@
+import {replyFor} from './decision-time.js'
 import {rememberPerson} from './residents.js'
 import {witnessFor,makeScene} from './valley-pressure.js'
 import {connect,record,decisionAt,society} from './valley-memory.js'
@@ -9,6 +10,9 @@ export const chapterStory=q=>q.scene??chapters[q.index]
 // Indexed chapters are read only for saves created by an earlier release.
 export function beginChapter(g,b){
  const w=g.frontier
+ // Only one live lead. Unrelated clashes can continue without replacing
+ // the original witness, the field team or their agreed deadline.
+ if(w.thread)return
  const witness=witnessFor(g,b)
  if(!witness)return
  const site=witness.i
@@ -19,9 +23,7 @@ export function beginChapter(g,b){
  headlines.unshift(chapterStory(story).title)
  headlines.length=Math.min(headlines.length,24)
  const {at:id,from,target,end}=b
- // Leave enough time for a pickup to go out after the encounter, without
- // delaying the next battle (at least 155 s after the present one).
- w.thread={id,...story,from,target,site,end,until:end+135000,
+ w.thread={id,...story,from,target,site,end,until:end+replyFor.chapter,
    cast:[from,target,site].map(i=>({i,cycle:w.groups[i].cycle,name:faction(g,i)}))}
 }
 export function sameCast(w,q){

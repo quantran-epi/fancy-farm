@@ -1,3 +1,4 @@
+import {timeLeft} from './decision-time.js'
 // The map is Minh's view of the valley. Keep the ledger, relationships,
 // stories and personal memories with the simulation, off the command desk.
 import {campMap} from './atlas.js'
@@ -14,6 +15,10 @@ export function frontPanel(g,t,{btn},air=false){
  const visitor=atFoot(g,t)
  const actions=[]
  if(visitor)actions.push(btn(districts[visitor.i].name+' xin bảo hộ','front'))
+ const q=w.thread
+ if(q&&t>=q.end&&t<q.until&&w.groups[q.site].people&&!j){
+   actions.push(btn('Hộ tống · '+districts[q.site].name+' · '+timeLeft(q.until-t),'operation-'+q.site))
+ }
  if(j?.operation)actions.push(btn('Theo dõi M'+(j.source+1),'operation-'+j.target))
  if(peacefulRoutes(w,t))actions.push(btn('Xem chợ','riverFair','alt'))
  for(const c of w.convoys??[])actions.push(btn('Theo đoàn · '+districts[c.from].name,'convoy-'+c.id,'alt'))

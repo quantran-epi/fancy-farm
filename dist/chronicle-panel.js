@@ -1,3 +1,4 @@
+import {timeLeft} from './decision-time.js'
 import {chapterStory,sameCast} from './chronicles.js'
 import {clockText,minuteOf,dateText} from './climate.js'
 import {liftTime,returnReserve} from './flight.js'
@@ -27,8 +28,7 @@ export function chapterCard(g,t,btn){
  const done=q.escort||q.capture
  const pending=done?'Đã mở lối · Chờ hết trận':relevant?(j.back>=q.until?'Xe sẽ hoàn thành sau hạn':'Tổ M'+(j.source+1)+' đang làm nhiệm vụ'):''
  const stage=q.outcome?'Sau trận':q.spotted?'Đã ghi hình':story.rumour?'Tin chưa xác minh':'Dấu vết'
- const seconds=Math.max(0,Math.ceil(((done?q.end:q.until)-t)/1000))
- const eta=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
+ const eta=timeLeft((done?q.end:q.until)-t)
  const action=(label,cmd,off=false,style='alt')=>btn(label,cmd+'-'+q.id,style,off)
  const recon=busy?'Minh bận':dock?'Đang về kho':low?'Pin yếu':'Bay drone'
  return '<article class="leadCard"><small>'+stage+' · '+site+'<time>'+eta+'</time></small>'+

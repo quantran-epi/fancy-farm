@@ -1,3 +1,4 @@
+import {timeLeft} from './decision-time.js'
 import {stationChoices} from './sheets.js'
 import {decision} from './valley-memory.js'
 // Campaigns reserve the same four seats, supplies and vehicle as relief.
@@ -152,10 +153,13 @@ export function commandPanel(g,t,i,kind,btn,fold){
  const p=routes[0]
  const info=j?'Đội M'+(j.source+1)+' đang làm nhiệm vụ. Còn '+ceil((j.end-t)/1000)+' giây nữa về trạm.':
     p?'Cử '+p.size+' người, mang theo '+p.food+' suất ăn, '+p.water+' lít nước và '+p.ammo+' viên đạn.':'Hiện chưa cần điều quân.'
+ const q=g.frontier.thread
+ const deadline=kind===0&&q?.site===i?q.until:kind===2?s.captive?.until:kind===4&&s.owner!=null?s.until:null
+ const left=deadline>t?'<p>'+operations[kind]+' · Còn '+timeLeft(deadline-t)+'</p>':''
  const send=({source:k,travel,blocked},n)=>btn((blocked?'':'Cử ')+'M'+(k+1)+' · '+(blocked||'Đến sau '+travel/1000+' giây'),
    'deployUnit-'+k+'-'+i+'-'+s.cycle+'-'+kind,n===0?'wide':'alt',!!blocked)
  return '<div class="choices">'+(j?'':choices.map(n=>btn(operations[n],'opKind-'+n,n===kind?'':'alt')).join(''))+'</div>'+
-   '<p>'+info+'</p>'+(mission?stationChoices(routes,send,fold,'unit'+i):
+   (mission?left:'')+'<p>'+info+'</p>'+(mission?stationChoices(routes,send,fold,'unit'+i):
      j?.operation&&t<j.back?btn('Rút quân','retreat-'+j.start,'wide alt'):'')+
    '<div class="choices">'+watch+btn('Bản đồ','valleyMap','alt')+'</div>'
 }

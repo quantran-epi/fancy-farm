@@ -7373,12 +7373,13 @@ function chapterGame(round=0){
  return g
 }
 test('Chapters keep emerging past 60, respect resettlement and bound the archive',()=>{
- const seen=new Set(),encounters=new Set(),windows=[]
+ const seen=new Set(),encounters=new Set(),windows=[],headlines=[]
  const g=chapterGame(),w=g.frontier
  for(let k=0;k<250;k++){
    const q=w.thread,b=w.battle
    assert.ok(q&&q.id===b.at&&b.reason)
    windows.push(w.society.recent.length)
+   if(k<10)headlines.push(chapterStory(q).title)
    if(q.scene){
      assert.ok(q.scene.clue&&q.scene.safe&&q.scene.quiet&&q.scene.reason===b.reason)
      assert.equal(witnessRole(g,q.site,q.id).prop,q.scene.prop)
@@ -7403,10 +7404,12 @@ test('Chapters keep emerging past 60, respect resettlement and bound the archive
    assert.ok(['quiet','lost'].includes(w.chronicles[0].path))
    assert.equal(w.thread,undefined)
    assert.ok(w.chronicles.length<=12)
-   syncConflict(g,w.next-1,false)
-   syncConflict(g,w.next,true)
+   const next=Math.max(w.next,q.until+1)
+   syncConflict(g,next-1,false)
+   syncConflict(g,next,true)
  }
  assert.ok(encounters.size>60&&seen.size>60)
+ assert.equal(new Set(headlines).size,10)
  assert.equal(w.society.events.length,36)
  assert.equal(Math.max(...windows),6)
  assert.ok(windows.every(n=>n>=1&&n<=6))
@@ -7727,7 +7730,9 @@ test('A real supply run exposes a route, identifies its witness, then opens or c
  syncConflict(g,q.end,false)
  const idle=structuredClone(g),scout=structuredClone(g)
  assert.ok(spotClue(scout,q.site,q.end+1))
- assert.ok(ops.deploy(g,q.site,0,0,0,q.end+1))
+ // Dispatch near the new deadline so the separate six-minute watch is
+ // still active when the alternative timelines reach that deadline.
+ assert.ok(ops.deploy(g,q.site,0,0,0,q.until-100000))
  const settle=h=>f.migrate(JSON.parse(JSON.stringify(h)),q.until+1).frontier
  const rescued=settle(g),quiet=settle(idle),surveyed=settle(scout)
  assert.equal(rescued.chronicles[0].path,'escort')
@@ -7841,11 +7846,11 @@ test('Village tensions ebb with time and leave longer quiet stretches after hard
    const before=w.battle
    syncConflict(g,at,true)
    if(before&&!w.battle)gaps.push((w.next-before.end)/60000)
-   if(!before&&w.thread&&w.battle)history.push(chapterStory(w.thread).title)
+   if(!before&&w.battle)history.push([w.battle.from,w.battle.target,w.battle.kind].join())
  }
  assert.ok(gaps.some(n=>n>25)&&gaps.some(n=>n<15))
  assert.ok(history.length>8&&history.length<50)
- assert.equal(new Set(history.slice(0,10)).size,10)
+ assert.ok(new Set(history).size>6)
  assert.ok(w.society.headlines.length<=24)
 })
 
@@ -9183,4 +9188,28 @@ test('Legacy live offers get one extension from the original start, without revi
  f.migrate(old,late)
  syncOutside(old,late,false)
  assert.ok(!old.outside.visit&&!old.frontier.envoy&&!old.rescue.call)
+})
+test('Two real hours for intervention after combat survive reloads and independent clashes',()=>{
+ const g=chapterGame(),w=g.frontier,q=w.thread
+ assert.equal(q.until-q.end,2*HOUR)
+ syncConflict(g,q.end,true)
+ const html=frontPanel(g,q.end,{btn:rescueBtn})
+ assert.match(html,/Hộ tống.*2 giờ/)
+ assert.match(ops.commandPanel(g,q.end,q.site,0,rescueBtn),/Còn 2 giờ/)
+ const old=structuredClone(g)
+ old.frontier.thread.until=q.end+135000
+ const h=f.migrate(old,q.end+100000)
+ assert.equal(h.frontier.thread.until,q.until)
+ const startRound=w.round
+ for(let at=q.end+10000;at<=q.end+HOUR;at+=10000){
+   syncConflict(g,at,true)
+   assert.equal(w.thread?.id,q.id)
+   if(w.battle)assert.ok(!q.cast.some(p=>p.i===w.battle.target||p.i===w.battle.from))
+ }
+ assert.ok(w.round>startRound)
+ const back=f.migrate(structuredClone(g),q.until-1)
+ assert.equal(back.frontier.thread.id,q.id)
+ syncConflict(back,q.until,false)
+ assert.equal(back.frontier.thread,undefined)
+ assert.equal(back.frontier.chronicles[0].id,q.id)
 })

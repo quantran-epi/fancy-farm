@@ -1,3 +1,4 @@
+import {replyFor,timeLeft} from './decision-time.js'
 import {departure,shelter,settleConvoys,settleSite,repairShift,fortification} from './site-history.js'
 import {mobilize,presentAlly,loot,ambushScore} from './band-politics.js'
 import {council,warning} from './council.js'
@@ -76,7 +77,9 @@ export function battleTitle(b){
 }
 function startBattle(g,t){
  const w=g.frontier
- const plan=chooseBattle(g,t,i=>!busy(g,i))
+ // Keep the current case playable. Other districts still fight on their
+ // own schedule, including while the player is deciding about an escort.
+ const plan=chooseBattle(g,t,i=>!busy(g,i)&&!w.thread?.cast.some(p=>p.i===i))
  if(!plan){w.next=t+12000;return}
  const {from,target,ally}=plan
  w.groups[from].ammo-=4
@@ -141,11 +144,11 @@ function settleBattle(g,b){
    }else if(kind===1){
      outcome=loot(g,b,'water',8,support)
    }else if(kind===2&&v.people>3&&!v.captive){
-     v.captive={by:from,until:t+12*minute}
+     v.captive={by:from,until:t+replyFor.rescue}
      outcome='Một người bị bắt, chờ giải cứu'
    }else if(kind===3||kind===5){
-     v.owner=from;v.until=t+8*minute
-     outcome='Bị chiếm đóng 8 phút'
+     v.owner=from;v.until=t+replyFor.blockade
+     outcome='Bị chiếm đóng '+timeLeft(replyFor.blockade)
    }else{
      outcome=loot(g,b,'food',2+roll%4,support)
    }

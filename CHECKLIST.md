@@ -1,5 +1,9 @@
 # Last Survival · Tiến độ ngày 30/12/2026
 
+## Giữ cơ hội hộ tống hai giờ và cho các địa bàn khác tiếp tục giao tranh · 30/12/2026
+
+- [x] Mỗi vụ mới có 2 giờ sau trận để hoàn thành hộ tống hoặc khống chế băng cầm đầu. Vụ còn hạn 135 giây từ bản cũ được nâng lên cùng mốc, không mở lại vụ đã khép. Bản đồ hiện nút Hộ tống kèm trại và thời gian còn lại khi có thể cử đội. Không đưa nhật ký trở lại. Bắt người và phong toả mới kéo dài 1 giờ. Lệnh giải cứu, giải vây, hộ tống hiển thị thời gian còn lại. Hoạt cảnh, đường đi và ca canh sau cứu viện vẫn dùng thời lượng riêng.
+
 ## Dành 1–3 giờ thực để trả lời và giữ thuyền chờ khi đóng game · 30/12/2026
 
 - [x] dist/decision-time.js quy định 1 giờ cho trạm M1–M7, 2 giờ cho thuyền cầu cứu hoặc giao dịch, 3 giờ cho thuyền xin bảo hộ. Tính từ khi có tín hiệu hoặc thuyền tới nơi. Thời gian thực vẫn chạy ngoại tuyến. Đồng hồ HUD, bảng và cảnh điều quân dùng giờ, phút, giây cuối. Không thay đổi thời gian di chuyển, thời hạn hợp đồng đã ký hay chu kỳ trả hàng.
