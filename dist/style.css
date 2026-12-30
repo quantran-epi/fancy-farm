@@ -1121,3 +1121,4 @@ body:has(#outing:not([hidden]) [data-a=rackWall]) #world{cursor:zoom-out}
 .atlasBase.assisting{background:#1d5aab;border-color:#e1fbff}
 .stationCrew{padding:10px 12px;border:1px solid #afc69c;border-radius:14px;background:#ecf5db;color:#184d40;margin:8px 0}
 .stationCrew small{color:#355c42;line-height:1.4}
+.stationCrew .stationTruck{border-top:1px solid #bdd4af;padding-top:5px;color:#20584a;font-weight:900}

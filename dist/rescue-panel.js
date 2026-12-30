@@ -1,7 +1,7 @@
 import {stationSize,deployed} from './outposts.js'
 import {bases} from './outpost-sites.js'
 import {supplies,tripTime} from './errands.js'
-import {destination,distress,rescuers,rescueStage,missionLoad,headcount} from './rescue.js'
+import {destination,distress,rescuers,rescueStage,missionLoad,headcount,pickupStatus} from './rescue.js'
 
 const timer=ms=>tripTime(Math.max(0,Math.ceil(ms/1000)))
 const recovery=({water,food,ammo})=>water?water+' lít nước':food?food+' phần ăn':ammo+' viên đạn'
@@ -11,8 +11,9 @@ function team(i,size){
 }
 export function dutyRoster(g,i,t){
  const b=bases[i],j=g.rescue.job,away=deployed(j,i,t)
- const ready=b.squad.slice(away)
+ const ready=b.squad.slice(away),trips=g.outposts[i].trips||0
  return '<div class="stationCrew"><strong>'+headcount(g,i,t)+' người tại trạm</strong>'+
+   '<small class="stationTruck">Bán tải M'+(i+1)+' · 4 chỗ · '+pickupStatus(g,i,t)+(trips?' · '+trips+' chuyến':'')+'</small>'+
    '<small>Chỉ huy '+b.captain+' · Gác cổng '+b.watch[0]+'<br>Tuần tra '+b.watch[1]+' · Tăng gia '+b.watch[2]+'</small>'+
    (ready.length?'<small>Ứng trực · '+ready.join(', ')+'</small>':'')+
    (away?'<small>Đi cứu viện · '+b.squad.slice(0,away).join(', ')+'</small>':'')+'</div>'
@@ -34,7 +35,7 @@ export function requestCard(g,q,t,btn){
     '<p>Cử '+size+' người · '+(stationSize-size)+' người ở lại</p>'+
     '<small>'+roles.slice(0,size).join(' · ')+'</small>'+
     '<small>Kho trạm cử đi · −'+food+' phần ăn, −'+water+' lít nước, −'+ammo+' viên đạn</small>'+
-    '<p>Chọn trạm · Thời gian cả chuyến</p><div class="responders">'+
+    '<p>Chọn trạm · Thời gian cả chuyến bằng xe bán tải</p><div class="responders">'+
     choices.map(({source,blocked,duration})=>btn('<strong>'+(blocked?'':'Cử ')+'M'+(source+1)+' · '+bases[source].captain+'</strong><small>'+
      (blocked||timer(duration))+'</small>',(guest?'rescueGuest':'rescue')+'-'+source+'-'+q.id,'',!!blocked)).join('')+'</div>')+
    (guest?'':btn('Để trạm tự xử lý','refuseSOS-'+q.id,'wide alt'))+'</section>'
@@ -46,13 +47,14 @@ export function rescueBoard(g,t,btn,i=null,observe=true){
  if(involved){
    const step=t<j.arrival?0:t<j.back?1:2,size=j.size??1
    card='<section class="proposal rescue"><strong>M'+(j.source+1)+' cứu viện '+destination(j)+'</strong>'+
-     '<small>'+size+' người đi · '+(g.outposts[j.source].crew-size)+' người ở lại M'+(j.source+1)+'</small>'+
+     '<small>'+(j.truck===j.source?'Bán tải M'+(j.source+1)+' · ':'')+size+' người đi · '+(g.outposts[j.source].crew-size)+' người ở lại M'+(j.source+1)+'</small>'+
      '<small>'+team(j.source,size)+'</small>'+
      '<div class="journey">'+['Lên đường','Cứu viện','Trở về'].map((s,k)=>'<span class="'+(k===step?'current':k<step?'done':'')+'">'+s+'</span>').join('')+'</div>'+
      '<progress aria-label="Chuyến cứu viện" max="'+(j.end-j.start)+'" value="'+Math.max(0,t-j.start)+'"></progress>'+
      '<p>'+rescueStage(j,t)+'</p><small>Về sau '+timer(j.end-t)+'</small>'+
      '<div class="bounty">Khi lính về · '+supplies(j.reward)+'</div>'+
-     (observe&&step!==2&&!g.life.activity?btn('Xem '+destination(j),(j.guest?'camp-':'lookBase-')+j.target,'wide alt'):'')+'</section>'
+     (observe&&!g.life.activity?(step!==2?btn('Xem '+destination(j),(j.guest?'camp-':'lookBase-')+j.target,'wide alt'):
+       j.truck===j.source?btn('Xem xe về M'+(j.source+1),'lookBase-'+j.source,'wide alt'):''):'')+'</section>'
  }else if(!q&&i==null){
    card=last?'<section class="proposal rescue"><strong>Tổ M'+(last.source+1)+' đã về từ '+destination(last)+'</strong>'+
      '<div class="bounty">Đã nhập tủ · '+supplies(last.reward)+'</div></section>':

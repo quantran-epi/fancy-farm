@@ -1,5 +1,12 @@
 # Last Survival · Điểm tiếp tục ngày 30/12/2026
 
+## Xe bán tải cho bảy trạm · 30/12/2026
+
+- [x] Mỗi trạm M1–M7 có một xe bán tải 4 chỗ, sơn màu trạm và ghi số trên nóc. Khi Minh chọn trạm, lính tự lên xe đi cứu viện. Tổ 3–4 người mang theo vật tư, 4–5 người giữ trạm. Giữ nguyên chi phí. Mỗi lượt đi hoặc về mất 8 giây chuẩn bị cộng thời gian di chuyển với vận tốc 6,5 m/s. Tổ làm nhiệm vụ tại chỗ trong 18 giây.
+- [x] Bộ đàm hiển thị vị trí hoặc hướng đi của xe, số chuyến đã về và thời gian còn lại. Chạm **Xem xe về M…** để quan sát bãi đỗ trạm nhà. Xe lăn bánh ở hai đầu hành trình. Đoạn giữa hai nơi được tính theo thời gian và khoảng cách, chưa có camera bám dọc đường hay điều khiển xe.
+- [x] Bãi trước cổng trạm có chỗ riêng cho xe nhà và ô dấu cộng cho xe cứu viện. Chỉnh địa hình, cây, vùng di chuyển của zombie và góc nhìn. Kiểm tra lối xe ở bảy trạm và năm trại khách. Quan sát cảnh 3D của cả bảy trạm bằng bộ dựng hình CPU ở khung dọc, chưa thử trên điện thoại thật.
+- [x] Tải lại giữa chuyến giữ đúng xe, số chuyến và vật phẩm trả công chỉ cộng một lần khi trở về. Chuyến đã xuất phát từ bản lưu cũ giữ nguyên thời gian và chi phí. Đạt 290/290 kiểm thử. PWA 1d1980dd8f7b81ae8292.
+
 ## Quan sát đội hình ở bảy trạm · 30/12/2026
 
 - [x] Mở rộng khung hình dọc, tách đường tuần trong sân khỏi vị trí gác cổng, giữ khoảng trống cho lính hai bên tường và đội cứu viện trước cổng. Kiểm tra hình ảnh 3D cả bảy trạm bằng bộ dựng hình CPU ở khung 390 × 844, gồm cảnh 4 người giữ trạm, 8 người thường trực và 12 người khi có chi viện. Chưa thử trên điện thoại thật.

@@ -16,6 +16,12 @@ Vào **Bộ đàm → Trạm gác của Minh**, chọn M1–M7 để nghe trạm
 
 Lệnh có hiệu lực đến khi Minh thay đổi. Năm nhóm người ngoài vẫn chỉ có thể đến dưới chân đồi để cầu cứu.
 
+### Xe bán tải của trạm
+
+Mỗi trạm có một **xe bán tải 4 chỗ** mang màu của trạm và số hiệu trên nóc. Mở **Bản đồ → Thung lũng** và chạm M1–M7 để nhìn bãi xe trước cổng. Ô có dấu cộng dành cho xe đến cứu viện.
+
+Khi Minh chọn trạm, lính tự lái xe chở cả tổ và vật tư. Bộ đàm hiển thị trạng thái xe và số chuyến đã hoàn thành. Lúc tổ quay về, chạm **Xem xe về M…** để xem xe chở hàng vào bãi. Bạn có thể quan sát xe ở hai đầu hành trình. Game tính thời gian đi đường theo khoảng cách giữa hai nơi.
+
 ### Cử lính cứu viện
 
 Khi trạm trưởng báo nguy, chạm thông báo hoặc mở **Báo cáo → Cử lính**. Xem lý do, thời gian cả chuyến và vật phẩm nhận được. Chạm **Cử M…** để ra lệnh ngay. Trạm đủ điều kiện và đến nhanh nhất đứng đầu. Bạn có thể để trạm tự xử lý hoặc bỏ qua trong hai phút.

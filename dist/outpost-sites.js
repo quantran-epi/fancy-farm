@@ -22,6 +22,7 @@ const units=[
  ['Nguyên','Dương','Văn','Hoài','Khánh An','Phi','Trọng']
 ]
 for(const [i,b] of bases.entries()){
+ b.driveSide=i%2?-1:1
  b.watch=units[i].slice(0,3)
  b.squad=units[i].slice(3)
 }

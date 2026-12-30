@@ -6,7 +6,7 @@ import {baseAt} from './outpost-sites.js'
 import {riverStructures,addCascades} from './river-scene.js'
 import {shore,sea,beachRise,seaTiles} from './coast.js'
 import {territories} from './territories.js'
-import {floor,riverZ,gully,innerRise as elevation,gradePass,shelter,trailAt} from './highlands.js'
+import {floor,riverZ,gully,innerRise as elevation,gradePass,shelter,trailAt,drivewayAt} from './highlands.js'
 
 const {sin,cos,abs,min,max,sqrt,hypot,floor:fl,PI}=Math
 
@@ -960,9 +960,9 @@ function scatterWorld(){
 
  const dry=items.filter(([name,x,,z])=>{
    if(shore(x,z)<=1.05||shelter(x,z,2.1)>=0||trailAt(x,z)?.distance<2.12)return false
-   if(baseAt(x,z,2.4))return false
+   if(baseAt(x,z,2.4)||drivewayAt(x,z))return false
    // Keep the approach in front of a station visible above its gate.
-   return name==='outerArch'||!baseAt(x,z-4.15,2.6)
+   return name==='outerArch'||!baseAt(x,z-6.1,3.93)
  })
  for(const [x,z,w,h] of [[31,15.4,.95,.74],[32.1,15.8,.46,.33],[39,8.24,1.23,1.17],
     [40.29,8.05,.51,.56],[54.8,6.1,1.78,1.91],[56.6,7.7,.95,.96],[58,7.52,.56,.43],

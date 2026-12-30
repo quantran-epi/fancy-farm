@@ -6697,7 +6697,7 @@ test('Extra personnel are supplied once in legacy slots and never re-charge a so
  const q=distress(g,at),i=rescuers(g,q)[0].source
  dispatchRescue(g,i,q.id,false,at)
  const j=g.rescue.job
- delete j.size
+ delete j.size;delete j.truck
  for(const s of g.outposts){delete s.crew;s.food=45;s.water=48}
  const s=g.outposts[i];s.food--;s.water--;s.ammo=23994
  const saved=f.migrate(structuredClone(g),at+1)
@@ -6746,5 +6746,94 @@ test('The same field team is visible at all five outside gates with supplies, le
    for(const prop of ['box','medkit','trailRadio'])assert.ok(scene.includes(prop))
    assert.equal(draws(j.back).length,0)
    assert.equal(headcount(g,i,j.arrival),i===0?8-k:8)
+ }
+})
+
+import {truckPose,drawPickups,pickupMeshes} from './dist/pickup.js'
+import {pickupStatus,rescueStage} from './dist/rescue.js'
+import {drivewayAt,bayZ} from './dist/highlands.js'
+test('Seven numbered pickups fit in the existing model pool, with independent wheel, cabin and cargo draws',()=>{
+ const g=f.start(0,t),models=pickupMeshes(),seen=[]
+ const paint=models.filter(m=>m.name.startsWith('pickupPaint'))
+ assert.equal(new Set(paint.map(m=>m.name)).size,7)
+ assert.ok(models.every(m=>m.positions.every(Number.isFinite)&&m.indices.length>0))
+ const meshes=[...camps.map((_,i)=>gateMesh(i)),...defenseMeshes()]
+ const used=outfitBase+gunzipSync(fs.readFileSync('dist/outsiders.bin.gz')).length+meshes.reduce((n,m)=>n+packScenery(m).bytes.length,0)
+ assert.ok(used+1<=20500000)
+ drawPickups(g,{sees:()=>true},t,(name,...args)=>{
+   assert.ok(args.every(Number.isFinite));seen.push(name)
+ })
+ assert.equal(seen.filter(n=>n==='pickupWheel').length,28)
+ assert.equal(seen.filter(n=>n==='pickupBody').length,7)
+ assert.ok(paint.every(m=>seen.includes(m.name)))
+ assert.ok(!seen.includes('pickupCargo'))
+ for(const [i,b] of bases.entries()){
+   const p=truckPose(i,null,t)
+   assert.equal(p.z,b.z+bayZ)
+   assert.ok(Math.abs(p.x-b.x)>3)
+   assert.equal(pickupStatus(g,i,t),'Đỗ tại trạm')
+   assert.ok(dutyRoster(g,i,t).includes('Bán tải M'+(i+1)))
+ }
+})
+test('One station pickup travels with each authorized squad and returns with the reward exactly once',()=>{
+ for(let i=0;i<bases.length;i++){
+   const g=f.start(0,t),at=g.rescue.next
+   g.guard.seed=(i+1)%7
+   syncRescue(g,at,true)
+   const q=g.rescue.call,option=rescuers(g,q).find(p=>p.source===i)
+   const oldTime=1000*(8+Math.ceil(Math.hypot(bases[i].x-bases[q.target].x,bases[i].z-bases[q.target].z)/2.6))
+   assert.ok(option.travel<oldTime)
+   const home=truckPose(i,null,at)
+   assert.ok(dispatchRescue(g,i,q.id,false,at))
+   const j=g.rescue.job
+   assert.equal(j.truck,i)
+   assert.equal(j.end-at,option.duration)
+   assert.match(rescueStage(j,at),/Xe M/)
+   assert.match(pickupStatus(g,i,at),/Đang đến/)
+   const outbound=truckPose(i,j,at+1800)
+   assert.ok(outbound.cargo&&outbound.spin<0)
+   assert.notEqual(outbound.x,home.x)
+   assert.equal(truckPose(i,j,at+4500),null)
+   const arrived=truckPose(i,j,j.arrival)
+   assert.ok(arrived.visiting&&!arrived.cargo)
+   assert.ok(Math.abs(truckPose(j.target,j,j.arrival).x-arrived.x)>6)
+   assert.match(pickupStatus(g,i,j.arrival),/Đỗ ở/)
+   assert.ok(truckPose(i,j,j.back+100).cargo)
+   const legacy=structuredClone(g)
+   delete legacy.rescue.job.truck
+   assert.deepEqual(truckPose(i,legacy.rescue.job,j.arrival),home)
+   assert.equal(syncRescue(legacy,j.end),true)
+   assert.equal(legacy.outposts[i].trips,undefined)
+   const copy=f.migrate(JSON.parse(JSON.stringify(g)),j.end-1000)
+   assert.match(rescueBoard(copy,j.end-1000,rescueBtn),/Xem xe về/)
+   assert.ok(truckPose(i,copy.rescue.job,j.end-1000).cargo)
+   assert.equal(copy.guard.materials,undefined)
+   assert.ok(syncRescue(copy,j.end))
+   assert.ok(!syncRescue(copy,j.end))
+   assert.equal(copy.outposts[i].trips,1)
+   assert.deepEqual(copy.guard.materials,j.reward)
+   assert.deepEqual(truckPose(i,copy.rescue.job,j.end),home)
+   assert.deepEqual(f.migrate(structuredClone(g),j.end+DAY).guard.materials,j.reward)
+ }
+})
+test('Pickup lanes at all seven stations and five guest camps stay dry, level and free of obstacles',()=>{
+ const land=createLandscape()
+ for(const [name,x,,z] of land.items)assert.equal(drivewayAt(x,z),undefined,name)
+ for(const guest of [false,true])for(const [i,b] of (guest?camps:bases).entries()){
+   for(const home of guest?[false]:[false,true]){
+     const source=home?i:(i+1)%7
+     const j={source,target:i,guest,start:t,arrival:t+20000,back:t+38000,end:t+57000,truck:source}
+     for(let dt=0;dt<3400;dt+=43){
+       const p=truckPose(source,j,home?j.start+dt:j.arrival-dt)
+       assert.equal(p.visiting,!home)
+       assert.ok(Math.abs(p.x-b.x)>3)
+       for(const dx of [-1.15,1.15])for(const dz of [-.719,.719]){
+         const x=p.x+dx,z=p.z+dz
+         assert.ok(bank(x,z)>0)
+         assert.ok(Math.abs(groundY(x,z)-floor-b.h)<.01,b.name)
+         assert.equal(drivewayAt(x,z).x,b.x)
+       }
+     }
+   }
  }
 })

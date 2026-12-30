@@ -980,10 +980,10 @@ export function observeOutpost(i){
  const b=bases[i]
  if(!b)return
  view='outpost';visibleBase=i
- const yaw=i%2?-.254:.254,pitch=.736,reserve=min(H*.28,W>H?134:181)
- const unit=baseScale(),zoom=clamp(min(W/13.64,(H-reserve)/12.32)/unit,.52,3.22)
+ const yaw=i%2?-.254:.254,pitch=i===6?1.164:.776,reserve=min(H*.28,W>H?134:181)
+ const unit=baseScale(),zoom=clamp(min(W/14.42,(H-reserve)/13.48)/unit,.52,3.22)
  const lift=(.4-floor-b.h-1.64)/Math.tan(pitch)+reserve*.39/(unit*zoom*sin(pitch))
- focus(b.x+lift*sin(yaw),b.z+.344+lift*cos(yaw),zoom,yaw,pitch)
+ focus(b.x+lift*sin(yaw),b.z+1.18+lift*cos(yaw),zoom,yaw,pitch)
 }
 let closeCamp=false
 export function observe(i,close=false){

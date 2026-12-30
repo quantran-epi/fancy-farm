@@ -43,7 +43,8 @@ export function rescuers(g,q){
      g.rescue.call?.target===source?'Đang cầu cứu':
      s.food<load.food+s.crew?'Thiếu phần ăn':s.water<load.water+s.crew?'Thiếu nước':
      s.ammo<load.ammo+6?'Thiếu đạn':''
-   const travel=1000*(8+Math.ceil(Math.hypot(to.x-x,to.z-z)/2.6))
+   // Four seats, one vehicle per station. Allow for loading at the gate.
+   const travel=1000*(8+Math.ceil(Math.hypot(to.x-x,to.z-z)/6.5))
    return [{source,blocked,...load,travel,duration:travel*2+18000}]
  }).sort((a,b)=>Number(!!a.blocked)-Number(!!b.blocked)||a.travel-b.travel)
 }
@@ -60,8 +61,8 @@ export function dispatchRescue(g,source,id,guest,t){
    g.outside.runners[q.target].report=stationName(source)+' đang tới cứu viện'
  }else r.call=null
  const arrival=t+route.travel
- r.job={...q,source,size:route.size,start:t,arrival,back:arrival+18000,end:t+route.duration,helped:false}
- log(g.life,'📻 '+bases[source].captain+' báo “Rõ, lão đại! Đã cử tổ '+route.size+' người tới '+destination(q)+'. Còn '+(s.crew-route.size)+' người tại trạm.”',t)
+ r.job={...q,source,truck:source,size:route.size,start:t,arrival,back:arrival+18000,end:t+route.duration,helped:false}
+ log(g.life,'📻 '+bases[source].captain+' báo “Rõ, lão đại! Đã cử tổ '+route.size+' người đi xe bán tải M'+(source+1)+' tới '+destination(q)+'. Còn '+(s.crew-route.size)+' người tại trạm.”',t)
  return true
 }
 export function declineRescue(g,id,t){
@@ -71,7 +72,14 @@ export function declineRescue(g,id,t){
  log(g.life,stationName(q.target)+' nhận lệnh tự xử lý sự cố.',t)
  return true
 }
+export function pickupStatus(g,i,t){
+ const j=g.rescue.job
+ if(j?.truck!==i||t<j.start||t>=j.end)return 'Đỗ tại trạm'
+ return t<j.arrival?'Đang đến '+destination(j):t<j.back?'Đỗ ở '+destination(j):'Đang chở hàng về'
+}
 export function rescueStage(j,t){
+ if(j.truck===j.source)return t<j.arrival?'Xe M'+(j.source+1)+' đang đến '+destination(j):
+   t<j.back?j.work:'Xe M'+(j.source+1)+' đang chở vật phẩm về trạm'
  return t<j.arrival?'Đang đến '+destination(j):t<j.back?j.work:'Đang mang vật phẩm về M'+(j.source+1)
 }
 export function visiting(j,i,t){
@@ -108,6 +116,10 @@ export function syncRescue(g,t,live=false){
    syncOutposts(g,j.end)
    const stock=g.guard.materials??={}
    for(const [k,n] of Object.entries(j.reward))stock[k]=(stock[k]||0)+n
+   if(j.truck===j.source){
+     const s=g.outposts[j.source]
+     s.trips=(s.trips||0)+1
+   }
    r.last={size:j.size??1,source:j.source,target:j.target,guest:j.guest,reward:j.reward,at:j.end}
    r.job=null;r.next=Math.max(r.next,j.end+pause)
    log(g.life,'🎒 Tổ '+(j.size??1)+' người của M'+(j.source+1)+' đã về từ '+destination(j)+' · Tủ vật tư nhận '+supplies(j.reward),j.end)

@@ -1,9 +1,10 @@
+import {drawPickups,pickupMeshes} from './pickup.js'
 import {visiting} from './rescue.js'
 // Station coordinates are local metres, Z+ toward the gate. A single rigid
 // draw per compound, with crew, crops and weapon joints animated separately.
 import {MeshBuilder} from './landscape.js'
 import {bases} from './outpost-sites.js'
-import {floor} from './highlands.js'
+import {floor,bayZ} from './highlands.js'
 import {groundY,camps} from './valley.js'
 import {fieldState,deployed} from './outposts.js'
 import {drawScout} from './scouts.js'
@@ -127,10 +128,24 @@ export function baseMesh(i){
    m.box(-2.555*d,.131,z,2.72,.166,.882,wood)
    m.box(-2.555*d,.206,z,2.59,.083,.773,[98,62,43])
  }
+ // Two marked bays. Keep the centre path open for the gate sentry.
+ for(const a of [-1,1]){
+   const u=3.225*a
+   m.box(u,.018,bayZ,4.38,.06,2.17,a===d?[145,136,105]:[115,134,113])
+   if(a!==d){
+     m.box(u,.057,bayZ,1.096,.016,.342,trim)
+     m.box(u,.058,bayZ,.342,.016,1.096,trim)
+   }
+   for(const k of [-1,1]){
+     m.box(u,.057,bayZ+k*.986,4.14,.016,.065,trim)
+     m.box(u-2.044*a,.059,bayZ+k*.739,.085,.018,.532,trim)
+   }
+   for(const k of [-1,0,1])m.box(u-1.976*a,.115,bayZ+k*.286,.125,.14,.283,k?gold:iron)
+ }
  cabin(m,i,d,color)
  tower(m,i,d,color)
  for(const [h,r] of [[.04,.764],[.268,.534],[.78,.354]])m.cone(2.71*d,h,2.366,r,r,h===.268?.532:.234,10,h===.268?iron:dark)
- return {...m.build('camp_base'+i),radius:7.48}
+ return {...m.build('camp_base'+i),radius:9.33}
 }
 export function withOutposts(land){
  const props={...land.props},items=land.items.slice()
@@ -160,7 +175,7 @@ export function defenseMeshes(){
  drone.box(0,-.192,.329,.109,.078,.355,iron)
  drone.box(0,.012,.32,.342,.119,.061,glass)
  rotor.box(0,0,0,.797,.024,.081,dark)
- return [gun.build('baseTurret'),drone.build('baseDrone'),rotor.build('baseRotor')]
+ return [gun.build('baseTurret'),drone.build('baseDrone'),rotor.build('baseRotor'),...pickupMeshes()]
 }
 
 function uniform(coat,hat,face,gun='gunViper'){
@@ -197,7 +212,7 @@ function onSite(j,site,now,pose){
  const f=min(1,t/1.4,left/1.4),walk=1-f,team=squads[j.source]
  for(let k=0;k<(j.size??1);k++){
    const side=k%2?1:-1,u=x+side*(k<2?1.38:2.93)
-   const v=z+(j.guest?4.98:4.58)+walk*.83+(k>1?.16:0)
+   const v=z+(j.guest?4.75:4.46)+walk*.34+(k>1?.08:0)
    const a=PI+side*(k<2?.34:.7)+(k===3?-2.24:0)
    const face=left<1.4?a+PI*walk:a
    drawScout({x:u,z:v,y:groundY(u,v),yaw:face,s:t+k,member:team[k],
@@ -242,6 +257,7 @@ function perimeterThreat(raid,s,now,x,z,pose){
  return {u,v,ms}
 }
 export function drawOutposts(game,frustum,now,pose){
+ drawPickups(game,frustum,now,pose)
  const j=game.rescue?.job
  if(j?.guest&&now>=j.arrival&&now<j.back){
    const c=camps[j.target]

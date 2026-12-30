@@ -1,6 +1,6 @@
 // Shared by the two terrain meshes, the pathfinder and the actors.
 // Each site keeps its radio index. Heights are metres above the valley floor.
-import {baseAt} from './outpost-sites.js'
+import {bases,baseAt} from './outpost-sites.js'
 import {territories,insidePlot} from './territories.js'
 const {abs,hypot,max,min,cos,sin}=Math
 export const floor=-5.86
@@ -22,7 +22,17 @@ export const sites=[
  {x:59,z:27.5,h:2.3,bridge:4,region:'Ven Hồ Sương',via:[[59,33,2.3],[48,32,2.2],[40,28,2.6],[33,24,2.8],[27,22,2.1],[17,22,2.1],[15,22,1.45],[10,21,.78],[7,20.4,.14]]},
  {x:-1,z:96,h:5.4,bridge:4,region:'Đồi phía nam sông Mây',via:[[-1,102,5.4],[12,102,5.1],[17,97,4.5],[16,93,4],[9,91,3.7],[9,71,3.7],[7,60,3.2],[2,47,2.2],[-3,36,2.6],[0,30,2.7],[0,26,2.25],[1,21,0]]}
 ]
-sites.forEach((c,i)=>c.plot=territories[i])
+sites.forEach((c,i)=>{c.plot=territories[i];c.driveSide=i%2?1:-1})
+// The loading lanes run parallel to the front wall. A guest camp uses
+// the side opposite its footpath. Keep the centre of the gate walkable.
+export const bayZ=6.12
+export function drivewayAt(x,z){
+ for(const b of bases)if(abs(z-b.z-bayZ)<2.11&&abs(x-b.x)<13.37)return b
+ for(let i=0;i<sites.length;i++){
+   const c=sites[i],u=(x-c.x)*c.driveSide
+   if(u>1.48&&u<12.35&&abs(z-c.z-bayZ)<2.11)return c
+ }
+}
 export const terraces=sites.map(c=>[c.region,c.h])
 export const passes=sites.map(c=>[[c.x,c.z+2.12,c.h],...c.via])
 export const spans=sites.flatMap(({via,bridge},camp)=>{
@@ -80,14 +90,18 @@ export function gradePass(x,z,h){
   if(abs(a)>13||abs(b)>13)continue
   // One terrain cell of level shoulder around each yard keeps the
   // coarse outer mesh flat even where the retaining wall turns.
-  const d=hypot(max(0,p.left-1.6-a,a-p.right-1.6),max(0,p.rear-1.6-b,b-p.front-1.6))
+  const lane=a*c.driveSide
+  const d=min(hypot(max(0,p.left-1.6-a,a-p.right-1.6),max(0,p.rear-1.6-b,b-p.front-1.6)),
+    hypot(max(0,1.6-lane,lane-10.48),max(0,abs(b-bayZ)-2.05))*1.6)
   h+=(c.h-h)*ramp(1-d/4)
  }
  // Leave a one-cell apron for the coarse outer terrain. No trails
  // or outside camp IDs are added to the seven private stations.
- const base=baseAt(x,z,4.5)
+ const base=baseAt(x,z,11.1)
  if(base){
-   const d=hypot(max(0,abs(x-base.x)-6.05),max(0,abs(z-base.z)-5.38))
+   const dx=abs(x-base.x),dz=z-base.z,along=(x-base.x)*base.driveSide
+   const d=min(hypot(max(0,dx-6.05),max(0,abs(dz)-5.38)),
+     hypot(max(0,-10.48-along,along-12.39),max(0,abs(dz-bayZ)-2.05)))
    h+=(base.h-h)*ramp(1-d/2.9)
  }
  return h

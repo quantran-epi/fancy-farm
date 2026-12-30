@@ -4,7 +4,7 @@ import {baseAt} from './outpost-sites.js'
 // Completely independent of Minh's farm, camps, power grid and zombie horde.
 import {shore} from './coast.js'
 import {marineMeshes,sampleSea} from './marine.js'
-import {floor,sites,shelter,trailAt} from './highlands.js'
+import {floor,sites,shelter,trailAt,drivewayAt,bayZ} from './highlands.js'
 import {outerHeight,lakes,meadows,southRiverZ} from './landscape.js'
 
 const {sin,cos,abs,atan2,hypot,PI}=Math
@@ -351,6 +351,8 @@ function createPopulations(){
    if(abs(dx)/7.4>abs(dz)/6.73)x=b.x+Math.sign(dx)*7.41
    else z=b.z+(dz>0?6.74:-6.74)
   }
+  const lane=drivewayAt(x,z)
+  if(lane)z=lane.z+bayZ+3.47
   if(outsideCore(x,z))return [x,z]
   const dL=x+30.2,dR=30.2-x,dB=30.2-z,dT=z+15.5
   const m=Math.min(dL,dR,dB,dT)
@@ -445,7 +447,7 @@ export function createWildlife(packed=null){
    // Gentle figure-eight / elliptical loop so creatures stay grounded and varied
    const x=c.cx+cos(a)*c.rx
    const z=c.cz+sin(a)*(c.kind==='fox'?c.rz*sin(a*.5):c.rz)
-   if(shore(x,z)<.58||(camera&&!camera.across(x,z,4))||baseAt(x,z,2.95)||shelter(x,z,1.5)>=0)continue
+   if(shore(x,z)<.58||(camera&&!camera.across(x,z,4))||baseAt(x,z,2.95)||drivewayAt(x,z)||shelter(x,z,1.5)>=0)continue
    const dx=-sin(a)*c.rx*c.speed
    const dz=c.kind==='fox'
     ?c.rz*(cos(a)*sin(a*.5)+.5*sin(a)*cos(a*.5))*c.speed
