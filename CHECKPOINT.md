@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 30/12/2026
 
+## Gỡ hai nhật ký, tán gẫu và lời mời nghỉ trà · 30/12/2026
+
+- [x] Bước 1. Gỡ nhật ký Minh và phòng thủ, câu chuyện ngẫu nhiên, thưởng +3 niềm vui, mời lính nghỉ và thông báo tự động về kho/bữa ăn. Chạm người ở nhà chung để xem nhiệm vụ. Vẫn mô phỏng lịch ăn, ngủ, thay ca, hồi phục. Dữ liệu nhật ký cũ vẫn đọc được. Giữ logic hoàn tất ca nghỉ trà từ bản lưu trước.
+- [x] Bước mã trạm trước đạt 377/377. Bước này cập nhật offline.js, kiểm tra cú pháp và đạt 5 bài chọn lọc gồm tương thích dữ liệu, không còn nút tán gẫu và không cộng điểm.
+- [ ] Tiếp theo thay HUD và khóa camera mắt Minh trong hành động. Sau đó tách màn công việc, gom cảnh báo, kiểm thử xuyên suốt. Báo cáo cũ sẽ rời thanh công cụ ở bước HUD.
+
 ## Chỉ dùng mã M1–M7 cho các trạm của Minh · 30/12/2026
 
 - [x] M1–M7 là tên duy nhất của bảy trạm. Bản đồ, tiêu đề quan sát, bộ đàm, cảnh báo, phòng thủ và cứu viện dùng chung mã. Không đổi chỉ số trạm, trạm trưởng, lệnh thường trực hay toạ độ.

@@ -4513,7 +4513,7 @@ test('lock and winch repairs use the correct moving parts, and regular workers r
  }
 })
 
-import {offDuty,canVisit,teaBreak,chat} from './dist/crew.js'
+import {offDuty,canVisit,teaBreak} from './dist/crew.js'
 import {member,crewNames} from './dist/watch.js'
 test('Đạt keeps the eastern relief shift and old journal entries follow his new name',()=>{
  const g=f.start(0,t),before=structuredClone(member(g.guard,13))
@@ -4537,7 +4537,6 @@ test('fourteen independent schedules, staggered wash, sleep and leisure, with no
    const guard=guards.includes(i),nap=guard?guardSleep:8*60000
    assert.equal(offDuty(g,i,at).key,'wash')
    assert.equal(offDuty(g,i,at+nap).key,'sleep')
-   assert.equal(chat(g,i,at+nap+60000),false)
    member(b,i).fed=at+5*HOUR
    assert.ok(['read','play'].includes(offDuty(g,i,at+(guard?guardWake:110*60000)).key))
    const free=offDuty(g,i,at+(guard?4:2)*HOUR)
@@ -4573,7 +4572,7 @@ test('shared food is explicit, skips a trip and an accepted job and cannot be ch
  assert.ok(syncSteward(g,t+120000))
  assert.ok(g.steward)
 })
-test('a ten-minute invitation keeps coverage, passes the leads to a rested partner and tells one story a day',()=>{
+test('a saved tea break keeps coverage and passes the leads to a rested partner without granting joy',()=>{
  const g=f.start(0,t),b=g.guard,joy=g.life.joy
  const dist=patrolDistance(b,t,3)
  assert.ok(teaBreak(g,3,t))
@@ -4581,9 +4580,7 @@ test('a ten-minute invitation keeps coverage, passes the leads to a rested partn
  assert.equal(teaBreak(g,6,t),false)
  assert.equal(onWatch(b,3,t+20000),11)
  assert.ok(Math.abs(patrolDistance(b,t+20000,3)-dist-(20-2.6)*.86)<1e-6)
- assert.match(chat(g,3,t+1),/Lão đại/)
- chat(g,3,t+2)
- assert.equal(g.life.joy,joy+3)
+ assert.equal(g.life.joy,joy)
  assert.ok(teaBreak(g,3,t+20000))
  assert.equal(onWatch(b,3,t+21000),3)
  assert.ok(Math.abs(patrolDistance(b,t+21000,3)-dist-(21-2.6)*.86)<1e-6)
@@ -9069,4 +9066,10 @@ test('Only stable M1–M7 codes identify stations on calls, assignments and peri
    assert.equal(stationName(i),b.name)
    assert.equal(contactPlace({target:i,contact:{side:1}}),'rào đông '+b.name)
  }
+})
+
+test('retired diaries and chat have no interface or reward',async()=>{
+ const text=['index.html','game.js'].map(n=>fs.readFileSync('dist/'+n,'utf8')).join('')
+ assert.doesNotMatch(text,/Nhật ký|Trò chuyện|Mời nghỉ|talkTo|data-a="diary"/)
+ assert.equal('chat' in await import('./dist/crew.js'),false)
 })

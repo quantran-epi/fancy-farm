@@ -66,33 +66,3 @@ export function sitDown(g,id,t){
  }
  return true
 }
-const stories=[
- ['sáng nay có con sóc chạy dọc lan can chòi Tây. Nó dừng lại đúng chỗ tôi để ca nước.','từ chòi Tây nhìn xuống, bóng núi trôi qua rừng thông như một con thuyền.'],
- ['tôi đang học nhận tiếng chim. Con hay đậu ở chòi Đông Nam hót đúng ba tiếng rồi im.','lúc trời quang, đứng gác phía đông còn thấy đường ray cũ bên kia đèo.'],
- ['tôi vừa khắc thêm một quân mã. Lần tới lão đại cầm quân trắng nhé?','tôi cứ tưởng bộ đàm bị rè. Hóa ra một chú dế chui vào túi áo.'],
- ['con đầu đàn đi hết vòng tuần là quay lại đếm hai đứa kia. Thiếu một đứa là nó ngồi chờ.','tôi vừa dạy cả ba bắt tay. Giờ hễ thấy bánh là sáu cái chân cùng giơ lên.'],
- ['tôi tìm được một chỗ trên chòi Đông Bắc nghe rõ tiếng guồng nước. Nghe một lúc thấy dễ chịu lắm.','giữa mấy phiến đá có một khóm hoa nhỏ. Mai tôi mang sổ lên vẽ lại.'],
- ['ba đứa cứ dừng ở cùng một gốc cây. Hóa ra có tổ chim ngay phía trên.','con bé nhất đàn cứ giấu quả thông dưới ổ nằm. Chắc nó định trồng cả rừng.'],
- ['tôi thích lúc đi ngang bếp nhất. Từ ngoài hiên đã nghe được tiếng nước sôi.','hồi bé tôi hay căng một cái võng dưới tán thông. Ở đây cũng có hai cây vừa khéo.'],
- ['tôi dành một trang sổ chỉ để ghi ngày cây ra lá mới. Lật lại mới thấy vườn mình lớn nhanh thật.','mấy con vịt cứ bám theo đôi ủng của tôi. Để ủng ở bờ ao là chúng ngồi quanh chờ.'],
- ['Khải dạy tôi phân biệt tiếng gió với tiếng chân trên sỏi.','hôm nay mây ở chòi Tây thấp đến mức gần chạm vào tay.'],
- ['tôi để lại cho Lâm một tờ giấy vẽ đường bay của đàn cò.','từ chòi Đông Nam có thể nhìn thấy cả vệt trăng dưới ao.'],
- ['tôi vừa thắng Sơn một ván cờ. Anh ấy đang đòi đấu lại.','tôi thích lúc cả vườn lên đèn ngay sau khi nhận ca.'],
- ['Hải vừa chỉ tôi cách gọi cả ba đứa về bằng một tiếng huýt sáo.','con đi sau cứ ngoái đầu chờ tôi mỗi lần buộc dây giày.'],
- ['Tuấn và tôi chia nhau ghi lại những ngày có sương mù.','tôi thấy nắng chiếu qua kẽ đá, đẹp như hôm đầu lên núi.'],
- ['Dũng đã để dây dắt theo đúng thứ tự từng con.','con nhỏ nhất đi tuần nhanh nhất, về đến nhà lại ngủ đầu tiên.']
-]
-export function chat(g,i,t){
- const p=offDuty(g,i,t)
- if(!p||['sleep','wash'].includes(p.key))return false
- const l=g.life,day=Math.floor(l.minutes/1440),key='chat'+i
- const story=i===6&&g.guard.lastTrip&&t-g.guard.lastTrip.at<6*HOUR?
-   'tôi vẫn nhớ đường về từ '+g.guard.lastTrip.place+'. Thấy mái nhà mình qua rặng cây là nhẹ cả vai.':stories[i][(day+i)%2]
- const line=crewNames[i]+' · “Lão đại, '+story+'”'
- if(l.visits[key]!==day){
-   l.visits[key]=day
-   l.joy=Math.min(100,l.joy+3)
-   log(l,line,t)
- }
- return line
-}
