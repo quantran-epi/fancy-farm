@@ -1,6 +1,7 @@
 // Plans are proposals, not orders. The winning plan is frozen at departure
 // so later stock movements cannot rewrite why a party set out.
-import {leaderOf,adult,task} from './residents.js'
+import {minuteOf,skyAt,storm} from './climate.js'
+import {leaderOf,adult,task,variation} from './residents.js'
 import {civil,gangs,districts,faction} from './frontier.js'
 import {circumstances,distance,lastEvent,watchAt} from './valley-life.js'
 import {randomValley,society,tie,bond} from './valley-memory.js'
@@ -22,18 +23,23 @@ export function proposals(g,t,ready=()=>true){
  for(const from of band){
    const a=w.groups[from],u=slots[from],town=w.towns?.[from]
    const leader=leaderOf(town)
+   // A weakened group can stay home rather than launch a scheduled raid.
+   // Food or water emergencies and a change of leadership can alter that choice.
+   if(town?.watch!=null&&!u.missing.food&&!u.missing.water&&
+      (a.spirit<25||town.discontent*2>a.people||leader?.trait===0&&u.hurt>0))continue
    const mood=town?.watch==null?0:(leader?.trait===2?7:leader?.trait===0?-6:0)-Math.min(8,town.discontent||0)
    for(const target of [...civil,...band]){
      if(from===target||!available(target))continue
      const s=w.groups[target],v=slots[target]
      if(s.owner!=null)continue
-     const route=lastEvent(w,target,t,['supply','gather'])
+     const route=lastEvent(w,target,t,['supply','gather','trade'])
      const guard=watchAt(w,target,t),past=lastEvent(w,target,t,['loss','held','raid','aftermath'])
      // A refusal exposes a frightened camp more than a stable one. Keep
      // the effect below normal route variation, even across many bidders.
      const approach=v.choice?.refused?2+min(3,s.fear/15):-1.5*(v.choice?.weight??(v.memory?.value||0)/3)
      const feud=bond(w,from,target,t)
-     const risk=(v.guarded?40:0)+(guard?12:0)+min(12,v.ready)+a.fear/9
+     if(feud?.value>=2)continue
+     const risk=(s.reinforced>t?s.gateBonus:0)+(v.guarded?40:0)+(guard?12:0)+min(12,v.ready)+a.fear/9
      const base=25+mood-distance(from,target)/16+approach-risk+s.fear/10+(70-s.spirit)/12-
        recent.slice(0,2).reduce((p,r)=>p+(r.from===from?6:0)+(r.target===target?12:0),0)
      const push=(kind,score,reason,parent)=>{
@@ -143,12 +149,19 @@ export function makeScene(g,b,witness){
    witness:{id:person.id,name:person.name,work:task(person)},size:b.size,goal}
  // Freeze both the witness account and the real party at departure.
  // Only a sighting can distinguish an echo or returning footprints.
- if(contact||c.threatened||c.hurt){
-   const account=person.fatigue>70?'trong lúc mệt':contact?'từ phía đường liên trại':'từ trong trại'
-   const large=b.size>=5
+ const minute=minuteOf(b.at)%1440,sky=skyAt(b.at)
+ const dark=minute<330||minute>=1140,bad=sky===3||sky===storm
+ if(contact||c.threatened||c.hurt||bad||dark){
+   const account=bad?(sky===3?'Qua màn sương':'Giữa cơn dông'):dark?'Trong bóng tối':
+     person.fatigue>70?'Cuối ca làm mệt mỏi':contact?'Từ phía đường liên trại':'Từ trong trại'
+   const clarity=person.ability+(person.skill===4?20:0)+(person.action===5?10:0)-person.fatigue/3-
+     (bad?25:0)-(dark?18:0)
+   const sample=variation(person.id*73+floor(b.at/1000)+b.roll*17)
+   const error=sample%100<Math.max(10,min(94,clarity+30))?0:((sample>>>9)%2?1:-1)*(clarity<20?2:1)
+   const estimate=scene.estimate=Math.max(1,b.size+error)
    scene.rumour=true
-   scene.hook+=' Quan sát '+account+', '+person.name+' ước chừng có ít nhất năm người.'
-   scene.clue=(large?'Tin đúng. ':'Tin báo cao hơn thực tế. ')+scene.clue
+   scene.hook+=' '+account+', '+person.name+' ước chừng có '+estimate+' người.'
+   scene.clue=(estimate===b.size?'Tin đúng. ':estimate>b.size?'Tin báo cao hơn thực tế. ':'Tin báo thấp hơn thực tế. ')+scene.clue
  }
  if(parent)scene.after={id:parent.id,title:parent.title}
  return scene

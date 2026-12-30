@@ -5,6 +5,7 @@ import {society,tie,tradeTie,decisionAt,record,connect,validMemory,randomValley,
 const {min,max,hypot}=Math
 const trades=['bếp trường','đội kiểm lâm','bãi xe','trạm xá','đài quan sát','bến thuyền','kho chợ','đội săn','bến cá','xưởng sửa xe']
 const jobs=['mở bếp chung','dẫn đường rừng','','dựng điểm sơ cứu','lập chốt quan sát','','','','canh bến','sửa cổng']
+const rates={food:2,water:1,meds:4}
 const units={food:'phần ăn',water:'bình nước',meds:'túi thuốc'}
 const keyFor={0:'food',1:'meds',3:'meds',8:'food',9:'water'}
 export function circumstances(g,i,t){
@@ -44,8 +45,9 @@ export function communityPlans(g,t){
    // Medicine brought in after the attack can still shorten recovery.
    // A single treatment finishes this injury, regardless of reloads.
    if(s.injured&&s.heal>t+60000&&s.meds&&s.treatedUntil!==s.heal){
-     const delivery=lastEvent(w,i,t,['supply','gather'])
-     const medicine=delivery?.goods==='meds'&&delivery.cast.at(-1)[0]===i?delivery:null
+     const delivery=lastEvent(w,i,t,['supply','trade','gather'])
+     const medicine=delivery&&(delivery.goods==='meds'&&delivery.cast.at(-1)[0]===i||
+       delivery.payment?.key==='meds'&&delivery.cast[0][0]===i)?delivery:null
      if(medicine||i===3||need.choice?.weight>0||supported){
        plans.push({type:'care',i,score:medicine?142:92,parent:medicine||supported||need.choice||recent,
         reason:s.injured+' người bị thương, còn '+Math.ceil((s.heal-t)/1000)+' giây mới có thể trở lại.'})
@@ -72,6 +74,19 @@ export function communityPlans(g,t){
        const score=90+priority+(keyFor[j]===key?13:0)+(key==='meds'?45:need[key]===0?30:0)+qty
        const reason=key==='meds'?need.hurt+' người bị thương, trại hết thuốc.':
          'Kho '+districts[i].name+' còn '+need[key]+' '+units[key]+' cho '+s.people+' người.'
+       // When both sides lack something, compare a fair exchange with
+       // gifts and other offers. Only trade reserves above each safety floor.
+       if(!debt&&!old&&!reverse&&need.ready>=2&&s.owner==null&&w.battle?.target!==i&&
+          !(s.returningUntil>t||h.unloadingUntil>t||s.unloadingUntil>t||h.returningUntil>t)){
+         for(const k of Object.keys(units)){
+           if(!donor.missing[k]||!need.spare[k])continue
+           const lot=max(rates[key],rates[k]),give=lot/rates[key],pay=lot/rates[k]
+           if(need.spare[k]<pay||donor.spare[key]<give)continue
+           const payment={key:k,qty:pay}
+           plans.push({i,j,key,qty:give,payment,score:score+23,parent,type:'trade',
+             reason:reason+' '+districts[j].name+' thiếu '+donor.missing[k]+' '+units[k]+'.'})
+         }
+       }
        plans.push({i,j,key,qty,score,parent,reason,debt,type:'supply'})
      }
      if(!debt&&(h.restPatrol>t||s.watchEnded>t))continue
@@ -114,6 +129,16 @@ function applyPlan(g,p,t){
    stock(g,i,key)[key]+=qty
    title=to+' tự '+verb[key]
    detail=s.leader+' mang về '+qty+' '+units[key]+'.'
+ }else if(type==='trade'){
+   const {key:k,qty:n}=p.payment
+   const give=stock(g,j,key),pay=stock(g,i,k)
+   if(give[key]<qty||pay[k]<n)return
+   give[key]-=qty;stock(g,i,key)[key]+=qty
+   pay[k]-=n;stock(g,j,k)[k]+=n
+   s.returningUntil=w.groups[j].returningUntil=t+8*60000
+   s.unloadingUntil=w.groups[j].unloadingUntil=t+4*60000
+   title=from+' đổi hàng với '+to
+   detail=w.groups[j].leader+' giao '+qty+' '+units[key]+' và nhận '+n+' '+units[k]+' từ '+s.leader+'. Hai bên đã nhận đủ hàng.'
  }else if(type==='supply'){
    const src=stock(g,j,key),dst=stock(g,i,key)
    src[key]-=qty;dst[key]+=qty
@@ -129,6 +154,7 @@ function applyPlan(g,p,t){
  }
  const event=record(w,t,type,j==null?[i]:[j,i],title,detail,parent,reason)
  if(key)event.goods=key
+ if(type==='trade'){event.payment=p.payment;return event}
  if(j!=null){
    if(debt)tradeTie(w,i,j,t).repaid=true
    connect(w,event,type==='watch'?6:18)

@@ -2,6 +2,12 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Mô phỏng cư dân · Đối chiếu quyết định và tin báo · 30/12/2026
+
+- [x] Từ 474f9e7, tin báo ước lượng theo người chứng kiến, mệt mỏi, nhiệm vụ, trời tối, sương và dông. Drone xác định được cả báo thừa lẫn báo thiếu. Băng mất tinh thần có thể ở nhà khi còn đủ ăn uống. Trại dân sự có thể đổi lượng dư theo nhu cầu hai bên, không ghi nợ hoặc tự lấy đồ trên đồi. Hồ sơ hiện tiến độ các ca làm.
+- [x] Với cùng trạng thái ban đầu, seed 0 và bước 20 giây, mô phỏng riêng thung lũng 7 ngày. Khi từ chối vị khách đầu tiên, Bếp Lửa bị nhắm đầu tiên và sau 7 ngày có 650 vụ. Giúp miễn phí thì mục tiêu đầu là Làng Chài, tổng 497 vụ. Bỏ qua thì tổng 560 vụ. Các lượt đều có bầu cử, liên minh, kết hôn và nhập trại. Đã đối chiếu mã người, cặp đôi, quân số, thủ lĩnh, mức kho. Có thể lặp tiêu đề và loại sự kiện.
+- [x] 341/341 kiểm thử đạt, hướng dẫn đồng bộ, Chromium ở 320, 390, 740 px không tràn ngang. PWA c9980a06d3693964037f. Lượt 6 giờ có cả tuyến kiếm ăn ghi nhận 24 vụ, 91 chuyến tiếp tế và 2 liên minh. Trao đổi hai chiều đã qua kiểm thử chủ động nhưng hiếm gặp tự nhiên. Chưa thử trên điện thoại thật.
+
 ## Việc thật ở các trại · 30/12/2026
 
 - [x] Từ f9350ec, thay lịch chọn 12 chuyện trong nhà bằng việc mà từng người đề xuất dựa vào kho, thương tích, an toàn và tay nghề. Làm đủ ca mới có kết quả. Cổng gia cố tăng phòng thủ trong 6 giờ. Người có kinh nghiệm có thể dạy người khác ở trại hoặc ở nơi thân thiết.
@@ -34,7 +40,7 @@
 - [x] Tạo danh tính bền vững cho cư dân ở 10 địa bàn bên ngoài. Tính nhu cầu, tính cách, mục tiêu, việc đang làm và ký ức riêng. Kết nối với kho của trại và bản lưu cũ.
 - [x] Cho cư dân tự kết bạn, xích mích, yêu đương và lập gia đình. Chỉ ghép đôi người trưởng thành phù hợp, có sự đồng thuận hai bên. Cho cá nhân cân nhắc lãnh đạo, lập liên minh, rời nhóm hoặc hợp nhóm theo hoàn cảnh.
 - [x] Để nhu cầu và lựa chọn thực tế của từng người dẫn tới sự kiện, thương lượng, tranh chấp và hệ quả tiếp theo. Thay việc chọn kịch bản cho các sự kiện tự phát bằng bản tin rút từ hành động đã xảy ra. Giữ hồ sơ và vụ đang dở của bản cũ.
-- [ ] Hiển thị cuộc sống từng người trong giao diện hiện có. Đối chiếu nhiều lựa chọn từ cùng bản lưu, mô phỏng dài ngày, kiểm tra bản lưu và màn hình nhỏ. Giữ miền an toàn, lòng trung thành và quân số đội Minh. Không sinh chuỗi thảm họa khi vắng mặt.
+- [x] Hiển thị cuộc sống từng người trong giao diện hiện có. Đối chiếu nhiều lựa chọn từ cùng bản lưu, mô phỏng dài ngày, kiểm tra bản lưu và màn hình nhỏ. Giữ miền an toàn, lòng trung thành và quân số đội Minh. Không sinh chuỗi thảm họa khi vắng mặt.
 - [x] Đã đồng bộ main. Mỗi phần hoàn thành cần cập nhật tiến độ và đẩy lên main ngay.
 
 ## Thung lũng · Kiểm chứng tin báo và chia sẻ tay nghề · 30/12/2026

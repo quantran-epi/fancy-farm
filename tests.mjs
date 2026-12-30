@@ -7886,13 +7886,14 @@ test('Rivermarket requires willing households, charges outside stores once and k
 
 test('Rumours are unverified until a drone really sees the group, then record the actual number once',()=>{
  const answers=new Set()
- for(let seed=0;seed<60&&answers.size<2;seed++){
+ for(let seed=0;seed<150&&answers.size<3;seed++){
    const g=f.start(0,t),w=g.frontier
    g.guard.seed=seed
    for(const i of region.civil)w.groups[i].fear=24
    syncConflict(g,t+80000,true)
-   const q=w.thread,b=w.battle,at=b.at+2000,correct=b.size>=5
+   const q=w.thread,b=w.battle,at=b.at+2000,estimate=q.scene.estimate
    assert.ok(q.scene.rumour)
+   assert.match(q.scene.hook,new RegExp('ước chừng có '+estimate+' người'))
    const before=chapterCard(g,at,()=>true)
    assert.match(before,/Tin chưa xác minh/)
    assert.ok(!before.includes(q.scene.clue))
@@ -7903,11 +7904,11 @@ test('Rumours are unverified until a drone really sees the group, then record th
    assert.equal(sighting.length,1)
    assert.equal(sighting[0].after.id,b.origin)
    assert.ok(sighting[0].detail.includes(b.size+' người'))
-   assert.ok(sighting[0].detail.includes(correct?'Tin đúng':'cao hơn thực tế'))
+   assert.ok(sighting[0].detail.includes(estimate===b.size?'Tin đúng':estimate>b.size?'cao hơn thực tế':'thấp hơn thực tế'))
    assert.ok(chapterCard(copy,at+200,()=>true).includes(q.scene.clue))
-   answers.add(correct)
+   answers.add(Math.sign(estimate-b.size))
  }
- assert.equal(answers.size,2)
+ assert.equal(answers.size,3)
 })
 test('Archived village lessons use the current craft, real props and a live partner, and stop when a camp falls',()=>{
  const titles=new Set()
@@ -8199,4 +8200,40 @@ test('A live supply changes real stocks and the map shows that exchange once, wi
  assert.deepEqual(g,before)
  casualties(g,1,100,now+10)
  assert.equal(incident(g,now+11).paused,true)
+})
+
+test('Two complementary shortages allow barter from surplus only, with no phantom debt or duplicate payment on load',()=>{
+ const g=f.start(0,t),w=g.frontier
+ for(const i of [0,1,3,4])casualties(g,i,100,t)
+ const a=w.groups[8],b=w.groups[9]
+ a.food=1;b.water=1
+ const stocks=()=>[a.food+b.food,a.water+b.water,a.meds+b.meds]
+ const total=stocks(),hill=structuredClone([g.inv,g.guard,g.power])
+ const now=t+25000
+ const e=syncCommunity(g,now)
+ assert.equal(e.type,'trade')
+ assert.ok(e.payment&&e.payment.key!==e.goods)
+ assert.equal(a.food,2)
+ assert.equal(b.water,3)
+ assert.deepEqual(stocks(),total)
+ assert.equal(bond(w,8,9,now).value,2)
+ assert.ok(!tie(w,8,9,now)&&!tie(w,9,8,now))
+ const copy=f.migrate(JSON.parse(JSON.stringify(g)),now+1)
+ assert.equal(syncCommunity(copy,now+1),undefined)
+ for(const i of [8,9])for(const key of ['water','food'])assert.equal(copy.frontier.groups[i][key],w.groups[i][key])
+ assert.deepEqual([g.inv,g.guard,g.power],hill)
+ a.water=2*a.people+2
+ assert.ok(!communityPlans(g,now+HOUR).some(e=>e.type==='trade'))
+})
+test('A demoralised band can stay home, then change its mind after a food shortage',()=>{
+ const g=f.start(0,t),w=g.frontier
+ liveShift(g,w.thinkAt)
+ for(const i of region.gangs)w.groups[i].spirit=15
+ const now=w.thinkAt
+ assert.equal(chooseBattle(g,now),undefined)
+ w.groups[5].food=0
+ const b=chooseBattle(g,now)
+ assert.equal(b.from,5)
+ assert.equal(b.kind,0)
+ assert.match(b.reason,/0 phần ăn/)
 })

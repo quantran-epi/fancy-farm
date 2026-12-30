@@ -104,7 +104,7 @@ function mobile(g,i,t){
 const supplies=['food','water','meds','ammo']
 function transfer(g,i,j,people,t,split){
  const w=g.frontier,a=w.groups[i],home=w.towns[i]
- const parent=cause(w,i,['election','dispute','takeover','loss','supply','alliance'])
+ const parent=cause(w,i,['election','dispute','takeover','loss','supply','trade','alliance'])
  if(split){
    const b=w.groups[j]=settlement(j,w.groups[j].cycle+1)
    b.people=0;b.tended=t

@@ -67,7 +67,11 @@ export function settleResidents(w,i){
      rememberPerson(p,s.lastClash??w.last,'Mất người thân trong đợt giao tranh.')
    }
  }
- if(!leaderOf(town))town.chief=list[0]?.id
+ if(!leaderOf(town)){
+   const head=list.find(adult)||list[0]
+   town.chief=head.id
+   s.leader=head.name
+ }
 }
 export function initResidents(g){
  const w=g.frontier

@@ -17,7 +17,7 @@ function stamp(e,value){
  return {id,cast,title,at,value:Math.max(-6,Math.min(6,value))}
 }
 function remember(w,e){
- const delta={supply:2,watch:1,visit:2,loss:-3,held:-1,raid:-2}[e.type]
+ const delta={supply:2,trade:2,watch:1,visit:2,loss:-3,held:-1,raid:-2}[e.type]
  if(!delta||!validMemory(w,e)||e.cast.length!==2)return
  const [[i],[j]]=e.cast
  for(const [a,b] of [[i,j],[j,i]]){
@@ -45,8 +45,8 @@ export function record(w,at,type,ids,title,detail,parent,reason=''){
  const event={id:++n.serial,at,type,cast,title,detail,reason}
  if(parent)event.after={id:parent.id,title:parent.title}
  remember(w,event)
- if(['supply','watch','visit','held','loss','market'].includes(type))personalEvent(w,event)
- if(['supply','watch','visit','alliance'].includes(type)&&ids.length===2&&ids.every(i=>i<5&&i!==2)){
+ if(['supply','trade','watch','visit','held','loss','market'].includes(type))personalEvent(w,event)
+ if(['supply','trade','watch','visit','alliance'].includes(type)&&ids.length===2&&ids.every(i=>i<5&&i!==2)){
    n.field=event
  }
  n.events.unshift(event)
