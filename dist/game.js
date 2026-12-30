@@ -1,4 +1,4 @@
-import {fairSite} from './fair.js'
+import {fairSite,fairTravelers,fairStatus} from './fair.js'
 import {resident,peacefulRoutes} from './valley-days.js'
 import {newsPanel} from './valley-reports.js'
 import {choicesAt,commandPanel,deploy,medevac,surveyDistricts,sendRecon,withdraw} from './operations.js'
@@ -324,12 +324,21 @@ function time(){
    const b=g.frontier.battle,s=g.frontier.groups[viewedDistrict]
    $('frontState').textContent=b?.target===viewedDistrict?battleTitle(b)+' · '+Math.ceil((b.end-t)/1000)+' giây':chapterHint(g.frontier,viewedDistrict)||s.people+' người · '+(s.owner!=null?'Bị '+districts[s.owner].name+' chiếm':s.people?districts[viewedDistrict].trade:'Đang chờ tái định cư')
  }
- if(outing==='fair'&&!peacefulRoutes(g.frontier,t))leave()
+ if((outing==='fair'||outing==='fairWalk')&&!peacefulRoutes(g.frontier,t))leave()
+ if(outing==='fair'||outing==='fairWalk'){
+   const guests=fairTravelers(g.frontier,t)
+   if(outing==='fair')$('fairState').textContent=marketCount(guests)
+   else{
+     const p=guests.find(v=>v.id===followGuest)
+     if(!p)watchFair()
+     else $('walkState').textContent=fairStatus(p)
+   }
+ }
  if(outing==='member'){
    const badge=$('memberTask'),town=g.frontier.towns[campIndex]
    const p=town.list[Number(badge.dataset.slot)]
    if(p?.id!==Number(badge.dataset.person))scout(campIndex)
-   else if(p.action===15&&peacefulRoutes(g.frontier,t))watchFair()
+   else if(p.action===15&&peacefulRoutes(g.frontier,t))watchGuest(p.id)
    else badge.textContent=(town.chief===p.id?'Trưởng trại · ':'')+currentTask(p)
  }
  if(outing==='camp')$('campWork').textContent=census(g,campIndex,t)+' · '+situation(g,campIndex,t)
@@ -676,11 +685,27 @@ function crewMenu(t){
    '<small>Mỗi vị trí có hai lính thay nhau trực 4 giờ, nghỉ 4 giờ. Họ ăn lần lượt khi cả hai cùng thức. Khi đói, lính gác phát hiện chậm hơn và đội tuần vẫn dắt chó nhưng chưa thể thả chó.</small>'+rows
 }
 const frontLink=()=>link('🏴','Thế lực thung lũng','front',atFoot(g,now())?'Có người xin bảo hộ':g.frontier.thread?chapterHint(g.frontier,g.frontier.thread.site):g.frontier.battle?battleTitle(g.frontier.battle):peacefulRoutes(g.frontier,now())?'Chợ phiên bờ sông':g.frontier.society?.events.find(e=>e.type==='home'||e.type==='visit')?.title||'4 băng nhóm · 6 cộng đồng')
+let followGuest
+function marketCount(guests){
+ const arrived=guests.filter(p=>p.stage==='stall').length
+ const moving=guests.find(p=>p.stage!=='stall')
+ return arrived+' ở bến'+(moving?' · '+(guests.length-arrived)+(moving.stage==='back'?' đang về':' đang tới'):'')
+}
+function watchGuest(id){
+ const guests=fairTravelers(g.frontier,now()),p=guests.find(v=>v.id===id)
+ if(!p)return watchFair()
+ followGuest=id
+ World.followTraveler(t=>fairTravelers(g.frontier,t).find(v=>v.id===id))
+ strip('fairWalk',p.name+' · '+districts[p.i].name,'<span id="walkState">'+fairStatus(p)+'</span>',
+   (guests.length>1?btn('Đổi người','nextGuest'):'')+btn('Xem bến','riverFair','alt')+btn('Về vườn','leave','quiet'))
+}
 function watchFair(){
  const m=g.frontier.society.market
  if(!m||!peacefulRoutes(g.frontier,now()))return leave()
  World.districtView(fairSite)
- strip('fair','Chợ phiên bờ sông',m.guests?.length?m.guests.length+' người mang hàng tới bến ngoài':'Bến ngoài',btn('Về vườn','leave','quiet'))
+ const guests=fairTravelers(g.frontier,now())
+ strip('fair','Chợ phiên bờ sông','<span id="fairState">'+marketCount(guests)+'</span>',
+   (guests.length?btn('Theo đoàn','followFair'):'')+btn('Về vườn','leave','quiet'))
 }
 function frontLook(i){
  viewedDistrict=i
@@ -1253,6 +1278,8 @@ function watchGang(){
 function inspectMember(k){
  const list=parties[campIndex].slice(0,g.frontier.groups[campIndex].people),m=list[k]
  if(!m)return
+ const traveler=g.frontier.towns[campIndex].list[k]
+ if(traveler?.action===15&&peacefulRoutes(g.frontier,now()))return watchGuest(traveler.id)
  World.inspectMember(campIndex,k)
  const s=g.frontier.groups[campIndex]
  const town=g.frontier.towns[campIndex],p=town.list[k]
@@ -1823,6 +1850,7 @@ function tap(a,i,x,y){
 let first=false
 function worldLabel(kind){
  if(kind==='drone')return 'Drone của Minh. Lái bằng cần trái hoặc WASD. Vuốt để nhìn, chụm để thu phóng.'
+ if(kind==='fairWalk')return 'Theo người đi chợ. Kéo để xoay, chụm để thu phóng.'
  if(kind==='gun')return 'Ụ súng máy nòng đôi trên đồi Minh. Kéo để xoay, chụm hai ngón để thu phóng.'
  if(kind==='outpost')return 'Trạm gác của Minh. Kéo để xoay, chụm hai ngón để thu phóng.'
  if(kind==='robbery')return 'Theo dõi băng Dốc Đỏ đi cướp ở bờ ngoài.'
@@ -2011,6 +2039,18 @@ function act(code,el){
    if(outing)leave()
    return show('front')
  }
+ if(a==='nextGuest'&&outing==='fairWalk'){
+   const guests=fairTravelers(g.frontier,t),index=guests.findIndex(p=>p.id===followGuest)
+   return watchGuest(guests[(index+1)%guests.length]?.id)
+ }
+ if(a==='followFair'&&(panel==='front'||outing==='fair')){
+   const guests=fairTravelers(g.frontier,t)
+   const p=guests.find(v=>v.id===i)||guests.find(v=>v.stage!=='stall')||guests[0]
+   if(!p)return toast('Đoàn đã về trại')
+   if(outing==='fair')return watchGuest(p.id)
+   return travel(false,()=>watchGuest(p.id))
+ }
+ if(a==='riverFair'&&outing==='fairWalk')return watchFair()
  if(a==='riverFair'&&panel==='front'&&peacefulRoutes(g.frontier,t)){
    return travel(false,watchFair)
  }

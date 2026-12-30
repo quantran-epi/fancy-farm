@@ -1,3 +1,4 @@
+import {fairTravelers} from './fair.js'
 import {projectStatus,peacefulRoutes} from './valley-days.js'
 import {civil,districts} from './frontier.js'
 import {clockText,minuteOf,dateText} from './climate.js'
@@ -46,10 +47,12 @@ function storiesAtHome(w){
 export function homeNews(g,t,btn){
  const w=g.frontier,n=w.society
  if(peacefulRoutes(w,t)){
+   const guests=fairTravelers(w,t),moving=guests.filter(p=>p.stage!=='stall')
    return '<article class="homeNews fair"><small>Đường chợ yên bình · Đến '+stamp(n.market.until)+'</small>'+
      '<b>'+n.market.title+'</b><p>'+n.market.detail+'</p>'+
-     (n.market.guests?.length?'<small>'+n.market.guests.map(v=>v.name).join(' · ')+'</small>':'')+
-     btn('Xem chợ phiên','riverFair','alt')+'</article>'
+     (guests.length?'<small>'+guests.map(v=>v.name).join(' · ')+'</small>':'')+
+     (moving.length?'<small>'+moving.length+' người đang '+(moving[0].stage==='back'?'về trại':'tới chợ')+'</small>':'')+
+     '<footer>'+btn('Xem chợ phiên','riverFair','alt')+(moving.length?btn('Theo đoàn','followFair-'+moving[0].id):'')+'</footer></article>'
  }
  const i=storiesAtHome(w)[0]
  if(i==null)return ''

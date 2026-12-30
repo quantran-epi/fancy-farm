@@ -4,7 +4,10 @@ import {MeshBuilder} from './landscape.js'
 import {peacefulRoutes} from './valley-days.js'
 import {parties} from './camp-people.js'
 import {drawScout} from './scouts.js'
-export const fairSite={x:44,y:-1.93,z:22.5}
+import {fairSite,marketPath,onPath} from './outer-trails.js'
+import {rowBoat} from './boats.js'
+import {sea} from './coast.js'
+export {fairSite}
 const oak=[117,68,46],pine=[191,133,77],cream=[253,229,169]
 const fabric=[[15,128,119],[186,58,41],[216,132,30]]
 export function marketPier(){
@@ -45,18 +48,61 @@ export function fairGuest(m,index,t){
  return {x,z,y:fairSite.y,yaw,s,step,phase:host||walk<.08?'work':'move',
    prop:host?['buns','pail','medkit'][k]:'box',exchange:host||walk<.08}
 }
+// Delegates carry a crate from their own gate. They use the aisle between
+// counters and leave early enough to get home before the truce expires.
+const speed=1.58,aisle=8700
+function insidePier(m,index,t,elapsed,back){
+ const v=m.guests[index],k=index%3
+ const anchor=fairGuest(m,index,t+(back?-1:1)*(aisle-elapsed))
+ const x=anchor.x+(k===2?-1.41:1.41)
+ const stops=[[39.15,23.96],[x,23.96],[x,anchor.z],[anchor.x,anchor.z]]
+ const lengths=stops.slice(1).map(([u,v],n)=>Math.hypot(u-stops[n][0],v-stops[n][1]))
+ let d=lengths.reduce((a,b)=>a+b)*elapsed/aisle
+ let n=0
+ while(n<2&&d>lengths[n])d-=lengths[n++]
+ const [a,b]=stops[n],[u,z]=stops[n+1],p=d/(lengths[n]||1)
+ return {x:a+(u-a)*p,z:b+(z-b)*p,y:fairSite.y,yaw:Math.atan2(u-a,z-b)+(back?Math.PI:0),
+   step:.78*Math.sin(t*.008+v.id),phase:'move',s:t*.001,prop:'box'}
+}
+export function fairPosition(m,index,t){
+ const v=m.guests[index],path=marketPath(v.i)
+ const back=m.until-t<t-m.at,elapsed=back?m.until-t:t-m.at
+ const road=1000*path.length/speed,left=road+aisle-elapsed
+ if(left<=0)return {...fairGuest(m,index,t),stage:'stall'}
+ const actor=elapsed>=road?insidePier(m,index,t,elapsed-road,back):
+   {...onPath(path,elapsed*.001*speed,back,t),prop:'box'}
+ return {...actor,stage:back?'back':'out',seconds:Math.ceil(left/1000)}
+}
+export function fairTravelers(w,t){
+ if(!peacefulRoutes(w,t))return []
+ const m=w.society.market
+ return (m.guests??[]).flatMap((v,index)=>{
+   const slot=w.towns[v.i].list.findIndex(p=>p.id===v.id&&p.action===15)
+   if(slot<0)return []
+   return [{...v,slot,...fairPosition(m,index,t)}]
+ })
+}
+export function fairStatus(p){
+ if(p.stage==='stall')return 'Đang trao hàng ở bến'
+ return (p.boat?'Chèo thuyền · ':'')+(p.stage==='back'?'Về trại':'Tới chợ')+' sau '+p.seconds+' giây'
+}
 export function drawFair(g,frustum,t,pose,fieldMember){
- const {x,y,z}=fairSite,w=g.frontier,m=w.society?.market
- if(!m||!peacefulRoutes(w,t)||!frustum.sees(x,y+1,z,9))return
- for(let k=0;k<3;k++){
+ const {x,y,z}=fairSite,w=g.frontier
+ if(!peacefulRoutes(w,t))return
+ if(frustum.sees(x,y+1,z,9))for(let k=0;k<3;k++){
    const center=x+(k-1)*3.46
    for(let j=-1;j<=1;j++)pose(['buns','sprout','medkit'][k],center+j*.846,z-.716,.1*j,.52,y+1.02)
    pose('lantern',center+1.31,z-1.29,.1,.76,y+1.48)
  }
- for(const [index,v] of (m.guests??[]).entries()){
-   const k=w.towns[v.i].list.findIndex(p=>p.id===v.id&&p.action===15)
-   if(k<0)continue
-   const member=parties[v.i]?.[k]??fieldMember(v.i,k)
-   drawScout({...fairGuest(m,index,t),member},pose)
+ for(const p of fairTravelers(w,t)){
+   if(!frustum.sees(p.x,p.y+.75,p.z,2.5))continue
+   const member=parties[p.i]?.[p.slot]??fieldMember(p.i,p.slot)
+   if(!p.boat){drawScout({...p,member},pose);continue}
+   const h=sea+.022*Math.sin(t*.003)
+   for(const name of ['tender','campHull'])pose(name,p.x,p.z,p.yaw,1,h)
+   pose('box',p.x-.67*Math.sin(p.yaw),p.z-.67*Math.cos(p.yaw),p.yaw,.54,h+.28)
+   const parts=[]
+   rowBoat(parts,p,{a:p.yaw,y:h},t,p.i,true,false,member)
+   for(const [mesh,x,y,z,a,w,h,d,roll] of parts)pose(mesh,x,z,a,d,y,roll,h,w)
  }
 }

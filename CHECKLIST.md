@@ -2,6 +2,13 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Tiếp tục từ 5415a8e · Hành trình chợ phiên · 30/12/2026
+
+- [x] Sáu tuyến từ cổng trại, qua cầu vượt khe hoặc thuyền ở vịnh phía đông, đến từng sạp và trở về trước khi hết đình chiến. Đường đi và góc theo chân dùng cùng vị trí, cùng mã cư dân và thời gian đã lưu. Không nối sang đồi Minh, không thêm giao dịch hoặc tiêu hao.
+- [x] Mở Địa bàn → Thế lực thung lũng → Theo đoàn khi có người đang đi, hoặc Xem chợ phiên → Theo đoàn. Đổi người để xem các tuyến khác.
+- [x] 357/357 kiểm thử đạt. Đối chiếu vị trí mỗi 0,1 giây trên sáu tuyến, góc nhìn thuyền, mở lại giữa vịnh, tan chợ và đổi thế hệ. PWA 8c59e7eca1e317e36fd1.
+- [ ] Tiếp theo nối hành trình sơ tán giữa các trại xa và kiểm tra giao diện, mô phỏng dài ngày.
+
 ## Bàn giao sau 5 giai đoạn · Đạo cụ theo nghề · 30/12/2026
 
 - [x] Từ a2a7c64. PWA 76f0798a49fecc606258. Mười nghề dùng chung dist/work-kit.js cho nhãn và đạo cụ khi làm nghề. Người đi tuần di chuyển, người làm việc tại chỗ đứng vững. Sửa cảnh Khăn Đỏ đồng loạt giơ búa. Dữ liệu trò chơi giữ nguyên. 355/355 kiểm thử, hướng dẫn đồng bộ. Mở lại chợ và zoom Khăn Đỏ trên Chromium cảm ứng. Đo riêng cảnh gần sau khi đổi nghề còn 216 so với 315 lệnh dựng mỗi khung khi bỏ qua tối ưu, không phải số FPS toàn game.

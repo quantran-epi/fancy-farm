@@ -676,9 +676,9 @@ function fixed(){
  // A pan can reuse the static colour and depth images. Zoom, rotation,
  // resizing and a changed scene always invalidate that projection.
  const old=shadowDirty?null:crop?.cache
- const panning=(cam.x!==target.x||cam.z!==target.z||view==='drop'||view==='patrol'||view==='member')&&
+ const panning=(cam.x!==target.x||cam.z!==target.z||view==='drop'||view==='patrol'||view==='member'||view==='traveler')&&
     cam.pitch===target.pitch&&cam.yaw===target.yaw&&cam.zoom===target.zoom
- const follow=(view==='patrol'||view==='member')&&max(canvas.width,canvas.height)<32*D*scale
+ const follow=(view==='patrol'||view==='member'||view==='traveler')&&max(canvas.width,canvas.height)<32*D*scale
  crop=eyes?{left:0,top:0,cache:{pad:0}}:viewport(old,cam,canvas.width,canvas.height,D,scale,panning,follow)
  if(crop.cache===old){changed=false;return}
  const {pad}=crop.cache,w=canvas.width+pad*2,h=canvas.height+pad*2
@@ -990,6 +990,18 @@ export function trailView(i){
  focus(p.x,p.z,W<600?2.37:2.28,.315,.876)
  valleyFocus(p.x,p.z)
 }
+let travelerPosition,trackedTraveler
+function trackTraveler(t){
+ const p=travelerPosition?.(t)
+ trackedTraveler=p
+ if(p)valleyFocus(p.x,p.z,p.y)
+}
+export function followTraveler(position){
+ view='traveler';travelerPosition=position
+ focus(0,0,clamp(min(W/6.9,H/7.2)/baseScale(),1.8,3.52),.23,.77)
+ trackTraveler(Date.now())
+ cutToView=true
+}
 export function districtView(d){
  view='front'
  const fit=Math.min(W/14,H/15)/baseScale()
@@ -1295,6 +1307,7 @@ function followChores(){
  if(!p.barn){target.x=p.x;target.z=p.z}
 }
 export function depart(){
+ travelerPosition=trackedTraveler=null
  observing=false
  throughDoor=false
  if(view==='armory'){
@@ -1812,7 +1825,7 @@ function drawLive(t){
   gpu.render(liveActors,waterTime,outside?wildWorld.sample(t,frustum):null,outside?outerWorld.sampleClouds(waterTime):null)
   return
  }
- if(crop.cache.pad&&(view==='patrol'||view==='member'))eng.liveCrop(crop.left,crop.top,canvas.width,canvas.height)
+ if(crop.cache.pad&&(view==='patrol'||view==='member'||view==='traveler'))eng.liveCrop(crop.left,crop.top,canvas.width,canvas.height)
  else eng.begin(3)
  for(let o of liveActors)vector(o,3)
  if(!indoor)softwareValley.wildlife(frustum,t)
@@ -2027,8 +2040,8 @@ function effects(t){
      if(film?.i===4||finale(game))beacon(camps[4].x+1.982,groundY(camps[4].x,camps[4].z)+4.318,camps[4].z+1.397,.64)
    }
  }
- if(view==='patrol'||view==='member'){
-   const p=trackedScout.target
+ if(view==='patrol'||view==='member'||view==='traveler'&&trackedTraveler){
+   const p=view==='traveler'?trackedTraveler:trackedScout.target
    const [x,y]=project(p.x,p.y+1.851,p.z)
    pen.save();pen.lineWidth=3;pen.strokeStyle='#ffeb93';pen.beginPath()
    pen.moveTo(x-6,y-6);pen.lineTo(x,y);pen.lineTo(x+6,y-6);pen.stroke();pen.restore()
@@ -2127,6 +2140,7 @@ function render(ms){
  const outsideTime=Date.now()
  visibleOutside=indoor?null:outsideFrame(game.outside,outsideTime)
  if(view==='patrol'||view==='member')trackScout(outsideTime)
+ if(view==='traveler')trackTraveler(outsideTime)
  // Sample before easing. At low frame rates the old one-frame lag could
  // leave the dogs off screen even when their handler was centred.
  const following=view==='rim'&&isHandler(selectedPost)
@@ -2147,7 +2161,7 @@ function render(ms){
    for(const key of ['yaw','zoom','x','z','pitch']){
      if(target[key]===cam[key])continue
      let diff=target[key]-cam[key]
-     const catchUp=(following||view==='patrol'||view==='member')&&(key==='x'||key==='z')&&delta>310
+     const catchUp=(following||view==='patrol'||view==='member'||view==='traveler')&&(key==='x'||key==='z')&&delta>310
      cam[key]=catchUp||abs(diff)<(gpu?.00012:.0016)?target[key]:cam[key]+ease*diff
      changed=true
    }
@@ -2217,7 +2231,7 @@ function gesture(x0,y0,x,y,angle=0,ratio=1){
  const yaw=indoor?clamp(target.yaw+angle,-.135,1.234):target.yaw+angle
  const move=anchoredMove(target,scale/cam.zoom,x0-W/2,y0-H/2,x-W/2,y-H/2,yaw,zoom)
  // A guided shot owns its tracking position. Keep its subject centred.
- if(!['drop','patrol','film'].includes(view)){
+ if(!['drop','patrol','traveler','film'].includes(view)){
    target.x=clamp(move.x,indoor?-5:-96,indoor?(view==='lodge'||view==='suite'?suite.x+2:5):96)
    target.z=clamp(move.z,indoor?-4:-32,indoor?4:111)
  }

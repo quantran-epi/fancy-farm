@@ -8518,3 +8518,71 @@ test('A close look at the wharf sees different work, attached weapons and matchi
  assert.ok(jobs.some(([label,prop])=>label==='Soạn hàng'&&prop==='box'))
  assert.deepEqual(duties(f.migrate(JSON.parse(JSON.stringify(g)),t+1000).frontier.towns[5].list),jobs)
 })
+
+import {marketPath,onPath,withTrails} from './dist/outer-trails.js'
+import {fairTravelers,fairStatus} from './dist/fair.js'
+function travelingMarket(){
+ const g=f.start(0,t),w=g.frontier,open=t+4*HOUR
+ w.next=open+60000;syncOutside(g,open)
+ for(const i of region.civil){
+   w.groups[i].project={cycle:0,phase:2,pages:[{id:1,title:'Nhà'}]}
+   region.reserveFood(g,i).food=12
+   if(i)valleyEntry(w,open-10000,'supply',[i,0],'Đổi hàng','')
+ }
+ marketDay(g,open)
+ return g
+}
+test('Each fair delegate walks from the correct gate, reaches a stall and retraces the path before closing',()=>{
+ const g=travelingMarket(),w=g.frontier,m=w.society.market
+ const original=structuredClone(g)
+ const at=(id,t)=>fairTravelers(w,t).find(p=>p.id===id)
+ for(const v of m.guests){
+   const d=region.districts[v.i],start=at(v.id,m.at),stall=at(v.id,m.at+180000)
+   assert.equal(start.stage,'out')
+   assert.equal(start.x,d.x)
+   assert.ok(start.z>d.z&&start.z<d.z+5)
+   assert.equal(stall.stage,'stall')
+   assert.ok(Math.hypot(stall.x-fairSite.x,stall.z-fairSite.z)<5)
+   let last=start
+   for(let dt=100;dt<=start.seconds*1000;dt+=100){
+     const a=at(v.id,m.at+dt),b=at(v.id,m.until-dt)
+     assert.ok(Math.hypot(a.x-last.x,a.y-last.y,a.z-last.z)<.44,'No jump on the pier or in the inlet')
+     assert.ok(!insideBend(a.x,a.z)&&!baseAt(a.x,a.z,1.2))
+     if(bank(a.x,a.z)<0)assert.ok(a.deck||crossing(a.x,a.z))
+     if(dt<marketPath(v.i).length/1.58*1000){
+       assert.equal(a.stage,'out');assert.equal(b.stage,'back')
+       assert.equal(a.x,b.x);assert.equal(a.z,b.z);assert.equal(a.y,b.y)
+     }
+     last=a
+   }
+   if(v.i<5)assert.ok(cast(g,v.i,m.at)[start.slot].absent)
+   assert.equal(at(v.id,m.until),undefined)
+ }
+ assert.deepEqual(g,original)
+ const land=withTrails({items:[],props:{}})
+ for(const [mesh] of land.items)assert.ok(packScenery(land.props[mesh]).faces>0)
+})
+test('The east ferry, camera and report keep one real person across reload and skip empty terrain',()=>{
+ const g=travelingMarket(),w=g.frontier,m=w.society.market
+ const trip=marketPath(1),leg=trip.legs.find(l=>l.boat)
+ const now=m.at+Math.round(1000*(leg.at+leg.size*.5)/1.58)
+ const guest=fairTravelers(w,now).find(v=>v.i===1)
+ assert.ok(guest.boat&&shore(guest.x,guest.z)<0)
+ assert.match(fairStatus(guest),/Chèo thuyền/)
+ const names=[]
+ drawFair(g,{sees:(x,y,z)=>Math.hypot(x-guest.x,z-guest.z)<2},now,(name,...p)=>{
+   assert.ok(p.every(Number.isFinite));names.push(name)
+ },()=>assert.fail('No extra resident'))
+ assert.equal(names.filter(n=>n.startsWith('trailFace')).length,1)
+ assert.equal(names.filter(n=>n==='campHull').length,1)
+ assert.equal(names.filter(n=>n==='raidOar').length,2)
+ assert.ok(!names.includes('boot'))
+ const copy=f.migrate(JSON.parse(JSON.stringify(g)),now)
+ assert.deepEqual(fairTravelers(copy.frontier,now),fairTravelers(w,now))
+ const panel=at=>frontPanel(g,at,{btn:(name,action)=>action,note:s=>s})
+ assert.match(panel(now),/followFair-/)
+ assert.doesNotMatch(panel(m.at+180000),/followFair-/)
+ assert.match(panel(m.until-5000),/đang về/)
+ casualties(copy,5,100,now+1)
+ assert.deepEqual(fairTravelers(copy.frontier,now+2),[])
+})

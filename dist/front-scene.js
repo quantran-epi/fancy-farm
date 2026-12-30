@@ -1,3 +1,4 @@
+import {withTrails} from './outer-trails.js'
 import {tradeKit} from './work-kit.js'
 import {fairSite,marketPier,drawFair} from './fair.js'
 import {projectRole} from './valley-days.js'
@@ -65,7 +66,7 @@ export function withFrontier(land){
    props[mesh.name]=mesh
    items.push([mesh.name,x,y,z,0,1,1,1,0])
  }
- return {...land,items,props}
+ return withTrails({...land,items,props})
 }
 // Appearance is shared read-only rig data. Never cache a living person's
 // state, arm targets or animation clock in the outfit.

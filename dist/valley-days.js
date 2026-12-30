@@ -201,7 +201,7 @@ export function marketDay(g,t){
  // One real participant from each contributing camp. The scout and
  // courier must still be available at home. Keep the ID across a reload.
  const delegates=guests.flatMap(i=>{
-   const p=w.towns[i].list.findLast((p,k)=>k>=2&&adult(p)&&![6,9,10,12].includes(p.action))
+   const p=w.towns[i].list.findLast((p,k)=>k>=2&&adult(p)&&![6,9,10,11,12,16].includes(p.action))
    return p?[{i,id:p.id,name:p.name}]:[]
  })
  n.market={...e,until:t+duration*HOUR,previousNext:w.next,guests:delegates}
