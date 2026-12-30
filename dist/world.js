@@ -1,3 +1,4 @@
+import {drawFrontier,withFrontier} from './front-scene.js'
 import {aimCamera} from './flight.js'
 import {droneMeshes,drawDrones,flightCamera} from './drone-scene.js'
 import {bases} from './outpost-sites.js'
@@ -988,6 +989,11 @@ export function trailView(i){
  focus(p.x,p.z,W<600?2.37:2.28,.315,.876)
  valleyFocus(p.x,p.z)
 }
+export function districtView(d){
+ view='front'
+ const fit=Math.min(W/14,H/15)/baseScale()
+ overlook(d.x,d.z+1.07,clamp(fit,.59,2.5),.233,.895,d.y)
+}
 let visibleBase=0
 export function observeOutpost(i){
  const b=bases[i]
@@ -1507,6 +1513,7 @@ function fishing(t,pose){
 function valley(t,pose,person,hoistState,now){
  marks=[]
  drawOutposts(game,frustum,now,pose)
+ drawFrontier(game,frustum,now,pose)
  if(game.guard.raid)riverDrone(pose,game.guard.raid,game.outposts?.[game.guard.raid.sector],now,climber)
  cliff(game.guard.raid,pose,person,now)
  if(film)stage(game,film,pose,person,now)
@@ -2426,7 +2433,7 @@ export async function init(state,onTap,tick){
  let wilds=null
  if(wildRaw)try{wilds=unpackWilds(await decode(wildRaw))}
  catch(error){console.warn('Dùng mô hình dự phòng',error.message)}
- outerWorld=withOutposts(withSettlements(createLandscape(wilds)))
+ outerWorld=withFrontier(withOutposts(withSettlements(createLandscape(wilds))))
  wildWorld=createWildlife(wilds)
  for(const [bytes,base] of [[shop,storeBase],[plant,hydroBase],[lod,distanceBase],[art,gardenBase],[cacheData,armoryBase],[watchData,watchBase],[raidData,raiderBase],[staffData,householdBase],[scoutData,scoutBase],[roomData,lodgeBase],[houseData,houseBase],[outfitData,outfitBase]]){
    const pack=unpackStore(bytes,base)

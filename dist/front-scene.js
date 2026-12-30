@@ -1,0 +1,90 @@
+import {MeshBuilder} from './landscape.js'
+import {districts} from './frontier.js'
+import {parties} from './camp-people.js'
+import {drawScout} from './scouts.js'
+import {groundY} from './valley.js'
+const {sin,cos,PI,abs}=Math
+const paints=[[184,53,39],[123,68,142],[69,102,72],[42,147,164],[228,148,37]]
+const wood=[151,101,62],sand=[234,192,127],dark=[48,58,66],steel=[101,119,129],gold=[251,212,80],glass=[131,198,211]
+function districtMesh(i){
+ const m=new MeshBuilder(),color=paints[i-5],dock=i===5||i===8
+ const box=(...args)=>m.box(...args)
+ const wide=i===5?5.1:i===7?4.2:4.8
+ for(let k=-8;k<=8;k++)box(0,-.135,.483*k,wide*2,.26,.47,dock?(k%3?wood:sand):steel)
+ for(const side of [-1,1]){
+   for(let j=-4;j<=4;j+=2)box(side*(wide-.16),-1.14,j,.22,4.16,.22,dark)
+   for(const y of [.37,.87])box(side*(wide-.16),y,0,.12,.11,8,wood)
+   box(side*(wide*.52+1),.57,4,wide-2,1.14,.16,color)
+ }
+ box(0,.63,-4,wide*2,1.26,.22,wood)
+ box(-wide+.54,1.99,3.67,.12,4,.12,dark)
+ box(-wide+1.15,3.45,3.67,1.18,.8,.09,color)
+ box(-wide+1.15,3.5,3.73,.72,.166,.06,gold)
+ if(i===7){
+   for(const x of [-2.15,1.05])for(const side of [-1,1])
+     box(x+side*.78,1,-2.28,.14,2.57,2.61,color,0,0,side*.68)
+ }else if(i===6){
+   for(const x of [-2.13,1.59]){
+     for(const a of [-1,1])box(x+a*1.37,1.1,-2,.13,2.2,.13,dark)
+     for(let j=0;j<7;j++)box(x-1.35+j*.45,2.2,-2.3,.46,.18,2.7,j%2?color:sand,.16)
+     box(x,.371,-1.92,2.83,.75,.81,wood)
+     for(let j=0;j<5;j++)box(x-1.074+j*.54,.93,-1.9,.46,.34,.52,j%2?gold:glass)
+   }
+ }else{
+   box(-1.77,1.11,-2.51,4.97,2.22,2.61,i===9?steel:wood)
+   for(const x of [-3.17,-.426])box(x,1.22,-1.17,.87,.74,.09,glass)
+   box(-1.77,.89,-1.16,.97,1.78,.13,dark)
+   for(const a of [-1,1])box(-1.77,2.39,-2.51+a*.78,5.41,.16,1.76,color,.31*a)
+   if(dock){
+     box(2.65,.51,-2.66,1.47,.41,2.65,dark)
+     for(const a of [-1,1])box(2.65+a*.712,.78,-2.54,.13,.52,2.88,color)
+     for(const k of [-1,0,1])box(2.65,.86,-2.56+k*.71,1.4,.14,.36,sand)
+     box(2.65,1.02,-3.92,.52,.69,.44,steel)
+     for(let k=0;k<4;k++)m.cone(-3.49+k*.81,0,-.7,.36,.31,.74,10,k%2?color:gold)
+   }else{
+     for(const k of [-1,1])box(2.52+k*1.41,1.45,-2.48,.19,2.91,.18,gold)
+     box(2.52,2.84,-2.48,3.04,.23,.38,gold)
+     for(let j=0;j<4;j++)m.cone(2.88,.34*j,-3.27,.61,.61,.322,12,dark)
+   }
+ }
+ return {...m.build('camp_front'+i),radius:8}
+}
+export function withFrontier(land){
+ const props={...land.props},sites=districts.slice(5)
+ const items=land.items.filter(([name,x,,z])=>!name.startsWith('outer')||!sites.some(d=>abs(d.x-x)<6.4&&abs(d.z-z)<5.4))
+ for(const {i,x,y,z} of sites){
+   const mesh=districtMesh(i)
+   props[mesh.name]=mesh
+   items.push([mesh.name,x,y,z,0,1,1,1,0])
+ }
+ return {...land,items,props}
+}
+export function fieldMember(i,k){
+ const hostile=districts[i].hostile,team=parties[hostile?2:i===8?1:4]
+ const m=team[(i+k)%team.length]
+ if(!hostile||i===2)return m
+ return {...m,hat:parties[2][(k+1)%7].hat,gun:i===7?'gunPump':m.gun}
+}
+function vehicle(pose,x,y,z){
+ pose('pickupBody',x,z,0,.86,y)
+ for(const dx of [-1,1])for(const dz of [-.62,.62])pose('pickupWheel',x+dx,z+dz,0,.86,y+.32)
+ pose('pickupCargo',x-1,z,0,.86,y+.67)
+}
+export function drawFrontier(g,frustum,now,pose){
+ if(!g.frontier)return
+ for(const d of districts){
+   const {i,x,y,z}=d,s=g.frontier.groups[i]
+   if((i<5&&i!==2)||!s.people||!frustum.sees(x,y+1,z,10))continue
+   if(i===2||i===6||i===9)vehicle(pose,x+2.6,i===2?groundY(x+2.6,z+5):y,z+(i===2?5:2.54))
+   if(i===2)continue
+   for(let k=0;k<s.people;k++){
+     const l=k,t=now*.001+l*2.97
+     const u=x-3.58+l%6*1.34
+     const v=z-.36+Math.floor(l/6)*.935
+     const patrol=k%3!==1,a=sin(t*.89)
+     const px=u+(patrol?.38*a:0),pz=v+.156*cos(t*.89)
+     drawScout({x:px,z:pz,y,yaw:patrol?1.42*cos(t*.89):.5*a,member:fieldMember(i,k),s:t,
+       step:patrol?.66*sin(t*8)*cos(t*.89):0,phase:patrol?'move':'work',prop:patrol?null:d.hostile?'binoculars':'box'},pose)
+   }
+ }
+}

@@ -2,6 +2,12 @@
 
 Áp dụng cho toàn bộ kho mã. Đọc cùng CHECKPOINT.md và CHECKLIST.md trước khi tiếp tục công việc.
 
+## Thung lũng không có màn kết thúc
+
+- Mọi người thuộc đội Minh, bao gồm lính gác, trạm trưởng và tổ cơ động, chỉ bị thương và sẽ hồi phục. Không tử trận, mất tích vĩnh viễn hoặc phản bội. Cấm tiêu hao quân số cố định của Minh sau giao tranh.
+- Nhóm bên ngoài có thể mất người, tan rã, tái lập hoặc bị thay thế bởi người mới đến. Phải luôn có lịch tái định cư tự động, kể cả khi phe cuối cùng biến mất. Hết chương hay hết một chuỗi sự kiện không kết thúc thế giới.
+- Thương lượng trực tiếp ở chân đồi. Các thỏa thuận bảo hộ cần Minh duyệt, có hạn và chỉ ràng buộc thế hệ ký. Không tự sinh hàng loạt thảm họa khi đóng ứng dụng.
+
 ## Minh và các trại là những bên độc lập
 
 - Các trại dưới núi là người ngoài. Họ không thuộc hộ gia đình của Minh. Mỗi trại tự lo sinh hoạt, điện, chiếu sáng, thiết bị, kho và các tài nguyên của mình.
@@ -30,7 +36,7 @@
 
 - Bảy trạm M1–M7 thuộc đội Minh, tách khỏi năm nhóm người lạ. Mỗi trạm có một trạm trưởng gọi Minh là “lão đại”, nhận lệnh qua bộ đàm nội bộ. Lệnh giữ nguyên đến khi Minh đổi.
 - Từng trạm tự lo canh tác, nước, điện và đạn. Không trừ kho nhà hoặc kho nhóm người lạ. Chỉ chặn kẻ đột nhập trong đợt tấn công, không nhắm vào khách, người đưa hàng hay đồng đội.
-- Chỉ điều lính sau khi Minh chọn trạm và có lời cầu cứu còn hiệu lực. Mỗi trạm có 8 người. Cử tổ 3 người, thêm người thứ tư khi giải vây. Giữ lại trạm trưởng, lính gác cổng, lính tuần và người tăng gia. Giữ nguyên lệnh thường trực. Bản lưu có chuyến một người đã xuất phát thì hoàn tất theo chi phí cũ. Trừ kho của trạm cử đi. Nhập thưởng vào tủ vật tư đúng một lần khi lính về. Người ngoài vẫn phải đến dưới tời, mỗi thuyền chỉ được duyệt một phương án. Kiên chỉ nhận lệnh tìm thuốc hoặc vật liệu. Hoàn tất các chuyến đã trả hàng ở bản lưu cũ.
+- Chỉ điều lính sau khi Minh chọn trạm và có lời cầu cứu còn hiệu lực hoặc lệnh chiến dịch của Minh. Mỗi trạm có 8 người. Cử tổ 3 người, thêm người thứ tư khi giải vây. Giữ lại trạm trưởng, lính gác cổng, lính tuần và người tăng gia. Giữ nguyên lệnh thường trực. Bản lưu có chuyến một người đã xuất phát thì hoàn tất theo chi phí cũ. Trừ kho của trạm cử đi. Nhập thưởng vào tủ vật tư đúng một lần khi lính về. Người ngoài vẫn phải đến dưới tời, mỗi thuyền chỉ được duyệt một phương án. Kiên chỉ nhận lệnh tìm thuốc hoặc vật liệu. Hoàn tất các chuyến đã trả hàng ở bản lưu cũ.
 - Mỗi trạm có một xe bán tải 4 chỗ. Xe đi cùng tổ cứu viện khi Minh duyệt, đỗ ở ô riêng tại điểm đến và trở lại đúng trạm. Xe chỉ hoạt động ở bờ ngoài. Giữ nguyên thời gian và chi phí của chuyến đang đi trong bản lưu cũ. Chỉ tăng số chuyến xe khi xe về tới trạm.
 
 ## Người của Minh

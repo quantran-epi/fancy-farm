@@ -2,6 +2,12 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Thung lũng · 1/5 · Mở rộng thành bốn băng nhóm và sáu cộng đồng · 30/12/2026
+
+- [x] Pull main fb99df4, ghi quy tắc lính Minh chỉ bị thương và thế giới luôn tái lập. Dốc Đỏ 18 người, Khăn Đỏ 25, Chợ Đen 14, Bầy Sói 12, thêm Làng Chài và Xưởng Máy. Có 5 địa bàn 3D mới, trang bị và kho riêng. Xem trong Địa bàn → Thế lực thung lũng, chạm ký hiệu để quan sát hoặc lái drone đến.
+- [x] Đã dựng thử 10 địa bàn bằng WebGL/Mesa. Giữ nguyên mã hai người đi cướp, tuyến thuyền và các trạm. Tiếp theo là xung đột và tái định cư.
+- [x] 301/301 kiểm thử đạt. PWA 05e919a77baf0120d032.
+
 ## Drone của Minh · Điều khiển và camera 3D · 30/12/2026
 
 - [x] Tiếp nối 45d5f05. Ba drone Cắt Gió, Chim Ưng, Đại Bàng trên mái kho, có cánh quạt, bệ vũ khí và hiệu ứng tự vệ. Mở Canh gác, Địa bàn hoặc Bản đồ → Thung lũng → Drone của Minh. Bảng điện → Thiết bị hiển thị tải các đế sạc.

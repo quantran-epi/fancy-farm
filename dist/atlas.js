@@ -1,3 +1,4 @@
+import {districts} from './frontier.js'
 import {bases} from './outpost-sites.js'
 // North is up. Use world coordinates throughout so a moved gate or bridge
 // also moves on the map. Buttons remain native, focusable touch targets.
@@ -105,6 +106,7 @@ export function campMap(event,raid,attack,q,j,air=false){
  return cached+raidLine(raid)+`</svg> ${camps.map((c,i)=>marker(c.x,c.z,c.name,'camp-'+i,false,event?.lead===i||event?.other===i)).join('')}
  ${marker(0,0,'Nhà Minh','homeView',true)}
  ${bases.map((b,i)=>stationMark(b,i,attack,q,j)).join('')}
+ ${districts.slice(5).map(d=>'<button class="frontPin '+(d.hostile?'band':'')+'" data-a="frontLook-'+d.i+'" style="left:'+(d.x+100)/2+'%;top:'+(d.z+40)/1.55+'%" aria-label="'+d.name+'" title="'+d.name+'">'+['KĐ','CĐ','BS','LC','XM'][d.i-5]+'</button>').join('')}
  ${air?'<span id="airDot" aria-label="Drone của Minh">▲</span>':''}
  </div>`
 }

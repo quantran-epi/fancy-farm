@@ -4,6 +4,10 @@
 
 Minh sống cùng Miso và Bắp trên đồi, bên kia sông là năm trại và 174 zombie. Tâm chăm trại, Mai lo bữa ăn, Kiên nhận nhiệm vụ và lính gác thay phiên bảo vệ khu đất. Minh có thể ở nhà nghỉ, thăm từng nơi hoặc nghe đội báo cáo rồi quyết định.
 
+## Thế lực thung lũng
+
+Mở **Địa bàn → Thế lực thung lũng** để xem quân số, kho riêng và quan sát mười địa bàn. Dốc Đỏ có 18 người. Các ký hiệu mới trên bản đồ gồm KĐ (Khăn Đỏ), CĐ (Chợ Đen), BS (Bầy Sói), LC (Làng Chài) và XM (Xưởng Máy). Chạm một điểm trong bản đồ drone để bay tới đó. Năm trại cũ giữ tuyến đi thuyền và các giao dịch đang thực hiện.
+
 ## Drone vũ trang của Minh
 
 Mở **Canh gác → Drone của Minh** hoặc chọn **Drone của Minh** trong **Địa bàn** hay **Bản đồ → Thung lũng**. Chọn **Cất cánh** cho Cắt Gió, Chim Ưng hoặc Đại Bàng. Ba chiếc đậu trên mái kho và dùng chung một bộ điều khiển. Minh ở lại trên đồi.
@@ -84,7 +88,7 @@ Chọn **Bản đồ → Năm trại** để xem nhóm người lạ bên ngoài
 | --- | --- | --- | --- | --- |
 | Bếp Lửa | Sườn tây bắc | Gia đình cô Mận · 5 người | 52 m² · Bếp trường, vườn rau bên hông và hàng rào gỗ | Trú trong bếp trường, giữ con trong rào và rút sớm khi gặp zombie |
 | Thông Xanh | Rừng đông bắc | Nhóm bạn leo núi của Lâm · 4 người | 47 m² · Chòi cao, lều dã ngoại và hàng cọc nhọn theo sườn núi | Nấp ở chòi kiểm lâm, chạy nhanh khi bị truy đuổi |
-| Dốc Đỏ | Bờ bắc Hồ Tây | Băng xã hội đen của Vy · 7 người | 112 m² · Bãi xe, tháp canh, kho container và rào thép | Chiếm xưởng xe, dùng đạn riêng mở đường, hết đạn phải rút |
+| Dốc Đỏ | Bờ bắc Hồ Tây | Băng xã hội đen của Vy · 18 người | 112 m² · Bãi xe, tháp canh, kho container và rào thép | Chiếm xưởng xe, dùng đạn riêng mở đường, hết đạn phải rút |
 | Sương Mai | Ven Hồ Sương | Ba gia đình ở cùng bác sĩ Hà · 9 người | 119 m² · Ba nhà sàn, trạm xá và lối ván nối các nhà | Chia lương thực, thay nhau băng bó nên hồi phục nhanh |
 | Đồi Xa | Nam sông Mây | Tổ cứu hộ của Tuấn · 3 người | 35 m² · Mỏm đá, chảo thu và dấu cứu hộ | Dựng nơi trú trong tháp cũ, tiết kiệm từng khẩu phần |
 

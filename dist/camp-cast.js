@@ -46,6 +46,9 @@ export function cast(g,i,now,outside=g.outside,event=incident(g,now)){
    if(i===3&&k===3&&carrying){
      const x=scout.x+1.268*Math.sin(scout.yaw),z=scout.z+1.268*Math.cos(scout.yaw)
      actors.push({x,z,y:groundY(x,z),yaw:scout.yaw,helper:true,away:true})
+   }else if(i===gang&&k>=7){
+     const px=x+u+.32*Math.sin(t+k),pz=z+v
+     actors.push({x:px,z:pz,y:groundY(px,pz),yaw:1.39*Math.cos(t+k),s:t+k,step:.69*Math.sin(t*8)*Math.cos(t+k),ready:true})
    }else actors.push({x:x+u,z:z+v-1.02*hide,y,yaw:a+Math.PI*hide+wave*(ready?.45:.146),s:t+k*3,prop,
      ready,phase:prop?'work':'stand',step:.032*wave})
  }

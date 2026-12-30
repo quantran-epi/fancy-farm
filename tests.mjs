@@ -6152,9 +6152,9 @@ test('zoomed camp follow interpolates walkers, couriers and pursuers at display 
 
 test('one fixed roster per camp follows each person from home to the trail and boat',()=>{
  const g=f.start(0,t),o=syncOutside(g,t)
- assert.deepEqual(parties.map(p=>p.length),[5,4,7,9,3])
- assert.equal(new Set(parties.flat().map(p=>p.name)).size,28)
- assert.equal(parties.flat().filter(p=>p.gun).length,7)
+ assert.deepEqual(parties.map(p=>p.length),[5,4,18,9,3])
+ assert.equal(new Set(parties.flat().map(p=>p.name)).size,39)
+ assert.equal(parties.flat().filter(p=>p.gun).length,18)
  assert.equal(new Set(parties[2].map(p=>p.gun)).size,3)
  assert.ok(outfitBase+outfitPack.data.length<=20500000)
  for(const dt of [0,18000,43000,63000,72000]){
@@ -6179,7 +6179,7 @@ test('one fixed roster per camp follows each person from home to the trail and b
  o.runners[2].hurt=t+90000;o.runners[2].d=0
  const injured=cast(g,2,t+73000)
  assert.equal(injured[0].wounded,true)
- assert.equal(injured.length,7)
+ assert.equal(injured.length,18)
  const out=[]
  rowBoat(out,{x:0,z:0},{y:0,a:.3},t,2)
  const leader=parties[2][1]
@@ -6226,7 +6226,7 @@ test('two known gang members leave, face zombies, siege another camp and bank on
    assert.ok(!o.raid)
    syncOutside(g,t+66000)
    const r=o.raid,actors=cast(g,2,t+66000)
-   assert.equal(actors.length,7)
+   assert.equal(actors.length,18)
    assert.equal(actors.filter(a=>a.away&&a.raiding).length,2)
    assert.ok(situation(g,r.target,t+66000).includes(camps[r.target].name))
    let pursued=false,siege=false
@@ -7105,4 +7105,28 @@ test('Minh drones use the whole atlas and the controller respects sleep and an e
  assert.doesNotMatch(fleetPanel(g,button),/takeoff/)
  for(const k of ['airCam','airMap','airReturn','airHover','airArmed','airOver','airUp','airDown'])
    assert.ok(flightHUD(g.fleet.flight).includes('data-a="'+k+'"'))
+})
+
+import * as region from './dist/frontier.js'
+import {withFrontier,drawFrontier} from './dist/front-scene.js'
+import {frontPanel} from './dist/front-panel.js'
+test('Valley factions have separate saved stocks, dry sites, distinct models, watch and drone map links',()=>{
+ const g=f.start(0,t)
+ assert.deepEqual(g.frontier.groups.map(s=>s.people),[5,4,18,9,3,25,14,12,8,6])
+ const old=structuredClone(g);delete old.frontier
+ assert.deepEqual(f.migrate(old,t).frontier,g.frontier)
+ const land=withFrontier(withOutposts(withSettlements(createLandscape())))
+ const html=frontPanel(g,t,{btn:(_,a)=>a,note:s=>s})
+ for(const d of region.districts){
+   assert.ok(html.includes(d.name)&&html.includes('frontLook-'+d.i))
+   if(d.i<5)continue
+   assert.ok(bank(d.x,d.z)>0)
+   assert.ok(packScenery(land.props['camp_front'+d.i]).faces>140)
+   assert.ok(campMap().includes('data-a="frontLook-'+d.i+'"'))
+ }
+ const before=structuredClone(g)
+ let heads=0
+ drawFrontier(g,{sees:()=>true},t,(name,...v)=>{if(name.startsWith('trailFace'))heads++;assert.ok(v.every(Number.isFinite))})
+ assert.equal(heads,65)
+ assert.deepEqual(g,before)
 })

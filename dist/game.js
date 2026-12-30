@@ -1,3 +1,5 @@
+import {districts,faction} from './frontier.js'
+import {frontPanel} from './front-panel.js'
 import {launchDrone,steerDrone,aimCamera,climbDrone,returnReserve,recall,hover,flyTo} from './flight.js'
 import {fleetPanel,flightHUD,updateHUD,chartPoint} from './drone-panel.js'
 import {syncRescue,distress,guestRequest,dispatchRescue,declineRescue,destination,headcount,rescueStage} from './rescue.js'
@@ -642,6 +644,13 @@ function crewMenu(t){
    '<h2>Đang nghỉ '+here.length+' · Đang làm '+(roster.length-here.length)+'</h2>'+
    '<small>Mỗi vị trí có hai lính thay nhau trực 4 giờ, nghỉ 4 giờ. Họ ăn lần lượt khi cả hai cùng thức. Khi đói, lính gác phát hiện chậm hơn và đội tuần vẫn dắt chó nhưng chưa thể thả chó.</small>'+rows
 }
+const frontLink=()=>link('🏴','Thế lực thung lũng','front','4 băng nhóm · 6 cộng đồng')
+function frontLook(i){
+ const d=districts[i]
+ World.districtView(d)
+ strip('front',faction(g,i),g.frontier.groups[i].people+' người · '+d.trade,
+    btn('Thế lực','front')+btn('Điểm khác','frontLook-'+((i+1)%districts.length),'alt')+btn('Về vườn','leave','quiet'))
+}
 const droneLink=()=>link('🛸','Drone của Minh','drones',g.fleet.flight?'Tiếp tục theo dõi':'3 chiếc · Bay trinh sát')
 function guardMenu(){
  const b=g.guard,t=now(),m=meter(g)
@@ -658,7 +667,7 @@ function guardMenu(){
  }).join('')
  return (b.raid?row('🚩','Đột nhập · '+breach(),raidLabel[raidStatus(b.raid,t)],btn('Xem ngay','cliff')):
    b.play?note('Dấu vết Khăn Đỏ · Có thể tới sau '+countdown(Math.min(b.next,b.play.next)-t)):'')+
-   droneLink()+'<div class="choices watchQuick">'+btn('Xem chòi · '+watching.length+'/4','post-'+watching[0])+
+   frontLink()+droneLink()+'<div class="choices watchQuick">'+btn('Xem chòi · '+watching.length+'/4','post-'+watching[0])+
      btn('Tuần chó · '+patrols.length+'/2','post-'+patrols[0])+'</div>'+
    note(assignment(soon)+' · '+callName(partner(soon))+' thay '+callName(soon)+' sau '+remaining(when-t))+
    crewLink(t)+link('🎒',b.errand?'Kiên · '+b.errand.title:'Giao việc cho Kiên','errands',b.errand?missionState(b.errand,t).state:'Tìm thuốc và vật liệu')+
@@ -1433,7 +1442,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
  let title='',ico=12,body='',common='',tabs='',t=now()
  const display=(s,i,html)=>{title=s;ico=i;body=html}
  if(name==='territory'){
-   display('Địa bàn của Minh',11,guestCard(t)+droneLink()+stationsLink()+territory(g,t)+link(10,'Báo cáo của đội','briefing','Nghe tình hình'))
+   display('Địa bàn của Minh',11,guestCard(t)+frontLink()+droneLink()+stationsLink()+territory(g,t)+link(10,'Báo cáo của đội','briefing','Nghe tình hình'))
  }else if(name==='briefing'){
    display('Báo cáo cho lão đại',10,intercomLink()+briefing(g,t,btn,localVoice()?reading??{}:null))
  }else if(name==='power'){
@@ -1477,6 +1486,8 @@ function show(name,keep=false,from=keep?null:currentPage()){
  }else if(name==='crew'){
    const board=sheets.current('crew')===1
    display(board?'Nhà chung':'Nhà chung · '+roster.length+' người',board?'📋':'🍽️',board?crewBoard(g,t):crewMenu(t))
+ }else if(name==='front'){
+   display('Thế lực thung lũng','🏴',frontPanel(g,t,{btn,note}))
  }else if(name==='drones'){
    display('Drone của Minh','🛸',fleetPanel(g,btn))
  }else if(name==='airMap'){
@@ -1566,7 +1577,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
     tile(all[i][4],all[i][0],all[i][5],'loc-'+i)).join(''))
   const event=incident(g,t)
   display('Bản đồ',11,page===0?guestCard(t)+raidCard()+signalCard(event)+campMap(event,g.outside.raid,g.guard.raid?.sector,distress(g,t),g.rescue.job)+
-   droneLink()+stationsLink()+caseLink()+sheets.fold('camps','Hoạt động của năm trại',campList):
+   frontLink()+droneLink()+stationsLink()+caseLink()+sheets.fold('camps','Hoạt động của năm trại',campList):
    page===1?summitLink()+link('🛡️','Ba lớp bảo vệ','rim','Chòi gác · Đường tuần · Rào điện')+
      link('⚡','Trạm thủy điện','hydro','Xem guồng')+
      places([0,1,16,'suite',7,2,3,4,5,6,15]):
@@ -1804,7 +1815,7 @@ function pilotAction(a,i,target){
  if(!f)return endFlight()
  if(panel==='airMap'){
    if(a==='close'||a==='back'||a==='airMap')return close()
-   const point=target??(a==='homeView'?{x:0,z:0}:a==='camp'?camps[i]:a==='lookBase'?bases[i]:null)
+   const point=target??(a==='frontLook'?districts[i]:a==='homeView'?{x:0,z:0}:a==='camp'?camps[i]:a==='lookBase'?bases[i]:null)
    if(!point||f.dockAt)return
    if(!flyTo(f,point.x,point.z,t))return
    close()
@@ -1878,6 +1889,15 @@ function act(code,el){
    })
  }
  if(outing==='drone')return pilotAction(a,i)
+ if(a==='front'&&(!outing||outing==='front')){
+   if(outing)leave()
+   return show('front')
+ }
+ if(a==='frontLook'&&districts[i]){
+   if(outing==='front')return frontLook(i)
+   if(outing||g.life.activity)return toast('Minh đang bận')
+   return travel(false,()=>frontLook(i))
+ }
  if(a==='drones'&&!outing)return show('drones')
  if(panel==='drones'&&(a==='takeoff'||a==='resumeAir'))return startPiloting(a==='takeoff'?i:null)
  if(a==='first')return toggleView()
@@ -2417,6 +2437,6 @@ try{
  setInterval(()=>{
   if(!active||stale||document.hidden)return
   time();World.sync()
-  if(['drones','territory','briefing','crew','chef','steward','power','activities','fridge',...radioPanels,'errands','guard','map','animals','craft','plot','fruit','hearth','sofa','meal','pet','dog','profile','bed','wash','wood','book'].includes(panel)&&!document.querySelector('#veil button:active'))show(panel,true)
+  if(['front','drones','territory','briefing','crew','chef','steward','power','activities','fridge',...radioPanels,'errands','guard','map','animals','craft','plot','fruit','hearth','sofa','meal','pet','dog','profile','bed','wash','wood','book'].includes(panel)&&!document.querySelector('#veil button:active'))show(panel,true)
  },500)
 }catch(err){console.error(err);$('loading').innerHTML='<b>Chưa mở được nông trại</b><p>Hãy tải lại trên trình duyệt hỗ trợ WebAssembly.</p><button class="btn" onclick="location.reload()">Tải lại</button>'}

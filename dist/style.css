@@ -1163,3 +1163,11 @@ body.piloting #walkPad{background:#102e36b5;border-color:#cef7ddc2}
  .airLens{bottom:auto;top:max(6px,env(safe-area-inset-top));grid-template-columns:repeat(4,44px)}
  .airDesk{grid-template-columns:repeat(3,86px)}
 }
+
+.frontPin{position:absolute;transform:translate(-50%,-50%);font-size:clamp(10px,2.6cqw,13px);width:clamp(24px,7cqw,31px);aspect-ratio:1;background:#156356;border-radius:50%;border:2px solid #ffe8a2;color:white;box-shadow:0 1px 3px #32281c77}
+.frontPin.band{background:#8b3525;border-radius:5px}
+article.frontCard{background:#fffaeb;border:1px solid #d2ac65;border-left:5px solid #21745f;border-radius:15px;padding:11px;display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;margin:8px 0}
+article.frontCard.band{border-left-color:#af4230}
+.frontCard small{display:block;color:#765132;font-size:14px;line-height:1.38}
+.frontCard>p,.frontCard>small,.frontCard>.choices{grid-column:1/-1;margin:0;font-size:14px}
+.frontCard .btn{font-size:14px;padding:7px 10px}

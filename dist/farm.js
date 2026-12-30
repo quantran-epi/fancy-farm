@@ -1,3 +1,4 @@
+import {newFrontier} from './frontier.js'
 import {newFleet} from './flight.js'
 import {newRescue,syncRescue} from './rescue.js'
 import {newOutposts,syncOutposts} from './outposts.js'
@@ -54,7 +55,7 @@ const openingStock={1:4,16:1,56:10,58:10,63:10}
 export const plotLimit=12
 export const modes=['Nhà trên núi','Vườn thứ hai','Vườn thứ ba']
 export function start(mode=0,t=Date.now()){
- return {fleet:newFleet(),rescue:newRescue(t),outposts:newOutposts(t),harvestVersion,starterMeals:14,seasonsVersion:1,steward:null,estate:null,power:newPower(t),guard:newGuard(t),life:life(t),mode,started:t,inv:items.map((_,i)=>openingStock[i]??0),
+ return {frontier:newFrontier(t),fleet:newFleet(),rescue:newRescue(t),outposts:newOutposts(t),harvestVersion,starterMeals:14,seasonsVersion:1,steward:null,estate:null,power:newPower(t),guard:newGuard(t),life:life(t),mode,started:t,inv:items.map((_,i)=>openingStock[i]??0),
  plots:[1,1,3,4,0,0,2,3,5,5,null,null].map(id=>id==null?null:crop(id,t,1)),animals:herds.map(h=>h.item==null?0:t-1),flocks:newFlocks(),queues:[[],[],[],[]],fruit:0,fastMachines:false,drop:null}
 }
 export const available=(g,req)=>Object.entries(req).every(([id,n])=>g.inv[id]>=n)
@@ -135,6 +136,7 @@ function upgradeHarvest(g,t){
 }
 export function migrate(g,t=Date.now()){
  for(const key of ['coins','xp','gems','score','level','limit','finished','counts','claimed'])delete g[key]
+ g.frontier??=newFrontier(t)
  g.fleet??=newFleet()
  g.guard??=newGuard(t)
  issueStock(g.guard);initWatch(g.guard,t)
