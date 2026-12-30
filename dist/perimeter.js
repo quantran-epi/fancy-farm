@@ -17,7 +17,7 @@ export function perimeterPost(i,k,now){
 }
 export const ramp=n=>min(1,max(0,n))
 export const contactName=q=>bases[q.target].squad[q.contact.slot]
-export const contactPlace=q=>'rào '+(q.contact.side>0?'đông':'tây')+' M'+(q.target+1)+' · '+bases[q.target].name
+export const contactPlace=q=>'rào '+(q.contact.side>0?'đông':'tây')+' '+bases[q.target].name
 // Lock only the walkers that actually closed both ends of this patrol lane.
 // Other packs continue to roam. Their IDs are shared with the renderer.
 export function surrounded(i,k,now,walkers){

@@ -102,7 +102,7 @@ function raidLine(r){
 function stationMark({x,z,name,captain},i,attack,q,j,air){
  const status=q?.target===i?'help':j&&(j.source===i||!j.guest&&j.target===i)?'assisting':''
  const follow=j?.road&&(j.source===i||j.target===i)
- const title='M'+(i+1)+' · '+name+' · Trạm trưởng '+captain+(status==='help'?' · Cầu cứu':status?' · Cứu viện':'')
+ const title=name+' · Trạm trưởng '+captain+(status==='help'?' · Cầu cứu':status?' · Cứu viện':'')
  return `<button class="atlasBase${attack===i?' invaded':status?' '+status:''}" style="left:${(x+100)/2}%;top:${(z+40)/1.55}%" data-a="${!air&&q?.target===i&&q.contact?'siege-'+q.id:!air&&follow?'followRelief-'+j.start:'lookBase-'+i}" title="${title}" aria-label="Xem trạm ${title}">M${i+1}</button>`
 }
 export function campMap(event,raid,attack,q,j,air=false,site,groups){

@@ -34,6 +34,8 @@
 
 ## Trạm gác của Minh
 
+- Chỉ dùng mã M1–M7 cho trạm, không thêm địa danh vào tên trạm. Tên trạm trưởng là thông tin nhân sự riêng.
+
 - Bảy trạm M1–M7 thuộc đội Minh, tách khỏi năm nhóm người lạ. Mỗi trạm có một trạm trưởng gọi Minh là “lão đại”, nhận lệnh qua bộ đàm nội bộ. Lệnh giữ nguyên đến khi Minh đổi.
 - Từng trạm tự lo canh tác, nước, điện và đạn. Không trừ kho nhà hoặc kho nhóm người lạ. Chỉ chặn kẻ đột nhập trong đợt tấn công, không nhắm vào khách, người đưa hàng hay đồng đội.
 - Chỉ điều lính sau khi Minh chọn trạm và có lời cầu cứu còn hiệu lực hoặc lệnh chiến dịch của Minh. Mỗi trạm có 8 người. Cử tổ 3 người, thêm người thứ tư khi giải vây. Giữ lại trạm trưởng, lính gác cổng, lính tuần và người tăng gia. Giữ nguyên lệnh thường trực. Bản lưu có chuyến một người đã xuất phát thì hoàn tất theo chi phí cũ. Trừ kho của trạm cử đi. Nhập thưởng vào tủ vật tư đúng một lần khi lính về. Người ngoài vẫn phải đến dưới tời, mỗi thuyền chỉ được duyệt một phương án. Kiên chỉ nhận lệnh tìm thuốc hoặc vật liệu. Hoàn tất các chuyến đã trả hàng ở bản lưu cũ.

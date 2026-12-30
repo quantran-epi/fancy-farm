@@ -1,5 +1,9 @@
 # Last Survival · Tiến độ ngày 30/12/2026
 
+## Chỉ dùng mã M1–M7 cho các trạm của Minh · 30/12/2026
+
+- [x] M1–M7 là tên duy nhất của bảy trạm. Bản đồ, tiêu đề quan sát, bộ đàm, cảnh báo, phòng thủ và cứu viện dùng chung mã. Không đổi chỉ số trạm, trạm trưởng, lệnh thường trực hay toạ độ.
+
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
 ## Góc theo chân và lời báo · 30/12/2026

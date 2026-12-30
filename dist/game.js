@@ -599,7 +599,7 @@ function watchBase(i){
  viewedBase=i
  const {captain,name}=bases[i]
  World.observeOutpost(i)
- strip('outpost','M'+(i+1)+' · '+name+' · Trạm trưởng '+captain,'<span id="baseStatus">'+baseStatus(i)+'</span>',
+ strip('outpost',name+' · Trạm trưởng '+captain,'<span id="baseStatus">'+baseStatus(i)+'</span>',
    btn('Bộ đàm','baseCall-'+i)+(g.guard.raid?.sector===i?btn('Xem sông','riverWatch','danger'):btn('Trạm tiếp','lookBase-'+((i+1)%bases.length),'alt'))+btn('Về vườn','leave','alt'))
 }
 function stationList(t){
@@ -607,7 +607,7 @@ function stationList(t){
  const list=()=>bases.map(({captain,name},i)=>{
    const alert=g.guard.raid?.sector===i||distress(g,t)?.target===i
    return '<button class="radioEntry" data-a="baseCall-'+i+'">'+icon(alert?'🚩':'🛡️')+
-     '<span><strong>M'+(i+1)+' · '+name+'</strong><small>'+baseDuty(i,t)+'</small></span><b>Gọi '+captain+'</b></button>'
+     '<span><strong>'+name+'</strong><small>'+baseDuty(i,t)+'</small></span><b>Gọi '+captain+'</b></button>'
  }).join('')
  return rescueBoard(g,t,btn,null,!outing||outing==='outpost'&&!g.rescue.job?.guest,sheets.fold)+
    (urgent?sheets.fold('allStations','Gọi trạm trưởng',list):list())+(!outing?frontLink():'')

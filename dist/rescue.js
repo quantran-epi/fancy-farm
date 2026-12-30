@@ -14,7 +14,7 @@ import {supplies} from './errands.js'
 import {scanStations,finishAlert} from './station-watch.js'
 const gifts=[{cloth:3,medicine:1},{metal:3,cloth:2},{broken:1,metal:3},{medicine:2},{kit:1,metal:1}]
 export const newRescue=()=>({call:null,job:null,last:null})
-export const stationName=i=>'M'+(i+1)+' · '+bases[i].name
+export const stationName=i=>bases[i].name
 export const destination=q=>q.guest?districts[q.target].name:stationName(q.target)
 export function distress(g,t){
  const q=g.rescue?.call

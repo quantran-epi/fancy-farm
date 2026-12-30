@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 30/12/2026
 
+## Chỉ dùng mã M1–M7 cho các trạm của Minh · 30/12/2026
+
+- [x] M1–M7 là tên duy nhất của bảy trạm. Bản đồ, tiêu đề quan sát, bộ đàm, cảnh báo, phòng thủ và cứu viện dùng chung mã. Không đổi chỉ số trạm, trạm trưởng, lệnh thường trực hay toạ độ.
+- [x] Ghi quy tắc vào AGENTS.md. Tạo lại offline.js, kiểm thử mã, chu vi hàng rào và khôi phục trạm từ bản lưu cũ đạt 2/2. Đã khởi chạy bộ kiểm thử đầy đủ.
+- [ ] Đã duyệt 5 bước. Bỏ nhật ký, tán gẫu và thông báo thừa. Thu gọn HUD còn Minh / Căn cứ / Bản đồ / Kho. Tách bảng theo công việc. Cảnh báo ưu tiên và tương tác tại vật thể. Kiểm tra điện thoại, desktop, PWA, bản lưu cũ. Yêu cầu bổ sung xuyên suốt là mắt Minh khi tự đi, di chuyển theo lộ trình và làm mọi việc, chỉ dùng drone để xem Minh từ bên ngoài. updateWalk trong world.js hiện loại trip, activity và route, cần thay điều kiện này và dựng tay/dụng cụ. Push mỗi bước cùng checkpoint.
+
 ## Góc theo chân và lời báo · 30/12/2026
 
 - [x] Theo chân từng người, chuyển ngay bằng nút “Người khác”. Chỉ hiện việc người đó đang làm. Khi xảy ra cướp trại, có thể chọn “Xem vụ cướp” ngay trên màn hình quan sát.

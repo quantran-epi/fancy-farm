@@ -9060,3 +9060,13 @@ test('A close-up names the actual action, without hidden inventories or event pr
  assert.doesNotMatch(reportText(g,7,t),/0 trên| · |Thưa lão đại/)
  assert.match(reportText(g,7,t,true),/^Thưa lão đại/)
 })
+
+test('Only stable M1–M7 codes identify stations on calls, assignments and perimeter alerts',async()=>{
+ const {stationName}=await import('./dist/rescue.js')
+ const {contactPlace}=await import('./dist/perimeter.js')
+ for(const [i,b] of bases.entries()){
+   assert.equal(b.name,'M'+(i+1))
+   assert.equal(stationName(i),b.name)
+   assert.equal(contactPlace({target:i,contact:{side:1}}),'rào đông '+b.name)
+ }
+})
