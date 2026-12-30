@@ -2,6 +2,12 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Báo cáo và canh gác · 30/12/2026
+
+- [x] Chọn Tâm, Mai, Kiên, chòi gác hoặc đội tuần ngay trên một màn. Mỗi lần chỉ hiện một báo cáo và các nút liên quan. Ưu tiên lời cầu cứu và cảnh báo. Bộ đàm, giọng đọc và góc theo dõi dùng chung nội dung.
+- [x] Canh gác hiện số chòi, đội tuần và giờ đổi ca. Lịch, thiết bị, tiếp tế và nhật ký mở ngay trên màn. Rút gọn trang của Tâm, giữ dự báo và dự trữ khi cần xem.
+- [x] Chromium 390 px đã mở đủ năm báo cáo, lịch canh, trạm M4 và điều quân. 375/375 bài kiểm thử đạt. Tiếp tục xem lại cách nói khi mới bắt đầu công việc và cách trình bày vật phẩm.
+
 ## Cầu cứu và ra lệnh · 30/12/2026
 
 - [x] Thuyền đến chân đồi mới báo. Hiện lý do, thời gian chờ, lựa chọn tiếp tế, đổi hàng hoặc cử lính. Phân biệt hết và sắp hết lương thực. Chỉ hiện vật phẩm và số lượng liên quan.

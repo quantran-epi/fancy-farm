@@ -3,7 +3,7 @@ import {waiting} from './outsiders.js'
 // The command desk reads the current shift, not the original roster.
 // Opening it never starts a job, pays for supplies or calls a camp.
 import {coverage} from './watch.js'
-import {reportFrom,callName,assignment,stewardPost} from './intercom.js'
+import {reportText,callName,assignment,stewardPost} from './intercom.js'
 import {bodyguardPost} from './household.js'
 import {chefId} from './chef.js'
 import {provisions} from './mess.js'
@@ -26,7 +26,7 @@ export function alerts(g,t){
  const j=g.rescue.job
  if(j?.road)issues.push(['M'+(j.source+1)+' · '+j.work,'Theo đội','followRelief-'+j.start])
  const v=waiting(g,t)
- if(v)issues.push([v.message,'Xem khách','visitor'])
+ if(v)issues.push([v.guard+' báo có thuyền cầu cứu dưới chân đồi.','Xem yêu cầu','visitor'])
  if(armory.watch<=30)issues.push(['Đội gác còn '+armory.watch+' viên',armory.rounds?'Cấp đạn':'Xem kho',armory.rounds?'supplyWatch':'armory'])
  if(g.power.cut)issues.push(['Điện đang ngắt','Xem điện','power'])
  return issues
@@ -39,7 +39,7 @@ export function reserveCard(g,t){
  return '<section class="foodReserve"><strong>Tự chủ lương thực</strong><span>Mục tiêu '+reserveDays+' ngày</span>'+
    bar('Bếp có thể nấu',pots+'/'+targetPots+' bữa',pots/targetPots)+
    bar('Thức ăn cho đàn',span?remaining(span):'Tâm đang bù',span/goal)+
-   '<small>Đội còn '+provisions(g,t).spare+' phần ăn. Ước tính từ kho cho 3 bữa mỗi ngày, chưa tính vụ sắp thu.</small></section>'
+   '<small>Đội còn '+provisions(g,t).spare+' suất ăn đã nấu sẵn.</small></section>'
 }
 
 export function territory(g,t){
@@ -50,12 +50,12 @@ export function territory(g,t){
  const animals=g.flocks.reduce((n,f)=>n+f.adults+f.young.length,0)
  const metric=(a,label,value,hint)=>'<button data-a="'+a+'"><span>'+label+'</span><strong>'+value+'</strong><small>'+hint+'</small></button>'
  return '<div class="estateHead'+(raid?' alert':'')+'"><span>Ngày '+dayOf(g.life)+' · '+clockText(minuteOf(t))+'</span><strong>'+
- (raid?'Báo động · '+sectors[raid.sector].name:'Bờ trong an toàn trước zombie')+'</strong></div>'+reserveCard(g,t)+
+ (raid?'Báo động · '+sectors[raid.sector].name:'Bờ sông an toàn')+'</strong></div>'+reserveCard(g,t)+
  '<div class="estateGrid">'+
  metric('guard','Chòi gác',posts.length+'/4',armory.watch+' viên tại chòi')+
- metric('rim','Tuần tra',patrols.length+'/2 đội',patrols.length*3+' chó đang tuần')+
+ metric('rim','Tuần tra',patrols.length+'/2 đội',patrols.length*3+' con chó đi tuần')+
  metric('power','Pin dự trữ',percent(m.wh)+'%',g.power.cut?'Đã ngắt điện':'Đang dùng '+m.draw+' W')+
- metric('crew','Bữa ăn',spare+' phần',missing?'Thiếu '+missing+' phần trong 1 giờ tới':'Đủ cho giờ tới')+
+ metric('crew','Bữa ăn',spare+' suất',missing?'Thiếu '+missing+' suất trong giờ tới':'Đủ cho giờ tới')+
  metric('loc-0','Vườn rau',planted.length+'/'+g.plots.length+' ô',ripe.length+' ô đã chín')+
  metric('animals','Vật nuôi',animals+' con',ready+' đàn cho sản phẩm · '+hungry+' đàn đói')+
  '</div><div class="estateLinks">'+
@@ -63,23 +63,24 @@ export function territory(g,t){
  metric('roles','Nhà chung','Phân công','Xem lịch đổi ca')+'</div>'
 }
 
-export function briefing(g,t,btn,reader=null){
+export function briefing(g,t,btn,reader=null,selected=0){
  const b=g.guard,{posts,patrols}=coverage(b,t)
  const requests=alerts(g,t)
- const lead=requests.map(([text,action,code])=>'<div class="decision"><strong>'+text+'</strong>'+btn(action,code)+'</div>').join('')
- const card=(i,action)=>{
-   if(i==null)return ''
-   const {voice,extra}=reportFrom(g,i,t,i===stewardPost)
-   return '<article class="dispatch"><strong>'+callName(i)+' · '+assignment(i)+'</strong><p>“'+voice+'”</p>'+
-     (extra?'<small>'+extra+'</small>':'')+'<div class="choices">'+action+(reader?btn(reader.id===i?'Dừng đọc':'Nghe','readReport-'+i,'alt'):'')+'</div></article>'
- }
- return (lead||'<div class="note">Không có việc khẩn · '+clockText(minuteOf(t))+'</div>')+
-   card(stewardPost,btn('Chi tiết trang trại','steward','alt'))+
-   card(chefId,btn('Thực đơn','chef','alt'))+
-   card(bodyguardPost,btn(b.errand?'Xem nhiệm vụ':'Giao việc','errands','alt'))+
-   card(posts[0],btn('Xem chòi','post-'+posts[0],'alt')+
-     (b.armory.watch>30&&b.armory.watch<180&&b.armory.rounds?btn('Cấp đạn','supplyWatch') :''))+
-   card(patrols[0],btn('Theo dõi đội tuần','post-'+patrols[0],'alt'))
+ const topics=[
+   [stewardPost,'Tâm','Trang trại','steward'],
+   [chefId,'Mai','Thực đơn','chef'],
+   [bodyguardPost,'Kiên',b.errand?'Xem nhiệm vụ':'Giao việc','errands'],
+   [posts[0],'Chòi gác','Xem chòi','post-'+posts[0]],
+   [patrols[0],'Đội tuần','Theo đội','post-'+patrols[0]]
+ ]
+ const index=topics[selected]?.[0]!=null?selected:0
+ const [i,,label,code]=topics[index]
+ const tabs=topics.map(([id,name],k)=>id==null?'':'<button data-a="reportTab-'+k+'" aria-pressed="'+(index===k)+'">'+name+'</button>').join('')
+ const lead=requests.map(([text,action,key])=>'<div class="decision"><strong>'+text+'</strong>'+btn(action,key)+'</div>').join('')
+ const refill=index===3&&b.armory.watch>30&&b.armory.watch<180&&b.armory.rounds?btn('Cấp đạn','supplyWatch','alt'):''
+ return lead+'<div class="briefTabs">'+tabs+'</div><article class="dispatch"><strong>'+callName(i)+' · '+assignment(i)+'</strong>'+
+   '<p>'+reportText(g,i,t)+'</p><div class="choices">'+btn(label,code)+refill+
+   (reader?btn(reader.id===i?'Dừng đọc':'Nghe','readReport-'+i,'alt'):'')+'</div></article>'
 }
 
 // Automatic machines free their slots when done. Mai's family pots use

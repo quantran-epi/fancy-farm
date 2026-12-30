@@ -31,7 +31,7 @@ import {choices as menuChoices,orderDish,storePlate,setService} from './kitchen.
 import {provisions} from './mess.js'
 import {enlist,orderSteward,cancelOrder} from './steward.js'
 import {chefId,chefStatus,chefShift,roomStatus} from './chef.js'
-import {roster,householdRadio,stewardPost,callName,assignment,reportFrom,staffProgress} from './intercom.js'
+import {roster,householdRadio,stewardPost,callName,assignment,reportFrom,reportText,staffProgress} from './intercom.js'
 import {bodyguardPost,household} from './household.js'
 import {sentries,posts,guards,partner,slotOf,duty,isHandler,rationPlan,coverage,member} from './watch.js'
 import {rearm} from './armory.js'
@@ -191,9 +191,9 @@ function silence(){
 function readReport(i,t){
  const stop=reading?.id===i
  silence()
- const report=reportFrom(g,i,t,i===stewardPost),voice=localVoice()
+ const report=reportText(g,i,t),voice=localVoice()
  if(!stop&&voice&&report){
-   const line=new SpeechSynthesisUtterance(callName(i)+'. '+report.voice+' '+report.extra)
+   const line=new SpeechSynthesisUtterance(callName(i)+'. '+report)
    line.voice=voice;line.lang=voice.lang
    reading={id:i,line}
    line.onend=line.onerror=()=>{if(reading?.line===line)reading=null}
@@ -524,9 +524,9 @@ function careCard(t){
  if(!k)return ''
  const at=ms=>clockText(minuteOf(ms))
  const {missing}=provisions(g,t)
- return row('🍚','Bếp ăn của Mai','Bữa sáng 07:00 · Trưa 12:00 · Tối 18:00'+
+ return row('🍚','Bếp ăn của Mai','Sáng 7 giờ · Trưa 12 giờ · Tối 18 giờ'+
    (c.last?'<br>Đã chia lúc '+at(c.servedAt)+' · '+c.last:'')+
-   (missing?'<br>Đang chờ '+missing+' phần ăn':'')+
+   (missing?'<br>Đang chờ '+missing+' suất ăn':'')+
    '<br>Tâm lo nguyên liệu · '+(k.stores[52]||0)+' thùng lúa · '+Object.values(k.stores).filter(n=>n>0).length+' loại nông sản')
 }
 function staffMenu(t){
@@ -536,21 +536,20 @@ function staffMenu(t){
  const reserves=sheets.fold('feedPlan','Dự báo 7 ngày · '+outlook.title,()=>{
    const due=outlook.risk.map(({i,at})=>row(herds[i].icon,herds[i].name,at<=t?'Đang thiếu':'Có thể thiếu sau '+remaining(at-t))).join('')
    const wait=g.plots.every(Boolean)?Math.min(...g.plots.map(p=>p.duration-p.grown)):null
-   const when=wait==null?'Tâm sẽ gieo':wait>0?'Ô trống sau '+remaining(wait):'Vụ kế tiếp'
-   return due+row(itemIcon(outlook.next),when,items[outlook.next][0]+' · '+remaining(items[outlook.next][2]*DAY)+' đủ ẩm')+
+   const when=wait==null?'Tâm sẽ gieo':wait>0?'Thu hoạch sau '+remaining(wait):'Vụ kế tiếp'
+   return due+row(itemIcon(outlook.next),when,items[outlook.next][0]+' · '+remaining(items[outlook.next][2]*DAY)+' nếu tưới đủ nước')+
      (outlook.held?note('Giữ cho Minh · '+reqText(outlook.held)):'')+
      '<small>Tính theo kho và các luống thu đúng hạn nếu được tưới đủ. Mỗi phần chỉ tính cho một đàn.</small>'
  })
- const header=row('👒','Công việc của Tâm',staffStatus(t))+
-   (transfer&&t-transfer.at<DAY?note(transfer.text):'')+
-   '<div class="choices">'+btn(offDuty(g,7,t)?'Xem Tâm ở Nhà chung':'Theo dõi Tâm','staffView')+
-   (busy?btn('Hủy lệnh','staffCancel','alt'):'')+'</div>'+
-   (last?'<small>Gần nhất · '+last+'</small>':'')+
-   reserveCard(g,t)+reserves+careCard(t)
+ const header=note(reportText(g,stewardPost,t))+
+   '<div class="choices">'+btn('Theo dõi Tâm','staffView')+
+   (busy?btn('Hủy lệnh','staffCancel','alt'):'')+'</div>'
  const stats=attention(g,t)
- return header+link(14,'Xem đàn','animals',stats.ready+' đàn có sản phẩm · '+stats.hungry+' đàn đói')+
-   link(4,'Xem vườn','loc-0',g.plots.filter(Boolean).length+'/'+g.plots.length+' ô đã trồng')+
-   link('🍎','Vườn táo','fruit',g.fruit>t?remaining(g.fruit-t):'Táo đã chín')
+ return header+link(14,'Vật nuôi','animals',stats.hungry?stats.hungry+' đàn đang đói':stats.ready+' đàn có sản phẩm')+
+   link(4,'Vườn rau','loc-0',g.plots.filter(Boolean).length+'/'+g.plots.length+' ô đã trồng')+
+   link('🍎','Vườn táo','fruit',g.fruit>t?'Thu hoạch sau '+remaining(g.fruit-t):'Táo đã chín')+
+   sheets.fold('reserves','Dự trữ lương thực',()=>reserveCard(g,t)+careCard(t))+reserves+
+   (last||transfer?sheets.fold('staffHistory','Việc đã làm',()=>note(last||transfer.text)):'')
 }
 const field=fieldPanels({note,row,link,wide,btn,reqText})
 let proposed=null
@@ -620,8 +619,8 @@ function stationCall(i,t){
    sheets.fold('base'+i,'Quân số và dự trữ',()=>dutyRoster(g,i,t)+(help?note(report):'')+
      fieldState(s,t).map(({id,left})=>row(itemIcon(id),items[id][0],left?'Thu hoạch sau '+remaining(left):'Đã đến lúc thu hoạch')).join(''))
 }
-let speaking=bodyguardPost
-const intercomLink=()=>link('📻','Bộ đàm','intercom','Gọi từng người trong đội')
+let speaking=bodyguardPost,reportTab=0
+const intercomLink=()=>link('📻','Bộ đàm','intercom','Gọi riêng')
 function intercom(t){
  return stationsLink()+householdRadio.map(i=>{
    const who=callName(i),role=assignment(i),iconId=i===chefId?'👩‍🍳':i===stewardPost?'👒':isHandler(i)?'🐕':'🛡️'
@@ -630,9 +629,7 @@ function intercom(t){
  }).join('')
 }
 function liveReport(i,t){
- const r=reportFrom(g,i,t)
- return '<div class="transceiver"><span class="vu" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span> Đang kết nối · '+assignment(i)+'</div>'+
-   '<article><strong>'+r.state+'</strong><p>“'+r.voice+'”</p>'+(r.extra?'<small>'+r.extra+'</small>':'')+'</article>'+
+ return note(reportText(g,i,t))+
    (i===chefId?wide('Đầu bếp Mai','chef'):offDuty(g,i,t)?wide('Ghé nhà chung','crew'):(i===bodyguardPost&&!g.guard.errand?wide('Giao việc cho Kiên','errands'):'')+
    (i===stewardPost?wide('Quản gia Tâm','steward'):wide('Theo dõi '+callName(i),'post-'+i,i===bodyguardPost&&!g.guard.errand)))
 }
@@ -767,31 +764,22 @@ function guardMenu(){
    const name=callName(i)
    const s=duty(b,i,t)
    return row(isHandler(i)?'🐕':'🛡️',name+' · '+assignment(i),reportFrom(g,i,t,false).state+
-      (s.queued?' · Đã để phần':s.hungry?'':' · No '+remaining(s.fed-t))+
+      (s.queued?' · Đã để phần':s.hungry?'':' · Đã ăn')+
       '<br>'+callName(partner(i))+' thay lúc '+clockText(minuteOf(s.next)),btn('Xem','post-'+i,'alt'))
  }).join('')
- return (b.raid?row('🚩','Đột nhập · '+breach(),raidLabel[raidStatus(b.raid,t)],btn('Xem ngay','cliff')):
-   b.play?note('Dấu vết Khăn Đỏ · Có thể tới sau '+countdown(Math.min(b.next,b.play.next)-t)):'')+
-   frontLink()+droneLink()+'<div class="choices watchQuick">'+btn('Xem chòi · '+watching.length+'/4','post-'+watching[0])+
-     btn('Tuần chó · '+patrols.length+'/2','post-'+patrols[0])+'</div>'+
-   note(assignment(soon)+' · '+callName(partner(soon))+' thay '+callName(soon)+' sau '+remaining(when-t))+
-   crewLink(t)+link('🎒',b.errand?'Kiên · '+b.errand.title:'Giao việc cho Kiên','errands',b.errand?missionState(b.errand,t).state:'Tìm thuốc và vật liệu')+
-   turretControls(g.power,m,sheets)+
-   row('🛡️','Súng máy · '+b.armory.rounds.toLocaleString('vi-VN')+' viên trong kho',
-     (b.armory.rounds<burstRounds?'Không đủ đạn cho một loạt':burstRounds+' viên mỗi loạt · Đã chặn '+(b.stops.turret||0)+' tên')+
-     '<br>Ụ súng tự động chặn kẻ vượt sông. Lính gác xử lý các mục tiêu còn lại.',btn('Xem ụ','viewGun-0','alt'))+
-   intercomLink()+stationsLink()+staffLink()+
-   wide('Xem ba lớp bảo vệ','rim')+summitLink()+
-   beamControls(g.power,m,sheets)+
-   '<h2>12 lính trên đồi · '+b.armory.watch+' viên</h2><small>Mỗi người trực 4 giờ, nghỉ 4 giờ. Cứ 40 phút một vị trí đổi ca.</small>'+crew+
-   row('🧰','Kho súng trong nhà',reserve(b.armory),btn('Mở kho','armory','alt'))+
-   '<h2>Điện bảo vệ · '+(m.fence+m.spots+m.turret)+' W</h2>'+
-   row('⚡','Rào thép gai',m.fence?'Đang có điện · 16 W':g.power.defense?'Mất điện':'Đã ngắt',btn(g.power.defense?'Ngắt':'Bật','defense','alt'))+
-   wide('Quan sát bờ ngoài · '+World.population()+' zombie','hunt')+
-   link('📦',g.drop?labelDrop():'Duyệt tiếp tế hoặc đổi hàng','drop')+
-   sheets.fold('guard','Nhật ký phòng thủ',()=>note('Đã đẩy lui '+b.repelled+' tên · Hạ '+b.zombies+' zombie')+
-    '<p>Bảy trạm đã chặn '+g.outposts.reduce((n,s)=>n+s.defended,0)+' trinh sát · Drone hạ '+(b.stops.outpost||0)+' trên sông.</p>'+
-    '<p>Đội gác hạ '+b.stops.tower+' · Chông chặn '+b.stops.stakes+' · Chó đuổi '+b.stops.dogs+' · Rào điện chặn '+b.stops.wire+' · Cắt dây leo '+(b.stops.cut||0)+'.</p>')
+ const report=b.raid?row('🚩','Đột nhập · '+breach(),raidLabel[raidStatus(b.raid,t)],btn('Xem ngay','cliff')):
+   note(watching.length+' chòi có người gác, '+patrols.length+' đội đang tuần tra. '+callName(partner(soon))+' thay '+callName(soon)+' sau '+remaining(when-t)+'.')
+ return report+'<div class="choices watchQuick">'+btn('Xem chòi','post-'+watching[0])+btn('Theo đội tuần','post-'+patrols[0])+'</div>'+
+   stationsLink()+intercomLink()+droneLink()+
+   sheets.fold('guardRoster','Lịch trực và phân công',()=>crew+crewLink(t)+staffLink()+
+     link('🎒',b.errand?'Việc của Kiên':'Giao việc cho Kiên','errands',b.errand?missionState(b.errand,t).state:'Tìm thuốc và vật liệu'))+
+   sheets.fold('guardGear','Vũ khí, đèn và hàng rào',()=>row('🧰','Kho súng trong nhà',reserve(b.armory),btn('Mở kho','armory','alt'))+
+     row('🛡️','Ụ súng',b.armory.rounds<burstRounds?'Không đủ đạn cho một loạt':b.armory.rounds.toLocaleString('vi-VN')+' viên trong kho',btn('Xem ụ','viewGun-0','alt'))+
+     turretControls(g.power,m,sheets)+beamControls(g.power,m,sheets)+
+     row('⚡','Hàng rào điện',m.fence?'Đang bật':g.power.defense?'Mất điện':'Đã tắt',btn(g.power.defense?'Tắt':'Bật','defense','alt')))+
+   sheets.fold('guardView','Quan sát và tiếp tế',()=>wide('Xem vòng phòng thủ','rim')+summitLink()+frontLink()+
+     wide('Xem bờ bên kia','hunt')+link('📦',g.drop?labelDrop():'Tiếp tế hoặc đổi hàng','drop'))+
+   sheets.fold('guard','Nhật ký phòng thủ',()=>note('Đã đẩy lui '+b.repelled+' kẻ đột nhập và hạ '+b.zombies+' zombie.'))
 }
 let gunIndex=0
 function gunStatus(){
@@ -810,10 +798,9 @@ let rimIndex=-1
 function postStatus(i,t){
  if(i===bodyguardPost&&g.guard.errand){
    const p=missionState(g.guard.errand,t)
-   return p.state+' · Về sau '+tripTime(p.eta)
+   return p.state+' · Về trong '+tripTime(p.eta)
  }
- const r=reportFrom(g,i,t)
- return r.voice+(isHandler(i)&&duty(g.guard,i,t).active?' '+r.extra:'')
+ return reportText(g,i,t)
 }
 function rimStatus(){
  const i=rimIndex
@@ -1563,7 +1550,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
  if(name==='territory'){
    display('Địa bàn của Minh',11,guestCard(t)+(atFoot(g,t)?wide(districts[atFoot(g,t).i].name+' xin bảo hộ','front'):'')+frontLink()+droneLink()+stationsLink()+territory(g,t)+link(10,'Báo cáo của đội','briefing','Nghe tình hình'))
  }else if(name==='briefing'){
-   display('Báo cáo cho lão đại',10,intercomLink()+briefing(g,t,btn,localVoice()?reading??{}:null))
+   display('Báo cáo của đội',10,briefing(g,t,btn,localVoice()?reading??{}:null,reportTab)+intercomLink())
  }else if(name==='power'){
    const p=syncPower(g,t),m=meter(g)
    const devices=[['Tủ lạnh',m.fridge],['Bộ đàm'+(m.radio===4?' chờ':''),m.radio],['Hàng rào điện',m.fence],['Đèn rọi chòi gác',m.spots],['Súng máy trên đồi',m.turret],['Đế sạc drone',m.docks],
@@ -2135,6 +2122,10 @@ function act(code,el){
    return
  }
  if(a==='chef')return show('chef')
+ if(panel==='briefing'&&a==='reportTab'){
+   silence();reportTab=i
+   return show(panel,true)
+ }
  if(panel==='briefing'&&a==='readReport')return readReport(i,t)
  if(panel==='briefing'&&a==='supplyWatch'){
    const msg=rearm(g.guard,'watch')

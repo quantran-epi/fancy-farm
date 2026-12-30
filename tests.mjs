@@ -3900,7 +3900,7 @@ test('all fourteen lodge members report current duties to Minh without consuming
  g.guard.raid={sector:5,raiders:[]}
  assert.match(reportFrom(g,1,noonVN).voice,/Vách bên hồ/)
  assert.match(reportFrom(g,0,noonVN+2*HOUR).state,/Nghỉ/)
- assert.match(reportFrom(g,5,noonVN+9*HOUR).state,/phần ăn/)
+ assert.match(reportFrom(g,5,noonVN+9*HOUR).state,/chờ cơm/)
  g.steward={title:'Tưới rau',total:5,done:2,skipped:1,end:noonVN+10000}
  assert.match(reportFrom(g,7,noonVN).voice,/tưới rau.*Đã xong 2 trên 5/)
  assert.equal(reportFrom(g,15,noonVN),null)
@@ -3965,7 +3965,7 @@ test('field positions track the yard, cliff, route and meeting on both legs with
      assert.match(reportFrom(g,6,j.gateAt+1).state,/xuống vách/)
      assert.equal(reportFrom(g,6,j.arrival+1000).state,o.work)
      assert.match(reportFrom(g,6,j.back+1000).voice,/mang về/)
-     assert.match(reportFrom(g,6,j.back+1000).extra,/Về sau/)
+     assert.match(reportFrom(g,6,j.back+1000).extra,/sẽ về sau/)
      assert.ok(missionState(j,j.back).returning)
      assert.ok(settleErrand(g,j.end))
      assert.deepEqual(escortPose(b,j.end),prev)
@@ -4169,7 +4169,7 @@ test('a field is available only from its harvest date, a sowing route counts eac
  const plan=forecast(g,t,[{key:'sow',crop:1,end:t+5000},{key:'water',crop:1,end:t+7900}])
  assert.equal(plan.projected[1],6)
  assert.deepEqual(g,before)
- assert.match(reportFrom(g,7,t).extra,/Dự báo 7 ngày/)
+ assert.match(reportFrom(g,7,t).extra,/tuần tới|thiếu thức ăn|nguyên liệu/)
 })
 test('ninety days with weekly kitchen withdrawals remain solvent and deterministic on reload',()=>{
  const g=f.start(0,t)
@@ -5054,7 +5054,7 @@ test('Mai has a permanent private room inside the lodge, with separate reading a
  assert.ok(!roster.includes(chefId))
  assert.equal(new Set(householdRadio.map(callName)).size,15)
  assert.match(crewBoard(g,noonVN),/Mai · Đầu bếp.*phòng riêng ở Nhà chung/)
- assert.match(reportFrom(g,chefId,noonVN).extra,/Nhà chung/)
+ assert.equal(reportFrom(g,chefId,noonVN).extra,'')
  assert.match(reportFrom(g,chefId,noonVN).voice,/lão đại/)
  for(const [h,m,shift] of [[5,0,'private'],[5,20,'kitchen'],[21,30,'read'],[21,40,'private'],[22,0,'sleep'],[3,0,'sleep']]){
    const at=Date.UTC(2026,11,28,h-7,m)
@@ -5650,7 +5650,15 @@ test('Minh can inspect live shifts and hear reports without assigning jobs or sp
  enlist(g,t)
  const before=structuredClone(g)
  const html=territory(g,t)+briefing(g,t,(label,code)=>'['+code+']',{})
- for(const text of ['4/4','2/2','Vườn rau','Vật nuôi','Bếp của Mai','Tâm','Kiên','Thưa lão đại','[post-','[readReport-','[errands]'])assert.ok(html.includes(text),text)
+ for(const text of ['4/4','2/2','Vườn rau','Vật nuôi','Bếp của Mai','Tâm','Kiên','reportTab-','[readReport-'])assert.ok(html.includes(text),text)
+ for(let k=0;k<5;k++){
+   const page=briefing(g,t,rescueBtn,null,k)
+   assert.equal((page.match(/<article/g)||[]).length,1)
+   assert.equal((page.match(/<p>/g)||[]).length,1)
+   assert.doesNotMatch(page,/Thưa lão đại|Dự báo 7 ngày|khẩu phần/)
+   if(k===2)assert.ok(page.includes('errands'))
+   if(k>=3)assert.ok(page.includes('post-'))
+ }
  assert.deepEqual(g,before)
  g.guard.armory.watch=0
  const actions=alerts(g,t).map(a=>a[2])

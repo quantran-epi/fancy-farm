@@ -8,7 +8,6 @@ import {missionState,supplies,tripTime} from './errands.js'
 import {member,crewNames,posts,duty,isHandler,sentries,slotOf,partner} from './watch.js'
 import {bodyguardPost,escortPose,guardActions,salute} from './household.js'
 import {sectors,threat} from './defense.js'
-import {securityLoad} from './power.js'
 import {patrolPose,towerPose} from './watch-scene.js'
 import {remaining,DAY} from './climate.js'
 import {kitchenReserve} from './kitchen.js'
@@ -21,7 +20,7 @@ export const callName=i=>i===chefId?chefName:crewNames[i]
 export const assignment=i=>i===chefId?'Đầu bếp':posts[slotOf(i)]??(i===bodyguardPost?'Vệ sĩ':'Quản gia')
 const towerCalls={
  watch:['Đang trực','tôi đang canh vách núi'],
- scan:['Soi ống nhòm','tôi đang dùng ống nhòm rà các lối leo'],
+ scan:['Quan sát bằng ống nhòm','tôi đang dùng ống nhòm rà các lối leo'],
  time:['Xem giờ đổi ca','tôi đang kiểm tra giờ đổi ca'],
  listen:['Nghe bộ đàm','tôi đang nghe kênh trực của đội tuần'],
  shade:['Che nắng quan sát','tôi đang che nắng để nhìn xuống chân núi'],
@@ -31,14 +30,14 @@ const towerCalls={
  belt:['Kiểm tra trang bị','tôi đang kiểm tra đai và túi đồ']
 }
 const patrolCalls={
- walk:['Đang tuần tra','đang tuần cùng ba chó'],
+ walk:['Đang tuần tra','đang dẫn ba con chó đi tuần'],
  turn:['Đang đổi hướng','đang dẫn đàn chó vòng lại'],
  survey:['Dừng quan sát','đang quan sát mép vách'],
  scent:['Cho chó đánh hơi','đang cho chó đầu đàn lần mùi trên lối đi'],
- sit:['Ra hiệu ngồi','vừa ra hiệu cho ba chó ngồi chờ'],
+ sit:['Ra hiệu ngồi','vừa ra hiệu cho cả đàn ngồi chờ'],
  fan:['Dàn đội hình','đang cho chó tỏa ra canh hai bên'],
- whistle:['Huýt sáo gọi chó','đang huýt sáo để cả đàn nhìn về phía tôi'],
- gather:['Thu dây dắt','đang thu ngắn dây để giữ đội hình'],
+ whistle:['Huýt sáo gọi chó','vừa huýt sáo gọi đàn chó lại'],
+ gather:['Thu dây dắt','đang kéo dây cho đàn chó đi sát lại'],
  alert:['Cảnh giới','đang giữ đàn chó sẵn sàng'],
  release:['Chó đang chặn địch','đã thả chó chặn kẻ đột nhập'],
  return:['Gọi chó trở về','đang gọi chó trở về đội hình']
@@ -56,18 +55,17 @@ export function reportFrom(g,i,t,details=true){
  const b=g.guard
  if(i===chefId){
    const state=chefStatus(g,t)
-   return {state,voice:salute('tôi '+state.toLowerCase()+'.'),extra:'Bếp nhà Minh · Phòng riêng ở Nhà chung'}
+   return {state,voice:salute('tôi '+state.toLowerCase()+'.'),extra:''}
  }
  if(!roster.includes(i))return null
  const s=duty(b,i,t),m=member(b,i)
  const reply=(state,detail,extra='')=>{
    if(s.queued){
-     const when=remaining(m.mealAt-t)
-     extra='Đã để '+items[m.meal][0].toLowerCase()+' · Ăn sau '+when+'. '+extra
+     extra='Bếp đã để riêng '+items[m.meal][0].toLowerCase()+' cho tôi. '+extra
    }else if(s.hungry&&s.active&&!(i===bodyguardPost&&b.errand)){
-     state+=' · Chờ phần ăn'
-     detail+=' Tôi đang chờ suất ăn từ bếp.'
-     if(isHandler(i))extra='Vẫn tuần tra, chưa thể thả chó. '+extra
+     state+=' · Đang chờ cơm'
+     detail+=' Tôi đang đợi bếp mang cơm tới.'
+     if(isHandler(i))extra='Tôi vẫn đi tuần nhưng chưa thể thả chó. '+extra
    }
    return {state,voice:salute(detail),extra}
  }
@@ -79,14 +77,14 @@ export function reportFrom(g,i,t,details=true){
    if(outlook){
      const span=feedReserve(g,t).span,e=g.estate
      const pots=e?.kitchen?kitchenReserve(g):null
-     const stock=span?'Kho đủ nuôi đàn '+remaining(span)+'. ':'Kho đang thiếu khẩu phần. '
-     const plan=outlook.risk.length?'Tôi lo bù thức ăn cho '+outlook.risk.length+' đàn.':outlook.title+'.'
-     const recent=e?.transfer&&t-e.transfer.at<DAY?' '+e.transfer.text:''
+     const stock=span?'Thức ăn cho đàn còn đủ dùng trong '+remaining(span)+'.':'Đàn vật nuôi đang thiếu thức ăn.'
+     const plan=outlook.risk.length?'Trong tuần tới, '+outlook.risk.length+' đàn có thể thiếu thức ăn.':''
+     const recent=e?.transfer&&t-e.transfer.at<DAY?e.transfer.text:''
      const meals=pots==null?'':pots?'Bếp đủ nguyên liệu cho '+pots+' bữa. ':'Bếp đang gom nguyên liệu. '
-     extra=meals+stock+'Dự báo 7 ngày · '+plan+recent
+     extra=recent||(!pots&&meals?meals.trim():!span?stock:plan||stock)
    }
    if(pause)return reply(pause.label,pause.detail,extra)
-   return reply(state,j&&!j.cancelled?'tôi đang '+j.title.toLowerCase()+'. Đã xong '+j.done+' trên '+j.total+' việc.':'tôi '+state.toLowerCase()+'.',extra)
+   return reply(state,j&&!j.cancelled?'tôi đang '+j.title.split(' · ')[0].toLowerCase()+(j.total>1?'. Đã xong '+j.done+' trên '+j.total+' việc.':'.'):'tôi '+state.toLowerCase()+'.',extra)
  }
  if(pause)return reply(pause.label,pause.detail,pause.key==='eat'?items[pause.meal][0]:'Nhà chung')
  const raid=b.raid,warning=raid?'Báo động tại '+sectors[raid.sector].name+'.':''
@@ -95,7 +93,7 @@ export function reportFrom(g,i,t,details=true){
      const j=b.errand,p=missionState(j,t)
      const goods=p.returning?'Tôi mang về '+supplies(j.reward)+'.':p.work?
        j.cargo?'Tôi đang kiểm hàng với họ.':'Tôi đang lục tìm trong các thùng đồ.':j.cargo?'Tôi đang giữ hàng của lão đại.':''
-     return reply(p.state,p.detail[0].toLowerCase()+p.detail.slice(1)+(goods?' '+goods:''),j.title+' · Về sau '+tripTime(p.eta))
+     return reply(p.state,p.detail[0].toLowerCase()+p.detail.slice(1)+(goods?' '+goods:''),'Tôi sẽ về sau '+tripTime(p.eta)+'.')
    }
    if(b.lastTrip&&t-b.lastTrip.at<30000)return reply('Đã về sân','tôi đã về từ '+b.lastTrip.place+'.','Đã cất '+supplies(b.lastTrip.reward))
    const [state,line]=guardActions[escortPose(b,t).action]
@@ -106,12 +104,12 @@ export function reportFrom(g,i,t,details=true){
    const p=patrolPose(b,t,slotOf(i))
    const zone=slotOf(i)===3?'phía tây':'phía đông'
    const [state,line]=patrolCalls[p.action]
-   return reply(state,'tôi ở '+zone+', '+line+'.',
-     (warning?warning+' ':'')+'Súng lục · Đèn pin '+(p.lit?'bật':'tắt'))
+   return reply(state,'tôi '+line+' ở '+zone+'.',
+     warning)
  }
- const post=sentries.indexOf(slotOf(i)),on=securityLoad(g.power,t).lamps[post]
+ const post=sentries.indexOf(slotOf(i))
  const {action}=towerPose(b,post,t,s)
- const gear='Đèn rọi '+(on?'bật':'tắt')+' · Đội gác còn '+b.armory.watch+' viên đạn'
+ const gear=b.armory.watch?'Đội gác còn '+b.armory.watch+' viên đạn.':'Đội gác đã hết đạn.'
  if(action==='alert'||action==='track'){
    const loaded=action==='alert',target=threat(b,post,t)
    const where=t<target.ashore?'kẻ vượt sông về phía ':t<target.climb?'kẻ vừa lên bờ ở ':'kẻ leo lên '
@@ -120,4 +118,15 @@ export function reportFrom(g,i,t,details=true){
  }
  const [label,line]=towerCalls[action]
  return reply((b.armory.watch?'':'Hết đạn · ')+label,line+' ở '+assignment(i)+'.'+(warning?' '+warning:''),gear)
+}
+
+export function reportText(g,i,t){
+ const {voice,extra,state}=reportFrom(g,i,t)
+ if(i===chefId)return state.startsWith('Đang ngủ')?'Mai đang ngủ ở nhà chung.':state+'.'
+ if(state.includes('Nghỉ ca · Ngủ'))return callName(i)+' đang ngủ. Đổi ca sau '+remaining(duty(g.guard,i,t).next-t)+'.'
+ if(state.includes('Nghỉ ca · Tắm'))return callName(i)+' đang tắm sau ca trực.'
+ const plain=voice.replace(/^Thưa lão đại, /,'')
+ const line=plain[0].toUpperCase()+plain.slice(1)
+ if(!extra||extra==='Nhà chung'||state==='Đang ăn'||extra.endsWith('yên tĩnh.')||line.includes(extra))return line
+ return line+' '+extra.trim()
 }
