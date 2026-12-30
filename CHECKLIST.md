@@ -2,6 +2,11 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Vụ việc từ giao tranh · 30/12/2026
+
+- [x] Từ aa7e1f3, bỏ hẳn bộ bốc 60 vụ cho giao tranh mới. Tìm nhân chứng trong danh sách người lớn đang có mặt, cân nhắc tay nghề, nhiệm vụ, sức lực. Ghi lại tên, công việc, mục tiêu, quân số và quan hệ dẫn tới sự việc ngay lúc khởi hành. Người làm chứng ghi nhớ điều đã thấy. Không có nhân chứng thì không mở hồ sơ.
+- [x] 336/336 kiểm thử đạt, gồm 250 lượt giao tranh và mở lại đủ 60 vụ cũ từ bản lưu. PWA 02659a8d93d5c5cbab13. Tiếp theo thay lịch phối hợp hai trại và lịch chọn chuyện từng nhà.
+
 ## Chính sự và di cư · 30/12/2026
 
 - [x] Từ 607ae83, người lớn trong trại có thể bầu lại thủ lĩnh khi mất tín nhiệm. Người tham vọng trong băng có thể giành quyền. Tính cách của trưởng nhóm ảnh hưởng ưu tiên tiếp tế và đánh chiếm. Đồng minh dân sự hỗ trợ cảnh giới nếu còn đủ người gác. Tan trại thì mất liên minh.

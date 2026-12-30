@@ -1,34 +1,20 @@
+import {rememberPerson} from './residents.js'
 import {witnessFor,makeScene} from './valley-pressure.js'
 import {connect,record,decisionAt,society} from './valley-memory.js'
 import {faction} from './frontier.js'
 import {guaranteed} from './diplomacy.js'
-import {chapters,byConflict} from './chapter-stories.js'
+import {chapters} from './chapter-stories.js'
 export {chapters}
 export const chapterStory=q=>q.scene??chapters[q.index]
-// Draw without replacement per conflict. Remember only the current set,
-// separately from the last 12 reports that the player can browse.
-export function nextStory(w,kind){
- const pool=byConflict[kind]
- const seen=w.readChapters??={}
- const used=seen[kind]??=[...new Set((w.chronicles??[]).map(q=>q.index).filter(id=>pool.includes(id)))].reverse()
- const last=used.at(-1)
- if(used.length>=pool.length)used.length=0
- const options=pool.filter(id=>!used.includes(id)&&id!==last)
- let n=w.chapterSeed
- n=(Math.imul(n,1664525)+1013904223)>>>0
- w.chapterSeed=n
- const id=options[Math.floor(n/4294967296*options.length)]
- used.push(id)
- return id
-}
+// Indexed chapters are read only for saves created by an earlier release.
 export function beginChapter(g,b){
  const w=g.frontier
- w.chapterSeed??=g.guard.seed
  const witness=witnessFor(g,b)
  if(!witness)return
  const site=witness.i
  const scene=makeScene(g,b,witness)
- const story=scene?{scene}:{index:nextStory(w,b.kind)}
+ const story={scene}
+ rememberPerson(witness.person,b.at,scene.title,b.origin)
  const headlines=society(w).headlines??=[]
  headlines.unshift(chapterStory(story).title)
  headlines.length=Math.min(headlines.length,24)

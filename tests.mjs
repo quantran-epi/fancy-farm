@@ -7281,7 +7281,7 @@ test('Campaigns support recall, active scouting and every kind of civilian inter
 })
 
 import {byConflict} from './dist/chapter-stories.js'
-import {chapters,spotClue,chapterStory,nextStory} from './dist/chronicles.js'
+import {chapters,spotClue,chapterStory} from './dist/chronicles.js'
 function chapterGame(round=0){
  const g=f.start(0,t),w=g.frontier
  g.guard.seed=0
@@ -7302,7 +7302,10 @@ test('Chapters keep emerging past 60, respect resettlement and bound the archive
      // Ignore changing serials, times, stock quantities and generations.
      encounters.add([b.from,b.target,q.site,b.kind].join())
      seen.add(q.scene.title.replace(/ · Đợt \d+/g,''))
-   }else assert.ok(byConflict[b.kind].includes(q.index))
+   }else assert.fail('New encounters must be reconstructed from the world')
+   assert.equal(q.index,undefined)
+   assert.ok(w.towns[q.site].list.some(p=>p.id===q.scene.witness.id))
+   assert.equal(q.scene.size,b.size)
    assert.ok(region.civil.includes(q.site)&&q.site!==q.target)
    assert.ok(q.until>q.end)
    const before=structuredClone(g)
@@ -7401,7 +7404,7 @@ test('Chapters respect explicit protection even on long resume and never sign or
    assert.ok(!after.groups[q.site].pact)
  }
 })
-test('Chapters have unique clues and two written endings, with no redraw after update or at a shuffle boundary',()=>{
+test('All 60 legacy mysteries retain their clues and endings on reload, without a redraw',()=>{
  assert.equal(chapters.length,60)
  assert.deepEqual(byConflict.map(pool=>pool.length),[10,10,10,10,10,10])
  for(const k of ['title','hook','clue','safe','quiet']){
@@ -7412,6 +7415,7 @@ test('Chapters have unique clues and two written endings, with no redraw after u
  const g=chapterGame(),w=g.frontier
  // Simulate the last release before the extended catalogue.
  delete w.readChapters
+ delete w.thread.scene
  w.thread.index=1
  const old=f.migrate(structuredClone(g),w.thread.end-1)
  assert.equal(chapters[old.frontier.thread.index].title,'Phiếu nhận hàng số 0')
@@ -7419,16 +7423,13 @@ test('Chapters have unique clues and two written endings, with no redraw after u
  assert.equal(chapterStory(h.thread),chapters[1])
  syncConflict(old,h.thread.until,false)
  assert.equal(chapterStory(h.chronicles[0]),chapters[1])
- for(const [kind,pool] of byConflict.entries()){
-   const ids=kind===0?[1]:[]
-   while(ids.length<21){
-     const id=nextStory(h,kind)
-     assert.notEqual(id,ids.at(-1))
-     assert.ok(pool.includes(id))
-     assert.ok(h.readChapters[kind].length<=10)
-     ids.push(id)
-   }
-   for(const k of [0,10])assert.equal(new Set(ids.slice(k,k+10)).size,10)
+ for(const index of byConflict.flat()){
+   w.thread.index=index
+   const reload=f.migrate(JSON.parse(JSON.stringify(g)),w.thread.end-1)
+   assert.equal(chapterStory(reload.frontier.thread),chapters[index])
+   syncConflict(reload,w.thread.until,false)
+   assert.equal(chapterStory(reload.frontier.chronicles[0]),chapters[index])
+   assert.equal(reload.frontier.chronicles[0].text,chapters[index].quiet)
  }
 })
 
@@ -7436,6 +7437,8 @@ import {chapterCard,chroniclePanel,currentLead} from './dist/chronicle-panel.js'
 import {witnessRole} from './dist/witness.js'
 test('Chapters place one visible mark on each map and show evidence without adding a witness to the population',()=>{
  const g=chapterGame(),w=g.frontier,q=w.thread,at=q.id+7000
+ delete q.scene
+ q.index=0
  for(const i of region.civil){
    q.site=q.cast[2].i=i
    for(const air of [false,true]){
@@ -7483,7 +7486,7 @@ test('Chapters offer generation-safe phone controls and a saved report without l
  syncConflict(g,q.until,false)
  const saved=structuredClone(g)
  const report=chroniclePanel(w)
- assert.ok(report.includes(chapters[q.index].clue)&&report.includes(q.outcome))
+ assert.ok(report.includes(chapterStory(q).clue)&&report.includes(q.outcome))
  assert.doesNotMatch(report,/data-a|undefined|NaN/)
  assert.deepEqual(g,saved)
 })
