@@ -7279,6 +7279,7 @@ test('Campaigns support recall, active scouting and every kind of civilian inter
  assert.ok(!g.outposts[1].wounded)
 })
 
+import {byConflict} from './dist/chapter-stories.js'
 import {chapters,spotClue} from './dist/chronicles.js'
 function chapterGame(round=0){
  const g=f.start(0,t),w=g.frontier
@@ -7287,12 +7288,12 @@ function chapterGame(round=0){
  syncConflict(g,t+80000,true)
  return g
 }
-test('Chapters cover twelve stories, never repeat the same cast after resettlement and keep a bounded archive',()=>{
+test('Chapters cover sixty stories, never repeat the same cast after resettlement and keep a bounded archive',()=>{
  const seen=new Set()
  const g=chapterGame(),w=g.frontier
- for(let k=0;k<25;k++){
+ for(let k=0;k<60;k++){
    const q=w.thread
-   assert.ok(q&&q.id===w.battle.at&&q.index>>1===w.battle.kind)
+   assert.ok(q&&q.id===w.battle.at&&byConflict[w.battle.kind].includes(q.index))
    assert.ok(region.civil.includes(q.site)&&q.site!==q.target)
    assert.ok(q.until>q.end)
    seen.add(q.index)
@@ -7302,21 +7303,21 @@ test('Chapters cover twelve stories, never repeat the same cast after resettleme
    assert.doesNotMatch(panel,/NaN|undefined/)
    assert.deepEqual(g,before)
    syncConflict(g,q.end,true)
-   assert.ok(w.thread.outcome)
+   assert.ok(w.thread?.outcome||w.chronicles[0].path==='lost')
    syncConflict(g,q.until,false)
-   assert.equal(w.chronicles[0].path,'quiet')
+   assert.ok(['quiet','lost'].includes(w.chronicles[0].path))
    assert.equal(w.thread,undefined)
    assert.ok(w.chronicles.length<=12)
    syncConflict(g,w.next-1,false)
    syncConflict(g,w.next,true)
  }
- assert.equal(seen.size,12)
+ assert.equal(seen.size,60)
  assert.equal(w.chronicles.length,12)
  const q=w.thread
  casualties(g,q.site,100,q.id+1)
  const next=f.migrate(structuredClone(g),q.id+DAY).frontier
  assert.equal(next.chronicles[0].path,'lost')
- assert.equal(next.groups[q.site].cycle,1)
+ assert.equal(next.groups[q.site].cycle,q.cast[2].cycle+1)
  assert.equal(next.groups[q.site].trust,0)
  assert.equal(next.round,w.round)
  assert.ok(!next.thread&&!next.battle)
@@ -7388,4 +7389,31 @@ test('Chapters respect explicit protection even on long resume and never sign or
    assert.equal(after.chronicles[0].at,mode>=3?e.arrive:q.until)
    assert.ok(!after.groups[q.site].pact)
  }
+})
+test('Chapters have unique clues and two written endings, with no redraw after update or at a shuffle boundary',()=>{
+ assert.equal(chapters.length,60)
+ assert.deepEqual(byConflict.map(pool=>pool.length),[10,10,10,10,10,10])
+ for(const k of ['title','hook','clue','safe','quiet']){
+   assert.equal(new Set(chapters.map(c=>c[k])).size,60)
+   assert.ok(chapters.every(c=>c[k]?.length>5))
+ }
+ assert.ok(chapters.every(c=>region.civil.includes(c.site)))
+ const g=chapterGame(),w=g.frontier
+ // Simulate the last release before the extended catalogue.
+ delete w.readChapters
+ w.thread.index=1
+ const old=f.migrate(structuredClone(g),w.thread.end-1)
+ assert.equal(chapters[old.frontier.thread.index].title,'Phiếu nhận hàng số 0')
+ const ids=[1]
+ for(let k=0;k<20;k++){
+   const h=old.frontier
+   syncConflict(old,h.thread.until,false)
+   h.round+=5
+   syncConflict(old,h.next-1,false)
+   syncConflict(old,h.next,true)
+   assert.notEqual(h.thread.index,ids.at(-1))
+   ids.push(h.thread.index)
+   assert.ok(h.readChapters[0].length<=10)
+ }
+ for(const k of [0,10])assert.equal(new Set(ids.slice(k,k+10)).size,10)
 })

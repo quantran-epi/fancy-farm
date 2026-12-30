@@ -2,6 +2,11 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Thung lũng · 5/5 · Mở rộng lên 60 câu chuyện · 30/12/2026
+
+- [x] Tiếp nối c5f96cf. Viết thêm 48 vụ có mở đầu, manh mối trên cao và hai đoạn kết riêng. Mỗi loại tranh chấp rút ngẫu nhiên trong 10 vụ, hết bộ mới lặp và tránh trùng ngay lúc sang vòng sau. Dùng lại mã 12 vụ cũ. Giữ riêng danh sách đã gặp với 12 báo cáo gần nhất.
+- [x] 312/312 kiểm thử đạt. Đã chạy 60 trận liên tiếp, kiểm tra đủ 60 vụ khác nhau và mở lại một vụ từ bản trước. PWA 7a313d5aa77e7d603a1e.
+
 ## Thung lũng · 5/5 · Mô phỏng 12 chuỗi sự kiện · 30/12/2026
 
 - [x] Từ c3e6935, mỗi cuộc tranh chấp mở một câu chuyện ở một cộng đồng khác nếu còn người. Sáu dạng tranh chấp, mỗi dạng có hai kịch bản luân phiên. Drone phải đến trong phạm vi 10 m để ghi hình. Phát hiện sớm giúp bên phòng thủ. Sau trận có thêm 135 giây để theo dấu.
