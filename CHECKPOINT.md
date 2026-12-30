@@ -1,5 +1,13 @@
 # Last Survival · Điểm tiếp tục ngày 30/12/2026
 
+## Mô phỏng từng cư dân · Kế hoạch từ ea84fbc · 30/12/2026
+
+- [ ] Tạo danh tính bền vững cho cư dân ở 10 địa bàn bên ngoài. Tính nhu cầu, tính cách, mục tiêu, việc đang làm và ký ức riêng. Kết nối với kho của trại và bản lưu cũ.
+- [ ] Cho cư dân tự kết bạn, xích mích, yêu đương và lập gia đình. Chỉ ghép đôi người trưởng thành phù hợp, có sự đồng thuận hai bên. Cho cá nhân cân nhắc lãnh đạo, lập liên minh, rời nhóm hoặc hợp nhóm theo hoàn cảnh.
+- [ ] Để nhu cầu và lựa chọn thực tế của từng người dẫn tới sự kiện, thương lượng, tranh chấp và hệ quả tiếp theo. Thay việc chọn kịch bản cho các sự kiện tự phát bằng bản tin rút từ hành động đã xảy ra. Giữ hồ sơ và vụ đang dở của bản cũ.
+- [ ] Hiển thị cuộc sống từng người trong giao diện hiện có. Đối chiếu nhiều lựa chọn từ cùng bản lưu, mô phỏng dài ngày, kiểm tra bản lưu và màn hình nhỏ. Giữ miền an toàn, lòng trung thành và quân số đội Minh. Không sinh chuỗi thảm họa khi vắng mặt.
+- [x] Đã đồng bộ main. Mỗi phần hoàn thành cần cập nhật tiến độ và đẩy lên main ngay.
+
 ## Thung lũng · Kiểm chứng tin báo và chia sẻ tay nghề · 30/12/2026
 
 - [x] Từ 556c27e, một số nhân chứng ước lượng quân số. Gửi drone tới trại làm chứng để đối chiếu với đội thực sự xuất phát. Ghi kết quả vào bản tin đúng một lần. Báo sớm mới có lợi cho phòng thủ.
