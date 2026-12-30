@@ -28,7 +28,7 @@ export function settlement(i,cycle=0){
   ammo:d.hostile?d.size*14:0,spirit:70,trust:0,fear:0,injured:0}
 }
 export function newFrontier(t){
- return {last:t,groups:districts.map(({i})=>settlement(i)),history:[]}
+ return {last:t,next:t+80000,groups:districts.map(({i})=>({...settlement(i),tended:t})),history:[]}
 }
 export const population=(g,i)=>g.frontier?.groups[i].people??parties[i]?.length??0
 export function faction(g,i){
@@ -36,4 +36,4 @@ export function faction(g,i){
  return d.name+(s.cycle?' · Đợt '+(s.cycle+1):'')
 }
 export const reserveFood=(g,i)=>g.outside?.runners[i]??g.frontier.groups[i]
-export const availablePeople=(s,t)=>Math.max(0,s.people-(t<s.heal?s.injured:0))
+export const availablePeople=(s,t)=>Math.max(0,s.people-(t<s.heal?s.injured:0)-(s.captive?1:0))

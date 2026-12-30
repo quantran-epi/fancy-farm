@@ -77,7 +77,7 @@ export function drawFrontier(g,frustum,now,pose){
    if((i<5&&i!==2)||!s.people||!frustum.sees(x,y+1,z,10))continue
    if(i===2||i===6||i===9)vehicle(pose,x+2.6,i===2?groundY(x+2.6,z+5):y,z+(i===2?5:2.54))
    if(i===2)continue
-   for(let k=0;k<s.people;k++){
+   for(let k=0;k<s.people-(s.captive?1:0);k++){
      const l=k,t=now*.001+l*2.97
      const u=x-3.58+l%6*1.34
      const v=z-.36+Math.floor(l/6)*.935
@@ -85,6 +85,35 @@ export function drawFrontier(g,frustum,now,pose){
      const px=u+(patrol?.38*a:0),pz=v+.156*cos(t*.89)
      drawScout({x:px,z:pz,y,yaw:patrol?1.42*cos(t*.89):.5*a,member:fieldMember(i,k),s:t,
        step:patrol?.66*sin(t*8)*cos(t*.89):0,phase:patrol?'move':'work',prop:patrol?null:d.hostile?'binoculars':'box'},pose)
+   }
+ }
+}
+export function drawConflict(g,frustum,now,pose,person){
+ const w=g.frontier
+ if(!w)return
+ const b=w.battle
+ for(const [i,s] of w.groups.entries()){
+   const d=districts[i]
+   if(!frustum.sees(d.x,d.y,d.z,17))continue
+   const combat=b?.target===i&&now<b.end
+   if(s.owner==null&&!combat)continue
+   const attacking=combat?b.from:s.owner,time=now*.001
+   const progress=combat?Math.min(1,Math.max(0,(now-b.at-22000)/33000)):1
+   if(progress<=0)continue
+   const count=combat?b.size:2
+   for(let k=0;k<count;k++){
+     const x=d.x+(k-(count-1)*.5)*1.02,z=d.z+(i>=5?5.22:4.28)+(1-progress)*7.5+.44*(k%2)
+     const y=groundY(x,z),s=time+k
+     const shoot=combat&&progress===1&&s%2<.26
+     drawScout({x,y,z,yaw:PI+.18*sin(s),s,member:fieldMember(attacking,k),
+       phase:'move',step:progress<1?.84*sin(s*8):0,shooting:shoot,ready:true,kick:shoot?sin(s*11)**2:0},pose)
+   }
+   if(combat&&now>b.clash+12000){
+     const advance=Math.min(1,(now-b.clash-12000)/24000)
+     for(let j=0;j<3;j++){
+       const x=d.x+6.85-advance*4.77+j*.87,z=d.z+9-advance*3.45+.57*j
+       person(x,z,groundY(x,z),-2.34,.79,sin(time*6+j)*.71,'walker'+(j%2),'shoe')
+     }
    }
  }
 }

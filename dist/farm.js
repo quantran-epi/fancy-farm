@@ -1,3 +1,4 @@
+import {syncConflict} from './conflict.js'
 import {newFrontier} from './frontier.js'
 import {newFleet} from './flight.js'
 import {newRescue,syncRescue} from './rescue.js'
@@ -221,6 +222,7 @@ export function migrate(g,t=Date.now()){
  if(legacy!=null&&!g.power.spotlights)g.power.spotlights=[legacy,legacy,legacy,false]
  syncGuard(g,t)
  syncRescue(g,t)
+ syncConflict(g,t)
  syncOutposts(g,t)
  settleErrand(g,t)
  const p=syncPower(g,t)

@@ -60,6 +60,8 @@ export function cast(g,i,now,outside=g.outside,event=incident(g,now)){
  return actors
 }
 export function census(g,i,now){
- const n=parties[i].length,away=cast(g,i,now).filter(p=>p.away).length
+ const n=g.frontier?.groups[i].people??parties[i].length
+ if(!n)return 'Không còn người ở'
+ const away=cast(g,i,now).filter(p=>p.away).length
  return n+' người · '+(n-away)+' ở trại'+(away?' · '+away+' bên ngoài':'')
 }

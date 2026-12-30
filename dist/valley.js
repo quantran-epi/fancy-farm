@@ -190,7 +190,7 @@ export function quote(n,deal){
 }
 export const receipt=({guns,ammo})=>(guns?guns+' súng và ':'')+ammo+' viên đạn'
 export function pack(g,cargo,t=Date.now(),deal='gift'){
- if(g.outside?.visit)return false
+ if(g.outside?.visit||g.outside?.runners.every(r=>r.vacant))return false
  return reserve(g,cargo,t,deal)
 }
 function reserve(g,cargo,t,deal='gift'){
@@ -210,7 +210,7 @@ function reserve(g,cargo,t,deal='gift'){
    const rowing=Math.min(duration*.46,water/2.23)
    const speed=docks[i].length/(duration-rowing),boatSpeed=water/rowing
    const wait=((i+delivery)%camps.length)*1.02+(needs?0:1.62)+(g.life.lastCamp===i?5:0)
-   return {d:0,wait,speed,boatSpeed,step:0}
+   return {d:0,wait,speed,boatSpeed,step:0,...(g.outside?.runners[i].vacant?{skip:true}:{})}
  })}
  return true
 }
@@ -289,6 +289,7 @@ export function leading(drop){
  // ties consistently so that the camera does not bounce between scouts.
  let best=Infinity,id=0
  for(const [i,r] of drop.runners.entries()){
+   if(r.skip)continue
    const walk=max(0,docks[i].length-r.d)
    const sail=routes[i].at(-1).length-max(r.d,docks[i].length)
    const eta=max(0,r.wait-drop.age)+walk/r.speed+sail/(r.boatSpeed??r.speed)
@@ -328,7 +329,7 @@ export function advance(g,dt){
  for(const i of runners){
    if(d.order&&i!==d.order.i)continue
    const r=d.runners[i]
-   if(!back&&d.age<r.wait)continue
+   if(r.skip||!back&&d.age<r.wait)continue
    if(back&&r.d===0)continue
    const prev=r.d
    const speed=r.d>docks[i].length?r.boatSpeed??r.speed:r.speed

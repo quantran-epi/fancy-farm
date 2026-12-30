@@ -1,3 +1,4 @@
+import {syncConflict,battleTitle} from './conflict.js'
 import {districts,faction} from './frontier.js'
 import {frontPanel} from './front-panel.js'
 import {launchDrone,steerDrone,aimCamera,climbDrone,returnReserve,recall,hover,flyTo} from './flight.js'
@@ -242,6 +243,12 @@ function time(){
    }
  }
  syncOutside(g,t,!document.hidden)
+ const prior=g.frontier.battle
+ syncConflict(g,t,!document.hidden)
+ if(prior!==g.frontier.battle){
+   save()
+   if(g.frontier.battle&&!panel&&!outing)toast(battleTitle(g.frontier.battle)+' · Xem Thế lực')
+ }
  const raid=g.outside.raid
  if(seenRaid!==raid?.id){
    seenRaid=raid?.id
@@ -300,6 +307,10 @@ function time(){
    const status=$('raidStatus')
    if(raid&&+status.dataset.id!==raid.id)watchGang()
    else status.textContent=robberyStatus(g.outside)
+ }
+ if(outing==='front'){
+   const b=g.frontier.battle,s=g.frontier.groups[viewedDistrict]
+   $('frontState').textContent=b?.target===viewedDistrict?battleTitle(b)+' · '+Math.ceil((b.end-t)/1000)+' giây':s.people+' người · '+(s.owner!=null?'Bị '+districts[s.owner].name+' chiếm':s.people?districts[viewedDistrict].trade:'Đang chờ tái định cư')
  }
  if(outing==='camp')$('campWork').textContent=census(g,campIndex,t)+' · '+situation(g,campIndex,t)
  if(outing==='visitor'&&!waiting(g,t))leave()
@@ -418,7 +429,7 @@ const raidLabel={
  falling:'Kẻ đột nhập đang rơi…',sinking:'Mục tiêu đang chìm dưới sông',clear:'Đợt đột nhập đã kết thúc'
 }
 const breach=()=>g.guard.raid?sectors[g.guard.raid.sector].name:''
-let targetKind='',campIndex=0,lastRaidState=''
+let viewedDistrict=0,targetKind='',campIndex=0,lastRaidState=''
 const staffLink=()=>link('👒','Quản gia Tâm','steward',staffStatus(now()))
 const staffStatus=t=>staffProgress(g,t)
 const chefLink=t=>link('👩‍🍳','Đầu bếp Mai','chef',chefStatus(g,t))
@@ -644,11 +655,12 @@ function crewMenu(t){
    '<h2>Đang nghỉ '+here.length+' · Đang làm '+(roster.length-here.length)+'</h2>'+
    '<small>Mỗi vị trí có hai lính thay nhau trực 4 giờ, nghỉ 4 giờ. Họ ăn lần lượt khi cả hai cùng thức. Khi đói, lính gác phát hiện chậm hơn và đội tuần vẫn dắt chó nhưng chưa thể thả chó.</small>'+rows
 }
-const frontLink=()=>link('🏴','Thế lực thung lũng','front','4 băng nhóm · 6 cộng đồng')
+const frontLink=()=>link('🏴','Thế lực thung lũng','front',g.frontier.battle?battleTitle(g.frontier.battle):'4 băng nhóm · 6 cộng đồng')
 function frontLook(i){
+ viewedDistrict=i
  const d=districts[i]
  World.districtView(d)
- strip('front',faction(g,i),g.frontier.groups[i].people+' người · '+d.trade,
+ strip('front',faction(g,i),'<span id="frontState">'+g.frontier.groups[i].people+' người · '+d.trade+'</span>',
     btn('Thế lực','front')+btn('Điểm khác','frontLook-'+((i+1)%districts.length),'alt')+btn('Về vườn','leave','quiet'))
 }
 const droneLink=()=>link('🛸','Drone của Minh','drones',g.fleet.flight?'Tiếp tục theo dõi':'3 chiếc · Bay trinh sát')
@@ -1198,7 +1210,7 @@ function watchGang(){
    btn('Xem '+camps[r.target].name,'campView-'+r.target,'alt')+btn('Dốc Đỏ','campView-'+gang,'alt')+btn('Về vườn','leave','quiet'))
 }
 function inspectMember(k){
- const list=parties[campIndex],m=list[k]
+ const list=parties[campIndex].slice(0,g.frontier.groups[campIndex].people),m=list[k]
  if(!m)return
  World.inspectMember(campIndex,k)
  strip('member',m.name+' · '+(k+1)+'/'+list.length,camps[campIndex].name+' · '+m.role,
@@ -1206,6 +1218,7 @@ function inspectMember(k){
    btn('Về trại','campView-'+campIndex,'alt')+btn('Về vườn','leave','quiet'))
 }
 function scout(i){
+ if(!g.frontier.groups[i].people)return frontLook(i)
  campIndex=i;World.observe(i)
  const c=camps[i]
  strip('camp',c.name+' · '+channels[i].group,plotLabel(c)+'<br><span id="campWork">'+census(g,i,now())+' · '+situation(g,i,now())+'</span>',

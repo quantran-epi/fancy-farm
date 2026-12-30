@@ -74,7 +74,8 @@ export function raidActors(r,t){
 }
 
 function launch(o,t,seed){
- const candidates=o.runners.map((r,i)=>({i,weight:min(6,r.food)})).filter(c=>c.i!==gang&&c.weight)
+ if(o.runners[gang].vacant){o.nextRaid=t+30000;return}
+ const candidates=o.runners.map((r,i)=>({i,weight:r.vacant?0:min(6,r.food)})).filter(c=>c.i!==gang&&c.weight)
  if(!candidates.length){o.nextRaid=t+30000;return}
  const choices=candidates.length>1?candidates.filter(c=>c.i!==o.lastRaid?.target):candidates
  const n=o.raidIndex=(o.raidIndex||0)+1

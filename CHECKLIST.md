@@ -2,6 +2,12 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Thung lũng · 2/5 · Mô phỏng tranh chấp, thương vong và tái lập trại không giới hạn · 30/12/2026
+
+- [x] Giai đoạn 1 đã lên main tại e5d8431. Các băng có 6 kiểu xung đột, chiếm đóng, tổn thất, giành nước và cướp hàng, có liên minh và zombie kéo đến. Theo dõi cảnh giao tranh tại Thế lực thung lũng. Đóng game chỉ giải quyết trận đang diễn ra.
+- [x] Trại mất người, thiếu người canh sẽ sơ tán, được tái lập hoặc có người mới sau 4–7 phút. Đã thử tình huống cả 10 phe biến mất, mở lại bản lưu rồi chạy tiếp. Bước tiếp theo là thỏa thuận bảo hộ.
+- [x] 303/303 kiểm thử đạt. PWA 003d7af99f34b3a83500.
+
 ## Thung lũng · 1/5 · Mở rộng thành bốn băng nhóm và sáu cộng đồng · 30/12/2026
 
 - [x] Pull main fb99df4, ghi quy tắc lính Minh chỉ bị thương và thế giới luôn tái lập. Dốc Đỏ 18 người, Khăn Đỏ 25, Chợ Đen 14, Bầy Sói 12, thêm Làng Chài và Xưởng Máy. Có 5 địa bàn 3D mới, trang bị và kho riêng. Xem trong Địa bàn → Thế lực thung lũng, chạm ký hiệu để quan sát hoặc lái drone đến.

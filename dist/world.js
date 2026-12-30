@@ -1,4 +1,4 @@
-import {drawFrontier,withFrontier} from './front-scene.js'
+import {drawConflict,drawFrontier,withFrontier} from './front-scene.js'
 import {aimCamera} from './flight.js'
 import {droneMeshes,drawDrones,flightCamera} from './drone-scene.js'
 import {bases} from './outpost-sites.js'
@@ -1514,6 +1514,7 @@ function valley(t,pose,person,hoistState,now){
  marks=[]
  drawOutposts(game,frustum,now,pose)
  drawFrontier(game,frustum,now,pose)
+ drawConflict(game,frustum,now,pose,person)
  if(game.guard.raid)riverDrone(pose,game.guard.raid,game.outposts?.[game.guard.raid.sector],now,climber)
  cliff(game.guard.raid,pose,person,now)
  if(film)stage(game,film,pose,person,now)
@@ -1546,11 +1547,13 @@ function valley(t,pose,person,hoistState,now){
    const r=d?.runners[i]
    const heist=i===gang&&outside?.raid
    if(!heist&&!home&&!follow&&!r?.d&&!outside?.runners[i]?.d&&!game.guard.errand&&!frustum.sees(docks[i].x,sea,docks[i].z,2.55))continue
+   const group=game.frontier?.groups[i]
+   if(group&&!group.people)continue
    const actors=follow?trackedScout.actors:cast(game,i,now,outside,event)
    const [tour,p,w]=actors
    if(home){
      drawLocal(i,c,floor,t,pose)
-     for(let k=3;k<actors.length;k++)if(!actors[k].helper&&!actors[k].raiding)drawScout(actors[k],pose)
+     for(let k=3;k<(group?group.people-(group.captive?1:0):actors.length);k++)if(!actors[k].helper&&!actors[k].raiding)drawScout(actors[k],pose)
    }
    if(heist){
      const pair=raidingPair.map(k=>actors[k])

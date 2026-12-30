@@ -7130,3 +7130,50 @@ test('Valley factions have separate saved stocks, dry sites, distinct models, wa
  assert.equal(heads,65)
  assert.deepEqual(g,before)
 })
+
+import {syncConflict,casualties,battleKinds} from './dist/conflict.js'
+import {drawConflict} from './dist/front-scene.js'
+test('Valley wars continue after every single faction disappears and identities change after reload',()=>{
+ const g=f.start(0,t),guard=structuredClone(g.guard),o=syncOutside(g,t)
+ for(const d of region.districts)casualties(g,d.i,100,t)
+ assert.ok(g.frontier.groups.every(s=>!s.people&&s.arrival>t))
+ assert.ok(o.runners.every(r=>r.vacant))
+ assert.ok(!pack(g,{1:1},t))
+ syncConflict(g,t+85000,true)
+ assert.ok(!g.frontier.battle)
+ const again=f.migrate(structuredClone(g),t+600000)
+ assert.ok(again.frontier.groups.every(s=>s.people>=3&&s.cycle===1))
+ assert.ok(again.outside.runners.every(r=>!r.vacant))
+ assert.deepEqual(g.guard,guard)
+ syncConflict(again,t+601000,true)
+ assert.ok(again.frontier.battle)
+ const active=structuredClone(again)
+ const after=again.frontier.battle.end+DAY
+ syncConflict(again,after,false);syncConflict(active,after,false)
+ assert.equal(again.frontier.round,1)
+ assert.deepEqual(active.frontier,again.frontier)
+ assert.ok(!again.frontier.battle)
+})
+test('Valley wars cover all six scenarios and never spend Minh stock or start offline',()=>{
+ const g=f.start(0,t),original=structuredClone(g)
+ syncConflict(g,t+200000,false)
+ assert.equal(g.frontier.battle,undefined)
+ const seen=new Set()
+ for(let at=t+201000;at<t+5500000;at+=10000){
+   syncConflict(g,at,true)
+   const b=g.frontier.battle
+   if(!b)continue
+   seen.add(b.kind)
+   assert.ok(b.from!==b.target&&region.gangs.includes(b.from))
+   if(at>b.clash){
+     const names=[]
+     drawConflict(g,{sees:()=>true},at,(n,...v)=>{assert.ok(v.every(Number.isFinite));names.push(n)},()=>{})
+     assert.ok(names.includes('boot'))
+   }
+ }
+ assert.equal(seen.size,battleKinds.length)
+ assert.deepEqual(g.guard,original.guard)
+ assert.deepEqual(g.power,original.power)
+ assert.deepEqual(g.outposts,original.outposts)
+ assert.ok(g.frontier.history.length<=24)
+})

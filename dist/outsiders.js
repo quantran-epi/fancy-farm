@@ -29,7 +29,7 @@ function launch(g,o,t){
  if(g.drop||o.visit||t<o.nextVisit)return
  let best=Infinity,i=-1
  for(const [k,r] of o.runners.entries()){
-   if(r.d||r.phase!=='home'||r.cooldown>t||r.food>2&&!r.failed)continue
+   if(r.vacant||r.d||r.phase!=='home'||r.cooldown>t||r.food>2&&!r.failed)continue
    if(request(g,k,'aid',t).done&&request(g,k,'trade',t).done)continue
    const score=r.food-(r.hurt>t?3:0)+(r.cooldown?1:0)
    if(score<best){best=score;i=k}
@@ -72,6 +72,7 @@ function wound(r,t,i){
  r.report=i===3?'Các nhà thay nhau băng bó':'Bị thương, rút về băng bó'
 }
 function forage(r,i,t,blocked){
+ if(r.vacant)return
  if(t>=r.meal){
    r.meal+=rationTime[i]*1000
    r.food=max(0,r.food-1)
@@ -191,6 +192,7 @@ export function outsideFrame(o,t){
 }
 export function syncOutside(g,t=Date.now(),visible=true){
  const o=g.outside??=init(t)
+ for(const i of [0,1,2,3,4])if(g.frontier?.groups[i].people===0)o.runners[i].vacant=true
  if(!visible||t-o.last>180000)previous.delete(o)
  if(t-o.last>180000){
    // Even the longest trip takes under 140 s. Finish an active trip
@@ -223,6 +225,7 @@ export function syncOutside(g,t=Date.now(),visible=true){
 export function situation(g,i,t){
  const r=g.outside?.runners[i]
  if(!r)return 'Đang kiểm lại khẩu phần'
+ if(r.vacant)return 'Khu đất bỏ trống · đang chờ nhóm mới'
  const v=g.outside.visit
  const state=v?.order.i===i?(v.phase==='pickup'?'Đang gọi dưới chân đồi':v.phase==='return'?'Thuyền đang về':'Đang đi cầu cứu'):
   r.hurt>t&&!r.d?'Băng bó trong trại':r.failed?r.report:r.pressure?'Zombie đang truy đuổi':r.phase==='home'?r.report:r.phase==='back'?'Đang mang đồ về':'Đang tìm thức ăn'
