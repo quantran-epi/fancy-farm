@@ -1,5 +1,12 @@
 # Last Survival · Điểm tiếp tục ngày 30/12/2026
 
+## Tách màn hình theo từng việc và bỏ bảng báo cáo trùng lặp · 30/12/2026
+
+- [x] Bước 3. Căn cứ là danh mục bốn nhóm điều hướng. Tách Điện chỉ đọc, Chiếu sáng gồm đèn rọi, Phòng thủ gồm ụ súng và hàng rào. Bỏ Báo cáo nhiều thẻ. Căn cứ → Bộ đàm chọn M1–M7. Lệnh trạm, điều quân, cứu viện cho khách và xác nhận làm thịt mở từng trang riêng trong cùng hộp thoại. Tên trạm trưởng để trong phần thông tin.
+- [x] Nhà chung hiển thị nhân sự và lối Gọi đội, Phân công và Lịch trực riêng. Giọng đọc theo yêu cầu ở cuộc gọi. Dùng bữa chỉ ở Ăn uống kể cả ăn chung. Bếp nhận lệnh Mai. Vườn mở luống. Kho khô, lạnh và chi tiết vật phẩm không còn bếp, máy và sổ cá. Kho súng, nhà kho và tủ vật tư truy cập từ Kho. Sổ công thức thuộc Máy móc. Sổ cá trong Minh.
+- [x] Chromium ở 390 px đã thử 25 luồng mở bảng, phát hiện Tiếp tế chỉ báo tạm khi tuyến bận, đã thay bằng tình trạng và tự cập nhật khi thuyền đến. 30 bài chọn lọc đạt và chạy lại 12 bài sau tinh chỉnh. Đã làm mới offline.js. Cần kiểm tra lại các lối tắt mới sau khi bỏ hàng thứ năm của Căn cứ.
+- [ ] Tiếp theo thay các thông báo rời bằng một cảnh báo ưu tiên, làm nốt tương tác trực tiếp và điểm đến. Cuối cùng kiểm tra kích thước, PWA, dữ liệu và toàn bộ tests.mjs.
+
 ## Giữ mắt Minh khi đi, làm việc, ăn ngủ và leo tháp · 30/12/2026
 
 - [x] world.js nhận cơ chế chuyển tư thế trong minh-view.js. Tầm mắt đi theo đường, cửa, bàn, giường, ghế, ao, công việc nhà và nông trại. Bỏ phần thân chứa đầu của Minh khi nhìn gần, vẫn vẽ tay, vật dụng, sách, thìa, cần câu, thú cưng và chăn. Quay đầu sau khi ổn định tư thế. Tôn trọng giảm chuyển động. Dùng chung toạ độ bậc thang với tay trong summit.js, không chuyển ra ngoài lúc xuống, ngắm điểm từ ống nhòm. Drone vẫn độc lập. Tắt các nút che góc nhìn khi sinh hoạt.

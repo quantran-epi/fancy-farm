@@ -3103,9 +3103,9 @@ test('the north-up map exposes all five actual camp positions and a separate hom
 import {sections,activities,trailTo,sectionState,switcher,shortcut} from './dist/sheets.js'
 test('twelve activity shortcuts are visible without navigating tabs or duplicating the outdoor toolbar',()=>{
  const commands=activities.flatMap(([,choices])=>choices.map(c=>c[2]))
- assert.deepEqual(commands.sort(),['pet','dog','fish','book','summit','river','coast','watchDuck','lodge','visitBarn','hearth','radio'].sort())
- assert.deepEqual(Object.keys(sections),['map','crew'])
- assert.deepEqual(sections.crew,['Đội & bữa ăn','Phân công'])
+ assert.deepEqual(commands.sort(),['pet','dog','fish','book','summit','river','coast','watchDuck','lodge','visitBarn','hearth','fishbook'].sort())
+ assert.deepEqual(Object.keys(sections),['map'])
+ assert.equal(sections.crew,undefined)
  for(const [key,labels] of Object.entries(sections))for(const [i,label] of labels.entries()){
    const html=switcher(key,labels,i)
    assert.equal(html.split('aria-pressed="true"').length,2)
@@ -3186,10 +3186,11 @@ test('each camp has eight local shifts and its own animated work station without
  assert.deepEqual(g,copy)
 })
 
-import {powerReadout,powerControls} from './dist/electric-panel.js'
+import {powerReadout,powerControls,lightingControls,turretControls} from './dist/electric-panel.js'
 test('one power readout, four immediate light switches and only applicable group actions',()=>{
  const g=f.start(0,t),ui=sectionState()
- const render=()=>powerControls(g.power,meter(g),t,[['Tủ lạnh',30]],ui,'')
+ const render=()=>lightingControls(g.power,meter(g),t,ui)
+ const billing=()=>powerControls(meter(g),[['Tủ lạnh',30]],ui)
  assert.ok(!sections.power)
  switchAll(g,false,t)
  const off=render()
@@ -3198,8 +3199,10 @@ test('one power readout, four immediate light switches and only applicable group
  assert.doesNotMatch(off,/allOff|Tủ lạnh|powerGuide|class="battery/)
  const readout=powerReadout(meter(g))
  for(const id of ['devices','energy'])ui.toggle(id)
- assert.match(render(),/Tủ lạnh/)
- assert.match(render(),/powerGuide/)
+ assert.match(billing(),/Tủ lạnh/)
+ assert.match(billing(),/powerGuide/)
+ assert.doesNotMatch(billing(),/data-a="(light|turret|beam)/)
+ assert.doesNotMatch(render(),/Tủ lạnh|powerGuide|turret/)
  assert.equal(powerReadout(meter(g)),readout)
  cycleLight(g,1,t)
  assert.match(render(),/allOn/)
@@ -3291,12 +3294,12 @@ test('sow then water is resumable per bed, respects rain and stops before untouc
  assert.equal(g.life.activity.pending,undefined)
 })
 
-import {attention,careChoice,careList,rations,gatherAtPen} from './dist/care.js'
+import {attention,careChoice,careList,meatDecision,rations,gatherAtPen} from './dist/care.js'
 test('animal visits show production and rations, with only decisions for Tâm',()=>{
  const g=f.start(0,t)
  const before=structuredClone(g)
  assert.deepEqual(attention(g,t),{ready:6,hungry:1})
- const view=(index=-1,ask=false)=>careList(g,t,index,ask,String)
+ const view=(index=-1,ask=false)=>ask?meatDecision(g,index):careList(g,t,index,String)
  const first=view()
  assert.equal((first.match(/data-flock=/g)||[]).length,7)
  assert.equal((first.match(/Chờ Tâm nhận/g)||[]).length,6)
@@ -3516,7 +3519,7 @@ test('individual tower beams drive light, detection, live load and offline watt-
  assert.equal(meter(copy).spots,0)
  assert.equal(switchBeam(copy,1,true,night+3*HOUR),false)
  const ui=sectionState();ui.toggle('beams')
- const html=powerControls(p,meter(g),night,[],ui,'')
+ const html=lightingControls(p,meter(g),night,ui)
  for(const key of ['beamsOff','beamsOn',...sentries.map((_,i)=>'beam-'+i)])assert.ok(html.includes('data-a="'+key+'"'))
  const day=f.start(0,noonVN)
  assert.ok(switchBeam(day,0,true,noonVN))
@@ -5641,26 +5644,20 @@ test('the last bridge-era save moves to the boat route without changing the rewa
  assert.equal(a.inv[1],2)
 })
 
-import {territory,briefing,alerts,storeBatches} from './dist/domain.js'
+import {alerts,storeBatches} from './dist/domain.js'
 test('Minh can inspect live shifts and hear reports without assigning jobs or spending stock',()=>{
  const g=f.start(0,t)
  enlist(g,t)
  const before=structuredClone(g)
- const html=territory(g,t)+briefing(g,t,(label,code)=>'['+code+']',{})
- for(const text of ['4/4','2/2','Vườn rau','Vật nuôi','Bếp của Mai','Tâm','Kiên','reportTab-','[readReport-'])assert.ok(html.includes(text),text)
- for(let k=0;k<5;k++){
-   const page=briefing(g,t,rescueBtn,null,k)
-   assert.equal((page.match(/<article/g)||[]).length,1)
-   assert.equal((page.match(/<p>/g)||[]).length,1)
-   assert.doesNotMatch(page,/Thưa lão đại|Dự báo 7 ngày|khẩu phần/)
-   if(k===2)assert.ok(page.includes('errands'))
-   if(k>=3)assert.ok(page.includes('post-'))
- }
+ const html=crewBoard(g,t)
+ for(const text of ['Mai','Tâm','Kiên','Thay lúc'])assert.ok(html.includes(text),text)
+ assert.doesNotMatch(html,/reportTab|data-a=|Ngồi ăn cùng/)
+ for(const i of householdRadio)assert.ok(reportText(g,i,t))
  assert.deepEqual(g,before)
  g.guard.armory.watch=0
  const actions=alerts(g,t).map(a=>a[2])
  assert.ok(actions.includes('supplyWatch')&&!actions.includes('staffAuto'))
- assert.doesNotMatch(briefing(g,t,(label,code)=>code),/readReport-/)
+ assert.doesNotMatch(fs.readFileSync('dist/game.js','utf8'),/reportTab|briefing/)
 })
 function plantedFarm(){
  const g=quietFarm()
@@ -5810,7 +5807,7 @@ test('Tâm anticipates a shortfall without approval and keeps 21 rice for Mai',(
  assert.equal(g.inv[52],0)
  k.stores[52]=23
  const before=structuredClone(g)
- const html=briefing(g,t+1000,(label,code)=>'['+code+']')
+ const html=reportText(g,7,t+1000)
  assert.doesNotMatch(html,/allowFeed|staffAuto|autoServe|Xin chuyển|Xin dùng|[Dd]uyệt/)
  assert.match(html,/Bếp đang gom nguyên liệu/)
  assert.match(reserveCard(g,t+1000),/Tự chủ lương thực/)
@@ -7026,7 +7023,7 @@ test('Hill turrets cancel on blackout or manual shutdown, and cannot take ammuni
  }
 })
 test('Hill turret switches are independent of beams, survive reload and never fire in peacetime',()=>{
- const g=f.start(0,noonVN),ui=sectionState(),panel=()=>powerControls(g.power,meter(g),noonVN,[],ui,'')
+ const g=f.start(0,noonVN),ui=sectionState(),panel=()=>turretControls(g.power,meter(g),ui)
  ui.toggle('turrets')
  for(const action of ['turretsOn','turretsOff',...gunMounts.map((_,i)=>'turret-'+i)])assert.ok(panel().includes('data-a="'+action+'"'))
  assert.ok(!switchTurret(g,4,false,noonVN))

@@ -1,5 +1,9 @@
 # Last Survival · Tiến độ ngày 30/12/2026
 
+## Tách màn hình theo từng việc và bỏ bảng báo cáo trùng lặp · 30/12/2026
+
+- [x] Bước 3. Căn cứ là danh mục bốn nhóm điều hướng. Tách Điện chỉ đọc, Chiếu sáng gồm đèn rọi, Phòng thủ gồm ụ súng và hàng rào. Bỏ Báo cáo nhiều thẻ. Căn cứ → Bộ đàm chọn M1–M7. Lệnh trạm, điều quân, cứu viện cho khách và xác nhận làm thịt mở từng trang riêng trong cùng hộp thoại. Tên trạm trưởng để trong phần thông tin.
+
 ## Giữ mắt Minh khi đi, làm việc, ăn ngủ và leo tháp · 30/12/2026
 
 - [x] world.js nhận cơ chế chuyển tư thế trong minh-view.js. Tầm mắt đi theo đường, cửa, bàn, giường, ghế, ao, công việc nhà và nông trại. Bỏ phần thân chứa đầu của Minh khi nhìn gần, vẫn vẽ tay, vật dụng, sách, thìa, cần câu, thú cưng và chăn. Quay đầu sau khi ổn định tư thế. Tôn trọng giảm chuyển động. Dùng chung toạ độ bậc thang với tay trong summit.js, không chuyển ra ngoài lúc xuống, ngắm điểm từ ống nhòm. Drone vẫn độc lập. Tắt các nút che góc nhìn khi sinh hoạt.

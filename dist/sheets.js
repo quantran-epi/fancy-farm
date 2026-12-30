@@ -1,14 +1,13 @@
 // Each group fits one phone sheet. The selected group belongs to the UI,
 // never to the farm save. Commands use the same dispatcher as world taps.
 export const sections={
- map:['Thung lũng','Khuôn viên','Ngắm cảnh'],
- crew:['Đội & bữa ăn','Phân công']
+ map:['Thung lũng','Khuôn viên','Ngắm cảnh']
 }
 // Leisure and visits are available even when the staff are busy.
 export const activities=[
  ['Thư giãn',[[18,'Miso','pet'],['🐕','Bắp','dog'],[13,'Câu cá','fish'],['📚','Đọc sách','book']]],
  ['Ngắm cảnh',[['🔭','Lên tháp','summit'],['🏞️','Sông','river'],['🐬','Vịnh biển','coast'],['🦆','Hồ vịt','watchDuck']]],
- ['Ghé thăm',[[12,'Nhà chung','lodge'],[14,'Chuồng','visitBarn'],['🔥','Lò sưởi','hearth'],['📻','Bộ đàm','radio']]]
+ ['Ghé thăm',[[12,'Nhà chung','lodge'],[14,'Chuồng','visitBarn'],['🔥','Lò sưởi','hearth'],[13,'Sổ câu cá','fishbook']]]
 ]
 
 // Sections, storage drawers and machine selectors are siblings. Only

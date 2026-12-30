@@ -55,7 +55,7 @@ export function turretControls(p,m,sheets){
     '<small class="dawn">Mỗi ụ dùng '+turretWatts+' W khi bám mục tiêu và nhả đạn. Tự ngắt khi hết chu kỳ hoặc mất điện.</small>'
  })
 }
-export function powerControls(p,m,t,devices,sheets,hydro){
+export function lightingControls(p,m,t,sheets){
  const enabled=p.lights.filter(Boolean).length
  const lamps=m.lights.reduce((a,b)=>a+b,0)
  const group=(on)=>'<button class="btn '+(on?'':'alt')+'" data-a="'+(on?'allOn':'allOff')+'">'+(on?'Bật tất cả':'Tắt tất cả')+'</button>'
@@ -68,9 +68,12 @@ export function powerControls(p,m,t,devices,sheets,hydro){
  return '<div class="lampGroup"><h2>Đèn · '+lamps+' W</h2>'+controls+'</div>'+
    '<div class="circuits">'+switches+'</div>'+
    '<small class="dawn">Tự tắt đèn lúc '+climate(nextLightsOff(t)).sunrise+'</small>'+
-   beamControls(p,m,sheets)+turretControls(p,m,sheets)+
-   sheets.fold('devices','Thiết bị · '+(m.draw-lamps)+' W',()=>'<div class="consumers">'+
-     devices.map(([name,w])=>'<div>'+name+'<b>'+w+' W</b></div>').join('')+'</div>'+hydro)+
+   beamControls(p,m,sheets)
+}
+export function powerControls(m,devices,sheets){
+ const lamps=m.lights.reduce((a,b)=>a+b,0)
+ return sheets.fold('devices','Thiết bị · '+(m.draw-lamps)+' W',()=>'<div class="consumers">'+
+     devices.map(([name,w])=>'<div>'+name+'<b>'+w+' W</b></div>').join('')+'</div>')+
    sheets.fold('energy','Điện hôm nay · '+whText(m.today),()=>'<div class="powerGuide">'+
      '<b>Pin còn '+whText(m.wh)+' / '+capacityWh+' Wh</b>'+
      '<p>W là công suất. Khi nhà dùng nhiều hơn guồng phát, pin sẽ bù phần thiếu.</p>'+
