@@ -21,6 +21,11 @@
 
 - Sau khi sửa nội dung trong `dist/`, chạy `node tools/pwa.mjs` trước `npm test` và đẩy cả `dist/offline.js`. Tệp này giúp ứng dụng nhận đúng phiên bản mới, gồm cả mô hình 3D. Giữ dữ liệu lưu của Minh khi thay bộ đệm.
 
+## Trạm gác của Minh
+
+- Bảy trạm M1–M7 thuộc đội Minh, tách khỏi năm nhóm người lạ. Mỗi trạm có một trạm trưởng gọi Minh là “lão đại”, nhận lệnh qua bộ đàm nội bộ. Lệnh giữ nguyên đến khi Minh đổi.
+- Từng trạm tự lo canh tác, nước, điện và đạn. Không trừ kho nhà hoặc kho nhóm người lạ. Chỉ chặn kẻ đột nhập trong đợt tấn công, không nhắm vào khách, người đưa hàng hay đồng đội.
+
 ## Người của Minh
 
 - Minh điều hành địa bàn, nghe báo cáo và quyết định. Giữ quyền ghé thăm, quan sát mọi nơi và các sinh hoạt thư giãn. Tại ruộng, chuồng, bếp, kho, tời và chòi gác chỉ hiển thị tình trạng, lệnh cho người phụ trách hoặc lựa chọn phê duyệt. Mở bảng xem không tự trừ đồ hay bắt Minh làm việc.

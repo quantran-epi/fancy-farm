@@ -1,0 +1,11 @@
+// Index = guarded approach in defense.sectors. Never use an outside clan ID.
+// The plateau height h is relative to the valley floor.
+export const bases=[
+ {name:'Suối Đá',captain:'Long',x:-78,z:53,h:.47,color:[.15,.55,.63]},
+ {name:'Đồi Trúc',captain:'Tùng',x:-44,z:91,h:3.33,color:[.53,.65,.26]},
+ {name:'Sống Núi',captain:'Trí',x:82,z:42,h:4.4,color:[.85,.4,.18]},
+ {name:'Đèo Mây',captain:'Hoàng',x:-48,z:-13,h:4.22,color:[.32,.54,.78]},
+ {name:'Rừng Sồi',captain:'Duy',x:43,z:-12,h:1.88,color:[.18,.6,.44]},
+ {name:'Thung Lũng',captain:'Huy',x:60,z:87,h:5.05,color:[.7,.28,.31]},
+ {name:'Bến Nam',captain:'Khánh',x:-9,z:55,h:2.67,color:[.89,.62,.16]}
+]

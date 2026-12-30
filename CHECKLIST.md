@@ -2,6 +2,13 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Bảy trạm trưởng trên bộ đàm · 30/12/2026
+
+- [x] Bộ đàm hoặc Địa bàn → Trạm gác của Minh → M1–M7. Mỗi trạm có ba người, một trạm trưởng nhận lệnh Giữ trạm, Chặn từ xa hoặc Tăng gia, tự lo nước, 3 luống và khẩu phần cả khi đóng game. Tách khỏi năm nhóm người lạ.
+- [x] Trạm tự chặn trinh sát địch cùng đợt đột nhập. Lệnh Chặn từ xa điều drone yểm trợ một hướng trên sông. Số đạn và số địch bị chặn lưu riêng từng trạm. Không thay lịch 48 giờ khi đóng game.
+- [x] 278/278 kiểm thử đạt. Đã thử danh bạ, đổi lệnh và quay lại trong DOM mô phỏng. PWA a4f137326ed41f3a34b4.
+- [ ] Bước tiếp theo là dựng 7 trạm, vũ khí, lính, ruộng, drone và điểm xem trực tiếp trên Bản đồ.
+
 ## Năm địa bàn có hình dáng và quy mô riêng · 30/12/2026
 
 - [x] Bếp Lửa 52 m² có vườn bên hông bếp trường. Thông Xanh 47 m² ôm theo sườn rừng, có chòi trên cao và lều. Dốc Đỏ 112 m² có bãi xe, tháp gác, rào thép và kho container. Sương Mai 119 m² có ba nhà sàn và trạm xá. Đồi Xa 35 m² là chốt cứu hộ trên mỏm đá.

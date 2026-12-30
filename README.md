@@ -4,6 +4,16 @@
 
 Minh sống cùng Miso và Bắp trên đồi, bên kia sông là năm trại và 174 zombie. Tâm chăm trại, Mai lo bữa ăn, Kiên nhận nhiệm vụ và lính gác thay phiên bảo vệ khu đất. Minh có thể ở nhà nghỉ, thăm từng nơi hoặc nghe đội báo cáo rồi quyết định.
 
+## Bảy trạm gác của Minh
+
+Vào **Bộ đàm → Trạm gác của Minh**, chọn M1–M7 để nghe trạm trưởng báo cáo và ra lệnh. Mỗi trạm có ba người, giếng, kho riêng và ba luống rau màu. Họ tự tưới, ăn, thu hoạch và gieo lại sau 2–4 ngày thật tùy cây, kể cả khi tắt game. Chỉ bộ đàm của Minh dùng điện trên đồi.
+
+- **Giữ trạm** cho lính tuần tra và chặn kẻ áp sát hàng rào.
+- **Chặn từ xa** điều thêm drone yểm trợ một hướng trên sông. Trạm tự trừ đạn, chòi trên đồi tiếp tục bảo vệ khi drone hết đạn.
+- **Tăng gia** tăng sản lượng tối đa 50% theo thời gian thực sự canh tác, vẫn bảo vệ trạm.
+
+Lệnh có hiệu lực đến khi Minh thay đổi. Năm nhóm người ngoài vẫn chỉ có thể đến dưới chân đồi để cầu cứu.
+
 ## Một vòng địa bàn
 
 - **Địa bàn** hiển thị số chòi có người trực, đội tuần chó, điện, suất ăn, luống rau và vật nuôi. Chạm từng ô để xem chi tiết hoặc đến nơi.

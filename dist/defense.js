@@ -1,3 +1,5 @@
+import {secureBase,intercept} from './outposts.js'
+import {bases} from './outpost-sites.js'
 // The shelf follows a curved southern edge, two straight flanks and the
 // rock wall behind the house. List vertices clockwise, including both rear
 // corners once. Combat, picking and the overview share these coordinates.
@@ -147,7 +149,7 @@ export function climber(raid,r,t){
  return {x:x+dx+sin(a)*fall*.85,z:z+dz+cos(a)*fall*.85,a,turn,contact,
    y:y+(floor-y)*fall*fall,step:gait,fall,ground,active:t<(r.hit??r.stop)}
 }
-export const stopLabel={tower:'Chòi gác',stakes:'Chông nhọn',dogs:'Đội tuần chó',wire:'Rào điện',cut:'Cắt dây leo',breach:'Chặn ở mép vách',legacy:'Vách núi'}
+export const stopLabel={outpost:'Trạm gác',tower:'Chòi gác',stakes:'Chông nhọn',dogs:'Đội tuần chó',wire:'Rào điện',cut:'Cắt dây leo',breach:'Chặn ở mép vách',legacy:'Vách núi'}
 export function threat(b,i,t){
  if(!b.raid||postFor(b.raid.sector)!==i)return
  return b.raid.raiders.find(r=>r.hit==null&&!r.result&&t>=r.start&&t<r.stop)
@@ -194,12 +196,14 @@ export function tickGuard(g,t=Date.now(),random,settle=false){
    event='incoming'
  }
  const raid=b.raid,{raiders,sector}=raid
+ secureBase(g,raid,t)
  const after=raid.checked??-Infinity,events=[]
  // An older version could have checked this wave past its new end.
  if(t<=after&&!raiders.every(r=>t>=raidEnd(r)))return
  for(const r of raiders){
    if(r.hit!=null||r.result)continue
    const add=(at,kind)=>{if(at>after&&at<=t&&at<=r.stop)events.push({at,kind,r})}
+   add(r.start+3600,'drone')
    for(const delay of [5400,8900]){
      if(r.seen==null)add(r.start+delay,'detect')
    }
@@ -210,6 +214,14 @@ export function tickGuard(g,t=Date.now(),random,settle=false){
  }
  for(const {at,kind,r} of events.sort((a,b)=>a.at-b.at)){
    if(r.hit!=null||r.result)continue
+   if(kind==='drone'){
+     if(intercept(g,sector,at)){
+       r.hit=at;r.result='outpost'
+       b.stops.outpost=(b.stops.outpost||0)+1
+       event='Drone trạm '+bases[sector].name+' đã chặn một tên trên sông'
+     }
+     continue
+   }
    if(settle)syncPower(g,at)
    const light=securityLoad(g.power,at)
    let station=postFor(sector)
@@ -240,7 +252,7 @@ export function tickGuard(g,t=Date.now(),random,settle=false){
  const deadline=max(...raiders.map(raidEnd))
  const end=Number.isFinite(deadline)?deadline:t
  if(t<end)return event
- const reason=raiders.map(r=>r.result?stopLabel[r.result]:'Minh')
+ const reason=raiders.map(r=>r.result==='outpost'?'Drone '+bases[sector].name:r.result?stopLabel[r.result]:'Minh')
  const sank=raiders.filter(hitInWater).length
  const summary=[...new Set(reason)].map(s=>s+' ×'+reason.filter(k=>k===s).length).join(' · ')+
    (sank?' · Hạ trên sông ×'+sank:'')
@@ -267,7 +279,7 @@ export function syncGuard(g,t=Date.now()){
  }while(b.next<=t)
  if(cleared){
    log(g.life,cleared===1?b.lastReport:
-     'Đội gác đã xử lý '+cleared+' đợt, dùng '+(rounds-b.armory.watch)+' viên. Đợt cuối ở '+b.lastReport,t)
+     'Đội gác đã xử lý '+cleared+' đợt, chòi nhà dùng '+(rounds-b.armory.watch)+' viên. Đợt cuối ở '+b.lastReport,t)
    delete b.lastReport
  }
  return b.raid&&previous!==b.raid?'incoming':event

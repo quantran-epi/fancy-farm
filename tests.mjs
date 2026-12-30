@@ -6390,3 +6390,77 @@ test('loading after extended walls drops blocked pursuit goals and keeps active 
  assert.deepEqual(copy.outside.runners.map(r=>r.food),o.runners.map(r=>r.food))
  assert.doesNotThrow(()=>syncOutside(copy,t+71000))
 })
+
+import {bases} from './dist/outpost-sites.js'
+import {syncOutposts,issueOrder,fieldState} from './dist/outposts.js'
+test('Minh outposts are independent across old saves, orders, crews and outside camps',()=>{
+ const g=f.start(1,t)
+ delete g.outposts
+ const old=f.migrate(g,t+DAY)
+ assert.equal(old.outposts.length,sectors.length)
+ assert.equal(new Set(bases.map(b=>b.captain)).size,sectors.length)
+ assert.equal(old.outposts[0].joined,t+DAY)
+ const orig=structuredClone(old)
+ assert.equal(issueOrder(old,0,2,t+DAY+HOUR),true)
+ assert.equal(issueOrder(old,0,8,t+DAY+HOUR),false)
+ assert.equal(issueOrder(old,7,1,t+DAY+HOUR),false)
+ syncOutposts(old,t+DAY*6)
+ assert.deepEqual(old.inv,orig.inv)
+ assert.deepEqual(old.guard,orig.guard)
+ assert.deepEqual(old.power,orig.power)
+ assert.deepEqual(old.outside,orig.outside)
+ syncOutposts(orig,t+DAY*6)
+ assert.ok(old.outposts[0].food>orig.outposts[0].food)
+ assert.deepEqual(old.outposts.slice(1),orig.outposts.slice(1))
+ f.restoreMode(old,2,null,t+DAY*6)
+ assert.deepEqual(old.outposts,f.start(2,t+DAY*6).outposts)
+})
+test('Minh outposts plant, eat, water and harvest offline exactly as during play',()=>{
+ const g=f.start(0,t),copy=structuredClone(g)
+ assert.equal(fieldState(g.outposts[0],t+DAY)[0].progress,.5)
+ for(const s of [g,copy])issueOrder(s,0,2,t+7*HOUR)
+ for(let i=8;i<=720;i++){
+   syncOutposts(g,t+i*HOUR)
+   for(const s of g.outposts)assert.ok(s.food>0&&s.water>0)
+ }
+ syncOutposts(copy,t+30*DAY)
+ syncOutposts(copy,t+30*DAY)
+ assert.deepEqual(g.outposts,copy.outposts)
+ assert.ok(g.outposts.every(s=>s.harvests>18&&s.beds.length===3))
+})
+test('Minh outposts repel the same hostile wave locally and only intercept the assigned river sector on orders',()=>{
+ for(let i=0;i<bases.length;i++){
+   const g=f.start(0,t),b=g.guard
+   b.next=t
+   issueOrder(g,i,1,t)
+   tickGuard(g,t,()=>(i+.5)/7)
+   const n=b.raid.raiders.length
+   tickGuard(g,t+3700)
+   assert.equal(b.raid.raiders[0].result,'outpost')
+   const copy=structuredClone(g)
+   syncGuard(copy,t+90000)
+   const s=copy.outposts[i]
+   assert.equal(s.ammo,24000-4-2*n)
+   assert.equal(s.intercepts,n)
+   assert.equal(s.defended,1)
+   assert.equal(copy.guard.armory.watch,180)
+   assert.equal(copy.guard.stops.outpost,n)
+   assert.ok(copy.outposts.every((b,k)=>k===i||b.ammo===24000))
+   syncGuard(g,t+90000)
+   assert.deepEqual(copy.outposts,g.outposts)
+ }
+})
+test('Minh outposts never fire retroactively or use the hill stock when empty',()=>{
+ const g=f.start(0,t),b=g.guard
+ b.next=t
+ tickGuard(g,t,()=>.96)
+ const i=b.raid.sector,s=g.outposts[i]
+ issueOrder(g,i,1,t+3900)
+ tickGuard(g,t+4000)
+ assert.equal(s.ammo,23996)
+ assert.equal(s.intercepts,0)
+ s.ammo=0
+ tickGuard(g,t+70000)
+ assert.equal(s.ammo,0)
+ assert.equal(b.stops.tower,3)
+})

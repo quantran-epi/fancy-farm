@@ -1,3 +1,5 @@
+import {bases} from './outpost-sites.js'
+import {equipment,orders as baseOrders,syncOutposts,issueOrder,fieldState} from './outposts.js'
 import {robberyStatus} from './raids.js'
 import {gang,raidingPair,parties} from './camp-people.js'
 import {census} from './camp-cast.js'
@@ -38,7 +40,7 @@ import {flexibleFish,ingredients} from './catalog.js'
 import {appointment,countdown,climate,skyForecast,isRain,seasons,dateText,OFFSET,remaining,minuteOf,HOUR,DAY} from './climate.js'
 import {atmosphere} from './ambience.js'
 import {channels,contact,request} from './radio.js'
-import {raidStatus,patrolTick,sectors} from './defense.js'
+import {raidStatus,patrolTick,sectors,syncGuard} from './defense.js'
 import {runnerPosition,leading,bus,camps,terraces,count,capacity,quote,receipt,dispatch,pack,release,syncDelivery} from './valley.js'
 import {syncLife,log,dayOf,warm,fresh,revisit,petGames,withPet,meals,isDrink,rituals,can,clockText,stopActivity,sleeping,elapsed} from './life.js'
 import {brief,planWork,advanceWork} from './work.js'
@@ -253,6 +255,7 @@ function time(){
  syncFlocks(g,t);grow(g,t)
  const wasCut=g.power.cut
  patrol(t)
+ syncOutposts(g,t)
  useRadio(g,!document.hidden&&radioPanels.includes(panel),t)
  if(g.power.cut!==wasCut){
    weatherKey=''
@@ -481,11 +484,35 @@ function staffMenu(t){
 }
 const field=fieldPanels({note,row,link,wide,btn,reqText})
 let proposed=null
-const radioPanels=['intercom','contact']
+const radioPanels=['intercom','contact','stations','stationCall']
+let selectedBase=0
+const stationsLink=()=>link('📻','Trạm gác của Minh','stations','Gọi 7 trạm trưởng · Ra lệnh')
+function stationList(){
+ return bases.map(({captain,name},i)=>{
+   const s=g.outposts[i],alert=g.guard.raid?.sector===i
+   return '<button class="radioEntry" data-a="baseCall-'+i+'">'+icon(alert?'🚩':'🛡️')+
+     '<span><strong>M'+(i+1)+' · '+name+' · '+captain+'</strong><small>'+sectors[i].name+' · '+
+     (alert?'Có đột nhập':baseOrders[s.order][0])+' · '+s.food+' phần</small></span><b>Gọi</b></button>'
+ }).join('')
+}
+function stationCall(i,t){
+ const {captain,name}=bases[i],s=g.outposts[i],active=g.guard.raid?.sector===i
+ const at=Math.max(s.lastIntercept||0,s.lastDefense||0)
+ const report=at?dateText(at)+' · '+clockText(minuteOf(at))+' · '+(at===s.lastIntercept?'Drone đã chặn địch trên sông':'Đã chặn địch ngoài rào'):'Chưa có giao tranh'
+ const fields=fieldState(s,t)
+ return '<div class="transceiver">M'+(i+1)+' · '+name+' · '+sectors[i].name+'</div>'+
+   '<article><strong>Trạm trưởng '+captain+' · 3 người</strong><p>“Thưa lão đại, '+(active?'địch đang áp sát. ':'')+
+   'trạm đang thực hiện lệnh '+baseOrders[s.order][0]+'. '+(s.ammo?'Chúng tôi tự lo lương thực.':'Trạm hết đạn, đã khóa cổng!')+'”</p></article>'+
+   baseOrders.map(([order,hint],j)=>row(j===2?'🌱':'🛡️',order,hint,btn(s.order===j?'Đã nhận':'Ra lệnh','postOrder-'+i+'-'+j,'',s.order===j))).join('')+
+   row('🎯',s.ammo.toLocaleString('vi-VN')+' viên còn lại',equipment)+
+   row('🛡️','Tại trạm ×'+s.defended+' · Trên sông ×'+s.intercepts,report)+
+   row('🌾',s.food+' phần ăn · '+s.water+' lít nước',s.harvests+' lượt thu hoạch · Tự tưới, thu và gieo lại')+
+   fields.map(({id,progress,left})=>row(itemIcon(id),items[id][0]+' · '+Math.floor(progress*100)+'%', 'Thu sau '+remaining(left))).join('')
+}
 let speaking=bodyguardPost
 const intercomLink=()=>link('📻','Bộ đàm','intercom','Gọi từng người trong đội')
 function intercom(t){
- return householdRadio.map(i=>{
+ return stationsLink()+householdRadio.map(i=>{
    const who=callName(i),role=assignment(i),iconId=i===chefId?'👩‍🍳':i===stewardPost?'👒':isHandler(i)?'🐕':'🛡️'
    return '<button class="radioEntry" data-a="contact-'+i+'" aria-label="Gọi '+who+'">'+icon(iconId)+
      '<span><strong>'+who+' · '+role+'</strong><small>'+reportFrom(g,i,t,false).state+'</small></span><b>Gọi</b></button>'
@@ -1329,7 +1356,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
  let title='',ico=12,body='',common='',tabs='',t=now()
  const display=(s,i,html)=>{title=s;ico=i;body=html}
  if(name==='territory'){
-   display('Địa bàn của Minh',11,guestCard(t)+territory(g,t)+link(10,'Báo cáo của đội','briefing','Nghe tình hình'))
+   display('Địa bàn của Minh',11,guestCard(t)+stationsLink()+territory(g,t)+link(10,'Báo cáo của đội','briefing','Nghe tình hình'))
  }else if(name==='briefing'){
    display('Báo cáo cho lão đại',10,intercomLink()+briefing(g,t,btn,localVoice()?reading??{}:null))
  }else if(name==='power'){
@@ -1346,6 +1373,10 @@ function show(name,keep=false,from=keep?null:currentPage()){
    display(proposed.title,'🎒',field.check(g,proposed,t))
  }else if(name==='supplies'){
    display('Tủ vật tư','🧰',field.cabinet(g))
+ }else if(name==='stations'){
+   display('Trạm gác của Minh','📻',stationList())
+ }else if(name==='stationCall'){
+   display('Bộ đàm · '+bases[selectedBase].captain,'📻',stationCall(selectedBase,t))
  }else if(name==='intercom'){
    display('Bộ đàm · Đội của Minh','📻',intercom(t))
  }else if(name==='contact'){
@@ -1789,6 +1820,25 @@ function act(code,el){
      if(!stale)visitRoom('',true)
      return
    }
+ }
+ if(a==='stations')return show('stations')
+ if(a==='baseCall'&&bases[i]){
+   selectedBase=i
+   if(useRadio(g,true,t))radioNoise()
+   return show('stationCall')
+ }
+ if(a==='postOrder'){
+   if(panel!=='stationCall'||i!==selectedBase)return
+   if(!useRadio(g,true,t))return show(panel,true)
+   const order=Number(code.split('-')[2])
+   syncGuard(g,t)
+   if(issueOrder(g,i,order,t)){
+     const msg=bases[i].captain+' · “Rõ, lão đại! Đã nhận lệnh '+baseOrders[order][0]+'.”'
+     log(g.life,msg,t)
+     save()
+     if(!stale){radioNoise();show(panel,true);toast(msg)}
+   }
+   return
  }
  if(a==='power')return show('power')
  if(panel==='power'&&a==='close')return close()
