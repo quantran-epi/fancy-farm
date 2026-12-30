@@ -8482,3 +8482,26 @@ test('Site history stays bounded through repeated collapse without ending the va
  assert.equal(w.places[7][0].cycle,12)
  assert.ok(g.outposts.every(o=>o.crew===8))
 })
+test('Close-up culling drops offscreen poses and preserves visible mesh coordinates at four angles',()=>{
+ const g=f.start(0,t),d=region.districts[5],before=structuredClone(g)
+ let saved=0
+ for(const yaw of [0,.65,1.9,3.8]){
+   const c=Math.cos(yaw),s=Math.sin(yaw)
+   const sees=(x,y,z,r)=>Math.abs((x-d.x+3)*c-(z-d.z)*s)<=1.7+r&&
+     Math.abs((x-d.x+3)*s+(z-d.z)*c)<=2.2+r*2
+   const draw=hw=>{
+     const visible=[]
+     let calls=0
+     drawFrontier(g,{hw,sees},t,(mesh,x,z,a,size,y,r,h=size,width=size)=>{
+       calls++
+       if(sees(x,y,z,Math.max(size,width,h)*.5))visible.push([mesh,x,y,z,a])
+     })
+     return {visible,calls}
+   }
+   const raw=draw(99),close=draw(1.7)
+   assert.deepEqual(close.visible,raw.visible)
+   saved+=raw.calls-close.calls
+ }
+ assert.ok(saved>0)
+ assert.deepEqual(g,before)
+})

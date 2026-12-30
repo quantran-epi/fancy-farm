@@ -541,3 +541,7 @@ Khi đổi mô hình trong Village.blend, chạy `blender --factory-startup -b V
 Đồng hồ trên gác chuồng chạy theo giờ Việt Nam. Gà trống trên mái xoay theo gió. Khi bật điện chuồng, hai đèn cạnh cửa cùng sáng. Bướm đậu ở hàng hoa rồi bay qua luống lúc trời sáng và khô. Bật tùy chọn giảm chuyển động trên thiết bị để ẩn bướm và giữ cánh gió đứng yên.
 
 Chỉnh hình học trong `tools/garden.py`. Chạy `blender --factory-startup -b --python-exit-code 1 -P tools/garden.py` để tạo lại `Garden.blend` và `dist/garden.bin.gz`. Tệp nén gồm các mô hình chi tiết và bốn phiên bản nhẹ. Đơn vị là mét, trục Y hướng lên trong game. Dữ liệu giải nén nằm trong khoảng 9.550.000 đến trước 10.000.000 byte của bộ nhớ WebAssembly.
+
+## Kiểm tra mô phỏng thung lũng
+
+Chạy `node tools/check-valley.mjs` để kiểm tra ba lượt 7 ngày hoặc thêm `--trails` để chạy 24 giờ có cả tuyến kiếm ăn. Mỗi lượt tự mở lại bản lưu sau mỗi 6 giờ. Lệnh `node tools/bench-residents.mjs` so sánh số lệnh dựng các bộ phận nhân vật và thời gian CPU trong cùng góc nhìn gần. Đây là phép đo riêng của cảnh cư dân, chưa bao gồm thời gian hiển thị toàn khung hình.

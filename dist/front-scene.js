@@ -66,11 +66,15 @@ export function withFrontier(land){
  }
  return {...land,items,props}
 }
+// Appearance is shared read-only rig data. Never cache a living person's
+// state, arm targets or animation clock in the outfit.
+const wardrobe=[]
 export function fieldMember(i,k){
  const hostile=districts[i].hostile,team=parties[hostile?2:i===8?1:4]
  const m=team[(i+k)%team.length]
  if(!hostile||i===2)return m
- return {...m,hat:parties[2][(k+1)%7].hat,gun:i===7?'gunPump':m.gun}
+ const kit=wardrobe[i]??=[]
+ return kit[k]??={...m,hat:parties[2][(k+1)%7].hat,gun:i===7?'gunPump':m.gun}
 }
 function vehicle(pose,x,y,z){
  pose('pickupBody',x,z,0,.86,y)
@@ -110,9 +114,11 @@ export function drawFrontier(g,frustum,now,pose){
    const list=g.frontier.towns?.[i]?.list
    const who=g.frontier.thread?.site===i?g.frontier.thread?.scene?.witness?.id:s.project?.actor
    const seat=lead?Math.max(0,list?.findIndex(p=>p.id===who)??0):-1
+   const close=frustum.hw<12
+   const fallback=s.captive&&!list?.some(p=>p.action===10)?s.people-1:-1
    for(let k=0;k<s.people;k++){
      const p=list?.[k]
-     if(p?.action===15||p?.action===10||s.captive&&k===s.people-1&&!list?.some(q=>q.action===10))continue
+     if(p?.action===15||p?.action===10||k===fallback)continue
      if(k===seat&&![6,9].includes(p?.action)){
        const actor={...lead,x:x+lead.x,z:z+lead.z,y,member:fieldMember(i,k)}
        drawScout(actor,pose)
@@ -122,6 +128,9 @@ export function drawFrontier(g,frustum,now,pose){
      const l=k,t=now*.001+l*2.97
      const u=x-3.58+l%6*1.34
      const v=z-.36+Math.floor(l/6)*.935
+     // A close camera can see only part of a camp. Cull before building
+     // arms and props. The margin includes gait, headgear and held objects.
+     if(close&&!frustum.sees(u,y+.74,v,2.18))continue
      const patrol=k%3!==1,a=sin(t*.89)
      const px=u+(patrol?.38*a:0),pz=v+.156*cos(t*.89)
      drawScout(residentPose({x:px,z:pz,y,yaw:patrol?1.42*cos(t*.89):.5*a,member:fieldMember(i,k),s:t,
@@ -145,7 +154,9 @@ export function drawConflict(g,frustum,now,pose,person){
    const cover=combat&&b.ambush?1-progress:0
    for(let k=0;k<count;k++){
      const x=d.x+(k-(count-1)*.5)*1.02+(k%2?1:-1)*cover*3.1,z=d.z+(i>=5?5.22:4.28)+(1-progress)*(cover?2.3:7.5)+.44*(k%2)
+
      const y=groundY(x,z),s=time+k
+     if(frustum.hw<12&&!frustum.sees(x,y+.74,z,2.18))continue
      const shoot=combat&&progress===1&&s%2<.26
      const side=combat&&b.joint&&k===count-1&&w.groups[b.ally]?.cycle===b.allyCycle?b.ally:attacking
      drawScout({x,y,z,yaw:PI+.18*sin(s)+(k%2?1:-1)*cover,s,member:fieldMember(side,k),

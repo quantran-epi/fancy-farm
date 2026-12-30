@@ -140,6 +140,8 @@ function interrupts(g,i,t){
  const guest=market&&t>=market.at&&t<market.until&&market.cast.every(([j,c])=>w.groups[j].people&&w.groups[j].cycle===c)?
     market.guests?.find(v=>v.i===i)?.id:null
  const carrier=s.handoff?.until>t&&s.handoff.at<=t?s.handoff.id:null
+ if(!count&&!captive&&!guest&&!carrier&&!(r?.hurt>t)&&!r?.d&&!away(1)&&!away(5)&&
+    !list.some(p=>p.action===6||p.action>=9&&p.action<=12||p.action===15))return
  const fallen=new Set()
  // Keep the same people across shifts and saves. Prefer people actually
  // inside and leave the scout free to bring back food.

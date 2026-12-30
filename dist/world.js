@@ -1565,7 +1565,12 @@ function valley(t,pose,person,hoistState,now){
    const [tour,p,w]=actors
    if(home){
      drawLocal(i,c,floor,t,pose)
-     for(let k=3;k<(group?group.people:actors.length);k++)if(!actors[k].absent&&!actors[k].helper&&!actors[k].raiding)drawScout(actors[k],pose)
+     for(let k=3;k<(group?group.people:actors.length);k++){
+       const actor=actors[k]
+       if(actor.absent||actor.helper||actor.raiding)continue
+       if(frustum.hw<12&&!frustum.sees(actor.x,actor.y+.74,actor.z,2.18))continue
+       drawScout(actor,pose)
+     }
    }
    if(heist){
      const pair=raidingPair.map(k=>actors[k])
