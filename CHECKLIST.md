@@ -1,4 +1,10 @@
-# Last Survival · Tiến độ ngày 30/12/2026
+# Last Survival · Tiến độ ngày 31/12/2026
+
+## Bước 5 · Kiểm tra hạn điều quân · 31/12/2026
+
+- [x] Từ 03316cf. Đã xác nhận lần triển khai trước và chạy 383 bài ban đầu. Hạn hộ tống, khống chế bên gây chuyện, giải cứu và giải vây tính lúc xong tại hiện trường. Chặn lệnh quá muộn hoặc lệnh cũ khi vụ đã khép. Giữ chuyến đã trả phí trong bản lưu cũ, không cộng công giải cứu hoặc giải vây trễ hạn.
+- [x] Bản đồ sắp xếp các yêu cầu theo hạn. Nút điều quân cho biết khi nào xong. Thẻ cảnh báo hàng rào ghi tên người báo và mở đúng vị trí, giữ một thẻ ưu tiên. Không đánh thức Minh. Chạy 386/386 bài đạt, gồm biên 1 ms, trả xe sau hạn và mở lại khi mất mạng. PWA 400e999df57b6e0e54c8.
+- [ ] Tiếp theo đối chiếu hướng dẫn, kiểm tra màn hình hẹp, bản PWA và triển khai cuối.
 
 ## Giữ cơ hội hộ tống hai giờ và cho các địa bàn khác tiếp tục giao tranh · 30/12/2026
 

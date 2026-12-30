@@ -6578,7 +6578,9 @@ test('Map, message, roster and wildlife show the exact trapped unit and a single
  const at=observeSiege(g,5),q=g.rescue.call,c=q.contact
  assert.ok(q.reason.includes(q.contact.pack.length+' zombie')&&q.reason.includes(q.contact.side>0?'đông':'tây'))
  assert.ok(!q.reason.includes(contactPlace(q)))
- assert.ok(alerts(g,at).some(a=>a[2]==='dispatchTeam'&&a[4]==='sos'+q.id))
+ const signal=alerts(g,at).find(a=>a[4]==='sos'+q.id)
+ assert.equal(signal[2],'siege-'+q.id)
+ assert.ok(signal[0].includes(contactName(q))&&signal[0].includes(contactPlace(q)))
  assert.ok(campMap(null,null,null,q).includes('data-a="siege-'+q.id+'"'))
  const snapshot=outerWalkers(at)
  for(const p of c.pack)assert.deepEqual(snapshot.find(v=>v.id===p.id),p)
@@ -7455,7 +7457,11 @@ test('Chapters settle at field work, never for a withdrawal or late arrival, eve
    const g=chapterGame(),w=g.frontier,q=w.thread
    const capture=path==='capture',at=path==='late'?q.until-2000:q.end+1000
    syncConflict(g,at,false)
+   // Legacy saves may already have charged for a truck too late to help.
+   const until=q.until
+   if(path==='late')q.until+=90000
    assert.ok(ops.deploy(g,capture?q.from:q.site,0,capture?5:0,0,at))
+   q.until=until
    const j=g.rescue.job
    if(path==='withdraw')assert.ok(ops.withdraw(g,j.start,at+1))
    syncConflict(g,at+1,false)
@@ -9212,4 +9218,72 @@ test('Two real hours for intervention after combat survive reloads and independe
  syncConflict(back,q.until,false)
  assert.equal(back.frontier.thread,undefined)
  assert.equal(back.frontier.chronicles[0].id,q.id)
+})
+
+test('Order deadlines use completion on site, reject stale buttons and accept a later return to the garage',()=>{
+ for(const kind of [0,2,4,5]){
+   const g=chapterGame(),w=g.frontier,q=w.thread
+   syncConflict(g,q.end,false)
+   const i=kind===0?q.site:kind===5?q.from:8
+   const s=w.groups[i]
+   if(kind===2)s.captive={by:2,until:q.end+HOUR}
+   if(kind===4){s.owner=2;s.until=q.end+HOUR}
+   const deadline=ops.operationDeadline(w,i,kind),plan=ops.planOperation(g,i,kind,0,q.end)
+   assert.ok(deadline>q.end)
+   const stop=deadline-plan.travel-plan.duration
+   assert.ok(ops.planOperation(g,i,kind,0,stop).late)
+   assert.ok(!ops.planOperation(g,i,kind,0,stop-1).late)
+   const late=structuredClone(g)
+   syncOutposts(late,stop)
+   const before=structuredClone(late.outposts)
+   assert.equal(ops.deploy(late,i,s.cycle,kind,0,stop,deadline),false)
+   assert.deepEqual(late.outposts,before)
+   assert.ok(!late.rescue.job)
+   assert.equal(ops.deploy(g,i,s.cycle,kind,0,stop-1,deadline+1),false)
+   assert.equal(ops.deploy(g,i,s.cycle,kind,0,stop-1,deadline),true)
+   const j=g.rescue.job
+   assert.equal(j.back,deadline-1)
+   assert.ok(j.end>deadline)
+   const saved=f.migrate(JSON.parse(JSON.stringify(g)),j.end+100)
+   assert.equal(saved.outposts[0].trips,1)
+   if(kind===0||kind===5)assert.equal(saved.frontier.chronicles[0].path,kind===0?'escort':'capture')
+   else assert.ok(saved.frontier.groups[i].trust>=10)
+ }
+})
+test('Map prioritizes live interventions and does not silently turn an expired escort into a new order',()=>{
+ const g=chapterGame(),w=g.frontier,q=w.thread
+ syncConflict(g,q.end,false)
+ const s=w.groups[8]
+ s.captive={by:5,until:q.end+HOUR}
+ s.owner=5;s.until=q.end+HOUR-1000
+ const html=frontPanel(g,q.end,{btn:rescueBtn})
+ const ids=[[8,4,s.until],[8,2,s.captive.until],[q.site,0,q.until]].map(parts=>html.indexOf('operation-'+parts.join('-')))
+ assert.ok(ids[0]>=0&&ids[0]<ids[1]&&ids[1]<ids[2])
+ assert.match(ops.commandPanel(g,q.end,q.site,0,rescueBtn),/Xong sau/)
+ const remaining=q.until-15000
+ assert.doesNotMatch(frontPanel(g,remaining,{btn:rescueBtn}),/operation-/)
+ const panel=ops.commandPanel(g,remaining,q.site,0,rescueBtn)
+ assert.match(panel,/Không còn trạm nào kịp/)
+ assert.doesNotMatch(panel,/deployUnit-/)
+ syncConflict(g,q.until,false)
+ assert.equal(w.thread,undefined)
+ assert.doesNotMatch(ops.commandPanel(g,q.until,q.site,0,rescueBtn,null,q.until),/deployUnit-/)
+ assert.equal(ops.deploy(g,q.site,0,0,1,q.until,q.until),false)
+ assert.ok(!g.rescue.job)
+ assert.match(ops.commandPanel(g,q.until,q.site,0,rescueBtn),/deployUnit-/)
+})
+test('Legacy rescue and blockade trucks arriving too late grant no credit after offline catch-up',()=>{
+ for(const kind of [2,4]){
+   const g=f.start(0,t),s=g.frontier.groups[8]
+   if(kind===2)s.captive={by:2,until:t+HOUR}
+   else {s.owner=2;s.until=t+HOUR}
+   assert.ok(ops.deploy(g,8,0,kind,0,t))
+   const j=g.rescue.job
+   if(kind===2)s.captive.until=j.back
+   else s.until=j.back
+   const saved=f.migrate(structuredClone(g),j.end+1)
+   assert.equal(saved.frontier.groups[8].trust,0)
+   assert.equal(saved.outposts[0].trips,1)
+   assert.ok(!saved.outposts[0].wounded)
+ }
 })

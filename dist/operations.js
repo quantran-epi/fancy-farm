@@ -1,3 +1,4 @@
+import {tripTime} from './errands.js'
 import {timeLeft} from './decision-time.js'
 import {stationChoices} from './sheets.js'
 import {decision} from './valley-memory.js'
@@ -17,6 +18,15 @@ export function choicesAt(g,i){
  if(!s?.people)return []
  return districts[i].hostile?(s.secured>w.last?[]:[5]):[0,1,...(s.captive?[2]:[]),...(s.stolen?[3]:[]),...(s.owner!=null||w.battle?.target===i?[4]:[])]
 }
+// Deadlines apply at hand-off, before the drive home. A zero deadline
+// denotes a standing order, e.g. an escort unrelated to a witness.
+export function operationDeadline(w,i,kind){
+ const s=w.groups[i],q=w.thread
+ if(q&&(kind===0&&q.site===i||kind===5&&q.from===i))return q.until
+ if(kind===2)return s.captive?.until??0
+ if(kind===4)return s.owner!=null?s.until??0:w.battle?.target===i?w.battle.end:0
+ return 0
+}
 export function planOperation(g,i,kind,source,t){
  const w=g.frontier,b=bases[source],s=g.outposts[source],d=districts[i]
  if(!s||!b||!d||!choicesAt(g,i).includes(kind))return null
@@ -24,21 +34,24 @@ export function planOperation(g,i,kind,source,t){
  const travel=(8+ceil(hypot(d.x-b.x,d.z-b.z)/6.5))*1000
  const duration=kind===1?180000:kind===5?46000:23000
  const food=size+(kind===1?4:0),water=food,ammo=size*(kind>=4?12:6)
- const blocked=g.rescue.job?'Xe đang làm nhiệm vụ':g.power.cut?'Mất điện bộ đàm':
+ const deadline=operationDeadline(w,i,kind),finish=t+travel+duration
+ const late=deadline>0&&finish>=deadline
+ const blocked=late?'Không kịp':g.rescue.job?'Xe đang làm nhiệm vụ':g.power.cut?'Mất điện bộ đàm':
   g.guard.raid?.sector===source?'Đang giao tranh':g.rescue.call?.target===source?'Trạm đang cầu cứu':
   resting(s,t)?'Đang chữa thương':s.crew-size<minimumWatch?'Thiếu quân trực':
   s.food<food+s.crew||s.water<water+s.crew?'Thiếu nhu yếu phẩm':s.ammo<ammo+6?'Thiếu đạn':''
- return {source,travel,duration,food,water,ammo,size,blocked}
+ return {source,travel,duration,food,water,ammo,size,blocked,deadline,finish,late}
 }
-export function deploy(g,i,cycle,kind,source,t){
+export function deploy(g,i,cycle,kind,source,t,expected){
  const w=g.frontier,r=g.rescue
  if(!w.groups[i]||w.groups[i].cycle!==cycle||r.job||t<w.last)return false
+ if(expected!=null&&expected!==operationDeadline(w,i,kind))return false
  syncOutposts(g,t)
  const plan=planOperation(g,i,kind,source,t)
  if(!plan||plan.blocked)return false
- const {size,travel,duration,food,water,ammo}=plan,s=g.outposts[source]
+ const {size,travel,food,water,ammo}=plan,s=g.outposts[source]
  s.food-=food;s.water-=water;s.ammo-=ammo
- const arrival=t+travel,back=arrival+duration
+ const arrival=t+travel,back=plan.finish
  r.job={operation:true,kind,source,target:i,cycle,truck:source,guest:true,start:t,arrival,back,end:back+travel,
    size,work:operations[kind],reward:{},spent:{food,water,ammo},helped:false}
  report(g,t,bases[source].captain+' báo “Rõ, lão đại! Tổ '+size+' người đi '+operations[kind].toLowerCase()+' tại '+districts[i].name+'.”')
@@ -83,6 +96,12 @@ export function completeOperation(g,j){
  chapterMission(g,j)
  const surveyed=reconAt(g,i,at)||s.surveyed>at
  const b=w.battle
+ // A pending save from an older version can still contain a late crew.
+ // Reopening it after expiry must not revive a captive or a blockade.
+ if(j.kind===2&&at>=s.captive?.until||j.kind===4&&s.owner!=null&&at>=s.until){
+   report(g,at,'M'+(j.source+1)+' · '+districts[i].name+' · Đã quá hạn can thiệp')
+   return
+ }
  const effective=j.kind===2?!!s.captive:j.kind===3?s.stolen>0:true
  let result='Đã hoàn thành'
  switch(j.kind){
@@ -145,21 +164,28 @@ export function medevac(g,source,until,t){
  s.wounded.until=t
  return true
 }
-export function commandPanel(g,t,i,kind,btn,fold){
+export function commandPanel(g,t,i,kind,btn,fold,expected){
  const s=g.frontier.groups[i],j=g.rescue.job,choices=choicesAt(g,i)
  const watch=btn('Xem trại','frontLook-'+i,'alt')+btn('Trinh sát','reconSite-'+i,'alt',!!g.life.activity||!!g.fleet.flight?.dockAt)
- const mission=choices.includes(kind)&&!j
+ const deadline=operationDeadline(g.frontier,i,kind)
+ const stale=expected!=null&&expected!==deadline||deadline>0&&t>=deadline
+ const mission=choices.includes(kind)&&!j&&!stale
  const routes=mission?bases.map((_,k)=>planOperation(g,i,kind,k,t)):[]
- const p=routes[0]
- const info=j?'Đội M'+(j.source+1)+' đang làm nhiệm vụ. Còn '+ceil((j.end-t)/1000)+' giây nữa về trạm.':
+ const p=routes[0],tooLate=p&&routes.every(r=>r.late)
+ const timer=end=>tripTime(max(0,ceil((end-t)/1000)))
+ const progress=j&&(!j.operation?'Đang cứu viện · Về sau '+timer(j.end):t<j.arrival?'Đang tới '+districts[j.target].name+' · Đến sau '+timer(j.arrival):
+    t<j.back?j.work+' · Xong sau '+timer(j.back):(j.aborted?'Đã rút quân':'Đang về trạm')+' · Còn '+timer(j.end))
+ const info=j?'M'+(j.source+1)+' · '+progress:
+    stale?'Cơ hội này đã khép lại. Chọn lệnh khác hoặc xem bản đồ.':
+    tooLate?'Không còn trạm nào kịp hoàn thành nhiệm vụ.':
     p?'Cử '+p.size+' người, mang theo '+p.food+' suất ăn, '+p.water+' lít nước và '+p.ammo+' viên đạn.':'Hiện chưa cần điều quân.'
- const q=g.frontier.thread
- const deadline=kind===0&&q?.site===i?q.until:kind===2?s.captive?.until:kind===4&&s.owner!=null?s.until:null
- const left=deadline>t?'<p>'+operations[kind]+' · Còn '+timeLeft(deadline-t)+'</p>':''
- const send=({source:k,travel,blocked},n)=>btn((blocked?'':'Cử ')+'M'+(k+1)+' · '+(blocked||'Đến sau '+travel/1000+' giây'),
-   'deployUnit-'+k+'-'+i+'-'+s.cycle+'-'+kind,n===0?'wide':'alt',!!blocked)
- return '<div class="choices">'+(j?'':choices.map(n=>btn(operations[n],'opKind-'+n,n===kind?'':'alt')).join(''))+'</div>'+
-   (mission?left:'')+'<p>'+info+'</p>'+(mission?stationChoices(routes,send,fold,'unit'+i):
+ const left=mission&&deadline?'<p>'+operations[kind]+' · Còn '+(deadline-t<=120000?timer(deadline):timeLeft(deadline-t))+'</p>':''
+ const send=({source:k,travel,finish,blocked},n)=>btn((blocked?'':'Cử ')+'M'+(k+1)+' · '+(blocked||
+   (deadline?'Xong sau '+timer(finish):'Đến sau '+timer(t+travel))),
+   'deployUnit-'+k+'-'+i+'-'+s.cycle+'-'+kind+'-'+deadline,n===0?'wide':'alt',!!blocked)
+ const tabs=!j&&choices.length>1?'<div class="choices">'+choices.map(n=>btn(operations[n],'opKind-'+n,n===kind&&!stale?'':'alt')).join('')+'</div>':
+   mission&&!deadline?'<strong>'+operations[kind]+'</strong>':''
+ return tabs+left+'<p>'+info+'</p>'+(mission&&!tooLate?stationChoices(routes,send,fold,'unit'+i):
      j?.operation&&t<j.back?btn('Rút quân','retreat-'+j.start,'wide alt'):'')+
    '<div class="choices">'+watch+btn('Bản đồ','valleyMap','alt')+'</div>'
 }

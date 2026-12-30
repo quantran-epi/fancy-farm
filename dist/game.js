@@ -4,7 +4,7 @@ import {contactName,contactPlace,trappedPost} from './perimeter.js'
 import {convoyPose,convoyStatus} from './convoys.js'
 import {fairSite,fairTravelers,fairStatus} from './fair.js'
 import {resident,peacefulRoutes} from './valley-days.js'
-import {choicesAt,commandPanel,deploy,medevac,surveyDistricts,sendRecon,withdraw} from './operations.js'
+import {operationDeadline,choicesAt,commandPanel,deploy,medevac,surveyDistricts,sendRecon,withdraw} from './operations.js'
 import {atFoot,agree,negotiation} from './diplomacy.js'
 import {syncConflict} from './conflict.js'
 import {districts} from './frontier.js'
@@ -461,7 +461,7 @@ const raidLabel={
  falling:'Kẻ đột nhập đang rơi…',sinking:'Mục tiêu đang chìm dưới sông',clear:'Đợt đột nhập đã kết thúc'
 }
 const breach=()=>g.guard.raid?sectors[g.guard.raid.sector].name:''
-let opTarget=0,opKind=0,viewedDistrict=0,targetKind='',campIndex=0,lastRaidState=''
+let opTarget=0,opKind=0,opUntil=0,viewedDistrict=0,targetKind='',campIndex=0,lastRaidState=''
 const staffLink=()=>link('👒','Quản gia Tâm','steward',staffStatus(now()))
 const staffStatus=t=>staffProgress(g,t)
 function plateCard(){
@@ -1537,7 +1537,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
  }else if(name==='crew'){
    display('Nhà chung · '+householdRadio.length+' người','🏠',crewMenu(t))
  }else if(name==='operation'){
-   display(districts[opTarget].name,'📻',commandPanel(g,t,opTarget,opKind,btn,sheets.fold))
+   display(districts[opTarget].name,'📻',commandPanel(g,t,opTarget,opKind,btn,sheets.fold,opUntil))
  }else if(name==='front'){
    display('Xin bảo hộ','🛶',negotiation(g,t,btn)||note('Thuyền đã rời bến.'))
  }else if(name==='drones'){
@@ -1934,8 +1934,12 @@ function act(code,el){
    return show('map')
  }
  if(a==='operation'&&districts[i]&&(!outing||outing==='camp'||outing==='front')){
+   const [,,selected,end]=code.split('-').map(Number)
+   const kind=selected??choicesAt(g,i)[0]??0
+   const deadline=operationDeadline(g.frontier,i,kind)
+   if(end!=null&&(end!==deadline||t>=end||!choicesAt(g,i).includes(kind)))return toast('Yêu cầu đã thay đổi')
    if(outing)leave()
-   opTarget=i;opKind=choicesAt(g,i)[0]??0
+   opTarget=i;opKind=kind;opUntil=deadline
    return show('operation')
  }
  if(panel==='medical'&&a==='healUnit'){
@@ -1946,17 +1950,17 @@ function act(code,el){
    return
  }
  if(panel==='operation'&&!outing){
-   if(a==='opKind'&&choicesAt(g,opTarget).includes(i)){opKind=i;return show('operation',true)}
+   if(a==='opKind'&&choicesAt(g,opTarget).includes(i)){opKind=i;opUntil=operationDeadline(g.frontier,opTarget,i);return show('operation',true)}
    if(a==='reconSite'&&i===opTarget){
      const battery=g.fleet.battery
      return startPiloting(g.fleet.flight?null:battery.indexOf(Math.max(...battery)),i)
    }
    if(['deployUnit','retreat'].includes(a)){
-     const [,,dest,cycle,kind]=code.split('-').map(Number)
+     const [,,dest,cycle,kind,deadline]=code.split('-').map(Number)
      if(!useRadio(g,true,t))return toast('Bộ đàm đang mất điện')
      syncGuard(g,t)
      const ok=a==='retreat'?withdraw(g,i,t):
-       dest===opTarget&&kind===opKind&&deploy(g,dest,cycle,kind,i,t)
+       dest===opTarget&&kind===opKind&&deadline===opUntil&&deploy(g,dest,cycle,kind,i,t,deadline)
      if(ok){save();radioNoise()}
      if(!stale)show('operation',true)
      return toast(ok?'Đã nhận lệnh của lão đại':'Tình hình đã thay đổi. Hãy xem lại.')

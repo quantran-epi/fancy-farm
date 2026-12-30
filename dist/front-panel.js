@@ -1,3 +1,5 @@
+import {operations,operationDeadline,planOperation} from './operations.js'
+import {bases} from './outpost-sites.js'
 import {timeLeft} from './decision-time.js'
 // The map is Minh's view of the valley. Keep the ledger, relationships,
 // stories and personal memories with the simulation, off the command desk.
@@ -16,8 +18,19 @@ export function frontPanel(g,t,{btn},air=false){
  const actions=[]
  if(visitor)actions.push(btn(districts[visitor.i].name+' xin bảo hộ','front'))
  const q=w.thread
- if(q&&t>=q.end&&t<q.until&&w.groups[q.site].people&&!j){
-   actions.push(btn('Hộ tống · '+districts[q.site].name+' · '+timeLeft(q.until-t),'operation-'+q.site))
+ if(!j){
+   const pending=[]
+   const offer=(i,kind)=>{
+     const end=operationDeadline(w,i,kind)
+     if(end<=t||!bases.some((_,k)=>{const p=planOperation(g,i,kind,k,t);return p&&!p.late}))return
+     pending.push({end,html:btn(operations[kind]+' · '+districts[i].name+' · '+timeLeft(end-t),'operation-'+i+'-'+kind+'-'+end)})
+   }
+   if(q&&t>=q.end)offer(q.site,0)
+   w.groups.forEach((s,i)=>{
+     if(s.captive)offer(i,2)
+     if(s.owner!=null)offer(i,4)
+   })
+   actions.push(...pending.sort((a,b)=>a.end-b.end).map(p=>p.html))
  }
  if(j?.operation)actions.push(btn('Theo dõi M'+(j.source+1),'operation-'+j.target))
  if(peacefulRoutes(w,t))actions.push(btn('Xem chợ','riverFair','alt'))
