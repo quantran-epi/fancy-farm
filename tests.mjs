@@ -7690,3 +7690,28 @@ test('An actual medicine delivery enables treatment, shortens the wound and cost
  assert.deepEqual(g.inv,before.inv)
  assert.deepEqual(g.power,before.power)
 })
+test('Refusal raises exposure without predetermining the next victim across all six delegations',()=>{
+ const totals=[0,0,0]
+ for(const [rotation,i] of region.civil.entries()){
+   const hits=[0,0,0]
+   for(let seed=0;seed<100;seed++){
+     const base=f.start(0,t)
+     base.guard.seed=Math.imul(seed,0x9e3779b1)>>>0
+     syncOutside(base,t)
+     base.frontier.rotation=rotation
+     diplomacy(base,t+16000,true)
+     const e=base.frontier.envoy
+     assert.equal(e.i,i)
+     diplomacy(base,e.arrive,true)
+     for(const [key,answer] of [0,1,null].entries()){
+       const g=structuredClone(base)
+       if(answer!=null)assert.ok(agree(g,e.id,answer,e.arrive))
+       syncConflict(g,t+80000,true)
+       if(g.frontier.battle.target===i){hits[key]++;totals[key]++}
+     }
+   }
+   assert.ok(hits[0]>0&&hits[0]<90)
+ }
+ const [declined,helped,unanswered]=totals
+ assert.ok(helped<unanswered&&unanswered<declined&&declined<300)
+})

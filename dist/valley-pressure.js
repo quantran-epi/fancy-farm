@@ -36,7 +36,9 @@ export function proposals(g,t,ready=()=>true){
      if(s.owner!=null)continue
      const route=lastEvent(w,target,t,['supply','gather'])
      const guard=watchAt(w,target,t),past=lastEvent(w,target,t,['loss','held','raid','aftermath'])
-     const approach=v.choice?.refused?10:-3*(v.choice?.weight||0)
+     // A refusal exposes a frightened camp more than a stable one. Keep
+     // the effect below normal route variation, even across many bidders.
+     const approach=v.choice?.refused?2+min(3,s.fear/15):-1.5*(v.choice?.weight||0)
      const risk=(v.guarded?40:0)+(guard?12:0)+min(12,v.ready)+a.fear/9
      const base=25-distance(from,target)/16+approach-risk+s.fear/10+(70-s.spirit)/12-
        recent.slice(0,2).reduce((p,r)=>p+(r.from===from?6:0)+(r.target===target?12:0),0)

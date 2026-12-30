@@ -2,6 +2,12 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Thung lũng · Cân bằng hệ quả khi từ chối · 30/12/2026
+
+- [x] Điều chỉnh cách băng nhóm đánh giá trại vừa bị Minh từ chối. Trại ổn định ít bị tác động hơn trại đang hoảng sợ. Tình trạng kho, đường tiếp cận và tổ canh vẫn có thể khiến băng chọn nơi khác.
+- [x] Mô phỏng 600 tình huống mở màn với sáu đoàn đại diện, mỗi tình huống chạy ba lần từ cùng trạng thái. Số lần trại xin giúp bị nhắm tới ngay trận sau là 178 khi từ chối, 100 khi chưa trả lời và 25 khi giúp miễn phí. Đây là kết quả thử, không phải xác suất áp đặt trong game.
+- [x] 322/322 kiểm thử đạt. PWA fc931a0ab2f6003b22c6.
+
 ## Thung lũng · Truy lại nguyên nhân và theo dõi hồi phục · 30/12/2026
 
 - [x] Từ 6c50410, mở Địa bàn → Thế lực thung lũng → Bản tin thung lũng. Chạm Tiếp nối để xem lại các sự việc dẫn tới tin hiện tại, gồm cả những lần Minh cử người giúp. Các liên kết hết lịch sử vẫn giữ tiêu đề.
