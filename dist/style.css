@@ -1205,6 +1205,7 @@ article.frontCard.band{border-left-color:#af4230}
 
 /* Short updates in the live feed. Long stories open only on the stable news page. */
 .homeNews,.homeStory{background:#f4f8e4;border:1px solid #abbf8a;border-radius:15px;color:#36452e;margin:9px 0;padding:11px 13px;overflow-wrap:anywhere;line-height:1.38}
+.valleyNews.caseRecent{min-height:44px;font-size:15px;font-weight:700}
 .homeNews.fair{background:#fff2cd;border-color:#d7b15a}
 .homeNews small,.homeStory small{display:block;font-size:14px;color:#36604a}
 .homeNews b{display:block;font-size:18px;margin-top:3px}

@@ -1,5 +1,5 @@
 import {witnessFor,makeScene} from './valley-pressure.js'
-import {connect,record,decisionAt} from './valley-memory.js'
+import {connect,record,decisionAt,society} from './valley-memory.js'
 import {faction} from './frontier.js'
 import {guaranteed} from './diplomacy.js'
 import {chapters,byConflict} from './chapter-stories.js'
@@ -29,7 +29,7 @@ export function beginChapter(g,b){
  const site=witness.i
  const scene=makeScene(g,b,witness)
  const story=scene?{scene}:{index:nextStory(w,b.kind)}
- const headlines=w.society.headlines??=[]
+ const headlines=society(w).headlines??=[]
  headlines.unshift(chapterStory(story).title)
  headlines.length=Math.min(headlines.length,24)
  const {at:id,from,target,end}=b
@@ -48,6 +48,13 @@ export function spotClue(g,i,t){
  if(!q||q.site!==i||q.spotted||t<q.id||t>=q.until||!sameCast(w,q))return false
  q.spotted=t
  if(t<q.end&&w.battle?.at===q.id)w.battle.intel=12
+ if(q.scene?.rumour){
+   const origin=q.id===w.battle?.at?w.battle.origin:q.battleId
+   const before=w.society?.events.find(e=>e.id===origin)
+   const e=record(w,t,'sighting',[q.site,q.target,q.from],'Drone xác minh tin từ '+q.cast[2].name,
+     q.scene.clue,before,t<q.end?'Đã báo trước cho bên phòng thủ.':'Đã kết thúc giao tranh.')
+   q.confirmed={id:e.id,title:e.title}
+ }
  return true
 }
 // Called only at the actual hand-off. Keep the timestamp in case a save
@@ -90,6 +97,7 @@ export function finishChapter(g,t,report){
  if(valid){
    const battle=w.society?.events.find(e=>e.id===q.battleId)
    const event=record(w,at,'aftermath',[q.site,q.target,q.from],story.title,text,battle,change)
+   if(q.confirmed)event.via=q.confirmed
    if(opening[path]){
      const action=decisionAt(w,path==='capture'?q.from:q.site,at)
      const sent=path==='pact'?s.pact.start:first

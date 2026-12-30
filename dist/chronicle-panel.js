@@ -1,5 +1,5 @@
 import {chapterStory,sameCast} from './chronicles.js'
-import {clockText,minuteOf} from './climate.js'
+import {clockText,minuteOf,dateText} from './climate.js'
 import {liftTime,returnReserve} from './flight.js'
 const time=t=>clockText(minuteOf(t))
 const paths={lost:'Tan rã',escort:'Hộ tống',capture:'Chiếm căn cứ',pact:'Bảo hộ',scout:'Trinh sát',quiet:'Tự xoay xở'}
@@ -16,6 +16,7 @@ export function chapterCard(g,t,btn){
  if(!q)return ''
  const story=chapterStory(q),site=q.cast[2].name
  const history=w.chronicles?.length?'<button class="caseHistory" data-a="chronicles">Sổ vụ việc · '+w.chronicles.length+' ›</button>':''
+ if(q.text&&t-q.at>180000)return '<button class="valleyNews caseRecent" data-a="chronicles">Sổ vụ việc · '+w.chronicles.length+' ›</button>'
  if(q.text)return '<article class="leadCard resolved"><small>'+paths[q.path]+' · '+site+'</small><strong>'+story.title+'</strong><p>'+q.text+'</p>'+
     (q.change?'<small>'+q.change+'</small>':'')+history+'</article>'
  const flight=g.fleet.flight,j=g.rescue.job
@@ -25,7 +26,7 @@ export function chapterCard(g,t,btn){
    (j.target===q.site&&j.kind===0||j.target===q.from&&j.kind===5)
  const done=q.escort||q.capture
  const pending=done?'Đã mở lối · Chờ hết trận':relevant?(j.back>=q.until?'Xe sẽ hoàn thành sau hạn':'Tổ M'+(j.source+1)+' đang làm nhiệm vụ'):''
- const stage=q.outcome?'Sau trận':q.spotted?'Đã ghi hình':'Dấu vết'
+ const stage=q.outcome?'Sau trận':q.spotted?'Đã ghi hình':story.rumour?'Tin chưa xác minh':'Dấu vết'
  const seconds=Math.max(0,Math.ceil(((done?q.end:q.until)-t)/1000))
  const eta=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
  const action=(label,cmd,off=false,style='alt')=>btn(label,cmd+'-'+q.id,style,off)
@@ -45,7 +46,7 @@ export function chroniclePanel(w){
  return list.length?list.map((q,i)=>{
    const c=chapterStory(q),[a,b,s]=q.cast
    return '<details class="caseFile"'+(i?'':' open')+'><summary>'+c.title+
-    '<small>'+time(q.id)+' – '+time(q.at)+' · '+paths[q.path]+' · '+s.name+'</small></summary>'+
+    '<small>'+dateText(q.id)+' · '+time(q.id)+' – '+time(q.at)+' · '+paths[q.path]+' · '+s.name+'</small></summary>'+
     (c.after?'<small>Tiếp nối #'+c.after.id+' · '+c.after.title+'</small>':'')+
     (c.reason?'<p>'+c.reason+'</p>':'')+
     '<p><b>'+a.name+' → '+b.name+'</b><br>'+c.hook+'</p>'+

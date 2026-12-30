@@ -3,6 +3,7 @@ import {actionTime,incident,replyWindow} from './incidents.js'
 import {fieldRole} from './camp-scene.js'
 
 export function signalCard(e){
+ if(e.paused)return ''
  const status=e.stage==='ask'?'Đang chuẩn bị':e.stage==='work'?'Đang phối hợp':'Đã có tin'
  return '<button class="signalCard" data-a="signal"><span aria-hidden="true">🔭</span><span>'+
     '<small>'+channels[e.lead].name+' + '+channels[e.other].name+'</small><strong>'+e.title+
@@ -14,7 +15,7 @@ export function signalPanel(e,i,t,cut,btn){
  const status=ask?'Đang chuẩn bị':done?'Đã xong':'Hai trại tự xoay xở'
  const heading='<span class="signalMeta">'+channels[i].name+' · '+status+'</span>'+e.title
  const doing=index=>channels[index].name+' đang '+fieldRole(e,index,t).label.toLowerCase()+'.'
- const info=ask?channels[lead].name+' và '+channels[other].name+' đang chọn cách ứng phó.':done?branch[3]:
+ const info=ask?e.prompt:done?branch[3]:
    doing(i)+' '+doing(target)
  const bar='<div class="signalTimer"><span><i id="signalFill"></i></span><b id="signalTime"></b></div>'
  const actions=btn('Xem '+channels[target].name,'signalLook-'+target,'quiet')+btn('Về vườn','leave','quiet')

@@ -142,6 +142,15 @@ export function makeScene(g,b,witness){
    site+' củng cố cổng trại trong 6 phút.':site+' giúp '+dest+' canh đường trong 6 phút.')
  const quiet=h.leader+' thu người về '+landmarks[i]+'. '+site+' ngừng canh đường ngoài trại trong 5 phút.'
  const scene={title,hook,clue,safe,quiet,local,prop:articles[k],reason:b.reason}
+ // Freeze both the witness account and the real party at departure.
+ // Only a sighting can distinguish an echo or returning footprints.
+ if(contact||c.threatened||c.hurt){
+   const account=['vệt giày lẫn vào nhau','tiếng bước chân vọng qua khe','những bóng người khuất sau hàng cây'][b.roll%3]
+   const large=b.size>=5
+   scene.rumour=true
+   scene.hook+=' Từ '+account+', '+h.leader+' đoán có ít nhất năm người trong toán đi đầu.'
+   scene.clue=(large?'Tin đúng. ':'Tin báo cao hơn thực tế. ')+scene.clue
+ }
  if(parent)scene.after={id:parent.id,title:parent.title}
  return scene
 }

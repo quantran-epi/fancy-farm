@@ -76,12 +76,12 @@ const hasTeam=(g,i,t)=>{
 export function projectStatus(g,i,t){
  const w=g.frontier,s=w?.groups[i],p=s?.project
  if(!p||!s.people||p.cycle!==s.cycle)return
+ if(p.phase===3)return 'Đã hoàn thành'
  if(!hasTeam(g,i,t))return 'Tạm gác để lo cho trại'
  if(p.phase===0&&skyAt(t)===storm&&[1,4,8].includes(i))return 'Đợi dông qua'
  if(p.phase===0)return 'Đang làm'
  if(p.phase===1)return 'Chờ qua một đêm'
- if(p.phase===2)return 'Đang truyền nghề'
- return 'Đã hoàn thành'
+ return 'Đang truyền nghề'
 }
 export function projectRole(g,i,t){
  const p=g.frontier?.groups[i]?.project
@@ -105,9 +105,9 @@ function openProject(g,i,t){
  const [title,,,hook]=work[i][which],worker=resident(i,s.cycle)
  const parent=memory||s.project?.pages.at(-1)
  s.project={cycle:s.cycle,title,which,worker,start:t,due:t+(memory?.value>0?6:memory?.value<0?14:10)*minute,phase:0,pages:[]}
- const intro=memory?.value>0?s.leader+' nhớ lần được Minh giúp nên đồng ý cho làm ngay. ':
-   memory?.value<0?s.leader+' muốn giữ thêm người trực nên chỉ cho làm lúc rảnh. ':''
- return write(g,i,t,'home',title,worker+' '+hook+' '+intro,parent)
+ const intro=memory?.value>0?s.leader+' nhớ lần được Minh giúp nên đồng ý cho làm ngay.':
+   memory?.value<0?s.leader+' muốn giữ thêm người trực nên chỉ cho làm lúc rảnh.':''
+ return write(g,i,t,'home',title,(worker+' '+hook+' '+intro).trim(),parent)
 }
 function neighbour(g,i,t){
  const w=g.frontier

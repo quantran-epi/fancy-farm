@@ -5,6 +5,8 @@ const stamp=t=>dateText(t)+' · '+clockText(minuteOf(t))
 export function latestNews(w){
  const e=w.society?.events[0]
  if(!e)return ''
+ if(['home','visit','market'].includes(e.type))
+   return '<button class="valleyNews" data-a="news"><b>Chuyện từng nhà và bản tin ›</b></button>'
  return '<button class="valleyNews" data-a="news"><span>'+stamp(e.at)+' · Bản tin thung lũng ›</span><b>'+e.title+'</b></button>'
 }
 // Follow snapshots only inside this read-only report. A missing older entry

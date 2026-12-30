@@ -7864,3 +7864,65 @@ test('Rivermarket requires willing households, charges outside stores once and k
  assert.ok(!late.frontier.battle&&!late.outside.raid)
  assert.equal(late.frontier.round,undefined)
 })
+
+test('Rumours are unverified until a drone really sees the group, then record the actual number once',()=>{
+ const answers=new Set()
+ for(let seed=0;seed<60&&answers.size<2;seed++){
+   const g=f.start(0,t),w=g.frontier
+   g.guard.seed=seed
+   for(const i of region.civil)w.groups[i].fear=24
+   syncConflict(g,t+80000,true)
+   const q=w.thread,b=w.battle,at=b.at+2000,correct=b.size>=5
+   assert.ok(q.scene.rumour)
+   const before=chapterCard(g,at,()=>true)
+   assert.match(before,/Tin chưa xác minh/)
+   assert.ok(!before.includes(q.scene.clue))
+   assert.ok(spotClue(g,q.site,at))
+   assert.ok(!spotClue(g,q.site,at+5))
+   const copy=f.migrate(JSON.parse(JSON.stringify(g)),at+200)
+   const sighting=copy.frontier.society.events.filter(e=>e.type==='sighting')
+   assert.equal(sighting.length,1)
+   assert.equal(sighting[0].after.id,b.origin)
+   assert.ok(sighting[0].detail.includes(b.size+' người'))
+   assert.ok(sighting[0].detail.includes(correct?'Tin đúng':'cao hơn thực tế'))
+   assert.ok(chapterCard(copy,at+200,()=>true).includes(q.scene.clue))
+   answers.add(correct)
+ }
+ assert.equal(answers.size,2)
+})
+test('Village lessons use the current craft, real props and a live partner, and stop when a camp falls',()=>{
+ const titles=new Set()
+ for(const i of [0,1,3,4])for(const seed of [0,1]){
+   const g=f.start(0,t),w=g.frontier
+   g.guard.seed=seed
+   rememberMinh(g,i,t,'giúp đỡ',2)
+   syncDays(g,t+120000)
+   const p=w.groups[i].project
+   syncDays(g,p.due)
+   const start=Math.ceil(p.due/interval)*interval
+   const copy=structuredClone(g)
+   for(let k=0;k<40;k++){
+     const at=start+k*interval,e=incident(g,at)
+     if(!e.lesson)continue
+     titles.add(e.title)
+     assert.equal(e.lead,i)
+     assert.ok(e.prompt.includes(p.worker))
+     assert.deepEqual(incident(JSON.parse(JSON.stringify(g)),at),e)
+     const working=incident(g,at+replyWindow)
+     for(const j of [i,e.other]){
+       const p=fieldRole(working,j,at+replyWindow)
+       assert.ok(p.prop&&p.label)
+     }
+     const saved=structuredClone(g)
+     casualties(saved,e.other,100,at)
+     const stopped=incident(saved,at)
+     assert.ok(stopped.paused)
+     assert.equal(signalCard(stopped),'')
+     assert.equal(fieldRole(stopped,i,at),null)
+     assert.ok(!campMap(stopped).includes('atlasLive'))
+     break
+   }
+   assert.deepEqual(g,copy)
+ }
+ assert.equal(titles.size,8)
+})

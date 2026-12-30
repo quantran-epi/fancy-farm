@@ -62,6 +62,9 @@ export function communityPlans(g,t){
      for(const key of Object.keys(units)){
        const qty=min(need.missing[key],donor.spare[key],key==='water'?5:key==='food'?3:1)
        if(!qty)continue
+       // Returning porters need to rest. An urgent medical run can still
+       // take priority over an ordinary shipment of food or water.
+       if(key!=='meds'&&(h.returningUntil>t||s.unloadingUntil>t))continue
        const score=90+priority+(keyFor[j]===key?13:0)+(key==='meds'?45:need[key]===0?30:0)+qty
        const reason=key==='meds'?need.hurt+' người bị thương, trại hết thuốc.':
          'Kho '+districts[i].name+' còn '+need[key]+' '+units[key]+' cho '+s.people+' người.'
@@ -110,6 +113,10 @@ function applyPlan(g,p,t){
  }else if(type==='supply'){
    const src=stock(g,j,key),dst=stock(g,i,key)
    src[key]-=qty;dst[key]+=qty
+   if(key!=='meds'){
+     w.groups[j].returningUntil=t+8*60000
+     s.unloadingUntil=t+4*60000
+   }
    title=from+(debt?' trả ơn ':' tiếp tế ')+to
    detail=w.groups[j].leader+' chuyển '+qty+' '+units[key]+' từ '+trades[j]+'. '+to+' có '+dst[key]+', '+from+' còn '+src[key]+'.'
  }else{

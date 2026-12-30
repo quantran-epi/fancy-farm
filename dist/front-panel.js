@@ -16,7 +16,9 @@ export function frontPanel(g,t,{btn,note}){
  const w=g.frontier
  const j=g.rescue?.job
  const home=homeNews(g,t,btn)
- return (j?.operation?btn('M'+(j.source+1)+' · '+j.work+' · Theo dõi','operation-'+j.target,'wide'):'')+battlePanel(g,t,btn)+negotiation(g,t,btn)+home+(latestNews(w)||note('Bốn băng nhóm · Sáu cộng đồng · Bảy trạm của Minh'))+
+ const report=battlePanel(g,t,btn),visit=negotiation(g,t,btn)
+ const briefing=w.thread||w.battle?report+visit+home:visit+home+report
+ return (j?.operation?btn('M'+(j.source+1)+' · '+j.work+' · Theo dõi','operation-'+j.target,'wide'):'')+briefing+(latestNews(w)||note('Bốn băng nhóm · Sáu cộng đồng · Bảy trạm của Minh'))+
   [false,true].map(hostile=>'<h2>'+(hostile?'Băng nhóm':'Cộng đồng')+'</h2>'+
   districts.filter(d=>d.hostile===hostile).map(d=>{
    const i=d.i,s=w.groups[i],stock=reserveFood(g,i)

@@ -1,4 +1,4 @@
-import {resident} from './valley-days.js'
+import {resident,peacefulRoutes} from './valley-days.js'
 import {newsPanel} from './valley-reports.js'
 import {choicesAt,commandPanel,deploy,medevac,surveyDistricts,sendRecon,withdraw} from './operations.js'
 import {atFoot,agree} from './diplomacy.js'
@@ -665,7 +665,7 @@ function crewMenu(t){
    '<h2>Đang nghỉ '+here.length+' · Đang làm '+(roster.length-here.length)+'</h2>'+
    '<small>Mỗi vị trí có hai lính thay nhau trực 4 giờ, nghỉ 4 giờ. Họ ăn lần lượt khi cả hai cùng thức. Khi đói, lính gác phát hiện chậm hơn và đội tuần vẫn dắt chó nhưng chưa thể thả chó.</small>'+rows
 }
-const frontLink=()=>link('🏴','Thế lực thung lũng','front',atFoot(g,now())?'Có người xin bảo hộ':g.frontier.thread?chapterHint(g.frontier,g.frontier.thread.site):g.frontier.battle?battleTitle(g.frontier.battle):'4 băng nhóm · 6 cộng đồng')
+const frontLink=()=>link('🏴','Thế lực thung lũng','front',atFoot(g,now())?'Có người xin bảo hộ':g.frontier.thread?chapterHint(g.frontier,g.frontier.thread.site):g.frontier.battle?battleTitle(g.frontier.battle):peacefulRoutes(g.frontier,now())?'Chợ phiên bờ sông':g.frontier.society?.events.find(e=>e.type==='home'||e.type==='visit')?.title||'4 băng nhóm · 6 cộng đồng')
 function frontLook(i){
  viewedDistrict=i
  const d=districts[i]
@@ -1193,10 +1193,17 @@ function cast(){
 let signalKey='',watchSlot=-1
 function signalTick(t,move=false){
  const e=incident(g,t)
+ if(e.paused){
+   if(signalKey!=='pause'){
+     signalKey='pause'
+     strip('signal','Tạm ngừng phối hợp','Hai trại đang lo việc tại chỗ.',btn('Về vườn','leave','quiet'))
+   }
+   return
+ }
  if(watchSlot!==e.slot||![e.lead,e.other].includes(campIndex)){
    watchSlot=e.slot;campIndex=e.lead;move=true
  }
- const key=[e.slot,campIndex,e.stage,e.choice,g.power.cut].join('/')
+ const key=[e.slot,campIndex,e.stage,e.choice,g.power.cut,e.title].join('/')
  if(move)World.observe(campIndex,true)
  if(move||signalKey!==key){
    signalKey=key

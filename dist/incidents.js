@@ -87,10 +87,45 @@ function schedule(g,slot){
 // Climate at the beginning of a slot is immutable across all save modes.
 // Cache only weather, never a garden's choices or its timetable.
 let forecastAt,forecast
+// After the first trial, a resident can share the craft learned in their
+// current household. Keep both actors and the work props in the existing
+// signal system. Only use a page already written when the slot opened.
+const lessons={
+ 0:[
+  ['Mẻ bánh mang đi','Đổi cách ủ bột','meal','pack','Hai bếp đã thử cùng một công thức.','Gói men khô','pack','sort','Hai nhà đều để dành được một ít men.'],
+  ['Những con chữ đầu tiên','Học tên các bến','class','mark','Người học nhận ra biển chỉ đường đầu tiên.','Học qua thư','mail','class','Lá thư hồi âm được viết bằng nét chữ còn run.']],
+ 1:[
+  ['Nối máng qua khe','Dẫn nước','water','mend','Nước chảy qua máng mới, không còn tràn ra lối đi.','Che đầu máng','shelter','water','Tấm phên đã giữ lá rụng khỏi miệng máng.'],
+  ['Nút dây dẫn lối','Đánh mốc','mark','scan','Hai trại thống nhất cách buộc dây ở ngã rẽ.','Soi mốc cũ','signal','mark','Ánh đèn rọi đúng sợi dây buộc thấp.']],
+ 3:[
+  ['Học thay ca','Tập băng bó','medic','kit','Người học đã tự quấn được băng bằng một tay.','Chép sổ trực','mail','class','Hai bên đã ghi đủ tên người trực đêm.'],
+  ['Giỏ cây thuốc','Tập giâm cành','water','mark','Những cành giâm được gắn thẻ cẩn thận.','Che mưa','shelter','water','Mấy giỏ cây đã được đưa vào hiên.']],
+ 4:[
+  ['Hộp thư trên đèo','Ghi địa chỉ','mail','mark','Lá thư đã có đường về nhà.','Sắp thư theo bến','sort','mail','Từng xấp thư được buộc theo tên bến.'],
+  ['Đèn ở ngã ba','Sửa chụp đèn','repair','scan','Người ở chân dốc đã thấy ánh đèn.','Thử tín hiệu','signal','beacon','Bên kia đã đáp lại đúng ba nhịp sáng.']]
+}
+function dailyLesson(w,spec,start,slot){
+ const {lead,other}=spec,p=w.groups[lead].project
+ if(!p||!lessons[lead]||!p.pages[1]||p.pages[1].at>start||other===2)return
+ // Rotate local lessons with ordinary incidents, including after a reload.
+ if((Math.floor(slot/20)+lead+other)%2===0&&!w.groups[other].cycle&&!w.groups[lead].cycle)return
+ const [title,a,x,y,done,b,u,v,sheltered]=lessons[lead][p.which]
+ const partner=w.groups[other].leader
+ return {lead,other,title:title+' · '+channels[other].name,
+   prompt:p.worker+' rủ '+partner+' cùng thử.',lesson:true,
+   branches:[[a,x,y,done],[b,u,v,sheltered]]}
+}
 export function incident(g,t=Date.now()){
  const slot=Math.floor(t/interval),start=slot*interval,deadline=start+replyWindow
- const spec=schedule(g,slot),record=g.life.signal
+ const base=schedule(g,slot),record=g.life.signal,w=g.frontier
+ const free=i=>{
+   const s=w.groups[i],b=w.battle,r=g.outside?.raid
+   return s.people&&!s.evacuation&&s.owner==null&&!s.captive&&b?.target!==i&&b?.from!==i&&
+     w.thread?.site!==i&&!(r&&(r.target===i||i===2))&&!(i===2&&s.secured>t)
+ }
  const replied=record?.slot===slot&&record.sent<=t
+ if(!replied&&w&&(!free(base.lead)||!free(base.other)))return {slot,paused:true,lead:-1,other:-1}
+ const spec=(!replied&&w&&dailyLesson(w,base,start,slot))||base
  const at=replied?record.sent:deadline
  const stage=t<at?'ask':t<at+actionTime?'work':'done'
  if(forecastAt!==start){forecastAt=start;forecast=skyAt(start)}

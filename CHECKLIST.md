@@ -2,6 +2,14 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Thung lũng · Kiểm chứng tin báo và chia sẻ tay nghề · 30/12/2026
+
+- [x] Từ 556c27e, một số nhân chứng ước lượng quân số. Gửi drone tới trại làm chứng để đối chiếu với đội thực sự xuất phát. Ghi kết quả vào bản tin đúng một lần. Báo sớm mới có lợi cho phòng thủ.
+- [x] Tám cảnh phối hợp mới dựa trên việc đã làm của Bếp Lửa, Thông Xanh, Sương Mai và Đồi Xa. Ngừng ghép hoạt động khi trại vắng, bị chiếm, có người bị bắt hoặc bận giao tranh. Đội chuyển đồ nghỉ giữa chuyến, thuốc khẩn vẫn được ưu tiên. Thu gọn tin cũ trên màn hình nhỏ.
+- [x] Đạt 329/329 kiểm thử và kiểm tra hướng dẫn. Thử Địa bàn, Thế lực thung lũng, Chuyện từng nhà trong Chrome trên ba kích thước màn hình bằng CPU và WebGL, chưa thử máy thật. PWA e61e71a4e49c640824a9.
+- [x] Sau khi thêm thời gian nghỉ, mô phỏng 6 giờ liên tục (seed 157, bước 2 giây, gồm syncOutside và syncConflict) cho 35 vụ với 32 tiêu đề, lặp tiêu đề lần đầu ở vụ 29. Bản gốc cùng điều kiện có 72 vụ, lặp từ vụ 9. Mô phỏng riêng syncConflict trong 7 ngày (bước 5 giây) có 732 vụ, 3 phiên chợ, cả 7 ngày có diễn biến. Các số liệu là một lượt mô phỏng, không ấn định tần suất.
+- [ ] Có thể mở rộng thêm các kiểu tin báo và những thay đổi lâu dài ở từng trại. Hiện nội dung viết sẵn vẫn có thể lặp. Chợ được mô phỏng bằng tin, kho và trạng thái ngừng giao tranh, chưa có cảnh chợ 3D riêng.
+
 ## Thung lũng · Chuyện từng nhà và chợ phiên bờ sông · 30/12/2026
 
 - [x] Sau 1b6c214, thêm 12 câu chuyện của sáu cộng đồng. Một người thực hiện công việc có diễn hoạt trong trại, thử lần đầu sau 6–14 phút, hôm sau xem kết quả, sau hai ngày nữa truyền nghề. Từng thế hệ giữ bốn mốc gần nhất của việc đang làm. Nhóm tái lập có thể do người học nghề cũ dẫn dắt, mất các cam kết cũ.
