@@ -6958,3 +6958,104 @@ test('Hill turret switches are independent of beams, survive reload and never fi
  assert.equal(gunPose(copy,0,noonVN+HOUR).ready,false)
  assert.equal(gunPose(copy,2,noonVN+HOUR).ready,true)
 })
+
+import * as airFleet from './dist/flight.js'
+test('Minh drones fly to every camp and station, allow manual override and never move the player',()=>{
+ const g=f.start(0,t),before=structuredClone(g.life)
+ assert.equal(g.fleet.battery.length,3)
+ assert.ok(!airFleet.launchDrone(g,3,t))
+ assert.ok(airFleet.launchDrone(g,0,t))
+ assert.ok(!airFleet.launchDrone(g,1,t))
+ assert.equal(g.guard.armory.rounds,300000-airFleet.magazine)
+ const plane=g.fleet.flight
+ let at=t
+ for(const {x,z} of [...bases,...camps,{x:-100,z:-40},{x:100,z:115}]){
+   assert.ok(airFleet.flyTo(plane,x,z,at))
+   const end=plane.leg.end
+   assert.ok(end>at)
+   assert.ok(Math.abs(airFleet.airPosition(plane,end).x-x)<1e-6)
+   assert.ok(Math.abs(airFleet.airPosition(plane,end).z-z)<1e-6)
+   at=end
+ }
+ airFleet.flyTo(plane,0,0,at)
+ airFleet.steerDrone(plane,-1,0,.1,at+1000)
+ assert.equal(plane.leg,undefined)
+ assert.ok(plane.x<100&&plane.z<115)
+ airFleet.aimCamera(plane,0,-25,100);airFleet.climbDrone(plane,70)
+ assert.equal(plane.altitude,36);assert.ok(plane.pitch>0&&plane.zoom<4)
+ assert.deepEqual(g.life,before)
+})
+test('Minh drones use real flight time, return from the furthest corner, unload and charge offline exactly once',()=>{
+ const fresh=f.start(1,noonVN)
+ delete fresh.fleet
+ const g=f.migrate(fresh,noonVN)
+ airFleet.launchDrone(g,2,noonVN)
+ airFleet.flyTo(g.fleet.flight,-100,115,noonVN)
+ const raw=structuredClone(g),low=noonVN+airFleet.flightTime-airFleet.returnReserve
+ syncPower(g,low)
+ const landing=g.fleet.flight.dockAt
+ assert.ok(landing>low&&landing<low+airFleet.returnReserve)
+ assert.ok(!airFleet.flyTo(g.fleet.flight,32,0,low+5))
+ syncPower(g,landing)
+ assert.equal(g.fleet.flight,null)
+ assert.equal(g.guard.armory.rounds,300000)
+ assert.equal(meter(g).docks,airFleet.chargeWatts)
+ const end=noonVN+2*airFleet.flightTime
+ syncPower(g,end)
+ assert.equal(meter(g).docks,0)
+ assert.equal(g.power.used,50*(end-noonVN)+(landing-noonVN)*airFleet.chargeWatts)
+ const away=f.migrate(raw,end)
+ assert.deepEqual(away.fleet,g.fleet)
+ assert.deepEqual(away.power,g.power)
+ assert.equal(away.guard.armory.rounds,300000)
+ f.restoreMode(away,0,null,end)
+ assert.deepEqual(away.fleet,airFleet.newFleet())
+})
+test('Minh drones retain battery in a blackout and stop manual recall from duplicating rounds',()=>{
+ const g=f.start(0,t)
+ airFleet.launchDrone(g,0,t)
+ syncPower(g,t+30000)
+ const drone=g.fleet.flight
+ assert.ok(airFleet.recall(drone,t+30000))
+ assert.ok(!airFleet.recall(drone,t+30000))
+ syncPower(g,drone.dockAt)
+ g.power.charge=0
+ const left=g.fleet.battery[0]
+ syncPower(g,drone.dockAt+20000)
+ assert.ok(g.power.cut)
+ assert.equal(meter(g).docks,0)
+ assert.equal(g.fleet.battery[0],left)
+ assert.ok(airFleet.launchDrone(g,1,g.power.last))
+ assert.equal(g.fleet.flight.id,1)
+ assert.equal(g.guard.armory.rounds,300000-airFleet.magazine)
+})
+test('Minh drones intercept only nearby hostile crossings before the hill mounts, independent of stations',()=>{
+ for(const mode of ['armed','far','empty','safe','station']){
+   const g=f.start(0,noonVN),start=noonVN+25000
+   if(mode==='empty')g.guard.armory.rounds=0
+   airFleet.launchDrone(g,0,noonVN)
+   const f1=g.fleet.flight
+   if(mode==='safe')f1.armed=false
+   if(mode==='station')issueOrder(g,1,1,noonVN)
+   const dest=mode==='far'?[80,90]:[0,13]
+   airFleet.flyTo(f1,...dest,noonVN)
+   const stock=g.guard.armory.rounds
+   g.guard.next=start
+   tickGuard(g,start,()=>.23)
+   const raid=g.guard.raid,n=raid.raiders.length
+   assert.equal(raid.sector,1)
+   tickGuard(g,start+4000)
+   const saved=f.migrate(structuredClone(g),start+65000)
+   if(mode==='armed'){
+     assert.equal(saved.guard.stops.recon,n)
+     assert.equal(saved.fleet.flight.ammo,airFleet.magazine-2*n)
+     assert.equal(saved.guard.armory.rounds,stock)
+     assert.equal(saved.guard.armory.watch,180)
+     assert.ok(!saved.guard.stops.turret)
+     assert.equal(saved.outposts[1].intercepts,0)
+   }else{
+     assert.equal(saved.guard.stops.recon??0,0)
+     if(mode==='station')assert.equal(saved.outposts[1].intercepts,n)
+   }
+ }
+})

@@ -1,3 +1,4 @@
+import {airCover} from './flight.js'
 import {secureBase,intercept} from './outposts.js'
 import {bases} from './outpost-sites.js'
 // The shelf follows a curved southern edge, two straight flanks and the
@@ -149,7 +150,7 @@ export function climber(raid,r,t){
  return {x:x+dx+sin(a)*fall*.85,z:z+dz+cos(a)*fall*.85,a,turn,contact,
    y:y+(floor-y)*fall*fall,step:gait,fall,ground,active:t<(r.hit??r.stop)}
 }
-export const stopLabel={turret:'Súng máy',outpost:'Trạm gác',tower:'Chòi gác',stakes:'Chông nhọn',dogs:'Đội tuần chó',wire:'Rào điện',cut:'Cắt dây leo',breach:'Chặn ở mép vách',legacy:'Vách núi'}
+export const stopLabel={recon:'Drone của Minh',turret:'Súng máy',outpost:'Trạm gác',tower:'Chòi gác',stakes:'Chông nhọn',dogs:'Đội tuần chó',wire:'Rào điện',cut:'Cắt dây leo',breach:'Chặn ở mép vách',legacy:'Vách núi'}
 export function threat(b,i,t){
  if(!b.raid||postFor(b.raid.sector)!==i)return
  return b.raid.raiders.find(r=>r.hit==null&&!r.result&&t>=r.start&&t<r.stop)
@@ -235,6 +236,7 @@ export function tickGuard(g,t=Date.now(),random,settle=false){
    if(r.hit!=null||r.result)continue
    const add=(at,kind)=>{if(at>after&&at<=t&&at<=r.stop)events.push({at,kind,r})}
    add(r.start+3600,'drone')
+   if(g.fleet?.flight&&r.ashore!=null)add(r.start+3800,'recon')
    if(g.power.turrets?.[postFor(sector)]&&r.ashore!=null){
      add(r.start+4000,'lock')
      add(r.start+4000+lockMs,'burst')
@@ -254,6 +256,15 @@ export function tickGuard(g,t=Date.now(),random,settle=false){
        r.hit=at;r.result='outpost'
        b.stops.outpost=(b.stops.outpost||0)+1
        event='Drone trạm '+bases[sector].name+' đã chặn một tên trên sông'
+     }
+     continue
+   }
+   if(kind==='recon'){
+     syncPower(g,at)
+     if(airCover(g,climber(raid,r,at),at)){
+       r.hit=at;r.result='recon'
+       b.stops.recon=(b.stops.recon||0)+1
+       event='Drone của Minh đã chặn một tên trên sông'
      }
      continue
    }

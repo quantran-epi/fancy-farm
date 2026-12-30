@@ -1,3 +1,4 @@
+import {dockLoad,nextFlightEvent,advanceFleet} from './flight.js'
 // Electrical energy is stored as integer watt-milliseconds. A 1 W load for
 // HOUR ms uses 1 Wh. Both live play and offline catch-up use the same clock.
 import {DAY,HOUR,OFFSET,localDay,sunTimes} from './climate.js'
@@ -57,8 +58,9 @@ export function meter(g){
  const appliances=machineWatts.map((w,i)=>machineRunning(g,i,t)?w:0)
  const fridge=p.cut?0:30,radio=p.cut?0:t<p.radioUntil?16:4
  const {fence,spots,turret}=securityLoad(p)
- const draw=fence+spots+turret+fridge+radio+[...lights,...appliances].reduce((a,b)=>a+b,0)
- return {turret,fence,spots,lights,appliances,fridge,radio,draw,net:hydroWatts-draw,
+ const docks=dockLoad(g)
+ const draw=docks+fence+spots+turret+fridge+radio+[...lights,...appliances].reduce((a,b)=>a+b,0)
+ return {docks,turret,fence,spots,lights,appliances,fridge,radio,draw,net:hydroWatts-draw,
    wh:p.charge/HOUR,today:p.today/HOUR,used:p.used/HOUR,generated:p.generated/HOUR,
    wait:p.cut?Math.ceil((reserve-p.charge)/hydroWatts):0}
 }
@@ -91,7 +93,7 @@ export function syncPower(g,t=Date.now()){
  while(p.last<t){
    const at=p.last,{rise,set,midnight}=daylight(at)
    const {draw,net,wait}=meter(g)
-   let until=Math.min(t,midnight,at<rise?rise:at<set?set:Infinity)
+   let until=Math.min(t,nextFlightEvent(g,at),midnight,at<rise?rise:at<set?set:Infinity)
    if(p.cut){
      until=Math.min(until,at+wait)
      // Shift unfinished jobs together, preserving both progress and FIFO.
@@ -109,6 +111,7 @@ export function syncPower(g,t=Date.now()){
      if(net<0)until=Math.min(until,at+Math.ceil(p.charge/-net))
    }
    const ms=until-at,made=ms*hydroWatts,used=Math.min(ms*draw,p.charge+made)
+   advanceFleet(g,at,until)
    p.generated+=made;p.used+=used;p.today+=used
    p.charge+=made-used
    if(p.charge>full){p.spilled+=p.charge-full;p.charge=full}

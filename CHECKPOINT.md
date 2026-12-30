@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 30/12/2026
 
+## Drone riêng của Minh · Mô phỏng chuyến bay · 30/12/2026
+
+- [x] Ba drone, pin riêng 10 phút, một bộ điều khiển. Bay tự do hoặc chọn điểm trên bản đồ, tự về mái kho khi còn 30 giây. Mỗi đế sạc dùng 24 W điện trên đồi khi có pin cần sạc. Mỗi chuyến lấy tối đa 18 viên từ kho, hoàn đạn thừa lúc hạ cánh. Chỉ chặn kẻ đang vượt sông tấn công đồi trong tầm, sau drone trạm ngoài và trước ụ súng.
+- [x] 298/298 kiểm thử đạt, gồm bản lưu cũ, bay tự do, trả đạn, sạc khi đóng game, mất điện và các hướng tiếp cận. PWA ea507ab6e2420c65769c.
+- [ ] Tiếp tục kết nối mô hình 3D, camera trên không, điều khiển cảm ứng và bàn phím với giao diện.
+
 ## Súng máy nòng đôi trên đồi Minh · 30/12/2026
 
 - [x] Đã cập nhật từ main 9163d17. Gắn bốn ụ tự động phía ngoài chòi Tây, Đông Nam, Tây Nam và Đông Bắc. Canh gác → Xem ụ để xem cận cảnh, bật tắt và đổi vị trí. Trong cảnh Đột nhập, nút Xem ụ chọn đúng chòi phụ trách. Canh gác và Bảng điện đều có công tắc từng ụ và cả bốn.
