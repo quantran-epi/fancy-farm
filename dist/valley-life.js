@@ -9,8 +9,9 @@ export function circumstances(g,i,t){
  const w=g.frontier,s=w.groups[i],r=g.outside?.runners[i]
  const food=reserveFood(g,i).food,keep=r?3:Math.max(3,s.people)
  const hurt=max(t<s.heal?s.injured:0,r?.hurt>t?1:0)
+ const treated=t<s.heal&&s.treatedUntil===s.heal
  return {i,food,keep,water:s.water,meds:s.meds,hurt,ready:min(availablePeople(s,t),max(0,s.people-hurt-(s.captive?1:0))),
-   missing:{food:max(0,keep-food),water:max(0,2*s.people-s.water),meds:hurt&&!s.meds?1:0},
+   missing:{food:max(0,keep-food),water:max(0,2*s.people-s.water),meds:hurt&&!s.meds&&(!treated||r?.hurt>t)?1:0},
    spare:{food:max(0,food-keep-1),water:max(0,s.water-2*s.people-1),meds:max(0,s.meds-1-hurt)},
    threatened:s.owner!=null||!!s.captive||s.fear>=20||s.spirit<50||r?.failed||r?.pressure>0,
    guarded:s.protectedUntil>t||s.pact?.until>t&&s.pact.cycle===s.cycle&&s.pact.mode>=2,
@@ -38,6 +39,16 @@ export function communityPlans(g,t){
    const i=need.i,s=w.groups[i]
    const recent=lastEvent(w,i,t,['loss','raid','decision','rescue','supply','watch'])
    const supported=watchAt(w,i,t)
+   // Medicine brought in after the attack can still shorten recovery.
+   // A single treatment finishes this injury, regardless of reloads.
+   if(s.injured&&s.heal>t+60000&&s.meds&&s.treatedUntil!==s.heal){
+     const delivery=lastEvent(w,i,t,['supply','gather'])
+     const medicine=delivery?.goods==='meds'&&delivery.cast.at(-1)[0]===i?delivery:null
+     if(medicine||i===3||need.choice?.weight>0||supported){
+       plans.push({type:'care',i,score:medicine?142:92,parent:medicine||supported||need.choice||recent,
+        reason:s.injured+' người bị thương, còn '+Math.ceil((s.heal-t)/1000)+' giây mới có thể trở lại.'})
+     }
+   }
    const other=camps.filter(v=>v.i!==i&&v.ready>=2&&w.groups[v.i].owner==null&&w.battle?.target!==v.i)
    for(const donor of other){
      const j=donor.i,h=w.groups[j]
@@ -58,7 +69,9 @@ export function communityPlans(g,t){
      if(h.cautiousUntil>t||supported||civil.some(k=>tie(w,j,k,t)?.type==='watch')||donor.hurt||Object.values(donor.missing).some(Boolean))continue
      if(!debt&&!need.threatened&&friendly<=0&&!(need.choice?.weight>0))continue
      const reason=debt?districts[j].name+' vẫn nhớ chuyến hàng trước.':
-       s.captive?'Có người bị bắt, lối vào trại vắng người canh.':s.owner!=null?'Đường vào trại đang bị chặn.':
+       s.captive?'Có người bị bắt, lối vào trại vắng người canh.':
+       g.outside?.runners[i]?.failed?'Người đi kiếm ăn phải bỏ hàng chạy về.':
+       g.outside?.runners[i]?.pressure>0?'Zombie đang đuổi theo người của trại.':s.owner!=null?'Đường vào trại đang bị chặn.':
        need.threatened?'Đội tuần phát hiện đường về không an toàn.':
        friendly>0?'Nhờ Minh hỗ trợ, '+h.leader+' có thể cử người sang giúp.':
        'Còn '+donor.ready+' người khỏe ở '+districts[j].name+', đủ để chia ca.'
@@ -81,7 +94,13 @@ function applyPlan(g,p,t){
  const w=g.frontier,{i,j,type,key,qty,parent,reason,debt}=p,s=w.groups[i]
  const to=faction(g,i),from=j==null?'':faction(g,j)
  let title,detail
- if(type==='gather'){
+ if(type==='care'){
+   s.meds--
+   const earlier=Math.floor((s.heal-t-45000)/1000)
+   s.treatedUntil=s.heal=t+45000
+   title=to+' mở điểm chữa thương'
+   detail=s.leader+' dùng 1 túi thuốc. Người bị thương có thể trở lại sau 45 giây, sớm hơn '+earlier+' giây.'
+ }else if(type==='gather'){
    const verb={food:'tìm củ rừng',water:'hứng nước suối',meds:'hái lá thuốc'}
    stock(g,i,key)[key]+=qty
    title=to+' tự '+verb[key]
@@ -96,6 +115,7 @@ function applyPlan(g,p,t){
    detail='Hai đội thay phiên cảnh giới trong 6 phút. Nếu bị tấn công, '+to+' được báo động sớm.'
  }
  const event=record(w,t,type,j==null?[i]:[j,i],title,detail,parent,reason)
+ if(key)event.goods=key
  if(j!=null){
    if(debt)tradeTie(w,i,j,t).repaid=true
    connect(w,event,type==='watch'?6:18)

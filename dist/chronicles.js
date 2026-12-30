@@ -1,5 +1,5 @@
 import {witnessFor,makeScene} from './valley-pressure.js'
-import {connect,record} from './valley-memory.js'
+import {connect,record,decisionAt} from './valley-memory.js'
 import {faction} from './frontier.js'
 import {guaranteed} from './diplomacy.js'
 import {chapters,byConflict} from './chapter-stories.js'
@@ -87,6 +87,11 @@ export function finishChapter(g,t,report){
  if(valid){
    const battle=w.society?.events.find(e=>e.id===q.battleId)
    const event=record(w,at,'aftermath',[q.site,q.target,q.from],story.title,text,battle,change)
+   if(opening[path]){
+     const action=decisionAt(w,path==='capture'?q.from:q.site,at)
+     const sent=path==='pact'?s.pact.start:first
+     if(action&&action.at===sent)event.via={id:action.id,title:action.title}
+   }
    if(q.scene){
      if(opening[path]){
        delete s.cautiousUntil

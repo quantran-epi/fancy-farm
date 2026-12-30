@@ -7289,11 +7289,12 @@ function chapterGame(round=0){
  return g
 }
 test('Chapters keep emerging past 60, respect resettlement and bound the archive',()=>{
- const seen=new Set(),encounters=new Set()
+ const seen=new Set(),encounters=new Set(),windows=[]
  const g=chapterGame(),w=g.frontier
  for(let k=0;k<250;k++){
    const q=w.thread,b=w.battle
    assert.ok(q&&q.id===b.at&&b.reason)
+   windows.push(w.society.recent.length)
    if(q.scene){
      assert.ok(q.scene.clue&&q.scene.safe&&q.scene.quiet&&q.scene.reason===b.reason)
      assert.equal(witnessRole(g,q.site,q.id).prop,q.scene.prop)
@@ -7319,7 +7320,8 @@ test('Chapters keep emerging past 60, respect resettlement and bound the archive
  }
  assert.ok(encounters.size>60&&seen.size>60)
  assert.equal(w.society.events.length,36)
- assert.equal(w.society.recent.length,6)
+ assert.equal(Math.max(...windows),6)
+ assert.ok(windows.every(n=>n>=1&&n<=6))
  assert.equal(w.chronicles.length,12)
  const q=w.thread
  casualties(g,q.site,100,q.id+1)
@@ -7651,9 +7653,40 @@ test('A real supply run exposes a route, identifies its witness, then opens or c
  assert.equal(post.id,rescued.chronicles[0].eventId)
  assert.ok(!watchAt(rescued,q.target,post.until))
  assert.ok(chroniclePanel(rescued).includes(q.scene.reason))
- assert.match(newsPanel(rescued),/canh đường trong 6 phút/)
+ const journal=newsPanel(rescued)
+ assert.match(journal,/canh đường trong 6 phút/)
+ assert.match(journal,/Nhờ #\d+ · Minh ra lệnh hộ tống/)
+ assert.match(journal,/<details><summary>Tiếp nối #/)
+ const first=journal.split('</article>')[0]
+ assert.ok(first.includes(aid.title)&&first.includes(aid.reason))
+ assert.doesNotMatch(first,/data-a|NaN|undefined/)
  const calm=proposals({...g,frontier:rescued},q.until+2)
  const exposed=proposals({...g,frontier:quiet},q.until+2)
  const next=p=>p.target===q.target&&p.kind===0
  assert.ok(calm.find(next).score<exposed.find(next).score)
+})
+test('An actual medicine delivery enables treatment, shortens the wound and costs just one bag across a reload',()=>{
+ const g=f.start(0,t),w=g.frontier,s=w.groups[9]
+ Object.assign(s,{injured:2,heal:t+300000,meds:0})
+ g.guard.seed=1
+ const before=structuredClone(g)
+ const delivery=syncCommunity(g,t+25000)
+ assert.equal(delivery.goods,'meds')
+ assert.equal(delivery.cast[1][0],9)
+ assert.equal(s.meds,1)
+ const copy=f.migrate(JSON.parse(JSON.stringify(g)),t+26000)
+ const care=syncCommunity(copy,t+125000),patient=copy.frontier.groups[9]
+ assert.equal(care.type,'care')
+ assert.equal(care.after.id,delivery.id)
+ assert.equal(patient.meds,0)
+ assert.equal(patient.heal,t+170000)
+ assert.equal(region.availablePeople(patient,t+169999),patient.people-2)
+ assert.equal(region.availablePeople(patient,t+170000),patient.people)
+ assert.equal(region.availablePeople(s,t+170000),patient.people-2)
+ assert.ok(!communityPlans(copy,t+125000).some(p=>p.i===9&&(p.type==='care'||p.key==='meds')))
+ const after=f.migrate(JSON.parse(JSON.stringify(copy)),t+190000)
+ assert.equal(after.frontier.groups[9].injured,0)
+ assert.equal(after.frontier.society.events.filter(e=>e.type==='care').length,1)
+ assert.deepEqual(g.inv,before.inv)
+ assert.deepEqual(g.power,before.power)
 })

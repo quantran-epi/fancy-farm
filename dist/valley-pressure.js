@@ -5,7 +5,7 @@ import {circumstances,distance,lastEvent,watchAt} from './valley-life.js'
 import {randomValley,society,tie} from './valley-memory.js'
 const {min,floor}=Math
 const styles={2:[9,0,1,3,6,2],5:[1,7,1,5,8,0],6:[2,6,7,8,0,3],7:[4,1,6,0,9,7]}
-const labels=['kho lương','giếng nước','đường về','vòng vây','đoàn hàng','cột mốc']
+const labels=['Cửa kho còn khóa','Nước biến mất','Người dẫn đường mất dấu','Lối ra bị chặn','Kiện hàng thất lạc','Cột mốc bị dời']
 const landmarks=['sân bếp','bìa rừng','bãi xe','trạm xá','chân tháp','bến thuyền','chợ','lều gác','giàn phơi lưới','cửa xưởng']
 const articles=['box','pail','medkit','lantern','page','binoculars']
 const signs={
@@ -59,15 +59,15 @@ export function proposals(g,t,ready=()=>true){
      if(v.food>0){
        const hungry=u.missing.food>0
        push(0,(hungry?67:0)+min(13,v.food),
-         src+' còn '+u.food+' phần ăn cho '+a.people+' người. '+dest+' đang giữ '+v.food+' phần.',hungry?lastEvent(w,from,t,['loss']):null)
+         (hungry?src+' còn '+u.food+' phần ăn cho '+a.people+' người. ':a.leader+' phát hiện kho dự trữ. ')+dest+' đang giữ '+v.food+' phần.',hungry?lastEvent(w,from,t,['loss']):null)
        // An active hand-off, harvest or a well-stocked transport hub,
        // never a fictional delivery from the player's own warehouse.
        if(route||v.food>=v.keep)push(4,route?26:8,
-         route?route.title+'. Người lạ đang dò theo lối vận chuyển ở '+dest+'.':
+         route?'Người của '+a.leader+' đang bám theo dấu xe trên tuyến tiếp tế.':
           dest+' có '+v.food+' phần ăn. '+a.leader+' cho người đón đường chở hàng.',route)
      }
      if(v.water>0)push(1,(u.missing.water>0?72:0)+min(12,v.water/3),
-       src+' còn '+u.water+' bình nước cho '+a.people+' người. Bể của '+dest+' có '+v.water+' bình.')
+       (u.missing.water?src+' còn '+u.water+' bình nước cho '+a.people+' người. ':a.leader+' muốn kiểm soát nguồn nước. ')+'Bể của '+dest+' có '+v.water+' bình.')
      if(!s.captive&&s.people>3&&v.ready>=2)push(2,10+min(11,u.hurt*4)+(s.meds>0?2:0),
        a.leader+' muốn giữ người dẫn đường ở '+landmarks[target]+'. '+s.leader+' còn '+v.ready+' người khỏe để chia ca.')
      if(u.ready>=4&&band.length>1)push(3,7+min(12,s.fear/4)+(past?.type==='loss'?10:0),
@@ -115,13 +115,13 @@ export function makeScene(g,b,witness){
  const parent=b.after||contact||choice
  const c=circumstances(g,i,b.at)
  const need=c.missing.food?'thiếu '+c.missing.food+' phần ăn':c.missing.water?'thiếu '+c.missing.water+' bình nước':
-   c.hurt?'có '+c.hurt+' người bị thương':h.captive?'đang tìm người bị bắt':h.owner!=null?'vẫn bị chiếm đóng':c.threatened?'đang lo giữ cổng':'đang canh đường tới '+dest
+   c.hurt?'có '+c.hurt+' người bị thương':h.captive?'đang tìm người bị bắt':h.owner!=null?'vẫn bị chiếm đóng':c.threatened?'đang lo giữ cổng':''
  if(!parent&&!c.threatened&&!c.hurt&&!c.missing.water&&!c.missing.food)return
  const [mystery,signal,evidence]=signs[i]
  const link=contact?.type==='watch'?'Trong ca gác chung, ':contact?'Trên tuyến tiếp tế, ':
    choice?.refused?'Sau khi Minh từ chối, ':choice?'Sau lần Minh giúp, ':''
- const title=(contact?.type==='watch'?'Báo động từ '+site:contact?'Chuyến hàng qua '+site:mystery)+' · '+labels[k]+' ở '+dest
- const hook=signal+' '+link+h.leader+' phát hiện '+trace[k]+'. '+site+' '+need+'.'
+ const title=contact?labels[k]+' ở '+dest:mystery+' · '+labels[k].toLowerCase()+' ở '+dest
+ const hook=signal+' '+link+h.leader+' phát hiện '+trace[k]+'.'+(need?' '+site+' '+need+'.':'')
  const clue=evidence+' '+clues[k]+'. Đội gác đếm được '+b.size+' người của '+a.leader+' gần '+landmarks[b.target]+'.'
  const local=districts[b.target].hostile||h.owner!=null||c.ready<2
  const safe=h.leader+' mở lại lối qua '+landmarks[i]+'. '+(local?

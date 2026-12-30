@@ -1197,3 +1197,8 @@ article.frontCard.band{border-left-color:#af4230}
 .valleyNews span,.newsItem small{font-size:14px;color:#226356}
 .valleyNews b,.newsItem b{font-size:16px}
 #content .newsItem p{margin:1px 0;font-size:15px}
+.newsItem summary{cursor:pointer;color:#196357;line-height:1.4;min-height:44px;border-top:1px solid #e5d5b5;padding:10px 0 4px;margin-top:3px;font-size:14px}
+.newsItem ol{list-style:none;background:#ebf1df;border-radius:10px;margin:3px 0;padding:10px}
+.newsItem li{padding-left:9px;border-left:3px solid #578c79}
+.newsItem li+li{margin-top:11px}
+.newsItem li>*{display:block}

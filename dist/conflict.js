@@ -104,7 +104,7 @@ function settleBattle(g,b){
    const dest=reserveFood(g,target),home=reserveFood(g,from)
    if(kind===1){
      const n=min(8,v.water);v.water-=n;a.water+=n
-     outcome='Mất '+n+' nước sạch'
+     outcome=n?'Mất '+n+' bình nước sạch':'Bể đã cạn, toán cướp rút lui tay không'
    }else if(kind===2&&v.people>3&&!v.captive){
      v.captive={by:from,until:t+12*minute}
      outcome='Một người bị bắt, chờ giải cứu'
@@ -114,7 +114,7 @@ function settleBattle(g,b){
    }else{
      const n=min(dest.food,2+roll%4)
      dest.food-=n;home.food+=n;v.stolen=(v.stolen||0)+n
-     outcome='Bị cướp '+n+' phần ăn'
+     outcome=n?'Bị cướp '+n+' phần ăn':'Kho đã trống, toán cướp rút lui tay không'
    }
    v.injured=min(v.people,1+roll%2);v.heal=t+(v.meds?2:5)*minute
    if(v.meds)v.meds--
@@ -123,7 +123,8 @@ function settleBattle(g,b){
  }
  if(watch)outcome+=' · '+districts[watch.cast[0][0]].name+' báo động sớm'
  const origin=w.society?.events.find(e=>e.id===b.origin)
- const event=record(w,t,defense>=attack||surge?'held':'loss',[from,target],battleTitle(b),outcome,watch||origin)
+ const event=record(w,t,defense>=attack||surge?'held':'loss',[from,target],battleTitle(b),outcome,origin)
+ if(watch)event.via={id:watch.id,title:watch.title}
  if(w.thread?.id===b.at){w.thread.outcome=outcome;w.thread.battleId=event.id}
  report(g,t,battleTitle(b)+' · '+outcome)
 }

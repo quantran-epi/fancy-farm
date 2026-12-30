@@ -2,6 +2,12 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Thung lũng · Truy lại nguyên nhân và theo dõi hồi phục · 30/12/2026
+
+- [x] Từ 6c50410, mở Địa bàn → Thế lực thung lũng → Bản tin thung lũng. Chạm Tiếp nối để xem lại các sự việc dẫn tới tin hiện tại, gồm cả những lần Minh cử người giúp. Các liên kết hết lịch sử vẫn giữ tiêu đề.
+- [x] Thuốc tiếp tế đến kịp có thể giúp trại mở điểm chữa thương, dùng đúng một túi và rút thời gian hồi phục còn 45 giây. Giữ lịch này khi mở lại bản lưu.
+- [x] 321/321 kiểm thử đạt. Thử màn hình Chrome 320 × 568 và 390 × 844 với tình huống Làng Chài tiếp tế Đồi Xa, Khăn Đỏ lần theo tuyến hàng. Đã kiểm tra nút và mở lại bản tin trước đó. PWA 7ecc66d046c7b4dc3293.
+
 ## Thung lũng · Sự kiện nối tiếp theo tình hình thực tế · 30/12/2026
 
 - [x] Thay lịch luân phiên bằng đánh giá kho, sức người, đường đi, thế lực, bảo hộ, tiếp tế và ký ức của từng nhóm. Sự kiện tiếp tục phát sinh sau 60 vụ. Giữ 60 bí ẩn cũ và các bản lưu đang dở.
