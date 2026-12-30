@@ -1,3 +1,4 @@
+import {syncDuties,adult} from './residents.js'
 import {proposal,startJob,finishJob,jobPose,jobStatus} from './workshop.js'
 // A household keeps one project and a short, self-contained family album.
 // The news feed can scroll away long before the next instalment is ready.
@@ -173,6 +174,7 @@ export function marketDay(g,t){
    if(peacefulRoutes(w,t))return
    const previous=n.market
    delete n.market
+   syncDuties(g,t)
    if(t<previous.until&&w.next===previous.until)w.next=Math.max(t+60000,previous.previousNext??0)
    return record(w,t,'closing',[],t>=previous.until?'Tan phiên chợ':'Đường chợ đổi chủ',
      t>=previous.until?'Các sạp đã dọn. Đoàn cuối cùng rời bến trước khi thỏa thuận hết hạn.':
@@ -196,7 +198,14 @@ export function marketDay(g,t){
  const e=record(w,t,'market',[...guests,...gangs],'Chợ phiên bờ sông',
    guests.map(i=>districts[i].name).join(', ')+' góp mỗi nơi một phần ăn cho bữa cơm chung. Bốn băng đồng ý ngừng đánh và cướp hàng trong '+duration+' giờ để đưa người đi chợ.',
    w.groups[guests[0]].project.pages.at(-1))
- n.market={...e,until:t+duration*HOUR,previousNext:w.next}
+ // One real participant from each contributing camp. The scout and
+ // courier must still be available at home. Keep the ID across a reload.
+ const delegates=guests.flatMap(i=>{
+   const p=w.towns[i].list.findLast((p,k)=>k>=2&&adult(p)&&![6,9,10,12].includes(p.action))
+   return p?[{i,id:p.id,name:p.name}]:[]
+ })
+ n.market={...e,until:t+duration*HOUR,previousNext:w.next,guests:delegates}
+ syncDuties(g,t)
  w.next=Math.max(w.next,n.market.until)
  n.fairAfter=t+2*DAY
  return e

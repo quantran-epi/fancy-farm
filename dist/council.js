@@ -7,7 +7,7 @@ import {opinion} from './social.js'
 import {record,bond,forgetGroup,validMemory,patrol} from './valley-memory.js'
 const {min,max,floor}=Math
 const name=i=>districts[i].name
-const present=p=>adult(p)&&![9,10,11,12].includes(p.action)
+const present=p=>adult(p)&&![9,10,11,12,15].includes(p.action)
 const involved=(w,i)=>[w.battle?.from,w.battle?.target,w.battle?.ally,w.envoy?.i].includes(i)||
  w.thread?.cast.some(a=>a.i===i)
 function available(g,i,t){

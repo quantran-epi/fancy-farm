@@ -102,7 +102,7 @@ export function patrolLight(t){
 
 export function drawExpedition(p,pose,person,dim){
  const {x,y,z,yaw,step,s,type,prop,phase}=p
- const work=phase==='work',returning=phase==='back'&&p.d>.42
+ const work=phase==='work'&&p.duty==null,returning=phase==='back'&&p.d>.42
  const dx=sin(yaw),dz=cos(yaw)
  const point=(f,r=0)=>[x+f*dx+r*dz,z+f*dz-r*dx]
  const carry=type==='rescue'&&(returning||work)

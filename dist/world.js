@@ -1565,7 +1565,7 @@ function valley(t,pose,person,hoistState,now){
    const [tour,p,w]=actors
    if(home){
      drawLocal(i,c,floor,t,pose)
-     for(let k=3;k<(group?group.people-(group.captive?1:0):actors.length);k++)if(!actors[k].helper&&!actors[k].raiding)drawScout(actors[k],pose)
+     for(let k=3;k<(group?group.people:actors.length);k++)if(!actors[k].absent&&!actors[k].helper&&!actors[k].raiding)drawScout(actors[k],pose)
    }
    if(heist){
      const pair=raidingPair.map(k=>actors[k])
@@ -1577,7 +1577,7 @@ function valley(t,pose,person,hoistState,now){
    if(clue!=null)pose(clue===1?'lantern':'page',x-1.425,z+1.872,.44,.661,floor+.048)
    if(film?.i===i&&film.cut!==3)pose('lantern',x+.586,z+.723,.173,.718,floor)
    if(w.away)drawScout(w,pose)
-   else if(home&&(film?.i!==i||film.cut===3))drawResident(c,floor,w,pose)
+   else if(!w.absent&&home&&(film?.i!==i||film.cut===3))drawResident(c,floor,w,pose)
    if(game.life.rescued?.[i])pose('supply',x+1.471,z-.322,0,.697,floor)
    const opening=d&&(!d.order||d.order.i===i)&&r.d<2.434&&(['approach','pickup','return'].includes(d.phase))&&(r.d>0||d.phase==='approach'&&d.age>=r.wait-.45)
    const passing=tour.d>0&&tour.d<2.49
@@ -1603,7 +1603,7 @@ function valley(t,pose,person,hoistState,now){
    }
    else{
      pose('o4c5367',p.x,p.z,0,.326,trailY+.012,0,.014)
-     if(home||r?.d)drawScout({...p,y:trailY-lift,step,ready:!r?.d},pose)
+     if(home||r?.d)drawScout({...p,y:trailY-lift,step,ready:p.duty==null?!r?.d:p.ready},pose)
    }
    const angle=p.boat?boat.a:p.yaw,space=p.boat?.726:.473
    const cargo=(name,size)=>pose(name,p.x+space*sin(angle),p.z+space*cos(angle),angle,size,trailY+.312+.025*abs(step))

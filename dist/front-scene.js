@@ -1,3 +1,4 @@
+import {fairSite,marketPier,drawFair} from './fair.js'
 import {projectRole} from './valley-days.js'
 import {MeshBuilder} from './landscape.js'
 import {districts} from './frontier.js'
@@ -53,7 +54,11 @@ function districtMesh(i){
 }
 export function withFrontier(land){
  const props={...land.props},sites=districts.slice(5)
- const items=land.items.filter(([name,x,,z])=>!name.startsWith('outer')||!sites.some(d=>abs(d.x-x)<6.4&&abs(d.z-z)<5.4))
+ const pier=marketPier()
+ props[pier.name]=pier
+ const cleared=land.items.filter(([name,x,,z])=>!name.startsWith('outer')||abs(x-fairSite.x)>7.2||abs(z-fairSite.z)>5.7)
+ const items=cleared.filter(([name,x,,z])=>!name.startsWith('outer')||!sites.some(d=>abs(d.x-x)<6.4&&abs(d.z-z)<5.4))
+ items.push([pier.name,fairSite.x,fairSite.y,fairSite.z,0,1,1,1,0])
  for(const {i,x,y,z} of sites){
    const mesh=districtMesh(i)
    props[mesh.name]=mesh
@@ -74,6 +79,7 @@ function vehicle(pose,x,y,z){
 }
 export function drawFrontier(g,frustum,now,pose){
  if(!g.frontier)return
+ drawFair(g,frustum,now,pose,fieldMember)
  for(const d of districts){
    const {i,x,y,z}=d,s=g.frontier.groups[i]
    if((i<5&&i!==2)||!s.people||!frustum.sees(x,y+1,z,10))continue
@@ -85,7 +91,7 @@ export function drawFrontier(g,frustum,now,pose){
    const seat=lead?Math.max(0,list?.findIndex(p=>p.id===who)??0):-1
    for(let k=0;k<s.people;k++){
      const p=list?.[k]
-     if(p?.action===10||s.captive&&k===s.people-1&&!list?.some(q=>q.action===10))continue
+     if(p?.action===15||p?.action===10||s.captive&&k===s.people-1&&!list?.some(q=>q.action===10))continue
      if(k===seat&&![6,9].includes(p?.action)){
        const actor={...lead,x:x+lead.x,z:z+lead.z,y,member:fieldMember(i,k)}
        drawScout(actor,pose)
@@ -98,7 +104,7 @@ export function drawFrontier(g,frustum,now,pose){
      const patrol=k%3!==1,a=sin(t*.89)
      const px=u+(patrol?.38*a:0),pz=v+.156*cos(t*.89)
      drawScout(residentPose({x:px,z:pz,y,yaw:patrol?1.42*cos(t*.89):.5*a,member:fieldMember(i,k),s:t,
-       step:patrol?.66*sin(t*8)*cos(t*.89):0,phase:patrol?'move':'work',prop:patrol?null:d.hostile?'binoculars':'box'},p),pose)
+       step:patrol?.66*sin(t*8)*cos(t*.89):0,phase:patrol?'move':'work',prop:patrol?null:d.hostile?'binoculars':'box'},p,s.handoff?.key),pose)
    }
  }
 }

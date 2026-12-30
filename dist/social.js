@@ -69,7 +69,7 @@ export function spendTime(w,i,a,b,t){
    proposal?'Hai người quyết định lập gia đình ở '+districts[i].name+'.':
      'Sau '+floor((t-max(ab.met,ba.met))/DAY)+' ngày quen nhau, cả hai muốn dành thêm thời gian cho nhau.')
 }
-function free(p){return ![1,9,10,11,12].includes(p.action)}
+function free(p){return ![1,9,10,11,12,15].includes(p.action)}
 export function socialTime(g,t){
  const w=g.frontier
  for(const [i,town] of w.towns.entries()){

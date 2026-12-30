@@ -170,6 +170,13 @@ function applyPlan(g,p,t){
  }
  const event=record(w,t,type,j==null?[i]:[j,i],title,detail,parent,reason)
  if(key)event.goods=key
+ if(type==='trade'||type==='supply'){
+   // Cargo is already posted once above. The carriers only stage the handover.
+   for(const k of [i,j]){
+     const porter=w.towns[k].list.findLast((p,n)=>n>=2&&p.age>=18&&![6,9,10,12,15].includes(p.action)&&p.id!==w.groups[k].project?.actor)
+     if(porter)w.groups[k].handoff={at:t,until:t+30000,id:porter.id,key:k===i?key:p.payment?.key??key}
+   }
+ }
  if(type==='trade'){event.payment=p.payment;return event}
  if(j!=null){
    if(debt)tradeTie(w,i,j,t).repaid=true

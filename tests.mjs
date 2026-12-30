@@ -8351,3 +8351,42 @@ test('Wounds, custody and discharge change the same live bodies without a second
  assert.deepEqual(stores,[s.food,s.water])
  assert.equal(w.thinkAt,next)
 })
+import {marketPier,fairSite,drawFair} from './dist/fair.js'
+import {residentPose} from './dist/scouts.js'
+test('Market merchants, tents and stock use actual families once and disappear when the ceasefire ends',()=>{
+ const g=f.start(0,t),w=g.frontier,open=t+4*HOUR
+ w.next=open+60000;syncOutside(g,open)
+ for(const i of region.civil){
+   w.groups[i].project={cycle:0,phase:2,pages:[{id:1,title:'Nhà'}]}
+   region.reserveFood(g,i).food=12
+   if(i)valleyEntry(w,open-10000,'supply',[i,0],'Đổi hàng','')
+ }
+ marketDay(g,open)
+ const m=w.society.market,old=structuredClone(g)
+ assert.equal(m.guests.length,6)
+ assert.ok(bank(fairSite.x,fairSite.z)>0&&packScenery(marketPier()).faces>450)
+ for(const v of m.guests)assert.equal(w.towns[v.i].list.find(p=>p.id===v.id).action,15)
+ const render=at=>{
+   const poses=[]
+   drawFair(g,{sees:()=>true},at,(name,...a)=>{assert.ok(a.every(Number.isFinite));poses.push([name,...a])},(i,k)=>parties[1][0])
+   return poses
+ }
+ assert.equal(render(open).filter(([n])=>n.startsWith('trailFace')).length,6)
+ assert.notDeepEqual(render(open),render(open+1300))
+ assert.equal(render(m.until).length,0)
+ assert.deepEqual(g,old)
+ marketDay(g,m.until)
+ assert.ok(!w.towns.some(q=>q.list.some(p=>p.action===15)))
+})
+test('Rest, bites, growing food and first aid use distinct moving hands and local props',()=>{
+ const pose=(action,s)=>{
+   const parts=[]
+   drawScout(residentPose({x:0,z:0,y:0,yaw:0,s,member:parties[1][1]},{action,id:30}),(name,...a)=>{assert.ok(a.every(Number.isFinite));parts.push([name,...a])})
+   return parts
+ }
+ for(const [a,prop] of [[1,'box'],[2,'buns'],[4,'sprout'],[6,'medkit'],[9,'medkit']]){
+   const parts=pose(a,0)
+   assert.ok(parts.some(([n])=>n===prop))
+   assert.notDeepEqual(parts,pose(a,1.28))
+ }
+})

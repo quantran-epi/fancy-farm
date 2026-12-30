@@ -47,7 +47,9 @@ export function homeNews(g,t,btn){
  const w=g.frontier,n=w.society
  if(peacefulRoutes(w,t)){
    return '<article class="homeNews fair"><small>Đường chợ yên bình · Đến '+stamp(n.market.until)+'</small>'+
-     '<b>'+n.market.title+'</b><p>'+n.market.detail+'</p></article>'
+     '<b>'+n.market.title+'</b><p>'+n.market.detail+'</p>'+
+     (n.market.guests?.length?'<small>'+n.market.guests.map(v=>v.name).join(' · ')+'</small>':'')+
+     btn('Xem chợ phiên','riverFair','alt')+'</article>'
  }
  const i=storiesAtHome(w)[0]
  if(i==null)return ''

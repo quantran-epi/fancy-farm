@@ -63,12 +63,15 @@ export function cast(g,i,now,outside=g.outside,event=incident(g,now)){
  for(const [k,p] of actors.entries()){
    p.member=party[k];p.i=i
    const resident=town?.list[k]
+   if(resident?.action===15||resident?.action===10){
+     p.absent=true;p.away=false;continue
+   }
    if(!resident||alert||p.boat||p.away||p.raiding||p.helper)continue
    if(k===2&&w.type!=='shift'&&![1,6,9].includes(resident.action))continue
    if(k===0&&p.phase!=='home'&&!p.wounded)continue
    if(k===2&&resident.action===7)continue
-   residentPose(p,resident)
-   if(k===2)p.type='shift'
+   residentPose(p,resident,g.frontier.groups[i].handoff?.key)
+   if(k===2&&p.type!=='medic'&&p.type!=='seed')p.type='shift'
  }
  return actors
 }

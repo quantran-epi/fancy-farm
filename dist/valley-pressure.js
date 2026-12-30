@@ -107,7 +107,7 @@ export function witnessFor(g,b){
    const crew=w.towns[i].list
    // Pick someone currently in camp. Lookouts and scouts know the roads.
    const merit=p=>(p.action===5?25:0)+(p.skill===4?15:0)+p.ability/4-p.fatigue/6
-   const person=crew.filter(p=>adult(p)&&![9,10,11,12].includes(p.action))
+   const person=crew.filter(p=>adult(p)&&![9,10,11,12,15].includes(p.action))
      .sort((a,b)=>merit(b)-merit(a))[0]
    if(!person)continue
    const specialty=[[0,8],[1,8],[3,4],[4,9],[8,9],[1,4]][b.kind].includes(i)

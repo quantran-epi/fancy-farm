@@ -13,7 +13,7 @@ const jobs={
  gate:['Gia cố cổng','mend','hammer','điểm phòng thủ'],
  study:['Luyện tay nghề','class','page','điểm tay nghề']
 }
-const free=p=>adult(p)&&p.hunger<65&&p.fatigue<80&&![9,10,11,12].includes(p.action)
+const free=p=>adult(p)&&p.hunger<65&&p.fatigue<80&&![9,10,11,12,15].includes(p.action)
 export function jobPose(p){return [p.title,...jobs[p.job].slice(1,3)]}
 export function proposal(g,i,t){
  const w=g.frontier,s=w.groups[i],town=w.towns[i],chief=leaderOf(town)

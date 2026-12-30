@@ -198,7 +198,7 @@ export function syncConflict(g,t,live=false){
  const playing=live&&t-w.last<180000
  if(playing){
    if(liveShift(g,t)){socialTime(g,t);council(g,t)}
-   syncCommunity(g,t)
+   if(syncCommunity(g,t))syncDuties(g,t)
    syncDays(g,t)
  }
  if(playing&&!w.battle&&t>=w.next&&!peacefulRoutes(w,t)){

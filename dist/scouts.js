@@ -4,9 +4,9 @@ import {parties,outfitArms} from './camp-people.js'
 import {reach,smooth} from './rig.js'
 const {sin,cos,PI}=Math
 // Match a local 3D body to the same resident as the roster. Travellers,
- // story actors and fighters retain their dedicated animation while away.
+// story actors and fighters retain their dedicated animation while away.
 const dutyProps=['page',null,'buns','pail','wateringCan','binoculars','medkit','hammer','novel',null,null,'box',null,'page','novel']
-export function residentPose(actor,p){
+export function residentPose(actor,p,cargo){
  if(!p||actor.away||actor.helper||actor.raiding||actor.shooting)return actor
  const a=p.action
  actor.resident=p.id
@@ -16,7 +16,13 @@ export function residentPose(actor,p){
  actor.prop=actor.ready?null:dutyProps[a]
  actor.phase=a===9||a===1?'rest':'work'
  if(a!==5)actor.step=0
+ if(a===11){
+   actor.exchange=true
+   actor.prop=cargo==='water'?'pail':cargo==='meds'?'medkit':'box'
+ }
  if(a===6)actor.type='medic'
+ else if(a===4)actor.type='seed'
+ else if(actor.type==='rescue')actor.type='shift'
  return actor
 }
 export function drawScout(p,pose){
@@ -25,7 +31,8 @@ export function drawScout(p,pose){
  const dx=sin(a),dz=cos(a),beat=sin(t*4.1),swing=sin(t*2.37)
  const tap=(.5-.5*cos(t*5))**2
  const stoop=work&&['track','water','seed','medic','cache','herb','mend','latch','kit','brace'].includes(type)
- const crouch=stoop?.137*(.75+.25*swing):0
+ const resting=p.duty===1||p.duty===9
+ const crouch=resting?.279+.008*beat:stoop?.137*(.75+.25*swing):0
  const base=y-crouch+scale*.03*Math.abs(step)
  const at=(r,h,f)=>[x+scale*(r*dz+f*dx),base+scale*h,z+scale*(f*dz-r*dx)]
  const item=(name,r,h,f,size=1,roll=0,turn=0)=>{
@@ -34,7 +41,7 @@ export function drawScout(p,pose){
  }
  item(member.coat,0,0,0,1,-.028*step)
  const look=work&&prop==='binoculars'?0:sin(1.79*t)*.16
- const nod=.016*beat,lean=stoop?.132:0
+ const nod=resting?-.065+.014*swing:.016*beat,lean=resting?.114:stoop?.132:0
  for(const mesh of [member.face,member.hat])item(mesh,0,.931+nod,lean,1,.017*beat,look)
  const arms=[]
  // Holster long guns behind the shoulder when hands are busy. The same
@@ -47,7 +54,30 @@ export function drawScout(p,pose){
  }
  let left=[-.402,.413,.106-.24*step],right=[.402,.413,.106+.24*step]
  const lift=.023*beat,raise=.5+.5*swing
- if(p.carry){
+ if(resting){
+   item('box',0,-.169,-.057,.57)
+   const breath=.011*swing
+   left=[-.18,.34+breath,.41];right=[.17,.356+breath,.406]
+   if(p.wounded){
+     item('medkit',-.45,-.13,.14,.59)
+     right=[-.14,.61+.037*beat,.337]
+   }
+ }else if(p.exchange){
+   const extend=.5-.5*cos(2.12*t),h=.77+.183*extend,f=.41+.33*extend
+   left=[-.232,h,f];right=[.232,h,f]
+   item(prop,0,h-.083,f,.563,.09*beat)
+ }else if(p.duty===2){
+   const bite=smooth((.5-.5*cos(t*2.26)-.19)/.68)
+   const hand=[.26-.165*bite,.66+.448*bite,.56-.224*bite]
+   left=[-.206,.62+lift,.499];right=hand
+   item('plate',-.148,.652+lift,.489,.54)
+   item('buns',...hand,.31,-.41*bite)
+ }else if(p.duty===6){
+   item('medkit',-.326,.133,.478,.665)
+   const dab=.5-.5*cos(3.35*t)
+   left=[-.166,.45,.56];right=[.184-.11*dab,.66-.21*dab,.47+.221*dab]
+   item('oeffae0',...right,.082,.21,0)
+ }else if(p.carry){
    const f=p.front?-.228:.228
    left=[-.313,.534+lift,f];right=[.313,.534+lift,f]
  }else if(p.wounded){
@@ -88,6 +118,16 @@ export function drawScout(p,pose){
    left=[-.22,h,.469];right=[work?.073+.114*swing:.21,h+.067,.513]
  }else if(prop==='wateringCan'||prop==='pail'||prop==='medkit'){
    const pour=work&&prop!=='medkit'?raise:0
+   if(p.duty===4){
+     for(let k=-1;k<=1;k++){
+       item('o573d39',.32+k*.274,.142,.79,.165)
+       item('sprout',.32+k*.274,.229,.79,.22,.1*beat)
+     }
+     if(pour>.47)for(let k=0;k<4;k++){
+       const q=(t*1.9+k*.25)%1
+       item('o49c8cf',.37+.106*sin(t+k),.62-.38*q,.69+.119*q,.035)
+     }
+   }
    const h=.58+.113*pour+lift
    item(prop,.372,h-.216,.36+.114*pour,.764,-.749*pour,-PI/2)
    right=[.379,h,.371+.12*pour]

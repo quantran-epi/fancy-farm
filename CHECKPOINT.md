@@ -1,16 +1,22 @@
 # Last Survival · Điểm tiếp tục ngày 30/12/2026
 
+## GĐ2 · Hoạt cảnh sinh hoạt và chợ phiên 3D ở bờ ngoài · 30/12/2026
+
+- [x] Từ f68f1e2, PWA 09c99821821d27bd279a. Địa bàn → Thế lực thung lũng → Xem chợ phiên khi thỏa thuận đang hiệu lực. Bến 44, 22.5 trong dist/fair.js. Ba sạp có mái, khách và hàng chỉ xuất hiện trong phiên. Mỗi trại cử tối đa một người lớn còn rảnh, giữ ID qua bản lưu, không vẽ lặp ở trại. Bữa góp lấy đúng một lần như cũ. Cảnh mô phỏng trao hàng tại bến, không tự sinh giao dịch. Người dự chợ chuyển thẳng đến bến, chưa có hoạt cảnh đi suốt tuyến.
+- [x] dist/scouts.js có động tác đưa bánh lên miệng, chăm sóc, ngồi nghỉ, tưới rau và chuyển hàng. Người giao hàng làm 30 giây sau giao dịch. Nhãn theo chân tự cập nhật khi đổi việc. Các ca đặc biệt 11 và 15 không tham gia bầu cử, dự án hay làm nhân chứng trong lúc bận.
+- [x] 349/349 kiểm thử đạt, hướng dẫn đồng bộ. Đã mở chợ từ bản lưu 6 nhóm bằng Chromium 840×580. Đối chiếu số người, đạo cụ, tọa độ, kho, khi chợ đóng. GĐ3 xử lý liên minh, phản bội và phục kích trong nhóm ngoài.
+
 ## GĐ1 · Đồng bộ hồ sơ, ca trực và hoạt cảnh khi có thương tích · 30/12/2026
 
 - [x] Từ 61ef4ad, PWA 287ef7ccf9fc3162c8a1. dist/residents.js giữ đúng người bị thương qua bản lưu và ca làm. syncDuties trong syncConflict xử lý thương tích, người bị giữ, người đi đường, người chăm sóc và hồi phục trước khi tính hoạt động trại. Tách khỏi khẩu phần và tiến độ 5 phút. dist/camp-cast.js và front-scene.js dùng residentPose trong scouts.js để chọn đạo cụ theo mã người và công việc.
 - [x] 347/347 kiểm thử đạt, hướng dẫn đồng bộ. Kiểm thử Wounds, custody kiểm tra ca mới, tải lại, hồi phục sau 45 giây, bị bắt, được trả về và số bữa. Không tác động kho Minh.
-- [ ] GĐ2 tiếp tục từ hoạt cảnh cơ bản, làm rõ động tác tay, nghỉ, chăm sóc, chợ và giao thương. Đối chiếu nhãn theo chân khi người đổi việc, ưu tiên chuyến đi, diễn viên nhiệm vụ và nhân chứng đang diễn.
+- [x] GĐ2 tiếp tục từ hoạt cảnh cơ bản, làm rõ động tác tay, nghỉ, chăm sóc, chợ và giao thương. Đối chiếu nhãn theo chân khi người đổi việc, ưu tiên chuyến đi, diễn viên nhiệm vụ và nhân chứng đang diễn.
 
 ## Năm giai đoạn đã duyệt · Mốc xuất phát f79a03c · 30/12/2026
 
 - [x] Đã kéo main. Mốc đối chiếu 346 kiểm thử. Khởi tạo start(0, Date.UTC(2026,11,30,0)), guard.seed = 0, chạy syncOutside rồi syncConflict mỗi 2 giây. Tại giây 358 Xưởng Máy có 6/6 người khỏe nhưng hai hồ sơ vẫn báo hồi phục, đổi toàn bộ hành động không làm thay đổi 74 lệnh dựng hình.
 - [x] GĐ1. Đồng bộ ngay khi bị thương, khỏi, bị bắt, trở về, đổi việc. Giữ mã người và đồng bộ hoạt cảnh với hồ sơ. Không tính thêm ca làm hoặc khẩu phần.
-- [ ] GĐ2. Dựng chăm sóc, bữa ăn, nghỉ, canh tác, mang hàng và chợ phiên có người ở bờ ngoài. Dùng giao dịch, thời hạn và hàng thật.
+- [x] GĐ2. Dựng chăm sóc, bữa ăn, nghỉ, canh tác, mang hàng và chợ phiên có người ở bờ ngoài. Dùng giao dịch, thời hạn và hàng thật.
 - [ ] GĐ3. Để các băng chọn mục tiêu theo nhu cầu, liên minh, phản bội và phục kích. Chỉ các nhóm ngoài, giữ các thỏa thuận ngừng bắn.
 - [ ] GĐ4. Di cư, tái lập, thay đổi địa bàn và ký ức nhiều thế hệ. Không truyền nợ hoặc quyền bảo hộ sang nhóm mới, không có kết thúc.
 - [ ] GĐ5. Đo và tối ưu khi quan sát gần, mô phỏng dài ngày, kiểm tra di động và bản phát hành. Ghi rõ máy thật hay giả lập.
@@ -20,7 +26,7 @@
 
 - [x] Từ c853b44, mở Địa bàn → Thế lực thung lũng → Cư dân để xem lượng thuốc, mức dự phòng tính theo quy tắc đổi hàng và thời gian hồi phục ở 6 trại dân sự. Mở Ký ức trước đó để xem tới 4 ký ức mỗi người. Giao dịch và ca chữa thương mới lưu cả kết quả sau khi tin bị đẩy khỏi bảng. Bản lưu cũ giữ nguyên ghi chép đã có.
 - [x] 346/346 kiểm thử đạt, hướng dẫn đồng bộ. Thử mở và đóng ký ức bằng Chromium ở 320×640, 390×844 và 740×375, không tràn ngang hay lỗi JavaScript. Chưa thử trên điện thoại thật. PWA b88c7574ae9a504a9749.
-- [ ] Nếu tiếp tục, có thể mở rộng bản tin nhân chứng, hoặc dựng cảnh chợ phiên ở bờ ngoài. Hiện chợ vẫn dùng bản tin, kho và trạng thái ngừng giao tranh.
+- [x] Đã dựng cảnh chợ phiên ở bờ ngoài trong GĐ2.
 
 ## Chữa thương sau khi đổi thuốc · 30/12/2026
 

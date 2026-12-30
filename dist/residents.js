@@ -8,7 +8,7 @@ const first=['Bình','Hoa','Trung','Đan','Nguyên','Khánh','Hải','Anh','Ly',
 const middle=['Minh','Thanh','Ngọc','Thiên','Hà','An','Hoài','Khánh','Gia','Tường']
 const craft=['bếp','lâm nghiệp','cơ khí','y tế','trinh sát','đường sông','buôn bán','săn bắt','đánh cá','sửa xe']
 const traits=['Thận trọng','Hào hiệp','Tham vọng','Kiên nhẫn','Hiếu kỳ','Độc lập']
-const duties=['Học nghề','Đang nghỉ','Dùng bữa','Đi lấy nước','Kiếm thức ăn','Giữ cổng','Chăm người ốm','Làm nghề','Chăm gia đình','Đang hồi phục','Bị bắt','Đi giao hàng','Lên đường','Tổ chức ca trực','Đang đi học']
+const duties=['Học nghề','Đang nghỉ','Dùng bữa','Đi lấy nước','Kiếm thức ăn','Giữ cổng','Chăm người ốm','Làm nghề','Chăm gia đình','Đang hồi phục','Bị bắt','Đi giao hàng','Lên đường','Tổ chức ca trực','Đang đi học','Đi chợ phiên']
 export const task=p=>duties[p.action]
 export const personality=p=>traits[p.trait]
 export const leaderOf=town=>town?.list.find(p=>p.id===town.chief)
@@ -135,7 +135,11 @@ function interrupts(g,i,t){
  const captive=s.captive?list.findLast(adult):null
  const away=k=>k===0&&r?.d>0||k===1&&(g.outside?.visit?.order.i===i||g.drop?.runners?.[i]?.d>0)||
     i===2&&g.outside?.raid&&(k===5||k===6)
- let count=s.heal>t?s.injured:0
+ const count=s.heal>t?s.injured:0
+ const market=w.society?.market
+ const guest=market&&t>=market.at&&t<market.until&&market.cast.every(([j,c])=>w.groups[j].people&&w.groups[j].cycle===c)?
+    market.guests?.find(v=>v.i===i)?.id:null
+ const carrier=s.handoff?.until>t&&s.handoff.at<=t?s.handoff.id:null
  const fallen=new Set()
  // Keep the same people across shifts and saves. Prefer people actually
  // inside and leave the scout free to bring back food.
@@ -152,11 +156,11 @@ function interrupts(g,i,t){
  let medic,changed=false
  for(let k=0;k<list.length;k++){
    const p=list[k]
-   const next=p===captive?10:away(k)?12:fallen.has(p)?9:0
+   const next=p===captive?10:away(k)?12:fallen.has(p)?9:p.id===guest?15:p.id===carrier?11:0
    if(next&&p.action!==next){
-     if(![6,9,10,12].includes(p.action))p.resume=p.action
+     if(![6,9,10,11,12,15].includes(p.action))p.resume=p.action
      p.action=next;changed=true
-   }else if(!next&&([9,10,12].includes(p.action)||p.action===6&&(!fallen.size||medic))){
+   }else if(!next&&([9,10,11,12,15].includes(p.action)||p.action===6&&(!fallen.size||medic))){
      p.action=p.resume??(p.id===town.chief?13:adult(p)?7:14)
      delete p.resume
      changed=true
@@ -164,7 +168,7 @@ function interrupts(g,i,t){
    if(p.action===6)medic=p
  }
  if(!medic&&fallen.size){
-   medic=list.filter(p=>adult(p)&&![1,2,5,9,10,12].includes(p.action)&&p.id!==s.project?.actor)
+   medic=list.filter(p=>adult(p)&&![1,2,5,9,10,11,12,15].includes(p.action)&&p.id!==s.project?.actor)
      .sort((a,b)=>Number(b.skill===3)-Number(a.skill===3)||b.ability-a.ability)[0]
    if(medic){medic.resume=medic.action;medic.action=6;changed=true}
  }
@@ -201,7 +205,7 @@ export function liveShift(g,t){
    const wounds=list.some(p=>p.action===9)
    const queue=list.slice().sort((a,b)=>b.hunger-a.hunger)
    for(const p of queue){
-     const action=chooseTask(p,{captive:p.action===10,hurt:p.action===9,away:p.action===12,
+     const action=[11,15].includes(p.action)?p.action:chooseTask(p,{captive:p.action===10,hurt:p.action===9,away:p.action===12,
        project:(s.project?.job?s.project.actor===p.id:s.project?.worker===p.name)&&s.project.phase===0&&!danger&&!s.captive&&food.food&&s.water,
        dark,danger,unwatched:!guard,wounds:!care&&wounds,dependents,
        lowWater:s.water+water<2*s.people,lowFood:food.food+produce<(r?3:s.people),
