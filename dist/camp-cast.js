@@ -9,7 +9,7 @@ import {traderPose} from './errands.js'
 import {fieldRole,localWorker} from './camp-scene.js'
 import {incident} from './incidents.js'
 import {witnessRole} from './witness.js'
-import {residentPose,tendPatient} from './scouts.js'
+import {residentPose,tendPatient,underAttack,takeCover} from './scouts.js'
 import {smooth} from './rig.js'
 
 export function cast(g,i,now,outside=g.outside,event=incident(g,now)){
@@ -93,6 +93,8 @@ export function cast(g,i,now,outside=g.outside,event=incident(g,now)){
    residentPose(p,resident,g.frontier.groups[i].handoff?.key)
    if(k===2&&p.type!=='medic'&&p.type!=='seed')p.type='shift'
  }
+ const fighting=underAttack(g.frontier?.battle,i,now)
+ if(fighting&&!alert)actors.forEach((p,k)=>takeCover(p,c,fighting,k))
  tendPatient(actors,c)
  return actors
 }

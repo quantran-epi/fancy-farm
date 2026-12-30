@@ -1,3 +1,4 @@
+import {smooth} from './rig.js'
 import {withRoads} from './road-scene.js'
 import {convoyPose} from './convoys.js'
 import {withTrails} from './outer-trails.js'
@@ -8,7 +9,7 @@ import {MeshBuilder} from './landscape.js'
 import {districts} from './frontier.js'
 import {parties} from './camp-people.js'
 import {witnessRole,drawEvidence} from './witness.js'
-import {drawScout,residentPose,tendPatient} from './scouts.js'
+import {drawScout,residentPose,tendPatient,underAttack,takeCover} from './scouts.js'
 import {groundY} from './valley.js'
 const {sin,cos,PI,abs}=Math
 const paints=[[184,53,39],[123,68,142],[69,102,72],[42,147,164],[228,148,37]]
@@ -121,7 +122,8 @@ export function drawFrontier(g,frustum,now,pose){
    if((i<5&&i!==2)||!s.people)continue
    if(i===2||i===6||i===9)vehicle(pose,x+2.6,i===2?groundY(x+2.6,z+5):y,z+(i===2?5:2.54))
    if(i===2)continue
-   const lead=witnessRole(g,i,now)||projectRole(g,i,now)
+   const alert=underAttack(g.frontier.battle,i,now)
+   const lead=!alert&&(witnessRole(g,i,now)||projectRole(g,i,now))
    const list=g.frontier.towns?.[i]?.list
    const who=g.frontier.thread?.site===i?g.frontier.thread?.scene?.witness?.id:s.project?.actor
    const seat=lead?Math.max(0,list?.findIndex(p=>p.id===who)??0):-1
@@ -143,11 +145,12 @@ export function drawFrontier(g,frustum,now,pose){
      // A close camera can see only part of a camp. Cull before building
      // arms and props. The margin includes gait, headgear and held objects.
      const care=p?.action===6||p?.action===9
-     if(close&&!care&&!frustum.sees(u,y+.74,v,2.18))continue
+     if(close&&!alert&&!care&&!frustum.sees(u,y+.74,v,2.18))continue
      const patrol=p?p.action===5||p.action===7&&!tradeKit(p)[1]:k%3!==1,a=sin(t*.89)
      const px=u+(patrol?.38*a:0),pz=v+(patrol?.156*cos(t*.89):0)
      const actor=residentPose({x:px,z:pz,y,yaw:patrol?1.42*cos(t*.89):.28*Math.sin(k*3.78)+.06*a,member:fieldMember(i,k),s:t,
        step:patrol?.66*sin(t*8)*cos(t*.89):0,phase:patrol?'move':'work',prop:patrol?null:d.hostile?'binoculars':'box'},p,s.handoff?.key)
+     takeCover(actor,d,alert,k)
      if(care)pair.push(actor)
      else drawScout(actor,pose)
    }
@@ -156,6 +159,42 @@ export function drawFrontier(g,frustum,now,pose){
      for(const actor of pair)if(!close||frustum.sees(actor.x,y+.74,actor.z,2.18))drawScout(actor,pose)
    }
  }
+}
+// One squad advances in bounds. Each fighter has a lane and a duty.
+// Four short, staggered shots correspond to the four rounds spent at launch.
+export function frontPose(d,b,k,now){
+ const s=now*.001+k,side=k%2?1:-1,edge=d.i>=5?4.82:d.i===3?4.53:d.i===2?4.14:3.59
+ if(!b){
+   const u=.61*s
+   const x=d.x+side*(1.21+.67*sin(u)),z=d.z+edge+.38*cos(u)
+   return {x,z,y:groundY(x,z),yaw:Math.atan2(side*.67*cos(u),-.38*sin(u)),s,ready:true,phase:'move',step:.55*sin(8*s)}
+ }
+ const age=(now-(b.clash??b.at+55000))*.001,approach=age+33-k*1.08
+ if(approach<0||now>=b.end)return
+ const progress=smooth(approach/(33-k*1.08))
+ const rank=Math.floor(k/2),point=k===0,watch=k===b.size-1
+ const blockade=b.kind===3,ambush=b.kind===4||b.ambush
+ const surge=smooth((age-1-k%3*2)/3)-smooth((age-10-k%3*2)/3)
+ const crossing=smooth((age-15-rank)/3)-smooth((age-26-rank)/3)
+ const fall=smooth((age-31-rank)/5)
+ // Food and water teams approach the stores on opposite sides. A capture
+ // closes a narrow cordon, a blockade stays wide, a takeover holds ground.
+ const lane=(.63+rank*.94)*[1,1.07,.86,1.33,1.15,1.26][b.kind]
+ const focus=[-.65,.82,0,0,.37,0][b.kind]
+ const out=1-progress
+ const wide=(ambush?2.72:.72)*out+.52*surge+(watch?.49:point?-.36:.19)*crossing
+ const x=d.x+side*(lane+wide+.14*sin(s*1.6))+focus*crossing
+ const z=d.z+edge+1.21+rank*.59+out*(ambush?2.91:6.88)
+   -(blockade?.3:1.04)*surge-(point&&!blockade?1.1:.31)*crossing+fall*(blockade?.42:b.kind===5?.17:2.37)
+ const cycle=age-1.4,round=Math.floor(cycle/6.73),pulse=cycle-6.73*round
+ const shooting=round>=0&&round<4&&k===round%b.size&&pulse<.235
+ const moving=out>0?Math.sin(PI*progress):Math.min(1,4*(surge*(1-surge)+crossing*(1-crossing)+fall*(1-fall)))
+ const scanning=watch&&age>4&&!shooting
+ const yaw=Math.atan2(d.x+focus-x,d.z+2-z)+(scanning?side*1.48*sin(age*.47):.08*sin(s))
+ const observing=watch&&age>24&&age<30
+ return {x,z,y:groundY(x,z),yaw,s,phase:observing?'work':'move',ready:!observing,prop:observing?'binoculars':null,
+   step:(.16+.67*moving)*sin(s*7.3),aim:progress*(1-fall),duck:progress*(1-moving)*(.12+.07*sin(age+k)),
+   shooting,kick:shooting?1-pulse/.235:0}
 }
 export function drawConflict(g,frustum,now,pose,person){
  const w=g.frontier
@@ -167,18 +206,12 @@ export function drawConflict(g,frustum,now,pose,person){
    const combat=b?.target===i&&now<b.end
    if(s.owner==null&&!combat)continue
    const attacking=combat?b.from:s.owner,time=now*.001
-   const progress=combat?Math.min(1,Math.max(0,(now-b.at-22000)/33000)):1
-   if(progress<=0)continue
    const count=combat?b.size:2
-   const cover=combat&&b.ambush?1-progress:0
    for(let k=0;k<count;k++){
-     const x=d.x+(k-(count-1)*.5)*1.02+(k%2?1:-1)*cover*3.1,z=d.z+(i>=5?5.22:4.28)+(1-progress)*(cover?2.3:7.5)+.44*(k%2)
-     const y=groundY(x,z),s=time+k
-     if(frustum.hw<12&&!frustum.sees(x,y+.74,z,2.18))continue
-     const shoot=combat&&progress===1&&s%2<.26
      const side=combat&&b.joint&&k===count-1&&w.groups[b.ally]?.cycle===b.allyCycle?b.ally:attacking
-     drawScout({x,y,z,yaw:PI+.18*sin(s)+(k%2?1:-1)*cover,s,member:fieldMember(side,k),
-       phase:'move',step:progress<1?.84*sin(s*8):0,shooting:shoot,ready:true,kick:shoot?sin(s*11)**2:0},pose)
+     const p=frontPose(d,combat?b:null,k,now)
+     if(!p||frustum.hw<12&&!frustum.sees(p.x,p.y+.74,p.z,2.18))continue
+     drawScout({...p,member:fieldMember(side,k)},pose)
    }
    if(combat&&now>b.clash+12000){
      const advance=Math.min(1,(now-b.clash-12000)/24000)

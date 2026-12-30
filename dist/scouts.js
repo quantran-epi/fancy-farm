@@ -30,8 +30,25 @@ export function residentPose(actor,p,cargo){
  else if(actor.type==='rescue')actor.type='shift'
  return actor
 }
-// The medic and their patient are existing residents. Keep the pair in the
-// same yard, out of the way of travellers and the front gate.
+export function underAttack(b,i,t){
+ if(!b||b.target!==i||t>=b.end)return 0
+ return smooth((t-b.clash+14500)/6100)*smooth((b.end-t)/3900)
+}
+export function takeCover(p,c,alert,k){
+ if(!alert||p.away||p.raiding||p.absent||p.helper||p.wounded||[6,9,10,15].includes(p.duty))return p
+ const armed=!!p.member.gun&&p.member.scale>.6
+ const side=p.x<c.x?-1:1
+ const shift=armed?.19:.59
+ p.z+=(armed?1:-1)*shift*alert
+ const target=Math.atan2(c.x+side*.69-p.x,c.z+4.65-p.z)
+ p.yaw+=Math.atan2(sin(target-p.yaw),cos(target-p.yaw))*alert
+ p.aim=armed?alert:0;p.duck=(armed?.109:.216)*alert
+ p.prop=null;p.phase='move';p.type='shift'
+ p.step=sin(p.s*8+k)*.62*sin(PI*alert)
+ p.duty=undefined;p.exchange=false;p.ready=armed
+ return p
+}
+// Only pair residents who are physically present in this yard.
 export function tendPatient(actors,c){
  const available=p=>!p.away&&!p.absent&&!p.raiding&&!p.helper
  const medic=actors.find(p=>p.duty===6&&available(p))

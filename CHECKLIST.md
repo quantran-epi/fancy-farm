@@ -2,6 +2,12 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Giao tranh ở thung lũng · 30/12/2026
+
+- [x] Sáu mục tiêu có đường áp sát khác nhau. Toán đánh chặn tản ra, đội phong tỏa giữ khoảng cách, người cảnh giới quan sát hai bên. Bốn phát bắn luân phiên theo số đạn đã trừ khi xuất phát. Người trấn giữ đi tuần sau giao tranh.
+- [x] Người trong trại ngừng việc khi gặp nguy hiểm, dân thường cúi né, người có vũ khí quay ra canh. Giữ người đang chữa bệnh hoặc đã đi xa đúng vị trí. Không đổi cách phân xử thắng thua, cốt truyện hay lưu game.
+- [x] 374/374 bài kiểm thử đạt, gồm đường đi, tư thế và số phát bắn. Tiếp theo rút gọn lời báo và lựa chọn của Minh.
+
 ## Sinh hoạt và đội chi viện · 30/12/2026
 
 - [x] Quân y quay sang người bị thương trong trại. Thêm mặt bàn, dụng cụ và động tác cho lấy nước, nhào bánh, nấu, gỡ lưới, sửa và xếp hàng. Bộ đàm đưa lên tai. Lính tưới cây dừng theo từng luống.

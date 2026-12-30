@@ -8977,3 +8977,32 @@ test('A medic faces the actual injured resident. The water bucket, dough and rep
    assert.notDeepEqual(draw(0).filter(([n])=>n==='grip'),draw(1.2).filter(([n])=>n==='grip'))
  }
 })
+import {frontPose} from './dist/front-scene.js'
+test('Each attack advances in stages, uses four rounds, sends civilians into cover and leaves no frozen sentries',()=>{
+ const g=f.start(0,t),w=g.frontier,d=region.districts[0]
+ const walks=new Set()
+ for(let kind=0;kind<6;kind++){
+   const b=w.battle={kind,at:t,clash:t+55000,end:t+95000,from:5,target:0,size:5}
+   const path=[],shots=[]
+   for(let k=0;k<5;k++){
+     let firing=false
+     for(let ms=-33000;ms<40000;ms+=100){
+       const p=frontPose(d,b,k,b.clash+ms)
+       if(!p)continue
+       assert.ok([p.x,p.z,p.yaw,p.duck,p.step].every(Number.isFinite))
+       assert.ok(p.z>d.z+gateZ)
+       if(p.shooting&&!firing)shots.push(k)
+       if(k===0&&ms%1000===0)path.push([p.x,p.z])
+       firing=p.shooting
+     }
+   }
+   assert.equal(shots.length,4)
+   assert.ok(Math.max(...path.map(p=>p[1]))-Math.min(...path.map(p=>p[1]))>(kind===4?3:6))
+   walks.add(JSON.stringify(path))
+   const child=cast(g,0,b.clash+6000)[3]
+   assert.ok(child.duck>0&&!child.prop&&!child.aim)
+   assert.notEqual(frontPose(d,null,0,t).x,frontPose(d,null,0,t+2000).x)
+   assert.equal(frontPose(d,b,1,b.end),undefined)
+ }
+ assert.equal(walks.size,6)
+})
