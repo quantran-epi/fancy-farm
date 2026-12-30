@@ -1,3 +1,4 @@
+import {socialTime} from './social.js'
 import {settleResidents,liveShift} from './residents.js'
 import {minuteOf,storm,skyAt} from './climate.js'
 import {syncDays,peacefulRoutes} from './valley-days.js'
@@ -189,7 +190,7 @@ export function syncConflict(g,t,live=false){
  sustain(g,t)
  const playing=live&&t-w.last<180000
  if(playing){
-   liveShift(g,t)
+   if(liveShift(g,t))socialTime(g,t)
    syncCommunity(g,t)
    syncDays(g,t)
  }

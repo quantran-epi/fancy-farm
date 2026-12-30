@@ -1,5 +1,10 @@
 # Last Survival · Điểm tiếp tục ngày 30/12/2026
 
+## Cư dân · Quan hệ và hồ sơ tại chỗ · 30/12/2026
+
+- [x] Từ 12410c3, mở Cư dân trong thẻ từng địa bàn để xem tên, việc đang làm, sức khỏe, ký ức và quan hệ. Hai người tự đánh giá nhau qua công việc, trò chuyện và tranh chấp khẩu phần. Chỉ người lớn không cùng gia đình, có tình cảm hai chiều mới hẹn hò và tiến tới hôn nhân qua nhiều ngày.
+- [x] 333/333 kiểm thử đạt. Kiểm tra giao diện Chromium rộng 320, 390 và 740 px, không tràn ngang. PWA ce11724adb8a417718c3. Tiếp theo để cư dân tác động tới lãnh đạo và quan hệ giữa các trại.
+
 ## Cư dân · Danh tính, nhu cầu và ký ức · 30/12/2026
 
 - [x] Sau 1722649, khởi tạo 104 người ở 10 địa bàn. Mỗi người có mã riêng, tên, tuổi, tính cách, độ đói, mệt, tinh thần, tay nghề và ký ức. Mỗi năm phút khi chơi, họ cân nhắc nhu cầu và tình hình để chọn việc. Khẩu phần của năm trại gần đồi được trừ một lần trên tuyến kiếm ăn sẵn có.

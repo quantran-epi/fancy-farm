@@ -1534,7 +1534,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
  }else if(name==='chronicles'){
    display('Sổ vụ việc','📖',chroniclePanel(g.frontier))
  }else if(name==='front'){
-   display('Thế lực thung lũng','🏴',frontPanel(g,t,{btn,note}))
+   display('Thế lực thung lũng','🏴',frontPanel(g,t,{btn,note,sheets}))
  }else if(name==='drones'){
    display('Drone của Minh','🛸',fleetPanel(g,btn))
  }else if(name==='airMap'){
@@ -1698,8 +1698,10 @@ function show(name,keep=false,from=keep?null:currentPage()){
  $('searchBox').hidden=name!=='cookbook'
  if(name==='cookbook')syncKeyboard()
  $('back').hidden=!trail.length
+ const rosterScroll=keep&&name==='front'?[...content.querySelectorAll('.residents .foldBody')].map(el=>el.scrollTop):[]
  show.previous=body
  panel=name;$('veil').dataset.panel=name;$('title').textContent=title;$('headingIcon').innerHTML=icon(ico);content.innerHTML=body;$('veil').hidden=false;$('hud').inert=true;content.scrollTop=scroll
+ if(rosterScroll.length)content.querySelectorAll('.residents .foldBody').forEach((el,i)=>{el.scrollTop=rosterScroll[i]||0})
  document.querySelector('.close').hidden=false
  World.markPlot(name==='plot'?selected:-1)
  if(name==='plot')placeCard(true)

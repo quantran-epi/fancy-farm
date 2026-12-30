@@ -60,6 +60,7 @@ export function settleResidents(w,i){
    if(at<0)at=list.findLastIndex(p=>adult(p)&&p.id!==town.chief&&p.name!==s.apprentice)
    if(at<0)at=list.length-1
    const [lost]=list.splice(at,1)
+   for(const p of list)if(p.ties)delete p.ties[lost.id]
    for(const p of list)if(p.partner===lost.id||p.family&&p.family===lost.family){
      if(p.partner===lost.id){delete p.partner;delete p.union}
      p.resolve=cap(p.resolve-18)

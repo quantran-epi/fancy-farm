@@ -7978,3 +7978,63 @@ test('Resident utility responds to needs, keeps children away from combat and co
  assert.equal(liveShift(g,t+181000),false)
  assert.deepEqual(g,snapshot)
 })
+
+import {spendTime,opinion} from './dist/social.js'
+test('Social ties require two willing unrelated adults, take days and survive a reload',()=>{
+ const g=f.start(0,t),w=g.frontier
+ const family=w.towns[0].list
+ assert.equal(family[0].partner,family[1].id)
+ const [a,b]=w.towns[5].list
+ const together=(x,y,at)=>{
+   for(const p of [x,y])Object.assign(p,{action:7,hunger:10,resolve:90,fatigue:12})
+   return spendTime(w,5,x,y,at)
+ }
+ a.age=16;b.age=23
+ for(let k=0;k<10;k++)together(a,b,t+k*HOUR)
+ assert.equal(opinion(a,b),100)
+ together(a,b,t+DAY)
+ assert.ok(!a.partner)
+ a.age=22;a.family=b.family='family'
+ together(a,b,t+DAY)
+ assert.ok(!a.partner)
+ a.family='another'
+ b.resolve=12
+ spendTime(w,5,a,b,t+DAY)
+ assert.ok(!a.partner)
+ // Select a mutually compatible pair by their own preferences.
+ let pair
+ const adults=w.towns[5].list
+ for(let i=2;i<adults.length&&!pair;i++){
+   const c=adults[i]
+   c.age=28
+   for(let k=0;k<10;k++)together(a,c,t+k*HOUR)
+   if(together(a,c,t+DAY)?.type==='dating')pair=c
+ }
+ assert.ok(pair)
+ assert.equal(a.partner,pair.id)
+ assert.equal(pair.partner,a.id)
+ assert.equal(together(a,pair,t+2*DAY),undefined)
+ assert.equal(a.union,'dating')
+ assert.equal(together(a,pair,t+4*DAY).type,'marriage')
+ assert.equal(together(a,pair,t+5*DAY),undefined)
+ const saved=f.migrate(JSON.parse(JSON.stringify(g)),t+6*DAY)
+ assert.equal(saved.frontier.towns[5].list[0].union,'married')
+ assert.equal(saved.frontier.society.events.filter(e=>e.type==='marriage').length,1)
+})
+test('Social disputes arise from hunger and the roster opens in place without advancing time',()=>{
+ const g=f.start(0,t),w=g.frontier,town=w.towns[8],a=town.list[3],b=leaderOf(town)
+ a.hunger=90;b.action=2
+ for(let k=0;k<5;k++)spendTime(w,8,a,b,t+k*HOUR)
+ assert.ok(opinion(a,b)<=-35)
+ assert.equal(w.society.events[0].type,'dispute')
+ const sheets=sectionState(),before=structuredClone(g)
+ const render=()=>frontPanel(g,t,{btn:()=>'',note:s=>s,sheets})
+ assert.ok(render().includes('fold-roster8'))
+ assert.ok(!render().includes('class="villager"'))
+ sheets.toggle('roster8')
+ const html=render()
+ assert.equal(html.match(/class="villager"/g).length,town.list.length)
+ assert.match(html,/Bất hòa với Chú Hải/)
+ assert.doesNotMatch(html,/NaN|undefined/)
+ assert.deepEqual(g,before)
+})

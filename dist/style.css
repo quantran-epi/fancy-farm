@@ -1216,3 +1216,13 @@ article.frontCard.band{border-left-color:#af4230}
 .homeStory summary small{font-weight:500}
 .homeStory div{border-top:1px solid #d6dfbc;margin-top:9px;padding-top:8px}
 .frontCard small.workName{color:#176854;font-weight:bold}
+
+/* Keep the roster in its district card. Fold state survives live refreshes. */
+.frontCard .residents{grid-column:1/-1;min-width:0}
+.frontCard .residents .fold{min-height:44px;margin:0;padding:9px 12px;color:#205346;background:#edf2d7;border:1px solid #b7c79c;border-radius:12px}
+.residents .foldBody{max-height:min(46dvh,410px);overflow:auto;overscroll-behavior:contain;padding:0 9px}
+.villager{padding:10px 0;color:#533c25;line-height:1.4;font-size:15px;overflow-wrap:anywhere}
+.villager+.villager{border-top:1px solid #decaa8}
+.villager span,.villager small{display:block;font-size:14px}
+.frontCard .villager small{color:#24604c}
+#content .villager p{font-size:14px;margin:4px 0 0;padding-left:7px;border-left:3px solid #d6ae58;text-align:left}
