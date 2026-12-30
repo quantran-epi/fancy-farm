@@ -1,5 +1,10 @@
 # Last Survival · Điểm tiếp tục ngày 30/12/2026
 
+## Đổi hàng dự phòng · 30/12/2026
+
+- [x] Từ f405be6, trại gặp nguy hiểm chủ động đổi lương thực dư lấy thuốc dự phòng trước khi có người bị thương. Bên bán thuốc giữ đủ mức dự trữ cho trại mình. Lượt chạy 6 giờ gồm tuyến kiếm ăn ghi nhận 11 giao dịch hai chiều. Ba kiểm thử liên quan đều đạt. PWA 823558588445063ebc0c.
+- [x] Đã chạy lại bộ kiểm thử đầy đủ khi chuẩn bị đẩy. Nếu tiếp tục phiên sau, kiểm tra lại bằng npm test. Dừng theo yêu cầu để giữ quota.
+
 ## Mô phỏng cư dân · Đối chiếu quyết định và tin báo · 30/12/2026
 
 - [x] Từ 474f9e7, tin báo ước lượng theo người chứng kiến, mệt mỏi, nhiệm vụ, trời tối, sương và dông. Drone xác định được cả báo thừa lẫn báo thiếu. Băng mất tinh thần có thể ở nhà khi còn đủ ăn uống. Trại dân sự có thể đổi lượng dư theo nhu cầu hai bên, không ghi nợ hoặc tự lấy đồ trên đồi. Hồ sơ hiện tiến độ các ca làm.

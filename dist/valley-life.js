@@ -20,6 +20,14 @@ export function circumstances(g,i,t){
    guarded:s.protectedUntil>t||s.pact?.until>t&&s.pact.cycle===s.cycle&&s.pact.mode>=2,
    choice:decisionAt(w,i,t),memory:reputation(w,i,t)}
 }
+// Plan a medical buffer before someone is wounded. A town under pressure
+// keeps more back. This is a bid for a swap, never an emergency aid request.
+function reserveMeds(w,i,t){
+ const s=w.groups[i],leader=leaderOf(w.towns[i])
+ const exposed=s.fear>=20||s.lastClash>t-3600000||s.captive
+ const share=exposed ? .85 : leader?.trait===0 ? .75 : .5
+ return max(2+s.injured,Math.ceil(s.people*share))
+}
 export function distance(a,b){
  return hypot(districts[a].x-districts[b].x,districts[a].z-districts[b].z)
 }
@@ -79,12 +87,18 @@ export function communityPlans(g,t){
        if(!debt&&!old&&!reverse&&need.ready>=2&&s.owner==null&&w.battle?.target!==i&&
           !(s.returningUntil>t||h.unloadingUntil>t||s.unloadingUntil>t||h.returningUntil>t)){
          for(const k of Object.keys(units)){
-           if(!donor.missing[k]||!need.spare[k])continue
+           if(!need.spare[k]||k===key)continue
+           const shortage=donor.missing[k]
+           const restock=!shortage&&k==='meds'&&w.towns[j].watch!=null&&
+             donor.meds<reserveMeds(w,j,t)&&need.meds>reserveMeds(w,i,t)
+           if(!shortage&&!restock)continue
            const lot=max(rates[key],rates[k]),give=lot/rates[key],pay=lot/rates[k]
            if(need.spare[k]<pay||donor.spare[key]<give)continue
            const payment={key:k,qty:pay}
-           plans.push({i,j,key,qty:give,payment,score:score+23,parent,type:'trade',
-             reason:reason+' '+districts[j].name+' thiếu '+donor.missing[k]+' '+units[k]+'.'})
+           const why=restock?'muốn dự trữ '+reserveMeds(w,j,t)+' túi thuốc, hiện còn '+donor.meds:
+             'thiếu '+shortage+' '+units[k]
+           plans.push({i,j,key,qty:give,payment,score:score+(restock?12:23),parent,type:'trade',
+             reason:reason+' '+districts[j].name+' '+why+'.'})
          }
        }
        plans.push({i,j,key,qty,score,parent,reason,debt,type:'supply'})

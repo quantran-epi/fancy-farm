@@ -8237,3 +8237,22 @@ test('A demoralised band can stay home, then change its mind after a food shorta
  assert.equal(b.kind,0)
  assert.match(b.reason,/0 phần ăn/)
 })
+
+test('A threatened town can trade ahead for medicine but cannot drain the other family’s medical reserve',()=>{
+ const g=f.start(0,t),w=g.frontier
+ for(const i of [0,1,4,9])casualties(g,i,100,t)
+ const now=w.thinkAt
+ liveShift(g,now)
+ const clinic=w.groups[3],fish=w.groups[8]
+ clinic.food=1;clinic.meds=15
+ fish.food=25;fish.meds=5;fish.fear=33
+ const e=syncCommunity(g,now)
+ assert.equal(e.type,'trade')
+ assert.match(e.reason,/dự trữ 7 túi thuốc/)
+ assert.deepEqual(e.payment,{key:'meds',qty:1})
+ assert.equal(fish.meds,6);assert.equal(fish.food,23)
+ assert.equal(clinic.meds,14);assert.equal(clinic.food,3)
+ assert.equal(fish.injured,0)
+ clinic.meds=4
+ assert.ok(!communityPlans(g,now+HOUR).some(p=>p.type==='trade'))
+})
