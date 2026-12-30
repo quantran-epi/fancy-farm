@@ -9035,3 +9035,28 @@ test('One clear decision shows the fastest available response and keeps every al
  assert.equal((op.match(/data-a="deployUnit-/g)||[]).length,1)
  assert.ok(op.includes('suất ăn')&&op.includes('viên đạn'))
 })
+
+import {observedTask} from './dist/camp-cast.js'
+import {reportText} from './dist/intercom.js'
+test('A close-up names the actual action, without hidden inventories or event prose',()=>{
+ const g=f.start(0,t),o=syncOutside(g,t)
+ const list=g.frontier.towns[1].list
+ list[1].action=4
+ assert.equal(observedTask(g,1,1,t),'Đang tưới rau')
+ o.raid={target:1,d:raidTracks[1].limit+3.1,phase:'siege',until:t+8200,haul:0,rounds:10}
+ assert.equal(observedTask(g,1,2,t),'Giữ cổng')
+ assert.equal(observedTask(g,2,5,t),'Đang cảnh giới')
+ assert.equal(observedTask(g,2,6,t+2500),'Đang xô cổng')
+ assert.equal(observedTask(g,2,6,t+8000),'Đang lấy hàng')
+ delete o.raid
+ const before=structuredClone(g)
+ for(const [i,group] of parties.entries())for(let k=0;k<group.length;k++){
+   const text=observedTask(g,i,k,t)
+   assert.ok(text&&text.length<=70)
+   assert.doesNotMatch(text,/viên đạn|phần ăn ·|undefined/)
+ }
+ assert.deepEqual(g,before)
+ g.steward={title:'Thu hoạch · 10 ô',done:0,total:10,key:'reap',end:t+50000,skipped:0}
+ assert.doesNotMatch(reportText(g,7,t),/0 trên| · |Thưa lão đại/)
+ assert.match(reportText(g,7,t,true),/^Thưa lão đại/)
+})

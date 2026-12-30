@@ -19,19 +19,19 @@ export const missions=[
   ['Góc trú chân','Căng mái bạt cho khách bộ hành','Dưới bạt đã có chỗ cho hai chiếc ba lô.','hammer','yarn','shelter'],
   ['Nồi súp bí đỏ','Khuấy súp cho tổ tìm kiếm','Người cuối ca kịp ăn bát súp còn nóng.','pail','plate','meal']
  ],[
-  ['Dấu chân ngược','Đo vết giày dưới tán cây','Có người đi giật lùi để che đường vào trại.','binoculars','page','track'],
+  ['Dấu chân ngược','Xem dấu giày dưới tán cây','Có người đi giật lùi để che đường vào trại.','binoculars','page','track'],
   ['Dải vải bị tráo','Buộc lại mốc đường rừng','Nút thắt cũ là của một người thuận tay trái.','yarn','logs','mark'],
   ['Tuần nguồn nước','Soi lòng khe lọc','Vớt được một chiếc còi mắc trong rễ cây.','pail','pail','water'],
   ['Đưa người lạc ra rừng','Gọi tên qua khe đá','Người hái thuốc kể đã trông thấy đèn xe.','lantern','kindling','guide'],
   ['Dấu thú dưới thông','Soi dấu móng guốc qua ống nhòm','Đàn hươu đã qua đèo. Đường mòn yên tĩnh rồi.','binoculars','page','scan'],
   ['Bó lá gửi trạm xá','Hái lá bên gốc thông','Bác sĩ Hà đã chỉ đội cách bó riêng từng loại.','box','box','herb'],
-  ['Cành gãy chắn lối','Cưa cành, gom từng khúc củi','Đã mở được đường cho người mang cáng.','kindling','logs','timber'],
+  ['Cành gãy chắn lối','Gom củi bên đường','Đã mở được đường cho người mang cáng.','kindling','logs','timber'],
   ['Chốt đón mưa','Dựng lều ở ngã ba','Tổ dẫn đường đã có chỗ cất bản đồ khô.','hammer','page','shelter']
  ],[
-  ['Ca trực gầm cầu','Gõ kiểm tra ván rỗng','Có một mảnh vé kẹt trong thanh giằng.','hammer','page','repair'],
+  ['Ca trực gầm cầu','Sửa máy phát dưới gầm cầu','Có một mảnh vé kẹt trong thanh giằng.','hammer','page','repair'],
   ['Đèn hiệu đèo cũ','Thử nối lại đường đèn','Đèn phía đối diện chớp đáp chậm một nhịp.','gear','lantern','signal'],
   ['Kéo máy về xưởng','Kiểm tra cuộn dây đồng','Máy vẫn ấm dù bình xăng đã cạn.','hammer','gear','salvage'],
-  ['Tiếp dầu cho chốt gác','Châm đèn bên bờ tây','Trên vỏ đèn có khắc một giờ khởi hành.','pail','box','fire'],
+  ['Tiếp dầu cho chốt gác','Nhóm lửa bên bờ tây','Trên vỏ đèn có khắc một giờ khởi hành.','pail','box','fire'],
   ['Một nhịp cầu tạm','Đóng lại chốt trên ván cầu','Người gùi hàng vừa đi qua mà ván không còn rung.','hammer','kindling','mend'],
   ['Hòm đạn trên xe','Cạy nắp thùng đạn','Trong thùng còn một băng đạn.','hammer','box','latch'],
   ['Kho phụ tùng dã chiến','Xếp hộp ốc vào hòm dụng cụ','Tìm đủ chốt cho cả hai bánh xe kéo.','box','gear','sort'],
@@ -46,9 +46,9 @@ export const missions=[
   ['Cháo ca khuya','Múc cháo cho gia đình bệnh nhân','Họ gửi lại chiếc thìa khắc một bông hoa.','pail','plate','meal'],
   ['Tủ thuốc lưu động','Phân túi cứu thương theo tuyến','Mỗi tổ đã nhận đúng túi ghi tên mình.','medkit','page','kit']
  ],[
-  ['Tìm dấu chân','Dùng đèn đánh dấu đường về','Đã tìm được đường về.','binoculars','page','signal'],
+  ['Tìm dấu chân','Soi đường về bằng đèn','Đã tìm được đường về.','binoculars','page','signal'],
   ['Người đưa thư cuối','Đổi thư trong hốc cây','Phong bì mới không có tên người gửi.','page','novel','cache'],
-  ['Nối dây qua cầu','Tìm đoạn dây bị đứt','Tổng đài vừa nhận ba tiếng gõ.','yarn','hammer','repair'],
+  ['Nối dây qua cầu','Sửa máy bên cầu','Tổng đài vừa nhận ba tiếng gõ.','yarn','hammer','repair'],
   ['Tổ đón đoàn xe','Kiểm tra ánh đèn ngoài bãi','Người trực đèo đã về cùng cuộn băng.','lantern','box','guide'],
   ['Sổ người lạc','Kiểm tra danh sách','Sổ còn một trang khô.','novel','page','class'],
   ['Cột mốc bỏ hoang','Dựng cột mốc ở khe núi','Đã đánh dấu được một lối đi mới.','hammer','gear','beacon'],
@@ -57,7 +57,7 @@ export const missions=[
  ]
 ]
 const {min,max,sin,cos}=Math
-const tools={mail:'page',meal:'spoon',herb:'box',timber:'kindling',repair:'hammer',salvage:'hammer',class:'page',relay:'trailRadio',beacon:'hammer',guide:null}
+const tools={signal:'lantern',track:null,fire:'kindling',mark:'yarn',water:'pail',medic:'medkit',mail:'page',meal:'spoon',herb:'box',timber:'kindling',repair:'hammer',salvage:'hammer',class:'page',relay:'trailRadio',beacon:'hammer',guide:null}
 const reach=[6.93,8.36,13.8,13.7,11.55]
 export function expedition(g,i,t=Date.now(),outside=g.outside){
  const period=42000,offset=(g.guard.seed>>>0)%period
@@ -77,7 +77,7 @@ export function expedition(g,i,t=Date.now(),outside=g.outside){
    const work=phase==='work',elapsed=max(0,(t-r.since)/1000)
    const prop=shooting?'rifle':failed?null:work&&Object.hasOwn(tools,type)?tools[type]:backward?'box':phase==='home'?null:out
    const label=situation(g,i,t)
-   return {...p,i,title:phase==='home'?'Trong nơi trú ẩn':failed?'Rút lui':title,type:failed?'flee':type,
+   return {...p,i,activity:task,title:phase==='home'?'Trong nơi trú ẩn':failed?'Rút lui':title,type:failed?'flee':type,
      phase,d,s:work?13+elapsed*1.25:elapsed,walking,prop,report:r.report,shooting,kick:shooting?max(0,(r.flash-t)/460):0,
      ready:i===2&&!work&&!failed&&(!backward||shooting),
      yaw:shooting?r.aim:p.yaw,step:walking?sin(d*5.7)*.92:0,label:work?task+' · '+label:label}
@@ -93,7 +93,7 @@ export function expedition(g,i,t=Date.now(),outside=g.outside){
  const walking=phase==='out'||phase==='back'
  const prop=type==='rescue'&&s>=23&&d<=.42?'medkit':phase==='work'&&Object.hasOwn(tools,type)?tools[type]:s<23?out:back
  const label=phase==='work'?task:phase==='home'?report:phase==='back'?'Đang trở về':phase==='out'?'Đang đi theo đường mòn':'Chuẩn bị rời trại'
- return {...p,i,title,type,phase,d,s,label,report,walking,prop,step:walking?sin(d*5.7)*.92:0}
+ return {...p,i,title,type,phase,d,s,label,activity:task,report,walking,prop,step:walking?sin(d*5.7)*.92:0}
 }
 export function patrolLight(t){
  const m=minuteOf(t)%1440

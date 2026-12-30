@@ -10,20 +10,19 @@ export function signalCard(e){
     '</strong></span><b>'+status+' ›</b></button>'
 }
 export function signalPanel(e,i,t,cut,btn){
- const {stage,lead,other,branch}=e
+ const {stage,lead,other}=e
  const ask=stage==='ask',done=stage==='done',target=i===lead?other:lead
- const status=ask?'Đang chuẩn bị':done?'Đã xong':'Hai trại tự xoay xở'
- const heading='<span class="signalMeta">'+channels[i].name+' · '+status+'</span>'+e.title
+ const heading=channels[i].name
  const doing=index=>channels[index].name+' đang '+fieldRole(e,index,t).label.toLowerCase()+'.'
- const info=ask?e.prompt:done?branch[3]:
+ const info=ask?'Hai nhóm đang chuẩn bị đồ.':done?'Hai nhóm đã xong việc.':
    doing(i)+' '+doing(target)
  const bar='<div class="signalTimer"><span><i id="signalFill"></i></span><b id="signalTime"></b></div>'
  const actions=btn('Xem '+channels[target].name,'signalLook-'+target,'quiet')+btn('Về vườn','leave','quiet')
  return [heading,info+bar,actions]
 }
 export function signalClock(e,t){
- const [until,length,prefix]=e.stage==='ask'?[e.deadline,replyWindow,'Tự chọn sau ']:
-   e.stage==='work'?[e.at+actionTime,actionTime,'Còn ']:[e.end,e.end-e.at-actionTime,e.field?'Ẩn sau ':'Tin mới sau ']
+ const [until,length,prefix]=e.stage==='ask'?[e.deadline,replyWindow,'Bắt đầu sau ']:
+   e.stage==='work'?[e.at+actionTime,actionTime,'Còn ']:[e.end,e.end-e.at-actionTime,'Còn ']
  return {percent:Math.max(0,Math.min(100,100*(until-t)/length)),text:prefix+Math.max(0,Math.ceil((until-t)/1000))+' giây'}
 }
 export function signalFor(g,i,t){

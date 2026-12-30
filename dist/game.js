@@ -21,7 +21,6 @@ import {starlight} from './stars.js'
 import {lodge,mill} from './yard-plan.js'
 import {crewBoard} from './crew-board.js'
 import {offDuty,canVisit,teaBreak,chat,sitDown,nextWatch,replacement} from './crew.js'
-import {task as currentTask} from './residents.js'
 import {incident,settleSignal} from './incidents.js'
 import {signalPanel,signalClock} from './signal-view.js'
 import {farmOutlook} from './provisions.js'
@@ -44,7 +43,7 @@ import {syncPower,meter,switchBeam,machineWatts,hydroWatts,capacityWh,cycleLight
 import {storeX,storeZ,shelves,shelfStock,fridgeStock,storageFor} from './warehouse.js'
 import {setupPwa,installSteps} from './pwa.js'
 import {answers,decide,episodes,finale} from './nightbus.js'
-import {expedition} from './expeditions.js'
+import {cast as campActors,observedTask} from './camp-cast.js'
 import {herds,pondId,herdJob,syncFlocks} from './herds.js'
 import {categories,findRecipes,sourceFor} from './cookbook.js'
 import {species,fishIds,fishCount,chooseFish,landFish,rarity,period,weightText} from './lake.js'
@@ -191,7 +190,7 @@ function silence(){
 function readReport(i,t){
  const stop=reading?.id===i
  silence()
- const report=reportText(g,i,t),voice=localVoice()
+ const report=reportText(g,i,t,true),voice=localVoice()
  if(!stop&&voice&&report){
    const line=new SpeechSynthesisUtterance(callName(i)+'. '+report)
    line.voice=voice;line.lang=voice.lang
@@ -327,6 +326,13 @@ function time(){
  if(outing==='front'||outing==='camp'){
    const i=outing==='front'?viewedDistrict:campIndex
    const status=groupType(i)
+   if(outing==='camp'){
+     const button=$('outing').querySelector('button[data-focus]')
+     const [title,code]=campAction(i,t)
+     if(button&&button.dataset.a!==code){
+       button.textContent=title;button.dataset.a=code
+     }
+   }
    if($('campKind').textContent!==status)$('campKind').textContent=status
  }
  if(outing==='convoy'){
@@ -348,17 +354,17 @@ function time(){
  if(outing==='member'){
    const badge=$('memberTask'),town=g.frontier.towns[campIndex]
    const p=town.list[Number(badge.dataset.slot)]
-   if(p?.id!==Number(badge.dataset.person))scout(campIndex)
+   if(p?.id!==Number(badge.dataset.person)||p?.action===10)scout(campIndex)
    else if(p.action===15&&peacefulRoutes(g.frontier,t))watchGuest(p.id)
-   else badge.textContent=(town.chief===p.id?'Trưởng trại · ':'')+currentTask(p)
+   else badge.textContent=observedTask(g,campIndex,Number(badge.dataset.slot),t)
  }
  if(outing==='visitor'&&!waiting(g,t))leave()
  if(panel==='visitor'&&!document.querySelector('#veil button:active'))show('visitor',true)
  if(panel==='confirm'&&pending?.id!==waiting(g,t)?.id){pending=null;goBack()}
  if(outing==='patrol'){
-   const e=expedition(g,campIndex,t)
-   $('patrolName').textContent=g.outside.visit?.order.i===campIndex?'Người đưa tin':e.title
-   $('patrolState').textContent=e.label
+   const courier=g.outside.visit?.order.i===campIndex
+   $('patrolName').textContent=courier?'Người đưa tin':camps[campIndex].name
+   $('patrolState').textContent=observedTask(g,campIndex,courier?1:0,t)
  }
  if(outing==='aim')$('scopeStock').textContent=guardStock()
  if(outing==='aim'&&targetKind==='zombie'){
@@ -610,7 +616,7 @@ function stationCall(i,t){
  if(outing==='siege')return requestCard(g,distress(g,t),t,btn,true,sheets.fold)
  const s=g.outposts[i],active=g.guard.raid?.sector===i
  const help=rescueBoard(g,t,btn,i,g.rescue.job?.source===i&&(!outing||outing==='outpost'&&!g.rescue.job.guest),sheets.fold)
- const goods=(s.food?s.food+' suất ăn':'Hết lương thực')+', '+(s.water?s.water+' lít nước':'hết nước uống')+' và '+(s.ammo?s.ammo+' viên đạn':'hết đạn')
+ const goods=(s.food?s.food+' suất ăn':'Hết lương thực')+', '+(s.water?s.water+' lít nước':'hết nước uống')+' và '+(s.ammo?s.ammo.toLocaleString('vi-VN')+' viên đạn':'hết đạn')
  const report=(active?'Có người đang áp sát. ':'')+headcount(g,i,t)+' người đang ở trạm. '+(s.food?'Còn ':'')+goods+'.'
  const orders=()=>'<div class="choices">'+baseOrders.map(([order],k)=>btn(order,'postOrder-'+i+'-'+k,k===s.order?'alt':'',k===s.order)).join('')+'</div>'
  return (help||note(report))+
@@ -1283,9 +1289,10 @@ function openSignal(){
 function followTeam(i){
  campIndex=i
  World.trailView(i)
- const e=expedition(g,i)
- strip('patrol','<span id="patrolName">'+e.title+'</span>',camps[i].name+' · <span id="patrolState">'+e.label+'</span>',
-   btn('Về trại','campView-'+i,'alt')+btn('Đội khác','followTeam-'+((i+1)%camps.length))+btn('Về vườn','leave','alt'))
+ const courier=g.outside.visit?.order.i===i
+ strip('patrol','<span id="patrolName">'+(courier?'Người đưa tin':camps[i].name)+'</span>',
+   '<span id="patrolState">'+observedTask(g,i,courier?1:0,now())+'</span>',
+   btn('Người khác','member-'+(g.frontier.groups[i].people>2?2:0))+btn('Về trại','campView-'+i,'alt')+btn('Về vườn','leave','alt'))
 }
 function watchGang(){
  const r=g.outside.raid
@@ -1297,26 +1304,34 @@ function watchGang(){
 }
 function inspectMember(k){
  const list=parties[campIndex].slice(0,g.frontier.groups[campIndex].people),m=list[k]
- if(!m)return
+ if(!m)return scout(campIndex)
+ if(campActors(g,campIndex,now())[k].absent)return scout(campIndex)
  const traveler=g.frontier.towns[campIndex].list[k]
  if(traveler?.action===15&&peacefulRoutes(g.frontier,now()))return watchGuest(traveler.id)
  World.inspectMember(campIndex,k)
  const s=g.frontier.groups[campIndex]
  const town=g.frontier.towns[campIndex],p=town.list[k]
  const name=p?p.name:s.cycle&&k===1?s.leader:s.cycle&&k===2?resident(campIndex,s.cycle):m.name
- const role=p?(p.id===town.chief?'Trưởng trại · ':'')+currentTask(p):s.cycle&&k===1?'Trưởng trại':s.cycle&&k===2?'Chăm lo sinh hoạt':m.role
- strip('member',name+' · '+(k+1)+'/'+list.length,camps[campIndex].name+' · <span id="memberTask" data-slot="'+k+'" data-person="'+p?.id+'">'+role+'</span>',
-   btn('‹ Trước','member-'+((k+list.length-1)%list.length),'alt')+btn('Tiếp ›','member-'+((k+1)%list.length))+
+ const role=observedTask(g,campIndex,k,now())
+ const actors=campActors(g,campIndex,now())
+ const next=list.map((_,idx)=>(idx+k+1)%list.length).find(idx=>!actors[idx].absent)
+ strip('member',name,'<span id="memberTask" data-slot="'+k+'" data-person="'+p?.id+'">'+role+'</span>',
+   (next!==undefined&&next!==k?btn('Người khác','member-'+next):'')+
    btn('Về trại','campView-'+campIndex,'alt')+btn('Về vườn','leave','quiet'))
+}
+function campAction(i,t){
+ const raid=g.outside?.raid
+ if(raid&&[gang,raid.target].includes(i))return ['Xem vụ cướp','pillage']
+ const e=incident(g,t)
+ if(!e.paused&&[e.lead,e.other].includes(i))return ['Xem gần','signal']
+ return ['Theo chân','followTeam-'+i]
 }
 function scout(i){
  if(!g.frontier.groups[i].people)return frontLook(i)
  campIndex=i;World.observe(i)
- const c=camps[i]
- const event=incident(g,now())
- const aside=g.outside?.raid&&[gang,g.outside.raid.target].includes(i)?btn('Theo dõi','pillage'):
-   [event.lead,event.other].includes(i)?btn('Xem chung','signal'):btn('Theo chân','followTeam-'+i,'alt')
- strip('camp',c.name,groupBadge(i),aside+btn('Chỉ huy','operation-'+i)+
+ const [title,code]=campAction(i,now())
+ const aside='<button class="btn" data-focus data-a="'+code+'">'+title+'</button>'
+ strip('camp',camps[i].name,groupBadge(i),aside+btn('Chỉ huy','operation-'+i)+
    btn('Bản đồ','valleyMap','alt')+btn('Về vườn','leave','quiet'))
 }
 function pursuitStatus(){
@@ -2323,7 +2338,7 @@ function act(code,el){
    if(a==='zoomIn'||a==='zoomOut')return World.magnify(a==='zoomIn'?1.18:.847)
    if(a==='leave'&&outing!=='walk')return leave()
    if(a==='followTeam'&&['camp','patrol'].includes(outing))return followTeam(i)
-   if(a==='member'&&['camp','member'].includes(outing))return inspectMember(i)
+   if(a==='member'&&['camp','member','patrol'].includes(outing))return inspectMember(i)
    if(a==='signal'&&outing==='camp')return openSignal()
    if(a==='pillage'&&outing==='camp')return watchGang()
    if(a==='campView'&&['patrol','member','robbery'].includes(outing))return scout(i)

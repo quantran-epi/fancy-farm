@@ -19,8 +19,8 @@ export const householdRadio=[chefId,...roster]
 export const callName=i=>i===chefId?chefName:crewNames[i]
 export const assignment=i=>i===chefId?'Đầu bếp':posts[slotOf(i)]??(i===bodyguardPost?'Vệ sĩ':'Quản gia')
 const towerCalls={
- watch:['Đang trực','tôi đang canh vách núi'],
- scan:['Quan sát bằng ống nhòm','tôi đang dùng ống nhòm rà các lối leo'],
+ watch:['Đang trực','tôi đang canh đường lên đồi'],
+ scan:['Quan sát bằng ống nhòm','tôi đang dùng ống nhòm quan sát đường lên đồi'],
  time:['Xem giờ đổi ca','tôi đang kiểm tra giờ đổi ca'],
  listen:['Nghe bộ đàm','tôi đang nghe kênh trực của đội tuần'],
  shade:['Che nắng quan sát','tôi đang che nắng để nhìn xuống chân núi'],
@@ -84,7 +84,12 @@ export function reportFrom(g,i,t,details=true){
      extra=recent||(!pots&&meals?meals.trim():!span?stock:plan||stock)
    }
    if(pause)return reply(pause.label,pause.detail,extra)
-   return reply(state,j&&!j.cancelled?'tôi đang '+j.title.split(' · ')[0].toLowerCase()+(j.total>1?'. Đã xong '+j.done+' trên '+j.total+' việc.':'.'):'tôi '+state.toLowerCase()+'.',extra)
+   if(!j||j.cancelled)return reply(state,'tôi '+state.toLowerCase()+'.',extra)
+   const [task,where]=j.title.split(' · ')
+   const unit=['reap','water'].includes(j.key)?' luống':' việc'
+   const place=where&&!/^\d/.test(where)?' ('+where+')':''
+   const progress=j.done>0&&j.total>1?' Đã xong '+j.done+' trên '+j.total+unit+'.':''
+   return reply(state,'tôi đang '+task.toLowerCase()+place+'.'+progress,extra)
  }
  if(pause)return reply(pause.label,pause.detail,pause.key==='eat'?items[pause.meal][0]:'Nhà chung')
  const raid=b.raid,warning=raid?'Báo động tại '+sectors[raid.sector].name+'.':''
@@ -109,7 +114,7 @@ export function reportFrom(g,i,t,details=true){
  }
  const post=sentries.indexOf(slotOf(i))
  const {action}=towerPose(b,post,t,s)
- const gear=b.armory.watch?'Đội gác còn '+b.armory.watch+' viên đạn.':'Đội gác đã hết đạn.'
+ const gear=b.armory.watch>30?'':b.armory.watch?'Đội gác chỉ còn '+b.armory.watch+' viên đạn.':'Đội gác đã hết đạn.'
  if(action==='alert'||action==='track'){
    const loaded=action==='alert',target=threat(b,post,t)
    const where=t<target.ashore?'kẻ vượt sông về phía ':t<target.climb?'kẻ vừa lên bờ ở ':'kẻ leo lên '
@@ -120,13 +125,13 @@ export function reportFrom(g,i,t,details=true){
  return reply((b.armory.watch?'':'Hết đạn · ')+label,line+' ở '+assignment(i)+'.'+(warning?' '+warning:''),gear)
 }
 
-export function reportText(g,i,t){
+export function reportText(g,i,t,spoken=false){
  const {voice,extra,state}=reportFrom(g,i,t)
- if(i===chefId)return state.startsWith('Đang ngủ')?'Mai đang ngủ ở nhà chung.':state+'.'
+ if(i===chefId)return state.startsWith('Đang ngủ')?'Mai đang ngủ ở nhà chung.':spoken?voice:state+'.'
  if(state.includes('Nghỉ ca · Ngủ'))return callName(i)+' đang ngủ. Đổi ca sau '+remaining(duty(g.guard,i,t).next-t)+'.'
  if(state.includes('Nghỉ ca · Tắm'))return callName(i)+' đang tắm sau ca trực.'
  const plain=voice.replace(/^Thưa lão đại, /,'')
- const line=plain[0].toUpperCase()+plain.slice(1)
+ const line=spoken?voice:plain[0].toUpperCase()+plain.slice(1)
  if(!extra||extra==='Nhà chung'||state==='Đang ăn'||extra.endsWith('yên tĩnh.')||line.includes(extra))return line
  return line+' '+extra.trim()
 }

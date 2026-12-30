@@ -1,5 +1,12 @@
 # Last Survival · Điểm tiếp tục ngày 30/12/2026
 
+## Góc theo chân và lời báo · 30/12/2026
+
+- [x] Theo chân từng người, chuyển ngay bằng nút “Người khác”. Chỉ hiện việc người đó đang làm. Khi xảy ra cướp trại, có thể chọn “Xem vụ cướp” ngay trên màn hình quan sát.
+- [x] Chỉnh động tác dò dấu, hái thuốc, nhóm lửa, đánh dấu đường, rót nước và dùng bộ đàm. Giữ diễn biến tự động của các nhóm.
+- [x] Tâm báo việc đang làm khi mới bắt đầu ca. Rút gọn lời báo của đội tuần và các tin từ hai trại.
+- [x] Đạt 376/376 bài kiểm thử. Đã kiểm tra góc theo chân, đổi người và báo cáo của Tâm trên Chromium ở chiều rộng 320 px.
+
 ## Báo cáo và canh gác · 30/12/2026
 
 - [x] Chọn Tâm, Mai, Kiên, chòi gác hoặc đội tuần ngay trên một màn. Mỗi lần chỉ hiện một báo cáo và các nút liên quan. Ưu tiên lời cầu cứu và cảnh báo. Bộ đàm, giọng đọc và góc theo dõi dùng chung nội dung.

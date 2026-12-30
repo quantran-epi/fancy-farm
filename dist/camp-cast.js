@@ -1,5 +1,6 @@
 // One pose per member. The census, close-up camera and 3D actors all read
 // the same slots even when a runner leaves, changes to a boat or comes back.
+import {task} from './residents.js'
 import {projectRole} from './valley-days.js'
 import {raidActors,alarm,gateScene} from './raids.js'
 import {parties,gang,raidingPair} from './camp-people.js'
@@ -97,6 +98,31 @@ export function cast(g,i,now,outside=g.outside,event=incident(g,now)){
  if(fighting&&!alert)actors.forEach((p,k)=>takeCover(p,c,fighting,k))
  tendPatient(actors,c)
  return actors
+}
+// Match the short camera caption to the rendered person, including duties
+// which interrupt a scheduled job. Leave stores, rolls and history private.
+export function observedTask(g,i,k,t){
+ const p=cast(g,i,t)[k],resident=g.frontier.towns[i].list[k]
+ if(!p||!resident||p.absent)return 'Đã rời trại'
+ if(k===1&&g.outside.visit?.order.i===i){
+   const v=g.outside.visit
+   return v.phase==='pickup'?'Đang gọi dưới chân đồi':v.phase==='return'?'Đang về trại':p.boat?'Đang chèo thuyền':'Đang ra bến'
+ }
+ if(p.raiding){
+   const r=g.outside.raid
+   if(r.phase==='siege')return k===raidingPair[0]?'Đang cảnh giới':p.grab?'Đang lấy hàng':'Đang xô cổng'
+   return p.boat?'Đang vượt sông':r.phase==='back'?'Đang rút về':'Đang áp sát trại'
+ }
+ if(p.brace)return 'Giữ cổng'
+ if(p.shooting)return 'Đang đẩy lùi zombie'
+ if(p.wounded)return 'Đang hồi phục'
+ if(p.duty===4)return 'Đang tưới rau'
+ if(p.duty!=null)return task(resident)
+ if(p.duck)return p.aim?'Đang canh cổng':'Đang tìm chỗ nấp'
+ if(p.helper)return 'Đang khiêng cáng'
+ if(k===0)return p.phase==='work'?p.activity:p.type==='flee'?'Đang rút lui':
+   p.phase==='back'?'Đang về trại':p.phase==='out'?'Đang đi theo đường mòn':'Đang ở trại'
+ return p.label||task(resident)
 }
 export function census(g,i,now){
  const n=g.frontier?.groups[i].people??parties[i].length

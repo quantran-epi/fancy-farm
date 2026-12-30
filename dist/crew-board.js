@@ -14,7 +14,7 @@ export function crewBoard(g,t){
  const pair=slot=>{
    const i=onWatch(g.guard,slot,t),j=partner(i)
    const next=clockText(minuteOf(duty(g.guard,i,t).next))
-   const post=handlers.includes(slot)?roleOf(slot)+' · 3 chó':posts[slot]
+   const post=handlers.includes(slot)?roleOf(slot)+' · 3 con chó':posts[slot]
    return '<section class="postPair"><h3>'+post+'</h3>'+
      '<div><strong>'+crewNames[i]+'</strong><span>Đang trực</span></div>'+
      '<div><strong>'+crewNames[j]+'</strong><span>Thay lúc '+next+'</span></div></section>'

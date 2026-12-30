@@ -11,7 +11,7 @@ export const guards=[...slots,...slots.map(i=>i+8)]
 export const slotOf=i=>i>=8?i-8:i
 export const partner=i=>i>=8?i-8:i+8
 export const member=(b,i)=>i>=8?b.relief[i-8]:i<6?b.team[i]:b.staff[i-6]
-export const posts=['Chòi Tây','Chòi Đông Nam','Chòi Tây Nam','Đội tuần 1 · 3 chó','Chòi Đông Bắc','Đội tuần 2 · 3 chó']
+export const posts=['Chòi Tây','Chòi Đông Nam','Chòi Tây Nam','Đội tuần 1','Chòi Đông Bắc','Đội tuần 2']
 export const sentries=[0,1,2,4],handlers=[3,5]
 export const isHandler=i=>handlers.includes(slotOf(i))
 // Short captions name the permanent job, even during off-duty activities.

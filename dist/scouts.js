@@ -108,8 +108,8 @@ export function drawScout(p,pose){
    left=[-.206,.62+lift,.499];right=hand
    item('plate',-.148,.652+lift,.489,.54)
    item('buns',...hand,.31,-.41*bite)
- }else if(p.duty===6){
-   item('medkit',-.326,.133,.478,.665)
+ }else if(p.duty===6||work&&type==='medic'){
+   if(p.duty===6)item('medkit',-.326,.133,.478,.665)
    const dab=.5-.5*cos(3.35*t)
    left=[-.166,.45,.56];right=p.tending?[.115-.078*dab,.65+.09*dab,.656-.071*dab]:[.184-.11*dab,.66-.21*dab,.47+.221*dab]
    item('oeffae0',...right,.082,.21,0)
@@ -144,16 +144,36 @@ export function drawScout(p,pose){
      muzzle[1]+=.068
      item('offd939',...muzzle,.126*kick)
    }
+ }else if(work&&type==='track'){
+   const trace=.5-.5*cos(2.71*t)
+   left=[-.24,.391,.322];right=[.106+.084*swing,.122+.083*trace,.484+.177*trace]
+ }else if(work&&type==='mark'){
+   const loop=t*3.4
+   left=[-.12,.946+.047*beat,.656]
+   right=[.12+.179*cos(loop),.856+.059*beat,.604+.15*sin(loop)]
+   item('yarn',...right,.311)
+ }else if(work&&type==='herb'){
+   const pluck=smooth((.5-.5*cos(t*2.64)-.12)/.72)
+   item('box',-.441,.18,.483,.438)
+   left=[-.258,.403,.46]
+   right=[.17-.427*pluck,.126+.413*pluck,.647-.248*pluck]
+   if(pluck>.19&&sin(t*2.64)>0)item('daisy',...right,.183)
+ }else if(work&&type==='fire'){
+   const stoke=.5+.5*sin(t*3.46)
+   left=[-.18,.379,.375];right=[.22,.358+.074*stoke,.506+.191*stoke]
+   item('kindling',...right,.521,-.25)
  }else if(prop==='binoculars'){
    const h=work?1.21+nod:.66+lift,f=work?.693:.518
    item(prop,0,h,f,.849)
    left=[-.211,h-.032,f-.09];right=[.211,h-.032,f-.09]
- }else if(p.duty===3){
+ }else if(p.duty===3||work&&type==='water'&&prop==='pail'){
    // Dip into the tank, wait for the pail to fill, then lift it level.
    const dip=smooth((.5-.5*cos(t*1.86)-.1)/.67)
    const h=.858-.236*dip,f=.394+.285*dip
-   item('waterButt',0,0,.82,.519)
-   item('o49c8cf',0,.445,.82,.206)
+   if(p.duty===3){
+     item('waterButt',0,0,.82,.519)
+     item('o49c8cf',0,.445,.82,.206)
+   }
    item('pail',0,h-.198,f,.664)
    if(dip<.85&&sin(t*1.86)<0)item('o49c8cf',0,h-.029,f,.112)
    left=[-.13,h,f];right=[.13,h,f]
@@ -181,8 +201,8 @@ export function drawScout(p,pose){
    left=[-.22,h,.469];right=[work?.073+.114*swing:.21,h+.067,.513]
  }else if(prop==='wateringCan'||prop==='pail'||prop==='medkit'){
    const pour=work&&(prop==='wateringCan'||type==='water')?raise:0
-   if(p.duty===4){
-     for(let k=-1;k<=1;k++){
+   if(p.duty===4||type==='seed'&&work){
+     if(p.duty===4)for(let k=-1;k<=1;k++){
        item('o573d39',.32+k*.274,.142,.79,.165)
        item('sprout',.32+k*.274,.229,.79,.22,.1*beat)
      }
@@ -207,6 +227,9 @@ export function drawScout(p,pose){
    item('plate',0,.418,.549,.76)
    item('buns',0,.478,.546,.68-.07*press)
    left=[-.126,.68-.116*press,.538];right=[.126,.68-.116*press,.538]
+ }else if(work&&type==='pulley'){
+   const crank=t*3
+   left=[-.186,.43,.51];right=[.35+.097*cos(crank),.39+.094*sin(crank),.64]
  }else if(prop==='spoon'){
    if(p.trade===0){
      item('box',0,0,.59,.65)
