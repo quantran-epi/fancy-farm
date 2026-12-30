@@ -1,5 +1,15 @@
 # Last Survival · Điểm tiếp tục ngày 30/12/2026
 
+## Năm giai đoạn đã duyệt · Mốc xuất phát f79a03c · 30/12/2026
+
+- [x] Đã kéo main. Mốc đối chiếu 346 kiểm thử. Khởi tạo start(0, Date.UTC(2026,11,30,0)), guard.seed = 0, chạy syncOutside rồi syncConflict mỗi 2 giây. Tại giây 358 Xưởng Máy có 6/6 người khỏe nhưng hai hồ sơ vẫn báo hồi phục, đổi toàn bộ hành động không làm thay đổi 74 lệnh dựng hình.
+- [ ] GĐ1. Đồng bộ ngay khi bị thương, khỏi, bị bắt, trở về, đổi việc. Giữ mã người và đồng bộ hoạt cảnh với hồ sơ. Không tính thêm ca làm hoặc khẩu phần.
+- [ ] GĐ2. Dựng chăm sóc, bữa ăn, nghỉ, canh tác, mang hàng và chợ phiên có người ở bờ ngoài. Dùng giao dịch, thời hạn và hàng thật.
+- [ ] GĐ3. Để các băng chọn mục tiêu theo nhu cầu, liên minh, phản bội và phục kích. Chỉ các nhóm ngoài, giữ các thỏa thuận ngừng bắn.
+- [ ] GĐ4. Di cư, tái lập, thay đổi địa bàn và ký ức nhiều thế hệ. Không truyền nợ hoặc quyền bảo hộ sang nhóm mới, không có kết thúc.
+- [ ] GĐ5. Đo và tối ưu khi quan sát gần, mô phỏng dài ngày, kiểm tra di động và bản phát hành. Ghi rõ máy thật hay giả lập.
+- [x] Mỗi mốc đọc đầu CHECKPOINT.md và AGENTS.md, chạy node tools/pwa.mjs khi đổi dist, node tools/guide.mjs --check và npm test. Đẩy từng phần kèm CHECKLIST.md và CHECKPOINT.md ngay lên main. Bản nháp cũ trong stash có trước mô phỏng cư dân, không áp lại lên main.
+
 ## Hồ sơ cư dân và tủ thuốc · 30/12/2026
 
 - [x] Từ c853b44, mở Địa bàn → Thế lực thung lũng → Cư dân để xem lượng thuốc, mức dự phòng tính theo quy tắc đổi hàng và thời gian hồi phục ở 6 trại dân sự. Mở Ký ức trước đó để xem tới 4 ký ức mỗi người. Giao dịch và ca chữa thương mới lưu cả kết quả sau khi tin bị đẩy khỏi bảng. Bản lưu cũ giữ nguyên ghi chép đã có.
