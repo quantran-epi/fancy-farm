@@ -1,3 +1,4 @@
+import {extendLiveDecisions} from './decision-time.js'
 import {initResidents} from './residents.js'
 import {syncConflict} from './conflict.js'
 import {newFrontier} from './frontier.js'
@@ -139,6 +140,7 @@ function upgradeHarvest(g,t){
  g.harvestVersion=harvestVersion
 }
 export function migrate(g,t=Date.now()){
+ extendLiveDecisions(g,t)
  for(const key of ['coins','xp','gems','score','level','limit','finished','counts','claimed'])delete g[key]
  g.frontier??=newFrontier(t)
  initResidents(g)

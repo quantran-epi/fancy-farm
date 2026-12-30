@@ -1,3 +1,4 @@
+import {timeLeft} from './decision-time.js'
 import {reliefFocus,reliefStatus} from './relief-scene.js'
 import {contactName,contactPlace,trappedPost} from './perimeter.js'
 import {convoyPose,convoyStatus} from './convoys.js'
@@ -299,7 +300,7 @@ function time(){
  }
  if(outing==='siege'){
    const q=distress(g,t)
-   if(q)$('siegeTime').textContent=Math.ceil((q.until-t)/1000)+' giây'
+   if(q)$('siegeTime').textContent=timeLeft(q.until-t)
    else {leave();if(panel)close();toast('Trạm đã tự xử lý')}
  }
  if(outing==='outpost')$('baseStatus').textContent=baseStatus(viewedBase)
@@ -556,7 +557,7 @@ function watchSiege(id){
  const q=distress(g,now())
  if(q?.id!==id||!q.contact)return toast('Tín hiệu đã kết thúc')
  World.followTraveler(t=>trappedPost(q,t),1.32,q.contact.side*1.27)
- strip('siege',contactName(q)+' · '+contactPlace(q),q.contact.pack.length+' zombie sát rào · Còn <span id="siegeTime">'+Math.ceil((q.until-now())/1000)+' giây</span>',
+ strip('siege',contactName(q)+' · '+contactPlace(q),q.contact.pack.length+' zombie sát rào · Còn <span id="siegeTime">'+timeLeft(q.until-now())+'</span>',
    btn('Cử lính','baseCall-'+q.target)+btn('Về vườn','leave','alt'))
 }
 function watchBase(i){
@@ -869,7 +870,7 @@ function guestReport(v,t){
    return btn(label+(ready?'':' (chưa đủ)'),'promise-'+kind+'-'+v.id,'wide offerText'+(trade?' alt':''),!ready)
  }
  const q=guestRequest(g,t)
- return note(guestReason(v)+'. Thuyền sẽ đợi thêm '+Math.ceil((v.until-t)/1000)+' giây.')+
+ return note(guestReason(v)+'. Thuyền sẽ đợi thêm '+timeLeft(v.until-t)+'.')+
    offer('aid')+offer('trade')+(q?wide('Điều quân cứu viện','guestTeam'):'')+
    '<div class="choices">'+btn('Xem thuyền','lookGuest','alt')+btn('Từ chối','decline-'+v.id,'alt')+'</div>'
 }

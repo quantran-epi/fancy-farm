@@ -9119,3 +9119,68 @@ test('live notices stay in priority order, clear on resolution and never interru
  assert.ok(!alerts(g,t+30001).some(n=>['cliff','medical'].includes(n[2])))
  assert.equal(g.life.activity.key,'sleep')
 })
+
+import {timeLeft} from './dist/decision-time.js'
+test('Real decision windows are measured from actual arrival, work offline and close at the deadline',()=>{
+ const g=f.start(0,t),at=t+46000
+ g.outposts[0].water=4
+ syncRescue(g,at,true)
+ const q=distress(g,at)
+ assert.equal(q.until-q.at,HOUR)
+ assert.ok(distress(g,q.until-1))
+ assert.equal(distress(g,q.until),null)
+ assert.match(alerts(g,at)[0][0],/1 giờ/)
+ assert.equal(timeLeft(3000001),'51 phút')
+ assert.equal(timeLeft(3659999),'1 giờ 1 phút')
+ assert.equal(timeLeft(59000),'59 giây')
+ assert.equal(timeLeft(-1),'0 giây')
+ const h=f.start(0,t)
+ h.inv.fill(30)
+ const id=arrive(h,2,t),v=h.outside.visit
+ assert.equal(v.until-v.arrived,2*HOUR)
+ const after=t+HOUR
+ const copy=f.migrate(JSON.parse(JSON.stringify(h)),after)
+ syncOutside(copy,after,false)
+ assert.equal(waiting(copy,after).id,id)
+ assert.equal(waiting(copy,v.until),null)
+ const day=request(copy,2,'trade',after).day
+ assert.ok(dispatch(copy,2,'trade',day,after,id))
+ assert.ok(!dispatch(copy,2,'trade',day,after,id))
+ h.frontier.groups[2].cycle++
+ syncOutside(h,after,false)
+ assert.equal(waiting(h,after),null)
+ const k=f.start(0,t)
+ diplomacy(k,t+16000,true)
+ const e=k.frontier.envoy
+ diplomacy(k,e.arrive,true)
+ assert.equal(e.until-e.arrive,3*HOUR)
+ const back=f.migrate(structuredClone(k),e.arrive+2*HOUR)
+ assert.equal(atFoot(back,e.until-1).id,e.id)
+ assert.equal(atFoot(back,e.until),null)
+ assert.ok(agree(back,e.id,3,e.until-1))
+ assert.ok(!agree(back,e.id,3,e.until-1))
+})
+test('Legacy live offers get one extension from the original start, without reviving expired offers',()=>{
+ const g=f.start(0,t)
+ arrive(g,2,t)
+ const v=g.outside.visit
+ v.until=v.arrived+120000
+ diplomacy(g,t+16000,true)
+ const e=g.frontier.envoy
+ diplomacy(g,e.arrive,true)
+ e.until=e.arrive+120000
+ g.outposts[0].water=4
+ syncRescue(g,t+46000,true)
+ const q=g.rescue.call
+ q.until=q.at+120000
+ const old=structuredClone(g)
+ f.migrate(g,t+50000)
+ f.migrate(g,t+60000)
+ assert.equal(g.outside.visit.until,v.arrived+2*HOUR)
+ assert.equal(g.frontier.envoy.until,e.arrive+3*HOUR)
+ assert.equal(g.rescue.call.until,q.at+HOUR)
+ const late=t+5*60000
+ f.migrate(old,late)
+ syncOutside(old,late,false)
+ assert.ok(!old.outside.visit&&!old.frontier.envoy&&!old.rescue.call)
+})

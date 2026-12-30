@@ -1,3 +1,4 @@
+import {replyFor} from './decision-time.js'
 import {peacefulRoutes} from './valley-days.js'
 import {decision} from './valley-memory.js'
 // World time, independent of the camera and Minh's resources. Positions
@@ -39,7 +40,7 @@ function launch(g,o,t){
  }
  if(i<0)return
  const r=o.runners[i]
- o.visit={id:t,order:{i},phase:'approach',age:0,winner:-1,guest:true,
+ o.visit={id:t,cycle:g.frontier?.groups[i].cycle,order:{i},phase:'approach',age:0,winner:-1,guest:true,
    blockedRoute:r.hurt<=t&&r.food>2,
    reason:r.hurt>t?'Có người bị thương khi kiếm ăn':r.food<=0?'Đã hết lương thực':r.food<=2?'Sắp hết lương thực':'Zombie chặn đường tiếp tế',
    runners:camps.map(()=>({d:0,wait:0,step:0}))}
@@ -59,7 +60,7 @@ function transit(g,o,v,t,publish){
  if(!back&&r.d===end){
    const post=coverage(g.guard,t).posts[0]
    if(post==null||!publish){v.phase='return';return}
-   v.phase='pickup';v.age=0;v.arrived=t;v.until=t+120000;v.guard=crewNames[post]
+   v.phase='pickup';v.age=0;v.arrived=t;v.until=t+replyFor.visitor;v.guard=crewNames[post]
    group.visited=t;group.detour=false
    v.message=v.guard+' báo “Thưa lão đại, nhóm '+camps[i].name+' đang gọi dưới chân đồi. '+v.reason+'.”'
    log(g.life,v.message,t)
@@ -197,19 +198,25 @@ export function outsideFrame(o,t){
 export function syncOutside(g,t=Date.now(),visible=true){
  const o=g.outside??=init(t)
  for(const i of [0,1,2,3,4])if(g.frontier?.groups[i].people===0)o.runners[i].vacant=true
+ const boat=o.visit
+ if(boat){
+   const i=boat.order.i
+   if(o.runners[i].vacant||boat.cycle!=null&&boat.cycle!==g.frontier?.groups[i].cycle)delete o.visit
+ }
  if(!visible||t-o.last>180000)previous.delete(o)
  if(t-o.last>180000){
    // Even the longest trip takes under 140 s. Finish an active trip
    // in fixed steps once, without launching raids on an absent player.
    if(o.raid)syncOutside(g,o.last+150000,false)
    // Long absence: return everyone to shelter, consume their own food
-   // and expire requests. Never issue a new request on behalf of a save.
+   // but keep a moored boat until its original deadline. Never issue a new request here.
    for(const [i,r] of o.runners.entries()){
      const ms=rationTime[i]*1000,n=max(0,1+Math.floor((t-r.meal)/ms))
      r.food=max(0,r.food-n);r.meal+=n*ms
      state(r,'home',t);r.d=0;r.next=t+2000+i*1900;r.pressure=0
    }
-   delete o.visit;o.last=t;o.nextVisit=t+15000;o.pursuit={start:t,elapsed:0,actors:{}};o.down={}
+   if(!waiting(g,t))delete o.visit
+   o.last=t;o.nextVisit=t+15000;o.pursuit={start:t,elapsed:0,actors:{}};o.down={}
  }
  while(t-o.last>=step){
    if(visible&&t-o.last<2*step)remember(o)

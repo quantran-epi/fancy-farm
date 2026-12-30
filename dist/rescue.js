@@ -1,3 +1,4 @@
+import {replyFor} from './decision-time.js'
 import {stationRoute} from './station-roads.js'
 import {decision} from './valley-memory.js'
 // One shared radio channel for field relief. A guest can only ask through
@@ -143,7 +144,7 @@ export function syncRescue(g,t,live=false){
  }
  const signal=scanStations(g,t,live)
  if(!signal)return changed
- const q=r.call={...signal,id:t,at:t,until:t+120000,guest:false}
+ const q=r.call={...signal,id:t,at:t,until:t+replyFor.station,guest:false}
  log(g.life,stationName(q.target)+' cần chi viện. '+q.reason+'.',t)
  return true
 }

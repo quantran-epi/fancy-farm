@@ -1,5 +1,9 @@
 # Last Survival · Tiến độ ngày 30/12/2026
 
+## Dành 1–3 giờ thực để trả lời và giữ thuyền chờ khi đóng game · 30/12/2026
+
+- [x] dist/decision-time.js quy định 1 giờ cho trạm M1–M7, 2 giờ cho thuyền cầu cứu hoặc giao dịch, 3 giờ cho thuyền xin bảo hộ. Tính từ khi có tín hiệu hoặc thuyền tới nơi. Thời gian thực vẫn chạy ngoại tuyến. Đồng hồ HUD, bảng và cảnh điều quân dùng giờ, phút, giây cuối. Không thay đổi thời gian di chuyển, thời hạn hợp đồng đã ký hay chu kỳ trả hàng.
+
 ## Ưu tiên một cảnh báo sống và tương tác trực tiếp tại căn cứ · 30/12/2026
 
 - [x] Bước 4. domain.alerts lấy sự kiện đang hiệu lực. Một thẻ có nút chuyển nếu có nhiều việc. Kiểm tra lại mã trước khi mở, chỉ phát tiếng một lần trong phiên, không ngắt ngủ hoặc chuyển cảnh. Không phát lại tiến độ đi đường. Tách Quân y khỏi nhiệm vụ, chỉ tiêu thuốc khi lão đại chọn và trạng thái vết thương vẫn đúng.

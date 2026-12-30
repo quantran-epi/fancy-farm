@@ -1,3 +1,4 @@
+import {timeLeft} from './decision-time.js'
 import {stationChoices} from './sheets.js'
 import {reliefStatus} from './relief-scene.js'
 import {deployed} from './outposts.js'
@@ -29,7 +30,7 @@ export function requestCard(g,q,t,btn,atScene=false,fold){
  const price='Cử '+size+' người, mang theo '+food+' suất ăn, '+water+' lít nước và '+ammo+' viên đạn.'
  const send=({source,blocked,duration},k)=>btn((blocked?'':'Cử ')+'M'+(source+1)+' · '+(blocked||'Đi và về '+timer(duration)),
    (guest?'rescueGuest':'rescue')+'-'+source+'-'+q.id,k===0?'wide':'alt',!!blocked)
- return '<section class="proposal rescue">'+(guest?'':'<strong>'+destination(q)+' cầu cứu · Còn '+timer(q.until-t)+'</strong>')+
+ return '<section class="proposal rescue">'+(guest?'':'<strong>'+destination(q)+' cầu cứu · Còn '+timeLeft(q.until-t)+'</strong>')+
    '<p>'+why+' '+(wait||price+' Khi về, đội mang theo '+supplies(q.reward).replaceAll(' · ', ', ')+'.')+'</p>'+
    (wait?'':stationChoices(rescuers(g,q),send,fold,'help'+q.id))+
    (q.contact&&!atScene?btn('Xem vị trí','siege-'+q.id,'wide alt'):'')+

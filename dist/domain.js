@@ -1,3 +1,4 @@
+import {timeLeft} from './decision-time.js'
 import {atFoot} from './diplomacy.js'
 import {capacityWh,meter} from './power.js'
 import {distress,destination} from './rescue.js'
@@ -19,10 +20,10 @@ export function alerts(g,t){
  const add=(text,label,action,tone,id=action)=>issues.push([text,label,action,tone,id])
  if(raid)add('Đột nhập · '+sectors[raid.sector].name,'Quan sát','cliff','danger','raid'+raid.start)
  const sos=distress(g,t)
- if(sos&&!g.power.cut)add(destination(sos)+' cầu cứu · '+sos.reason,'Điều quân','dispatchTeam',sos.contact?'danger':'request','sos'+sos.id)
+ if(sos&&!g.power.cut)add(destination(sos)+' cầu cứu · '+timeLeft(sos.until-t)+' · '+sos.reason,'Điều quân','dispatchTeam',sos.contact?'danger':'request','sos'+sos.id)
  const v=waiting(g,t),envoy=atFoot(g,t)
- if(v)add(v.guard+' báo có thuyền cầu cứu dưới chân đồi.','Xem yêu cầu','visitor','request','boat'+v.id)
- if(envoy)add(envoy.guard+' báo có người xin bảo hộ','Xem đề nghị','front','request','pact'+envoy.id)
+ if(v)add(v.guard+' báo thuyền cầu cứu · '+timeLeft(v.until-t),'Xem yêu cầu','visitor','request','boat'+v.id)
+ if(envoy)add(envoy.guard+' báo có người xin bảo hộ · '+timeLeft(envoy.until-t),'Xem đề nghị','front','request','pact'+envoy.id)
  const i=g.outposts.findIndex(m=>m.wounded?.until>t)
  if(i>=0&&!g.power.cut)add('M'+(i+1)+' · '+g.outposts[i].wounded.name+' bị thương','Quân y','medical','warning','wound'+g.outposts[i].wounded.until)
  if(g.power.cut)add('Cạn pin · Đang chờ thủy điện sạc','Xem điện','power','warning')

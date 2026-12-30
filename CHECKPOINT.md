@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 30/12/2026
 
+## Dành 1–3 giờ thực để trả lời và giữ thuyền chờ khi đóng game · 30/12/2026
+
+- [x] dist/decision-time.js quy định 1 giờ cho trạm M1–M7, 2 giờ cho thuyền cầu cứu hoặc giao dịch, 3 giờ cho thuyền xin bảo hộ. Tính từ khi có tín hiệu hoặc thuyền tới nơi. Thời gian thực vẫn chạy ngoại tuyến. Đồng hồ HUD, bảng và cảnh điều quân dùng giờ, phút, giây cuối. Không thay đổi thời gian di chuyển, thời hạn hợp đồng đã ký hay chu kỳ trả hàng.
+- [x] migrate gia hạn một lần theo mốc ban đầu cho yêu cầu 120 giây còn hiệu lực. syncOutside không xoá thuyền neo khi đóng game hơn 180 giây. Thuyền cũ không đại diện cho thế hệ trại mới. Còn kiểm tra đúng mã, đúng hạn, đúng người, trạm còn cần tiếp tế và chưa giao hàng. Đã cập nhật offline.js. Sáu bài chọn lọc đạt, gồm hai bài mới về hạn chót, tải lại và không lặp giao dịch.
+- [ ] Tiếp tục rà thời hạn can thiệp sau giao tranh ở chronicles.js, tránh vụ mới ghi đè. Bước 5 còn kiểm tra PWA ngoại tuyến, giao diện, tài liệu và toàn bộ tests.mjs.
+
 ## Ưu tiên một cảnh báo sống và tương tác trực tiếp tại căn cứ · 30/12/2026
 
 - [x] Bước 4. domain.alerts lấy sự kiện đang hiệu lực. Một thẻ có nút chuyển nếu có nhiều việc. Kiểm tra lại mã trước khi mở, chỉ phát tiếng một lần trong phiên, không ngắt ngủ hoặc chuyển cảnh. Không phát lại tiến độ đi đường. Tách Quân y khỏi nhiệm vụ, chỉ tiêu thuốc khi lão đại chọn và trạng thái vết thương vẫn đúng.

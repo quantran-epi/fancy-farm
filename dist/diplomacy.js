@@ -1,3 +1,4 @@
+import {replyFor,timeLeft} from './decision-time.js'
 import {decision,decisionAt,reputation} from './valley-memory.js'
 import {civil,districts,faction} from './frontier.js'
 import {coverage,crewNames} from './watch.js'
@@ -131,7 +132,7 @@ export function diplomacy(g,t,live){
  w.rotation=(civil.indexOf(i)+1)%civil.length
  // Space out routine requests from the same household. A siege is urgent.
  w.groups[i].askedAgain=t+(w.groups[i].fear>=20?15:45)*minute
- w.envoy={i,cycle:w.groups[i].cycle,lane:i<5?i:i===8?3:0,id:t,arrive:t+travel,until:t+travel+2*minute}
+ w.envoy={i,cycle:w.groups[i].cycle,lane:i<5?i:i===8?3:0,id:t,arrive:t+travel,until:t+travel+replyFor.protection}
 }
 export function negotiation(g,t,btn){
  const e=atFoot(g,t)
@@ -140,7 +141,7 @@ export function negotiation(g,t,btn){
  const options=['Từ chối','Giúp họ chữa thương','Hộ tống một lần trong 6 phút',
    'Bảo vệ 30 phút · Nhận '+n+' '+name.toLowerCase()+' mỗi 6 phút nếu trại đủ hàng',
    'Bảo vệ 30 phút · '+bonus]
- return '<p>'+faction(g,e.i)+' xin Minh bảo vệ. Thuyền sẽ đợi thêm '+Math.ceil((e.until-t)/1000)+' giây.</p>'+
+ return '<p>'+faction(g,e.i)+' xin Minh bảo vệ. Thuyền sẽ đợi thêm '+timeLeft(e.until-t)+'.</p>'+
    [1,2,3,4].map(k=>btn(options[k],'pact-'+k+'-'+e.id,'wide'+(k===1?'':' alt'))).join('')+
    '<div class="choices">'+btn('Xem thuyền','envoyView','alt')+btn('Từ chối','pact-0-'+e.id,'alt')+'</div>'
 }
