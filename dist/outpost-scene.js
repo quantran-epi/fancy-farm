@@ -268,10 +268,10 @@ export function drawOutposts(game,frustum,now,pose){
    drawScout({x:x+2.59*d,z:z-1.701,y:y+2.213,yaw:-.27*d+.69*sin(t*.54),s:t,member:leaders[i],
      phase:'work',prop:radio?'trailRadio':'binoculars'},pose)
    // A continuous oval leaves the worker's aisle, gate and gun platform clear.
-   const cycle=t*.568,px=x+d*(.633+.385*sin(cycle)),pz=z+.496+1.423*cos(cycle)
-   drawScout({x:px,y:y+.08,z:pz,yaw:threat?atan2(threat.u-px,threat.v-pz):atan2(d*.385*cos(cycle),-1.423*sin(cycle)),
+   const cycle=t*.568,px=x+d*(.633+.385*sin(cycle)),pz=z+.24+1.14*cos(cycle)
+   drawScout({x:px,y:y+.08,z:pz,yaw:threat?atan2(threat.u-px,threat.v-pz):atan2(d*.385*cos(cycle),-1.14*sin(cycle)),
      member:soldier,s:t,step:sin(t*8),phase:'move'},pose)
-   const gx=x+.495*d,gz=z+2.82
+   const gx=x+.72*d,gz=z+2.88
    drawScout({x:gx,y:y+.08,z:gz,yaw:threat?atan2(threat.u-gx,threat.v-gz):.54*sin(t*.91),s:t,
      member:sentry,phase:'guard',ready:true},pose)
    const work=t*(s.order===2?.423:.283),wz=z+1.46+1.113*sin(work)

@@ -2913,6 +2913,7 @@ test('outer wild zombies cluster unevenly across the map, exhibit diverse behavi
   const frame=wild.sample(t)
   for(const [name,x,,z] of frame){
    if(name.startsWith('wildZombie')||name==='wildCarcass'){
+    assert.equal(baseAt(x,z,2.94),undefined,'wild actor inside station patrol or relief lane')
     assert.ok(!(Math.abs(x)<29.2&&z>-14.5&&z<29.2),'outer zombie/carcass entered farm core: '+name+' at '+x+','+z)
    }
   }
@@ -6489,7 +6490,7 @@ test('Seven private watch stations are reachable on the map, dry, clear of outsi
      assert.equal(baseAt(x,z),b)
      assert.ok(bank(x,z)>0&&shelter(x,z,2)<0)
      assert.ok(Math.abs(groundY(x,z)-floor-b.h)<.002)
-     assert.equal(baseAt(...wild.pops.pushOutCore(x,z),1),undefined)
+     assert.equal(baseAt(...wild.pops.pushOutCore(x,z),2.94),undefined)
    }
  }
  for(const [,x,,z] of land.items)assert.ok(!baseAt(x,z,1))

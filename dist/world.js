@@ -981,7 +981,7 @@ export function observeOutpost(i){
  if(!b)return
  view='outpost';visibleBase=i
  const yaw=i%2?-.254:.254,pitch=.736,reserve=min(H*.28,W>H?134:181)
- const unit=baseScale(),zoom=clamp(min(W/11.81,(H-reserve)/11.47)/unit,.52,3.22)
+ const unit=baseScale(),zoom=clamp(min(W/13.64,(H-reserve)/12.32)/unit,.52,3.22)
  const lift=(.4-floor-b.h-1.64)/Math.tan(pitch)+reserve*.39/(unit*zoom*sin(pitch))
  focus(b.x+lift*sin(yaw),b.z+.344+lift*cos(yaw),zoom,yaw,pitch)
 }

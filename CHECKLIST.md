@@ -2,6 +2,11 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Quan sát đội hình ở bảy trạm · 30/12/2026
+
+- [x] Mở rộng khung hình dọc, tách đường tuần trong sân khỏi vị trí gác cổng, giữ khoảng trống cho lính hai bên tường và đội cứu viện trước cổng. Kiểm tra hình ảnh 3D cả bảy trạm bằng bộ dựng hình CPU ở khung 390 × 844, gồm cảnh 4 người giữ trạm, 8 người thường trực và 12 người khi có chi viện. Chưa thử trên điện thoại thật.
+- [x] Kiểm thử vùng di chuyển của zombie quanh trạm. Đạt 287/287 kiểm thử. PWA ef492843595574cbd9f3.
+
 ## Tăng quân cho bảy trạm và cứu viện theo tổ · 30/12/2026
 
 - [x] M1–M7 có 8 người mỗi trạm, tổng 56 người có tên riêng. Một trạm trưởng, một người gác cổng, một người tuần tra và một người tăng gia luôn ở lại. Minh chọn trạm như trước. Tổ trưởng, quân y và tiếp vận cùng đi. Lính yểm trợ đi thêm nếu cần giải vây hoặc mở đường qua zombie. Mỗi lần điều một tổ. Kiên không tham gia.

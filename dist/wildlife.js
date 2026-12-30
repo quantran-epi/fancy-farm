@@ -343,11 +343,13 @@ function createPopulations(){
    if(abs(dx)>abs(dz))x=c.x+(dx>0?p.right+2.4:p.left-2.4)
    else z=c.z+(dz>0?p.front+2.4:p.rear-2.4)
   }
-  const b=baseAt(x,z,1.1)
+  // Keep room beside the wall for the two patrol lanes, and leave the
+  // forecourt clear for a visiting rescue unit and its equipment.
+  const b=baseAt(x,z,2.95)
   if(b){
    const dx=x-b.x,dz=z-b.z
-   if(abs(dx)/5.55>abs(dz)/4.88)x=b.x+Math.sign(dx)*5.56
-   else z=b.z+(dz>0?4.89:-4.89)
+   if(abs(dx)/7.4>abs(dz)/6.73)x=b.x+Math.sign(dx)*7.41
+   else z=b.z+(dz>0?6.74:-6.74)
   }
   if(outsideCore(x,z))return [x,z]
   const dL=x+30.2,dR=30.2-x,dB=30.2-z,dT=z+15.5
@@ -443,7 +445,7 @@ export function createWildlife(packed=null){
    // Gentle figure-eight / elliptical loop so creatures stay grounded and varied
    const x=c.cx+cos(a)*c.rx
    const z=c.cz+sin(a)*(c.kind==='fox'?c.rz*sin(a*.5):c.rz)
-   if(shore(x,z)<.58||(camera&&!camera.across(x,z,4))||baseAt(x,z,1.5)||shelter(x,z,1.5)>=0)continue
+   if(shore(x,z)<.58||(camera&&!camera.across(x,z,4))||baseAt(x,z,2.95)||shelter(x,z,1.5)>=0)continue
    const dx=-sin(a)*c.rx*c.speed
    const dz=c.kind==='fox'
     ?c.rz*(cos(a)*sin(a*.5)+.5*sin(a)*cos(a*.5))*c.speed
