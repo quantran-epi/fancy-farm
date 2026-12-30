@@ -7,6 +7,7 @@ import {expedition} from './expeditions.js'
 import {traderPose} from './errands.js'
 import {fieldRole,localWorker} from './camp-scene.js'
 import {incident} from './incidents.js'
+import {witnessRole} from './witness.js'
 import {smooth} from './rig.js'
 
 export function cast(g,i,now,outside=g.outside,event=incident(g,now)){
@@ -19,10 +20,10 @@ export function cast(g,i,now,outside=g.outside,event=incident(g,now)){
  courier.step=atGate&&!['pickup','raising'].includes(d.phase)?.849*Math.sin(boat.step):0
  courier.s=t;courier.away=atGate
  const peer=g.guard.errand?.i===i&&traderPose(g.guard.errand,now)
- const w=fieldRole(event,i,now)||localWorker(g,i,now)
+ const raid=outside?.raid,alert=alarm(raid,i)
+ const w=(!alert&&witnessRole(g,i,now))||fieldRole(event,i,now)||localWorker(g,i,now)
  const worker=peer?{...peer,away:true,s:t}:{...w,x:x+w.x,z:z+w.z,y}
  scout.away=scout.d>0
- const raid=outside?.raid,alert=alarm(raid,i)
  if(alert&&!scout.away){
    scout.x-=.39*alert;scout.z-=.91*alert
  }

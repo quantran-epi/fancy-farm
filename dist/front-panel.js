@@ -1,28 +1,18 @@
 import {deals,negotiation} from './diplomacy.js'
-import {chapters} from './chronicles.js'
+import {chapterCard} from './chronicle-panel.js'
 import {battleTitle} from './conflict.js'
 const wait=ms=>Math.max(0,Math.ceil(ms/1000))+' giây'
-function chapterCard(w,t,btn){
- const q=w.thread??w.chronicles?.[0]
- if(!q)return ''
- const story=chapters[q.index],site=q.cast[2].name
- const status=q.text?'Kết cục':q.outcome?'Lần theo dấu vết':'Tin từ chòi gác'
- const action=q.text?'':btn('Chỉ huy','operation-'+q.site)
- return '<article class="frontCard"><div><b>'+story.title+'</b><small>'+status+' · '+site+'</small></div>'+action+
-   '<p>'+(q.text??(q.spotted?story.clue:story.hook))+'</p>'+
-   (q.text?'<small>'+q.change+'</small>':'<small>'+wait(q.until-t)+' · '+(q.spotted?'Đã ghi hình. Chọn Hộ tống tại ':'Trinh sát bằng drone hoặc chọn Hộ tống tại ')+
-    site+' để mở lối.</small>')+'</article>'
-}
-function battlePanel(w,t,btn){
+function battlePanel(g,t,btn){
+ const w=g.frontier
  const b=w.battle
  return (b?'<article class="frontCard band"><div><b>'+battleTitle(b)+'</b><small>'+b.size+' người · '+(t<b.clash?'Áp sát sau '+wait(b.clash-t):'Giao tranh · '+wait(b.end-t))+'</small></div>'+btn('Xem','frontLook-'+b.target)+'</article>':'')+
-  chapterCard(w,t,btn)
+  chapterCard(g,t,btn)
 }
 import {districts,faction,reserveFood,availablePeople} from './frontier.js'
 export function frontPanel(g,t,{btn,note}){
  const w=g.frontier
  const j=g.rescue?.job
- return (j?.operation?btn('M'+(j.source+1)+' · '+j.work+' · Theo dõi','operation-'+j.target,'wide'):'')+battlePanel(w,t,btn)+negotiation(g,t,btn)+note('Bốn băng nhóm · Sáu cộng đồng · Bảy trạm của Minh')+
+ return (j?.operation?btn('M'+(j.source+1)+' · '+j.work+' · Theo dõi','operation-'+j.target,'wide'):'')+battlePanel(g,t,btn)+negotiation(g,t,btn)+note('Bốn băng nhóm · Sáu cộng đồng · Bảy trạm của Minh')+
   [true,false].map(hostile=>'<h2>'+(hostile?'Băng nhóm':'Cộng đồng')+'</h2>'+
   districts.filter(d=>d.hostile===hostile).map(d=>{
    const i=d.i,s=w.groups[i],stock=reserveFood(g,i)

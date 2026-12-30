@@ -72,8 +72,8 @@ function footprints(){
  return camps.map(({x,z,plot})=>
   `<polygon class="territory" points="${line(plot.outline)}" transform="translate(${x} ${z})" stroke="#fff2bc" stroke-width="1.1" fill="${plot.ink}"/>`).join('')
 }
-function marker(x,z,title,action,home=false,live=false){
- return `<button class="atlasMark${home?' atlasHome':live?' atlasLive':''}" style="left:${(x+100)/2}%;top:${(z+40)/1.55}%" data-a="${action}" aria-label="${home?'Về sân nhà Minh':'Đến trại '+title}">${title}</button>`
+function marker(x,z,title,action,home=false,live=false,clue=false){
+ return `<button class="atlasMark${home?' atlasHome':live?' atlasLive':''}${clue?' clueSite':''}" style="left:${(x+100)/2}%;top:${(z+40)/1.55}%" data-a="${action}" aria-label="${home?'Về sân nhà Minh':'Đến trại '+title+(clue?' · Manh mối':'')}">${title}</button>`
 }
 let cached
 const raidLines=[]
@@ -89,7 +89,7 @@ function stationMark({x,z,name,captain},i,attack,q,j){
  const title='M'+(i+1)+' · '+name+' · Trạm trưởng '+captain+(status==='help'?' · Cầu cứu':status?' · Cứu viện':'')
  return `<button class="atlasBase${attack===i?' invaded':status?' '+status:''}" style="left:${(x+100)/2}%;top:${(z+40)/1.55}%" data-a="lookBase-${i}" title="${title}" aria-label="Xem trạm ${title}">M${i+1}</button>`
 }
-export function campMap(event,raid,attack,q,j,air=false){
+export function campMap(event,raid,attack,q,j,air=false,site){
  cached??=`<div class="atlas" role="group" aria-label="Nhà Minh, bảy trạm gác và năm nhóm người lạ">
  <svg viewBox="-100 -40 200 155" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round">
   <defs>
@@ -103,10 +103,10 @@ export function campMap(event,raid,attack,q,j,air=false){
   ${landmarks()}${riverNetwork()}${paths()}${footprints()}
   <text x="-55" y="73" text-anchor="middle" fill="#286061" font-size="6" font-style="italic" font-weight="900">Sông Mây</text>
 `
- return cached+raidLine(raid)+`</svg> ${camps.map((c,i)=>marker(c.x,c.z,c.name,'camp-'+i,false,event?.lead===i||event?.other===i)).join('')}
+ return cached+raidLine(raid)+`</svg> ${camps.map((c,i)=>marker(c.x,c.z,c.name,'camp-'+i,false,event?.lead===i||event?.other===i,site===i)).join('')}
  ${marker(0,0,'Nhà Minh','homeView',true)}
  ${bases.map((b,i)=>stationMark(b,i,attack,q,j)).join('')}
- ${districts.slice(5).map(d=>'<button class="frontPin '+(d.hostile?'band':'')+'" data-a="frontLook-'+d.i+'" style="left:'+(d.x+100)/2+'%;top:'+(d.z+40)/1.55+'%" aria-label="'+d.name+'" title="'+d.name+'">'+['KĐ','CĐ','BS','LC','XM'][d.i-5]+'</button>').join('')}
+ ${districts.slice(5).map(d=>'<button class="frontPin '+(d.hostile?'band':'')+(site===d.i?' clueSite':'')+'" data-a="frontLook-'+d.i+'" style="left:'+(d.x+100)/2+'%;top:'+(d.z+40)/1.55+'%" aria-label="'+d.name+(site===d.i?' · Manh mối':'')+'" title="'+d.name+'">'+['KĐ','CĐ','BS','LC','XM'][d.i-5]+'</button>').join('')}
  ${air?'<span id="airDot" aria-label="Drone của Minh">▲</span>':''}
  </div>`
 }

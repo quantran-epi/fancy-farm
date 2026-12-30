@@ -1,5 +1,6 @@
 import {parties} from './camp-people.js'
-import {drawScout,workSite} from './scouts.js'
+import {drawEvidence,witnessRole} from './witness.js'
+import {drawScout} from './scouts.js'
 import {campWork} from './defense.js'
 import {incident,actionTime} from './incidents.js'
 
@@ -45,12 +46,12 @@ export function localWorker(g,i,t){
  return {...w,i,phase:w.work?'work':'walk',type:'shift',s:(t%24000)/1000}
 }
 export function activityAt(g,i,t=Date.now()){
- const e=incident(g,t),role=fieldRole(e,i,t)
+ const e=incident(g,t),lead=witnessRole(g,i,t),role=fieldRole(e,i,t)
+ if(lead)return lead.label
  return role?e.title+' · '+role.label:campWork(g,i,t).label
 }
 export function drawResident(c,y,worker,pose){
- const {x:dx,z:dz,yaw,progress,type,s}=worker,x=worker.member?dx:c.x+dx,z=worker.member?dz:c.z+dz
- const point=(f,r)=>[x+f*sin(yaw)+r*cos(yaw),z+f*cos(yaw)-r*sin(yaw)]
+ const {x:dx,z:dz,type}=worker,x=worker.member?dx:c.x+dx,z=worker.member?dz:c.z+dz
  drawScout({...worker,member:parties[worker.i][2],x,y,z},pose)
- if(type!=='shift')workSite(worker.site??type,s,point,()=>y,yaw,pose,progress)
+ if(type!=='shift')drawEvidence({...worker,x,y,z,type:worker.site??type},pose)
 }

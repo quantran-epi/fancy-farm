@@ -7417,3 +7417,59 @@ test('Chapters have unique clues and two written endings, with no redraw after u
  }
  for(const k of [0,10])assert.equal(new Set(ids.slice(k,k+10)).size,10)
 })
+
+import {chapterCard,chroniclePanel,currentLead} from './dist/chronicle-panel.js'
+import {witnessRole} from './dist/witness.js'
+test('Chapters place one visible mark on each map and show evidence without adding a witness to the population',()=>{
+ const g=chapterGame(),w=g.frontier,q=w.thread,at=q.id+7000
+ for(const i of region.civil){
+   q.site=q.cast[2].i=i
+   for(const air of [false,true]){
+     const map=campMap(null,null,null,null,null,air,i)
+     assert.equal(map.match(/clueSite/g)?.length,1)
+     assert.ok(map.includes(region.districts[i].name+' · Manh mối'))
+   }
+   const {x,y,z}=region.districts[i]
+   const before=structuredClone(g)
+   for(const [index,c] of chapters.entries()){
+     q.index=index
+     const pieces=[],pose=(mesh,...p)=>{assert.ok(p.every(Number.isFinite));pieces.push(mesh)}
+     const actor=witnessRole(g,i,at)
+     assert.equal(actor.prop,c.prop)
+     if(i<5){
+       const residents=cast(g,i,at)
+       assert.equal(residents.length,region.districts[i].size)
+       drawResident({x,z},y,residents[2],pose)
+     }else{
+       drawFrontier(g,{sees:u=>u===x},at,pose)
+       assert.equal(pieces.filter(p=>p.startsWith('trailFace')).length,w.groups[i].people)
+     }
+     assert.ok(pieces.includes(c.prop))
+   }
+   q.index=before.frontier.thread.index
+   assert.deepEqual(g,before)
+   assert.equal(witnessRole(g,i,q.until),undefined)
+ }
+})
+test('Chapters offer generation-safe phone controls and a saved report without live orders',()=>{
+ const g=chapterGame(),w=g.frontier,q=w.thread,btn=(text,id,style,off)=>off?'':id
+ const card=()=>chapterCard(g,q.id,btn)
+ const before=structuredClone(g)
+ assert.match(card(),/leadView-/)
+ assert.ok(card().includes('leadFly-'+q.id)&&card().includes('leadEscort-'+q.id))
+ assert.equal(currentLead(w,q.id,q.id),q)
+ assert.equal(currentLead(w,q.id-1,q.id),null)
+ assert.equal(currentLead(w,q.id,q.until),null)
+ assert.deepEqual(g,before)
+ g.life.activity={key:'sleep'}
+ assert.doesNotMatch(card(),/leadFly-|leadView-/)
+ g.life.activity=null
+ spotClue(g,q.site,q.id+1)
+ assert.doesNotMatch(card(),/leadFly-/)
+ syncConflict(g,q.until,false)
+ const saved=structuredClone(g)
+ const report=chroniclePanel(w)
+ assert.ok(report.includes(chapters[q.index].clue)&&report.includes(q.outcome))
+ assert.doesNotMatch(report,/data-a|undefined|NaN/)
+ assert.deepEqual(g,saved)
+})

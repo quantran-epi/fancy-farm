@@ -2,6 +2,12 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Thung lũng · 5/5 hoàn tất · Theo dấu trên bản đồ và xem lại 12 vụ gần nhất · 30/12/2026
+
+- [x] Bản 60 vụ đã lên main tại 117e22f. Địa bàn → Thế lực thung lũng có thẻ vụ đang diễn ra, bay drone đến nơi, xem trại 3D hoặc chọn trạm hộ tống. Viền vàng đánh dấu trại có manh mối trên cả hai bản đồ. Dùng người trong trại để diễn hoạt cảnh. Sổ vụ việc ghi diễn biến, kết cục và thay đổi của trại.
+- [x] Đã thử vụ Mặt giếng không in bóng trên trình duyệt ở 320 × 568, 390 × 844 và 740 × 380. Drone ghi nhận dấu vết, tổ M3 đến Sương Mai rồi hoàn tất hộ tống. Đã thấy kết quả lòng tin 10 → 22 trong sổ. Chưa thử điện thoại thật.
+- [x] 314/314 kiểm thử đạt, gồm 60 tình huống tại sáu trại, vị trí bản đồ, nút hết hạn và báo cáo chỉ đọc. PWA 8c4601997d6f96a7120d.
+
 ## Thung lũng · 5/5 · Mở rộng lên 60 câu chuyện · 30/12/2026
 
 - [x] Tiếp nối c5f96cf. Viết thêm 48 vụ có mở đầu, manh mối trên cao và hai đoạn kết riêng. Mỗi loại tranh chấp rút ngẫu nhiên trong 10 vụ, hết bộ mới lặp và tránh trùng ngay lúc sang vòng sau. Dùng lại mã 12 vụ cũ. Giữ riêng danh sách đã gặp với 12 báo cáo gần nhất.
@@ -12,7 +18,7 @@
 - [x] Từ c3e6935, mỗi cuộc tranh chấp mở một câu chuyện ở một cộng đồng khác nếu còn người. Sáu dạng tranh chấp, mỗi dạng có hai kịch bản luân phiên. Drone phải đến trong phạm vi 10 m để ghi hình. Phát hiện sớm giúp bên phòng thủ. Sau trận có thêm 135 giây để theo dấu.
 - [x] Hộ tống nhân chứng, khống chế băng tấn công, bảo hộ dài hạn đã duyệt, chỉ trinh sát hoặc để người dân tự lo đều có kết quả riêng. Chỉ tính lệnh đã làm xong, giữ nguyên quân số Minh, không cấp hàng tự động. Khi nhóm tan rã, hồ sơ khép lại. Lưu tối đa 12 vụ, không tạo chuỗi mới lúc đóng game.
 - [x] 311/311 kiểm thử đạt, gồm 25 trận liên tục, tải lại giữa chuyến và qua hạn, rút quân, thế hệ thay đổi, thỏa thuận và kho độc lập. PWA 0159cc8d872209bb434a.
-- [ ] Tiếp theo đưa manh mối vào cảnh 3D, bản đồ và màn hình chỉ huy, mở sổ xem lại kết cục trên điện thoại.
+- [x] Đã đưa manh mối vào cảnh 3D, bản đồ và màn hình chỉ huy, thêm sổ xem lại kết cục trên điện thoại.
 
 ## Thung lũng · 4/5 · Chỉ huy tổ cơ động, trinh sát, rút quân và hồi phục không mất lính · 30/12/2026
 

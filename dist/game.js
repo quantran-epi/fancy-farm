@@ -2,6 +2,7 @@ import {choicesAt,commandPanel,deploy,medevac,surveyDistricts,sendRecon,withdraw
 import {atFoot,agree} from './diplomacy.js'
 import {syncConflict,battleTitle} from './conflict.js'
 import {districts,faction} from './frontier.js'
+import {chapterHint,chroniclePanel,currentLead} from './chronicle-panel.js'
 import {frontPanel} from './front-panel.js'
 import {launchDrone,steerDrone,aimCamera,climbDrone,returnReserve,recall,hover,flyTo} from './flight.js'
 import {fleetPanel,flightHUD,updateHUD,chartPoint} from './drone-panel.js'
@@ -317,7 +318,7 @@ function time(){
  if(outing==='envoy'&&!atFoot(g,t))leave()
  if(outing==='front'){
    const b=g.frontier.battle,s=g.frontier.groups[viewedDistrict]
-   $('frontState').textContent=b?.target===viewedDistrict?battleTitle(b)+' · '+Math.ceil((b.end-t)/1000)+' giây':s.people+' người · '+(s.owner!=null?'Bị '+districts[s.owner].name+' chiếm':s.people?districts[viewedDistrict].trade:'Đang chờ tái định cư')
+   $('frontState').textContent=b?.target===viewedDistrict?battleTitle(b)+' · '+Math.ceil((b.end-t)/1000)+' giây':chapterHint(g.frontier,viewedDistrict)||s.people+' người · '+(s.owner!=null?'Bị '+districts[s.owner].name+' chiếm':s.people?districts[viewedDistrict].trade:'Đang chờ tái định cư')
  }
  if(outing==='camp')$('campWork').textContent=census(g,campIndex,t)+' · '+situation(g,campIndex,t)
  if(outing==='visitor'&&!waiting(g,t))leave()
@@ -662,7 +663,7 @@ function crewMenu(t){
    '<h2>Đang nghỉ '+here.length+' · Đang làm '+(roster.length-here.length)+'</h2>'+
    '<small>Mỗi vị trí có hai lính thay nhau trực 4 giờ, nghỉ 4 giờ. Họ ăn lần lượt khi cả hai cùng thức. Khi đói, lính gác phát hiện chậm hơn và đội tuần vẫn dắt chó nhưng chưa thể thả chó.</small>'+rows
 }
-const frontLink=()=>link('🏴','Thế lực thung lũng','front',atFoot(g,now())?'Có người xin bảo hộ':g.frontier.battle?battleTitle(g.frontier.battle):'4 băng nhóm · 6 cộng đồng')
+const frontLink=()=>link('🏴','Thế lực thung lũng','front',atFoot(g,now())?'Có người xin bảo hộ':g.frontier.thread?chapterHint(g.frontier,g.frontier.thread.site):g.frontier.battle?battleTitle(g.frontier.battle):'4 băng nhóm · 6 cộng đồng')
 function frontLook(i){
  viewedDistrict=i
  const d=districts[i]
@@ -1516,12 +1517,14 @@ function show(name,keep=false,from=keep?null:currentPage()){
    display(board?'Nhà chung':'Nhà chung · '+roster.length+' người',board?'📋':'🍽️',board?crewBoard(g,t):crewMenu(t))
  }else if(name==='operation'){
    display('Chỉ huy chiến dịch','📻',commandPanel(g,t,opTarget,opKind,btn))
+ }else if(name==='chronicles'){
+   display('Sổ vụ việc','📖',chroniclePanel(g.frontier))
  }else if(name==='front'){
    display('Thế lực thung lũng','🏴',frontPanel(g,t,{btn,note}))
  }else if(name==='drones'){
    display('Drone của Minh','🛸',fleetPanel(g,btn))
  }else if(name==='airMap'){
-   display('Chọn điểm bay',11,campMap(incident(g,t),g.outside.raid,g.guard.raid?.sector,distress(g,t),g.rescue.job,true)+
+   display('Chọn điểm bay',11,campMap(incident(g,t),g.outside.raid,g.guard.raid?.sector,distress(g,t),g.rescue.job,true,g.frontier.thread?.site)+
      note('Chạm trạm, trại hoặc một điểm bất kỳ. Mũi tên xanh chỉ vị trí và hướng drone.')+wide('Trở lại camera','close'))
  }else if(name==='guard'){
    display('Canh gác','🛡️',guardMenu())
@@ -1606,7 +1609,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
   const places=ids=>grid(ids.map(i=>i==='suite'?tile('🛏️','Phòng Mai','Trong Nhà chung','suite'):
     tile(all[i][4],all[i][0],all[i][5],'loc-'+i)).join(''))
   const event=incident(g,t)
-  display('Bản đồ',11,page===0?guestCard(t)+raidCard()+signalCard(event)+campMap(event,g.outside.raid,g.guard.raid?.sector,distress(g,t),g.rescue.job)+
+  display('Bản đồ',11,page===0?guestCard(t)+raidCard()+signalCard(event)+campMap(event,g.outside.raid,g.guard.raid?.sector,distress(g,t),g.rescue.job,false,g.frontier.thread?.site)+
    frontLink()+droneLink()+stationsLink()+caseLink()+sheets.fold('camps','Hoạt động của năm trại',campList):
    page===1?summitLink()+link('🛡️','Ba lớp bảo vệ','rim','Chòi gác · Đường tuần · Rào điện')+
      link('⚡','Trạm thủy điện','hydro','Xem guồng')+
@@ -1920,6 +1923,16 @@ function act(code,el){
    })
  }
  if(outing==='drone')return pilotAction(a,i)
+ if(a==='chronicles'&&panel==='front')return show('chronicles')
+ if(panel==='front'&&!outing&&['leadView','leadFly','leadEscort'].includes(a)){
+   const q=currentLead(g.frontier,i,t)
+   if(!q){show('front',true);return toast('Vụ việc đã khép lại')}
+   if(a==='leadView')return act('frontLook-'+q.site)
+   if(a==='leadEscort')return act('operation-'+q.site)
+   if(q.spotted||g.fleet.flight?.dockAt)return
+   const {battery,flight}=g.fleet
+   return startPiloting(flight?null:battery.indexOf(Math.max(...battery)),q.site)
+ }
  if(a==='operation'&&districts[i]&&!outing){
    opTarget=i;opKind=choicesAt(g,i)[0]??0
    return show('operation')

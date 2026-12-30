@@ -1,6 +1,7 @@
 import {MeshBuilder} from './landscape.js'
 import {districts} from './frontier.js'
 import {parties} from './camp-people.js'
+import {witnessRole,drawEvidence} from './witness.js'
 import {drawScout} from './scouts.js'
 import {groundY} from './valley.js'
 const {sin,cos,PI,abs}=Math
@@ -77,7 +78,14 @@ export function drawFrontier(g,frustum,now,pose){
    if((i<5&&i!==2)||!s.people||!frustum.sees(x,y+1,z,10))continue
    if(i===2||i===6||i===9)vehicle(pose,x+2.6,i===2?groundY(x+2.6,z+5):y,z+(i===2?5:2.54))
    if(i===2)continue
+   const lead=witnessRole(g,i,now)
    for(let k=0;k<s.people-(s.captive?1:0);k++){
+     if(!k&&lead){
+       const actor={...lead,x:x+lead.x,z:z+lead.z,y,member:fieldMember(i,k)}
+       drawScout(actor,pose)
+       drawEvidence(actor,pose)
+       continue
+     }
      const l=k,t=now*.001+l*2.97
      const u=x-3.58+l%6*1.34
      const v=z-.36+Math.floor(l/6)*.935
