@@ -82,7 +82,28 @@ export function drawFrontier(g,frustum,now,pose){
  drawFair(g,frustum,now,pose,fieldMember)
  for(const d of districts){
    const {i,x,y,z}=d,s=g.frontier.groups[i]
-   if((i<5&&i!==2)||!s.people||!frustum.sees(x,y+1,z,10))continue
+   if(!frustum.sees(x,y+1,z,10))continue
+   if(s.works||!s.people){
+     const px=x+(i<5?1.64:2.8),pz=z+(i<5?1.42:2.84),h=i<5?groundY(px,pz):y
+     const kind=s.works?.kind
+     if(!kind){
+       pose('logs',px,pz,.21,.63,h)
+       if(s.works?.progress)pose('box',px-.48,pz,-.2,.61,h)
+       if(s.works?.progress>=2)pose('hammer',px-.48,pz,1,.78,h+.32)
+     }else if(kind==='garden'){
+       for(let k=-1;k<=1;k++){
+         pose('o573d39',px+k*.3,pz,0,.19,h+.037,0,.067)
+         pose('sprout',px+k*.3,pz,.24*k,.31,h+.09)
+       }
+     }else if(kind==='well'){
+       pose('pail',px,pz,0,1,h)
+       pose('o49c8cf',px,pz,0,.192,h+.26,0,.028)
+     }else{
+       pose('box',px,pz,0,.87,h)
+       pose('lantern',px,pz,.5,.62,h+.38)
+     }
+   }
+   if((i<5&&i!==2)||!s.people)continue
    if(i===2||i===6||i===9)vehicle(pose,x+2.6,i===2?groundY(x+2.6,z+5):y,z+(i===2?5:2.54))
    if(i===2)continue
    const lead=witnessRole(g,i,now)||projectRole(g,i,now)

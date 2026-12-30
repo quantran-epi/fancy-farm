@@ -5,7 +5,7 @@ import {reach,smooth} from './rig.js'
 const {sin,cos,PI}=Math
 // Match a local 3D body to the same resident as the roster. Travellers,
 // story actors and fighters retain their dedicated animation while away.
-const dutyProps=['page',null,'buns','pail','wateringCan','binoculars','medkit','hammer','novel',null,null,'box',null,'page','novel']
+const dutyProps=['page',null,'buns','pail','wateringCan','binoculars','medkit','hammer','novel',null,null,'box',null,'page','novel',null,'hammer']
 export function residentPose(actor,p,cargo){
  if(!p||actor.away||actor.helper||actor.raiding||actor.shooting)return actor
  const a=p.action

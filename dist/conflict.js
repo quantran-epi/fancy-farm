@@ -1,3 +1,4 @@
+import {departure,shelter,settleSite,repairShift,fortification} from './site-history.js'
 import {mobilize,presentAlly,loot,ambushScore} from './band-politics.js'
 import {council,warning} from './council.js'
 import {socialTime} from './social.js'
@@ -40,6 +41,8 @@ export function casualties(g,i,n,t){
    if(busy(g,i)){s.people=i===2?max(7,s.people):max(3,s.people);s.evacuation=true;settleResidents(w,i);return lost}
    const name=faction(g,i)
    if(s.people>=2&&s.apprentice)s.successor=s.apprentice
+   departure(w,i,t,s.people?'rời trại sau khi hàng rào vỡ.':'đã mất địa bàn trong giao tranh.')
+   shelter(g,i,t)
    delete s.project
    s.people=0;s.injured=0;s.arrival=t+(4+(s.cycle+i)%4)*minute
    forgetGroup(w,i)
@@ -62,6 +65,7 @@ function rebuild(g,i,at){
  s.people=max(3,s.people-(i+cycle)%3)
  s.tended=at
  settleResidents(w,i)
+ settleSite(w,i,at,previous)
  const r=g.outside?.runners[i]
  if(r)Object.assign(r,{vacant:false,food:6,meal:at+45000,phase:'home',next:at+3500,cooldown:0,hurt:0,
    d:0,wounds:0,detour:false,report:'Nhóm mới đang sửa cổng',rounds:i===2?4:0})
@@ -113,7 +117,7 @@ function settleBattle(g,b){
  const watch=watchAt(w,target,t)
  const sentry=watch?null:warning(w,target,t)
  const local=min(4,w.towns[target].watch||0)
- const gate=v.reinforced>t?v.gateBonus:0
+ const gate=fortification(v)+(v.reinforced>t?v.gateBonus:0)
  const defense=gate+local+(watch?8:sentry!=null?6:0)+muster*2+v.spirit/6+help+(b.intel||0)+(v.ammo>0?11:0)
  const noise=attack+defense>66
  const surprise=ambushScore(b,w,watch,sentry,help)
@@ -205,7 +209,7 @@ export function syncConflict(g,t,live=false){
  syncDuties(g,t)
  const playing=live&&t-w.last<180000
  if(playing){
-   if(liveShift(g,t)){socialTime(g,t);council(g,t)}
+   if(liveShift(g,t)){repairShift(g,t);socialTime(g,t);council(g,t)}
    if(syncCommunity(g,t))syncDuties(g,t)
    syncDays(g,t)
  }

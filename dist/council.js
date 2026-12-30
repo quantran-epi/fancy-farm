@@ -1,5 +1,6 @@
 // Only outside settlements have councils. Treaties belong to their signatories,
 // while people, their possessions and their memories can move to another site.
+import {departure,settleSite} from './site-history.js'
 import {HOUR} from './climate.js'
 import {districts,civil,settlement,availablePeople,reserveFood} from './frontier.js'
 import {adult,leaderOf,rememberPerson} from './residents.js'
@@ -122,6 +123,7 @@ function transfer(g,i,j,people,t,split){
  a.people=home.list.length;b.people=dest.list.length
  dest.moveAfter=home.moveAfter=t+12*HOUR
  if(!split){
+   departure(w,i,t,'dẫn người sang '+name(j)+'.')
    forgetGroup(w,i)
    delete a.project;delete a.pact;delete a.apprentice
    delete home.ally
@@ -136,6 +138,7 @@ function transfer(g,i,j,people,t,split){
    p.resolve=min(100,p.resolve+10)
    rememberPerson(p,t,title,event.id)
  }
+ if(split)settleSite(w,j,t,null,true)
  return event
 }
 export function relocate(g,t){

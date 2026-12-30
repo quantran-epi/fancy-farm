@@ -1,3 +1,4 @@
+import {dateText,minuteOf,clockText} from './climate.js'
 import {compact} from './band-politics.js'
 import {allyOf} from './council.js'
 import {rosterCard} from './roster.js'
@@ -15,6 +16,13 @@ function battlePanel(g,t,btn){
   chapterCard(g,t,btn)
 }
 import {districts,faction,reserveFood,availablePeople} from './frontier.js'
+function heritage(w,i,sheets){
+ const pages=w.places?.[i],q=w.groups[i].works
+ const progress=q?'<small class="workName">'+(q.done?q.label:'Sửa trại · '+q.progress+'/3 ca'+(q.worker?' · '+q.worker:''))+'</small>':''
+ if(!pages?.length||!sheets)return progress
+ return progress+'<div class="residents">'+sheets.fold('history'+i,'Lịch sử địa bàn · '+pages.length,()=>pages.map(e=>
+   '<section class="villager"><small>'+dateText(e.at)+' '+clockText(minuteOf(e.at))+' · Đợt '+(e.cycle+1)+'</small>'+e.text+'</section>').join(''))+'</div>'
+}
 export function frontPanel(g,t,{btn,note,sheets}){
  const w=g.frontier
  const j=g.rescue?.job
@@ -39,6 +47,6 @@ export function frontPanel(g,t,{btn,note,sheets}){
    return '<article class="frontCard '+(hostile?'band':'')+'"><div><b>'+faction(g,i)+'</b><small>'+status+'</small></div>'+
     '<div class="frontButtons">'+btn('Xem','frontLook-'+i,'alt')+btn('Chỉ huy','operation-'+i,'',!s.people)+'</div>'+'<p>'+d.trade+'<br>'+d.gear+'</p>'+
     (s.people&&s.project?'<small class="workName">'+s.project.worker+' · '+s.project.title+'</small>':'')+
-    '<small>'+availablePeople(s,t)+' khỏe · '+stock.food+' phần ăn · '+s.water+' nước · '+s.meds+' thuốc'+(hostile?' · '+s.ammo+' đạn':'')+'</small><small>Tinh thần '+s.spirit+' · Tin Minh '+s.trust+' · Sợ '+s.fear+(s.secured>t?' · Minh kiểm soát '+wait(s.secured-t):s.protectedUntil>t?' · Có bảo vệ '+wait(s.protectedUntil-t):'')+'</small>'+(s.people&&ties.length?'<small>'+ties.join('<br>')+'</small>':'')+(s.pact?'<small>🛡 '+deals[s.pact.mode]+' · '+wait(s.pact.until-t)+' · Đã nhận '+s.pact.paid+' lần</small>':'')+rosterCard(w,i,sheets,t)+'</article>'
+    '<small>'+availablePeople(s,t)+' khỏe · '+stock.food+' phần ăn · '+s.water+' nước · '+s.meds+' thuốc'+(hostile?' · '+s.ammo+' đạn':'')+'</small><small>Tinh thần '+s.spirit+' · Tin Minh '+s.trust+' · Sợ '+s.fear+(s.secured>t?' · Minh kiểm soát '+wait(s.secured-t):s.protectedUntil>t?' · Có bảo vệ '+wait(s.protectedUntil-t):'')+'</small>'+(s.people&&ties.length?'<small>'+ties.join('<br>')+'</small>':'')+(s.pact?'<small>🛡 '+deals[s.pact.mode]+' · '+wait(s.pact.until-t)+' · Đã nhận '+s.pact.paid+' lần</small>':'')+rosterCard(w,i,sheets,t)+heritage(w,i,sheets)+'</article>'
   }).join('')).join('')+'<h2>Diễn biến</h2>'+w.history.map(e=>'<p>'+e.text+'</p>').join('')
 }

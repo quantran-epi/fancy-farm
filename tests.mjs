@@ -8436,3 +8436,49 @@ test('An ambush follows the paid leg of a recent swap and only takes cargo that 
  loot(g,plan,'meds',1,false)
  assert.equal(w.groups[plan.from].meds,stock)
 })
+test('Displaced people keep their IDs, a successor retains a craft and repairing a place takes three live shifts',()=>{
+ const g=f.start(0,t),w=g.frontier,s=w.groups[8],home=w.towns[8],dest=w.towns[9]
+ const apprentice=home.list[2],before=dest.list.length
+ apprentice.ability=95;s.apprentice=apprentice.name
+ const oldIds=new Set(home.list.map(q=>q.id))
+ s.spirit=0;s.pact={cycle:0,mode:3,until:t+DAY}
+ casualties(g,8,1,t)
+ assert.equal(s.people,0)
+ assert.equal(dest.list.length,before+2)
+ assert.ok(dest.list.slice(-2).every(p=>oldIds.has(p.id)&&p.log[0].text.includes('đón người')))
+ const fresh=f.migrate(JSON.parse(JSON.stringify(g)),t+HOUR)
+ const v=fresh.frontier,a=v.groups[8],chief=leaderOf(v.towns[8])
+ assert.equal(chief.name,apprentice.name)
+ assert.ok(chief.ability>=95)
+ assert.equal(a.pact,undefined)
+ assert.equal(a.works.progress,0)
+ assert.equal(v.places[8].length,2)
+ v.next=t+DAY
+ for(let k=0;k<3;k++){
+   const at=t+HOUR+1000+k*300000
+   v.last=at-1000
+   syncConflict(fresh,at,true);syncConflict(fresh,at,true)
+   assert.equal(a.works.progress,k+1)
+ }
+ assert.ok(a.works.done)
+ assert.equal(v.places[8][0].type,'rebuilt')
+ const sheets=sectionState();sheets.toggle('history8')
+ const html=frontPanel(fresh,v.last,{btn:()=>'',note:s=>s,sheets})
+ assert.ok(html.includes(a.works.label)&&html.includes('Đợt 1')&&html.includes('Đợt 2'))
+ const after=f.migrate(JSON.parse(JSON.stringify(fresh)),v.last+DAY)
+ assert.deepEqual(after.frontier.groups[8].works,a.works)
+ assert.equal(after.frontier.places[8].length,3)
+})
+test('Site history stays bounded through repeated collapse without ending the valley',()=>{
+ const g=f.start(0,t),w=g.frontier
+ for(let k=0;k<12;k++){
+   const at=t+k*HOUR
+   casualties(g,7,100,at)
+   syncConflict(g,at+600000,false)
+   assert.ok(w.groups[7].people>0)
+   assert.equal(w.groups[7].cycle,k+1)
+ }
+ assert.equal(w.places[7].length,8)
+ assert.equal(w.places[7][0].cycle,12)
+ assert.ok(g.outposts.every(o=>o.crew===8))
+})

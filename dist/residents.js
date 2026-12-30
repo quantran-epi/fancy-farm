@@ -8,7 +8,7 @@ const first=['Bình','Hoa','Trung','Đan','Nguyên','Khánh','Hải','Anh','Ly',
 const middle=['Minh','Thanh','Ngọc','Thiên','Hà','An','Hoài','Khánh','Gia','Tường']
 const craft=['bếp','lâm nghiệp','cơ khí','y tế','trinh sát','đường sông','buôn bán','săn bắt','đánh cá','sửa xe']
 const traits=['Thận trọng','Hào hiệp','Tham vọng','Kiên nhẫn','Hiếu kỳ','Độc lập']
-const duties=['Học nghề','Đang nghỉ','Dùng bữa','Đi lấy nước','Kiếm thức ăn','Giữ cổng','Chăm người ốm','Làm nghề','Chăm gia đình','Đang hồi phục','Bị bắt','Đi giao hàng','Lên đường','Tổ chức ca trực','Đang đi học','Đi chợ phiên']
+const duties=['Học nghề','Đang nghỉ','Dùng bữa','Đi lấy nước','Kiếm thức ăn','Giữ cổng','Chăm người ốm','Làm nghề','Chăm gia đình','Đang hồi phục','Bị bắt','Đi giao hàng','Lên đường','Tổ chức ca trực','Đang đi học','Đi chợ phiên','Sửa lại nơi ở']
 export const task=p=>duties[p.action]
 export const personality=p=>traits[p.trait]
 export const leaderOf=town=>town?.list.find(p=>p.id===town.chief)
@@ -203,9 +203,11 @@ export function liveShift(g,t){
    let guard=0,care=0,produce=0,water=0
    const dependents=list.some(p=>!adult(p))
    const wounds=list.some(p=>p.action===9)
+   const builder=s.works&&!s.works.done&&!danger&&!s.captive&&food.food&&s.water&&
+     list.findLast((p,k)=>adult(p)&&(!r||k>=2)&&p.hunger<65&&p.fatigue<80&&![6,9,10,11,12,15].includes(p.action))
    const queue=list.slice().sort((a,b)=>b.hunger-a.hunger)
    for(const p of queue){
-     const action=[11,15].includes(p.action)?p.action:chooseTask(p,{captive:p.action===10,hurt:p.action===9,away:p.action===12,
+     const action=p===builder?16:[11,15].includes(p.action)?p.action:chooseTask(p,{captive:p.action===10,hurt:p.action===9,away:p.action===12,
        project:(s.project?.job?s.project.actor===p.id:s.project?.worker===p.name)&&s.project.phase===0&&!danger&&!s.captive&&food.food&&s.water,
        dark,danger,unwatched:!guard,wounds:!care&&wounds,dependents,
        lowWater:s.water+water<2*s.people,lowFood:food.food+produce<(r?3:s.people),
@@ -231,6 +233,10 @@ export function liveShift(g,t){
    }
    // The five gate runners gather their own food on the existing trails.
    // They also pay for meals at the gate. Never charge their store twice.
+   if(s.works?.done){
+     if(s.works.kind==='well'&&water)water++
+     if(s.works.kind==='garden'&&produce)produce++
+   }
    if(!r&&produce&&food.food<4*s.people)food.food=min(4*s.people,food.food+produce)
    if(water)s.water=min(4*s.people,s.water+water)
    town.watch=guard

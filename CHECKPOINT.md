@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 30/12/2026
 
+## GĐ4 · Sơ tán, dựng lại địa bàn và ký ức qua các thế hệ · 30/12/2026
+
+- [x] Từ 9d2536e, PWA 0ba545009eee296b94be. dist/site-history.js lưu tối đa 8 mốc cho mỗi vị trí ở frontier.places, xem Lịch sử địa bàn trong thẻ trại. Khi trại xa tan rã do mất tinh thần, tối đa 2 người lớn độc thân phù hợp có thể giữ ID và ký ức, đến một địa bàn cùng loại còn an toàn, đủ chỗ và có lương thực. Không chuyển tài nguyên từ Minh. Trại mới do người học nghề kế nhiệm giữ tay nghề, không nhận hợp đồng cũ.
+- [x] Sau khi tái lập hoặc tách nhóm ra địa bàn bỏ trống, dân cần 3 ca làm khi đang chơi, có nước, thức ăn và an toàn để dựng chốt +4 phòng thủ, bể hứng nước hoặc vườn ươm. Đạo cụ tại địa bàn thay đổi theo công trình. Mốc trong council.transfer, conflict.casualties/rebuild, residents.liveShift. Chưa mô phỏng hành trình sơ tán từng bước.
+- [x] 353/353 kiểm thử đạt. Đã chạy 3 lượt syncConflict 7 ngày, bước 20 giây, seed 0, 157, 454, tải lại 28 lần mỗi lượt. Có 28, 17, 9 lần tái lập và lần lượt đủ 28, 17, 9 lần hoàn thành sửa trại. Tất cả giữ đúng quân số, mã cư dân và kho không âm. GĐ5 cần đo hiệu năng và chạy lại với syncOutside, kiểm tra UI, Pages.
+
 ## GĐ3 · Giao ước, phản bội và phục kích theo tuyến hàng · 30/12/2026
 
 - [x] Từ 9f1c23d, PWA 2da96e257ec0273a3489. dist/band-politics.js, valley-pressure.js và conflict.js. Chỉ bốn băng được lập giao ước 2 giờ khi cùng phong tỏa, trả đạn hỗ trợ, chia phần thực lấy được. Có thể lật kèo khi thiếu ăn, thiếu nước hoặc cùng thua 2 trận và bên kia có kho dư. Đổi thế hệ hủy giao ước. Thẻ trại có thời hạn. Không mở liên lạc với Minh.
@@ -24,7 +30,7 @@
 - [x] GĐ1. Đồng bộ ngay khi bị thương, khỏi, bị bắt, trở về, đổi việc. Giữ mã người và đồng bộ hoạt cảnh với hồ sơ. Không tính thêm ca làm hoặc khẩu phần.
 - [x] GĐ2. Dựng chăm sóc, bữa ăn, nghỉ, canh tác, mang hàng và chợ phiên có người ở bờ ngoài. Dùng giao dịch, thời hạn và hàng thật.
 - [x] GĐ3. Để các băng chọn mục tiêu theo nhu cầu, liên minh, phản bội và phục kích. Chỉ các nhóm ngoài, giữ các thỏa thuận ngừng bắn.
-- [ ] GĐ4. Di cư, tái lập, thay đổi địa bàn và ký ức nhiều thế hệ. Không truyền nợ hoặc quyền bảo hộ sang nhóm mới, không có kết thúc.
+- [x] GĐ4. Di cư, tái lập, thay đổi địa bàn và ký ức nhiều thế hệ. Không truyền nợ hoặc quyền bảo hộ sang nhóm mới, không có kết thúc.
 - [ ] GĐ5. Đo và tối ưu khi quan sát gần, mô phỏng dài ngày, kiểm tra di động và bản phát hành. Ghi rõ máy thật hay giả lập.
 - [x] Mỗi mốc đọc đầu CHECKPOINT.md và AGENTS.md, chạy node tools/pwa.mjs khi đổi dist, node tools/guide.mjs --check và npm test. Đẩy từng phần kèm CHECKLIST.md và CHECKPOINT.md ngay lên main. Bản nháp cũ trong stash có trước mô phỏng cư dân, không áp lại lên main.
 
