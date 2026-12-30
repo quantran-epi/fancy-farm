@@ -1,3 +1,4 @@
+import {roadPose} from './station-roads.js'
 // The crew cab faces local +X. Only the painted panels and roof number
 // differ between stations. Share the chassis and rotating wheels in WASM.
 import {districts} from './frontier.js'
@@ -107,11 +108,11 @@ function loadBed(){
 }
 export const pickupMeshes=()=>[chassis(),wheel(),loadBed(),...bases.map(paint)]
 
-// Approach and exit in the graded lanes only. The inter-station leg runs
-// on the mission clock, never projecting a straight drive across the river.
+// Preserve parking-lane timing for legacy saves and guest deliveries.
 const rollTime=3400,parkedX=3.225
 export function truckPose(i,j,t){
  const active=j?.truck===i&&j.source===i&&j.start<=t&&t<j.end
+ if(active&&j.road)return roadPose(j,t)
  let at=bases[i],side=at.driveSide,offset=parkedX,position=0,visiting=false
  if(active){
    const home=min(t-j.start,j.end-t)
@@ -135,15 +136,15 @@ export function drawPickups(g,frustum,t,pose){
  for(let i=0;i<bases.length;i++){
    const p=truckPose(i,g.rescue?.job,t)
    if(!p||!frustum.sees(p.x,p.y+.87,p.z,2.27))continue
-   const {x,y,z,a,spin,active,cargo}=p,d=cos(a)
-   pose('pickupBody',x,z,a,1,y)
-   pose('pickupPaint'+i,x,z,a,1,y)
-   for(const u of [-axle,axle])for(const v of [-.719,.719])
-     pose('pickupWheel',x+d*u,z+v,a,1,y+radius,spin)
-   if(cargo)pose('pickupCargo',x-1.137*d,z,a,1,y+.782)
-   if(active){
-     const flash=.077+.059*(.5+.5*sin(.008*t))
-     pose('offd939',x+.864*d,z,0,flash,y+1.806)
+   const {x,y,z,a,spin,active,cargo,pitch=0}=p
+   const part=(key,along,up,side,size=1,roll=0)=>{
+     const dx=along*cos(pitch)-up*sin(pitch)
+     pose(key,x+dx*cos(a)+side*sin(a),z-dx*sin(a)+side*cos(a),a,size,y+along*sin(pitch)+up*cos(pitch),pitch+roll)
    }
+   part('pickupBody',0,0,0)
+   part('pickupPaint'+i,0,0,0)
+   for(const u of [-axle,axle])for(const v of [-.719,.719])part('pickupWheel',u,radius,v,1,spin)
+   if(cargo)part('pickupCargo',-1.137,.782,0)
+   if(active)part('offd939',.864,1.806,0,.077+.059*(.5+.5*sin(.008*t)))
  }
 }

@@ -1,3 +1,4 @@
+import {stationRoute} from './station-roads.js'
 import {decision} from './valley-memory.js'
 // One shared radio channel for field relief. A guest can only ask through
 // the guard at the lift. A station captain may request help over the radio.
@@ -43,8 +44,8 @@ export function rescuers(g,q){
      s.food<load.food+s.crew?'Thiếu phần ăn':s.water<load.water+s.crew?'Thiếu nước':
      s.ammo<load.ammo+6?'Thiếu đạn':''
    // Four seats, one vehicle per station. Allow for loading at the gate.
-   const travel=1000*(8+Math.ceil(Math.hypot(to.x-x,to.z-z)/6.5))
-   return [{source,blocked,...load,travel,duration:travel*2+18000}]
+   const travel=q.guest?1000*(8+Math.ceil(Math.hypot(to.x-x,to.z-z)/6.5)):stationRoute(source,q.target).travel
+   return [{source,blocked,...load,travel,duration:travel*2+(q.contact?29000:18000)}]
  }).sort((a,b)=>Number(!!a.blocked)-Number(!!b.blocked)||a.travel-b.travel)
 }
 export function dispatchRescue(g,source,id,guest,t){
@@ -60,7 +61,7 @@ export function dispatchRescue(g,source,id,guest,t){
    g.outside.runners[q.target].report=stationName(source)+' đang tới cứu viện'
  }else r.call=null
  const arrival=t+route.travel
- r.job={...q,source,truck:source,size:route.size,start:t,arrival,back:arrival+18000,end:t+route.duration,helped:false}
+ r.job={...q,source,road:!guest,truck:source,size:route.size,start:t,arrival,back:t+route.duration-route.travel,end:t+route.duration,helped:false}
  log(g.life,'📻 '+bases[source].captain+' báo “Rõ, lão đại! Đã cử tổ '+route.size+' người đi xe bán tải M'+(source+1)+' tới '+destination(q)+'. Còn '+(s.crew-route.size)+' người tại trạm.”',t)
  return true
 }

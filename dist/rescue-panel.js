@@ -1,3 +1,4 @@
+import {reliefStatus} from './relief-scene.js'
 import {stationSize,deployed} from './outposts.js'
 import {bases} from './outpost-sites.js'
 import {supplies,tripTime} from './errands.js'
@@ -53,9 +54,9 @@ export function rescueBoard(g,t,btn,i=null,observe=true){
      '<small>'+team(j.source,size)+'</small>'+
      '<div class="journey">'+['Lên đường','Cứu viện','Trở về'].map((s,k)=>'<span class="'+(k===step?'current':k<step?'done':'')+'">'+s+'</span>').join('')+'</div>'+
      '<progress aria-label="Chuyến cứu viện" max="'+(j.end-j.start)+'" value="'+Math.max(0,t-j.start)+'"></progress>'+
-     '<p>'+rescueStage(j,t)+'</p><small>Về sau '+timer(j.end-t)+'</small>'+
+     '<p>'+(j.road?reliefStatus(j,t):rescueStage(j,t))+'</p><small>Về sau '+timer(j.end-t)+'</small>'+
      '<div class="bounty">'+(supplies(j.reward)?'Khi lính về · '+supplies(j.reward):j.aborted?'Đã rút quân':j.work)+'</div>'+
-     (observe&&!g.life.activity?(step!==2?btn('Xem '+destination(j),(j.operation?'frontLook-':j.guest?'camp-':'lookBase-')+j.target,'wide alt'):
+     (observe&&!g.life.activity?(j.road?btn('Theo đội cứu viện','followRelief-'+j.start,'wide'):step!==2?btn('Xem '+destination(j),(j.operation?'frontLook-':j.guest?'camp-':'lookBase-')+j.target,'wide alt'):
        j.truck===j.source?btn('Xem xe về M'+(j.source+1),'lookBase-'+j.source,'wide alt'):''):'')+'</section>'
  }else if(!q&&i==null){
    card=last?'<section class="proposal rescue"><strong>Tổ M'+(last.source+1)+' đã về từ '+destination(last)+'</strong>'+

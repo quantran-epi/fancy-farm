@@ -1,3 +1,4 @@
+import {roads} from './station-roads.js'
 import {districts} from './frontier.js'
 import {bases} from './outpost-sites.js'
 // North is up. Use world coordinates throughout so a moved gate or bridge
@@ -65,7 +66,7 @@ function paths(){
  const decks=spans.map(({x,z,length,yaw})=>
   `<g transform="translate(${x} ${z}) rotate(${yaw?90:0})"><path d="M0 ${-length/2}v${length}" stroke="#834827" stroke-width="3.5"/><path d="M0 ${-length/2}v${length}" stroke="#f3c386" stroke-width="2.2" stroke-dasharray=".9 .65"/></g>`
  ).join('')
- return `<g stroke="#93633d" stroke-width="2.45">${trails}</g>
+ return `<g stroke="#a79069" stroke-width="1.8">${roads.map(route=>'<polyline points="'+line(route)+'"/>').join('')}</g><g stroke="#93633d"  stroke-width="2.45">${trails}</g>
  <g stroke="#ffebac" stroke-width="1.45" stroke-dasharray="2 2">${trails}</g>${decks}${boats}`
 }
 function footprints(){
@@ -86,8 +87,9 @@ function raidLine(r){
 }
 function stationMark({x,z,name,captain},i,attack,q,j){
  const status=q?.target===i?'help':j&&(j.source===i||!j.guest&&j.target===i)?'assisting':''
+ const follow=j?.road&&(j.source===i||j.target===i)
  const title='M'+(i+1)+' · '+name+' · Trạm trưởng '+captain+(status==='help'?' · Cầu cứu':status?' · Cứu viện':'')
- return `<button class="atlasBase${attack===i?' invaded':status?' '+status:''}" style="left:${(x+100)/2}%;top:${(z+40)/1.55}%" data-a="${q?.target===i&&q.contact?'siege-'+q.id:'lookBase-'+i}" title="${title}" aria-label="Xem trạm ${title}">M${i+1}</button>`
+ return `<button class="atlasBase${attack===i?' invaded':status?' '+status:''}" style="left:${(x+100)/2}%;top:${(z+40)/1.55}%" data-a="${q?.target===i&&q.contact?'siege-'+q.id:follow?'followRelief-'+j.start:'lookBase-'+i}" title="${title}" aria-label="Xem trạm ${title}">M${i+1}</button>`
 }
 export function campMap(event,raid,attack,q,j,air=false,site){
  cached??=`<div class="atlas" role="group" aria-label="Nhà Minh, bảy trạm gác và năm nhóm người lạ">

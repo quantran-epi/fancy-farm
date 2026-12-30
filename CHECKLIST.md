@@ -2,12 +2,19 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Theo tổ giải vây M1–M7 · 30/12/2026
+
+- [x] Từ 737a0e1. Đường và cầu ngoài đồi, thời gian chạy theo chiều dài tuyến. Cùng dữ liệu cho xe, camera và bản đồ. Minh chọn trạm mới xuất quân. Chuyển Hiện trường ↔ Theo đội khi xe chạy. Bốn lính xuống xe, tới đúng người bị vây, mở lối, kiểm tra đồng đội rồi về bãi. Chạm Báo cáo → Theo đội hoặc trạm trên bản đồ để mở lại.
+- [x] 366/366 kiểm thử. Lấy mẫu mỗi 0,1 giây cả hai chiều trên 42 cặp trạm, không rơi vào bờ trong, địa bàn người ngoài hoặc mất xe. Kiểm tra vị trí bốn người đi bộ, tải lại ba giai đoạn và chỉ nhận thưởng một lần. Hướng dẫn đồng bộ. PWA 57b507fd973aed37173c.
+- [x] Áp dụng tuyến mới cho các chuyến nội bộ M1–M7. Chuyến cũ, giao hàng cho khách và chiến dịch tại địa bàn khác giữ cơ chế cũ.
+- [ ] Thử từ thông báo đến lúc xe về trên màn hình nhỏ và đối chiếu bản triển khai.
+
 ## Cảnh báo từ hiện trường · 30/12/2026
 
 - [x] Từ fa3b1df. Bỏ ba tình huống xoay vòng theo giờ. Báo khi cùng ít nhất ba zombie áp sát cả hai hướng của lính tuần trong 2,5 giây khi đang chơi. Dùng chung vị trí, tên, mã zombie và thời gian giữa báo cáo, CPU và WebGL. Thêm các nhóm đi lang thang trên sườn núi. Hết hạn hoặc từ chối thì trạm tự xử lý. Sau khi xử lý có thời gian nghỉ, hết thời gian nghỉ vẫn cần nguy hiểm thực tế.
 - [x] Chạm thông báo, Báo cáo → Xem vị trí hoặc dấu trạm gặp nạn trên bản đồ. Thiếu nước hoặc thức ăn phải có số liệu kho thật. Tính cả hàng giao vào kho trạm cử đi. Huỷ tin cũ chưa duyệt, giữ chuyến đã lên đường. Minh không mất hàng trong kho nhà.
 - [x] 364/364 kiểm thử và hướng dẫn đạt. PWA 4171eefc9667fd1dc1bc. Thử mất điện, hết hạn, khôi phục, hai hướng chặn, quân số và kho.
-- [ ] Cần nối các đoạn xe ở giữa hai bãi, theo đoàn từ lúc nhận lệnh, dựng cảnh lính xuống xe mở lối tại đúng điểm báo và thử trên màn hình nhỏ.
+- [x] Đã nối đường xe, dựng cảnh mở lối và thêm góc theo tổ. Xem mốc tiếp theo.
 
 ## Kiểm tra hai hành trình và chỉnh bến chợ · 30/12/2026
 

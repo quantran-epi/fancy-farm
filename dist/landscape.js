@@ -1,3 +1,4 @@
+import {roadAt} from './station-roads.js'
 import {baseAt} from './outpost-sites.js'
 // Vast procedural outer landscape surrounding Minh's valley (±28m core).
 // Extends seamlessly to ~272m x 212m with Sa Pa-inspired hills, terraced slopes,
@@ -161,7 +162,11 @@ const streamLevel=x=>floor-.31-smooth(31,34,abs(x))*(x<0?10.89:10.29)
 export function outerHeight(x,z){
  const d=shore(x,z)
  if(d<0)return floor+beachRise(d,0,x,z)
- const base=landHeight(x,z)
+ let base=landHeight(x,z)
+ const bed=roadAt(x,z),lane=bed&&drivewayAt(x,z)
+ if(bed&&base>bed.y-.19&&!baseAt(x,z,1.55)&&(!lane||abs(x-lane.x)>12.3)){
+   base=mix(base,bed.y-.19,smooth(4,2.35,bed.distance))
+ }
  return d>=1.5?base:floor+beachRise(d,base-floor,x,z)
 }
 function landHeight(x,z){

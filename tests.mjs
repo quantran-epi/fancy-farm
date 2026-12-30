@@ -6678,7 +6678,7 @@ test('All seven stations send three or four responders, maintain the garrison an
    const offer=requestCard(original,q,at,rescueBtn),ready=rescueBoard(g,j.arrival,rescueBtn)
    assert.ok(offer.includes('Cử '+size+' người · '+(8-size)+' người ở lại'))
    assert.ok(offer.includes('−'+size*6+' viên đạn'))
-   assert.ok(ready.includes('lookBase-'+target))
+   assert.ok(ready.includes('followRelief-'+j.start))
    for(const [k,name] of bases[source].squad.entries())assert.equal(ready.includes(' '+name+' · ')||ready.includes(' '+name+'</small>'),k<size)
    const roster=dutyRoster(g,source,j.arrival)
    for(const name of bases[source].watch)assert.ok(roster.includes(name))
@@ -6866,8 +6866,7 @@ test('One station pickup travels with each authorized squad and returns with the
    g.outposts[(i+1)%7].food=4
    syncRescue(g,at,true)
    const q=g.rescue.call,option=rescuers(g,q).find(p=>p.source===i)
-   const oldTime=1000*(8+Math.ceil(Math.hypot(bases[i].x-bases[q.target].x,bases[i].z-bases[q.target].z)/2.6))
-   assert.ok(option.travel<oldTime)
+   assert.equal(option.travel,stationRoute(i,q.target).travel)
    const home=truckPose(i,null,at)
    assert.ok(dispatchRescue(g,i,q.id,false,at))
    const j=g.rescue.job
@@ -6878,7 +6877,7 @@ test('One station pickup travels with each authorized squad and returns with the
    const outbound=truckPose(i,j,at+1800)
    assert.ok(outbound.cargo&&outbound.spin<0)
    assert.notEqual(outbound.x,home.x)
-   assert.equal(truckPose(i,j,at+4500),null)
+   assert.ok(truckPose(i,j,at+4500).active)
    const arrived=truckPose(i,j,j.arrival)
    assert.ok(arrived.visiting&&!arrived.cargo)
    assert.ok(Math.abs(truckPose(j.target,j,j.arrival).x-arrived.x)>6)
@@ -6890,7 +6889,7 @@ test('One station pickup travels with each authorized squad and returns with the
    assert.equal(syncRescue(legacy,j.end),true)
    assert.equal(legacy.outposts[i].trips,undefined)
    const copy=f.migrate(JSON.parse(JSON.stringify(g)),j.end-1000)
-   assert.match(rescueBoard(copy,j.end-1000,rescueBtn),/Xem xe về/)
+   assert.match(rescueBoard(copy,j.end-1000,rescueBtn),/Theo đội cứu viện/)
    assert.ok(truckPose(i,copy.rescue.job,j.end-1000).cargo)
    assert.equal(copy.guard.materials,undefined)
    assert.ok(syncRescue(copy,j.end))
@@ -8762,5 +8761,53 @@ test('A ruined destination makes evacuees turn at its gate and continue to anoth
  for(const p of c.people){
    const homes=saved.frontier.towns.filter(h=>h.list.some(r=>r.id===p.id))
    assert.deepEqual(homes,[saved.frontier.towns[7]])
+ }
+})
+
+import {stationRoute,roadAt} from './dist/station-roads.js'
+import {reliefFocus,reliefStatus,responsePose} from './dist/relief-scene.js'
+test('All 42 relief drives stay on outer roads or their decks and the camera follows the real truck both ways',()=>{
+ for(let source=0;source<7;source++)for(let target=0;target<7;target++){
+   if(source===target)continue
+   const {travel}=stationRoute(source,target)
+   const j={source,target,truck:source,road:true,start:t,arrival:t+travel,back:t+travel+29000,end:t+travel*2+29000}
+   let prev=truckPose(source,null,t)
+   for(let dt=0;dt<travel;dt+=100){
+     const a=truckPose(source,j,t+dt),b=truckPose(source,j,j.end-dt),camera=reliefFocus(j,t+dt)
+     assert.ok(hypot3(a,prev)<.8,'no missing road on '+source+' → '+target)
+     assert.ok(hypot3(a,b)<.001&&hypot3(a,camera)<.001)
+     assert.ok(!insideBend(a.x,a.z)&&!baseAt(a.x,a.z)&&shelter(a.x,a.z)<0)
+     const deck=roadAt(a.x,a.z)
+     assert.ok(deck.distance<1.25&&Math.abs(deck.y-a.y)<.38)
+     prev=a
+   }
+ }
+ function hypot3(a,b){return Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)}
+})
+test('The same four responders approach the trapped scout on foot and ride back with no duplicate reward',()=>{
+ const g=f.start(0,patrolClock)
+ const at=observeSiege(g,5),q=g.rescue.call
+ assert.ok(dispatchRescue(g,2,q.id,false,at))
+ const j=g.rescue.job
+ assert.ok(j.road)
+ assert.ok(alerts(g,at).some(a=>a[2]==='followRelief-'+j.start))
+ assert.match(reliefStatus(j,j.arrival+11000),/mở lối/)
+ assert.match(reliefStatus(j,j.arrival+18000),/thoát vây/)
+ assert.equal(j.contact.slot,q.contact.slot)
+ for(let k=0;k<4;k++){
+   const p=responsePose(j,k,j.arrival+11000)
+   assert.ok(Math.hypot(p.x-q.contact.x,p.z-q.contact.z)<3.5)
+   for(let dt=0;dt<=29000;dt+=250){
+     const u=responsePose(j,k,j.arrival+dt)
+     assert.ok(!baseAt(u.x,u.z)&&bank(u.x,u.z)>0)
+   }
+ }
+ for(const time of [at+10000,j.arrival+12000,j.back+5500]){
+   const copy=f.migrate(structuredClone(g),time)
+   assert.deepEqual(reliefFocus(copy.rescue.job,time),reliefFocus(j,time))
+   syncRescue(copy,j.end)
+   syncRescue(copy,j.end+100)
+   assert.equal(copy.outposts[2].trips,1)
+   assert.deepEqual(copy.guard.materials,j.reward)
  }
 })

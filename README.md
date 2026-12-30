@@ -62,7 +62,7 @@ Lệnh có hiệu lực đến khi Minh thay đổi. Năm nhóm người ngoài 
 
 Mỗi trạm có một **xe bán tải 4 chỗ** mang màu của trạm và số hiệu trên nóc. Mở **Bản đồ → Thung lũng** và chạm M1–M7 để nhìn bãi xe trước cổng. Ô có dấu cộng dành cho xe đến cứu viện.
 
-Khi Minh chọn trạm, lính tự lái xe chở cả tổ và vật tư. Bộ đàm hiển thị trạng thái xe và số chuyến đã hoàn thành. Lúc tổ quay về, chạm **Xem xe về M…** để xem xe chở hàng vào bãi. Bạn có thể quan sát xe ở hai đầu hành trình. Game tính thời gian đi đường theo khoảng cách giữa hai nơi.
+Sau khi cử trạm đi giải vây, góc nhìn tự theo xe từ bãi tới trạm bị vây. Chạm **Hiện trường** để xem người đang chờ, **Theo đội** để trở lại xe. Khi xe đến, cả tổ xuống đi bộ, mở lối, kiểm tra đồng đội và lên xe về. Thoát góc nhìn bằng **Về vườn** vẫn giữ nguyên lệnh. Mở lại bằng **Báo cáo → Theo đội** hoặc chạm trạm đang làm nhiệm vụ trên bản đồ. Vật tư chỉ nhập tủ khi xe về tới nơi. Các tuyến giữa M1–M7 có đường và cầu riêng ở bờ ngoài. Chuyến giao hàng cho nhóm ngoài và chiến dịch ở địa bàn khác vẫn chỉ hiện xe tại hai đầu.
 
 ### Cử lính cứu viện
 

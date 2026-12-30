@@ -1,3 +1,4 @@
+import {responsePose} from './relief-scene.js'
 import {perimeterPost,trappedPost,releaseAt} from './perimeter.js'
 import {districts} from './frontier.js'
 import {drawPickups,pickupMeshes} from './pickup.js'
@@ -239,6 +240,10 @@ function onSite(j,site,now,pose){
  const {x,z}=site,t=(now-j.arrival)*.001,left=(j.back-now)*.001
  const f=min(1,t/1.4,left/1.4),walk=1-f,team=squads[j.source]
  for(let k=0;k<(j.size??1);k++){
+   if(j.contact&&j.road){
+     drawScout({...responsePose(j,k,now),member:team[k]},pose)
+     continue
+   }
    const side=k%2?1:-1,u=x+side*(k<2?1.38:2.93)
    const v=z+(j.guest?4.75:4.46)+walk*.34+(k>1?.08:0)
    const a=PI+side*(k<2?.34:.7)+(k===3?-2.24:0)

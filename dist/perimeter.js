@@ -25,7 +25,7 @@ export function surrounded(i,k,now,walkers){
  return {...post,slot:k,pack:pack.sort((a,b)=>a.z-b.z)}
 }
 export function releaseAt(q){
- return q.released??(q.arrival!=null?q.arrival+11000:q.until)
+ return q.released??(q.arrival!=null?q.arrival+15000:q.until)
 }
 export function blockerPose(q,p,now){
  const c=q.contact,k=c.pack.indexOf(p),s=(now-q.at)*.001
