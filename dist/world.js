@@ -22,7 +22,7 @@ import {bodyguardPost,escortPose,walkingStaff,stewardActor} from './household.js
 import {offDuty} from './crew.js'
 import {sentries,handlers,isHandler} from './watch.js'
 import {summit,ladder,ascent,onLadder,summitOptics} from './summit.js'
-import {ramparts,watchParty,watchLight,walkRing,patrolPose,patrolCamera} from './watch-scene.js'
+import {gunMounts,ramparts,watchParty,watchLight,walkRing,patrolPose,patrolCamera} from './watch-scene.js'
 import {cabinetScene,cabinet,atCabinet,rackPlan,rackScene} from './armory.js'
 import {plantingView} from './planting.js'
 import {gateZ} from './territories.js'
@@ -534,6 +534,7 @@ function resize(){
  if(view==='armory')visitArmory(chosenRack)
  if(view==='lodge')roomCamera()
  if(view==='rim')inspectRim(selectedPost)
+ if(view==='gun')inspectGun(selectedGun)
  if(!onDeck()&&view!=='lenses'&&!route.length&&['summit','descend'].includes(trip?.kind))summitView(trip.settled)
  let budget=(gpu?[2350000,5400000,8600000]:[1350000,2850000,4260000])[qualityLevel]
  D=min((gpu?[max(1,devicePixelRatio*.76),max(1.5,devicePixelRatio),max(2,devicePixelRatio*1.25)]:[1,max(1.35,devicePixelRatio),max(1.6,devicePixelRatio)])[qualityLevel],sqrt(budget/W/H))
@@ -1186,6 +1187,16 @@ function followKien(){
  target.zoom=stage&&stage!=='yard'?2.68:W<600?3.93:3.52
 }
 let selectedPost=-1,cutaway=-1,raidCut=-1
+let selectedGun=0
+export function inspectGun(index){
+ const gun=gunMounts[index]
+ if(!gun)return
+ view='gun';selectedGun=index
+ const yaw=gun.a+(index===3?-.68:.676),pitch=.51,reserve=min(H*.28,146)
+ const zoom=clamp(min(W/5.35,(H-reserve)/4.96)/baseScale(),.68,4.12)
+ const shift=(.4-gun.y)/Math.tan(pitch)+reserve*.437/(baseScale()*zoom*sin(pitch))
+ focus(gun.x+shift*sin(yaw),gun.z+shift*cos(yaw),zoom,yaw,pitch)
+}
 export function inspectRim(index=-1){
  view='rim';selectedPost=index
  if(index<0){

@@ -2,7 +2,7 @@
 // HOUR ms uses 1 Wh. Both live play and offline catch-up use the same clock.
 import {DAY,HOUR,OFFSET,localDay,sunTimes} from './climate.js'
 import {sentries} from './watch.js'
-export const beamWatts=6
+export const beamWatts=6,turretWatts=64
 export const hydroWatts=150,capacityWh=600,restartWh=15
 export const machineWatts=[275,600,200,425]
 export const lighting=[
@@ -10,7 +10,7 @@ export const lighting=[
 ]
 const full=capacityWh*HOUR,reserve=restartWh*HOUR
 export function newPower(t){
- return {last:t,defense:true,spotlights:sentries.map(()=>true),charge:full*3/4,cut:false,lights:lighting.map(()=>0),radioUntil:0,
+ return {last:t,defense:true,turrets:sentries.map(()=>true),spotlights:sentries.map(()=>true),charge:full*3/4,cut:false,lights:lighting.map(()=>0),radioUntil:0,
    generated:0,used:0,spilled:0,today:0,interruptions:0}
 }
 
@@ -45,16 +45,20 @@ export function securityLoad(p,t=p.last){
  const enabled=p.spotlights??[p.search,p.search,p.search,false]
  const night=afterDark(t)
  const lamps=enabled.map((on,i)=>!p.cut&&on&&(night||p.dayBeams?.[i])?beamWatts:0)
- return {fence:!p.cut&&p.defense?16:0,lamps,spots:lamps.reduce((sum,w)=>sum+w,0)}
+ // A sleeping mount draws nothing. Only one approach is under attack
+ // at a time, and the single running drive has an absolute shutoff.
+ const run=p.turretRun
+ const turret=!p.cut&&run&&p.turrets?.[run.index]&&t>=run.start&&t<run.until?turretWatts:0
+ return {turret,fence:!p.cut&&p.defense?16:0,lamps,spots:lamps.reduce((sum,w)=>sum+w,0)}
 }
 export function meter(g){
  const p=g.power,t=p.last
  const lights=lighting.map(([,w],i)=>lightOn(g,i)?w:0)
  const appliances=machineWatts.map((w,i)=>machineRunning(g,i,t)?w:0)
  const fridge=p.cut?0:30,radio=p.cut?0:t<p.radioUntil?16:4
- const {fence,spots}=securityLoad(p)
- const draw=fence+spots+fridge+radio+[...lights,...appliances].reduce((a,b)=>a+b,0)
- return {fence,spots,lights,appliances,fridge,radio,draw,net:hydroWatts-draw,
+ const {fence,spots,turret}=securityLoad(p)
+ const draw=fence+spots+turret+fridge+radio+[...lights,...appliances].reduce((a,b)=>a+b,0)
+ return {turret,fence,spots,lights,appliances,fridge,radio,draw,net:hydroWatts-draw,
    wh:p.charge/HOUR,today:p.today/HOUR,used:p.used/HOUR,generated:p.generated/HOUR,
    wait:p.cut?Math.ceil((reserve-p.charge)/hydroWatts):0}
 }
@@ -71,6 +75,7 @@ export function powerSummary({wh,net,wait}){
    text:'Guồng nước đủ cấp cho nhà. '+net+' W còn lại đang sạc pin.',eta:Math.ceil((capacityWh-wh)*HOUR/net)}
 }
 function trip(p){
+ delete p.turretRun
  p.charge=0;p.cut=true;p.interruptions++
 }
 export function syncPower(g,t=Date.now()){
@@ -95,6 +100,7 @@ export function syncPower(g,t=Date.now()){
        job.start+=until-at;job.end+=until-at
      }
    }else{
+     if(p.turretRun?.until>at)until=Math.min(until,p.turretRun.until)
      if(p.radioUntil>at)until=Math.min(until,p.radioUntil)
      for(const q of g.queues)for(const job of q){
        if(job.start>at)until=Math.min(until,job.start)
@@ -108,6 +114,7 @@ export function syncPower(g,t=Date.now()){
    if(p.charge>full){p.spilled+=p.charge-full;p.charge=full}
    if(p.cut&&p.charge>=reserve)p.cut=false
    else if(!p.cut&&!p.charge)trip(p)
+   if(until>=p.turretRun?.until)delete p.turretRun
    if(until===rise){p.lights.fill(0);delete p.dayBeams}
    if(until===midnight)p.today=0
    p.last=until

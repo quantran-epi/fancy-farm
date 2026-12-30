@@ -2,6 +2,12 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Súng máy nòng đôi trên đồi Minh · 30/12/2026
+
+- [x] Đã cập nhật từ main 9163d17. Gắn bốn ụ tự động phía ngoài chòi Tây, Đông Nam, Tây Nam và Đông Bắc. Canh gác → Xem ụ để xem cận cảnh, bật tắt và đổi vị trí. Trong cảnh Đột nhập, nút Xem ụ chọn đúng chòi phụ trách. Canh gác và Bảng điện đều có công tắc từng ụ và cả bốn.
+- [x] Mặc định tự động. Drone trạm ngoài có thể chặn trước. Súng máy bám mục tiêu vượt sông, xoay, hạ nòng, giật và lóe sáng. Khi nổ súng trừ 4 viên từ kho nhà. Mỗi chu kỳ chạy 4,2 giây ở 64 W, chờ dùng 0 W. Lính gác xử lý các mục tiêu còn lại bằng đạn cấp riêng. Không lấy đạn trạm ngoài và không nhắm khách hay đội cứu viện.
+- [x] Khi nâng cấp, xử lý các đợt cũ trước khi gắn súng. Tính điện và đạn theo cùng mốc thời gian khi tắt game, kể cả tải lại giữa loạt. Kiểm tra mất điện, ngừng bám khi tắt, thiếu đạn, bảy hướng vượt sông, chuyển camera và bảng điện trong DOM mô phỏng. Đã dựng cả bốn góc qua WebGL/Mesa và CPU, chưa thử trên điện thoại thật. 294/294 kiểm thử đạt. PWA 4da0fe772591c1cf8bc2.
+
 ## Xe bán tải cho bảy trạm · 30/12/2026
 
 - [x] Mỗi trạm M1–M7 có một xe bán tải 4 chỗ, sơn màu trạm và ghi số trên nóc. Khi Minh chọn trạm, lính tự lên xe đi cứu viện. Tổ 3–4 người mang theo vật tư, 4–5 người giữ trạm. Giữ nguyên chi phí. Mỗi lượt đi hoặc về mất 8 giây chuẩn bị cộng thời gian di chuyển với vận tốc 6,5 m/s. Tổ làm nhiệm vụ tại chỗ trong 18 giây.

@@ -1063,6 +1063,7 @@ test('every approach crosses water, walks the inner bank and only then reaches a
 test('Minh can sink a moving boat or swimmer once, including after reloading mid-crossing',()=>{
  for(const via of ['boat','swim']){
    const g=f.start(0,t),b=g.guard
+   g.power.turrets.fill(false)
    b.next=t
    // Omit lane zero so the reticle index differs from the lane ID.
    const seq=[.36,.25,.05,.68,.59]
@@ -1092,6 +1093,7 @@ test('Minh can sink a moving boat or swimmer once, including after reloading mid
 test('all seven faces have a lookout who detects first and spends issued ammo only once',()=>{
  for(let sector=0;sector<sectors.length;sector++){
    const g=f.start(0,t),b=g.guard
+   g.power.turrets.fill(false)
    b.next=t+18000
    b.ammo=0
    assert.ok(beginActivity(g,'sleep',{inside:true},t))
@@ -1190,6 +1192,7 @@ test('old saves from the removed aftermath finish once without spending extra am
 test('an unattended approach reaches the dogs then the fence, with no free automatic traps',()=>{
  for(const [dogs,powered,reason] of [[1,1,'dogs'],[0,1,'wire'],[0,0,'cut']]){
    const g=f.start(0,t),b=g.guard
+   g.power.turrets.fill(false)
    b.next=t+18000
    b.armory.watch=0
    if(!dogs)for(const i of handlers)b.team[i].fed=t
@@ -1207,6 +1210,7 @@ test('an unattended approach reaches the dogs then the fence, with no free autom
 })
 test('sniping charges one shot per valid target, protects scouts and respects reload and respawn',()=>{
  const g=f.start(0,t),now=t+18000
+ g.power.turrets.fill(false)
  g.guard.next=now
  tickGuard(g,now,()=>.75)
  assert.ok(!shoot(g,'raider',1,now));assert.ok(!shoot(g,'scout',0,now))
@@ -3576,6 +3580,7 @@ test('the northeast relief guard takes over an active target, using the same lam
  const night=noonVN+9*HOUR
  for(const lit of [true,false]){
    const g=f.start(0,night),b=g.guard,at=night+18000
+   g.power.turrets.fill(false)
    b.next=at
    switchBeam(g,3,lit,night)
    tickGuard(g,at,()=>.62)
@@ -6468,7 +6473,9 @@ test('Minh outposts never fire retroactively or use the hill stock when empty',(
  s.ammo=0
  tickGuard(g,t+70000)
  assert.equal(s.ammo,0)
- assert.equal(b.stops.tower,3)
+ assert.equal(b.stops.tower,2)
+ assert.equal(b.stops.turret,1)
+ assert.equal(b.armory.rounds,300000-burstRounds)
 })
 
 import {baseAt} from './dist/outpost-sites.js'
@@ -6836,4 +6843,118 @@ test('Pickup lanes at all seven stations and five guest camps stay dry, level an
      }
    }
  }
+})
+
+import {switchTurret,burstRounds,driveMs,lockMs} from './dist/defense.js'
+import {gunPose,gunMounts} from './dist/watch-scene.js'
+import {turretWatts} from './dist/power.js'
+function gunWave(sector=0){
+ const g=f.start(0,noonVN)
+ g.guard.next=noonVN
+ const rolls=[(sector+.5)/7,.97]
+ tickGuard(g,noonVN,()=>rolls.shift()??.88)
+ return g
+}
+test('Hill turrets use the correct mount for each face, spend only home rounds and leave the other lanes to the guards',()=>{
+ for(const i of sectors.keys()){
+   const g=gunWave(i),b=g.guard,raid=b.raid,k=postFor(i)
+   const lock=noonVN+4000,hit=lock+lockMs
+   assert.equal(raid.sector,i)
+   assert.equal(meter(g).turret,0)
+   tickGuard(g,lock)
+   assert.equal(g.power.turretRun.index,k)
+   assert.equal(meter(g).turret,turretWatts)
+   assert.equal(b.armory.rounds,300000)
+   tickGuard(g,hit)
+   const target=raid.raiders[0]
+   assert.equal(target.result,'turret')
+   assert.ok(hitInWater(target))
+   assert.equal(target.hit,hit)
+   assert.equal(g.outposts[i].intercepts,0)
+   assert.equal(g.outposts[i].ammo,23996)
+   assert.equal(b.armory.rounds,300000-burstRounds)
+   assert.equal(b.armory.watch,180)
+   assert.equal(b.ammo,12)
+   const scene=[]
+   watchParty(scene,g,1,hit)
+   for(const [key,count] of [['hillTwin',4],['hillMount',4],['offd939',2]])
+     assert.equal(scene.filter(o=>o[0]===key).length,count)
+   const pose=gunPose(g,k,hit),q=climber(raid,target,hit)
+   assert.equal(pose.kick,1)
+   assert.ok(pose.pitch<0)
+   assert.ok(Math.abs(Math.sin(pose.yaw-Math.atan2(q.x-pose.x,q.z-pose.z)))<1e-6)
+   assert.ok(scene.every(o=>o.slice(1).every(Number.isFinite)))
+   const saved=f.migrate(structuredClone(g),hit+170)
+   assert.equal(gunPose(saved,k,hit+170).kick,gunPose(g,k,hit+170).kick)
+   syncGuard(saved,noonVN+60000)
+   assert.equal(saved.guard.stops.turret,1)
+   assert.equal(saved.guard.stops.tower,2)
+   assert.equal(saved.guard.armory.rounds,300000-burstRounds)
+   assert.ok(saved.life.journal.some(([,msg])=>msg.includes('Súng máy')))
+ }
+})
+test('Hill turrets bill a bounded cycle offline or live, and never backdate installation or repeat a burst',()=>{
+ const g=gunWave(),elapsed=60000,end=noonVN+elapsed
+ const live=structuredClone(g),old=structuredClone(g)
+ delete old.power.turrets
+ for(let at=noonVN;at<=end;at+=250){syncGuard(live,at);syncPower(live,at)}
+ const back=f.migrate(g,end)
+ assert.deepEqual(back.power,live.power)
+ assert.deepEqual(back.guard.armory,live.guard.armory)
+ assert.equal(back.power.used,50*elapsed+turretWatts*driveMs)
+ assert.equal(meter(back).turret,0)
+ assert.equal(back.power.turretRun,undefined)
+ const again=f.migrate(structuredClone(back),end)
+ assert.deepEqual(again.guard.armory,back.guard.armory)
+ assert.deepEqual(again.power,back.power)
+ f.migrate(old,end)
+ assert.deepEqual(old.power.turrets,[true,true,true,true])
+ assert.equal(old.power.used,50*elapsed)
+ assert.equal(old.guard.armory.rounds,300000)
+ assert.equal(old.guard.stops.tower,3)
+})
+test('Hill turrets cancel on blackout or manual shutdown, and cannot take ammunition from sentries, stations or Minh’s kit',()=>{
+ for(const why of ['blackout','off','empty','drone']){
+   const g=gunWave(4),b=g.guard,k=postFor(4),lock=noonVN+4000
+   if(why==='empty')b.armory.rounds=burstRounds-1
+   if(why==='drone')issueOrder(g,4,1,noonVN)
+   const stock=b.armory.rounds
+   syncGuard(g,lock)
+   if(why==='off'){
+     assert.ok(switchTurret(g,k,false,lock+500))
+     assert.equal(meter(g).turret,0)
+     assert.equal(g.power.used,50*4500+turretWatts*500)
+   }
+   if(why==='blackout'){
+     g.power.charge=0
+     syncPower(g,lock+500)
+     assert.equal(meter(g).draw,0)
+     assert.ok(!switchTurret(g,k,true,lock+500))
+   }
+   syncGuard(g,noonVN+60000)
+   assert.equal(b.stops.turret??0,0)
+   assert.equal(b.armory.rounds,stock)
+   assert.equal(b.ammo,12)
+   assert.equal(b.armory.watch,why==='drone'?180:177)
+   assert.equal(g.outposts[4].ammo,why==='drone'?23990:23996)
+   if(why==='off')assert.equal(f.migrate(g,noonVN+60000).power.turrets[k],false)
+ }
+})
+test('Hill turret switches are independent of beams, survive reload and never fire in peacetime',()=>{
+ const g=f.start(0,noonVN),ui=sectionState(),panel=()=>powerControls(g.power,meter(g),noonVN,[],ui,'')
+ ui.toggle('turrets')
+ for(const action of ['turretsOn','turretsOff',...gunMounts.map((_,i)=>'turret-'+i)])assert.ok(panel().includes('data-a="'+action+'"'))
+ assert.ok(!switchTurret(g,4,false,noonVN))
+ switchTurret(g,null,false,noonVN)
+ switchTurret(g,2,true,noonVN)
+ assert.deepEqual(g.power.turrets,[false,false,true,false])
+ assert.ok(g.power.spotlights.every(Boolean))
+ switchAll(g,true,noonVN)
+ switchBeam(g,null,false,noonVN)
+ const copy=f.migrate(g,noonVN+HOUR)
+ assert.deepEqual(copy.power.turrets,[false,false,true,false])
+ assert.equal(copy.guard.armory.rounds,300000)
+ assert.equal(copy.power.used,102*HOUR)
+ assert.equal(gunPose(copy,0,noonVN+HOUR).ready,false)
+ assert.equal(gunPose(copy,2,noonVN+HOUR).ready,true)
 })

@@ -157,6 +157,29 @@ export function withOutposts(land){
  return {...land,props,items}
 }
 
+// Keep the same twin gun as the outposts. On the hill its axle pivots
+// around local Z, so the barrels can depress toward the river below.
+function hillHardware(gun){
+ const head=gun.build('hillTwin')
+ for(const v of [head.positions,head.normals]){
+   for(let k=0;k<v.length;k+=3){
+     const x=v[k];v[k]=v[k+2];v[k+2]=-x
+     if(v===head.positions)v[k+1]-=.254
+   }
+ }
+ const m=new MeshBuilder()
+ m.box(0,-.52,-.246,1.186,.156,1.586,iron)
+ for(const d of [-1,1]){
+   m.box(d*.436,-.902,-.443,.134,.147,1.178,dark,.742)
+   m.box(d*.446,-.493,.476,.199,.125,.155,gold)
+   m.box(d*.47,-.46,-.964,.14,.45,.142,iron)
+ }
+ m.cone(0,-.452,0,.529,.529,.161,12,dark)
+ m.cone(0,-.291,0,.426,.426,.081,12,gold)
+ m.cone(0,-.21,0,.366,.315,.218,12,iron)
+ return [m.build('hillMount'),head]
+}
+
 export function defenseMeshes(){
  const gun=new MeshBuilder(),drone=new MeshBuilder(),rotor=new MeshBuilder()
  gun.box(0,.213,0,.811,.42,.826,iron)
@@ -175,7 +198,7 @@ export function defenseMeshes(){
  drone.box(0,-.192,.329,.109,.078,.355,iron)
  drone.box(0,.012,.32,.342,.119,.061,glass)
  rotor.box(0,0,0,.797,.024,.081,dark)
- return [gun.build('baseTurret'),drone.build('baseDrone'),rotor.build('baseRotor'),...pickupMeshes()]
+ return [gun.build('baseTurret'),...hillHardware(gun),drone.build('baseDrone'),rotor.build('baseRotor'),...pickupMeshes()]
 }
 
 function uniform(coat,hat,face,gun='gunViper'){

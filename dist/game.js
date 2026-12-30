@@ -21,7 +21,7 @@ import {enlist,orderSteward,cancelOrder} from './steward.js'
 import {chefId,chefStatus,chefShift,roomStatus} from './chef.js'
 import {roster,householdRadio,stewardPost,callName,assignment,reportFrom,staffProgress} from './intercom.js'
 import {bodyguardPost,household} from './household.js'
-import {guards,partner,slotOf,duty,isHandler,rationPlan,coverage,member} from './watch.js'
+import {sentries,posts,guards,partner,slotOf,duty,isHandler,rationPlan,coverage,member} from './watch.js'
 import {rearm} from './armory.js'
 import {careList,attention,gatherAtPen} from './care.js'
 import {alerts,territory,briefing,storeBatches,reserveCard} from './domain.js'
@@ -29,7 +29,7 @@ import {settlements} from './settlements.js'
 import {sections,activities,trailTo,switcher,shortcut,sectionState} from './sheets.js'
 import {campMap} from './atlas.js'
 import {cardPosition,flightPath} from './bed.js'
-import {percent,whText,powerReadout,powerControls,beamControls} from './electric-panel.js'
+import {percent,whText,powerReadout,powerControls,beamControls,turretControls} from './electric-panel.js'
 import {syncPower,meter,switchBeam,machineWatts,hydroWatts,capacityWh,cycleLight,switchAll,useRadio} from './power.js'
 import {storeX,storeZ,shelves,shelfStock,fridgeStock,storageFor} from './warehouse.js'
 import {setupPwa,installSteps} from './pwa.js'
@@ -42,7 +42,7 @@ import {flexibleFish,ingredients} from './catalog.js'
 import {appointment,countdown,climate,skyForecast,isRain,seasons,dateText,OFFSET,remaining,minuteOf,HOUR,DAY} from './climate.js'
 import {atmosphere} from './ambience.js'
 import {channels,contact,request} from './radio.js'
-import {raidStatus,patrolTick,sectors,syncGuard} from './defense.js'
+import {raidStatus,patrolTick,sectors,syncGuard,postFor,burstRounds,switchTurret} from './defense.js'
 import {runnerPosition,leading,bus,camps,terraces,count,capacity,quote,receipt,dispatch,pack,release,syncDelivery} from './valley.js'
 import {syncLife,log,dayOf,warm,fresh,revisit,petGames,withPet,meals,isDrink,rituals,can,clockText,stopActivity,sleeping,elapsed} from './life.js'
 import {brief,planWork,advanceWork} from './work.js'
@@ -277,6 +277,7 @@ function time(){
  broadcast(t)
  inviteToTable()
  if(outing==='hydro')$('hydroLoad').textContent=hydroLoad()
+ if(outing==='gun')$('gunStatus').textContent=gunStatus()
  if(outing==='rim'&&rimIndex>=0){
    if(offDuty(g,rimIndex,t)){
      // Keep the same camera and hand the radio over to the new shift.
@@ -654,18 +655,35 @@ function guardMenu(){
      btn('Tuần chó · '+patrols.length+'/2','post-'+patrols[0])+'</div>'+
    note(assignment(soon)+' · '+callName(partner(soon))+' thay '+callName(soon)+' sau '+remaining(when-t))+
    crewLink(t)+link('🎒',b.errand?'Kiên · '+b.errand.title:'Giao việc cho Kiên','errands',b.errand?missionState(b.errand,t).state:'Tìm thuốc và vật liệu')+
+   turretControls(g.power,m,sheets)+
+   row('🛡️','Súng máy · '+b.armory.rounds.toLocaleString('vi-VN')+' viên trong kho',
+     (b.armory.rounds<burstRounds?'Không đủ đạn cho một loạt':burstRounds+' viên mỗi loạt · Đã chặn '+(b.stops.turret||0)+' tên')+
+     '<br>Ụ súng tự động chặn kẻ vượt sông. Lính gác xử lý các mục tiêu còn lại.',btn('Xem ụ','viewGun-0','alt'))+
    intercomLink()+stationsLink()+staffLink()+
    wide('Xem ba lớp bảo vệ','rim')+summitLink()+
    beamControls(g.power,m,sheets)+
    '<h2>12 lính trên đồi · '+b.armory.watch+' viên</h2><small>Mỗi người trực 4 giờ, nghỉ 4 giờ. Cứ 40 phút một vị trí đổi ca.</small>'+crew+
    row('🧰','Kho súng trong nhà',reserve(b.armory),btn('Mở kho','armory','alt'))+
-   '<h2>Điện bảo vệ · '+(m.fence+m.spots)+' W</h2>'+
+   '<h2>Điện bảo vệ · '+(m.fence+m.spots+m.turret)+' W</h2>'+
    row('⚡','Rào thép gai',m.fence?'Đang có điện · 16 W':g.power.defense?'Mất điện':'Đã ngắt',btn(g.power.defense?'Ngắt':'Bật','defense','alt'))+
    wide('Quan sát bờ ngoài · '+World.population()+' zombie','hunt')+
    link('📦',g.drop?labelDrop():'Duyệt tiếp tế hoặc đổi hàng','drop')+
    sheets.fold('guard','Nhật ký phòng thủ',()=>note('Đã đẩy lui '+b.repelled+' tên · Hạ '+b.zombies+' zombie')+
     '<p>Bảy trạm đã chặn '+g.outposts.reduce((n,s)=>n+s.defended,0)+' trinh sát · Drone hạ '+(b.stops.outpost||0)+' trên sông.</p>'+
     '<p>Đội gác hạ '+b.stops.tower+' · Chông chặn '+b.stops.stakes+' · Chó đuổi '+b.stops.dogs+' · Rào điện chặn '+b.stops.wire+' · Cắt dây leo '+(b.stops.cut||0)+'.</p>')
+}
+let gunIndex=0
+function gunStatus(){
+ const p=g.power,b=g.guard,active=p.turretRun?.index===gunIndex&&meter(g).turret
+ const status=!p.turrets[gunIndex]?'Tắt':p.cut?'Chờ điện':active?'Đang chạy · '+active+' W':
+   b.armory.rounds<burstRounds?'Thiếu đạn':'Tự động · Chờ địch'
+ return status+' · Kho còn '+b.armory.rounds.toLocaleString('vi-VN')+' viên'
+}
+function viewGun(i){
+ gunIndex=i
+ World.inspectGun(i)
+ strip('gun','Súng máy · '+posts[sentries[i]],'<span id="gunStatus">'+gunStatus()+'</span>',
+   btn(g.power.turrets[i]?'Tắt ụ':'Bật ụ','turret-'+i)+btn('Ụ kế tiếp','viewGun-'+((i+1)%sentries.length),'alt')+btn('Về vườn','leave','alt'))
 }
 let rimIndex=-1
 function postStatus(i,t){
@@ -752,6 +770,7 @@ function scopeStatus(){
  const title=raid?(b.raid?breach()+' · Nhóm Khăn Đỏ':'Vách núi đã an toàn'):'Bờ ngoài · '+World.population()+' con'
  const hint=raid?raidLabel[lastRaidState]:'Đội gác theo dõi bờ sông'
  strip('aim',title,hint,
+   (raid&&b.raid?btn('Xem ụ','viewGun-'+postFor(b.raid.sector)):'')+
    (raid&&b.raid?btn('Trạm M'+(b.raid.sector+1),'lookBase-'+b.raid.sector):'')+
    (!raid&&b.raid?btn('Kẻ đột nhập','cliff','danger'):'')+
    btn(raid?'Bờ ngoài':'Đổi góc','hunt','alt')+btn('Về vườn','leave'))
@@ -1406,7 +1425,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
    display('Báo cáo cho lão đại',10,intercomLink()+briefing(g,t,btn,localVoice()?reading??{}:null))
  }else if(name==='power'){
    const p=syncPower(g,t),m=meter(g)
-   const devices=[['Tủ lạnh',m.fridge],['Bộ đàm'+(m.radio===4?' chờ':''),m.radio],['Hàng rào điện',m.fence],['Đèn rọi chòi gác',m.spots],
+   const devices=[['Tủ lạnh',m.fridge],['Bộ đàm'+(m.radio===4?' chờ':''),m.radio],['Hàng rào điện',m.fence],['Đèn rọi chòi gác',m.spots],['Súng máy trên đồi',m.turret],
      ...machines.map(([label],i)=>[label,m.appliances[i]])]
    common=powerReadout(m)
    display('Bảng điện','⚡',powerControls(p,m,t,devices,sheets,outing?'':link('💧','Xem guồng nước','hydro')))
@@ -1481,6 +1500,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
   row('🛡️','Bảy trạm gác','Chạm M1–M7 trên Bản đồ để xem trạm. Trong Bộ đàm, chọn Trạm gác của Minh để ra lệnh. Mỗi trạm tự túc và chặn địch tại hàng rào. Chọn Chặn từ xa để điều drone bảo vệ một hướng trên sông.')+
   row('📻','Cứu viện','Chạm lời cầu cứu trong Báo cáo hoặc Trạm gác của Minh. Mỗi trạm có 8 người và xe bán tải 4 chỗ chở tổ 3 người đi cứu viện, thêm 1 người yểm trợ nếu cần giải vây. Ít nhất 4 người ở lại trạm. Khi lính về, đồ nhận được vào Tủ vật tư. Người ngoài phải đến dưới tời nhờ giúp trước.')+
   row('🎒','Giao việc cho Kiên','Trong Canh gác, chọn tìm thuốc hoặc vật liệu ở bờ ngoài. Hàng về kho khi Kiên về tới sân. Mở Kho đồ → Tủ vật tư để hồi sức hoặc duyệt cho đội chế tạo và sửa đồ.')+
+  row('🛡️','Súng máy trên đồi','Vào Canh gác → Xem ụ để quan sát hoặc bật tắt từng ụ. Súng dùng điện trên đồi khi chạy, mỗi loạt trừ bốn viên trong kho nhà. Lính gác vẫn dùng đạn được cấp riêng.')+
   row('🛡️','Canh gác','Chạm khiên để xem các ca trực hoặc theo dõi đợt đột nhập. Các chòi tự bám mục tiêu. Minh có thể duyệt cấp đạn từ kho và cho phép tiếp tế.'))+
   sheets.fold('lakeHelp','Câu cá, thú cưng và ngắm cảnh',()=>row('🎣','Ngồi bên ao','Chạm cầu gỗ, đợi phao chìm rồi giật cần. Mở Kho đồ → Tủ lạnh → Sổ câu cá để xem 12 loài và kỷ lục.')+
   row('🔭','Trên cao an toàn','Sông bao quanh đồi Minh. Zombie chỉ ở bờ ngoài. Trong Sinh hoạt, chọn Lên tháp để dùng ống nhòm hoặc Bộ đàm để liên lạc với người nhà.')+
@@ -1702,6 +1722,7 @@ function tap(a,i,x,y){
 }
 let first=false
 function worldLabel(kind){
+ if(kind==='gun')return 'Ụ súng máy nòng đôi trên đồi Minh. Kéo để xoay, chụm hai ngón để thu phóng.'
  if(kind==='outpost')return 'Trạm gác của Minh. Kéo để xoay, chụm hai ngón để thu phóng.'
  if(kind==='robbery')return 'Theo dõi băng Dốc Đỏ đi cướp ở bờ ngoài.'
  if(kind==='visitor')return 'Người đưa tin vẫy gọi trên thuyền dưới chân đồi.'
@@ -1769,6 +1790,19 @@ function act(code,el){
  if(a==='first')return toggleView()
  if(a==='reach')return World.useNearby()
  ping()
+ if(a==='viewGun'&&sentries[i]!=null){
+   if(outing==='gun'||outing==='aim')return viewGun(i)
+   if(!outing&&panel==='guard')return travel(false,()=>viewGun(i))
+   return
+ }
+ const atGun=outing==='gun'&&!panel&&a==='turret'&&i===gunIndex
+ if(atGun||['guard','power'].includes(panel)&&['turret','turretsOn','turretsOff'].includes(a)){
+   const index=a==='turret'?i:null,on=a==='turret'?!g.power.turrets[i]:a==='turretsOn'
+   if(!switchTurret(g,index,on,t))return toast('Chờ thủy điện sạc pin')
+   save()
+   if(!stale){powerBadge();if(atGun)viewGun(i);else show(panel,true)}
+   return
+ }
  if(['guard','power'].includes(panel)&&['beam','beamsOn','beamsOff'].includes(a)){
    const index=a==='beam'?i:null
    if(!switchBeam(g,index,a==='beam'?!g.power.spotlights[i]:a==='beamsOn',t))

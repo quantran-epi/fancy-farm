@@ -1,4 +1,4 @@
-import {links,track,wire,towers,segments,lanes,threat,postFor,climber} from './defense.js'
+import {links,track,wire,towers,segments,lanes,threat,postFor,climber,lockMs,burstRounds} from './defense.js'
 import {stationDuty,walked,sentries,handlers,isHandler,onWatch,uniform} from './watch.js'
 import {lookout} from './patrol.js'
 import {afterDark,securityLoad} from './power.js'
@@ -223,10 +223,47 @@ function bearing(b,i,t,now){
  const [lo,hi]=sightlines[i]
  return lo+(hi-lo)*(.5+.5*sin(t*.338+i))
 }
+// The platform is cantilevered beyond the stakes. Keep the lamp, stairs,
+// patrol walkway and the cargo winch clear at all four towers.
+export const gunMounts=towers.map(({x,z,a})=>({
+ x:x+1.731*sin(a),z:z+1.731*cos(a),y:2.334,a
+}))
+export function gunPose(g,i,now){
+ const {x,y,z,a}=gunMounts[i],p=g.power,b=g.guard
+ const run=p.turretRun,live=run?.index===i&&securityLoad(p,now).turret
+ const target=live&&b.raid?.raiders.find(r=>r.start===run.target)
+ const fired=target?.result==='turret',age=fired?now-target.hit:Infinity
+ const ready=p.turrets?.[i]&&!p.cut&&b.armory.rounds>=burstRounds
+ const down=ready?-.096:-.489
+ const rest={x,y,z,yaw:a,pitch:down,kick:0,ready}
+ if(!target||target.hit!=null&&!fired)return rest
+ const q=climber(b.raid,target,min(now,target.hit??now))
+ if(!q)return rest
+ const dx=q.x-x,dz=q.z-z,dy=(q.aimY??q.y+.761)-y
+ const lift=smooth(min((now-run.start)/lockMs,(run.until-now)/1150))
+ const turn=atan2(dx,dz)-a
+ const yaw=a+atan2(sin(turn),cos(turn))*lift
+ const pitch=down+(atan2(dy,hypot(dx,dz))-down)*lift
+ const kick=age>=0&&age<burstRounds*145?(.5+.5*cos(2*PI*age/145))**2:0
+ return {x,y,z,yaw,pitch,kick,q,ready}
+}
+function machineGun(out,g,i,now){
+ const {x,y,z,yaw,pitch,kick,ready}=gunPose(g,i,now),a=gunMounts[i].a
+ out.push(['hillMount',x,y,z,a,1,1,1,0])
+ const dx=sin(yaw)*cos(pitch),dy=sin(pitch),dz=cos(yaw)*cos(pitch)
+ const recoil=.104*kick
+ out.push(['hillTwin',x-dx*recoil,y-dy*recoil,z-dz*recoil,yaw-PI/2,1,1,1,pitch])
+ out.push([ready?'o49c8cf':'o4c5367',x+.541*sin(a),y-.368,z+.541*cos(a),a,.068,.068,.068,0])
+ if(kick>.1)for(const d of [-1,1]){
+   const f=1.572-recoil,s=.184*kick
+   out.push(['offd939',x+dx*f+d*.249*cos(yaw),y+dy*f,z+dz*f-d*.249*sin(yaw),yaw,s,s,s,0])
+ }
+}
 export function watchParty(out,g,t,now,cutaway=-1){
  const b=g.guard,raid=b.raid,{lamps}=securityLoad(g.power,now)
  for(const [i,p] of towers.entries()){
    if(i===cutaway)continue
+   machineGun(out,g,i,now)
    const id=onWatch(b,sentries[i],now),state=stationDuty(b,sentries[i],now),sweep=bearing(b,i,t,now)
    const pose=towerPose(b,i,now,state)
    if(state.active)teamMember(out,id,{...p,...pose,a:sweep},2.125,0,t)
@@ -271,6 +308,13 @@ export function watchLight(pen,project,scale,g,t,now,cutaway=-1){
      pen.fillStyle='#fffed5';pen.beginPath();pen.arc(u,v,max(1.7,scale*.11),0,2*PI);pen.fill()
    }
    if(raid&&postFor(raid.sector)===i){
+     const gun=gunPose(g,i,now)
+     if(gun.kick>.22){
+       const {x,y,z,yaw,pitch,q}=gun,f=1.47*cos(pitch)
+       const [u,v]=project(x+sin(yaw)*f,y+sin(pitch)*1.47,z+cos(yaw)*f)
+       const [dx,dy]=project(q.x,q.aimY??q.y+.761,q.z)
+       pen.strokeStyle='#ffe49b';pen.lineWidth=1.5;pen.beginPath();pen.moveTo(u,v);pen.lineTo(dx,dy);pen.stroke()
+     }
      for(const r of raid.raiders){
        if(r.result!=='tower'||now-r.hit>540)continue
        const q=climber(raid,r,r.hit)

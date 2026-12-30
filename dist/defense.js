@@ -149,7 +149,7 @@ export function climber(raid,r,t){
  return {x:x+dx+sin(a)*fall*.85,z:z+dz+cos(a)*fall*.85,a,turn,contact,
    y:y+(floor-y)*fall*fall,step:gait,fall,ground,active:t<(r.hit??r.stop)}
 }
-export const stopLabel={outpost:'Trạm gác',tower:'Chòi gác',stakes:'Chông nhọn',dogs:'Đội tuần chó',wire:'Rào điện',cut:'Cắt dây leo',breach:'Chặn ở mép vách',legacy:'Vách núi'}
+export const stopLabel={turret:'Súng máy',outpost:'Trạm gác',tower:'Chòi gác',stakes:'Chông nhọn',dogs:'Đội tuần chó',wire:'Rào điện',cut:'Cắt dây leo',breach:'Chặn ở mép vách',legacy:'Vách núi'}
 export function threat(b,i,t){
  if(!b.raid||postFor(b.raid.sector)!==i)return
  return b.raid.raiders.find(r=>r.hit==null&&!r.result&&t>=r.start&&t<r.stop)
@@ -185,6 +185,37 @@ function startRaid(b,at,random){
  }
  b.raid={sector,raiders}
 }
+// The drone has first refusal. One burst covers the lead threat while
+// the sentries keep their normal detection, ammunition and fallback rules.
+export const burstRounds=4,driveMs=4200,lockMs=1100
+export function switchTurret(g,index,on,t=Date.now()){
+ if(index!==null&&(!Number.isInteger(index)||!towers[index]))return false
+ if(t<g.power.last)return false
+ // Resolve pending hits under the old switch setting, including on resume.
+ syncGuard(g,t)
+ const p=syncPower(g,t)
+ if(on&&p.cut)return false
+ for(const i of towers.keys())if(index===null||i===index){
+   p.turrets[i]=on
+   if(!on&&p.turretRun?.index===i)delete p.turretRun
+ }
+ return true
+}
+function operateTurret(g,raid,r,at,lock){
+ const b=g.guard,p=g.power,i=postFor(raid.sector)
+ if(!p.turrets?.[i]||p.cut||b.armory.rounds<burstRounds||at>=r.ashore)return
+ const run=p.turretRun
+ if(lock){
+   if(run&&at<run.until)return
+   p.turretRun={index:i,start:at,until:at+driveMs,target:r.start}
+   return
+ }
+ if(run?.index!==i||run.target!==r.start||!securityLoad(p,at).turret)return
+ b.armory.rounds-=burstRounds
+ b.stops.turret=(b.stops.turret||0)+1
+ r.seen=r.hit=at;r.result='turret'
+ return 'Súng máy · '+posts[sentries[i]]+' đã chặn một tên trên sông'
+}
 // Fire at identification. Resolve all lanes
 // in time order across all lanes, including when only one round remains.
 export function tickGuard(g,t=Date.now(),random,settle=false){
@@ -204,6 +235,10 @@ export function tickGuard(g,t=Date.now(),random,settle=false){
    if(r.hit!=null||r.result)continue
    const add=(at,kind)=>{if(at>after&&at<=t&&at<=r.stop)events.push({at,kind,r})}
    add(r.start+3600,'drone')
+   if(g.power.turrets?.[postFor(sector)]&&r.ashore!=null){
+     add(r.start+4000,'lock')
+     add(r.start+4000+lockMs,'burst')
+   }
    for(const delay of [5400,8900]){
      if(r.seen==null)add(r.start+delay,'detect')
    }
@@ -220,6 +255,11 @@ export function tickGuard(g,t=Date.now(),random,settle=false){
        b.stops.outpost=(b.stops.outpost||0)+1
        event='Drone trạm '+bases[sector].name+' đã chặn một tên trên sông'
      }
+     continue
+   }
+   if(kind==='lock'||kind==='burst'){
+     syncPower(g,at)
+     event=operateTurret(g,raid,r,at,kind==='lock')??event
      continue
    }
    if(settle)syncPower(g,at)
@@ -271,7 +311,7 @@ export function tickGuard(g,t=Date.now(),random,settle=false){
 export function syncGuard(g,t=Date.now()){
  const b=g.guard
  if(!b.raid&&!(b.next<=t))return
- const previous=b.raid,rounds=b.armory.watch
+ const previous=b.raid,rounds=b.armory.watch,stock=b.armory.rounds
  let cleared=0,event
  do{
    event=tickGuard(g,t,undefined,true)
@@ -280,7 +320,7 @@ export function syncGuard(g,t=Date.now()){
  }while(b.next<=t)
  if(cleared){
    log(g.life,cleared===1?b.lastReport:
-     'Đội gác đã xử lý '+cleared+' đợt, chòi nhà dùng '+(rounds-b.armory.watch)+' viên. Đợt cuối ở '+b.lastReport,t)
+     'Đội gác đã xử lý '+cleared+' đợt, chòi nhà dùng '+(rounds-b.armory.watch)+' viên, súng máy dùng '+(stock-b.armory.rounds)+' viên. Đợt cuối ở '+b.lastReport,t)
    delete b.lastReport
  }
  return b.raid&&previous!==b.raid?'incoming':event

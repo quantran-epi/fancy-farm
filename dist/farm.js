@@ -212,7 +212,7 @@ export function migrate(g,t=Date.now()){
  }
  // Bill the old three-lamp circuit until the save is opened. Replaying
  // several deadlines must not install the fourth light partway through.
- g.power??=newPower(t)
+ g.power??={...newPower(t),turrets:null}
  const legacy=g.power.search
  if(legacy!=null&&!g.power.spotlights)g.power.spotlights=[legacy,legacy,legacy,false]
  syncGuard(g,t)
@@ -220,6 +220,8 @@ export function migrate(g,t=Date.now()){
  syncOutposts(g,t)
  settleErrand(g,t)
  const p=syncPower(g,t)
+ // An upgraded save must settle its old raids before mounting the guns.
+ p.turrets??=p.spotlights.map(()=>true)
  if(legacy!=null){p.spotlights[3]=legacy;delete p.search}
  return g
 }

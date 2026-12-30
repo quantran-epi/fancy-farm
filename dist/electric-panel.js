@@ -1,7 +1,7 @@
 import {sentries,posts} from './watch.js'
 // One readout for the whole panel. Keep the four switches available even
 // while inspecting the breakdown or recovering from a flat battery.
-import {beamWatts,securityLoad,capacityWh,hydroWatts,restartWh,lighting,powerSummary,nextLightsOff} from './power.js'
+import {beamWatts,turretWatts,securityLoad,capacityWh,hydroWatts,restartWh,lighting,powerSummary,nextLightsOff} from './power.js'
 import {climate,remaining} from './climate.js'
 
 export const percent=wh=>Math.floor(100*wh/capacityWh)
@@ -40,6 +40,21 @@ export function beamControls(p,m,sheets){
     '<small class="dawn">Mỗi đèn '+beamWatts+' W. Tự tắt khi trời sáng. Đèn bạn tắt sẽ không tự bật lại.</small>'
  })
 }
+export function turretControls(p,m,sheets){
+ const armed=p.turrets.filter(Boolean).length
+ return sheets.fold('turrets','Súng máy · '+armed+'/'+p.turrets.length+' tự động · '+m.turret+' W',()=>{
+   const switches=sentries.map((id,i)=>{
+     const on=p.turrets[i],firing=m.turret&&p.turretRun?.index===i
+     const label=!on?'Tắt':p.cut?'Chờ điện':firing?'Đang chạy · '+turretWatts+' W':'Tự động · Chờ địch'
+     return '<button class="circuit" role="switch" aria-checked="'+on+'" data-a="turret-'+i+'" '+(p.cut&&!on?'disabled':'')+'>'+
+       '<span>'+posts[id]+'</span><small>'+label+'</small><i aria-hidden="true"></i></button>'
+   }).join('')
+   return '<div class="circuits">'+switches+'</div><div class="choices">'+
+    '<button class="btn" data-a="turretsOn" '+(p.cut?'disabled':'')+'>Bật cả bốn ụ</button>'+
+    '<button class="btn alt" data-a="turretsOff">Tắt cả bốn ụ</button></div>'+
+    '<small class="dawn">Mỗi ụ dùng '+turretWatts+' W khi bám mục tiêu và nhả đạn. Tự ngắt khi hết chu kỳ hoặc mất điện.</small>'
+ })
+}
 export function powerControls(p,m,t,devices,sheets,hydro){
  const enabled=p.lights.filter(Boolean).length
  const lamps=m.lights.reduce((a,b)=>a+b,0)
@@ -53,7 +68,7 @@ export function powerControls(p,m,t,devices,sheets,hydro){
  return '<div class="lampGroup"><h2>Đèn · '+lamps+' W</h2>'+controls+'</div>'+
    '<div class="circuits">'+switches+'</div>'+
    '<small class="dawn">Tự tắt đèn lúc '+climate(nextLightsOff(t)).sunrise+'</small>'+
-   beamControls(p,m,sheets)+
+   beamControls(p,m,sheets)+turretControls(p,m,sheets)+
    sheets.fold('devices','Thiết bị · '+(m.draw-lamps)+' W',()=>'<div class="consumers">'+
      devices.map(([name,w])=>'<div>'+name+'<b>'+w+' W</b></div>').join('')+'</div>'+hydro)+
    sheets.fold('energy','Điện hôm nay · '+whText(m.today),()=>'<div class="powerGuide">'+
