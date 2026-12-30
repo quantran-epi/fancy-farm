@@ -1,5 +1,6 @@
 // Plans are proposals, not orders. The winning plan is frozen at departure
 // so later stock movements cannot rewrite why a party set out.
+import {leaderOf} from './residents.js'
 import {civil,gangs,districts,faction} from './frontier.js'
 import {circumstances,distance,lastEvent,watchAt} from './valley-life.js'
 import {randomValley,society,tie,bond} from './valley-memory.js'
@@ -29,7 +30,9 @@ export function proposals(g,t,ready=()=>true){
  // no fixed sequence: real shortages can outweigh fatigue.
  const recent=n?.recent??[]
  for(const from of band){
-   const a=w.groups[from],u=slots[from]
+   const a=w.groups[from],u=slots[from],town=w.towns?.[from]
+   const leader=leaderOf(town)
+   const mood=town?.watch==null?0:(leader?.trait===2?7:leader?.trait===0?-6:0)-Math.min(8,town.discontent||0)
    for(const target of [...civil,...band]){
      if(from===target||!available(target))continue
      const s=w.groups[target],v=slots[target]
@@ -41,7 +44,7 @@ export function proposals(g,t,ready=()=>true){
      const approach=v.choice?.refused?2+min(3,s.fear/15):-1.5*(v.choice?.weight??(v.memory?.value||0)/3)
      const feud=bond(w,from,target,t)
      const risk=(v.guarded?40:0)+(guard?12:0)+min(12,v.ready)+a.fear/9
-     const base=25-distance(from,target)/16+approach-risk+s.fear/10+(70-s.spirit)/12-
+     const base=25+mood-distance(from,target)/16+approach-risk+s.fear/10+(70-s.spirit)/12-
        recent.slice(0,2).reduce((p,r)=>p+(r.from===from?6:0)+(r.target===target?12:0),0)
      const push=(kind,score,reason,parent)=>{
        const repeated=recent.some(r=>r.target===target&&r.kind===kind)

@@ -8038,3 +8038,77 @@ test('Social disputes arise from hunger and the roster opens in place without ad
  assert.doesNotMatch(html,/NaN|undefined/)
  assert.deepEqual(g,before)
 })
+
+import {elect,council,allyOf,relocate,warning} from './dist/council.js'
+test('A majority can replace an outside leader, but a minority or an offline gap cannot',()=>{
+ const g=f.start(0,t),w=g.frontier,s=w.groups[8],town=w.towns[8],a=leaderOf(town)
+ const team=town.list.filter(p=>p!==a)
+ for(const p of team.slice(0,4))p.resolve=10
+ assert.equal(elect(g,8,t),undefined)
+ team[4].resolve=10
+ const game=f.migrate(structuredClone(g),t+3*DAY)
+ assert.equal(leaderOf(game.frontier.towns[8]).id,a.id)
+ const event=elect(g,8,t)
+ assert.equal(event.type,'election')
+ assert.notEqual(town.chief,a.id)
+ assert.equal(s.leader,leaderOf(town).name)
+ assert.equal(town.list.length,s.people)
+ assert.equal(elect(g,8,t+10000),undefined)
+ assert.ok(a.log[0].text.includes(s.leader))
+ const gang=w.towns[5],next=gang.list[3]
+ for(const p of gang.list)p.resolve=10
+ next.ability=100;next.trait=2
+ assert.equal(elect(g,5,t).type,'takeover')
+ assert.equal(gang.chief,next.id)
+})
+test('Mutual aid leads to a defensive alliance with a real watch and ends on resettlement',()=>{
+ const g=f.start(0,t),w=g.frontier
+ valleyEntry(w,t,'supply',[8,9],'Gửi cá','')
+ assert.equal(council(g,t),undefined)
+ const now=t+HOUR
+ valleyEntry(w,now,'supply',[9,8],'Trả ơn','')
+ const event=council(g,now)
+ assert.equal(event.type,'alliance')
+ assert.equal(allyOf(w,8,now),9)
+ assert.equal(allyOf(w,9,now),8)
+ assert.equal(warning(w,9,now),undefined)
+ w.towns[8].watch=1
+ assert.equal(warning(w,9,now),8)
+ assert.ok(frontPanel(g,now,{btn:()=>'',note:s=>s}).includes('Liên minh với Làng Chài'))
+ casualties(g,8,100,now)
+ assert.equal(allyOf(w,9,now),undefined)
+ syncConflict(g,now+600000,false)
+ assert.equal(warning(w,9,now+600000),undefined)
+})
+test('Secession and merger physically move people, memories and stores once without importing pacts',()=>{
+ const g=f.start(0,t),w=g.frontier,a=w.groups[8],town=w.towns[8]
+ casualties(g,9,100,t)
+ const hill=structuredClone([g.inv,g.outposts,g.power])
+ const totals=()=>['food','water','meds','ammo'].map(k=>w.groups.slice(8).reduce((x,s)=>x+(s.people?s[k]:0),0))
+ const stock=totals(),ids=()=>w.towns.slice(8).flatMap(q=>q.list.map(p=>p.id)).sort()
+ const before=ids()
+ for(const k of [0,3,4])town.list[k].resolve=5
+ a.pact={mode:3,cycle:0,until:t+2000}
+ assert.equal(relocate(g,t),undefined)
+ assert.equal(relocate(g,t+3000).type,'split')
+ const b=w.groups[9]
+ assert.equal(a.people,5);assert.equal(b.people,3);assert.equal(b.cycle,1)
+ assert.ok(!b.pact)
+ assert.deepEqual(ids(),before)
+ assert.deepEqual(totals(),stock)
+ assert.equal(leaderOf(w.towns[9]).name,b.leader)
+ const now=t+13*HOUR
+ valleyEntry(w,now,'supply',[8,9],'Bữa cơm','')
+ b.spirit=22
+ assert.equal(relocate(g,now).type,'merge')
+ assert.equal(a.people,8)
+ assert.ok(town.list.some(p=>p.log[1]?.text.includes('tách khỏi')))
+ assert.deepEqual(ids(),before)
+ assert.deepEqual(totals(),stock)
+ assert.equal(b.people,0)
+ assert.ok(b.arrival>now)
+ assert.deepEqual([g.inv,g.outposts,g.power],hill)
+ syncConflict(g,b.arrival,false)
+ assert.ok(w.groups[9].people)
+ assert.equal(new Set(ids()).size,ids().length)
+})

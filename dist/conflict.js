@@ -1,3 +1,4 @@
+import {council,warning} from './council.js'
 import {socialTime} from './social.js'
 import {settleResidents,liveShift} from './residents.js'
 import {minuteOf,storm,skyAt} from './climate.js'
@@ -108,7 +109,9 @@ function settleBattle(g,b){
  a.lastClash=v.lastClash=t
  const attack=b.size*5+(support?11:0)+roll%22+(w.rage||0)
  const watch=watchAt(w,target,t)
- const defense=(watch?8:0)+muster*2+v.spirit/6+help+(b.intel||0)+(v.ammo>0?11:0)
+ const sentry=watch?null:warning(w,target,t)
+ const local=min(4,w.towns[target].watch||0)
+ const defense=local+(watch?8:sentry!=null?6:0)+muster*2+v.spirit/6+help+(b.intel||0)+(v.ammo>0?11:0)
  const noise=attack+defense>66
  const surge=noise&&roll%3===0
  if(v.ammo>0)v.ammo-=min(4,v.ammo)
@@ -141,6 +144,7 @@ function settleBattle(g,b){
    if((v.spirit<22||roll%12===0&&attack-defense>12)&&!busy(g,target))outcome+=' · '+casualties(g,target,1,t)+' người thiệt mạng'
  }
  if(watch)outcome+=' · '+districts[watch.cast[0][0]].name+' báo động sớm'
+ if(sentry!=null)outcome+=' · '+districts[sentry].name+' báo động theo liên minh'
  const origin=w.society?.events.find(e=>e.id===b.origin)
  const event=record(w,t,defense>=attack||surge?'held':'loss',[from,target],battleTitle(b),outcome,origin)
  if(watch)event.via={id:watch.id,title:watch.title}
@@ -190,7 +194,7 @@ export function syncConflict(g,t,live=false){
  sustain(g,t)
  const playing=live&&t-w.last<180000
  if(playing){
-   if(liveShift(g,t))socialTime(g,t)
+   if(liveShift(g,t)){socialTime(g,t);council(g,t)}
    syncCommunity(g,t)
    syncDays(g,t)
  }

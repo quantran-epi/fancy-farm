@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 30/12/2026
 
+## Chính sự và di cư · 30/12/2026
+
+- [x] Từ 607ae83, người lớn trong trại có thể bầu lại thủ lĩnh khi mất tín nhiệm. Người tham vọng trong băng có thể giành quyền. Tính cách của trưởng nhóm ảnh hưởng ưu tiên tiếp tế và đánh chiếm. Đồng minh dân sự hỗ trợ cảnh giới nếu còn đủ người gác. Tan trại thì mất liên minh.
+- [x] Năm địa bàn xa có thể tách nhóm sang địa bàn trống cùng loại hoặc sáp nhập trại yếu vào nơi có quan hệ tốt. Di chuyển từng người cùng ký ức và phần kho, không tách đôi người yêu, không kế thừa cam kết với Minh. Giữ năm đội thuyền tại chỗ. 336/336 kiểm thử đạt. PWA 1ac2563d7c90c4ab1083.
+- [x] Mô phỏng riêng thung lũng 7 ngày ghi nhận 15 liên minh, 8 lần bầu lại và 6 lần giành quyền. Đã kiểm thử riêng trường hợp tách rồi nhập trại. Tiếp theo thay phần bốc vụ việc có sẵn bằng tường thuật từ người thật trong trại.
+
 ## Cư dân · Quan hệ và hồ sơ tại chỗ · 30/12/2026
 
 - [x] Từ 12410c3, mở Cư dân trong thẻ từng địa bàn để xem tên, việc đang làm, sức khỏe, ký ức và quan hệ. Hai người tự đánh giá nhau qua công việc, trò chuyện và tranh chấp khẩu phần. Chỉ người lớn không cùng gia đình, có tình cảm hai chiều mới hẹn hò và tiến tới hôn nhân qua nhiều ngày.
@@ -13,7 +19,7 @@
 ## Mô phỏng từng cư dân · Kế hoạch từ ea84fbc · 30/12/2026
 
 - [x] Tạo danh tính bền vững cho cư dân ở 10 địa bàn bên ngoài. Tính nhu cầu, tính cách, mục tiêu, việc đang làm và ký ức riêng. Kết nối với kho của trại và bản lưu cũ.
-- [ ] Cho cư dân tự kết bạn, xích mích, yêu đương và lập gia đình. Chỉ ghép đôi người trưởng thành phù hợp, có sự đồng thuận hai bên. Cho cá nhân cân nhắc lãnh đạo, lập liên minh, rời nhóm hoặc hợp nhóm theo hoàn cảnh.
+- [x] Cho cư dân tự kết bạn, xích mích, yêu đương và lập gia đình. Chỉ ghép đôi người trưởng thành phù hợp, có sự đồng thuận hai bên. Cho cá nhân cân nhắc lãnh đạo, lập liên minh, rời nhóm hoặc hợp nhóm theo hoàn cảnh.
 - [ ] Để nhu cầu và lựa chọn thực tế của từng người dẫn tới sự kiện, thương lượng, tranh chấp và hệ quả tiếp theo. Thay việc chọn kịch bản cho các sự kiện tự phát bằng bản tin rút từ hành động đã xảy ra. Giữ hồ sơ và vụ đang dở của bản cũ.
 - [ ] Hiển thị cuộc sống từng người trong giao diện hiện có. Đối chiếu nhiều lựa chọn từ cùng bản lưu, mô phỏng dài ngày, kiểm tra bản lưu và màn hình nhỏ. Giữ miền an toàn, lòng trung thành và quân số đội Minh. Không sinh chuỗi thảm họa khi vắng mặt.
 - [x] Đã đồng bộ main. Mỗi phần hoàn thành cần cập nhật tiến độ và đẩy lên main ngay.

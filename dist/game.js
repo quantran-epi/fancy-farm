@@ -20,6 +20,7 @@ import {starlight} from './stars.js'
 import {lodge,mill} from './yard-plan.js'
 import {crewBoard} from './crew-board.js'
 import {offDuty,canVisit,teaBreak,chat,sitDown,nextWatch,replacement} from './crew.js'
+import {task as currentTask} from './residents.js'
 import {incident,settleSignal} from './incidents.js'
 import {signalCard,signalPanel,signalClock} from './signal-view.js'
 import {farmOutlook} from './provisions.js'
@@ -1239,8 +1240,9 @@ function inspectMember(k){
  if(!m)return
  World.inspectMember(campIndex,k)
  const s=g.frontier.groups[campIndex]
- const name=s.cycle&&k===1?s.leader:s.cycle&&k===2?resident(campIndex,s.cycle):m.name
- const role=s.cycle&&k===1?'Trưởng trại':s.cycle&&k===2?'Chăm lo sinh hoạt':m.role
+ const town=g.frontier.towns[campIndex],p=town.list[k]
+ const name=p?p.name:s.cycle&&k===1?s.leader:s.cycle&&k===2?resident(campIndex,s.cycle):m.name
+ const role=p?(p.id===town.chief?'Trưởng trại · ':'')+currentTask(p):s.cycle&&k===1?'Trưởng trại':s.cycle&&k===2?'Chăm lo sinh hoạt':m.role
  strip('member',name+' · '+(k+1)+'/'+list.length,camps[campIndex].name+' · '+role,
    btn('‹ Trước','member-'+((k+list.length-1)%list.length),'alt')+btn('Tiếp ›','member-'+((k+1)%list.length))+
    btn('Về trại','campView-'+campIndex,'alt')+btn('Về vườn','leave','quiet'))

@@ -1,3 +1,5 @@
+import {allyOf} from './council.js'
+import {leaderOf} from './residents.js'
 import {civil,districts,faction,reserveFood,availablePeople} from './frontier.js'
 import {society,tie,tradeTie,decisionAt,record,connect,validMemory,randomValley,bond,reputation} from './valley-memory.js'
 const {min,max,hypot}=Math
@@ -57,7 +59,9 @@ export function communityPlans(g,t){
      const close=max(0,10-distance(i,j)/18)
      const link=bond(w,i,j,t)
      const friendly=donor.choice?.weight??(donor.memory?.value||0)/3
-     const priority=close+2*(link?.value||0)+friendly*4+(need.choice?.weight||0)*2+h.trust/16+(debt?13:0)-(old&&t-old.at<210000?22:0)
+     const leader=leaderOf(w.towns?.[j])
+     const willing=w.towns?.[j]?.watch==null?0:(leader?.trait===1?7:leader?.trait===0?-4:0)+(leader?.esteem||0)
+     const priority=willing+(allyOf(w,j,t)===i?14:0)+close+2*(link?.value||0)+friendly*4+(need.choice?.weight||0)*2+h.trust/16+(debt?13:0)-(old&&t-old.at<210000?22:0)
      const parent=debt?reverse:donor.choice&&!donor.choice.refused?donor.choice:need.choice||recent||link||donor.memory
      for(const key of Object.keys(units)){
        const qty=min(need.missing[key],donor.spare[key],key==='water'?5:key==='food'?3:1)

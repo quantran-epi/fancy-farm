@@ -1,3 +1,4 @@
+import {allyOf} from './council.js'
 import {rosterCard} from './roster.js'
 import {reputation,bond} from './valley-memory.js'
 import {watchAt} from './valley-life.js'
@@ -27,8 +28,9 @@ export function frontPanel(g,t,{btn,note,sheets}){
    const memory=reputation(w,i,t)
    const contact=districts.map(({i:j})=>({j,value:bond(w,i,j,t)?.value||0}))
      .sort((a,b)=>Math.abs(b.value)-Math.abs(a.value))[0]
-   const ties=[memory?(memory.value>0?'Còn nhớ ơn':memory.value<0?'Còn dè chừng':'Vẫn nhớ')+' · '+memory.title:'',
-     contact.value?(contact.value>0?'Thân với ':'Hiềm khích với ')+districts[contact.j].name:'',
+   const ally=allyOf(w,i,t)
+   const ties=[ally!=null?'Liên minh với '+districts[ally].name:'',memory?(memory.value>0?'Còn nhớ ơn':memory.value<0?'Còn dè chừng':'Vẫn nhớ')+' · '+memory.title:'',
+     contact.value&&contact.j!==ally?(contact.value>0?'Thân với ':'Hiềm khích với ')+districts[contact.j].name:'',
      support?districts[support.cast[0][0]].name+' cùng canh đường · '+wait(support.until-t):'',
      s.cautiousUntil>t?'Ngừng gác ngoài trại · '+wait(s.cautiousUntil-t):''].filter(Boolean)
    const status=s.people?(s.owner!=null?'Bị '+districts[s.owner].name+' chiếm · '+wait(s.until-t):s.captive?'Có người bị bắt':s.leader+' · '+s.people+' người'):'Nhóm mới đến sau '+wait(s.arrival-t)
