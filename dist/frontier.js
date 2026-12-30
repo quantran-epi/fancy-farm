@@ -28,7 +28,7 @@ export function settlement(i,cycle=0){
   ammo:d.hostile?d.size*14:0,spirit:70,trust:0,fear:0,injured:0}
 }
 export function newFrontier(t){
- return {last:t,next:t+80000,groups:districts.map(({i})=>({...settlement(i),tended:t})),history:[]}
+ return {last:t,visitAfter:t+16000,next:t+80000,groups:districts.map(({i})=>({...settlement(i),tended:t})),history:[]}
 }
 export const population=(g,i)=>g.frontier?.groups[i].people??parties[i]?.length??0
 export function faction(g,i){

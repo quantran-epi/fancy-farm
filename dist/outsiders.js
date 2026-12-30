@@ -29,7 +29,7 @@ function launch(g,o,t){
  if(g.drop||o.visit||t<o.nextVisit)return
  let best=Infinity,i=-1
  for(const [k,r] of o.runners.entries()){
-   if(r.vacant||r.d||r.phase!=='home'||r.cooldown>t||r.food>2&&!r.failed)continue
+   if(g.frontier?.envoy?.i===k||r.vacant||r.d||r.phase!=='home'||r.cooldown>t||r.food>2&&!r.failed)continue
    if(request(g,k,'aid',t).done&&request(g,k,'trade',t).done)continue
    const score=r.food-(r.hurt>t?3:0)+(r.cooldown?1:0)
    if(score<best){best=score;i=k}

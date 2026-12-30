@@ -1,6 +1,7 @@
 // One live encounter at a time. Resolve an already started siege on return,
 // but never replay a pile of missed attacks against an absent player.
 import {districts,gangs,civil,settlement,faction,reserveFood,availablePeople} from './frontier.js'
+import {honor,diplomacy} from './diplomacy.js'
 import {log} from './life.js'
 const {min,max,floor}=Math
 const minute=60000
@@ -32,7 +33,7 @@ export function casualties(g,i,n,t){
    delete s.owner;delete s.pact;delete s.captive
    for(const v of w.groups)if(v.owner===i)delete v.owner
    const r=g.outside?.runners[i]
-   if(r)Object.assign(r,{vacant:true,d:0,phase:'home',food:0,failed:false,hurt:0,pressure:0})
+   if(r)Object.assign(r,{escortUntil:0,vacant:true,d:0,phase:'home',food:0,failed:false,hurt:0,pressure:0})
    report(g,t,name+' đã tan rã. Người còn lại rời đi tìm chỗ trú.')
  }
  return lost
@@ -76,7 +77,7 @@ function settleBattle(g,b){
  w.next=t+(155+roll)*1000
  if(!a.people||!v.people||a.cycle!==b.sourceCycle||v.cycle!==b.targetCycle)return
  const muster=availablePeople(v,t)
- const help=b.support||0
+ const help=(b.support||0)+(honor(g,target,t)?52:0)+(w.scoutedUntil>t?8:0)
  const attack=b.size*5+(ally!=null?11:0)+roll%22+(w.rage||0)
  const defense=muster*2+v.spirit/6+help+(v.ammo>0?11:0)
  const noise=attack+defense>66
@@ -141,6 +142,7 @@ export function syncConflict(g,t,live=false){
  if(!w||t<w.last)return
  w.next??=w.last+80000
  if(w.battle&&t>=w.battle.end)settleBattle(g,w.battle)
+ diplomacy(g,t,live)
  sustain(g,t)
  if(live&&t-w.last<180000&&!w.battle&&t>=w.next){
    startBattle(g,t)

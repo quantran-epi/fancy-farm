@@ -1,3 +1,4 @@
+import {envoyPoint} from './diplomacy.js'
 import {drawConflict,drawFrontier,withFrontier} from './front-scene.js'
 import {aimCamera} from './flight.js'
 import {droneMeshes,drawDrones,flightCamera} from './drone-scene.js'
@@ -1515,6 +1516,17 @@ function valley(t,pose,person,hoistState,now){
  drawOutposts(game,frustum,now,pose)
  drawFrontier(game,frustum,now,pose)
  drawConflict(game,frustum,now,pose,person)
+ const envoy=game.frontier?.envoy
+ if(envoy){
+   const p=envoyPoint(envoy,now),calling=now>=envoy.arrive&&now<envoy.until
+   const y=sea+.019*sin(now*.003)
+   const a=calling?PI:p.yaw
+   if(frustum.sees(p.x,y,p.z,2.7)){
+     for(const hull of ['tender','campHull'])pose(hull,p.x,p.z,a,1,y)
+     rowBoat(liveActors,p,{a,y},now,envoy.lane,!calling,calling)
+     if(calling)pose('offd939',p.x,p.z,0,.158,y+2.36+.12*sin(t*4))
+   }
+ }
  if(game.guard.raid)riverDrone(pose,game.guard.raid,game.outposts?.[game.guard.raid.sector],now,climber)
  cliff(game.guard.raid,pose,person,now)
  if(film)stage(game,film,pose,person,now)

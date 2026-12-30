@@ -90,7 +90,10 @@ function defend(o,r,t){
  const adults=parties[i].filter(p=>p.scale>.6).length
  const absent=(v.d>0||v.hurt>t?1:0)+(o.visit?.order.i===i?1:0)
  const resistance=10+8*max(0,adults-absent)+(r.rounds<6?12:0)
- if(!v.food)r.reason='Kho đã trống'
+ if(v.escortUntil>t){
+   r.reason='Đội bảo hộ của Minh giữ được cổng'
+   if(v.escortOnce){v.usedEscort=true;v.escortUntil=t}
+ }else if(!v.food)r.reason='Kho đã trống'
  else if(r.roll%100<resistance)r.reason='Người trong trại giữ được cổng'
  else{
    r.haul=r.stolen=min(v.food,1+r.roll%2)

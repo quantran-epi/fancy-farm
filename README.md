@@ -8,6 +8,10 @@ Minh sống cùng Miso và Bắp trên đồi, bên kia sông là năm trại v�
 
 Mở **Địa bàn → Thế lực thung lũng** để xem quân số, kho riêng và quan sát mười địa bàn. Dốc Đỏ có 18 người. Các ký hiệu mới trên bản đồ gồm KĐ (Khăn Đỏ), CĐ (Chợ Đen), BS (Bầy Sói), LC (Làng Chài) và XM (Xưởng Máy). Chạm một điểm trong bản đồ drone để bay tới đó. Năm trại cũ giữ tuyến đi thuyền và các giao dịch đang thực hiện.
 
+**Chiến sự** có sáu tình huống, từ cướp kho, bắt người đến chiếm địa bàn. Mở **Thế lực thung lũng** để xem người còn khỏe, kho, tinh thần, lòng tin, nỗi sợ, báo cáo và trận đang diễn ra. Khi một nhóm tan rã, người sống sót tập hợp lại hoặc người mới đến sau 4–7 phút thật. Đóng game không tạo thêm trận tranh chấp.
+
+**Bảo hộ** chỉ xuất hiện khi đại diện một cộng đồng đã đến chân đồi bằng thuyền và lính Minh báo lên. Mở **Thế lực thung lũng** để quan sát thuyền và duyệt một lựa chọn. Có thể giúp miễn phí, bảo vệ một trận trong 6 phút, nhận vật phẩm mỗi 6 phút trong 30 phút nếu trại đủ sức, đổi đặc quyền hoặc từ chối. Thỏa thuận chấm dứt khi trại tan rã. Người ngoài không lên đồi, không gọi bộ đàm và không dùng lưới điện của Minh.
+
 ## Drone vũ trang của Minh
 
 Mở **Canh gác → Drone của Minh** hoặc chọn **Drone của Minh** trong **Địa bàn** hay **Bản đồ → Thung lũng**. Chọn **Cất cánh** cho Cắt Gió, Chim Ưng hoặc Đại Bàng. Ba chiếc đậu trên mái kho và dùng chung một bộ điều khiển. Minh ở lại trên đồi.

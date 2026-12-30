@@ -1,3 +1,4 @@
+import {deals,negotiation} from './diplomacy.js'
 import {battleTitle} from './conflict.js'
 const wait=ms=>Math.max(0,Math.ceil(ms/1000))+' giây'
 function battlePanel(w,t,btn){
@@ -8,13 +9,13 @@ function battlePanel(w,t,btn){
 import {districts,faction,reserveFood,availablePeople} from './frontier.js'
 export function frontPanel(g,t,{btn,note}){
  const w=g.frontier
- return battlePanel(w,t,btn)+note('Bốn băng nhóm · Sáu cộng đồng · Bảy trạm của Minh')+
+ return negotiation(g,t,btn)+battlePanel(w,t,btn)+note('Bốn băng nhóm · Sáu cộng đồng · Bảy trạm của Minh')+
   [true,false].map(hostile=>'<h2>'+(hostile?'Băng nhóm':'Cộng đồng')+'</h2>'+
   districts.filter(d=>d.hostile===hostile).map(d=>{
    const i=d.i,s=w.groups[i],stock=reserveFood(g,i)
    const status=s.people?(s.owner!=null?'Bị '+districts[s.owner].name+' chiếm · '+wait(s.until-t):s.captive?'Có người bị bắt':s.leader+' · '+s.people+' người'):'Nhóm mới đến sau '+wait(s.arrival-t)
    return '<article class="frontCard '+(hostile?'band':'')+'"><div><b>'+faction(g,i)+'</b><small>'+status+'</small></div>'+
     btn('Quan sát','frontLook-'+i,'alt')+'<p>'+d.trade+'<br>'+d.gear+'</p>'+
-    '<small>'+availablePeople(s,t)+' khỏe · '+stock.food+' phần ăn · '+s.water+' nước · '+s.meds+' thuốc'+(hostile?' · '+s.ammo+' đạn':'')+'</small><small>Tinh thần '+s.spirit+' · Tin Minh '+s.trust+' · Sợ '+s.fear+'</small></article>'
+    '<small>'+availablePeople(s,t)+' khỏe · '+stock.food+' phần ăn · '+s.water+' nước · '+s.meds+' thuốc'+(hostile?' · '+s.ammo+' đạn':'')+'</small><small>Tinh thần '+s.spirit+' · Tin Minh '+s.trust+' · Sợ '+s.fear+'</small>'+(s.pact?'<small>🛡 '+deals[s.pact.mode]+' · '+wait(s.pact.until-t)+' · Đã nhận '+s.pact.paid+' lần</small>':'')+'</article>'
   }).join('')).join('')+'<h2>Diễn biến</h2>'+w.history.map(e=>'<p>'+e.text+'</p>').join('')
 }

@@ -1,3 +1,4 @@
+import {atFoot,agree} from './diplomacy.js'
 import {syncConflict,battleTitle} from './conflict.js'
 import {districts,faction} from './frontier.js'
 import {frontPanel} from './front-panel.js'
@@ -308,6 +309,7 @@ function time(){
    if(raid&&+status.dataset.id!==raid.id)watchGang()
    else status.textContent=robberyStatus(g.outside)
  }
+ if(outing==='envoy'&&!atFoot(g,t))leave()
  if(outing==='front'){
    const b=g.frontier.battle,s=g.frontier.groups[viewedDistrict]
    $('frontState').textContent=b?.target===viewedDistrict?battleTitle(b)+' · '+Math.ceil((b.end-t)/1000)+' giây':s.people+' người · '+(s.owner!=null?'Bị '+districts[s.owner].name+' chiếm':s.people?districts[viewedDistrict].trade:'Đang chờ tái định cư')
@@ -655,7 +657,7 @@ function crewMenu(t){
    '<h2>Đang nghỉ '+here.length+' · Đang làm '+(roster.length-here.length)+'</h2>'+
    '<small>Mỗi vị trí có hai lính thay nhau trực 4 giờ, nghỉ 4 giờ. Họ ăn lần lượt khi cả hai cùng thức. Khi đói, lính gác phát hiện chậm hơn và đội tuần vẫn dắt chó nhưng chưa thể thả chó.</small>'+rows
 }
-const frontLink=()=>link('🏴','Thế lực thung lũng','front',g.frontier.battle?battleTitle(g.frontier.battle):'4 băng nhóm · 6 cộng đồng')
+const frontLink=()=>link('🏴','Thế lực thung lũng','front',atFoot(g,now())?'Có người xin bảo hộ':g.frontier.battle?battleTitle(g.frontier.battle):'4 băng nhóm · 6 cộng đồng')
 function frontLook(i){
  viewedDistrict=i
  const d=districts[i]
@@ -900,7 +902,7 @@ function announce(code,from,detail){
  const alert=$('incoming')
  clearTimeout(callTimeout)
  alert.dataset.a=code
- alert.innerHTML=(code==='visitor'?'🛶 ':'📻 ')+from+'<small>'+detail+'</small>'
+ alert.innerHTML=(code==='visitor'||code==='front'?'🛶 ':'📻 ')+from+'<small>'+detail+'</small>'
  alert.hidden=false;ping()
  callTimeout=setTimeout(()=>alert.hidden=true,12500)
 }
@@ -924,6 +926,14 @@ function broadcast(t){
    return
  }
  if($('incoming').dataset.a==='visitor')$('incoming').hidden=true
+ const envoy=atFoot(g,t)
+ if(envoy&&!envoy.announced){
+   envoy.announced=true
+   announce('front',envoy.guard+' báo lão đại',districts[envoy.i].name+' xin bảo hộ · Thuyền dưới chân đồi')
+   save()
+   return
+ }
+ if(!envoy&&$('incoming').dataset.a==='front')$('incoming').hidden=true
  if(g.power.cut)return
  const j=g.guard.errand
  if(j){
@@ -1902,7 +1912,22 @@ function act(code,el){
    })
  }
  if(outing==='drone')return pilotAction(a,i)
- if(a==='front'&&(!outing||outing==='front')){
+ if(a==='pact'&&panel==='front'){
+   const id=Number(code.split('-')[2])
+   if(!agree(g,id,i,t))return toast('Thuyền đã rời bến hoặc thỏa thuận đã thay đổi.')
+   save();if(!stale)show('front',true)
+   return
+ }
+ if(a==='envoyView'&&panel==='front'&&atFoot(g,t)){
+   if(outing||g.life.activity)return toast('Minh đang bận')
+   return travel(false,()=>{
+     const e=atFoot(g,now())
+     if(!e)return show('front')
+     World.districtView({x:3.9,y:-6.9,z:12.18})
+     strip('envoy',districts[e.i].name+' xin bảo hộ','Đại diện chờ trên thuyền',btn('Thương lượng','front')+btn('Về vườn','leave','alt'))
+   })
+ }
+ if(a==='front'&&(!outing||outing==='front'||outing==='envoy')){
    if(outing)leave()
    return show('front')
  }

@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 30/12/2026
 
+## Thung lũng · 3/5 · Cho Minh thương lượng bảo hộ với sáu cộng đồng tại chân đồi · 30/12/2026
+
+- [x] Giai đoạn 2 lên main tại 2e96351. Thuyền đại diện đến bến riêng dưới chân đồi, lính gác báo. Chọn Thế lực thung lũng để quan sát, giúp miễn phí, hộ tống một lần, đổi đặc quyền, nhận hàng định kỳ hoặc từ chối. Không mở bộ đàm cho người ngoài.
+- [x] Chống nhận trùng, quá hạn, sai thế hệ, tự ký khi đóng game. Tiếp theo là điều xe, điều quân, rút quân và chữa thương.
+- [x] 305/305 kiểm thử đạt. PWA 8a223c18629e053a2cc9.
+
 ## Thung lũng · 2/5 · Mô phỏng tranh chấp, thương vong và tái lập trại không giới hạn · 30/12/2026
 
 - [x] Giai đoạn 1 đã lên main tại e5d8431. Các băng có 6 kiểu xung đột, chiếm đóng, tổn thất, giành nước và cướp hàng, có liên minh và zombie kéo đến. Theo dõi cảnh giao tranh tại Thế lực thung lũng. Đóng game chỉ giải quyết trận đang diễn ra.

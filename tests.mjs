@@ -7177,3 +7177,48 @@ test('Valley wars cover all six scenarios and never spend Minh stock or start of
  assert.deepEqual(g.outposts,original.outposts)
  assert.ok(g.frontier.history.length<=24)
 })
+
+import {atFoot,agree,guaranteed,envoyPoint,diplomacy,honor} from './dist/diplomacy.js'
+test('Protection only starts with a boat at the hill, with a single decision and finite payment window',()=>{
+ const g=f.start(0,t)
+ const w=g.frontier
+ diplomacy(g,t+16000,true)
+ const e=w.envoy
+ assert.equal(e.i,0)
+ assert.equal(atFoot(g,e.arrive),null)
+ assert.ok(!agree(g,e.id,3,e.arrive-1))
+ diplomacy(g,e.arrive,true)
+ assert.equal(atFoot(g,e.arrive),e)
+ const p=envoyPoint(e,e.arrive)
+ assert.ok(p.boat&&p.z>11&&p.z<13&&p.y<0)
+ const qty=g.inv[2],s=w.groups[0]
+ assert.ok(!agree(g,e.id+1,3,e.arrive))
+ assert.ok(agree(g,e.id,3,e.arrive))
+ assert.ok(!agree(g,e.id,3,e.arrive))
+ assert.ok(guaranteed(s,e.arrive))
+ assert.equal(g.inv[2],qty+2)
+ const future=e.arrive+3600000
+ diplomacy(g,future,false);diplomacy(g,future,false)
+ assert.equal(g.inv[2],qty+10)
+ assert.ok(!s.pact&&!w.envoy)
+})
+test('All six communities can negotiate, decline, request a one-off escort or lapse without signing',()=>{
+ for(const [pos,i] of region.civil.entries()){
+   const g=f.start(0,t),w=g.frontier
+   w.rotation=pos
+   diplomacy(g,t+16000,true)
+   const e=w.envoy
+   assert.equal(e.i,i)
+   diplomacy(g,e.arrive,true)
+   const stale=structuredClone(g)
+   assert.ok(!agree(stale,e.id,1,e.until))
+   stale.frontier.groups[i].cycle++
+   assert.ok(!agree(stale,e.id,2,e.arrive))
+   const free=structuredClone(g)
+   assert.ok(agree(free,e.id,0,e.arrive))
+   assert.ok(!free.frontier.groups[i].pact)
+   assert.ok(agree(g,e.id,2,e.arrive))
+   assert.ok(honor(g,i,e.arrive+1000))
+   assert.ok(!honor(g,i,e.arrive+2000))
+ }
+})
