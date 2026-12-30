@@ -2,6 +2,13 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Thung lũng · 5/5 · Mô phỏng 12 chuỗi sự kiện · 30/12/2026
+
+- [x] Từ c3e6935, mỗi cuộc tranh chấp mở một câu chuyện ở một cộng đồng khác nếu còn người. Sáu dạng tranh chấp, mỗi dạng có hai kịch bản luân phiên. Drone phải đến trong phạm vi 10 m để ghi hình. Phát hiện sớm giúp bên phòng thủ. Sau trận có thêm 135 giây để theo dấu.
+- [x] Hộ tống nhân chứng, khống chế băng tấn công, bảo hộ dài hạn đã duyệt, chỉ trinh sát hoặc để người dân tự lo đều có kết quả riêng. Chỉ tính lệnh đã làm xong, giữ nguyên quân số Minh, không cấp hàng tự động. Khi nhóm tan rã, hồ sơ khép lại. Lưu tối đa 12 vụ, không tạo chuỗi mới lúc đóng game.
+- [x] 311/311 kiểm thử đạt, gồm 25 trận liên tục, tải lại giữa chuyến và qua hạn, rút quân, thế hệ thay đổi, thỏa thuận và kho độc lập. PWA 0159cc8d872209bb434a.
+- [ ] Tiếp theo đưa manh mối vào cảnh 3D, bản đồ và màn hình chỉ huy, mở sổ xem lại kết cục trên điện thoại.
+
 ## Thung lũng · 4/5 · Chỉ huy tổ cơ động, trinh sát, rút quân và hồi phục không mất lính · 30/12/2026
 
 - [x] Giai đoạn 3 đã lên main tại 6cf9a68. Thế lực thung lũng → Chỉ huy bật trinh sát, điều xe từ M1–M7 để hộ tống, đóng quân, giải vây, giải cứu, thu hồi đồ và chiếm căn cứ. Có thu quân và quân y chữa thương. Lính Minh luôn đủ người, không bao giờ tử trận.

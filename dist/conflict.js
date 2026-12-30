@@ -2,6 +2,7 @@
 // but never replay a pile of missed attacks against an absent player.
 import {districts,gangs,civil,settlement,faction,reserveFood,availablePeople} from './frontier.js'
 import {honor,diplomacy} from './diplomacy.js'
+import {beginChapter,finishChapter} from './chronicles.js'
 import {log} from './life.js'
 const {min,max,floor}=Math
 const minute=60000
@@ -81,7 +82,7 @@ function settleBattle(g,b){
  const posted=j?.operation&&!j.aborted&&j.target===target&&j.arrival<=t&&t<j.back
  const help=(posted||v.protectedUntil>t?55:0)+(b.support||0)+(honor(g,target,t)?52:0)+(w.scoutedUntil>t?8:0)
  const attack=b.size*5+(ally!=null?11:0)+roll%22+(w.rage||0)
- const defense=muster*2+v.spirit/6+help+(v.ammo>0?11:0)
+ const defense=muster*2+v.spirit/6+help+(b.intel||0)+(v.ammo>0?11:0)
  const noise=attack+defense>66
  const surge=noise&&roll%3===0
  if(v.ammo>0)v.ammo-=min(4,v.ammo)
@@ -113,6 +114,7 @@ function settleBattle(g,b){
    v.spirit=max(0,v.spirit-12);v.fear=min(100,v.fear+11)
    if((roll%4===0||v.spirit<22)&&!busy(g,target))outcome+=' · '+casualties(g,target,1,t)+' người thiệt mạng'
  }
+ if(w.thread?.id===b.at)w.thread.outcome=outcome
  report(g,t,battleTitle(b)+' · '+outcome)
 }
 function sustain(g,t){
@@ -145,6 +147,8 @@ export function syncConflict(g,t,live=false){
  if(!w||t<w.last)return
  w.next??=w.last+80000
  if(w.battle&&t>=w.battle.end)settleBattle(g,w.battle)
+ // Settle the active story before pacts expire or a new group moves in.
+ finishChapter(g,t,report)
  diplomacy(g,t,live)
  sustain(g,t)
  if(live&&t-w.last<180000&&!w.battle&&t>=w.next){
@@ -152,6 +156,7 @@ export function syncConflict(g,t,live=false){
    if(w.battle){
      const b=w.battle
      b.sourceCycle=w.groups[b.from].cycle;b.targetCycle=w.groups[b.target].cycle
+     beginChapter(g,b)
    }
  }
  w.last=t

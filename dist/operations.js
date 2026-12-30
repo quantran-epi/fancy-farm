@@ -1,6 +1,7 @@
 // Campaigns reserve the same four seats, supplies and vehicle as relief.
 import {districts,reserveFood} from './frontier.js'
 import {report,casualties} from './conflict.js'
+import {chapterMission,spotClue} from './chronicles.js'
 import {bases} from './outpost-sites.js'
 import {syncOutposts,minimumWatch} from './outposts.js'
 import {airPosition,flyTo} from './flight.js'
@@ -55,6 +56,16 @@ export function reconAt(g,i,t){
  const p=airPosition(f,t)
  return hypot(p.x-d.x,p.z-d.z)<=10
 }
+export function surveyDistricts(g,t){
+ const f=g.fleet.flight
+ if(!f||f.dockAt)return false
+ let found=false
+ for(const {i} of districts)if(reconAt(g,i,t)){
+   g.frontier.groups[i].surveyed=t+600000
+   if(spotClue(g,i,t))found=true
+ }
+ return found
+}
 export function sendRecon(g,i,t){
  const f=g.fleet.flight,d=districts[i]
  if(!f||!d||!flyTo(f,d.x,d.z,t))return false
@@ -65,6 +76,7 @@ export function completeOperation(g,j){
  const w=g.frontier,s=w.groups[j.target],at=j.back,i=j.target
  j.helped=true
  if(s.cycle!==j.cycle||!s.people||j.aborted)return
+ chapterMission(g,j)
  const surveyed=reconAt(g,i,at)||s.surveyed>at
  const b=w.battle
  let result='Đã hoàn thành'

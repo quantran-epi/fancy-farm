@@ -68,7 +68,7 @@ export function agree(g,id,mode,t){
      s.spirit=Math.min(100,s.spirit+12)
      if(w.battle?.target===i)w.battle.support=60
    }else{
-     const p=s.pact={mode,cycle:s.cycle,until:t+(mode===2?6:30)*minute,next:t+period,paid:0}
+     const p=s.pact={mode,start:t,cycle:s.cycle,until:t+(mode===2?6:30)*minute,next:t+period,paid:0}
      if(r){r.escortUntil=p.until;r.escortOnce=mode===2;delete r.usedEscort}
      if(mode===4)grant(g,i,t)
      if(mode===3)tribute(g,i,s,p,t)

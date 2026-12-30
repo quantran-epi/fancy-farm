@@ -1,4 +1,4 @@
-import {choicesAt,commandPanel,deploy,medevac,reconAt,sendRecon,withdraw} from './operations.js'
+import {choicesAt,commandPanel,deploy,medevac,surveyDistricts,sendRecon,withdraw} from './operations.js'
 import {atFoot,agree} from './diplomacy.js'
 import {syncConflict,battleTitle} from './conflict.js'
 import {districts,faction} from './frontier.js'
@@ -245,11 +245,15 @@ function time(){
    }
  }
  syncOutside(g,t,!document.hidden)
- const prior=g.frontier.battle
- syncConflict(g,t,!document.hidden)
- if(prior!==g.frontier.battle){
+ const prior=g.frontier.battle,chapter=g.frontier.thread
+ if(!document.hidden&&surveyDistricts(g,t)){
    save()
-   if(g.frontier.battle&&!panel&&!outing)toast(battleTitle(g.frontier.battle)+' · Xem Thế lực')
+   if(!panel&&!l.activity)toast('Đã ghi hình manh mối · Xem Thế lực thung lũng')
+ }
+ syncConflict(g,t,!document.hidden)
+ if(prior!==g.frontier.battle||chapter!==g.frontier.thread){
+   save()
+   if(prior!==g.frontier.battle&&g.frontier.battle&&!panel&&!outing&&!l.activity&&!document.hidden)toast(battleTitle(g.frontier.battle)+' · Xem Thế lực')
  }
  const raid=g.outside.raid
  if(seenRaid!==raid?.id){
@@ -289,9 +293,6 @@ function time(){
  }
  broadcast(t)
  inviteToTable()
- if(g.fleet.flight&&!g.fleet.flight.dockAt){
-   for(const {i} of districts)if(reconAt(g,i,t))g.frontier.groups[i].surveyed=t+600000
- }
  if(outing==='drone'&&!stale){
    if(!g.fleet.flight)endFlight()
    else if(g.fleet.flight.dockAt&&panel==='airMap'){close();toast('Drone đang tự về mái kho')}

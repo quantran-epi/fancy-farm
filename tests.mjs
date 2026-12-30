@@ -7278,3 +7278,114 @@ test('Campaigns support recall, active scouting and every kind of civilian inter
  syncRescue(g,g.rescue.job.end)
  assert.ok(!g.outposts[1].wounded)
 })
+
+import {chapters,spotClue} from './dist/chronicles.js'
+function chapterGame(round=0){
+ const g=f.start(0,t),w=g.frontier
+ g.guard.seed=0
+ w.round=round
+ syncConflict(g,t+80000,true)
+ return g
+}
+test('Chapters cover twelve stories, never repeat the same cast after resettlement and keep a bounded archive',()=>{
+ const seen=new Set()
+ const g=chapterGame(),w=g.frontier
+ for(let k=0;k<25;k++){
+   const q=w.thread
+   assert.ok(q&&q.id===w.battle.at&&q.index>>1===w.battle.kind)
+   assert.ok(region.civil.includes(q.site)&&q.site!==q.target)
+   assert.ok(q.until>q.end)
+   seen.add(q.index)
+   const before=structuredClone(g)
+   const panel=frontPanel(g,q.id,{btn:(_,a)=>a,note:s=>s})
+   assert.match(panel,new RegExp(chapters[q.index].title))
+   assert.doesNotMatch(panel,/NaN|undefined/)
+   assert.deepEqual(g,before)
+   syncConflict(g,q.end,true)
+   assert.ok(w.thread.outcome)
+   syncConflict(g,q.until,false)
+   assert.equal(w.chronicles[0].path,'quiet')
+   assert.equal(w.thread,undefined)
+   assert.ok(w.chronicles.length<=12)
+   syncConflict(g,w.next-1,false)
+   syncConflict(g,w.next,true)
+ }
+ assert.equal(seen.size,12)
+ assert.equal(w.chronicles.length,12)
+ const q=w.thread
+ casualties(g,q.site,100,q.id+1)
+ const next=f.migrate(structuredClone(g),q.id+DAY).frontier
+ assert.equal(next.chronicles[0].path,'lost')
+ assert.equal(next.groups[q.site].cycle,1)
+ assert.equal(next.groups[q.site].trust,0)
+ assert.equal(next.round,w.round)
+ assert.ok(!next.thread&&!next.battle)
+})
+test('Chapters require a new drone sighting, give one early warning and do not spend supplies or open a radio',()=>{
+ const g=chapterGame(),w=g.frontier,q=w.thread,s=w.groups[q.site]
+ const noDrone=structuredClone(g)
+ s.surveyed=q.until+1000;s.fear=30
+ assert.ok(!ops.surveyDistricts(g,q.id+1000))
+ assert.ok(!spotClue(g,q.target,q.id))
+ // Make defense narrowly fail without an advance sighting.
+ for(const h of [g,noDrone])Object.assign(h.frontier.battle,{size:5,roll:1})
+ assert.ok(airFleet.launchDrone(g,0,t))
+ assert.ok(ops.sendRecon(g,q.site,q.id))
+ const before=structuredClone(g)
+ assert.ok(!ops.surveyDistricts(g,q.id))
+ assert.ok(ops.surveyDistricts(g,q.id+15000))
+ assert.ok(!ops.surveyDistricts(g,q.id+16000))
+ assert.equal(w.battle.intel,12)
+ assert.equal(q.spotted,q.id+15000)
+ syncConflict(g,q.end,false)
+ syncConflict(noDrone,q.end,false)
+ assert.match(q.outcome,/Giữ được cổng/)
+ assert.match(noDrone.frontier.thread.outcome,/Bị cướp/)
+ syncConflict(g,q.until,false);syncConflict(g,q.until+DAY,false)
+ assert.equal(w.chronicles[0].path,'scout')
+ assert.equal(s.fear,24)
+ assert.equal(w.chronicles.length,1)
+ for(const key of ['inv','guard','power','outposts'])assert.deepEqual(g[key],before[key])
+ assert.equal(g.life.activity,before.life.activity)
+})
+test('Chapters settle at field work, never for a withdrawal or late arrival, even across an offline return',()=>{
+ for(const path of ['escort','capture','withdraw','late']){
+   const g=chapterGame(),w=g.frontier,q=w.thread
+   const capture=path==='capture',at=path==='late'?q.until-2000:q.end+1000
+   syncConflict(g,at,false)
+   assert.ok(ops.deploy(g,capture?q.from:q.site,0,capture?5:0,0,at))
+   const j=g.rescue.job
+   if(path==='withdraw')assert.ok(ops.withdraw(g,j.start,at+1))
+   syncConflict(g,at+1,false)
+   assert.ok(!w.chronicles)
+   const saved=f.migrate(structuredClone(g),q.until+DAY)
+   const archive=saved.frontier.chronicles
+   const done=path==='escort'||capture
+   assert.equal(archive[0].path,done?path:'quiet')
+   assert.equal(archive[0].at,done?j.back:q.until)
+   assert.equal(saved.frontier.groups[q.site].trust,done?(capture?8:18):path==='late'?10:0)
+   const again=f.migrate(structuredClone(saved),q.until+DAY*2)
+   assert.deepEqual(again.frontier.chronicles,archive)
+   assert.equal(again.outposts[0].trips,1)
+   assert.equal(again.outposts[0].crew,8)
+ }
+})
+test('Chapters respect explicit protection even on long resume and never sign or reuse a one-off escort',()=>{
+ for(const mode of [0,1,2,3,4]){
+   const g=chapterGame(),w=g.frontier,q=w.thread
+   delete w.envoy
+   // Arrange a real invitation by the independent witness after the clash.
+   syncConflict(g,q.end,false)
+   w.rotation=region.civil.indexOf(q.site)
+   diplomacy(g,q.end+1,true)
+   const e=w.envoy
+   assert.equal(e.i,q.site)
+   diplomacy(g,e.arrive,true)
+   assert.ok(agree(g,e.id,mode,e.arrive))
+   assert.ok(!agree(g,e.id,mode,e.arrive))
+   const after=f.migrate(structuredClone(g),q.until+DAY).frontier
+   assert.equal(after.chronicles[0].path,mode>=3?'pact':'quiet')
+   assert.equal(after.chronicles[0].at,mode>=3?e.arrive:q.until)
+   assert.ok(!after.groups[q.site].pact)
+ }
+})
