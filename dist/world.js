@@ -1,3 +1,5 @@
+import {aimCamera} from './flight.js'
+import {droneMeshes,drawDrones,flightCamera} from './drone-scene.js'
 import {bases} from './outpost-sites.js'
 import {defenseMeshes,drawOutposts,riverDrone,withOutposts} from './outpost-scene.js'
 import {gang,raidingPair} from './camp-people.js'
@@ -99,6 +101,12 @@ export function releaseWalk(){
  walk.stop()
  points.clear();drag=null
 }
+const piloting=()=>view==='drone'&&!!game.fleet?.flight
+export function pilotView(){
+ releaseWalk()
+ view='drone'
+ changed=true
+}
 const onDeck=()=>view==='deck'||view==='glass'
 export function moveStick(x,y){if(eyes&&!onDeck())walk.stick(x,y)}
 export function walkKey(key,down){
@@ -106,7 +114,7 @@ export function walkKey(key,down){
  return eyes&&walk.key(key,down)
 }
 export function useNearby(u=W/2,v=H/2){
- if(!eyes||!wanted||throughDoor||onDeck())return
+ if(!eyes||!wanted||throughDoor||onDeck()||piloting())return
  const point=nearby(eyes,game,trees,u-W/2,v-H/2,liveActors)
  if(point)tap(point.key,point.id,u,v)
 }
@@ -114,7 +122,7 @@ function updateWalk(dt,paused){
  // Guided sequences own the camera until they finish. Keep the actual
  // orbit camera independent so zoom and framing return unchanged.
  const optics=onDeck()?trip.optics:null
- const allowed=!!optics||wanted&&view==null&&!barn&&!activity&&!returnView&&(throughDoor||
+ const allowed=piloting()||!!optics||wanted&&view==null&&!barn&&!activity&&!returnView&&(throughDoor||
    !trip&&!route.length&&document.getElementById('outing').hidden)
  if(!allowed&&!eyes)return
  if(allowed!==!!eyes){
@@ -123,14 +131,16 @@ function updateWalk(dt,paused){
      eyes=null;canvas.style.background='';skyWindow.hidden=true;tint.style.maskImage=''
      return
    }
-   if(!throughDoor&&!optics)stand(hero,walkable)
+   if(!throughDoor&&!optics&&!piloting())stand(hero,walkable)
  }
  if(previousRoom!==indoor){
    Object.assign(walk.look,{yaw:indoor?0:PI,pitch:.13,zoom:1})
    previousRoom=indoor
    shadowDirty=changed=true
  }
- if(optics){
+ if(piloting()){
+   changed=true
+ }else if(optics){
    if(paused)walk.stop()
    if(walk.rotate(min(dt,.14),optics.look))changed=true
    if(optics.focus(min(dt,.14),reducedMotion?.matches))changed=true
@@ -154,7 +164,9 @@ function updateWalk(dt,paused){
  if(!changed)return
  // Keep the eye just outside the solid exterior shell when the door swings.
  const point=throughDoor&&!indoor&&hero.z< -2.04?{x:hero.x,z:-2.04}:hero
- if(optics){
+ if(piloting()){
+   eyes=flightCamera(game.fleet.flight,Date.now(),W,H)
+ }else if(optics){
    eyes=eyeCamera(optics.position(),optics.look,W,H,false)
    const bearing=document.getElementById('bearing'),heading=optics.heading()
    if(bearing&&bearing.textContent!==heading){
@@ -1689,7 +1701,7 @@ function animate(t){
    // Both characters and the hand target share the companion transform below.
  }else if(trip?.kind==='fish'&&!route.length&&trip.age>.349){
    if(!trip.fish)pose('seated',hero.x,hero.z,hero.a,.928,.005+.118*(1-smooth((trip.age-.349)/.4))+.015*cos(t*3),.016*sin(t*1.8))
- }else if(eyes){
+ }else if(eyes&&!piloting()){
    if(!trip)serveActor(liveActors,game,t,Date.now(),indoor?'house':'yard',hero,true)
  }else{
    const onRug=indoor&&((abs(hero.x+2.618)<2.326&&abs(hero.z-1.667)<1.98)||(abs(hero.x-3.367)<1.879&&abs(hero.z-.73)<2.02))
@@ -1703,12 +1715,12 @@ function animate(t){
  companions(liveActors,indoor,ritual,t,petTime,game.life.activity?.treatId)
  const hens=animalState(game,0,now),cows=animalState(game,1,now)
  if(!indoor){
-  const worker=giveWay(stewardPose(game,now),eyes)
+  const worker=giveWay(stewardPose(game,now),piloting()?null:eyes)
   if(!worker.barn&&!worker.room&&!offDuty(game,7,now)){
     if(approach>0)worker.y=.198*smooth((-worker.z-2.383)/.363)
     stewardActor(liveActors,worker,t)
   }
-  const kien=giveWay(kienPosition(now),eyes),job=game.guard.errand
+  const kien=giveWay(kienPosition(now),piloting()?null:eyes),job=game.guard.errand
   const boat=(job||frustum.sees(davit.x,1,8,3.24))&&privateBoat(liveActors,job,kien,now)
   if(kien.stage==='boat')rowBoat(liveActors,kien,boat,now)
   else if(!offDuty(game,6,now))walkingStaff(liveActors,kien,true,t)
@@ -1723,6 +1735,7 @@ function animate(t){
       pose(job.key==='salvage'?'crate':'supply',u,v,a,.73,groundY(u,v))
     }
   }
+  drawDrones(game,now,pose,piloting())
   watchParty(liveActors,game,t,now,cutaway)
   gardenLife(pose,now,t,sky,lightLevel,reducedMotion?.matches)
   runHydro(pose,now)
@@ -1749,7 +1762,7 @@ function animate(t){
    }
  }
  if(!eyes)updatePins(now,hens,cows)
- else if(!onDeck()){
+ else if(!onDeck()&&!piloting()){
    const label=nearby(eyes,game,trees,0,0,liveActors)?.label||''
    const hideDot=!label&&!indoor&&eyes.pitch<-.28&&starlight(lightLevel,sky)>0
    if(aimDot.hidden!==hideDot)aimDot.hidden=hideDot
@@ -2161,6 +2174,7 @@ function adjust(){
 export function magnify(val){
  if(view==='armory')return
  if(onDeck()){trip.optics.magnify(val);changed=true;return}
+ if(piloting()){aimCamera(game.fleet.flight,0,0,val);changed=true;return}
  if(eyes){walk.magnify(val);changed=true;return}
  target.zoom=clamp(target.zoom*val,indoor?.478:.24,indoor?4.37:4.17);adjust()}
 export function swivel(step){if(view!=='armory'){target.yaw+=step;adjust()}}
@@ -2220,7 +2234,9 @@ function controls(){
    }else{
      if(eyes){
        const k=2.55/max(330,min(W,H))
-       walk.turn(dx*k,dy*k*.82,onDeck()?trip.optics.look:walk.look);changed=true
+       if(piloting())aimCamera(game.fleet.flight,-dx*k,dy*k*.82)
+       else walk.turn(dx*k,dy*k*.82,onDeck()?trip.optics.look:walk.look)
+       changed=true
      }else if(drag.pan||view==='lenses')gesture(p.x,p.y,x,y)
      else {target.yaw-=dx*.0051;target.pitch=clamp(target.pitch+dy*.0028,.43,1.159)}
      p.x=x;p.y=y;if(!eyes)adjust()
@@ -2422,7 +2438,7 @@ export async function init(state,onTap,tick){
  for(let [n,p,l,f] of spec)geo[n]=[p+65536,l,f]
  // Animated station equipment and gates share the unused end of the outfit buffer.
  let ptr=outfitBase+outfitData.length+(outfitData.length%2)
- for(const mesh of [...camps.map((_,i)=>gateMesh(i)),...defenseMeshes()]){
+ for(const mesh of [...camps.map((_,i)=>gateMesh(i)),...defenseMeshes(),...droneMeshes()]){
    const {bytes,count,faces}=packScenery(mesh)
    if(ptr+bytes.length>20500000)throw Error('Vượt bộ nhớ cổng trại')
    new Uint8Array(eng.memory.buffer,ptr,bytes.length).set(bytes)

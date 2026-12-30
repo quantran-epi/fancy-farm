@@ -6764,7 +6764,7 @@ test('Seven numbered pickups fit in the existing model pool, with independent wh
  const paint=models.filter(m=>m.name.startsWith('pickupPaint'))
  assert.equal(new Set(paint.map(m=>m.name)).size,7)
  assert.ok(models.every(m=>m.positions.every(Number.isFinite)&&m.indices.length>0))
- const meshes=[...camps.map((_,i)=>gateMesh(i)),...defenseMeshes()]
+ const meshes=[...camps.map((_,i)=>gateMesh(i)),...defenseMeshes(),...droneMeshes()]
  const used=outfitBase+gunzipSync(fs.readFileSync('dist/outsiders.bin.gz')).length+meshes.reduce((n,m)=>n+packScenery(m).bytes.length,0)
  assert.ok(used+1<=20500000)
  drawPickups(g,{sees:()=>true},t,(name,...args)=>{
@@ -7058,4 +7058,51 @@ test('Minh drones intercept only nearby hostile crossings before the hill mounts
      if(mode==='station')assert.equal(saved.outposts[1].intercepts,n)
    }
  }
+})
+import {droneMeshes,drawDrones,flightCamera,aircraftPose} from './dist/drone-scene.js'
+import {fleetPanel,chartPoint,flightHUD} from './dist/drone-panel.js'
+test('Minh drones have independent pads, moving rotors and an unobstructed onboard camera',()=>{
+ const g=f.start(0,t),frames=at=>{
+   const calls=[]
+   drawDrones(g,at,(name,...args)=>{assert.ok(args.every(Number.isFinite));calls.push([name,...args])},true)
+   return calls
+ }
+ assert.equal(frames(t).filter(([n])=>n==='baseRotor').length,12)
+ assert.ok(airFleet.launchDrone(g,1,t))
+ const f1=g.fleet.flight
+ const at=t+2000
+ assert.equal(aircraftPose(f1,t).y,airFleet.hangar[1].y)
+ const start=frames(at),next=frames(at+20)
+ assert.notEqual(start.filter(([n])=>n==='baseRotor')[4][3],next.filter(([n])=>n==='baseRotor')[4][3])
+ assert.ok(airFleet.flyTo(f1,-70,88,at))
+ const end=f1.leg.end
+ const p=aircraftPose(f1,end),chase=flightCamera(f1,end,390,844)
+ assert.ok(chase.sees(p.x,p.y,p.z,.66))
+ assert.ok(chase.eye>p.y)
+ f1.fpv=true
+ const eye=flightCamera(f1,end,844,390)
+ assert.equal(eye.x,p.x);assert.equal(eye.z,p.z)
+ assert.equal(frames(end).filter(([n])=>n.startsWith('airShell')).length,2)
+ assert.ok(!frames(end).some(([n])=>n==='airShell1'))
+ assert.ok(airFleet.recall(f1,end))
+ assert.equal(aircraftPose(f1,f1.dockAt).y,airFleet.hangar[1].y)
+})
+test('Minh drones use the whole atlas and the controller respects sleep and an existing flight',()=>{
+ const g=f.start(0,t)
+ assert.deepEqual(chartPoint(0,0),{x:-100,z:-40})
+ assert.deepEqual(chartPoint(1,1),{x:100,z:115})
+ assert.deepEqual(chartPoint(.5,40/155),{x:0,z:0})
+ assert.ok(!campMap().includes('airDot'))
+ assert.match(campMap(null,null,null,null,null,true),/id="airDot"/)
+ const button=(_,id,style,off)=>off?'':id
+ g.life.activity={key:'nap'}
+ assert.ok(!airFleet.launchDrone(g,0,t))
+ assert.doesNotMatch(fleetPanel(g,button),/takeoff/)
+ g.life.activity=null
+ assert.equal(fleetPanel(g,button).match(/takeoff/g).length,3)
+ airFleet.launchDrone(g,2,t)
+ assert.match(fleetPanel(g,button),/resumeAir/)
+ assert.doesNotMatch(fleetPanel(g,button),/takeoff/)
+ for(const k of ['airCam','airMap','airReturn','airHover','airArmed','airOver','airUp','airDown'])
+   assert.ok(flightHUD(g.fleet.flight).includes('data-a="'+k+'"'))
 })

@@ -1,3 +1,5 @@
+import {launchDrone,steerDrone,aimCamera,climbDrone,returnReserve,recall,hover,flyTo} from './flight.js'
+import {fleetPanel,flightHUD,updateHUD,chartPoint} from './drone-panel.js'
 import {syncRescue,distress,guestRequest,dispatchRescue,declineRescue,destination,headcount,rescueStage} from './rescue.js'
 import {requestCard,rescueBoard,dutyRoster} from './rescue-panel.js'
 import {bases} from './outpost-sites.js'
@@ -276,6 +278,10 @@ function time(){
  }
  broadcast(t)
  inviteToTable()
+ if(outing==='drone'&&!stale){
+   if(!g.fleet.flight)endFlight()
+   else if(g.fleet.flight.dockAt&&panel==='airMap'){close();toast('Drone đang tự về mái kho')}
+ }
  if(outing==='hydro')$('hydroLoad').textContent=hydroLoad()
  if(outing==='gun')$('gunStatus').textContent=gunStatus()
  if(outing==='rim'&&rimIndex>=0){
@@ -636,6 +642,7 @@ function crewMenu(t){
    '<h2>Đang nghỉ '+here.length+' · Đang làm '+(roster.length-here.length)+'</h2>'+
    '<small>Mỗi vị trí có hai lính thay nhau trực 4 giờ, nghỉ 4 giờ. Họ ăn lần lượt khi cả hai cùng thức. Khi đói, lính gác phát hiện chậm hơn và đội tuần vẫn dắt chó nhưng chưa thể thả chó.</small>'+rows
 }
+const droneLink=()=>link('🛸','Drone của Minh','drones',g.fleet.flight?'Tiếp tục theo dõi':'3 chiếc · Bay trinh sát')
 function guardMenu(){
  const b=g.guard,t=now(),m=meter(g)
  const {posts:watching,patrols}=coverage(b,t)
@@ -651,7 +658,7 @@ function guardMenu(){
  }).join('')
  return (b.raid?row('🚩','Đột nhập · '+breach(),raidLabel[raidStatus(b.raid,t)],btn('Xem ngay','cliff')):
    b.play?note('Dấu vết Khăn Đỏ · Có thể tới sau '+countdown(Math.min(b.next,b.play.next)-t)):'')+
-   '<div class="choices watchQuick">'+btn('Xem chòi · '+watching.length+'/4','post-'+watching[0])+
+   droneLink()+'<div class="choices watchQuick">'+btn('Xem chòi · '+watching.length+'/4','post-'+watching[0])+
      btn('Tuần chó · '+patrols.length+'/2','post-'+patrols[0])+'</div>'+
    note(assignment(soon)+' · '+callName(partner(soon))+' thay '+callName(soon)+' sau '+remaining(when-t))+
    crewLink(t)+link('🎒',b.errand?'Kiên · '+b.errand.title:'Giao việc cho Kiên','errands',b.errand?missionState(b.errand,t).state:'Tìm thuốc và vật liệu')+
@@ -961,6 +968,11 @@ function strip(kind,title,description,actions=''){
  $('outing').innerHTML='<div aria-live="polite"><strong>'+title+'</strong><small>'+description+'</small></div><div class="choices">'+actions+'</div>'
 }
 function leave(){
+ if(outing==='drone'){
+   document.body.classList.remove('piloting')
+   walkPad.setAttribute('aria-label','Cần di chuyển Minh')
+   resetPad()
+ }
  // Crossing the house threshold ends a walk, not the queued climb.
  if(!stale&&(['routine','fish'].includes(outing)||(g.life.activity?.key==='watch'&&!g.life.activity.pending))){
    const restoreProps=indoors&&['novel','eat','coffee'].includes(g.life.activity?.key)
@@ -1225,6 +1237,7 @@ function frame(dt){
  if(!active||stale)return
  if(panel==='plot')placeCard()
  outingTime+=dt
+ if(outing==='drone')flightFrame(dt,now())
  if(outing==='routine')workTick(now())
  syncOutside(g,now(),!document.hidden)
  if(outing==='fish'){
@@ -1420,12 +1433,12 @@ function show(name,keep=false,from=keep?null:currentPage()){
  let title='',ico=12,body='',common='',tabs='',t=now()
  const display=(s,i,html)=>{title=s;ico=i;body=html}
  if(name==='territory'){
-   display('Địa bàn của Minh',11,guestCard(t)+stationsLink()+territory(g,t)+link(10,'Báo cáo của đội','briefing','Nghe tình hình'))
+   display('Địa bàn của Minh',11,guestCard(t)+droneLink()+stationsLink()+territory(g,t)+link(10,'Báo cáo của đội','briefing','Nghe tình hình'))
  }else if(name==='briefing'){
    display('Báo cáo cho lão đại',10,intercomLink()+briefing(g,t,btn,localVoice()?reading??{}:null))
  }else if(name==='power'){
    const p=syncPower(g,t),m=meter(g)
-   const devices=[['Tủ lạnh',m.fridge],['Bộ đàm'+(m.radio===4?' chờ':''),m.radio],['Hàng rào điện',m.fence],['Đèn rọi chòi gác',m.spots],['Súng máy trên đồi',m.turret],
+   const devices=[['Tủ lạnh',m.fridge],['Bộ đàm'+(m.radio===4?' chờ':''),m.radio],['Hàng rào điện',m.fence],['Đèn rọi chòi gác',m.spots],['Súng máy trên đồi',m.turret],['Đế sạc drone',m.docks],
      ...machines.map(([label],i)=>[label,m.appliances[i]])]
    common=powerReadout(m)
    display('Bảng điện','⚡',powerControls(p,m,t,devices,sheets,outing?'':link('💧','Xem guồng nước','hydro')))
@@ -1464,6 +1477,11 @@ function show(name,keep=false,from=keep?null:currentPage()){
  }else if(name==='crew'){
    const board=sheets.current('crew')===1
    display(board?'Nhà chung':'Nhà chung · '+roster.length+' người',board?'📋':'🍽️',board?crewBoard(g,t):crewMenu(t))
+ }else if(name==='drones'){
+   display('Drone của Minh','🛸',fleetPanel(g,btn))
+ }else if(name==='airMap'){
+   display('Chọn điểm bay',11,campMap(incident(g,t),g.outside.raid,g.guard.raid?.sector,distress(g,t),g.rescue.job,true)+
+     note('Chạm trạm, trại hoặc một điểm bất kỳ. Mũi tên xanh chỉ vị trí và hướng drone.')+wide('Trở lại camera','close'))
  }else if(name==='guard'){
    display('Canh gác','🛡️',guardMenu())
  }else if(name==='diary'){
@@ -1548,7 +1566,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
     tile(all[i][4],all[i][0],all[i][5],'loc-'+i)).join(''))
   const event=incident(g,t)
   display('Bản đồ',11,page===0?guestCard(t)+raidCard()+signalCard(event)+campMap(event,g.outside.raid,g.guard.raid?.sector,distress(g,t),g.rescue.job)+
-   stationsLink()+caseLink()+sheets.fold('camps','Hoạt động của năm trại',campList):
+   droneLink()+stationsLink()+caseLink()+sheets.fold('camps','Hoạt động của năm trại',campList):
    page===1?summitLink()+link('🛡️','Ba lớp bảo vệ','rim','Chòi gác · Đường tuần · Rào điện')+
      link('⚡','Trạm thủy điện','hydro','Xem guồng')+
      places([0,1,16,'suite',7,2,3,4,5,6,15]):
@@ -1645,6 +1663,7 @@ function switchMode(m){
  deliveryTick(true)
  if(g.drop?.phase==='loading')delivery()
  else if(g.life.activity)resumeActivity()
+ else if(g.fleet.flight&&!g.fleet.flight.dismissed)startPiloting()
 }
 // Keep the layout read out of the frame loop. Only the crop's projected
 // centre moves when the camera is still settling after a tap.
@@ -1722,6 +1741,7 @@ function tap(a,i,x,y){
 }
 let first=false
 function worldLabel(kind){
+ if(kind==='drone')return 'Drone của Minh. Lái bằng cần trái hoặc WASD. Vuốt để nhìn, chụm để thu phóng.'
  if(kind==='gun')return 'Ụ súng máy nòng đôi trên đồi Minh. Kéo để xoay, chụm hai ngón để thu phóng.'
  if(kind==='outpost')return 'Trạm gác của Minh. Kéo để xoay, chụm hai ngón để thu phóng.'
  if(kind==='robbery')return 'Theo dõi băng Dốc Đỏ đi cướp ở bờ ngoài.'
@@ -1742,9 +1762,77 @@ function toggleView(){
  $('toast').hidden=true
  if(first)toast((matchMedia('(pointer:coarse)').matches||innerWidth<=630)?'Cần trái để đi · Vuốt để nhìn · Chạm vật ở gần':'W A S D để đi · Kéo để nhìn · E tương tác · F trở về')
 }
+const pilotKeys=new Set(),flightActions={KeyM:'airMap',KeyV:'airCam',KeyR:'airReturn',Escape:'airReturn',Space:'airHover',Minus:'zoomOut',Equal:'zoomIn'}
+let stick=[0,0],lastTelemetry=0
+function startPiloting(id){
+ if(outing||g.life.activity||g.drop?.phase==='loading')return
+ travel(false,()=>{
+   const t=now()
+   syncGuard(g,t);syncPower(g,t)
+   if(id!=null&&!launchDrone(g,id,t)||!g.fleet.flight)return show('drones')
+   const f=g.fleet.flight
+   delete f.dismissed
+   save()
+   if(stale)return
+   resetPad()
+   World.pilotView()
+   strip('drone','','')
+   document.body.classList.add('piloting')
+   walkPad.setAttribute('aria-label','Cần lái drone')
+   $('outing').innerHTML=flightHUD(f)
+   updateHUD(g,t,$)
+ })
+}
+function flightFrame(dt,t){
+ const f=g.fleet.flight
+ if(!f)return
+ let moving=false
+ const held=code=>Number(pilotKeys.has(code))
+ if(!panel&&!document.hidden&&!f.dockAt&&g.fleet.battery[f.id]-(t-g.power.last)>returnReserve){
+   const dx=held('ArrowLeft')-held('ArrowRight'),dy=held('ArrowDown')-held('ArrowUp')
+   if(dx||dy)aimCamera(f,dx*dt*1.8,dy*dt)
+   const right=stick[0]+held('KeyD')-held('KeyA'),forward=stick[1]+held('KeyW')-held('KeyS')
+   moving=!!(right||forward)
+   steerDrone(f,right,forward,dt,t)
+ }
+ if(t-lastTelemetry>=100){lastTelemetry=t;updateHUD(g,t,$,moving)}
+}
+function pilotAction(a,i,target){
+ const t=now()
+ syncGuard(g,t);syncPower(g,t)
+ const f=g.fleet.flight
+ if(!f)return endFlight()
+ if(panel==='airMap'){
+   if(a==='close'||a==='back'||a==='airMap')return close()
+   const point=target??(a==='homeView'?{x:0,z:0}:a==='camp'?camps[i]:a==='lookBase'?bases[i]:null)
+   if(!point||f.dockAt)return
+   if(!flyTo(f,point.x,point.z,t))return
+   close()
+   f.pitch=1.43;f.zoom=1
+ }else if(a==='airMap'&&!f.dockAt){
+   resetPad();show('airMap',false,null)
+ }else if(a==='airReturn'){
+   resetPad()
+   if(f.dockAt){f.dismissed=true;leave();save();return}
+   recall(f,t)
+ }else if(a==='airCam')f.fpv=!f.fpv
+ else if(a==='airOver'){f.fpv=true;f.pitch=1.54;f.zoom=1}
+ else if(a==='airHover'){hover(f,t);resetPad()}
+ else if(a==='airUp'||a==='airDown')climbDrone(f,a==='airUp'?3:-3)
+ else if(a==='zoomIn'||a==='zoomOut')aimCamera(f,0,0,a==='zoomIn'?1.2:1/1.2)
+ else if(a==='airArmed'&&!f.dockAt&&f.ammo)f.armed=!f.armed
+ else return
+ updateHUD(g,t,$);save()
+}
+function endFlight(){
+ if(panel==='airMap')close()
+ leave();save()
+ if(!stale)toast('Drone đã hạ cánh · Đã trả đạn thừa vào kho')
+}
 const walkPad=$('walkPad')
 let joystick=null
 function resetPad(){
+ pilotKeys.clear();stick=[0,0]
  joystick=null
  walkPad.firstElementChild.style.transform=''
  World.releaseWalk()
@@ -1754,7 +1842,8 @@ function steer(e){
  const {x,y,r}=joystick,dx=e.clientX-x,dy=e.clientY-y,d=Math.hypot(dx,dy)
  const amount=Math.min(1,Math.max(0,(d/r-.12)/.88))/Math.max(1,d)
  walkPad.firstElementChild.style.transform='translate('+dx*amount*r+'px,'+dy*amount*r+'px)'
- World.moveStick(dx*amount,-dy*amount)
+ if(outing==='drone')stick=[dx*amount,-dy*amount]
+ else World.moveStick(dx*amount,-dy*amount)
 }
 walkPad.onpointerdown=e=>{
  if(joystick||e.button!==0)return
@@ -1768,12 +1857,13 @@ walkPad.onlostpointercapture=walkPad.onpointerup=walkPad.onpointercancel=e=>{
  if(e.pointerId!==joystick?.id)return
  joystick=null
  walkPad.firstElementChild.style.transform=''
+ stick=[0,0]
  World.moveStick(0,0)
 }
 window.addEventListener('blur',resetPad)
 window.addEventListener('resize',resetPad)
 document.addEventListener('visibilitychange',resetPad)
-window.addEventListener('keyup',e=>World.walkKey(e.code,false))
+window.addEventListener('keyup',e=>{pilotKeys.delete(e.code);World.walkKey(e.code,false)})
 function act(code,el){
  let [a,num]=code.split('-'),i=Number(num),t=now()
  if(a==='refresh'){location.reload();return}
@@ -1787,6 +1877,9 @@ function act(code,el){
      toast('Vuốt để nhìn quanh · Chụm hai ngón để thu phóng')
    })
  }
+ if(outing==='drone')return pilotAction(a,i)
+ if(a==='drones'&&!outing)return show('drones')
+ if(panel==='drones'&&(a==='takeoff'||a==='resumeAir'))return startPiloting(a==='takeoff'?i:null)
  if(a==='first')return toggleView()
  if(a==='reach')return World.useNearby()
  ping()
@@ -2256,11 +2349,29 @@ $('findDish').addEventListener('keydown',e=>{
 })
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-a]')
+ if(!el&&outing==='drone'&&panel==='airMap'&&!stale){
+   const map=e.target.closest('.atlas')
+   if(map){
+     const r=map.getBoundingClientRect()
+     return pilotAction('point',null,chartPoint((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height))
+   }
+ }
  if(el&&!el.disabled)act(el.dataset.a,el)
  else if(e.target===$('veil')&&active)close()
 })
 window.addEventListener('keydown',e=>{
  if(!active)return
+ if(outing==='drone'){
+   if(e.altKey||e.metaKey||e.ctrlKey||stale)return
+   if(panel){if(!e.repeat&&['Escape','KeyM'].includes(e.code))close();return}
+   if(['KeyW','KeyS','KeyA','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)){
+     e.preventDefault();pilotKeys.add(e.code)
+   }else{
+     const action=e.code==='KeyQ'?'airDown':e.code==='KeyE'?'airUp':flightActions[e.code]
+     if(action){e.preventDefault();if(!e.repeat)act(action)}
+   }
+   return
+ }
  if(!panel&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&['summit','deck','glass'].includes(outing)){
    if(e.code==='KeyF'){
      if(!e.repeat)act(outing==='summit'?'deck':'orbit')
@@ -2302,9 +2413,10 @@ try{
  deliveryTick(true)
  if(g.drop?.phase==='loading')delivery()
  else if(g.life.activity)resumeActivity()
+ else if(g.fleet.flight&&!g.fleet.flight.dismissed)startPiloting()
  setInterval(()=>{
   if(!active||stale||document.hidden)return
   time();World.sync()
-  if(['territory','briefing','crew','chef','steward','power','activities','fridge',...radioPanels,'errands','guard','map','animals','craft','plot','fruit','hearth','sofa','meal','pet','dog','profile','bed','wash','wood','book'].includes(panel)&&!document.querySelector('#veil button:active'))show(panel,true)
+  if(['drones','territory','briefing','crew','chef','steward','power','activities','fridge',...radioPanels,'errands','guard','map','animals','craft','plot','fruit','hearth','sofa','meal','pet','dog','profile','bed','wash','wood','book'].includes(panel)&&!document.querySelector('#veil button:active'))show(panel,true)
  },500)
 }catch(err){console.error(err);$('loading').innerHTML='<b>Chưa mở được nông trại</b><p>Hãy tải lại trên trình duyệt hỗ trợ WebAssembly.</p><button class="btn" onclick="location.reload()">Tải lại</button>'}

@@ -1,10 +1,15 @@
 # Last Survival · Điểm tiếp tục ngày 30/12/2026
 
+## Drone của Minh · Điều khiển và camera 3D · 30/12/2026
+
+- [x] Tiếp nối 45d5f05. Ba drone Cắt Gió, Chim Ưng, Đại Bàng trên mái kho, có cánh quạt, bệ vũ khí và hiệu ứng tự vệ. Mở Canh gác, Địa bàn hoặc Bản đồ → Thung lũng → Drone của Minh. Bảng điện → Thiết bị hiển thị tải các đế sạc.
+- [x] Lái bằng cần cảm ứng hoặc WASD, vuốt hoặc phím mũi tên để xoay. M để chọn điểm bất kỳ trên bản đồ, V đổi góc nhìn, Q/E chỉnh cao độ, phím cách giữ chỗ, R gọi về. Có nút nhìn xuống, thu phóng và bật tắt tự vệ. Tải lại giữa chuyến tiếp tục theo dõi đúng chiếc. Không ngắt giấc ngủ hay công việc.
+- [x] 300/300 kiểm thử đạt, kiểm tra PWA và hướng dẫn đạt. Đã thử chuyến bay, bản đồ, bàn phím, cần lái, đế sạc và tự về trong DOM mô phỏng, dựng 15 góc trên WebGL/Mesa và CPU. Chưa thử điện thoại thật. PWA dbb949431579f7b829f2.
+
 ## Drone riêng của Minh · Mô phỏng chuyến bay · 30/12/2026
 
 - [x] Ba drone, pin riêng 10 phút, một bộ điều khiển. Bay tự do hoặc chọn điểm trên bản đồ, tự về mái kho khi còn 30 giây. Mỗi đế sạc dùng 24 W điện trên đồi khi có pin cần sạc. Mỗi chuyến lấy tối đa 18 viên từ kho, hoàn đạn thừa lúc hạ cánh. Chỉ chặn kẻ đang vượt sông tấn công đồi trong tầm, sau drone trạm ngoài và trước ụ súng.
 - [x] 298/298 kiểm thử đạt, gồm bản lưu cũ, bay tự do, trả đạn, sạc khi đóng game, mất điện và các hướng tiếp cận. PWA ea507ab6e2420c65769c.
-- [ ] Tiếp tục kết nối mô hình 3D, camera trên không, điều khiển cảm ứng và bàn phím với giao diện.
 
 ## Súng máy nòng đôi trên đồi Minh · 30/12/2026
 

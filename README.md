@@ -4,6 +4,16 @@
 
 Minh sống cùng Miso và Bắp trên đồi, bên kia sông là năm trại và 174 zombie. Tâm chăm trại, Mai lo bữa ăn, Kiên nhận nhiệm vụ và lính gác thay phiên bảo vệ khu đất. Minh có thể ở nhà nghỉ, thăm từng nơi hoặc nghe đội báo cáo rồi quyết định.
 
+## Drone vũ trang của Minh
+
+Mở **Canh gác → Drone của Minh** hoặc chọn **Drone của Minh** trong **Địa bàn** hay **Bản đồ → Thung lũng**. Chọn **Cất cánh** cho Cắt Gió, Chim Ưng hoặc Đại Bàng. Ba chiếc đậu trên mái kho và dùng chung một bộ điều khiển. Minh ở lại trên đồi.
+
+- **Bay tự do** bằng cần bên trái hoặc WASD. Thả cần để đứng yên, vuốt để xoay camera, chụm hai ngón để thu phóng. Dùng ↑ và ↓ trên màn hình hoặc E và Q để nâng và hạ độ cao. Phím mũi tên trên bàn phím xoay camera.
+- **Bản đồ** (M) cho phép chạm trạm, trại hay bất kỳ điểm nào. Drone tự bay đến và đứng yên tại đó. Di chuyển cần để lái tiếp hoặc chọn **Giữ chỗ** (phím cách) để dừng giữa đường.
+- **Camera** (V) chuyển từ góc bám đuôi sang góc nhìn trên drone. Chọn **Nhìn xuống** để soi thẳng xuống đất. **Về kho** (R) gọi drone về. Có thể rời màn điều khiển trong lúc drone tự về.
+- **Tự vệ** mặc định bật, có thể tắt khi trinh sát. Mỗi chuyến lấy tối đa 18 viên từ kho riêng, dùng 2 viên mỗi lần chặn kẻ đang vượt sông tấn công đồi trong phạm vi 26 m. Đạn còn lại được trả khi hạ cánh. Hết đạn vẫn bay được.
+- Pin riêng mỗi chiếc đủ **10 phút**. Drone tự về khi còn 30 giây, kể cả lúc đóng game. Mỗi đế đang sạc dùng 24 W điện nhà Minh. Xem **Bảng điện → Thiết bị** để biết tổng công suất sạc. Mất điện tạm dừng sạc.
+
 ## Bảy trạm gác của Minh
 
 Chạm **M1–M7** trên **Bản đồ → Thung lũng** để xem từng trạm và gọi bộ đàm ngay trong cảnh. Khi có báo động, chuyển giữa trạm và hướng vượt sông bằng nút trên màn hình.
@@ -162,7 +172,7 @@ Mỗi cặp dùng cùng trang bị trực và thay nhau dùng một giường t�
 - Khi đang chơi, đợt Khăn Đỏ đầu tiên xuất hiện sau khoảng **2–4 phút** và các đợt kế tiếp cách nhau **7–10 phút** tính từ khi đợt trước kết thúc. Mở **Canh gác** để xem thời gian còn lại. Game giữ lịch khi tải lại nhanh. Khi đóng game hoặc chuyển sang ứng dụng khác, các đợt đột nhập diễn ra **48 giờ thực một lần** tính từ lúc rời game. Nếu có đợt đột nhập đang diễn ra, đội gác xử lý nốt đợt đó.
 - Ba lớp bảo vệ từ ngoài vào là hàng chông và bốn chòi gác, hai tuyến tuần mỗi tuyến ba chó, rào thép gai có điện. Mở **Canh gác** để theo dõi từng vị trí, chia phần ăn, xem hoặc nạp đạn, điều khiển điện. Mỗi người trực 4 giờ rồi nghỉ 4 giờ. Cứ 40 phút đến lượt một cặp đổi ca. Khi đói họ vẫn trực, nhưng lính gác phát hiện chậm hơn và người dắt chó chưa thả chó được. Minh chia món một lần, cả đội ăn theo lượt. Bốn chòi và hai tuyến tuần luôn có người. Khi cả hai cùng thức, một người có thể tạm thay bạn trực để ăn hoặc uống trà. Chạm **Xem chòi** hoặc **Tuần chó** để theo người đang trực.
 - Cả bốn chòi trên đồi có ụ súng máy nòng đôi tự động. Vào **Canh gác → Xem ụ** để đổi góc quan sát và bật tắt tại chỗ. Chọn **Súng máy** trong **Canh gác** hoặc **Bảng điện** để đổi từng công tắc hoặc cả bốn. Khi có báo động, **Xem ụ** mở đúng hướng bị tấn công.
-- Drone của trạm nhận lệnh Chặn từ xa có thể đánh chặn trước. Ụ trên đồi bám kẻ vượt sông còn lại, dùng 64 W trong chu kỳ 4,2 giây và trừ 4 viên từ kho Minh khi nổ súng. Chế độ chờ dùng 0 W. Mất điện, tắt công tắc hoặc thiếu đạn thì ụ ngừng bắn. Lính gác tiếp tục bảo vệ bằng đạn đã được cấp riêng. Khách, đồng đội và xe cứu viện không phải mục tiêu.
+- Drone của trạm nhận lệnh Chặn từ xa có thể đánh chặn trước, tiếp theo là drone của Minh nếu đang bay gần đó và bật tự vệ. Ụ trên đồi bám kẻ vượt sông còn lại, dùng 64 W trong chu kỳ 4,2 giây và trừ 4 viên từ kho Minh khi nổ súng. Chế độ chờ dùng 0 W. Mất điện, tắt công tắc hoặc thiếu đạn thì ụ ngừng bắn. Lính gác tiếp tục bảo vệ bằng đạn đã được cấp riêng. Khách, đồng đội và xe cứu viện không phải mục tiêu.
 - Trong **Canh gác** hoặc **Bảng điện**, mở **Đèn rọi** để bật tắt riêng từng chòi hoặc cả bốn. Mỗi đèn sáng dùng 6 W, cả bốn dùng 24 W, hàng rào dùng 16 W. Đèn đang bật tự tắt lúc bình minh và sáng lại khi trời tối. Đèn đã tắt bằng tay giữ nguyên trạng thái. Hai mạch riêng của nhà Minh cùng ngừng khi cạn pin. Khi đột nhập, người gác có thể tự phát hiện và bắn bằng đạn đã cấp. Nhật ký ghi bên nào chặn được kẻ đột nhập.
 
 ## Khách gọi dưới chân đồi

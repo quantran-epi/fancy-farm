@@ -88,7 +88,7 @@ function stationMark({x,z,name,captain},i,attack,q,j){
  const title='M'+(i+1)+' · '+name+' · Trạm trưởng '+captain+(status==='help'?' · Cầu cứu':status?' · Cứu viện':'')
  return `<button class="atlasBase${attack===i?' invaded':status?' '+status:''}" style="left:${(x+100)/2}%;top:${(z+40)/1.55}%" data-a="lookBase-${i}" title="${title}" aria-label="Xem trạm ${title}">M${i+1}</button>`
 }
-export function campMap(event,raid,attack,q,j){
+export function campMap(event,raid,attack,q,j,air=false){
  cached??=`<div class="atlas" role="group" aria-label="Nhà Minh, bảy trạm gác và năm nhóm người lạ">
  <svg viewBox="-100 -40 200 155" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round">
   <defs>
@@ -105,5 +105,6 @@ export function campMap(event,raid,attack,q,j){
  return cached+raidLine(raid)+`</svg> ${camps.map((c,i)=>marker(c.x,c.z,c.name,'camp-'+i,false,event?.lead===i||event?.other===i)).join('')}
  ${marker(0,0,'Nhà Minh','homeView',true)}
  ${bases.map((b,i)=>stationMark(b,i,attack,q,j)).join('')}
+ ${air?'<span id="airDot" aria-label="Drone của Minh">▲</span>':''}
  </div>`
 }

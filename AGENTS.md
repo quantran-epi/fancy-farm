@@ -21,6 +21,11 @@
 
 - Sau khi sửa nội dung trong `dist/`, chạy `node tools/pwa.mjs` trước `npm test` và đẩy cả `dist/offline.js`. Tệp này giúp ứng dụng nhận đúng phiên bản mới, gồm cả mô hình 3D. Giữ dữ liệu lưu của Minh khi thay bộ đệm.
 
+## Drone trinh sát của Minh
+
+- Ba drone trên mái kho thuộc riêng Minh. Chỉ bay một chiếc mỗi lần, dùng pin riêng từng chiếc, lấy đạn từ kho trên đồi khi cất cánh và trả đạn thừa đúng một lần khi hạ cánh. Đế sạc chỉ dùng điện nhà Minh.
+- Trinh sát từ xa giữ Minh ở trên đồi. Chỉ tự vệ trước kẻ đang vượt sông tấn công đồi, sau drone trạm và trước ụ súng. Cấm nhắm khách, đồng đội, người đi cứu viện và các trại. Dùng cùng đồng hồ thực cho hành trình, pin, tự về, hạ cánh và sạc khi đóng game.
+
 ## Trạm gác của Minh
 
 - Bảy trạm M1–M7 thuộc đội Minh, tách khỏi năm nhóm người lạ. Mỗi trạm có một trạm trưởng gọi Minh là “lão đại”, nhận lệnh qua bộ đàm nội bộ. Lệnh giữ nguyên đến khi Minh đổi.

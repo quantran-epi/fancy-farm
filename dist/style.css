@@ -1122,3 +1122,44 @@ body:has(#outing:not([hidden]) [data-a=rackWall]) #world{cursor:zoom-out}
 .stationCrew{padding:10px 12px;border:1px solid #afc69c;border-radius:14px;background:#ecf5db;color:#184d40;margin:8px 0}
 .stationCrew small{color:#355c42;line-height:1.4}
 .stationCrew .stationTruck{border-top:1px solid #bdd4af;padding-top:5px;color:#20584a;font-weight:900}
+
+/* Drone bay and in-flight controls */
+.airCard,.airBar,.airDesk button,.airLens button{color:#f8f7df;background:#112e32eb;border:1px solid #c6efd09e;box-shadow:0 3px 9px #15262040}
+.airCard,.airBar{display:flex;align-items:center;gap:10px;border-radius:17px;padding:10px}
+.airCard svg,.airBar svg{width:44px;flex:none}
+.airCard>div,.airBar>div:first-of-type{flex:1;text-align:left}
+.airCard small{display:block;color:#b8e9d5;font-size:13px;margin:3px 0}
+.airCard i{display:block;border-radius:6px;height:5px;background:#071f20;overflow:hidden}
+.airCard i span{display:block;height:100%;background:#6ce2a7}
+.airCard .btn{padding-inline:10px;font-size:15px}
+body.piloting #hud #walkUI{display:block;position:absolute;inset:0;--pad:clamp(94px,27vmin,142px);--dx:max(12px,var(--gap),env(safe-area-inset-left))}
+body.piloting #walkUI>:not(#walkPad),body.piloting #hud .camctrl,body.piloting #fps{display:none}
+body.piloting #walkPad{background:#102e36b5;border-color:#cef7ddc2}
+#outing[data-kind=drone]{--right:max(9px,env(safe-area-inset-right),var(--gap));--deck:calc(var(--bottom) + 8px);position:fixed;inset:0;display:block;transform:none;pointer-events:none;background:none;border:none;box-shadow:none;padding:0;width:100%;height:100%;max-width:none;filter:none;font-size:14px}
+.airBar,.airDesk,.airLens,.airCross{position:absolute}
+.airBar{left:50%;transform:translateX(-50%);top:var(--top);width:min(396px,96vw);font-variant-numeric:tabular-nums;padding:6px 11px}
+.airBar b{color:var(--accent);font-size:16px;margin-right:4px}
+#airInfo{font-size:13px;color:#cfeddf;margin-top:2px}
+#airCell{white-space:pre;line-height:1.1;color:#86f7af;padding-left:10px;border-left:1px solid #abcbb58f}
+#airCell.low{color:#ffb385}
+.airDesk,.airLens{display:grid;gap:6px;right:var(--right);bottom:var(--deck)}
+.airDesk{grid-template-columns:repeat(2,clamp(84px,24vw,108px))}
+.airLens{grid-template-columns:repeat(2,44px);bottom:calc(var(--deck) + 164px)}
+.airDesk button,.airLens button{pointer-events:auto;min-height:44px;border-radius:14px;text-shadow:0 1px 3px #052a2f}
+.airLens button{font-size:24px}
+#airMap,#airReturn{background:#ffe199;color:#5f361f;border-color:#fff1bf;text-shadow:none}
+#airArmed[aria-pressed=true]{background:#12634df5;color:#deffe2}
+.airCross{top:50%;left:50%;width:17px;height:17px;border-radius:50%;border:1.5px solid white;box-shadow:0 0 2px #173023,inset 0 0 2px #173023;transform:translate(-50%,-50%)}
+#veil[data-panel=airMap] .atlas{cursor:crosshair;width:min(100%,calc((100dvh - 106px) * 1.28));margin-inline:auto}
+#airDot{position:absolute;z-index:8;pointer-events:none;color:#003bee;line-height:1;font-size:24px;-webkit-text-stroke:1.5px #fff;filter:drop-shadow(0 2px 1px #0e2346)}
+@media(max-width:370px){
+ .airCard,.airBar{gap:6px;padding-inline:6px}
+ .airCard svg,.airBar svg{width:30px}
+ .airCard small,#airInfo{font-size:12px}
+ .airDesk button,#airState{font-size:13px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .airBar{left:max(9px,env(safe-area-inset-left));transform:none;width:min(60vw,353px);top:max(6px,env(safe-area-inset-top))}
+ .airLens{bottom:auto;top:max(6px,env(safe-area-inset-top));grid-template-columns:repeat(4,44px)}
+ .airDesk{grid-template-columns:repeat(3,86px)}
+}
