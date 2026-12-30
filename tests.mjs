@@ -8256,3 +8256,39 @@ test('A threatened town can trade ahead for medicine but cannot drain the other 
  clinic.meds=4
  assert.ok(!communityPlans(g,now+HOUR).some(p=>p.type==='trade'))
 })
+
+test('A later food shipment cannot hide the medicine received in a swap or treat the seller',()=>{
+ const g=f.start(0,t),w=g.frontier
+ const swap=valleyEntry(w,t+1000,'trade',[8,9],'Cá đổi thuốc','')
+ swap.goods='food';swap.payment={key:'meds',qty:1}
+ valleyEntry(w,t+2000,'supply',[1,8],'Chuyển thức ăn','').goods='food'
+ for(const i of [8,9])Object.assign(w.groups[i],{injured:1,heal:t+300000,meds:2})
+ const copy=f.migrate(JSON.parse(JSON.stringify(g)),t+3000)
+ const care=communityPlans(copy,t+4000).filter(p=>p.type==='care')
+ assert.deepEqual(care.map(p=>[p.i,p.parent.id]),[[8,swap.id]])
+ copy.frontier.groups[8].heal=t+1500000
+ assert.ok(!communityPlans(copy,t+1000+1200000).some(p=>p.type==='care'))
+ assert.equal(copy.frontier.groups[8].meds,2)
+})
+test('A medic can help with a new injury after earlier treatment has expired',()=>{
+ const g=f.start(0,t),w=g.frontier,now=w.thinkAt,s=w.groups[8]
+ Object.assign(s,{injured:1,heal:now+300000,meds:2,treatedUntil:now-1000})
+ assert.ok(liveShift(g,now))
+ assert.equal(w.towns[8].medic,1)
+ assert.equal(s.heal,now+270000)
+ assert.equal(liveShift(g,now),false)
+ assert.equal(s.heal,now+270000)
+})
+test('Urgent two-way trades respect the medical reserve in either direction',()=>{
+ const g=f.start(0,t),w=g.frontier,now=w.thinkAt
+ for(const i of [0,1,3,4])casualties(g,i,100,t)
+ liveShift(g,now)
+ const family=w.groups[8],buyer=w.groups[9]
+ Object.assign(family,{food:1,meds:7,fear:30})
+ Object.assign(buyer,{injured:1,heal:now+300000,meds:0,food:25})
+ const offers=()=>communityPlans(g,now).filter(p=>p.type==='trade')
+ assert.equal(offers().length,0)
+ assert.ok(communityPlans(g,now).some(p=>p.key==='meds'&&p.type==='supply'))
+ family.meds++
+ assert.deepEqual(offers().map(p=>p.key).sort(),['food','meds'])
+})

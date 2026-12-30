@@ -184,7 +184,7 @@ export function liveShift(g,t){
    town.watch=guard
    town.medic=care
    town.discontent=list.filter(p=>adult(p)&&p.resolve<35).length
-   if(care&&s.meds&&s.heal>t+120000&&!s.treatedUntil)s.heal-=30000
+   if(care&&s.meds&&s.heal>t+120000&&s.treatedUntil!==s.heal)s.heal-=30000
  }
  return true
 }

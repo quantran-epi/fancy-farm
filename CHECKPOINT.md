@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 30/12/2026
 
+## Chữa thương sau khi đổi thuốc · 30/12/2026
+
+- [x] Đã kéo main tới 48b6559 và chạy lại 342/342 kiểm thử. Giao dịch hai chiều giữ mức thuốc dự phòng của bên xuất thuốc dù bên nào đề nghị trước. Vẫn có thể tự nguyện tiếp tế khẩn cấp.
+- [x] Khi chữa thương, tìm đúng lượt nhận thuốc trong 20 phút qua dù sau đó có chuyến hàng khác. Người chăm sóc có thể giúp ở đợt bị thương tiếp theo. Ba kiểm thử mới tái hiện lỗi trước khi sửa, 345/345 đạt sau khi sửa, hướng dẫn đồng bộ. PWA c8ed2a9ac21ca4f30d10.
+- [ ] Tiếp theo cho xem mức dự phòng và các ký ức gần đây ngay trong hồ sơ cư dân, kiểm tra giao diện hẹp.
+
 ## Đổi hàng dự phòng · 30/12/2026
 
 - [x] Từ f405be6, trại gặp nguy hiểm chủ động đổi lương thực dư lấy thuốc dự phòng trước khi có người bị thương. Bên bán thuốc giữ đủ mức dự trữ cho trại mình. Lượt chạy 6 giờ gồm tuyến kiếm ăn ghi nhận 11 giao dịch hai chiều. Ba kiểm thử liên quan đều đạt. PWA 823558588445063ebc0c.

@@ -23,17 +23,17 @@ export function circumstances(g,i,t){
 // Plan a medical buffer before someone is wounded. A town under pressure
 // keeps more back. This is a bid for a swap, never an emergency aid request.
 function reserveMeds(w,i,t){
- const s=w.groups[i],leader=leaderOf(w.towns[i])
+ const s=w.groups[i],leader=leaderOf(w.towns?.[i])
  const exposed=s.fear>=20||s.lastClash>t-3600000||s.captive
  const share=exposed ? .85 : leader?.trait===0 ? .75 : .5
- return max(2+s.injured,Math.ceil(s.people*share))
+ return max(2+(t<s.heal?s.injured:0),Math.ceil(s.people*share))
 }
 export function distance(a,b){
  return hypot(districts[a].x-districts[b].x,districts[a].z-districts[b].z)
 }
-export function lastEvent(w,i,t,types){
+export function lastEvent(w,i,t,types,match){
  return w.society?.events.find(e=>e.at<=t&&t-e.at<1200000&&e.cast.some(([j])=>i===j)&&
-   (!types||types.includes(e.type))&&validMemory(w,e))
+   (!types||types.includes(e.type))&&validMemory(w,e)&&(!match||match(e)))
 }
 export function watchAt(w,i,t){
  for(const k of civil){
@@ -53,9 +53,8 @@ export function communityPlans(g,t){
    // Medicine brought in after the attack can still shorten recovery.
    // A single treatment finishes this injury, regardless of reloads.
    if(s.injured&&s.heal>t+60000&&s.meds&&s.treatedUntil!==s.heal){
-     const delivery=lastEvent(w,i,t,['supply','trade','gather'])
-     const medicine=delivery&&(delivery.goods==='meds'&&delivery.cast.at(-1)[0]===i||
-       delivery.payment?.key==='meds'&&delivery.cast[0][0]===i)?delivery:null
+     const medicine=lastEvent(w,i,t,['supply','trade','gather'],e=>
+       e.goods==='meds'&&e.cast.at(-1)[0]===i||e.payment?.key==='meds'&&e.cast[0][0]===i)
      if(medicine||i===3||need.choice?.weight>0||supported){
        plans.push({type:'care',i,score:medicine?142:92,parent:medicine||supported||need.choice||recent,
         reason:s.injured+' người bị thương, còn '+Math.ceil((s.heal-t)/1000)+' giây mới có thể trở lại.'})
@@ -89,11 +88,14 @@ export function communityPlans(g,t){
          for(const k of Object.keys(units)){
            if(!need.spare[k]||k===key)continue
            const shortage=donor.missing[k]
-           const restock=!shortage&&k==='meds'&&w.towns[j].watch!=null&&
-             donor.meds<reserveMeds(w,j,t)&&need.meds>reserveMeds(w,i,t)
+           const restock=!shortage&&k==='meds'&&w.towns?.[j]?.watch!=null&&donor.meds<reserveMeds(w,j,t)
            if(!shortage&&!restock)continue
            const lot=max(rates[key],rates[k]),give=lot/rates[key],pay=lot/rates[k]
            if(need.spare[k]<pay||donor.spare[key]<give)continue
+           // The same swap can be proposed from either side. Emergency
+           // gifts below retain their separate, less restrictive threshold.
+           if(key==='meds'&&donor.meds-give<reserveMeds(w,j,t))continue
+           if(k==='meds'&&need.meds-pay<reserveMeds(w,i,t))continue
            const payment={key:k,qty:pay}
            const why=restock?'muốn dự trữ '+reserveMeds(w,j,t)+' túi thuốc, hiện còn '+donor.meds:
              'thiếu '+shortage+' '+units[k]
