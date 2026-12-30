@@ -22,7 +22,7 @@ export function circumstances(g,i,t){
 }
 // Plan a medical buffer before someone is wounded. A town under pressure
 // keeps more back. This is a bid for a swap, never an emergency aid request.
-function reserveMeds(w,i,t){
+export function reserveMeds(w,i,t){
  const s=w.groups[i],leader=leaderOf(w.towns?.[i])
  const exposed=s.fear>=20||s.lastClash>t-3600000||s.captive
  const share=exposed ? .85 : leader?.trait===0 ? .75 : .5

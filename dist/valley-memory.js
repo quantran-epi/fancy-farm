@@ -45,7 +45,7 @@ export function record(w,at,type,ids,title,detail,parent,reason=''){
  const event={id:++n.serial,at,type,cast,title,detail,reason}
  if(parent)event.after={id:parent.id,title:parent.title}
  remember(w,event)
- if(['supply','trade','watch','visit','held','loss','market'].includes(type))personalEvent(w,event)
+ if(['supply','trade','care','watch','visit','held','loss','market'].includes(type))personalEvent(w,event)
  if(['supply','trade','watch','visit','alliance'].includes(type)&&ids.length===2&&ids.every(i=>i<5&&i!==2)){
    n.field=event
  }

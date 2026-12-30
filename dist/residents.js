@@ -93,10 +93,13 @@ export function personalEvent(w,e,value){
    const town=w.towns[i]
    if(!town||cycle!==town.cycle)continue
    const first=leaderOf(town)
-   const witness=town.list.find(p=>p.action===5||p.action===6)||town.list[2]
+   const witness=e.type==='care'?town.list.find(p=>p.action===6):
+     town.list.find(p=>p.action===5||p.action===6)||town.list[2]
    for(const p of new Set([first,witness])){
      if(!p)continue
-     rememberPerson(p,e.at,e.title,e.id)
+     // Keep the actual exchange or treatment after the bulletin rolls off.
+     const detail=e.type==='trade'||e.type==='care'
+     rememberPerson(p,e.at,detail&&e.detail?e.detail:e.title,e.id)
      if(value)p.esteem=max(-10,min(10,p.esteem+value))
      p.resolve=cap(p.resolve+(value||0)+(e.type==='loss'&&i===e.cast[1][0]?-8:0))
    }

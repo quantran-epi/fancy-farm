@@ -1220,7 +1220,12 @@ article.frontCard.band{border-left-color:#af4230}
 /* Keep the roster in its district card. Fold state survives live refreshes. */
 .frontCard .residents{grid-column:1/-1;min-width:0}
 .frontCard .residents .fold{min-height:44px;margin:0;padding:9px 12px;color:#205346;background:#edf2d7;border:1px solid #b7c79c;border-radius:12px}
-.residents .foldBody{max-height:min(46dvh,410px);overflow:auto;overscroll-behavior:contain;padding:0 9px}
+.residents>.foldBody{max-height:min(46dvh,410px);overflow:auto;overscroll-behavior:contain;padding:0 9px}
+.medReserve{padding:8px 10px;border-radius:10px;background:#e4efda;color:#225a48;font-size:15px}
+.medReserve.low{background:#fae3c6;color:#843c1a}
+.frontCard .medReserve small{color:inherit}
+#content .villager .fold{margin-top:6px;min-height:44px;padding:7px 10px;font-size:14px}
+.villager .foldBody{gap:5px;padding-top:5px}
 .villager{padding:10px 0;color:#533c25;line-height:1.4;font-size:15px;overflow-wrap:anywhere}
 .villager+.villager{border-top:1px solid #decaa8}
 .villager span,.villager small{display:block;font-size:14px}

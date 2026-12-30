@@ -1700,10 +1700,14 @@ function show(name,keep=false,from=keep?null:currentPage()){
  $('searchBox').hidden=name!=='cookbook'
  if(name==='cookbook')syncKeyboard()
  $('back').hidden=!trail.length
- const rosterScroll=keep&&name==='front'?[...content.querySelectorAll('.residents .foldBody')].map(el=>el.scrollTop):[]
+ // Lists open independently. Inserting a memory or another camp above
+ // the current one must not transfer its scroll position to a neighbour.
+ const rosters=()=>content.querySelectorAll('.residents > .foldBody')
+ const rosterScroll=new Map()
+ if(keep&&name==='front')for(const el of rosters())rosterScroll.set(el.previousElementSibling.dataset.a,el.scrollTop)
  show.previous=body
  panel=name;$('veil').dataset.panel=name;$('title').textContent=title;$('headingIcon').innerHTML=icon(ico);content.innerHTML=body;$('veil').hidden=false;$('hud').inert=true;content.scrollTop=scroll
- if(rosterScroll.length)content.querySelectorAll('.residents .foldBody').forEach((el,i)=>{el.scrollTop=rosterScroll[i]||0})
+ if(rosterScroll.size)for(const el of rosters())el.scrollTop=rosterScroll.get(el.previousElementSibling.dataset.a)||0
  document.querySelector('.close').hidden=false
  World.markPlot(name==='plot'?selected:-1)
  if(name==='plot')placeCard(true)
@@ -2043,7 +2047,7 @@ function act(code,el){
    show(panel,true)
    const anchor=$('content').querySelector('[data-a="'+code+'"]')
    if(anchor){
-     const list=$('content')
+     const list=anchor.closest('.residents > .foldBody')||$('content')
      list.scrollTop+=anchor.getBoundingClientRect().top-y
      if(anchor.getAttribute('aria-expanded')==='true'){
        const bounds=list.getBoundingClientRect()

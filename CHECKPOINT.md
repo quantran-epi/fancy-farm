@@ -1,10 +1,16 @@
 # Last Survival · Điểm tiếp tục ngày 30/12/2026
 
+## Hồ sơ cư dân và tủ thuốc · 30/12/2026
+
+- [x] Từ c853b44, mở Địa bàn → Thế lực thung lũng → Cư dân để xem lượng thuốc, mức dự phòng tính theo quy tắc đổi hàng và thời gian hồi phục ở 6 trại dân sự. Mở Ký ức trước đó để xem tới 4 ký ức mỗi người. Giao dịch và ca chữa thương mới lưu cả kết quả sau khi tin bị đẩy khỏi bảng. Bản lưu cũ giữ nguyên ghi chép đã có.
+- [x] 346/346 kiểm thử đạt, hướng dẫn đồng bộ. Thử mở và đóng ký ức bằng Chromium ở 320×640, 390×844 và 740×375, không tràn ngang hay lỗi JavaScript. Chưa thử trên điện thoại thật. PWA b88c7574ae9a504a9749.
+- [ ] Nếu tiếp tục, có thể mở rộng bản tin nhân chứng, hoặc dựng cảnh chợ phiên ở bờ ngoài. Hiện chợ vẫn dùng bản tin, kho và trạng thái ngừng giao tranh.
+
 ## Chữa thương sau khi đổi thuốc · 30/12/2026
 
 - [x] Đã kéo main tới 48b6559 và chạy lại 342/342 kiểm thử. Giao dịch hai chiều giữ mức thuốc dự phòng của bên xuất thuốc dù bên nào đề nghị trước. Vẫn có thể tự nguyện tiếp tế khẩn cấp.
 - [x] Khi chữa thương, tìm đúng lượt nhận thuốc trong 20 phút qua dù sau đó có chuyến hàng khác. Người chăm sóc có thể giúp ở đợt bị thương tiếp theo. Ba kiểm thử mới tái hiện lỗi trước khi sửa, 345/345 đạt sau khi sửa, hướng dẫn đồng bộ. PWA c8ed2a9ac21ca4f30d10.
-- [ ] Tiếp theo cho xem mức dự phòng và các ký ức gần đây ngay trong hồ sơ cư dân, kiểm tra giao diện hẹp.
+- [x] Đã bổ sung tủ thuốc và ký ức vào hồ sơ cư dân, kiểm tra giao diện hẹp.
 
 ## Đổi hàng dự phòng · 30/12/2026
 

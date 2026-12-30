@@ -8292,3 +8292,38 @@ test('Urgent two-way trades respect the medical reserve in either direction',()=
  family.meds++
  assert.deepEqual(offers().map(p=>p.key).sort(),['food','meds'])
 })
+test('The civil roster shows a live reserve and earlier memories after the bulletin and save have rolled over',()=>{
+ const g=f.start(0,t),w=g.frontier,now=w.thinkAt
+ liveShift(g,now)
+ w.groups[3].food=1
+ Object.assign(w.groups[8],{food:25,meds:5,fear:33})
+ const deal=syncCommunity(g,now)
+ assert.equal(deal.type,'trade')
+ const chief=leaderOf(w.towns[8]),medic=w.towns[8].list[3]
+ medic.action=6
+ w.groups[3].food=20
+ Object.assign(w.groups[8],{injured:1,heal:now+300000})
+ const care=syncCommunity(g,now+96000)
+ assert.equal(care.type,'care')
+ assert.equal(medic.log[0].id,care.id)
+ assert.equal(chief.log[0].text,care.detail)
+ assert.equal(chief.log[1].text,deal.detail)
+ for(let n=0;n<40;n++)valleyEntry(w,now+97000+n,'gather',[0],'Hái rau','')
+ assert.ok(!w.society.events.some(e=>e.id===deal.id))
+ const saved=f.migrate(JSON.parse(JSON.stringify(g)),now+98000)
+ const before=structuredClone(saved),sheets=sectionState()
+ const render=()=>frontPanel(saved,now+98000,{btn:()=>'',note:s=>s,sheets})
+ sheets.toggle('roster8')
+ const html=render()
+ assert.match(html,/Tủ thuốc · 5 túi/)
+ assert.match(html,/Mức dự phòng 7 túi · Thiếu 2 túi/)
+ assert.match(html,/1 người bị thương · Còn 43 giây/)
+ const profile=()=>render().split('<section class="villager">')[1].split('</section>')[0]
+ assert.ok(profile().includes(care.detail)&&!profile().includes(deal.detail))
+ sheets.toggle('memory'+chief.id)
+ assert.ok(profile().includes(deal.detail))
+ sheets.toggle('roster8')
+ sheets.toggle('roster5')
+ assert.doesNotMatch(render(),/Tủ thuốc|Ký ức trước đó/)
+ assert.deepEqual(saved,before)
+})

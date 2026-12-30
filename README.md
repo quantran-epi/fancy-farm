@@ -8,7 +8,7 @@ Minh sống cùng Miso và Bắp trên đồi, bên kia sông là năm trại v�
 
 Mở **Địa bàn → Thế lực thung lũng** để xem quân số, kho riêng và quan sát mười địa bàn. Dốc Đỏ có 18 người. Các ký hiệu mới trên bản đồ gồm KĐ (Khăn Đỏ), CĐ (Chợ Đen), BS (Bầy Sói), LC (Làng Chài) và XM (Xưởng Máy). Chạm một điểm trong bản đồ drone để bay tới đó. Năm trại cũ giữ tuyến đi thuyền và các giao dịch đang thực hiện.
 
-Mở **Cư dân** ngay trong thẻ trại để xem từng người. Ban đầu có 104 cư dân ở 10 địa bàn. Mỗi người có tên, tuổi, tính cách, sức lực, nghề, ký ức và cảm nhận riêng về người khác. Họ có thể kết bạn, xích mích hoặc yêu nhau. Chỉ hai người lớn không cùng gia đình và cùng có tình cảm mới hẹn hò. Họ có thể kết hôn sau ít nhất ba ngày hẹn hò.
+Mở **Cư dân** ngay trong thẻ trại để xem từng người. Ở các trại dân sự, tủ thuốc cho biết số túi hiện có, mức dự phòng và thời gian hồi phục của người bị thương. Chạm **Ký ức trước đó** để đọc lại tối đa bốn ký ức tính cả ký ức mới nhất. Cư dân vẫn nhớ lượng hàng đã đổi và lần chữa thương sau khi sự việc trôi khỏi bản tin. Ban đầu có 104 cư dân ở 10 địa bàn. Mỗi người có tên, tuổi, tính cách, sức lực, nghề, ký ức và cảm nhận riêng về người khác. Họ có thể kết bạn, xích mích hoặc yêu nhau. Chỉ hai người lớn không cùng gia đình và cùng có tình cảm mới hẹn hò. Họ có thể kết hôn sau ít nhất ba ngày hẹn hò.
 
 Một trưởng nhóm mất lòng tin của đa số người lớn có mặt có thể bị thay. Các trại từng giúp nhau có thể lập liên minh và báo động cho nhau khi có đủ người canh. Ở năm địa bàn xa, một nhóm bất mãn có thể tách sang khu bỏ trống cùng loại. Trại yếu cũng có thể nhập vào một trại thân thiện. Họ mang theo vật tư và ký ức của mình. Đội của Minh luôn độc lập.
 
