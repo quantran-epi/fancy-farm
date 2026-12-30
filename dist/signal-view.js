@@ -23,7 +23,7 @@ export function signalPanel(e,i,t,cut,btn){
 }
 export function signalClock(e,t){
  const [until,length,prefix]=e.stage==='ask'?[e.deadline,replyWindow,'Tự chọn sau ']:
-   e.stage==='work'?[e.at+actionTime,actionTime,'Còn ']:[e.end,e.end-e.at-actionTime,'Tin mới sau ']
+   e.stage==='work'?[e.at+actionTime,actionTime,'Còn ']:[e.end,e.end-e.at-actionTime,e.field?'Ẩn sau ':'Tin mới sau ']
  return {percent:Math.max(0,Math.min(100,100*(until-t)/length)),text:prefix+Math.max(0,Math.ceil((until-t)/1000))+' giây'}
 }
 export function signalFor(g,i,t){

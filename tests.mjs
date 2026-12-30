@@ -4363,25 +4363,25 @@ test('articulated field crews work with both hands, leave equipment in place and
  assert.deepEqual(g,original)
 })
 
-import {incident,settleSignal,stories,interval,actionTime,replyWindow} from './dist/incidents.js'
+import {incident,archiveIncident,settleSignal,stories,interval,actionTime,replyWindow} from './dist/incidents.js'
 import {activityAt,fieldRole,drawResident,localWorker} from './dist/camp-scene.js'
 import {signalCard,signalClock,signalPanel,signalFor} from './dist/signal-view.js'
 const newsAt=Math.floor(t/interval)*interval
-test('all twenty distinct two-camp signals rotate across every directed pairing without rerolls',()=>{
+test('all twenty archived two-camp signals rotate across every directed pairing without rerolls',()=>{
  for(const seed of [0,31,128,0xfffffffe]){
    const g=f.start(0,newsAt),pairs=new Set(),titles=new Set()
    g.guard.seed=seed
    const before=structuredClone(g)
    let last=-1
    for(let j=0;j<20;j++){
-     const time=newsAt+j*interval,e=incident(g,time)
+     const time=newsAt+j*interval,e=archiveIncident(g,time)
      assert.notEqual(last,e.lead);last=e.lead
      assert.notEqual(e.lead,e.other)
      assert.equal(e.branches.length,2)
      assert.notDeepEqual(e.branches[0].slice(1,3),e.branches[1].slice(1,3))
      assert.notEqual(e.branches[0][3],e.branches[1][3])
-     assert.deepEqual(incident(before,time),e)
-     assert.equal(incident(g,time+interval-1).title,e.title)
+     assert.deepEqual(archiveIncident(before,time),e)
+     assert.equal(archiveIncident(g,time+interval-1).title,e.title)
      pairs.add([e.lead,e.other].join());titles.add(e.title)
    }
    assert.equal(pairs.size,20);assert.equal(titles.size,stories.flat().length)
@@ -4393,10 +4393,10 @@ test('all 40 archived branches drive visible local jobs, use real meshes and nev
  for(let j=0;j<20;j++)for(let choice=0;choice<2;choice++){
    const now=newsAt+j*interval,g=f.start(0,now)
    g.guard.seed=123
-   const event=incident(g,now),expected=structuredClone(g)
+   const event=archiveIncident(g,now),expected=structuredClone(g)
    g.life.signal={slot:event.slot,choice,sent:now,reported:false}
    const saved=structuredClone(g)
-   incident(g,now+1000)
+   archiveIncident(g,now+1000)
    assert.deepEqual(g,saved)
    const at=now+13000,e=incident(g,at)
    assert.equal(e.stage,'work');assert.equal(e.choice,choice)
@@ -4425,7 +4425,7 @@ test('all 40 archived branches drive visible local jobs, use real meshes and nev
  }
 })
 test('archived answers survive reload, settle once offline and stay in the correct garden',()=>{
- const g=f.start(0,newsAt),e=incident(g,newsAt)
+ const g=f.start(0,newsAt),e=archiveIncident(g,newsAt)
  const before=structuredClone(g)
  assert.deepEqual(g,before)
  const sent=e.deadline-1
@@ -4443,13 +4443,13 @@ test('archived answers survive reload, settle once offline and stay in the corre
  assert.equal(r.life.signal,undefined)
  assert.equal(settleSignal(r,sent+DAY*5),false)
 })
-test('camp decisions keep running without power, billing, automatic gifts or offline journal spam',()=>{
+test('legacy camp decisions keep running without power, billing, automatic gifts or offline journal spam',()=>{
  const g=f.start(0,newsAt),dark=structuredClone(g)
  dark.power.charge=0;syncPower(dark,newsAt)
  const off=structuredClone(dark),normal=structuredClone(g),choices=new Set()
  for(let j=0;j<650;j++){
-   const at=newsAt+j*interval+replyWindow,e=incident(dark,at)
-   assert.deepEqual(e,incident(g,at));assert.equal(e.stage,'work')
+   const at=newsAt+j*interval+replyWindow,e=archiveIncident(dark,at)
+   assert.deepEqual(e,archiveIncident(g,at));assert.equal(e.stage,'work')
    choices.add(e.choice)
    assert.equal(e.choice,e.sky>=2||e.dark?1:0)
    assert.deepEqual(activityAt(dark,e.lead,at),activityAt(g,e.lead,at))
@@ -4458,11 +4458,14 @@ test('camp decisions keep running without power, billing, automatic gifts or off
  assert.equal(choices.size,2)
  assert.deepEqual(g,normal);assert.deepEqual(dark,off)
 })
-test('map highlights both camps and exposes answers only while there is power and time to answer',()=>{
+test('Map highlights an actual joint watch until it expires and hides it during fighting',()=>{
  const g=f.start(0,newsAt),btn=(label,key)=>'['+key+']'
- for(const elapsed of [0,replyWindow-1,replyWindow,replyWindow+actionTime,interval-1]){
+ assert.ok(incident(g,newsAt).paused)
+ const watch=valleyEntry(g.frontier,newsAt,'watch',[0,3],'Canh đường','Hai trại đổi ca.')
+ for(const elapsed of [0,actionTime-1,actionTime,replyWindow,interval-1]){
    const at=newsAt+elapsed,e=incident(g,at),clock=signalClock(e,at)
    assert.ok(clock.percent>0&&clock.percent<=100)
+   assert.equal(e.title,watch.title)
    assert.ok(signalCard(e).includes(e.title))
    assert.equal(campMap(e).match(/atlasLive/g).length,2)
    assert.equal(camps.filter((_,i)=>signalFor(g,i,at)).length,2)
@@ -4474,6 +4477,9 @@ test('map highlights both camps and exposes answers only while there is power an
      assert.equal((actions.match(/replySignal/g)||[]).length,0)
    }
  }
+ assert.ok(incident(g,newsAt+interval).paused)
+ g.frontier.battle={from:2,target:3}
+ assert.ok(incident(g,newsAt+1).paused)
 })
 
 test('lock and winch repairs use the correct moving parts, and regular workers return after reporting',()=>{
@@ -4485,7 +4491,7 @@ test('lock and winch repairs use the correct moving parts, and regular workers r
    return parts
  }
  for(let j=0;j<20;j++){
-   const at=newsAt+interval*j,e=incident(g,at)
+   const at=newsAt+interval*j,e=archiveIncident(g,at)
    const choice=e.branches.findIndex(b=>b.includes('latch')||b.includes('pulley'))
    if(choice<0)continue
    g.life.signal={slot:e.slot,choice,sent:at,reported:false}
@@ -7764,15 +7770,25 @@ test('Village tensions ebb with time and leave longer quiet stretches after hard
  assert.ok(w.society.headlines.length<=24)
 })
 
-import {syncDays,projectRole,projectStatus,marketDay,peacefulRoutes} from './dist/valley-days.js'
-test('Village work respects household needs and renders all twelve personal stories without extra people',()=>{
+import {work as oldJobs,resident as oldWorker,syncDays,projectRole,projectStatus,marketDay,peacefulRoutes} from './dist/valley-days.js'
+// Archived projects used a catalogue index, not a resident ID. Construct
+// the old save explicitly, so new games never need to run the old scheduler.
+function legacyJob(g,i,which,at){
+ const w=g.frontier,s=w.groups[i]
+ const [title,,,detail]=oldJobs[i][which]
+ const e=valleyEntry(w,at,'home',[i],title,detail,reputation(w,i,at))
+ s.project={cycle:s.cycle,title,which,worker:oldWorker(i,s.cycle),start:at,recent:at,
+   due:at+360000,phase:0,pages:[{id:e.id,title,detail,at}]}
+ return e
+}
+test('Village work resumes all twelve legacy household stories without extra people',()=>{
  const titles=new Set()
  for(const i of region.civil)for(const seed of [0,1]){
    const g=f.start(0,t),w=g.frontier,s=w.groups[i],before=structuredClone(g)
    g.guard.seed=seed
    rememberMinh(g,i,t,'hỗ trợ',1)
    const at=t+120000
-   const e=syncDays(g,at)
+   const e=legacyJob(g,i,seed,at)
    assert.equal(e.cast[0][0],i)
    assert.equal(e.after.id,1)
    titles.add(e.title)
@@ -7804,7 +7820,7 @@ test('Village work respects household needs and renders all twelve personal stor
 test('Village apprentices remember the work over three days, then rebuild without inheriting old contracts',()=>{
  const g=f.start(0,t),w=g.frontier
  rememberMinh(g,0,t,'gửi bánh cho Bếp Lửa',2)
- const e=syncDays(g,t+120000),p=w.groups[0].project
+ const e=legacyJob(g,0,1,t+120000),p=w.groups[0].project
  assert.equal(e.cast[0][0],0)
  syncDays(g,p.due)
  assert.equal(p.phase,1)
@@ -7893,32 +7909,32 @@ test('Rumours are unverified until a drone really sees the group, then record th
  }
  assert.equal(answers.size,2)
 })
-test('Village lessons use the current craft, real props and a live partner, and stop when a camp falls',()=>{
+test('Archived village lessons use the current craft, real props and a live partner, and stop when a camp falls',()=>{
  const titles=new Set()
  for(const i of [0,1,3,4])for(const seed of [0,1]){
    const g=f.start(0,t),w=g.frontier
    g.guard.seed=seed
    rememberMinh(g,i,t,'giúp đỡ',2)
-   syncDays(g,t+120000)
+   legacyJob(g,i,seed,t+120000)
    const p=w.groups[i].project
    syncDays(g,p.due)
    const start=Math.ceil(p.due/interval)*interval
    const copy=structuredClone(g)
    for(let k=0;k<40;k++){
-     const at=start+k*interval,e=incident(g,at)
+     const at=start+k*interval,e=archiveIncident(g,at)
      if(!e.lesson)continue
      titles.add(e.title)
      assert.equal(e.lead,i)
      assert.ok(e.prompt.includes(p.worker))
-     assert.deepEqual(incident(JSON.parse(JSON.stringify(g)),at),e)
-     const working=incident(g,at+replyWindow)
+     assert.deepEqual(archiveIncident(JSON.parse(JSON.stringify(g)),at),e)
+     const working=archiveIncident(g,at+replyWindow)
      for(const j of [i,e.other]){
        const p=fieldRole(working,j,at+replyWindow)
        assert.ok(p.prop&&p.label)
      }
      const saved=structuredClone(g)
      casualties(saved,e.other,100,at)
-     const stopped=incident(saved,at)
+     const stopped=archiveIncident(saved,at)
      assert.ok(stopped.paused)
      assert.equal(signalCard(stopped),'')
      assert.equal(fieldRole(stopped,i,at),null)
@@ -8114,4 +8130,73 @@ test('Secession and merger physically move people, memories and stores once with
  syncConflict(g,b.arrival,false)
  assert.ok(w.groups[9].people)
  assert.equal(new Set(ids()).size,ids().length)
+})
+
+import {proposal as householdBid} from './dist/workshop.js'
+test('The same household chooses a different task when shortages, danger or a worker change',()=>{
+ const g=f.start(0,t),w=g.frontier,s=w.groups[9]
+ const base=structuredClone(g)
+ const plan=()=>householdBid(g,9,t)
+ s.food=1
+ assert.equal(plan().job,'food')
+ s.food=20;s.water=2
+ assert.equal(plan().job,'water')
+ s.water=24;s.fear=85
+ assert.equal(plan().job,'gate')
+ const first=plan().p
+ first.action=9
+ assert.notEqual(plan().p.id,first.id)
+ s.fear=0;s.injured=2;s.meds=0
+ assert.equal(plan().job,'meds')
+ for(const key of ['power','inv','guard','outposts'])assert.deepEqual(g[key],base[key])
+})
+test('Real shifts earn gate protection once, an injured worker cannot finish offline or lose the job on reload',()=>{
+ const g=f.start(0,t),w=g.frontier,s=w.groups[9]
+ s.fear=100
+ const start=t+120000
+ const e=syncDays(g,start),job=s.project
+ assert.equal(e.cast[0][0],9)
+ assert.equal(job.job,'gate')
+ const person=w.towns[9].list.find(p=>p.id===job.actor)
+ assert.equal(job.worker,person.name)
+ assert.equal(projectRole(g,9,start+1).prop,'hammer')
+ s.heal=start+HOUR;s.injured=s.people
+ liveShift(g,w.thinkAt)
+ assert.equal(person.action,9)
+ assert.equal(job.done,0)
+ assert.equal(projectRole(g,9,w.thinkAt),undefined)
+ const resume=f.migrate(JSON.parse(JSON.stringify(g)),start+DAY),v=resume.frontier,h=v.groups[9],p=h.project
+ assert.equal(p.phase,0);assert.equal(p.done,0)
+ assert.ok(!h.reinforced)
+ for(let at=start+DAY+300000;at<start+DAY+2*HOUR&&!p.phase;at+=300000){
+   liveShift(resume,at)
+   syncDays(resume,at)
+ }
+ assert.equal(p.phase,1)
+ assert.equal(p.done,p.shifts)
+ assert.ok(h.gateBonus>0&&h.reinforced>start+DAY)
+ const before=h.reinforced
+ syncDays(resume,p.recent)
+ assert.equal(h.reinforced,before)
+ assert.equal(p.pages.length,2)
+})
+test('A live supply changes real stocks and the map shows that exchange once, with no invented fallback',()=>{
+ const g=f.start(0,t),w=g.frontier
+ const o=syncOutside(g,t)
+ for(const i of region.civil)region.reserveFood(g,i).food=i===1?0:i===0?8:3
+ const now=t+25000,e=syncCommunity(g,now)
+ assert.equal(e.type,'supply')
+ assert.deepEqual(e.cast.map(c=>c[0]),[0,1])
+ assert.equal(e.goods,'food')
+ const before=structuredClone(g)
+ const view=incident(g,now+1)
+ assert.equal(view.title,e.title)
+ assert.deepEqual(incident(JSON.parse(JSON.stringify(g)),now+1),view)
+ for(const i of [0,1])assert.ok(fieldRole(view,i,now+1).prop)
+ assert.equal(incident(g,now+actionTime).branch[3],e.detail)
+ assert.equal(incident(g,now+interval).paused,true)
+ assert.equal(o.runners[1].food,3)
+ assert.deepEqual(g,before)
+ casualties(g,1,100,now+10)
+ assert.equal(incident(g,now+11).paused,true)
 })

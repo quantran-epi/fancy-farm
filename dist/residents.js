@@ -120,6 +120,14 @@ export function chooseTask(p,c){
  ]
  return scores.reduce((a,b)=>a[1]>=b[1]?a:b)[0]
 }
+// Work credit is earned only on live shifts. Waiting offline does not
+// turn a missed meal or an interrupted job into a completed one.
+function workShift(w,i,p,t){
+ const project=w.groups[i].project
+ if(!project?.job||project.actor!==p.id||project.phase||p.action!==7)return
+ project.done=min(project.shifts,project.done+1)
+ if(project.done===project.shifts)project.due=t
+}
 const step=300000
 export function liveShift(g,t){
  const w=g.frontier
@@ -143,11 +151,12 @@ export function liveShift(g,t){
      const hurt=p!==captive&&!away&&wounded>0&&adult(p)
      if(hurt)wounded--
      const action=chooseTask(p,{captive:p===captive,hurt:hurt||slot===0&&r?.hurt>t,away,
-       project:s.project?.worker===p.name&&s.project.phase===0&&!danger&&!s.captive&&food.food&&s.water,
+       project:(s.project?.job?s.project.actor===p.id:s.project?.worker===p.name)&&s.project.phase===0&&!danger&&!s.captive&&food.food&&s.water,
        dark,danger,unwatched:!guard,wounds:!care&&s.injured&&s.heal>t,dependents,
        lowWater:s.water+water<2*s.people,lowFood:food.food+produce<(r?3:s.people),
        chief:p.id===town.chief,canEat:r?town.served>0:food.food>0})
      p.action=action
+     if(!danger&&!s.captive&&food.food&&s.water&&!(skyAt(t)===storm&&[1,4,8].includes(i)))workShift(w,i,p,t)
      if(action===10)continue
      if(action===2){
        if(r)town.served--

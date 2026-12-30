@@ -106,7 +106,7 @@ const lessons={
 }
 function dailyLesson(w,spec,start,slot){
  const {lead,other}=spec,p=w.groups[lead].project
- if(!p||!lessons[lead]||!p.pages[1]||p.pages[1].at>start||other===2)return
+ if(!p||p.job||!lessons[lead]||!p.pages[1]||p.pages[1].at>start||other===2)return
  // Rotate local lessons with ordinary incidents, including after a reload.
  if((Math.floor(slot/20)+lead+other)%2===0&&!w.groups[other].cycle&&!w.groups[lead].cycle)return
  const [title,a,x,y,done,b,u,v,sheltered]=lessons[lead][p.which]
@@ -115,7 +115,7 @@ function dailyLesson(w,spec,start,slot){
    prompt:p.worker+' rủ '+partner+' cùng thử.',lesson:true,
    branches:[[a,x,y,done],[b,u,v,sheltered]]}
 }
-export function incident(g,t=Date.now()){
+export function archiveIncident(g,t=Date.now()){
  const slot=Math.floor(t/interval),start=slot*interval,deadline=start+replyWindow
  const base=schedule(g,slot),record=g.life.signal,w=g.frontier
  const free=i=>{
@@ -135,6 +135,31 @@ export function incident(g,t=Date.now()){
  const branch=choice==null?null:spec.branches[choice]
  return {...spec,slot,start,deadline,end:start+interval,stage,at,choice,replied,branch,
    progress:Math.max(0,Math.min(1,(t-at)/actionTime)),sky,dark}
+}
+// Only ongoing, two-sided work on the visible boat routes can light up
+// the map. The ledger already owns the transfer. Observing never pays twice.
+const fieldJobs={
+ watch:['scan','signal'],alliance:['relay','mark'],visit:['class','mail'],
+ food:['pack','cache'],water:['water','mend'],meds:['kit','medic']
+}
+export function incident(g,t=Date.now()){
+ const w=g.frontier,r=g.life.signal
+ if(r?.slot===Math.floor(t/interval)&&t>=r.sent)return archiveIncident(g,t)
+ const idle={paused:true,lead:-1,other:-1}
+ const e=w?.society?.field
+ if(!e||t<e.at||t>=e.at+interval)return idle
+ const [[lead],[other]]=e.cast
+ for(const [i,cycle] of e.cast){
+   const s=w.groups[i],b=w.battle,raid=g.outside?.raid
+   if(!s.people||s.cycle!==cycle||s.evacuation||s.owner!=null||s.captive||
+     b?.target===i||b?.from===i||w.thread?.site===i||raid?.target===i)return idle
+ }
+ const roles=fieldJobs[e.goods||e.type]
+ if(!roles)return idle
+ const at=e.at,elapsed=t-at
+ return {lead,other,slot:e.id,start:at,deadline:at,end:at+interval,at,field:true,
+   stage:elapsed<actionTime?'work':'done',progress:Math.min(1,elapsed/actionTime),
+   title:e.title,prompt:e.reason,branch:[e.title,...roles,e.detail]}
 }
 export function settleSignal(g,t=Date.now()){
  const r=g.life.signal

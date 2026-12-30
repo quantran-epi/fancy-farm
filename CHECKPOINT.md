@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 30/12/2026
 
+## Việc thật ở các trại · 30/12/2026
+
+- [x] Từ f9350ec, thay lịch chọn 12 chuyện trong nhà bằng việc mà từng người đề xuất dựa vào kho, thương tích, an toàn và tay nghề. Làm đủ ca mới có kết quả. Cổng gia cố tăng phòng thủ trong 6 giờ. Người có kinh nghiệm có thể dạy người khác ở trại hoặc ở nơi thân thiết.
+- [x] Thẻ phối hợp trên bản đồ lấy giao dịch, ca gác chung, liên minh và chuyến truyền nghề từ bản tin. Bỏ xoay vòng 20 tình huống và 8 bài học cho lượt chơi mới. Vẫn đọc được các vụ đang dở của bản cũ. Chuyến xe 04:17 là truyện tùy chọn riêng.
+- [x] 339/339 kiểm thử đạt. PWA 05741af658cbd93354c8. Ba lượt mô phỏng 7 ngày cho 594, 590 và 491 vụ, có khoảng lặng khi họp chợ. Một lượt 6 giờ gồm cả người đi kiếm thức ăn ghi nhận 16 vụ, 2 liên minh và 1 lần bầu lại. Tiếp theo rà trải nghiệm báo cáo, ký ức và sức ảnh hưởng của nhu cầu lên quyết định.
+
 ## Vụ việc từ giao tranh · 30/12/2026
 
 - [x] Từ aa7e1f3, bỏ hẳn bộ bốc 60 vụ cho giao tranh mới. Tìm nhân chứng trong danh sách người lớn đang có mặt, cân nhắc tay nghề, nhiệm vụ, sức lực. Ghi lại tên, công việc, mục tiêu, quân số và quan hệ dẫn tới sự việc ngay lúc khởi hành. Người làm chứng ghi nhớ điều đã thấy. Không có nhân chứng thì không mở hồ sơ.
@@ -25,7 +31,7 @@
 
 - [x] Tạo danh tính bền vững cho cư dân ở 10 địa bàn bên ngoài. Tính nhu cầu, tính cách, mục tiêu, việc đang làm và ký ức riêng. Kết nối với kho của trại và bản lưu cũ.
 - [x] Cho cư dân tự kết bạn, xích mích, yêu đương và lập gia đình. Chỉ ghép đôi người trưởng thành phù hợp, có sự đồng thuận hai bên. Cho cá nhân cân nhắc lãnh đạo, lập liên minh, rời nhóm hoặc hợp nhóm theo hoàn cảnh.
-- [ ] Để nhu cầu và lựa chọn thực tế của từng người dẫn tới sự kiện, thương lượng, tranh chấp và hệ quả tiếp theo. Thay việc chọn kịch bản cho các sự kiện tự phát bằng bản tin rút từ hành động đã xảy ra. Giữ hồ sơ và vụ đang dở của bản cũ.
+- [x] Để nhu cầu và lựa chọn thực tế của từng người dẫn tới sự kiện, thương lượng, tranh chấp và hệ quả tiếp theo. Thay việc chọn kịch bản cho các sự kiện tự phát bằng bản tin rút từ hành động đã xảy ra. Giữ hồ sơ và vụ đang dở của bản cũ.
 - [ ] Hiển thị cuộc sống từng người trong giao diện hiện có. Đối chiếu nhiều lựa chọn từ cùng bản lưu, mô phỏng dài ngày, kiểm tra bản lưu và màn hình nhỏ. Giữ miền an toàn, lòng trung thành và quân số đội Minh. Không sinh chuỗi thảm họa khi vắng mặt.
 - [x] Đã đồng bộ main. Mỗi phần hoàn thành cần cập nhật tiến độ và đẩy lên main ngay.
 

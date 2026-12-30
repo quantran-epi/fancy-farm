@@ -111,7 +111,8 @@ function settleBattle(g,b){
  const watch=watchAt(w,target,t)
  const sentry=watch?null:warning(w,target,t)
  const local=min(4,w.towns[target].watch||0)
- const defense=local+(watch?8:sentry!=null?6:0)+muster*2+v.spirit/6+help+(b.intel||0)+(v.ammo>0?11:0)
+ const gate=v.reinforced>t?v.gateBonus:0
+ const defense=gate+local+(watch?8:sentry!=null?6:0)+muster*2+v.spirit/6+help+(b.intel||0)+(v.ammo>0?11:0)
  const noise=attack+defense>66
  const surge=noise&&roll%3===0
  if(v.ammo>0)v.ammo-=min(4,v.ammo)
@@ -143,6 +144,7 @@ function settleBattle(g,b){
    v.spirit=max(0,v.spirit-12);v.fear=min(100,v.fear+11)
    if((v.spirit<22||roll%12===0&&attack-defense>12)&&!busy(g,target))outcome+=' · '+casualties(g,target,1,t)+' người thiệt mạng'
  }
+ if(gate)outcome+=' · Cổng gia cố +'+gate
  if(watch)outcome+=' · '+districts[watch.cast[0][0]].name+' báo động sớm'
  if(sentry!=null)outcome+=' · '+districts[sentry].name+' báo động theo liên minh'
  const origin=w.society?.events.find(e=>e.id===b.origin)

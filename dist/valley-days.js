@@ -1,13 +1,14 @@
+import {proposal,startJob,finishJob,jobPose,jobStatus} from './workshop.js'
 // A household keeps one project and a short, self-contained family album.
 // The news feed can scroll away long before the next instalment is ready.
 import {DAY,HOUR,minuteOf,skyAt,storm} from './climate.js'
 import {civil,gangs,districts,reserveFood,availablePeople} from './frontier.js'
 import {parties} from './camp-people.js'
-import {bond,reputation,society,record,validMemory} from './valley-memory.js'
+import {bond,society,record,validMemory} from './valley-memory.js'
 const minute=60000
 const {min,max}=Math
 // Work, first result, next-day use and the skill passed on to a neighbour.
-const work={
+export const work={
  0:[
   ['Hũ men cạnh bếp','meal','spoon','giữ lại chút men từ mẻ bánh cuối. Trong bếp chẳng ai còn nhớ công thức cũ.',
    'Mẻ bột đầu hơi chua. Cả nhà vạch một đường lên thành hũ để canh lúc bột nở.',
@@ -79,6 +80,7 @@ export function projectStatus(g,i,t){
  if(p.phase===3)return 'Đã hoàn thành'
  if(!hasTeam(g,i,t))return 'Tạm gác để lo cho trại'
  if(p.phase===0&&skyAt(t)===storm&&[1,4,8].includes(i))return 'Đợi dông qua'
+ if(p.job)return jobStatus(w,i,p)
  if(p.phase===0)return 'Đang làm'
  if(p.phase===1)return 'Chờ qua một đêm'
  return 'Đang truyền nghề'
@@ -86,8 +88,8 @@ export function projectStatus(g,i,t){
 export function projectRole(g,i,t){
  const p=g.frontier?.groups[i]?.project
  if(!p||p.phase||t<p.start||g.frontier.thread?.site===i||projectStatus(g,i,t)!=='Đang làm')return
- const [label,type,prop]=work[i][p.which]
- const progress=min(1,(t-p.start)/(p.due-p.start))
+ const [label,type,prop]=p.job?jobPose(p):work[i][p.which]
+ const progress=p.job?p.done/p.shifts:min(1,(t-p.start)/(p.due-p.start))
  const s=(t-p.start)/1000
  return {i,type,prop,label,phase:'work',s,step:0,x:i>=5?-2.34:.972,z:i>=5?.53:.326,
    yaw:-.22+.16*Math.sin(s*.6),progress}
@@ -99,16 +101,6 @@ function write(g,i,t,type,title,detail,parent,other){
  p.recent=t
  return e
 }
-function openProject(g,i,t){
- const w=g.frontier,s=w.groups[i],memory=reputation(w,i,t)
- const which=s.project?1-s.project.which:(s.fear>0?1:((g.guard.seed+i+s.cycle)&1))
- const [title,,,hook]=work[i][which],worker=resident(i,s.cycle)
- const parent=memory||s.project?.pages.at(-1)
- s.project={cycle:s.cycle,title,which,worker,start:t,due:t+(memory?.value>0?6:memory?.value<0?14:10)*minute,phase:0,pages:[]}
- const intro=memory?.value>0?s.leader+' nhớ lần được Minh giúp nên đồng ý cho làm ngay.':
-   memory?.value<0?s.leader+' muốn giữ thêm người trực nên chỉ cho làm lúc rảnh.':''
- return write(g,i,t,'home',title,(worker+' '+hook+' '+intro).trim(),parent)
-}
 function neighbour(g,i,t){
  const w=g.frontier
  return civil.filter(j=>i!==j&&hasTeam(g,j,t)&&!(w.groups[j].cautiousUntil>t))
@@ -117,6 +109,7 @@ function neighbour(g,i,t){
 }
 function nextPage(g,i,t){
  const w=g.frontier,s=w.groups[i],p=s.project
+ if(p.job)return finishJob(g,i,t,write,neighbour)
  const [title,,,,first,second,teach]=work[i][p.which],last=p.pages.at(-1)
  if(p.phase===0){
    p.phase=1;p.due=t+DAY
@@ -160,15 +153,12 @@ export function syncDays(g,t){
  }
  if(t<n.nextStart)return
  const open=candidates.filter(i=>!w.groups[i].project||w.groups[i].project.due<=t)
- const priority=i=>{
-   const s=w.groups[i],memory=reputation(w,i,t)
-   return (memory?12:0)+(s.fear>0?3:0)+(s.spirit<50?2:0)+(g.guard.seed+i*7)%11
- }
- const i=open.sort((a,b)=>priority(b)-priority(a))[0]
- if(i==null)return
+ const bids=open.map(i=>({i,plan:proposal(g,i,t)})).filter(b=>b.plan)
+ const best=bids.sort((a,b)=>b.plan.score-a.plan.score)[0]
+ if(!best)return
  n.nextStart=t+15*minute
  n.nextPage=t+3*minute
- return openProject(g,i,t)
+ return startJob(g,best.i,t,best.plan,write)
 }
 
 // A safe-conduct covers the routes between signatories, never the hill.

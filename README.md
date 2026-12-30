@@ -8,7 +8,11 @@ Minh sống cùng Miso và Bắp trên đồi, bên kia sông là năm trại v�
 
 Mở **Địa bàn → Thế lực thung lũng** để xem quân số, kho riêng và quan sát mười địa bàn. Dốc Đỏ có 18 người. Các ký hiệu mới trên bản đồ gồm KĐ (Khăn Đỏ), CĐ (Chợ Đen), BS (Bầy Sói), LC (Làng Chài) và XM (Xưởng Máy). Chạm một điểm trong bản đồ drone để bay tới đó. Năm trại cũ giữ tuyến đi thuyền và các giao dịch đang thực hiện.
 
-**Chuyện từng nhà** nằm ngay trong Bản tin thung lũng. Chạm tên trại để đọc từ đầu câu chuyện của người đang học nghề. Khi nhà đủ người, nước và lương thực, họ thử làm sau 6–14 phút, kiểm tra vào hôm sau rồi truyền nghề sau hai ngày nữa. Có 12 chuyện tại sáu cộng đồng. Chuyện tiến từng bước khi mở game. Bỏ lỡ một ngày vẫn đọc được những việc đã xảy ra.
+Mở **Cư dân** ngay trong thẻ trại để xem từng người. Ban đầu có 104 cư dân ở 10 địa bàn. Mỗi người có tên, tuổi, tính cách, sức lực, nghề, ký ức và cảm nhận riêng về người khác. Họ có thể kết bạn, xích mích hoặc yêu nhau. Chỉ hai người lớn không cùng gia đình và cùng có tình cảm mới hẹn hò. Họ có thể kết hôn sau ít nhất ba ngày hẹn hò.
+
+Một trưởng nhóm mất lòng tin của đa số người lớn có mặt có thể bị thay. Các trại từng giúp nhau có thể lập liên minh và báo động cho nhau khi có đủ người canh. Ở năm địa bàn xa, một nhóm bất mãn có thể tách sang khu bỏ trống cùng loại. Trại yếu cũng có thể nhập vào một trại thân thiện. Họ mang theo vật tư và ký ức của mình. Đội của Minh luôn độc lập.
+
+**Chuyện từng nhà** nằm trong Bản tin thung lũng. Mỗi trại dân sự cân nhắc nhu cầu và khả năng của từng người để chọn việc. Thiếu nước thì lọc nước, thiếu thức ăn thì đi kiếm, có người bị thương thì lo thuốc, thiếu an toàn thì gia cố cổng. Khi đủ dùng, người trong trại có thể luyện tay nghề. Mỗi ca làm kéo dài 5 phút khi chơi. Người bị thương hoặc quá mệt tạm nghỉ. Cổng được gia cố giúp phòng thủ trong 6 giờ. Một người đã làm xong việc có thể dạy người kém kinh nghiệm hơn ở trại mình hoặc nơi có quan hệ tốt.
 
 **Chợ phiên bờ sông** có thể mở ban ngày khi ít nhất ba cộng đồng đã có nghề, có bạn và đủ bữa, cả bốn băng có thể cam kết giữ đường. Mỗi trại dự chợ đóng góp một phần ăn. Bốn băng dừng các đợt đánh trại và cướp hàng mới trong 4 giờ, hoặc 24 giờ nếu có từ năm trại dự. Một nhóm ký kết tan rã thì thỏa thuận chấm dứt.
 
@@ -18,9 +22,9 @@ Mở **Địa bàn → Thế lực thung lũng** để xem quân số, kho riên
 
 **Tin chưa xác minh** xuất hiện khi nhân chứng chỉ ước lượng được quân số. Bay drone tới nơi người đó làm chứng để kiểm tra. Bản tin ghi lại số người thực tế và cho biết tin ban đầu có chính xác không. Đội phòng thủ chỉ nhận được cảnh báo nếu xác minh kịp trước khi kết thúc trận.
 
-Trong **Bản đồ → Thung lũng**, bốn trại dân sự gần đồi có thể rủ nhau làm bánh, học chữ, dẫn nước, đánh dấu đường, thay ca, chăm cây thuốc, chuyển thư hoặc thử đèn sau khi học được nghề. Họ tự ngừng phối hợp khi phải bảo vệ trại.
+Trong **Bản đồ → Thung lũng**, thẻ phối hợp xuất hiện khi hai trại dân sự gần đồi thực sự tiếp tế, hỗ trợ cảnh giới, lập liên minh hoặc truyền nghề. Thẻ ẩn khi một bên phải lo bảo vệ trại. Có những lúc thung lũng yên tĩnh.
 
-**Dấu vết sau mỗi trận** có thể dẫn về một chuyến hàng, một ca gác, một thất bại hoặc quyết định trước đó của Minh. Trại làm chứng được chọn theo quan hệ, vị trí, nghề nghiệp và tình trạng hiện tại. Mỗi vụ có nguyên nhân và manh mối lưu ngay từ lúc xuất phát. Khi chưa có sự việc liên quan, game còn có thể dùng một trong 60 bí ẩn viết sẵn. Đưa drone tới cách trại tối đa 10 m để ghi hình. Phát hiện trước khi giao tranh kết thúc giúp bên phòng thủ được báo trước. Sau trận có thêm 135 giây để hộ tống tại trại có nhân chứng hoặc chiếm căn cứ bên tấn công. Thỏa thuận bảo kê hoặc đổi đặc quyền còn hiệu lực ở trại có nhân chứng cũng giúp mở lối. Đội phải làm xong việc tại chỗ trước hạn. Trong vụ phát sinh theo tình hình, mở được lối giúp trại canh đường cho nhau hoặc củng cố cổng trong 6 phút. Chỉ trinh sát giúp giảm nỗi sợ. Nếu không can thiệp, trại làm chứng rút người về trong 5 phút. Minh có thể chỉ đọc kết quả. Thung lũng tiếp tục phát sinh sự kiện qua các thế hệ. Bản tin giữ 36 sự việc gần nhất.
+**Dấu vết sau mỗi trận** có thể dẫn về một chuyến hàng, một ca gác, một thất bại hoặc quyết định trước đó của Minh. Trại làm chứng được chọn theo quan hệ, vị trí, nghề nghiệp và tình trạng hiện tại. Mỗi vụ có nguyên nhân và manh mối lưu ngay từ lúc xuất phát. Hồ sơ mới cần một người trưởng thành có mặt làm chứng. Cả 60 vụ của bản cũ vẫn đọc và hoàn tất được khi mở bản lưu cũ. Đưa drone tới cách trại tối đa 10 m để ghi hình. Phát hiện trước khi giao tranh kết thúc giúp bên phòng thủ được báo trước. Sau trận có thêm 135 giây để hộ tống tại trại có nhân chứng hoặc chiếm căn cứ bên tấn công. Thỏa thuận bảo kê hoặc đổi đặc quyền còn hiệu lực ở trại có nhân chứng cũng giúp mở lối. Đội phải làm xong việc tại chỗ trước hạn. Trong vụ phát sinh theo tình hình, mở được lối giúp trại canh đường cho nhau hoặc củng cố cổng trong 6 phút. Chỉ trinh sát giúp giảm nỗi sợ. Nếu không can thiệp, trại làm chứng rút người về trong 5 phút. Minh có thể chỉ đọc kết quả. Thung lũng tiếp tục phát sinh sự kiện qua các thế hệ. Bản tin giữ 36 sự việc gần nhất.
 
 Trong **Địa bàn → Thế lực thung lũng**, chọn **Bay drone** để trinh sát thẳng tới trại có viền vàng trên bản đồ. **Xem trại** mở cảnh 3D. **Hộ tống** mở danh sách trạm để Minh chọn nơi cử xe. **Sổ vụ việc** giữ 12 vụ gần nhất, có giờ xuất hiện, manh mối đã phát hiện, kết quả giao tranh và phản ứng của trại.
 
@@ -213,7 +217,7 @@ Có năm chương nối tiếp nhau ở năm trại. Mỗi câu trả lời mở
 
 ## Quan sát các nhóm bên ngoài
 
-Chạm thẻ phía trên bản đồ để xem hai nhóm đang ứng phó với cùng một sự cố. Có 20 tình huống với hai cách xử lý tùy thời tiết và giờ địa phương. Chạm tên nhóm còn lại để chuyển góc nhìn. Người ngoài tự chọn hành động và dùng vật tư riêng.
+Chạm thẻ phía trên bản đồ để xem công việc chung vừa được hai trại ghi nhận. Chạm tên nhóm còn lại để chuyển góc nhìn. Người ngoài tự chọn hành động và dùng vật tư riêng.
 
 ## GitHub Pages
 
