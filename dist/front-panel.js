@@ -1,3 +1,4 @@
+import {convoyStatus} from './convoys.js'
 import {dateText,minuteOf,clockText} from './climate.js'
 import {compact} from './band-politics.js'
 import {allyOf} from './council.js'
@@ -27,9 +28,11 @@ export function frontPanel(g,t,{btn,note,sheets}){
  const w=g.frontier
  const j=g.rescue?.job
  const home=homeNews(g,t,btn)
+ const travelers=(w.convoys??[]).map(c=>'<article class="frontCard"><div><b>Sơ tán · '+districts[c.from].name+' → '+districts[c.to].name+
+   '</b><small>'+convoyStatus(c,t)+'</small></div>'+btn('Theo đoàn','convoy-'+c.id,'alt')+'</article>').join('')
  const report=battlePanel(g,t,btn),visit=negotiation(g,t,btn)
  const briefing=w.thread||w.battle?report+visit+home:visit+home+report
- return (j?.operation?btn('M'+(j.source+1)+' · '+j.work+' · Theo dõi','operation-'+j.target,'wide'):'')+briefing+(latestNews(w)||note('Bốn băng nhóm · Sáu cộng đồng · Bảy trạm của Minh'))+
+ return (j?.operation?btn('M'+(j.source+1)+' · '+j.work+' · Theo dõi','operation-'+j.target,'wide'):'')+travelers+briefing+(latestNews(w)||note('Bốn băng nhóm · Sáu cộng đồng · Bảy trạm của Minh'))+
   [false,true].map(hostile=>'<h2>'+(hostile?'Băng nhóm':'Cộng đồng')+'</h2>'+
   districts.filter(d=>d.hostile===hostile).map(d=>{
    const i=d.i,s=w.groups[i],stock=reserveFood(g,i)

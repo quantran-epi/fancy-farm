@@ -1,3 +1,4 @@
+import {convoyPose} from './convoys.js'
 import {withTrails} from './outer-trails.js'
 import {tradeKit} from './work-kit.js'
 import {fairSite,marketPier,drawFair} from './fair.js'
@@ -86,6 +87,13 @@ function vehicle(pose,x,y,z){
 export function drawFrontier(g,frustum,now,pose){
  if(!g.frontier)return
  drawFair(g,frustum,now,pose,fieldMember)
+ if(g.frontier.convoys)for(const c of g.frontier.convoys){
+   for(let k=0;k<c.people.length;k++){
+     const p=convoyPose(c,k,now)
+     if(!frustum.sees(p.x,p.y+.74,p.z,2.18))continue
+     drawScout({...p,member:fieldMember(c.home,c.slots[k])},pose)
+   }
+ }
  for(const d of districts){
    const {i,x,y,z}=d,s=g.frontier.groups[i]
    if(!frustum.sees(x,y+1,z,10))continue

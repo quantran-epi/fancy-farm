@@ -8444,9 +8444,17 @@ test('Displaced people keep their IDs, a successor retains a craft and repairing
  s.spirit=0;s.pact={cycle:0,mode:3,until:t+DAY}
  casualties(g,8,1,t)
  assert.equal(s.people,0)
- assert.equal(dest.list.length,before+2)
- assert.ok(dest.list.slice(-2).every(p=>oldIds.has(p.id)&&p.log[0].text.includes('đón người')))
+ const convoy=w.convoys[0]
+ assert.equal(dest.list.length,before)
+ assert.equal(convoy.people.length,2)
+ assert.ok(convoy.people.every(p=>oldIds.has(p.id)&&!dest.list.includes(p)))
+ syncConflict(g,convoy.arrive-1,false)
+ assert.equal(dest.list.length,before)
  const fresh=f.migrate(JSON.parse(JSON.stringify(g)),t+HOUR)
+ const received=fresh.frontier.towns[9].list
+ assert.equal(received.length,before+2)
+ assert.ok(received.slice(-2).every(p=>oldIds.has(p.id)&&p.log[0].text.includes('đón người')))
+ assert.equal(fresh.frontier.convoys.length,0)
  const v=fresh.frontier,a=v.groups[8],chief=leaderOf(v.towns[8])
  assert.equal(chief.name,apprentice.name)
  assert.ok(chief.ability>=95)
@@ -8585,4 +8593,79 @@ test('The east ferry, camera and report keep one real person across reload and s
  assert.match(panel(m.until-5000),/đang về/)
  casualties(copy,5,100,now+1)
  assert.deepEqual(fairTravelers(copy.frontier,now+2),[])
+})
+
+import {convoyPose,convoyStatus} from './dist/convoys.js'
+import {refugePath} from './dist/outer-trails.js'
+test('All evacuation paths stay outside, never use the inlet and cross gorges only on a deck',()=>{
+ for(const [a,b] of [[5,6],[5,7],[6,7],[8,9]]){
+   const path=refugePath(a,b),back=refugePath(b,a)
+   let last=onPath(path,0,false,t)
+   assert.equal(last.x,region.districts[a].x)
+   assert.ok(Math.abs(path.length-back.length)<1e-8)
+   for(let d=0;d<path.length;d+=.12){
+     const p=onPath(path,d,false,t),r=onPath(back,path.length-d,false,t)
+     assert.ok(Math.hypot(p.x-last.x,p.z-last.z,p.y-last.y)<.4)
+     assert.ok(Math.hypot(p.x-r.x,p.z-r.z,p.y-r.y)<.001)
+     assert.ok(!p.boat&&!insideBend(p.x,p.z)&&!baseAt(p.x,p.z,1.2))
+     if(bank(p.x,p.z)<0)assert.ok(p.deck||crossing(p.x,p.z))
+     last=p
+   }
+ }
+})
+test('A convoy walks once with the original residents, waits through a closed gate and cannot duplicate an arrival',()=>{
+ const g=f.start(0,t),w=g.frontier
+ const hill=structuredClone([g.inv,g.outposts,g.guard,g.power])
+ w.groups[8].spirit=0
+ casualties(g,8,1,t)
+ const c=w.convoys[0],middle=t+Math.floor((c.arrive-t)/2)
+ const p=convoyPose(c,0,middle),q=convoyPose(c,1,middle)
+ assert.ok(Math.hypot(p.x-q.x,p.z-q.z)>1.2)
+ const before=structuredClone(g),meshes=[]
+ drawFrontier(g,{sees:(x,y,z)=>Math.hypot(x-p.x,z-p.z)<2},middle,(n,...a)=>{
+   assert.ok(a.every(Number.isFinite));meshes.push(n)
+ })
+ assert.equal(meshes.filter(n=>n.startsWith('trailFace')).length,2)
+ assert.ok(meshes.includes('box')&&meshes.includes('lantern'))
+ assert.match(frontPanel(g,middle,{btn:(_,cmd)=>cmd,note:v=>v}),new RegExp('convoy-'+c.id))
+ assert.deepEqual(g,before)
+ const save=f.migrate(JSON.parse(JSON.stringify(g)),middle)
+ assert.deepEqual(convoyPose(save.frontier.convoys[0],0,middle),p)
+ const s=w.groups[9],n=s.people
+ s.owner=5;s.until=c.arrive+3000
+ syncConflict(g,c.arrive,false)
+ assert.equal(s.people,n)
+ assert.match(convoyStatus(c,c.arrive),/Đợi/)
+ assert.equal(w.society.events[0].type,'waiting')
+ syncConflict(g,c.arrive+3000,false)
+ syncConflict(g,c.arrive+3000,false)
+ assert.equal(w.convoys.length,0)
+ assert.equal(s.people,n+2)
+ assert.deepEqual(w.towns[9].list.slice(-2).map(p=>p.id),c.people.map(p=>p.id))
+ assert.equal(w.society.events.filter(e=>e.type==='refuge').length,1)
+ assert.equal(w.places[9].length,1)
+ assert.deepEqual([g.inv,g.outposts,g.guard,g.power],hill)
+})
+test('A ruined destination makes evacuees turn at its gate and continue to another safe post',()=>{
+ const g=f.start(0,t),w=g.frontier
+ w.groups[5].spirit=0
+ casualties(g,5,1,t)
+ const c=w.convoys[0],first=c.id,at=c.arrive
+ const gate=convoyPose(c,0,at)
+ assert.equal(c.to,6)
+ casualties(g,6,100,at-1000)
+ syncConflict(g,at,false)
+ assert.equal(c.from,6);assert.equal(c.to,7)
+ assert.notEqual(c.id,first)
+ const start=convoyPose(c,0,at)
+ assert.ok(Math.hypot(start.x-gate.x,start.z-gate.z)<.5)
+ assert.equal(w.society.events[0].after.id,first)
+ assert.equal(w.society.events[0].type,'detour')
+ assert.equal(w.groups[6].people,0)
+ const saved=f.migrate(JSON.parse(JSON.stringify(g)),c.arrive+5)
+ assert.equal(saved.frontier.convoys.length,0)
+ for(const p of c.people){
+   const homes=saved.frontier.towns.filter(h=>h.list.some(r=>r.id===p.id))
+   assert.deepEqual(homes,[saved.frontier.towns[7]])
+ }
 })

@@ -14,18 +14,26 @@ const north=[[53,2,-1.02],[53,4.45,-.91],[46.3,6.94,sea+.16]]
 const south=[[46.3,16,sea+.16],[40,16.4,-2.03],[39.15,19.22,-1.93]]
 const fish=[[41,101.75,-1.63],[41,103.6,-1.77]]
 const shop=[[-59,105.75,-2.1],[-59,107.1,-2.06]]
-const raised=[gorge,southwest,southeast,north,south,fish,shop]
+const red=[[-35,47.75,-2.17],[-35,48.77,-2.86],[-32.9,48.77,-3.72]]
+const wolves=[[-81,2.75,1.14],[-81,4.57,.07]]
+const bazaar=[[68,109.75,-1.21],[68,111.18,-1.85]]
+const raised=[gorge,southwest,southeast,north,south,fish,shop,red,wolves,bazaar]
 const landing=[39.15,27,-3.15],steps=[39.15,25.84,-1.93],pier=[39.15,23.96,-1.93]
-const east=[[17,22],[27,22],[33,24],landing,steps,pier]
-const west=[...gorge,[-46,19],[-46,28],[-35,24],[-27,22],[-17,22],[-15,22],[-9,21],[0,21.6],...east]
-const ridge=[[16,93],[9,91],[9,71],[7,60],[2,47],[-3,36],[0,30],[0,26],[7,23],...east]
+const east=[[0,26],[7,23],[17,22],[27,22],[33,24],landing,steps,pier]
+const west=[...gorge,[-46,19],[-46,28],[-35,24],[-27,22],[-17,22],[-15,22],[-9,21],[-5,24],...east]
+const ridge=[[16,93],[9,91],[9,71],[7,60],[2,47],[-3,36],[0,30],...east]
 const spur=[[12,102],[17,97],...ridge]
+const northern=[[-60,-2],[-49,-1],...west]
+const eastBank=[[37,103.3],[35.7,100],...southeast.slice().reverse(),...ridge]
 const walks={
- 0:[[-68,-9.7],[-68,-7],[-60,-2],[-49,-1],...west],
+ 0:[[-68,-9.7],[-68,-7],...northern],
  1:[[72,-10.7],[72,-8],[62,-3],[54,0],...north,...south,pier],
  3:[[59,31.8],[59,33],[48,32],[42,29],landing,steps,pier],
  4:[[-1,99.3],[-1,102],...spur],
- 8:[...fish,[37,103.3],[35.7,100],...southeast.slice().reverse(),...ridge],
+ 5:[...red,[-31,46],[-30.4,40],[-31,30],...west.slice(5)],
+ 6:[...bazaar,[58,109],[43,108],...eastBank],
+ 7:[...wolves,[-73,1],...northern],
+ 8:[...fish,...eastBank],
  9:[...shop,[-52,104],[-41,102],[-35,99],...southwest,[-7,101],...spur]
 }
 const routes=new Map()
@@ -44,6 +52,16 @@ function makePath(points){
 export function marketPath(i){
  if(!routes.has(i))routes.set(i,makePath(walks[i]))
  return routes.get(i)
+}
+// Stop at the first shared junction, then take the destination path
+// backwards. Never route displaced people through stalls or the hill.
+export function refugePath(from,to){
+ const key=from+'-'+to
+ if(!routes.has(key)){
+   const a=walks[from],b=walks[to],join=a.find(p=>b.includes(p))
+   routes.set(key,makePath([...a.slice(0,a.indexOf(join)),...b.slice(0,b.indexOf(join)+1).reverse()]))
+ }
+ return routes.get(key)
 }
 // Derive travel from the absolute clock, not the number of rendered frames.
 export function onPath(path,d,back,t){

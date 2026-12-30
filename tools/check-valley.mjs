@@ -37,6 +37,11 @@ for(const seed of [0,157,454]){
       if(i>=5&&!s.injured&&town.list.some(p=>p.action===9))stale++
       for(const p of town.list){assert.ok(!ids.has(p.id));ids.add(p.id)}
      }
+     for(const c of w.convoys??[]){
+       assert.ok(c.arrive>c.at&&c.people.length>=1&&c.people.length<=2)
+       for(const p of c.people){assert.ok(!ids.has(p.id));ids.add(p.id)}
+     }
+     assert.ok((w.convoys??[]).length<=5)
      assert.ok(g.outposts.every(s=>s.crew===8))
      if(dt%(6*hour)===0){
        const data=JSON.stringify(g);max=Math.max(max,data.length)

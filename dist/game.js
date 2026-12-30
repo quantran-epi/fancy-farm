@@ -1,3 +1,4 @@
+import {convoyPose,convoyStatus} from './convoys.js'
 import {fairSite,fairTravelers,fairStatus} from './fair.js'
 import {resident,peacefulRoutes} from './valley-days.js'
 import {newsPanel} from './valley-reports.js'
@@ -323,6 +324,12 @@ function time(){
  if(outing==='front'){
    const b=g.frontier.battle,s=g.frontier.groups[viewedDistrict]
    $('frontState').textContent=b?.target===viewedDistrict?battleTitle(b)+' · '+Math.ceil((b.end-t)/1000)+' giây':chapterHint(g.frontier,viewedDistrict)||s.people+' người · '+(s.owner!=null?'Bị '+districts[s.owner].name+' chiếm':s.people?districts[viewedDistrict].trade:'Đang chờ tái định cư')
+ }
+ if(outing==='convoy'){
+   const c=activeConvoy(convoyId)
+   if(c)$('convoyState').textContent=convoyStatus(c,t)
+   else if(g.frontier.convoys?.some(v=>v.home===convoyHome))watchConvoy(g.frontier.convoys.find(v=>v.home===convoyHome).id)
+   else frontLook(convoyDest)
  }
  if((outing==='fair'||outing==='fairWalk')&&!peacefulRoutes(g.frontier,t))leave()
  if(outing==='fair'||outing==='fairWalk'){
@@ -684,7 +691,18 @@ function crewMenu(t){
    '<h2>Đang nghỉ '+here.length+' · Đang làm '+(roster.length-here.length)+'</h2>'+
    '<small>Mỗi vị trí có hai lính thay nhau trực 4 giờ, nghỉ 4 giờ. Họ ăn lần lượt khi cả hai cùng thức. Khi đói, lính gác phát hiện chậm hơn và đội tuần vẫn dắt chó nhưng chưa thể thả chó.</small>'+rows
 }
-const frontLink=()=>link('🏴','Thế lực thung lũng','front',atFoot(g,now())?'Có người xin bảo hộ':g.frontier.thread?chapterHint(g.frontier,g.frontier.thread.site):g.frontier.battle?battleTitle(g.frontier.battle):peacefulRoutes(g.frontier,now())?'Chợ phiên bờ sông':g.frontier.society?.events.find(e=>e.type==='home'||e.type==='visit')?.title||'4 băng nhóm · 6 cộng đồng')
+const frontLink=()=>link('🏴','Thế lực thung lũng','front',atFoot(g,now())?'Có người xin bảo hộ':g.frontier.convoys?.length?'Có đoàn đang sơ tán':g.frontier.thread?chapterHint(g.frontier,g.frontier.thread.site):g.frontier.battle?battleTitle(g.frontier.battle):peacefulRoutes(g.frontier,now())?'Chợ phiên bờ sông':g.frontier.society?.events.find(e=>e.type==='home'||e.type==='visit')?.title||'4 băng nhóm · 6 cộng đồng')
+let convoyId,convoyDest,convoyHome
+const activeConvoy=id=>g.frontier.convoys?.find(c=>c.id===id)
+function watchConvoy(id){
+ const c=activeConvoy(id)
+ if(!c)return leave()
+ convoyId=id;convoyDest=c.to;convoyHome=c.home
+ World.followTraveler(t=>activeConvoy(id)===c?convoyPose(c,0,t):null)
+ strip('convoy',districts[c.from].name+' → '+districts[c.to].name,c.people.map(p=>p.name).join(', ')+
+   ' · <span id="convoyState">'+convoyStatus(c,now())+'</span>',
+   btn('Thế lực','front','alt')+btn('Về vườn','leave','quiet'))
+}
 let followGuest
 function marketCount(guests){
  const arrived=guests.filter(p=>p.stage==='stall').length
@@ -1850,6 +1868,7 @@ function tap(a,i,x,y){
 let first=false
 function worldLabel(kind){
  if(kind==='drone')return 'Drone của Minh. Lái bằng cần trái hoặc WASD. Vuốt để nhìn, chụm để thu phóng.'
+ if(kind==='convoy')return 'Theo đoàn sơ tán. Kéo để xoay, chụm để thu phóng.'
  if(kind==='fairWalk')return 'Theo người đi chợ. Kéo để xoay, chụm để thu phóng.'
  if(kind==='gun')return 'Ụ súng máy nòng đôi trên đồi Minh. Kéo để xoay, chụm hai ngón để thu phóng.'
  if(kind==='outpost')return 'Trạm gác của Minh. Kéo để xoay, chụm hai ngón để thu phóng.'
@@ -2035,7 +2054,8 @@ function act(code,el){
      strip('envoy',districts[e.i].name+' xin bảo hộ','Đại diện chờ trên thuyền',btn('Thương lượng','front')+btn('Về vườn','leave','alt'))
    })
  }
- if(a==='front'&&(!outing||outing==='front'||outing==='envoy')){
+ if(a==='convoy'&&panel==='front'&&!outing&&activeConvoy(i))return travel(false,()=>watchConvoy(i))
+ if(a==='front'&&(!outing||outing==='front'||outing==='envoy'||outing==='convoy')){
    if(outing)leave()
    return show('front')
  }

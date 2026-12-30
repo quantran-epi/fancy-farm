@@ -14,7 +14,7 @@ Một trưởng nhóm mất lòng tin của đa số người lớn có mặt c�
 
 **Chuyện từng nhà** nằm trong Bản tin thung lũng. Mỗi trại dân sự cân nhắc nhu cầu và khả năng của từng người để chọn việc. Thiếu nước thì lọc nước, thiếu thức ăn thì đi kiếm, có người bị thương thì lo thuốc, thiếu an toàn thì gia cố cổng. Khi đủ dùng, người trong trại có thể luyện tay nghề. Mỗi ca làm kéo dài 5 phút khi chơi. Người bị thương hoặc quá mệt tạm nghỉ. Cổng được gia cố giúp phòng thủ trong 6 giờ. Một người đã làm xong việc có thể dạy người kém kinh nghiệm hơn ở trại mình hoặc nơi có quan hệ tốt.
 
-**Lịch sử địa bàn** trong thẻ trại giữ tám dấu mốc qua nhiều đợt định cư. Một số người mất nơi ở có thể tới địa bàn phù hợp bên ngoài. Nhóm mới cần làm ba ca dựng lại trại. Tùy tình hình họ dựng chốt gác, làm bể hứng nước hoặc vườn ươm. Kỹ năng của người học nghề trở về có thể được giữ lại. Nợ và bảo hộ cũ chấm dứt.
+**Lịch sử địa bàn** trong thẻ trại giữ tám dấu mốc qua nhiều đợt định cư. Khi một trại xa tan rã, tối đa hai người phù hợp có thể sơ tán đến một trại cùng phe. Mở **Thế lực thung lũng → Theo đoàn** để xem họ trên đường. Trại chỉ nhận thêm người khi cả đoàn đã tới cổng an toàn. Nếu điểm đón gặp nạn, họ có thể đổi đường một lần hoặc chờ ngoài cổng. Nhóm mới cần làm ba ca dựng lại trại. Tùy tình hình họ dựng chốt gác, làm bể hứng nước hoặc vườn ươm. Kỹ năng của người học nghề trở về có thể được giữ lại. Nợ và bảo hộ cũ chấm dứt.
 
 **Giao ước giữa các băng** kéo dài hai giờ. Các băng có thể cùng phong tỏa, chia chiến lợi phẩm rồi trở mặt khi thiếu đồ hoặc cùng thua hai lần. Một chuyến hàng có thể để lộ tuyến đường trong tám phút. Đội gác, drone báo sớm hoặc cứu viện kịp thời có thể phá thế phục kích. Thỏa thuận giữa các băng không áp dụng cho đội Minh.
 

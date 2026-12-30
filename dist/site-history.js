@@ -2,7 +2,8 @@
 // reference to a town, an active agreement, an inventory or a past battle.
 import {districts,reserveFood} from './frontier.js'
 import {leaderOf,adult,rememberPerson} from './residents.js'
-import {record,bond} from './valley-memory.js'
+import {sendEvacuees,receiveConvoys} from './convoys.js'
+import {record} from './valley-memory.js'
 const name=i=>districts[i].name
 function page(w,i,t,type,text,event){
  const ledger=w.places??={}
@@ -26,26 +27,10 @@ export function shelter(g,i,t){
    !p.family&&!p.partner&&![9,10,11,12,15].includes(p.action)
  const evac=list.slice(0,s.people).filter(home).slice(0,2)
  if(!evac.length)return
- const options=districts.slice(5).filter(d=>{
-   const j=d.i,b=w.groups[j]
-   return j!==i&&d.hostile===districts[i].hostile&&b.people&&b.people+evac.length<=30&&!b.evacuation&&
-    b.owner==null&&!b.captive&&b.spirit>=45&&b.food>b.people&&b.water>b.people&&
-    w.battle?.target!==j&&w.battle?.from!==j&&w.battle?.ally!==j&&g.rescue?.job?.target!==j&&
-    !(b.secured>t)&&!(bond(w,i,j,t)?.value<0)
- }).sort((a,b)=>(bond(w,i,b.i,t)?.value||0)-(bond(w,i,a.i,t)?.value||0)||w.groups[b.i].food-w.groups[a.i].food)
- if(!options.length)return
- const j=options[0].i,b=w.groups[j],dest=w.towns[j]
- const title=name(j)+' đón người từ '+name(i)
- const e=record(w,t,'refuge',[j],title,evac.map(p=>p.name).join(', ')+' tới nơi trú mới. '+b.leader+' nhận thêm '+evac.length+' người vào trại.')
- for(const p of evac){
-   list.splice(list.indexOf(p),1)
-   delete p.ties;delete p.resume
-   p.action=1
-   rememberPerson(p,t,title,e.id)
-   dest.list.push(p)
- }
- b.people=dest.list.length
- page(w,j,t,'refuge',e.detail,e)
+ sendEvacuees(g,i,evac,t)
+}
+export function settleConvoys(g,t){
+ receiveConvoys(g,t,page)
 }
 export function settleSite(w,i,t,old,split=false){
  const s=w.groups[i],chief=leaderOf(w.towns[i])

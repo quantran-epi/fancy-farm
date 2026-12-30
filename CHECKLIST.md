@@ -2,12 +2,19 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Hành trình sơ tán · 30/12/2026
+
+- [x] Từ 0ea2291. Tách cư dân đang sơ tán khỏi danh sách tại trại. Đoàn 1–2 người đi nối đuôi, giữ tên, mã và ký ức khi tải lại. Khi người cuối cùng đến, kiểm tra lại trại nhận, chỗ trống và mức an toàn. Đổi đường một lần tại cổng nếu có nơi phù hợp khác, hoặc chờ khi cổng chưa an toàn.
+- [x] Địa bàn → Thế lực thung lũng → Theo đoàn khi có sơ tán. Mở lại sau chuyến chỉ ghi nhận nhập trại một lần. Bốn cặp tuyến cùng phe giữa năm trại xa. Các cuộc tách và sáp nhập theo hội đồng vẫn giữ cách chuyển cũ.
+- [x] 360/360 kiểm thử, hướng dẫn đồng bộ. Ba lượt mô phỏng 7 ngày có kiểm tra mã cư dân trên đường, hạn mức nhóm, kho và quân số. Ba đoàn sơ tán đã đến nơi. Đo góc gần Khăn Đỏ còn 216 so với 315 lệnh dựng. PWA e23895bff2f8f593981f.
+- [ ] Kiểm tra thao tác Theo đoàn trên khung điện thoại, kiểm tra dài ngày có tuyến kiếm ăn và bản triển khai.
+
 ## Tiếp tục từ 5415a8e · Hành trình chợ phiên · 30/12/2026
 
 - [x] Sáu tuyến từ cổng trại, qua cầu vượt khe hoặc thuyền ở vịnh phía đông, đến từng sạp và trở về trước khi hết đình chiến. Đường đi và góc theo chân dùng cùng vị trí, cùng mã cư dân và thời gian đã lưu. Không nối sang đồi Minh, không thêm giao dịch hoặc tiêu hao.
 - [x] Mở Địa bàn → Thế lực thung lũng → Theo đoàn khi có người đang đi, hoặc Xem chợ phiên → Theo đoàn. Đổi người để xem các tuyến khác.
 - [x] 357/357 kiểm thử đạt. Đối chiếu vị trí mỗi 0,1 giây trên sáu tuyến, góc nhìn thuyền, mở lại giữa vịnh, tan chợ và đổi thế hệ. PWA 8c59e7eca1e317e36fd1.
-- [ ] Tiếp theo nối hành trình sơ tán giữa các trại xa và kiểm tra giao diện, mô phỏng dài ngày.
+- [x] Đã nối hành trình sơ tán giữa các trại xa. Xem kết quả xác minh ở mốc tiếp theo.
 
 ## Bàn giao sau 5 giai đoạn · Đạo cụ theo nghề · 30/12/2026
 

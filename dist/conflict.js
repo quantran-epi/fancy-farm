@@ -1,4 +1,4 @@
-import {departure,shelter,settleSite,repairShift,fortification} from './site-history.js'
+import {departure,shelter,settleConvoys,settleSite,repairShift,fortification} from './site-history.js'
 import {mobilize,presentAlly,loot,ambushScore} from './band-politics.js'
 import {council,warning} from './council.js'
 import {socialTime} from './social.js'
@@ -206,6 +206,7 @@ export function syncConflict(g,t,live=false){
  finishChapter(g,t,report)
  diplomacy(g,t,live)
  sustain(g,t)
+ settleConvoys(g,t)
  syncDuties(g,t)
  const playing=live&&t-w.last<180000
  if(playing){
