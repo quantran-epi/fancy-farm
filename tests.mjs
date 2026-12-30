@@ -7280,7 +7280,7 @@ test('Campaigns support recall, active scouting and every kind of civilian inter
 })
 
 import {byConflict} from './dist/chapter-stories.js'
-import {chapters,spotClue} from './dist/chronicles.js'
+import {chapters,spotClue,chapterStory,nextStory} from './dist/chronicles.js'
 function chapterGame(round=0){
  const g=f.start(0,t),w=g.frontier
  g.guard.seed=0
@@ -7288,18 +7288,24 @@ function chapterGame(round=0){
  syncConflict(g,t+80000,true)
  return g
 }
-test('Chapters cover sixty stories, never repeat the same cast after resettlement and keep a bounded archive',()=>{
- const seen=new Set()
+test('Chapters keep emerging past 60, respect resettlement and bound the archive',()=>{
+ const seen=new Set(),encounters=new Set()
  const g=chapterGame(),w=g.frontier
- for(let k=0;k<60;k++){
-   const q=w.thread
-   assert.ok(q&&q.id===w.battle.at&&byConflict[w.battle.kind].includes(q.index))
+ for(let k=0;k<250;k++){
+   const q=w.thread,b=w.battle
+   assert.ok(q&&q.id===b.at&&b.reason)
+   if(q.scene){
+     assert.ok(q.scene.clue&&q.scene.safe&&q.scene.quiet&&q.scene.reason===b.reason)
+     assert.equal(witnessRole(g,q.site,q.id).prop,q.scene.prop)
+     // Ignore changing serials, times, stock quantities and generations.
+     encounters.add([b.from,b.target,q.site,b.kind].join())
+     seen.add(q.scene.title.replace(/ · Đợt \d+/g,''))
+   }else assert.ok(byConflict[b.kind].includes(q.index))
    assert.ok(region.civil.includes(q.site)&&q.site!==q.target)
    assert.ok(q.until>q.end)
-   seen.add(q.index)
    const before=structuredClone(g)
    const panel=frontPanel(g,q.id,{btn:(_,a)=>a,note:s=>s})
-   assert.match(panel,new RegExp(chapters[q.index].title))
+   assert.ok(panel.includes(chapterStory(q).title))
    assert.doesNotMatch(panel,/NaN|undefined/)
    assert.deepEqual(g,before)
    syncConflict(g,q.end,true)
@@ -7311,7 +7317,9 @@ test('Chapters cover sixty stories, never repeat the same cast after resettlemen
    syncConflict(g,w.next-1,false)
    syncConflict(g,w.next,true)
  }
- assert.equal(seen.size,60)
+ assert.ok(encounters.size>60&&seen.size>60)
+ assert.equal(w.society.events.length,36)
+ assert.equal(w.society.recent.length,6)
  assert.equal(w.chronicles.length,12)
  const q=w.thread
  casualties(g,q.site,100,q.id+1)
@@ -7404,18 +7412,21 @@ test('Chapters have unique clues and two written endings, with no redraw after u
  w.thread.index=1
  const old=f.migrate(structuredClone(g),w.thread.end-1)
  assert.equal(chapters[old.frontier.thread.index].title,'Phiếu nhận hàng số 0')
- const ids=[1]
- for(let k=0;k<20;k++){
-   const h=old.frontier
-   syncConflict(old,h.thread.until,false)
-   h.round+=5
-   syncConflict(old,h.next-1,false)
-   syncConflict(old,h.next,true)
-   assert.notEqual(h.thread.index,ids.at(-1))
-   ids.push(h.thread.index)
-   assert.ok(h.readChapters[0].length<=10)
+ const h=old.frontier
+ assert.equal(chapterStory(h.thread),chapters[1])
+ syncConflict(old,h.thread.until,false)
+ assert.equal(chapterStory(h.chronicles[0]),chapters[1])
+ for(const [kind,pool] of byConflict.entries()){
+   const ids=kind===0?[1]:[]
+   while(ids.length<21){
+     const id=nextStory(h,kind)
+     assert.notEqual(id,ids.at(-1))
+     assert.ok(pool.includes(id))
+     assert.ok(h.readChapters[kind].length<=10)
+     ids.push(id)
+   }
+   for(const k of [0,10])assert.equal(new Set(ids.slice(k,k+10)).size,10)
  }
- for(const k of [0,10])assert.equal(new Set(ids.slice(k,k+10)).size,10)
 })
 
 import {chapterCard,chroniclePanel,currentLead} from './dist/chronicle-panel.js'
@@ -7551,4 +7562,98 @@ test('A protection decision persists across reload, refusal delays a return and 
  syncConflict(g,t+DAY,false)
  assert.equal(w.society.serial,1)
  assert.ok(!decisionAt(w,e.i,t+DAY))
+})
+
+import {proposals,chooseBattle} from './dist/valley-pressure.js'
+test('A shortage changes the motive, logistics constrain both sides and opening a panel cannot reroll a plan',()=>{
+ const g=f.start(0,t),w=g.frontier
+ g.guard.seed=1
+ const thirsty=structuredClone(g)
+ thirsty.frontier.groups[5].water=0
+ const water=chooseBattle(thirsty,t)
+ assert.equal(water.from,5)
+ assert.equal(water.kind,1)
+ assert.match(water.reason,/0 bình nước/)
+ w.groups[5].food=0
+ const copy=structuredClone(g)
+ const food=chooseBattle(copy,t)
+ assert.equal(food.from,5)
+ assert.equal(food.kind,0)
+ assert.match(food.reason,/0 phần ăn/)
+ frontPanel(g,t,{btn:()=>'',note:()=>''})
+ assert.deepEqual(chooseBattle(g,t),food)
+ w.groups[5].ammo=3
+ w.groups[2].secured=t+20000
+ w.groups[6].heal=t+30000
+ w.groups[6].injured=w.groups[6].people-2
+ w.groups[7].owner=5
+ assert.deepEqual(proposals(g,t),[])
+ w.groups[5].ammo=10
+ w.groups[0].water=w.groups[0].food=0
+ const list=proposals(g,t,i=>i!==3)
+ assert.ok(list.length&&list.every(p=>p.from===5&&p.target!==3))
+ assert.ok(!list.some(p=>p.target===0&&[0,1,4].includes(p.kind)))
+})
+test('Accepting or declining the very same visitor redirects a later conflict and leaves a trace in the journal',()=>{
+ const original=f.start(0,t),w=original.frontier
+ original.guard.seed=0
+ diplomacy(original,t+16000,true)
+ const e=w.envoy
+ diplomacy(original,e.arrive,true)
+ const fork=mode=>{
+   const g=structuredClone(original)
+   assert.ok(agree(g,e.id,mode,e.arrive))
+   syncConflict(g,t+80000,true)
+   return g
+ }
+ const no=fork(0),yes=fork(1)
+ assert.equal(no.frontier.battle.target,e.i)
+ assert.notEqual(yes.frontier.battle.target,e.i)
+ assert.equal(no.frontier.battle.after.id,1)
+ assert.match(no.frontier.thread.scene.after.title,/từ chối/)
+ assert.match(newsPanel(no.frontier),/Tiếp nối #1/)
+ const saved=JSON.parse(JSON.stringify(no))
+ const again=f.migrate(saved,t+81000)
+ assert.deepEqual(again.frontier.thread,no.frontier.thread)
+ assert.equal(again.frontier.society.random,no.frontier.society.random)
+ assert.deepEqual(again.frontier.battle.after,no.frontier.battle.after)
+ assert.deepEqual(no.inv,yes.inv)
+})
+test('A real supply run exposes a route, identifies its witness, then opens or closes the next shared watch',()=>{
+ const g=f.start(0,t),w=g.frontier
+ g.guard.seed=1
+ w.groups[4].food=0
+ const aid=syncCommunity(g,t+25000)
+ syncConflict(g,t+80000,true)
+ const q=w.thread,b=w.battle
+ assert.equal(b.kind,4)
+ assert.equal(b.target,aid.cast[1][0])
+ assert.equal(q.site,aid.cast[0][0])
+ assert.equal(q.scene.after.id,aid.id)
+ assert.match(q.scene.hook,/tuyến tiếp tế/)
+ assert.ok(chapterCard(g,q.id,()=>true).includes(aid.title))
+ // Make the outcome hinge on post-battle help, not on the casualty roll.
+ Object.assign(b,{size:2,roll:1})
+ syncConflict(g,q.end,false)
+ const idle=structuredClone(g),scout=structuredClone(g)
+ assert.ok(spotClue(scout,q.site,q.end+1))
+ assert.ok(ops.deploy(g,q.site,0,0,0,q.end+1))
+ const settle=h=>f.migrate(JSON.parse(JSON.stringify(h)),q.until+1).frontier
+ const rescued=settle(g),quiet=settle(idle),surveyed=settle(scout)
+ assert.equal(rescued.chronicles[0].path,'escort')
+ assert.equal(quiet.chronicles[0].path,'quiet')
+ assert.equal(surveyed.chronicles[0].path,'scout')
+ assert.ok(quiet.groups[q.site].cautiousUntil>q.until)
+ assert.ok(!surveyed.groups[q.site].cautiousUntil)
+ assert.ok(!watchAt(quiet,q.target,q.until+1))
+ const post=watchAt(rescued,q.target,q.until+1)
+ assert.equal(post.cast[0][0],q.site)
+ assert.equal(post.id,rescued.chronicles[0].eventId)
+ assert.ok(!watchAt(rescued,q.target,post.until))
+ assert.ok(chroniclePanel(rescued).includes(q.scene.reason))
+ assert.match(newsPanel(rescued),/canh đường trong 6 phút/)
+ const calm=proposals({...g,frontier:rescued},q.until+2)
+ const exposed=proposals({...g,frontier:quiet},q.until+2)
+ const next=p=>p.target===q.target&&p.kind===0
+ assert.ok(calm.find(next).score<exposed.find(next).score)
 })

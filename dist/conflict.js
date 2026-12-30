@@ -1,6 +1,7 @@
+import {chooseBattle} from './valley-pressure.js'
 // One live encounter at a time. Resolve an already started siege on return,
 // but never replay a pile of missed attacks against an absent player.
-import {districts,gangs,civil,settlement,faction,reserveFood,availablePeople} from './frontier.js'
+import {districts,settlement,faction,reserveFood,availablePeople} from './frontier.js'
 import {honor,diplomacy} from './diplomacy.js'
 import {beginChapter,finishChapter} from './chronicles.js'
 import {syncCommunity,watchAt} from './valley-life.js'
@@ -61,22 +62,19 @@ export function battleTitle(b){
  return districts[b.from].name+' → '+districts[b.target].name+' · '+battleKinds[b.kind]
 }
 function startBattle(g,t){
- const w=g.frontier,n=w.round||0,seed=g.guard.seed>>>0
- const ready=i=>w.groups[i].people>0&&!busy(g,i)
- const options=gangs.filter(i=>ready(i)&&!(w.groups[i].secured>t)&&w.groups[i].ammo>=4&&availablePeople(w.groups[i],t)>=3)
- if(!options.length){w.next=t+12000;return}
- const from=options[(n+seed)%options.length],kind=n%battleKinds.length
- const allies=options.filter(i=>i!==from)
- const pool=(kind===5&&allies.length?allies:civil.filter(ready))
- if(!pool.length){w.next=t+12000;return}
- const target=pool[(floor(seed/32)+n*5+floor(n/6))%pool.length]
- const s=w.groups[from]
- const size=min(availablePeople(s,t)-1,3+(seed+n)%4)
- const ally=kind===3?allies[0]:undefined
- s.ammo-=4
- w.battle={from,target,kind,size,ally,at:t,clash:t+55000,end:t+95000,roll:((seed%997)+n*73)%100}
- w.round=n+1
- report(g,t,'⚠ '+battleTitle(w.battle)+(ally!=null?' · Liên minh với '+districts[ally].name:''))
+ const w=g.frontier
+ const plan=chooseBattle(g,t,i=>!busy(g,i))
+ if(!plan){w.next=t+12000;return}
+ const {from,target,ally}=plan
+ w.groups[from].ammo-=4
+ const b=w.battle={...plan,at:t,clash:t+55000,end:t+95000,
+   sourceCycle:w.groups[from].cycle,targetCycle:w.groups[target].cycle}
+ if(ally!=null)b.allyCycle=w.groups[ally].cycle
+ w.round=(w.round||0)+1
+ const title=battleTitle(b)+(ally!=null?' · Liên minh với '+districts[ally].name:'')
+ b.origin=record(w,t,'threat',[from,target],title,plan.reason,plan.after).id
+ report(g,t,'⚠ '+title)
+ beginChapter(g,b)
 }
 function settleBattle(g,b){
  const w=g.frontier,{from,target,kind,ally,roll,end:t}=b,a=w.groups[from],v=w.groups[target]
@@ -87,7 +85,9 @@ function settleBattle(g,b){
  const j=g.rescue?.job
  const posted=j?.operation&&!j.aborted&&j.target===target&&j.arrival<=t&&t<j.back
  const help=(posted||v.protectedUntil>t?55:0)+(b.support||0)+(honor(g,target,t)?52:0)+(w.scoutedUntil>t?8:0)
- const attack=b.size*5+(ally!=null?11:0)+roll%22+(w.rage||0)
+ const support=ally!=null&&w.groups[ally].people&&!(w.groups[ally].secured>t)&&
+   (b.allyCycle==null||w.groups[ally].cycle===b.allyCycle)
+ const attack=b.size*5+(support?11:0)+roll%22+(w.rage||0)
  const watch=watchAt(w,target,t)
  const defense=(watch?8:0)+muster*2+v.spirit/6+help+(b.intel||0)+(v.ammo>0?11:0)
  const noise=attack+defense>66
@@ -122,7 +122,8 @@ function settleBattle(g,b){
    if((roll%4===0||v.spirit<22)&&!busy(g,target))outcome+=' · '+casualties(g,target,1,t)+' người thiệt mạng'
  }
  if(watch)outcome+=' · '+districts[watch.cast[0][0]].name+' báo động sớm'
- const event=record(w,t,defense>=attack||surge?'held':'loss',[from,target],battleTitle(b),outcome,watch)
+ const origin=w.society?.events.find(e=>e.id===b.origin)
+ const event=record(w,t,defense>=attack||surge?'held':'loss',[from,target],battleTitle(b),outcome,watch||origin)
  if(w.thread?.id===b.at){w.thread.outcome=outcome;w.thread.battleId=event.id}
  report(g,t,battleTitle(b)+' · '+outcome)
 }
@@ -164,11 +165,6 @@ export function syncConflict(g,t,live=false){
  if(playing)syncCommunity(g,t)
  if(playing&&!w.battle&&t>=w.next){
    startBattle(g,t)
-   if(w.battle){
-     const b=w.battle
-     b.sourceCycle=w.groups[b.from].cycle;b.targetCycle=w.groups[b.target].cycle
-     beginChapter(g,b)
-   }
  }
  w.last=t
 }

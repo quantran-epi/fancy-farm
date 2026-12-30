@@ -2,12 +2,18 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Thung lũng · Sự kiện nối tiếp theo tình hình thực tế · 30/12/2026
+
+- [x] Thay lịch luân phiên bằng đánh giá kho, sức người, đường đi, thế lực, bảo hộ, tiếp tế và ký ức của từng nhóm. Sự kiện tiếp tục phát sinh sau 60 vụ. Giữ 60 bí ẩn cũ và các bản lưu đang dở.
+- [x] Chọn trại làm chứng theo quan hệ, địa hình và nghề. Ghi nguyên nhân, dấu vết và kết quả. Minh hộ tống, chiếm căn cứ hoặc bảo hộ có thể mở ca gác 6 phút. Trinh sát giúp giảm nỗi sợ, bỏ qua có thể khiến trại rút người 5 phút.
+- [x] Mô phỏng 250 trận liên tục, thử hai quyết định từ cùng một lượt khách và ba cách xử lý sau chuyến hàng Làng Chài → Đồi Xa. 320/320 kiểm thử đạt. PWA e27fc78eb44848c30326.
+
 ## Sự kiện tự phát · Tương trợ và ký ức của từng nhóm · 30/12/2026
 
 - [x] Từ main 8188d2c, các cộng đồng kiểm tra kho thật, dân số, người khỏe và nhu cầu. Trại có dư tự chuyển nước, thức ăn hoặc thuốc. Khi hết khó, họ có thể trả ơn bằng hàng hoặc canh đường 6 phút. Việc này chỉ dùng tài nguyên của người ngoài.
 - [x] Ghi lại lựa chọn bảo hộ, giao hàng, cứu viện, hoàn thành nhiệm vụ, rút quân và từ chối. Xem sự việc liên quan trong Bản tin thung lũng. Hết thế hệ thì xóa ràng buộc cũ. Không chạy bù hàng loạt khi ngoại tuyến.
 - [x] 317/317 kiểm thử đạt. PWA 1239c768626ca55bdf48.
-- [ ] Tiếp theo thay lịch luân phiên giao tranh bằng tính toán động cơ, chọn đối tượng và nhân chứng theo những quan hệ này.
+- [x] Đã thay lịch luân phiên giao tranh bằng tính toán động cơ, chọn đối tượng và nhân chứng theo những quan hệ này.
 
 ## Thung lũng · 5/5 hoàn tất · Theo dấu trên bản đồ và xem lại 12 vụ gần nhất · 30/12/2026
 

@@ -1,10 +1,13 @@
-import {civil,faction} from './frontier.js'
+import {witnessFor,makeScene} from './valley-pressure.js'
+import {connect,record} from './valley-memory.js'
+import {faction} from './frontier.js'
 import {guaranteed} from './diplomacy.js'
 import {chapters,byConflict} from './chapter-stories.js'
 export {chapters}
+export const chapterStory=q=>q.scene??chapters[q.index]
 // Draw without replacement per conflict. Remember only the current set,
 // separately from the last 12 reports that the player can browse.
-function nextStory(w,kind){
+export function nextStory(w,kind){
  const pool=byConflict[kind]
  const seen=w.readChapters??={}
  const used=seen[kind]??=[...new Set((w.chronicles??[]).map(q=>q.index).filter(id=>pool.includes(id)))].reverse()
@@ -21,15 +24,15 @@ function nextStory(w,kind){
 export function beginChapter(g,b){
  const w=g.frontier
  w.chapterSeed??=g.guard.seed
- if(!civil.some(i=>i!==b.target&&w.groups[i].people))return
- const index=nextStory(w,b.kind)
- const start=civil.indexOf(chapters[index].site)
- const site=civil.map((_,k)=>civil[(start+k)%civil.length]).find(i=>i!==b.target&&w.groups[i].people)
- if(site==null)return
+ const witness=witnessFor(g,b)
+ if(!witness)return
+ const site=witness.i
+ const scene=makeScene(g,b,witness)
+ const story=scene?{scene}:{index:nextStory(w,b.kind)}
  const {at:id,from,target,end}=b
  // Leave enough time for a pickup to go out after the encounter, without
  // delaying the next battle (at least 155 s after the present one).
- w.thread={id,index,from,target,site,end,until:end+135000,
+ w.thread={id,...story,from,target,site,end,until:end+135000,
    cast:[from,target,site].map(i=>({i,cycle:w.groups[i].cycle,name:faction(g,i)}))}
 }
 export function sameCast(w,q){
@@ -55,7 +58,7 @@ export function chapterMission(g,j){
 export function finishChapter(g,t,report){
  const w=g.frontier,q=w.thread
  if(!q)return
- const story=chapters[q.index],s=w.groups[q.site],valid=sameCast(w,q)
+ const story=chapterStory(q),s=w.groups[q.site],valid=sameCast(w,q)
  let at=Math.min(t,q.until)
  if(valid&&at<q.end)return
  // Only protection explicitly agreed for this generation can secure the
@@ -81,6 +84,18 @@ export function finishChapter(g,t,report){
    text='Đội gác đã xác minh dấu vết từ trên cao. Người dân tự tìm đường tránh.'
    change='Nỗi sợ '+prev+' → '+s.fear
  }else text=story.quiet
+ if(valid){
+   const battle=w.society?.events.find(e=>e.id===q.battleId)
+   const event=record(w,at,'aftermath',[q.site,q.target,q.from],story.title,text,battle,change)
+   if(q.scene){
+     if(opening[path]){
+       delete s.cautiousUntil
+       if(q.scene.local)s.protectedUntil=Math.max(s.protectedUntil||0,at+360000)
+       else connect(w,{...event,cast:event.cast.slice(0,2),type:'watch'},6)
+     }else if(path==='quiet')s.cautiousUntil=at+300000
+   }
+   q.eventId=event.id
+ }
  const archive=w.chronicles??=[]
  archive.unshift({...q,at,path,text,change})
  archive.length=Math.min(archive.length,12)

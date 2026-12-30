@@ -35,19 +35,38 @@ export function decision(g,i,t,action,value){
  n.decisions[i]={...entry,weight,until:t+24*minute,refused:value<0}
  return entry
 }
-export function tie(w,from,to,t){
+export function tradeTie(w,from,to,t){
  const edge=w.society?.ties[from+'-'+to]
  return validMemory(w,edge)&&edge.at<=t&&edge.until>t?edge:null
 }
+// A shared watch never cancels the debt on a supply run. One camp can
+// staff only one external post, even after two successful interventions.
+export function patrol(w,from,t){
+ const p=w.society?.patrols?.[from]
+ return validMemory(w,p)&&p.at<=t&&p.until>t?p:null
+}
+export function tie(w,from,to,t){
+ const p=patrol(w,from,t)
+ return p?.cast[1][0]===to?p:tradeTie(w,from,to,t)
+}
 export function connect(w,event,minutes=18){
  const [[from],[to]]=event.cast
- society(w).ties[from+'-'+to]={...event,until:event.at+minutes*minute}
+ const n=society(w),edge={...event,until:event.at+minutes*minute}
+ if(event.type==='watch'){
+   // Move watches created by the first release out of the trade ledger.
+   for(const [k,v] of Object.entries(n.ties))if(v.type==='watch'&&v.cast[0][0]===from)delete n.ties[k]
+   const patrols=n.patrols??={}
+   patrols[from]=edge
+ }else n.ties[from+'-'+to]=edge
 }
 export function forgetGroup(w,i){
  const n=w.society
  if(!n)return
  delete n.decisions[i]
- for(const [k,v] of Object.entries(n.ties))if(v.cast.some(([id])=>id===i))delete n.ties[k]
+ for(const ledger of [n.ties,n.patrols||{}]){
+   for(const [k,v] of Object.entries(ledger))if(v.cast.some(([id])=>id===i))delete ledger[k]
+ }
+ if(n.recent)n.recent=n.recent.filter(p=>p.from!==i&&p.target!==i)
 }
 // Seed once per save. Reading a report, rendering, or opening the game
 // offline must not consume a draw or affect the hill's own RNG.

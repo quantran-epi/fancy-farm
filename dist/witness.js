@@ -1,4 +1,4 @@
-import {chapters,sameCast} from './chronicles.js'
+import {chapterStory,sameCast} from './chronicles.js'
 import {workSite} from './scouts.js'
 // Use a resident already present at the gate. No additional people, no
 // change to a courier on the road or to the crew of a visiting truck.
@@ -7,7 +7,7 @@ const tasks={page:'mail',novel:'class',binoculars:'scan',hammer:'repair',trailRa
 export function witnessRole(g,i,t){
  const w=g.frontier,q=w?.thread
  if(!q||q.site!==i||t<q.id||t>=q.until||!sameCast(w,q))return
- const story=chapters[q.index],s=(t-q.id)*.001
+ const story=chapterStory(q),s=(t-q.id)*.001
  const prop=q.spotted&&s%12>8?'lantern':story.prop
  const type=tasks[story.prop]
  return {i,x:i>=5?-2.34:.972,z:i>=5?.53:.326,phase:'work',s,step:0,

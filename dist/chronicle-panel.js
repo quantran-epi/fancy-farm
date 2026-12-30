@@ -1,11 +1,11 @@
-import {chapters,sameCast} from './chronicles.js'
+import {chapterStory,sameCast} from './chronicles.js'
 import {clockText,minuteOf} from './climate.js'
 import {liftTime,returnReserve} from './flight.js'
 const time=t=>clockText(minuteOf(t))
 const paths={lost:'Tan rã',escort:'Hộ tống',capture:'Chiếm căn cứ',pact:'Bảo hộ',scout:'Trinh sát',quiet:'Tự xoay xở'}
 export function chapterHint(w,i){
  const q=w.thread
- return q&&q.site===i?chapters[q.index].title+' · '+(q.spotted?'Đã ghi hình':'Có manh mối'):''
+ return q&&q.site===i?chapterStory(q).title+' · '+(q.spotted?'Đã ghi hình':'Có manh mối'):''
 }
 export function currentLead(w,id,t){
  const q=w.thread
@@ -14,7 +14,7 @@ export function currentLead(w,id,t){
 export function chapterCard(g,t,btn){
  const w=g.frontier,q=w.thread??w.chronicles?.[0]
  if(!q)return ''
- const story=chapters[q.index],site=q.cast[2].name
+ const story=chapterStory(q),site=q.cast[2].name
  const history=w.chronicles?.length?'<button class="caseHistory" data-a="chronicles">Sổ vụ việc · '+w.chronicles.length+' ›</button>':''
  if(q.text)return '<article class="leadCard resolved"><small>'+paths[q.path]+' · '+site+'</small><strong>'+story.title+'</strong><p>'+q.text+'</p>'+
     (q.change?'<small>'+q.change+'</small>':'')+history+'</article>'
@@ -31,7 +31,7 @@ export function chapterCard(g,t,btn){
  const action=(label,cmd,off=false,style='alt')=>btn(label,cmd+'-'+q.id,style,off)
  const recon=busy?'Minh bận':dock?'Đang về kho':low?'Pin yếu':'Bay drone'
  return '<article class="leadCard"><small>'+stage+' · '+site+'<time>'+eta+'</time></small>'+
-   '<strong>'+story.title+'</strong><p>'+(q.spotted?story.clue:story.hook)+'</p>'+
+   '<strong>'+story.title+'</strong>'+(story.after?'<small>Tiếp nối #'+story.after.id+' · '+story.after.title+'</small>':'')+'<p>'+(q.spotted?story.clue:story.hook)+'</p>'+
    (q.outcome?'<small>'+q.cast[1].name+' · '+q.outcome+'</small>':'')+
    '<small class="leadGoal">'+(pending||(q.spotted?'Đã xác minh. ':!q.outcome?'Bay tới để báo trước. ':'')+'Hộ tống ở '+site+' hoặc chiếm căn cứ '+q.cast[0].name+'.')+'</small>'+
    '<div class="leadActions">'+(q.spotted||done?'':action(recon,'leadFly',!!(busy||dock||low),''))+
@@ -43,9 +43,11 @@ export function chapterCard(g,t,btn){
 export function chroniclePanel(w){
  const list=w.chronicles??[]
  return list.length?list.map((q,i)=>{
-   const c=chapters[q.index],[a,b,s]=q.cast
+   const c=chapterStory(q),[a,b,s]=q.cast
    return '<details class="caseFile"'+(i?'':' open')+'><summary>'+c.title+
     '<small>'+time(q.id)+' – '+time(q.at)+' · '+paths[q.path]+' · '+s.name+'</small></summary>'+
+    (c.after?'<small>Tiếp nối #'+c.after.id+' · '+c.after.title+'</small>':'')+
+    (c.reason?'<p>'+c.reason+'</p>':'')+
     '<p><b>'+a.name+' → '+b.name+'</b><br>'+c.hook+'</p>'+
     (q.spotted?'<p><b>'+time(q.spotted)+' · Drone tại '+s.name+'</b><br>'+c.clue+'</p>':'')+
     (q.outcome?'<p><b>'+b.name+'</b> · '+q.outcome+'</p>':'')+
