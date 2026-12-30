@@ -1,6 +1,6 @@
 import {reputation,bond} from './valley-memory.js'
 import {watchAt} from './valley-life.js'
-import {latestNews} from './valley-reports.js'
+import {latestNews,homeNews} from './valley-reports.js'
 import {deals,negotiation} from './diplomacy.js'
 import {chapterCard} from './chronicle-panel.js'
 import {battleTitle} from './conflict.js'
@@ -15,8 +15,9 @@ import {districts,faction,reserveFood,availablePeople} from './frontier.js'
 export function frontPanel(g,t,{btn,note}){
  const w=g.frontier
  const j=g.rescue?.job
- return (j?.operation?btn('M'+(j.source+1)+' · '+j.work+' · Theo dõi','operation-'+j.target,'wide'):'')+battlePanel(g,t,btn)+negotiation(g,t,btn)+(latestNews(w)||note('Bốn băng nhóm · Sáu cộng đồng · Bảy trạm của Minh'))+
-  [true,false].map(hostile=>'<h2>'+(hostile?'Băng nhóm':'Cộng đồng')+'</h2>'+
+ const home=homeNews(g,t,btn)
+ return (j?.operation?btn('M'+(j.source+1)+' · '+j.work+' · Theo dõi','operation-'+j.target,'wide'):'')+battlePanel(g,t,btn)+negotiation(g,t,btn)+home+(latestNews(w)||note('Bốn băng nhóm · Sáu cộng đồng · Bảy trạm của Minh'))+
+  [false,true].map(hostile=>'<h2>'+(hostile?'Băng nhóm':'Cộng đồng')+'</h2>'+
   districts.filter(d=>d.hostile===hostile).map(d=>{
    const i=d.i,s=w.groups[i],stock=reserveFood(g,i)
    const support=watchAt(w,i,t)
@@ -30,6 +31,7 @@ export function frontPanel(g,t,{btn,note}){
    const status=s.people?(s.owner!=null?'Bị '+districts[s.owner].name+' chiếm · '+wait(s.until-t):s.captive?'Có người bị bắt':s.leader+' · '+s.people+' người'):'Nhóm mới đến sau '+wait(s.arrival-t)
    return '<article class="frontCard '+(hostile?'band':'')+'"><div><b>'+faction(g,i)+'</b><small>'+status+'</small></div>'+
     '<div class="frontButtons">'+btn('Xem','frontLook-'+i,'alt')+btn('Chỉ huy','operation-'+i,'',!s.people)+'</div>'+'<p>'+d.trade+'<br>'+d.gear+'</p>'+
+    (s.people&&s.project?'<small class="workName">'+s.project.worker+' · '+s.project.title+'</small>':'')+
     '<small>'+availablePeople(s,t)+' khỏe · '+stock.food+' phần ăn · '+s.water+' nước · '+s.meds+' thuốc'+(hostile?' · '+s.ammo+' đạn':'')+'</small><small>Tinh thần '+s.spirit+' · Tin Minh '+s.trust+' · Sợ '+s.fear+(s.secured>t?' · Minh kiểm soát '+wait(s.secured-t):s.protectedUntil>t?' · Có bảo vệ '+wait(s.protectedUntil-t):'')+'</small>'+(s.people&&ties.length?'<small>'+ties.join('<br>')+'</small>':'')+(s.pact?'<small>🛡 '+deals[s.pact.mode]+' · '+wait(s.pact.until-t)+' · Đã nhận '+s.pact.paid+' lần</small>':'')+'</article>'
   }).join('')).join('')+'<h2>Diễn biến</h2>'+w.history.map(e=>'<p>'+e.text+'</p>').join('')
 }

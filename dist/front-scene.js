@@ -1,3 +1,4 @@
+import {projectRole} from './valley-days.js'
 import {MeshBuilder} from './landscape.js'
 import {districts} from './frontier.js'
 import {parties} from './camp-people.js'
@@ -78,7 +79,7 @@ export function drawFrontier(g,frustum,now,pose){
    if((i<5&&i!==2)||!s.people||!frustum.sees(x,y+1,z,10))continue
    if(i===2||i===6||i===9)vehicle(pose,x+2.6,i===2?groundY(x+2.6,z+5):y,z+(i===2?5:2.54))
    if(i===2)continue
-   const lead=witnessRole(g,i,now)
+   const lead=witnessRole(g,i,now)||projectRole(g,i,now)
    for(let k=0;k<s.people-(s.captive?1:0);k++){
      if(!k&&lead){
        const actor={...lead,x:x+lead.x,z:z+lead.z,y,member:fieldMember(i,k)}

@@ -1,3 +1,4 @@
+import {peacefulRoutes} from './valley-days.js'
 import {decision} from './valley-memory.js'
 // World time, independent of the camera and Minh's resources. Positions
 // use the same trail, shore, pursuit grid and saved zombie IDs as a drop.
@@ -219,7 +220,7 @@ export function syncOutside(g,t=Date.now(),visible=true){
      const reserved=o.visit?.order.i===i||g.drop&&(!g.drop.order||g.drop.order.i===i)
      forage(r,i,at,reserved||alarm(o.raid,i))
    }
-   advanceRaid(o,at,dt,live,g.guard.seed)
+   advanceRaid(o,at,dt,live&&!peacefulRoutes(g.frontier,at),g.guard.seed)
    danger(g,o,at)
  }
  return o

@@ -1,4 +1,5 @@
 import {minuteOf,storm,skyAt} from './climate.js'
+import {syncDays,peacefulRoutes} from './valley-days.js'
 import {chooseBattle} from './valley-pressure.js'
 // One live encounter at a time. Resolve an already started siege on return,
 // but never replay a pile of missed attacks against an absent player.
@@ -34,6 +35,8 @@ export function casualties(g,i,n,t){
  if(s.people<(i===2?7:districts[i].hostile?5:3)||s.spirit<=0){
    if(busy(g,i)){s.people=i===2?max(7,s.people):max(3,s.people);s.evacuation=true;return lost}
    const name=faction(g,i)
+   if(s.people>=2&&s.apprentice)s.successor=s.apprentice
+   delete s.project
    s.people=0;s.injured=0;s.arrival=t+(4+(s.cycle+i)%4)*minute
    forgetGroup(w,i)
    delete s.owner;delete s.pact;delete s.captive
@@ -50,14 +53,14 @@ export function casualties(g,i,n,t){
 function rebuild(g,i,at){
  const w=g.frontier,previous=w.groups[i],cycle=previous.cycle+1
  const s=w.groups[i]=settlement(i,cycle)
- s.leader=leaders[(i+cycle*3)%leaders.length]
+ s.leader=previous.successor||leaders[(i+cycle*3)%leaders.length]
  s.people=max(3,s.people-(i+cycle)%3)
  s.tended=at
  const r=g.outside?.runners[i]
  if(r)Object.assign(r,{vacant:false,food:6,meal:at+45000,phase:'home',next:at+3500,cooldown:0,hurt:0,
    d:0,wounds:0,detour:false,report:'Nhóm mới đang sửa cổng',rounds:i===2?4:0})
  if(g.life.contacts)delete g.life.contacts[i]
- report(g,at,faction(g,i)+' · '+s.leader+' dẫn '+s.people+' người '+(cycle%2?'từ nơi khác đến.':'tái lập trại.'))
+ report(g,at,faction(g,i)+' · '+s.leader+(previous.successor?' tiếp quản và dẫn ':' dẫn ')+s.people+' người '+(cycle%2&&!previous.successor?'từ nơi khác đến.':'tái lập trại.'))
 }
 export function battleTitle(b){
  return districts[b.from].name+' → '+districts[b.target].name+' · '+battleKinds[b.kind]
@@ -182,8 +185,11 @@ export function syncConflict(g,t,live=false){
  diplomacy(g,t,live)
  sustain(g,t)
  const playing=live&&t-w.last<180000
- if(playing)syncCommunity(g,t)
- if(playing&&!w.battle&&t>=w.next){
+ if(playing){
+   syncCommunity(g,t)
+   syncDays(g,t)
+ }
+ if(playing&&!w.battle&&t>=w.next&&!peacefulRoutes(w,t)){
    startBattle(g,t)
  }
  w.last=t

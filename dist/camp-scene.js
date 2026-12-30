@@ -1,3 +1,4 @@
+import {projectRole} from './valley-days.js'
 import {parties} from './camp-people.js'
 import {drawEvidence,witnessRole} from './witness.js'
 import {drawScout} from './scouts.js'
@@ -48,7 +49,7 @@ export function localWorker(g,i,t){
 export function activityAt(g,i,t=Date.now()){
  const e=incident(g,t),lead=witnessRole(g,i,t),role=fieldRole(e,i,t)
  if(lead)return lead.label
- return role?e.title+' · '+role.label:campWork(g,i,t).label
+ return role?e.title+' · '+role.label:projectRole(g,i,t)?.label??campWork(g,i,t).label
 }
 export function drawResident(c,y,worker,pose){
  const {x:dx,z:dz,type}=worker,x=worker.member?dx:c.x+dx,z=worker.member?dz:c.z+dz

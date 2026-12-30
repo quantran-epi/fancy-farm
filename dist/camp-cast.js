@@ -1,5 +1,6 @@
 // One pose per member. The census, close-up camera and 3D actors all read
 // the same slots even when a runner leaves, changes to a boat or comes back.
+import {projectRole} from './valley-days.js'
 import {raidActors,alarm} from './raids.js'
 import {parties,gang,raidingPair} from './camp-people.js'
 import {runnerPosition,groundY,camps} from './valley.js'
@@ -21,7 +22,7 @@ export function cast(g,i,now,outside=g.outside,event=incident(g,now)){
  courier.s=t;courier.away=atGate
  const peer=g.guard.errand?.i===i&&traderPose(g.guard.errand,now)
  const raid=outside?.raid,alert=alarm(raid,i)
- const w=(!alert&&witnessRole(g,i,now))||fieldRole(event,i,now)||localWorker(g,i,now)
+ const w=(!alert&&witnessRole(g,i,now))||fieldRole(event,i,now)||projectRole(g,i,now)||localWorker(g,i,now)
  const worker=peer?{...peer,away:true,s:t}:{...w,x:x+w.x,z:z+w.z,y}
  scout.away=scout.d>0
  if(alert&&!scout.away){

@@ -1,3 +1,4 @@
+import {resident} from './valley-days.js'
 import {newsPanel} from './valley-reports.js'
 import {choicesAt,commandPanel,deploy,medevac,surveyDistricts,sendRecon,withdraw} from './operations.js'
 import {atFoot,agree} from './diplomacy.js'
@@ -1230,7 +1231,10 @@ function inspectMember(k){
  const list=parties[campIndex].slice(0,g.frontier.groups[campIndex].people),m=list[k]
  if(!m)return
  World.inspectMember(campIndex,k)
- strip('member',m.name+' · '+(k+1)+'/'+list.length,camps[campIndex].name+' · '+m.role,
+ const s=g.frontier.groups[campIndex]
+ const name=s.cycle&&k===1?s.leader:s.cycle&&k===2?resident(campIndex,s.cycle):m.name
+ const role=s.cycle&&k===1?'Trưởng trại':s.cycle&&k===2?'Chăm lo sinh hoạt':m.role
+ strip('member',name+' · '+(k+1)+'/'+list.length,camps[campIndex].name+' · '+role,
    btn('‹ Trước','member-'+((k+list.length-1)%list.length),'alt')+btn('Tiếp ›','member-'+((k+1)%list.length))+
    btn('Về trại','campView-'+campIndex,'alt')+btn('Về vườn','leave','quiet'))
 }
@@ -1238,7 +1242,7 @@ function scout(i){
  if(!g.frontier.groups[i].people)return frontLook(i)
  campIndex=i;World.observe(i)
  const c=camps[i]
- strip('camp',c.name+' · '+channels[i].group,plotLabel(c)+'<br><span id="campWork">'+census(g,i,now())+' · '+situation(g,i,now())+'</span>',
+ strip('camp',c.name+' · '+(g.frontier.groups[i].cycle?'Nhóm của '+g.frontier.groups[i].leader:channels[i].group),plotLabel(c)+'<br><span id="campWork">'+census(g,i,now())+' · '+situation(g,i,now())+'</span>',
    (g.outside?.raid&&[gang,g.outside.raid.target].includes(i)?btn('Xem vụ cướp','pillage'):'')+
    btn('Thành viên','member-1','alt')+btn('Theo chân','followTeam-'+i)+btn(g.drop?'Theo dõi':'Tiếp tế','supply','alt')+
    btn('Trại khác','nextCamp-'+((i+1)%camps.length),'quiet')+btn('Về vườn','leave','quiet'))

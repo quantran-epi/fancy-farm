@@ -1,3 +1,5 @@
+import {projectStatus,peacefulRoutes} from './valley-days.js'
+import {civil,districts} from './frontier.js'
 import {clockText,minuteOf,dateText} from './climate.js'
 const stamp=t=>dateText(t)+' · '+clockText(minuteOf(t))
 export function latestNews(w){
@@ -29,8 +31,36 @@ function chain(e,byId){
 }
 export function newsPanel(w){
  const events=w.society?.events||[],byId=new Map(events.map(e=>[e.id,e]))
- return events.map(e=>'<article class="newsItem"><small>'+stamp(e.at)+' · #'+e.id+'</small><b>'+e.title+'</b>'+
+ return album(w)+events.map(e=>'<article class="newsItem"><small>'+stamp(e.at)+' · #'+e.id+'</small><b>'+e.title+'</b>'+
   (e.reason?'<p>'+e.reason+'</p>':'')+'<p>'+e.detail+'</p>'+
   (e.via?'<small>Nhờ #'+e.via.id+' · '+e.via.title+'</small>':'')+
   chain(e,byId)+'</article>').join('')
+}
+
+function storiesAtHome(w){
+ return civil.filter(i=>w.groups[i].people&&w.groups[i].project?.cycle===w.groups[i].cycle)
+   .sort((a,b)=>w.groups[b].project.recent-w.groups[a].project.recent)
+}
+export function homeNews(g,t,btn){
+ const w=g.frontier,n=w.society
+ if(peacefulRoutes(w,t)){
+   return '<article class="homeNews fair"><small>Đường chợ yên bình · Đến '+stamp(n.market.until)+'</small>'+
+     '<b>'+n.market.title+'</b><p>'+n.market.detail+'</p></article>'
+ }
+ const i=storiesAtHome(w)[0]
+ if(i==null)return ''
+ const p=w.groups[i].project,page=p.pages.at(-1)
+ return '<article class="homeNews"><small>'+districts[i].name+' · '+projectStatus(g,i,t)+'</small>'+
+   '<b>'+page.title+'</b><p>'+page.detail+'</p><footer><small>'+stamp(page.at)+'</small>'+
+   btn('Xem trại','frontLook-'+i,'alt')+'</footer></article>'
+}
+function album(w){
+ const ids=storiesAtHome(w)
+ if(!ids.length)return ''
+ return '<h2>Chuyện từng nhà</h2>'+ids.map(i=>{
+   const p=w.groups[i].project
+   return '<details class="homeStory"><summary>'+districts[i].name+' · '+p.title+
+     '<small>'+p.worker+' · '+stamp(p.recent)+'</small></summary>'+
+     p.pages.map(page=>'<div><small>'+stamp(page.at)+'</small><p>'+page.detail+'</p></div>').join('')+'</details>'
+ }).join('')+'<h2>Diễn biến mới</h2>'
 }

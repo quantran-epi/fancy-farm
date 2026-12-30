@@ -7760,3 +7760,107 @@ test('Village tensions ebb with time and leave longer quiet stretches after hard
  assert.equal(new Set(history.slice(0,10)).size,10)
  assert.ok(w.society.headlines.length<=24)
 })
+
+import {syncDays,projectRole,projectStatus,marketDay,peacefulRoutes} from './dist/valley-days.js'
+test('Village work respects household needs and renders all twelve personal stories without extra people',()=>{
+ const titles=new Set()
+ for(const i of region.civil)for(const seed of [0,1]){
+   const g=f.start(0,t),w=g.frontier,s=w.groups[i],before=structuredClone(g)
+   g.guard.seed=seed
+   rememberMinh(g,i,t,'hỗ trợ',1)
+   const at=t+120000
+   const e=syncDays(g,at)
+   assert.equal(e.cast[0][0],i)
+   assert.equal(e.after.id,1)
+   titles.add(e.title)
+   assert.equal(s.project.due-at,360000)
+   const pose=projectRole(g,i,at+1000),parts=[]
+   const draw=(mesh,...p)=>{parts.push(mesh);assert.ok(p.every(Number.isFinite))}
+   assert.equal(pose.label,e.title)
+   const {x,y,z}=region.districts[i]
+   if(i>=5)drawFrontier(g,{sees:u=>u===x},at+1000,draw)
+   else {
+     const people=cast(g,i,at+1000,undefined,{lead:-1,other:-1})
+     assert.equal(people.length,s.people)
+     drawResident({x,z},y,people[2],draw)
+   }
+   assert.ok(parts.includes(pose.prop))
+   const snapshot=structuredClone(g)
+   assert.ok(frontPanel(g,at,{btn:(_,a)=>a,note:s=>s}).includes(e.title))
+   assert.ok(newsPanel(w).includes('Chuyện từng nhà'))
+   assert.deepEqual(g,snapshot)
+   s.water=0
+   syncDays(g,s.project.due)
+   assert.equal(s.project.phase,0)
+   assert.match(projectStatus(g,i,s.project.due),/Tạm gác/)
+   assert.equal(projectRole(g,i,s.project.due),undefined)
+   for(const k of ['power','inv','outposts'])assert.deepEqual(g[k],before[k])
+ }
+ assert.equal(titles.size,12)
+})
+test('Village apprentices remember the work over three days, then rebuild without inheriting old contracts',()=>{
+ const g=f.start(0,t),w=g.frontier
+ rememberMinh(g,0,t,'gửi bánh cho Bếp Lửa',2)
+ const e=syncDays(g,t+120000),p=w.groups[0].project
+ assert.equal(e.cast[0][0],0)
+ syncDays(g,p.due)
+ assert.equal(p.phase,1)
+ const h=f.migrate(JSON.parse(JSON.stringify(g)),p.due+HOUR)
+ const v=h.frontier,s=v.groups[0]
+ assert.equal(s.project.phase,1)
+ assert.equal(v.round,undefined)
+ syncDays(h,v.last+1)
+ assert.equal(s.project.phase,2)
+ const b=s.project.due
+ valleyEntry(v,b-4000,'supply',[1,0],'Gửi thuốc','')
+ const visit=syncDays(h,b)
+ assert.equal(visit.type,'visit')
+ assert.equal(visit.cast[1][0],1)
+ assert.equal(s.apprentice,p.worker)
+ assert.equal(s.project.pages.length,4)
+ assert.equal(syncDays(h,b),undefined)
+ s.pact={cycle:0,mode:3,until:b+HOUR}
+ s.spirit=0
+ casualties(h,0,1,b+1)
+ assert.equal(s.people,0)
+ syncConflict(h,b+10*60000,false)
+ assert.equal(v.groups[0].leader,p.worker)
+ assert.ok(!v.groups[0].project&&!v.groups[0].pact&&!reputation(v,0,b+10*60000))
+ assert.ok(!bond(v,1,0,b+10*60000))
+})
+test('Rivermarket requires willing households, charges outside stores once and keeps both routes peaceful',()=>{
+ const g=f.start(0,t),w=g.frontier
+ const open=t+4*HOUR
+ w.next=open+60000
+ const o=syncOutside(g,open)
+ for(const i of region.civil){
+   const s=w.groups[i]
+   s.project={cycle:s.cycle,phase:2,pages:[{id:1,title:'Việc ở nhà'}]}
+   region.reserveFood(g,i).food=12
+ }
+ assert.equal(marketDay(g,open),undefined)
+ for(const i of [1,3,4,8,9])valleyEntry(w,open-10000,'supply',[i,0],'Đổi hàng','')
+ const before=structuredClone(g)
+ const e=marketDay(g,open)
+ assert.equal(e.type,'market')
+ assert.equal(w.society.market.until,open+DAY)
+ assert.ok(!marketDay(g,open+5000))
+ for(const i of region.civil)assert.equal(region.reserveFood(g,i).food,11)
+ assert.deepEqual(g.inv,before.inv)
+ assert.deepEqual(g.power,before.power)
+ assert.deepEqual(g.guard,before.guard)
+ assert.ok(peacefulRoutes(w,open+DAY-1))
+ assert.ok(!peacefulRoutes(w,open+DAY))
+ w.last=open
+ w.next=open+100
+ o.nextRaid=open+100
+ syncOutside(g,open+500,true);syncConflict(g,open+500,true)
+ assert.ok(!w.battle&&!o.raid)
+ const h=f.migrate(JSON.parse(JSON.stringify(g)),open+HOUR)
+ assert.ok(peacefulRoutes(h.frontier,open+HOUR))
+ casualties(h,5,100,open+HOUR)
+ assert.ok(!peacefulRoutes(h.frontier,open+HOUR+1))
+ const late=f.migrate(JSON.parse(JSON.stringify(g)),open+2*DAY)
+ assert.ok(!late.frontier.battle&&!late.outside.raid)
+ assert.equal(late.frontier.round,undefined)
+})

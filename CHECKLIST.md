@@ -2,6 +2,12 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Thung lũng · Chuyện từng nhà và chợ phiên bờ sông · 30/12/2026
+
+- [x] Sau 1b6c214, thêm 12 câu chuyện của sáu cộng đồng. Một người thực hiện công việc có diễn hoạt trong trại, thử lần đầu sau 6–14 phút, hôm sau xem kết quả, sau hai ngày nữa truyền nghề. Từng thế hệ giữ bốn mốc gần nhất của việc đang làm. Nhóm tái lập có thể do người học nghề cũ dẫn dắt, mất các cam kết cũ.
+- [x] Xem Địa bàn → Thế lực thung lũng → Bản tin thung lũng → Chuyện từng nhà. Công việc tạm gác nếu bị vây hoặc thiếu người, lương thực, nước. Tin cậy và trao đổi giúp mở chợ khi ít nhất ba cộng đồng đủ sức góp bữa. Bốn băng cùng giữ yên tuyến hàng trong 4 giờ hoặc 24 giờ. Hết thế hệ ký thì tan phiên. Không tự trừ đồ nhà Minh.
+- [x] Đạt 327/327 kiểm thử. Thử Chrome ở 320 × 568, 390 × 844 và 740 × 380 bằng bộ dựng CPU, mở lại bản tin và kiểm tra chuyện từng nhà. Mô phỏng 6 giờ gồm người đi kiếm ăn và các chuyến thuyền với seed 157 có 27 vụ, 27 tiêu đề. Mô phỏng 7 ngày riêng hệ thống thung lũng có 674 vụ và 3 phiên chợ. PWA ca5d3b9b4445f8d6e652.
+
 ## Thung lũng · Ký ức của từng thế hệ và nhịp giao tranh · 30/12/2026
 
 - [x] Quyết định của Minh tác động trực tiếp 24 phút, sau đó dư âm còn tới 7 ngày. Các trại ghi nhớ lần chia hàng, hỗ trợ, xung đột và chọn người giúp hoặc đối thủ từ các mối quan hệ ấy. Xem trong Thế lực thung lũng. Khi trại đổi người, xóa quan hệ của nhóm cũ. Không gia hạn cam kết bảo hộ.

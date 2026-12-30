@@ -67,6 +67,7 @@ export function communityPlans(g,t){
          'Kho '+districts[i].name+' còn '+need[key]+' '+units[key]+' cho '+s.people+' người.'
        plans.push({i,j,key,qty,score,parent,reason,debt,type:'supply'})
      }
+     if(!debt&&(h.restPatrol>t||s.watchEnded>t))continue
      if(h.cautiousUntil>t||supported||civil.some(k=>tie(w,j,k,t)?.type==='watch')||donor.hurt||Object.values(donor.missing).some(Boolean))continue
      if(!debt&&!need.threatened&&!(donor.choice?.weight>0)&&!(need.choice?.weight>0))continue
      const reason=debt?districts[j].name+' vẫn nhớ chuyến hàng trước.':
@@ -120,6 +121,10 @@ function applyPlan(g,p,t){
  if(j!=null){
    if(debt)tradeTie(w,i,j,t).repaid=true
    connect(w,event,type==='watch'?6:18)
+   if(type==='watch'){
+     w.groups[j].restPatrol=t+45*60000
+     s.watchEnded=t+30*60000
+   }
    if(type==='supply'&&debt)tradeTie(w,j,i,t).repaid=true
  }
  return event

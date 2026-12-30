@@ -1202,3 +1202,16 @@ article.frontCard.band{border-left-color:#af4230}
 .newsItem li{padding-left:9px;border-left:3px solid #578c79}
 .newsItem li+li{margin-top:11px}
 .newsItem li>*{display:block}
+
+/* Short updates in the live feed. Long stories open only on the stable news page. */
+.homeNews,.homeStory{background:#f4f8e4;border:1px solid #abbf8a;border-radius:15px;color:#36452e;margin:9px 0;padding:11px 13px;overflow-wrap:anywhere;line-height:1.38}
+.homeNews.fair{background:#fff2cd;border-color:#d7b15a}
+.homeNews small,.homeStory small{display:block;font-size:14px;color:#36604a}
+.homeNews b{display:block;font-size:18px;margin-top:3px}
+#content .homeNews p,#content .homeStory p{margin:4px 0;font-size:15px;line-height:1.42}
+.homeNews footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+.homeNews .btn{font-size:14px;padding:7px 12px;min-height:44px}
+.homeStory summary{cursor:pointer;min-height:44px;font-weight:800}
+.homeStory summary small{font-weight:500}
+.homeStory div{border-top:1px solid #d6dfbc;margin-top:9px;padding-top:8px}
+.frontCard small.workName{color:#176854;font-weight:bold}
