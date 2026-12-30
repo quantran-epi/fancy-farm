@@ -1,5 +1,6 @@
 // Shared by the two terrain meshes, the pathfinder and the actors.
 // Each site keeps its radio index. Heights are metres above the valley floor.
+import {baseAt} from './outpost-sites.js'
 import {territories,insidePlot} from './territories.js'
 const {abs,hypot,max,min,cos,sin}=Math
 export const floor=-5.86
@@ -81,6 +82,13 @@ export function gradePass(x,z,h){
   // coarse outer mesh flat even where the retaining wall turns.
   const d=hypot(max(0,p.left-1.6-a,a-p.right-1.6),max(0,p.rear-1.6-b,b-p.front-1.6))
   h+=(c.h-h)*ramp(1-d/4)
+ }
+ // Leave a one-cell apron for the coarse outer terrain. No trails
+ // or outside camp IDs are added to the seven private stations.
+ const base=baseAt(x,z,4.5)
+ if(base){
+   const d=hypot(max(0,abs(x-base.x)-6.05),max(0,abs(z-base.z)-5.38))
+   h+=(base.h-h)*ramp(1-d/2.9)
  }
  return h
 }

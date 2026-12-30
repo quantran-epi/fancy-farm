@@ -1,3 +1,4 @@
+import {baseAt} from './outpost-sites.js'
 // Vast procedural outer landscape surrounding Minh's valley (±28m core).
 // Extends seamlessly to ~272m x 212m with Sa Pa-inspired hills, terraced slopes,
 // deep misty chasms, winding rivers, twin waterfalls, highland lakes, a natural
@@ -957,7 +958,12 @@ function scatterWorld(){
   clouds.push({x,y,z,yaw:between(-.3,.3),sx:between(1.4,3.1),sy:between(.8,1.4),sz:between(1.2,2.4),speed:between(.35,.9),phase:rng()*PI*2})
  }
 
- const dry=items.filter(([,x,,z])=>shore(x,z)>1.05&&shelter(x,z,2.1)<0&&!(trailAt(x,z)?.distance<2.12))
+ const dry=items.filter(([name,x,,z])=>{
+   if(shore(x,z)<=1.05||shelter(x,z,2.1)>=0||trailAt(x,z)?.distance<2.12)return false
+   if(baseAt(x,z,2.4))return false
+   // Keep the approach in front of a station visible above its gate.
+   return name==='outerArch'||!baseAt(x,z-4.15,2.6)
+ })
  for(const [x,z,w,h] of [[31,15.4,.95,.74],[32.1,15.8,.46,.33],[39,8.24,1.23,1.17],
     [40.29,8.05,.51,.56],[54.8,6.1,1.78,1.91],[56.6,7.7,.95,.96],[58,7.52,.56,.43],
     [66.3,17.8,1.32,2.1],[77.1,17.8,1.48,1.53],[78.38,17.17,.65,.68],[86,3.48,2.72,3.5],[89,3.18,1.32,1.37],[107,22,3.78,3.6]])

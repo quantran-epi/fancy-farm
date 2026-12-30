@@ -9,3 +9,5 @@ export const bases=[
  {name:'Thung Lũng',captain:'Huy',x:60,z:87,h:5.05,color:[.7,.28,.31]},
  {name:'Bến Nam',captain:'Khánh',x:-9,z:55,h:2.67,color:[.89,.62,.16]}
 ]
+
+export const baseAt=(x,z,pad=0)=>bases.find(b=>Math.abs(x-b.x)<4.45+pad&&Math.abs(z-b.z)<3.78+pad)

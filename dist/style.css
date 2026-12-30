@@ -516,6 +516,10 @@ body:not(.outing) #fps{top:calc(var(--top) + 80px);right:calc(var(--gap) + 148px
 .atlasMark:before{content:"";position:absolute;inset:-4px -2px -11px}
 .atlasMark:after{content:"";width:7px;height:7px;position:absolute;left:50%;bottom:0;transform:translate(-50%,75%) rotate(45deg);border-bottom:1.7px solid #754225;border-right:1.7px solid #754225;background:#ffe69c}
 .atlasHome{background:linear-gradient(#ca502e,#a53321);color:white;box-shadow:0 2px 0 #71332277,inset 0 1px 0 #ffa56e}
+.atlasBase{position:absolute;transform:translate(-50%,-8%);width:clamp(28px,8cqw,36px);aspect-ratio:1;padding:0;background:#12494a;color:#ffedb0;font-size:clamp(11px,3cqw,14px);font-weight:900;border:2px solid #ffe49c;border-radius:7px 7px 46% 46%;box-shadow:0 2px 3px #17372f77;touch-action:manipulation}
+.atlasBase:before{content:"";position:absolute;inset:-5px}
+.atlasBase.invaded{background:#ad3624;box-shadow:0 0 0 3px #ffdb70}
+.atlasBase:focus-visible,.atlasBase:hover{background:#287870}
 .atlasHome:after{background:#a53321}
 .atlasMark:hover,.atlasMark:focus-visible{filter:brightness(1.09)}
 @container (width < 340px){

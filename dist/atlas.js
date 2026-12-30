@@ -1,3 +1,4 @@
+import {bases} from './outpost-sites.js'
 // North is up. Use world coordinates throughout so a moved gate or bridge
 // also moves on the map. Buttons remain native, focusable touch targets.
 import {mainChannel,eastChannel} from './river.js'
@@ -82,8 +83,12 @@ function raidLine(r){
  return `<polyline points="${route}" stroke="#a92820" stroke-width="1.75" stroke-dasharray="3 2"/>
  <circle cx="${x}" cy="${z}" r="2.35" stroke="#fff1c1" stroke-width="1" fill="#b4211e"/>`
 }
-export function campMap(event,raid){
- cached??=`<div class="atlas" role="group" aria-label="Vị trí năm trại và nhà Minh">
+function stationMark({x,z,name,captain},i,attack){
+ const title='M'+(i+1)+' · '+name+' · Trạm trưởng '+captain
+ return `<button class="atlasBase${attack===i?' invaded':''}" style="left:${(x+100)/2}%;top:${(z+40)/1.55}%" data-a="lookBase-${i}" title="${title}" aria-label="Xem trạm ${title}">M${i+1}</button>`
+}
+export function campMap(event,raid,attack){
+ cached??=`<div class="atlas" role="group" aria-label="Nhà Minh, bảy trạm gác và năm nhóm người lạ">
  <svg viewBox="-100 -40 200 155" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round">
   <defs>
    <linearGradient id="hills" x2=".2" y2="1"><stop stop-color="#72b380"/><stop offset=".42" stop-color="#bfdb7a"/><stop offset=".78" stop-color="#dfcf77"/><stop offset="1" stop-color="#8fbd74"/></linearGradient>
@@ -98,5 +103,6 @@ export function campMap(event,raid){
 `
  return cached+raidLine(raid)+`</svg> ${camps.map((c,i)=>marker(c.x,c.z,c.name,'camp-'+i,false,event?.lead===i||event?.other===i)).join('')}
  ${marker(0,0,'Nhà Minh','homeView',true)}
+ ${bases.map((b,i)=>stationMark(b,i,attack)).join('')}
  </div>`
 }

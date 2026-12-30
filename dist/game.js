@@ -275,6 +275,7 @@ function time(){
    }
    else if($('postStatus'))$('postStatus').textContent=postStatus(rimIndex,t)
  }
+ if(outing==='outpost')$('baseStatus').textContent=baseStatus(viewedBase)
  if(outing==='signal')signalTick(t)
  if(outing==='robbery'){
    const status=$('raidStatus')
@@ -485,8 +486,20 @@ function staffMenu(t){
 const field=fieldPanels({note,row,link,wide,btn,reqText})
 let proposed=null
 const radioPanels=['intercom','contact','stations','stationCall']
-let selectedBase=0
+let selectedBase=0,viewedBase=0
 const stationsLink=()=>link('📻','Trạm gác của Minh','stations','Gọi 7 trạm trưởng · Ra lệnh')
+function baseStatus(i){
+ const s=g.outposts[i]
+ const alert=g.guard.raid?.sector===i
+ return (alert?'Đang chặn địch':baseOrders[s.order][0])+' · '+s.ammo.toLocaleString('vi-VN')+' viên · '+s.food+' phần ăn'
+}
+function watchBase(i){
+ viewedBase=i
+ const {captain,name}=bases[i]
+ World.observeOutpost(i)
+ strip('outpost','M'+(i+1)+' · '+name+' · Trạm trưởng '+captain,'<span id="baseStatus">'+baseStatus(i)+'</span>',
+   btn('Bộ đàm','baseCall-'+i)+(g.guard.raid?.sector===i?btn('Xem sông','riverWatch','danger'):btn('Trạm tiếp','lookBase-'+((i+1)%bases.length),'alt'))+btn('Về vườn','leave','alt'))
+}
 function stationList(){
  return bases.map(({captain,name},i)=>{
    const s=g.outposts[i],alert=g.guard.raid?.sector===i
@@ -503,6 +516,7 @@ function stationCall(i,t){
  return '<div class="transceiver">M'+(i+1)+' · '+name+' · '+sectors[i].name+'</div>'+
    '<article><strong>Trạm trưởng '+captain+' · 3 người</strong><p>“Thưa lão đại, '+(active?'địch đang áp sát. ':'')+
    'trạm đang thực hiện lệnh '+baseOrders[s.order][0]+'. '+(s.ammo?'Chúng tôi tự lo lương thực.':'Trạm hết đạn, đã khóa cổng!')+'”</p></article>'+
+   (!g.life.activity&&(!outing||outing==='outpost')?wide('Quan sát trạm '+name,'lookBase-'+i):'')+
    baseOrders.map(([order,hint],j)=>row(j===2?'🌱':'🛡️',order,hint,btn(s.order===j?'Đã nhận':'Ra lệnh','postOrder-'+i+'-'+j,'',s.order===j))).join('')+
    row('🎯',s.ammo.toLocaleString('vi-VN')+' viên còn lại',equipment)+
    row('🛡️','Tại trạm ×'+s.defended+' · Trên sông ×'+s.intercepts,report)+
@@ -620,16 +634,17 @@ function guardMenu(){
      btn('Tuần chó · '+patrols.length+'/2','post-'+patrols[0])+'</div>'+
    note(assignment(soon)+' · '+callName(partner(soon))+' thay '+callName(soon)+' sau '+remaining(when-t))+
    crewLink(t)+link('🎒',b.errand?'Kiên · '+b.errand.title:'Giao việc cho Kiên','errands',b.errand?missionState(b.errand,t).state:'Đổi hàng, tìm vật tư')+
-   intercomLink()+staffLink()+
+   intercomLink()+stationsLink()+staffLink()+
    wide('Xem ba lớp bảo vệ','rim')+summitLink()+
    beamControls(g.power,m,sheets)+
-   '<h2>12 lính · '+b.armory.watch+' viên</h2><small>Mỗi người trực 4 giờ, nghỉ 4 giờ. Cứ 40 phút một vị trí đổi ca.</small>'+crew+
+   '<h2>12 lính trên đồi · '+b.armory.watch+' viên</h2><small>Mỗi người trực 4 giờ, nghỉ 4 giờ. Cứ 40 phút một vị trí đổi ca.</small>'+crew+
    row('🧰','Kho súng trong nhà',reserve(b.armory),btn('Mở kho','armory','alt'))+
    '<h2>Điện bảo vệ · '+(m.fence+m.spots)+' W</h2>'+
    row('⚡','Rào thép gai',m.fence?'Đang có điện · 16 W':g.power.defense?'Mất điện':'Đã ngắt',btn(g.power.defense?'Ngắt':'Bật','defense','alt'))+
    wide('Quan sát bờ ngoài · '+World.population()+' zombie','hunt')+
    link('📦',g.drop?labelDrop():'Duyệt tiếp tế hoặc đổi hàng','drop')+
    sheets.fold('guard','Nhật ký phòng thủ',()=>note('Đã đẩy lui '+b.repelled+' tên · Hạ '+b.zombies+' zombie')+
+    '<p>Bảy trạm đã chặn '+g.outposts.reduce((n,s)=>n+s.defended,0)+' trinh sát · Drone hạ '+(b.stops.outpost||0)+' trên sông.</p>'+
     '<p>Đội gác hạ '+b.stops.tower+' · Chông chặn '+b.stops.stakes+' · Chó đuổi '+b.stops.dogs+' · Rào điện chặn '+b.stops.wire+' · Cắt dây leo '+(b.stops.cut||0)+'.</p>')
 }
 let rimIndex=-1
@@ -717,6 +732,7 @@ function scopeStatus(){
  const title=raid?(b.raid?breach()+' · Nhóm Khăn Đỏ':'Vách núi đã an toàn'):'Bờ ngoài · '+World.population()+' con'
  const hint=raid?raidLabel[lastRaidState]:'Đội gác theo dõi bờ sông'
  strip('aim',title,hint,
+   (raid&&b.raid?btn('Trạm M'+(b.raid.sector+1),'lookBase-'+b.raid.sector):'')+
    (!raid&&b.raid?btn('Kẻ đột nhập','cliff','danger'):'')+
    btn(raid?'Bờ ngoài':'Đổi góc','hunt','alt')+btn('Về vườn','leave'))
  $('scopeStock').textContent=guardStock()
@@ -739,9 +755,10 @@ function patrol(t){
    if(!incoming&&!clear&&targetKind==='raider')toast(event)
  }else if(incoming&&!document.hidden&&!sleeping(g.life.activity?.key)){
    ping()
-   if(panel!=='guard')toast('🚩 Đột nhập · '+breach()+' · '+g.guard.raid.raiders.length+' kẻ vượt sông')
+   if(panel!=='guard')toast('🚩 M'+(g.guard.raid.sector+1)+' · '+breach()+' · '+g.guard.raid.raiders.length+' kẻ vượt sông')
  }
  if(outing==='rim')rimStatus()
+ if(outing==='outpost'&&(incoming||clear))watchBase(viewedBase)
  if(incoming)$('incoming').hidden=true
  if(panel==='guard')show('guard',true)
 }
@@ -1433,6 +1450,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
     row(19,'Nghỉ ngơi','Chọn Nghỉ ngơi để ngủ, chợp mắt hoặc đọc sách. Chỉ bạn mới có thể đánh thức Minh.'))+
   sheets.fold('radioHelp','Khách dưới đồi và phòng thủ',()=>row('🛶','Lời cầu cứu','Khách đi bộ ra bến và chèo thuyền đến dưới tời. Khi đội gác báo, mở Bản đồ hoặc Địa bàn để xem thuyền, duyệt hàng hoặc từ chối. Sau hai phút họ tự quay về.')+row('📦','Chia sẻ đồ ăn','Chạm tời bên mép đá. Chọn tối đa 6 món rồi thả xuống. Nhóm tới đầu tiên mang thùng về. Theo dõi tại tời hoặc đọc nhật ký để biết ai nhận được.')+
   row('📻','Bộ đàm','Mở Canh gác → Bộ đàm. Chạm tên một thành viên để nghe báo cáo và theo dõi vị trí.')+
+  row('🛡️','Bảy trạm gác','Chạm M1–M7 trên Bản đồ để xem trạm. Trong Bộ đàm, chọn Trạm gác của Minh để ra lệnh. Mỗi trạm tự túc và chặn địch tại hàng rào. Chọn Chặn từ xa để điều drone bảo vệ một hướng trên sông.')+
   row('🎒','Giao việc cho Kiên','Trong Canh gác, chọn tìm thuốc, vật liệu hoặc chủ động đổi vật tư ở bờ ngoài. Hàng về kho khi Kiên về tới sân. Mở Kho đồ → Tủ vật tư để hồi sức hoặc duyệt cho đội chế tạo và sửa đồ.')+
   row('🛡️','Canh gác','Chạm khiên để xem các ca trực hoặc theo dõi đợt đột nhập. Các chòi tự bám mục tiêu. Minh có thể duyệt cấp đạn từ kho và cho phép tiếp tế.'))+
   sheets.fold('lakeHelp','Câu cá, thú cưng và ngắm cảnh',()=>row('🎣','Ngồi bên ao','Chạm cầu gỗ, đợi phao chìm rồi giật cần. Mở Kho đồ → Tủ lạnh → Sổ câu cá để xem 12 loài và kỷ lục.')+
@@ -1480,7 +1498,8 @@ function show(name,keep=false,from=keep?null:currentPage()){
   const places=ids=>grid(ids.map(i=>i==='suite'?tile('🛏️','Phòng Mai','Trong Nhà chung','suite'):
     tile(all[i][4],all[i][0],all[i][5],'loc-'+i)).join(''))
   const event=incident(g,t)
-  display('Bản đồ',11,page===0?guestCard(t)+raidCard()+signalCard(event)+campMap(event,g.outside.raid)+caseLink()+sheets.fold('camps','Hoạt động của năm trại',campList):
+  display('Bản đồ',11,page===0?guestCard(t)+raidCard()+signalCard(event)+campMap(event,g.outside.raid,g.guard.raid?.sector)+
+   link('📻','Bảy trạm gác của Minh','stations','Chạm M1–M7 để xem · Gọi trạm trưởng tại đây')+caseLink()+sheets.fold('camps','Hoạt động của năm trại',campList):
    page===1?summitLink()+link('🛡️','Ba lớp bảo vệ','rim','Chòi gác · Đường tuần · Rào điện')+
      link('⚡','Trạm thủy điện','hydro','Xem guồng')+
      places([0,1,16,'suite',7,2,3,4,5,6,15]):
@@ -1654,6 +1673,7 @@ function tap(a,i,x,y){
 }
 let first=false
 function worldLabel(kind){
+ if(kind==='outpost')return 'Trạm gác của Minh. Kéo để xoay, chụm hai ngón để thu phóng.'
  if(kind==='robbery')return 'Theo dõi băng Dốc Đỏ đi cướp ở bờ ngoài.'
  if(kind==='visitor')return 'Người đưa tin vẫy gọi trên thuyền dưới chân đồi.'
  if(kind==='coast')return 'Sông và vịnh phía đông. Kéo để rà cảnh, chụm hai ngón để thu phóng.'
@@ -1821,6 +1841,16 @@ function act(code,el){
      return
    }
  }
+ if(a==='lookBase'&&bases[i]){
+   if(outing==='outpost'||outing==='aim'&&g.guard.raid?.sector===i){close();return watchBase(i)}
+   if(outing||g.life.activity)return toast('Minh đang bận. Có thể gọi trạm qua bộ đàm.')
+   return travel(false,()=>watchBase(i))
+ }
+ if(outing==='outpost'&&panel){
+   if(a==='back')return goBack()
+   if(a==='close')return close()
+ }
+ if(a==='riverWatch'&&outing==='outpost')return g.guard.raid?watch('raider'):watchBase(viewedBase)
  if(a==='stations')return show('stations')
  if(a==='baseCall'&&bases[i]){
    selectedBase=i

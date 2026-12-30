@@ -255,7 +255,8 @@ export function tickGuard(g,t=Date.now(),random,settle=false){
  const reason=raiders.map(r=>r.result==='outpost'?'Drone '+bases[sector].name:r.result?stopLabel[r.result]:'Minh')
  const sank=raiders.filter(hitInWater).length
  const summary=[...new Set(reason)].map(s=>s+' ×'+reason.filter(k=>k===s).length).join(' · ')+
-   (sank?' · Hạ trên sông ×'+sank:'')
+   (sank?' · Hạ trên sông ×'+sank:'')+
+   (raid.scout?' · '+bases[sector].name+(raid.scout.spent?' chặn trinh sát':' hết đạn, đóng cổng'):'')
  if(!settle)log(g.life,sectors[sector].name+' · '+summary+'.')
  else b.lastReport=sectors[sector].name+' · '+summary+'.'
  b.raid=null

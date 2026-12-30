@@ -1,3 +1,5 @@
+import {bases} from './outpost-sites.js'
+import {defenseMeshes,drawOutposts,riverDrone,withOutposts} from './outpost-scene.js'
 import {gang,raidingPair} from './camp-people.js'
 import {alarm} from './raids.js'
 import {cast} from './camp-cast.js'
@@ -365,7 +367,8 @@ function world(){
  // A single cliff face fills the north. The flanks meet the shelf on
  // both sides, then turn away into a crescent on the valley floor.
  for(let i=-18;i<=18;i++){
-   const x=i*2.46,z=-13.51+.252*cos(i*1.351)
+   // Curve the two ends uphill behind M4 and M5.
+   const x=i*2.46,z=-13.51+.252*cos(i*1.351)-max(0,abs(i)-14)*2.19
    put('crag'+(i+20)%4,x,z,1.13,.134*sin(i*2),floor-.18,1.213,1.169)
    put('crag'+(i+22)%4,x+1.345,z-1.13,1.264,.187*cos(i),3.18,1.18,1.218+.142*sin(i))
    if(i%2===0)put('fir',x-.218,z+.42,1.02,.8,4.89)
@@ -523,6 +526,7 @@ function resize(){
  if(refit)Object.assign(home,base())
  if(film)composeShot()
  if(typeof view==='number')observe(view,closeCamp)
+ if(view==='outpost')observeOutpost(visibleBase)
  if(view==='hydro')hydroView()
  if(barn)barnCamera()
  if(view==='warehouse')storeCamera()
@@ -970,6 +974,16 @@ export function trailView(i){
  const p=expedition(game,i)
  focus(p.x,p.z,W<600?2.37:2.28,.315,.876)
  valleyFocus(p.x,p.z)
+}
+let visibleBase=0
+export function observeOutpost(i){
+ const b=bases[i]
+ if(!b)return
+ view='outpost';visibleBase=i
+ const yaw=i%2?-.254:.254,pitch=.736,reserve=min(H*.28,W>H?134:181)
+ const unit=baseScale(),zoom=clamp(min(W/11.81,(H-reserve)/11.47)/unit,.52,3.22)
+ const lift=(.4-floor-b.h-1.64)/Math.tan(pitch)+reserve*.39/(unit*zoom*sin(pitch))
+ focus(b.x+lift*sin(yaw),b.z+.344+lift*cos(yaw),zoom,yaw,pitch)
 }
 let closeCamp=false
 export function observe(i,close=false){
@@ -1469,6 +1483,8 @@ function fishing(t,pose){
 }
 function valley(t,pose,person,hoistState,now){
  marks=[]
+ drawOutposts(game,frustum,now,pose)
+ if(game.guard.raid)riverDrone(pose,game.guard.raid,game.outposts?.[game.guard.raid.sector],now,climber)
  cliff(game.guard.raid,pose,person,now)
  if(film)stage(game,film,pose,person,now)
  const outside=visibleOutside,d=game.drop||outside?.visit,dim=patrolLight(now),event=incident(game,now)
@@ -2383,7 +2399,7 @@ export async function init(state,onTap,tick){
  let wilds=null
  if(wildRaw)try{wilds=unpackWilds(await decode(wildRaw))}
  catch(error){console.warn('Dùng mô hình dự phòng',error.message)}
- outerWorld=withSettlements(createLandscape(wilds))
+ outerWorld=withOutposts(withSettlements(createLandscape(wilds)))
  wildWorld=createWildlife(wilds)
  for(const [bytes,base] of [[shop,storeBase],[plant,hydroBase],[lod,distanceBase],[art,gardenBase],[cacheData,armoryBase],[watchData,watchBase],[raidData,raiderBase],[staffData,householdBase],[scoutData,scoutBase],[roomData,lodgeBase],[houseData,houseBase],[outfitData,outfitBase]]){
    const pack=unpackStore(bytes,base)
@@ -2393,11 +2409,10 @@ export async function init(state,onTap,tick){
  if(data.length+65536>lodgeBase||data.length!==spec.at(-1)[1]+spec.at(-1)[2]*12+spec.at(-1)[3]*6)throw Error('Thiếu mô hình')
  new Uint8Array(eng.memory.buffer,65536,data.length).set(data)
  for(let [n,p,l,f] of spec)geo[n]=[p+65536,l,f]
- // Pack the five moving gates beside the outsider outfits. Their meshes
- // are generated from the same materials as the surrounding fence.
+ // Animated station equipment and gates share the unused end of the outfit buffer.
  let ptr=outfitBase+outfitData.length+(outfitData.length%2)
- for(const i of camps.keys()){
-   const mesh=gateMesh(i),{bytes,count,faces}=packScenery(mesh)
+ for(const mesh of [...camps.map((_,i)=>gateMesh(i)),...defenseMeshes()]){
+   const {bytes,count,faces}=packScenery(mesh)
    if(ptr+bytes.length>20500000)throw Error('Vượt bộ nhớ cổng trại')
    new Uint8Array(eng.memory.buffer,ptr,bytes.length).set(bytes)
    geo[mesh.name]=[ptr,count,faces];ptr+=bytes.length

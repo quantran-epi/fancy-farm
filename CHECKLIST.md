@@ -2,12 +2,17 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Bảy trạm gác 3D và đánh chặn trên sông · 30/12/2026
+
+- [x] Bản đồ → Thung lũng → M1–M7. M1 Suối Đá do Long chỉ huy, M2 Đồi Trúc do Tùng, M3 Sống Núi do Trí, M4 Đèo Mây do Hoàng, M5 Rừng Sồi do Duy, M6 Thung Lũng do Huy, M7 Bến Nam do Khánh. Đổi trạm, gọi trạm trưởng, xem hướng vượt sông khi có báo động.
+- [x] Mỗi trạm có tháp, cờ hiệu, số trạm, cổng, bao cát, nhà ở, pin mặt trời, bồn nước, ba luống cây, giá súng, lính tuần và người tưới. Cấu hình ban đầu gồm 6 súng trường tấn công, 2 súng bắn tỉa, ụ súng xoay, drone và 24.000 viên. Trạm tự chặn trinh sát, drone chỉ yểm trợ hướng vượt sông được phân công khi có lệnh Chặn từ xa. Kho riêng, chưa có giao đạn tự động giữa các trạm.
+- [x] Đã kiểm tra bố trí bảy cảnh qua WebGL/Mesa và CPU, xử lý cây và vách che M4–M5. Thử giao diện trong DOM mô phỏng gồm gọi, chuyển trạm, mất điện, xem trạm ↔ xem sông. 280/280 kiểm thử đạt. PWA bbda4797d5f8184c36b7.
+
 ## Bảy trạm trưởng trên bộ đàm · 30/12/2026
 
 - [x] Bộ đàm hoặc Địa bàn → Trạm gác của Minh → M1–M7. Mỗi trạm có ba người, một trạm trưởng nhận lệnh Giữ trạm, Chặn từ xa hoặc Tăng gia, tự lo nước, 3 luống và khẩu phần cả khi đóng game. Tách khỏi năm nhóm người lạ.
 - [x] Trạm tự chặn trinh sát địch cùng đợt đột nhập. Lệnh Chặn từ xa điều drone yểm trợ một hướng trên sông. Số đạn và số địch bị chặn lưu riêng từng trạm. Không thay lịch 48 giờ khi đóng game.
 - [x] 278/278 kiểm thử đạt. Đã thử danh bạ, đổi lệnh và quay lại trong DOM mô phỏng. PWA a4f137326ed41f3a34b4.
-- [ ] Bước tiếp theo là dựng 7 trạm, vũ khí, lính, ruộng, drone và điểm xem trực tiếp trên Bản đồ.
 
 ## Năm địa bàn có hình dáng và quy mô riêng · 30/12/2026
 

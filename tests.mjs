@@ -6464,3 +6464,54 @@ test('Minh outposts never fire retroactively or use the hill stock when empty',(
  assert.equal(s.ammo,0)
  assert.equal(b.stops.tower,3)
 })
+
+import {baseAt} from './dist/outpost-sites.js'
+import {withOutposts,drawOutposts,defenseMeshes,riverDrone} from './dist/outpost-scene.js'
+test('Seven private watch stations are reachable on the map, dry, clear of outside camps and zombie paths',()=>{
+ const map=campMap(null,null,2),land=createLandscape(),w=withOutposts(land),wild=createWildlife()
+ assert.equal(map.match(/data-a="lookBase-/g).length,7)
+ assert.equal(map.match(/atlasBase invaded/g).length,1)
+ assert.equal(w.items.length,land.items.length+7)
+ assert.equal(camps.length,5)
+ for(const [i,b] of bases.entries()){
+   assert.ok(map.includes('data-a="lookBase-'+i+'"'))
+   assert.ok(map.includes(b.captain))
+   const mesh=w.props['camp_base'+i]
+   assert.ok(packScenery(mesh).faces>1000)
+   assert.ok(mesh.positions.every(Number.isFinite))
+   for(let u=-4;u<=4;u++)for(let v=-3;v<=3;v++){
+     const x=b.x+u,z=b.z+v
+     assert.equal(baseAt(x,z),b)
+     assert.ok(bank(x,z)>0&&shelter(x,z,2)<0)
+     assert.ok(Math.abs(groundY(x,z)-floor-b.h)<.002)
+     assert.equal(baseAt(...wild.pops.pushOutCore(x,z),1),undefined)
+   }
+ }
+ for(const [,x,,z] of land.items)assert.ok(!baseAt(x,z,1))
+ for(const mesh of defenseMeshes())assert.ok(packScenery(mesh).faces>0)
+})
+test('Outpost gunners, workers, rotating turret and drone use live station and raid state on screen',()=>{
+ const game=f.start(0,t),b=game.guard
+ const draws=at=>{
+   const out=[]
+   const pose=(...args)=>out.push(args)
+   drawOutposts(game,{sees:x=>x===bases[0].x},at,pose)
+   if(b.raid)riverDrone(pose,b.raid,game.outposts[0],at,climber)
+   assert.ok(out.every(([key,...p])=>key&&p.every(Number.isFinite)))
+   return out
+ }
+ const first=draws(t)
+ for(const key of ['baseTurret','baseDrone','boot','wateringCan','gunViper','sprout'])assert.ok(first.some(p=>p[0]===key),key)
+ assert.equal(first.filter(([k])=>k==='boot').length,6)
+ assert.notDeepEqual(first.find(p=>p[0]==='baseTurret'),draws(t+900).find(p=>p[0]==='baseTurret'))
+ issueOrder(game,0,1,t)
+ b.next=t
+ tickGuard(game,t,()=>.01)
+ assert.ok(draws(t+1200).some(p=>p[0]==='intruder1'))
+ tickGuard(game,t+3000)
+ assert.ok(draws(t+3000).some(p=>p[0]==='offd939'))
+ tickGuard(game,t+3600)
+ const active=draws(t+3610)
+ assert.equal(active.filter(([key])=>key==='baseDrone').length,1)
+ assert.ok(active.find(([key])=>key==='baseDrone')[1]>-30)
+})

@@ -6,6 +6,8 @@ Minh sống cùng Miso và Bắp trên đồi, bên kia sông là năm trại v�
 
 ## Bảy trạm gác của Minh
 
+Chạm **M1–M7** trên **Bản đồ → Thung lũng** để xem từng trạm và gọi bộ đàm ngay trong cảnh. Khi có báo động, chuyển giữa trạm và hướng vượt sông bằng nút trên màn hình.
+
 Vào **Bộ đàm → Trạm gác của Minh**, chọn M1–M7 để nghe trạm trưởng báo cáo và ra lệnh. Mỗi trạm có ba người, giếng, kho riêng và ba luống rau màu. Họ tự tưới, ăn, thu hoạch và gieo lại sau 2–4 ngày thật tùy cây, kể cả khi tắt game. Chỉ bộ đàm của Minh dùng điện trên đồi.
 
 - **Giữ trạm** cho lính tuần tra và chặn kẻ áp sát hàng rào.
