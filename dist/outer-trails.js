@@ -11,14 +11,20 @@ const gorge=[[-46,1,-1.71],[-46,2.1,-.78],[-46,12,-.1]]
 const southwest=[[-34,96,-2.42],[-14,96,-.7]]
 const southeast=[[16,96,-1.44],[36,96,-2.31]]
 const north=[[53,2,-1.02],[53,4.45,-.91],[46.3,6.94,sea+.16]]
-const south=[[46.3,16,sea+.16],[40,16.4,-2.03],[39.15,19.22,-1.93]]
+const pier=[39.15,23.96,fairSite.y]
+const south=[[46.3,15,sea+.16],[37.05,15.18,-2.03],[37.05,pier[1],fairSite.y],pier]
+// The hull stays just off the gangway. A passenger crosses the bow on foot.
+const bow=1.14
+export function ferryAt(z){
+ return {x:south[0][0],z:max(north.at(-1)[1]+bow,min(south[0][1]-bow,z))}
+}
 const fish=[[41,101.75,-1.63],[41,103.6,-1.77]]
 const shop=[[-59,105.75,-2.1],[-59,107.1,-2.06]]
 const red=[[-35,47.75,-2.17],[-35,48.77,-2.86],[-32.9,48.77,-3.72]]
 const wolves=[[-81,2.75,1.14],[-81,4.57,.07]]
 const bazaar=[[68,109.75,-1.21],[68,111.18,-1.85]]
 const raised=[gorge,southwest,southeast,north,south,fish,shop,red,wolves,bazaar]
-const landing=[39.15,27,-3.15],steps=[39.15,25.84,-1.93],pier=[39.15,23.96,-1.93]
+const landing=[39.15,27,-3.15],steps=[39.15,25.84,-1.93]
 const east=[[0,26],[7,23],[17,22],[27,22],[33,24],landing,steps,pier]
 const west=[...gorge,[-46,19],[-46,28],[-35,24],[-27,22],[-17,22],[-15,22],[-9,21],[-5,24],...east]
 const ridge=[[16,93],[9,91],[9,71],[7,60],[2,47],[-3,36],[0,30],...east]
@@ -27,7 +33,7 @@ const northern=[[-60,-2],[-49,-1],...west]
 const eastBank=[[37,103.3],[35.7,100],...southeast.slice().reverse(),...ridge]
 const walks={
  0:[[-68,-9.7],[-68,-7],...northern],
- 1:[[72,-10.7],[72,-8],[62,-3],[54,0],...north,...south,pier],
+ 1:[[72,-10.7],[72,-8],[62,-3],[54,0],...north,...south],
  3:[[59,31.8],[59,33],[48,32],[42,29],landing,steps,pier],
  4:[[-1,99.3],[-1,102],...spur],
  5:[...red,[-31,46],[-30.4,40],[-31,30],...west.slice(5)],
@@ -78,12 +84,14 @@ export function onPath(path,d,back,t){
  const next=path.legs[j+(k<.5?-1:1)]
  const turn=next?next.yaw-l.yaw:0
  const yaw=l.yaw+(back?Math.PI:0)+atan2(sin(turn),cos(turn))*.5*max(0,1-min(k,1-k)*l.size/.65)
- return {x,z,y,yaw,s:t*.001,phase:'move',step:l.boat?0:.82*sin((back?-d:d)*5.14),boat:l.boat,deck:l.deck}
+ const boat=l.boat&&z===ferryAt(z).z
+ return {x,z,y,yaw,s:t*.001,phase:'move',step:boat?0:.82*sin((back?-d:d)*5.14),boat,deck:l.deck}
 }
 function trestle(points,index){
  const m=new MeshBuilder(),[x,z,y]=points[0],wood=[139,84,51],rail=[100,67,44]
  let radius=0
- for(const l of makePath(points).legs){
+ const {legs}=makePath(points)
+ for(const [i,l] of legs.entries()){
    const h=l.b[2]-l.a[2],angle=-Math.asin(h/l.size),slats=ceil(l.size/.38)
    const box=(along,across,up,w,height,depth,color,pitch=0)=>{
      m.box(l.a[0]-x+along*l.dx+across*cos(l.yaw),l.a[2]-y+along*h+up,
@@ -93,9 +101,16 @@ function trestle(points,index){
    for(const side of [-1,1]){
      box(.5,.58*side,-.19,.106,.17,l.size,wood,angle)
      if(points===fish||points===shop)continue
-     const posts=ceil(l.size/2.6)
-     for(let k=0;k<=posts;k++)box(k/posts,.71*side,.32,.105,1.36,.105,rail)
-     for(const u of [.49,.93])box(.5,.71*side,u,.075,.068,l.size,wood,angle)
+     // At a bend the adjoining rails would otherwise cross the footpath.
+     const bend=other=>other&&cos(other.yaw-l.yaw)<.85
+     const margin=.78/hypot(l.dx,l.dz)
+     const start=bend(legs[i-1])||l.a===south[0]?margin:0
+     const end=bend(legs[i+1])||l.b===pier||l.b===north.at(-1)?1-margin:1
+     const length=(end-start)*l.size
+     if(length<.6)continue
+     const posts=ceil(length/2.6)
+     for(let k=0;k<=posts;k++)box(start+(end-start)*k/posts,.71*side,.32,.105,1.36,.105,rail)
+     for(const u of [.49,.93])box((start+end)/2,.71*side,u,.075,.068,length,wood,angle)
    }
    radius+=l.size
  }

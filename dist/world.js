@@ -993,11 +993,16 @@ export function trailView(i){
 let travelerPosition,trackedTraveler
 function trackTraveler(t){
  const p=travelerPosition?.(t)
+ if(p){
+   // Apply just the change in tilt, preserving the player's camera gestures.
+   const delta=(p.tilt??0)-(trackedTraveler?.tilt??0)
+   if(delta)target.pitch=clamp(target.pitch+delta,.43,1.159)
+   valleyFocus(p.x,p.z,p.y)
+ }
  trackedTraveler=p
- if(p)valleyFocus(p.x,p.z,p.y)
 }
 export function followTraveler(position){
- view='traveler';travelerPosition=position
+ view='traveler';travelerPosition=position;trackedTraveler=null
  focus(0,0,clamp(min(W/6.9,H/7.2)/baseScale(),1.8,3.52),.23,.77)
  trackTraveler(Date.now())
  cutToView=true

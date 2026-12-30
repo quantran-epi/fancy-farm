@@ -8595,6 +8595,29 @@ test('The east ferry, camera and report keep one real person across reload and s
  assert.deepEqual(fairTravelers(copy.frontier,now+2),[])
 })
 
+test('The ferry stays moored during the fair and the default camera clears the awnings on both crossings',()=>{
+ const g=travelingMarket(),w=g.frontier,m=w.society.market
+ const hull=now=>{
+   const boats=[]
+   drawFair(g,{sees:()=>true},now,(name,x,z)=>{if(name==='campHull')boats.push([x,z])},()=>({}))
+   assert.equal(boats.length,1)
+   return boats[0]
+ }
+ const north=hull(m.at),south=hull(m.at+180000)
+ assert.ok(south[1]>north[1]+5)
+ assert.deepEqual(hull(m.until-1),north)
+ for(let dt=0;dt<50000;dt+=100){
+   for(const now of [m.at+dt,m.until-dt-1]){
+     const p=fairTravelers(w,now).find(v=>v.i===1)
+     if(p.boat)assert.deepEqual(hull(now),[p.x,p.z])
+     if(!p.deck||p.z>fairSite.z)continue
+     const depth=(fairSite.y+2.8-p.y)/Math.tan(.77+(p.tilt??0))
+     // Project to the top of the awning. Clear the front or its west edge.
+     assert.ok(p.z+depth<fairSite.z-3.2||p.x+depth*Math.sin(.23)<fairSite.x-5.08)
+   }
+ }
+})
+
 import {convoyPose,convoyStatus} from './dist/convoys.js'
 import {refugePath} from './dist/outer-trails.js'
 test('All evacuation paths stay outside, never use the inlet and cross gorges only on a deck',()=>{

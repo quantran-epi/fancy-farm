@@ -1,11 +1,19 @@
 # Last Survival · Điểm tiếp tục ngày 30/12/2026
 
+## Kiểm tra hai hành trình và chỉnh bến chợ · 30/12/2026
+
+- [x] Từ bf2d1ae. Diệp và người đi chợ từ Thông Xanh lên bến bằng lối bên hông, qua lối trống giữa các quầy. Lan can chừa chỗ rẽ. Thuyền neo lại tới lượt về. Khi đi xuống sát mặt nước, góc theo tự nâng để mái che không khuất người. Vẫn xoay được bằng tay.
+- [x] Thử bằng bản lưu mô phỏng trên Chromium ở 320×568, 390×844 và 740×380. Đã chuyển người đi chợ, xem bến, về vườn, theo hai người từ Làng Chài qua cầu sang Xưởng Máy và mở lịch sử Làng Chài. Kiểm tra lại đoạn qua vịnh và cầu dẫn sau khi sửa góc nhìn.
+- [x] 361/361 kiểm thử. Có kiểm tra đường ngắm, vị trí thuyền hai chiều và khi neo. Kiểm tra hướng dẫn đạt. PWA 83758618a43dc7418c03. Ba lần 7 ngày và ba lần 24 giờ có tuyến kiếm ăn, tổng 96 lượt tải lại. Không thấy trùng mã cư dân hoặc kho âm.
+- [ ] Ưu tiên tiếp theo nếu mở rộng hành trình là tách và sáp nhập trại theo hội đồng trong dist/council.js. Hiện hai quyết định đó vẫn chuyển người ngay. Cần giữ các gia đình đi cùng nhau, quyền sở hữu vật tư và lịch tái định cư. Không lấy người hoặc hàng của Minh.
+- [ ] Chưa có điện thoại thật để xác minh cảm ứng, FPS, cài và mở lại PWA. Khi tiếp tục, kéo main, đọc AGENTS.md và hai bảng tiến độ. Sau khi sửa dist, chạy node tools/pwa.mjs trước npm test, kiểm tra thêm bằng node tools/guide.mjs --check, node tools/bench-residents.mjs và node tools/check-valley.mjs, thêm --trails để kiểm tra tuyến kiếm ăn.
+
 ## Hành trình sơ tán · 30/12/2026
 
 - [x] Từ 0ea2291. Tách cư dân đang sơ tán khỏi danh sách tại trại. Đoàn 1–2 người đi nối đuôi, giữ tên, mã và ký ức khi tải lại. Khi người cuối cùng đến, kiểm tra lại trại nhận, chỗ trống và mức an toàn. Đổi đường một lần tại cổng nếu có nơi phù hợp khác, hoặc chờ khi cổng chưa an toàn.
 - [x] Địa bàn → Thế lực thung lũng → Theo đoàn khi có sơ tán. Mở lại sau chuyến chỉ ghi nhận nhập trại một lần. Bốn cặp tuyến cùng phe giữa năm trại xa. Các cuộc tách và sáp nhập theo hội đồng vẫn giữ cách chuyển cũ.
 - [x] 360/360 kiểm thử, hướng dẫn đồng bộ. Ba lượt mô phỏng 7 ngày có kiểm tra mã cư dân trên đường, hạn mức nhóm, kho và quân số. Ba đoàn sơ tán đã đến nơi. Đo góc gần Khăn Đỏ còn 216 so với 315 lệnh dựng. PWA e23895bff2f8f593981f.
-- [ ] Kiểm tra thao tác Theo đoàn trên khung điện thoại, kiểm tra dài ngày có tuyến kiếm ăn và bản triển khai.
+- [x] Đã thử Theo đoàn ở chiều dọc và ngang, mô phỏng có tuyến kiếm ăn và kiểm tra hai lượt triển khai 0ea2291, bf2d1ae trên GitHub Pages.
 
 ## Tiếp tục từ 5415a8e · Hành trình chợ phiên · 30/12/2026
 
@@ -19,7 +27,7 @@
 - [x] Từ a2a7c64. PWA 76f0798a49fecc606258. Mười nghề dùng chung dist/work-kit.js cho nhãn và đạo cụ khi làm nghề. Người đi tuần di chuyển, người làm việc tại chỗ đứng vững. Sửa cảnh Khăn Đỏ đồng loạt giơ búa. Dữ liệu trò chơi giữ nguyên. 355/355 kiểm thử, hướng dẫn đồng bộ. Mở lại chợ và zoom Khăn Đỏ trên Chromium cảm ứng. Đo riêng cảnh gần sau khi đổi nghề còn 216 so với 315 lệnh dựng mỗi khung khi bỏ qua tối ưu, không phải số FPS toàn game.
 - [x] Mốc khởi đầu f79a03c. Kế hoạch 61ef4ad. GĐ1 f68f1e2 đồng bộ người. GĐ2 9f1c23d bến chợ 3D. GĐ3 9d2536e băng nhóm. GĐ4 ba9274d tái định cư. GĐ5 a2a7c64 tối ưu và mô phỏng dài ngày. Các mục ngay dưới mô tả tập tin, luật và giới hạn từng phần.
 - [x] Phiên sau kéo main mới nhất, đọc AGENTS.md, CHECKPOINT.md và CHECKLIST.md. Kiểm tra bằng node tools/guide.mjs --check, npm test, node tools/bench-residents.mjs và node tools/check-valley.mjs, thêm --trails cho tuyến kiếm ăn. Mỗi lần thay dist chạy node tools/pwa.mjs trước npm test. Mở Địa bàn → Thế lực thung lũng, xem Cư dân, Lịch sử địa bàn ở trại từng thay đổi, Xem chợ phiên khi có đình chiến. Không áp lại bản nháp 10 cảnh cũ trong stash.
-- [ ] Việc chưa xác minh là cảm ứng, FPS, lưu và mở lại PWA trên điện thoại thật. Môi trường hiện chỉ có Chromium giả lập. Nếu tiếp tục cải thiện hoạt cảnh, ưu tiên hành trình đi chợ và sơ tán giữa hai địa bàn, hiện chỉ dựng tại điểm đầu và cuối. Giữ bờ ngoài riêng, không mở đường lên đồi hoặc lấy vật tư của Minh.
+- [ ] Còn kiểm tra cảm ứng, FPS, cài đặt và mở lại PWA trên điện thoại thật khi có thiết bị.
 
 ## GĐ5 · Tối ưu góc gần và kiểm tra mô phỏng dài ngày · 30/12/2026
 

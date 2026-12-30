@@ -4,7 +4,8 @@ import {MeshBuilder} from './landscape.js'
 import {peacefulRoutes} from './valley-days.js'
 import {parties} from './camp-people.js'
 import {drawScout} from './scouts.js'
-import {fairSite,marketPath,onPath} from './outer-trails.js'
+import {smooth} from './rig.js'
+import {fairSite,marketPath,onPath,ferryAt} from './outer-trails.js'
 import {rowBoat} from './boats.js'
 import {sea} from './coast.js'
 export {fairSite}
@@ -17,14 +18,18 @@ export function marketPier(){
  for(let k=-5;k<=5;k+=2)for(const z of [-3.25,.12,3.25])box(k,-2.61,z,.23,5.27,.23,oak)
  for(const side of [-1,1]){
    for(const z of [-3,0,3])box(5.63*side,.54,z,.14,1.14,.14,oak)
-   box(5.63*side,.92,0,.14,.15,6.8,pine)
+   // Leave the west side open where the ferry gangway meets the aisle.
+   if(side<0){
+     box(-5.63,.92,-1.35,.14,.15,4.1,pine)
+     box(-5.63,.92,2.85,.14,.15,1.1,pine)
+   }else box(5.63,.92,0,.14,.15,6.8,pine)
    for(let j=0;j<4;j++)box(side*4.85,-.109-.26*j,3.57+.36*j,1.32,.23,.38,oak)
  }
  for(let k=0;k<3;k++){
    const x=(k-1)*3.46,cloth=fabric[k]
-   for(const side of [-1,1])box(x+1.43*side,1.28,-2.02,.126,2.56,.125,oak)
-   box(x,.398,-.714,2.83,.75,.63,oak)
-   box(x,.784,-.714,3.06,.09,.78,pine)
+   for(const side of [-1,1])box(x+1.235*side,1.28,-2.02,.126,2.56,.125,oak)
+   box(x,.398,-.714,2.54,.75,.63,oak)
+   box(x,.784,-.714,2.69,.09,.78,pine)
    box(x,.456,-.38,2.57,.416,.035,cloth)
    for(let j=-4;j<=4;j++){
      const color=j%2?cream:cloth
@@ -54,7 +59,7 @@ const speed=1.58,aisle=8700
 function insidePier(m,index,t,elapsed,back){
  const v=m.guests[index],k=index%3
  const anchor=fairGuest(m,index,t+(back?-1:1)*(aisle-elapsed))
- const x=anchor.x+(k===2?-1.41:1.41)
+ const x=fairSite.x+(k===0?-1.73:1.73)
  const stops=[[39.15,23.96],[x,23.96],[x,anchor.z],[anchor.x,anchor.z]]
  const lengths=stops.slice(1).map(([u,v],n)=>Math.hypot(u-stops[n][0],v-stops[n][1]))
  let d=lengths.reduce((a,b)=>a+b)*elapsed/aisle
@@ -71,6 +76,8 @@ export function fairPosition(m,index,t){
  if(left<=0)return {...fairGuest(m,index,t),stage:'stall'}
  const actor=elapsed>=road?insidePier(m,index,t,elapsed-road,back):
    {...onPath(path,elapsed*.001*speed,back,t),prop:'box'}
+ // Look down past the awnings as the path descends to sea level.
+ if(v.i===1&&actor.deck)actor.tilt=.36*smooth((fairSite.y-actor.y)/3.5)
  return {...actor,stage:back?'back':'out',seconds:Math.ceil(left/1000)}
 }
 export function fairTravelers(w,t){
@@ -94,12 +101,17 @@ export function drawFair(g,frustum,t,pose,fieldMember){
    for(let j=-1;j<=1;j++)pose(['buns','sprout','medkit'][k],center+j*.846,z-.716,.1*j,.52,y+1.02)
    pose('lantern',center+1.31,z-1.29,.1,.76,y+1.48)
  }
+ const h=sea+.022*Math.sin(t*.003)
  for(const p of fairTravelers(w,t)){
+   if(p.i===1){
+     const boat=ferryAt(p.z)
+     if(frustum.sees(boat.x,h,boat.z,2.5)){
+       for(const name of ['tender','campHull'])pose(name,boat.x,boat.z,0,1,h)
+     }
+   }
    if(!frustum.sees(p.x,p.y+.75,p.z,2.5))continue
    const member=parties[p.i]?.[p.slot]??fieldMember(p.i,p.slot)
    if(!p.boat){drawScout({...p,member},pose);continue}
-   const h=sea+.022*Math.sin(t*.003)
-   for(const name of ['tender','campHull'])pose(name,p.x,p.z,p.yaw,1,h)
    pose('box',p.x-.67*Math.sin(p.yaw),p.z-.67*Math.cos(p.yaw),p.yaw,.54,h+.28)
    const parts=[]
    rowBoat(parts,p,{a:p.yaw,y:h},t,p.i,true,false,member)
