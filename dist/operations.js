@@ -159,5 +159,5 @@ export function commandPanel(g,t,i,kind,btn){
       const k=p.source
       return '<article class="frontCard"><div><b>M'+(k+1)+' · '+bases[k].captain+'</b><small>'+p.size+' người · Đến sau '+p.travel/1000+' giây · '+p.food+' phần ăn · '+p.water+' nước · '+p.ammo+' đạn</small></div>'+
        btn(p.blocked||'Cử đi','deployUnit-'+k+'-'+i+'-'+s.cycle+'-'+kind,'',!!p.blocked)+'</article>'
-    }).join('')))+btn('Thế lực thung lũng','front','wide alt')
+    }).join('')))+btn('Bản đồ','valleyMap','wide alt')
 }

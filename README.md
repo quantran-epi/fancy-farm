@@ -4,37 +4,13 @@
 
 Minh sống cùng Miso và Bắp trên đồi, bên kia sông là năm trại và 174 zombie. Tâm chăm trại, Mai lo bữa ăn, Kiên nhận nhiệm vụ và lính gác thay phiên bảo vệ khu đất. Minh có thể ở nhà nghỉ, thăm từng nơi hoặc nghe đội báo cáo rồi quyết định.
 
-## Thế lực thung lũng
+## Bản đồ thung lũng
 
-Mở **Địa bàn → Thế lực thung lũng** để xem quân số, kho riêng và quan sát mười địa bàn. Dốc Đỏ có 18 người. Các ký hiệu mới trên bản đồ gồm KĐ (Khăn Đỏ), CĐ (Chợ Đen), BS (Bầy Sói), LC (Làng Chài) và XM (Xưởng Máy). Chạm một điểm trong bản đồ drone để bay tới đó. Năm trại cũ giữ tuyến đi thuyền và các giao dịch đang thực hiện.
+Chạm tên nhóm để quan sát. Tên màu xanh là cộng đồng sinh tồn, màu đỏ là băng nhóm. M1 đến M7 là các trạm của Minh. Khi một nhóm rời đi, tên trại biến mất cho đến khi có người đến ở.
 
-Mở **Cư dân** ngay trong thẻ trại để xem từng người. Ở các trại dân sự, tủ thuốc cho biết số túi hiện có, mức dự phòng và thời gian hồi phục của người bị thương. Chạm **Ký ức trước đó** để đọc lại tối đa bốn ký ức tính cả ký ức mới nhất. Cư dân vẫn nhớ lượng hàng đã đổi và lần chữa thương sau khi sự việc trôi khỏi bản tin. Ban đầu có 104 cư dân ở 10 địa bàn. Mỗi người có tên, tuổi, tính cách, sức lực, nghề, ký ức và cảm nhận riêng về người khác. Họ có thể kết bạn, xích mích hoặc yêu nhau. Chỉ hai người lớn không cùng gia đình và cùng có tình cảm mới hẹn hò. Họ có thể kết hôn sau ít nhất ba ngày hẹn hò.
+Các nhóm tự kiếm ăn, làm việc, lập gia đình, trao đổi, liên minh, giao tranh và di chuyển. Minh có thể quan sát hoặc ra lệnh **Chỉ huy** khi đang xem trại. Chọn **Bản đồ** để đổi nơi quan sát. Khi có đoàn sơ tán hoặc chợ phiên, chạm **Theo đoàn** hoặc **Xem chợ** ngay trên bản đồ.
 
-Một trưởng nhóm mất lòng tin của đa số người lớn có mặt có thể bị thay. Các trại từng giúp nhau có thể lập liên minh và báo động cho nhau khi có đủ người canh. Ở năm địa bàn xa, một nhóm bất mãn có thể tách sang khu bỏ trống cùng loại. Trại yếu cũng có thể nhập vào một trại thân thiện. Họ mang theo vật tư và ký ức của mình. Đội của Minh luôn độc lập.
-
-**Chuyện từng nhà** nằm trong Bản tin thung lũng. Mỗi trại dân sự cân nhắc nhu cầu và khả năng của từng người để chọn việc. Thiếu nước thì lọc nước, thiếu thức ăn thì đi kiếm, có người bị thương thì lo thuốc, thiếu an toàn thì gia cố cổng. Khi đủ dùng, người trong trại có thể luyện tay nghề. Mỗi ca làm kéo dài 5 phút khi chơi. Người bị thương hoặc quá mệt tạm nghỉ. Cổng được gia cố giúp phòng thủ trong 6 giờ. Một người đã làm xong việc có thể dạy người kém kinh nghiệm hơn ở trại mình hoặc nơi có quan hệ tốt.
-
-**Lịch sử địa bàn** trong thẻ trại giữ tám dấu mốc qua nhiều đợt định cư. Khi một trại xa tan rã, tối đa hai người phù hợp có thể sơ tán đến một trại cùng phe. Mở **Thế lực thung lũng → Theo đoàn** để xem họ trên đường. Trại chỉ nhận thêm người khi cả đoàn đã tới cổng an toàn. Nếu điểm đón gặp nạn, họ có thể đổi đường một lần hoặc chờ ngoài cổng. Nhóm mới cần làm ba ca dựng lại trại. Tùy tình hình họ dựng chốt gác, làm bể hứng nước hoặc vườn ươm. Kỹ năng của người học nghề trở về có thể được giữ lại. Nợ và bảo hộ cũ chấm dứt.
-
-**Giao ước giữa các băng** kéo dài hai giờ. Các băng có thể cùng phong tỏa, chia chiến lợi phẩm rồi trở mặt khi thiếu đồ hoặc cùng thua hai lần. Một chuyến hàng có thể để lộ tuyến đường trong tám phút. Đội gác, drone báo sớm hoặc cứu viện kịp thời có thể phá thế phục kích. Thỏa thuận giữa các băng không áp dụng cho đội Minh.
-
-**Chợ phiên bờ sông** có thể mở ban ngày khi ít nhất ba cộng đồng đã có nghề, có bạn và đủ bữa, cả bốn băng có thể cam kết giữ đường. Chạm **Xem chợ phiên** ở đầu bảng **Thế lực thung lũng** để đến bến ngoài. Chạm **Theo đoàn** khi người đi chợ đang di chuyển, hoặc chọn ở bến rồi **Đổi người** để theo một cư dân khác. Sáu tuyến đi từ cổng trại qua đường mòn, cầu vượt khe hoặc thuyền qua vịnh đến ba sạp. Đoàn rời chợ đủ sớm để về trước lúc hết đình chiến. Mỗi trại dự chợ đóng góp một phần ăn. Bốn băng dừng các đợt đánh trại và cướp hàng mới trong 4 giờ, hoặc 24 giờ nếu có từ năm trại dự. Một nhóm ký kết tan rã thì thỏa thuận chấm dứt.
-
-**Bản tin thung lũng** cho biết nguyên nhân, kết quả và lệnh của Minh đã góp phần thay đổi tình hình. Chạm **Tiếp nối** trong bản tin để xem lại chuỗi sự việc còn lưu theo thứ tự thời gian. Khi thiếu nước, thức ăn hoặc thuốc, các trại có thể tự kiếm hoặc dùng kho riêng giúp nhau. Nếu hai bên dư và thiếu những thứ khác nhau, họ có thể đổi hàng theo giá trị tương đương. Một túi thuốc đổi được hai phần ăn hoặc bốn bình nước. Trại vừa bị đánh có thể gom thuốc dự phòng trước khi có thương binh. Bên đổi thuốc giữ lại phần dự trữ cần thiết cho người của mình. Khi có thuốc đến kịp, trại có thể dùng một túi để chữa người bị thương và rút thời gian hồi phục còn 45 giây. Một trại từng nhận hàng có thể trả ơn bằng chuyến tiếp tế hoặc cùng canh đường trong 6 phút. Quyết định của Minh tác động trực tiếp trong 24 phút. Các nhóm còn nhớ ân tình và hiềm khích tới 7 ngày, kể cả khi bản tin đã trôi. Tình cảm này thay đổi cách chọn bạn giúp đỡ hoặc đối thủ. Sau khi Minh từ chối, họ chờ ít nhất 6 phút mới cử đại diện xin bảo hộ lần nữa. Nhóm đến sau không thừa hưởng nợ cũ.
-
-**Chiến sự** phát sinh theo tình hình của các nhóm. Mỗi băng cân nhắc người còn khỏe, đạn, đường đi, lương thực, nước, những lần đụng độ gần đây và mức bảo vệ từng nơi. Ví dụ, khi Đồi Xa thiếu thức ăn, Làng Chài có thể chia phần. Chuyến hàng có thể khiến một băng lần tới Đồi Xa. Khi đó người ở Làng Chài có thể nhận ra dấu vết trên tuyến tiếp tế. Mở **Thế lực thung lũng** để xem người còn khỏe, kho, tinh thần, lòng tin, nỗi sợ, báo cáo và trận đang diễn ra. Khi một nhóm tan rã, người sống sót tập hợp lại hoặc người mới đến sau 4–7 phút thật. Đóng game không tạo thêm trận tranh chấp.
-
-**Tin chưa xác minh** xuất hiện khi nhân chứng chỉ ước lượng được quân số. Sương, dông, trời tối và mệt mỏi làm tăng nguy cơ đếm nhầm. Người thạo việc hoặc đang gác có thể quan sát chính xác hơn. Bay drone tới nơi người đó làm chứng để kiểm tra. Bản tin ghi lại số người thực tế và cho biết tin ban đầu có chính xác không. Đội phòng thủ chỉ nhận được cảnh báo nếu xác minh kịp trước khi kết thúc trận.
-
-Trong **Bản đồ → Thung lũng**, thẻ phối hợp xuất hiện khi hai trại dân sự gần đồi thực sự tiếp tế, hỗ trợ cảnh giới, lập liên minh hoặc truyền nghề. Thẻ ẩn khi một bên phải lo bảo vệ trại. Có những lúc thung lũng yên tĩnh.
-
-**Dấu vết sau mỗi trận** có thể dẫn về một chuyến hàng, một ca gác, một thất bại hoặc quyết định trước đó của Minh. Trại làm chứng được chọn theo quan hệ, vị trí, nghề nghiệp và tình trạng hiện tại. Mỗi vụ có nguyên nhân và manh mối lưu ngay từ lúc xuất phát. Hồ sơ mới cần một người trưởng thành có mặt làm chứng. Cả 60 vụ của bản cũ vẫn đọc và hoàn tất được khi mở bản lưu cũ. Đưa drone tới cách trại tối đa 10 m để ghi hình. Phát hiện trước khi giao tranh kết thúc giúp bên phòng thủ được báo trước. Sau trận có thêm 135 giây để hộ tống tại trại có nhân chứng hoặc chiếm căn cứ bên tấn công. Thỏa thuận bảo kê hoặc đổi đặc quyền còn hiệu lực ở trại có nhân chứng cũng giúp mở lối. Đội phải làm xong việc tại chỗ trước hạn. Trong vụ phát sinh theo tình hình, mở được lối giúp trại canh đường cho nhau hoặc củng cố cổng trong 6 phút. Chỉ trinh sát giúp giảm nỗi sợ. Nếu không can thiệp, trại làm chứng rút người về trong 5 phút. Minh có thể chỉ đọc kết quả. Thung lũng tiếp tục phát sinh sự kiện qua các thế hệ. Bản tin giữ 36 sự việc gần nhất.
-
-Trong **Địa bàn → Thế lực thung lũng**, chọn **Bay drone** để trinh sát thẳng tới trại có viền vàng trên bản đồ. **Xem trại** mở cảnh 3D. **Hộ tống** mở danh sách trạm để Minh chọn nơi cử xe. **Sổ vụ việc** giữ 12 vụ gần nhất, có giờ xuất hiện, manh mối đã phát hiện, kết quả giao tranh và phản ứng của trại.
-
-**Bảo hộ** chỉ xuất hiện khi đại diện một cộng đồng đã đến chân đồi bằng thuyền và lính Minh báo lên. Mở **Thế lực thung lũng** để quan sát thuyền và duyệt một lựa chọn. Có thể giúp miễn phí, bảo vệ một trận trong 6 phút, nhận vật phẩm mỗi 6 phút trong 30 phút nếu trại đủ sức, đổi đặc quyền hoặc từ chối. Thỏa thuận chấm dứt khi trại tan rã. Người ngoài không lên đồi, không gọi bộ đàm và không dùng lưới điện của Minh.
-
-**Chỉ huy chiến dịch** trong từng thẻ địa bàn. Cho drone trinh sát trước hoặc chọn một trong bảy trạm. Hộ tống, đóng quân, giải cứu, thu hồi và giải vây áp dụng cho cộng đồng. Chiếm căn cứ băng nhóm giúp tạm ngừng xuất kích trong 12 phút. Mỗi chuyến dùng xe, người và kho của trạm đã chọn, luôn giữ ít nhất bốn người trực. Có thể rút quân trước khi hoàn thành. Lính Minh chỉ bị thương, hồi phục sau 4 phút kể từ khi xe về hoặc dùng 1 túi thuốc. Trinh sát trong bán kính 10 m giúp giảm thương tích trong 10 phút.
+Các sự kiện vẫn được lưu trong thung lũng. Minh chỉ nhận thông báo khi liên quan đến mình, chẳng hạn có khách đến dưới chân đồi, trạm cần cứu viện hoặc có người vượt sông. Khi đại diện một nhóm đến bằng thuyền xin bảo hộ, chạm lời báo của lính để quyết định.
 
 ## Drone vũ trang của Minh
 
@@ -110,7 +86,7 @@ WebGL 2 có gió, mây và hiệu ứng mặt nước. Máy dùng CPU vẫn xem 
 
 ## Năm trại ngoài thung lũng
 
-Chọn **Bản đồ → Năm trại** để xem nhóm người lạ bên ngoài. Chạm trại, chọn **Theo chân** để quan sát người đi tìm thức ăn hoặc người đi cầu cứu. Chọn **Thành viên** để quan sát lần lượt từng người, xem tên và vai trò. Người đi xa vẫn tính trong quân số trại. Mỗi nhóm tự lo vật tư, đạn và điện. Các vùng màu dưới tên trại trên bản đồ thể hiện ranh giới thực tế. Diện tích trong rào được làm tròn đến mét vuông.
+Chọn **Bản đồ → Thung lũng** để xem nhóm người lạ bên ngoài. Chạm trại, chọn **Theo chân** để quan sát người đi tìm thức ăn hoặc người đi cầu cứu. Chọn **Thành viên** để quan sát lần lượt từng người, xem tên và vai trò. Người đi xa vẫn tính trong quân số trại. Mỗi nhóm tự lo vật tư, đạn và điện. Các vùng màu dưới tên trại trên bản đồ thể hiện ranh giới thực tế. Diện tích trong rào được làm tròn đến mét vuông.
 
 | Trại | Vị trí | Nhóm | Địa bàn | Cách sinh tồn |
 | --- | --- | --- | --- | --- |
@@ -122,7 +98,7 @@ Chọn **Bản đồ → Năm trại** để xem nhóm người lạ bên ngoài
 
 Zombie đuổi người trên bờ ngoài. Người bị chặn có thể mất chuyến, bị thương, phải chờ băng bó rồi mới ra ngoài. Sau một chuyến thất bại nhóm sẽ thử lục tìm gần cổng. Hàng Minh gửi chỉ bổ sung khẩu phần khi thuyền về trại.
 
-Khi Dốc Đỏ đi cướp, mở **Bản đồ → Theo dõi**. Vạch đỏ đứt đoạn chỉ đường, chấm đỏ đánh dấu vị trí hiện tại. Kha và Rắn đi bộ, chèo thuyền rồi áp sát cổng trại. Người lớn giữ cổng, trẻ nhỏ lùi vào trong. Zombie có thể chặn toán cướp hoặc khiến chúng bỏ hàng. Nếu cướp được, trại mất một hoặc hai phần ăn. Dốc Đỏ chỉ nhận số còn mang được về tới xưởng.
+Khi Dốc Đỏ đi cướp, mở **Bản đồ → Dốc Đỏ → Theo dõi**. Kha và Rắn đi bộ, chèo thuyền rồi áp sát cổng trại. Người lớn giữ cổng, trẻ nhỏ lùi vào trong. Zombie có thể chặn toán cướp hoặc khiến chúng bỏ hàng. Nếu cướp được, trại mất một hoặc hai phần ăn. Dốc Đỏ chỉ nhận số còn mang được về tới xưởng.
 
 Lượt đầu có thể khởi hành sau khoảng một phút chơi nếu trại khác còn đồ ăn. Sau mỗi chuyến, Dốc Đỏ nghỉ 4–6 phút. Khi đóng game, chuyến đang đi vẫn được tính tiếp và không phát sinh chuyến mới. Mọi thuyền, đạn và lương thực cho vụ cướp đều thuộc các nhóm ngoài đồi.
 
@@ -215,13 +191,13 @@ Mở **Báo cáo**, **Địa bàn** hoặc **Bản đồ** khi có khách để 
 
 ## Chuyến xe 04:17
 
-Một chiếc xe không có ắc quy vẫn nháy đèn trên đèo. Cô Mận nghe thấy tiếng một đứa trẻ gọi lên xe, lần nào cũng ho đúng lúc ấy. Chạm **Bản đồ → Năm trại → Chuyến xe 04:17 → Theo tín hiệu**. Chọn **Đọc lời kể** để xem hồ sơ cũ rồi chọn hướng điều tra.
+Một chiếc xe không có ắc quy vẫn nháy đèn trên đèo. Cô Mận nghe thấy tiếng một đứa trẻ gọi lên xe, lần nào cũng ho đúng lúc ấy. Chạm **Bản đồ → Ngắm cảnh → Chuyến xe 04:17 → Theo tín hiệu**. Chọn **Đọc lời kể** để xem hồ sơ cũ rồi chọn hướng điều tra.
 
 Có năm chương nối tiếp nhau ở năm trại. Mỗi câu trả lời mở một manh mối, thay đổi cảnh sau đó và được ghi vào hồ sơ của vườn hiện tại. Có ba kết cục tùy cách Minh điều tra. Bạn có thể rời đi giữa chừng, tiếp tục từ trại kế tiếp hoặc xem lại các cảnh cũ. Xem lại giữ nguyên câu trả lời. Tín hiệu xuất hiện cả khi không có hàng để trao đổi.
 
 ## Quan sát các nhóm bên ngoài
 
-Chạm thẻ phía trên bản đồ để xem công việc chung vừa được hai trại ghi nhận. Chạm tên nhóm còn lại để chuyển góc nhìn. Người ngoài tự chọn hành động và dùng vật tư riêng.
+Khi hai trại cùng làm việc, chạm vào một trại rồi chọn **Xem chung**. Chạm tên nhóm còn lại để chuyển góc nhìn. Người ngoài tự chọn hành động và dùng vật tư riêng.
 
 ## GitHub Pages
 

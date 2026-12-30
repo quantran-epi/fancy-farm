@@ -13,7 +13,6 @@ import {honor,diplomacy} from './diplomacy.js'
 import {beginChapter,finishChapter} from './chronicles.js'
 import {syncCommunity,watchAt} from './valley-life.js'
 import {forgetGroup,record} from './valley-memory.js'
-import {log} from './life.js'
 const {min,max,floor}=Math
 const minute=60000
 export const battleKinds=['Cướp kho','Giành nguồn nước','Bắt người','Phong tỏa','Đánh đoàn hàng','Tranh địa bàn']
@@ -22,7 +21,7 @@ export function report(g,t,text){
  const w=g.frontier
  w.history.unshift({at:t,text})
  w.history.length=min(24,w.history.length)
- log(g.life,text,t)
+ // Outside history stays in the valley, separate from Minh’s diary.
 }
 function busy(g,i){
  return g.drop&&i<5||g.outside?.visit?.order.i===i||g.rescue?.job?.guest&&g.rescue.job.target===i||

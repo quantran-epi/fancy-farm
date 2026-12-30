@@ -7186,6 +7186,7 @@ test('Minh drones use the whole atlas and the controller respects sleep and an e
 
 import * as region from './dist/frontier.js'
 import {withFrontier,drawFrontier} from './dist/front-scene.js'
+import {rosterCard} from './dist/roster.js'
 import {frontPanel} from './dist/front-panel.js'
 test('Valley factions have separate saved stocks, dry sites, distinct models, watch and drone map links',()=>{
  const g=f.start(0,t)
@@ -7195,7 +7196,7 @@ test('Valley factions have separate saved stocks, dry sites, distinct models, wa
  const land=withFrontier(withOutposts(withSettlements(createLandscape())))
  const html=frontPanel(g,t,{btn:(_,a)=>a,note:s=>s})
  for(const d of region.districts){
-   assert.ok(html.includes(d.name)&&html.includes('frontLook-'+d.i))
+   assert.ok(html.includes('>'+d.name+'</button>')&&html.includes((d.i<5?'camp-':'frontLook-')+d.i))
    if(d.i<5)continue
    assert.ok(bank(d.x,d.z)>0)
    assert.ok(packScenery(land.props['camp_front'+d.i]).faces>140)
@@ -7387,7 +7388,8 @@ test('Chapters keep emerging past 60, respect resettlement and bound the archive
    assert.ok(q.until>q.end)
    const before=structuredClone(g)
    const panel=frontPanel(g,q.id,{btn:(_,a)=>a,note:s=>s})
-   assert.ok(panel.includes(chapterStory(q).title))
+   assert.ok(!panel.includes(chapterStory(q).title))
+   assert.ok(chapterCard(g,q.id,(label,id)=>id).includes(chapterStory(q).title))
    assert.doesNotMatch(panel,/NaN|undefined/)
    assert.deepEqual(g,before)
    syncConflict(g,q.end,true)
@@ -7814,8 +7816,9 @@ test('Long memory outlives headlines and urgent orders without renewing a pact o
  assert.ok(!bond(v,0,1,t+7*DAY))
  const before=structuredClone(h)
  const html=frontPanel(h,t+DAY,{btn:()=>'',note:()=>''})
- assert.match(html,/Còn nhớ ơn · Minh giúp Bếp Lửa/)
- assert.match(html,/Thân với Thông Xanh/)
+ assert.equal(reputation(v,0,t+DAY).title,'Minh giúp Bếp Lửa')
+ assert.ok(bond(v,0,1,t+DAY).value>0)
+ assert.doesNotMatch(html,/Còn nhớ ơn|Thân với|Minh giúp Bếp Lửa/)
  assert.ok(proposals(h,t+DAY).some(p=>p.from===7&&p.target===6&&p.after?.id===3))
  assert.deepEqual(h,before)
  casualties(h,0,100,t+DAY)
@@ -7876,7 +7879,8 @@ test('Village work resumes all twelve legacy household stories without extra peo
    }
    assert.ok(parts.includes(pose.prop))
    const snapshot=structuredClone(g)
-   assert.ok(frontPanel(g,at,{btn:(_,a)=>a,note:s=>s}).includes(e.title))
+   assert.ok(!frontPanel(g,at,{btn:(_,a)=>a,note:s=>s}).includes(e.title))
+   assert.ok(newsPanel(w).includes(e.title))
    assert.ok(newsPanel(w).includes('Chuyện từng nhà'))
    assert.deepEqual(g,snapshot)
    s.water=0
@@ -8119,7 +8123,7 @@ test('Social disputes arise from hunger and the roster opens in place without ad
  assert.ok(opinion(a,b)<=-35)
  assert.equal(w.society.events[0].type,'dispute')
  const sheets=sectionState(),before=structuredClone(g)
- const render=()=>frontPanel(g,t,{btn:()=>'',note:s=>s,sheets})
+ const render=()=>rosterCard(w,8,sheets,t)
  assert.ok(render().includes('fold-roster8'))
  assert.ok(!render().includes('class="villager"'))
  sheets.toggle('roster8')
@@ -8165,7 +8169,7 @@ test('Mutual aid leads to a defensive alliance with a real watch and ends on res
  assert.equal(warning(w,9,now),undefined)
  w.towns[8].watch=1
  assert.equal(warning(w,9,now),8)
- assert.ok(frontPanel(g,now,{btn:()=>'',note:s=>s}).includes('Liên minh với Làng Chài'))
+ assert.doesNotMatch(frontPanel(g,now,{btn:()=>'',note:s=>s}),/Liên minh với/ )
  casualties(g,8,100,now)
  assert.equal(allyOf(w,9,now),undefined)
  syncConflict(g,now+600000,false)
@@ -8383,7 +8387,7 @@ test('The civil roster shows a live reserve and earlier memories after the bulle
  assert.ok(!w.society.events.some(e=>e.id===deal.id))
  const saved=f.migrate(JSON.parse(JSON.stringify(g)),now+98000)
  const before=structuredClone(saved),sheets=sectionState()
- const render=()=>frontPanel(saved,now+98000,{btn:()=>'',note:s=>s,sheets})
+ const render=()=>[8,5].map(i=>rosterCard(saved.frontier,i,sheets,now+98000)).join('')
  sheets.toggle('roster8')
  const html=render()
  assert.match(html,/Tủ thuốc · 5 túi/)
@@ -8543,7 +8547,8 @@ test('Displaced people keep their IDs, a successor retains a craft and repairing
  assert.equal(v.places[8][0].type,'rebuilt')
  const sheets=sectionState();sheets.toggle('history8')
  const html=frontPanel(fresh,v.last,{btn:()=>'',note:s=>s,sheets})
- assert.ok(html.includes(a.works.label)&&html.includes('Đợt 1')&&html.includes('Đợt 2'))
+ assert.ok(v.places[8].some(p=>p.cycle===0)&&v.places[8].some(p=>p.cycle===1))
+ assert.ok(!html.includes(a.works.label)&&!html.includes('Đợt 1')&&!html.includes('Đợt 2'))
  const after=f.migrate(JSON.parse(JSON.stringify(fresh)),v.last+DAY)
  assert.deepEqual(after.frontier.groups[8].works,a.works)
  assert.equal(after.frontier.places[8].length,3)
@@ -8659,9 +8664,11 @@ test('The east ferry, camera and report keep one real person across reload and s
  const copy=f.migrate(JSON.parse(JSON.stringify(g)),now)
  assert.deepEqual(fairTravelers(copy.frontier,now),fairTravelers(w,now))
  const panel=at=>frontPanel(g,at,{btn:(name,action)=>action,note:s=>s})
- assert.match(panel(now),/followFair-/)
- assert.doesNotMatch(panel(m.at+180000),/followFair-/)
- assert.match(panel(m.until-5000),/đang về/)
+ assert.match(panel(now),/riverFair/)
+ assert.match(panel(m.at+180000),/riverFair/)
+ assert.ok(fairTravelers(w,m.until-5000).some(p=>p.stage==='back'))
+ assert.doesNotMatch(panel(m.until-5000),/đang về|đang tới/)
+ assert.doesNotMatch(panel(m.until),/riverFair/)
  casualties(copy,5,100,now+1)
  assert.deepEqual(fairTravelers(copy.frontier,now+2),[])
 })
@@ -8872,4 +8879,24 @@ test('All 56 off-mission soldiers patrol inside the fences, even when a legacy r
      }
    }
  }
+})
+
+test('Minh sees ten names on both maps and no private milestones, while valley history advances',()=>{
+ const g=f.start(0,t),w=g.frontier,diary=structuredClone(g.life.journal)
+ syncConflict(g,t+80000,true)
+ assert.ok(w.thread?.scene&&w.history.length)
+ assert.deepEqual(g.life.journal,diary)
+ const saved=structuredClone(g)
+ for(const air of [false,true]){
+   const html=frontPanel(g,t+80000,{btn:rescueBtn},air)
+   for(const d of region.districts)assert.ok(html.includes('>'+d.name+'</button>'))
+   assert.equal((html.match(/class="atlasBase/g)||[]).length,7)
+   assert.doesNotMatch(html,/Ký ức|Cư dân|chuyện|manh mối|Trưởng nhóm|Tinh thần|Sổ vụ việc|Lịch sử địa bàn|NaN|undefined/i)
+   assert.ok(!html.includes(w.thread.scene.title))
+ }
+ assert.deepEqual(g,saved)
+ casualties(g,9,100,t+80001)
+ assert.ok(!frontPanel(g,t+80002,{btn:rescueBtn}).includes('>Xưởng Máy</button>'))
+ syncConflict(g,t+900000,false)
+ assert.ok(frontPanel(g,t+900001,{btn:rescueBtn}).includes('>Xưởng Máy</button>'))
 })

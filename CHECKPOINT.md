@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 30/12/2026
 
+## Bản đồ cho Minh · 30/12/2026
+
+- [x] Hiện tên tối đa 10 nhóm đang sống trên hai bản đồ. Chạm thẳng vào nhóm để xem cảnh hoặc ra lệnh. Giữ đường đến trạm, nhà, cứu viện và các cuộc gặp.
+- [x] Tách chuyện của các nhóm khỏi nhật ký Minh, bỏ bảng kể chuyện và thông báo vụn. Giữ lịch sử, các mối quan hệ, sự kiện và việc tự ra quyết định của nhóm. Vẫn có thể chủ động theo dõi.
+- [x] 370/370 bài kiểm thử đạt. Kiểm tra 18 điểm bấm trên Chromium ở 320, 390 và 740 px, không còn chồng nhau. Tiếp tục rà động tác 3D và lời thoại.
+
 ## Lính gác trong trạm · 30/12/2026
 
 - [x] Kéo main e2d4e43. Hai lính dự bị mỗi trạm trước đây đi dọc phía ngoài tường. Dời vào hai lối bên trong, thu gọn luống rau và dời vị trí quân y. Tách vị trí lính khỏi điểm phát hiện zombie bên ngoài. Cảnh giải vây và đường xe vẫn diễn ra khi Minh điều quân. Khi tải bản lưu cũ, người giữ rào cũng ở trong.
