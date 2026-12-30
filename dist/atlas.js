@@ -87,7 +87,7 @@ function raidLine(r){
 function stationMark({x,z,name,captain},i,attack,q,j){
  const status=q?.target===i?'help':j&&(j.source===i||!j.guest&&j.target===i)?'assisting':''
  const title='M'+(i+1)+' · '+name+' · Trạm trưởng '+captain+(status==='help'?' · Cầu cứu':status?' · Cứu viện':'')
- return `<button class="atlasBase${attack===i?' invaded':status?' '+status:''}" style="left:${(x+100)/2}%;top:${(z+40)/1.55}%" data-a="lookBase-${i}" title="${title}" aria-label="Xem trạm ${title}">M${i+1}</button>`
+ return `<button class="atlasBase${attack===i?' invaded':status?' '+status:''}" style="left:${(x+100)/2}%;top:${(z+40)/1.55}%" data-a="${q?.target===i&&q.contact?'siege-'+q.id:'lookBase-'+i}" title="${title}" aria-label="Xem trạm ${title}">M${i+1}</button>`
 }
 export function campMap(event,raid,attack,q,j,air=false,site){
  cached??=`<div class="atlas" role="group" aria-label="Nhà Minh, bảy trạm gác và năm nhóm người lạ">

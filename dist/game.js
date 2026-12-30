@@ -1,3 +1,4 @@
+import {contactName,contactPlace,trappedPost} from './perimeter.js'
 import {convoyPose,convoyStatus} from './convoys.js'
 import {fairSite,fairTravelers,fairStatus} from './fair.js'
 import {resident,peacefulRoutes} from './valley-days.js'
@@ -313,6 +314,11 @@ function time(){
    }
    else if($('postStatus'))$('postStatus').textContent=postStatus(rimIndex,t)
  }
+ if(outing==='siege'){
+   const q=distress(g,t)
+   if(q)$('siegeTime').textContent=Math.ceil((q.until-t)/1000)+' giây'
+   else {leave();if(panel)close();toast('Trạm đã tự xử lý')}
+ }
  if(outing==='outpost')$('baseStatus').textContent=baseStatus(viewedBase)
  if(outing==='signal')signalTick(t)
  if(outing==='robbery'){
@@ -568,6 +574,13 @@ function baseDuty(i,t){
 function baseStatus(i){
  const s=g.outposts[i]
  return baseDuty(i,now())+' · '+s.food+' phần ăn'
+}
+function watchSiege(id){
+ const q=distress(g,now())
+ if(q?.id!==id||!q.contact)return toast('Tín hiệu đã kết thúc')
+ World.followTraveler(t=>trappedPost(q,t),1.32,q.contact.side*1.27)
+ strip('siege',contactName(q)+' · '+contactPlace(q),q.contact.pack.length+' zombie chặn hai lối · Còn <span id="siegeTime">'+Math.ceil((q.until-now())/1000)+' giây</span>',
+   btn('Cử lính','baseCall-'+q.target)+btn('Về vườn','leave','alt'))
 }
 function watchBase(i){
  viewedBase=i
@@ -976,10 +989,11 @@ function announce(code,from,detail){
 function broadcast(t){
  if(outing||panel||document.hidden||$('hud').hidden||g.guard.raid||g.drop)return
  const q=distress(g,t)
- if(!q&&$('incoming').dataset.a==='stations')$('incoming').hidden=true
+ if(!q&&($('incoming').dataset.a==='stations'||$('incoming').dataset.a?.startsWith('siege-')))$('incoming').hidden=true
  if(q&&!q.announced&&!g.power.cut){
    q.announced=true
-   announce('stations',bases[q.target].captain+' · '+destination(q)+' cầu cứu',q.reason+' · Chọn trạm cử lính')
+   if(q.contact)announce('siege-'+q.id,contactName(q)+' bị '+q.contact.pack.length+' zombie vây',contactPlace(q)+' · Xem vị trí')
+   else announce('stations',bases[q.target].captain+' · '+destination(q)+' cầu cứu',q.reason+' · Chọn trạm cử lính')
    save()
    return
  }
@@ -2198,6 +2212,14 @@ function act(code,el){
      return
    }
  }
+ if(a==='siege'){
+   const q=distress(g,t)
+   if(q?.id!==i||!q.contact)return toast('Trạm đã tự xử lý')
+   if(outing==='siege'){close();return}
+   if(outing==='outpost')leave()
+   if(outing||g.life.activity)return show('stations')
+   return travel(false,()=>watchSiege(i))
+ }
  if(a==='lookBase'&&bases[i]){
    if(outing==='outpost'||outing==='aim'&&g.guard.raid?.sector===i){close();return watchBase(i)}
    if(outing||g.life.activity)return toast('Minh đang bận. Có thể gọi trạm qua bộ đàm.')
@@ -2226,7 +2248,8 @@ function act(code,el){
    update()
    if(stale)return
    radioNoise()
-   show(guest?'stations':panel,false,null)
+   if(outing==='siege'){leave();close();if(!refuse)return watchBase(g.rescue.job.target)}
+   else show(guest?'stations':panel,false,null)
    toast(refuse?'Đã giao trạm tự xử lý':bases[i].captain+' · “Rõ, lão đại! Tổ '+g.rescue.job.size+' người đã lên xe.”')
    return
  }

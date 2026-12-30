@@ -26,11 +26,11 @@ export function requestCard(g,q,t,btn){
  const {size,food,water,ammo}=missionLoad(q)
  const title=guest?'Cử tổ cứu viện tới '+destination(q):destination(q)+' cầu cứu'
  const reason=guest?'Giao 3 phần ăn tại trại và hộ tống người bị nạn.':
-   bases[q.target].captain+' báo “Thưa lão đại, '+q.reason[0].toLowerCase()+q.reason.slice(1)+'. Xin chi viện!”'
+   bases[q.target].captain+' báo “Thưa lão đại! '+q.reason+'. Xin chi viện!”'
  const choices=rescuers(g,q)
  return '<section class="proposal rescue"><strong>'+title+'</strong><small>Còn '+timer(q.until-t)+' để quyết định</small>'+
    '<p>'+reason+'</p>'+
-   (guest?'':'<small>Trạm sẽ thu hồi '+recovery(q.gain)+'</small>')+
+   (q.contact?btn('Xem vị trí','siege-'+q.id,'wide alt'):guest?'':'<small>Trạm sẽ nhận '+recovery(q.gain)+'</small>')+
    '<div class="bounty">Khi lính về · '+supplies(q.reward)+'</div>'+
    (g.power.cut?'<small>Bộ đàm mất điện. Chờ sạc để cử lính.</small>':busy?
     '<small>Chờ lính M'+(busy.source+1)+' về · '+timer(busy.end-t)+'</small>':

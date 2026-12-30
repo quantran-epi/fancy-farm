@@ -1001,9 +1001,9 @@ function trackTraveler(t){
  }
  trackedTraveler=p
 }
-export function followTraveler(position){
+export function followTraveler(position,width=1,yaw=.23){
  view='traveler';travelerPosition=position;trackedTraveler=null
- focus(0,0,clamp(min(W/6.9,H/7.2)/baseScale(),1.8,3.52),.23,.77)
+ focus(0,0,clamp(min(W/6.9,H/7.2)/baseScale(),1.8,3.52)/width,yaw,.77)
  trackTraveler(Date.now())
  cutToView=true
 }
@@ -1820,6 +1820,7 @@ function animate(t){
  drawLive(t)
 }
 function drawLive(t){
+ const field={now:Date.now(),rescue:game.rescue}
  if(distant)for(const actor of liveActors){
    const name=reduced.get(actor[0])
    if(name)actor[0]=name
@@ -1827,13 +1828,13 @@ function drawLive(t){
  if(gpu){
   const outside=!indoor&&outerWorld
   const waterTime=reducedMotion?.matches?0:t
-  gpu.render(liveActors,waterTime,outside?wildWorld.sample(t,frustum):null,outside?outerWorld.sampleClouds(waterTime):null)
+  gpu.render(liveActors,waterTime,outside?wildWorld.sample(t,frustum,field):null,outside?outerWorld.sampleClouds(waterTime):null)
   return
  }
  if(crop.cache.pad&&(view==='patrol'||view==='member'||view==='traveler'))eng.liveCrop(crop.left,crop.top,canvas.width,canvas.height)
  else eng.begin(3)
  for(let o of liveActors)vector(o,3)
- if(!indoor)softwareValley.wildlife(frustum,t)
+ if(!indoor)softwareValley.wildlife(frustum,t,field)
  ctx.putImageData(frame,-crop.left,-crop.top,crop.left,crop.top,canvas.width,canvas.height)
 }
 const mapPins=new Map()

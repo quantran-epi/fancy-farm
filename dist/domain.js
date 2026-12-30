@@ -22,7 +22,7 @@ export function alerts(g,t){
  const issues=[]
  if(raid)issues.push(['Khăn Đỏ · '+sectors[raid.sector].name,'Theo dõi','cliff'])
  const sos=distress(g,t)
- if(sos&&!g.power.cut)issues.push([destination(sos)+' cầu cứu · '+sos.reason,'Cử lính','stations'])
+ if(sos&&!g.power.cut)issues.push([destination(sos)+' cầu cứu · '+sos.reason,sos.contact?'Xem vị trí':'Cử lính',sos.contact?'siege-'+sos.id:'stations'])
  const v=waiting(g,t)
  if(v)issues.push([v.message,'Xem khách','visitor'])
  if(armory.watch<=30)issues.push(['Đội gác còn '+armory.watch+' viên',armory.rounds?'Cấp đạn':'Xem kho',armory.rounds?'supplyWatch':'armory'])

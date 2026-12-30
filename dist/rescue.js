@@ -10,19 +10,14 @@ import {waiting,syncOutside} from './outsiders.js'
 import {log} from './life.js'
 import {supplies} from './errands.js'
 
-const incidents=[
- {reason:'Đội lấy nước mắc kẹt bên suối',work:'Hộ tống đội lấy nước',gain:{water:6},reward:{medicine:1,cloth:2}},
- {reason:'Xe chở lương thực sa lầy',work:'Kéo xe và dỡ hàng',gain:{food:5},reward:{metal:3,cloth:1}},
- {blockedRoute:true,reason:'Tổ trinh sát bị vây bên hòm tiếp tế',work:'Mở đường đưa đồng đội về',gain:{ammo:24},reward:{broken:1,metal:2}}
-]
+import {scanStations,finishAlert} from './station-watch.js'
 const gifts=[{cloth:3,medicine:1},{metal:3,cloth:2},{broken:1,metal:3},{medicine:2},{kit:1,metal:1}]
-const pause=240000
-export const newRescue=t=>({next:t+45000,round:0,call:null,job:null,last:null})
+export const newRescue=()=>({call:null,job:null,last:null})
 export const stationName=i=>'M'+(i+1)+' · '+bases[i].name
 export const destination=q=>q.guest?districts[q.target].name:stationName(q.target)
 export function distress(g,t){
  const q=g.rescue?.call
- return q&&t>=q.at&&t<q.until?q:null
+ return q&&t>=q.at&&t<q.until&&(q.contact||q.item&&g.outposts[q.target][q.item]<=g.outposts[q.target].crew)?q:null
 }
 export function guestRequest(g,t){
  const v=waiting(g,t)
@@ -33,7 +28,7 @@ export function guestRequest(g,t){
 }
 export function missionLoad(q){
  const size=q.blockedRoute?4:3
- return {size,food:size+(q.guest?3:0),water:size,ammo:6*size}
+ return {size,food:size+(q.guest?3:q.gain?.food??0),water:size+(q.gain?.water??0),ammo:6*size}
 }
 export function rescuers(g,q){
  const to=(q.guest?camps:bases)[q.target]
@@ -72,7 +67,7 @@ export function dispatchRescue(g,source,id,guest,t){
 export function declineRescue(g,id,t){
  const q=distress(g,t)
  if(!q||q.id!==id||g.power.cut)return false
- g.rescue.call=null;g.rescue.next=t+pause
+ g.rescue.call=null;finishAlert(g.rescue,q,t)
  log(g.life,stationName(q.target)+' nhận lệnh tự xử lý sự cố.',t)
  return true
 }
@@ -128,17 +123,26 @@ export function syncRescue(g,t,live=false){
      s.trips=(s.trips||0)+1
    }
    r.last={size:j.size??1,source:j.source,target:j.target,guest:j.guest,reward:j.reward,at:j.end}
-   r.job=null;r.next=Math.max(r.next,j.end+pause)
+   r.job=null
+   if(!j.guest)finishAlert(r,j,j.end)
    log(g.life,'🎒 Tổ '+(j.size??1)+' người của M'+(j.source+1)+' đã về từ '+destination(j)+(supplies(j.reward)?' · Tủ vật tư nhận '+supplies(j.reward):' · Đủ quân số'),j.end)
    changed=true
  }
- if(r.call&&t>=r.call.until){
-   log(g.life,stationName(r.call.target)+' đã tự xử lý sau khi hết hạn cầu cứu.',r.call.until)
-   r.next=Math.max(r.next,r.call.until+pause);r.call=null;changed=true
+ // Unaccepted messages in older saves belonged to the retired round
+ // counter. A paid journey above still completes at its original cost.
+ if('round' in r||'next' in r){delete r.round;delete r.next;changed=true}
+ if(r.clearing&&t>=r.clearing.released+5600){delete r.clearing;changed=true}
+ if(r.call&&!distress(g,t)){
+   const q=r.call
+   if(t>=q.until&&(q.contact||q.item)){
+     log(g.life,stationName(q.target)+' đã tự xử lý sau khi hết hạn cầu cứu.',q.until)
+     finishAlert(r,q,q.until)
+   }
+   r.call=null;changed=true
  }
- if(!live||g.power.cut||r.job||r.call||t<r.next)return changed
- const round=r.round++,target=(round*3+(g.guard.seed>>>0))%bases.length
- const q=r.call={...incidents[round%incidents.length],id:t,at:t,until:t+120000,target,guest:false}
- log(g.life,'📻 '+bases[target].captain+' báo “Thưa lão đại, '+stationName(target)+' cần chi viện. '+q.reason+'.”',t)
+ const signal=scanStations(g,t,live)
+ if(!signal)return changed
+ const q=r.call={...signal,id:t,at:t,until:t+120000,guest:false}
+ log(g.life,'📻 '+bases[q.target].captain+' báo “Thưa lão đại, '+stationName(q.target)+' cần chi viện. '+q.reason+'.”',t)
  return true
 }

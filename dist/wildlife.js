@@ -1,3 +1,4 @@
+import {blockerPose} from './perimeter.js'
 import {baseAt} from './outpost-sites.js'
 // Procedural low-poly wildlife ecosystem inhabiting the outer valleys,
 // meadows, chasm rims, alpine ridges, bamboo groves and highland lakes.
@@ -423,7 +424,56 @@ function createPopulations(){
   }))
  }))
 
+ // Small roaming groups on the outer ridges. They exist regardless of
+ // radio, patrols or missions and never spawn in response to a request.
+ for(const [cx,cz] of [[-88,52],[-54,90],[-58,-14],[33,-13],[50,86],[1,54]]){
+   for(let j=0;j<5;j++)outerZombies.push({cx,cz,variant:j%3,density:'medium',
+     rx:between(1.6,2.55),rz:between(2.7,4.6),speed:between(.12,.255),phase:rng()*PI*2,
+     scale:between(.91,1.07),cycleOffset:between(0,30),cycleLen:between(28,46),ridge:true})
+ }
  return {groundCritters,eagles,birdFlocks,lakeFish,insects,outerZombies,huntPacks,pushOutCore}
+}
+
+let wildPopulation
+const population=()=>wildPopulation??=createPopulations()
+export function roamingZombie(id,now,camera){
+ const pops=population(),z=pops.outerZombies[id],t=now*.001
+ const cycle=((t+z.cycleOffset)%z.cycleLen)/z.cycleLen
+ // Periodically shift behavior so crowds feel unpredictable and alive
+ const behavior=cycle<.18?'idle':cycle<.34&&z.density!=='sparse'?'sprint':cycle<.52?'stalk':'shamble'
+ let x,zPos,yaw,pitch,bob=0,scaleY=z.scale
+ if(z.ridge){
+  const a=t*z.speed+z.phase
+  ;[x,zPos]=pops.pushOutCore(z.cx+cos(a)*z.rx,z.cz+sin(a)*z.rz)
+  yaw=atan2(-sin(a)*z.rx,cos(a)*z.rz)
+  pitch=.09*sin(t*3+z.phase)
+  bob=.056*abs(sin(t*3+z.phase))
+ }else if(behavior==='idle'){
+  const a=z.phase+Math.floor((t+z.cycleOffset)/z.cycleLen)*1.7
+  ;[x,zPos]=pops.pushOutCore(z.cx+cos(a)*z.rx*.55,z.cz+sin(a)*z.rz*.55)
+  yaw=a+sin(t*.7+z.phase)*.65
+  pitch=.06*sin(t*.9+z.phase)
+  scaleY=z.scale*(1+.02*sin(t*1.6+z.phase))
+ }else{
+  const mult=behavior==='sprint'?1.95:behavior==='stalk'?.62:1.0
+  const a=t*z.speed*mult+z.phase
+  const rx=z.rx*(behavior==='stalk'?.65:1.0)
+  const rz=z.rz*(behavior==='stalk'?.65:1.0)
+  const rawX=z.cx+cos(a)*rx,rawZ=z.cz+sin(a)*(behavior==='sprint'?rz*.82:rz)
+  ;[x,zPos]=pops.pushOutCore(rawX,rawZ)
+  const dx=-sin(a)*rx,dz=cos(a)*rz
+  yaw=atan2(dx,dz)+sin(t*2.1+z.phase)*.16
+  const rate=behavior==='sprint'?7.2:behavior==='stalk'?2.4:3.6
+  bob=abs(sin(t*rate+z.phase))*(behavior==='sprint'?.14:.06)
+  pitch=behavior==='stalk'?.22:behavior==='sprint'?.18:.07*sin(t*rate+z.phase)
+  if(behavior==='stalk')scaleY=z.scale*.92
+ }
+ if(camera&&!camera.across(x,zPos,3)||shore(x,zPos)<.65||trailAt(x,zPos)?.distance<1.42)return null
+ const y=outerHeight(x,zPos)
+ return {id,x,z:zPos,y,yaw,scaleY,pitch,bob}
+}
+export function outerWalkers(now){
+ return population().outerZombies.map((_,id)=>roamingZombie(id,now)).filter(Boolean)
 }
 
 let cached=null,cachedPacked=false
@@ -436,9 +486,9 @@ export function createWildlife(packed=null){
    if(packed[k])meshes[k]=packed[k]
   }
  }
- const pops=createPopulations()
+ const pops=population()
 
- function sample(t,camera){
+ function sample(t,camera,field){
   const list=[]
   sampleSea(list,t,camera)
   // Walking / grazing land wildlife
@@ -513,35 +563,15 @@ export function createWildlife(packed=null){
    }
   }
 
-  // Independent outer wild zombies: uneven hordes, medium packs & sparse stragglers
-  for(const z of pops.outerZombies){
-   const cycle=((t+z.cycleOffset)%z.cycleLen)/z.cycleLen
-   // Periodically shift behavior so crowds feel unpredictable and alive
-   const behavior=cycle<.18?'idle':cycle<.34&&z.density!=='sparse'?'sprint':cycle<.52?'stalk':'shamble'
-   let x,zPos,yaw,pitch,bob=0,scaleY=z.scale
-   if(behavior==='idle'){
-    const a=z.phase+Math.floor((t+z.cycleOffset)/z.cycleLen)*1.7
-    ;[x,zPos]=pops.pushOutCore(z.cx+cos(a)*z.rx*.55,z.cz+sin(a)*z.rz*.55)
-    yaw=a+sin(t*.7+z.phase)*.65
-    pitch=.06*sin(t*.9+z.phase)
-    scaleY=z.scale*(1+.02*sin(t*1.6+z.phase))
-   }else{
-    const mult=behavior==='sprint'?1.95:behavior==='stalk'?.62:1.0
-    const a=t*z.speed*mult+z.phase
-    const rx=z.rx*(behavior==='stalk'?.65:1.0)
-    const rz=z.rz*(behavior==='stalk'?.65:1.0)
-    const rawX=z.cx+cos(a)*rx,rawZ=z.cz+sin(a)*(behavior==='sprint'?rz*.82:rz)
-    ;[x,zPos]=pops.pushOutCore(rawX,rawZ)
-    const dx=-sin(a)*rx,dz=cos(a)*rz
-    yaw=atan2(dx,dz)+sin(t*2.1+z.phase)*.16
-    const rate=behavior==='sprint'?7.2:behavior==='stalk'?2.4:3.6
-    bob=abs(sin(t*rate+z.phase))*(behavior==='sprint'?.14:.06)
-    pitch=behavior==='stalk'?.22:behavior==='sprint'?.18:.07*sin(t*rate+z.phase)
-    if(behavior==='stalk')scaleY=z.scale*.92
-   }
-   if(shore(x,zPos)<.65||(camera&&!camera.across(x,zPos,3))||trailAt(x,zPos)?.distance<1.42)continue
-   const y=outerHeight(x,zPos)
-   list.push(['wildZombie'+z.variant,x,y+bob,zPos,yaw,z.scale,scaleY,z.scale,pitch])
+  // The camera and radio read the same live walkers, even after reloading.
+  const clock=field?.now??t*1000,r=field?.rescue
+  const incident=r?.job?.contact?r.job:r?.call?.contact?r.call:r?.clearing
+  for(const [id,z] of pops.outerZombies.entries()){
+   const bound=incident?.contact?.pack.find(p=>p.id===id)
+   const p=bound?blockerPose(incident,bound,clock):roamingZombie(id,clock,camera)
+   if(bound)p.y=outerHeight(p.x,p.z)
+   if(!p||camera&&!camera.across(p.x,p.z,3))continue
+   list.push(['wildZombie'+z.variant,p.x,p.y+p.bob,p.z,p.yaw,z.scale,p.scaleY,z.scale,p.pitch])
   }
 
   // 4 live hunt packs cycling smoothly: stalk -> chase prey -> feed on carcass -> disperse

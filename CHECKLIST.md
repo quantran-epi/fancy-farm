@@ -2,6 +2,13 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Cảnh báo từ hiện trường · 30/12/2026
+
+- [x] Từ fa3b1df. Bỏ ba tình huống xoay vòng theo giờ. Báo khi cùng ít nhất ba zombie áp sát cả hai hướng của lính tuần trong 2,5 giây khi đang chơi. Dùng chung vị trí, tên, mã zombie và thời gian giữa báo cáo, CPU và WebGL. Thêm các nhóm đi lang thang trên sườn núi. Hết hạn hoặc từ chối thì trạm tự xử lý. Sau khi xử lý có thời gian nghỉ, hết thời gian nghỉ vẫn cần nguy hiểm thực tế.
+- [x] Chạm thông báo, Báo cáo → Xem vị trí hoặc dấu trạm gặp nạn trên bản đồ. Thiếu nước hoặc thức ăn phải có số liệu kho thật. Tính cả hàng giao vào kho trạm cử đi. Huỷ tin cũ chưa duyệt, giữ chuyến đã lên đường. Minh không mất hàng trong kho nhà.
+- [x] 364/364 kiểm thử và hướng dẫn đạt. PWA 4171eefc9667fd1dc1bc. Thử mất điện, hết hạn, khôi phục, hai hướng chặn, quân số và kho.
+- [ ] Cần nối các đoạn xe ở giữa hai bãi, theo đoàn từ lúc nhận lệnh, dựng cảnh lính xuống xe mở lối tại đúng điểm báo và thử trên màn hình nhỏ.
+
 ## Kiểm tra hai hành trình và chỉnh bến chợ · 30/12/2026
 
 - [x] Từ bf2d1ae. Diệp và người đi chợ từ Thông Xanh lên bến bằng lối bên hông, qua lối trống giữa các quầy. Lan can chừa chỗ rẽ. Thuyền neo lại tới lượt về. Khi đi xuống sát mặt nước, góc theo tự nâng để mái che không khuất người. Vẫn xoay được bằng tay.

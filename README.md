@@ -66,11 +66,11 @@ Khi Minh chọn trạm, lính tự lái xe chở cả tổ và vật tư. Bộ �
 
 ### Cử lính cứu viện
 
-Khi trạm trưởng báo nguy, chạm thông báo hoặc mở **Báo cáo → Cử lính**. Xem lý do, thời gian cả chuyến và vật phẩm nhận được. Chạm **Cử M…** để ra lệnh ngay. Trạm đủ điều kiện và đến nhanh nhất đứng đầu. Bạn có thể để trạm tự xử lý hoặc bỏ qua trong hai phút.
+Trạm trưởng báo khi một lính ngoài rào bị ít nhất ba zombie chặn hai hướng liên tục 2,5 giây hoặc khi kho trạm chỉ còn đủ nước hay thức ăn cho một bữa. Mở **Báo cáo → Xem vị trí** hoặc chạm thẳng thông báo bị vây để thấy tên lính, trạm, phía hàng rào và đám zombie đang chặn đường. Chọn **Cử lính** để xem thời gian, chi phí và trạm sẵn sàng. Chạm **Cử M…** để ra lệnh ngay. Nếu Minh không can thiệp, sau hai phút trạm tự xử lý.
 
 - **Tổ 3 người** gồm tổ trưởng, quân y và lính tiếp vận. Khi phải giải vây hoặc mở đường qua zombie, **tổ 4 người** có thêm lính yểm trợ. Minh chọn trạm một lần, trạm trưởng tự phân công.
 - **4–5 người ở lại**. Trạm trưởng, lính gác cổng, lính tuần tra và người tăng gia luôn ở trạm. Lính yểm trợ ứng trực khi không cần đi cùng. Trạm vẫn thi hành lệnh cũ và tự phòng thủ.
-- Trạm chi 1 phần ăn, 1 lít nước và 6 viên đạn cho mỗi người đi. Trạm phải giữ đủ một bữa và nước cho cả đội cùng đạn phòng thủ. Trạm đang bị tấn công, cần cứu hoặc thiếu dự trữ sẽ báo lý do chưa thể cử tổ đi.
+- Trạm chi 1 phần ăn, 1 lít nước và 6 viên đạn cho mỗi người đi. Khi tiếp tế, trạm cử đi còn xuất thêm 5 phần ăn hoặc 6 lít nước để giao tại nơi cần. Trạm phải giữ đủ một bữa và nước cho cả đội cùng đạn phòng thủ. Trạm đang bị tấn công, cần cứu hoặc thiếu dự trữ sẽ báo lý do chưa thể cử tổ đi.
 - Khi người ngoài đã tới dưới tời cầu cứu, Minh có thể cử lính giao thêm 3 phần ăn tại trại. Thuyền của khách quay về ngay. Mỗi lượt khách chỉ chọn một cách hỗ trợ.
 - Mở **Trạm gác của Minh** để theo dõi chuyến đi. Trên bản đồ, màu cam báo trạm cần giúp và màu xanh lam đánh dấu các trạm đang tham gia. Chạm **Xem** để quan sát nơi nhận cứu viện. Tổ đến trước cổng, hỗ trợ, rồi mang vật phẩm về. Trạm được cứu thu hồi hàng tại chỗ. Vật phẩm trả công vào **Tủ vật tư** khi lính quay về, kể cả khi bạn đóng game. Mỗi lần chỉ điều một chuyến.
 

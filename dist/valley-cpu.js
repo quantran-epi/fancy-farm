@@ -50,6 +50,6 @@ export function valleyCPU(eng,land,life){
     if(camera.sees(tile.cx,tile.cy,tile.cz,tile.radius))draw(tile,identity)
    instances(camera,land.items,land.props)
   },
-  wildlife(camera,t){instances(camera,life.sample(t,camera),life.meshes)}
+  wildlife(camera,t,field){instances(camera,life.sample(t,camera,field),life.meshes)}
  }
 }

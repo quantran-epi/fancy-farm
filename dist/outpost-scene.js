@@ -1,3 +1,4 @@
+import {perimeterPost,trappedPost,releaseAt} from './perimeter.js'
 import {districts} from './frontier.js'
 import {drawPickups,pickupMeshes} from './pickup.js'
 import {visiting} from './rescue.js'
@@ -216,7 +217,7 @@ const squads=bases.map((_,i)=>[
 ])
 // The same people and equipment reappear at the destination. Keep the
 // visitor lane, turret and centre of the gate clear on both sides.
-function readyUnit(i,away,t,pose,recovering){
+function readyUnit(i,away,t,pose,recovering,now,q){
  const {x,z,h}=bases[i],d=side(i),y=floor+h
  const team=squads[i]
  if(away<1)drawScout({x:x+2.105*d,y:y+.08,z:z+.53,yaw:d*(1.1+.28*sin(t)),s:t,
@@ -228,10 +229,9 @@ function readyUnit(i,away,t,pose,recovering){
      drawScout({x:x+2.15*d,z:z-1.04,y:y+.08,s:t,member:team[k],yaw:.14,wounded:true},pose)
      continue
    }
-   const u=k===2?d:-d,cycle=t*.57+k*2.4
-   const yaw=atan2(.19*u*cos(cycle),-2.13*sin(cycle))
-   drawScout({x:x+u*(5.1+.19*sin(cycle)),z:z+2.13*cos(cycle),y,yaw,s:t+k,
-     member:team[k],phase:'move',prop:k===2?'box':null,step:sin(t*8+k)*abs(sin(cycle))},pose)
+   const pinned=q?.target===i&&q.contact?.slot===k&&now<releaseAt(q)+5500
+   const p=pinned?trappedPost(q,now):perimeterPost(i,k,now)
+   drawScout({...p,s:t+k,member:team[k],phase:'move',prop:pinned?'trailRadio':k===2?'box':null},pose)
  }
 }
 const fieldKit=['trailRadio','medkit','box',null]
@@ -306,7 +306,8 @@ export function drawOutposts(game,frustum,now,pose){
    if(s.order!==1)aircraft(pose,x+2.59*d,y+.296,z-2.394,t,0)
    else if(!raid)aircraft(pose,x+3.27*sin(t*.44),y+4.64+.283*sin(t*2),z+2.13+1.32*cos(t*.44),t,t*.44+1.57)
    for(let k=-1;k<=1;k++)pose('gunViper',x+2.59*d+k*.384,z-1.462,0,.945,y+.64,1.49)
-   readyUnit(i,deployed(j,i,now),t,pose,s.wounded?.until>now)
+   const r=game.rescue
+   readyUnit(i,deployed(j,i,now),t,pose,s.wounded?.until>now,now,j?.contact?j:r?.call?.contact?r.call:r?.clearing)
    if(visiting(j,i,now))onSite(j,b,now,pose)
    const radio=game.rescue?.call?.target===i||now-s.since<7000&&s.since>s.joined||t%19<4
    drawScout({x:x+2.59*d,z:z-1.701,y:y+2.213,yaw:-.27*d+.69*sin(t*.54),s:t,member:leaders[i],
