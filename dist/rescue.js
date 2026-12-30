@@ -1,5 +1,7 @@
 // One shared radio channel for field relief. A guest can only ask through
 // the guard at the lift. A station captain may request help over the radio.
+import {completeOperation,resting} from './operations.js'
+import {districts} from './frontier.js'
 import {bases} from './outpost-sites.js'
 import {syncOutposts,stationSize,minimumWatch,foodLimit,waterLimit,deployed} from './outposts.js'
 import {camps,routes} from './valley.js'
@@ -16,7 +18,7 @@ const gifts=[{cloth:3,medicine:1},{metal:3,cloth:2},{broken:1,metal:3},{medicine
 const pause=240000
 export const newRescue=t=>({next:t+45000,round:0,call:null,job:null,last:null})
 export const stationName=i=>'M'+(i+1)+' · '+bases[i].name
-export const destination=q=>q.guest?camps[q.target].name:stationName(q.target)
+export const destination=q=>q.guest?districts[q.target].name:stationName(q.target)
 export function distress(g,t){
  const q=g.rescue?.call
  return q&&t>=q.at&&t<q.until?q:null
@@ -39,6 +41,7 @@ export function rescuers(g,q){
    if(!q.guest&&source===q.target)return []
    const s=g.outposts[source]
    const blocked=g.guard.raid?.sector===source?'Đang giao tranh':
+     resting(s,g.frontier?.last??q.at)?'Đang chữa thương':
      s.crew-load.size<minimumWatch?'Thiếu người trực':
      g.rescue.call?.target===source?'Đang cầu cứu':
      s.food<load.food+s.crew?'Thiếu phần ăn':s.water<load.water+s.crew?'Thiếu nước':
@@ -109,7 +112,9 @@ export function syncRescue(g,t,live=false){
  const r=g.rescue??=newRescue(t),j=r.job
  let changed=false
  if(j&&!j.helped&&t>=j.back){
-   assist(g,j);changed=true
+   if(j.operation)completeOperation(g,j)
+   else assist(g,j)
+   changed=true
  }
  if(j&&t>=j.end){
    // A meal can fall between the hand-off and the return, even offline.
@@ -122,7 +127,7 @@ export function syncRescue(g,t,live=false){
    }
    r.last={size:j.size??1,source:j.source,target:j.target,guest:j.guest,reward:j.reward,at:j.end}
    r.job=null;r.next=Math.max(r.next,j.end+pause)
-   log(g.life,'🎒 Tổ '+(j.size??1)+' người của M'+(j.source+1)+' đã về từ '+destination(j)+' · Tủ vật tư nhận '+supplies(j.reward),j.end)
+   log(g.life,'🎒 Tổ '+(j.size??1)+' người của M'+(j.source+1)+' đã về từ '+destination(j)+(supplies(j.reward)?' · Tủ vật tư nhận '+supplies(j.reward):' · Đủ quân số'),j.end)
    changed=true
  }
  if(r.call&&t>=r.call.until){

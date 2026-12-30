@@ -1171,3 +1171,4 @@ article.frontCard.band{border-left-color:#af4230}
 .frontCard small{display:block;color:#765132;font-size:14px;line-height:1.38}
 .frontCard>p,.frontCard>small,.frontCard>.choices{grid-column:1/-1;margin:0;font-size:14px}
 .frontCard .btn{font-size:14px;padding:7px 10px}
+.frontButtons{display:flex;gap:4px;flex-wrap:wrap;max-width:141px;justify-content:flex-end}

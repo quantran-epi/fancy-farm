@@ -56,7 +56,7 @@ export function battleTitle(b){
 function startBattle(g,t){
  const w=g.frontier,n=w.round||0,seed=g.guard.seed>>>0
  const ready=i=>w.groups[i].people>0&&!busy(g,i)
- const options=gangs.filter(i=>ready(i)&&w.groups[i].ammo>=4&&availablePeople(w.groups[i],t)>=3)
+ const options=gangs.filter(i=>ready(i)&&!(w.groups[i].secured>t)&&w.groups[i].ammo>=4&&availablePeople(w.groups[i],t)>=3)
  if(!options.length){w.next=t+12000;return}
  const from=options[(n+seed)%options.length],kind=n%battleKinds.length
  const allies=options.filter(i=>i!==from)
@@ -77,7 +77,9 @@ function settleBattle(g,b){
  w.next=t+(155+roll)*1000
  if(!a.people||!v.people||a.cycle!==b.sourceCycle||v.cycle!==b.targetCycle)return
  const muster=availablePeople(v,t)
- const help=(b.support||0)+(honor(g,target,t)?52:0)+(w.scoutedUntil>t?8:0)
+ const j=g.rescue?.job
+ const posted=j?.operation&&!j.aborted&&j.target===target&&j.arrival<=t&&t<j.back
+ const help=(posted||v.protectedUntil>t?55:0)+(b.support||0)+(honor(g,target,t)?52:0)+(w.scoutedUntil>t?8:0)
  const attack=b.size*5+(ally!=null?11:0)+roll%22+(w.rage||0)
  const defense=muster*2+v.spirit/6+help+(v.ammo>0?11:0)
  const noise=attack+defense>66
@@ -122,6 +124,7 @@ function sustain(g,t){
    }
    if(s.evacuation&&!busy(g,i)){s.spirit=0;casualties(g,i,1,t);continue}
    if(t>=s.heal)s.injured=0
+   if(i===2&&g.outside?.runners[i]&&s.secured)g.outside.runners[i].secured=s.secured
    if(t>=s.until)delete s.owner
    if(t>=s.captive?.until){delete s.captive;report(g,t,faction(g,i)+' đã đưa người bị bắt về trại.')}
    const periods=floor((t-(s.tended??w.last))/180000)

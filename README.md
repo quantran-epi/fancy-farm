@@ -12,6 +12,8 @@ Mở **Địa bàn → Thế lực thung lũng** để xem quân số, kho riên
 
 **Bảo hộ** chỉ xuất hiện khi đại diện một cộng đồng đã đến chân đồi bằng thuyền và lính Minh báo lên. Mở **Thế lực thung lũng** để quan sát thuyền và duyệt một lựa chọn. Có thể giúp miễn phí, bảo vệ một trận trong 6 phút, nhận vật phẩm mỗi 6 phút trong 30 phút nếu trại đủ sức, đổi đặc quyền hoặc từ chối. Thỏa thuận chấm dứt khi trại tan rã. Người ngoài không lên đồi, không gọi bộ đàm và không dùng lưới điện của Minh.
 
+**Chỉ huy chiến dịch** trong từng thẻ địa bàn. Cho drone trinh sát trước hoặc chọn một trong bảy trạm. Hộ tống, đóng quân, giải cứu, thu hồi và giải vây áp dụng cho cộng đồng. Chiếm căn cứ băng nhóm giúp tạm ngừng xuất kích trong 12 phút. Mỗi chuyến dùng xe, người và kho của trạm đã chọn, luôn giữ ít nhất bốn người trực. Có thể rút quân trước khi hoàn thành. Lính Minh chỉ bị thương, hồi phục sau 4 phút kể từ khi xe về hoặc dùng 1 túi thuốc. Trinh sát trong bán kính 10 m giúp giảm thương tích trong 10 phút.
+
 ## Drone vũ trang của Minh
 
 Mở **Canh gác → Drone của Minh** hoặc chọn **Drone của Minh** trong **Địa bàn** hay **Bản đồ → Thung lũng**. Chọn **Cất cánh** cho Cắt Gió, Chim Ưng hoặc Đại Bàng. Ba chiếc đậu trên mái kho và dùng chung một bộ điều khiển. Minh ở lại trên đồi.

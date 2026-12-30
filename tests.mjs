@@ -7222,3 +7222,59 @@ test('All six communities can negotiate, decline, request a one-off escort or la
    assert.ok(!honor(g,i,e.arrive+2000))
  }
 })
+
+import * as ops from './dist/operations.js'
+test('Campaigns leave four on watch, guarantee recovery, settle shared trucks and supplies exactly once',()=>{
+ for(const i of region.gangs){
+   const g=f.start(0,t),s=g.outposts[0]
+   assert.ok(!ops.deploy(g,i,5,5,0,t))
+   assert.ok(ops.deploy(g,i,0,5,0,t))
+   const j=g.rescue.job
+   assert.equal(headcount(g,0,t+1),4)
+   assert.ok(!ops.deploy(g,i,0,5,1,t+1))
+   const photo=truckPose(0,j,j.arrival+1000)
+   assert.ok(photo.visiting&&Number.isFinite(photo.y))
+   const seen=[]
+   drawOutposts(g,{sees:()=>true},j.arrival+1000,(name,...args)=>{assert.ok(args.every(Number.isFinite));seen.push(name)})
+   assert.ok(seen.includes('pickupBody'))
+   const raw=structuredClone(g)
+   syncRescue(g,j.end+1)
+   assert.equal(headcount(g,0,j.end+1),8)
+   assert.equal(s.crew,8);assert.ok(s.wounded.until>j.end)
+   assert.equal(s.trips,1)
+   assert.ok(g.frontier.groups[i].secured>j.end)
+   const saved=f.migrate(raw,j.end+1)
+   assert.deepEqual(saved.guard.materials,g.guard.materials)
+   syncRescue(saved,j.end+2000)
+   assert.equal(saved.outposts[0].trips,1)
+   assert.ok(!ops.resting(s,s.wounded.until))
+   assert.ok(ops.medevac(g,0,s.wounded.until,j.end+10))
+   assert.ok(!ops.medevac(g,0,s.wounded.until,j.end+10))
+   assert.ok(!ops.resting(s,j.end+20))
+ }
+})
+test('Campaigns support recall, active scouting and every kind of civilian intervention',()=>{
+ for(const k of [0,1,2,3,4]){
+   const g=f.start(0,t),s=g.frontier.groups[8]
+   s.captive={by:2,until:t+300000};s.stolen=3;s.owner=5
+   assert.ok(ops.deploy(g,8,0,k,4,t))
+   const j=g.rescue.job
+   const copy=structuredClone(g)
+   assert.ok(ops.withdraw(copy,j.start,t+3000))
+   assert.ok(!ops.withdraw(copy,j.start,t+3000))
+   syncRescue(copy,t+50000)
+   assert.deepEqual(copy.frontier.groups[8],s)
+   syncRescue(g,j.end)
+   assert.ok(s.trust>0)
+   if(k===2)assert.equal(s.captive,undefined)
+   if(k===3)assert.equal(s.stolen,0)
+   if(k===4)assert.equal(s.owner,undefined)
+ }
+ const g=f.start(0,t)
+ airFleet.launchDrone(g,2,t)
+ ops.sendRecon(g,7,t)
+ assert.ok(ops.reconAt(g,7,t+25000))
+ assert.ok(ops.deploy(g,7,0,5,1,t+26000))
+ syncRescue(g,g.rescue.job.end)
+ assert.ok(!g.outposts[1].wounded)
+})

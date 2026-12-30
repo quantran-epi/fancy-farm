@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 30/12/2026
 
+## Thung lũng · 4/5 · Chỉ huy tổ cơ động, trinh sát, rút quân và hồi phục không mất lính · 30/12/2026
+
+- [x] Giai đoạn 3 đã lên main tại 6cf9a68. Thế lực thung lũng → Chỉ huy bật trinh sát, điều xe từ M1–M7 để hộ tống, đóng quân, giải vây, giải cứu, thu hồi đồ và chiếm căn cứ. Có thu quân và quân y chữa thương. Lính Minh luôn đủ người, không bao giờ tử trận.
+- [x] Kiểm tra dùng chung xe cứu viện, giữ bốn người trực, điều trị khi có thuốc hoặc tự hồi phục, mở lại giữa chuyến. DOM mô phỏng 390×844 đã thử từ xin bảo hộ qua điều xe, xem địa bàn, bộ đàm tới trinh sát và trở về. Còn giai đoạn 5 là các chuỗi sự kiện.
+- [x] 307/307 kiểm thử đạt. PWA 524936ba0cd1b28964fc.
+
 ## Thung lũng · 3/5 · Cho Minh thương lượng bảo hộ với sáu cộng đồng tại chân đồi · 30/12/2026
 
 - [x] Giai đoạn 2 lên main tại 2e96351. Thuyền đại diện đến bến riêng dưới chân đồi, lính gác báo. Chọn Thế lực thung lũng để quan sát, giúp miễn phí, hộ tống một lần, đổi đặc quyền, nhận hàng định kỳ hoặc từ chối. Không mở bộ đàm cho người ngoài.

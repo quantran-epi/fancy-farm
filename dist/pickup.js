@@ -1,5 +1,6 @@
 // The crew cab faces local +X. Only the painted panels and roof number
 // differ between stations. Share the chassis and rotating wheels in WASM.
+import {districts} from './frontier.js'
 import {MeshBuilder} from './landscape.js'
 import {bases} from './outpost-sites.js'
 import {floor,sites,bayZ} from './highlands.js'
@@ -117,9 +118,9 @@ export function truckPose(i,j,t){
    if(home<rollTime)position=home/rollTime
    else{
      const away=max(j.arrival-t,t-j.back,0)
-     if(away>=rollTime)return null
+     if(away>=rollTime||j.preArrival)return null
      visiting=true
-     at=(j.guest?sites:bases)[j.target]
+     at=j.operation&&j.target>=sites.length?{...districts[j.target],h:districts[j.target].y-floor,driveSide:1}:(j.guest?sites:bases)[j.target]
      side=j.guest?at.driveSide:-at.driveSide
      if(j.guest)offset=4.45
      position=away/rollTime

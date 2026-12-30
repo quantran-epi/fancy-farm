@@ -11,10 +11,12 @@ function team(i,size){
 }
 export function dutyRoster(g,i,t){
  const b=bases[i],j=g.rescue.job,away=deployed(j,i,t)
- const ready=b.squad.slice(away),trips=g.outposts[i].trips||0
+ const wound=g.outposts[i].wounded,rest=wound?.until>t
+ const ready=b.squad.slice(away).filter(n=>!rest||n!==wound.name),trips=g.outposts[i].trips||0
  return '<div class="stationCrew"><strong>'+headcount(g,i,t)+' người tại trạm</strong>'+
    '<small class="stationTruck">Bán tải M'+(i+1)+' · 4 chỗ · '+pickupStatus(g,i,t)+(trips?' · '+trips+' chuyến':'')+'</small>'+
    '<small>Chỉ huy '+b.captain+' · Gác cổng '+b.watch[0]+'<br>Tuần tra '+b.watch[1]+' · Tăng gia '+b.watch[2]+'</small>'+
+   (rest?'<small>'+wound.name+' · Quân y chăm sóc · '+timer(wound.until-t)+'</small>':'')+
    (ready.length?'<small>Ứng trực · '+ready.join(', ')+'</small>':'')+
    (away?'<small>Đi cứu viện · '+b.squad.slice(0,away).join(', ')+'</small>':'')+'</div>'
 }
@@ -52,12 +54,12 @@ export function rescueBoard(g,t,btn,i=null,observe=true){
      '<div class="journey">'+['Lên đường','Cứu viện','Trở về'].map((s,k)=>'<span class="'+(k===step?'current':k<step?'done':'')+'">'+s+'</span>').join('')+'</div>'+
      '<progress aria-label="Chuyến cứu viện" max="'+(j.end-j.start)+'" value="'+Math.max(0,t-j.start)+'"></progress>'+
      '<p>'+rescueStage(j,t)+'</p><small>Về sau '+timer(j.end-t)+'</small>'+
-     '<div class="bounty">Khi lính về · '+supplies(j.reward)+'</div>'+
-     (observe&&!g.life.activity?(step!==2?btn('Xem '+destination(j),(j.guest?'camp-':'lookBase-')+j.target,'wide alt'):
+     '<div class="bounty">'+(supplies(j.reward)?'Khi lính về · '+supplies(j.reward):j.aborted?'Đã rút quân':j.work)+'</div>'+
+     (observe&&!g.life.activity?(step!==2?btn('Xem '+destination(j),(j.operation?'frontLook-':j.guest?'camp-':'lookBase-')+j.target,'wide alt'):
        j.truck===j.source?btn('Xem xe về M'+(j.source+1),'lookBase-'+j.source,'wide alt'):''):'')+'</section>'
  }else if(!q&&i==null){
    card=last?'<section class="proposal rescue"><strong>Tổ M'+(last.source+1)+' đã về từ '+destination(last)+'</strong>'+
-     '<div class="bounty">Đã nhập tủ · '+supplies(last.reward)+'</div></section>':
+     '<div class="bounty">'+(supplies(last.reward)?'Đã nhập tủ · '+supplies(last.reward):'Đủ quân số')+'</div></section>':
      '<div class="note">Chưa có lời cầu cứu. Khi trạm trưởng báo nguy, lão đại có thể cử lính trạm khác tới hỗ trợ và nhận vật phẩm.</div>'
  }
  return card+((i==null||i===q?.target)?requestCard(g,q,t,btn):'')

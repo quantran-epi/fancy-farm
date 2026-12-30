@@ -1,3 +1,4 @@
+import {districts} from './frontier.js'
 import {drawPickups,pickupMeshes} from './pickup.js'
 import {visiting} from './rescue.js'
 // Station coordinates are local metres, Z+ toward the gate. A single rigid
@@ -215,7 +216,7 @@ const squads=bases.map((_,i)=>[
 ])
 // The same people and equipment reappear at the destination. Keep the
 // visitor lane, turret and centre of the gate clear on both sides.
-function readyUnit(i,away,t,pose){
+function readyUnit(i,away,t,pose,recovering){
  const {x,z,h}=bases[i],d=side(i),y=floor+h
  const team=squads[i]
  if(away<1)drawScout({x:x+2.105*d,y:y+.08,z:z+.53,yaw:d*(1.1+.28*sin(t)),s:t,
@@ -223,6 +224,10 @@ function readyUnit(i,away,t,pose){
  if(away<2)drawScout({x:x+3.57*d,y:y+.08,z:z+.656,yaw:-d*1.16,s:t+.84,
    member:team[1],phase:'work',type:'kit',prop:'medkit'},pose)
  for(let k=max(away,2);k<team.length;k++){
+   if(k===2&&recovering){
+     drawScout({x:x+2.15*d,z:z-1.04,y:y+.08,s:t,member:team[k],yaw:.14,wounded:true},pose)
+     continue
+   }
    const u=k===2?d:-d,cycle=t*.57+k*2.4
    const yaw=atan2(.19*u*cos(cycle),-2.13*sin(cycle))
    drawScout({x:x+u*(5.1+.19*sin(cycle)),z:z+2.13*cos(cycle),y,yaw,s:t+k,
@@ -283,8 +288,8 @@ export function drawOutposts(game,frustum,now,pose){
  drawPickups(game,frustum,now,pose)
  const j=game.rescue?.job
  if(j?.guest&&now>=j.arrival&&now<j.back){
-   const c=camps[j.target]
-   if(frustum.sees(c.x,floor+c.h+1,c.z+5,4.1))onSite(j,c,now,pose)
+   const c=districts[j.target]
+   if(frustum.sees(c.x,c.y+1,c.z+5,4.1))onSite(j,c,now,pose)
  }
  for(const [i,b] of bases.entries()){
    const {x,z}=b,y=floor+b.h,d=side(i)
@@ -301,7 +306,7 @@ export function drawOutposts(game,frustum,now,pose){
    if(s.order!==1)aircraft(pose,x+2.59*d,y+.296,z-2.394,t,0)
    else if(!raid)aircraft(pose,x+3.27*sin(t*.44),y+4.64+.283*sin(t*2),z+2.13+1.32*cos(t*.44),t,t*.44+1.57)
    for(let k=-1;k<=1;k++)pose('gunViper',x+2.59*d+k*.384,z-1.462,0,.945,y+.64,1.49)
-   readyUnit(i,deployed(j,i,now),t,pose)
+   readyUnit(i,deployed(j,i,now),t,pose,s.wounded?.until>now)
    if(visiting(j,i,now))onSite(j,b,now,pose)
    const radio=game.rescue?.call?.target===i||now-s.since<7000&&s.since>s.joined||t%19<4
    drawScout({x:x+2.59*d,z:z-1.701,y:y+2.213,yaw:-.27*d+.69*sin(t*.54),s:t,member:leaders[i],
