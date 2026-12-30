@@ -13,7 +13,9 @@ export function residentPose(actor,p,cargo){
  actor.resident=p.id
  actor.duty=a
  actor.wounded=actor.wounded||a===9
- const prop=a===7?tradeKit(p)[1]:dutyProps[a]
+ const job=a===7?tradeKit(p):null
+ const prop=job?job[1]:dutyProps[a]
+ if(job)actor.trade=p.skill
  const patrol=a===5||a===7&&!prop
  actor.ready=patrol&&!!actor.member?.gun
  actor.prop=actor.ready?null:prop
@@ -28,6 +30,19 @@ export function residentPose(actor,p,cargo){
  else if(actor.type==='rescue')actor.type='shift'
  return actor
 }
+// The medic and their patient are existing residents. Keep the pair in the
+// same yard, out of the way of travellers and the front gate.
+export function tendPatient(actors,c){
+ const available=p=>!p.away&&!p.absent&&!p.raiding&&!p.helper
+ const medic=actors.find(p=>p.duty===6&&available(p))
+ const patient=actors.find(p=>p.duty===9&&available(p))
+ if(!medic||!patient)return
+ const side=patient.x>c.x?-1:1
+ medic.x=patient.x+side*.81;medic.z=patient.z
+ medic.yaw=-side*PI/2;patient.yaw=side*PI/2
+ medic.step=patient.step=0
+ medic.tending=true;patient.tended=true
+}
 export function drawScout(p,pose){
  const {x,y,z,yaw:a,step=0,s:t,prop,type,i}=p
  const member=p.member??parties[i][0],scale=member.scale,work=p.phase==='work'
@@ -35,7 +50,7 @@ export function drawScout(p,pose){
  const tap=(.5-.5*cos(t*5))**2
  const stoop=work&&['track','water','seed','medic','cache','herb','mend','latch','kit','brace'].includes(type)
  const resting=p.duty===1||p.duty===9
- const crouch=p.duck??(resting?.279+.008*beat:stoop?.137*(.75+.25*swing):0)
+ const crouch=p.lower&&p.prop ? .216*p.lower : p.duck??(p.tending?.21:resting?.279+.008*beat:stoop?.137*(.75+.25*swing):0)
  const base=y-crouch+scale*.03*Math.abs(step)
  const at=(r,h,f)=>[x+scale*(r*dz+f*dx),base+scale*h,z+scale*(f*dz-r*dx)]
  const item=(name,r,h,f,size=1,roll=0,turn=0)=>{
@@ -63,7 +78,7 @@ export function drawScout(p,pose){
    const breath=.011*swing
    left=[-.18,.34+breath,.41];right=[.17,.356+breath,.406]
    if(p.wounded){
-     item('medkit',-.45,-.13,.14,.59)
+     if(!p.tended)item('medkit',-.45,-.13,.14,.59)
      right=[-.14,.61+.037*beat,.337]
    }
  }else if(p.exchange){
@@ -79,7 +94,7 @@ export function drawScout(p,pose){
  }else if(p.duty===6){
    item('medkit',-.326,.133,.478,.665)
    const dab=.5-.5*cos(3.35*t)
-   left=[-.166,.45,.56];right=[.184-.11*dab,.66-.21*dab,.47+.221*dab]
+   left=[-.166,.45,.56];right=p.tending?[.115-.078*dab,.65+.09*dab,.656-.071*dab]:[.184-.11*dab,.66-.21*dab,.47+.221*dab]
    item('oeffae0',...right,.082,.21,0)
  }else if(p.carry){
    const f=p.front?-.228:.228
@@ -87,6 +102,10 @@ export function drawScout(p,pose){
  }else if(p.wounded){
    left=[-.089,.643,.345];right=[.238,.588,.387]
    item('medkit',0,.382,.438,.63)
+ }else if(p.lower&&prop){
+   const h=.532-.16*p.lower
+   item(prop,0,h-.112,.517,.737)
+   left=[-.25,h,.47];right=[.25,h,.47]
  }else if(p.grab||p.brace||p.lift!=null){
    const grip=p.grab||0,push=p.brace||0,load=p.lift!=null
    const extend=load?1:Math.max(grip,push)
@@ -112,7 +131,21 @@ export function drawScout(p,pose){
    const h=work?1.21+nod:.66+lift,f=work?.693:.518
    item(prop,0,h,f,.849)
    left=[-.211,h-.032,f-.09];right=[.211,h-.032,f-.09]
+ }else if(p.duty===3){
+   // Dip into the tank, wait for the pail to fill, then lift it level.
+   const dip=smooth((.5-.5*cos(t*1.86)-.1)/.67)
+   const h=.858-.236*dip,f=.394+.285*dip
+   item('waterButt',0,0,.82,.519)
+   item('o49c8cf',0,.445,.82,.206)
+   item('pail',0,h-.198,f,.664)
+   if(dip<.85&&sin(t*1.86)<0)item('o49c8cf',0,h-.029,f,.112)
+   left=[-.13,h,f];right=[.13,h,f]
  }else if(prop==='hammer'&&work){
+   if(p.duty!=null||type==='shift'){
+     const bench=p.duty===16||p.trade===5
+     item(bench?'logs':'box',.11,0,.688,bench?.51:.89)
+     item(bench?'kindling':'gear',.16,bench?.26:.4,.674,.49)
+   }
    right=[.226,.592+.452*tap,.559-.116*tap]
    item(prop,...right,.964,-.37+.77*tap,-PI/2)
    left=[-.32,.52,.386]
@@ -123,13 +156,14 @@ export function drawScout(p,pose){
    if(work)left=[-.482,.866,.397]
  }else if(prop==='trailRadio'){
    left=[-.21,.586+lift,.442];right=work?[.509,1.196+lift,.091]:[.213,.591,.44]
-   item(prop,0,.502+lift,.526,.86)
+   if(work)item(prop,.498,1.08+lift,.11,.61,-.18)
+   else item(prop,0,.502+lift,.526,.86)
  }else if(prop==='page'||prop==='novel'){
    const h=work?.737+lift:.534
    item(prop,0,h,.533,prop==='page'?1.035:.68,.073*beat)
    left=[-.22,h,.469];right=[work?.073+.114*swing:.21,h+.067,.513]
  }else if(prop==='wateringCan'||prop==='pail'||prop==='medkit'){
-   const pour=work&&prop!=='medkit'?raise:0
+   const pour=work&&(prop==='wateringCan'||type==='water')?raise:0
    if(p.duty===4){
      for(let k=-1;k<=1;k++){
        item('o573d39',.32+k*.274,.142,.79,.165)
@@ -144,10 +178,32 @@ export function drawScout(p,pose){
    item(prop,.372,h-.216,.36+.114*pour,.764,-.749*pour,-PI/2)
    right=[.379,h,.371+.12*pour]
    if(work)left=[-.169,.498+lift,.524]
+ }else if(prop==='yarn'&&p.trade===8){
+   const pull=.5+.5*swing
+   item('box',0,0,.638,.724)
+   item('yarn',-.17,.342,.659,.633)
+   left=[-.173,.438,.548];right=[.165+.184*pull,.484+.279*pull,.496]
+   item('yarn',...right,.26)
+ }else if(prop==='buns'&&p.trade===0){
+   const press=.5+.5*beat
+   item('box',0,0,.544,.92)
+   item('plate',0,.418,.549,.76)
+   item('buns',0,.478,.546,.68-.07*press)
+   left=[-.126,.68-.116*press,.538];right=[.126,.68-.116*press,.538]
  }else if(prop==='spoon'){
+   if(p.trade===0){
+     item('box',0,0,.59,.65)
+     item('pail',.081,.288,.562,.92)
+   }
    right=[.174+.14*swing,.638+.106*beat,.49+.074*cos(t*2.37)]
    item(prop,...right,.9,-.41+.3*swing,-PI/2)
    left=[-.291,.574,.42]
+ }else if(prop==='box'&&p.trade!=null){
+   const lower=smooth((.5-.5*cos(t*2.13)-.25)/.62)
+   const h=.742-.247*lower,f=.43+.182*lower
+   item('box',0,0,.61,.74)
+   item('box',0,h-.125,f,.54)
+   left=[-.231,h,f];right=[.231,h,f]
  }else if(prop){
    const h=.532+lift+(work?.074*swing:0),size=({logs:.393,box:.737,buns:.537,kindling:.89,plate:.837})[prop]??.72
    item(prop,0,h-(prop==='box'?.112:0),.532,size,.064*beat)

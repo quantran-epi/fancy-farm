@@ -1,5 +1,5 @@
-import {responsePose} from './relief-scene.js'
-import {perimeterPost,trappedPost,releaseAt} from './perimeter.js'
+import {responsePose,arrivalPose} from './relief-scene.js'
+import {perimeterPost,trappedPost,releaseAt,ramp} from './perimeter.js'
 import {districts} from './frontier.js'
 import {drawPickups,pickupMeshes} from './pickup.js'
 import {visiting} from './rescue.js'
@@ -235,22 +235,12 @@ function readyUnit(i,away,t,pose,recovering,now,q){
    drawScout({...p,s:t+k,member:team[k],phase:'move',prop:pinned?'trailRadio':null},pose)
  }
 }
-const fieldKit=['trailRadio','medkit','box',null]
 function onSite(j,site,now,pose){
- const {x,z}=site,t=(now-j.arrival)*.001,left=(j.back-now)*.001
- const f=min(1,t/1.4,left/1.4),walk=1-f,team=squads[j.source]
  for(let k=0;k<(j.size??1);k++){
-   if(j.contact&&j.road){
-     drawScout({...responsePose(j,k,now),member:team[k]},pose)
-     continue
-   }
-   const side=k%2?1:-1,u=x+side*(k<2?1.38:2.93)
-   const v=z+(j.guest?4.75:4.46)+walk*.34+(k>1?.08:0)
-   const a=PI+side*(k<2?.34:.7)+(k===3?-2.24:0)
-   const face=left<1.4?a+PI*walk:a
-   drawScout({x:u,z:v,y:groundY(u,v),yaw:face,s:t+k,member:team[k],
-     step:sin(t*9+k)*walk,phase:walk||k===3?'move':'work',
-     type:k===1?'medic':null,prop:fieldKit[k]},pose)
+   const p=j.contact&&j.road?responsePose(j,k,now):arrivalPose(j,site,k,now)
+   drawScout({...p,member:squads[j.source][k]},pose)
+   const cargo=p.delivered
+   if(cargo)pose(cargo.prop,cargo.x,cargo.z,cargo.yaw,.62,groundY(cargo.x,cargo.z))
  }
 }
 function aircraft(pose,x,y,z,t,a){
@@ -320,13 +310,15 @@ export function drawOutposts(game,frustum,now,pose){
    // A continuous oval leaves the worker's aisle, gate and gun platform clear.
    const cycle=t*.568,px=x+d*(.633+.385*sin(cycle)),pz=z+.24+1.14*cos(cycle)
    drawScout({x:px,y:y+.08,z:pz,yaw:threat?atan2(threat.u-px,threat.v-pz):atan2(d*.385*cos(cycle),-1.14*sin(cycle)),
-     member:soldier,s:t,step:sin(t*8),phase:'move'},pose)
+     member:soldier,s:t,step:sin(t*8),phase:'move',aim:threat?1:0},pose)
    const gx=x+.72*d,gz=z+2.88
    drawScout({x:gx,y:y+.08,z:gz,yaw:threat?atan2(threat.u-gx,threat.v-gz):.54*sin(t*.91),s:t,
-     member:sentry,phase:'guard',ready:true},pose)
-   const work=t*(s.order===2?.423:.283),wz=z+1.46+1.113*sin(work)
-   const watering=abs(cos(work))<.74
-   drawScout({x:x-.677*d,y:y+.073,z:wz,yaw:-d*1.571,member:gardener,s:t,step:watering?0:.58*cos(t*7),
+     member:sentry,phase:'guard',ready:true,aim:threat?1:0},pose)
+   const work=t*(s.order===2?.423:.283)%(2*PI),row=work*2/PI
+   const path=[0,1,2,1,0],slot=Math.floor(row),travel=ramp((row-slot-.48)/.52)
+   const wz=z+rows[path[slot]]+(rows[path[slot+1]]-rows[path[slot]])*travel
+   const watering=travel===0
+   drawScout({x:x-.677*d,y:y+.073,z:wz,yaw:watering?-d*1.571:slot<2?0:PI,member:gardener,s:t,step:watering?0:.58*cos(t*7),
      phase:watering?'work':'move',prop:'wateringCan',type:'water'},pose)
    if(watering)for(let k=0;k<4;k++){
      const f=(t*1.87+k*.25)%1

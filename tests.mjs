@@ -8939,3 +8939,41 @@ test('Raiders cover, force the gate and reach for real stock. Only the winner ac
    assert.ok(won?height>floor+.22:height===floor)
  }
 })
+
+import {arrivalPose} from './dist/relief-scene.js'
+test('Aid workers step out of the actual truck, set down the requested load, then walk back empty-handed',()=>{
+ for(const item of ['water','food']){
+   const j={source:2,truck:2,target:0,guest:true,gain:{[item]:5},start:t,arrival:t+12000,back:t+30000,end:t+42000}
+   const at=ms=>arrivalPose(j,camps[0],2,j.arrival+ms)
+   const truck=truckPose(2,j,j.arrival)
+   assert.ok(Math.hypot(truck.x-at(0).x,truck.z-at(0).z)<1.25)
+   assert.equal(at(4000).prop,item==='water'?'pail':'box')
+   assert.ok(at(5000).lower>0&&at(5000).lower<1)
+   assert.equal(at(7000).delivered.prop,at(4000).prop)
+   assert.equal(at(17000).prop,null)
+   assert.ok(Math.abs(at(17000).step)>0)
+   assert.deepEqual(at(7000).delivered,at(17000).delivered)
+   const patrol={...j,operation:true,kind:1}
+   const guard=ms=>arrivalPose(patrol,camps[0],2,j.arrival+ms)
+   assert.notEqual(guard(8000).x,guard(11300).x)
+   assert.equal(guard(9000).delivered,null)
+ }
+})
+test('A medic faces the actual injured resident. The water bucket, dough and repair tools have a work surface',()=>{
+ const g=f.start(0,t),list=g.frontier.towns[1].list
+ list[1].action=6;list[3].action=9
+ const a=cast(g,1,t)
+ assert.ok(a[1].tending&&a[3].tended)
+ assert.ok(Math.abs(a[1].x+.81*Math.sin(a[1].yaw)-a[3].x)<1e-6)
+ for(const [action,skill,id,tools] of [[3,0,1,['pail','waterButt']],[7,0,4,['plate','buns']],[7,9,4,['hammer','gear']],[7,8,4,['yarn','box']]]){
+   const draw=s=>{
+     const parts=[]
+     drawScout(residentPose({member:parties[1][1],x:0,y:0,z:0,yaw:0,s},{action,skill,id}),(n,...v)=>{
+       assert.ok(v.every(Number.isFinite));parts.push([n,...v])
+     })
+     return parts
+   }
+   for(const tool of tools)assert.ok(draw(0).some(([n])=>n===tool))
+   assert.notDeepEqual(draw(0).filter(([n])=>n==='grip'),draw(1.2).filter(([n])=>n==='grip'))
+ }
+})

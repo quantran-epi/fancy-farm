@@ -1,7 +1,7 @@
 // The label and the hand targets use the same stable job within a trade.
 // No world RNG or inventory access is required when displaying a profile.
 const kits=[
- [['Nhào bánh','buns'],['Chia suất ăn','plate'],['Khuấy nồi','spoon'],['Chẻ củi','hammer']],
+ [['Nhào bánh','buns'],['Chia suất ăn','plate'],['Khuấy nồi','spoon'],['Gom củi','kindling']],
  [['Kiểm tra cây giống','sprout'],['Soi dấu chân','binoculars'],['Gom củi','kindling'],['Kiểm tra đèn','lantern']],
  [['Canh bãi xe',null],['Kiểm tra đèn','lantern'],['Tuần vành ngoài',null],['Sửa phụ tùng','hammer'],['Xếp hàng lên xe','box']],
  [['Soạn thuốc','medkit'],['Kiểm tra bệnh án','page'],['Chuẩn bị nước','pail'],['Vệ sinh dụng cụ','medkit']],

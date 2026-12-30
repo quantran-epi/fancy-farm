@@ -9,7 +9,7 @@ import {traderPose} from './errands.js'
 import {fieldRole,localWorker} from './camp-scene.js'
 import {incident} from './incidents.js'
 import {witnessRole} from './witness.js'
-import {residentPose} from './scouts.js'
+import {residentPose,tendPatient} from './scouts.js'
 import {smooth} from './rig.js'
 
 export function cast(g,i,now,outside=g.outside,event=incident(g,now)){
@@ -86,9 +86,14 @@ export function cast(g,i,now,outside=g.outside,event=incident(g,now)){
    if(k===2&&w.type!=='shift'&&![1,6,9].includes(resident.action))continue
    if(k===0&&p.phase!=='home'&&!p.wounded)continue
    if(k===2&&resident.action===7)continue
+   if(k===2&&p.type==='shift'&&![1,5,9,12].includes(resident.action)){
+     // Work on the spot. A handoff or treatment must not drift with the shift route.
+     p.x=x+.97;p.z=z+.34;p.yaw=-.207
+   }
    residentPose(p,resident,g.frontier.groups[i].handoff?.key)
    if(k===2&&p.type!=='medic'&&p.type!=='seed')p.type='shift'
  }
+ tendPatient(actors,c)
  return actors
 }
 export function census(g,i,now){

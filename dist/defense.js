@@ -402,9 +402,9 @@ const shared=[
 ]
 const shifts=[
  [
-  ['Gọi hai con vào bếp','hammer',2,1],['Bưng bánh mới ra lò','buns',0,3],
+  ['Dọn cơm cho hai cháu','plate',2,1],['Bưng bánh mới ra lò','buns',0,3],
   ['Thu bát sau bữa cơm','plate',3,0],['Dạy con đọc sách','novel',2,1],
-  ['Chép tên người mất tích','page',0,1],['Chẻ củi cho bếp sáng','kindling',3,0],
+  ['Chép tên người mất tích','page',0,1],['Gom củi cho bếp sáng','kindling',3,0],
   ['Gói cơm cho đội tìm người','box',4,2],['Mang cháo xuống điểm hẹn','pail',0,2]
  ],[
   ['Lấy mẫu nước đầu nguồn','pail',1,0],['Đổi dải vải dẫn đường','yarn',0,3],

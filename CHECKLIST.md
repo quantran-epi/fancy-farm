@@ -2,6 +2,12 @@
 
 [Chơi trên GitHub Pages](https://quantran-epi.github.io/fancy-farm/) · [Lịch sử cập nhật](https://github.com/quantran-epi/fancy-farm/commits/main/) · [Kiểm tra triển khai](https://github.com/quantran-epi/fancy-farm/actions)
 
+## Sinh hoạt và đội chi viện · 30/12/2026
+
+- [x] Quân y quay sang người bị thương trong trại. Thêm mặt bàn, dụng cụ và động tác cho lấy nước, nhào bánh, nấu, gỡ lưới, sửa và xếp hàng. Bộ đàm đưa lên tai. Lính tưới cây dừng theo từng luống.
+- [x] Tổ chi viện đi từ xe, mang hàng đúng loại, hạ xuống rồi quay về. Tổ giải vây ngắm và bắn ngắt quãng khi còn bị vây. Tách tư thế đi tuần và giao hàng.
+- [x] 373/373 bài kiểm thử đạt, kể cả tải lại, tư thế, vị trí đồ vật và hướng quay về xe. Không thay đổi chi phí, mô phỏng hoặc dữ liệu lưu.
+
 ## Cảnh ở cổng trại · 30/12/2026
 
 - [x] Kha tách ra cảnh giới, Rắn xô cửa, bị đẩy lùi và cúi với lấy thùng. Người trong trại giữ cửa, trẻ lùi vào trong. Cổng, nhân vật và góc máy dùng cùng thời điểm.
