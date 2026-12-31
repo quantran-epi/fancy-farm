@@ -283,9 +283,28 @@ export function watchParty(out,g,t,now,cutaway=-1,greet=null){
    }
  }
 }
+// Both cameras use the same firing interval, mount and target. Drawing a
+// tracer must never cause another shot or consume a second round.
+export function watchTraces(g,now,emit,cutaway=-1){
+ const raid=g.guard.raid
+ if(!raid)return
+ const i=postFor(raid.sector)
+ if(i===cutaway)return
+ const gun=gunPose(g,i,now)
+ if(gun.kick>.22){
+   const {x,y,z,yaw,pitch,q}=gun,f=1.47*cos(pitch)
+   emit([x+sin(yaw)*f,y+sin(pitch)*1.47,z+cos(yaw)*f],[q.x,q.aimY??q.y+.761,q.z],true)
+ }
+ const p=towers[i]
+ for(const r of raid.raiders){
+   if(r.result!=='tower'||r.hit==null||now<r.hit||now-r.hit>540)continue
+   const q=climber(raid,r,r.hit)
+   if(q)emit([p.x,2.871,p.z],[q.x,q.aimY??q.y+.763,q.z],false)
+ }
+}
 export function watchLight(pen,project,scale,g,t,now,cutaway=-1){
  const {fence,lamps}=securityLoad(g.power,now)
- const b=g.guard,raid=b.raid
+ const b=g.guard
  pen.save()
  if(fence){
    pen.fillStyle='#8affff'
@@ -310,23 +329,12 @@ export function watchLight(pen,project,scale,g,t,now,cutaway=-1){
      pen.fillStyle='#ffe29744';pen.beginPath();pen.ellipse(dx,dy,r,r*.63,0,0,2*PI);pen.fill()
      pen.fillStyle='#fffed5';pen.beginPath();pen.arc(u,v,max(1.7,scale*.11),0,2*PI);pen.fill()
    }
-   if(raid&&postFor(raid.sector)===i){
-     const gun=gunPose(g,i,now)
-     if(gun.kick>.22){
-       const {x,y,z,yaw,pitch,q}=gun,f=1.47*cos(pitch)
-       const [u,v]=project(x+sin(yaw)*f,y+sin(pitch)*1.47,z+cos(yaw)*f)
-       const [dx,dy]=project(q.x,q.aimY??q.y+.761,q.z)
-       pen.strokeStyle='#ffe49b';pen.lineWidth=1.5;pen.beginPath();pen.moveTo(u,v);pen.lineTo(dx,dy);pen.stroke()
-     }
-     for(const r of raid.raiders){
-       if(r.result!=='tower'||now-r.hit>540)continue
-       const q=climber(raid,r,r.hit)
-       const [u,v]=project(p.x,2.871,p.z)
-       const [dx,dy]=project(q.x,q.aimY??q.y+.763,q.z)
-       pen.strokeStyle='#ffd568';pen.lineWidth=2;pen.beginPath();pen.moveTo(u,v);pen.lineTo(dx,dy);pen.stroke()
-     }
-   }
  }
+ watchTraces(g,now,(a,b,turret)=>{
+   const [u,v]=project(...a),[dx,dy]=project(...b)
+   pen.strokeStyle=turret?'#ffe49b':'#ffd568';pen.lineWidth=turret?1.5:2
+   pen.beginPath();pen.moveTo(u,v);pen.lineTo(dx,dy);pen.stroke()
+ },cutaway)
  if(afterDark(now))for(const id of handlers){
    const p=patrolPose(b,now,id)
    if(!p.lit)continue

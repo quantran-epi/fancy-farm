@@ -1,5 +1,9 @@
 # Last Survival · Tiến độ ngày 31/12/2026
 
+## Khôi phục đèn pin đội tuần, rào điện và vệt đạn ở mắt Minh · 31/12/2026
+
+- [x] Đã khôi phục luồng đèn pin của hai đội tuần chó, chỉ báo rào điện và vệt đạn từ ụ súng và tháp canh. Tám bài kiểm tra chọn lọc đạt. Kiểm tra tại hàng rào bằng Chromium với WebGL và CPU.
+
 ## Khôi phục khói, hơi nước, thời tiết trên kính và hiệu ứng sân vườn ở góc nhìn thứ nhất · 31/12/2026
 
 - [x] Đã sửa nhánh effects() cho khói ống nhà, hơi lò và nồi, mưa tuyết trên bốn cửa kính, gợn nước ở ao, sương thác, côn trùng, tín hiệu ngoài thung lũng, trái tim theo thú cưng, đất khô, cây chín và viền luống đang chọn. Đã kiểm tra với WebGL và CPU.

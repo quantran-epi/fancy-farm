@@ -1,7 +1,9 @@
 // The same projected particles feed the software canvas and a single
 // depth-tested WebGL draw. All dimensions are in CSS pixels after projection.
 import {isRain,snow,storm} from './climate.js'
-import {machineRunning} from './power.js'
+import {wire} from './defense.js'
+import {watchTraces} from './watch-scene.js'
+import {machineRunning,securityLoad} from './power.js'
 import {warm} from './life.js'
 import {chimney} from './terrace.js'
 import {machines} from './farm.js'
@@ -172,4 +174,39 @@ export function gardenEffects(batch,eye,plots,fields,scale,selected,tour,showDry
      last=point
    }
  }
+}
+
+// A patrol torch is battery powered. Only the fence and tower equipment
+// follow the house breaker. The hand rig already controls torchGlass.
+export function guardEffects(batch,eye,g,now,actors){
+ if(securityLoad(g.power,now).fence)for(const p of wire){
+   if(!eye.sees(p.x,.834,p.z,.2))continue
+   // Move the indicator from the centre to the visible ceramic surface.
+   const dx=eye.x-p.x,dz=eye.z-p.z,k=.116/max(.116,Math.hypot(dx,dz))
+   const x=p.x+dx*k,z=p.z+dz*k
+   batch.puff(haze,x,.834,z,.123,.123,0x4effff,.56,9)
+   batch.puff(dot,x,.834,z,.033,.033,0x8affff,.93,3.6,1)
+ }
+ for(const part of actors){
+   if(part[0]!=='torchGlass')continue
+   const [,u,y,v,a,s]=part,dx=sin(a),dz=cos(a)
+   const x=u+.281*s*dx,z=v+.281*s*dz
+   if(!eye.sees(x+1.73*dx,y*.5,z+1.73*dz,2.4))continue
+   batch.puff(dot,x+.012*dx,y,z+.012*dz,.079,.079,0xfffed7,1,6)
+   for(let j=1;j<=24;j++){
+     const k=j/24,r=.109+.431*k
+     batch.puff(haze,x+3.46*k*dx,y+(.06-y)*k,z+3.46*k*dz,r,r,0xfff4a1,
+       j===24?.6:.32/(1+5*k),84)
+   }
+ }
+ watchTraces(g,now,(from,to,turret)=>{
+   // Short pieces also clip properly against intervening terrain on CPU.
+   const color=turret?0xffe49b:0xffd568
+   let last=from
+   for(let j=1;j<=24;j++){
+     const point=from.map((v,i)=>v+(to[i]-v)*j/24)
+     batch.stroke(last,point,turret?.8:1,color)
+     last=point
+   }
+ })
 }

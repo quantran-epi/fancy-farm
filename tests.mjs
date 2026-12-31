@@ -10082,3 +10082,50 @@ test('Perspective plot cues respect crop state, occlusion and the near plane',()
  assert.ok(batch.data.every(Number.isFinite))
  assert.ok(batch.data[2]>=.08)
 })
+
+test('At eye level the two patrol lights follow the hands after a blackout, while fence indicators go dark',()=>{
+ const at=noonVN+9*HOUR,g=f.start(0,at),scene=[]
+ const cam={x:0,z:0,sees:()=>true}
+ g.power.cut=true
+ watchParty(scene,g,1,at)
+ const lenses=scene.filter(o=>o[0]==='torchGlass')
+ const calls=[],batch={puff:(...v)=>calls.push(v)}
+ eyeFx.guardEffects(batch,cam,g,at,scene)
+ assert.equal(lenses.length,2)
+ for(const [,u,y,v,a,s] of lenses){
+   const x=u+(.281*s+.012)*Math.sin(a),z=v+(.281*s+.012)*Math.cos(a)
+   assert.ok(calls.some(([kind,i,j,k])=>kind===eyeFx.dot&&Math.hypot(x-i,y-j,z-k)<1e-6))
+ }
+ calls.length=0
+ eyeFx.guardEffects(batch,cam,g,at,[])
+ assert.equal(calls.length,0)
+ g.power.cut=false;g.power.defense=true
+ eyeFx.guardEffects(batch,cam,g,at,[])
+ assert.ok(calls.some(p=>p[6]===0x8affff))
+})
+test('Eye and overhead views share sentry and turret tracers only during a hit, without another ammo debit',async()=>{
+ const {watchTraces}=await import('./dist/watch-scene.js')
+ const g=gunWave(0),lock=noonVN+4000,hit=lock+lockMs
+ tickGuard(g,lock);tickGuard(g,hit)
+ const b=g.guard,raid=b.raid,ammo=b.armory.rounds
+ const lines=[]
+ watchTraces(g,hit,(...v)=>lines.push(v))
+ assert.equal(lines.length,1)
+ const [start,end,turret]=lines[0]
+ assert.ok(turret)
+ const segments=[]
+ const scene={puff(){},stroke:(...v)=>segments.push(v)}
+ eyeFx.guardEffects(scene,{sees:()=>false},g,hit,[])
+ assert.deepEqual(segments[0][0],start)
+ assert.ok(segments.at(-1)[1].every((v,i)=>Math.abs(v-end[i])<1e-6))
+ assert.equal(b.armory.rounds,ammo)
+ raid.raiders[1].result='tower';raid.raiders[1].hit=hit+6500
+ const flashes=time=>{
+   const fired=[]
+   watchTraces(g,time,(a,b,turret)=>fired.push(turret))
+   return fired
+ }
+ assert.deepEqual(flashes(hit+6499),[])
+ assert.deepEqual(flashes(hit+6500),[false])
+ assert.deepEqual(flashes(hit+7041),[])
+})

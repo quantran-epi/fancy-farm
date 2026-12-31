@@ -1,5 +1,12 @@
 # Last Survival · Điểm tiếp tục ngày 31/12/2026
 
+## Khôi phục đèn pin đội tuần, rào điện và vệt đạn ở mắt Minh · 31/12/2026
+
+- [x] Đã khôi phục luồng đèn pin của hai đội tuần chó, chỉ báo rào điện và vệt đạn từ ụ súng và tháp canh. Tám bài kiểm tra chọn lọc đạt. Kiểm tra tại hàng rào bằng Chromium với WebGL và CPU.
+- [x] watchLight() trước đây còn vẽ ba nhóm hiệu ứng này sau chỗ thoát sớm ở mắt Minh. dist/eye-effects.js dùng trực tiếp hướng và vị trí torchGlass từ bàn tay lính tuần. Giữ quy tắc đèn pin cầm tay có pin riêng. Kiểm tra khi ngắt điện nhà, các điểm xanh trên sứ biến mất, đèn pin đội tuần đang trực vẫn hoạt động. Rào chỉ sáng khi securityLoad báo có điện.
+- [x] dist/watch-scene.js dùng chung watchTraces cho cả hai góc nhìn. Dùng thời điểm bắn, độ giật, vị trí nòng súng và tọa độ trúng đạn trong mô phỏng. Không trừ đạn thêm, không tạo đòn đánh, không đổi độ khó. Kiểm thử hai loại vệt đạn, khoảng hiển thị và không làm đổi đạn. Đã tạo lại offline.js.
+- [ ] Còn xác minh nhãn trong ba phòng, kiểm thử toàn bộ và PWA.
+
 ## Khôi phục khói, hơi nước, thời tiết trên kính và hiệu ứng sân vườn ở góc nhìn thứ nhất · 31/12/2026
 
 - [x] Đã sửa nhánh effects() cho khói ống nhà, hơi lò và nồi, mưa tuyết trên bốn cửa kính, gợn nước ở ao, sương thác, côn trùng, tín hiệu ngoài thung lũng, trái tim theo thú cưng, đất khô, cây chín và viền luống đang chọn. Đã kiểm tra với WebGL và CPU.

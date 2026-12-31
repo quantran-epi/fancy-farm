@@ -1,4 +1,4 @@
-import {particles,cabinEffects,outdoorEffects,gardenEffects,heart,haze,dot} from './eye-effects.js'
+import {particles,cabinEffects,outdoorEffects,gardenEffects,guardEffects,heart,haze,dot} from './eye-effects.js'
 import {visibleLamps,shadeRoom,lampGlows,towerBeams,beamGlows} from './local-light.js'
 import {envoyPoint} from './diplomacy.js'
 import {drawConflict,drawFrontier,withFrontier} from './front-scene.js'
@@ -2163,6 +2163,7 @@ function eyeEffects(t){
    outdoorEffects(motes,eyes,game,t,sky,lightLevel,reduced,{
      waves:gpu?null:waves,sparks,insects:wildWorld.pops.insects,waterfalls,ground:outerHeight
    })
+   guardEffects(motes,eyes,game,now,liveActors)
    if(!view){
      const a=game.life.activity
      gardenEffects(motes,eyes,game.plots,fields,plotScale,selectedBed,
