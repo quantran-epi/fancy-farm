@@ -13,7 +13,7 @@ import {gangBoat,campBoat,privateBoat,cargoLift,rowBoat} from './boats.js'
 import {riverBank} from './river.js'
 import {shore,sea,beachRise} from './coast.js'
 import {nightSky,starAim,starlight} from './stars.js'
-import {actionEye,climbEye,eyeRig} from "./minh-view.js"
+import {actionEye,climbEye,eyeRig,footfall,firstBody} from "./minh-view.js"
 import {eyeCamera,walker,stand,nearby,giveWay} from './eyes.js'
 import {cabinInterior} from './cabin-view.js'
 import {lodge,mill,atLodge,atMill} from './yard-plan.js'
@@ -76,7 +76,7 @@ let trip=null,view=null,onFrame,workTarget=null
 let barn=false,indoor=false,hero,route=[],walkPhase=0,lastFrame=0,activity='',appleReady=true
 const base=()=>indoor?houseView(W,H,baseScale()):{x:-.25,z:1.0,yaw:.111,pitch:.643,zoom:1}
 const cam=base(),target={...cam}
-const walk=walker(),head=eyeRig()
+const walk=walker(),head=eyeRig(),gait=footfall()
 let walking=false,settling=false,arriveAt=null
 function bodyView(){
  const {x,z,a}=hero,k=trip?.kind
@@ -138,6 +138,12 @@ export function pilotView(){
  changed=true
 }
 const onDeck=()=>view==='deck'||view==='glass'
+export function lean(dx,dy){
+ if(!eyes||!wanted||piloting()||points.size||throughDoor||document.hidden)return
+ if(!onDeck())head.glance()
+ walk.turn(dx,dy,onDeck()?trip.optics.look:walk.look)
+ changed=true
+}
 export function moveStick(x,y){if(eyes&&!onDeck())walk.stick(x,y)}
 export function walkKey(key,down){
  if(onDeck())return key.startsWith('Arrow')&&walk.key(key,down)
@@ -162,6 +168,8 @@ function updateWalk(dt,paused){
    if(!view&&!trip&&!activity&&!route.length)stand(hero,walkable)
  }
  if(previousRoom!==indoor){
+   if(!reducedMotion?.matches&&lightLevel<.48)
+     document.querySelector('.edges')?.animate?.([{backgroundColor:indoor?'#15111f42':'#fff4cf5c'},{backgroundColor:'transparent'}],{duration:720,easing:'ease-out'})
    Object.assign(walk.look,{yaw:indoor?0:PI,pitch:.13,zoom:1})
    previousRoom=indoor
    head.reset()
@@ -181,9 +189,9 @@ function updateWalk(dt,paused){
    const pose=bodyView(),reduced=reducedMotion?.matches
    if(paused)walk.stop()
    if(pose){
-     if(!paused)walk.rotate(min(dt,.14))
+     if(!paused&&walk.rotate(min(dt,.14)))head.glance()
      point=head.track(pose[0],pose[1],walk.look,dt,pose[2],reduced)
-     settling=true
+     gait.reset();settling=true
      if(!eyes||point.x!==eyes.x||point.z!==eyes.z||point.eye!==eyes.eye||
        eyes.yaw!==walk.look.yaw||eyes.pitch!==walk.look.pitch||eyes.zoom!==walk.look.zoom)changed=true
    }else{
@@ -199,8 +207,9 @@ function updateWalk(dt,paused){
      const distance=hypot(hero.x-x,hero.z-z)
      walking=distance>0
      if(walking)walkPhase+=distance*5.1
-     const bob=walking&&!reduced?.019*sin(walkPhase*2):0
+     const bob=gait.step(distance,walkPhase,dt,reduced)
      point=head.walk(hero,(indoor?1.48:1.63)+bob,walk.look,dt,reduced)
+     if(eyes&&point.eye!==eyes.eye)changed=true
      if(point.x!==hero.x||point.z!==hero.z||point.eye!==(indoor?1.48:1.63)+bob)changed=true
    }
    if(throughDoor&&!indoor&&point.z< -2.04)point={...point,z:-2.04}
@@ -1818,13 +1827,8 @@ function animate(t){
    if(!trip&&!route.length&&!serveActor(liveActors,game,t,Date.now(),indoor?'house':'yard',hero)){
      if(grip)crankArm(liveActors,hero,0,hs,lift.handle,grip)
    }
-   if((walking||route.length)&&!grip){
-     for(const side of [-1,1]){
-       const swing=side*sin(walkPhase),a=hero.a
-       const u=side*.315,w=.28+.185*swing
-       reach(liveActors,hero,0,hs,side,[hero.x+cos(a)*u+sin(a)*w,.58+.105*swing,hero.z-sin(a)*u+cos(a)*w],a,0,.357)
-     }
-   }
+   if(!grip&&!view&&(!trip||route.length)&&!serving(game,Date.now()))
+     firstBody(liveActors,hero,hs,.014+dock+steps,route.length?sin(walkPhase):gait.swing,eyes.pitch)
  }else{
    const onRug=indoor&&((abs(hero.x+2.618)<2.326&&abs(hero.z-1.667)<1.98)||(abs(hero.x-3.367)<1.879&&abs(hero.z-.73)<2.02))
    const y=onRug?.086:.013+dock+steps
@@ -2365,7 +2369,7 @@ function controls(){
      if(eyes){
        const k=2.55/max(330,min(W,H))
        if(piloting())aimCamera(game.fleet.flight,-dx*k,dy*k*.82)
-       else walk.turn(dx*k,dy*k*.82,onDeck()?trip.optics.look:walk.look)
+       else {head.glance();walk.turn(dx*k,dy*k*.82,onDeck()?trip.optics.look:walk.look)}
        changed=true
      }else if(drag.pan||view==='lenses')gesture(p.x,p.y,x,y)
      else {target.yaw-=dx*.0051;target.pitch=clamp(target.pitch+dy*.0028,.43,1.159)}

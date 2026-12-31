@@ -9366,3 +9366,35 @@ test('Legacy rescue and blockade trucks arriving too late grant no credit after 
    assert.ok(!saved.outposts[0].wounded)
  }
 })
+
+test('Looking around on a guided walk never turns the path or drags the camera back',async()=>{
+ const {eyeRig,footfall,firstBody}=await import('./dist/minh-view.js')
+ const rig=eyeRig(),look={yaw:0,pitch:0,zoom:1}
+ rig.track('route',[0,0,0,1.6,.12],look,.1,true)
+ rig.glance()
+ Object.assign(look,{yaw:.7,pitch:.55})
+ for(let i=1;i<80;i++){
+   const p=rig.track('route',[i/10,0,Math.PI/2,1.6,.12],look,.016,true)
+   assert.equal(p.x,i/10)
+   assert.equal(look.yaw,.7);assert.equal(look.pitch,.55)
+ }
+ rig.track('coffee',[0,0,0,1.48,.45],look,.1)
+ assert.notEqual(look.yaw,.7)
+ const step=footfall()
+ for(let i=0;i<70;i++)assert.ok(Math.abs(step.step(.07,i*.25,.03,false))<.017)
+ for(let i=0;i<60;i++)step.step(0,1,.016,false)
+ assert.equal(step.swing,0)
+ assert.equal(step.step(.14,1,.05,true),0)
+ const models=[]
+ firstBody(models,{x:0,z:1,a:1},1,0,1,1.2)
+ for(const id of ['boot','grip'])assert.equal(models.filter(m=>m[0]===id).length,2)
+ assert.ok(models.every(m=>m.slice(1).every(Number.isFinite)))
+})
+
+test('Phone motion ignores jitter, missing axes and a suspended tab, and maps both orientations',async()=>{
+ const {gyroTurn}=await import('./dist/minh-view.js')
+ assert.equal(gyroTurn({beta:.4,gamma:.1},0,16),undefined)
+ assert.equal(gyroTurn({beta:null,gamma:4},0,16),undefined)
+ assert.equal(gyroTurn({beta:4,gamma:10},0,500),undefined)
+ assert.deepEqual(gyroTurn({beta:0,gamma:60},0,15),gyroTurn({beta:-60,gamma:0},90,15))
+})

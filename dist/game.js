@@ -49,6 +49,7 @@ import {categories,findRecipes,sourceFor} from './cookbook.js'
 import {species,fishIds,fishCount,chooseFish,landFish,rarity,period,weightText} from './lake.js'
 import {flexibleFish,ingredients} from './catalog.js'
 import {appointment,countdown,climate,skyForecast,isRain,seasons,dateText,OFFSET,remaining,minuteOf,HOUR,DAY} from './climate.js'
+import {gyroTurn} from './minh-view.js'
 import {atmosphere} from './ambience.js'
 import {channels,request} from './radio.js'
 import {raidStatus,patrolTick,sectors,syncGuard,postFor,burstRounds,switchTurret} from './defense.js'
@@ -86,6 +87,37 @@ const g=migrate(previous??start(pref.mode))
 pref.quality??=1;World.quality(pref.quality)
 let focusMachine=0,indoors=false,ambient
 pref.ambient??=true
+// A sensor session starts only from a button press, including on iOS.
+pref.tilt=false
+let lastTilt=0,tiltTimer
+function tiltSample(e){
+ const prev=lastTilt
+ lastTilt=e.timeStamp
+ if(!pref.tilt||!active||panel||document.hidden||stale||!e.rotationRate)return
+ const angles=gyroTurn(e.rotationRate,screen.orientation?.angle??window.orientation??0,e.timeStamp-prev)
+ if(angles)World.lean(...angles)
+}
+function stopTilt(){
+ pref.tilt=false;lastTilt=0;clearTimeout(tiltTimer)
+ window.removeEventListener('devicemotion',tiltSample)
+}
+async function toggleTilt(){
+ if(pref.tilt)stopTilt()
+ else try{
+   const sensor=window.DeviceMotionEvent
+   if(!sensor||sensor.requestPermission&&await sensor.requestPermission()!=='granted')
+     return toast('Chưa dùng được cảm biến. Cậu vẫn có thể vuốt để nhìn quanh.')
+   pref.tilt=true
+   window.addEventListener('devicemotion',tiltSample)
+   tiltTimer=setTimeout(()=>{
+     if(lastTilt)return
+     stopTilt()
+     if(panel==='settings')show('settings',true)
+     toast('Máy chưa gửi tín hiệu. Vuốt để nhìn quanh nhé.')
+   },3200)
+ }catch{stopTilt();toast('Trình duyệt chưa cho dùng cảm biến.')}
+ if(panel==='settings')show('settings',true)
+}
 function syncAir(){ambient?.(pref.ambient&&!stale&&!document.hidden,indoors,warm(g.life),sky)}
 function unlock(){
  if(!pref.ambient&&!pref.sound)return
@@ -1544,7 +1576,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
   const toggle=(id,label)=>'<button class="settingToggle" data-a="'+id+'" role="switch" aria-checked="'+!!pref[id]+'"><span>'+label+'</span><i></i></button>'
   const quality=['Tiết kiệm','Cao','Siêu nét']
   display('Cài đặt',12,appRow()+
-    '<div class="soundSettings">'+toggle('sound','Tiếng chạm và đọc báo cáo')+toggle('ambient','Âm thanh thiên nhiên')+'</div>'+
+    '<div class="soundSettings">'+toggle('sound','Tiếng chạm và đọc báo cáo')+toggle('ambient','Âm thanh thiên nhiên')+(window.DeviceMotionEvent?toggle('tilt','Nghiêng máy để nhìn quanh'):'')+'</div>'+
     sheets.fold('picture','Hình ảnh · '+quality[pref.quality],()=>switcher('Chất lượng',quality,pref.quality,quality.map((_,i)=>'quality-'+i))+
       toggle('fps','Hiện FPS')+'<small>'+(World.hardware()?'WebGL 2':'Chế độ tương thích')+' · 95% khung hình gần nhất được vẽ trong thời gian P95 hoặc nhanh hơn.</small>')+
     sheets.fold('progress','Vườn và lưu · '+modes[g.mode],()=>link(11,'Đổi nông trại','modes')+
@@ -2406,6 +2438,7 @@ function act(code,el){
  if(a==='see'){
    return travel(i>0,()=>World.approach(machines[i][3],machines[i][4]))
  }
+ if(a==='tilt')return toggleTilt()
  if(a==='sound'||a==='ambient'){pref[a]=!pref[a];unlock();syncAir();save();show('settings',true);return}
  if(a==='save'){save();toast(transient?'Trình duyệt đang chặn lưu dữ liệu':'Đã lưu trên thiết bị');return}
  if(a==='zoomIn'||a==='zoomOut'){World.magnify(a==='zoomIn'?1.18:.847);return}

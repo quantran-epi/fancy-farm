@@ -1,9 +1,9 @@
 // The rig faces +Z, the camera looks down -Z. Keep the head out of the
 // near plane while letting arms and tools use their actual world positions.
-import {playSpot} from './rig.js'
+import {playSpot,reach} from './rig.js'
 import {withPet} from './life.js'
 import {ladderPose} from './summit.js'
-const {PI,sin,cos,atan2,exp,min,abs}=Math
+const {PI,sin,cos,atan2,exp,min,max,abs}=Math
 const seat=[3.121,-.704,0,1.48,.465]
 const poses={
  eat:seat,coffee:seat,tidy:[4.337,-.985,PI/2,1.74,.58],
@@ -30,16 +30,17 @@ const delta=a=>atan2(sin(a),cos(a))
 // Only steer during a walk or the initial settling into a new pose.
 // After that a swipe is free to look around without fighting auto-centre.
 export function eyeRig(){
- let tag='',time=0,last
+ let tag='',time=0,last,manual=false
  return {
-   reset(){tag='';last=null},
+   reset(){tag='';last=null;manual=false},
+   glance(){manual=true},
    track(id,pose,look,dt,follow=false,reduced=false){
      const [x,z,a,eye,pitch]=pose
      const fresh=tag!==id
-     if(fresh){tag=id;time=0}
+     if(fresh){tag=id;time=0;manual=false}
      time+=dt
      const k=reduced||!last||time>.74?1:1-exp(-min(.15,dt)*8)
-     if(follow||fresh||time<.8){
+     if(!manual&&(follow||fresh||time<.8)){
        const blend=follow&&!reduced?1-exp(-min(dt,.16)*9):k
        look.yaw+=delta(a-PI-look.yaw)*blend
        look.pitch+=(pitch-look.pitch)*blend
@@ -59,4 +60,46 @@ export function eyeRig(){
      return last={x:hero.x,z:hero.z,eye}
    }
  }
+}
+
+// Use distance, never the number of rendered frames, to drive the stride.
+// Only the arms and the eye height coast to rest. The collider stops at once.
+export function footfall(){
+ let weight=0,offset=0
+ return {
+   swing:0,
+   reset(){this.swing=weight=offset=0},
+   step(distance,phase,dt,reduced){
+     const k=1-exp(-min(dt,.12)*18)
+     weight+=(min(1,distance/max(.001,dt*2.1))-weight)*k
+     if(weight<.001)weight=0
+     this.swing=sin(phase)*weight
+     offset=reduced?0:offset+(.016*weight*sin(2*phase)-offset)*k
+     if(abs(offset)<.00004)offset=0
+     return offset
+   }
+ }
+}
+
+export function firstBody(out,hero,s,y,stride,pitch){
+ const {x,z,a}=hero,c=cos(a),d=sin(a)
+ if(pitch>.35)out.push(['o7f5c42',x,y+.007,z,0,.38,.012,.36,0])
+ for(const side of [-1,1]){
+   const gait=side*stride,u=side*.161*s
+   if(pitch>.35)out.push(['boot',x+c*u,y+.464*s,z-d*u,a-PI/2,s,s,s,gait*.55])
+   if(pitch>.24||abs(stride)>.08){
+     const w=.19+.211*gait
+     reach(out,hero,y,s,side,[x+c*side*.32+d*w,y+s*(.483+.081*gait),z-d*side*.32+c*w],a,0,.357*s)
+   }
+ }
+}
+
+// Device X and Y are fixed to the phone, even after a screen rotation.
+export function gyroTurn(rate,degrees,ms){
+ const {beta,gamma}=rate
+ if(!Number.isFinite(beta)||!Number.isFinite(gamma)||!(ms>0&&ms<=110))return
+ const a=degrees*PI/180,k=ms*PI/180000
+ const clamp=v=>abs(v)<1.2?0:Math.max(-175,min(175,v))*k
+ const dx=clamp(gamma*cos(a)-beta*sin(a)),dy=clamp(beta*cos(a)+gamma*sin(a))
+ if(dx||dy)return [-dx,dy]
 }

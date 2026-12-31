@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 31/12/2026
 
+## Tầm mắt và bước chân của Minh · 31/12/2026
+
+- [x] Vuốt để nhìn sang bên khi tự đi. Tư thế mới lấy hướng theo việc đang làm. Cúi xuống thấy giày, tay và bóng dưới chân. Nhịp bước dịu dần lúc dừng. Thích nghi ánh sáng ở cửa vào ban ngày và tôn trọng giảm chuyển động.
+- [x] Cài đặt có tùy chọn nghiêng máy trong phiên hiện tại. Chỉ hỏi quyền cảm biến khi bật. Đã chạy 10 bài chọn lọc. Cần thử cảm biến trên điện thoại thật.
+- [ ] Tiếp theo làm âm thanh theo vị trí, tương tác gần và ẩn giao diện khi nghỉ, phản ứng của người và thú cưng, chỗ thư giãn và góc chỉ huy.
+
 ## M1–M7 có bốn tháp súng và chòi chỉ huy mới · 31/12/2026
 
 - [x] Tiếp tục từ main 2e4694d. Cả 7 trạm có tường bê tông cao 3,65 m, cổng thép mang mã trạm, đèn riêng, sàn chòi cao 5,08 m có trạm trưởng, cờ và radar quay. Radar là chi tiết hiển thị. Mỗi góc có một tháp súng máy nòng đôi.
