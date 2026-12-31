@@ -17,3 +17,5 @@ output="$(mktemp -d)" && cd "$output" && pwd &&
 ```
 
 Mẫu chưa có khung xương hay hoạt ảnh. Game trên điện thoại vẫn dùng nhân vật hiện tại. Thư mục này nằm ngoài gói ngoại tuyến.
+
+[Kế hoạch tích hợp vào game trên điện thoại](../../../CHECKLIST.md#minh-3d)

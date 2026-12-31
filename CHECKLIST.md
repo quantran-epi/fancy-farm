@@ -1,4 +1,81 @@
-# Last Survival · Tiến độ ngày 31/12/2026
+# Last Survival · Tiến độ ngày 01/01/2027
+
+## Minh 3D
+
+**Kế hoạch tích hợp trên điện thoại · 01/01/2027**
+
+Mục tiêu là nhận ra cùng một Minh ở ảnh hồ sơ, qua camera drone và khi nhìn xuống tay áo, giày hoặc bộ đàm. Giữ cách chơi bằng mắt Minh. [Mẫu ba góc](tools/characters/minh/Minh-views.png) · [Ảnh cận cảnh](tools/characters/minh/Minh.png) · [Nguồn Blender và GLB](tools/characters/minh/) · [Điểm tiếp tục](CHECKPOINT.md#minh-3d).
+
+### 0. Những gì đã xác minh trên `b286adf`
+
+- [x] **M0.1** Đọc [Minh.glb](tools/characters/minh/Minh.glb). Tệp có 2.243.000 byte, 9 phần, 76.703 tam giác, chưa có khung xương hoặc hoạt ảnh. Riêng đầu và ba lô chiếm 44.687 tam giác.
+- [x] **M0.2** Xác định đường tải trong [world.js](dist/world.js). Chân dung dùng `farmer` có 7.860 tam giác. Thân `torso` có 7.300, mỗi `boot` có 320. Động tác tay và các tư thế khác được dựng riêng.
+- [x] **M0.3** Đo [village.bin.gz](dist/village.bin.gz) được 2.266.231 byte nén và 4.273.224 byte giải nén. [Bộ nạp](dist/world.js) đặt gói tại byte 65.536, trước [vùng Nhà chung](dist/warehouse.js) bắt đầu ở byte 4.340.000. Phần có thể tăng thêm là **1.240 byte**. Mốc 4.390.000 ở sau Nhà chung, không dùng để tính phần trống của gói này.
+
+### 1. Chuẩn bị bản nhẹ và thử chân dung trước
+
+- [ ] **M1.1** Chụp bản hiện tại ở cùng giờ, ánh sáng và độ phân giải cho bốn cảnh gồm hồ sơ, đứng ngoài sân qua drone, cúi nhìn tay và nghe bộ đàm. Lưu số đo ban đầu theo bảng ở mục 5.
+- [ ] **M1.2** Tạo bản làm việc từ [Minh.blend](tools/characters/minh/Minh.blend). Giữ nguyên bản gốc, bỏ đế, phông, đèn và máy ảnh khi xuất nhân vật. Chuyển tay đang giữ quai và cầm máy về tư thế có thể cử động, tách bộ đàm khỏi bàn tay.
+- [ ] **M1.3** Giảm chi tiết ở mặt khuất, tóc, gân mũ, cuộn chăn và khóa ba lô trước. Giữ đường nét khuôn mặt, mũ cam có huy hiệu cây, khăn đỏ, áo xanh, giày nâu và ba lô. Chuyển chi tiết nhỏ sang màu đỉnh và bóng đổ sẵn để cả hai bộ dựng hình đọc được.
+- [ ] **M1.4** Thử khoảng 8.000–15.000 tam giác cho một nhân vật toàn thân đang hiển thị, tính cả đồ đeo. Ghi số đỉnh và tam giác từng phần. Đây là mục tiêu thử nghiệm, quyết định cuối theo số đo trên máy thật và giới hạn ở M0.3. Chân dung và toàn thân có thể dùng mức chi tiết khác nhau.
+- [ ] **M1.5** Làm lệnh xuất lặp lại được với Blender từ thư mục tạm. Đổi trục và tỉ lệ theo [models.py](models.py) và [meshlib.py](tools/meshlib.py). Kiểm tra chân chạm đất, mặt hướng đúng, trái phải đúng, màu da và pháp tuyến không đảo.
+- [ ] **M1.6** Thử thay riêng `farmer` trong bản dựng thử. So ảnh hồ sơ ở kích thước thật trên màn hình dọc và ngang. Mặt, mũ và khăn hiện đủ trong khung tròn, hình rõ ở cỡ nhỏ và các biểu tượng khác giữ nguyên.
+- [ ] **M1.7** Tính mỗi mẫu theo công thức `12 × số đỉnh + 6 × số tam giác`. Mẫu `farmer` hiện chiếm 96.456 byte. Nếu chỉ thay mẫu này, bản mới được dùng tối đa 97.696 byte trong gói hiện tại. Kiểm tra lại toàn gói theo `65.536 + số byte giải nén ≤ lodgeBase`. Nếu vượt ngưỡng, giảm tiếp chi tiết hoặc dùng chung bộ phận giữa các tư thế. Nếu cần gói riêng, kiểm tra vùng nhớ và cách tải trước khi dùng. Giữ nguyên phép kiểm tra giới hạn.
+
+**Mốc bàn giao đầu tiên** gồm ảnh chân dung trước và sau, lệnh xuất, số tam giác và dung lượng gói. Chỉ đánh dấu các mục đã kiểm chứng.
+
+### 2. Ghép bộ phận và chuyển động
+
+- [ ] **M2.1** Lập bảng đối chiếu 9 phần nguồn với đầu, thân, cánh tay, cẳng tay, bàn tay, đùi, cẳng chân, giày và phụ kiện trong game. Đặt điểm xoay ở cổ, vai, khuỷu, cổ tay, hông, gối và cổ chân. Dùng thử các khớp hiện có trong [rig.js](dist/rig.js) trước khi bổ sung khung xương.
+- [ ] **M2.2** Đối chiếu `torso`, `boot`, `upperArm`, `forearm`, `grip`, `seated`, `angler`, `seatedLegs` và `sleepy`. Tách phần riêng của Minh ở nơi lính hoặc người khác dùng chung. Kiểm tra Kiên, lính gác và người trên cáng vẫn có đúng tay chân, trang phục.
+- [ ] **M2.3** Gắn khăn theo cổ, quai và ba lô theo thân, bộ đàm theo tay khi sử dụng. Khi hai tay bận, cất bộ đàm. Kiểm tra lúc quay đầu, giơ tay, ngồi và nằm để đồ đeo không xuyên mặt, ghế hay giường.
+- [ ] **M2.4** Xuất đồng bộ dữ liệu hình học và [models.json](dist/models.json). Kiểm tra từng chỉ số tam giác, vị trí đầu và cuối mỗi khối dữ liệu, không chồng vùng nhớ. Dựng lại từ đầu trong thư mục sạch và so danh sách bộ phận cùng kích thước.
+- [ ] **M2.5** Xem Minh qua drone từ trước, sau, hai bên và trên cao khi đứng, đi, dừng, xoay và qua cửa. Bàn chân bám mặt đất, bước trái phải so le, bóng theo người và không có nhân vật thứ hai.
+
+### 3. Góc nhìn của Minh và thao tác
+
+- [ ] **M3.1** Trong [minh-view.js](dist/minh-view.js), kiểm tra `firstBody` và `firstPersonParts` khi nhìn thẳng, cúi hết mức, ngẩng và quay nhanh. Thấy tay áo, bàn tay và giày đúng lúc. Đầu, tóc, khăn, ba lô không che máy quay. Chỉ ẩn bộ phận của Minh.
+- [ ] **M3.2** Đi từ sân vào nhà, mở cửa, lên tháp, dùng ống nhòm rồi quay về. Mắt theo đúng độ cao từng tư thế, bàn tay chạm đúng tay nắm. Mở và đóng bản đồ giữ vị trí và hướng nhìn, không thêm nút đổi sang toàn cảnh.
+- [ ] **M3.3** Dùng bộ đàm, xem giờ và cất đồ theo [gestures.js](dist/gestures.js). Máy theo tay từ lúc lấy ra, đưa lên tai, hạ gần miệng rồi cất. Mỗi tay chỉ xuất hiện một lần, truyền tin và lượng điện dùng đúng như trước.
+- [ ] **M3.4** Thử ngồi ăn, uống, đọc sách, đi ngủ và thức dậy. Kiểm tra các mốc chạm đồ, đưa lên miệng, đặt xuống, ngả lưng và đứng dậy. Cốc, bát và sách khớp bàn tay, giường và chăn đúng vị trí.
+- [ ] **M3.5** Thử thả câu, chờ cá, kéo cần, quay tời và ngắm bắn trong game. Hai tay bám đúng dụng cụ trong suốt động tác. Giữ đường dây, tâm ngắm, thời điểm bắn và cách tính đạn hiện tại.
+- [ ] **M3.6** Chuyển sang drone, theo xe giải vây rồi trở lại Minh. Kiểm tra không dịch chuyển Minh, không để lại người hoặc dụng cụ thừa. Khi đang giải vây vẫn thấy đủ tổ lính từ lúc lên xe tới lúc về trạm.
+
+### 4. Bản lưu và kiểm thử tự động
+
+- [ ] **M4.1** Thêm kiểm thử tên bộ phận, số đỉnh, số tam giác, màu, dữ liệu hữu hạn, giới hạn chỉ số và kích thước giải nén. Báo rõ tên bộ phận và số byte vượt nếu xuất sai.
+- [ ] **M4.2** Lấy mẫu đầu, giữa và cuối mỗi động tác trong [tests.mjs](tests.mjs). So vị trí cầm với tay cầm của đạo cụ, kiểm tra đủ hai tay, không vẽ đầu Minh ở góc nhìn thứ nhất và không làm mất người đứng cạnh.
+- [ ] **M4.3** Mở bản lưu trước khi thay mẫu, lưu lại rồi tải lại khi đang đi, ngồi, ngủ, câu cá và theo xe. So với chuyến chạy đối chứng cùng thời điểm. Mỗi hoạt động chỉ quyết toán một lần, không nhận trùng đồ hoặc trừ thêm đạn, điện hay khẩu phần.
+- [ ] **M4.4** Thử cả WebGL2 và bộ dựng hình bằng CPU ở ban ngày, ban đêm, trong nhà và ngoài sân. Không vỡ hình, sai lớp che khuất, mất tay hoặc màn hình đen. So màu trang phục dưới cùng nguồn sáng.
+- [ ] **M4.5** Mô phỏng thiếu tệp, bộ đệm cũ và cập nhật bị gián đoạn. Dùng lại trọn bộ tài nguyên còn hợp lệ hoặc báo cách tải lại an toàn. Không ghép bảng chỉ số cũ với dữ liệu hình học mới, không xóa bản lưu.
+
+### 5. Đo trên điện thoại và nghiệm thu
+
+Dùng cùng bản lưu, giờ trong game, góc máy và thiết lập chất lượng cho hai lần đo. Ghi riêng tên máy, hệ điều hành, trình duyệt và bộ dựng hình. Phân biệt kết quả mô phỏng với kết quả trên máy thật.
+
+| Cảnh so sánh | Số liệu cần ghi trước và sau | Dấu hiệu đạt |
+| --- | --- | --- |
+| Mở lần đầu và mở lại ngoại tuyến | Dung lượng tải, dung lượng giải nén, thời gian tới lúc điều khiển được | Không tải GLB gốc, không vượt vùng nhớ, mở được khi mất mạng |
+| Hồ sơ và góc nhìn xuống tay | Ảnh cùng kích thước, ảnh dọc và ngang | Nhận ra Minh, mặt không bị cắt, tiêu điểm và nút không bị che |
+| Đi từ sân vào bếp, lấy bộ đàm | FPS trung vị, thời gian của khung hình ở phân vị 95, số lần khựng | Tay bám đồ, chuyển cảnh liên tục, không giật lặp lại |
+| Drone nhìn Minh và trạm đông người | Cùng đường bay, số người, FPS và thời gian khung hình | Bóng đúng, không biến mất khi thu phóng, thao tác vẫn phản hồi |
+| Hai xe giải vây và về trạm | Cảnh ở cổng, thời gian khung hình, quân số trước và sau | Đủ người, không trùng mẫu Minh, kết quả nhiệm vụ giữ nguyên |
+
+- [ ] **M5.1** Kiểm tra bố cục ở 320×568, 390×844 và 740×380. Thử xoay máy, thu phóng, vuốt và dùng cần di chuyển. Ghi ảnh nếu tay, đồ vật hoặc nút bị che.
+- [ ] **M5.2** Đo trên iPhone với Safari và Android với Chrome. Đề xuất chạy mỗi cảnh chuyển động 3 lượt, mỗi lượt 30 giây. Nếu chậm đi rõ rệt, đo lại từng phần đầu, ba lô, vật cầm và bóng để chọn mức giảm phù hợp.
+- [ ] **M5.3** Ghi số đo, ảnh đối chiếu, thiết bị chưa thử và lỗi còn lại vào [checkpoint](CHECKPOINT.md#minh-3d). Chỉ xác nhận hiệu năng trên thiết bị đã đo.
+
+### 6. Phát hành và quay lại bản trước
+
+- [ ] **M6.1** Khi thay đổi `dist/`, chạy `node tools/pwa.mjs` trước `npm test`, rồi `node tools/guide.mjs --check` và `git diff --check`. Đối chiếu với 437 bài hiện có và các bài mới. Ghi số đạt, lỗi và bài bị bỏ qua.
+- [ ] **M6.2** Kiểm tra [offline.js](dist/offline.js) có đúng các tệp chạy game. Lưu mã phiên bản cũ, đẩy tài nguyên cùng mã dùng chúng, checklist và checkpoint trong cùng đợt. Xác nhận GitHub Pages triển khai thành công.
+- [ ] **M6.3** Thử cập nhật từ bản đã cài, mở lạnh, tắt mạng, mở lại và tiếp tục bản lưu cũ. Kiểm tra chân dung, tay, dụng cụ và drone. Nếu phát sinh lỗi hiển thị hoặc dữ liệu, hoàn tác đồng bộ thay đổi của đợt tích hợp, tạo lại bộ đệm và kiểm tra bản lưu lần nữa.
+
+### 7. Mở rộng sau khi Minh đạt yêu cầu
+
+- [ ] **M7.1** Thử riêng Mai ở bếp, Tâm chăm vườn và Kiên tuần tra. Mỗi người có khuôn mặt, dáng, trang phục và cách cầm dụng cụ riêng. Giữ vai trò, lịch sinh hoạt và mã nhân vật cũ.
+- [ ] **M7.2** Thử lính gác, đội tuần chó và tổ cơ động M1–M7 ở nhiều khoảng cách. Kiểm tra đội hình đông, lên xuống xe và giao tranh. Trạm vẫn tự phòng thủ, không tái tạo lời cầu cứu nội bộ.
+- [ ] **M7.3** Thử người dân từng trại theo nghề và địa hình. Tái sử dụng bộ phận phù hợp, đo lại cảnh đông nhất trước khi mở rộng tiếp. Giữ nguyên quan hệ, giao thương và tài nguyên độc lập của từng nhóm.
 
 ## Mẫu 3D của Minh · 31/12/2026
 
