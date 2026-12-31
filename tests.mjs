@@ -9777,3 +9777,99 @@ test('Every station wins raids even without scouting, with limited loot and afte
    assert.equal(restored.guard.ammo,g.guard.ammo+1)
  }
 })
+
+test('All 210 two-station routes stage two pickups, clear bends, park apart and leave four guards at home',async()=>{
+ const {supportPose}=await import('./dist/field-scene.js')
+ const {teamAt}=await import('./dist/teams.js')
+ for(let i=0;i<10;i++)for(let a=0;a<7;a++)for(let b=a+1;b<7;b++){
+   const g=f.start(0,t),s=g.frontier.groups[i]
+   assert.ok(ops.deploy(g,i,s.cycle,6,a,t,0,b))
+   const j=g.rescue.job,w=j.support
+   assert.deepEqual([j.source,w.source].sort(),[a,b])
+   assert.ok(w.start>j.start&&w.arrival===j.arrival&&w.back===j.back&&w.end<j.end)
+   assert.equal(headcount(g,w.source,w.start-1),8)
+   for(const source of [a,b]){
+     const team=teamAt(j,source)
+     assert.equal(headcount(g,source,team.start),4)
+     assert.equal(headcount(g,source,team.end),8)
+     const v=truckPose(source,j,j.arrival)
+     assert.ok(v.visiting&&roadAt(v.x,v.z).distance<1.25)
+   }
+   for(let at=t;at<=j.arrival;at+=100){
+     const p=truckPose(a,j,at),q=truckPose(b,j,at)
+     assert.ok(Math.hypot(p.x-q.x,p.z-q.z)>4.3)
+     const r=truckPose(w.source,j,j.end-(at-t))
+     const u=truckPose(w.source,j,at)
+     assert.ok(Math.hypot(u.x-r.x,u.z-r.z)<.001)
+   }
+   for(let k=0;k<4;k++){
+     const p=supportPose(g,j,region.districts[i],k,j.arrival+25)
+     const v=truckPose(w.source,j,j.arrival)
+     assert.ok(Math.hypot(p.x-v.x,p.z-v.z)<2.6)
+   }
+ }
+})
+
+test('Both teams fire, settle their own ammunition and trips, and deliver one haul after a reload',async()=>{
+ const {supportPose}=await import('./dist/field-scene.js')
+ const g=f.start(0,t),s=g.frontier.groups[2],ammo=g.guard.ammo,unit=g.outposts[0].ammo
+ assert.ok(ops.deploy(g,2,s.cycle,6,3,t,0,1))
+ const j=g.rescue.job,w=j.support,first=j.arrival+6300
+ syncRescue(g,first+700)
+ assert.ok(supportPose(g,j,region.districts[2],0,first+700).shooting)
+ assert.equal(w.spent.ammo,48)
+ const boots=[]
+ drawOutposts(g,{sees:x=>x===region.districts[2].x},first+1100,key=>{if(key==='boot')boots.push(key)})
+ assert.equal(boots.length,16)
+ syncRescue(g,w.end)
+ assert.equal(g.guard.ammo,ammo)
+ assert.equal(g.outposts[w.source].ammo,unit-16)
+ assert.equal(g.outposts[w.source].trips,1)
+ assert.ok(!g.outposts[j.source].trips)
+ const h=f.migrate(JSON.parse(JSON.stringify(g)),j.end+1000)
+ syncRescue(h,j.end+2000)
+ assert.equal(h.guard.ammo,ammo+24)
+ assert.equal(h.guard.materials.medicine,3)
+ assert.equal(h.outposts[w.source].ammo,unit-16)
+ assert.equal(h.outposts[j.source].ammo,unit-24)
+ assert.equal(h.rescue.last.size,8)
+ assert.equal(h.outposts[w.source].trips,1)
+ assert.equal(h.outposts[j.source].trips,1)
+})
+test('Pairing validates both stations before spending, recalls both and cancels a crew still waiting',()=>{
+ for(const early of [true,false]){
+   const g=f.start(0,t),a=g.outposts[3],b=g.outposts[1],food=b.food
+   a.ammo=0
+   assert.ok(!ops.deploy(g,2,0,6,1,t,0,3))
+   assert.ok(!ops.deploy(g,2,0,6,1,t,0,1))
+   assert.equal(b.food,food)
+   a.ammo=b.ammo
+   assert.ok(ops.deploy(g,2,0,6,3,t,0,1))
+   const j=g.rescue.job,w=j.support,at=early?w.start-1:w.start+w.board+500
+   const p=truckPose(w.source,j,at)
+   assert.ok(ops.withdraw(g,t,at))
+   const q=truckPose(w.source,j,at)
+   assert.ok(Math.hypot(p.x-q.x,p.z-q.z)<.001)
+   syncRescue(g,j.end)
+   assert.deepEqual(g.rescue.last.reward,{})
+   assert.equal(g.outposts[w.source].trips||0,early?0:1)
+   assert.equal(g.outposts[w.source].food,food-(early?0:4))
+ }
+})
+test('A second team guards the same gate and escorts the same visitor without paying twice',()=>{
+ const g=f.start(0,t),s=g.frontier.groups[0],meds=s.meds
+ assert.ok(ops.deploy(g,0,s.cycle,1,0,t,0,1))
+ syncRescue(g,g.rescue.job.end)
+ assert.equal(g.guard.materials.medicine,1)
+ assert.equal(s.meds,meds-1)
+ const h=f.start(0,t)
+ arrive(h,2,t)
+ const v=guestRequest(h,t)
+ assert.ok(!dispatchRescue(h,0,v.id,true,t,0))
+ assert.ok(dispatchRescue(h,0,v.id,true,t,1))
+ const q=h.rescue.job
+ assert.equal(q.spent.food+q.support.spent.food,2*q.size+3)
+ syncRescue(h,q.end)
+ assert.deepEqual(h.rescue.last.reward,v.reward)
+ assert.equal(h.rescue.last.size,2*q.size)
+})

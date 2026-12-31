@@ -101,6 +101,7 @@ export function reliefFocus(j,t,site=false){
 }
 export function reliefStatus(j,t){
  const seconds=end=>ceil((end-t)/1000)+' giây'
+ if(j.support&&!j.aborted&&t<j.support.start&&t>=j.start+j.board)return 'M'+(j.support.source+1)+' xuất phát sau '+seconds(j.support.start)
  if(t<j.start+j.board&&!j.aborted)return 'Đội đang lên xe'
  if(j.board&&t>=j.end-j.board)return 'Đội đang về vị trí trực'
  if(t<j.arrival)return 'Đến '+(j.guest?districts[j.target].name:'M'+(j.target+1))+' sau '+seconds(j.arrival)

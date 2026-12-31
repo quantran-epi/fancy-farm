@@ -1,4 +1,5 @@
-import {guardPose,raidPose,raidProps} from './field-scene.js'
+import {teamAt} from './teams.js'
+import {guardPose,raidPose,raidProps,supportPose} from './field-scene.js'
 import {responsePose,arrivalPose,boardingPose} from './relief-scene.js'
 import {perimeterPost,trappedPost,releaseAt,blockerPose,ramp} from './perimeter.js'
 import {districts} from './frontier.js'
@@ -330,6 +331,10 @@ function readyUnit(i,away,t,pose,recovering,now,q){
 }
 function onSite(g,j,site,now,pose){
  if(j.fight)raidProps(j,site,now,pose)
+ if(j.support)for(let k=0;k<j.support.size;k++){
+   const p=supportPose(g,j,site,k,now)
+   drawScout({...p,member:squads[j.support.source][k]},pose)
+ }
  for(let k=0;k<(j.size??1);k++){
    const p=j.fight?raidPose(j,site,k,now):j.guardShift?guardPose(g,j,site,k,now):j.contact&&j.road?responsePose(j,k,now):arrivalPose(j,site,k,now)
    drawScout({...p,member:squads[j.source][k]},pose)
@@ -425,16 +430,16 @@ export function drawOutposts(game,frustum,now,pose){
    if(s.order!==1)aircraft(pose,x+watchX*d,y+.296,z+watchZ-.55,t,0)
    else if(!raid)aircraft(pose,x+2.8*sin(t*.44),y+6.51+.283*sin(t*2),z+2.84+1.55*cos(t*.44),t,t*.44+1.57)
    for(let k=-1;k<=1;k++)pose('gunViper',x+watchX*d+k*.384,z+watchZ+.408,0,.945,y+.64,1.49)
-   const age=j?.source===i&&j.board?min(now-j.start,j.end-now):-1
-   const open=age>0?ramp(age/690)*ramp((j.board-age)/800):0
+   const team=teamAt(j,i),age=team?.board?min(now-team.start,team.end-now):-1
+   const open=age>0?ramp(age/690)*ramp((team.board-age)/800):0
    for(const a of [-1,1]){
      const u=x+a*(.57+1.12*open)
      pose('loft_iron',u,z+3.7,0,.21,y+1.59,0,3.18,1.115)
      for(const h of [.46,1.19,1.92,2.65])pose('loft_shade',u,z+3.84,0,.11,y+h,0,.57,.965)
      for(const h of [1.29,1.87])pose('loft_brass',u-a*.09,z+3.921,0,.065,y+h,-a*.46,.21,1.026)
    }
-   if(age>=0&&age<j.board)for(let k=0;k<j.size;k++){
-     const p=boardingPose(j,k,now)
+   if(age>=0&&age<team.board&&now<team.end)for(let k=0;k<team.size;k++){
+     const p=boardingPose(team,k,now)
      if(p)drawScout({...p,member:squads[i][k]},pose)
    }
    readyUnit(i,deployed(j,i,now),t,pose,s.wounded?.until>now,now,j?.contact&&j.target===i?j:s.sweep)

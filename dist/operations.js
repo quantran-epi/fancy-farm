@@ -1,6 +1,7 @@
 import {raidOrder,canRaid,beginSortie,advanceSortie} from './sortie.js'
 import {approach,shiftLength} from './field-duty.js'
-import {stationRoute,boardingTime} from './station-roads.js'
+import {teamName,totalCrew,depart,recallTeams} from './teams.js'
+import {stationRoute} from './station-roads.js'
 import {tripTime} from './errands.js'
 import {timeLeft} from './decision-time.js'
 import {stationChoices} from './sheets.js'
@@ -47,35 +48,27 @@ export function planOperation(g,i,kind,source,t){
   supplyBlock(s,{food,water,ammo})
  return {source,travel,duration,food,water,ammo,size,blocked,deadline,finish,late}
 }
-export function deploy(g,i,cycle,kind,source,t,expected){
+export function deploy(g,i,cycle,kind,source,t,expected,second){
  const w=g.frontier,r=g.rescue
  if(!w.groups[i]||w.groups[i].cycle!==cycle||r.job||t<w.last)return false
  if(expected!=null&&expected!==operationDeadline(w,i,kind))return false
  syncOutposts(g,t)
- const plan=planOperation(g,i,kind,source,t)
- if(!plan||plan.blocked)return false
- const {size,travel,food,water,ammo}=plan,s=g.outposts[source]
- s.food-=food;s.water-=water;s.ammo-=ammo
- const arrival=t+travel,back=plan.finish
- r.job={operation:true,kind,source,target:i,cycle,road:true,travel,board:boardingTime,truck:source,guest:true,start:t,arrival,back,end:back+travel,
-   size,work:operations[kind],reward:{},spent:{food,water,ammo},helped:false}
+ const plans=(second==null?[source]:[source,second]).map(k=>Number.isInteger(k)&&planOperation(g,i,kind,k,t))
+ if(source===second||plans.some(p=>!p||p.blocked))return false
+ r.job=depart(g,{operation:true,kind,target:i,cycle,work:operations[kind],reward:{},helped:false},plans,t,plans[0].duration)
  if(kind>=5)beginSortie(r.job,reconAt(g,i,t)||w.groups[i].surveyed>t)
- if(kind===1)Object.assign(r.job,{guardShift:true,collectAt:back-approach})
- report(g,t,bases[source].captain+' báo “Rõ, lão đại! Tổ '+size+' người đi '+operations[kind].toLowerCase()+' tại '+districts[i].name+'.”')
+ if(kind===1)Object.assign(r.job,{guardShift:true,collectAt:r.job.back-approach})
+ report(g,t,teamName(r.job)+' báo “Rõ, lão đại! Tổ '+totalCrew(r.job)+' người đi '+operations[kind].toLowerCase()+' tại '+districts[i].name+'.”')
  return true
 }
 export function withdraw(g,id,t){
  const j=g.rescue.job
  if(g.power.cut||!j?.operation||j.aborted||j.start!==id||t<j.start||t>=j.back||t>=j.collectAt)return false
  if(j.fight)advanceSortie(g,j,t)
- const travel=min(t-j.start,j.arrival-j.start)
- j.preArrival=t<j.arrival
- const walk=j.road&&!j.preArrival?min(6100,t-j.arrival):0
- j.recalledAt=t;j.back=t+walk;j.arrival=min(t,j.arrival);j.end=j.back+max(1000,travel)
- j.aborted=true;j.helped=true;j.reward={}
+ recallTeams(g,j,t)
  j.outcome='Đã rút quân'
  if(g.frontier.groups[j.target].cycle===j.cycle&&!(j.kind===raidOrder&&j.fight?.rounds))decision(g,j.target,t,'rút quân khỏi '+districts[j.target].name,-1)
- report(g,t,'M'+(j.source+1)+' nhận lệnh rút khỏi '+districts[j.target].name+'.')
+ report(g,t,teamName(j)+' nhận lệnh rút khỏi '+districts[j.target].name+'.')
  return true
 }
 export function reconAt(g,i,t){
@@ -105,7 +98,7 @@ export function completeOperation(g,j){
  j.helped=true
  if(s.cycle!==j.cycle||!s.people||j.aborted)return
  if(j.kind===raidOrder||j.fight?.cancelled){
-   report(g,at,'M'+(j.source+1)+' · '+districts[i].name+' · '+j.outcome)
+   report(g,at,teamName(j)+' · '+districts[i].name+' · '+j.outcome)
    return
  }
  chapterMission(g,j)
@@ -114,7 +107,7 @@ export function completeOperation(g,j){
  // A pending save from an older version can still contain a late crew.
  // Reopening it after expiry must not revive a captive or a blockade.
  if(j.kind===2&&at>=s.captive?.until||j.kind===4&&s.owner!=null&&at>=s.until){
-   report(g,at,'M'+(j.source+1)+' · '+districts[i].name+' · Đã quá hạn can thiệp')
+   report(g,at,teamName(j)+' · '+districts[i].name+' · Đã quá hạn can thiệp')
    return
  }
  const effective=j.kind===2?!!s.captive:j.kind===3?s.stolen>0:true
@@ -165,7 +158,7 @@ export function completeOperation(g,j){
  if(j.kind>=4||j.kind===2){
    const unit=g.outposts[j.source]
    const name=bases[j.source].squad[2]
-   if(!surveyed&&(j.kind===5||((w.round||0)+i+j.source)%2===0)){
+   if(!j.support&&!surveyed&&(j.kind===5||((w.round||0)+i+j.source)%2===0)){
      unit.wounded={name,until:j.end+240000}
      result+=' · '+name+' bị thương, quân y đang chăm sóc'
    }

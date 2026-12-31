@@ -1,3 +1,4 @@
+import {shoulder} from './station-roads.js'
 import {fireAt} from './sortie.js'
 import {loadingBays} from './camp-docks.js'
 import {watchThreat,approach} from './field-duty.js'
@@ -135,11 +136,43 @@ export function raidProps(j,d,t,pose){
  for(const q of f.shots){
    const age=t-q.at
    if(age<0||age>258)continue
-   const team=raidPose(j,d,q.enemy?q.target:q.k,q.at)
+   const index=q.enemy?q.target:q.k
+   const team=index>=j.size&&j.support?supportPose(null,j,d,index-j.size,q.at):raidPose(j,d,index,q.at)
    const wall={x:d.x+guardLine(f,q.enemy?q.k:q.target),z:d.z+gateDepth(d.i)-.61}
    const [a,b]=q.enemy?[wall,team]:[team,wall]
    const u=min(1,age/125)
    if(u<1)pose('loft_brass',walk(a.x,b.x,.28+.72*u),walk(a.z,b.z,.28+.72*u),atan2(b.x-a.x,b.z-a.z),.34,d.y+.63,0,.031,.031)
    else for(let n=-1;n<=1;n++)pose('oeffae0',b.x+n*.17,b.z+.13*n,0,.052*(258-age)/133,d.y+.48+.002*(age-125)+n*.087)
  }
+}
+
+// The second team secures the flank, leaving the gate clear for the lead
+// pair. The radio operator and rear guard cover the handoff at the bay.
+export function supportPose(g,j,d,k,t){
+ const team=j.support,side=loadingBays[d.i][3],age=(t-j.arrival)*.001
+ const end=(j.back-t)*.001
+ const time=Math.min(age,end)
+ const pct=smooth((time-k*.16)/5.35)
+ const p=shoulder(team,k,min(1,pct/.62))
+ const w=smooth((pct-.62)/.38)
+ const threat=j.guardShift&&watchThreat(g,j,t)
+ const wave=threat?Math.floor((t-threat.start)/1900):-1
+ const fired=threat?t-threat.start-wave*1900:0
+ const shot=j.fight?fireAt(j,j.size+k,t):null
+ const patrol=j.guardShift&&k===0&&!threat
+ const cover=j.fight&&j.fight.won==null&&j.fight.slots?.length
+ const armed=!!(cover||threat||j.kind===4)
+ const x=walk(p.x,d.x+side*(3.35+.82*k+(patrol?.38*cos(age):0)),w)
+ const z=walk(p.z,d.z+gateDepth(d.i)+.42+(k%2)*.66,w)
+ const focus=shot?.target??j.fight?.slots?.[k]
+ const tx=d.x+(threat?threat.x:j.fight?guardLine(j.fight,focus):0)
+ const tz=d.z+(threat?threat.z:gateDepth(d.i)-.61)
+ const move=pct>0&&pct<1
+ const turn=armed||shot?atan2(tx-x,tz-z):side*(k>1?1.2:-.6)+.43*sin(age*.83+k)
+ const shooting=!!threat&&wave>=0&&wave<team.spent.ammo&&wave%4===k&&fired<240
+ return {x,z,y:walk(p.y,d.y+.06,w),s:age+k,phase:'move',ready:!move,
+   yaw:!move?turn:atan2(-side,-.26)+(end<age?PI:0),
+   step:sin(age*10+k)*(move?.9:patrol?.42:0),duck:armed&&!move?.18:0,
+   aim:armed&&!move?1:0,shooting,kick:shooting?1-fired/240:0,
+   prop:!move&&!armed&&k===3?'trailRadio':null,...shot}
 }

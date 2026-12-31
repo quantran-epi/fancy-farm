@@ -1,5 +1,12 @@
 # Last Survival · Tiến độ ngày 31/12/2026
 
+## Hai trạm cùng thực hiện một lệnh · 31/12/2026
+
+- [x] Trạm xa xuất phát trước. Trạm gần căn giờ lên xe. Hai đội tới cùng lúc, dừng cách nhau, mỗi trạm vẫn có ít nhất 4 người trực. Tổ thứ hai giữ sườn và yểm trợ, giúp giảm thương tích. Một lần giao hàng, một phần thưởng, hai xe về đúng trạm của mình.
+- [x] Kiểm tra cả hai trạm trước khi trừ kho. Mỗi trạm tự cấp vật tư, nhận lại đạn chưa bắn khi cướp trại. Rút quân trước khi đội gần xuất phát thì hoàn lại vật tư cho đội đó. Tính từng chuyến xe đúng một lần kể cả sau khi tải lại.
+- [x] 9 bài kiểm thử đạt, gồm cả 210 tổ hợp hai trạm đến 10 trại, 70 tuyến riêng, rút quân, bảo kê, cướp trại, cứu viện và lưu giữa hai lượt xe về.
+- [ ] Mở lựa chọn hai trạm trong Chỉ huy và Cứu viện, hiện cả hai xe trên bản đồ.
+
 ## Quân Minh luôn thắng khi cướp trại · 31/12/2026
 
 - [x] Nếu Minh không rút quân và trại vẫn còn, lính luôn vượt qua cổng và lấy đồ có thật trong kho. Giữ thương tích, đạn tiêu hao, lợi thế trinh sát, giới hạn bảo hộ và quyền rút quân.

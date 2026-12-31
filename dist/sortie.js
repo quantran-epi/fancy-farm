@@ -50,10 +50,14 @@ export function advanceSortie(g,j,t){
    s.ammo-=incoming;f.used+=shots
    const gunner=f.slots[k%f.slots.length]
    for(let n=0;n<shots;n++)f.shots.push({at:at+260*n,k:k%j.size,target:gunner})
+   if(j.support&&shots){
+     f.supportUsed=(f.supportUsed||0)+2
+     for(const ms of [660,860])f.shots.push({at:at+ms,k:j.size+k%j.support.size,target:gunner})
+   }
    for(let n=0;n<incoming;n++)f.shots.push({at:at+1020+290*n,k:gunner,target:k%j.size,enemy:true})
    // Minh's team always takes the gate. Scouting still reduces injuries.
    const roll=(Math.imul((floor(j.start/1000)+j.source*43+j.target*97)^Math.imul(k+1,1597334677),2654435761)>>>13)%100
-   if(raid&&incoming&&!f.hurt&&roll<(f.scouted?4:14)){
+   if(raid&&incoming&&!f.hurt&&roll<(j.support?(f.scouted?0:3):f.scouted?4:14)){
      f.hurt=true
      g.outposts[j.source].wounded={name:bases[j.source].squad[2],until:j.end+240000}
    }

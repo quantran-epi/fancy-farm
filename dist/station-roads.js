@@ -125,6 +125,7 @@ function atDistance(route,d){
 }
 export function roadPose(j,t){
  const route=stationRoute(j.source,j.target,!!j.guest)
+ const length=route.length-(j.stopShort||0)
  const board=j.board||0,back=t>=j.back
  const elapsed=(back?(j.end-t)*(j.preArrival?(j.back-j.start)/max(1,j.end-j.back):1):t-j.start)-board
  const duration=max(1,(j.travel??(back?j.end-j.back:j.arrival-j.start))-board)
@@ -133,16 +134,24 @@ export function roadPose(j,t){
  // bay at home, turning the cab only once it has cleared the parking area.
  const edge=min(.14,1200/duration)
  const ramp=p=>p<edge?p*p/(2*edge):p-edge*.5
- const d=route.length*(f<.5?ramp(f)/(1-edge):1-ramp(1-f)/(1-edge))
+ // The rear truck leaves a larger gap through bends and closes it
+ // progressively on the last stretch of pavement at the camp.
+ const progress=p=>{
+   const run=length*(p<.5?ramp(p)/(1-edge):1-ramp(1-p)/(1-edge))
+   if(!j.stopShort)return run
+   const u=min(1,(length-run)/8)
+   return run-min(3.55,run*.23)*u*u*(3-2*u)
+ }
+ const d=progress(f)
  const [x,z,y]=atDistance(route,d)
  const a=atDistance(route,d-1.12),b=atDistance(route,d+1.12)
  const turnAt=j.preArrival?max(0,(j.back-j.start-board)/duration):1
- const turn=route.length*(turnAt<.5?ramp(turnAt)/(1-edge):1-ramp(1-turnAt)/(1-edge))
+ const turn=progress(turnAt)
  const flip=back?max(0,min(1,d/4,(turn-d)/4)):0
  const yaw=atan2(a[1]-b[1],b[0]-a[0])+PI*flip
  const pitch=atan2(b[2]-a[2],hypot(b[0]-a[0],b[1]-a[1]))*cos(PI*flip)
  return {x,z,y,a:yaw,pitch,distance:d,spin:(back?d-2*turn:-d)/.374,active:true,
-   visiting:d>=route.length-.05,cargo:j.operation?!j.aborted&&((back||j.fight&&t>=j.collectAt+8100)?Object.keys(j.reward).length>0:t<j.arrival&&j.kind===0):t<j.arrival||back}
+   visiting:d>=length-.05,cargo:j.operation?!j.aborted&&((back||j.fight&&t>=j.collectAt+8100)?Object.keys(j.reward).length>0:t<j.arrival&&j.kind===0):t<j.arrival||back}
 }
 // Spatial index shared by terrain cutting and decoration clearance.
 const cells=new Map()
@@ -167,4 +176,17 @@ export function roadAt(x,z){
    if(d<best){best=d;y=l.y+l.dy*k}
  }
  return best<16?{distance:Math.sqrt(best),y}:null
+}
+
+// The second squad walks along the shoulder, past both parked vehicles.
+// Follow the road height even on the steep spur below Bầy Sói.
+export function shoulder(team,k,progress){
+ const route=stationRoute(team.source,team.target,true)
+ const offset=team.stopShort+(k-1.5)*.75
+ const d=route.length-offset*(1-progress)
+ const [x,z,y]=atDistance(route,d)
+ const a=atDistance(route,d-.25),b=atDistance(route,d+.25)
+ const side=loadingBays[team.target][3],yaw=atan2(b[1]-a[1],b[0]-a[0])
+ const lane=side*(1.12+.22*(k%2))
+ return {x:x-sin(yaw)*lane,z:z+cos(yaw)*lane,y:y+.05}
 }

@@ -1,6 +1,7 @@
 import {advanceSortie} from './sortie.js'
 import {collectFee} from './field-duty.js'
-import {stationRoute,boardingTime} from './station-roads.js'
+import {teamName,teamAt,totalCrew,depart} from './teams.js'
+import {stationRoute} from './station-roads.js'
 import {decision} from './valley-memory.js'
 // Only a visitor physically waiting at the lift can request a new trip.
 import {completeOperation,resting} from './operations.js'
@@ -41,23 +42,24 @@ export function rescuers(g,q){
    return {source,blocked,...load,travel,duration:travel*2+18000}
  }).sort((a,b)=>Number(!!a.blocked)-Number(!!b.blocked)||a.travel-b.travel)
 }
-export function dispatchRescue(g,source,id,guest,t){
+export function dispatchRescue(g,source,id,guest,t,second){
  const r=g.rescue,q=guest&&guestRequest(g,t)
  if(!q||q.id!==id||r.job||g.power.cut)return false
- const route=rescuers(g,q).find(p=>p.source===source)
- if(!route||route.blocked)return false
- const s=g.outposts[source]
- s.food-=route.food;s.water-=route.water;s.ammo-=route.ammo
+ syncOutposts(g,t)
+ const routes=rescuers(g,q)
+ const plans=(second==null?[source]:[source,second]).map(i=>routes.find(p=>p.source===i))
+ if(source===second||plans.some(p=>!p||p.blocked||resting(g.outposts[p.source],t)))return false
+ // Only the lead pickup delivers the three food parcels.
+ if(plans.length===2)plans[plans[0].travel>=plans[1].travel?1:0].food-=3
+ r.job=depart(g,{...q,helped:false},plans,t,18000)
  const v=g.outside.visit
  v.phase='return';v.age=0
- g.outside.runners[q.target].report=stationName(source)+' đang tới cứu viện'
- const arrival=t+route.travel
- r.job={...q,source,road:true,travel:route.travel,board:boardingTime,truck:source,size:route.size,start:t,arrival,back:t+route.duration-route.travel,end:t+route.duration,helped:false}
- log(g.life,'M'+(source+1)+' đã cử '+route.size+' người đến '+destination(q)+'.',t)
+ g.outside.runners[q.target].report=teamName(r.job)+' đang tới cứu viện'
+ log(g.life,teamName(r.job)+' đã cử '+totalCrew(r.job)+' người đến '+destination(q)+'.',t)
  return true
 }
 export function pickupStatus(g,i,t){
- const j=g.rescue.job
+ const j=teamAt(g.rescue.job,i)
  if(j?.truck!==i||t<j.start||t>=j.end)return 'Đỗ tại trạm'
  return t<j.arrival?'Đang đến '+destination(j):t<j.back?'Đỗ ở '+destination(j):supplies(j.reward)?'Đang chở hàng về':'Đang về trạm'
 }
@@ -91,12 +93,24 @@ function assist(g,j){
 }
 // Deadlines are absolute. Settle even without power, never create missed
 // calls offline and never pay a second time on restore or a double tap.
+function finishTruck(g,j,team,used){
+ if(team.truck!==team.source||team.returned)return
+ const s=g.outposts[team.source]
+ if(j.fight&&j.kind===6)s.ammo+=Math.max(0,team.spent.ammo-used)
+ s.trips=(s.trips||0)+1
+ team.returned=true
+}
 export function syncRescue(g,t,live=false){
  const r=g.rescue??=newRescue(t),j=r.job
  let changed=j?(j.fight?advanceSortie(g,j,t):collectFee(g,j,t)):false
  if(j&&!j.helped&&t>=j.back){
    if(j.operation)completeOperation(g,j)
    else assist(g,j)
+   changed=true
+ }
+ if(j?.support&&!j.support.returned&&t>=j.support.end){
+   syncOutposts(g,j.support.end)
+   finishTruck(g,j,j.support,j.fight?.supportUsed||0)
    changed=true
  }
  if(j&&t>=j.end){
@@ -107,14 +121,10 @@ export function syncRescue(g,t,live=false){
      const dest=k==='ammo'?g.guard:stock
      dest[k]=(dest[k]||0)+n
    }
-   if(j.fight&&j.kind===6)g.outposts[j.source].ammo+=Math.max(0,j.spent.ammo-j.fight.used)
-   if(j.truck===j.source){
-     const s=g.outposts[j.source]
-     s.trips=(s.trips||0)+1
-   }
-   r.last={size:j.size??1,source:j.source,target:j.target,guest:j.guest,reward:j.reward,at:j.end,...(j.operation?{outcome:j.aborted?'Đã rút quân':j.outcome,work:j.work}:{})}
+   finishTruck(g,j,j,j.fight?.used||0)
+   r.last={size:totalCrew(j),...(j.support?{support:{source:j.support.source}}:{}),source:j.source,target:j.target,guest:j.guest,reward:j.reward,at:j.end,...(j.operation?{outcome:j.aborted?'Đã rút quân':j.outcome,work:j.work}:{})}
    r.job=null
-   log(g.life,'🎒 Tổ '+(j.size??1)+' người của M'+(j.source+1)+' đã về từ '+destination(j)+(supplies(j.reward)?' · Tủ vật tư nhận '+supplies(j.reward):' · Đủ quân số'),j.end)
+   log(g.life,'🎒 Tổ '+totalCrew(j)+' người của '+teamName(j)+' đã về từ '+destination(j)+(supplies(j.reward)?' · Tủ vật tư nhận '+supplies(j.reward):' · Đủ quân số'),j.end)
    changed=true
  }
  // Retire pending radio requests from previous versions, never a paid trip.

@@ -1,3 +1,4 @@
+import {teamAt} from './teams.js'
 import {bases} from './outpost-sites.js'
 import {DAY,HOUR,skyAt,isRain} from './climate.js'
 
@@ -12,7 +13,10 @@ export const stationSize=1+bases[0].watch.length+bases[0].squad.length
 export const minimumWatch=1+bases[0].watch.length
 export const foodLimit=216,waterLimit=144
 // Jobs saved before the expansion already paid for one soldier.
-export const deployed=(j,i,t)=>j?.source===i&&t>=j.start&&t<j.end?(j.size??1):0
+export function deployed(j,i,t){
+ const team=teamAt(j,i)
+ return team&&t>=team.start&&t<team.end?(team.size??1):0
+}
 // Hold one day of food and water for the whole roster before volunteering.
 export function supplyBlock(s,{food,water,ammo}){
  if(s.food<food+3*s.crew)return 'Giữ suất ăn dự trữ'

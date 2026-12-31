@@ -111,6 +111,7 @@ export const pickupMeshes=()=>[chassis(),wheel(),loadBed(),...bases.map(paint)]
 // Preserve parking-lane timing for legacy saves and guest deliveries.
 const rollTime=3400,parkedX=3.225
 export function truckPose(i,j,t){
+ if(j?.support?.source===i)j=j.support
  const active=j?.truck===i&&j.source===i&&j.start<=t&&t<j.end
  if(active&&j.road)return roadPose(j,t)
  let at=bases[i],side=at.driveSide,offset=parkedX,position=0,visiting=false

@@ -113,7 +113,7 @@ function settleBattle(g,b){
  const muster=availablePeople(v,t)
  const j=g.rescue?.job
  const posted=j?.guardShift?onGuard(j,target,t,v.cycle):j?.operation&&!j.aborted&&j.kind!==6&&j.target===target&&j.arrival<=t&&t<j.back
- const help=(posted||v.protectedUntil>t?55:0)+(b.support||0)+(honor(g,target,t)?52:0)+(w.scoutedUntil>t?8:0)
+ const help=(posted&&j.support?85:posted||v.protectedUntil>t?55:0)+(b.support||0)+(honor(g,target,t)?52:0)+(w.scoutedUntil>t?8:0)
  const support=presentAlly(w,b,t)
  a.lastClash=v.lastClash=t
  const attack=b.size*5+(support?11:0)+roll%22+(w.rage||0)
