@@ -9733,3 +9733,30 @@ test('Protected camps are off limits, unarmed residents take cover and an interr
  assert.deepEqual(q.rescue.last.reward,{})
  assert.equal(q.frontier.groups[2].meds,5)
 })
+
+test('Map follows the physical pickup, shortens a recalled route and opens the team in one tap',async()=>{
+ const {truckTransform}=await import('./dist/atlas.js')
+ const g=f.start(0,t),i=2,source=3
+ assert.ok(ops.deploy(g,i,g.frontier.groups[i].cycle,6,source,t))
+ const j=g.rescue.job,turn=t+Math.floor(j.travel*.7)
+ const view=at=>frontPanel(g,at,{btn:rescueBtn})
+ const before=view(turn)
+ assert.match(before,/id="mapTruck"/)
+ assert.match(before,new RegExp('data-a="followRelief-'+j.start+'" >Theo xe M4 · Dốc Đỏ'))
+ assert.match(dutyRoster(g,source,turn),/Cướp trại · /)
+ assert.doesNotMatch(before+dutyRoster(g,source,turn),/Đi cứu viện|· Cứu viện/)
+ assert.equal(before,view(turn-500),'moving the pin should not rebuild touch targets')
+ function check(at){
+   const {x,z}=truckPose(source,j,at)
+   assert.ok(truckTransform(j,at).startsWith('translate('+x+' '+z+')'))
+ }
+ check(t);check(turn)
+ assert.ok(ops.withdraw(g,j.start,turn))
+ const after=view(turn+300)
+ assert.match(after,/Theo xe M4 · Về trạm/)
+ const line=s=>s.match(/points="([^"]+)" stroke="#1159b1"/)[1]
+ assert.ok(line(after).length<line(before).length)
+ check(turn);check(turn+2400);check(j.end-100)
+ assert.doesNotMatch(rescueStage(j,turn+300),/vật phẩm/)
+ assert.doesNotMatch(view(j.end),/id="mapTruck"/)
+})

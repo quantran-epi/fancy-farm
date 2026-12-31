@@ -8,6 +8,7 @@ import {operationDeadline,choicesAt,commandPanel,deploy,medevac,surveyDistricts,
 import {atFoot,agree,negotiation} from './diplomacy.js'
 import {syncConflict} from './conflict.js'
 import {districts} from './frontier.js'
+import {truckTransform} from './atlas.js'
 import {frontPanel} from './front-panel.js'
 import {launchDrone,steerDrone,aimCamera,climbDrone,returnReserve,recall,hover,flyTo} from './flight.js'
 import {fleetPanel,flightHUD,updateHUD,chartPoint} from './drone-panel.js'
@@ -568,7 +569,7 @@ function baseDuty(i,t){
  const j=g.rescue.job
  const here=headcount(g,i,t),q=g.outposts[i].sweep
  const duty=g.guard.raid?.sector===i?'Chặn địch':t<q?.released?'Giữ rào '+(q.contact.side<0?'tây':'đông'):
-   j?.source===i?(j.size??1)+' người đi cứu viện':here>stationSize?'Có chi viện':baseOrders[g.outposts[i].order][0]
+   j?.source===i?(j.size??1)+' người đi '+(j.operation?j.work.toLowerCase():'cứu viện'):here>stationSize?'Có chi viện':baseOrders[g.outposts[i].order][0]
  return here+' người tại trạm · '+duty
 }
 function baseStatus(i){
@@ -1426,9 +1427,16 @@ function listenToTeam(j,t){
    src.connect(filter).connect(ctx.destination);src.start()
  }
 }
+// Moving the pin must not rebuild the sheet under the player's finger.
+function trackMapTruck(j){
+ if(!j?.road||panel!=='map'&&panel!=='airMap')return
+ const pin=$('mapTruck')
+ if(pin)pin.setAttribute('transform',truckTransform(j,now()))
+}
 function frame(dt){
  if(!active||stale)return
  const mission=g.rescue.job
+ trackMapTruck(mission)
  if(mission?.fight){
    const t=now()
    if(advanceSortie(g,mission,t))save()
@@ -1872,6 +1880,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
  $('back').hidden=!trail.length
  show.previous=body
  panel=name;$('veil').dataset.panel=name;$('title').textContent=title;$('headingIcon').innerHTML=icon(ico);content.innerHTML=body;$('veil').hidden=false;$('hud').inert=true;content.scrollTop=scroll
+ trackMapTruck(g.rescue.job)
  document.querySelector('.close').hidden=false
  World.markPlot(name==='plot'?selected:-1)
  if(name==='plot')placeCard(true)

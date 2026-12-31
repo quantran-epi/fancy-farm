@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 31/12/2026
 
+## Theo xe trên bản đồ · 31/12/2026
+
+- [x] Mở Bản đồ để xem xe và tuyến đường màu xanh. Nút “Theo xe M…” mở thẳng cảnh 3D. Rút quân dọc đường thì bản đồ chỉ vẽ tới chỗ quay đầu. Vị trí và hướng xe lấy từ cùng một phép tính với cảnh 3D.
+- [x] Tên trại tránh các bãi đỗ. Dấu xe nổi trên tên trại, không chặn thao tác chạm. Trạm và danh sách lính ghi đúng nhiệm vụ, bỏ thông báo chở đồ khi xe về tay không.
+- [x] Kiểm tra trên Chromium mô phỏng 390×844 và 320×568. Đã mở bản đồ khi xe đang chạy, theo xe, ra lệnh rút và xem lại đường về. 407 bài kiểm thử đã qua trước khi dời nhãn. Sau khi dời, 6 bài về bản đồ, xe, bảo kê và giao tranh đều đạt.
+
 ## Cướp trại và giao tranh · 31/12/2026
 
 - [x] Bản đồ → chọn trại → Chỉ huy → Cướp trại. Trạm cử 4 người đi và giữ 4 người trực. Không đánh trại đang được Minh bảo vệ. Có thể theo xe và ra lệnh rút trước khi lấy đồ.

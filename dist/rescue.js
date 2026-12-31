@@ -62,6 +62,7 @@ export function pickupStatus(g,i,t){
  return t<j.arrival?'Đang đến '+destination(j):t<j.back?'Đỗ ở '+destination(j):supplies(j.reward)?'Đang chở hàng về':'Đang về trạm'
 }
 export function rescueStage(j,t){
+ if(j.road&&t>=j.back&&!supplies(j.reward))return 'Xe M'+(j.source+1)+' đang về trạm'
  if(j.truck===j.source)return t<j.arrival?'Xe M'+(j.source+1)+' đang đến '+destination(j):
    t<j.back?j.work:'Xe M'+(j.source+1)+' đang chở vật phẩm về trạm'
  return t<j.arrival?'Đang đến '+destination(j):t<j.back?j.work:'Đang mang vật phẩm về M'+(j.source+1)

@@ -1,4 +1,4 @@
-import {roads} from './station-roads.js'
+import {roads,roadPose,stationRoute} from './station-roads.js'
 import {districts} from './frontier.js'
 import {bases} from './outpost-sites.js'
 // North is up. Use world coordinates throughout so a moved gate or bridge
@@ -75,7 +75,7 @@ function footprints(){
 }
 // Keep exact world points for navigation. Offset only the printed names,
 // with a short leader to the real site where neighbouring labels are close.
-const labels=[[13,6],[84,8],[19,40],[78,40],[47,81],[31,51],[86,94],[12,29],[60,94],[14,94.7]]
+const labels=[[13,6],[84,8],[27,40],[78,39],[47,81],[31,51],[86,70],[31,29],[60,70.5],[14,73]]
 function groupPin(d,event,site){
  const {i,name,x,z,hostile}=d,[u,v]=labels[i]
  const left=(x+100)/2,top=(z+40)/1.55
@@ -99,13 +99,37 @@ function raidLine(r){
  return `<polyline points="${route}" stroke="#a92820" stroke-width="1.75" stroke-dasharray="3 2"/>
  <circle cx="${x}" cy="${z}" r="2.35" stroke="#fff1c1" stroke-width="1" fill="#b4211e"/>`
 }
+// The marker samples the same eased turns and reverse trip as the 3D pickup.
+// The route stays still. Recalling a team trims it to the actual turn point.
+export function truckTransform(j,t){
+ const {x,z,a}=roadPose(j,t)
+ return 'translate('+x+' '+z+') scale(1 .775) rotate('+(-a*180/Math.PI)+')'
+}
+function tripLine(j,t){
+ if(!j?.road||t>=j.end)return ''
+ const {legs}=stationRoute(j.source,j.target,!!j.guest)
+ const end=roadPose(j,j.back)
+ const points=line([...legs.filter(p=>p.at<end.distance).map(p=>p.a),[end.x,end.z]])
+ return `<polyline points="${points}" stroke="#fff8d8" stroke-width="3.2"/>
+ <polyline points="${points}" stroke="#1159b1" stroke-width="1.85"/>`
+}
+function tripPin(j,t){
+ if(!j?.road||t>=j.end)return ''
+ return `<svg style="position:absolute;inset:0" preserveAspectRatio="none" viewBox="-100 -40 200 155" aria-hidden="true">
+ <g id="mapTruck" transform="${truckTransform(j,j.start)}">
+  <circle r="6.2" fill="#fffde5" stroke="#104688" stroke-width="1"/>
+  <path fill="#1953a0" d="M-5 -3h8l2 1v4l-2 1h-8z"/>
+  <path fill="#ffa633" d="M-4 -2h3v4h-3z"/>
+  <path fill="#baf5ff" d="M1 -2.4h1.4L3 0l-.6 2.4H1z"/>
+ </g></svg>`
+}
 function stationMark({x,z,name,captain},i,attack,posts,j,air){
  const status=posts?.[i]?.sweep?'holding':j&&(j.source===i||!j.guest&&j.target===i)?'assisting':''
  const follow=j?.road&&(j.source===i||!j.guest&&j.target===i)
- const title=name+' · Trạm trưởng '+captain+(status==='holding'?' · Giữ rào':status?' · Cứu viện':'')
+ const title=name+' · Trạm trưởng '+captain+(status==='holding'?' · Giữ rào':status?' · '+(j.operation?j.work:'Cứu viện'):'')
  return `<button class="atlasBase${attack===i?' invaded':status?' '+status:''}" style="left:${(x+100)/2}%;top:${(z+40)/1.55}%" data-a="${!air&&follow?'followRelief-'+j.start:'lookBase-'+i}" title="${title}" aria-label="Xem trạm ${title}">M${i+1}</button>`
 }
-export function campMap(event,raid,attack,posts,j,air=false,site,groups){
+export function campMap(event,raid,attack,posts,j,air=false,site,groups,t=j?.start){
  cached??=`<div class="atlas" role="group" aria-label="Nhà Minh, bảy trạm gác và các nhóm sinh tồn">
  <svg preserveAspectRatio="none" viewBox="-100 -40 200 155" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round">
   <defs>
@@ -120,9 +144,9 @@ export function campMap(event,raid,attack,posts,j,air=false,site,groups){
   <text x="-55" y="73" text-anchor="middle" fill="#286061" font-size="6" font-style="italic" font-weight="900">Sông Mây</text>
 `
  const active=districts.filter(d=>!groups||groups[d.i]?.people>0)
- return cached+raidLine(raid)+active.map(anchor).join('')+'</svg>'+
+ return cached+raidLine(raid)+active.map(anchor).join('')+tripLine(j,t)+'</svg>'+
    active.map(d=>groupPin(d,event,site)).join('')+
    '<button class="atlasMark atlasHome" style="left:50%;top:25.80645%" data-a="homeView" aria-label="Về sân nhà Minh">Nhà Minh</button>'+
    bases.map((b,i)=>stationMark(b,i,attack,posts,j,air)).join('')+
-   (air?'<span id="airDot" aria-label="Drone của Minh">▲</span>':'')+'</div>'
+   tripPin(j,t)+(air?'<span id="airDot" aria-label="Drone của Minh">▲</span>':'')+'</div>'
 }

@@ -10,7 +10,7 @@ import {districts} from './frontier.js'
 
 export function frontPanel(g,t,{btn},air=false){
  const w=g.frontier,j=g.rescue?.job
- const map=campMap(null,null,g.guard.raid?.sector,g.outposts,j,air,null,w.groups)
+ const map=campMap(null,null,g.guard.raid?.sector,g.outposts,j,air,null,w.groups,t)
  if(air)return map
  const legend='<div class="atlasKey"><span>Cộng đồng</span><span class="band">Băng nhóm</span><span class="station">Trạm Minh</span></div>'
  const visitor=atFoot(g,t)
@@ -31,7 +31,10 @@ export function frontPanel(g,t,{btn},air=false){
    })
    actions.push(...pending.sort((a,b)=>a.end-b.end).map(p=>p.html))
  }
- if(j?.operation)actions.push(btn('Theo dõi M'+(j.source+1),'operation-'+j.target))
+ if(j?.road&&!g.life.activity){
+   const where=t>=j.back?'Về trạm':j.guest?districts[j.target].name:'M'+(j.target+1)
+   actions.push(btn('Theo xe M'+(j.source+1)+' · '+where,'followRelief-'+j.start))
+ }else if(j?.operation)actions.push(btn('Xem nhiệm vụ M'+(j.source+1),'operation-'+j.target))
  if(peacefulRoutes(w,t))actions.push(btn('Xem chợ','riverFair','alt'))
  for(const c of w.convoys??[])actions.push(btn('Theo đoàn · '+districts[c.from].name,'convoy-'+c.id,'alt'))
  return map+legend+(actions.length?'<div class="mapTools">'+actions.join('')+'</div>':'')

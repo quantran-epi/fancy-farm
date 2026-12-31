@@ -31,7 +31,7 @@ export function dutyRoster(g,i,t){
    '<small>Chỉ huy '+b.captain+' · Gác cổng '+b.watch[0]+'<br>Tuần tra '+b.watch[1]+' · Tăng gia '+b.watch[2]+'</small>'+
    (rest?'<small>'+wound.name+' · Quân y chăm sóc · '+timer(wound.until-t)+'</small>':'')+
    (ready.length?'<small>Ứng trực · '+ready.join(', ')+'</small>':'')+
-   (away?'<small>Đi cứu viện · '+b.squad.slice(0,away).join(', ')+'</small>':'')+'</div>'
+   (away?'<small>'+(j.operation?j.work:'Đi cứu viện')+' · '+b.squad.slice(0,away).join(', ')+'</small>':'')+'</div>'
 }
 export function requestCard(g,q,t,btn,fold){
  if(!q?.guest)return ''
@@ -55,7 +55,7 @@ export function rescueBoard(g,t,btn,i=null,observe=true){
    const reward=supplies(j.reward)
    card='<section class="proposal rescue"><strong>'+(j.operation?j.work:'Cứu viện')+' · M'+(j.source+1)+' → '+destination(j)+'</strong>'+
      '<p>'+status+'. Đội '+size+' người sẽ về trạm sau '+timer(j.end-t)+'.'+(reward?' Nhận '+reward+' khi đội về.':'')+'</p>'+
-     '<progress aria-label="Chuyến cứu viện" max="'+(j.end-j.start)+'" value="'+Math.max(0,t-j.start)+'"></progress>'+
+     '<progress aria-label="'+(j.operation?j.work:'Chuyến cứu viện')+'" max="'+(j.end-j.start)+'" value="'+Math.max(0,t-j.start)+'"></progress>'+
      (observe&&!g.life.activity?(j.road?btn(j.operation?'Theo xe':'Theo đội cứu viện','followRelief-'+j.start,'wide'):step!==2?btn('Xem '+destination(j),(j.operation?'frontLook-':j.guest?'camp-':'lookBase-')+j.target,'wide alt'):
        j.truck===j.source?btn('Xem xe về M'+(j.source+1),'lookBase-'+j.source,'wide alt'):''):'')+'</section>'
  }else if(i==null){

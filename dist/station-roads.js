@@ -141,7 +141,7 @@ export function roadPose(j,t){
  const flip=back?max(0,min(1,d/4,(turn-d)/4)):0
  const yaw=atan2(a[1]-b[1],b[0]-a[0])+PI*flip
  const pitch=atan2(b[2]-a[2],hypot(b[0]-a[0],b[1]-a[1]))*cos(PI*flip)
- return {x,z,y,a:yaw,pitch,spin:(back?d-2*turn:-d)/.374,active:true,
+ return {x,z,y,a:yaw,pitch,distance:d,spin:(back?d-2*turn:-d)/.374,active:true,
    visiting:d>=route.length-.05,cargo:j.operation?!j.aborted&&((back||j.fight&&t>=j.collectAt+8100)?Object.keys(j.reward).length>0:t<j.arrival&&j.kind===0):t<j.arrival||back}
 }
 // Spatial index shared by terrain cutting and decoration clearance.
