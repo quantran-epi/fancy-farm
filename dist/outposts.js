@@ -6,7 +6,7 @@ export const orders=[
  ['Chặn từ xa','Điều drone đánh chặn trên sông, tiếp tục giữ trạm.'],
  ['Tăng gia','Tăng sản lượng đến 50%, vẫn trực chiến tại trạm.']
 ]
-export const equipment='6 súng trường tấn công · 2 súng bắn tỉa · 2 tháp súng máy nòng đôi · 1 drone vũ trang'
+export const equipment='4 tháp súng máy nòng đôi · Chòi chỉ huy có radar · 6 súng trường tấn công · 2 súng bắn tỉa · 1 drone vũ trang'
 const crops=[0,2,1,3,22,21],days=[2,3,4,3,3,4]
 export const stationSize=1+bases[0].watch.length+bases[0].squad.length
 export const minimumWatch=1+bases[0].watch.length

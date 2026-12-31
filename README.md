@@ -2,7 +2,7 @@
 
 [Theo dõi tiến độ trong CHECKLIST.md](CHECKLIST.md)
 
-Minh sống cùng Miso và Bắp trên đồi, bên kia sông là năm trại và 174 zombie. Tâm chăm trại, Mai lo bữa ăn, Kiên nhận nhiệm vụ và lính gác thay phiên bảo vệ khu đất. Minh có thể ở nhà nghỉ, thăm từng nơi hoặc nghe đội báo cáo rồi quyết định.
+Minh sống cùng Miso và Bắp trên đồi. Tâm chăm trại, Mai lo bữa ăn, Kiên tuần tra và nhận nhiệm vụ. Bên kia sông có mười địa bàn của người ngoài và bảy trạm M1–M7 của Minh.
 
 ## Bản đồ thung lũng
 
@@ -10,11 +10,11 @@ Chạm tên nhóm để quan sát. Tên màu xanh là cộng đồng sinh tồn,
 
 Các nhóm tự kiếm ăn, làm việc, lập gia đình, trao đổi, liên minh, giao tranh và di chuyển. Minh có thể quan sát hoặc ra lệnh **Chỉ huy** khi đang xem trại. Chọn **Bản đồ** để đổi nơi quan sát. Khi có đoàn sơ tán hoặc chợ phiên, chạm **Theo đoàn** hoặc **Xem chợ** ngay trên bản đồ.
 
-Các sự kiện vẫn được lưu trong thung lũng. Minh chỉ nhận thông báo khi liên quan đến mình, chẳng hạn có khách đến dưới chân đồi, trạm cần cứu viện hoặc có người vượt sông. Khi đại diện một nhóm đến bằng thuyền xin bảo hộ, chạm lời báo của lính để quyết định.
+Một thẻ cảnh báo ưu tiên cho biết việc cần chú ý. Chạm để xem đúng nơi xảy ra vụ việc. Cảnh báo vẫn để Minh ngủ hoặc làm tiếp việc đang làm. Các trạm tự giữ rào và chỉ báo cáo kết quả khi Minh gọi.
 
 ## Drone vũ trang của Minh
 
-Mở **Canh gác → Drone của Minh** hoặc chọn **Drone của Minh** trong **Địa bàn** hay **Bản đồ → Thung lũng**. Chọn **Cất cánh** cho Cắt Gió, Chim Ưng hoặc Đại Bàng. Ba chiếc đậu trên mái kho và dùng chung một bộ điều khiển. Minh ở lại trên đồi.
+Mở **Căn cứ → Drone**. Chọn **Cất cánh** cho Cắt Gió, Chim Ưng hoặc Đại Bàng. Ba chiếc đậu trên mái kho và dùng chung một bộ điều khiển. Minh ở lại trên đồi.
 
 - **Bay tự do** bằng cần bên trái hoặc WASD. Thả cần để đứng yên, vuốt để xoay camera, chụm hai ngón để thu phóng. Dùng ↑ và ↓ trên màn hình hoặc E và Q để nâng và hạ độ cao. Phím mũi tên trên bàn phím xoay camera.
 - **Bản đồ** (M) cho phép chạm trạm, trại hay bất kỳ điểm nào. Drone tự bay đến và đứng yên tại đó. Di chuyển cần để lái tiếp hoặc chọn **Giữ chỗ** (phím cách) để dừng giữa đường.
@@ -24,69 +24,71 @@ Mở **Canh gác → Drone của Minh** hoặc chọn **Drone của Minh** trong
 
 ## Bảy trạm gác của Minh
 
-Chạm **M1–M7** trên **Bản đồ → Thung lũng** để xem từng trạm và gọi bộ đàm ngay trong cảnh. Khi có báo động, chuyển giữa trạm và hướng vượt sông bằng nút trên màn hình.
+Mở **Bản đồ → Thung lũng**, chạm **M1–M7**. Kéo để xoay, chụm hai ngón để thu phóng. Chọn **Trạm tiếp** để đổi nơi quan sát. Khi có đột nhập tại trạm, chọn **Xem sông** để nhìn hướng vượt sông.
 
-Vào **Bộ đàm → Trạm gác của Minh**, chọn M1–M7 để nghe trạm trưởng báo cáo và ra lệnh. Mỗi trạm có **8 người**, giếng, kho riêng và ba luống rau màu. Chạm **Quân số và dự trữ** để xem ai đang làm gì. Họ tự tưới, ăn, thu hoạch và gieo lại sau 2–4 ngày thật tùy cây, kể cả khi tắt game. Chỉ bộ đàm của Minh dùng điện trên đồi.
+Mỗi trạm có tường bê tông cao **3,65 m**, cổng thép hai cánh, đèn hai bên và mã trạm trên cổng. Trạm trưởng trực trên sàn chòi cao hơn 5 m, bên trên có radar quay. **Bốn tháp súng máy nòng đôi** trấn bốn góc. Hai tháp trước giữ cổng khi có kẻ đột nhập.
+
+Khi ít nhất ba zombie trên bản đồ cùng áp sát hai đầu một đoạn rào suốt 2,5 giây, hai tháp cùng phía chia nhau theo dõi và đẩy lùi chúng. Mỗi mục tiêu dùng tối đa hai viên. Nếu cổng bị tấn công cùng lúc, tháp phía sau tiếp tục giữ sườn. Khi hết đạn, lính giữ cổng thép. Trạm tự xử lý, kể cả khi nhà Minh mất điện.
+
+Chạm **Bộ đàm** trong cảnh hoặc vào **Căn cứ → Bộ đàm** rồi chọn mã trạm. Trạm trưởng báo quân số, lương thực, nước, đạn và kết quả giữ rào gần nhất. Mở **Quân số và dự trữ** để xem trang bị, người làm từng việc, tình trạng xe và ba luống trồng. Mỗi trạm có 8 người, 6 súng trường tấn công, 2 súng bắn tỉa, 1 drone vũ trang và 24.000 viên khi bắt đầu. Đạn, thức ăn, giếng và điện đều thuộc riêng trạm.
+
+Minh có thể đổi lệnh bất cứ lúc nào khi bộ đàm có điện.
 
 - **Giữ trạm** cho lính tuần tra và chặn kẻ áp sát hàng rào.
 - **Chặn từ xa** điều thêm drone yểm trợ một hướng trên sông. Trạm tự trừ đạn, chòi trên đồi tiếp tục bảo vệ khi drone hết đạn.
 - **Tăng gia** tăng sản lượng tối đa 50% theo thời gian thực sự canh tác, vẫn bảo vệ trạm.
 
-Lệnh có hiệu lực đến khi Minh thay đổi. Năm nhóm người ngoài vẫn chỉ có thể đến dưới chân đồi để cầu cứu.
+Lệnh được giữ đến khi Minh đổi, kể cả sau khi mở lại game. Hết nước hoặc thiếu thức ăn, trạm tăng thu gom tại chỗ. Các trạm không gọi cứu viện và không tự lấy đồ của Minh.
 
-### Xe bán tải của trạm
+### Điều quân ra ngoài
 
-Mỗi trạm có một **xe bán tải 4 chỗ** mang màu của trạm và số hiệu trên nóc. Mở **Bản đồ → Thung lũng** và chạm M1–M7 để nhìn bãi xe trước cổng. Ô có dấu cộng dành cho xe đến cứu viện.
+Mỗi trạm có một **xe bán tải 4 chỗ** mang màu và số hiệu trạm. Minh chọn nhiệm vụ trên **Bản đồ → Thung lũng** hoặc chọn **Chỉ huy** khi xem trại ngoài. Các việc sắp hết hạn hiện trước trên bản đồ. Chọn trạm được gợi ý hoặc mở **Chọn trạm khác** để so thời gian và xem lý do trạm chưa thể xuất quân.
 
-Sau khi cử trạm đi giải vây, góc nhìn tự theo xe từ bãi tới trạm bị vây. Chạm **Hiện trường** để xem người đang chờ, **Theo đội** để trở lại xe. Khi xe đến, cả tổ xuống đi bộ, mở lối, kiểm tra đồng đội và lên xe về. Thoát góc nhìn bằng **Về vườn** vẫn giữ nguyên lệnh. Mở lại bằng **Báo cáo → Theo đội** hoặc chạm trạm đang làm nhiệm vụ trên bản đồ. Vật tư chỉ nhập tủ khi xe về tới nơi. Các tuyến giữa M1–M7 có đường và cầu riêng ở bờ ngoài. Chuyến giao hàng cho nhóm ngoài và chiến dịch ở địa bàn khác vẫn chỉ hiện xe tại hai đầu.
+| Tình huống | Lệnh của Minh | Hạn hoàn tất tại hiện trường |
+| --- | --- | --- |
+| Có nhân chứng sau giao tranh | Hộ tống hoặc chiếm căn cứ bên tấn công | 2 giờ sau trận |
+| Có người bị bắt | Giải cứu | 1 giờ từ lúc bị bắt |
+| Một trại bị phong tỏa | Giải vây | 1 giờ từ lúc bị phong tỏa |
 
-### Cử lính cứu viện
+Xem **Xong sau** trước khi chọn **Cử M…**. Đội phải làm xong trước hạn, xe có thể về sau. Thời gian vẫn trôi khi đóng game. Lúc đội đang đi, mở **Theo dõi M…** trên bản đồ hoặc trong **Căn cứ → Bộ đàm**. Có thể xem điểm đến và chọn **Rút quân** khi nhiệm vụ còn cho phép.
 
-Trạm trưởng báo khi lính tuần bên trong phát hiện ít nhất ba zombie áp sát hàng rào từ hai hướng liên tục 2,5 giây hoặc khi kho trạm chỉ còn đủ nước hay thức ăn cho một bữa. Mở **Báo cáo → Xem vị trí** hoặc chạm thẳng thông báo bị vây để thấy tên lính, trạm, phía hàng rào và đám zombie đang chặn đường. Chọn **Cử lính** để xem thời gian, chi phí và trạm sẵn sàng. Chạm **Cử M…** để ra lệnh ngay. Nếu Minh không can thiệp, sau hai phút trạm tự xử lý.
+- Hộ tống và thu hồi hàng cần 3 lính. Giải cứu, giải vây, đóng quân hoặc chiếm căn cứ cần 4 lính. Trạm trưởng, lính gác cổng, lính tuần và người tăng gia ở lại. Trạm giữ đủ thức ăn và nước cho một ngày trước khi xuất quân.
+- Khi khách đã chèo thuyền đến dưới tời cầu cứu, Minh có thể cử đội giao 3 suất ăn và hộ tống người gặp nạn. Nếu đường bị chặn, tổ 3 người có thêm một lính yểm trợ. Duyệt một phương án cho mỗi thuyền. Đội mang vật tư về khi xe tới trạm.
 
-- **Tổ 3 người** gồm tổ trưởng, quân y và lính tiếp vận. Khi phải giải vây hoặc mở đường qua zombie, **tổ 4 người** có thêm lính yểm trợ. Màn hình gợi ý trạm có thể tới nhanh nhất. Chạm **Chọn trạm khác** để đổi. Chỉ khi Minh cử đội đi, trạm trưởng mới phân công.
-- **4–5 người ở lại**. Trạm trưởng, lính gác cổng, lính tuần tra và người tăng gia luôn ở trạm. Lính yểm trợ ứng trực khi không cần đi cùng. Trạm vẫn thi hành lệnh cũ và tự phòng thủ.
-- Trạm chi 1 phần ăn, 1 lít nước và 6 viên đạn cho mỗi người đi. Khi tiếp tế, trạm cử đi còn xuất thêm 5 phần ăn hoặc 6 lít nước để giao tại nơi cần. Trạm phải giữ đủ một bữa và nước cho cả đội cùng đạn phòng thủ. Trạm đang bị tấn công, cần cứu hoặc thiếu dự trữ sẽ báo lý do chưa thể cử tổ đi.
-- Khi người ngoài đã tới dưới tời cầu cứu, Minh có thể cử lính giao thêm 3 phần ăn tại trại. Thuyền của khách quay về ngay. Mỗi lượt khách chỉ chọn một cách hỗ trợ.
-- Mở **Trạm gác của Minh** để theo dõi chuyến đi. Trên bản đồ, màu cam báo trạm cần giúp và màu xanh lam đánh dấu các trạm đang tham gia. Chạm **Xem** để quan sát nơi nhận cứu viện. Tổ đến trước cổng, hỗ trợ, rồi mang vật phẩm về. Trạm được cứu thu hồi hàng tại chỗ. Vật phẩm trả công vào **Tủ vật tư** khi lính quay về, kể cả khi bạn đóng game. Mỗi lần chỉ điều một chuyến.
+## Thanh chính
 
-## Một vòng địa bàn
-
-- **Địa bàn** hiển thị số chòi có người trực, đội tuần chó, điện, suất ăn, luống rau và vật nuôi. Chạm từng ô để xem chi tiết hoặc đến nơi.
-- **Báo cáo** đưa việc cần duyệt lên đầu. Tâm báo lượng lương thực và cách xử lý. Chọn Tâm, Mai, Kiên, chòi gác hoặc đội tuần để xem một báo cáo. Minh có thể cấp đạn cho đội gác và giao việc cho Kiên. Dùng **Bộ đàm** để gọi riêng từng người. Nếu máy có giọng tiếng Việt cài sẵn và âm thanh đang bật, chọn **Nghe** để đọc báo cáo thành tiếng.
-- **Kho đồ**, **Ăn uống** và **Nghỉ ngơi** luôn ở thanh dưới khi ở sân và trong nhà. **Sinh hoạt** có các thú vui, điểm ngắm cảnh và nơi ghé thăm. Trong góc nhìn thứ nhất, mở **Sinh hoạt** để xem địa bàn và báo cáo.
-
-**Tự chủ lương thực** trong Địa bàn cho biết nguyên liệu hiện có đủ nấu bao nhiêu trong 21 bữa và bảy đàn còn đủ ăn bao lâu, tối đa 7 ngày. Số phần đã sẵn sàng cho đội được ghi riêng. Ước tính dùng thực đơn của Mai và từng khẩu phần của đàn, chưa cộng rau đang lớn. Điện và máy bận có thể làm bữa tới muộn hơn.
-
-Tâm tính cả vụ sắp thu, tự trồng bù và điều chuyển nguyên liệu giữa bếp và kho thức ăn của nhà. Minh đọc **Báo cáo** hoặc gọi Tâm qua **Bộ đàm** để nghe tình hình và lần điều chuyển gần nhất trong 24 giờ qua. Việc chăm trại tự chạy cả khi mở lại bản lưu từng tạm dừng.
+- **Minh** có Ăn uống, Nghỉ ngơi, Sức khỏe, các hoạt động thư giãn và điểm ghé thăm.
+- **Căn cứ** dùng để gọi bộ đàm, điều khiển drone, xem phòng thủ, quản lý người và thiết bị. Chọn **Tâm → Dự báo 7 ngày** để xem kế hoạch chăm trại hoặc **Dự trữ** để xem nguồn thức ăn.
+- **Bản đồ** có ba mục Thung lũng, Khuôn viên và Ngắm cảnh.
+- **Kho** mở kho khô, tủ lạnh, tủ vật tư, kho súng và nhà kho.
 
 ## Nhìn qua mắt Minh
 
-Chạm **Mắt Minh** cạnh cụm camera ở sân hoặc trong nhà. Dùng cần bên trái để đi, vuốt khoảng trống để nhìn quanh và chụm hai ngón để thu phóng. Hướng chấm trắng vào vật ở gần. Khi chấm chuyển vàng, chạm tên thao tác hoặc chạm thẳng vào vật. Khi gặp Kiên, Tâm hay Mai, chạm vào họ để mở bảng giao việc. Chọn **Toàn cảnh** để trở về.
+Khi mở game, bạn nhìn qua mắt Minh. Dùng cần bên trái để đi, vuốt khoảng trống để nhìn quanh và chụm hai ngón để thu phóng. Hướng chấm trắng vào vật ở gần. Khi chấm chuyển vàng, chạm tên thao tác hoặc chạm thẳng vào vật. Muốn nhìn Minh từ bên ngoài, mở **Căn cứ → Drone**.
 
 **Ngắm Ngân Hà** vào đêm quang mây. Chạm đồng hồ có biểu tượng 🌌 rồi chọn **Ngắm Ngân Hà** khi Minh đang rảnh. Nếu ở trong nhà, chọn **Ra sân ngắm Ngân Hà**. Vuốt để nhìn quanh, chụm hai ngón để thu phóng hoặc dùng ống nhòm trên tháp. Có thể bắt gặp sao băng. Khi bật giảm chuyển động trên thiết bị, sao đứng yên và không có sao băng.
 
 Thử nhìn xuống luống rau để xem lúc thu hoạch, đi dọc lối giữa hai dãy luống rồi rẽ trái ở chỗ tháp gỗ. Đến trước cửa xanh và chọn **Vào nhà**. Đến gần lò nướng, chạm **Lò nướng** để xem món có thể làm. Quay lại cửa xanh để **Ra vườn**. Khi câu cá hoặc thăm công trình riêng, camera sẽ theo hoạt cảnh rồi trở lại góc nhìn của Minh.
 
-Trên máy tính, nhấn **F** để đổi góc nhìn, **W A S D** để đi, kéo chuột hoặc dùng phím mũi tên để nhìn, lăn chuột để thu phóng và nhấn **E** để tương tác. **Esc** đóng bảng đang mở trước khi thoát góc nhìn. Tải lại trò chơi sẽ mở ở góc toàn cảnh.
+Khi dùng bàn phím, nhấn **W A S D** để đi và **E** để tương tác.
 
 ## Ngắm cảnh dưới chân núi
 
-Sông lớn ôm chân đồi phía tây, nam và đông rồi đổ ra vịnh có đảo đá vôi. Phía bắc tựa vách núi. Chạm mặt sông hoặc chọn **Bản đồ → Ngắm cảnh → Sông ôm đồi** để thấy lòng sông rộng bao quanh khu đất. Chọn **Bản đồ → Ngắm cảnh → Tời thuyền** để nhìn gần chiếc thuyền riêng treo bên vách. Chọn **Sinh hoạt → Vịnh biển** để Minh lên tháp, hoặc chạm vào mặt biển khi đang xem khu đất từ trên cao.
+Sông lớn ôm chân đồi phía tây, nam và đông rồi đổ ra vịnh có đảo đá vôi. Phía bắc tựa vách núi. Chạm mặt sông hoặc chọn **Bản đồ → Ngắm cảnh → Sông ôm đồi** để thấy lòng sông rộng bao quanh khu đất. Chọn **Bản đồ → Ngắm cảnh → Tời thuyền** để nhìn gần chiếc thuyền riêng treo bên vách. Chọn **Minh → Vịnh biển** để nhìn ra khơi.
 
 Dùng hai mũi tên để đổi giữa **Sông ôm đồi**, **Vịnh Cá Heo**, **Ngoài khơi**, **Bãi Rùa** và **Cửa sông**. Chờ một chút để thấy cá heo nhảy theo đàn, cá voi phun nước rồi nâng đuôi khi lặn, rùa biển ngoi đầu lên thở. Kéo để rà cảnh và chụm hai ngón để thu phóng. Chọn **Về tháp** để xem toàn cảnh hoặc **Xuống tháp** để trở lại sân. Cũng có thể chọn thẳng từng điểm ở **Bản đồ → Ngắm cảnh**.
 
-Chọn **Sinh hoạt → Lên tháp** hoặc chạm **Lên tháp** khi đứng gần thang. Khi lên đến sàn, Minh nhìn về phía nam, qua vườn rau và hai chòi gác. Kéo để xoay 360° hoặc cúi nhìn xuống sân. La bàn phía trên hiển thị hướng và độ phóng đại.
+Chọn **Minh → Lên tháp** hoặc chạm **Lên tháp** khi đứng gần thang. Khi lên đến sàn, Minh nhìn về phía nam, qua vườn rau và hai chòi gác. Kéo để xoay 360° hoặc cúi nhìn xuống sân. La bàn phía trên hiển thị hướng và độ phóng đại.
 
-Chọn **Ống nhòm** để soi đúng điểm ở giữa màn hình. Chụm hai ngón, lăn chuột hoặc nhấn **+ / −** để chỉnh từ 2× đến 8×. **Hạ ống** giữ nguyên hướng, lần nâng kế tiếp nhớ mức phóng đại. **Toàn cảnh** cho phép xoay bên ngoài tháp. Chọn **Mắt Minh** để nhìn từ trên sàn trở lại. Trên máy tính, dùng các phím mũi tên để nhìn, **E** để nâng hoặc hạ ống, **F** để đổi góc nhìn. Chọn **Xuống tháp** để về sân.
+Chọn **Ống nhòm** để soi đúng điểm ở giữa màn hình. Chụm hai ngón, lăn chuột hoặc nhấn **+ / −** để chỉnh từ 2× đến 8×. **Hạ ống** giữ nguyên hướng, lần nâng kế tiếp nhớ mức phóng đại. Chọn **Xuống tháp** để về sân.
 
-Để xem những nơi bị cây cối hoặc vách núi che khuất, chọn **Bản đồ → Ngắm cảnh** hoặc **Toàn cảnh → Ngắm cảnh** trên tháp. Các góc máy riêng cho phép quan sát cả Thác Bạc, ruộng bậc thang và năm trại ở xa. Chọn **Hạ ống** để về góc toàn cảnh trên tháp.
+Chọn **Bản đồ → Ngắm cảnh** hoặc **Ngắm cảnh** trên tháp để xem những nơi bị cây cối hoặc vách núi che khuất. Các góc máy riêng cho phép quan sát Thác Bạc, ruộng bậc thang và các trại ở xa.
 
 WebGL 2 có gió, mây và hiệu ứng mặt nước. Máy dùng CPU vẫn xem được các góc và đàn thú. Dữ liệu dùng chung trong `dist/wilds.bin.gz` được tạo từ `tools/wilds.py`.
 
-## Năm trại ngoài thung lũng
+## Năm trại có bến thuyền
 
-Chọn **Bản đồ → Thung lũng** để xem nhóm người lạ bên ngoài. Chạm trại, chọn **Theo chân** để quan sát người đi tìm thức ăn hoặc người đi cầu cứu. Khi theo chân, chạm **Người khác** để xem cận cảnh công việc của từng người. Khi đang xem trại bị cướp hoặc Dốc Đỏ, chạm **Xem vụ cướp** để theo dõi toán cướp. Người đi xa vẫn tính trong quân số trại. Mỗi nhóm tự lo vật tư, đạn và điện. Các vùng màu dưới tên trại trên bản đồ thể hiện ranh giới thực tế. Diện tích trong rào được làm tròn đến mét vuông.
+Ngoài năm trại trong bảng còn có Khăn Đỏ, Chợ Đen, Bầy Sói, Làng Chài và Xưởng Máy. Chọn **Bản đồ → Thung lũng** để xem nhóm người lạ bên ngoài. Chạm trại, chọn **Theo chân** để quan sát người đi tìm thức ăn hoặc người đi cầu cứu. Khi theo chân, chạm **Người khác** để xem cận cảnh công việc của từng người. Khi đang xem trại bị cướp hoặc Dốc Đỏ, chạm **Xem vụ cướp** để theo dõi toán cướp. Người đi xa vẫn tính trong quân số trại. Mỗi nhóm tự lo vật tư, đạn và điện. Các vùng màu dưới tên trại trên bản đồ thể hiện ranh giới thực tế. Diện tích trong rào được làm tròn đến mét vuông.
 
 | Trại | Vị trí | Nhóm | Địa bàn | Cách sinh tồn |
 | --- | --- | --- | --- | --- |
@@ -98,7 +100,7 @@ Chọn **Bản đồ → Thung lũng** để xem nhóm người lạ bên ngoài
 
 Zombie đuổi người trên bờ ngoài. Người bị chặn có thể mất chuyến, bị thương, phải chờ băng bó rồi mới ra ngoài. Sau một chuyến thất bại nhóm sẽ thử lục tìm gần cổng. Hàng Minh gửi chỉ bổ sung khẩu phần khi thuyền về trại.
 
-Khi Dốc Đỏ đi cướp, mở **Bản đồ → Dốc Đỏ → Theo dõi**. Kha và Rắn đi bộ, chèo thuyền rồi áp sát cổng trại. Người lớn giữ cổng, trẻ nhỏ lùi vào trong. Zombie có thể chặn toán cướp hoặc khiến chúng bỏ hàng. Nếu cướp được, trại mất một hoặc hai phần ăn. Dốc Đỏ chỉ nhận số còn mang được về tới xưởng.
+Khi Dốc Đỏ đi cướp, mở **Bản đồ → Thung lũng → Dốc Đỏ → Xem vụ cướp**. Kha và Rắn đi bộ, chèo thuyền rồi áp sát cổng trại. Người lớn giữ cổng, trẻ nhỏ lùi vào trong. Zombie có thể chặn toán cướp hoặc khiến chúng bỏ hàng. Nếu cướp được, trại mất một hoặc hai phần ăn. Dốc Đỏ chỉ nhận số còn mang được về tới xưởng.
 
 Lượt đầu có thể khởi hành sau khoảng một phút chơi nếu trại khác còn đồ ăn. Sau mỗi chuyến, Dốc Đỏ nghỉ 4–6 phút. Khi đóng game, chuyến đang đi vẫn được tính tiếp và không phát sinh chuyến mới. Mọi thuyền, đạn và lương thực cho vụ cướp đều thuộc các nhóm ngoài đồi.
 
@@ -119,43 +121,43 @@ Khi phát triển, chạy `node tools/pwa.mjs` sau khi sửa tài nguyên và tr
 - Mở **Bản đồ → Khuôn viên → Trạm thủy điện** hoặc chạm máy bên bờ hồ câu cá trên núi, ngay trước kho của Minh. Guồng chạy nhờ nước từ khe đá chảy xuống hồ và kéo máy phát bằng dây đai. Tại đây bạn có thể mở bảng điện hoặc về vườn.
 - Chạm biểu tượng **tia sét** để xem pin còn bao nhiêu Wh, công suất đang phát và đang dùng theo W, tổng điện tiêu thụ hôm nay và công suất từng thiết bị. Thủy điện phát 150 W suốt ngày đêm. Pin chứa 600 Wh, ban đầu có 450 Wh. Đóng game vẫn tính cả điện phát và điện tiêu thụ theo giờ thực.
 - Phần đầu bảng giải thích dòng điện ngay lúc xem. Ví dụ guồng phát 150 W, tủ lạnh và radio dùng 34 W, còn dư 116 W để sạc. Bật thêm lò nướng 600 W thì nhà dùng 634 W và pin phải bù 484 W. Thời gian đến khi đầy hoặc cạn là ước tính nếu mức dùng giữ nguyên.
-- Bốn công tắc nằm ngay dưới mức pin. Mở **Thiết bị** để xem từng máy hoặc **Điện hôm nay** để phân biệt W và Wh. Tủ lạnh có công suất 30 W, chạy 2 giờ tiêu thụ 60 Wh. Pin còn 75% tức là còn 450 trong 600 Wh. Tổng đã dùng tính từ 0 giờ Việt Nam.
-- Chạm **bóng đèn** cạnh pin để bật nhanh tất cả, chạm lại để tắt. Trong **Bảng điện**, chọn **Bật tất cả**, **Tắt tất cả** hoặc chạm từng công tắc cho nhà, sân, chuồng và kho của Minh. Mặc định đèn tắt. Đèn đã bật tự tắt lúc bình minh ở Sa Pa. Toàn bộ đèn dùng 52 W, kể cả khi bật ban ngày.
+- Mở **Thiết bị** để xem từng máy hoặc **Điện hôm nay** để phân biệt W và Wh. Tủ lạnh có công suất 30 W, chạy 2 giờ tiêu thụ 60 Wh. Pin còn 75% tức là còn 450 trong 600 Wh. Tổng đã dùng tính từ 0 giờ Việt Nam.
+- Chạm **bóng đèn** cạnh pin để bật nhanh tất cả, chạm lại để tắt. Trong **Căn cứ → Đèn** hoặc **Bảng điện → Chiếu sáng**, chọn **Bật tất cả**, **Tắt tất cả** hoặc chạm từng công tắc cho nhà, sân, chuồng và kho của Minh. Mặc định đèn tắt. Đèn đã bật tự tắt lúc bình minh ở Sa Pa. Toàn bộ đèn dùng 52 W, kể cả khi bật ban ngày.
 - Tủ lạnh dùng 30 W, radio chờ 4 W hoặc 16 W lúc liên lạc. Khi hoạt động, cối xay dùng 275 W, lò nướng 600 W, máy trộn 200 W và nồi nấu 425 W. Khi pin cạn, máy ngừng và giữ nguyên tiến độ. Sau 6 phút máy phát sạc được 15 Wh và tự cấp điện lại. Trong lúc chờ vẫn tắt bớt đèn và nhận được món đã hoàn tất.
 
 ## Chuyến tiếp tế
 
-Chạm tời hoặc mở **Canh gác** và chọn tiếp tế. Kiểm tra số lượng, chọn tặng hoặc đổi hàng, rồi bấm **Duyệt gửi**. Tời tự hạ thùng và kéo hàng trao đổi lên. Người của trại đi bộ đến bến rồi chèo thuyền ra nhận.
+Chạm tời hoặc mở **Căn cứ → Tiếp tế**. Kiểm tra số lượng, chọn tặng hoặc đổi hàng, rồi bấm **Duyệt gửi**. Tời tự hạ thùng và kéo hàng trao đổi lên. Người của trại đi bộ đến bến rồi chèo thuyền ra nhận.
 
 Minh có thể theo dõi chuyến hàng hoặc về sân. Chuyến đi tiếp tục cả khi đóng trang. Zombie chỉ đuổi người trên bờ ngoài. Việc giúp trại khác luôn cần Minh đồng ý.
 
 ## Đầu bếp, quản gia và vệ sĩ
 
-- Phòng riêng của Mai nằm bên phải khu sinh hoạt trong **Nhà chung**, tách khỏi tám giường của đội gác, Kiên và Tâm. Chạm cửa trượt, nội thất hoặc nút **Phòng Mai** để xem gần. Từ sân, chọn **Bản đồ → Khuôn viên → Phòng Mai** hoặc **Sinh hoạt → Đầu bếp Mai → Xem phòng của Mai**. Chạm **Trở về** để quay lại góc nhìn trước.
+- Phòng riêng của Mai nằm bên phải khu sinh hoạt trong **Nhà chung**, tách khỏi tám giường của đội gác, Kiên và Tâm. Chạm cửa trượt, nội thất hoặc nút **Phòng Mai** để xem gần. Từ sân, chọn **Bản đồ → Khuôn viên → Phòng Mai**. Chạm **Trở về** để quay lại góc nhìn trước.
 - Theo giờ Việt Nam, Mai về đọc sách lúc 21:30, đóng cửa lúc 21:40, ngủ từ 22:00 đến 05:00 và trở lại bếp lúc 05:20. Cửa đóng vẫn xem được phòng và Mai đang ngủ. Tâm nghỉ tại Nhà chung cùng đội gác.
-- Mở **Báo cáo** và chọn **Tâm → Trang trại** để theo dõi Tâm và xem dự trữ. Khi rảnh, Tâm về Nhà chung đọc sách. Tâm dọn bát đĩa còn lại khi thay khăn và bổ sung củi lúc sắp hết, tối đa một bó mỗi ngày.
+- Mở **Căn cứ → Tâm** để theo dõi Tâm và xem dự trữ. Khi rảnh, Tâm về Nhà chung đọc sách. Tâm dọn bát đĩa còn lại khi thay khăn và bổ sung củi lúc sắp hết, tối đa một bó mỗi ngày.
 - **Tâm** lo 17 luống lúa và 40 luống rau bếp, độc lập với 12 ô ở vườn chính. Cứ khoảng 12 giờ Tâm ghé tưới, thu các luống đủ ngày ẩm và gieo lại. Nguyên liệu dư chuyển vào kho của Minh.
 - **Mai** tự chuẩn bị trước 20 phút cho bữa sáng 07:00, trưa 12:00 và tối 18:00 theo giờ Việt Nam. Mỗi mẻ dùng một thùng lúa cùng nguyên liệu của một trong 22 món, nấu bằng thiết bị của nhà Minh. Mất điện thì máy chờ thủy điện sạc lại. Mai ưu tiên đổi món, tránh nguyên liệu Minh đã đặt và thức ăn chăn nuôi. Bếp để phần riêng cho Minh và chia cho 12 lính, Kiên và Tâm theo ca. Khi thiếu suất, cả đội dùng thêm đồ ăn sẵn còn dư. Bữa ăn chạy tự động cả khi đóng game.
 - Mặc định, Mai tự mang món tới khi Minh rảnh và độ no còn 80% trở xuống. Nếu độ no còn 35% trở xuống, Minh đang rảnh và bữa chính cách hơn một giờ, Mai có thể nấu bữa phụ trong ca làm việc. Minh ăn xong, Mai dọn bát. Mỗi lần chỉ dùng đúng một phần Mai đã nấu, kể cả khi đóng game. Mai không đánh thức Minh hay dừng việc đang làm. Minh hồi sức và vui hơn trong thời gian rảnh.
-- Tại **Đầu bếp Mai**, chọn **Tự chọn** để Mai chờ Minh đến bàn. Có thể nhờ Mai cất món vào tủ lạnh. Chọn **Giao Mai lo** để tự phục vụ trở lại. Trong **Thực đơn**, Minh có thể gọi món khi bếp rảnh, bàn trống và Mai đang làm việc.
+- Tại **Căn cứ → Mai**, chọn **Tự chọn** để Mai chờ Minh đến bàn. Có thể nhờ Mai cất món vào tủ lạnh. Chọn **Giao Mai lo** để tự phục vụ trở lại. Trong **Thực đơn**, Minh có thể gọi món khi bếp rảnh, bàn trống và Mai đang làm việc.
 - Tâm tự tưới, thu hoạch, hái táo, gieo lại, cho ăn, nhặt trứng, vắt sữa và xén lông. Khi mở lại game, thời gian đã qua được tính theo đồng hồ thực. Khi thiếu thức ăn, Tâm kiểm tra phần dư ở bếp và ưu tiên trồng bù.
 - Tâm dự tính lịch ăn và thu hoạch trong 13 ngày. Khi nhiều đàn cùng ăn một loại cây, Tâm ưu tiên đàn ít lựa chọn, giữ phần cho đàn sắp đến bữa và thay bằng loại nhanh trồng nếu có thể. Tâm để riêng nguyên liệu khi Minh đã chọn nấu hoặc cho ăn. Mỗi phần chỉ được trừ lúc tới máng.
 - Mở **Dự báo 7 ngày** để xem đàn nào có thể thiếu, khi nào luống trống và Tâm sắp gieo gì. Tâm ưu tiên dự trữ bảy ngày thức ăn cho đàn rồi luân canh cả 36 giống để kho có đủ loại nông sản. Dự báo giả định tưới và thu hoạch đúng hạn. Kho vơi trước khi cây chín vẫn có thể khiến đàn phải chờ.
-- Tại **Địa bàn**, chọn **Vật nuôi** rồi mở đàn cần xem. Lệnh làm thịt phải xác nhận cho từng con, giữ lại ít nhất hai con trưởng thành. Có thể hủy trước khi Tâm hoàn tất. Tâm không tự làm thịt.
-- Kiên đeo súng sau lưng khi tuần tra và chỉ nâng súng khi có kẻ đang đột nhập. Lúc dừng chân, anh có thể dùng ống nhòm, nghe bộ đàm, xem sổ trực, nhìn về hàng rào, kiểm tra trang bị hoặc giãn vai. Chạm Kiên hoặc mở **Canh gác → Giao việc cho Kiên** để theo dõi hoặc ra lệnh. Người của Minh gọi Minh là “lão đại” và luôn trung thành với Minh.
+- Tại **Căn cứ → Vật nuôi**, mở đàn cần xem. Lệnh làm thịt phải xác nhận cho từng con, giữ lại ít nhất hai con trưởng thành. Có thể hủy trước khi Tâm hoàn tất. Tâm không tự làm thịt.
+- Kiên đeo súng sau lưng khi tuần tra và chỉ nâng súng khi có kẻ đang đột nhập. Lúc dừng chân, anh có thể dùng ống nhòm, nghe bộ đàm, xem sổ trực, nhìn về hàng rào, kiểm tra trang bị hoặc giãn vai. Chạm Kiên hoặc mở **Căn cứ → Kiên** để theo dõi hoặc ra lệnh. Người của Minh gọi Minh là “lão đại” và luôn trung thành với Minh.
 
 ## Bộ đàm và các chuyến xuống núi
 
-- Mở **Canh gác → Bộ đàm** hoặc **Sinh hoạt → Bộ đàm**. Chạm tên một trong 14 thành viên để nghe báo cáo trực tiếp.
-- Trong **Canh gác**, chạm **Xem** ở từng người để theo dõi trực tiếp. Bốn lính gác chòi đeo súng sau lưng, luân phiên quan sát, ghi sổ, nghe bộ đàm, xem giờ, ra hiệu và kiểm tra trang bị. Khi có kẻ đột nhập, chỉ chòi phụ trách ngắm mục tiêu từ lúc chúng vượt sông. Hết đạn thì tiếp tục theo dõi bằng ống nhòm. Chòi Đông Nam ở hướng 5 giờ. Đèn rọi quét các lối leo thuộc từng chòi.
+- Mở **Căn cứ → Nhà chung → Gọi đội** để nghe từng thành viên trên đồi báo cáo. Để gọi trạm trưởng, vào **Căn cứ → Bộ đàm**.
+- Trong **Căn cứ → Lịch trực**, chạm **Xem** ở từng người để theo dõi trực tiếp. Bốn lính gác chòi đeo súng sau lưng, luân phiên quan sát, ghi sổ, nghe bộ đàm, xem giờ, ra hiệu và kiểm tra trang bị. Khi có kẻ đột nhập, chỉ chòi phụ trách ngắm mục tiêu từ lúc chúng vượt sông. Hết đạn thì tiếp tục theo dõi bằng ống nhòm. Chòi Đông Nam ở hướng 5 giờ. Đèn rọi quét các lối leo thuộc từng chòi.
 - Hải và Hùng thay nhau tuần phía tây, Dũng và Đạt thay nhau tuần phía đông. Mỗi người dẫn ba chó, đeo súng lục và bật đèn pin cá nhân khi trực đêm. Lúc dừng, họ quan sát, cho chó đánh hơi, ra hiệu ngồi, dàn đội hình, huýt sáo gọi chó hoặc thu dây. Bộ đàm báo cả lúc thả chó chặn địch và lúc gọi về.
-- Vào **Canh gác → Giao việc cho Kiên** để tìm thuốc hoặc vật liệu. Lính trạm phụ trách các chuyến cứu viện đổi vật phẩm. Sau khi xác nhận, chọn **Theo dõi Kiên**. Kiên lên chiếc thuyền xanh của Minh, hạ thuyền bằng ròng rọc rồi chèo ra ngoài. Anh neo thuyền bên kia sông và đi bộ tới chỗ tìm đồ. Khi về, Kiên đi ngược đúng tuyến và kéo thuyền lên vách. Tời chở hàng vẫn sử dụng được trong suốt chuyến đi.
-- Dùng **Theo dõi Kiên** để xem hành trình hoặc **Gọi Kiên qua bộ đàm** để hỏi vị trí, thời gian về và hàng mang theo. Khi đang ở màn hình vườn, chạm thông báo **Kiên gọi** để nghe tin từ chỗ tìm đồ và lúc trở về. Kiên nhận một việc mỗi lần. Tắt game giữa chuyến vẫn giữ lại hành trình. Kho chỉ nhận hàng khi Kiên về sân.
-- Mở **Kho đồ → Tủ vật tư**. Một túi thuốc hồi tối đa 25 sức lực. Hai sắt vụn và một vải chế thành một bộ dụng cụ. Minh có thể duyệt cho đội dùng một bộ để sửa một khẩu súng hỏng. Đạn và củi nhận từ chuyến đi được cộng thẳng vào dự trữ của Minh.
+- Vào **Căn cứ → Kiên** để tìm thuốc hoặc vật liệu. Lính trạm phụ trách các chuyến cứu viện đổi vật phẩm. Sau khi xác nhận, chọn **Theo dõi Kiên**. Kiên lên chiếc thuyền xanh của Minh, hạ thuyền bằng ròng rọc rồi chèo ra ngoài. Anh neo thuyền bên kia sông và đi bộ tới chỗ tìm đồ. Khi về, Kiên đi ngược đúng tuyến và kéo thuyền lên vách. Tời chở hàng vẫn sử dụng được trong suốt chuyến đi.
+- Dùng **Theo dõi Kiên** để xem hành trình hoặc **Gọi Kiên qua bộ đàm** để hỏi vị trí, thời gian về và hàng mang theo. Kiên nhận một việc mỗi lần. Tắt game giữa chuyến vẫn giữ lại hành trình. Kho chỉ nhận hàng khi Kiên về sân.
+- Mở **Kho → Tủ vật tư**. Một túi thuốc hồi tối đa 25 sức lực. Hai sắt vụn và một vải chế thành một bộ dụng cụ. Minh có thể duyệt cho đội dùng một bộ để sửa một khẩu súng hỏng. Đạn và củi nhận từ chuyến đi được cộng thẳng vào dự trữ của Minh.
 
 ## Canh gác và bộ đàm
 
-Trong **Canh gác**, dòng đầu báo ai sắp thay ai. Mỗi vị trí ghi tên người trực và giờ bàn giao. Camera giữ nguyên vị trí hoặc theo cùng đàn chó qua lúc đổi ca.
+Trong **Căn cứ → Lịch trực**, dòng đầu báo ai sắp thay ai. Mỗi vị trí ghi tên người trực và giờ bàn giao. Camera giữ nguyên vị trí hoặc theo cùng đàn chó qua lúc đổi ca.
 
 | Vị trí | Hai người thay phiên |
 | --- | --- |
@@ -166,28 +168,28 @@ Trong **Canh gác**, dòng đầu báo ai sắp thay ai. Mỗi vị trí ghi tê
 | Đội tuần 1 | Hải và Hùng |
 | Đội tuần 2 | Dũng và Đạt |
 
-Mỗi cặp dùng cùng trang bị trực và thay nhau dùng một giường tại Nhà chung. Người nghỉ tắm, ăn, ngủ, đọc sách hoặc chơi cờ. Lệnh **Mời nghỉ** chỉ xuất hiện khi có người sẵn sàng thay đủ 10 phút. Nếu người thay đang ngủ thì bữa được để phần. Kiên và Tâm vẫn có lịch và công việc riêng.
+Mỗi cặp dùng cùng trang bị trực và thay nhau dùng một giường tại Nhà chung. Người nghỉ tắm, ăn, ngủ, đọc sách hoặc chơi cờ. Kiên và Tâm có lịch riêng.
 
-- **Nhà chung** nằm ngay bên phải chuồng đỏ, trước cối xay. Chạm mái xanh hoặc chọn Nhà chung trên bản đồ để Minh bước vào. Có thể ngồi uống cà phê, trò chuyện với người vừa tan ca, xem lịch hoặc ăn cùng mọi người. **Ra sân** đưa Minh về đúng hiên nhà chung.
-- Trong phòng, tên và vai trò hiện cạnh từng người. Chạm nhãn **Minh · Lão đại** hoặc mở **Nhà chung → Phân công** để xem công việc của Mai, Kiên và Tâm, người đang trực từng chòi, từng đội chó và người thay ca. Giờ bàn giao theo giờ Việt Nam và cập nhật cả khi đổi người để ăn hoặc nghỉ trà. Chọn **Đội & bữa ăn** để xem tình hình bữa ăn hoặc trò chuyện.
+- Chọn **Minh → Nhà chung** để vào nhà mái xanh bên chuồng đỏ. Để ăn cùng mọi người, chọn **Minh → Ăn uống → Ngồi ăn cùng tại Nhà chung**.
+- Mở **Căn cứ → Phân công** để xem việc của Mai, Kiên, Tâm và các đội gác. **Căn cứ → Lịch trực** cho biết ai đang trực và khi nào bàn giao.
 
-- Chạm khiên **Canh gác** để quan sát bờ ngoài hoặc chạm cảnh báo **Đột nhập!** để theo dõi nhóm Khăn Đỏ. Minh có thể xem từ nhiều góc. Lính trực chòi phát hiện và xử lý mục tiêu.
+- Mở **Bản đồ → Khuôn viên → Ba lớp bảo vệ** để quan sát bờ ngoài hoặc chạm cảnh báo **Đột nhập!** để theo dõi nhóm Khăn Đỏ. Minh có thể xem từ nhiều góc. Lính trực chòi phát hiện và xử lý mục tiêu.
 - Mỗi đợt có cả người bơi và người chèo thuyền. Lính gác bắn ngay khi nhận diện kẻ xâm nhập. Kẻ trúng đạn trên nước chìm tại chỗ. Nếu hết đạn, kẻ leo dây vẫn bị chặn ở vành đai. Khi cần, lính cắt dây để chúng không thể vào sân. Tải lại game vẫn giữ đúng vị trí và số đạn đã dùng.
 - **Bờ trong an toàn trước zombie.** Dòng sông ngăn zombie tới bãi đất dưới chân vách của Minh. Khi kẻ đột nhập rơi xuống bờ, chỉ có một thoáng bụi khi chạm đất. Zombie vẫn lang thang và đuổi theo người giao hàng trên đất liền bên kia sông.
-- Trong nhà, chạm tủ **Kho súng** bên phải bàn ăn hoặc chọn **Canh gác → Mở kho**. Kho riêng của Minh có **36 khẩu và 300.000 viên** trên 12 giá 3D. Chạm một giá để xem gần, chạm lại để xem toàn kho. Mỗi hòm đạn chứa tối đa 12.500 viên.
-- Trong kho súng hoặc **Báo cáo**, Minh có thể duyệt cấp đạn cho đội gác đến mức dự trữ 180 viên tại chòi. Kho giảm đúng số đạn đã cấp.
+- Trong nhà, chạm tủ **Kho súng** bên phải bàn ăn hoặc chọn **Kho → Kho súng**. Kho riêng của Minh có **36 khẩu và 300.000 viên** trên 12 giá 3D. Chạm một giá để xem gần, chạm lại để xem toàn kho. Mỗi hòm đạn chứa tối đa 12.500 viên.
+- Mở **Căn cứ → Phòng thủ**, chọn **Cấp đạn** cạnh Chòi gác để bổ sung tối đa 180 viên. Kho Minh giảm đúng số đạn đã cấp.
 - Tại tời, Minh có thể duyệt đổi hàng với các trại để bổ sung dự trữ. Xem số hàng phải gửi và số nhận lại trước khi duyệt.
-- Khi đang chơi, đợt Khăn Đỏ đầu tiên xuất hiện sau khoảng **2–4 phút** và các đợt kế tiếp cách nhau **7–10 phút** tính từ khi đợt trước kết thúc. Mở **Canh gác** để xem tình hình và ca trực. Game giữ lịch khi tải lại nhanh. Khi đóng game hoặc chuyển sang ứng dụng khác, các đợt đột nhập diễn ra **48 giờ thực một lần** tính từ lúc rời game. Nếu có đợt đột nhập đang diễn ra, đội gác xử lý nốt đợt đó.
-- Ba lớp bảo vệ từ ngoài vào là hàng chông và bốn chòi gác, hai tuyến tuần mỗi tuyến ba chó, rào thép gai có điện. Mở **Canh gác** để theo dõi từng vị trí, chia phần ăn, xem hoặc nạp đạn, điều khiển điện. Mỗi người trực 4 giờ rồi nghỉ 4 giờ. Cứ 40 phút đến lượt một cặp đổi ca. Khi đói họ vẫn trực, nhưng lính gác phát hiện chậm hơn và người dắt chó chưa thả chó được. Minh chia món một lần, cả đội ăn theo lượt. Bốn chòi và hai tuyến tuần luôn có người. Khi cả hai cùng thức, một người có thể tạm thay bạn trực để ăn hoặc uống trà. Chạm **Xem chòi** hoặc **Tuần chó** để theo người đang trực.
-- Cả bốn chòi trên đồi có ụ súng máy nòng đôi tự động. Vào **Canh gác → Xem ụ** để đổi góc quan sát và bật tắt tại chỗ. Chọn **Súng máy** trong **Canh gác** hoặc **Bảng điện** để đổi từng công tắc hoặc cả bốn. Khi có báo động, **Xem ụ** mở đúng hướng bị tấn công.
+- Khi đang chơi, đợt Khăn Đỏ đầu tiên xuất hiện sau khoảng **2–4 phút** và các đợt kế tiếp cách nhau **7–10 phút** tính từ khi đợt trước kết thúc. Mở **Căn cứ → Lịch trực** để xem ca trực. Game giữ lịch khi tải lại nhanh. Khi đóng game hoặc chuyển sang ứng dụng khác, các đợt đột nhập diễn ra **48 giờ thực một lần** tính từ lúc rời game. Nếu có đợt đột nhập đang diễn ra, đội gác xử lý nốt đợt đó.
+- Ba lớp bảo vệ gồm hàng chông và bốn chòi gác, hai tuyến tuần mỗi tuyến ba chó, rào thép gai có điện. Bật hoặc tắt hàng rào tại **Căn cứ → Phòng thủ**. Mỗi người trực 4 giờ rồi nghỉ 4 giờ. Cứ 40 phút đến lượt một cặp đổi ca. Mai và Tâm tự lo bữa ăn cho đội.
+- Mỗi chòi trên đồi có một ụ súng máy nòng đôi tự động. Mở **Căn cứ → Phòng thủ → Xem ụ** để quan sát hoặc mở **Súng máy** trong Phòng thủ để điều khiển từng ụ hoặc cả bốn.
 - Drone của trạm nhận lệnh Chặn từ xa có thể đánh chặn trước, tiếp theo là drone của Minh nếu đang bay gần đó và bật tự vệ. Ụ trên đồi bám kẻ vượt sông còn lại, dùng 64 W trong chu kỳ 4,2 giây và trừ 4 viên từ kho Minh khi nổ súng. Chế độ chờ dùng 0 W. Mất điện, tắt công tắc hoặc thiếu đạn thì ụ ngừng bắn. Lính gác tiếp tục bảo vệ bằng đạn đã được cấp riêng. Khách, đồng đội và xe cứu viện không phải mục tiêu.
-- Trong **Canh gác** hoặc **Bảng điện**, mở **Đèn rọi** để bật tắt riêng từng chòi hoặc cả bốn. Mỗi đèn sáng dùng 6 W, cả bốn dùng 24 W, hàng rào dùng 16 W. Đèn đang bật tự tắt lúc bình minh và sáng lại khi trời tối. Đèn đã tắt bằng tay giữ nguyên trạng thái. Hai mạch riêng của nhà Minh cùng ngừng khi cạn pin. Khi đột nhập, người gác có thể tự phát hiện và bắn bằng đạn đã cấp. Nhật ký ghi bên nào chặn được kẻ đột nhập.
+- Trong **Căn cứ → Đèn**, mở **Đèn rọi** để bật tắt riêng từng chòi hoặc cả bốn. Mỗi đèn sáng dùng 6 W, cả bốn dùng 24 W, hàng rào dùng 16 W. Đèn đang bật tự tắt lúc bình minh và sáng lại khi trời tối. Đèn đã tắt bằng tay giữ nguyên trạng thái. Hai mạch riêng của nhà Minh cùng ngừng khi cạn pin. Khi đột nhập, người gác có thể tự phát hiện và bắn bằng đạn đã cấp.
 
 ## Khách gọi dưới chân đồi
 
 Khi thiếu thức ăn hoặc có người bị thương, trại cử người đi qua đường mòn rồi chèo thuyền tới tời. Người đưa tin có thể bị zombie chặn dọc đường. Chỉ khi thuyền tới nơi, khách mới vẫy tay gọi lên, lính trực báo cho Minh. Bộ đàm chỉ dành cho người nhà.
 
-Mở **Báo cáo**, **Địa bàn** hoặc **Bản đồ** khi có khách để xem thuyền, duyệt giúp đỡ, đổi hàng hoặc từ chối. Sau hai phút không có quyết định, thuyền quay về. Đội gác không tự gửi hàng hay đánh thức Minh. Hàng được hạ cho đúng thuyền đang chờ. Mỗi nhóm nhận tối đa một lần giúp đỡ và một lần trao đổi theo đề nghị mỗi ngày Sa Pa.
+Chạm cảnh báo khi có khách hoặc mở **Căn cứ → Tiếp tế → Gặp khách dưới tời** để duyệt giúp đỡ, đổi hàng hoặc từ chối. Khách cầu cứu hoặc đổi hàng chờ **2 giờ**. Người xin bảo hộ chờ **3 giờ**, mở **Bản đồ → Thung lũng** để thương lượng. Hết hạn, thuyền quay về. Đóng game vẫn tính giờ. Đội gác không tự gửi hàng hay đánh thức Minh.
 
 ## Chuyến xe 04:17
 
@@ -215,20 +217,20 @@ Có thể triển khai toàn bộ nội dung trong `dist/` lên máy chủ web t
 
 ## Điều khiển trên điện thoại
 
-- Chạm **Sinh hoạt** để chọn một trong 12 hoạt động. Muốn dùng bữa hoặc đi ngủ, chọn **Ăn uống** hoặc **Nghỉ ngơi** ngay trên thanh dưới.
+- Chạm **Minh** để chọn hoạt động, ăn uống, nghỉ ngơi hoặc vào nhà.
 - Chạm **‹** để quay lại đúng danh sách và vị trí vừa xem. Nút **×** đóng toàn bộ bảng. Bạn cũng có thể vuốt tiêu đề xuống để đóng.
-- Trong **Kho đồ**, hai nút **Bếp và máy** và **Sổ công thức** dùng chung cho cả hai ngăn. Chạm nguyên liệu để tìm món dùng nguyên liệu đó.
-- Trong **Địa bàn**, chạm **Vườn rau** để đến vườn. Chạm từng luống xem cây, độ ẩm, thời gian thu hoạch và nơi cất nông sản. Tâm tự chọn giống khi đất trống.
-- **Nhà kho** ở bên phải cối xay, sau hồ. Chạm nhà gỗ có biển bông lúa, chọn **Bản đồ → Khuôn viên → Nhà kho** hoặc **Kho đồ → Kho khô → Vào nhà kho**. Năm kệ và thùng chỉ chứa ngũ cốc, bột, len, đậu khô và đường. Củi xếp riêng sát tường. Chạm nhà đỏ giữa vườn để vào chuồng vật nuôi.
-- Chạm **Tủ lạnh** trong bếp hoặc mở **Kho đồ → Tủ lạnh**. Thịt, cá, rau quả tươi, trứng, sữa, nguyên liệu tươi, đồ uống và các món đã làm tự vào tủ khi nhận. Mất điện thì tủ tạm ngừng làm lạnh, thực phẩm vẫn được giữ nguyên.
+- Mở **Căn cứ → Máy móc → Chọn công thức** để tra món và nguyên liệu.
+- Trong **Căn cứ**, chạm **Vườn rau** để xem 12 luống. Chạm từng luống xem cây, độ ẩm, thời gian thu hoạch và nơi cất nông sản. Tâm tự chọn giống khi đất trống.
+- **Nhà kho** ở bên phải cối xay, sau hồ. Chạm nhà gỗ có biển bông lúa, chọn **Bản đồ → Khuôn viên → Nhà kho** hoặc **Kho → Nhà kho**. Năm kệ và thùng chỉ chứa ngũ cốc, bột, len, đậu khô và đường. Củi xếp riêng sát tường. Chạm nhà đỏ giữa vườn để vào chuồng vật nuôi.
+- Chạm **Tủ lạnh** trong bếp hoặc mở **Kho → Tủ lạnh**. Thịt, cá, rau quả tươi, trứng, sữa, nguyên liệu tươi, đồ uống và các món đã làm tự vào tủ khi nhận. Mất điện thì tủ tạm ngừng làm lạnh, thực phẩm vẫn được giữ nguyên.
 - **Kho đồ** có hai ngăn, mỗi món chỉ ở một nơi. Công thức, bữa ăn, cho vật nuôi ăn và gửi tiếp tế dùng đúng số lượng từ cả hai ngăn. Các vườn đã nâng cấp kho, vườn hoặc chuồng được hoàn lại củi khi chuyển sang bản mới. Tốc độ máy chế biến và quan hệ với năm trại vẫn được giữ.
 
 ## Một ngày trên núi
 
 - Đồng hồ lấy giờ thiết bị và hiển thị theo UTC+7 tại Sa Pa, Lào Cai. Mỗi giờ trong game dài đúng một giờ thật. Xuân từ tháng 2 đến 4, hạ từ 5 đến 7, thu từ 8 đến 10 và đông từ 11 đến tháng 1. Trò chơi ước tính bình minh và hoàng hôn theo ngày trong năm. Chạm đồng hồ để xem dự báo 30 phút. Thời tiết mô phỏng có thể đổi mỗi 3 phút thực, kể cả khi mất mạng. Mùa xuân hay có sương và mưa, mùa hạ nhiều dông bão, mùa thu thường quang hơn. Mùa đông có băng giá và tuyết rơi. Mưa thường và mưa bão tưới cây. Băng và tuyết không tính là một lần tưới.
 - Chọn **Cài đặt → Hình ảnh → Hiện FPS** để xem bộ vẽ và tốc độ khung hình ngay khi chơi. Đóng bảng để bắt đầu đo. Xoay, chụm quanh vị trí muốn xem hoặc cuộn tại con trỏ chuột.
-- Chạm đường đất hoặc sàn gỗ để Minh đi tới. Kéo để xoay và nghiêng, chụm hai ngón để thu phóng, dùng hai ngón để di chuyển. Trên máy tính có thể cuộn, kéo bằng chuột phải, dùng phím trái, phải, cộng, trừ. Chạm la bàn để đặt lại góc nhìn.
-- Chạm ảnh Minh để xem độ no, sức lực và niềm vui. Minh vẫn đói dần khi bạn vắng mặt. Chọn **Nghỉ ngơi → Đi ngủ** hoặc chạm giường. Ngủ hồi 12,5% sức lực mỗi giờ và kéo dài đến khi bấm **Thức dậy**, kể cả lúc đầy sức. Bấm **Dừng**, **Rời bàn** hoặc **Đứng dậy** để kết thúc các sinh hoạt kéo dài như đọc sách hay dùng bữa. Các động tác lặp lại chỉ sử dụng một phần nguyên liệu mỗi lượt.
+- Dùng cần đi bộ để di chuyển. Khi đang xem trạm, kéo để xoay và chụm hai ngón để thu phóng. Chọn **Về vườn** để trở về góc nhìn của Minh.
+- Chọn **Minh → Sức khỏe** để xem độ no, sức lực và niềm vui. Minh vẫn đói dần khi bạn vắng mặt. Chọn **Minh → Nghỉ ngơi → Đi ngủ** hoặc chạm giường. Ngủ hồi 12,5% sức lực mỗi giờ và kéo dài đến khi bấm **Thức dậy**, kể cả lúc đầy sức. Bấm **Dừng**, **Rời bàn** hoặc **Đứng dậy** để kết thúc các sinh hoạt kéo dài như đọc sách hay dùng bữa. Các động tác lặp lại chỉ sử dụng một phần nguyên liệu mỗi lượt.
 - Vườn có 12 ô, mỗi ô cho ba phần nông sản. Tâm tưới và thu hoạch, sau đó cất từng loại vào đúng kho hoặc tủ lạnh.
 
 ### 36 giống cây
@@ -259,14 +261,14 @@ Tâm chọn giống dựa vào nhu cầu của đàn vật nuôi và các món t
 
 ### Bảy đàn vật nuôi
 
-Mở **Địa bàn** và chọn **Vật nuôi** để xem bảy đàn. Gà và bò ở sân, vịt bơi dưới hồ. Heo, cừu, ngỗng và cút ở chuồng mái đỏ. Chạm vịt trên hồ hay ô chuồng trong nhà mái đỏ để mở đúng đàn.
+Mở **Căn cứ → Vật nuôi** để xem bảy đàn. Gà và bò ở sân, vịt bơi dưới hồ. Heo, cừu, ngỗng và cút ở chuồng mái đỏ. Chạm vịt trên hồ hay ô chuồng trong nhà mái đỏ để mở đúng đàn.
 
 - Khi đàn đói, chạm vào tên đàn để xem lượng thức ăn có trong kho và lượng cần cho một bữa. Tâm tự chọn thức ăn phù hợp.
 - Nếu đàn sắp thiếu trong 24 giờ tới và cây chưa kịp chín, Tâm chuyển phần dư từ bếp mà vẫn giữ số bữa dự trữ, riêng lúa giữ ít nhất 21 thùng khi chuyển sớm. Khi đàn đã đói, Tâm bảo vệ ba bữa tiếp theo nếu bếp có đủ và chừa tối thiểu ba thùng lúa khi lấy lúa hoặc một phần rau khi lấy rau. Khi đàn đủ ăn cả tuần, Tâm dùng lúa dư để bù cho bếp nếu còn dưới ba thùng.
 - Tâm thu sản phẩm khi tới chuồng. Có thể theo dõi sản lượng và thời gian còn lại mà không làm thay đổi kho.
 - **Gia cầm** đẻ trứng. Tâm tự ấp từng quả ở ổ khi đàn chưa vượt số con ban đầu, tính cả con non. Luôn để lại ít nhất một trứng cho bếp ngoài phần đang dành cho món ăn.
 - **Gia súc** sinh con sau khi được cho ăn. Heo sinh ba con mỗi lứa, bò và cừu sinh một con. Ấp trứng, mang thai và trưởng thành tính theo ngày thực. Lứa đang dở trong bản lưu cũ giữ tỷ lệ tiến độ khi chuyển sang lịch mới. Trứng vẫn nở và con non vẫn lớn khi bạn đóng game.
-- **Làm thịt** cần Minh xác nhận. Khi xong, Tâm cất thịt vào tủ lạnh. Chạm thịt trong tủ để xem công thức.
+- **Làm thịt** cần Minh xác nhận. Khi xong, Tâm cất thịt vào tủ lạnh.
 - Vườn cũ giữ lại số sữa đã thu ở mục sữa bò, trứng, len và thời gian chờ của các đàn còn lại.
 
 <!-- herds -->
@@ -283,20 +285,20 @@ Mở **Địa bàn** và chọn **Vật nuôi** để xem bảy đàn. Gà và b
 
 <!-- /herds -->
 
-Chạm sữa hoặc trứng trong **Tủ lạnh** để tra công thức. Chạm len cừu để mở tời tiếp tế. Trại Sương Mai ưu tiên nhận len.
+Tra món dùng sữa hoặc trứng tại **Căn cứ → Máy móc → Chọn công thức**. Mở **Căn cứ → Tiếp tế** để xem đề nghị đổi hàng.
 
 ### Sân rào, thú cưng và tiếp tế
 
 - Sau bữa ăn, đàn gà cho ba quả trứng sau 36 giờ và bò cho hai bình sữa sau 24 giờ. Máng đầy khi Tâm đến chuồng và rải thức ăn.
 - Chạm Miso để vờn len hoặc nhảy bắt lông vũ, chạm Bắp để bắt tay, tung bóng hoặc xoay vòng. Cả hai đều chơi được trong nhà và ngoài vườn. Lượt đầu của mỗi trò trong ngày tăng một điểm thân thiết và hồi niềm vui. Chơi lại tùy thích rồi bấm **Chơi xong**.
 - Có thể đọc sách, ngắm biển, lên tháp và chơi với Miso hoặc Bắp. Tại lò sưởi, Minh có thể nhờ Tâm nhóm lửa nếu còn củi.
-- Chạm tời để duyệt gửi đồ, theo dõi chuyến hàng hoặc trở về sân. Mở nhật ký để xem lời cảm ơn của trại.
+- Chạm tời để duyệt gửi đồ, theo dõi chuyến hàng hoặc trở về sân.
 
 ### 12 loài cá ở hồ
 
 Chạm cầu gỗ để câu. Đợi phao chìm rồi bấm **Giật cần**. Cá vừa câu vào tủ lạnh ngay. Bấm **Câu tiếp** để thả cần lần nữa hoặc **Đứng dậy** để rời hồ.
 
-Mở **Kho đồ → Tủ lạnh → Sổ câu cá** để tra số lần câu, cân nặng kỷ lục và số cá còn trong tủ lạnh. Mỗi loài đều có thể xuất hiện cả ngày. Trọng số của loài đó tăng gấp ba khi đúng điều kiện. Theo giờ Việt Nam, bình minh tính từ 5 đến trước 8 giờ, ban ngày từ 8 đến trước 17 giờ, hoàng hôn từ 17 đến trước 19 giờ và ban đêm từ 19 đến trước 5 giờ hôm sau.
+Mở **Minh → Sổ câu cá** để tra số lần câu, cân nặng kỷ lục và số cá còn trong tủ lạnh. Mỗi loài đều có thể xuất hiện cả ngày. Trọng số của loài đó tăng gấp ba khi đúng điều kiện. Theo giờ Việt Nam, bình minh tính từ 5 đến trước 8 giờ, ban ngày từ 8 đến trước 17 giờ, hoàng hôn từ 17 đến trước 19 giờ và ban đêm từ 19 đến trước 5 giờ hôm sau.
 
 <!-- fish -->
 
@@ -317,16 +319,16 @@ Mở **Kho đồ → Tủ lạnh → Sổ câu cá** để tra số lần câu, 
 
 <!-- /fish -->
 
-Cá hồ trong bản lưu cũ chuyển thành cá rô đồng, giữ nguyên số lượng. Các món dùng cá bất kỳ có thể kết hợp nhiều loài. Với các món này, khi cho Miso ăn hay khi đổi cá qua radio, Minh lấy cá thường trước, sau đó mới dùng cá hiếm và rất hiếm.
+Cá hồ trong bản lưu cũ chuyển thành cá rô đồng, giữ nguyên số lượng. Các món dùng cá bất kỳ có thể kết hợp nhiều loài. Với các món này, khi cho Miso ăn hay khi đổi cá qua tời, Minh lấy cá thường trước, sau đó mới dùng cá hiếm và rất hiếm.
 
 ### 120 công thức
 
 Chọn **Vào nhà** để thăm bếp. Cối xay ở ngoài sân, lò nướng, máy trộn và nồi nấu ở trong nhà. Chạm máy để xem tiến độ của tối đa hai mẻ. Từng máy hoạt động độc lập và chờ khi hết điện.
 
-Mở **Kho đồ** rồi vào **Sổ công thức** để xem 11 công thức sơ chế và 109 món ăn, thức uống. Trong 18 món cá có 12 món cần đúng loài và 6 món dùng cá bất kỳ. Chọn **Duyệt chế biến 1 mẻ** khi đủ nguyên liệu. Máy trừ nguyên liệu lúc nhận lệnh, tự chuyển thành phẩm vào kho hoặc tủ lạnh. Bữa do Mai phụ trách vẫn theo lịch của Mai.
+Mở **Căn cứ → Máy móc → Chọn công thức** để xem 11 công thức sơ chế và 109 món ăn, thức uống. Trong 18 món cá có 12 món cần đúng loài và 6 món dùng cá bất kỳ. Chọn **Duyệt chế biến 1 mẻ** khi đủ nguyên liệu. Máy trừ nguyên liệu lúc nhận lệnh, tự chuyển thành phẩm vào kho hoặc tủ lạnh. Bữa do Mai phụ trách vẫn theo lịch của Mai.
 
 - Gõ tên món hoặc nguyên liệu có dấu hay không dấu. Thử gõ **pizza nam**, chạm tên món, rồi chọn **Cách làm** khi thiếu phô mai để xem nguyên liệu và máy cần dùng. Bấm quay lại để về kết quả tìm kiếm.
-- Chọn **Đủ đồ** để xem các món nấu được ngay, hoặc lọc theo **Cá**, **Đồ uống** và **Sơ chế**. Chạm một nguyên liệu trong kho hoặc tủ lạnh để tìm các món dùng nó.
+- Chọn **Đủ đồ** để xem các món nấu được ngay, hoặc lọc theo **Cá**, **Đồ uống** và **Sơ chế**.
 - Để có **bánh gạo hành lá**, duyệt xay hai lúa tẻ thành một gạo trắng rồi duyệt xay thành bột gạo. Khi đủ một bột gạo và hai hành lá, duyệt mẻ bánh ở lò nướng. Bánh vào tủ lạnh sau 9 phút nếu lò chạy ở tốc độ thường.
 
 Mở từng bảng dưới đây để xem định lượng cho một mẻ và thời gian ở tốc độ thường.
@@ -497,6 +499,7 @@ Ba vườn lưu riêng trong localStorage trên trình duyệt hiện tại. Gam
 - `dist/herds.js` quản lý bảy đàn, sinh con, ấp trứng và chuyển bản lưu cũ. `dist/expeditions.js` dựng các chuyến tuần tra. `dist/nightbus.js` chứa lời thoại, lựa chọn, kết cục và hoạt cảnh của Chuyến xe 04:17.
 - `dist/work.js` ghi lại lệnh của người chơi và áp dụng kết quả sau khi Minh tới nơi và thực hiện động tác.
 - `dist/defense.js` quản lý đổi ca, phòng thủ, tấn công, đạn và zombie. `dist/outsiders.js` quản lý kiếm ăn, truy đuổi và chuyến cầu cứu. `dist/radio.js` giữ hồ sơ, đề nghị và lịch sử trao đổi của năm nhóm.
+- `dist/station-watch.js` kiểm tra zombie thực tế và trừ đạn một lần. `dist/outpost-scene.js` dựng trạm, phân mục tiêu cho bốn tháp súng và điều khiển hoạt cảnh. `dist/operations.js` kiểm tra hạn điều quân ở trại ngoài.
 - `dist/rig.js` tính vị trí khớp tay, cán cần, dây câu và tay quay theo thời gian. Khi chỉnh mô hình trong Blender, giữ các điểm nối khớp với toạ độ trong tệp này và kiểm tra lại bằng `node --test tests.mjs`.
 - `dist/farm.js` quản lý vụ mùa, chăn nuôi, trao đổi và máy chế biến. `dist/climate.js` tính lịch, ánh sáng và thời tiết. `dist/life.js` quản lý bữa ăn, nhu cầu, sinh hoạt và nhật ký. `dist/valley.js` quản lý thùng tiếp tế, các trại và đường đi. `dist/game.js` xử lý điều khiển, lưu tiến độ và các màn hình. `dist/ambience.js` tạo hiệu ứng môi trường bằng Web Audio sau lần chạm đầu tiên.
 - `dist/world.js` dựng địa hình, chọn đối tượng và tìm đường trên lưới. `dist/gpu.js` dùng WebGL 2, instancing và bản đồ bóng. Bộ vẽ WebAssembly trong `engine.ts` xử lý chọn đối tượng và dự phòng khi thiếu WebGL 2. Tốc độ khung hình phụ thuộc thiết bị, đặc biệt ở chế độ tương thích.

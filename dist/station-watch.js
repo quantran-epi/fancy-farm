@@ -24,7 +24,7 @@ export function defendStations(g,now,live){
    if(!s.crew||s.joined>now||s.sweep||s.lastSweep?.at>now-600000||
      g.guard.raid?.sector===target||r.job?.contact&&r.job.target===target)continue
    walkers??=outerWalkers(now).filter(p=>bank(p.x,p.z)>.55)
-   // The two automated mounts cover opposite walls, including while
+   // Each pair of automated mounts covers a flank, including while
    // the patrol is deployed. The crew never leaves the compound.
    for(const slot of [2,3]){
      const contact=surrounded(target,slot,now,walkers)

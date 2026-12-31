@@ -1125,6 +1125,14 @@ body:has(#outing:not([hidden]) [data-a=rackWall]) #world{cursor:zoom-out}
 .journey span{flex:1;padding:5px 0;border-radius:7px;background:#eee6d0;text-align:center}
 .journey .done{background:#d5e6cf;color:#23553c}
 .journey .current{background:#19695d;color:#fff}
+/* Keep both front towers unobstructed on a narrow station view. */
+@media (orientation:portrait){
+ body.outing:has(#outing[data-kind=outpost]) .camctrl{
+  top:var(--top);left:var(--gap);right:auto;transform:none;grid-template-columns:repeat(2,44px);gap:8px
+ }
+ body.outing:has(#outing[data-kind=outpost]) .camctrl button{width:44px;height:44px}
+ body.outing:has(#outing[data-kind=outpost]) #fps{top:calc(var(--top) + 52px)}
+}
 .atlasBase.holding{background:#154979;border-color:#ffdc77;box-shadow:0 0 0 3px #ffc24288}
 .atlasBase.assisting{background:#1d5aab;border-color:#e1fbff}
 .stationCrew{padding:10px 12px;border:1px solid #afc69c;border-radius:14px;background:#ecf5db;color:#184d40;margin:8px 0}

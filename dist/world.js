@@ -3,7 +3,7 @@ import {drawConflict,drawFrontier,withFrontier} from './front-scene.js'
 import {aimCamera} from './flight.js'
 import {droneMeshes,drawDrones,flightCamera} from './drone-scene.js'
 import {bases} from './outpost-sites.js'
-import {defenseMeshes,drawOutposts,riverDrone,withOutposts} from './outpost-scene.js'
+import {defenseMeshes,drawOutposts,riverDrone,withOutposts,stationLamps} from './outpost-scene.js'
 import {gang,raidingPair} from './camp-people.js'
 import {gateScene,alarm} from './raids.js'
 import {cast} from './camp-cast.js'
@@ -480,6 +480,7 @@ function world(){
      peb(choice(['4c5367','878e81','a5a48a']),x,groundY(x,z),z,between(.163,.451),between(.117,.342),.353,i)
    }else if(i%3===0)put(choice(['grass','grass','bush','daisy']),x,z,between(.377,.729),rand()*6,groundY(x,z))
  }
+ for(const b of bases)lamps.push(...stationLamps(b))
  for(const [i,c] of camps.entries()){
    const {x,z}=c,floor=groundY(x,z)
    const {post:[px,pz],station:[sx,sz]}=settlements[i]
@@ -1071,10 +1072,13 @@ export function observeOutpost(i){
  const b=bases[i]
  if(!b)return
  view='outpost';visibleBase=i
- const yaw=i%2?-.254:.254,pitch=i===6?1.164:.961,reserve=min(H*.28,W>H?134:181)
- const unit=baseScale(),zoom=clamp(min(W/14.62,(H-reserve)/15.18)/unit,.52,3.22)
- const lift=(.4-floor-b.h-2.06)/Math.tan(pitch)+reserve*.39/(unit*zoom*sin(pitch))
- focus(b.x+lift*sin(yaw),b.z+1.18+lift*cos(yaw),zoom,yaw,pitch)
+ // Frame the mast, four towers and both parking bays between the HUD
+ // and the call strip. The road by M7 lies behind a higher foreground.
+ const yaw=.315*b.driveSide,pitch=i===6?.79:.615,unit=baseScale()
+ const top=W>H?12:72,bottom=W>H?86:160
+ const zoom=clamp(min(W/14.8,(H-top-bottom)/15.9)/unit,.46,3.22)
+ const lift=(.4-floor-b.h-3.12)/Math.tan(pitch)+(bottom-top)*.5/(unit*zoom*sin(pitch))
+ focus(b.x+lift*sin(yaw),b.z+1.26+lift*cos(yaw),zoom,yaw,pitch)
 }
 let closeCamp=false
 export function observe(i,close=false){

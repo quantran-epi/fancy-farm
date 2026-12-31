@@ -11,7 +11,7 @@ import {frontPanel} from './front-panel.js'
 import {launchDrone,steerDrone,aimCamera,climbDrone,returnReserve,recall,hover,flyTo} from './flight.js'
 import {fleetPanel,flightHUD,updateHUD,chartPoint} from './drone-panel.js'
 import {syncRescue,guestRequest,dispatchRescue,destination,headcount} from './rescue.js'
-import {requestCard,rescueBoard,dutyRoster} from './rescue-panel.js'
+import {requestCard,rescueBoard,dutyRoster,fenceReport} from './rescue-panel.js'
 import {bases} from './outpost-sites.js'
 import {equipment,stationSize,orders as baseOrders,syncOutposts,issueOrder,fieldState} from './outposts.js'
 import {robberyStatus} from './raids.js'
@@ -231,7 +231,7 @@ document.addEventListener('visibilitychange',()=>{if(stale)return;syncOutside(g,
 function time(){
  const t=now(),l=g.life
  const trip=g.rescue.job
- if(syncRescue(g,t,!document.hidden&&!g.guard.raid)){
+ if(syncRescue(g,t,!document.hidden)){
    save()
    if(trip&&!g.rescue.job){
      if(panel==='supplies')show('supplies',true)
@@ -527,8 +527,8 @@ const radioPanels=['intercom','contact','stations','stationCall','dispatchTeam',
 let selectedBase=0,viewedBase=0
 function baseDuty(i,t){
  const j=g.rescue.job
- const here=headcount(g,i,t)
- const duty=g.guard.raid?.sector===i?'Chặn địch':g.outposts[i].sweep?'Giữ rào '+(g.outposts[i].sweep.contact.side<0?'tây':'đông'):
+ const here=headcount(g,i,t),q=g.outposts[i].sweep
+ const duty=g.guard.raid?.sector===i?'Chặn địch':t<q?.released?'Giữ rào '+(q.contact.side<0?'tây':'đông'):
    j?.source===i?(j.size??1)+' người đi cứu viện':here>stationSize?'Có chi viện':baseOrders[g.outposts[i].order][0]
  return here+' người tại trạm · '+duty
 }
@@ -567,14 +567,11 @@ function stationList(t){
 function stationCall(i,t){
  const s=g.outposts[i],active=g.guard.raid?.sector===i
  const goods=(s.food?s.food+' suất ăn':'Hết lương thực')+', '+(s.water?s.water+' lít nước':'hết nước uống')+' và '+(s.ammo?s.ammo.toLocaleString('vi-VN')+' viên đạn':'hết đạn')
- const q=s.sweep,h=s.lastSweep
- const fence=side=>'rào '+(side<0?'tây':'đông')
- const defense=active?'Đang chặn địch. ':q?'Đang giữ '+fence(q.contact.side)+' trước '+q.contact.pack.length+' zombie. ':
-   h?'Đã đẩy lùi '+h.count+' zombie ở '+fence(h.side)+' lúc '+clockText(minuteOf(h.at))+' · '+h.spent+' viên. ':''
- const report=defense+headcount(g,i,t)+' người đang ở trạm. '+(s.food?'Còn ':'')+goods+'.'
+ const defense=active?'Đang chặn địch ở cổng.'+(t<s.sweep?.released?' '+fenceReport(s,t):''):fenceReport(s,t)
+ const report='Thưa lão đại, trạm có '+headcount(g,i,t)+' người. '+(s.food?'Còn ':'')+goods+'.'
  const orders=()=>'<div class="choices">'+baseOrders.map(([order],k)=>btn(order,'postOrder-'+i+'-'+k,k===s.order?'alt':'',k===s.order)).join('')+'</div>'
- return note('Trạm trưởng '+bases[i].captain+'<br>'+report)+orders()+
-   (!g.life.activity&&(!outing||outing==='outpost')?wide('Xem trạm M'+(i+1),'lookBase-'+i,true):'')+
+ return note('Trạm trưởng '+bases[i].captain+'<br>'+report+(defense?'<br>'+defense:''))+orders()+
+   (!g.life.activity&&!outing?wide('Xem trạm M'+(i+1),'lookBase-'+i,true):'')+
    sheets.fold('base'+i,'Quân số và dự trữ',()=>note(equipment)+dutyRoster(g,i,t)+
      fieldState(s,t).map(({id,left})=>row(itemIcon(id),items[id][0],left?'Thu hoạch sau '+remaining(left):'Đã đến lúc thu hoạch')).join(''))
 }
@@ -1559,9 +1556,9 @@ function show(name,keep=false,from=keep?null:currentPage()){
     row(17,'Minh','Chọn ăn, ngủ hoặc thư giãn. Nhấn Dừng hoặc Thức dậy khi muốn kết thúc.')+
     row(12,'Căn cứ','Tâm lo vườn và vật nuôi. Mai lo bữa ăn. Chọn Bộ đàm để chỉ đạo M1–M7. Mở Nhà chung → Gọi đội để nghe từng người khi cần.')+
     row('⚡','Điện','Xem công suất ở Điện. Đèn nhà và đèn rọi ở Đèn. Ụ súng và hàng rào ở Phòng thủ.')+
-    row('🛡️','Trạm gác','Các trạm tự giữ rào và lo dự trữ. Chạm M1–M7 trên bản đồ để quan sát, gọi bộ đàm để nghe kết quả.')+
+    row('🛡️','Trạm gác','Trạm tự giữ rào bằng bốn tháp súng máy và tự lo dự trữ. Chạm M1–M7 trên bản đồ, rồi chọn Bộ đàm để xem kết quả và ra lệnh.')+
     row('🛶','Khách dưới đồi','Thuyền cầu cứu hoặc đổi hàng chờ 2 giờ. Người xin bảo hộ chờ 3 giờ. Đóng game vẫn tính giờ.')+
-    row('📻','Điều quân','Sau giao tranh, hộ tống hoặc khống chế trong 2 giờ. Giải cứu người bị bắt hoặc giải vây trong 1 giờ. Đội phải xong việc trước hạn, xe có thể về sau.')+
+    row('📻','Điều quân','Chọn nhiệm vụ trên Bản đồ. Sau trận, Minh có 2 giờ để hộ tống hoặc chiếm căn cứ bên tấn công. Giải cứu và phá phong tỏa có hạn 1 giờ. Đội phải xong việc trước hạn, xe có thể về sau.')+
     row(11,'Bản đồ','Chạm một địa điểm để quan sát. Muốn nhìn Minh từ bên ngoài, mở Căn cứ → Drone. Khách chỉ được tới dưới chân đồi.')+
     row(8,'Kho','Xem kho khô, tủ lạnh và vật tư. Cách chế biến nằm trong Căn cứ → Máy móc → Chọn công thức.'))
  }else if(name==='weather'){
@@ -2120,7 +2117,8 @@ function act(code,el){
    if(outing||g.life.activity)return toast('Minh đang bận. Có thể gọi trạm qua bộ đàm.')
    return travel(false,()=>watchBase(i))
  }
- if(outing==='outpost'&&panel){
+ if(panel==='power'&&a==='lights')return show('lights')
+ if(outing&&panel){
    if(a==='back')return goBack()
    if(a==='close')return close()
  }
@@ -2157,7 +2155,6 @@ function act(code,el){
    return
  }
  if(a==='power')return show('power')
- if(panel==='power'&&a==='close')return close()
  if(outing){
    if(outing==='armory'&&indoors){
      if(a==='rackWall')return openRacks()
@@ -2508,13 +2505,13 @@ window.addEventListener('keydown',e=>{
    if(World.walkKey(e.code,true)){e.preventDefault();return}
    if(e.code==='KeyE'){if(!e.repeat)World.useNearby();return}
  }
- if(e.key==='Escape'&&['shelf','power','crew','chef'].includes(panel))return close()
+ if(e.key==='Escape'&&panel)return close()
  if(outing==='armory'&&rackIndex>=0&&e.key==='Escape')return openRacks()
  if(outing==='warehouse'&&e.key!=='Escape')return
  if(e.key==='Escape'&&outing==='lenses')return showSummit()
  if(e.key==='Escape'&&(outing==='summit'||outing==='coast'))return downLadder()
  if(e.key==='Escape'&&outing){if(outing!=='walk'&&!sleeping(g.life.activity?.key))leave();return}
- if(e.key==='Escape'){close();$('unhide').hidden=true;$('hud').hidden=false}
+ if(e.key==='Escape'){$('unhide').hidden=true;$('hud').hidden=false}
  if(panel)return
  if(e.key==='ArrowLeft'||e.key==='ArrowRight')World.swivel(e.key==='ArrowLeft'?-.137:.137)
  if(['+','=','-'].includes(e.key))World.magnify(e.key==='-'?.91:1.098)

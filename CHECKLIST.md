@@ -1,5 +1,14 @@
 # Last Survival · Tiến độ ngày 31/12/2026
 
+## M1–M7 có bốn tháp súng và chòi chỉ huy mới · 31/12/2026
+
+- [x] Tiếp tục từ main 2e4694d. Cả 7 trạm có tường bê tông cao 3,65 m, cổng thép mang mã trạm, đèn riêng, sàn chòi cao 5,08 m có trạm trưởng, cờ và radar quay. Radar là chi tiết hiển thị. Mỗi góc có một tháp súng máy nòng đôi.
+- [x] Hai tháp cùng phía chia mục tiêu theo vị trí zombie trên bản đồ. Nếu có kẻ đột nhập giữa lúc giữ rào, hai tháp trước bảo vệ cổng và tháp sau cùng phía tiếp tục giữ sườn. Mỗi loạt chỉ trừ đạn một lần tại trạm. Các trạm khác vẫn hoạt động khi một trạm bị tấn công. Không có SOS nội bộ. Bộ đàm báo giờ, hướng, số zombie, số đạn và kết quả giữ cổng. Mở Quân số và dự trữ để xem lượt chặn đột nhập và drone đánh chặn.
+- [x] Bước 5. Chỉnh góc quan sát và nút thu phóng, sửa đường vào Chiếu sáng và bỏ nút xem trùng khi gọi trạm. Cập nhật trợ giúp và README về điều quân, hạn xử lý tại hiện trường và bốn mục điều hướng. Chạy node tools/guide.mjs --check thành công.
+- [x] 392/392 bài đạt, gồm mất điện, 0, 1, 3 và 6 viên, giao tranh đồng thời và tải lại. Mô phỏng thung lũng 3 lượt × 7 ngày, 84 lần mở lại. Quan sát M1–M7 trên Chromium. 15 trạng thái ở mỗi cỡ 320×568, 390×844, 740×380 và 1024×700 đều đạt. Bản lưu thử giữ lệnh Tăng gia của M6, xóa SOS cũ và giữ yêu cầu trại ngoài.
+- [x] PWA 3effb8e434a47840b622. Đã thử Lưu và mở bản mới, 143 tài nguyên trong bộ đệm, 135/135 lượt tải qua service worker. Kiểm thử ngoại tuyến bằng mô phỏng mất mạng trên cả hai đường dẫn.
+- [ ] Sau khi cập nhật main, kiểm tra GitHub Pages và mở bản mới trên điện thoại thật. Đối chiếu mã PWA 3effb8e434a47840b622 và lệnh thường trực của từng trạm.
+
 ## M1–M7 tự phòng thủ và tự lo dự trữ · 31/12/2026
 
 - [x] Theo yêu cầu mới, thay cơ chế báo vây nội bộ ở mốc 262596a. Bảy trạm không cầu cứu Minh. Tự xử lý zombie khi cùng nhóm áp sát từ hai phía đủ 2,5 giây, kể cả nhà Minh mất điện. Đọc kết quả qua Căn cứ → Bộ đàm → M1–M7. Không gọi xe, không tự chuyển đồ, không tạo thưởng. Xóa yêu cầu cũ chưa duyệt. Chuyến đã trả phí hoàn tất đúng một lần. Giữ khách dưới đồi và lệnh của Minh ở trại ngoài.

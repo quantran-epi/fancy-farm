@@ -5,7 +5,7 @@ import {drawPickups,pickupMeshes} from './pickup.js'
 import {visiting} from './rescue.js'
 // Station coordinates are local metres, Z+ toward the gate. A single rigid
 // draw per compound, with crew, crops and weapon joints animated separately.
-import {MeshBuilder} from './landscape.js'
+import {MeshBuilder,outerHeight} from './landscape.js'
 import {bases} from './outpost-sites.js'
 import {floor,bayZ} from './highlands.js'
 import {groundY,camps} from './valley.js'
@@ -73,103 +73,131 @@ function marksman(m,x,z){
  m.box(x,1.158,z+.156,.091,.047,.091,glass)
  m.box(x,.662,z-.098,.081,.162,.19,khaki)
 }
-const deck=3.53,gunX=4.36,gunZ=3.43,axle=3.88
+// All elevations are relative to the plateau. Guard and guns use these
+// same anchors, including on the mirrored sites.
+const deck=5.08,watchX=1.93,watchZ=-1.79
+const gunX=4.48,gunZ=3.58,wall=3.65
+const mountHeight=end=>end>0?5.02:5.73
+const steel=[42,57,71],concrete=[158,169,165],plate=[86,108,121],ivory=[255,246,202]
+const gateLampX=1.31,gateLampY=3.19,gateLampZ=4.11
+export function stationLamps(b){
+ return [-1,1].map(a=>[b.x+a*gateLampX,floor+b.h+gateLampY,b.z+gateLampZ,'camp'])
+}
 function tower(m,i,d,color){
- const x=2.59*d,z=-1.87
- for(const u of [-1,1])for(const v of [-1,1]){
-   m.box(x+u*.98,deck/2,z+v*.953,.19,deck,.19,dark)
-   m.box(x+u*.98,.38,z+v*.953,.31,.76,.31,iron)
- }
+ const x=watchX*d,z=watchZ
+ // Lattice observation tower. The upper room is open toward the gate.
  for(const u of [-1,1]){
-   m.box(x,1.7,z-.93,.13,3.75,.13,iron,0,0,.545*u)
-   m.box(x+u,3.9,z,.127,.77,2.12,color)
-   m.box(x+u,4.33,z,.165,.11,2.15,trim)
-   m.box(x+.99*u,4.84,z-.97,.098,2.52,.098,dark)
-   m.box(x+u*.841,5.48,z-.32,.089,1.44,.09,trim,1.03)
+   for(const v of [-1,1]){
+     m.box(x+u*1.06,deck/2,z+v*.94,.23,deck,.23,steel)
+     m.box(x+u*1.06,.46,z+v*.94,.38,.92,.38,plate)
+     m.box(x+u*1.06,deck+1.07,z+v*.94,.14,2.15,.14,iron)
+   }
+   m.box(x,2.44,z-.94,.161,5.07,.16,iron,0,0,.428*u)
+   m.box(x+u*1.05,2.5,z,.155,4.86,.16,plate,u*.397)
+   m.box(x+u*1.13,deck+.39,z,.15,.81,2.13,color)
+   m.box(x+u*1.13,deck+.84,z,.18,.11,2.18,trim)
+   m.box(x+u*.91,deck+1.88,z+.95,.115,.78,.125,gold,0,0,u*.62)
  }
- m.box(x,3.41,z,2.42,.24,2.38,iron)
- m.box(x,3.876,z-.996,2.04,.79,.143,iron)
- m.box(x,3.772,z+1.027,2.18,.5,.127,iron)
- m.box(x,4.081,z+1.027,2.22,.095,.17,gold)
- m.box(x,5.747,z-.411,2.54,.152,1.706,color,-.091)
- sign(m,x,3.769,z+1.118,i+1,color)
- // Ladder, telescopic radio mast and swallowtail pennant.
- for(const u of [-1,1])m.box(x-d*1.226,1.82,z+.42+u*.283,.073,3.52,.073,iron)
- for(let k=0;k<11;k++)m.box(x-d*1.226,.31+k*.301,z+.42,.089,.07,.635,trim)
- const pole=x+d*.93
- m.cone(pole,5.67,z-.973,.077,.038,1.891,7,trim)
- for(const h of [6.17,6.45])m.box(pole,h,z-.973,.745,.054,.065,dark)
- m.box(pole,7.55,z-.973,.096,.105,.096,[255,73,45])
- m.box(pole-.609*d,7.074,z-.976,1.182,.577,.053,color)
- for(const a of [-1,1])m.box(pole-.605*d,7.07+a*.082,z-.942,.42,.089,.043,gold,0,0,a*.435)
- // Gun locker under the deck, plus spare magazines in an olive case.
+ m.box(x,deck-.24,z,2.75,.42,2.59,plate)
+ m.box(x,deck-.04,z,2.78,.09,2.64,trim)
+ m.box(x,deck+.5,z-1.04,2.19,1,.15,steel)
+ m.box(x,deck+.32,z+1.11,2.39,.64,.22,steel)
+ m.box(x,deck+.67,z+1.11,2.5,.12,.26,gold)
+ m.box(x,deck+2.15,z-.24,2.88,.23,2.14,steel)
+ m.box(x,deck+2.32,z-.24,2.92,.145,2.18,color)
+ for(const k of [-1,1])m.box(x+k*.91,deck+2.11,z+.87,.63,.15,.08,ivory)
+ sign(m,x,deck+.13,z+1.244,i+1,color)
+ // Ladder and a high-contrast pennant above the rotating radar.
+ for(const v of [-1,1])m.box(x-d*1.26,deck/2,z+.41+v*.29,.08,deck,.08,iron)
+ for(let k=0;k<15;k++)m.box(x-d*1.26,.3+k*.319,z+.41,.085,.073,.64,trim)
+ const pole=x+1.08*d
+ m.cone(pole,deck+2.36,z-.92,.066,.049,2.31,8,trim)
+ m.box(pole,deck+4.69,z-.92,.15,.18,.15,[255,80,40])
+ m.box(pole-.93*d,deck+4.03,z-.92,1.84,.87,.063,color)
+ for(const a of [-1,1])m.box(pole-.92*d,deck+4.03+a*.132,z-.87,.68,.147,.05,gold,0,0,a*.47*d)
+ m.cone(x,deck+2.37,z-.15,.29,.13,.39,8,steel)
+ // The arms rack stays on the ground under the raised deck.
  m.box(x,.793,z+.136,1.743,1.485,.192,iron)
- for(const a of [-1,1])marksman(m,x+a*.692,z+.353)
- for(const a of [-1,1])m.box(x,.811+a*.419,z+.258,1.672,.08,.125,wood)
+ for(const a of [-1,1]){
+   marksman(m,x+a*.692,z+.353)
+   m.box(x,.811+a*.419,z+.258,1.672,.08,.125,wood)
+ }
  m.box(x+d*.656,.327,-.364,.985,.482,.611,pine)
  m.box(x+d*.656,.588,-.364,1.06,.088,.681,khaki)
 }
-// Set the towers outside the patrol lanes and leave both loading bays clear.
-function bastion(m,a,color){
- const x=gunX*a,z=gunZ
- m.box(x,1.48,z,.81,2.96,.85,dark)
- m.box(x,1.53,z+.44,.61,2.53,.09,iron)
- m.box(x+.43*a,1.53,z,.09,2.53,.61,iron)
- m.box(x,.28,z,.99,.56,1.03,iron)
- m.box(x,2.95,z,1.34,.47,1.28,iron)
- m.box(x,3.16,z,1.45,.14,1.42,color)
- m.box(x,3.27,z,1.38,.08,1.36,trim)
+
+function bastion(m,side,end,color){
+ const x=side*gunX,z=end*gunZ,h=mountHeight(end)
+ // Recessed pillars leave a full patrol lane on the inside of the wall.
+ m.box(x,(h-.7)/2,z,.88,h-.7,.91,steel)
+ m.box(x+side*.43,2,z,.1,3.47,.66,plate)
+ m.box(x,2,z+end*.46,.67,3.47,.12,plate)
+ m.box(x,.38,z,1.07,.76,1.1,iron)
+ m.box(x,h-1.18,z,1.36,.66,1.35,plate)
+ m.box(x,h-.96,z,1.63,.37,1.61,steel)
+ m.box(x,h-.72,z,1.71,.135,1.69,color)
+ m.box(x,h-.63,z,1.72,.064,1.7,trim)
  for(const k of [-1,1]){
-   m.box(x+.39*k,2.93,z+.659,.2,.14,.08,gold)
-   m.box(x+.68*a,2.93,z+.37*k,.08,.14,.2,gold)
+   m.box(x+.431*k,h-.964,z+.825*end,.31,.16,.075,gold)
+   m.box(x+side*.83,h-.964,z+.431*k,.075,.16,.31,gold)
  }
- m.cone(x,3.31,z,.52,.42,.26,10,dark)
- m.cone(x,3.57,z,.43,.39,.09,10,gold)
- m.cone(x,3.66,z,.29,.29,.22,10,iron)
+ m.cone(x,h-.6,z,.65,.51,.23,12,iron)
+ m.cone(x,h-.37,z,.51,.51,.085,12,gold)
+ m.cone(x,h-.285,z,.39,.39,.22,10,steel)
 }
 function fortress(m,i,color){
- const concrete=[133,149,149],steel=[56,73,83],white=[255,239,172]
- // Cast concrete panels with armoured caps, inspection slits and buttresses.
  for(const a of [-1,1]){
-   const x=a*4.39
-   m.box(x,1.18,0,.31,2.36,7.36,concrete)
-   m.box(x,.34,0,.39,.67,7.38,steel)
-   m.box(x,2.21,0,.34,.21,7.37,color)
-   m.box(x,2.4,0,.43,.12,7.41,iron)
-   for(let j=0;j<5;j++){
-     const z=-3.59+j*1.72
-     m.box(x,1.28,z,.49,2.56,.21,steel)
-     m.box(x,2.52,z,.55,.12,.3,trim)
-     if(j<4)m.box(x+a*.162,1.76,z+.86,.035,.17,.95,dark)
+   const x=a*4.39,u=a*2.68
+   m.box(x,wall/2,0,.39,wall,7.32,concrete)
+   m.box(x,.48,0,.47,.96,7.37,steel)
+   m.box(x,wall-.62,0,.43,.34,7.32,color)
+   m.box(x,wall,0,.53,.21,7.41,steel)
+   for(let j=-2;j<=2;j++){
+     const z=j*1.76
+     m.box(x,1.91,z,.57,3.82,.26,plate)
+     m.box(x,3.83,z,.64,.18,.36,trim)
+     if(j<2){
+       m.box(x+a*.2,2.41,z+.88,.056,.26,1.12,dark)
+       m.box(x,wall+.21,z+.88,.48,.44,.77,concrete)
+     }
    }
-   const u=a*2.64
-   m.box(u,1.14,3.61,2.78,2.28,.32,concrete)
-   m.box(u,.34,3.66,2.74,.68,.38,steel)
-   m.box(u,2.21,3.61,2.81,.21,.46,iron)
-   m.box(u,1.93,3.79,2.77,.24,.087,color)
-   m.box(u,1.51,3.78,1.94,.19,.045,dark)
+   m.box(u,wall/2,3.61,2.77,wall,.39,concrete)
+   m.box(u,.51,3.61,2.78,1.02,.48,steel)
+   m.box(u,wall,3.61,2.84,.23,.55,steel)
+   m.box(u,wall-.62,3.81,2.64,.34,.06,color)
+   m.box(u,2.41,3.81,2.37,.27,.074,dark)
    for(const k of [-1,1]){
-     m.box(u+k*.61,1.13,3.82,.13,2.24,.156,iron)
-     m.box(u+k*.61,2.39,3.61,.56,.23,.44,concrete)
+     m.box(u+k*.66,1.87,3.83,.21,3.74,.25,plate)
+     m.box(u+k*.66,wall+.2,3.61,.78,.48,.56,concrete)
+     m.box(u+k*.66,.61,3.94,.29,1.22,.26,iron)
+     bastion(m,a,k,color)
    }
-   bastion(m,a,color)
  }
- m.box(0,1.3,-3.615,8.8,2.6,.27,concrete)
- m.box(0,2.6,-3.615,8.94,.18,.4,iron)
- for(let k=-2;k<=2;k++)m.box(k*1.76,1.38,-3.615,.24,2.76,.43,steel)
- // Recessed armoured gate with identification, marker lamps and chevrons.
- m.box(0,1.1,3.55,2.34,2.2,.14,dark)
+ m.box(0,wall/2,-3.615,8.8,wall,.38,concrete)
+ m.box(0,wall,-3.615,8.94,.21,.51,steel)
+ m.box(0,wall-.62,-3.82,8.8,.34,.06,color)
+ for(let k=-2;k<=2;k++){
+   m.box(k*1.76,1.87,-3.615,.25,3.74,.55,plate)
+   m.box(k*1.76,wall+.19,-3.615,.8,.47,.53,concrete)
+ }
+ // Recessed double blast doors, a steel lintel and the station code.
+ m.box(0,1.7,3.55,2.46,3.4,.2,dark)
  for(const a of [-1,1]){
-   m.box(a*.561,1.07,3.68,1.045,2.05,.18,iron)
-   for(const h of [.39,1.05,1.71])m.box(a*.561,h,3.81,.91,.51,.09,steel)
-   m.box(a*.316,1.07,3.89,.645,.115,.06,gold,0,0,-a*.44)
-   m.box(1.24*a,1.35,3.65,.38,2.7,.57,steel)
-   m.box(a*1.24,2.17,3.96,.25,.47,.1,gold)
-   m.box(a*.858,2.51,3.99,.59,.135,.087,white)
+   m.box(a*.57,1.59,3.7,1.08,3.18,.21,iron)
+   for(const h of [.46,1.19,1.92,2.65])m.box(a*.57,h,3.84,.965,.57,.11,steel)
+   for(const h of [1.29,1.87])m.box(a*.48,h,3.921,1.026,.21,.065,gold,0,0,-a*.46)
+   m.box(a*gateLampX,1.93,3.67,.42,3.86,.7,steel)
+   m.box(a*gateLampX,gateLampY,gateLampZ,.28,.55,.18,ivory)
+   for(let k=0;k<3;k++)m.box(a*gateLampX,.38+.35*k,4.04,.32,.13,.07,gold,0,0,-a*.48)
  }
- m.box(0,2.48,3.62,2.56,.45,.64,iron)
- m.box(0,2.73,3.62,3.05,.13,.83,color)
- sign(m,0,2.53,4.01,i+1,color)
+ m.box(0,3.8,3.65,3.24,.92,.8,plate)
+ m.box(0,4.31,3.65,3.34,.16,.91,color)
+ m.box(0,3.85,4.09,2.16,1.08,.15,steel)
+ for(const a of [-1,1]){
+   m.box(-.394+a*.332,3.85,4.19,.109,.734,.076,ivory)
+   m.box(-.394+a*.163,4,4.19,.116,.49,.076,ivory,0,0,-a*.66)
+ }
+ sign(m,.482,3.85,4.17,i+1,color)
 }
 export function baseMesh(i){
  const m=new MeshBuilder(),d=side(i),color=bases[i].color.map(c=>Math.round(c*255))
@@ -196,7 +224,7 @@ export function baseMesh(i){
  }
  cabin(m,i,d,color)
  tower(m,i,d,color)
- return {...m.build('camp_base'+i),radius:10.2}
+ return {...m.build('camp_base'+i),radius:11.4}
 }
 export function withOutposts(land){
  const props={...land.props},items=land.items.slice()
@@ -260,7 +288,16 @@ export function defenseMeshes(){
    for(let k=0;k<3;k++)gun.box(a*.249,.254,.66+k*.17,.15,.15,.06,iron)
  }
  gun.box(0,.55,-.16,.38,.19,.42,iron)
- return [pivotHead(gun,'baseTurret'),...hill,drone.build('baseDrone'),rotor.build('baseRotor'),...pickupMeshes()]
+ // Split antenna and armored shields share the existing mobile mesh pool.
+ for(const a of [-1,1]){
+   gun.box(a*.53,.42,-.027,.16,.35,.82,plate)
+   gun.box(a*.245,.254,1.515,.195,.19,.062,dark)
+ }
+ const radar=new MeshBuilder()
+ radar.box(0,.12,0,1.62,.41,.18,steel)
+ for(const k of [-1,0,1])radar.box(k*.512,.12,.1,.46,.26,.062,glass)
+ radar.box(0,.323,0,1.72,.074,.21,trim)
+ return [radar.build('baseRadar'),pivotHead(gun,'baseTurret'),...hill,drone.build('baseDrone'),rotor.build('baseRotor'),...pickupMeshes()]
 }
 
 function uniform(coat,hat,face,gun='gunViper'){
@@ -338,32 +375,36 @@ function perimeterThreat(raid,s,now,x,z,pose){
  }
  return {u,v,ms}
 }
-// Point both mounts at a gate raid, or just the near mount at walkers.
-// One two-round pulse per target. A dry magazine never renders a flash.
-function coverGate(pose,b,s,side,now,threat,raid){
- const x=b.x+side*gunX,z=b.z+gunZ,y=floor+b.h+axle,q=s.sweep
- let yaw=side*(.72+.55*sin(now*.00065+side+b.x)),pitch=-.09,kick=0
- if(threat){
+// Front mounts cover the gate. Each side splits the sorted pack between
+// rear and front. If a raid starts mid-sweep the rear mount covers the
+// entire flank. Only one mount fires each prepaid pulse, even on reload.
+function coverWall(pose,b,s,side,end,now,threat,raid){
+ const x=b.x+side*gunX,z=b.z+end*gunZ,y=floor+b.h+mountHeight(end),q=s.sweep
+ let yaw=side*((end>0?.73:PI-.73)+.49*sin(now*.00065+side+b.x+end)),pitch=-.09,kick=0,rounds=0
+ if(threat&&end>0){
    yaw=atan2(threat.u-x,threat.v-z)
    pitch=atan2(groundY(threat.u,threat.v)+.88-y,Math.hypot(threat.u-x,threat.v-z))
    const ms=threat.ms-3000-(side>0?160:0)
-   if(ms>=0&&ms<150&&raid.scout?.spent>=(side>0?3:1))kick=1-ms/150
+   rounds=(raid.scout?.spent??0)-(side>0?2:0)
+   if(ms>=0&&ms<150&&rounds>0)kick=1-ms/150
  }else if(q?.contact.side===side&&now<q.released){
    const age=now-q.at-2000,slot=max(0,Math.floor(age/700))
-   const w=q.contact.pack[slot]
-   if(w){
-     const p=blockerPose(q,w,now),angle=atan2(p.x-x,p.z-z)
+   const pack=q.contact.pack,split=threat?pack.length:Math.floor(pack.length/2)
+   const index=end<0?min(slot,split-1):max(slot,split)
+   if(pack[index]){
+     const p=blockerPose(q,pack[index],now),angle=atan2(p.x-x,p.z-z)
      const turn=angle-yaw,f=ramp((age+2000)/1500)
      yaw+=atan2(sin(turn),cos(turn))*f
-     pitch=f*atan2(p.y+.89-y,Math.hypot(p.x-x,p.z-z))
-     if(age>=0&&slot*2<q.spent)kick=max(0,1-age%700/160)
+     pitch=f*atan2(outerHeight(p.x,p.z)+.89-y,Math.hypot(p.x-x,p.z-z))
+     rounds=q.spent-slot*2
+     if(age>=0&&index===slot&&rounds>0)kick=max(0,1-age%700/160)
    }
  }
  const dx=sin(yaw)*cos(pitch),dy=sin(pitch),dz=cos(yaw)*cos(pitch)
  const recoil=.104*kick
  pose('baseTurret',x-recoil*dx,z-recoil*dz,yaw-PI/2,1,y-recoil*dy,pitch)
- if(kick>.1)for(const a of [-1,1]){
-   const f=1.57-recoil
+ if(kick>.1)for(const a of rounds===1?[-1]:[-1,1]){
+   const f=1.66-recoil
    pose('offd939',x+dx*f+a*.249*cos(yaw),z+dz*f-a*.249*sin(yaw),yaw,.19*kick,y+dy*f)
  }
 }
@@ -376,19 +417,20 @@ export function drawOutposts(game,frustum,now,pose){
  }
  for(const [i,b] of bases.entries()){
    const {x,z}=b,y=floor+b.h,d=side(i)
-   if(!frustum.sees(x,y+1.95,z,9.5))continue
+   if(!frustum.sees(x,y+3.5,z,10))continue
    const s=game.outposts?.[i]
    if(!s)continue
    const t=now*.001+7.33*i,raid=game.guard.raid?.sector===i?game.guard.raid:null
    const threat=raid&&perimeterThreat(raid,s,now,x,z,pose)
-   for(const a of [-1,1])coverGate(pose,b,s,a,now,threat,raid)
-   if(s.order!==1)aircraft(pose,x+2.59*d,y+.296,z-2.394,t,0)
-   else if(!raid)aircraft(pose,x+3.27*sin(t*.44),y+4.64+.283*sin(t*2),z+2.13+1.32*cos(t*.44),t,t*.44+1.57)
-   for(let k=-1;k<=1;k++)pose('gunViper',x+2.59*d+k*.384,z-1.462,0,.945,y+.64,1.49)
+   for(const a of [-1,1])for(const end of [-1,1])coverWall(pose,b,s,a,end,now,threat,raid)
+   pose('baseRadar',x+watchX*d,z+watchZ-.15,t*1.22,1,y+deck+2.79)
+   if(s.order!==1)aircraft(pose,x+watchX*d,y+.296,z+watchZ-.55,t,0)
+   else if(!raid)aircraft(pose,x+2.8*sin(t*.44),y+6.51+.283*sin(t*2),z+2.84+1.55*cos(t*.44),t,t*.44+1.57)
+   for(let k=-1;k<=1;k++)pose('gunViper',x+watchX*d+k*.384,z+watchZ+.408,0,.945,y+.64,1.49)
    readyUnit(i,deployed(j,i,now),t,pose,s.wounded?.until>now,now,j?.contact&&j.target===i?j:s.sweep)
    if(visiting(j,i,now))onSite(j,b,now,pose)
    const radio=!!s.sweep||now-s.since<7000&&s.since>s.joined||t%19<4
-   drawScout({x:x+2.59*d,z:z-1.701,y:y+deck,yaw:-.27*d+.69*sin(t*.54),s:t,member:leaders[i],
+   drawScout({x:x+watchX*d,z:z+watchZ+.21,y:y+deck,yaw:-.27*d+.69*sin(t*.54),s:t,member:leaders[i],
      phase:'work',prop:radio?'trailRadio':'binoculars'},pose)
    // A continuous oval leaves the worker's aisle, gate and gun platform clear.
    const cycle=t*.568,px=x+d*(.633+.385*sin(cycle)),pz=z+.24+1.14*cos(cycle)

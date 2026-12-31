@@ -6412,7 +6412,7 @@ test('loading after extended walls drops blocked pursuit goals and keeps active 
 })
 
 import {bases} from './dist/outpost-sites.js'
-import {syncOutposts,issueOrder,fieldState} from './dist/outposts.js'
+import {syncOutposts,issueOrder,fieldState,secureBase,intercept as stationIntercept,equipment} from './dist/outposts.js'
 test('Minh outposts are independent across old saves, orders, crews and outside camps',()=>{
  const g=f.start(1,t)
  delete g.outposts
@@ -6488,7 +6488,7 @@ test('Minh outposts never fire retroactively or use the hill stock when empty',(
 })
 
 import {baseAt} from './dist/outpost-sites.js'
-import {withOutposts,drawOutposts,defenseMeshes,riverDrone} from './dist/outpost-scene.js'
+import {withOutposts,drawOutposts,defenseMeshes,riverDrone,stationLamps} from './dist/outpost-scene.js'
 test('Seven private watch stations are reachable on the map, dry, clear of outside camps and zombie paths',()=>{
  const map=campMap(null,null,2),land=createLandscape(),w=withOutposts(land),wild=createWildlife()
  assert.equal(map.match(/data-a="lookBase-/g).length,7)
@@ -6511,6 +6511,31 @@ test('Seven private watch stations are reachable on the map, dry, clear of outsi
  }
  for(const [,x,,z] of land.items)assert.ok(!baseAt(x,z,1))
  for(const mesh of defenseMeshes())assert.ok(packScenery(mesh).faces>0)
+})
+test('All seven stations have four elevated corner mounts, an animated radar and independent gate lights',()=>{
+ const g=f.start(0,t)
+ g.power.cut=true
+ assert.match(equipment,/4 tháp súng máy nòng đôi/)
+ const scene=at=>{
+   const out=[]
+   drawOutposts(g,{sees:()=>true},at,(...args)=>out.push(args))
+   return out
+ }
+ const first=scene(t),later=scene(t+500)
+ for(const b of bases){
+   const nearby=([,x,z])=>Math.hypot(x-b.x,z-b.z)<7
+   const guns=first.filter(p=>p[0]==='baseTurret'&&nearby(p))
+   assert.equal(guns.length,4)
+   assert.ok(guns.every(p=>p[5]>floor+b.h+4.9))
+   assert.equal(new Set(guns.map(([,x,z])=>[Math.sign(x-b.x),Math.sign(z-b.z)].join())).size,4)
+   const radar=frames=>frames.find(p=>p[0]==='baseRadar'&&nearby(p))
+   assert.ok(radar(first)[5]>floor+b.h+7)
+   assert.notEqual(radar(first)[3],radar(later)[3])
+   const lights=stationLamps(b)
+   assert.equal(lights.length,2)
+   assert.ok(lights[0][0]<b.x&&lights[1][0]>b.x)
+   assert.ok(lights.every(([,y,z,zone])=>zone==='camp'&&y>floor+b.h+3&&z>b.z+4))
+ }
 })
 test('Outpost gunners, workers, rotating turret and drone use live station and raid state on screen',()=>{
  const game=f.start(0,t),b=game.guard
@@ -6539,7 +6564,7 @@ test('Outpost gunners, workers, rotating turret and drone use live station and r
 })
 
 import {syncRescue,guestRequest,rescuers,dispatchRescue,headcount} from './dist/rescue.js'
-import {rescueBoard,requestCard,dutyRoster} from './dist/rescue-panel.js'
+import {rescueBoard,requestCard,dutyRoster,fenceReport} from './dist/rescue-panel.js'
 const rescueBtn=(text,action,cls,disabled)=>'<button data-a="'+action+'" '+(disabled?'disabled':'')+'>'+text+'</button>'
 import {outerWalkers} from './dist/wildlife.js'
 import {perimeterPost,contactName,contactPlace,surrounded} from './dist/perimeter.js'
@@ -6602,10 +6627,22 @@ test('Seven fortified stations repel real walkers locally even during blackouts 
    const frames=[]
    drawOutposts(copy,{sees:x=>x===bases[i].x},at+2000,(...a)=>frames.push(a))
    const guns=frames.filter(([name])=>name==='baseTurret')
-   assert.equal(guns.length,2)
+   assert.equal(guns.length,4)
    assert.ok(guns.every(([name,x,z,a,scale,y])=>y>c.y+3.5))
    assert.ok(guns.some(([name,x,z,a,scale,y,tilt])=>Math.sign(x-bases[i].x)===c.side&&tilt<-.2))
-   assert.equal(frames.filter(([name])=>name==='offd939').length,2)
+   const fired=[]
+   for(let ms=at+2000;ms<q.released;ms+=700){
+     drawOutposts(copy,{sees:x=>x===bases[i].x},ms,(name,x,z)=>{
+       if(name==='offd939'){
+         assert.equal(Math.sign(x-bases[i].x),c.side)
+         fired.push(Math.sign(z-bases[i].z))
+       }
+     })
+   }
+   assert.equal(fired.length,q.spent)
+   assert.equal(fired[0],-1)
+   assert.equal(fired.at(-1),1)
+   assert.equal(copy.outposts[i].ammo,station.ammo)
    assert.equal(frames.filter(([name])=>name.startsWith('coat')).length,8)
    const frame=createWildlife().sample(0,null,{now:at+2000,outposts:copy.outposts,rescue:copy.rescue})
    assert.ok(frame.filter(([name,x,,z])=>name.startsWith('wildZombie')&&Math.hypot(x-c.x,z-c.z)<4.2).length>=3)
@@ -6617,6 +6654,62 @@ test('Seven fortified stations repel real walkers locally even during blackouts 
    assert.equal(back.guard.materials,undefined)
  }
 })
+test('Station radio and muzzle flashes agree with the rounds left, including after reload',()=>{
+ for(const ammo of [0,1,3,6]){
+   const g=f.start(0,patrolClock),post=g.outposts[5]
+   assert.equal(fenceReport(post,patrolClock),'')
+   post.ammo=ammo
+   const at=observeDefense(g,5),q=post.sweep
+   const read=()=>fenceReport(post,at)
+   assert.match(read(),/Đang giữ rào/)
+   assert.equal(read().includes('cổng thép'),!ammo)
+   let flashes=0
+   for(let ms=at+2000;ms<q.released;ms+=700)
+     drawOutposts(g,{sees:x=>x===bases[5].x},ms,name=>{if(name==='offd939')flashes++})
+   assert.equal(flashes,ammo)
+   const left=fenceReport(post,q.released)
+   assert.ok(left.includes(ammo?'Đã dùng '+ammo+' viên':'không nổ súng'))
+   const back=f.migrate(structuredClone(g),q.released+6000)
+   assert.equal(fenceReport(back.outposts[5],q.released+6000),left)
+   assert.match(fenceReport(back.outposts[5],q.released+DAY),/ngày 30\/12/)
+   assert.equal(back.outposts[5].ammo,0)
+ }
+})
+test('A gate raid during a sweep leaves the rear mount covering the flank without extra rounds',()=>{
+ const g=f.start(0,patrolClock),i=5,b=bases[i],s=g.outposts[i]
+ const at=observeDefense(g,i),q=s.sweep,last=q.released-700
+ const raid=g.guard.raid={sector:i,raiders:[{start:last-3000}]}
+ assert.ok(raid.raiders[0].start>at)
+ secureBase(g,raid,last)
+ const flashes=ms=>{
+   const out=[]
+   drawOutposts(g,{sees:x=>x===b.x},ms,(key,x,z)=>{
+     if(key==='offd939')out.push([Math.sign(x-b.x),Math.sign(z-b.z)])
+   })
+   return out
+ }
+ assert.deepEqual(flashes(last).filter(([,z])=>z<0),[[q.contact.side,-1],[q.contact.side,-1]])
+ assert.deepEqual(flashes(last).filter(([,z])=>z>0),[[-1,1],[-1,1]])
+ assert.deepEqual(flashes(last+160),[[1,1],[1,1]])
+ secureBase(g,raid,last+160)
+ assert.equal(s.ammo,24000-q.spent-4)
+ assert.match(dutyRoster(g,i,last),/Đã chặn 1 lượt đột nhập/)
+ issueOrder(g,i,1,last+200)
+ assert.ok(stationIntercept(g,i,last+400))
+ assert.match(dutyRoster(g,i,last+400),/Drone đã đánh chặn 1 lượt/)
+ assert.equal(s.ammo,24000-q.spent-6)
+})
+test('A raid at one gate does not stand down other watch stations',()=>{
+ const g=f.start(0,patrolClock)
+ delete g.outposts[0].crew
+ assert.equal(headcount(g,0,patrolClock),8)
+ syncOutposts(g,patrolClock)
+ g.guard.raid={sector:0}
+ const at=observeDefense(g,5)
+ assert.ok(g.outposts[5].sweep)
+ assert.ok(!g.outposts[0].sweep&&!g.rescue.call&&!g.rescue.job)
+ assert.equal(headcount(g,5,at),8)
+})
 test('With empty magazines the perimeter holds without muzzle flash or borrowing rounds',()=>{
  const g=f.start(0,patrolClock)
  for(const s of g.outposts)s.ammo=0
@@ -6624,7 +6717,7 @@ test('With empty magazines the perimeter holds without muzzle flash or borrowing
  assert.equal(s.sweep.spent,0)
  drawOutposts(g,{sees:x=>x===bases[5].x},at+2000,name=>events.push(name))
  assert.ok(!events.includes('offd939'))
- assert.equal(events.filter(n=>n==='baseTurret').length,2)
+ assert.equal(events.filter(n=>n==='baseTurret').length,4)
  syncRescue(g,at+DAY,false)
  assert.equal(s.ammo,0)
  assert.ok(!s.sweep&&!g.rescue.job&&!g.rescue.call)
