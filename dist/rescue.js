@@ -1,3 +1,4 @@
+import {advanceBreach} from './breakout.js'
 import {advanceSortie} from './sortie.js'
 import {collectFee} from './field-duty.js'
 import {teamName,teamAt,totalCrew,depart} from './teams.js'
@@ -101,13 +102,13 @@ function assist(g,j){
 function finishTruck(g,j,team,used){
  if(team.truck!==team.source||team.returned)return
  const s=g.outposts[team.source]
- if(j.fight&&(j.kind===6||j.via))s.ammo+=Math.max(0,team.spent.ammo-used)
+ if(j.breach||j.fight&&(j.kind===6||j.via))s.ammo+=Math.max(0,team.spent.ammo-used)
  s.trips=(s.trips||0)+1
  team.returned=true
 }
 export function syncRescue(g,t,live=false){
  const r=g.rescue??=newRescue(t),j=r.job
- let changed=j?(j.fight?advanceSortie(g,j,t):collectFee(g,j,t)):false
+ let changed=j?.breach?advanceBreach(g,j,t):j?(j.fight?advanceSortie(g,j,t):collectFee(g,j,t)):false
  if(j&&!j.aborted&&!j.delivered&&t>=j.handoffAt&&j.operation&&(j.kind===0||j.kind===3&&!j.via)){
    const s=g.frontier.groups[j.target]
    if(s.people&&s.cycle===j.cycle){
@@ -124,7 +125,7 @@ export function syncRescue(g,t,live=false){
  }
  if(j?.support&&!j.support.returned&&t>=j.support.end){
    syncOutposts(g,j.support.end)
-   finishTruck(g,j,j.support,j.fight?.supportUsed||0)
+   finishTruck(g,j,j.support,(j.fight||j.breach)?.supportUsed||0)
    changed=true
  }
  if(j&&t>=j.end){
@@ -135,7 +136,7 @@ export function syncRescue(g,t,live=false){
      const dest=k==='ammo'?g.guard:stock
      dest[k]=(dest[k]||0)+n
    }
-   finishTruck(g,j,j,j.fight?.used||0)
+   finishTruck(g,j,j,(j.fight||j.breach)?.used||0)
    r.last={size:totalCrew(j),...(j.support?{support:{source:j.support.source}}:{}),source:j.source,target:j.target,guest:j.guest,reward:j.reward,at:j.end,...(j.operation?{outcome:j.aborted?'Đã rút quân':j.outcome,work:j.work}:{})}
    r.job=null
    log(g.life,'🎒 Tổ '+totalCrew(j)+' người của '+teamName(j)+' đã về từ '+destination(j)+(supplies(j.reward)?' · Tủ vật tư nhận '+supplies(j.reward):' · Đủ quân số'),j.end)

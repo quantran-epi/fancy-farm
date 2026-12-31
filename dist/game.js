@@ -1,4 +1,5 @@
 import {timeLeft} from './decision-time.js'
+import {advanceBreach} from './breakout.js'
 import {advanceSortie} from './sortie.js'
 import {reliefFocus,reliefStatus} from './relief-scene.js'
 import {convoyPose,convoyStatus} from './convoys.js'
@@ -1429,7 +1430,7 @@ function delivery(){
 let lastFire=0,shotNoise
 function listenToTeam(j,t){
  if(!ctx||!pref.ambient||document.hidden||outing!=='relief')return
- for(const shot of j.fight.shots){
+ for(const shot of (j.fight||j.breach).shots){
    if(shot.at<=lastFire||shot.at>t||t-shot.at>190)continue
    lastFire=shot.at
    if(!shotNoise){
@@ -1456,9 +1457,9 @@ function frame(dt){
  if(!active||stale)return
  const mission=g.rescue.job
  trackMapTruck(mission)
- if(mission?.fight){
+ if(mission?.fight||mission?.breach){
    const t=now()
-   if(advanceSortie(g,mission,t))save()
+   if(mission.breach?advanceBreach(g,mission,t):advanceSortie(g,mission,t))save()
    listenToTeam(mission,t)
  }
  calm()

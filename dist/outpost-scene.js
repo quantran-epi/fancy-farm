@@ -3,6 +3,7 @@ import {fieldMember} from './front-scene.js'
 import {parties} from './camp-people.js'
 import {delivery,deliveryPose,parcelAt,rescuedPose,accompany} from './handoff.js'
 import {teamAt} from './teams.js'
+import {breachPose,breachTraces} from './breakout.js'
 import {guardPose,raidPose,raidProps,supportPose} from './field-scene.js'
 import {responsePose,arrivalPose,boardingPose} from './relief-scene.js'
 import {perimeterPost,trappedPost,releaseAt,blockerPose,ramp} from './perimeter.js'
@@ -341,6 +342,19 @@ function onSite(g,j,site,now,pose){
  const box=parcelAt(j,site,now)
  if(box)pose('box',box.x,box.z,box.yaw,.607,box.y)
  if(j.fight)raidProps(j,site,now,pose)
+ if(j.breach){
+   const b=j.breach.battle!=null?g.frontier.battle:null
+   breachTraces(j,site,b,now,pose)
+   const team=(unit,offset)=>{
+     for(let k=0;k<unit.size;k++){
+       const p=breachPose(j,site,b,k+offset,now)
+       drawScout({...p,member:squads[unit.source][k]},pose)
+     }
+   }
+   team(j,0)
+   if(j.support)team(j.support,j.size)
+   return
+ }
  if(j.support)for(let k=0;k<j.support.size;k++){
    const p=supportPose(g,j,site,k,now)
    drawScout({...p,member:squads[j.support.source][k]},pose)

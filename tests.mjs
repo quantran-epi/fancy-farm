@@ -10262,3 +10262,72 @@ test('Hostage is escorted out of the right camp, boards once and walks back thro
  syncRescue(g,j.end)
  assert.equal(s.trust,10)
 })
+test('Breaking a blockade drives real scouts back, replays shots once and returns unspent rounds to both stations',async()=>{
+ const {breachPose,scatter,breachAlert,breachTraces}=await import('./dist/breakout.js')
+ for(const i of region.civil){
+   const g=f.start(0,t),s=g.frontier.groups[i],enemy=g.frontier.groups[2],d=region.districts[i]
+   enemy.ammo=3;s.owner=2;s.until=t+3600000
+   const stock=g.outposts.map(o=>o.ammo)
+   assert.ok(ops.deploy(g,i,s.cycle,4,0,t,s.until,3))
+   const j=g.rescue.job,q=j.breach
+   syncRescue(g,j.arrival+5550)
+   assert.equal(q.used,1)
+   const copy=JSON.parse(JSON.stringify(g))
+   const fire=j.arrival+5550
+   assert.ok(breachAlert(j,i,fire))
+   assert.ok(breachPose(j,d,null,0,fire).shooting)
+   assert.ok(scatter(j,d,null,0,fire-300).shooting)
+   const fx=[]
+   breachTraces(j,d,null,fire,(...args)=>fx.push(args))
+   assert.equal(fx[0][0],'loft_brass')
+   syncRescue(g,j.collectAt)
+   assert.ok(!ops.withdraw(g,j.start,j.collectAt))
+   assert.equal(q.shots.length,15)
+   assert.equal(enemy.ammo,0)
+   const before=scatter(j,d,null,0,j.collectAt),flee=scatter(j,d,null,0,j.collectAt+2500)
+   assert.ok(!flee.aim&&!flee.shooting&&Math.hypot(flee.x-before.x,flee.z-before.z)>5)
+   assert.ok(breachPose(j,d,null,0,j.collectAt+4400).signal>.9)
+   for(let n=0;n<8;n++){
+     let last
+     for(let at=j.arrival;at<j.back;at+=90){
+       const p=breachPose(j,d,null,n,at)
+       assert.ok(Number.isFinite(p.y+p.x+p.z+p.step+p.yaw))
+       if(last)assert.ok(Math.hypot(p.x-last.x,p.z-last.z)<1.15)
+       last=p
+     }
+   }
+   syncRescue(g,j.end+1)
+   syncRescue(copy,j.end+1)
+   assert.equal(s.owner,undefined)
+   assert.equal(g.outposts[j.source].ammo,stock[j.source]-8)
+   assert.equal(g.outposts[j.support.source].ammo,stock[j.support.source]-4)
+   assert.deepEqual(g.outposts,copy.outposts)
+   assert.deepEqual(g.frontier.groups,copy.frontier.groups)
+ }
+})
+test('A rescue recalled mid-burst, a replaced attacker and a patrol arriving before a battle never fire phantom rounds',async()=>{
+ const {scatter}=await import('./dist/breakout.js')
+ for(const mode of ['withdraw','gone','early']){
+   const g=f.start(0,t),w=g.frontier,s=w.groups[0],enemy=w.groups[2]
+   if(mode==='early')w.battle={at:t,from:2,target:0,size:4,kind:0,clash:t+55000,end:t+95000}
+   else{s.owner=2;s.until=t+3600000}
+   const stock=g.outposts[3].ammo
+   assert.ok(ops.deploy(g,0,s.cycle,4,3,t))
+   const j=g.rescue.job
+   if(mode==='withdraw')assert.ok(ops.withdraw(g,j.start,j.arrival+5590))
+   if(mode==='gone')enemy.cycle++
+   syncRescue(g,j.end+1)
+   const spent=mode==='withdraw'?1:mode==='gone'?0:8
+   assert.equal(g.outposts[3].ammo,stock-spent)
+   if(mode==='early'){
+     assert.equal(w.battle.support,70)
+     assert.ok(w.battle.repelled)
+     for(const shot of j.breach.shots)assert.ok(frontPose(region.districts[0],w.battle,shot.target,shot.at))
+     assert.ok(!scatter(null,region.districts[0],w.battle,0,j.end))
+   }else{
+     assert.equal(s.trust,0)
+     assert.equal(s.owner,2)
+     assert.equal(j.breach.shots.filter(x=>!x.enemy).length,spent)
+   }
+ }
+})

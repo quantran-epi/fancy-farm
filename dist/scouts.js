@@ -31,7 +31,7 @@ export function residentPose(actor,p,cargo){
  return actor
 }
 export function underAttack(b,i,t){
- if(!b||b.target!==i||t>=b.end)return 0
+ if(!b||b.repelled||b.target!==i||t>=b.end)return 0
  return smooth((t-b.clash+14500)/6100)*smooth((b.end-t)/3900)
 }
 export function takeCover(p,c,alert,k){
@@ -45,7 +45,7 @@ export function takeCover(p,c,alert,k){
  p.aim=armed?alert:0;p.duck=(armed?.109:.216)*alert
  p.prop=null;p.phase='move';p.type='shift'
  p.step=sin(p.s*8+k)*.62*sin(PI*alert)
- p.duty=undefined;p.exchange=false;p.ready=armed
+ p.duty=undefined;p.exchange=false;p.ready=armed;p.underFire=true
  return p
 }
 // Only pair residents who are physically present in this yard.

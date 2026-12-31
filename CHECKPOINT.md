@@ -1,17 +1,24 @@
 # Last Survival · Điểm tiếp tục ngày 31/12/2026
 
+## Giải vây ở cổng · 31/12/2026
+
+- [x] Khi có lệnh giải vây, tổ chính và tổ đi cùng xuống xe, tản ra và đẩy lui toán đang vây trại. Người dân tìm chỗ nấp, quân canh hướng súng ra cổng. Kẻ vây trại bỏ chạy khỏi khu vực, tổ trưởng ra hiệu an toàn rồi lính trở lại xe.
+- [x] Từng phát đạn có thời điểm, người bắn và mục tiêu. Đạn chưa bắn về đúng kho, tính cả rút lui giữa loạt. Không tính lại đạn đã trừ lúc băng cướp khởi hành. Không cộng công khi chủ trại hoặc bên tấn công đã thay đổi trước khi đội đến.
+- [x] 428 bài kiểm thử đạt. Sáu trại dân đều có kiểm tra bước chân của 8 người từ 2 xe, tính đạn, tải lại, rút lui và đến trước kẻ địch. Xem 4 mốc ở Bếp Lửa bằng Chromium 390×780, chỉnh lại khoảng cách giữa hai bên. Chưa kiểm tra trên máy thật.
+- [ ] Rà tiếp động tác sinh hoạt và thao tác với đồ vật trong trại.
+
 ## Lấy lại lương thực và giải cứu · 31/12/2026
 
 - [x] Đổi “Thu hồi hàng” thành “Lấy lại lương thực”. Ghi nơi cất đồ khi vụ cướp xảy ra. Đội đi đến đúng trại cướp, lấy tối đa 4 phần, xếp lên bán tải và trả cho nơi bị mất. Bản lưu cũ thiếu thông tin thủ phạm thì nhặt hàng gần cổng, không gán tội cho trại khác.
 - [x] Giải cứu đi qua nơi giam người. Người bị bắt giữ nguyên diện mạo, được đón lên xe rồi dìu về qua cổng trại mình. Đội thứ hai hỗ trợ tại nơi giao tranh. Bản đồ, xe, cổng và lời báo cùng theo từng chặng. Không cộng hàng vào kho Minh.
 - [x] 426 bài kiểm thử đạt, sau khi chỉnh cảnh nhặt thùng của bản lưu cũ đã chạy lại 23 bài liên quan. Kiểm tra đường đi và giao hàng trên 24 cặp trại, xem các mốc của hai nhiệm vụ bằng Chromium 390×780. Chưa thử điện thoại thật.
-- [ ] Tách cảnh giải vây khỏi động tác canh gác chung.
+- [x] Tách cảnh giải vây khỏi động tác canh gác chung.
 
 ## Hộ tống và giao lương thực · 31/12/2026
 
 - [x] Tách cảnh giao hàng khỏi động tác tuần tra. Tổ trưởng ra hiệu, lính lấy thùng ở đuôi xe và mang tới cổng. Người nhận bước ra, hai bên cùng đỡ thùng, người nhận quay vào và đặt hàng xuống. Hai cánh tay dùng chung tọa độ với kiện hàng. Cổng mở theo lúc đi qua.
 - [x] Hộ tống cộng 2 phần ăn đúng một lần khi trao tay. Chặn rút quân sau khi trao. Giữ cách quyết toán của chuyến cứu viện đã duyệt dưới tời. 9 bài kiểm thử chọn lọc đạt, có kiểm tra quỹ đạo thùng và hai bàn tay ở cả 6 trại dân.
-- [ ] Truy nguồn số lương thực bị cướp, đưa người bị bắt về đúng trại và tách cảnh giải vây.
+- [x] Truy nguồn số lương thực bị cướp, đưa người bị bắt về đúng trại và tách cảnh giải vây.
 
 ## Khôi phục tên và vai trò, nhãn chuồng và kệ kho theo góc nhìn của Minh · 31/12/2026
 

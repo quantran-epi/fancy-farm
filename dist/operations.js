@@ -1,3 +1,4 @@
+import {breachDuration,beginBreach,advanceBreach} from './breakout.js'
 import {trace,scheduleStops,assaultTime,clearRoad,deliveryTime} from './intervention.js'
 import {raidOrder,canRaid,beginSortie,advanceSortie} from './sortie.js'
 import {approach,shiftLength} from './field-duty.js'
@@ -40,7 +41,7 @@ export function planOperation(g,i,kind,source,t){
  const size=kind===0||kind===3?3:4
  const via=trace(g,i,kind)
  const travel=stationRoute(source,via?.site??i,true).travel
- const duration=via?assaultTime+clearRoad+via.drive+deliveryTime:kind===1?shiftLength+2*approach:kind===raidOrder&&!d.hostile?29000:kind>=5?46000:23000
+ const duration=via?assaultTime+clearRoad+via.drive+deliveryTime:kind===1?shiftLength+2*approach:kind===raidOrder&&!d.hostile?29000:kind>=5?46000:kind===4?breachDuration(w,i,t+travel):23000
  const food=size+(kind===1?4:0),water=food,ammo=size*(kind>=4?12:6)
  const deadline=operationDeadline(w,i,kind),finish=t+travel+duration
  const late=deadline>0&&finish>=deadline
@@ -61,6 +62,7 @@ export function deploy(g,i,cycle,kind,source,t,expected,second){
  r.job=depart(g,{operation:true,kind,target:via?.site??i,cycle,work:operations[kind],reward:{},helped:false},plans,t,plans[0].duration)
  const first=via?.site??i
  if(kind>=5||via)beginSortie(r.job,reconAt(g,first,t)||w.groups[first].surveyed>t)
+ if(kind===4)beginBreach(w,r.job)
  if(via)scheduleStops(r.job,via,i)
  if(kind===0||kind===3&&!via)r.job.handoffAt=r.job.collectAt=r.job.arrival+7800
  if(kind===1)Object.assign(r.job,{guardShift:true,collectAt:r.job.back-approach})
@@ -71,6 +73,7 @@ export function withdraw(g,id,t){
  const j=g.rescue.job
  if(g.power.cut||!j?.operation||j.aborted||j.start!==id||t<j.start||t>=j.back||t>=j.collectAt)return false
  if(j.fight)advanceSortie(g,j,t)
+ if(j.breach)advanceBreach(g,j,t)
  recallTeams(g,j,t)
  j.outcome='Đã rút quân'
  if(g.frontier.groups[j.target].cycle===j.cycle&&!(j.kind===raidOrder&&j.fight?.rounds))decision(g,j.target,t,'rút quân khỏi '+districts[j.target].name,-1)
@@ -107,7 +110,7 @@ export function completeOperation(g,j){
    j.outcome||='Đội đã về, chưa giao được hàng.'
    return
  }
- if(j.kind===raidOrder||j.fight?.cancelled){
+ if(j.kind===raidOrder||j.fight?.cancelled||j.breach?.cancelled){
    report(g,at,teamName(j)+' · '+districts[i].name+' · '+j.outcome)
    return
  }
@@ -145,7 +148,8 @@ export function completeOperation(g,j){
      break
    }
    case 4:
-     delete s.owner;s.protectedUntil=at+240000
+     if(!j.breach||j.breach.battle==null&&s.owner===j.breach.by)delete s.owner
+     s.protectedUntil=at+240000
      if(b?.target===i&&at<=b.end)b.support=70
      result='Đã giải vây'
      break
