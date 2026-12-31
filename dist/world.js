@@ -1,3 +1,4 @@
+import {visibleLamps,shadeRoom,lampGlows} from './local-light.js'
 import {envoyPoint} from './diplomacy.js'
 import {drawConflict,drawFrontier,withFrontier} from './front-scene.js'
 import {aimCamera} from './flight.js'
@@ -192,7 +193,7 @@ function updateWalk(dt,paused){
  if(allowed!==!!eyes){
    releaseWalk();head.reset();crop=null;shadowDirty=changed=true
    if(!allowed){
-     eyes=null;canvas.style.background='';skyWindow.hidden=true;tint.style.maskImage=''
+     eyes=null;applyTint();canvas.style.background='';skyWindow.hidden=true;tint.style.maskImage=''
      return
    }
    if(!view&&!trip&&!activity&&!route.length)stand(hero,walkable)
@@ -245,6 +246,7 @@ function updateWalk(dt,paused){
    if(throughDoor&&!indoor&&point.z< -2.04)point={...point,z:-2.04}
  }
  if(!changed)return
+ const entering=!eyes
  if(piloting()){
    eyes=flightCamera(game.fleet.flight,Date.now(),W,H)
  }else if(optics){
@@ -258,6 +260,7 @@ function updateWalk(dt,paused){
    const lens=document.getElementById('lensPower'),power=String(round(eyes.zoom*10)/10).replace('.',',')+'×'
    if(lens&&lens.textContent!==power)lens.textContent=power
  }else eyes=eyeCamera(point,walk.look,W,H,indoor)
+ if(entering)applyTint()
  const skyColor=sky===storm?'#263756, #788eab':lightLevel>.42?'#142349, #586391':sky===snow||sky===frost?'#92b2ce, #e6f5ff':sunset>.4?'#8ca1dc, #ffd6a3':sky>=2?'#8cacc7, #dae1e5':'#58b9ef, #d9f6ff'
  const horizon=50-eyes.focal*Math.tan(eyes.pitch)*100/H
  canvas.style.background=indoor?'#bc8055':''
@@ -381,18 +384,28 @@ function world(){
  seed=458487;scene=[];plots=[];trees.length=lamps.length=waves.length=sparks.length=0
  layout()
  appleReady=Date.now()>=game.fruit
- if(view==='salon')return salon(put)
+ if(view==='salon'){
+   lamps.push([-2.36,2.88,-2.1,0,3.6],[1.65,2.88,.21,0,3.6])
+   return salon(put)
+ }
  if(view==='armory')return rackScene(put,game.guard.armory,wall.places)
  if(view==='lodge'||view==='suite'){
+   lamps.push([0,2.75,.6,0,4],[3.5,2.7,-1.7,0,3.6],[-3.5,2.7,-1.7,0,3.6])
    for(const x of [-1.3,1.3])lamps.push([suite.x+x,2.085,suite.z-1.809])
    return furnish(put)
  }
  if(view==='warehouse'){
+   for(const x of [-4.198,-1.365,1.365,4.198])lamps.push([x,2.51,-2.734,3,3.6])
    shelfCounts=arrangeStore(game.inv,game.life.wood,put)
    return
  }
  if(barn){
    put('stable',0,0)
+   for(const z of [-2.6,1.8])for(const x of [-1.97,1.97]){
+     put('loft_iron',x,z,.32,0,2.87,.32,.06)
+     put('loft_linen',x,z,.21,0,2.742,.21,.2)
+     lamps.push([x,2.742,z,2,3.7])
+   }
    for(const i of barnIds){
      const {side,z}=stall(i)
      put('trough',side*1.617,z,.832,PI/2,.049)
@@ -725,7 +738,13 @@ export function frameBeds(rect){
  Object.assign(cam,target)
  return targets
 }
+let litFixtures,lightState=-1
+function lightSources(){
+ if(!indoor)return [...lamps,[-4.94,3.032,-2.524],[-6.36,1.47,-2.583],[-3.67,1.47,-2.827],[4.082,1.25,-3.798,1]]
+ return !view&&warm(game.life)?[...lamps,[-4.621,.697,0,'fire']]:lamps
+}
 function fixed(){
+ litFixtures=eyes?visibleLamps(lightSources(),game,eyes,lightLevel):null
  sy=sin(cam.yaw);cy=cos(cam.yaw);sp=sin(cam.pitch);cp=cos(cam.pitch)
  scale=baseScale()*cam.zoom
  const feet=indoor?[]:[[-5.954,1.976,.785],[-6.84,3.219,.301],[-5.866,4.218,.308],[-6.184,3.239,.286]].filter((_,i)=>i?game.flocks[0].adults>=i:game.flocks[1].adults>0).map(([x,z,s])=>['o878e81',x,.049,z,0,s,.038,s,0,true])
@@ -752,7 +771,7 @@ function fixed(){
  if(gpu){
    shadowDirty=false
    frustum=eyes||viewBounds()
-   gpu.camera(frustum)
+   gpu.camera(frustum,litFixtures)
    changed=false;return
  }
  // A pan can reuse the static colour and depth images. Zoom, rotation,
@@ -790,6 +809,11 @@ function fixed(){
     vector([name,0,0,0,0,1,1,1,0],2)
  })
  if(!indoor)softwareValley.scenery(frustum)
+ if(litFixtures?.length){
+   const pixels=w*h,mem=eng.memory.buffer
+   shadeRoom(new Uint8ClampedArray(mem,buf-8*pixels,4*pixels),new Float32Array(mem,buf-4*pixels,pixels),
+     w,h,D*eyes.focal,eyes,litFixtures,lightLevel)
+ }
  changed=false
 }
 function clearPath(x,z){
@@ -2099,16 +2123,32 @@ export function weather(night,weatherId,dusk=0,time=Date.now()){
   gpu.setAtmosphere(night,weatherId,dusk,sunlight(time,night,weatherId,dusk))
   changed=true
  }
- const inside=indoor||barn||view==='warehouse',on=lightOn(game,barn?2:view==='warehouse'?3:0)
+ applyTint()
+}
+function applyTint(){
+ const night=lightLevel,dusk=sunset
+ const inside=indoor,on=lightOn(game,barn?2:view==='warehouse'?3:0)
+ tint.style.transition=eyes?'none':''
+ if(gpu&&eyes&&!inside&&night>.03){tint.style.backgroundColor='transparent';return}
  tint.style.backgroundColor=inside?(on?'rgba(56,28,84,'+night*.21+')':'rgba(23,29,83,'+night*.559+')'):night>.03?'rgba(27,33,104,'+night*.468+')':sky===storm?'#19396864':sky===snow?'#b7d9f53d':sky===frost?'#94c5eb4c':dusk>.05?'rgba(255,117,31,'+dusk*.222+')':sky===3?'#bedbea55':sky===2?'#375d883b':sky===1?'#507caa21':'transparent'
 }
 const obscured=(u,v,d)=>!gpu&&depthAt(u,v)>d
 const glow=()=>lightLevel
+function visibleEmitter(x,y,d){
+ if(x<0||x>=W||y<0||y>=H)return false
+ // Perspective depth stores 1/d. The orthographic picker subtracts 50.
+ const inv=eng.pick(round(x*D),round(y*D))+50
+ return inv>0&&1/inv>=d-.4
+}
 function effects(t){
  pen.clearRect(0,0,W,H)
  if(view==='armory')return
  if(!indoor)precipitation(pen,W,H,sky,t,Date.now(),reducedMotion?.matches)
- if(eyes){if(!observing&&(cover||view==='zombie'||view==='raider'))reticles();return}
+ if(eyes){
+   if(!gpu)lampGlows(pen,eyes,litFixtures,lightLevel,visibleEmitter)
+   if(!observing&&(cover||view==='zombie'||view==='raider'))reticles()
+   return
+ }
  const oval=(x,y,w,h,c)=>{pen.fillStyle=c;pen.beginPath();pen.ellipse(x,y,w,h,0,0,PI*2);pen.fill()}
  if(!gpu)for(let [x,z,a] of waves){
 
@@ -2167,7 +2207,7 @@ function effects(t){
   }
  }
  {
-  const lights=indoor?[...lamps,...(warm(game.life)?[[-4.621,.697,0,'fire']]:[])]:[...lamps,[-4.94,3.032,-2.524],[-6.36,1.47,-2.583],[-3.67,1.47,-2.827],[4.082,1.25,-3.798,1]]
+  const lights=lightSources()
   for(let l of lights){
     const [lx,ly,lz,zone=0]=l
     if(zone==='camp'?glow()<=.038:zone!=='fire'&&!lightOn(game,zone))continue
@@ -2372,6 +2412,11 @@ function render(ms){
  if(covered!==cutaway||face!==raidCut){
    cutaway=covered;raidCut=face;shadowDirty=changed=true
  }
+ // New rooms, automatic dawn shutoff and battery changes may not
+ // coincide with a weather update or a camera move.
+ const state=(indoor?16:0)+(barn?32:view==='warehouse'?64:0)+
+   (game.power.cut?0:game.power.lights.reduce((v,on,i)=>v|(on<<i),0))
+ if(state!==lightState){lightState=state;applyTint();changed=true}
  updateWalk(delta*.001,paused)
  paintSky(eyes,lightLevel,sky,Date.now(),reducedMotion?.matches,F)
  if(!gpu&&slowFrame){

@@ -1,5 +1,9 @@
 # Last Survival · Tiến độ ngày 31/12/2026
 
+## Sửa đèn ở góc nhìn thứ nhất trên WebGL và CPU · 31/12/2026
+
+- [x] Đồng bộ main tới fe0a9c3. Tái hiện lúc 20:05 ở sân bằng Chromium 390×760. Trước sửa, bật cả bốn khu làm bảng điện tăng 74 W lên 126 W nhưng effects() thoát sớm ở góc nhìn thứ nhất. Đã đưa vùng chiếu của đèn vào cảnh 3D. dist/local-light.js lọc theo vị trí, mạch và tình trạng mất điện. WebGL dùng khoảng cách từ bề mặt tới đèn, làm tối nền trước khi cộng sáng. CPU dùng bộ đệm độ sâu và quầng sáng theo khoảng cách. Không đổi cách tính điện hay quyền sở hữu.
+
 ## Chọn trạm và theo từng xe · 31/12/2026
 
 - [x] Trong Chỉ huy và Cứu viện, chọn 1 trạm hoặc 2 trạm trên cùng màn hình. Gợi ý các trạm đến nhanh nhất, chạm mã trạm để thay đổi. Nút xác nhận hiện hai mã trạm và thời gian. Không điều trùng trạm hoặc trừ vật tư khi một bên không còn đủ điều kiện.

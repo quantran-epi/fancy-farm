@@ -170,10 +170,11 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   for(const [name,offset] of outfitPack.spec)meshes.set(outfitBase+offset,name)
   for(const [name,offset] of scoutPack.spec)meshes.set(scoutBase+offset,name)
   for(const [name,offset] of gardenPack.spec)meshes.set(gardenBase+offset,name)
-  let vao,bound,uploaded=0,eyeHeight=0,orbit,lens,deckPair=false
+  let vao,bound,uploaded=0,eyeHeight=0,orbit,lens,deckPair=false,fixtureCount
   const gl=new Proxy({FRAMEBUFFER_COMPLETE:1},{get:(o,n)=>{
    if(n in o)return o[n]
    if(n==='getUniformLocation')return (program,id)=>id
+   if(n==='uniform1i')return (id,val)=>{if(id==='fixtureCount')fixtureCount=val}
    if(n==='uniform1f')return (id,val)=>{if(id==='eyeY')eyeHeight=val}
    if(n==='uniform4f')return (id,...v)=>{if(id==='orbit')orbit=v;if(id==='lens')lens=v}
    if(n==='createVertexArray')return ()=>({})
@@ -384,6 +385,21 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   taps=[];tap(500,350)
   assert.equal(taps[0]?.[0],'hydro')
   world.depart()
+  // The view is stationary. Updating the switch must invalidate the
+  // perspective light list without calling weather() or moving the camera.
+  world.enter(false,true)
+  world.firstPerson(true);world.weather(0,0)
+  const initialPower=structuredClone(state.power)
+  switchAll(state,false,state.power.last);await step()
+  assert.equal(fixtureCount,0)
+  cycleLight(state,2,state.power.last);await step()
+  assert.equal(fixtureCount,2)
+  switchAll(state,true,state.power.last);await step()
+  assert.ok(fixtureCount>2)
+  state.power.cut=true;await step()
+  assert.equal(fixtureCount,0)
+  state.power=initialPower
+  world.firstPerson(false);await step()
   // Verify the four light sources at every camp during a power outage at Minh’s farm.
   world.weather(1,0)
   async function glows(){
@@ -9899,4 +9915,37 @@ test('One or two posts can be selected on the same command or visitor sheet, and
  arrive(h,2,t)
  const v=guestRequest(h,t)
  assert.match(requestCard(h,v,t,rescueBtn,null,[0,3]),new RegExp('rescueGuest-0-'+v.id+'-3'))
+})
+
+import {visibleLamps,shadeRoom} from './dist/local-light.js'
+test('Perspective lamp circuits follow the meter and sunrise, independent camp lights survive a blackout',()=>{
+ const g=f.start(0,t),eyes=eyeCamera({x:0,z:0},{yaw:0,pitch:0,zoom:1},390,760,false)
+ const sources=lighting.map((_,i)=>[i*.2,1.6,-4,i])
+ sources.push([0,1.6,6,0],[.2,1.8,-6,'camp'])
+ const before=meter(g).draw
+ for(const [i,[,watts]] of lighting.entries()){
+   cycleLight(g,i,t)
+   assert.equal(meter(g).draw-before,watts)
+   const lights=visibleLamps(sources,g,eyes,0)
+   assert.equal(lights.length,4)
+   assert.ok(Math.abs(lights[0]-i*.2)<1e-6)
+   cycleLight(g,i,t)
+ }
+ switchAll(g,true,t)
+ assert.equal(visibleLamps(sources,g,eyes,1).length,20)
+ const cut=structuredClone(g)
+ cut.power.cut=true
+ assert.equal(visibleLamps(sources,cut,eyes,1).length,4)
+ syncPower(g,nextLightsOff(t))
+ assert.equal(visibleLamps(sources,g,eyes,0).length,0)
+})
+test('Perspective CPU light reaches the nearby surface but leaves empty pixels and foreground walls alone',()=>{
+ const rgb=new Uint8ClampedArray(4*4*4),depth=new Float32Array(4*4)
+ const eye=eyeCamera({x:0,z:0,eye:1.6},{yaw:0,pitch:0,zoom:1},4,4,false)
+ depth[10]=1/4
+ depth[11]=1
+ shadeRoom(rgb,depth,4,4,eye.focal,eye,[0,1.6,-4,1/4],1)
+ assert.ok(rgb[40]>rgb[41]&&rgb[41]>rgb[42]&&rgb[42]>0)
+ assert.equal(rgb[44],0)
+ assert.equal(rgb.filter(Boolean).length,3)
 })

@@ -1,3 +1,4 @@
+import {maxLamps} from './local-light.js'
 import {storm,snow,frost,rainLevel} from './climate.js'
 // Same Blender vertex and transform formats as the offline renderer.
 // Reuse the shadow texture until geometry or the minute's sun direction changes.
@@ -6,6 +7,10 @@ const lighting=`
 uniform vec4 sunlight;
 uniform vec2 water; // seconds, rain intensity
 uniform float iceCover;
+uniform float nightTint;
+vec3 nightColor(vec3 c){
+  return mix(c,vec3(27.,33.,104.)/255.,nightTint);
+}
 vec3 coat(vec3 base,vec2 xz,float up){
   if(iceCover<=0.||up<.28)return base;
   float coverage=.78+.13*sin(xz.x*2.3+xz.y*1.3)+.09*cos(xz.y*5.8-xz.x);
@@ -51,6 +56,7 @@ uniform float eyeY;
 uniform vec4 lens;
 uniform int pass;
 uniform vec4 sunlight;
+out vec3 fixturePos;
 out vec2 groundPos;
 out vec3 color;
 out vec3 lightPos;
@@ -63,6 +69,7 @@ void main(){
   vec3 p=origin+transformAxis(position*.001*size);
   norm=transformAxis(normal);
   color=paint;
+  fixturePos=p;
   groundPos=p.xz;
   vec3 sun=vec3((p.x-2.8-sunlight.x*p.y)/19.75,(-p.z+sunlight.y*p.y)/17.,.092-p.y*.121);
   lightPos=sun*.5+.5;
@@ -88,6 +95,28 @@ uniform int pass;
 uniform sampler2DShadow sunDepth;
 uniform float texel;
 in vec2 groundPos;
+in vec3 fixturePos;
+uniform vec4 fixtures[${maxLamps}];
+uniform int fixtureCount;
+uniform vec4 observer; // eye position and light gain
+vec3 localLight(){
+  vec3 ray=fixturePos-observer.xyz;
+  float denom=max(.001,dot(ray,ray));
+  float pool=0.,halo=0.;
+  for(int i=0;i<fixtureCount;i++){
+    vec4 lamp=fixtures[i];
+    vec3 offset=lamp.xyz-fixturePos;
+    float dd=dot(offset,offset);
+    float fall=max(0.,1.-dd*lamp.w);
+    pool+=fall*fall/(1.+dd*1.1);
+    // Clamp to the visible part of this ray. A lamp behind the wall
+    // should not bloom through it when the camera turns.
+    vec3 edge=offset-ray*clamp(dot(offset,ray)/denom,-1.,0.);
+    float core=max(0.,1.-dot(edge,edge)*1.6);
+    halo=max(halo,core*core*core*smoothstep(.12,.5,length(lamp.xyz-observer.xyz)));
+  }
+  return observer.w*(pool*vec3(.64,.34,.07)+halo*vec3(.58,.30,.066));
+}
 ${lighting}
 out vec4 outputColor;
 float visibility(vec3 v, float bias){
@@ -120,6 +149,10 @@ void main(){
     float sheen=pow(max(0.,dot(N,normalize(vec3(-.32,.83,.54)))),15.);
     c=(c+.037*sheen*s)*mix(vec3(1.),sunColor(),s);
   }
+  // Darken the daylight pass before adding electric light, so bright
+  // bulbs are not capped at the brightness of an unlit wall.
+  c=nightColor(c);
+  if(fixtureCount>0)c+=localLight();
   outputColor=vec4(c,1.);
 }`
 function makeProgram(gl,vs,fs){
@@ -226,7 +259,7 @@ void main(){
   fogT=fogT*fogT*(3.-2.*fogT);
   if(uKind==3)fogT*=.45;
   c=mix(c,uFogColor,fogT*.72);
-  outputColor=vec4(c,alpha);
+  outputColor=vec4(nightColor(c),alpha);
 }`
 export function gpuRenderer(canvas,geo,memory){
   const gl=canvas.getContext('webgl2',{antialias:true,alpha:true,depth:true,stencil:false,powerPreference:'high-performance',preserveDrawingBuffer:false})
@@ -234,6 +267,7 @@ export function gpuRenderer(canvas,geo,memory){
   const p=makeProgram(gl,vertexSource,fragmentSource)
   gl.useProgram(p)
   const loc=name=>gl.getUniformLocation(p,name)
+  const nightLoc=loc('nightTint'),emitters=loc('fixtures[0]'),countLoc=loc('fixtureCount'),eyeLight=loc('observer')
   const pass=loc('pass'),orbit=loc('orbit'),lens=loc('lens'),eyeLoc=loc('eyeY')
   const groups=new Map(),meshes=new Map()
   let staticList=[],liveList=[],shadows=[],dirty=true,res=0
@@ -420,7 +454,7 @@ export function gpuRenderer(canvas,geo,memory){
       outerProg=makeProgram(gl,outerVertexSource,outerFragmentSource)
       gl.useProgram(outerProg)
       const ul=n=>gl.getUniformLocation(outerProg,n)
-      outerU={eye:ul('eyeY'),orbit:ul('orbit'),lens:ul('lens'),time:ul('uTime'),kind:ul('uKind'),fog:ul('uFogColor'),range:ul('uFogRange'),sun:ul('sunlight'),water:ul('water'),ice:ul('iceCover')}
+      outerU={night:ul('nightTint'),eye:ul('eyeY'),orbit:ul('orbit'),lens:ul('lens'),time:ul('uTime'),kind:ul('uKind'),fog:ul('uFogColor'),range:ul('uFogRange'),sun:ul('sunlight'),water:ul('water'),ice:ul('iceCover')}
     }
     function stationary(ch){
       const g=makeOuterGroup(ch,1)
@@ -460,7 +494,16 @@ export function gpuRenderer(canvas,geo,memory){
       dirty=true
     }
   }
-  function camera(cam){
+  // Indoor and orthographic cameras still use the room-specific overlay.
+  const darkness=cam=>cam.eye&&!cam.indoor&&atmo.night>.03?atmo.night*.468:0
+  function camera(cam,fixtures){
+    gl.uniform1f(nightLoc,darkness(cam))
+    const n=cam.eye&&fixtures?fixtures.length/4:0
+    gl.uniform1i(countLoc,n)
+    if(n){
+      gl.uniform4fv(emitters,fixtures)
+      gl.uniform4f(eyeLight,cam.x,cam.eye,cam.z,.38+.62*atmo.night)
+    }
     lastCam=cam
     const light=cam.indoor?roomLight:daylight
     if(!previousSun||light[0]!==previousSun[0]||light[1]!==previousSun[1])dirty=true
@@ -501,6 +544,7 @@ export function gpuRenderer(canvas,geo,memory){
     if(!outerActive||!lastCam||lastCam.indoor||!outerProg)return
     const cam=lastCam
     gl.useProgram(outerProg)
+    gl.uniform1f(outerU.night,darkness(cam))
     gl.uniform1f(outerU.eye,cam.eye||0)
     gl.uniform4f(outerU.orbit,cam.sy,cam.cy,cam.sp,cam.cp)
     gl.uniform4f(outerU.lens,cam.x,cam.z,1/cam.hw,1/cam.hh)
