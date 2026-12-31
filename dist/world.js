@@ -1,4 +1,4 @@
-import {visibleLamps,shadeRoom,lampGlows} from './local-light.js'
+import {visibleLamps,shadeRoom,lampGlows,towerBeams,beamGlows} from './local-light.js'
 import {envoyPoint} from './diplomacy.js'
 import {drawConflict,drawFrontier,withFrontier} from './front-scene.js'
 import {aimCamera} from './flight.js'
@@ -738,7 +738,7 @@ export function frameBeds(rect){
  Object.assign(cam,target)
  return targets
 }
-let litFixtures,lightState=-1
+let litFixtures,beams=[],lightState=-1
 function lightSources(){
  if(!indoor)return [...lamps,[-4.94,3.032,-2.524],[-6.36,1.47,-2.583],[-3.67,1.47,-2.827],[4.082,1.25,-3.798,1]]
  return !view&&warm(game.life)?[...lamps,[-4.621,.697,0,'fire']]:lamps
@@ -2038,6 +2038,7 @@ function drawLive(t){
  // These four monolithic player meshes include the head. Keep every
  // articulated limb and prop. Crew uniforms and their bodies are separate.
  if(eyes&&!piloting())liveActors=liveActors.filter(([id])=>!['torso','angler','seated','sleepy'].includes(id))
+ beams=towerBeams(liveActors,eyes)
  const field={now:Date.now(),rescue:game.rescue,outposts:game.outposts}
  if(distant)for(const actor of liveActors){
    const name=reduced.get(actor[0])
@@ -2046,7 +2047,7 @@ function drawLive(t){
  if(gpu){
   const outside=!indoor&&outerWorld
   const waterTime=reducedMotion?.matches?0:t
-  gpu.render(liveActors,waterTime,outside?wildWorld.sample(t,frustum,field):null,outside?outerWorld.sampleClouds(waterTime):null)
+  gpu.render(liveActors,waterTime,outside?wildWorld.sample(t,frustum,field):null,outside?outerWorld.sampleClouds(waterTime):null,beams)
   return
  }
  if(crop.cache.pad&&(view==='patrol'||view==='member'||view==='traveler'))eng.liveCrop(crop.left,crop.top,canvas.width,canvas.height)
@@ -2145,7 +2146,10 @@ function effects(t){
  if(view==='armory')return
  if(!indoor)precipitation(pen,W,H,sky,t,Date.now(),reducedMotion?.matches)
  if(eyes){
-   if(!gpu)lampGlows(pen,eyes,litFixtures,lightLevel,visibleEmitter)
+   if(!gpu){
+     lampGlows(pen,eyes,litFixtures,lightLevel,visibleEmitter)
+     beamGlows(pen,eyes,beams,visibleEmitter)
+   }
    if(!observing&&(cover||view==='zombie'||view==='raider'))reticles()
    return
  }

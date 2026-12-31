@@ -8,6 +8,29 @@ uniform vec4 sunlight;
 uniform vec2 water; // seconds, rain intensity
 uniform float iceCover;
 uniform float nightTint;
+uniform int beamCount;
+uniform vec3 beams[8];
+uniform vec3 beamEye;
+// Find the closest point of the sweeping shaft to the visible ray
+// segment. Clip at the surface instead of drawing over foreground walls.
+vec3 searchlights(vec3 point){
+  vec3 ray=point-beamEye;
+  float inv=1./max(.001,dot(ray,ray));
+  float glow=0.;
+  for(int i=0;i<beamCount;i++){
+    vec3 start=beams[i*2]-beamEye,axis=beams[i*2+1];
+    vec3 crossAxis=axis-ray*(dot(axis,ray)*inv);
+    float t=clamp(-dot(start,crossAxis)/max(.001,dot(crossAxis,crossAxis)),0.,1.);
+    vec3 shaft=start+axis*t;
+    vec3 gap=shaft-ray*clamp(dot(shaft,ray)*inv,0.,1.);
+    float width=.23+.91*t;
+    float core=max(0.,1.-dot(gap,gap)/(width*width));
+    glow+=core*core*(.54-.36*t);
+    vec3 hit=ray-start-axis;
+    glow+=.37*max(0.,1.-dot(hit,hit)*.72);
+  }
+  return glow*vec3(1.,.92,.53);
+}
 vec3 nightColor(vec3 c){
   return mix(c,vec3(27.,33.,104.)/255.,nightTint);
 }
@@ -153,6 +176,7 @@ void main(){
   // bulbs are not capped at the brightness of an unlit wall.
   c=nightColor(c);
   if(fixtureCount>0)c+=localLight();
+  if(beamCount>0)c+=searchlights(fixturePos);
   outputColor=vec4(c,1.);
 }`
 function makeProgram(gl,vs,fs){
@@ -259,7 +283,9 @@ void main(){
   fogT=fogT*fogT*(3.-2.*fogT);
   if(uKind==3)fogT*=.45;
   c=mix(c,uFogColor,fogT*.72);
-  outputColor=vec4(nightColor(c),alpha);
+  c=nightColor(c);
+  if(beamCount>0&&uKind!=3)c+=searchlights(worldPos);
+  outputColor=vec4(c,alpha);
 }`
 export function gpuRenderer(canvas,geo,memory){
   const gl=canvas.getContext('webgl2',{antialias:true,alpha:true,depth:true,stencil:false,powerPreference:'high-performance',preserveDrawingBuffer:false})
@@ -267,6 +293,14 @@ export function gpuRenderer(canvas,geo,memory){
   const p=makeProgram(gl,vertexSource,fragmentSource)
   gl.useProgram(p)
   const loc=name=>gl.getUniformLocation(p,name)
+  const beamUniforms=get=>({count:get('beamCount'),eye:get('beamEye'),data:get('beams[0]')})
+  const beamLoc=beamUniforms(loc)
+  function setBeams(loc,beams){
+    gl.uniform1i(loc.count,beams.length/6)
+    if(!beams.length)return
+    gl.uniform3f(loc.eye,lastCam.x,lastCam.eye,lastCam.z)
+    gl.uniform3fv(loc.data,beams)
+  }
   const nightLoc=loc('nightTint'),emitters=loc('fixtures[0]'),countLoc=loc('fixtureCount'),eyeLight=loc('observer')
   const pass=loc('pass'),orbit=loc('orbit'),lens=loc('lens'),eyeLoc=loc('eyeY')
   const groups=new Map(),meshes=new Map()
@@ -454,7 +488,7 @@ export function gpuRenderer(canvas,geo,memory){
       outerProg=makeProgram(gl,outerVertexSource,outerFragmentSource)
       gl.useProgram(outerProg)
       const ul=n=>gl.getUniformLocation(outerProg,n)
-      outerU={night:ul('nightTint'),eye:ul('eyeY'),orbit:ul('orbit'),lens:ul('lens'),time:ul('uTime'),kind:ul('uKind'),fog:ul('uFogColor'),range:ul('uFogRange'),sun:ul('sunlight'),water:ul('water'),ice:ul('iceCover')}
+      outerU={beams:beamUniforms(ul),night:ul('nightTint'),eye:ul('eyeY'),orbit:ul('orbit'),lens:ul('lens'),time:ul('uTime'),kind:ul('uKind'),fog:ul('uFogColor'),range:ul('uFogRange'),sun:ul('sunlight'),water:ul('water'),ice:ul('iceCover')}
     }
     function stationary(ch){
       const g=makeOuterGroup(ch,1)
@@ -540,10 +574,11 @@ export function gpuRenderer(canvas,geo,memory){
   }
   const rigidProps=new Set(['outerIslet','outerArch','outerBoulder','outerPeakCrag','outerRiverRock','outerWaterfallLedge','outerLily'])
   const rigid=name=>name.startsWith('camp_')||rigidProps.has(name)
-  function renderOuter(t,wildActors,clouds){
+  function renderOuter(t,wildActors,clouds,beams){
     if(!outerActive||!lastCam||lastCam.indoor||!outerProg)return
     const cam=lastCam
     gl.useProgram(outerProg)
+    setBeams(outerU.beams,beams)
     gl.uniform1f(outerU.night,darkness(cam))
     gl.uniform1f(outerU.eye,cam.eye||0)
     gl.uniform4f(outerU.orbit,cam.sy,cam.cy,cam.sp,cam.cp)
@@ -607,12 +642,13 @@ export function gpuRenderer(canvas,geo,memory){
     gl.disable(gl.BLEND)
     gl.useProgram(p)
   }
-  function render(actors,t,wildActors,clouds){
+  function render(actors,t,wildActors,clouds,beams=[]){
     if(outerActive&&lastCam&&!lastCam.indoor&&!lastCam.eye){
       gl.clearColor(atmo.fog[0],atmo.fog[1],atmo.fog[2],1.)
     }else gl.clearColor(0,0,0,0)
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
-    renderOuter(t,wildActors,clouds)
+    renderOuter(t,wildActors,clouds,beams)
+    setBeams(beamLoc,beams)
     gl.uniform2f(waterLoc,t,rainLevel(atmo.sky))
     gl.uniform1f(iceLoc,lastCam?.indoor?0:atmo.ice)
     gl.uniform1i(pass,2)

@@ -9949,3 +9949,39 @@ test('Perspective CPU light reaches the nearby surface but leaves empty pixels a
  assert.equal(rgb[44],0)
  assert.equal(rgb.filter(Boolean).length,3)
 })
+
+import {towerBeams,beamGlows} from './dist/local-light.js'
+test('First-person searchlights use the live lens bearing, per-post switches and actual six watt loads',()=>{
+ const night=noonVN+9*HOUR,g=f.start(0,night)
+ const camera={sees:()=>true}
+ function inspect(t,count){
+   const parts=[]
+   watchParty(parts,g,t,night)
+   const beams=towerBeams(parts,camera)
+   assert.equal(beams.length,count*6)
+   assert.equal(meter(g).spots,6*count)
+   assert.deepEqual(towerBeams(parts,null),[])
+   assert.deepEqual(towerBeams(parts,{indoor:true}),[])
+   assert.deepEqual(towerBeams(parts,{sees:()=>false}),[])
+   for(const [i,[,x,y,z,a]] of parts.filter(o=>o[0]==='beamLens').entries()){
+     const [u,v,w,dx,dy,dz]=beams.slice(i*6)
+     assert.ok(Math.hypot(u-x-.28*Math.sin(a),v-y-.224,w-z-.28*Math.cos(a))<1e-6)
+     assert.ok(Math.abs(v+dy+5.7)<1e-6)
+     assert.ok(Math.hypot(u+dx-x-5.8*Math.sin(a),w+dz-z-5.8*Math.cos(a))<1e-6)
+   }
+   return beams
+ }
+ assert.notDeepEqual(inspect(0,4),inspect(3,4))
+ switchBeam(g,1,false,night);inspect(3,3)
+ switchBeam(g,null,false,night);inspect(3,0)
+ switchBeam(g,2,true,night)
+ const beams=inspect(3,1)
+ const eye={focal:230,project:()=>[100,120,4]}
+ let draws=0
+ const pen={createRadialGradient:()=>({addColorStop(){}}),fillRect(){draws++}}
+ beamGlows(pen,eye,beams,()=>false)
+ assert.equal(draws,0)
+ beamGlows(pen,eye,beams,()=>true)
+ assert.ok(draws>0)
+ g.power.cut=true;inspect(3,0)
+})

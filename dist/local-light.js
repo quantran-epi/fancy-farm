@@ -71,3 +71,37 @@ export function lampGlows(pen,eye,lamps,night,visible){
    pen.fillStyle=g;pen.fillRect(x-r,y-r,2*r,2*r)
  }
 }
+
+// Use only the actual powered lenses emitted by watchParty. Their heading
+// already includes sweep, target tracking and the independent switches.
+// Store two vec3s per lens: light origin and vector towards the water.
+export function towerBeams(actors,eye){
+ const beams=[]
+ if(!eye||eye.indoor)return beams
+ for(const part of actors){
+   if(part[0]!=='beamLens')continue
+   const [,x,y,z,a]=part,s=Math.sin(a),c=Math.cos(a)
+   const u=x+.28*s,v=y+.224,w=z+.28*c
+   const dx=5.52*s,dy=-5.7-v,dz=5.52*c
+   if(eye.sees(u+dx/2,v+dy/2,w+dz/2,6.3))beams.push(u,v,w,dx,dy,dz)
+ }
+ return beams
+}
+
+// Soft cross sections for the software fallback. Clip each sample to the
+// near plane and to the current live depth (including tower walls).
+export function beamGlows(pen,eye,beams,visible){
+ for(let i=0;i<beams.length;i+=6){
+   for(let j=0;j<=40;j++){
+     const u=j/40
+     const [x,y,d]=eye.project(beams[i]+u*beams[i+3],beams[i+1]+u*beams[i+4],beams[i+2]+u*beams[i+5])
+     if(d<.25||!visible(x,y,d))continue
+     const r=min(.55*eye.focal,eye.focal*(.26+.88*u)/d)
+     if(r<1)continue
+     const g=pen.createRadialGradient(x,y,0,x,y,r)
+     g.addColorStop(0,'rgba(255,250,192,'+(j===0?.86:j===40?.48:.21/(1+5*u))+')')
+     g.addColorStop(1,'#ffec9d00')
+     pen.fillStyle=g;pen.fillRect(x-r,y-r,r*2,r*2)
+   }
+ }
+}

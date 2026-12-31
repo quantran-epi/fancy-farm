@@ -1,5 +1,9 @@
 # Last Survival · Tiến độ ngày 31/12/2026
 
+## Đồng bộ tia đèn rọi ở mắt Minh với bốn công tắc trên tháp · 31/12/2026
+
+- [x] Tia đèn rọi hiện trên mặt sông theo đúng hướng quét từ từng tháp. Tắt riêng một đèn giảm 6 W, tắt cả bốn giảm 24 W. Công tắc của bốn khu sinh hoạt vẫn độc lập. Đã kiểm tra bằng Chromium với WebGL và CPU, 416/416 bài kiểm thử đạt.
+
 ## Sửa đèn ở góc nhìn thứ nhất trên WebGL và CPU · 31/12/2026
 
 - [x] Đồng bộ main tới fe0a9c3. Tái hiện lúc 20:05 ở sân bằng Chromium 390×760. Trước sửa, bật cả bốn khu làm bảng điện tăng 74 W lên 126 W nhưng effects() thoát sớm ở góc nhìn thứ nhất. Đã đưa vùng chiếu của đèn vào cảnh 3D. dist/local-light.js lọc theo vị trí, mạch và tình trạng mất điện. WebGL dùng khoảng cách từ bề mặt tới đèn, làm tối nền trước khi cộng sáng. CPU dùng bộ đệm độ sâu và quầng sáng theo khoảng cách. Không đổi cách tính điện hay quyền sở hữu.

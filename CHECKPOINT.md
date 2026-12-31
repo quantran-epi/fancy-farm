@@ -1,10 +1,16 @@
 # Last Survival · Điểm tiếp tục ngày 31/12/2026
 
+## Đồng bộ tia đèn rọi ở mắt Minh với bốn công tắc trên tháp · 31/12/2026
+
+- [x] Tia đèn rọi hiện trên mặt sông theo đúng hướng quét từ từng tháp. Tắt riêng một đèn giảm 6 W, tắt cả bốn giảm 24 W. Công tắc của bốn khu sinh hoạt vẫn độc lập. Đã kiểm tra bằng Chromium với WebGL và CPU, 416/416 bài kiểm thử đạt.
+- [x] dist/world.js truyền vị trí và hướng beamLens do watchParty tạo mỗi khung hình tới dist/local-light.js và dist/gpu.js. WebGL giới hạn vùng sáng theo bề mặt đang nhìn thấy. CPU lấy mẫu theo độ sâu dọc tia. Dùng trực tiếp trạng thái cấp điện cũ, gồm tự tắt lúc trời sáng và ngắt khi cạn pin. Không thêm bộ đếm công suất hay đổi định dạng bản lưu.
+- [x] Kiểm tra tại ụ súng lúc 20:05 Sa Pa trên Chromium 390×760 với WebGL SwiftShader và chế độ CPU. Tắt một tháp, tắt cả bốn rồi bật lại qua Căn cứ, công suất lần lượt 74 → 68 → 50 → 74 W. Đối chiếu ảnh thấy vùng sáng trên sông tắt rồi sáng lại. Đã cập nhật dist/offline.js, kiểm tra bộ nhớ đệm có local-light.js. Tắt mạng, mở lại từ service worker, vẫn giữ bản lưu, nút bật bốn khu tăng từ 74 lên 126 W, bốn menu chính mở được. Chưa kiểm tra trên điện thoại vật lý.
+
 ## Sửa đèn ở góc nhìn thứ nhất trên WebGL và CPU · 31/12/2026
 
 - [x] Đồng bộ main tới fe0a9c3. Tái hiện lúc 20:05 ở sân bằng Chromium 390×760. Trước sửa, bật cả bốn khu làm bảng điện tăng 74 W lên 126 W nhưng effects() thoát sớm ở góc nhìn thứ nhất. Đã đưa vùng chiếu của đèn vào cảnh 3D. dist/local-light.js lọc theo vị trí, mạch và tình trạng mất điện. WebGL dùng khoảng cách từ bề mặt tới đèn, làm tối nền trước khi cộng sáng. CPU dùng bộ đệm độ sâu và quầng sáng theo khoảng cách. Không đổi cách tính điện hay quyền sở hữu.
 - [x] Đổi trạng thái công tắc, mất điện, bình minh hoặc đổi phòng cập nhật ánh sáng kể cả khi camera đứng yên. Đèn nội thất chuồng, kho, phòng giải trí và nhà chung theo đúng mạch. Không trừ điện nhà cho trại ngoài. Đã bật/tắt tổng, bật theo khu và kiểm tra phòng với WebGL SwiftShader và CPU. 11/11 bài chọn lọc đạt, gồm tắt khi hết pin, bình minh và vật chắn. Đã tạo lại offline.js.
-- [ ] Tiếp theo xử lý tia đèn rọi khi nhìn qua mắt Minh, đối chiếu với securityLoad và hướng quét của từng tháp, chạy toàn bộ npm test.
+- [x] Đã xử lý tia đèn rọi khi nhìn qua mắt Minh, đối chiếu với securityLoad và hướng quét của từng tháp, chạy toàn bộ npm test.
 
 ## Chọn trạm và theo từng xe · 31/12/2026
 
