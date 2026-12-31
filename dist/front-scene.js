@@ -132,7 +132,10 @@ export function drawFrontier(g,frustum,now,pose){
      }
    }
    if((i<5&&i!==2)||!s.people)continue
-   if(i===2||i===6||i===9)vehicle(pose,x+2.6,i===2?groundY(x+2.6,z+5):y,z+(i===2?5:2.54))
+   // Keep the residents' own vehicle on the shoulder opposite the
+   // visiting squad. No parked body intersects the approach to the gate.
+   if(i===2)vehicle(pose,x+4.97,groundY(x+4.97,z+4.92),z+4.92)
+   if(i===6||i===9)vehicle(pose,x+(i===6?-3.66:3.66),y,z+6.57)
    if(i===2)continue
    const j=atSite(g.rescue?.job,now),raid=j?.fight&&j.target===i&&now>=j.arrival&&now<j.back
    const alert=Math.max(underAttack(g.frontier.battle,i,now),breachAlert(j,i,now))

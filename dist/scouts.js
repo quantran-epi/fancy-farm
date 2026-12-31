@@ -51,6 +51,7 @@ export function takeCover(p,c,alert,k){
  p.prop=null;p.phase='move';p.type='shift'
  p.step=sin(p.s*8+k)*.62*sin(PI*alert)
  p.duty=undefined;p.exchange=false;p.ready=armed;p.underFire=true
+ if(!armed)p.shelter=alert
  return p
 }
 // Only pair residents who are physically present in this yard.
@@ -98,7 +99,7 @@ export function drawScout(p,pose){
  // Holster long guns behind the shoulder when hands are busy. The same
  // person keeps the same weapon on sentry duty, out on the road and afloat.
  if(p.cache)pose('box',p.cache.x,p.cache.z,PI,scale*.737,p.cache.y)
- const armed=p.lift==null&&!p.signal&&!p.parcel&&!p.grab&&!p.brace&&member.gun&&!p.carry&&!p.wounded&&(p.shooting||!work&&!prop||p.ready)
+ const armed=!p.shelter&&p.lift==null&&!p.signal&&!p.parcel&&!p.grab&&!p.brace&&member.gun&&!p.carry&&!p.wounded&&(p.shooting||!work&&!prop||p.ready)
  if(member.gun&&!armed)item(member.gun,-.11,.628,-.311,.96,1.02)
  if(!p.boat)for(const side of [-1,1]){
    const [u,,v]=at(.161*side,0,0)
@@ -117,6 +118,14 @@ export function drawScout(p,pose){
      return arm.map((v,k)=>v+(shoulder[k]+(point[k]-shoulder[k])*ratio-v)*q.grip)
    }
    left=target(left,-1);right=target(right,1)
+ }else if(p.shelter){
+   const up=p.shelter
+   // Cover the head with the forearms and keep the weapon slung.
+   for(const [hand,side] of [[left,-1],[right,1]]){
+     hand[0]=blend(hand[0],side*.386,up)
+     hand[1]=blend(hand[1],1.16+side*.046*beat,up)
+     hand[2]=blend(hand[2],.29+.028*swing,up)
+   }
  }else if(p.signal){
    const up=p.signal
    right=[.402+.14*up,.41+.64*up,.1+.28*up]

@@ -1,11 +1,18 @@
 # Last Survival · Tiến độ ngày 31/12/2026
 
+## Lối ra vào trại khi giao tranh · 31/12/2026
+
+- [x] Bố trí riêng chỗ nấp cho 18 người ở Dốc Đỏ, tách khỏi thùng phuy và kho. Ở ba căn cứ còn lại, giữ khoảng trống ở cổng cho đội giải cứu và người mang hàng. Người nấp dùng hai tay che đầu, súng đeo sau vai. Lính canh lùi lần lượt rồi quay lại vị trí khi đội rời đi.
+- [x] Dời xe đỗ tại Dốc Đỏ, Chợ Đen và Xưởng Máy ra khỏi đường đi của đội. Kiểm tra 4 đường tiến và rút ở 3 nơi mỗi 125 mili giây. Kiểm tra vị trí nấp tách biệt ở 4 băng. Xem lại cảnh mang thùng ra khỏi Dốc Đỏ rồi trao ở Bếp Lửa bằng Chromium 390×780.
+- [x] 433/433 bài kiểm thử đạt, không bỏ qua bài nào. Kiểm tra hướng dẫn và tạo lại bộ nhớ đệm. Các mục bên dưới ghi lại từng lần đẩy lên main.
+- [ ] Khi tiếp tục, kiểm tra trên điện thoại thật và ở nhiều góc máy hơn, nhất là các nhiệm vụ chồng lên giờ đi chợ, giao thương hoặc cứu thương. Chưa đo tốc độ khung hình trên thiết bị thật.
+
 ## Sinh hoạt và thao tác với đồ vật · 31/12/2026
 
 - [x] Tách các nhịp cầm, đưa lên, làm việc và hạ tay. Nhân vật cầm bánh từ đĩa, ăn từng miếng, hướng ống nhòm theo mắt, đưa bộ đàm lên tai rồi về gần miệng. Người chăm sóc lấy gạc và đưa tay đến cẳng tay người bệnh. Tưới dọc luống, múc nước, sửa máy, soạn thuốc, đọc sách đều có cử động riêng.
 - [x] Chiếm căn cứ chỉ nhấc thùng khi còn thuốc. Trừ kho khi lấy, đặt hàng lên đúng thùng bán tải rồi xe về mới nhập tủ vật tư một lần. Áp dụng đường di chuyển của thùng cho cả cướp trại và lấy lại lương thực. Lính đặt hàng ở cổng nếu người nhận đi vắng hoặc bị thương.
 - [x] Kiểm tra 431 bài đều đạt, kể cả tải lại khi đang khuân đồ, kho trống và người nhận vắng mặt. Tạo lại bộ nhớ đệm và kiểm tra hướng dẫn. Chromium 390×780 có WebGL2 chạy được chuyến lấy lại lương thực đến lúc trao tay, không báo lỗi JavaScript. Đã xem các mốc chính, chưa đo tốc độ khung hình trên điện thoại thật.
-- [ ] Rà tiếp mật độ người ở cổng lúc quân canh lùi vào trại và các cảnh còn dùng động tác chung.
+- [x] Tách chỗ nấp và lối rút của quân canh ở các trại.
 
 ## Giải vây ở cổng · 31/12/2026
 

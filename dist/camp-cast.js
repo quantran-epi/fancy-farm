@@ -127,7 +127,7 @@ export function observedTask(g,i,k,t){
    return p.boat?'Đang vượt sông':r.phase==='back'?'Đang rút về':'Đang áp sát trại'
  }
  if(p.receiving)return p.parcel?'Đang nhận lương thực':'Đang ra cổng nhận hàng'
- if(p.underFire)return p.shooting?'Đang bắn trả':p.aim?'Đang giữ cổng':'Đang tìm chỗ nấp'
+ if(p.underFire)return p.shooting?'Đang bắn trả':p.aim?'Đang giữ cổng':p.shelter>.95?'Đang nấp':'Đang tìm chỗ nấp'
  if(p.brace)return 'Giữ cổng'
  if(p.shooting)return 'Đang đẩy lùi zombie'
  if(p.wounded)return 'Đang hồi phục'

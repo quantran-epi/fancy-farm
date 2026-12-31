@@ -68,7 +68,8 @@ function fieldPoint(j,d,k,t){
  const f=j.fight,gate=gateDepth(d.i),a=(t-j.arrival)*.001
  const march=smooth((a-.24*k)/5.1)
  const advance=smooth((a-7-k*2)/2.3)-smooth((a-15-k*1.4)/2.4)
- let x=d.x+alleys[k]+(k%2?.62:-.62)*advance,z=d.z+gate+1.68-advance*.82+(k===3?.63:0)
+ const lane=d.i<5?1.68-advance*.82+(k===3?.63:0):.91-advance*.38+(k===3?.24:0)
+ let x=d.x+alleys[k]+(k%2?.62:-.62)*advance,z=d.z+gate+lane
  // The front pair pass through the gate in single file. The second
  // soldier collects the box and carries it to the open bed.
  const enter=f.won&&k<2?smooth((t-j.collectAt+6200-k*580)/3950):0
@@ -129,6 +130,28 @@ export function raidPose(j,d,k,t){
    aim:fight?1:0,grab,parcel,
    lift:carry?lift:null,ready:!onFoot&&!carry,signal:j.kind===2&&k===1&&behind>0&&behind<2400?sin(PI*behind/2400):0,...shot}
 }
+// The garage has a workbench and six barrels to the west and a freight
+// container to the east. Keep a clear lane through the middle of the yard.
+const garageCover=[
+ [-1.28,-.62],[-2.57,-.38],[1.31,-.62],
+ [-1.55,1.89],[1.55,1.89],[-2.64,1.71],[2.64,1.71],
+ [-5.58,1.84],[-4.51,1.82],[-3.56,1.81],[-2.57,.68],
+ [-1.38,1.05],[2.44,-.53],[3.67,1.66],[4.75,1.81],
+ [4.47,.58],[5.56,.78],[3.31,.57]
+]
+function coverSlot(i,k,slots,slot){
+ if(i===2&&garageCover[k])return garageCover[k]
+ if(i<5)return
+ // Split large groups between the two side walls. Keep the front row
+ // nearest the gate free for the four fighters when they drop back.
+ const n=slot>=0?slot:k+4-(slots||[]).reduce((n,v)=>n+(v<k),0)
+ const side=n%2?1:-1
+ if(n<4)return [side*(n<2?1.33:2.39),3.02]
+ const rank=Math.floor((n-4)/2)
+ if(rank===9)return [side*3.46,3.02]
+ if(rank>9)return [side*(1.35+.98*((rank-10)%3)),-.83-.9*Math.floor((rank-10)/3)]
+ return [side*(1.32+1.06*(rank%3)),.14+.96*Math.floor(rank/3)]
+}
 export function reactToSortie(g,d,p,k,t){
  const j=atSite(g.rescue?.job,t),f=j?.fight
  if(!f||j.target!==d.i||j.cycle!==g.frontier.groups[d.i].cycle||t<j.arrival||t>=j.back||
@@ -136,17 +159,26 @@ export function reactToSortie(g,d,p,k,t){
  const a=(t-j.arrival)*.001,slot=f.slots?.indexOf(k)??-1
  const armed=slot>=0&&p.member?.gun
  const push=smooth((a-.36*(k%4))/4.17)*smooth((j.back-t)/3200)
- const flee=f.won?smooth((t-j.collectAt+7600)/3100):0
+ const flee=f.won?smooth((t-j.collectAt+7600-270*slot)/2840):0
  const targetZ=d.z+gateDepth(d.i)-.61
- const tx=armed?d.x+wallX[slot]:p.x+(p.x>d.x?.24:-.24)
- const tz=armed?targetZ-1.52*flee:min(p.z,d.z+.48)-.48
+ const spot=coverSlot(d.i,k,f.slots,slot)
+ const hx=spot?d.x+spot[0]:p.x+(p.x>d.x?.24:-.24)
+ const hz=spot?d.z+spot[1]:min(p.z,d.z+.48)-.48
+ const tx=armed?walk(d.x+wallX[slot],hx,flee):hx
+ const tz=armed?walk(targetZ,hz,flee):hz
+ const dx=tx-p.x,dz=tz-p.z
  p.x=walk(p.x,tx,push);p.z=walk(p.z,tz,push)
  const shot=fireAt(j,k,t,true)
  const target=raidPose(j,d,shot?.target??k%j.size,t)
- p.yaw=atan2(target.x-p.x,target.z-p.z)
+ const backing=t>j.back-3200,heading=atan2(dx,dz)+(backing?PI:0)
+ const watch=atan2(target.x-p.x,target.z-p.z)
+ const dash=armed?sin(PI*flee):0
+ const turn=armed?atan2(hx-d.x-wallX[slot],hz-targetZ):watch
+ p.yaw=swivel(heading,swivel(watch,turn,dash),smooth((push-.6)/.4))
  p.aim=armed&&!f.won&&!j.aborted?push:0
- p.duck=push*(armed?.15+.119*sin(a*3+k)**2:.24)
- p.step=.81*sin(a*9+k)*(sin(PI*push)+sin(PI*flee)*.45)
+ p.shelter=push*(armed?flee:1)
+ p.duck=push*(armed?.15+.119*sin(a*3+k)**2:.24)-.102*dash
+ p.step=.81*sin(a*9+k)*(sin(PI*push)+dash*.75)
  p.phase='move';p.prop=null;p.type='shift';p.duty=undefined;p.exchange=false
  p.ready=!!p.aim;p.underFire=true
  if(shot)Object.assign(p,shot)

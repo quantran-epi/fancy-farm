@@ -10419,3 +10419,51 @@ test('An absent or injured receiver leaves the food on the ground by the gate in
  assert.ok(deliveryPose(j,d,2,j.handoffAt).duck>.2)
  assert.deepEqual(parcelAt(j,d,j.arrival+8400),parcelAt(j,d,j.back-1000))
 })
+
+test('Residents retreat into separate cover positions and leave the path between the truck and the gate open',async()=>{
+ const {reactToSortie}=await import('./dist/field-scene.js')
+ const {fieldMember}=await import('./dist/front-scene.js')
+ for(const i of region.gangs){
+   const g=f.start(0,t),d=region.districts[i],s=g.frontier.groups[i]
+   assert.ok(ops.deploy(g,i,s.cycle,6,0,t))
+   const j=g.rescue.job
+   syncRescue(g,j.collectAt-900)
+   const at=j.collectAt-900
+   const people=[]
+   for(let k=0;k<s.people;k++){
+     const p={x:d.x,z:d.z,y:d.y,s:k+.2,yaw:0,member:fieldMember(i,k)}
+     reactToSortie(g,d,p,k,at)
+     assert.ok(p.shelter>.99&&!p.aim&&!p.shooting)
+     assert.ok(Math.abs(p.x-d.x)>1.12)
+     for(const other of people)assert.ok(Math.hypot(p.x-other.x,p.z-other.z)>.75,[i,k])
+     const hands=[]
+     drawScout(p,(name,x,z,yaw,size,y)=>{if(name==='grip')hands.push(y)})
+     assert.ok(hands.length===2&&hands.every(h=>h>p.y+.49))
+     people.push(p)
+   }
+   const away={away:true,member:fieldMember(i,1)}
+   reactToSortie(g,d,away,1,at)
+   assert.equal(away.shelter,undefined)
+ }
+})
+
+test('Parked local trucks stay out of the four approach and fallback paths at the motor pool, market and workshop',async()=>{
+ const {raidPose}=await import('./dist/field-scene.js')
+ for(const i of [2,6,9]){
+   const g=f.start(0,t),d=region.districts[i],vehicles=[]
+   assert.ok(ops.deploy(g,i,0,6,0,t))
+   const j=g.rescue.job
+   drawFrontier(g,{sees:()=>true},t,(name,x,z)=>{
+     if(name==='pickupBody'&&Math.hypot(x-d.x,z-d.z)<9)vehicles.push({x,z})
+   })
+   assert.equal(vehicles.length,1)
+   const [{x,z}]=vehicles
+   for(let at=j.arrival;at<j.back;at+=125){
+     syncRescue(g,at)
+     for(let k=0;k<j.size;k++){
+       const p=raidPose(j,d,k,at)
+       assert.ok(Math.abs(p.x-x)>2.04||Math.abs(p.z-z)>1.05,[i,k,at-j.arrival])
+     }
+   }
+ }
+})
