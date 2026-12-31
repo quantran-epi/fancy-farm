@@ -1,11 +1,18 @@
 # Last Survival · Tiến độ ngày 31/12/2026
 
+## Sinh hoạt và thao tác với đồ vật · 31/12/2026
+
+- [x] Tách các nhịp cầm, đưa lên, làm việc và hạ tay. Nhân vật cầm bánh từ đĩa, ăn từng miếng, hướng ống nhòm theo mắt, đưa bộ đàm lên tai rồi về gần miệng. Người chăm sóc lấy gạc và đưa tay đến cẳng tay người bệnh. Tưới dọc luống, múc nước, sửa máy, soạn thuốc, đọc sách đều có cử động riêng.
+- [x] Chiếm căn cứ chỉ nhấc thùng khi còn thuốc. Trừ kho khi lấy, đặt hàng lên đúng thùng bán tải rồi xe về mới nhập tủ vật tư một lần. Áp dụng đường di chuyển của thùng cho cả cướp trại và lấy lại lương thực. Lính đặt hàng ở cổng nếu người nhận đi vắng hoặc bị thương.
+- [x] Kiểm tra 431 bài đều đạt, kể cả tải lại khi đang khuân đồ, kho trống và người nhận vắng mặt. Tạo lại bộ nhớ đệm và kiểm tra hướng dẫn. Chromium 390×780 có WebGL2 chạy được chuyến lấy lại lương thực đến lúc trao tay, không báo lỗi JavaScript. Đã xem các mốc chính, chưa đo tốc độ khung hình trên điện thoại thật.
+- [ ] Rà tiếp mật độ người ở cổng lúc quân canh lùi vào trại và các cảnh còn dùng động tác chung.
+
 ## Giải vây ở cổng · 31/12/2026
 
 - [x] Khi có lệnh giải vây, tổ chính và tổ đi cùng xuống xe, tản ra và đẩy lui toán đang vây trại. Người dân tìm chỗ nấp, quân canh hướng súng ra cổng. Kẻ vây trại bỏ chạy khỏi khu vực, tổ trưởng ra hiệu an toàn rồi lính trở lại xe.
 - [x] Từng phát đạn có thời điểm, người bắn và mục tiêu. Đạn chưa bắn về đúng kho, tính cả rút lui giữa loạt. Không tính lại đạn đã trừ lúc băng cướp khởi hành. Không cộng công khi chủ trại hoặc bên tấn công đã thay đổi trước khi đội đến.
 - [x] 428 bài kiểm thử đạt. Sáu trại dân đều có kiểm tra bước chân của 8 người từ 2 xe, tính đạn, tải lại, rút lui và đến trước kẻ địch. Xem 4 mốc ở Bếp Lửa bằng Chromium 390×780, chỉnh lại khoảng cách giữa hai bên. Chưa kiểm tra trên máy thật.
-- [ ] Rà tiếp động tác sinh hoạt và thao tác với đồ vật trong trại.
+- [x] Rà tiếp động tác sinh hoạt và thao tác với đồ vật trong trại.
 
 ## Lấy lại lương thực và giải cứu · 31/12/2026
 

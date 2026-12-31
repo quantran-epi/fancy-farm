@@ -1,3 +1,4 @@
+import {planHandoff} from './handoff.js'
 import {advanceBreach} from './breakout.js'
 import {advanceSortie} from './sortie.js'
 import {collectFee} from './field-duty.js'
@@ -109,6 +110,7 @@ function finishTruck(g,j,team,used){
 export function syncRescue(g,t,live=false){
  const r=g.rescue??=newRescue(t),j=r.job
  let changed=j?.breach?advanceBreach(g,j,t):j?(j.fight?advanceSortie(g,j,t):collectFee(g,j,t)):false
+ if(planHandoff(g,j,t))changed=true
  if(j&&!j.aborted&&!j.delivered&&t>=j.handoffAt&&j.operation&&(j.kind===0||j.kind===3&&!j.via)){
    const s=g.frontier.groups[j.target]
    if(s.people&&s.cycle===j.cycle){

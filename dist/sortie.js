@@ -69,6 +69,7 @@ export function advanceSortie(g,j,t){
  if(f.won===false){f.won=true;changed=true} // Unfinished attack saved under the old rules.
  if(f.rounds&&t>=j.collectAt-7800&&f.won==null){
    f.won=true
+   f.hasCrate=j.kind===5?s.meds>0:raid?!!(s.meds||s.ammo):j.kind===3
    if(raid){
      if(f.slots.length){
        s.injured=min(s.people,s.injured+1);s.heal=max(s.heal||0,j.back+360000)
@@ -83,8 +84,9 @@ export function advanceSortie(g,j,t){
      collectRescue(g,j)
      deliverRescue(g,j,t)
    }
-   if(raid&&f.won){
-     const medicine=min(3,s.meds),ammo=min(24,s.ammo)
+   if((raid||j.kind===5)&&f.won){
+     const medicine=min(3,s.meds),ammo=raid?min(24,s.ammo):0
+     if(j.kind===5)f.seized=true
      if(medicine){j.reward.medicine=medicine;s.meds-=medicine}
      if(ammo){j.reward.ammo=ammo;s.ammo-=ammo}
    }

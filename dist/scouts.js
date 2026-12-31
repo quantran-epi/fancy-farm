@@ -4,6 +4,11 @@ import {parties,outfitArms} from './camp-people.js'
 // Both the trail teams and the workers inside each gate use these poses.
 import {reach,smooth} from './rig.js'
 const {sin,cos,PI}=Math
+// Each gesture has an approach, a pause at the object and a release.
+// All linked parts sample the same phase, even after pausing the game.
+const phase=(t,period)=>t/period-Math.floor(t/period)
+const hold=(u,a,b,c,d)=>smooth((u-a)/(b-a))*smooth((d-u)/(d-c))
+const blend=(a,b,h)=>a+(b-a)*h
 // Match a local 3D body to the same resident as the roster. Travellers,
 // story actors and fighters retain their dedicated animation while away.
 const dutyProps=['page',null,'buns','pail','wateringCan','binoculars','medkit','hammer','novel',null,null,'box',null,'page','novel',null,'hammer']
@@ -59,25 +64,36 @@ export function tendPatient(actors,c){
  medic.yaw=-side*PI/2;patient.yaw=side*PI/2
  medic.step=patient.step=0
  medic.tending=true;patient.tended=true
+ // Track the seated patient's forearm rather than swabbing empty air.
+ medic.patient={scale:patient.member.scale,dy:patient.y-medic.y}
 }
 export function drawScout(p,pose){
  const {x,y,z,yaw:a,step=0,s:t,prop,type,i}=p
  const member=p.member??parties[i][0],scale=member.scale,work=p.phase==='work'
  const dx=sin(a),dz=cos(a),beat=sin(t*4.1),swing=sin(t*2.37)
- const tap=(.5-.5*cos(t*5))**2
+ const cycle=phase(t,1.46)
+ const tap=hold(cycle,0,.26,.31,.42)+.74*hold(cycle,.53,.73,.75,.84)
+ const bite=p.duty===2?hold(phase(t,4.82),.05,.28,.41,.62):0
+ const radio=work&&prop==='trailRadio'?hold(phase(t,7.32),.04,.2,.69,.87):0
+ const focus=work&&prop==='binoculars'?hold(phase(t,8.6),.05,.19,.73,.91):0
+ const study=work&&(prop==='page'||prop==='novel')
+ const working=work&&(prop==='hammer'||prop==='wateringCan'||prop==='medkit'||prop==='buns'||prop==='pail')
+ const bend=working?(prop==='hammer'?.086*(1-tap):.046*(1+cos(t*1.63))):0
  const stoop=work&&['track','water','seed','medic','cache','herb','mend','latch','kit','brace'].includes(type)
  const resting=p.duty===1||p.duty===9
  const crouch=p.lower&&p.prop ? .216*p.lower : p.duck??(p.tending?.21:resting?.279+.008*beat:stoop?.137*(.75+.25*swing):0)
- const base=y-crouch+scale*.03*Math.abs(step)
+ const base=y-crouch+scale*(.03*Math.abs(step)-bend)
  const at=(r,h,f)=>[x+scale*(r*dz+f*dx),base+scale*h,z+scale*(f*dz-r*dx)]
  const item=(name,r,h,f,size=1,roll=0,turn=0)=>{
    const [u,v,w]=at(r,h,f)
    pose(name,u,w,a+turn,size*scale,v,roll)
  }
  item(member.coat,0,0,0,1,-.028*step)
- const look=p.aim||p.brace||p.grab||work&&prop==='binoculars'?0:sin(1.79*t)*.16
- const nod=resting?-.065+.014*swing:.016*beat,lean=resting?.114:stoop?.132:0
- for(const mesh of [member.face,member.hat])item(mesh,0,.931+nod,lean,1,.017*beat,look)
+ const look=p.aim||p.brace||p.grab?0:focus?.24*sin(t*1.26)*focus:study?.084*sin(t*2.43):radio?.19*radio:sin(1.79*t)*.16
+ const chew=p.duty===2?.019*sin(t*10)*hold(phase(t,4.82),.33,.44,.77,.95):0
+ const nod=resting?-.065+.014*swing:.016*beat-.05*bite+chew-(study?.046:0)-.36*bend
+ const lean=resting?.114:stoop?.132:study?.084:.065*bite+.71*bend
+ for(const mesh of [member.face,member.hat])item(mesh,0,.931+nod,lean,1,.017*beat-.079*radio,look)
  const arms=[]
  // Holster long guns behind the shoulder when hands are busy. The same
  // person keeps the same weapon on sentry duty, out on the road and afloat.
@@ -111,23 +127,29 @@ export function drawScout(p,pose){
    left=[-.18,.34+breath,.41];right=[.17,.356+breath,.406]
    if(p.wounded){
      if(!p.tended)item('medkit',-.45,-.13,.14,.59)
-     right=[-.14,.61+.037*beat,.337]
+     right=p.tended?[-.078,.656,.371]:[-.14,.61+.037*beat,.337]
    }
  }else if(p.exchange){
    const extend=.5-.5*cos(2.12*t),h=.77+.183*extend,f=.41+.33*extend
    left=[-.232,h,f];right=[.232,h,f]
    item(prop,0,h-.083,f,.563,.09*beat)
  }else if(p.duty===2){
-   const bite=smooth((.5-.5*cos(t*2.26)-.19)/.68)
-   const hand=[.26-.165*bite,.66+.448*bite,.56-.224*bite]
-   left=[-.206,.62+lift,.499];right=hand
-   item('plate',-.148,.652+lift,.489,.54)
-   item('buns',...hand,.31,-.41*bite)
+   const u=phase(t,4.82),pick=hold(u,.02,.17,.54,.73)
+   const h=.626+lift+.067*bite
+   left=[-.202,h,.472];right=[.046+.132*pick-.121*bite,h+.105+.325*bite,.479-.125*bite]
+   item('plate',-.127,h+.032,.466,.54)
+   item('buns',-.168,h+.081,.466,.29)
+   item('buns',...right,.213-.088*hold(u,.3,.4,.76,.93),-.41*bite)
  }else if(p.duty===6||work&&type==='medic'){
    if(p.duty===6)item('medkit',-.326,.133,.478,.665)
-   const dab=.5-.5*cos(3.35*t)
-   left=[-.166,.45,.56];right=p.tending?[.115-.078*dab,.65+.09*dab,.656-.071*dab]:[.184-.11*dab,.66-.21*dab,.47+.221*dab]
-   item('oeffae0',...right,.082,.21,0)
+   const u=phase(t,5.14),treat=hold(u,.11,.38,.78,.96)
+   const dab=sin(u*PI*14)*treat
+   const patient=p.patient
+   const f=patient?(.81-.371*patient.scale)/scale:.646
+   const h=patient?(patient.dy+y-base-.279+.656*patient.scale)/scale:.52
+   left=[-.167,.42+.079*treat,.452+.074*treat]
+   right=[blend(-.217,.069,treat)+.043*dab,blend(.341,h,treat)+.102*sin(PI*treat)+.024*dab,blend(.427,f,treat)]
+   item('oeffae0',...right,.087,.21,0)
  }else if(p.carry){
    const f=p.front?-.228:.228
    left=[-.313,.534+lift,f];right=[.313,.534+lift,f]
@@ -141,7 +163,7 @@ export function drawScout(p,pose){
  }else if(p.grab||p.brace||p.lift!=null){
    const grip=p.grab||0,push=p.brace||0,load=p.lift!=null
    const extend=load?1:Math.max(grip,push)
-   const h=load?.532-.042*grip+.39*(p.loadBed||0):.413+.077*grip+.412*push
+   const h=load?.532-.042*grip:.413+.077*grip+.412*push
    const f=.106+.426*extend+.095*push
    left=[-.29,h,f];right=[.29,h+.021*push,f]
    if(load)item('box',0,h-.112-.10*grip,f,.737,.064*beat*p.lift)
@@ -178,19 +200,20 @@ export function drawScout(p,pose){
    left=[-.18,.379,.375];right=[.22,.358+.074*stoke,.506+.191*stoke]
    item('kindling',...right,.521,-.25)
  }else if(prop==='binoculars'){
-   const h=work?1.21+nod:.66+lift,f=work?.693:.518
-   item(prop,0,h,f,.849)
-   left=[-.211,h-.032,f-.09];right=[.211,h-.032,f-.09]
+   const h=blend(.659+lift,1.21+nod,focus),f=.514+.1*focus+.052*sin(PI*focus)
+   const r=f*sin(look)*focus
+   item(prop,r,h,f,.849,0,look)
+   left=[r-.211,h-.032,f-.09+.19*sin(look)];right=[r+.211,h-.032,f-.09-.19*sin(look)]
  }else if(p.duty===3||work&&type==='water'&&prop==='pail'){
    // Dip into the tank, wait for the pail to fill, then lift it level.
-   const dip=smooth((.5-.5*cos(t*1.86)-.1)/.67)
+   const u=phase(t,5.6),dip=hold(u,.05,.29,.49,.75)
    const h=.858-.236*dip,f=.394+.285*dip
    if(p.duty===3){
      item('waterButt',0,0,.82,.519)
      item('o49c8cf',0,.445,.82,.206)
    }
    item('pail',0,h-.198,f,.664)
-   if(dip<.85&&sin(t*1.86)<0)item('o49c8cf',0,h-.029,f,.112)
+   if(u>.41&&u<.93)item('o49c8cf',0,h-.029,f,.112)
    left=[-.13,h,f];right=[.13,h,f]
  }else if(prop==='hammer'&&work){
    if(p.duty!=null||type==='shift'){
@@ -198,38 +221,52 @@ export function drawScout(p,pose){
      item(bench?'logs':'box',.11,0,.688,bench?.51:.89)
      item(bench?'kindling':'gear',.16,bench?.26:.4,.674,.49)
    }
-   right=[.226,.592+.452*tap,.559-.116*tap]
+   const hit=hold(cycle,.39,.417,.43,.49)+hold(cycle,.81,.837,.85,.914)
+   right=[.226,.592+.452*tap-.036*hit,.559-.116*tap]
    item(prop,...right,.964,-.37+.77*tap,-PI/2)
-   left=[-.32,.52,.386]
+   left=[-.213,.474+.066*tap,.548]
+   if(hit&&p.trade===9)item('offd939',.182,.512+.058*hit,.719,.069*hit)
  }else if(prop==='lantern'){
    const h=work?.673+.491*raise:.625+.061*step
    right=[.487,h,.336]
    item(prop,.487,h-.413,.336,.91,.056*beat)
    if(work)left=[-.482,.866,.397]
  }else if(prop==='trailRadio'){
-   left=[-.21,.586+lift,.442];right=work?[.509,1.196+lift,.091]:[.213,.591,.44]
-   if(work)item(prop,.498,1.08+lift,.11,.61,-.18)
-   else item(prop,0,.502+lift,.526,.86)
+   const u=phase(t,7.32),talk=work?hold(u,.36,.45,.59,.67):0
+   const r=.145+.344*radio-.222*talk,h=.575+lift+.588*radio-.087*talk,f=.446-.295*radio+.238*talk
+   left=[-.21-.11*radio,.586+lift-.12*radio,.442-.24*radio];right=[r,h,f]
+   item(prop,r,h-.093,f,.67,-.154*radio)
  }else if(prop==='page'||prop==='novel'){
-   const h=work?.737+lift:.534
-   item(prop,0,h,.533,prop==='page'?1.035:.68,.073*beat)
-   left=[-.22,h,.469];right=[work?.073+.114*swing:.21,h+.067,.513]
+   const u=phase(t,5.71),turn=work?hold(u,.68,.8,.86,.97):0
+   const h=work?.759+lift+.053*turn:.534
+   item(prop,0,h,.533,prop==='page'?1.035:.68,.029*beat-.16*turn)
+   left=[-.22,h,.469]
+   right=[work?.024+.122*sin(t*2.43)-.104*turn:.21,h+.055+.09*turn,.501-.043*turn]
+ }else if(work&&prop==='medkit'&&p.trade!=null){
+   const u=phase(t,4.32),pick=hold(u,.08,.27,.61,.81),sort=hold(u,.23,.47,.79,.94)
+   item('box',0,0,.583,.8)
+   item('medkit',-.163,.352,.573,.584)
+   item('plate',.206,.354,.571,.44)
+   left=[-.265,.461,.491]
+   right=[-.09+.29*sort,.451+.218*pick,.511+.061*sort]
+   item('oeffae0',...right,.079)
  }else if(prop==='wateringCan'||prop==='pail'||prop==='medkit'){
-   const pour=work&&(prop==='wateringCan'||type==='water')?raise:0
+   const u=phase(t,6.82),pour=work&&(prop==='wateringCan'||type==='water')?hold(u,.07,.2,.72,.88):0
+   const sweep=prop==='wateringCan'&&work?.26*sin((u-.44)*PI*1.98):0
    if(p.duty===4||type==='seed'&&work){
      if(p.duty===4)for(let k=-1;k<=1;k++){
        item('o573d39',.32+k*.274,.142,.79,.165)
        item('sprout',.32+k*.274,.229,.79,.22,.1*beat)
      }
      if(pour>.47)for(let k=0;k<4;k++){
-       const q=(t*1.9+k*.25)%1
-       item('o49c8cf',.37+.106*sin(t+k),.62-.38*q,.69+.119*q,.035)
+       const q=phase(t*2.73+k*.25,1)
+       item('o49c8cf',.368+sweep+.022*sin(t*6+k),.57-.34*q*q,.686+.11*q,.033)
      }
    }
    const h=.58+.113*pour+lift
-   item(prop,.372,h-.216,.36+.114*pour,.764,-.749*pour,-PI/2)
-   right=[.379,h,.371+.12*pour]
-   if(work)left=[-.169,.498+lift,.524]
+   item(prop,.372+sweep,h-.216,.36+.114*pour,.764,-.749*pour,-PI/2)
+   right=[.379+sweep,h,.371+.12*pour]
+   if(work)left=[-.169+.252*pour+.61*sweep,.498+lift-.108*pour,.464]
  }else if(prop==='yarn'&&p.trade===8){
    const pull=.5+.5*swing
    item('box',0,0,.638,.724)

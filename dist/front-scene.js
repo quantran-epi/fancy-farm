@@ -1,7 +1,7 @@
 import {frontPose,breachAlert,scatter} from './breakout.js'
 export {frontPose}
 import {atSite} from './intervention.js'
-import {receiverPose,rejoin} from './handoff.js'
+import {delivery,receiverPose,rejoin} from './handoff.js'
 import {payAtGate,reactToSortie} from './field-scene.js'
 import {smooth} from './rig.js'
 import {withRoads} from './road-scene.js'
@@ -148,7 +148,8 @@ export function drawFrontier(g,frustum,now,pose){
    for(let k=0;k<s.people;k++){
      const p=list?.[k]
      if(p?.action===15||p?.action===10&&!(k===slot&&rescue.delivered)||k===fallback||k===slot&&!rescue.delivered)continue
-     if(k===seat&&![6,9].includes(p?.action)){
+     const receiving=k===2&&delivery(j)&&j.target===i&&now>=j.arrival&&now<j.back
+     if(k===seat&&!receiving&&![6,9].includes(p?.action)){
        const actor={...lead,x:x+lead.x,z:z+lead.z,y,member:fieldMember(i,k)}
        drawScout(actor,pose)
        drawEvidence(actor,pose)

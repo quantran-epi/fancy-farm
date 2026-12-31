@@ -7,6 +7,15 @@ const {sin,cos,atan2,PI,min,max}=Math
 const mix=(a,b,u)=>a+(b-a)*u
 const turn=(a,b,u)=>a+atan2(sin(b-a),cos(b-a))*u
 export const delivery=j=>j?.guest&&!j.stopShort&&(!j.operation||j.kind===0||j.kind===3&&(!j.via||j.returning))
+// Check the roster once on arrival. An absent worker cannot take a
+// parcel, and may not be duplicated while trading in someone else's yard.
+export function planHandoff(g,j,t){
+ if(!j?.guest||j.aborted||j.dropAtGate!=null||t<(j.via?.drop??j.arrival)||t>=j.back)return false
+ if(j.operation&&j.kind!==0&&j.kind!==3)return false
+ const i=j.target,w=g.frontier,p=w.towns?.[i]?.list?.[2]
+ j.dropAtGate=w.groups[i].people<3||!!p&&[6,9,10,15].includes(p.action)||g.guard.errand?.i===i
+ return true
+}
 const gate=d=>d.z+(d.i<5?2.71:4)
 export function receivingGate(j,i,t){
  j=atSite(j,t)
@@ -21,14 +30,14 @@ function handoff(j,d,t){
  const face=turn(turn(0,heading,smooth((a-1.7)/1.1)),PI,smooth((a-5.93)/1.16))
  const leave=smooth((a-8.46)/1.12),carry=smooth((a-9.16)/2.73)
  const set=smooth((a-11.76)/1.12)
- const give=smooth((a-6.91)/1.23)
+ const give=j.dropAtGate?0:smooth((a-6.91)/1.23)
  const holder={x:mix(home,d.x,travel),z:mix(bz-1.08,entry+.67,travel),yaw:face}
  const receiver={x:d.x+.46*carry,z:entry-.27-carry*.96,yaw:PI*leave}
  const reach=.43+.09*give
- const lift=smooth((a-1.34)/.98)
+ const lift=smooth((a-1.25)/1.04),ground=j.kind===3&&!j.via
  const box={x:mix(holder.x+reach*sin(face),receiver.x+.38*sin(receiver.yaw),give),
-   z:mix(holder.z+reach*cos(face),receiver.z+.38*cos(receiver.yaw),give),
-   y:d.y+mix(j.kind===3&&!j.via?.04:.72,.36,lift)+.03*sin(a*9)*sin(travel*PI)-.31*set,
+   z:mix(holder.z+reach*cos(face),receiver.z+.38*cos(receiver.yaw),give)+(ground?0:.65*(1-lift)),
+   y:d.y+mix(ground?.04:.812,.36,lift)+.03*sin(a*9)*sin(travel*PI)-.31*(j.dropAtGate?smooth((a-6.92)/.91):set),
    yaw:turn(face,receiver.yaw+PI,give)}
  return {holder,receiver,box,a,set,travel,carry,give}
 }
@@ -38,7 +47,7 @@ export function parcelAt(j,d,t){
 }
 export function receiverPose(g,d,p,k,t){
  const j=atSite(g.rescue?.job,t)
- if(k!==2||!delivery(j)||j.aborted||j.target!==d.i||t<j.arrival||t>=j.back||
+ if(k!==2||!delivery(j)||j.dropAtGate||j.aborted||j.target!==d.i||t<j.arrival||t>=j.back||
    p.absent||p.away||p.wounded||p.helper||p.raiding||p.boat||p.member?.scale<.61)return
  const {a,receiver:r,box,set,carry}=handoff(j,d,t)
  const blend=smooth((a-2.7)/3.65)*smooth((j.back-t)/4350)
@@ -77,12 +86,13 @@ export function deliveryPose(j,d,k,t){
    s:t*.001+k,yaw:turn(yaw,back,smooth(retreat*4)),phase:'move',
    step:sin(t*.0098+k)*max(motion,leader||carrier?0:.29*Math.abs(cos(a*1.32+k))*(1-retreat)),
    ready:!carrier&&!leader&&(k!==1||!!j.operation),signal,parcel:grip&&!j.aborted?{...box,grip}:null,
-   duck:carrier&&j.kind===3&&!j.via?.26*smooth(a/1.2)*smooth((2.3-a)/1.02):carrier?.075*sin(give*PI):0,prop:leader&&!signal?'trailRadio':k===1&&!j.operation?'medkit':null}
+   duck:carrier&&j.dropAtGate&&a>6?.25*smooth((a-6.96)/.84)*smooth((9.09-a)/.97):carrier&&j.kind===3&&!j.via?.26*smooth(a/1.2)*smooth((2.3-a)/1.02):carrier?.075*sin(give*PI):0,prop:leader&&!signal?'trailRadio':k===1&&!j.operation?'medkit':null}
 }
 export function handoffStatus(j,t){
  const a=t-j.arrival
  if(a<2200)return j.kind===3&&!j.via?'Đang nhặt lại thùng lương thực':'Đang lấy hàng từ thùng xe'
  if(a<6600)return 'Đang mang lương thực đến cổng'
+ if(j.dropAtGate)return a<8200?'Đang đặt thùng ở cổng':'Đã để lương thực ở cổng'
  if(a<8600)return 'Đang trao lương thực cho người trong trại'
  if(a<13200)return 'Người trong trại đang cất lương thực'
  return t>=j.back-4900?'Cả đội đang lên xe':'Đang kiểm tra lối vào'

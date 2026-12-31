@@ -10331,3 +10331,91 @@ test('A rescue recalled mid-burst, a replaced attacker and a patrol arriving bef
    }
  }
 })
+
+test('Outpost and village gestures follow their tools through a full work cycle',()=>{
+ const m=parties[1][1]
+ const samples=(actor,n=150)=>Array.from({length:n},(_,k)=>{
+   const out=[]
+   drawScout({member:m,x:0,y:0,z:0,yaw:0,s:k*.07,phase:'work',...actor},(name,x,z,yaw,size,y,...rest)=>{
+     assert.ok([x,z,yaw,size,y,...rest].every(Number.isFinite),name)
+     out.push({name,x,y,z,size})
+   })
+   return out
+ })
+ const range=v=>Math.max(...v)-Math.min(...v)
+ for(const prop of ['binoculars','trailRadio']){
+   const poses=samples({prop})
+   const tool=poses.map(row=>row.find(q=>q.name===prop))
+   assert.ok(range(tool.map(q=>q.y))>.35)
+   assert.ok(range(tool.map(q=>q.x))>.18)
+   for(const row of poses){
+     const item=row.find(q=>q.name===prop)
+     assert.ok(row.some(q=>q.name==='grip'&&Math.hypot(q.x-item.x,q.y-item.y,q.z-item.z)<.23))
+   }
+ }
+ const food=samples({duty:2,prop:'buns'})
+ const portion=food.map(row=>row.filter(q=>q.name==='buns').at(-1))
+ assert.ok(range(portion.map(q=>q.y))>.24&&range(portion.map(q=>q.size))>.062)
+ const water=samples({duty:4,prop:'wateringCan',type:'seed'})
+ const drops=water.flat().filter(q=>q.name==='o49c8cf')
+ assert.ok(range(drops.map(q=>q.x))>.26)
+ assert.ok(water.some(row=>!row.some(q=>q.name==='o49c8cf')))
+ const medicine=samples({trade:3,prop:'medkit'})
+ assert.ok(range(medicine.map(row=>row.find(q=>q.name==='oeffae0').x))>.18)
+})
+test('Capture collects only existing medicine, transfers a single box to the bed and settles once after returning',async()=>{
+ const {raidPose,raidProps}=await import('./dist/field-scene.js')
+ const {loadingBays}=await import('./dist/camp-docks.js')
+ for(const i of region.gangs)for(const n of [0,5]){
+   const g=f.start(0,t),s=g.frontier.groups[i],d=region.districts[i]
+   s.meds=n
+   assert.ok(ops.deploy(g,i,s.cycle,5,0,t))
+   const j=g.rescue.job,at=j.collectAt
+   const boxes=time=>{
+     const list=[]
+     raidProps(j,d,time,(name,x,z,yaw,size,y)=>{if(name==='box')list.push({x,y,z})})
+     return list
+   }
+   syncRescue(g,at-1)
+   assert.equal(boxes(at-1).length,n?1:0)
+   assert.equal(s.meds,n)
+   syncRescue(g,at)
+   assert.equal(s.meds,n?2:0)
+   assert.equal(g.guard.materials?.medicine,undefined)
+   const raw=JSON.parse(JSON.stringify(g))
+   let prev
+   for(let ms=0;ms<8100;ms+=50){
+     const items=boxes(at+ms),actor=raidPose(j,d,1,at+ms)
+     assert.equal(items.length,n?1:0)
+     if(!n){assert.equal(actor.parcel,undefined);continue}
+     const p=items[0]
+     assert.equal(p.x,actor.parcel.x)
+     if(prev)assert.ok(Math.hypot(p.x-prev.x,p.y-prev.y,p.z-prev.z)<.19)
+     prev=p
+   }
+   assert.equal(boxes(at+8100).length,0)
+   assert.equal(truckPose(0,j,at+8100).cargo,!!n)
+   const [x,z,y,side]=loadingBays[i]
+   if(prev)assert.ok(Math.hypot(prev.x-x-side*1.137,prev.y-y-.782,prev.z-z)<.001)
+   for(const run of [g,raw]){
+     syncRescue(run,j.end+5)
+     syncRescue(run,j.end+5000)
+     assert.equal(run.guard.materials?.medicine||0,n?3:0)
+     assert.equal(run.frontier.groups[i].meds,n?2:0)
+   }
+ }
+})
+test('An absent or injured receiver leaves the food on the ground by the gate instead of an invisible hand carrying it',async()=>{
+ const {parcelAt,receiverPose,deliveryPose}=await import('./dist/handoff.js')
+ const g=f.start(0,t),d=region.districts[0]
+ g.frontier.towns[0].list[2].action=9
+ assert.ok(ops.deploy(g,0,0,0,0,t))
+ const j=g.rescue.job
+ syncRescue(g,j.arrival+100)
+ assert.equal(j.dropAtGate,true)
+ const p={}
+ receiverPose(g,d,p,2,j.handoffAt)
+ assert.equal(p.receiving,undefined)
+ assert.ok(deliveryPose(j,d,2,j.handoffAt).duck>.2)
+ assert.deepEqual(parcelAt(j,d,j.arrival+8400),parcelAt(j,d,j.back-1000))
+})

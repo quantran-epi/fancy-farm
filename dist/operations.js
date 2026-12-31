@@ -129,7 +129,7 @@ export function completeOperation(g,j){
    case 0:
      if(!j.delivered)reserveFood(g,i).food+=2
      s.protectedUntil=at+180000
-     result='Đã đưa 2 phần ăn qua cổng'
+     result=j.dropAtGate?'Đã để 2 phần ăn ở cổng':'Đã đưa 2 phần ăn qua cổng'
      break
    case 1:
      if(j.guardShift)result=j.outcome
@@ -154,9 +154,12 @@ export function completeOperation(g,j){
      result='Đã giải vây'
      break
    case 5:{
-     const n=min(3,s.meds)
-     s.meds-=n
-     if(n)j.reward={medicine:n}
+     // Older saved missions did not reserve the medicine at pickup.
+     if(!j.fight?.seized){
+       const n=min(3,s.meds)
+       s.meds-=n
+       if(n)j.reward={medicine:n}
+     }
      s.secured=at+12*60000
      s.fear=min(100,s.fear+24)
      casualties(g,i,2,at)
