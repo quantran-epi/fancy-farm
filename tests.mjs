@@ -9985,3 +9985,27 @@ test('First-person searchlights use the live lens bearing, per-post switches and
  assert.ok(draws>0)
  g.power.cut=true;inspect(3,0)
 })
+
+test('Eye camera hides only Minh’s head, keeping the patient, seated legs, hands and fishing tackle',async()=>{
+ const {firstPersonParts}=await import('./dist/minh-view.js')
+ const {angler,houseWork}=await import('./dist/rig.js')
+ const {workSite}=await import('./dist/scouts.js')
+ const parts=[]
+ workSite('medic',1,(x,z)=>[x,z],()=>0,0,(name,...p)=>parts.push([name,...p]),.5)
+ const start=parts.length,patient=structuredClone(parts)
+ assert.ok(parts.some(([id])=>id==='sleepy'))
+ angler(parts,{x:0,z:0,a:0},.04,'bite',1,2)
+ firstPersonParts(parts,start)
+ assert.deepEqual(parts.slice(0,start),patient)
+ for(const name of ['seatedLegs','rod','grip','line','bobber'])assert.ok(parts.some(([id])=>id===name))
+ assert.ok(!parts.some(([id])=>id==='angler'))
+ const meal=[]
+ houseWork(meal,{key:'eat',id:10},1)
+ firstPersonParts(meal)
+ assert.equal(meal.filter(([id])=>id==='grip').length,2)
+ assert.ok(meal.some(([id])=>id==='dish10'))
+ assert.ok(!meal.some(([id])=>id==='angler'))
+ const sleeping=[['sleepy'],['duvet']]
+ firstPersonParts(sleeping)
+ assert.deepEqual(sleeping,[['duvet']])
+})

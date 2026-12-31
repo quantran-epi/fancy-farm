@@ -1,5 +1,12 @@
 # Last Survival · Điểm tiếp tục ngày 31/12/2026
 
+## Giữ người trên cáng và động tác ngồi khi nhìn bằng mắt Minh · 31/12/2026
+
+- [x] Bỏ lọc toàn cảnh theo tên mesh. Chỉ ẩn phần đầu và thân liền khối trong đoạn dựng Minh, giữ người bệnh dùng chung mẫu sleepy, bàn tay, dụng cụ, chăn và chân khi ngồi. Kiểm tra chọn lọc đạt 6/6.
+- [x] dist/minh-view.js có firstPersonParts, áp dụng trong dist/world.js và dist/quarters.js. Người trên cáng do workSite('medic') dựng trong thung lũng không còn bị xóa. Khi câu cá, ăn, đọc sách hoặc chơi với thú, dùng seatedLegs cho tư thế ngồi có tay cử động. Chỉnh hướng nhìn ở các tác vụ đàn ngoài chuồng theo hướng tay, kể cả lúc khôi phục bản lưu.
+- [x] Loại vật ngoài khung ở phối cảnh theo kích thước thực của mô hình và vùng nhìn 3D. Không dùng thêm ngưỡng pixel của camera toàn cảnh cho đoàn đi xa và zombie. Kiểm tra WebGL mô phỏng, ống kính, phối cảnh CPU, tay ở bàn và các bộ phận cần câu. Đã chạy node tools/pwa.mjs.
+- [ ] Kiểm tra tiếp các hiệu ứng bị bỏ qua trong effects() khi eyes có giá trị, sau đó kiểm tra các nhãn hiện trường và chạy toàn bộ npm test.
+
 ## Đồng bộ tia đèn rọi ở mắt Minh với bốn công tắc trên tháp · 31/12/2026
 
 - [x] Tia đèn rọi hiện trên mặt sông theo đúng hướng quét từ từng tháp. Tắt riêng một đèn giảm 6 W, tắt cả bốn giảm 24 W. Công tắc của bốn khu sinh hoạt vẫn độc lập. Đã kiểm tra bằng Chromium với WebGL và CPU, 416/416 bài kiểm thử đạt.

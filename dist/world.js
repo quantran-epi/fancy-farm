@@ -15,7 +15,7 @@ import {gangBoat,campBoat,privateBoat,cargoLift,rowBoat} from './boats.js'
 import {riverBank} from './river.js'
 import {shore,sea,beachRise} from './coast.js'
 import {nightSky,starAim,starlight} from './stars.js'
-import {actionEye,climbEye,eyeRig,footfall,firstBody,sightedStation} from "./minh-view.js"
+import {firstPersonParts,actionEye,climbEye,eyeRig,footfall,firstBody,sightedStation} from "./minh-view.js"
 import {eyeCamera,walker,stand,nearby,giveWay} from './eyes.js'
 import {gesture as carryGesture,doorGrip,ceramic} from './gestures.js'
 import {salon,salonEye,playSalon,strike,salonTap} from './salon.js'
@@ -90,6 +90,7 @@ export function liftHand(kind){
  return true
 }
 let walking=false,settling=false,arriveAt=null
+const herdFacing=id=>id===1?-.81:PI
 function bodyView(){
  const {x,z,a}=hero,k=trip?.kind
  const base=indoor?1.48:1.63
@@ -119,6 +120,7 @@ function bodyView(){
    pose[4]-=.232*turn
    return [activity,pose,seconds<1.12]
  }
+ if(!barn&&herdJob(activity))return [activity,[x,z,herdFacing(game.life.activity.id),1.08,.64]]
  if(activity)return [activity,actionEye(activity,hero,indoor,workTarget,barn?stall(game.life.activity.id).side:0)]
  if(barn)return [view,[x,z,PI,1.48,.22]]
  if(view==='hydro')return [view,[turbineX,turbineZ+2.68,PI,1.59,.16]]
@@ -1701,7 +1703,9 @@ function fishing(t,pose){
  }
  if(trip?.kind!=='fish'||!trip.fish)return
  const {fish,fishAge}=trip
+ const start=liveActors.length
  const [bx,by,bz]=angler(liveActors,hero,.005+.011*cos(t*3),fish,fishAge,t)
+ if(eyes&&!piloting())firstPersonParts(liveActors,start)
  if(fish==='catch')pose('fish'+trip.catchId,bx,bz,hero.a,.833,by-.308,1.286+.28*sin(t*17))
  if(by<.014)pose('ripple',bx,bz,t,.125+.277*((t*(fish==='bite'?3:1))%1),-.119,0,1)
 }
@@ -1739,8 +1743,10 @@ function valley(t,pose,person,hoistState,now){
    const current=hunt?.pursuit?.actors[id]||o
    if(film&&hypot(current.x-film.site.x,current.z-film.site.z)<4.92)continue
    if(eyes&&!eyes.sees(current.x,current.y+.843,current.z,1.5))continue
-   const [u,v]=project(current.x,current.y+.843,current.z)
-   if(u< -scale||u>W+scale||v< -1.6*scale||v>H+1.6*scale)continue
+   if(!eyes){
+     const [u,v]=project(current.x,current.y+.843,current.z)
+     if(u< -scale||u>W+scale||v< -1.6*scale||v>H+1.6*scale)continue
+   }
    const [px,pz,a,step]=walkerPose(hunt,id,t)
    const floor=groundY(px,pz)
    pose('o4c5367',px,pz,0,.369*o.s,floor+.014,0,.012)
@@ -1784,7 +1790,7 @@ function valley(t,pose,person,hoistState,now){
    const gate=alarm(outside?.raid,i)?(gateScene(outside.raid,now)?.gate||0):max(gangGate,opening?smooth((2.434-r.d)/.74):0,passing?smooth(tour.d/.48)*smooth((2.49-tour.d)/.88):0)
    pose('entry_'+i,x-1,z+gateZ,1.54*max(gate,raidGate(game.rescue?.job,i,now)),1,floor)
    const [tx,ty]=project(tour.x,tour.y+.8,tour.z)
-   const inFrame=tx> -scale*2&&tx<W+scale*2&&ty> -scale*2&&ty<H+scale*2
+   const inFrame=eyes?eyes.sees(tour.x,tour.y+.8,tour.z,2.5):tx> -scale*2&&tx<W+scale*2&&ty> -scale*2&&ty<H+scale*2
    if(inFrame&&(!film||hypot(tour.x-film.site.x,tour.z-film.site.z)>4.92))drawExpedition(tour,pose,person,dim)
    const lifting=d?.phase==='pickup'&&d.winner===i
    const lift=lifting?.145*sin(PI*d.age/.86):0
@@ -1835,8 +1841,12 @@ function animate(t){
  }
  if(view==='armory')return drawLive(t)
  let pose=(name,x,z,a,s,y=0,roll=0,h=s,w=s)=>{
-  const [u,v]=project(x,y,z),pad=scale*max(2.47*s,h)
-  if(eyes?!eyes.sees(x,y,z,pad/scale):u< -pad||u>W+pad||v< -pad||v>H+pad)return
+  if(eyes){
+    if(!eyes.sees(x,y,z,meshRadius(name)*max(abs(w),abs(h),abs(s))))return
+  }else{
+    const [u,v]=project(x,y,z),pad=scale*max(2.47*s,h)
+    if(u< -pad||u>W+pad||v< -pad||v>H+pad)return
+  }
   liveActors.push([name,x,y,z,a,w,h,s,roll])
  }
  const lift=indoor?null:hoistPose(game.drop)
@@ -1881,7 +1891,7 @@ function animate(t){
    for(let k of [-1,1])pose(boot,x+w*k*cos(a)*s,z-w*k*sin(a)*s,a-PI/2,s,y+up,k*step*.57)
  }
  if(view==='lodge'||view==='suite'){
-   roomSeats=roomActors(liveActors,game,t,Date.now(),!watchingSteward&&(view==='lodge'||suiteOrigin.lodge))
+   roomSeats=roomActors(liveActors,game,t,Date.now(),!watchingSteward&&(view==='lodge'||suiteOrigin.lodge),!!eyes)
    return drawLive(t)
  }
  if(view==='warehouse'){
@@ -1902,10 +1912,12 @@ function animate(t){
        pose(h.model+'Head',x-side*(side>0?.178:.409)*s,pz,a,s,.14+(side>0?.456:.803)*s,-.31+.25*sin(t*4+j))
      }
    }
+   const start=liveActors.length
    if(atWork()){
      const {side,z}=stall(action.id)
      barnWork(liveActors,herds[action.id],side,z,t,action.key,undefined,action.food)
    }else if(activity)person(hero.x,hero.z,.013,hero.a,.952,stride,'torso','boot')
+   if(eyes)firstPersonParts(liveActors,start)
    return drawLive(t)
  }
  const door=trip?.kind==='inside'?smooth((trip.age-.194)/.422):trip?.kind==='exited'?1-smooth(trip.age/.475):0
@@ -1916,6 +1928,7 @@ function animate(t){
  if(!indoor)pose('frontDoor',-5.554,-2.39,.115+1.42*door,1.096)
  const dock=!indoor&&abs(hero.x-6.9)<.824&&hero.z<3&&hero.z>1?.186:0
  const steps=indoor?0:abs(hero.x+4.98)<.736?.204*smooth((-hero.z-1.56)/.812):abs(hero.x-lodge.x)<.588?.198*smooth((-hero.z-2.383)/.363):0
+ const playerStart=liveActors.length
  const ritual=atWork()?activity:'',now=Date.now(),meal=game.life.activity
  if(held&&(trip||view||route.length||activity||performance.now()-held.since>(held.kind==='radio'?4700:3500)))held=null
  if(!route.length&&['terrace','downstairs'].includes(trip?.kind)){
@@ -1928,7 +1941,7 @@ function animate(t){
    fieldWork(liveActors,game.life.activity??{key:ritual},...workTarget,t)
  }else if(herdJob(ritual)){
    const id=game.life.activity.id
-   barnWork(liveActors,herds[id],1,hero.z,t,ritual,[hero.x,hero.z,id===1?-.81:PI],game.life.activity.food)
+   barnWork(liveActors,herds[id],1,hero.z,t,ritual,[hero.x,hero.z,herdFacing(id)],game.life.activity.food)
  }else if(['milk','eggs','feedCow','feedHen'].includes(ritual)){
    stableWork(liveActors,ritual,t,game.life.activity?.food)
  }else if(ritual==='sleep'){
@@ -1966,6 +1979,7 @@ function animate(t){
  }
  const petTime=withPet(ritual)?playTime(now):t
  companions(liveActors,indoor,ritual,t,petTime,game.life.activity?.treatId,!view&&!trip&&!activity?hero:null)
+ if(eyes&&!piloting())firstPersonParts(liveActors,playerStart)
  const hens=animalState(game,0,now),cows=animalState(game,1,now)
  if(!indoor){
   const worker=giveWay(stewardPose(game,now),piloting()?null:eyes)
@@ -2035,9 +2049,6 @@ function animate(t){
  drawLive(t)
 }
 function drawLive(t){
- // These four monolithic player meshes include the head. Keep every
- // articulated limb and prop. Crew uniforms and their bodies are separate.
- if(eyes&&!piloting())liveActors=liveActors.filter(([id])=>!['torso','angler','seated','sleepy'].includes(id))
  beams=towerBeams(liveActors,eyes)
  const field={now:Date.now(),rescue:game.rescue,outposts:game.outposts}
  if(distant)for(const actor of liveActors){

@@ -1,6 +1,7 @@
 // The annex is on the same circuit as Minh's kitchen. No camp state is
 // copied into the room. Even the dishes come from the actual meal order.
 import {chefId,chefName,diningRound,privateRoom,privateActor,suite,serveActor} from './chef.js'
+import {firstPersonParts} from './minh-view.js'
 import {worker,houseWork,smooth} from './rig.js'
 import {crewNames,onWatch,partner,uniform,roleOf} from './watch.js'
 import {offDuty} from './crew.js'
@@ -82,7 +83,7 @@ function attend(out,p,t,now){
  for(const side of [-1,1])hold(side,[side*.207,y+.035,w-.095])
  return {x,z,i:food?chefId:7,key:p.key}
 }
-export function roomActors(out,g,t,now,visiting=true){
+export function roomActors(out,g,t,now,visiting=true,eyes=false){
  privateActor(out,t,now)
  const seats=[]
  const p=g.steward?.care&&stewardPose(g,now)
@@ -126,9 +127,11 @@ export function roomActors(out,g,t,now,visiting=true){
    seats.push({...spot,key,i})
  }
  if(!visiting)return seats
+ const start=out.length
  const a=g.life.table
  if(a&&now<a.until)houseWork(out,a,t,bench(8))
  else if(!serveActor(out,g,t,now,'lodge',bench(8)))seatActor(out,bench(8),t,'sit')
+ if(eyes)firstPersonParts(out,start)
  return seats
 }
 // Keep names legible at phone scale. Move a label to a free row and

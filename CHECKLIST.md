@@ -1,5 +1,9 @@
 # Last Survival · Tiến độ ngày 31/12/2026
 
+## Giữ người trên cáng và động tác ngồi khi nhìn bằng mắt Minh · 31/12/2026
+
+- [x] Bỏ lọc toàn cảnh theo tên mesh. Chỉ ẩn phần đầu và thân liền khối trong đoạn dựng Minh, giữ người bệnh dùng chung mẫu sleepy, bàn tay, dụng cụ, chăn và chân khi ngồi. Kiểm tra chọn lọc đạt 6/6.
+
 ## Đồng bộ tia đèn rọi ở mắt Minh với bốn công tắc trên tháp · 31/12/2026
 
 - [x] Tia đèn rọi hiện trên mặt sông theo đúng hướng quét từ từng tháp. Tắt riêng một đèn giảm 6 W, tắt cả bốn giảm 24 W. Công tắc của bốn khu sinh hoạt vẫn độc lập. Đã kiểm tra bằng Chromium với WebGL và CPU, 416/416 bài kiểm thử đạt.
