@@ -82,7 +82,7 @@ export function drawScout(p,pose){
  // Holster long guns behind the shoulder when hands are busy. The same
  // person keeps the same weapon on sentry duty, out on the road and afloat.
  if(p.cache)pose('box',p.cache.x,p.cache.z,PI,scale*.737,p.cache.y)
- const armed=!p.grab&&!p.brace&&member.gun&&!p.carry&&!p.wounded&&(p.shooting||!work&&!prop||p.ready)
+ const armed=!p.signal&&!p.parcel&&!p.grab&&!p.brace&&member.gun&&!p.carry&&!p.wounded&&(p.shooting||!work&&!prop||p.ready)
  if(member.gun&&!armed)item(member.gun,-.11,.628,-.311,.96,1.02)
  if(!p.boat)for(const side of [-1,1]){
    const [u,,v]=at(.161*side,0,0)
@@ -90,7 +90,22 @@ export function drawScout(p,pose){
  }
  let left=[-.402,.413,.106-.24*step],right=[.402,.413,.106+.24*step]
  const lift=.023*beat,raise=.5+.5*swing
- if(resting){
+ if(p.parcel){
+   // Aim both forearms at the same world-space corners of the crate.
+   const q=p.parcel,rx=q.x-x,rz=q.z-z
+   const target=(arm,side)=>{
+     const point=[(rx*dz-rz*dx+side*.181)/scale,(q.y-base+.126)/scale,(rx*dx+rz*dz)/scale]
+     const span=Math.hypot(point[0]-.327*side,point[1]-.796,point[2])
+     const ratio=Math.min(1,.72/Math.max(.001,span))
+     const shoulder=[.327*side,.796,0]
+     return arm.map((v,k)=>v+(shoulder[k]+(point[k]-shoulder[k])*ratio-v)*q.grip)
+   }
+   left=target(left,-1);right=target(right,1)
+ }else if(p.signal){
+   const up=p.signal
+   right=[.402+.14*up,.41+.64*up,.1+.28*up]
+   left=[-.38,.44+.13*up,.21]
+ }else if(resting){
    item('box',0,-.169,-.057,.57)
    const breath=.011*swing
    left=[-.18,.34+breath,.41];right=[.17,.356+breath,.406]

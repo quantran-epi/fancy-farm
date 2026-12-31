@@ -10154,3 +10154,38 @@ test('Eye-level labels follow their actor, shelf or stall, keeping the same tap 
    assert.equal(labelAt(back,0,0),undefined)
  }
 })
+
+test('Escort unloads once, both pairs of hands meet the same parcel and the real gate opens',async()=>{
+ const {deliveryPose,receiverPose,parcelAt,receivingGate}=await import('./dist/handoff.js')
+ for(const i of region.civil){
+   const g=f.start(0,t),d=region.districts[i]
+   syncOutside(g,t)
+   assert.ok(ops.deploy(g,i,0,0,1,t))
+   const j=g.rescue.job,a=j.arrival
+   assert.ok(truckPose(1,j,a+1249).cargo)
+   assert.ok(!truckPose(1,j,a+1250).cargo)
+   assert.ok(!parcelAt(j,d,a+1249))
+   let prev
+   for(let at=a+1250;at<j.back;at+=50){
+     const p=parcelAt(j,d,at)
+     assert.ok(Number.isFinite(p.yaw)&&p.y>=d.y)
+     if(prev)assert.ok(Math.hypot(p.x-prev.x,p.z-prev.z,p.y-prev.y)<.29)
+     prev=p
+   }
+   const food=region.reserveFood(g,i).food
+   const at=j.handoffAt,p={x:d.x,z:d.z,yaw:1}
+   receiverPose(g,d,p,2,at)
+   const c=deliveryPose(j,d,2,at)
+   assert.equal(c.parcel.x,p.parcel.x)
+   assert.equal(c.parcel.z,p.parcel.z)
+   assert.ok(p.parcel.grip>.8&&c.parcel.grip>.8&&receivingGate(j,i,at)>.95)
+   assert.equal(receivingGate(j,i,j.back),0)
+   syncRescue(g,at-1)
+   assert.equal(region.reserveFood(g,i).food,food)
+   syncRescue(g,at)
+   assert.equal(region.reserveFood(g,i).food,food+2)
+   assert.equal(ops.withdraw(g,t,at+5),false)
+   syncRescue(g,j.end)
+   assert.equal(region.reserveFood(g,i).food,food+2)
+ }
+})

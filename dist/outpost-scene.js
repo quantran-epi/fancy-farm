@@ -1,3 +1,4 @@
+import {delivery,deliveryPose,parcelAt} from './handoff.js'
 import {teamAt} from './teams.js'
 import {guardPose,raidPose,raidProps,supportPose} from './field-scene.js'
 import {responsePose,arrivalPose,boardingPose} from './relief-scene.js'
@@ -330,13 +331,15 @@ function readyUnit(i,away,t,pose,recovering,now,q){
  }
 }
 function onSite(g,j,site,now,pose){
+ const box=parcelAt(j,site,now)
+ if(box)pose('box',box.x,box.z,box.yaw,.607,box.y)
  if(j.fight)raidProps(j,site,now,pose)
  if(j.support)for(let k=0;k<j.support.size;k++){
    const p=supportPose(g,j,site,k,now)
    drawScout({...p,member:squads[j.support.source][k]},pose)
  }
  for(let k=0;k<(j.size??1);k++){
-   const p=j.fight?raidPose(j,site,k,now):j.guardShift?guardPose(g,j,site,k,now):j.contact&&j.road?responsePose(j,k,now):arrivalPose(j,site,k,now)
+   const p=delivery(j)?deliveryPose(j,site,k,now):j.fight?raidPose(j,site,k,now):j.guardShift?guardPose(g,j,site,k,now):j.contact&&j.road?responsePose(j,k,now):arrivalPose(j,site,k,now)
    drawScout({...p,member:squads[j.source][k]},pose)
    const cargo=p.delivered
    if(cargo)pose(cargo.prop,cargo.x,cargo.z,cargo.yaw,.62,groundY(cargo.x,cargo.z))

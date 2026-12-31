@@ -57,6 +57,7 @@ export function deploy(g,i,cycle,kind,source,t,expected,second){
  if(source===second||plans.some(p=>!p||p.blocked))return false
  r.job=depart(g,{operation:true,kind,target:i,cycle,work:operations[kind],reward:{},helped:false},plans,t,plans[0].duration)
  if(kind>=5)beginSortie(r.job,reconAt(g,i,t)||w.groups[i].surveyed>t)
+ if(kind===0)r.job.handoffAt=r.job.collectAt=r.job.arrival+7800
  if(kind===1)Object.assign(r.job,{guardShift:true,collectAt:r.job.back-approach})
  report(g,t,teamName(r.job)+' báo “Rõ, lão đại! Tổ '+totalCrew(r.job)+' người đi '+operations[kind].toLowerCase()+' tại '+districts[i].name+'.”')
  return true
@@ -114,7 +115,7 @@ export function completeOperation(g,j){
  let result='Đã hoàn thành'
  switch(j.kind){
    case 0:
-     reserveFood(g,i).food+=2
+     if(!j.delivered)reserveFood(g,i).food+=2
      s.protectedUntil=at+180000
      result='Đã đưa 2 phần ăn qua cổng'
      break

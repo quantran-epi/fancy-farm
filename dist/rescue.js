@@ -5,7 +5,7 @@ import {stationRoute} from './station-roads.js'
 import {decision} from './valley-memory.js'
 // Only a visitor physically waiting at the lift can request a new trip.
 import {completeOperation,resting} from './operations.js'
-import {districts} from './frontier.js'
+import {districts,reserveFood} from './frontier.js'
 import {bases} from './outpost-sites.js'
 import {syncOutposts,supplyBlock,stationSize,minimumWatch,foodLimit,waterLimit,deployed} from './outposts.js'
 import {camps,routes} from './valley.js'
@@ -103,6 +103,13 @@ function finishTruck(g,j,team,used){
 export function syncRescue(g,t,live=false){
  const r=g.rescue??=newRescue(t),j=r.job
  let changed=j?(j.fight?advanceSortie(g,j,t):collectFee(g,j,t)):false
+ if(j&&!j.aborted&&!j.delivered&&t>=j.handoffAt&&j.operation&&j.kind===0){
+   const s=g.frontier.groups[j.target]
+   if(s.people&&s.cycle===j.cycle){
+     reserveFood(g,j.target).food+=2
+     j.delivered=true;changed=true
+   }
+ }
  if(j&&!j.helped&&t>=j.back){
    if(j.operation)completeOperation(g,j)
    else assist(g,j)

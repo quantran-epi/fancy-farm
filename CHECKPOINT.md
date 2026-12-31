@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 31/12/2026
 
+## Hộ tống và giao lương thực · 31/12/2026
+
+- [x] Tách cảnh giao hàng khỏi động tác tuần tra. Tổ trưởng ra hiệu, lính lấy thùng ở đuôi xe và mang tới cổng. Người nhận bước ra, hai bên cùng đỡ thùng, người nhận quay vào và đặt hàng xuống. Hai cánh tay dùng chung tọa độ với kiện hàng. Cổng mở theo lúc đi qua.
+- [x] Hộ tống cộng 2 phần ăn đúng một lần khi trao tay. Chặn rút quân sau khi trao. Giữ cách quyết toán của chuyến cứu viện đã duyệt dưới tời. 9 bài kiểm thử chọn lọc đạt, có kiểm tra quỹ đạo thùng và hai bàn tay ở cả 6 trại dân.
+- [ ] Truy nguồn số lương thực bị cướp, đưa người bị bắt về đúng trại và tách cảnh giải vây.
+
 ## Khôi phục tên và vai trò, nhãn chuồng và kệ kho theo góc nhìn của Minh · 31/12/2026
 
 - [x] Hoàn thành đợt rà soát hiệu ứng góc nhìn thứ nhất từ main 6ce6a8f. Phần cuối khôi phục nhãn, kiểm tra chạm đúng đối tượng và kiểm tra lại PWA. 423/423 bài npm test đạt, không có bài bỏ qua.

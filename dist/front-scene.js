@@ -1,3 +1,4 @@
+import {receiverPose} from './handoff.js'
 import {payAtGate,reactToSortie} from './field-scene.js'
 import {smooth} from './rig.js'
 import {withRoads} from './road-scene.js'
@@ -154,13 +155,14 @@ export function drawFrontier(g,frustum,now,pose){
      // A close camera can see only part of a camp. Cull before building
      // arms and props. The margin includes gait, headgear and held objects.
      const care=p?.action===6||p?.action===9
-     if(close&&!raid&&!alert&&!care&&!frustum.sees(u,y+.74,v,2.18))continue
+     if(close&&!(k===2&&j?.target===i)&&!raid&&!alert&&!care&&!frustum.sees(u,y+.74,v,2.18))continue
      const patrol=p?p.action===5||p.action===7&&!tradeKit(p)[1]:k%3!==1,a=sin(t*.89)
      const px=u+(patrol?.38*a:0),pz=v+(patrol?.156*cos(t*.89):0)
      const actor=residentPose({x:px,z:pz,y,yaw:patrol?1.42*cos(t*.89):.28*Math.sin(k*3.78)+.06*a,member:fieldMember(i,k),s:t,
        step:patrol?.66*sin(t*8)*cos(t*.89):0,phase:patrol?'move':'work',prop:patrol?null:d.hostile?'binoculars':'box'},p,s.handoff?.key)
      takeCover(actor,d,alert,k)
      payAtGate(g,d,actor,k,now)
+     receiverPose(g,d,actor,k,now)
      if(raid)reactToSortie(g,d,actor,k,now)
      if(care)pair.push(actor)
      else drawScout(actor,pose)

@@ -1,5 +1,6 @@
 // One timeline drives the vehicle, the four crew, the radio and the camera.
 // Evaluate it at the saved absolute time, including the return after a reload.
+import {delivery,handoffStatus} from './handoff.js'
 import {raidStatus} from './sortie.js'
 import {truckPose} from './pickup.js'
 import {floor} from './highlands.js'
@@ -108,6 +109,7 @@ export function reliefStatus(j,t){
  if(t>=j.back)return 'Về M'+(j.source+1)+' sau '+seconds(j.end)
  if(j.fight)return raidStatus(j,t)
  if(j.aborted)return 'Đang rút về xe'
+ if(delivery(j))return handoffStatus(j,t)
  if(j.guardShift)return t<j.arrival+7000?'Đội đang xuống xe':t<j.collectAt?'Đang bảo vệ cổng · Còn '+seconds(j.collectAt):j.outcome||'Đang nhận tiền công'
  if(!j.contact)return j.work+' · '+seconds(j.back)
  if(t<j.arrival+1800)return 'Tổ cứu viện xuống xe'
