@@ -1,3 +1,4 @@
+import {eyeLabels,labelAt} from './eye-labels.js'
 import {particles,cabinEffects,outdoorEffects,gardenEffects,guardEffects,heart,haze,dot} from './eye-effects.js'
 import {visibleLamps,shadeRoom,lampGlows,towerBeams,beamGlows} from './local-light.js'
 import {envoyPoint} from './diplomacy.js'
@@ -23,15 +24,15 @@ import {salon,salonEye,playSalon,strike,salonTap} from './salon.js'
 import {chimney,foot,climbTime,installFurnishings,veranda,roofPose,rooftop} from './terrace.js'
 import {cabinInterior} from './cabin-view.js'
 import {lodge,mill,atLodge,atMill} from './yard-plan.js'
-import {serving,kitchenActor,inSuite,suite,serveActor} from './chef.js'
-import {furnish,roomActors,roomLabels,roomSpace,tagAt} from './quarters.js'
+import {chefName,chefId,serving,kitchenActor,inSuite,suite,serveActor} from './chef.js'
+import {windowX,furnish,roomActors,roomLabels,roomSpace,tagAt} from './quarters.js'
 import {drawResident} from './camp-scene.js'
 import {incident} from './incidents.js'
 import {fieldPose} from './errands.js'
 import {stewardPose,bedCenter} from './steward.js'
 import {bodyguardPost,escortPose,walkingStaff,stewardActor,escortStep,endEscort,greetings} from './household.js'
 import {offDuty} from './crew.js'
-import {sentries,handlers,isHandler} from './watch.js'
+import {crewNames,roleOf,sentries,handlers,isHandler} from './watch.js'
 import {summit,ladder,ascent,onLadder,summitOptics} from './summit.js'
 import {gunMounts,ramparts,watchParty,watchLight,walkRing,patrolPose,patrolCamera} from './watch-scene.js'
 import {cabinetScene,cabinet,atCabinet,rackPlan,rackScene} from './armory.js'
@@ -43,7 +44,7 @@ import {gardenScene,gardenLife,groundLight} from './garden.js'
 import {gardenBase,distanceBase,distantSet,distantObject,farView} from './detail.js'
 import {turbineX,turbineZ,turbineScale,inPlant,runHydro} from './hydro.js'
 import {machineRunning,lightOn} from './power.js'
-import {outfitBase,houseBase,lodgeBase,scoutBase,storeBase,hydroBase,armoryBase,watchBase,raiderBase,householdBase,unpackStore,storeX,storeZ,shelves,arrangeStore} from './warehouse.js'
+import {outfitBase,houseBase,lodgeBase,scoutBase,storeBase,hydroBase,armoryBase,watchBase,raiderBase,householdBase,unpackStore,storeX,storeZ,shelves,arrangeStore,shelfStock} from './warehouse.js'
 import {anchoredMove,frameMeter,frameStats,viewport,houseView} from './camera.js'
 import {stage,filmSite,answers,finale} from './nightbus.js'
 import {campProps,expedition,drawExpedition,patrolLight} from './expeditions.js'
@@ -394,6 +395,7 @@ function world(){
  if(view==='armory')return rackScene(put,game.guard.armory,wall.places)
  if(view==='lodge'||view==='suite'){
    lamps.push([0,2.75,.6,0,4],[3.5,2.7,-1.7,0,3.6],[-3.5,2.7,-1.7,0,3.6])
+   for(const x of windowX)lamps.push([x,2.041,-4.079,0,2.28])
    for(const x of [-1.3,1.3])lamps.push([suite.x+x,2.085,suite.z-1.809])
    return furnish(put)
  }
@@ -596,7 +598,11 @@ let selectedBed=-1
 export function markPlot(index){selectedBed=index}
 export function plotPoint(index){
  const [x,z]=fields[index]
- if(eyes)return [W/2,H/2,38]
+ if(eyes){
+   const [u,v,d]=project(x,.53,z)
+   if(d>.08&&u>=0&&u<W&&v>=0&&v<H)return [u,v,clamp(eyes.focal*.7/d,38,92)]
+   return [W/2,H/2,38]
+ }
  const [left,top]=project(x,.53,z)
  return [left,top,max(38,1.38*scale)]
 }
@@ -2153,6 +2159,35 @@ function visibleEmitter(x,y,d,margin=.4){
  const inv=eng.pick(round(x*D),round(y*D))+50
  return inv===0||inv>0&&1/inv>=d-margin
 }
+let eyeBadges=[]
+function drawBadges(){
+ eyeBadges=[]
+ if(!indoor)return
+ const items=[]
+ if(view==='lodge'){
+   for(const {x,y=1.88,z,i,key} of roomSeats){
+     items.push({point:[x,y,z],i,action:'guest',crew:true,
+       title:i===chefId?chefName:crewNames[i],
+       detail:(i===chefId?'Đầu bếp':roleOf(i))+(key==='sleep'?' · Ngủ':'')})
+   }
+ }else if(view==='warehouse'){
+   const stock=shelfCounts
+   for(const [i,[name,x,z]] of shelves.entries()){
+     items.push({point:[x,i<3?2.45:1.2,z],i,action:'shelf',title:name+' · '+stock[i].count})
+   }
+ }else if(barn&&!activity){
+   const now=Date.now()
+   for(const i of barnIds){
+     const {side,z}=stall(i),state=animalState(game,i,now),flock=game.flocks[i]
+     const ready=state.status==='ready',hungry=state.status==='hungry'
+     const detail=[ready?'Có thể thu':hungry?'Đói':'',flock.young.length?flock.young.length+' con non':''].filter(Boolean).join(' · ')
+     items.push({point:[side*2.12,1.26,z],i,action:'stall',ready,title:herds[i].name+' ×'+flock.adults,detail})
+   }
+ }else return
+ const bar=document.getElementById('outing')
+ const rect=bar&&!bar.hidden?bar.getBoundingClientRect?.():null
+ eyeBadges=eyeLabels(pen,eyes,W,H,items,rect)
+}
 const motes=particles()
 function eyeEffects(t){
  const now=Date.now(),reduced=reducedMotion?.matches
@@ -2204,6 +2239,7 @@ function effects(t){
      lampGlows(pen,eyes,litFixtures,lightLevel,visibleEmitter)
      beamGlows(pen,eyes,beams,visibleEmitter)
    }
+   drawBadges()
    if(!observing&&(cover||view==='zombie'||view==='raider'))reticles()
    return
  }
@@ -2503,6 +2539,7 @@ function render(ms){
 }
 export function sync(rebuild=false){
  if(!ready)return
+ if(view==='warehouse'&&!rebuild)shelfCounts=shelfStock(game.inv)
  if(rebuild||(!indoor&&appleReady!==(Date.now()>=game.fruit))){world();shadowDirty=changed=true}else updatePlots()
 }
 export function go(x,z,zoom){
@@ -2604,6 +2641,11 @@ function controls(){
  window.addEventListener('resize',()=>resize())
 }
 function hit(u,v){
+ if(eyes&&indoor){
+   const badge=labelAt(eyeBadges,u,v)
+   if(badge&&badge.action===(view==='lodge'?'guest':view==='warehouse'?'shelf':barn&&!activity?'stall':null))
+     return tap(badge.action,badge.i,u,v)
+ }
  if(view==='armory'){
    for(const {x,y,index} of wall.places){
      const [a,b]=project(x,y+1.13,0)
@@ -2617,20 +2659,20 @@ function hit(u,v){
      const [px,,pz]=unproject(u,v)
      if(inSuite(px,pz))return tap('suite',-1,u,v)
    }
-   const id=tagAt(roomBadges,u,v)
+   const id=eyes?null:tagAt(roomBadges,u,v)
    if(id!=null)return tap(id===-1?'roles':'guest',id,u,v)
    let best=-1,delta=Infinity
    for(const {x,z,y=1.962,i} of roomSeats){
-     const [a,b]=project(x,y,z),dy=clamp(v-b,-19,scale*1.04)
+     const [a,b,depth]=project(x,y,z),unit=eyes?eyes.focal/depth:scale,dy=clamp(v-b,-19,unit*1.04)
      const d=hypot(a-u,b+dy-v)
-     if(d<delta&&d<max(21,scale*.431)){best=i;delta=d}
+     if(d<delta&&d<max(21,unit*.431)){best=i;delta=d}
    }
    return best<0?tap('roomView',-1,u,v):tap('guest',best,u,v)
  }
  if(view==='warehouse'){
    for(const [i,[,x,z]] of shelves.entries()){
-     const [a,b]=project(x,i<3?2.826:1.416,z),[,bottom]=project(x,0,z+.63)
-     if(abs(u-a)<=1.335*scale&&v>=b-15&&v<=bottom+5)return tap('shelf',i,u,v)
+     const [a,b,depth]=project(x,i<3?2.826:1.416,z),[,bottom]=project(x,0,z+.63)
+     if(abs(u-a)<=1.335*(eyes?eyes.focal/depth:scale)&&v>=b-15&&v<=bottom+5)return tap('shelf',i,u,v)
    }
    return
  }
@@ -2639,9 +2681,9 @@ function hit(u,v){
    let best=-1,distance=Infinity
    for(const i of barnIds){
      const {side,z}=stall(i)
-     const [x,y]=project(side*2.639,.741,z-.16)
+     const [x,y,depth]=project(side*2.639,.741,z-.16),unit=eyes?eyes.focal/depth:scale
      const d=hypot(x-u,y-v)
-     if(abs(u-x)<scale*1.94&&abs(v-y)<scale*1.37+8&&d<distance){best=i;distance=d}
+     if(abs(u-x)<unit*1.94&&abs(v-y)<unit*1.37+8&&d<distance){best=i;distance=d}
    }
    if(best>=0)tap('stall',best,u,v)
    return

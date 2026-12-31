@@ -1,5 +1,9 @@
 # Last Survival · Tiến độ ngày 31/12/2026
 
+## Khôi phục tên và vai trò, nhãn chuồng và kệ kho theo góc nhìn của Minh · 31/12/2026
+
+- [x] Hoàn thành đợt rà soát hiệu ứng góc nhìn thứ nhất từ main 6ce6a8f. Phần cuối khôi phục nhãn, kiểm tra chạm đúng đối tượng và kiểm tra lại PWA. 423/423 bài npm test đạt, không có bài bỏ qua.
+
 ## Khôi phục đèn pin đội tuần, rào điện và vệt đạn ở mắt Minh · 31/12/2026
 
 - [x] Đã khôi phục luồng đèn pin của hai đội tuần chó, chỉ báo rào điện và vệt đạn từ ụ súng và tháp canh. Tám bài kiểm tra chọn lọc đạt. Kiểm tra tại hàng rào bằng Chromium với WebGL và CPU.

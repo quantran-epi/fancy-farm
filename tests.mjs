@@ -10129,3 +10129,28 @@ test('Eye and overhead views share sentry and turret tracers only during a hit, 
  assert.deepEqual(flashes(hit+6500),[false])
  assert.deepEqual(flashes(hit+7041),[])
 })
+
+test('Eye-level labels follow their actor, shelf or stall, keeping the same tap target and clearing the controls',async()=>{
+ const {eyeLabels,labelAt}=await import('./dist/eye-labels.js')
+ const pen=new Proxy({measureText:s=>({width:s.length*7})},{get:(o,k)=>o[k]??(()=>{})})
+ const items=[
+   {point:[0,1.5,-4],i:3,action:'guest',title:'Hải',detail:'Tuần chó 1'},
+   {point:[0,1.5,3],i:0,action:'shelf',title:'Ngũ cốc · 3'},
+   {point:[0,1.5,-6],i:5,action:'stall',title:'Ngỗng Tuyết ×3',detail:'Đói'}
+ ]
+ for(const [w,h] of [[320,568],[390,760],[844,390],[1280,720]]){
+   const eye=yaw=>eyeCamera({x:0,z:0},{yaw,pitch:.07,zoom:1},w,h,true)
+   const bar=w===844?{left:540,top:105}:{left:10,top:h-153}
+   const labels=eyeLabels(pen,eye(0),w,h,items,bar)
+   assert.deepEqual(labels.map(l=>l.i),[3,5])
+   for(const b of labels){
+     assert.ok(b.x>=0&&b.x+b.width<=w&&b.y>=0&&b.y+b.height<h)
+     assert.ok(b.x+b.width<bar.left||b.y+b.height<bar.top)
+     assert.equal(labelAt(labels,b.x+3,b.y+2).i,b.i)
+   }
+   assert.ok(labels[1].y+labels[1].height<labels[0].y)
+   const back=eyeLabels(pen,eye(Math.PI),w,h,items,bar)
+   assert.deepEqual(back.map(l=>l.action),['shelf'])
+   assert.equal(labelAt(back,0,0),undefined)
+ }
+})

@@ -10,7 +10,7 @@ import {HOUR} from './climate.js'
 const {PI,sin,cos}=Math
 const bedX=i=>(i-3.5)*1.296
 const tableZ=1.53
-const windowX=[-3.9,-1.3,1.3,3.9]
+export const windowX=[-3.9,-1.3,1.3,3.9]
 const body=i=>i===6?'bodyguard':i===7?'steward':uniform(i)
 const bench=(slot,i=slot)=>slot===8?{x:-2.63,z:tableZ,a:PI/2}:
  {x:((slot%4)-1.5)*1.086,z:tableZ+(slot<4?-1.174:1.174),a:slot<4?0:PI,body:body(i)}

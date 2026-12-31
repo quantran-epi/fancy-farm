@@ -1,18 +1,25 @@
 # Last Survival · Điểm tiếp tục ngày 31/12/2026
 
+## Khôi phục tên và vai trò, nhãn chuồng và kệ kho theo góc nhìn của Minh · 31/12/2026
+
+- [x] Hoàn thành đợt rà soát hiệu ứng góc nhìn thứ nhất từ main 6ce6a8f. Phần cuối khôi phục nhãn, kiểm tra chạm đúng đối tượng và kiểm tra lại PWA. 423/423 bài npm test đạt, không có bài bỏ qua.
+- [x] dist/eye-labels.js và dist/world.js dùng hình chiếu của người, kệ và chuồng để đặt nhãn. Nhãn tránh chồng nhau và tránh bảng điều khiển, ẩn khi đối tượng sau lưng. Nhà chung hiển thị tên và vai trò của người trong khung hình, thêm ánh sáng tại bốn cửa sổ theo mạch đèn nhà. Chuồng hiển thị số con, tình trạng đói hoặc có sản phẩm và số con non nếu có. Kệ kho hiển thị tên và số lượng thực. Cập nhật tọa độ nhấn khi xoay hoặc phóng to, không thay đổi vật tư khi xem. Hiệu ứng nhận nông sản xuất phát từ luống nếu đang trong khung hình.
+- [x] Kiểm tra Chromium 390×760 với WebGL SwiftShader và CPU. Trên màn hình cảm ứng mô phỏng 320×568, đi từ sân tới kho, chuồng, nhà chung, chạm nhãn Bột, Cừu Bông, Hùng và xác nhận đúng bảng xuất hiện. Kiểm thử nhãn thêm với 844×390 và 1280×720. Chưa thử máy vật lý.
+- [x] Chạy node tools/pwa.mjs rồi npm test. Bộ nhớ đệm 154 tệp có eye-effects.js và eye-labels.js. Tải lại ngoại tuyến bằng service worker giữ nguyên thời điểm bắt đầu bản lưu, bật đèn tăng đúng 52 W, cả bốn menu mở bình thường và không có lỗi JavaScript. Không đổi dữ liệu lưu, tính điện, đạn hoặc lịch sinh hoạt.
+
 ## Khôi phục đèn pin đội tuần, rào điện và vệt đạn ở mắt Minh · 31/12/2026
 
 - [x] Đã khôi phục luồng đèn pin của hai đội tuần chó, chỉ báo rào điện và vệt đạn từ ụ súng và tháp canh. Tám bài kiểm tra chọn lọc đạt. Kiểm tra tại hàng rào bằng Chromium với WebGL và CPU.
 - [x] watchLight() trước đây còn vẽ ba nhóm hiệu ứng này sau chỗ thoát sớm ở mắt Minh. dist/eye-effects.js dùng trực tiếp hướng và vị trí torchGlass từ bàn tay lính tuần. Giữ quy tắc đèn pin cầm tay có pin riêng. Kiểm tra khi ngắt điện nhà, các điểm xanh trên sứ biến mất, đèn pin đội tuần đang trực vẫn hoạt động. Rào chỉ sáng khi securityLoad báo có điện.
 - [x] dist/watch-scene.js dùng chung watchTraces cho cả hai góc nhìn. Dùng thời điểm bắn, độ giật, vị trí nòng súng và tọa độ trúng đạn trong mô phỏng. Không trừ đạn thêm, không tạo đòn đánh, không đổi độ khó. Kiểm thử hai loại vệt đạn, khoảng hiển thị và không làm đổi đạn. Đã tạo lại offline.js.
-- [ ] Còn xác minh nhãn trong ba phòng, kiểm thử toàn bộ và PWA.
+- [x] Đã kiểm tra nhãn, kiểm thử toàn bộ và PWA ở bước tiếp theo.
 
 ## Khôi phục khói, hơi nước, thời tiết trên kính và hiệu ứng sân vườn ở góc nhìn thứ nhất · 31/12/2026
 
 - [x] Đã sửa nhánh effects() cho khói ống nhà, hơi lò và nồi, mưa tuyết trên bốn cửa kính, gợn nước ở ao, sương thác, côn trùng, tín hiệu ngoài thung lũng, trái tim theo thú cưng, đất khô, cây chín và viền luống đang chọn. Đã kiểm tra với WebGL và CPU.
 - [x] dist/eye-effects.js chiếu từng hiệu ứng theo thấu kính, kích thước màn hình và khoảng cách. WebGL2 vẽ chung một lượt sau các vật thể đặc, kiểm tra độ sâu bằng GPU. CPU so với độ sâu trong khung hình hiện tại của WASM. Không vẽ thêm sóng trùng với shader mặt nước WebGL. Giữ mưa tuyết ngoài trời, đèn và đèn rọi từ bản trước. Tôn trọng tùy chọn giảm chuyển động.
 - [x] Ống khói cũ nằm dưới sàn sân thượng. dist/terrace.js nối ống lên phía sau bồn tắm. Khói chỉ xuất hiện khi lò sưởi ấm, hơi bếp tắt theo hàng đợi nấu và nguồn điện. Đã thử ở sân, trên luống, cạnh bếp, trước cửa kính, chơi với chó mèo, rửa bát và đọc sách trên Chromium 390×760. 6/6 bài chọn lọc đạt, đã tạo lại offline.js.
-- [ ] Kiểm tra các nhãn trong nhà chung, chuồng và kho trên camera của Minh. Chạy cả bộ kiểm thử và tải lại ngoại tuyến.
+- [x] Đã kiểm tra các nhãn trong nhà chung, chuồng và kho trên camera của Minh ở bước tiếp theo.
 
 ## Giữ người trên cáng và động tác ngồi khi nhìn bằng mắt Minh · 31/12/2026
 
