@@ -2,10 +2,10 @@
 
 ## Minh 3D
 
-**01/01/2027 · Đã kiểm kê mẫu, chưa tích hợp vào bản chơi**
+**01/01/2027 · M1.6–M1.7 đã thử chân dung trong thư mục tạm**
 
-- [x] Đối chiếu mẫu và dữ liệu game trên `b286adf`. Xem [checklist chi tiết](CHECKLIST.md#minh-3d) và [mẫu ba góc](tools/characters/minh/Minh-views.png). Bản ngoại tuyến vẫn là `f9828b9f1eef65788722`.
-- [ ] Bắt đầu ở **M1.1–M1.7**. Ghi ảnh và số đo của bản cũ, tạo bản nhẹ, thử thay riêng chân dung `farmer` trong thư mục tạm. So sánh ảnh, số đỉnh, số tam giác và dung lượng cả gói trước khi thay các tư thế. Gói chỉ còn 1.240 byte trước vùng Nhà chung. Nếu chỉ thay `farmer`, mẫu mới được dùng tối đa 97.696 byte sau khi xuất sang định dạng game.
+- [x] Đã kéo `d77c18f`, chụp hồ sơ dọc và ngang, tay, bộ đàm, drone trên Chromium 141 Linux, CPU, 10:05 Sa Pa. [Ảnh so sánh, bảng số đo và lệnh dựng lại](tools/characters/minh/README.md). Bản thử chỉ thay `farmer`, 3.565 đỉnh, 6.743 tam giác, 83.238 byte. Gói thô 4.260.006 byte, dư 14.458 byte trước Nhà chung. Hai lần xuất giống hệt nhau. Bản ngoại tuyến vẫn là `f9828b9f1eef65788722`.
+- [ ] **M1.1–M1.5 và M2** tiếp tục tách tay, chân, bộ đàm và ghép khớp cho toàn thân. Lưu lại ảnh qua drone, tay, bộ đàm và đo các cảnh chuyển động. Chưa nghiệm thu thiết bị thật. Không sửa bản Blender/GLB gốc.
 - [ ] Tiếp theo ghép chuyển động, kiểm tra góc nhìn thứ nhất, bản lưu, hiệu năng và phát hành theo **M2–M6**. Ghi kết quả theo mã mục, kèm thiết bị đã đo và lỗi còn mở. **M7** dành cho các nhân vật khác sau khi nghiệm thu Minh.
 
 ## Mẫu 3D của Minh · 31/12/2026

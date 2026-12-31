@@ -19,8 +19,10 @@ Mục tiêu là nhận ra cùng một Minh ở ảnh hồ sơ, qua camera drone 
 - [ ] **M1.3** Giảm chi tiết ở mặt khuất, tóc, gân mũ, cuộn chăn và khóa ba lô trước. Giữ đường nét khuôn mặt, mũ cam có huy hiệu cây, khăn đỏ, áo xanh, giày nâu và ba lô. Chuyển chi tiết nhỏ sang màu đỉnh và bóng đổ sẵn để cả hai bộ dựng hình đọc được.
 - [ ] **M1.4** Thử khoảng 8.000–15.000 tam giác cho một nhân vật toàn thân đang hiển thị, tính cả đồ đeo. Ghi số đỉnh và tam giác từng phần. Đây là mục tiêu thử nghiệm, quyết định cuối theo số đo trên máy thật và giới hạn ở M0.3. Chân dung và toàn thân có thể dùng mức chi tiết khác nhau.
 - [ ] **M1.5** Làm lệnh xuất lặp lại được với Blender từ thư mục tạm. Đổi trục và tỉ lệ theo [models.py](models.py) và [meshlib.py](tools/meshlib.py). Kiểm tra chân chạm đất, mặt hướng đúng, trái phải đúng, màu da và pháp tuyến không đảo.
-- [ ] **M1.6** Thử thay riêng `farmer` trong bản dựng thử. So ảnh hồ sơ ở kích thước thật trên màn hình dọc và ngang. Mặt, mũ và khăn hiện đủ trong khung tròn, hình rõ ở cỡ nhỏ và các biểu tượng khác giữ nguyên.
-- [ ] **M1.7** Tính mỗi mẫu theo công thức `12 × số đỉnh + 6 × số tam giác`. Mẫu `farmer` hiện chiếm 96.456 byte. Nếu chỉ thay mẫu này, bản mới được dùng tối đa 97.696 byte trong gói hiện tại. Kiểm tra lại toàn gói theo `65.536 + số byte giải nén ≤ lodgeBase`. Nếu vượt ngưỡng, giảm tiếp chi tiết hoặc dùng chung bộ phận giữa các tư thế. Nếu cần gói riêng, kiểm tra vùng nhớ và cách tải trước khi dùng. Giữ nguyên phép kiểm tra giới hạn.
+- [x] **M1.6** Thử thay riêng `farmer` trong bản dựng thử. So ảnh hồ sơ ở kích thước thật trên màn hình dọc và ngang. Mặt, mũ và khăn hiện đủ trong khung tròn, hình rõ ở cỡ nhỏ và các biểu tượng khác giữ nguyên.
+- [x] **M1.7** Tính mỗi mẫu theo công thức `12 × số đỉnh + 6 × số tam giác`. Mẫu `farmer` hiện chiếm 96.456 byte. Nếu chỉ thay mẫu này, bản mới được dùng tối đa 97.696 byte trong gói hiện tại. Kiểm tra lại toàn gói theo `65.536 + số byte giải nén ≤ lodgeBase`. Nếu vượt ngưỡng, giảm tiếp chi tiết hoặc dùng chung bộ phận giữa các tư thế. Nếu cần gói riêng, kiểm tra vùng nhớ và cách tải trước khi dùng. Giữ nguyên phép kiểm tra giới hạn.
+
+[Ảnh dọc, ngang, lệnh Blender và số đo M1](tools/characters/minh/README.md). Phần toàn thân và đo trên điện thoại vẫn đang mở.
 
 **Mốc bàn giao đầu tiên** gồm ảnh chân dung trước và sau, lệnh xuất, số tam giác và dung lượng gói. Chỉ đánh dấu các mục đã kiểm chứng.
 
