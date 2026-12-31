@@ -31,7 +31,7 @@ import {provisions} from './mess.js'
 import {enlist,orderSteward,cancelOrder} from './steward.js'
 import {chefId,chefStatus,chefShift,roomStatus} from './chef.js'
 import {roster,householdRadio,stewardPost,callName,assignment,reportFrom,reportText,staffProgress} from './intercom.js'
-import {bodyguardPost,household} from './household.js'
+import {bodyguardPost,household,accompanying,accompany} from './household.js'
 import {sentries,posts,guards,partner,slotOf,duty,isHandler,rationPlan,coverage,member} from './watch.js'
 import {rearm} from './armory.js'
 import {careList,meatDecision,attention,gatherAtPen} from './care.js'
@@ -1532,7 +1532,15 @@ function show(name,keep=false,from=keep?null:currentPage()){
  if(from&&(panel!==name||name==='detail'))trail=trailTo(trail,from,name)
  let title='',ico=12,body='',common='',tabs='',t=now()
  const display=(s,i,html)=>{title=s;ico=i;body=html}
- if(name==='territory'){
+ if(name==='nearKien'){
+   const here=accompanying(g.guard)
+   display('Vệ sĩ Kiên','🛡️',note(here?'Tôi đi cùng lão đại đến cửa nhà.':'Lão đại cần tôi đi cùng không?')+
+     '<div class="choices">'+btn(here?'Về tuần tra':'Đi cùng tôi',here?'retireGuard':'withGuard')+btn('Giao việc','errands','alt')+'</div>')
+ }else if(name==='nearMai'){
+   display('Đầu bếp Mai','🍲',note('Lão đại muốn dùng gì ạ?')+
+     '<div class="choices">'+btn('Chọn món','chef')+
+     (can(g,'coffee')?btn('Cà phê · 1 sữa','do-coffee','alt'):'')+'</div>')
+ }else if(name==='territory'){
    display('Căn cứ',12,baseMenu())
  }else if(name==='lights'){
    const p=syncPower(g,t)
@@ -1843,6 +1851,8 @@ function tap(a,i,x,y){
  if(!stale&&active&&outing==='rim'&&a==='rim')return surveyRim(i)
  if(outing==='aim')return
  if(stale||panel||outing||!active||$('hud').hidden)return
+ if(a==='bodyguard'&&!g.guard.errand&&!g.guard.raid&&!offDuty(g,6,now()))return show('nearKien')
+ if(a==='chef'&&chefShift(now())==='kitchen')return show('nearMai')
  if(a==='book')return routine('novel',true)
  if(a==='bed')return routine('sleep',true)
  if(a==='sofa')return routine('nap',true)
@@ -2124,6 +2134,12 @@ function act(code,el){
      }
    }
    return
+ }
+ if(a==='withGuard'||a==='retireGuard'){
+   close()
+   if(g.guard.errand||g.guard.raid||offDuty(g,6,t)||indoors)return toast('Kiên đang bận.')
+   const follow=accompany(g.guard,a==='withGuard',t)
+   return toast(follow?'Kiên sẽ đi cùng Minh trong sân.':'Kiên trở lại đường tuần tra.')
  }
  if(a==='chef')return show('chef')
  if(panel==='contact'&&a==='readReport'&&i===speaking)return readReport(i,t)

@@ -105,3 +105,68 @@ export function stewardActor(out,p,t){
  if(body[0]==='angler')out.push(['seatedLegs',...body.slice(1)])
  body[0]='steward'
 }
+
+// A short acknowledgement on entry, once per encounter. Never divert a
+// lookout during an alarm or take tools out of a working character's hand.
+export function greetings(){
+ const people=new Map()
+ return function greet(id,p,hero,now,danger=false,range=2.3){
+   if(!hero||danger||p.key||p.stage||p.action==='alert')return p
+   const dx=hero.x-p.x,dz=hero.z-p.z,d=hypot(dx,dz)
+   let state=people.get(id)
+   if(!state){state={near:false,since:-Infinity};people.set(id,state)}
+   if(d>range+.8)state.near=false
+   if(!state.near&&d<range){
+     state.near=true
+     if(now-state.since>45000)state.since=now
+   }
+   const age=(now-state.since)/1000
+   if(age<0||age>1.72||d>range+.8)return p
+   const lift=smooth(age/.34)*smooth((1.72-age)/.5)
+   const turn=atan2(dx,dz)-p.a
+   return {...p,a:p.a+atan2(sin(turn),cos(turn))*lift,action:'signal',lift}
+ }
+}
+
+// Local only. Going inside, a change of shift or a real incident takes
+// priority. The guard walks back to the moving patrol instead of warping.
+const escorts=new WeakMap()
+export const accompanying=b=>!!escorts.get(b)?.following
+export function accompany(b,follow,now){
+ const state=escorts.get(b)
+ if(follow&&!b.errand&&!b.raid){
+   escorts.set(b,{pos:state?.pos??escortPose(b,now),following:true,path:[],next:0,phase:0})
+   return true
+ }
+ if(state){state.following=false;state.next=0}
+ return false
+}
+export function endEscort(b){escorts.delete(b)}
+export function escortStep(b,hero,now,dt,routeTo){
+ const normal=escortPose(b,now),s=escorts.get(b)
+ if(!s)return normal
+ if(b.errand||b.raid){endEscort(b);return normal}
+ const p=s.pos,goal=s.following?hero:normal,d=hypot(goal.x-p.x,goal.z-p.z)
+ if(!s.following&&d<.18){endEscort(b);return normal}
+ const distance=s.following?1.18:0
+ let moved=0
+ if(d>distance){
+   if(now>=s.next){
+     s.path=routeTo(p,goal)
+     s.next=now+400
+   }
+   let budget=Math.min(.16,dt)*Math.min(2.95,1.3+d)
+   while(budget>0&&s.path.length){
+     const [x,z]=s.path.at(-1),dx=x-p.x,dz=z-p.z,len=hypot(dx,dz)
+     if(len<.001){s.path.pop();continue}
+     const left=hypot(goal.x-p.x,goal.z-p.z)-distance
+     if(left<=.001)break
+     const amount=Math.min(len,budget,left)
+     p.x+=dx*amount/len;p.z+=dz*amount/len
+     p.a=atan2(dx,dz);budget-=amount;moved+=amount
+   }
+ }
+ if(moved<.001)p.a=atan2(goal.x-p.x,goal.z-p.z)
+ s.phase+=moved*5.2
+ return {...p,action:'walk',step:moved?sin(s.phase):0,watching:false,lift:0}
+}

@@ -1,5 +1,11 @@
 # Last Survival · Tiến độ ngày 31/12/2026
 
+## Gặp gỡ trong sân · 31/12/2026
+
+- [x] Nhìn Kiên ở gần để chọn “Đi cùng tôi” hoặc “Về tuần tra”. Kiên đi theo lối đi được, giữ khoảng cách. Lệnh đi cùng dùng trong sân, hết hiệu lực khi vào nhà, đổi ca, nhận việc, báo động hoặc tải lại. Mở bảng không tự điều người.
+- [x] Kiên, Tâm và lính trên chòi chào theo từng lần gặp khi rảnh. Giữ động tác làm việc và ưu tiên báo động. Bắp quay đầu, vẫy đuôi. Miso xoay người khi thức. Gặp Mai ở bếp có thể gọi món hoặc chọn cà phê.
+- [x] 10 bài chọn lọc đạt. Dùng Chromium 390 × 844 đi trên lối giữa vườn, gặp Kiên, chọn “Đi cùng tôi”, đi lùi và thấy Kiên theo sau.
+
 ## Ngắm cảnh và tương tác gần · 31/12/2026
 
 - [x] Chạm giường, sofa và sách để vào thẳng hoạt động. Trên tháp, khi tâm ống nhòm hướng vào M1–M7, nút gọi trạm dùng bộ đàm hiện có. Không tự điều quân.

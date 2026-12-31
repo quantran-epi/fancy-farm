@@ -23,7 +23,7 @@ import {drawResident} from './camp-scene.js'
 import {incident} from './incidents.js'
 import {fieldPose} from './errands.js'
 import {stewardPose,bedCenter} from './steward.js'
-import {bodyguardPost,escortPose,walkingStaff,stewardActor} from './household.js'
+import {bodyguardPost,escortPose,walkingStaff,stewardActor,escortStep,endEscort,greetings} from './household.js'
 import {offDuty} from './crew.js'
 import {sentries,handlers,isHandler} from './watch.js'
 import {summit,ladder,ascent,onLadder,summitOptics} from './summit.js'
@@ -76,6 +76,7 @@ let trip=null,view=null,onFrame,workTarget=null
 let barn=false,indoor=false,hero,route=[],walkPhase=0,lastFrame=0,activity='',appleReady=true
 const base=()=>indoor?houseView(W,H,baseScale()):{x:-.25,z:1.0,yaw:.111,pitch:.643,zoom:1}
 const cam=base(),target={...cam}
+const greet=greetings()
 const walk=walker(),head=eyeRig(),gait=footfall()
 let walking=false,settling=false,arriveAt=null
 function bodyView(){
@@ -782,11 +783,15 @@ export function walkTo(x,z){
  // Flood the reachable floor on a quarter-metre grid. Approach occupied
  // furniture from the closest free square instead of cutting corners.
  if(!hero)return
- const id=(x,z)=>x*128+z
  const fieldExit=!indoor&&hero.z>-.982&&hero.z<5.18&&hero.x> -4.2&&hero.x<4.92&&(hero.x<-.663||hero.x>1.141)
  const exit=indoor?[]:fieldExit?[[.25,hero.z]]:hero.x< -4.345&&hero.z>-.96&&hero.z<5.32?[[-4.775,hero.z],[-4.775,-1.25]]:abs(hero.x-6.91)<.82&&hero.z<3.38&&hero.z>1?
    [[6.895,max(2.726,hero.z)],[6.75,3.75]]:hero.x<-1.06&&hero.x> -3.45&&hero.z>=5.8?[[-.957,6.152],[-.875,5.875]]:[]
  const [startX,startZ]=exit.at(-1)??[hero.x,hero.z]
+ route=pathAcross(startX,startZ,x,z)
+ route.push(...exit.reverse())
+}
+function pathAcross(startX,startZ,x,z){
+ const id=(x,z)=>x*128+z
  const nodes=[[round(startX*4),round(startZ*4),-1]],seen=new Set([id(...nodes[0])])
  let best=0,error=Infinity
  for(let i=0;i<nodes.length;i++){
@@ -798,12 +803,13 @@ export function walkTo(x,z){
      seen.add(k);nodes.push([u,v,i])
    }
  }
- route=[]
- for(let i=best;i>0;i=nodes[i][2])route.push([nodes[i][0]/4,nodes[i][1]/4])
- route.push(...exit.reverse())
+ const path=[]
+ for(let i=best;i>0;i=nodes[i][2])path.push([nodes[i][0]/4,nodes[i][1]/4])
+ return path
 }
 export function enter(value,restore=false){
  if(!restore&&indoor===value&&hero)return
+ if(value||restore)endEscort(game.guard)
  arriveAt=null;film=null;barn=false;indoor=value
  hero=indoor?{x:.25,z:.5,a:.36}:{x:.31,z:2.1,a:.42}
  Object.assign(target,base());Object.assign(cam,target)
@@ -1853,15 +1859,18 @@ function animate(t){
  }
  const now=Date.now()
  const petTime=withPet(ritual)?playTime(now):t
- companions(liveActors,indoor,ritual,t,petTime,game.life.activity?.treatId)
+ companions(liveActors,indoor,ritual,t,petTime,game.life.activity?.treatId,!view&&!trip&&!activity?hero:null)
  const hens=animalState(game,0,now),cows=animalState(game,1,now)
  if(!indoor){
   const worker=giveWay(stewardPose(game,now),piloting()?null:eyes)
   if(!worker.barn&&!worker.room&&!offDuty(game,7,now)){
     if(approach>0)worker.y=.198*smooth((-worker.z-2.383)/.363)
-    stewardActor(liveActors,worker,t)
+    stewardActor(liveActors,greet(7,worker,hero,now,game.guard.raid),t)
   }
-  const kien=giveWay(kienPosition(now),piloting()?null:eyes),job=game.guard.errand
+  const job=game.guard.errand
+  if(job||offDuty(game,6,now))endEscort(game.guard)
+  const escort=job?kienPosition(now):escortStep(game.guard,hero,now,dt,(p,q)=>pathAcross(p.x,p.z,q.x,q.z))
+  const kien=greet(6,giveWay(escort,piloting()?null:eyes),hero,now,game.guard.raid||job)
   const boat=(job||frustum.sees(davit.x,1,8,3.24))&&privateBoat(liveActors,job,kien,now)
   if(kien.stage==='boat')rowBoat(liveActors,kien,boat,now)
   else if(!offDuty(game,6,now))walkingStaff(liveActors,kien,true,t)
@@ -1877,7 +1886,7 @@ function animate(t){
     }
   }
   drawDrones(game,now,pose,piloting())
-  watchParty(liveActors,game,t,now,cutaway)
+  watchParty(liveActors,game,t,now,cutaway,(id,p)=>greet('post'+id,p,hero,now,game.guard.raid,3.75))
   gardenLife(pose,now,t,sky,lightLevel,reducedMotion?.matches)
   runHydro(pose,now)
   valley(t,pose,person,lift,now)

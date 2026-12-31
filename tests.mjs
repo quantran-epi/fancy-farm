@@ -9435,3 +9435,39 @@ test('Rest hides controls only after settling and reveals the hook immediately. 
      assert.equal(sightedStation(eyeCamera(o,look,w,h,false),bases,floor),i)
  }
 })
+
+test('Staff greet once per encounter, stay on task and return to duty during real alarms',async()=>{
+ const {greetings,accompany,accompanying,escortStep,escortPose}=await import('./dist/household.js')
+ const g=f.start(0,t),b=g.guard,hero={x:0,z:0},p={x:1,z:0,a:.5,action:'walk'}
+ const hello=greetings()
+ hello(1,p,hero,t)
+ assert.equal(hello(1,p,hero,t+500).action,'signal')
+ assert.equal(hello(1,p,hero,t+600,true),p)
+ assert.equal(hello(1,{...p,key:'water'},hero,t+600).action,'walk')
+ assert.equal(hello(1,p,hero,t+94000),p)
+ const start=escortPose(b,t),target={x:start.x+3,z:start.z}
+ const path=()=>[[target.x,target.z]]
+ const old=structuredClone(b)
+ assert.ok(accompany(b,true,t))
+ let last=start
+ for(let n=1;n<=45;n++){
+   const pos=escortStep(b,target,t+n*40,.04,path)
+   assert.ok(Math.hypot(pos.x-last.x,pos.z-last.z)<=.121)
+   last=pos
+ }
+ assert.ok(Math.abs(target.x-last.x-1.18)<.01)
+ assert.deepEqual(b,old)
+ b.raid={raiders:[],sector:1}
+ escortStep(b,target,t+2000,.04,path)
+ assert.ok(!accompanying(b))
+ assert.ok(!accompany(b,true,t))
+})
+
+test('Bắp and Miso turn toward a nearby visitor without disturbing pet games',async()=>{
+ const {companions}=await import('./dist/rig.js')
+ const models=x=>{const arr=[];companions(arr,false,'',2,2,9,{x,z:3.5});return arr}
+ for(const key of ['pupBody','catBody']){
+   const yaw=x=>models(x).find(m=>m[0]===key)[4]
+   assert.notEqual(yaw(-.4),yaw(.68))
+ }
+})

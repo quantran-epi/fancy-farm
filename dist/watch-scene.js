@@ -259,14 +259,17 @@ function machineGun(out,g,i,now){
    out.push(['offd939',x+dx*f+d*.249*cos(yaw),y+dy*f,z+dz*f-d*.249*sin(yaw),yaw,s,s,s,0])
  }
 }
-export function watchParty(out,g,t,now,cutaway=-1){
+export function watchParty(out,g,t,now,cutaway=-1,greet=null){
  const b=g.guard,raid=b.raid,{lamps}=securityLoad(g.power,now)
  for(const [i,p] of towers.entries()){
    if(i===cutaway)continue
    machineGun(out,g,i,now)
    const id=onWatch(b,sentries[i],now),state=stationDuty(b,sentries[i],now),sweep=bearing(b,i,t,now)
    const pose=towerPose(b,i,now,state)
-   if(state.active)teamMember(out,id,{...p,...pose,a:sweep},2.125,0,t)
+   if(state.active){
+     const guard={...p,...pose,a:sweep}
+     teamMember(out,id,greet?greet(id,guard):guard,2.125,0,t)
+   }
    const lamp=[p.x+.803*sin(p.a),2.766,p.z+.803*cos(p.a),lamps[i]?sweep:p.a,1,1,1,0]
    out.push(['sweepLamp',...lamp])
    if(lamps[i])out.push(['beamLens',...lamp])

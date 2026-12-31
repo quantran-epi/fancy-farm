@@ -226,7 +226,7 @@ export function playSpot(inside,key){
 }
 // Keep all joints, toys and shadows in the same frame as the animal.
 // The idle clock is continuous. Games use time since Minh reached the pet.
-export function companions(out,inside,key,t,age=t,treatId=9){
+export function companions(out,inside,key,t,age=t,treatId=9,visitor=null){
  const dog=withPet(key)&&key.startsWith('dog'),cat=withPet(key)&&!dog
  const [mx,mz]=petSpot(inside,false),[dx,dz]=petSpot(inside,true)
  const ball=key==='dogBall',spin=key==='dogSpin',paw=key==='dogPaw'
@@ -243,18 +243,25 @@ export function companions(out,inside,key,t,age=t,treatId=9){
    }
  }
  // Bắp follows the ball, bounds up at the catch, and flicks it back.
- const sniff=dog?0:smooth((cos(.41*t)-.27)*3),sitting=dog?!ball&&!spin:cos(.41*t)<-.44
+ const notice=(x,z)=>{
+   if(!visitor)return [0,0]
+   const u=visitor.x-x,w=visitor.z-z
+   return [smooth((2.35-hypot(u,w))/1.55),atan2(u,w)]
+ }
+ const [hello,bearing]=notice(dx,dz),[rub,facing]=notice(mx,mz)
+ const sniff=dog||hello>.3?0:smooth((cos(.41*t)-.27)*3),sitting=dog?!ball&&!spin:cos(.41*t)<-.44
  const gait=sitting?0:sin((dog?age:t)*(spin?16:8.3))
- const pace=dog?0:.34*max(0,cos(.41*t)+.44)
+ const pace=dog?0:(1-hello)*.34*max(0,cos(.41*t)+.44)
  const leap=ball?.266*arc((cycle-.67)/.89):0
  const away=ball?smooth(age/.68):0
  const turn=spin?2*PI*smooth((cycle-.4)/1.71):0
- const yaw=dog?(inside?-1:1)*(1.738-1.184*away)+turn:.85*sin(.79*t)+.27
+ const wag=.85*sin(.79*t)+.27
+ const yaw=dog?(inside?-1:1)*(1.738-1.184*away)+turn:wag+hello*atan2(sin(bearing-wag),cos(bearing-wag))
  const pup=joints(dx,.028+.032*Math.abs(gait)+leap,dz-pace-1.12*away-(cat&&!inside?.29:0),yaw,.336)
  pup('pupBody',0,sitting?-.059:.018,0)
- pup('pupTail',0,sitting?.249:.396,-.364,(dog?1.193:.77)*sin(t*(dog?13:6)),.129*sin(8*t))
+ pup('pupTail',0,sitting?.249:.396,-.364,(dog?1.193:.77+.44*hello)*sin(t*(dog?13:6)+hello*sin(7*t)),.129*sin(8*t))
  const head=(sitting?.687:.761)+(dog?.046*bob:.02*cos(4*t))-(dog&&treat?.149:0)-.282*sniff
- pup('pupHead',0,head,.27+.121*sniff,.17*sin(2*t),.136*sin(2.57*t))
+ pup('pupHead',0,head,.27+.121*sniff,.17*sin(2*t),.136*sin(2.57*t)+.21*hello)
  const shake=paw?smooth((.48-cos(3*age))*1.78):0
  let pawTip
  for(const side of [-1,1])for(const front of [-1,1]){
@@ -269,11 +276,13 @@ export function companions(out,inside,key,t,age=t,treatId=9){
 
  // Miso pads along the path, curls up for a nap and wakes to play.
  const nap=cat?0:smooth((-cos(.296*t)-.42)*3.2)
- const roam=cat?0:max(0,sin(t*.296))**2
+ const roam=cat?0:(1-rub)*max(0,sin(t*.296))**2
  const stride=roam*sin(t*9.1),bat=yarn?sin(age*3.52):0
  const spring=feather?arc((age%1.92-.415)/.796):0
- const angle=cat?-1.73:-.486+.392*sin(t*1.12)
- const kitty=joints(mx-.197*roam,.027+.039*Math.abs(stride)+.444*spring,mz+.306*roam,angle,.312)
+ const rest=-.486+.392*sin(t*1.12)
+ const angle=cat?-1.73:rest+rub*(1-nap)*atan2(sin(facing-rest),cos(facing-rest))
+ const lean=rub*(1-nap)*.114*sin(4*t)
+ const kitty=joints(mx-.197*roam+lean*cos(angle),.027+.039*Math.abs(stride)+.444*spring,mz+.306*roam-lean*sin(angle),angle,.312)
  kitty('catBody',0,-.061*nap+.015*sin(3*t),0)
  kitty('catTail',0,.343-.21*nap,-.357,(cat?1.15:.76)*sin(4*t),.23*sin(5*t)-1.39*nap)
  const look=.504-.184*nap+(cat?.041*bob:.019*cos(4*t))-(cat&&treat?.114:0)
