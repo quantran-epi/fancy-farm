@@ -47,11 +47,11 @@ Mục tiêu là nhận ra cùng một Minh ở ảnh hồ sơ, qua camera drone 
 
 - [x] **M4.1** Thêm kiểm thử tên bộ phận, số đỉnh, số tam giác, màu, dữ liệu hữu hạn, giới hạn chỉ số và kích thước giải nén. Báo rõ tên bộ phận và số byte vượt nếu xuất sai.
 - [x] **M4.2** Lấy mẫu đầu, giữa và cuối mỗi động tác trong [tests.mjs](tests.mjs). So vị trí cầm với tay cầm của đạo cụ, kiểm tra đủ hai tay, không vẽ đầu Minh ở góc nhìn thứ nhất và không làm mất người đứng cạnh.
-- [ ] **M4.3** Mở bản lưu trước khi thay mẫu, lưu lại rồi tải lại khi đang đi, ngồi, ngủ, câu cá và theo xe. So với chuyến chạy đối chứng cùng thời điểm. Mỗi hoạt động chỉ quyết toán một lần, không nhận trùng đồ hoặc trừ thêm đạn, điện hay khẩu phần.
+- [x] **M4.3** Mở bản lưu trước khi thay mẫu, lưu lại rồi tải lại khi đang đi, ngồi, ngủ, câu cá và theo xe. So với chuyến chạy đối chứng cùng thời điểm. Mỗi hoạt động chỉ quyết toán một lần, không nhận trùng đồ hoặc trừ thêm đạn, điện hay khẩu phần.
 - [x] **M4.4** Thử cả WebGL2 và bộ dựng hình bằng CPU ở ban ngày, ban đêm, trong nhà và ngoài sân. Không vỡ hình, sai lớp che khuất, mất tay hoặc màn hình đen. So màu trang phục dưới cùng nguồn sáng.
-- [ ] **M4.5** Mô phỏng thiếu tệp, bộ đệm cũ và cập nhật bị gián đoạn. Dùng lại trọn bộ tài nguyên còn hợp lệ hoặc báo cách tải lại an toàn. Không ghép bảng chỉ số cũ với dữ liệu hình học mới, không xóa bản lưu.
+- [x] **M4.5** Mô phỏng thiếu tệp, bộ đệm cũ và cập nhật bị gián đoạn. Dùng lại trọn bộ tài nguyên còn hợp lệ hoặc báo cách tải lại an toàn. Không ghép bảng chỉ số cũ với dữ liệu hình học mới, không xóa bản lưu.
 
-Đã so ảnh 10:05 và 21:05 trên Chromium 141 Linux với CPU và WebGL2 qua SwiftShader. Các kiểm thử khớp chạy cả đầu, giữa và cuối động tác. Cần thử lại trên GPU điện thoại ở M5.
+[Lệnh so bản lưu cũ và mới](tools/characters/minh/README.md#so-bản-lưu-trước-và-sau). Đã so ảnh 10:05 và 21:05 trên Chromium 141 Linux với CPU và WebGL2 qua SwiftShader. Các kiểm thử khớp chạy cả đầu, giữa và cuối động tác. Cần thử lại trên GPU điện thoại ở M5.
 
 ### 5. Đo trên điện thoại và nghiệm thu
 

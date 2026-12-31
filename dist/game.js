@@ -192,8 +192,11 @@ function pauseOldTab(){
  document.querySelector('.close').hidden=true
  syncAir()
 }
+// Migration runs in memory before the model pack is validated. Closing a
+// loading or failed tab must leave the last playable save untouched.
+let worldReady=false
 function save(){
- if(stale)return
+ if(stale||!worldReady)return
  if(newerSave()){pauseOldTab();return}
  g.revision=Date.now()+'-'+Math.random().toString(36).slice(2)
  write(g.mode,g);write('settings',pref)
@@ -267,7 +270,7 @@ function update(rebuild=false){
 }
 let air=climate(now())
 let lastSave=0
-document.addEventListener('visibilitychange',()=>{if(stale)return;syncOutside(g,now(),false);time();deliveryTick(!document.hidden);syncAir();if(document.hidden){silence();save()}})
+document.addEventListener('visibilitychange',()=>{if(stale||!worldReady)return;syncOutside(g,now(),false);time();deliveryTick(!document.hidden);syncAir();if(document.hidden){silence();save()}})
 function time(){
  const t=now(),l=g.life
  const trip=g.rescue.job
@@ -2861,6 +2864,7 @@ try{
  World.firstPerson(true)
  $('world').setAttribute('aria-label',worldLabel())
  World.showFPS(pref.fps)
+ worldReady=true
  $('hud').hidden=false;$('loading').hidden=true;mainUI();time();save()
  deliveryTick(true)
  if(g.drop?.phase==='loading')delivery()
@@ -2872,4 +2876,9 @@ try{
   time();World.sync()
   if(['operation','front','drones','territory','lights','watchlist','roles','reserve','garden','channelBusy','crew','chef','steward','power','activities','fridge',...radioPanels,'errands','guard','map','animals','craft','plot','fruit','hearth','sofa','meal','pet','dog','profile','bed','wash','wood','book'].includes(panel)&&!document.querySelector('#veil button:active'))show(panel,true)
  },500)
-}catch(err){console.error(err);$('loading').innerHTML='<b>Chưa mở được nông trại</b><p>Hãy tải lại trên trình duyệt hỗ trợ WebAssembly.</p><button class="btn" onclick="location.reload()">Tải lại</button>'}
+}catch(err){
+ console.error(err)
+ const hint=typeof WebAssembly==='undefined'?'Hãy mở trên trình duyệt hỗ trợ WebAssembly.':
+   'Kiểm tra kết nối rồi tải lại để nhận đủ dữ liệu trò chơi. Đừng xóa dữ liệu trang vì có chứa bản lưu.'
+ $('loading').innerHTML='<b>Chưa mở được nông trại</b><p>'+hint+'</p><button class="btn" onclick="location.reload()">Tải lại</button>'
+}

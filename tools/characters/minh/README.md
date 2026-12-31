@@ -84,3 +84,13 @@ cmp "$out/village.bin.gz" dist/village.bin.gz
 Để dựng lại cả thư viện, chạy `blender -b -t 4 --factory-startup --python-exit-code 1 -P models.py` trong bản sao sạch. Lệnh lưu cảnh thư viện rồi mở nguồn Minh và ghép vào dữ liệu game. Bảng chỉ số, tổng byte thô và cả 13 khối của Minh trùng khớp. Khi dựng lại mọi vật thể từ nguồn có 250 khối khác sai khác so với gói cũ. Bản phát hành dùng cách xuất riêng ở trên để giữ nguyên từng byte ngoài Minh.
 
 Cả gói mới có 4.025.766 byte thô và 2.091.113 byte nén, còn 248.698 byte trước Nhà chung. Không tải GLB hoặc ảnh so sánh khi chơi.
+
+### So bản lưu trước và sau
+
+```sh
+old=$(mktemp -d)
+git archive d77c18f dist package.json | tar -xf - -C "$old"
+node tools/characters/minh/compare-saves.mjs "$old"
+```
+
+Lệnh trên dùng năm bản lưu tạm tạo từ mã cũ ở cùng giờ. Mỗi bản được đọc lại ở giữa hoạt động và sau khi xử lý. So số vật phẩm khi thu hoạch, lượng thức ăn đã dùng, trạng thái ngủ, cá trong kho, điểm theo xe, đạn, pin và khẩu phần ở trạm. Chỉ chạy với mã nguồn cũ tin cậy. Thử nghiệm không đọc dữ liệu người chơi.

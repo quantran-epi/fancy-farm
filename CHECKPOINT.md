@@ -2,12 +2,18 @@
 
 ## Minh 3D
 
-**01/01/2027 · M3–M4, cổ tay và bộ đàm**
+**01/01/2027 · M4.3, M4.5 và M6, bản lưu và cập nhật an toàn**
+
+- [x] Từ `888da97` thêm [đối chiếu tự động](tools/characters/minh/README.md#so-bản-lưu-trước-và-sau) với `d77c18f`. Năm trường hợp gồm đi thu hoạch, ăn, ngủ, câu cá và theo xe. Tải lại hai lần ở cùng giờ cho kết quả trùng bản cũ, không cộng lại đồ hoặc trừ thêm đạn, điện hay khẩu phần.
+- [x] Mô phỏng ngắt tải `village.bin.gz` bằng HTTP 503. Bản `f9828b9f1eef65788722` vẫn chạy ngoại tuyến. Thử lại cài đủ 157 tài nguyên của `f8b39d1cde5ef4857f1f`. Ghép chỉ mục cũ với gói mới bị chặn, hiển thị cách tải lại và lưu ý bảo vệ dữ liệu. Khóa ghi trước khi khởi tạo xong để đóng trang lỗi không ghi đè bản lưu. Đã thử cả sự kiện pagehide.
+- [x] **M6.1** Tạo PWA, 441/441 bài đạt, 0 bỏ qua, hướng dẫn và khoảng trắng đạt. Hoàn tác riêng thay đổi khởi động về `888da97`, hoặc cả tích hợp về `d77c18f`, đồng bộ cả thư mục dist và tạo lại PWA.
+- [ ] Xác nhận triển khai Pages, ảnh khi mở lại ngoại tuyến, các cảnh còn mở ở M2–M3 và số đo M5. Không xác nhận điện thoại thật bằng máy mô phỏng.
+
+**Mốc trước · M3–M4, cổ tay và bộ đàm**
 
 - [x] Tiếp sau `4c69949` đã triển khai Pages thành công. Hạ và nâng bộ đàm theo tay phải, có nhịp đưa sát tai rồi nói trong 4,7 giây. Nâng đồng hồ lên khỏi thanh điều hướng ngang. Không đổi chi phí, lịch liên lạc hoặc bản lưu.
 - [x] **M2.2, M3.1, M3.3, M4.2, M4.4** Kiểm tra tay của Minh tách khỏi Mai, Kiên, đội gác và người trên cáng. So điểm chạm dụng cụ, hai bên chân, drone và mắt Minh. Chromium 141 Linux, WebGL2 SwiftShader và CPU, 10:05 và 21:05, trong nhà và ngoài sân. Xem lại đồng hồ, tay, bộ đàm và drone ở 320×568, 390×844 và 740×380.
 - [x] **M6.1** PWA `9d23496bebb223b22b0a`, 441/441 bài đạt, 0 bỏ qua, hướng dẫn và khoảng trắng đạt. Bản trước của riêng thay đổi cử chỉ là `78c926004d4788a7186b`.
-- [ ] Tiếp **M4.3, M4.5, M6.2–M6.3** thử bản lưu và cập nhật ngoại tuyến từ `d77c18f`. Xem các mục còn mở trong [checklist](CHECKLIST.md#minh-3d), đặc biệt M5.2 trên máy thật.
 
 **Mốc trước · Ghép mẫu vào game**
 
