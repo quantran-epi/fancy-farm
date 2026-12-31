@@ -1,5 +1,10 @@
 # Last Survival · Tiến độ ngày 31/12/2026
 
+## Âm thanh theo vị trí · 31/12/2026
+
+- [x] Bước chân, tiếng chó tuần, tiếng bếp, tiếng zombie ban đêm và loạt đạn ở trạm đổi âm lượng theo khoảng cách và hướng quay. Trong nhà tách âm thanh ngoài sân. Chỉ phát tiếng trạm lúc có đạn và đúng lượt bắn. Giới hạn số âm thanh phát đồng thời.
+- [x] 11 bài chọn lọc đạt. Chromium 390 × 844 đã đi, nhìn xuống tay và chân, thử công tắc âm thanh. Âm thanh được tổng hợp bằng Web Audio. Chưa nghe thử trên tai nghe điện thoại.
+
 ## Tầm mắt và bước chân của Minh · 31/12/2026
 
 - [x] Vuốt để nhìn sang bên khi tự đi. Tư thế mới lấy hướng theo việc đang làm. Cúi xuống thấy giày, tay và bóng dưới chân. Nhịp bước dịu dần lúc dừng. Thích nghi ánh sáng ở cửa vào ban ngày và tôn trọng giảm chuyển động.

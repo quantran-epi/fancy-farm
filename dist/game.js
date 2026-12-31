@@ -125,6 +125,7 @@ function unlock(){
    ctx??=new AudioContext()
    if(ctx.state==='suspended')ctx.resume()
    ambient??=atmosphere(ctx)
+   World.hear(ambient)
    syncAir()
  }catch{}
 }
@@ -1576,7 +1577,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
   const toggle=(id,label)=>'<button class="settingToggle" data-a="'+id+'" role="switch" aria-checked="'+!!pref[id]+'"><span>'+label+'</span><i></i></button>'
   const quality=['Tiết kiệm','Cao','Siêu nét']
   display('Cài đặt',12,appRow()+
-    '<div class="soundSettings">'+toggle('sound','Tiếng chạm và đọc báo cáo')+toggle('ambient','Âm thanh thiên nhiên')+(window.DeviceMotionEvent?toggle('tilt','Nghiêng máy để nhìn quanh'):'')+'</div>'+
+    '<div class="soundSettings">'+toggle('sound','Tiếng chạm và đọc báo cáo')+toggle('ambient','Âm thanh xung quanh')+(window.DeviceMotionEvent?toggle('tilt','Nghiêng máy để nhìn quanh'):'')+'</div>'+
     sheets.fold('picture','Hình ảnh · '+quality[pref.quality],()=>switcher('Chất lượng',quality,pref.quality,quality.map((_,i)=>'quality-'+i))+
       toggle('fps','Hiện FPS')+'<small>'+(World.hardware()?'WebGL 2':'Chế độ tương thích')+' · 95% khung hình gần nhất được vẽ trong thời gian P95 hoặc nhanh hơn.</small>')+
     sheets.fold('progress','Vườn và lưu · '+modes[g.mode],()=>link(11,'Đổi nông trại','modes')+

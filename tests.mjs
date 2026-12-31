@@ -9398,3 +9398,21 @@ test('Phone motion ignores jitter, missing axes and a suspended tab, and maps bo
  assert.equal(gyroTurn({beta:4,gamma:10},0,500),undefined)
  assert.deepEqual(gyroTurn({beta:0,gamma:60},0,15),gyroTurn({beta:-60,gamma:0},90,15))
 })
+
+test('The listener turns with Minh and only hears paid station shots at the firing instant',async()=>{
+ const {direction,stationPulse}=await import('./dist/ambience.js')
+ const view={x:0,z:0,sy:0,cy:1}
+ assert.ok(direction(view,5,0,12).pan>.9)
+ assert.ok(direction({...view,cy:-1},5,0,12).pan<-.9)
+ assert.ok(direction(view,0,4,10).gain<direction(view,0,-4,10).gain)
+ assert.equal(direction(view,32,0,23).gain,0)
+ const s={sweep:{at:100,spent:3,released:4200,contact:{pack:[0,2,3]}}}
+ assert.equal(stationPulse(s,2099),undefined)
+ assert.equal(stationPulse(s,2102),2100)
+ assert.equal(stationPulse(s,2301),undefined)
+ assert.equal(stationPulse(s,2801),2800)
+ assert.equal(stationPulse(s,3501),undefined)
+ assert.equal(stationPulse(s,4500),undefined)
+ s.sweep.spent=0
+ assert.equal(stationPulse(s,2100),undefined)
+})

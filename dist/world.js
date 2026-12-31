@@ -1710,6 +1710,20 @@ function valley(t,pose,person,hoistState,now){
  }
 }
 
+let ambience
+export function hear(field){ambience=field}
+function nearestWalker(cam){
+ let nearest,dist=Infinity
+ const now=Date.now()
+ for(const [id,p] of horde.entries()){
+   if(game.guard.down[id]>now||game.outside?.down[id]>now)continue
+   const o=game.drop?.pursuit?.actors[id]??game.outside?.pursuit?.actors[id]??p
+   const d=hypot(cam.x-o.x,cam.z-o.z)
+   if(d<dist){dist=d;nearest=o}
+ }
+ return nearest
+}
+
 function playTime(now){return max(0,now-(game.life.activity?.workingAt??now))/1000}
 function animate(t){
  liveActors=[]
@@ -1887,6 +1901,8 @@ function animate(t){
      if(i===1&&q[0]?.end<=now&&q[0].id===10)pose('buns',x,z+.778,0,.638,.597)
    }
  }
+ if(eyes&&!piloting()&&(!view||onDeck()))ambience?.frame?.(eyes,liveActors,game,now,bases,
+   walking||route.length?Math.floor(walkPhase/PI):-1,lightLevel,nearestWalker)
  if(!eyes)updatePins(now,hens,cows)
  else if(!onDeck()&&!piloting()){
    const label=nearby(eyes,game,trees,0,0,liveActors)?.label||''
