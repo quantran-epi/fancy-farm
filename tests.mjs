@@ -9670,7 +9670,7 @@ test('A real sortie spends stock in volleys, pushes through the gate and only ba
  const {raidPose,reactToSortie,raidGate}=await import('./dist/field-scene.js')
  const {advanceSortie}=await import('./dist/sortie.js')
  const {fieldMember}=await import('./dist/front-scene.js')
- for(const [offset,win] of [[0,false],[3000,true]]){
+ for(const offset of [0,3000]){
    const at=t+offset,g=f.start(0,at),s=g.frontier.groups[2],b=g.outposts[0]
    const stock=s.meds,enemy=s.ammo,ammo=g.guard.ammo,unit=b.ammo,d=region.districts[2]
    assert.ok(ops.deploy(g,2,0,6,0,at))
@@ -9686,21 +9686,21 @@ test('A real sortie spends stock in volleys, pushes through the gate and only ba
    const snap=JSON.parse(JSON.stringify(g))
    for(let ms=0;ms<20800;ms+=400)advanceSortie(g,j,first+ms)
    assert.equal(j.fight.shots.length,40)
-   assert.equal(j.fight.won,win)
+   assert.equal(j.fight.won,true)
    assert.equal(s.meds,stock)
-   assert.equal(raidGate(j,2,j.collectAt)>0,win)
+   assert.ok(raidGate(j,2,j.collectAt)>0)
    syncRescue(g,j.collectAt)
-   assert.equal(s.meds,stock-(win?3:0))
-   assert.equal(s.ammo,enemy-16-(win?24:0))
-   assert.equal(raidPose(j,d,1,j.collectAt+1900).lift!=null,win)
-   assert.equal(truckPose(0,j,j.back+3300).cargo,win)
+   assert.equal(s.meds,stock-3)
+   assert.equal(s.ammo,enemy-16-24)
+   assert.ok(raidPose(j,d,1,j.collectAt+1900).lift!=null)
+   assert.equal(truckPose(0,j,j.back+3300).cargo,true)
    assert.equal(ops.withdraw(g,at,j.collectAt+50),false)
    assert.equal(g.guard.ammo,ammo)
    assert.equal(g.guard.materials?.medicine,undefined)
    syncRescue(g,j.end);syncRescue(g,j.end+10);syncRescue(snap,j.end+20)
-   assert.equal(g.guard.ammo,ammo+(win?24:0))
+   assert.equal(g.guard.ammo,ammo+24)
    assert.equal(b.ammo,unit-24)
-   assert.equal(g.guard.materials.medicine??0,win?3:0)
+   assert.equal(g.guard.materials.medicine,3)
    assert.ok(s.trust<0&&b.crew===8)
    assert.deepEqual(snap.frontier.groups[2],s)
    assert.deepEqual(snap.rescue.last,g.rescue.last)
@@ -9759,4 +9759,21 @@ test('Map follows the physical pickup, shortens a recalled route and opens the t
  check(turn);check(turn+2400);check(j.end-100)
  assert.doesNotMatch(rescueStage(j,turn+300),/vật phẩm/)
  assert.doesNotMatch(view(j.end),/id="mapTruck"/)
+})
+
+test('Every station wins raids even without scouting, with limited loot and after reload',()=>{
+ for(let source=0;source<7;source++)for(const target of [2,5,6,7]){
+   const at=t+source*8000+target*1000,g=f.start(0,at),s=g.frontier.groups[target]
+   s.meds=0;s.ammo=5;s.spirit=100
+   assert.ok(ops.deploy(g,target,s.cycle,6,source,at))
+   const j=g.rescue.job
+   syncRescue(g,j.arrival+7200)
+   const restored=JSON.parse(JSON.stringify(g))
+   syncRescue(restored,j.back)
+   assert.equal(restored.rescue.job.fight.won,true)
+   assert.equal(restored.frontier.groups[target].ammo,0)
+   assert.equal(restored.rescue.job.reward.ammo,1)
+   syncRescue(restored,j.end)
+   assert.equal(restored.guard.ammo,g.guard.ammo+1)
+ }
 })

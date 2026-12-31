@@ -198,7 +198,7 @@ export function commandPanel(g,t,i,kind,btn,fold,expected){
     p&&kind===1?(s.meds?'4 lính sẽ bảo vệ trại trong 3 phút. Cuối ca, trại trả 1 túi thuốc nếu còn. Rút sớm sẽ mất tiền công.':'Trại đã hết thuốc để trả công.'):
     p&&kind===raidOrder?(!s.ammo&&!s.meds?'Kho trại đang trống.':
       '4 lính sẽ vào trại lấy '+[s.meds?'thuốc':'',s.ammo?'đạn':''].filter(Boolean).join(' và ')+'. '+
-      (districts[i].hostile&&s.ammo?'Trại có vũ khí. Đội có thể bị thương hoặc phải rút tay không.':'Người trong trại sẽ mất lòng tin ở Minh.')):
+      (districts[i].hostile&&s.ammo?'Quân ta chắc thắng, nhưng có thể có người bị thương.':'Người trong trại sẽ mất lòng tin ở Minh.')):
     p&&kind===5?'4 lính sẽ chiếm cổng, giải thoát người bị giữ và ngăn băng này đi cướp trong 12 phút.':
     p&&kind===2?'Đưa người bị bắt về trại. Đội cứu người có thể bị thương.':
     p&&kind===3?'Lấy lại tối đa 4 phần ăn đã mất và trả cho trại.':

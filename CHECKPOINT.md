@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 31/12/2026
 
+## Quân Minh luôn thắng khi cướp trại · 31/12/2026
+
+- [x] Nếu Minh không rút quân và trại vẫn còn, lính luôn vượt qua cổng và lấy đồ có thật trong kho. Giữ thương tích, đạn tiêu hao, lợi thế trinh sát, giới hạn bảo hộ và quyền rút quân.
+- [x] Đã kiểm tra 7 trạm × 4 trại có vũ khí, kho ít đạn, không trinh sát, tải lại và thu chiến lợi phẩm. Cả 3 bài kiểm thử liên quan đạt.
+- [ ] Điều một hoặc hai trạm cùng làm một nhiệm vụ.
+
 ## Theo xe trên bản đồ · 31/12/2026
 
 - [x] Mở Bản đồ để xem xe và tuyến đường màu xanh. Nút “Theo xe M…” mở thẳng cảnh 3D. Rút quân dọc đường thì bản đồ chỉ vẽ tới chỗ quay đầu. Vị trí và hướng xe lấy từ cùng một phép tính với cảnh 3D.
