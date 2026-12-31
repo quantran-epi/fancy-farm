@@ -2,11 +2,17 @@
 
 ## Minh 3D
 
-**01/01/2027 · Đã tích hợp Minh vào gói chơi, tiếp tục kiểm thử M2–M6**
+**01/01/2027 · M3–M4, cổ tay và bộ đàm**
+
+- [x] Tiếp sau `4c69949` đã triển khai Pages thành công. Hạ và nâng bộ đàm theo tay phải, có nhịp đưa sát tai rồi nói trong 4,7 giây. Nâng đồng hồ lên khỏi thanh điều hướng ngang. Không đổi chi phí, lịch liên lạc hoặc bản lưu.
+- [x] **M2.2, M3.1, M3.3, M4.2, M4.4** Kiểm tra tay của Minh tách khỏi Mai, Kiên, đội gác và người trên cáng. So điểm chạm dụng cụ, hai bên chân, drone và mắt Minh. Chromium 141 Linux, WebGL2 SwiftShader và CPU, 10:05 và 21:05, trong nhà và ngoài sân. Xem lại đồng hồ, tay, bộ đàm và drone ở 320×568, 390×844 và 740×380.
+- [x] **M6.1** PWA `9d23496bebb223b22b0a`, 441/441 bài đạt, 0 bỏ qua, hướng dẫn và khoảng trắng đạt. Bản trước của riêng thay đổi cử chỉ là `78c926004d4788a7186b`.
+- [ ] Tiếp **M4.3, M4.5, M6.2–M6.3** thử bản lưu và cập nhật ngoại tuyến từ `d77c18f`. Xem các mục còn mở trong [checklist](CHECKLIST.md#minh-3d), đặc biệt M5.2 trên máy thật.
+
+**Mốc trước · Ghép mẫu vào game**
 
 - [x] **M1.2–M1.7, M2.1, M2.4** Từ `d77c18f`, thử chân dung riêng ở `6a733a2`, sau đó ghép 13 khối vào bộ khớp cũ. [Ảnh trước và sau, lệnh xuất và số đo](tools/characters/minh/README.md). Minh đứng có 10.483 tam giác. Gói giải nén 4.025.766 byte, dư 248.698 byte trước Nhà chung. Đã đối chiếu từng byte của 13 phần sau khi dựng sạch. Giữ nguyên GLB, Blender gốc và các khối ngoài Minh.
 - [x] **M4.1, M6.1** Đã chạy tạo PWA, 438/438 bài đạt, 0 bỏ qua, kiểm tra hướng dẫn và khoảng trắng. Phiên bản ngoại tuyến từ `f9828b9f1eef65788722` sang `78c926004d4788a7186b`. Hoàn tác phải đi cùng mã, bảng chỉ số, gói hình và bộ đệm, giữ nguyên localStorage.
-- [ ] **M1.1, M2.2–M2.3, M2.5, M3–M6** Kiểm tra tiếp chuyển động và bộ đàm, nạp lại bản lưu cũ, PWA cũ và mới, đo hiệu năng. Đã xem hồ sơ, drone bốn phía, bàn tay, giày và bộ đàm trên Chromium 141 Linux mô phỏng. Chưa nghiệm thu Safari và Chrome trên điện thoại thật. Theo [checklist](CHECKLIST.md#minh-3d) trước khi mở rộng M7.
 
 ## Mẫu 3D của Minh · 31/12/2026
 

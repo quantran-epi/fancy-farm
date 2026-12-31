@@ -29,16 +29,16 @@ Mục tiêu là nhận ra cùng một Minh ở ảnh hồ sơ, qua camera drone 
 ### 2. Ghép bộ phận và chuyển động
 
 - [x] **M2.1** Lập bảng đối chiếu 9 phần nguồn với đầu, thân, cánh tay, cẳng tay, bàn tay, đùi, cẳng chân, giày và phụ kiện trong game. Đặt điểm xoay ở cổ, vai, khuỷu, cổ tay, hông, gối và cổ chân. Dùng thử các khớp hiện có trong [rig.js](dist/rig.js) trước khi bổ sung khung xương.
-- [ ] **M2.2** Đối chiếu `torso`, `boot`, `upperArm`, `forearm`, `grip`, `seated`, `angler`, `seatedLegs` và `sleepy`. Tách phần riêng của Minh ở nơi lính hoặc người khác dùng chung. Kiểm tra Kiên, lính gác và người trên cáng vẫn có đúng tay chân, trang phục.
+- [x] **M2.2** Đối chiếu `torso`, `boot`, `upperArm`, `forearm`, `grip`, `seated`, `angler`, `seatedLegs` và `sleepy`. Tách phần riêng của Minh ở nơi lính hoặc người khác dùng chung. Kiểm tra Kiên, lính gác và người trên cáng vẫn có đúng tay chân, trang phục.
 - [ ] **M2.3** Gắn khăn theo cổ, quai và ba lô theo thân, bộ đàm theo tay khi sử dụng. Khi hai tay bận, cất bộ đàm. Kiểm tra lúc quay đầu, giơ tay, ngồi và nằm để đồ đeo không xuyên mặt, ghế hay giường.
 - [x] **M2.4** Xuất đồng bộ dữ liệu hình học và [models.json](dist/models.json). Kiểm tra từng chỉ số tam giác, vị trí đầu và cuối mỗi khối dữ liệu, không chồng vùng nhớ. Dựng lại từ đầu trong thư mục sạch và so danh sách bộ phận cùng kích thước.
 - [ ] **M2.5** Xem Minh qua drone từ trước, sau, hai bên và trên cao khi đứng, đi, dừng, xoay và qua cửa. Bàn chân bám mặt đất, bước trái phải so le, bóng theo người và không có nhân vật thứ hai.
 
 ### 3. Góc nhìn của Minh và thao tác
 
-- [ ] **M3.1** Trong [minh-view.js](dist/minh-view.js), kiểm tra `firstBody` và `minhParts` khi nhìn thẳng, cúi hết mức, ngẩng và quay nhanh. Thấy tay áo, bàn tay và giày đúng lúc. Đầu, tóc, khăn, ba lô không che máy quay. Chỉ ẩn bộ phận của Minh.
+- [x] **M3.1** Trong [minh-view.js](dist/minh-view.js), kiểm tra `firstBody` và `minhParts` khi nhìn thẳng, cúi hết mức, ngẩng và quay nhanh. Thấy tay áo, bàn tay và giày đúng lúc. Đầu, tóc, khăn, ba lô không che máy quay. Chỉ ẩn bộ phận của Minh.
 - [ ] **M3.2** Đi từ sân vào nhà, mở cửa, lên tháp, dùng ống nhòm rồi quay về. Mắt theo đúng độ cao từng tư thế, bàn tay chạm đúng tay nắm. Mở và đóng bản đồ giữ vị trí và hướng nhìn, không thêm nút đổi sang toàn cảnh.
-- [ ] **M3.3** Dùng bộ đàm, xem giờ và cất đồ theo [gestures.js](dist/gestures.js). Máy theo tay từ lúc lấy ra, đưa lên tai, hạ gần miệng rồi cất. Mỗi tay chỉ xuất hiện một lần, truyền tin và lượng điện dùng đúng như trước.
+- [x] **M3.3** Dùng bộ đàm, xem giờ và cất đồ theo [gestures.js](dist/gestures.js). Máy theo tay từ lúc lấy ra, đưa lên tai, hạ gần miệng rồi cất. Mỗi tay chỉ xuất hiện một lần, truyền tin và lượng điện dùng đúng như trước.
 - [ ] **M3.4** Thử ngồi ăn, uống, đọc sách, đi ngủ và thức dậy. Kiểm tra các mốc chạm đồ, đưa lên miệng, đặt xuống, ngả lưng và đứng dậy. Cốc, bát và sách khớp bàn tay, giường và chăn đúng vị trí.
 - [ ] **M3.5** Thử thả câu, chờ cá, kéo cần, quay tời và ngắm bắn trong game. Hai tay bám đúng dụng cụ trong suốt động tác. Giữ đường dây, tâm ngắm, thời điểm bắn và cách tính đạn hiện tại.
 - [ ] **M3.6** Chuyển sang drone, theo xe giải vây rồi trở lại Minh. Kiểm tra không dịch chuyển Minh, không để lại người hoặc dụng cụ thừa. Khi đang giải vây vẫn thấy đủ tổ lính từ lúc lên xe tới lúc về trạm.
@@ -46,10 +46,12 @@ Mục tiêu là nhận ra cùng một Minh ở ảnh hồ sơ, qua camera drone 
 ### 4. Bản lưu và kiểm thử tự động
 
 - [x] **M4.1** Thêm kiểm thử tên bộ phận, số đỉnh, số tam giác, màu, dữ liệu hữu hạn, giới hạn chỉ số và kích thước giải nén. Báo rõ tên bộ phận và số byte vượt nếu xuất sai.
-- [ ] **M4.2** Lấy mẫu đầu, giữa và cuối mỗi động tác trong [tests.mjs](tests.mjs). So vị trí cầm với tay cầm của đạo cụ, kiểm tra đủ hai tay, không vẽ đầu Minh ở góc nhìn thứ nhất và không làm mất người đứng cạnh.
+- [x] **M4.2** Lấy mẫu đầu, giữa và cuối mỗi động tác trong [tests.mjs](tests.mjs). So vị trí cầm với tay cầm của đạo cụ, kiểm tra đủ hai tay, không vẽ đầu Minh ở góc nhìn thứ nhất và không làm mất người đứng cạnh.
 - [ ] **M4.3** Mở bản lưu trước khi thay mẫu, lưu lại rồi tải lại khi đang đi, ngồi, ngủ, câu cá và theo xe. So với chuyến chạy đối chứng cùng thời điểm. Mỗi hoạt động chỉ quyết toán một lần, không nhận trùng đồ hoặc trừ thêm đạn, điện hay khẩu phần.
-- [ ] **M4.4** Thử cả WebGL2 và bộ dựng hình bằng CPU ở ban ngày, ban đêm, trong nhà và ngoài sân. Không vỡ hình, sai lớp che khuất, mất tay hoặc màn hình đen. So màu trang phục dưới cùng nguồn sáng.
+- [x] **M4.4** Thử cả WebGL2 và bộ dựng hình bằng CPU ở ban ngày, ban đêm, trong nhà và ngoài sân. Không vỡ hình, sai lớp che khuất, mất tay hoặc màn hình đen. So màu trang phục dưới cùng nguồn sáng.
 - [ ] **M4.5** Mô phỏng thiếu tệp, bộ đệm cũ và cập nhật bị gián đoạn. Dùng lại trọn bộ tài nguyên còn hợp lệ hoặc báo cách tải lại an toàn. Không ghép bảng chỉ số cũ với dữ liệu hình học mới, không xóa bản lưu.
+
+Đã so ảnh 10:05 và 21:05 trên Chromium 141 Linux với CPU và WebGL2 qua SwiftShader. Các kiểm thử khớp chạy cả đầu, giữa và cuối động tác. Cần thử lại trên GPU điện thoại ở M5.
 
 ### 5. Đo trên điện thoại và nghiệm thu
 

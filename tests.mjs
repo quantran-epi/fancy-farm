@@ -10573,3 +10573,118 @@ test('Mobile Minh fits the village heap and every triangle has valid colour, nor
    for(let i=0;i<f*3;i++)assert.ok(bytes.readUInt16LE(p+n*12+i*2)<n,name)
  }
 })
+
+test('Minh’s radio follows the same right wrist to the ear, mouth and belt at any heading',async()=>{
+ const {gesture}=await import('./dist/gestures.js')
+ const {firstBody,minhParts}=await import('./dist/minh-view.js')
+ for(const a of [-2.9,-.758,0,1.671]){
+   const hero={x:2,z:-1,a}
+   const frames=[]
+   for(const age of [0,.7,1.83,3.28,4.7]){
+     const parts=[]
+     firstBody(parts,hero,1,0,.22,1.2,'radio')
+     gesture(parts,hero,1.63,'radio',age,t)
+     minhParts(parts)
+     const get=id=>parts.find(p=>p[0]===id)
+     for(const id of ['minhGripR','minhGripL','minhRadio'])assert.equal(parts.filter(p=>p[0]===id).length,1)
+     const radio=get('minhRadio')
+     coincident(transform(get('minhGripR')),transform(radio,.097,-.083,.015))
+     frames.push(radio)
+   }
+   const [rest,read,ear,mouth,back]=frames
+   coincident(transform(rest),transform(back))
+   assert.ok(ear[2]>read[2]&&read[2]>mouth[2]&&mouth[2]>rest[2])
+   const forward=p=>(p[1]-hero.x)*Math.sin(a)+(p[3]-hero.z)*Math.cos(a)
+   assert.ok(forward(ear)<forward(mouth)&&forward(mouth)<forward(read))
+ }
+})
+
+test('Mobile rig keeps both contact points on props for work, meals, doors, fishing and lookout duty',async()=>{
+ const {minhParts}=await import('./dist/minh-view.js')
+ const {doorGrip}=await import('./dist/gestures.js')
+ const {marksman}=await import('./dist/rig.js')
+ const {onLadder}=await import('./dist/summit.js')
+ const hero={x:1.6,z:2.7,a:1.46}
+ const check=(parts,count=2)=>{
+   const before=parts.filter(p=>p[0]==='grip').map(p=>transform(p))
+   const props=parts.filter(p=>!['boot','grip','torso','upperArm','forearm','angler','seated'].includes(p[0])).map(p=>p.slice())
+   assert.equal(before.length,count)
+   minhParts(parts)
+   assert.ok(!parts.some(([id])=>['torso','farmer','minhPack','sleepy','grip','minhRadio'].includes(id)))
+   const all=name=>parts.filter(p=>p[0]===name)
+   for(const p of props)assert.deepEqual(all(p[0]).find(q=>q.every((v,i)=>v===p[i])),p)
+   const hands=parts.filter(p=>p[0].startsWith('minhGrip'))
+   assert.equal(new Set(hands.map(p=>p[0])).size,count)
+   for(const [i,target] of before.entries()){
+     coincident(transform(hands[i]),target)
+     coincident(transform(all('sleeve')[i],1),transform(all('minhCuff')[i]))
+     coincident(transform(all('minhCuff')[i],1),target)
+   }
+ }
+ for(const phase of [0,.5,1]){
+   for(const key of ['coffee','eat','tidy','novel','radio','flame']){
+     const parts=[]
+     houseWork(parts,{key,id:10},phase*3.1)
+     check(parts)
+   }
+   for(const phaseName of ['cast','wait','bite','catch','miss']){
+     const parts=[]
+     angler(parts,hero,0,phaseName,phase,2)
+     check(parts)
+     for(const [id,k] of [['minhGripR',-.124],['minhGripL',.124]]){
+       coincident(transform(parts.find(p=>p[0]===id)),transform(parts.find(p=>p[0]==='rod'),k))
+     }
+   }
+   const gun=[],climb=[],winch=[]
+   marksman(gun,hero,0,phase)
+   check(gun)
+   onLadder(climb,phase*3,1,.15)
+   check(climb)
+   const {handle}=hoistPose({phase:'lowering',age:phase*loweringSeconds})
+   crankArm(winch,operator,0,1,handle,1)
+   check(winch,1)
+   coincident(transform(winch.find(p=>p[0]==='minhGripR')),handle)
+   for(const inside of [true,false]){
+     const door=[],knob=doorGrip(door,hero,phase,phase*.52,inside)
+     check(door,1)
+     if(phase===.5)coincident(transform(door.find(p=>p[0].startsWith('minhGrip'))),knob)
+   }
+ }
+})
+
+test('Turning, walking, looking down and returning from a drone only change Minh’s own draw range',async()=>{
+ const {firstBody,minhParts}=await import('./dist/minh-view.js')
+ const {worker}=await import('./dist/rig.js')
+ const hero={x:-1,z:3,a:0}
+ for(const angle of [0,Math.PI/2,Math.PI,-Math.PI/2])for(const step of [-1,0,1]){
+   hero.a=angle
+   const chef=[],guest=[]
+   const mai=worker(chef,2,3,0,.02,.9,3,false,'chef')
+   const minh=worker(guest,hero.x,hero.z,angle,0,1,0,false,null,step)
+   for(const side of [-1,1]){
+     mai.hold(side,[side*.25,.67,.31])
+     minh.hold(side,[side*.34,.41,.28])
+   }
+   const frame=structuredClone(chef).concat(guest)
+   minhParts(frame,0,false)
+   assert.deepEqual(frame.slice(0,chef.length),chef)
+   const all=id=>frame.filter(p=>p[0]===id)
+   for(const id of ['torso','farmer','minhPack','minhGripR','minhGripL'])assert.equal(all(id).length,1)
+   for(const id of ['minhThigh','minhShin','minhBoot'])assert.equal(all(id).length,2)
+   const [left,right]=all('minhBoot')
+   for(const shoe of [left,right]){
+     const floor=Math.min(...[-.132,.237].map(u=>transform(shoe,u,-.164)[1]))
+     assert.ok(floor>-.01&&floor<.06)
+     if(!step)assert.ok(Math.abs(floor)<1e-5)
+   }
+   if(step)assert.ok((Math.sin(angle)*(right[1]-left[1])+Math.cos(angle)*(right[3]-left[3]))*step>0)
+   for(const pitch of [-1.23,0,1.29]){
+     const parts=[['sleepy'],['grip'],['boot']]
+     firstBody(parts,hero,1,0,step,pitch)
+     minhParts(parts,3)
+     assert.deepEqual(parts.slice(0,3),[['sleepy'],['grip'],['boot']])
+     assert.equal(parts.filter(p=>p[0]==='minhBoot').length,pitch>.35?2:0)
+     assert.ok(!parts.some(([id])=>['torso','farmer','minhPack'].includes(id)))
+   }
+ }
+})

@@ -8,7 +8,7 @@ export function gesture(out,hero,eye,kind,age,now=Date.now()){
  const {a,x,z}=hero,c=cos(a),s=sin(a)
  const radio=kind==='radio',rain=kind==='rain'
  const lift=rain?1:smooth(age/.43)*smooth(((radio?4.7:3.5)-age)/.46)
- const h=eye-.84+lift*(radio?.656:.623),d=.315+.246*lift
+ const h=eye-.84+lift*(radio?.656:.731),d=.315+(radio?.246:.298)*lift
  const point=(u,v,w)=>[x+c*u+s*w,h+v,z-s*u+c*w]
  const part=(k,u,v,w,width,height,depth,roll=0,yaw=0)=>
    out.push(['loft_'+k,...point(u,v,w),a+yaw,width,height,depth,roll])
@@ -25,9 +25,15 @@ export function gesture(out,hero,eye,kind,age,now=Date.now()){
    return
  }
  if(radio){
-   const u=-.191
-   reach(out,hero,eye-1.36,1,-1,point(u-.072,-.083,d),a,0,.36)
-   out.push(['minhRadio',...point(u,0,d),a+PI,1,1,1,0])
+   // Read the light, listen at the right ear, then speak into the grille.
+   // Keep the palm in the handset frame through the whole 4.7 s gesture.
+   const ear=smooth((age-1.13)/.59)*smooth((2.81-age)/.57)
+   const speak=smooth((age-2.34)/.61)*smooth((4.31-age)/.55)
+   const u=-.191-.096*ear+.074*speak,v=.127*ear-.024*speak
+   const w=d-.386*ear-.123*speak,yaw=.64*ear+.26*speak
+   const x=-.097,z=-.015
+   reach(out,hero,eye-1.36,1,-1,point(u+x*cos(yaw)+z*sin(yaw),v-.083,w-x*sin(yaw)+z*cos(yaw)),a+yaw+1.06,0,.36)
+   out.push(['minhRadio',...point(u,v,w),a+PI+yaw,1,1,1,0])
    return
  }
  // The face is mounted on the forearm just behind the grip.
