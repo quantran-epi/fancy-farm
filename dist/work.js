@@ -150,7 +150,7 @@ export function advanceWork(g,arrived,t=Date.now()){
  if(a.workingAt==null)a.workingAt=t
  // The existing egg / milk mechanic measures three seconds at the barn
  // before the player can store the produce. Do not count the walk twice.
- const immediate=['milk','eggs','sleep','nap','fish','watch'].includes(a.key)
+ const immediate=['milk','eggs','sleep','nap','fish','watch','terrace'].includes(a.key)
  if(t-a.workingAt<(a.tour?540:delay[a.key]??(immediate?0:900)))return
  syncLife(g,t)
  const result=apply(g,a,t)

@@ -6,6 +6,7 @@ export const sections={
 // Leisure and visits are available even when the staff are busy.
 export const activities=[
  ['Thư giãn',[[18,'Miso','pet'],['🐕','Bắp','dog'],[13,'Câu cá','fish'],['📚','Đọc sách','book']]],
+ ['Trên cao',[['🌅','Sân thượng','terrace'],['♨️','Tắm nóng','spa']]],
  ['Ngắm cảnh',[['🔭','Lên tháp','summit'],['🏞️','Sông','river'],['🐬','Vịnh biển','coast'],['🦆','Hồ vịt','watchDuck']]],
  ['Ghé thăm',[[12,'Nhà chung','lodge'],[14,'Chuồng','visitBarn'],['🔥','Lò sưởi','hearth'],[13,'Sổ câu cá','fishbook']]]
 ]

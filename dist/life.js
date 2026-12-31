@@ -43,7 +43,7 @@ export function syncLife(g,t=Date.now()){
  const l=g.life
  alignLife(l,t)
  if(t<=l.last)return
- const key=l.activity?.pending?null:l.activity?.key,asleep=sleeping(key),resting=key==='novel'
+ const key=l.activity?.pending?null:l.activity?.key,asleep=sleeping(key),resting=key==='novel'||key==='terrace'
  // While his household runs the farm, Minh can spend idle hours relaxing.
  const leisure=!!g.estate?.enabled&&!l.activity
  const hours=(t-l.last)/HOUR
@@ -53,7 +53,7 @@ export function syncLife(g,t=Date.now()){
  soothe(l,-hours*(asleep?1.35:leisure?3:4.1),hours*(asleep?12.5:resting?6:leisure?2:-4.4),(hours-heated)*(resting?3:leisure?.6:-1.5))
  l.minutes=minuteOf(t);l.last=t
 }
-export function eat(g,id,name,inLodge=false,plateAt=null,served=false){
+export function eat(g,id,name,inLodge=false,plateAt=null,served=false,onRoof=false){
  const l=g.life
  if(!meals[id]||l.hunger>=99.5)return false
  if(plateAt!=null){
@@ -71,7 +71,7 @@ export function eat(g,id,name,inLodge=false,plateAt=null,served=false){
    return true
  }
  l.plate=id
- log(l,'Minh '+(isDrink(id)?'uống ':'ăn ')+name.toLowerCase()+(inLodge?' ở bàn ăn nhà chung.':warm(l)?' bên lò sưởi.':' trong căn bếp nhỏ.'))
+ log(l,'Minh '+(isDrink(id)?'uống ':'ăn ')+name.toLowerCase()+(onRoof?' trên sân thượng.':inLodge?' ở bàn ăn nhà chung.':warm(l)?' bên lò sưởi.':' trong căn bếp nhỏ.'))
  return true
 }
 export const petGames=['yarn','feather','dogBall','dogPaw','dogSpin']

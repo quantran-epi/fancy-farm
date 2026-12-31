@@ -15,6 +15,7 @@ import {shore,sea,beachRise} from './coast.js'
 import {nightSky,starAim,starlight} from './stars.js'
 import {actionEye,climbEye,eyeRig,footfall,firstBody,sightedStation} from "./minh-view.js"
 import {eyeCamera,walker,stand,nearby,giveWay} from './eyes.js'
+import {foot,climbTime,installFurnishings,veranda,roofPose,rooftop} from './terrace.js'
 import {cabinInterior} from './cabin-view.js'
 import {lodge,mill,atLodge,atMill} from './yard-plan.js'
 import {serving,kitchenActor,inSuite,suite,serveActor} from './chef.js'
@@ -84,6 +85,11 @@ function bodyView(){
  const base=indoor?1.48:1.63
  if(route.length)return ['route',[x,z,a,base,.14],true]
  if(k==='summit'||k==='descend')return ['ladder',climbEye(k==='summit'?trip.age:ascent-trip.age,trip.yaw??.16),true]
+ if(k==='terrace'||k==='downstairs'){
+   const phase=k==='terrace'?trip.age:climbTime-trip.age
+   const seat=trip.spa??0
+   return [trip.settled?'rooftop':k,roofPose(phase,smooth(seat)),!trip.settled||seat>0&&seat<1]
+ }
  if(k==='fish')return ['fish',[x,z,fishingYaw,1.1,.39]]
  if(k==='drop'||game.drop&&hypot(x-operator.x,z-operator.z)<.05)return ['drop',[x,z,operator.a,1.54,.52]]
  if(k)return [k,[x,z,a,base,.12],true]
@@ -390,6 +396,7 @@ function world(){
    lamps.push([-2.544,1.55,-3.452],...[...Array(11)].map((_,i)=>[-5.425+(2*i+1)*.521,3.414-.421*abs(sin((2*i+1)*PI/7)),-3.973]))
    return
  }
+ veranda(put)
  put('cottage',-5.182,-4.517,1.096,.115)
  gardenScene(put,lamps)
  put('warehouse',storeX,storeZ)
@@ -1445,7 +1452,18 @@ export function depart(){
 
  trip=view=null;go()
 }
+export function leaveRoof(ready){
+ if(trip?.kind!=='terrace')return
+ trip={kind:'downstairs',age:0,spa:trip.spa,ready}
+}
 export function journey(kind,ready,resume=false){
+ if(kind==='terrace'){
+   endEscort(game.guard)
+   walkTo(...foot)
+   trip={kind,age:resume?climbTime:0,settled:resume,ready,spa:game.life.activity?.seat==='spa'?1:0}
+   if(resume){route=[];[hero.x,hero.z]=foot;ready()}
+   return
+ }
  throughDoor=!!(eyes&&wanted&&(kind==='inside'||kind==='outside'))
  if(kind==='summit'&&resume){
    route=[];activity=''
@@ -1513,6 +1531,11 @@ function direct(dt){
  if(!trip)return
  const m=trip,k=m.kind
  if(m.fish)m.fishAge+=dt
+ if((k==='terrace'||k==='downstairs')&&m.spa!=null){
+   const goal=k==='terrace'&&game.life.activity?.seat==='spa'?1:0
+   m.spa=clamp(m.spa+(goal?1:-1)*dt*.77,0,1)
+   if(k==='downstairs'&&m.spa>0)return
+ }
  if(m.settled)return
  if(route.length){
    if(k==='fish'&&hero.x>3&&!m.close){
@@ -1534,7 +1557,7 @@ function direct(dt){
  m.age+=dt
  const aim={lodge:PI,warehouse:PI,inside:PI+.115,guard:.1,fish:fishingYaw,drop:operator.a,outside:0}[k]
  if(aim!==undefined)hero.a+=atan(sin(aim-hero.a),cos(aim-hero.a))*(1-Math.exp(-dt*6.6))
- const wait={lodge:1.113,summit:ascent,descend:ascent,warehouse:.88,barn:.32,inside:1.447,outside:.53,entered:.01,exited:.53,fish:.819,guard:1.25,drop:.957}[k]
+ const wait={terrace:climbTime,downstairs:climbTime,lodge:1.113,summit:ascent,descend:ascent,warehouse:.88,barn:.32,inside:1.447,outside:.53,entered:.01,exited:.53,fish:.819,guard:1.25,drop:.957}[k]
  if(k==='lodge'){
    const p=smooth((m.age-.357)/.756)
    hero.x=m.x+(lodge.x-m.x)*p;hero.z=m.z+(lodge.door+.098-m.z)*p
@@ -1554,7 +1577,7 @@ function direct(dt){
    m.settled=true
    queueMicrotask(()=>{
      if(trip!==m)return
-     if(k!=='fish'&&k!=='summit')trip=null
+     if(k!=='fish'&&k!=='summit'&&k!=='terrace')trip=null
      m.ready()
    })
  }
@@ -1819,7 +1842,9 @@ function animate(t){
  const dock=!indoor&&abs(hero.x-6.9)<.824&&hero.z<3&&hero.z>1?.186:0
  const steps=indoor?0:abs(hero.x+4.98)<.736?.204*smooth((-hero.z-1.56)/.812):abs(hero.x-lodge.x)<.588?.198*smooth((-hero.z-2.383)/.363):0
  const ritual=atWork()?activity:''
- if(!route.length&&(trip?.kind==='summit'||trip?.kind==='descend')){
+ if(!route.length&&['terrace','downstairs'].includes(trip?.kind)){
+   rooftop(liveActors,trip.kind==='terrace'?trip.age:climbTime-trip.age,smooth(trip.spa),game.life.activity,Date.now(),t)
+ }else if(!route.length&&(trip?.kind==='summit'||trip?.kind==='descend')){
    if(!onDeck())onLadder(liveActors,trip.kind==='summit'?trip.age:ascent-trip.age,t,trip.yaw??.16)
  }else if(cover&&!grip||!observing&&['zombie','raider'].includes(view)||trip?.kind==='guard'&&!route.length){
    marksman(liveActors,hero,t,flash?1-smooth((Date.now()-flash.time)/240):0)
@@ -2478,7 +2503,7 @@ function hit(u,v){
    if(id>=0)tap('rim',id,u,v)
    return
  }
- if(eyes&&view==='hydro')return tap('hydro',-1,u,v)
+ if(view==='hydro')return tap('hydro',-1,u,v)
  if(observing)return
  if(cover||view==='raider'||view==='zombie'){
    let best=null,d=cover?clamp(.48*scale,18,33):clamp(.69*scale,25,52)
@@ -2608,6 +2633,7 @@ export async function init(state,onTap,tick){
    geo[mesh.name]=[ptr,count,faces];ptr+=bytes.length
  }
  geo.innerCabin=cabinInterior(eng.memory)
+ installFurnishings(eng.memory,geo,packScenery)
  reduced=distantSet(geo)
  terrain()
  try{gpu=gpuRenderer(canvas,geo,eng.memory);gpu?.quality(qualityLevel);gpu?.setOuter(outerWorld,wildWorld)}

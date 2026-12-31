@@ -49,6 +49,7 @@ import {categories,findRecipes,sourceFor} from './cookbook.js'
 import {species,fishIds,fishCount,chooseFish,landFish,rarity,period,weightText} from './lake.js'
 import {flexibleFish,ingredients} from './catalog.js'
 import {appointment,countdown,climate,skyForecast,isRain,seasons,dateText,OFFSET,remaining,minuteOf,HOUR,DAY} from './climate.js'
+import {terraceOrder} from './terrace.js'
 import {gyroTurn,quietView} from './minh-view.js'
 import {atmosphere} from './ambience.js'
 import {channels,request} from './radio.js'
@@ -1178,9 +1179,31 @@ function resumeActivity(){
  const a=g.life.activity
  if(!a)return
  scene(Boolean(a.inside),true,true)
- if(a.key==='watch')ascend()
+ if(a.key==='terrace')openRoof()
+ else if(a.key==='watch')ascend()
  else if(a.key==='fish')startFishing()
  else playRoutine(true)
+}
+function climbRoof(seat){
+ if(!planWork(g,'terrace',{inside:false,seat}))return
+ save()
+ if(!stale)travel(false,openRoof)
+}
+function openRoof(){
+ const a=g.life.activity
+ strip('walk','Lên sân thượng','')
+ World.journey('terrace',()=>{
+   if(a!==g.life.activity||stale)return
+   if(a.pending){advanceWork(g,true);save()}
+   if(!stale)roofBar()
+ },!a.pending)
+}
+function roofBar(){
+ const a=g.life.activity,bath=a.seat==='spa'
+ const food=a.served!=null||bath?'':(can(g,'coffee')?btn('Cà phê · 1 sữa','serveRoof-7'):'')+
+   (g.inv[14]&&g.life.hunger<99.5?btn('Ăn cá nướng','serveRoof-14'):'')
+ strip('terrace',bath?'Bồn tắm nóng':'Sân thượng',a.served===7?'Cà phê sữa':a.served===14?'Cá nướng':'',
+   food+btn(bath?'Ra ghế':'Tắm nóng','bath','alt')+btn('Xuống sân','downstairs','alt'))
 }
 function startFishing(){
  strip('walk','Ra cầu câu','Minh đang đi vòng qua vườn rau')
@@ -1390,6 +1413,7 @@ function openArea(a){
  if(a==='suite')return act('suite')
  if(a==='steward')return show('steward')
  if(a==='bodyguard')return show('errands')
+ if(a==='terrace')return climbRoof('chair')
  if(a==='summit')return climb()
  if(a==='river')return climb(riverView)
  if(a==='davit')return climb(boatView)
@@ -2279,6 +2303,21 @@ function act(code,el){
    if(outing==='pond'&&a==='duckPanel'){leave();return openHerd(pondId)}
    if(outing==='barn'&&a==='choosePen'){leave();openHerd();$('herdBarn').scrollIntoView({block:'start'});return}
    if(outing==='stewardView'&&a==='staffMenu'){leave();return show('steward')}
+   if(outing==='terrace'){
+     const active=g.life.activity
+     if(active?.key!=='terrace')return
+     if(a==='bath'){
+       active.seat=active.seat==='spa'?'chair':'spa'
+       save();if(!stale)roofBar()
+     }else if(a==='serveRoof'){
+       if(!terraceOrder(g,i,t))toast('Món này chưa sẵn sàng.')
+       save();if(!stale)roofBar()
+     }else if(a==='downstairs'||a==='leave'){
+       stopActivity(g);save()
+       if(!stale){strip('walk','Xuống sân','');World.leaveRoof(leave)}
+     }
+     return
+   }
    if(outing==='deck'||outing==='glass'){
      if(a==='raise'||a==='lower')return showDeck(a==='raise')
      if(a==='lenses')return viewSight(sight)
@@ -2434,6 +2473,7 @@ function act(code,el){
    if(!pack(g,cargo,t,deal))return
    cargo={};update();return travel(false,delivery)
  }
+ if(a==='terrace'||a==='spa')return climbRoof(a==='spa'?'spa':'chair')
  if(a==='watchDuck')return travel(false,()=>{
    strip('pond','Vịt Cỏ','Cả đàn bơi quanh cầu câu',btn('Xem đàn','duckPanel')+btn('Về vườn','leave','alt'))
    World.approach(6.91,.42)
@@ -2603,6 +2643,7 @@ window.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&panel)return close()
  if(outing==='armory'&&rackIndex>=0&&e.key==='Escape')return openRacks()
  if(outing==='warehouse'&&e.key!=='Escape')return
+ if(e.key==='Escape'&&outing==='terrace')return act('downstairs')
  if(e.key==='Escape'&&outing==='lenses')return showSummit()
  if(e.key==='Escape'&&(outing==='summit'||outing==='coast'))return downLadder()
  if(e.key==='Escape'&&outing){if(outing!=='walk'&&!sleeping(g.life.activity?.key))leave();return}

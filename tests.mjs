@@ -3103,7 +3103,7 @@ test('the north-up map exposes all five actual camp positions and a separate hom
 import {sections,activities,trailTo,sectionState,switcher,shortcut} from './dist/sheets.js'
 test('twelve activity shortcuts are visible without navigating tabs or duplicating the outdoor toolbar',()=>{
  const commands=activities.flatMap(([,choices])=>choices.map(c=>c[2]))
- assert.deepEqual(commands.sort(),['pet','dog','fish','book','summit','river','coast','watchDuck','lodge','visitBarn','hearth','fishbook'].sort())
+ assert.deepEqual(commands.sort(),['pet','dog','fish','book','terrace','spa','summit','river','coast','watchDuck','lodge','visitBarn','hearth','fishbook'].sort())
  assert.deepEqual(Object.keys(sections),['map'])
  assert.equal(sections.crew,undefined)
  for(const [key,labels] of Object.entries(sections))for(const [i,label] of labels.entries()){
@@ -9469,5 +9469,33 @@ test('Bắp and Miso turn toward a nearby visitor without disturbing pet games',
  for(const key of ['pupBody','catBody']){
    const yaw=x=>models(x).find(m=>m[0]===key)[4]
    assert.notEqual(yaw(-.4),yaw(.68))
+ }
+})
+
+test('Terrace fits the engine page, uses the same rungs both ways and never charges an order twice',async()=>{
+ const {installFurnishings,roofPose,climbTime,terraceOrder,rooftop}=await import('./dist/terrace.js')
+ const {packScenery}=await import('./dist/valley-cpu.js')
+ const {cabinInterior}=await import('./dist/cabin-view.js')
+ const m={buffer:new ArrayBuffer(65536)},geo={innerCabin:cabinInterior(m)}
+ assert.ok(installFurnishings(m,geo,packScenery)<=65536)
+ let old=roofPose(0)
+ for(let time=0;time<climbTime;time+=.02){
+   const pose=roofPose(time)
+   assert.ok(Math.hypot(pose[0]-old[0],pose[1]-old[1],pose[3]-old[3])<.096)
+   old=pose
+   const a=[];rooftop(a,time,0,{},t,time)
+   assert.ok(a.every(parts=>parts.slice(1).every(Number.isFinite)))
+ }
+ assert.ok(roofPose(climbTime,1)[3]<roofPose(climbTime,0)[3])
+ for(const id of [7,14]){
+   const g=f.start(0,t)
+   g.life.activity={key:'terrace',seat:'spa',since:t};g.inv[id]=4
+   assert.equal(terraceOrder(g,id,t),false)
+   g.life.activity.seat='chair'
+   assert.equal(terraceOrder(g,id,t),true)
+   assert.equal(g.inv[id],3)
+   const loaded=JSON.parse(JSON.stringify(g))
+   assert.equal(terraceOrder(loaded,id,t+10),false)
+   assert.equal(loaded.inv[id],3)
  }
 })

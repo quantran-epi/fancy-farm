@@ -123,6 +123,7 @@ export function nearby(cam,game,trees,u=0,v=0,actors=[]){
      const title=p?items[p.id][0]:'Đất trống'
      add('plot',title+' · Ô '+(i+1),x,p ? .49 : .22,z,4.1,.87,i)
    }
+   add('terrace','Lên sân thượng',-6.28,1.48,-1.97,2.64,.425)
    add('home','Vào nhà',-4.97,1.19,-2.41,4.3,1.42)
    add('visitBarn','Chuồng mái đỏ',-.11,1.36,-4.53,4.6,1.72)
    add('lodge','Nhà chung',lodge.x,1.18,lodge.door,3.8,1.39)

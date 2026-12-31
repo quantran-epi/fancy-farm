@@ -1,5 +1,10 @@
 # Last Survival · Điểm tiếp tục ngày 31/12/2026
 
+## Sân thượng và chòi câu · 31/12/2026
+
+- [x] Trong mục Minh, chọn Sân thượng hoặc Tắm nóng. Có thang, mái che, ghế và bàn, bếp nướng ngoài trời, bồn gỗ. Ngồi nghỉ hồi sức. Chọn cà phê khi có sữa hoặc ăn cá nướng đã có trong kho lạnh. Mỗi lượt lên sân nhận một món. Khôi phục đúng ghế hoặc bồn khi tải lại. Thêm mái che cầu câu và bàn nhỏ.
+- [x] Đã thử đi từ vườn lên sân, đổi chỗ, uống cà phê, mở lại giữa lúc tắm và xuống sân trên Chromium 390 × 844. Đã sửa lỗi chạm thủy điện bị mái chòi che. Kiểm tra lại WebGL, vị trí tay, bộ nhớ và trừ kho một lần đều đạt. Còn chạy lại toàn bộ sau khi hoàn tất các phòng.
+
 ## Gặp gỡ trong sân · 31/12/2026
 
 - [x] Nhìn Kiên ở gần để chọn “Đi cùng tôi” hoặc “Về tuần tra”. Kiên đi theo lối đi được, giữ khoảng cách. Lệnh đi cùng dùng trong sân, hết hiệu lực khi vào nhà, đổi ca, nhận việc, báo động hoặc tải lại. Mở bảng không tự điều người.
