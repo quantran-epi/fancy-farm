@@ -94,3 +94,24 @@ node tools/characters/minh/compare-saves.mjs "$old"
 ```
 
 Lệnh trên dùng năm bản lưu tạm tạo từ mã cũ ở cùng giờ. Mỗi bản được đọc lại ở giữa hoạt động và sau khi xử lý. So số vật phẩm khi thu hoạch, lượng thức ăn đã dùng, trạng thái ngủ, cá trong kho, điểm theo xe, đạn, pin và khẩu phần ở trạm. Chỉ chạy với mã nguồn cũ tin cậy. Thử nghiệm không đọc dữ liệu người chơi.
+
+## Kiểm tra tầm mắt và hiệu năng
+
+[![Đồng hồ, tời và bộ đàm trước và sau](hands.jpg)](hands.jpg)
+
+Bên trái là trước khi sửa từng lỗi, bên phải là sau khi sửa. Ảnh trên giữ nguyên khung 740×380. Hàng dưới cắt cận tay quay và bộ đàm. Đã thử xoay dọc, ngang, vuốt, chụm hai ngón và điều khiển cần di chuyển trên ba khung 320×568, 390×844 và 740×380. Cảnh quay tời được gọi trong bộ thử. Việc tiếp tế vẫn tự động.
+
+### Số đo mô phỏng ngày 01/01/2027
+
+So sánh `d77c18f` với `12dae21` trên Chromium 141.0.7390.0, Linux, CPU, chất lượng 0, 390×844, 10:05 Sa Pa. Mỗi cảnh lấy 45 lần gọi hàm dựng sau khi bỏ bốn lần đầu. Riêng xe lấy 15 mẫu ở mỗi đoạn lên xe, giải vây và về trạm. Dùng cùng đường đi, đồng hồ mô phỏng và góc máy. Ghi thời gian dựng hình bằng performance.now, chưa tính thời gian chờ màn hình. Mũi tên chỉ từ bản cũ sang bản mới.
+
+| Cảnh | Trung vị (ms) | Phân vị 95 (ms) | Lần vượt 100 ms | Số khung/giây quy đổi từ trung vị |
+| --- | ---: | ---: | ---: | ---: |
+| Đi ngoài sân, xoay và nâng bộ đàm | 71,5 → 74,2 | 89,4 → 96,3 | 1 → 1 | 14,0 → 13,5 |
+| Drone bay vòng quanh Minh ở độ cao 10 m | 58,6 → 53,3 | 75,0 → 69,7 | 1 → 0 | 17,1 → 18,8 |
+| Drone bay vòng quanh M1 | 30,3 → 30,4 | 37,1 → 38,9 | 0 → 0 | 33,0 → 32,9 |
+| M1 và M6 giải vây, mỗi xe bốn người | 25,4 → 23,5 | 40,4 → 42,0 | 0 → 0 | 39,4 → 42,6 |
+
+Trong lần đo ngắn này, thời gian dựng ngoài sân tăng 2,7 ms ở trung vị. Cần đo lại hành trình liên tục từ sân vào bếp trên điện thoại. Khi so hình ban ngày và ban đêm, WebGL2 dùng SwiftShader. Chưa có số đo Safari iPhone, Chrome Android hoặc GPU vật lý.
+
+Trong một lượt thử PWA qua máy chủ cục bộ, bản cũ mở lần đầu sau 3,278 giây và mở ngoại tuyến sau 2,986 giây khi đã ngắt một lượt cập nhật. Sau khi tải lại đủ 157 tài nguyên, bản mới mở ngoại tuyến sau 3,621 giây và mất 2,549 giây ở lần mở kế tiếp. Các số này tính tới khi giao diện hiện ra và trình duyệt có quyền điều khiển qua service worker. Thời gian tải trên mạng di động còn phụ thuộc thiết bị và kết nối.

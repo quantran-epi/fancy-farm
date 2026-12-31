@@ -1998,9 +1998,11 @@ function animate(t){
  }else if(wanted&&!eyes){
    // Remote observations are never an external camera on Minh.
  }else if(eyes&&!piloting()){
-   if(!trip&&!route.length&&!serveActor(liveActors,game,t,Date.now(),indoor?'house':'yard',hero)){
-     if(grip)crankArm(liveActors,hero,0,hs,lift.handle,grip)
-   }
+   // The crank trip stays active while Minh holds the handle. An automatic
+   // delivery or a remote observer must never move him there.
+   if(!trip&&!route.length)serveActor(liveActors,game,t,Date.now(),indoor?'house':'yard',hero)
+   if(grip&&(!trip||trip.kind==='drop')&&!serving(game,Date.now()))
+     crankArm(liveActors,hero,0,hs,lift.handle,grip)
    if(!route.length&&['inside','outside'].includes(trip?.kind)&&trip.age<.538)
      doorGrip(liveActors,hero,door,trip.age,indoor)
    if(!grip&&!view&&(!trip||route.length)&&!serving(game,Date.now())){

@@ -30,18 +30,18 @@ Mục tiêu là nhận ra cùng một Minh ở ảnh hồ sơ, qua camera drone 
 
 - [x] **M2.1** Lập bảng đối chiếu 9 phần nguồn với đầu, thân, cánh tay, cẳng tay, bàn tay, đùi, cẳng chân, giày và phụ kiện trong game. Đặt điểm xoay ở cổ, vai, khuỷu, cổ tay, hông, gối và cổ chân. Dùng thử các khớp hiện có trong [rig.js](dist/rig.js) trước khi bổ sung khung xương.
 - [x] **M2.2** Đối chiếu `torso`, `boot`, `upperArm`, `forearm`, `grip`, `seated`, `angler`, `seatedLegs` và `sleepy`. Tách phần riêng của Minh ở nơi lính hoặc người khác dùng chung. Kiểm tra Kiên, lính gác và người trên cáng vẫn có đúng tay chân, trang phục.
-- [ ] **M2.3** Gắn khăn theo cổ, quai và ba lô theo thân, bộ đàm theo tay khi sử dụng. Khi hai tay bận, cất bộ đàm. Kiểm tra lúc quay đầu, giơ tay, ngồi và nằm để đồ đeo không xuyên mặt, ghế hay giường.
+- [x] **M2.3** Gắn khăn theo cổ, quai và ba lô theo thân, bộ đàm theo tay khi sử dụng. Khi hai tay bận, cất bộ đàm. Kiểm tra lúc quay đầu, giơ tay, ngồi và nằm để đồ đeo không xuyên mặt, ghế hay giường.
 - [x] **M2.4** Xuất đồng bộ dữ liệu hình học và [models.json](dist/models.json). Kiểm tra từng chỉ số tam giác, vị trí đầu và cuối mỗi khối dữ liệu, không chồng vùng nhớ. Dựng lại từ đầu trong thư mục sạch và so danh sách bộ phận cùng kích thước.
-- [ ] **M2.5** Xem Minh qua drone từ trước, sau, hai bên và trên cao khi đứng, đi, dừng, xoay và qua cửa. Bàn chân bám mặt đất, bước trái phải so le, bóng theo người và không có nhân vật thứ hai.
+- [x] **M2.5** Xem Minh qua drone từ trước, sau, hai bên và trên cao khi đứng, đi, dừng, xoay và qua cửa. Bàn chân bám mặt đất, bước trái phải so le, bóng theo người và không có nhân vật thứ hai.
 
 ### 3. Góc nhìn của Minh và thao tác
 
 - [x] **M3.1** Trong [minh-view.js](dist/minh-view.js), kiểm tra `firstBody` và `minhParts` khi nhìn thẳng, cúi hết mức, ngẩng và quay nhanh. Thấy tay áo, bàn tay và giày đúng lúc. Đầu, tóc, khăn, ba lô không che máy quay. Chỉ ẩn bộ phận của Minh.
-- [ ] **M3.2** Đi từ sân vào nhà, mở cửa, lên tháp, dùng ống nhòm rồi quay về. Mắt theo đúng độ cao từng tư thế, bàn tay chạm đúng tay nắm. Mở và đóng bản đồ giữ vị trí và hướng nhìn, không thêm nút đổi sang toàn cảnh.
+- [x] **M3.2** Đi từ sân vào nhà, mở cửa, lên tháp, dùng ống nhòm rồi quay về. Mắt theo đúng độ cao từng tư thế, bàn tay chạm đúng tay nắm. Mở và đóng bản đồ giữ vị trí và hướng nhìn, không thêm nút đổi sang toàn cảnh.
 - [x] **M3.3** Dùng bộ đàm, xem giờ và cất đồ theo [gestures.js](dist/gestures.js). Máy theo tay từ lúc lấy ra, đưa lên tai, hạ gần miệng rồi cất. Mỗi tay chỉ xuất hiện một lần, truyền tin và lượng điện dùng đúng như trước.
-- [ ] **M3.4** Thử ngồi ăn, uống, đọc sách, đi ngủ và thức dậy. Kiểm tra các mốc chạm đồ, đưa lên miệng, đặt xuống, ngả lưng và đứng dậy. Cốc, bát và sách khớp bàn tay, giường và chăn đúng vị trí.
-- [ ] **M3.5** Thử thả câu, chờ cá, kéo cần, quay tời và ngắm bắn trong game. Hai tay bám đúng dụng cụ trong suốt động tác. Giữ đường dây, tâm ngắm, thời điểm bắn và cách tính đạn hiện tại.
-- [ ] **M3.6** Chuyển sang drone, theo xe giải vây rồi trở lại Minh. Kiểm tra không dịch chuyển Minh, không để lại người hoặc dụng cụ thừa. Khi đang giải vây vẫn thấy đủ tổ lính từ lúc lên xe tới lúc về trạm.
+- [x] **M3.4** Thử ngồi ăn, uống, đọc sách, đi ngủ và thức dậy. Kiểm tra các mốc chạm đồ, đưa lên miệng, đặt xuống, ngả lưng và đứng dậy. Cốc, bát và sách khớp bàn tay, giường và chăn đúng vị trí.
+- [x] **M3.5** Thử thả câu, chờ cá, kéo cần, quay tời và ngắm bắn trong game. Hai tay bám đúng dụng cụ trong suốt động tác. Giữ đường dây, tâm ngắm, thời điểm bắn và cách tính đạn hiện tại.
+- [x] **M3.6** Chuyển sang drone, theo xe giải vây rồi trở lại Minh. Kiểm tra không dịch chuyển Minh, không để lại người hoặc dụng cụ thừa. Khi đang giải vây vẫn thấy đủ tổ lính từ lúc lên xe tới lúc về trạm.
 
 ### 4. Bản lưu và kiểm thử tự động
 
@@ -65,15 +65,17 @@ Dùng cùng bản lưu, giờ trong game, góc máy và thiết lập chất lư
 | Drone nhìn Minh và trạm đông người | Cùng đường bay, số người, FPS và thời gian khung hình | Bóng đúng, không biến mất khi thu phóng, thao tác vẫn phản hồi |
 | Hai xe giải vây và về trạm | Cảnh ở cổng, thời gian khung hình, quân số trước và sau | Đủ người, không trùng mẫu Minh, kết quả nhiệm vụ giữ nguyên |
 
-- [ ] **M5.1** Kiểm tra bố cục ở 320×568, 390×844 và 740×380. Thử xoay máy, thu phóng, vuốt và dùng cần di chuyển. Ghi ảnh nếu tay, đồ vật hoặc nút bị che.
+- [x] **M5.1** Kiểm tra bố cục ở 320×568, 390×844 và 740×380. Thử xoay máy, thu phóng, vuốt và dùng cần di chuyển. Ghi ảnh nếu tay, đồ vật hoặc nút bị che.
 - [ ] **M5.2** Đo trên iPhone với Safari và Android với Chrome. Đề xuất chạy mỗi cảnh chuyển động 3 lượt, mỗi lượt 30 giây. Nếu chậm đi rõ rệt, đo lại từng phần đầu, ba lô, vật cầm và bóng để chọn mức giảm phù hợp.
-- [ ] **M5.3** Ghi số đo, ảnh đối chiếu, thiết bị chưa thử và lỗi còn lại vào [checkpoint](CHECKPOINT.md#minh-3d). Chỉ xác nhận hiệu năng trên thiết bị đã đo.
+- [x] **M5.3** Ghi số đo, ảnh đối chiếu, thiết bị chưa thử và lỗi còn lại vào [checkpoint](CHECKPOINT.md#minh-3d). Chỉ xác nhận hiệu năng trên thiết bị đã đo.
+
+[Ảnh trước và sau, bảng độ trễ, phạm vi kiểm thử](tools/characters/minh/README.md#kiểm-tra-tầm-mắt-và-hiệu-năng). **M1.1** đã có đủ bốn ảnh mốc và số đo dựng hình mô phỏng. Còn thiếu hành trình liên tục từ sân vào bếp và thời gian hiển thị thực tế trên điện thoại. **M5.2** còn mở. Đã kiểm tra qua cửa bằng mắt Minh, còn cảnh bước đi cận qua drone dùng đường đi do bộ thử cấp. Đo riêng bốn góc và góc cao ở ngoài sân.
 
 ### 6. Phát hành và quay lại bản trước
 
 - [x] **M6.1** Khi thay đổi `dist/`, chạy `node tools/pwa.mjs` trước `npm test`, rồi `node tools/guide.mjs --check` và `git diff --check`. Đối chiếu với 437 bài hiện có và các bài mới. Ghi số đạt, lỗi và bài bị bỏ qua.
-- [ ] **M6.2** Kiểm tra [offline.js](dist/offline.js) có đúng các tệp chạy game. Lưu mã phiên bản cũ, đẩy tài nguyên cùng mã dùng chúng, checklist và checkpoint trong cùng đợt. Xác nhận GitHub Pages triển khai thành công.
-- [ ] **M6.3** Thử cập nhật từ bản đã cài, mở lạnh, tắt mạng, mở lại và tiếp tục bản lưu cũ. Kiểm tra chân dung, tay, dụng cụ và drone. Nếu phát sinh lỗi hiển thị hoặc dữ liệu, hoàn tác đồng bộ thay đổi của đợt tích hợp, tạo lại bộ đệm và kiểm tra bản lưu lần nữa.
+- [x] **M6.2** Kiểm tra [offline.js](dist/offline.js) có đúng các tệp chạy game. Lưu mã phiên bản cũ, đẩy tài nguyên cùng mã dùng chúng, checklist và checkpoint trong cùng đợt. Xác nhận GitHub Pages triển khai thành công.
+- [x] **M6.3** Thử cập nhật từ bản đã cài, mở lạnh, tắt mạng, mở lại và tiếp tục bản lưu cũ. Kiểm tra chân dung, tay, dụng cụ và drone. Nếu phát sinh lỗi hiển thị hoặc dữ liệu, hoàn tác đồng bộ thay đổi của đợt tích hợp, tạo lại bộ đệm và kiểm tra bản lưu lần nữa.
 
 ### 7. Mở rộng sau khi Minh đạt yêu cầu
 

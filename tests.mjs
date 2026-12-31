@@ -520,6 +520,16 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
     state.guard.raid=null
     world.depart()
   }finally{Date.now=original}
+  world.enter(false,true)
+  world.firstPerson(true)
+  let atHandle=false
+  world.journey('drop',()=>{atHandle=true})
+  for(let i=0;i<80&&!atHandle;i++)await step()
+  await step()
+  assert.ok(atHandle&&drawn('crank',1)&&drawn('minhGripR',1))
+  assert.ok(!drawn('torso',1)&&!drawn('farmer',1))
+  world.depart()
+  world.firstPerson(false)
  }finally{for(let [key,value] of previous){if(value===undefined)delete globalThis[key];else globalThis[key]=value}}
 })
 

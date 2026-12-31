@@ -2,12 +2,18 @@
 
 ## Minh 3D
 
-**01/01/2027 · M4.3, M4.5 và M6, bản lưu và cập nhật an toàn**
+**01/01/2027 · Đã ghép Minh 3D vào bản chơi. Tiếp theo đo trên điện thoại**
+
+- [x] **M2–M3** Đã so drone bốn hướng, trên cao, lúc bước và dừng. Đi qua cửa, mở bản đồ, leo và xuống tháp, dùng ống nhòm, xem giờ, nghe bộ đàm, ăn, uống, đọc sách, rửa bát, ngủ và câu cá. Khôi phục bàn tay bị ẩn khi Minh đến tay quay tời. Kiểm tra vị trí cầm và đường ngắm bằng bộ thử, giữ lệnh giao hàng tự động và chế độ quan sát. Không thêm nút điều khiển cũ.
+- [x] **M4–M6** [Ảnh so sánh và bảng số liệu](tools/characters/minh/README.md#kiểm-tra-tầm-mắt-và-hiệu-năng). Chromium 141 Linux, CPU và WebGL2 SwiftShader. Ba kích thước màn hình, xoay, vuốt, chụm và cần di chuyển. Khi chuyển drone hoặc theo hai xe M1 và M6 rồi quay lại, Minh ở nguyên vị trí. 441/441 bài đạt, không bỏ qua. Lệnh so năm bản lưu, kiểm tra hướng dẫn và khoảng trắng đều đạt.
+- [x] Pages triển khai `12dae21` thành công. Bản sửa tời đổi PWA từ `f8b39d1cde5ef4857f1f` thành `1d20ead4b8f09b845f75`. Đã thử nâng cấp từ `d77c18f`, ngắt tải giữa chừng, chạy lại bản cũ, cập nhật lại, mở ngoại tuyến hai lần và mở các bản lưu cũ khi đang ăn, ngủ, câu cá, theo xe, đi thu hoạch và lái drone. Kiểm tra bộ đệm đủ 157 tài nguyên, thiếu gói không ghi đè bản lưu. Nếu cần quay lại trước bản sửa tời, hoàn tác cả mã và PWA về `12dae21`.
+- [ ] **M1.1 và M5.2** Cần iPhone Safari và Android Chrome thật. Đo 3 lượt × 30 giây mỗi cảnh theo [mục 5](CHECKLIST.md#5-đo-trên-điện-thoại-và-nghiệm-thu), đặc biệt đoạn đi liên tục từ sân vào bếp. Đo ngắn bằng CPU mô phỏng cho trung vị 71,5 → 74,2 ms khi đi và giơ bộ đàm, 58,6 → 53,3 ms khi drone bay quanh Minh. Chưa thể suy ra FPS điện thoại. Chỉ bắt đầu M7 sau nghiệm thu.
+
+**Mốc trước · M4.3, M4.5 và M6, bản lưu và cập nhật an toàn**
 
 - [x] Từ `888da97` thêm [đối chiếu tự động](tools/characters/minh/README.md#so-bản-lưu-trước-và-sau) với `d77c18f`. Năm trường hợp gồm đi thu hoạch, ăn, ngủ, câu cá và theo xe. Tải lại hai lần ở cùng giờ cho kết quả trùng bản cũ, không cộng lại đồ hoặc trừ thêm đạn, điện hay khẩu phần.
 - [x] Mô phỏng ngắt tải `village.bin.gz` bằng HTTP 503. Bản `f9828b9f1eef65788722` vẫn chạy ngoại tuyến. Thử lại cài đủ 157 tài nguyên của `f8b39d1cde5ef4857f1f`. Ghép chỉ mục cũ với gói mới bị chặn, hiển thị cách tải lại và lưu ý bảo vệ dữ liệu. Khóa ghi trước khi khởi tạo xong để đóng trang lỗi không ghi đè bản lưu. Đã thử cả sự kiện pagehide.
 - [x] **M6.1** Tạo PWA, 441/441 bài đạt, 0 bỏ qua, hướng dẫn và khoảng trắng đạt. Hoàn tác riêng thay đổi khởi động về `888da97`, hoặc cả tích hợp về `d77c18f`, đồng bộ cả thư mục dist và tạo lại PWA.
-- [ ] Xác nhận triển khai Pages, ảnh khi mở lại ngoại tuyến, các cảnh còn mở ở M2–M3 và số đo M5. Không xác nhận điện thoại thật bằng máy mô phỏng.
 
 **Mốc trước · M3–M4, cổ tay và bộ đàm**
 
