@@ -5,6 +5,9 @@ import {worker,smooth,houseWork} from './rig.js'
 import {serviceTime} from './kitchen.js'
 export const chefId=14
 export const chefName='Mai'
+// Her eyes are at y=1.204 in the model. Clear the 1.06 m table and
+// keep the same standing height from the stove to the guest's seat.
+const standing=1.11
 // The private room meets the east side of the lodge, by the reading nook.
 // Both the full lodge and close-up use the same floor and moving partition.
 export const suite={x:7.91,z:0,doorX:5.29,doorZ:1.53}
@@ -110,7 +113,7 @@ export function serveActor(out,g,t,now,place,hero,firstPerson=false){
  const yaw=startYaw+atan2(sin(face-startYaw),cos(face-startYaw))*turn
  const stride=sin(distance*4.8)*sin(PI*travel)
  const offer=smooth((phase-.56)/.12),accepted=phase>=.68
- const chef=worker(out,x,z,yaw,.028+.028*Math.abs(stride),.88,t,false,'chef',stride)
+ const chef=worker(out,x,z,yaw,.028+.028*Math.abs(stride),standing,t,false,'chef',stride)
  const h=1.057-.085*offer,w=.55+.136*offer,lower=smooth((phase-.68)/.13)
  if(!accepted)chef.object('dish'+p.id,[0,h,w],.9)
  for(const side of [-1,1])chef.hold(side,[side*(.212+.09*lower),h+.045-.36*lower,w-.07-.43*lower])
@@ -137,14 +140,46 @@ export function serveActor(out,g,t,now,place,hero,firstPerson=false){
  }
  return true
 }
+// One shared timestamp owns the handoff. The table animation takes over
+// at precisely the point where Mai lets go, even after a reload.
+export const coffeeTravel=3450
+export function offerCoffee(g,now){
+ const a=g.life.activity,k=g.estate?.kitchen
+ if(a?.key!=='coffee'||a.pending||a.poured!=null||!k||k.pot||k.plate)return false
+ for(const t of [now,now+2*coffeeTravel]){
+   if(chefShift(t)!=='kitchen'||diningRound(g,t))return false
+ }
+ a.poured=now+coffeeTravel
+ return true
+}
+export function coffeeRound(out,a,t,now){
+ if(a?.key!=='coffee'||!a.poured)return false
+ const elapsed=now-a.poured
+ if(Math.abs(elapsed)>=coffeeTravel)return false
+ const {sin,PI,abs,atan2}=Math,phase=1-abs(elapsed)/coffeeTravel
+ const walk=smooth((phase-.07)/.71),stride=sin(walk*19)*sin(walk*PI)
+ // Bend the walk around the occupied chair, facing Minh at the corner.
+ const x=3.65-1.326*walk-4.48*walk*(1-walk),z=-2.14+2.585*walk
+ const angle=atan2(-1.326-4.48*(1-2*walk),2.585),turn=smooth((phase-.56)/.22)
+ const face=atan2(.802,-.36)
+ const start=elapsed<0?-PI:PI,end=elapsed<0?angle:angle+PI
+ const yaw=start+(end-start)*smooth(phase/.22)+(face-end)*turn
+ const {object,hold}=worker(out,x,z,yaw,.02+.021*abs(stride),standing,t,false,'chef',stride)
+ const lower=smooth((phase-.78)/.22),release=elapsed<0?0:smooth(elapsed/640)
+ const y=1.11-.072*lower,w=.72+(Math.hypot(.802,.36)-.72)*lower
+ if(elapsed<0)object('coffee',[0,y,w],1.078,-PI/2-face)
+ for(const side of [-1,1])hold(side,[side*(.176+.142*release),y+.074-.53*release,w-.045-.54*release])
+ return true
+}
 export function kitchenActor(out,g,t,now){
  if(serving(g,now))return
  const k=g.estate?.kitchen,p=k?.pot,plate=k?.plate
  if(plate){
-   const eating=g.life.activity?.key==='eat'&&!g.life.activity.pending
+   const eating=['eat','coffee'].includes(g.life.activity?.key)&&!g.life.activity.pending
    out.push(['dish'+plate.id,eating?3.66:3.126,1.058,.085,0,.89,.89,.89,0])
  }
  if(chefShift(now)!=='kitchen'||diningRound(g,now))return
+ if(coffeeRound(out,g.life.activity,t,now))return
  const {sin,cos,PI}=Math
  const dx=machines[p?.machine??3][3]
  if(p?.ready&&now>=p.due-8000){
@@ -153,13 +188,13 @@ export function kitchenActor(out,g,t,now){
    const stride=sin(phase*36)*sin(walk*PI)
    const x=dx+(2.4-dx)*walk,z=-2.14+2.225*walk
    const a=Math.atan2(2.4-dx,2.225)*(1-smooth((phase-.58)/.19))+PI/2*smooth((phase-.58)/.19)
-   const {object,hold}=worker(out,x,z,a,.02+.021*Math.abs(stride),.88,t,false,'chef',stride)
+   const {object,hold}=worker(out,x,z,a,.02+.021*Math.abs(stride),standing,t,false,'chef',stride)
    const y=1.16-.122*lower,w=.5+.226*lower
    object('dish'+p.id,[0,y,w],.89)
    for(const side of [-1,1])hold(side,[side*.199,y+.037,w-.072])
    return
  }
- const {object,hold}=worker(out,dx,-2.14,PI,.02,.88,t,false,'chef')
+ const {object,hold}=worker(out,dx,-2.14,PI,.02,standing,t,false,'chef')
  const cooking=p&&!p.ready&&!g.power.cut,beat=cooking?3.82:1.72
  const sway=.14*sin(beat*t),lift=.081*cos(beat*t)
  const bowl=p?.id??13

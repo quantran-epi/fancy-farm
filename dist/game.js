@@ -29,7 +29,7 @@ import {previewOrder,sendKien,settleErrand,useSupplies,supplies,missionState,tri
 import {choices as menuChoices,orderDish,storePlate,setService} from './kitchen.js'
 import {provisions} from './mess.js'
 import {enlist,orderSteward,cancelOrder} from './steward.js'
-import {chefId,chefStatus,chefShift,roomStatus} from './chef.js'
+import {chefId,chefStatus,chefShift,roomStatus,offerCoffee} from './chef.js'
 import {roster,householdRadio,stewardPost,callName,assignment,reportFrom,reportText,staffProgress} from './intercom.js'
 import {bodyguardPost,household,accompanying,accompany} from './household.js'
 import {sentries,posts,guards,partner,slotOf,duty,isHandler,rationPlan,coverage,member} from './watch.js'
@@ -441,10 +441,10 @@ function ritual(key){
  const [ic,label,desc]=rituals[key],l=g.life
  const again=revisit(l,key),allowed=again||can(g,key)
  const used=!fresh(l,key)&&!['sleep','nap','flame','tidy'].includes(key)
- const reason=used?'Mai nhé':key==='flame'?(l.wood?'Đủ ấm':'Hết củi'):key==='coffee'?'Hết sữa':key==='dogTreat'?'Hết bánh':key==='treat'?'Hết cá':'Đã sạch'
+ const reason=used?(key==='coffee'?'Đã uống':'Mai nhé'):key==='flame'?(l.wood?'Đủ ấm':'Hết củi'):key==='coffee'?'Hết sữa':key==='dogTreat'?'Hết bánh':key==='treat'?'Hết cá':'Đã sạch'
  const fish=key==='treat'?chooseFish(g,1):null
  const hint=key==='coffee'?' · có '+g.inv[7]:key==='dogTreat'?' · có '+g.inv[10]:key==='treat'?fish?' · '+items[Object.keys(fish)[0]][0]:' · Hết cá':''
- return row(ic,label,again?(key==='novel'?'Đọc lại trang đang mở':'Đã được cộng niềm vui hôm nay'):desc+hint,btn(allowed?petGames.includes(key)?'Chơi':({sleep:'Đi ngủ',nap:'Nghỉ',novel:'Đọc',pet:'Vuốt ve',dog:'Xoa đầu',dogTreat:'Cho ăn',wood:'Gom củi',coffee:'Pha',treat:'Cho ăn',flame:'Nhóm lửa',tidy:'Rửa'})[key]:reason,'do-'+key,'',!allowed))
+ return row(ic,label,again?(key==='novel'?'Đọc lại trang đang mở':'Đã được cộng niềm vui hôm nay'):desc+hint,btn(allowed?petGames.includes(key)?'Chơi':({sleep:'Đi ngủ',nap:'Nghỉ',novel:'Đọc',pet:'Vuốt ve',dog:'Xoa đầu',dogTreat:'Cho ăn',wood:'Gom củi',coffee:'Uống',treat:'Cho ăn',flame:'Nhóm lửa',tidy:'Rửa'})[key]:reason,'do-'+key,'',!allowed))
 }
 function corner(name){
  let [title,ic,keys,intro]=spots[name],l=g.life,after=''
@@ -1094,9 +1094,10 @@ function workTick(t){
  // On a tour advanceWork can move to the next bed. Capture this one first.
  const field=a.field,crop=a.key==='reap'?g.plots[field]?.id:null,previous=g.inv[crop]
  const result=advanceWork(g,here,t)
+ if(result&&!result.failed&&a.key==='coffee')offerCoffee(g,t)
  if(crop!=null&&result&&!result.failed&&g.inv[crop]===previous+3)showHarvest(field,crop)
  if(arrived&&!a.tour)$('routineStats').textContent=({
-   reap:'Minh đang hái rau…',fruit:'Minh đang hái táo…',feedHen:'Đang rải thức ăn…',feedCow:'Đang cho bò ăn…',
+   coffee:'Đang pha cà phê…',reap:'Minh đang hái rau…',fruit:'Minh đang hái táo…',feedHen:'Đang rải thức ăn…',feedCow:'Đang cho bò ăn…',
    incubate:'Minh đang lót ổ ấp…',butcher:'Minh đang chuẩn bị thịt…',barnFeed:'Đang rải thức ăn…',barnCollect:'Minh đang làm việc tại chuồng…',sow:'Đang gieo hạt…',water:'Đang tưới cây…'
  })[a.key]||'Minh đang làm việc…'
  if(!result)return
@@ -1137,6 +1138,10 @@ function routineStatus(t){
  if(withPet(a.key)){
    const pup=a.key.startsWith('dog')
    $('routineStats').textContent=(pup?'Bắp · '+g.life.dogBond:'Miso · '+g.life.bond)+' ♥ thân thiết'
+   return
+ }
+ if(a.key==='coffee'&&t<a.poured){
+   $('routineStats').textContent='Mai đang mang cà phê ra.'
    return
  }
  const l=g.life,stats='No '+Math.round(l.hunger)+'% · Sức '+Math.round(l.rest)+'%'

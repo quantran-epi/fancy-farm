@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 31/12/2026
 
+## Mai mang cà phê tới bàn · 31/12/2026
+
+- [x] Trong Minh → Ăn uống, chọn Cà phê sữa. Khi rảnh trong ca bếp, Mai đi vòng qua ghế, đặt cốc xuống và trở lại bếp. Minh nhìn về phía Mai rồi đón cốc. Vuốt để tự nhìn quanh. Không đổi lịch nghỉ, không ngắt việc nấu ăn hoặc bữa chung.
+- [x] Dùng cùng một mốc giờ cho việc chuyển cốc và uống. Mở lại giữa chừng giữ đúng một cốc, chỉ trừ một phần sữa. Chỉnh dáng đứng trong bếp để mặt Mai cao hơn mặt bàn. Kiểm tra đường đi tránh ghế và hai tay nhận đúng vị trí.
+- [x] 402/402 bài đạt, trợ giúp đã đồng bộ. Đã thử cảnh ở bàn ăn, tải lại và đối chiếu sữa trong tủ lạnh trên Chromium 390 × 844. Bản ngoại tuyến 9cdb75fc082d856fe30a. Các bước còn cần điện thoại thật gồm thử nghiêng máy, giọng đọc tiếng Việt, âm thanh và độ mượt khi chơi lâu.
+
 ## Cử chỉ và vật dụng của Minh · 31/12/2026
 
 - [x] Chạm giờ để xem đồng hồ đeo tay. Khi rảnh, dùng Bộ đàm → Gọi người trong nhà để nghe báo cáo. Minh đưa máy lên, lời thoại hiện ngắn gọn. Có thể nghe giọng đọc nếu máy có giọng tiếng Việt. Minh cầm ô khi đi dưới mưa, đưa tay về phía tay nắm cửa khi vào nhà.
@@ -15,7 +21,7 @@
 ## Sân thượng và chòi câu · 31/12/2026
 
 - [x] Trong mục Minh, chọn Sân thượng hoặc Tắm nóng. Có thang, mái che, ghế và bàn, bếp nướng ngoài trời, bồn gỗ. Ngồi nghỉ hồi sức. Chọn cà phê khi có sữa hoặc ăn cá nướng đã có trong kho lạnh. Mỗi lượt lên sân nhận một món. Khôi phục đúng ghế hoặc bồn khi tải lại. Thêm mái che cầu câu và bàn nhỏ.
-- [x] Đã thử đi từ vườn lên sân, đổi chỗ, uống cà phê, mở lại giữa lúc tắm và xuống sân trên Chromium 390 × 844. Đã sửa lỗi chạm thủy điện bị mái chòi che. Kiểm tra lại WebGL, vị trí tay, bộ nhớ và trừ kho một lần đều đạt. Còn chạy lại toàn bộ sau khi hoàn tất các phòng.
+- [x] Đã thử đi từ vườn lên sân, đổi chỗ, uống cà phê, mở lại giữa lúc tắm và xuống sân trên Chromium 390 × 844. Đã sửa lỗi chạm thủy điện bị mái chòi che. Kiểm tra lại WebGL, vị trí tay, bộ nhớ và trừ kho một lần đều đạt. Đã chạy lại toàn bộ sau khi hoàn tất các phòng.
 
 ## Gặp gỡ trong sân · 31/12/2026
 
@@ -38,7 +44,7 @@
 
 - [x] Vuốt để nhìn sang bên khi tự đi. Tư thế mới lấy hướng theo việc đang làm. Cúi xuống thấy giày, tay và bóng dưới chân. Nhịp bước dịu dần lúc dừng. Thích nghi ánh sáng ở cửa vào ban ngày và tôn trọng giảm chuyển động.
 - [x] Cài đặt có tùy chọn nghiêng máy trong phiên hiện tại. Chỉ hỏi quyền cảm biến khi bật. Đã chạy 10 bài chọn lọc. Cần thử cảm biến trên điện thoại thật.
-- [ ] Tiếp theo làm âm thanh theo vị trí, tương tác gần và ẩn giao diện khi nghỉ, phản ứng của người và thú cưng, chỗ thư giãn và góc chỉ huy.
+- [x] Đã hoàn thành âm thanh theo vị trí, tương tác gần, ẩn giao diện khi nghỉ, phản ứng của người và thú cưng, chỗ thư giãn và góc chỉ huy.
 
 ## M1–M7 có bốn tháp súng và chòi chỉ huy mới · 31/12/2026
 

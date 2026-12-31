@@ -109,6 +109,14 @@ function bodyView(){
    return ['steward',[x,z,atan(p.x-x,p.z-z),base,.13],true]
  }
  if(view==='warehouse')return [view,[x,z,PI,1.5,.2]]
+ if(activity==='coffee'&&game.life.activity?.poured&&!reducedMotion?.matches){
+   const pose=[...actionEye(activity,hero,indoor)]
+   const seconds=(Date.now()-game.life.activity.poured)/1000
+   const turn=smooth((seconds+2.4)/1.32)*smooth((.54-seconds)/1.12)
+   pose[2]-=.466*turn
+   pose[4]-=.232*turn
+   return [activity,pose,seconds<1.12]
+ }
  if(activity)return [activity,actionEye(activity,hero,indoor,workTarget,barn?stall(game.life.activity.id).side:0)]
  if(barn)return [view,[x,z,PI,1.48,.22]]
  if(view==='hydro')return [view,[turbineX,turbineZ+2.68,PI,1.59,.16]]
@@ -1883,7 +1891,7 @@ function animate(t){
  if(!indoor)pose('frontDoor',-5.554,-2.39,.115+1.42*door,1.096)
  const dock=!indoor&&abs(hero.x-6.9)<.824&&hero.z<3&&hero.z>1?.186:0
  const steps=indoor?0:abs(hero.x+4.98)<.736?.204*smooth((-hero.z-1.56)/.812):abs(hero.x-lodge.x)<.588?.198*smooth((-hero.z-2.383)/.363):0
- const ritual=atWork()?activity:''
+ const ritual=atWork()?activity:'',now=Date.now(),meal=game.life.activity
  if(held&&(trip||view||route.length||activity||performance.now()-held.since>(held.kind==='radio'?4700:3500)))held=null
  if(!route.length&&['terrace','downstairs'].includes(trip?.kind)){
    rooftop(liveActors,trip.kind==='terrace'?trip.age:climbTime-trip.age,smooth(trip.spa),game.life.activity,Date.now(),t)
@@ -1905,7 +1913,8 @@ function animate(t){
    pose('sleepy',-3.446,2.832,1.51,.776,1.192+.019*sin(t*1.56))
    pose('duvet',-2.422,2.871,-1.571,.827,.902+.029*sin(t*1.56))
  }else if(['eat','coffee','novel','tidy','radio','flame'].includes(ritual)){
-   houseWork(liveActors,game.life.activity??{key:ritual,id:10},t,null,playTime(Date.now()))
+   const age=ritual==='coffee'&&meal?.poured?(now-meal.poured)/1000:playTime(now)
+   houseWork(liveActors,meal??{key:ritual,id:10},t,null,age)
  }else if(withPet(ritual)){
    // Both characters and the hand target share the companion transform below.
  }else if(trip?.kind==='fish'&&!route.length&&trip.age>.349){
@@ -1930,10 +1939,6 @@ function animate(t){
    if(trip||route.length||!serveActor(liveActors,game,t,Date.now(),indoor?'house':'yard',hero))
      person(hero.x,hero.z,y,hero.a,hs,door>.1?sin(walkPhase)*.517:stride,'torso','boot')
  }
- const now=Date.now()
- const meal=game.life.activity
- if(ritual==='coffee'||trip?.kind==='terrace'&&meal?.served===7)
-   ceramic(liveActors,meal?.poured??meal?.since,now)
  const petTime=withPet(ritual)?playTime(now):t
  companions(liveActors,indoor,ritual,t,petTime,game.life.activity?.treatId,!view&&!trip&&!activity?hero:null)
  const hens=animalState(game,0,now),cows=animalState(game,1,now)
@@ -1987,6 +1992,8 @@ function animate(t){
      if(i===1&&q[0]?.end<=now&&q[0].id===10)pose('buns',x,z+.778,0,.638,.597)
    }
  }
+ if(ritual==='coffee'||trip?.kind==='terrace'&&meal?.served===7)
+   ceramic(liveActors,meal?.poured??meal?.since,now)
  if(eyes&&!piloting()&&(!view||onDeck()))ambience?.frame?.(eyes,liveActors,game,now,bases,
    walking||route.length?Math.floor(walkPhase/PI):-1,lightLevel,nearestWalker)
  if(!eyes)updatePins(now,hens,cows)

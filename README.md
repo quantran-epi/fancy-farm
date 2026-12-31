@@ -11,7 +11,7 @@ Vuốt để nhìn quanh khi Minh đang đi. Nếu điện thoại hỗ trợ, v
 - Mở **Minh**, tìm mục **Góc riêng**. Chọn **Sân thượng** để ngồi ngắm sông hoặc **Tắm nóng** để vào bồn. Mỗi lượt lên sân, Minh có thể gọi một ly cà phê sữa nếu còn sữa hoặc ăn một phần cá nướng có sẵn trong tủ lạnh khi đói.
 - Vào **Giải trí** để xem TV hoặc chơi bi-a. Chạm mặt bàn để ngắm rồi đánh. Vào **Chỉ huy** để chọn camera M1–M7 và gọi trạm. Màn hình cần điện trong nhà.
 - Chạm đồng hồ ở góc màn hình, chọn **Xem đồng hồ đeo tay**. Để nghe báo cáo khi đang rảnh, vào **Căn cứ → Bộ đàm → Gọi người trong nhà**, chọn người rồi bấm **Nghe qua bộ đàm**. Giọng đọc tùy thuộc vào giọng tiếng Việt có sẵn trên máy.
-- Đến gần Kiên trong sân để rủ đi cùng. Khi lên tháp, hướng ống nhòm về một trạm để gọi thẳng đến đó.
+- Vào **Minh → Ăn uống** để uống cà phê sữa. Khi rảnh trong ca bếp, Mai sẽ mang cốc đến tận bàn. Đến gần Kiên trong sân để rủ đi cùng. Khi lên tháp, hướng ống nhòm về một trạm để gọi thẳng đến đó.
 
 ## Bản đồ thung lũng
 

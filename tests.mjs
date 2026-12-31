@@ -9548,3 +9548,49 @@ test('Watch, portable radio, umbrella and front knob follow the hand. A long cof
  assert.equal(cup(24000).filter(p=>p[0]==='loft_walnut').length,0)
  assert.deepEqual(cup(0).slice(0,16),cup(24000).slice(0,16))
 })
+
+test('Mai sets one paid coffee at Minh’s seat and returns. Restoring the handoff never spends more milk',async()=>{
+ const {offerCoffee,coffeeTravel}=await import('./dist/chef.js')
+ const g=f.start(0,noonVN)
+ enlist(g,noonVN)
+ syncSteward(g,noonVN)
+ g.inv[7]=4
+ const k=g.estate.kitchen
+ k.pot=k.plate=null
+ assert.ok(planWork(g,'coffee',{inside:true},noonVN))
+ assert.equal(offerCoffee(g,noonVN),false)
+ advanceWork(g,true,noonVN)
+ const start=noonVN+1000
+ advanceWork(g,true,start)
+ assert.equal(g.inv[7],3)
+ k.pot={machine:3}
+ assert.equal(offerCoffee(g,start),false)
+ k.pot=null
+ assert.equal(offerCoffee(g,Date.UTC(2026,11,28,16)),false)
+ assert.ok(offerCoffee(g,start))
+ const at=start+coffeeTravel
+ assert.equal(g.life.activity.poured,at)
+ const sample=(state,ms)=>{
+   const out=[]
+   const a=state.life.activity
+   houseWork(out,a,2,null,ms/1000)
+   kitchenActor(out,state,2,at+ms)
+   assert.equal(out.filter(x=>x[0]==='chef').length,1)
+   assert.equal(out.filter(x=>x[0]==='coffee').length,1)
+   assert.ok(out.every(p=>p.slice(1).every(Number.isFinite)))
+   return out.find(p=>p[0]==='coffee')
+ }
+ const copy=JSON.parse(JSON.stringify(g))
+ assert.equal(offerCoffee(copy,start+1300),false)
+ for(const ms of [-3380,-1370,-1,0,240,760,1700,3600])assert.deepEqual(sample(g,ms),sample(copy,ms))
+ for(let ms=-3400;ms<3401;ms+=40){
+   const out=[]
+   kitchenActor(out,g,2,at+ms)
+   const [,x,y,z,,scale]=out.find(p=>p[0]==='chef')
+   assert.ok(Math.hypot(x-3.121,z+.704)>.96)
+   assert.ok(y+1.204*scale>1.28)
+ }
+ const before=sample(g,-1),after=sample(copy,0)
+ for(let i=1;i<=7;i++)assert.ok(Math.abs(before[i]-after[i])<.0001)
+ assert.equal(copy.inv[7],3)
+})

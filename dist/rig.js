@@ -156,12 +156,19 @@ export function houseWork(out,action,t,seat=null,mealAge=0){
  const {key,id}=action
  if(key==='eat'||key==='coffee'){
    const cup=key==='coffee',drink=cup||isDrink(id),bowl=isBowl(id)
-   const left=1-smooth(mealAge/23)
-   const lift=smooth(.53-.75*cos(2.31*(seat?t:mealAge||t)))*smooth(left*10),bite=lift*sin(11*t)
+   const waiting=cup&&(action.pending||mealAge<0)
+   const pickup=cup&&action.poured?smooth((mealAge-.24)/.8):1
+   const age=action.poured?Math.max(0,mealAge-1.04):mealAge
+   const left=1-smooth(age/23)
+   const lift=smooth(.53-.75*cos(2.31*(seat?t:action.poured?age:mealAge||t)))*smooth(left*10),bite=lift*sin(11*t)
    const {object,hold}=seat?worker(out,seat.x,seat.z,seat.a,.267+.014*bite,.859,t,true,seat.body):
      worker(out,3.121,-.704,0,.407+.022*bite,.903,t,true)
    const food=cup?'coffee':'dish'+id
-   const u=.164-.133*lift,z=.788-.199*lift
+   if(waiting){
+     for(const side of [-1,1])hold(side,[side*.246,.562,.394])
+     return
+   }
+   const u=.005+.159*pickup-.133*lift,z=.789-.001*pickup-.199*lift
    const y=.651+(drink?.103:.214)*lift+.016*bite
    if(bowl){
      object(food,[0,.716,.783],.914,0,0,.914*(.62+.38*left))
@@ -173,8 +180,10 @@ export function houseWork(out,action,t,seat=null,mealAge=0){
    }else{
      const height=drink?.155:id===12?.122:.093
      if(drink||left>.015)object(food,[u,y,z],cup?1.078:drink?.854:.854*(.45+.55*left),drink?-PI/2:.081,drink?-.427*lift:.043*bite)
-     hold(1,[u+.163,y+height,z-.023])
-     hold(-1,[u-.17,y+height,z-.017])
+     const ready=cup&&action.poured?smooth(mealAge/.64):1
+     for(const side of [-1,1])hold(side,[
+       side*.246*(1-ready)+(u+(side===1?.163:-.17))*ready,
+       .562+(y+height-.562)*ready,.394+(z-(side===1?.023:.017)-.394)*ready])
      if(cup&&!mealAge)for(let i=0;i<3;i++){
        const f=(t*.76+i/3)%1
        object('oeffae0',[u+.027*sin(f*8),y+.277+.274*f,z+.033*i],.026*(1-f),0,0,.053*(1-f))

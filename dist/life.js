@@ -82,7 +82,7 @@ export const rituals={
  dogBall:['🎾','Tung bóng','+1 thân thiết · +10 niềm vui','Bắp nhảy đón bóng, hất trả vào tay Minh rồi chờ lượt nữa.',0,0,10],
  dogPaw:['🐾','Bắt tay','+1 thân thiết · +8 niềm vui','Bắp đặt chân lên tay Minh. Cái đuôi vẫn chưa chịu yên.',0,0,8],
  dogSpin:['🌀','Xoay vòng','+1 thân thiết · +8 niềm vui','Minh xoay ngón tay. Bắp quay một vòng, ngẩng mặt chờ khen.',0,0,8],
- coffee:['☕','Pha cà phê sữa','1 sữa · +22 sức lực','Hơi cà phê bốc lên. Trên ngọn thông, mây còn chưa tan.',0,22,8],
+ coffee:['☕','Cà phê sữa','1 sữa · +22 sức lực','Hơi cà phê bốc lên. Trên ngọn thông, mây còn chưa tan.',0,22,8],
  novel:['📖','Đọc vài trang','+12 sức lực · +15 niềm vui','',0,12,15],
  dog:['🐕','Xoa đầu Bắp','+1 thân thiết · +12 niềm vui','Bắp vẫy đuôi, nghiêng đầu chờ Minh gãi tai.',0,0,12],
  dogTreat:['🍞','Cho Bắp ăn','1 bánh mì · +3 thân thiết','Bắp ngồi ngoan chờ Minh đưa bánh, rồi chạy một vòng quanh sân.',0,0,9],
