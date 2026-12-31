@@ -1573,6 +1573,8 @@ B(0,.372,2.013,1.848,.159,.115,blue,.013)
 for j in range(4):B(0,.681+j*.069,2.006,.65,.041,.043,blue,0)
 finish('lostBus')
 
-with gzip.open('dist/village.bin.gz','wb',compresslevel=7) as file:file.write(buf)
-with open('dist/models.json','w') as file:json.dump(models,file)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath('Village.blend'),compress=True)
+# Save the library scene before the mobile bake opens Minh.blend.
+from pathlib import Path
+from characters.minh.mobile import rebuild
+rebuild(buf, models, Path('dist'))

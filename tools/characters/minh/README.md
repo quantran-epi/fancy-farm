@@ -1,4 +1,25 @@
-# Minh trên điện thoại
+# Minh · Last Survival
+
+![Minh nhìn nghiêng, chính diện và từ sau](Minh-views.png)
+
+Mẫu 3D để xem cận cảnh. Minh đội mũ len cam, đeo khăn đỏ, mang ba lô và cầm bộ đàm.
+
+- [Minh.glb](Minh.glb) gồm 9 phần, tổng cộng 76.703 tam giác. Đầu, thân, tay, chân, khăn, ba lô và bộ đàm có thể chỉnh riêng.
+- [Minh.blend](Minh.blend) lưu cả cảnh chụp, đèn, máy ảnh và đế trưng bày.
+- [Minh.png](Minh.png) là ảnh kết xuất từ góc ba phần tư.
+
+Để dựng lại mẫu và hai ảnh với Blender 4.3.2, chạy lệnh sau từ thư mục gốc của kho mã. Các tệp mới được ghi vào một thư mục tạm, tách riêng khỏi bản gốc.
+
+```sh
+script="$PWD/tools/characters/minh/minh.py"
+output="$(mktemp -d)" && cd "$output" && pwd &&
+  blender --background --factory-startup --python-exit-code 1 --python "$script" -- final
+```
+
+Mẫu chưa có khung xương hay hoạt ảnh. Thư mục này nằm ngoài gói ngoại tuyến.
+
+[Kế hoạch tích hợp vào game trên điện thoại](../../../CHECKLIST.md#minh-3d)
+
 
 ## Thử chân dung riêng
 
@@ -23,3 +44,43 @@ Dùng hồ sơ trình duyệt mới để tránh dùng lại bộ đệm PWA. T�
 | Thử riêng | 3.565 | 6.743 | 83.238 | 4.260.006 | 2.258.018 | 14.458 |
 
 Chỉ lấy đầu, khăn, áo và ba lô. Đổi (X,Y,Z) thành (X,Z,−Y), phóng 1,98 lần và hạ 1,638 để giữ máy ảnh hồ sơ. Giảm lưới riêng theo vật liệu, giữ huy hiệu, mắt, má và nụ cười. Màu má lấy từ thuộc tính Blush, ánh sáng môi trường được tính sẵn trên từng đỉnh. Mỗi đỉnh 12 byte và mỗi tam giác 6 byte. Hai lần xuất độc lập cho tệp giống hệt nhau. Đã so điểm ảnh ấm, sách, Miso và suất ăn, không có khác biệt.
+
+## Ghép chuyển động vào game
+
+[![Drone, ba lô, tay và bộ đàm](movement.jpg)](movement.jpg)
+
+Hàng trên là `d77c18f`, hàng dưới là bản ghép chuyển động. Cùng máy mô phỏng, thời gian và điểm đứng như ảnh hồ sơ. Hai ảnh đầu dùng camera drone hạ tạm xuống 2,8 m trong phiên kiểm thử để nhìn rõ khớp. Giới hạn trong trò chơi vẫn từ 10 m đến 36 m. Hai ảnh cuối là tầm mắt Minh.
+
+| Nguồn | Khối trong game | Đỉnh | Tam giác | Gắn vào |
+| --- | --- | ---: | ---: | --- |
+| Head | farmer | 2.052 | 3.957 | Cổ, dùng lại cho chân dung |
+| Body và Scarf | torso | 911 | 1.674 | Áo và khăn theo thân |
+| Pack | minhPack | 602 | 1.104 | Cùng gốc với áo khi đứng |
+| Arm.R, Arm.L | sleeve | 84 | 164 | Vai tới khuỷu |
+| Arm.R, Arm.L | minhCuff | 168 | 324 | Khuỷu tới cổ tay |
+| Arm.R | minhGripR | 234 | 444 | Tay phải của Minh |
+| Arm.L | minhGripL | 234 | 444 | Tay trái của Minh |
+| Leg.R, Leg.L | minhThigh | 60 | 116 | Hông |
+| Leg.R, Leg.L | minhShin | 108 | 208 | Gối |
+| Leg.L dùng chung | minhBoot | 349 | 618 | Cổ chân, bỏ góc xoay tạo dáng |
+| Hai chân gập | angler | 336 | 648 | Quần khi ngồi |
+| Đôi giày | seated | 698 | 1.236 | Giày khi ngồi |
+| Radio | minhRadio | 222 | 404 | Đưa về gốc máy, chỉ vẽ lúc dùng |
+
+Hai ống tay và ống quần được dựng lại theo các đoạn khớp của game với màu vải trong Blender. Giữ bàn tay đã tách quai và máy. Tư thế đứng gồm 5.571 đỉnh và 10.483 tam giác tính cả hai bên và ba lô. Ở góc nhìn thứ nhất, chỉ giữ chi tiết trong tầm mắt. Lính, Mai và người trên cáng vẫn dùng các phần cũ.
+
+### Xuất lại
+
+Từ gốc kho với Blender 4.3.2, tái xuất riêng Minh để không thay đổi các khối khác. So sánh trước khi thay cả cặp tệp và chạy lại công cụ PWA.
+
+```sh
+out=$(mktemp -d)
+blender -t 2 --background --factory-startup --python-exit-code 1 \
+  -P tools/characters/minh/mobile.py -- dist "$out" mobile
+cmp "$out/models.json" dist/models.json
+cmp "$out/village.bin.gz" dist/village.bin.gz
+```
+
+Để dựng lại cả thư viện, chạy `blender -b -t 4 --factory-startup --python-exit-code 1 -P models.py` trong bản sao sạch. Lệnh lưu cảnh thư viện rồi mở nguồn Minh và ghép vào dữ liệu game. Bảng chỉ số, tổng byte thô và cả 13 khối của Minh trùng khớp. Khi dựng lại mọi vật thể từ nguồn có 250 khối khác sai khác so với gói cũ. Bản phát hành dùng cách xuất riêng ở trên để giữ nguyên từng byte ngoài Minh.
+
+Cả gói mới có 4.025.766 byte thô và 2.091.113 byte nén, còn 248.698 byte trước Nhà chung. Không tải GLB hoặc ảnh so sánh khi chơi.

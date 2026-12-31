@@ -1,13 +1,13 @@
 """Bake Minh.blend to the little-endian mesh format used by both game renderers."""
 import gzip
 import json
-from math import cos, sin, sqrt
+from math import cos, pi, sin, sqrt
 from pathlib import Path
 import struct
 import sys
 
 import bpy
-from mathutils import Vector, kdtree
+from mathutils import Euler, Matrix, Vector, kdtree
 from mathutils.bvhtree import BVHTree
 
 
@@ -141,9 +141,85 @@ def portrait():
     yield from parts('Pack', pack, frame)
 
 
-def rebuild(source, out, replace):
-    raw = gzip.decompress((source/'village.bin.gz').read_bytes())
-    specs = json.loads((source/'models.json').read_text())
+# The source arms are sculpted in a fixed pose. Rebuild the sleeve and trouser
+# tubes around the existing IK axes. Only the palms and shoes keep their pose.
+def tube(material, rings, segments=12):
+    points, triangles = [], []
+    for k, (x, radius) in enumerate(rings):
+        for i in range(segments):
+            angle = 2*pi*i/segments
+            points.append((x, radius*cos(angle), radius*sin(angle)))
+            if k:
+                a = (k-1)*segments + i
+                b = (k-1)*segments + (i+1)%segments
+                triangles.extend([(a, b, b+segments), (a, b+segments, a+segments)])
+    end = len(points)-segments
+    for i in range(1, segments-1):
+        triangles.extend([(0, i+1, i), (end, end+i, end+i+1)])
+    vertices, triangles = simplify(points, triangles, len(triangles))
+    color = tuple(map(srgb, bpy.data.materials[material].diffuse_color[:3]))
+    # Bake a shallow crease where two links meet (not a lighting direction).
+    lo, hi = rings[0][0], rings[-1][0]
+    def shade(x):
+        seam = abs(2*(x-lo)/(hi-lo)-1)**3
+        return tuple(round(c*(1-.16*seam)) for c in color)
+    return [(p, n, shade(p.x)) for p, n in vertices], triangles
+
+
+def move(piece, rot, offset=(0,0,0)):
+    return [(rot @ p + Vector(offset), rot @ n, c) for p,n,c in piece[0]], piece[1]
+
+
+def mobile():
+    # The head rotates around the neck. Clothes and straps share the coat origin.
+    def jacket(x, y, z):
+        return x*1.23, (z-.667)*1.01+.46, -y*1.32
+    yield 'farmer', parts('Head', head, lambda x,y,z: (1.45*x, 1.45*(z-1.30), -1.45*y))
+    yield 'torso', [*parts('Body', coat, jacket), *parts('Scarf', scarf, jacket)]
+    yield 'minhPack', parts('Pack', pack, jacket)
+    yield 'sleeve', [tube('Pine canvas', [(-.21,.042),(-.11,.101),(.06,.121),(.46,.117),
+                                         (.78,.105),(.99,.104),(1.18,.064)])]
+    yield 'minhCuff', [
+        tube('Pine canvas', [(-.21,.045),(-.09,.095),(.2,.109),(.44,.102),(.52,.107),(.78,.086)]),
+        tube('Juniper', [(.57,.094),(.61,.112),(.8,.11),(.85,.098)]),
+        tube('Trim', [(.8,.109),(.82,.112),(.853,.109),(.86,.092)])]
+    for side, (x0,y0,z0) in [('R',(-.418,-.444,2.17)), ('L',(.706,-.257,1.648))]:
+        def palm(x, y, z):
+            return ((x-.45*x0)*1.55, (z-.45*z0)*1.48, -(y-.45*y0)*1.5)
+        yield 'minhGrip'+side, [select('Arm.'+side, 'Honey clay', 444, palm)]
+
+    def sole(x,y,z):
+        # Undo Leg.L's toe-out. The walking rig points the boot along local X.
+        x, y, z = Matrix.Rotation(-.245, 3, 'Z') @ Vector((x-.378*.45,y-.094*.45,z))
+        return -1.29*y, (z-.003375)*.82-.164, -1.36*x
+    shoe = list(parts('Leg.L', {'Tread': 156, 'Saddle leather': 128, 'Waxed boots': 153,
+                                'Flax stitch': 128, 'Antique brass': 55}, sole))
+    down = Matrix.Rotation(-pi/2, 3, 'Z')
+    thigh = move(tube('Navy', [(-.063,.071),(-.031,.132),(.09,.139),(.17,.11),(.204,.079)]), down)
+    shin = [move(tube('Navy', [(-.047,.067),(-.01,.113),(.057,.126),(.151,.111),(.187,.086)]), down),
+            move(tube('Denim cuffs', [(.061,.119),(.073,.133),(.139,.132),(.154,.116)]), down)]
+    yield 'minhThigh', [thigh]
+    yield 'minhShin', shin
+    yield 'minhBoot', shoe
+    # Two rigid pieces for sitting. No head, pack or hands in either block.
+    front = Matrix.Rotation(-pi/2, 3, 'Y')
+    pants, boots = [], []
+    for side in (-1,1):
+        pants.append(move(thigh, front @ Matrix.Rotation(1.38, 3, 'Z'), (.16*side,.389,.133)))
+        pants.extend(move(piece, front, (.16*side,.314,.32)) for piece in shin)
+        boots.extend(move(piece, front, (.16*side,.164,.32)) for piece in shoe)
+    yield 'angler', pants
+    yield 'seated', boots
+
+    undo = Euler((-.12,.247,.075)).to_matrix().transposed()
+    def handset(x,y,z):
+        x, y, z = undo @ (Vector((x,y,z))/.45 - Vector((.681,-.374,1.719)))
+        return x*.89, z*.89, -y*.89
+    yield 'minhRadio', parts('Radio', {'Graphite': 118, 'Radio': 119, 'Grille': 89,
+                                      'Antique brass': 44, 'Scarf trim': 36}, handset)
+
+
+def rebuild(raw, specs, out, mode='mobile'):
     models = {}
     cursor = 0
     for name, start, nv, nf in specs:
@@ -151,6 +227,7 @@ def rebuild(source, out, replace):
         cursor += nv*12 + nf*6
         models[name] = nv, nf, raw[start:cursor]
     assert cursor == len(raw)
+    replace = meshes(mode)
     models.update(replace)
     data, index = bytearray(), []
     for name, (nv, nf, block) in models.items():
@@ -170,11 +247,22 @@ def rebuild(source, out, replace):
     (out/'models.json').write_text(json.dumps(index))
 
 
+def meshes(mode):
+    bpy.ops.wm.open_mainfile(filepath=str(Path(__file__).with_name('Minh.blend')),
+                             load_ui=False, use_scripts=False)
+    if mode == 'portrait':
+        result = {'farmer': bake(portrait())}
+    elif mode == 'mobile':
+        result = {name: bake(pieces) for name, pieces in mobile()}
+    else:
+        raise ValueError('Expected portrait or mobile')
+    return result
+
+
 if __name__ == '__main__':
     src, dest, mode = sys.argv[sys.argv.index('--') + 1:]
     if Path(src).resolve() == Path(dest).resolve():
         raise ValueError('Choose a staging directory')
-    bpy.ops.wm.open_mainfile(filepath=str(Path(__file__).with_name('Minh.blend')),
-                             load_ui=False, use_scripts=False)
-    assert mode == 'portrait'
-    rebuild(Path(src), Path(dest), {'farmer': bake(portrait())})
+    raw = gzip.decompress((Path(src)/'village.bin.gz').read_bytes())
+    specs = json.loads((Path(src)/'models.json').read_text())
+    rebuild(raw, specs, Path(dest), mode)

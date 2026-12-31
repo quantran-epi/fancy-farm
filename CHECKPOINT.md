@@ -2,11 +2,11 @@
 
 ## Minh 3D
 
-**01/01/2027 · M1.6–M1.7 đã thử chân dung trong thư mục tạm**
+**01/01/2027 · Đã tích hợp Minh vào gói chơi, tiếp tục kiểm thử M2–M6**
 
-- [x] Đã kéo `d77c18f`, chụp hồ sơ dọc và ngang, tay, bộ đàm, drone trên Chromium 141 Linux, CPU, 10:05 Sa Pa. [Ảnh so sánh, bảng số đo và lệnh dựng lại](tools/characters/minh/README.md). Bản thử chỉ thay `farmer`, 3.565 đỉnh, 6.743 tam giác, 83.238 byte. Gói thô 4.260.006 byte, dư 14.458 byte trước Nhà chung. Hai lần xuất giống hệt nhau. Bản ngoại tuyến vẫn là `f9828b9f1eef65788722`.
-- [ ] **M1.1–M1.5 và M2** tiếp tục tách tay, chân, bộ đàm và ghép khớp cho toàn thân. Lưu lại ảnh qua drone, tay, bộ đàm và đo các cảnh chuyển động. Chưa nghiệm thu thiết bị thật. Không sửa bản Blender/GLB gốc.
-- [ ] Tiếp theo ghép chuyển động, kiểm tra góc nhìn thứ nhất, bản lưu, hiệu năng và phát hành theo **M2–M6**. Ghi kết quả theo mã mục, kèm thiết bị đã đo và lỗi còn mở. **M7** dành cho các nhân vật khác sau khi nghiệm thu Minh.
+- [x] **M1.2–M1.7, M2.1, M2.4** Từ `d77c18f`, thử chân dung riêng ở `6a733a2`, sau đó ghép 13 khối vào bộ khớp cũ. [Ảnh trước và sau, lệnh xuất và số đo](tools/characters/minh/README.md). Minh đứng có 10.483 tam giác. Gói giải nén 4.025.766 byte, dư 248.698 byte trước Nhà chung. Đã đối chiếu từng byte của 13 phần sau khi dựng sạch. Giữ nguyên GLB, Blender gốc và các khối ngoài Minh.
+- [x] **M4.1, M6.1** Đã chạy tạo PWA, 438/438 bài đạt, 0 bỏ qua, kiểm tra hướng dẫn và khoảng trắng. Phiên bản ngoại tuyến từ `f9828b9f1eef65788722` sang `78c926004d4788a7186b`. Hoàn tác phải đi cùng mã, bảng chỉ số, gói hình và bộ đệm, giữ nguyên localStorage.
+- [ ] **M1.1, M2.2–M2.3, M2.5, M3–M6** Kiểm tra tiếp chuyển động và bộ đàm, nạp lại bản lưu cũ, PWA cũ và mới, đo hiệu năng. Đã xem hồ sơ, drone bốn phía, bàn tay, giày và bộ đàm trên Chromium 141 Linux mô phỏng. Chưa nghiệm thu Safari và Chrome trên điện thoại thật. Theo [checklist](CHECKLIST.md#minh-3d) trước khi mở rộng M7.
 
 ## Mẫu 3D của Minh · 31/12/2026
 

@@ -317,8 +317,8 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
     if(kind==='fish')world.fishingPhase('cast')
     if(kind==='drop')assert.ok(release(state))
     await step()
-    if(kind==='fish')assert.ok(drawn('angler',1)&&drawn('grip',16))
-    if(kind==='drop')assert.ok(drawn('crank',1)&&drawn('grip',15))
+    if(kind==='fish')assert.ok(drawn('angler',1)&&drawn('seated',1)&&drawn('grip',14)&&drawn('minhGripL',1)&&drawn('minhGripR',1))
+    if(kind==='drop')assert.ok(drawn('crank',1)&&drawn('grip',14)&&drawn('minhGripR',1)&&drawn('minhGripL',1))
     world.depart()
   }
   assert.ok(!commands.some(([mesh])=>mesh==='bench'))
@@ -4641,7 +4641,8 @@ test('furnished annex stays within the existing memory map and animates all four
  assert.equal(new Set(seats.map(p=>p.x+','+p.z)).size,seats.length)
  assert.deepEqual(seats.filter(p=>p.key==='eat').map(p=>p.i),[0,11,7])
  assert.equal(actors.filter(p=>p[0]==='dish13').length,4)
- assert.equal(actors.filter(p=>p[0]==='grip').length,8)
+ assert.equal(actors.filter(p=>p[0]==='grip').length,6)
+ for(const hand of ['minhGripL','minhGripR'])assert.equal(actors.filter(p=>p[0]===hand).length,1)
  for(const i of roster){
    const end=member(g.guard,i).eatingUntil
    assert.equal(offDuty(g,i,end-1).meal,13)
@@ -9987,7 +9988,7 @@ test('First-person searchlights use the live lens bearing, per-post switches and
 })
 
 test('Eye camera hides only Minh’s head, keeping the patient, seated legs, hands and fishing tackle',async()=>{
- const {firstPersonParts}=await import('./dist/minh-view.js')
+ const {minhParts}=await import('./dist/minh-view.js')
  const {angler,houseWork}=await import('./dist/rig.js')
  const {workSite}=await import('./dist/scouts.js')
  const parts=[]
@@ -9995,18 +9996,18 @@ test('Eye camera hides only Minh’s head, keeping the patient, seated legs, han
  const start=parts.length,patient=structuredClone(parts)
  assert.ok(parts.some(([id])=>id==='sleepy'))
  angler(parts,{x:0,z:0,a:0},.04,'bite',1,2)
- firstPersonParts(parts,start)
+ minhParts(parts,start)
  assert.deepEqual(parts.slice(0,start),patient)
- for(const name of ['seatedLegs','rod','grip','line','bobber'])assert.ok(parts.some(([id])=>id===name))
- assert.ok(!parts.some(([id])=>id==='angler'))
+ for(const name of ['angler','seated','rod','minhGripR','minhGripL','line','bobber'])assert.ok(parts.some(([id])=>id===name))
+ assert.ok(!parts.some(([id])=>['farmer','torso','minhPack'].includes(id)))
  const meal=[]
  houseWork(meal,{key:'eat',id:10},1)
- firstPersonParts(meal)
- assert.equal(meal.filter(([id])=>id==='grip').length,2)
+ minhParts(meal)
+ assert.equal(meal.filter(([id])=>id.startsWith('minhGrip')).length,2)
  assert.ok(meal.some(([id])=>id==='dish10'))
- assert.ok(!meal.some(([id])=>id==='angler'))
+ assert.ok(!meal.some(([id])=>['farmer','torso','minhPack'].includes(id)))
  const sleeping=[['sleepy'],['duvet']]
- firstPersonParts(sleeping)
+ minhParts(sleeping)
  assert.deepEqual(sleeping,[['duvet']])
 })
 
@@ -10540,5 +10541,35 @@ test('The relief team holds the gate clear of both parked pickups from dismount 
        assert.ok(Math.abs(u*dx-v*dz)>2.04||Math.abs(v*dx+u*dz)>1.005,JSON.stringify([i,k,at-j.arrival,dx,dz,b.a]))
      }
    }
+ }
+})
+
+test('Mobile Minh fits the village heap and every triangle has valid colour, normal and index data',async()=>{
+ const {validateVillage}=await import('./dist/minh-view.js')
+ const spec=JSON.parse(fs.readFileSync('dist/models.json'))
+ const bytes=gunzipSync(fs.readFileSync('dist/village.bin.gz'))
+ validateVillage(spec,bytes.length,lodgeBase-65536)
+ assert.throws(()=>validateVillage(spec,bytes.length,bytes.length-8),/minhRadio.*8 byte/)
+ assert.throws(()=>validateVillage(spec.slice(0,-1),bytes.length,lodgeBase-65536),/minhRadio/)
+ assert.throws(()=>validateVillage(spec,bytes.length+12,lodgeBase-65536),/12 byte/)
+ const meshes=new Map(spec.map(([k,p,n,f])=>[k,{p,n,f}]))
+ const one=['farmer','torso','minhPack','minhGripL','minhGripR']
+ const pair=['sleeve','minhCuff','minhThigh','minhShin','minhBoot']
+ const count=ids=>ids.reduce((v,k)=>v+meshes.get(k).f,0)
+ const rendered=count(one)+2*count(pair)
+ assert.ok(rendered>=8000&&rendered+count(['minhRadio'])<=15000)
+ for(const name of [...one,...pair,'minhRadio','seated','angler']){
+   const {p,n,f}=meshes.get(name),colors=new Set()
+   assert.ok(n>30&&f>50,name)
+   for(let i=0;i<n;i++){
+     const k=p+i*12
+     const xyz=[0,2,4].map(j=>bytes.readInt16LE(k+j)/1000)
+     assert.ok(xyz.every(v=>Number.isFinite(v)&&Math.abs(v)<2),name)
+     const len=Math.hypot(...[6,7,8].map(j=>bytes.readInt8(k+j)))
+     assert.ok(len>=125&&len<=129,name)
+     colors.add(bytes.readUIntLE(k+9,3))
+   }
+   assert.ok(colors.size>1,name)
+   for(let i=0;i<f*3;i++)assert.ok(bytes.readUInt16LE(p+n*12+i*2)<n,name)
  }
 })

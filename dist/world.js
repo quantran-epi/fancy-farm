@@ -18,7 +18,7 @@ import {gangBoat,campBoat,privateBoat,cargoLift,rowBoat} from './boats.js'
 import {riverBank} from './river.js'
 import {shore,sea,beachRise} from './coast.js'
 import {nightSky,starAim,starlight} from './stars.js'
-import {firstPersonParts,actionEye,climbEye,eyeRig,footfall,firstBody,sightedStation} from "./minh-view.js"
+import {validateVillage,minhParts,actionEye,climbEye,eyeRig,footfall,firstBody,sightedStation} from "./minh-view.js"
 import {eyeCamera,walker,stand,nearby,giveWay} from './eyes.js'
 import {gesture as carryGesture,doorGrip,ceramic} from './gestures.js'
 import {salon,salonEye,playSalon,strike,salonTap} from './salon.js'
@@ -1729,7 +1729,7 @@ function fishing(t,pose){
  const {fish,fishAge}=trip
  const start=liveActors.length
  const [bx,by,bz]=angler(liveActors,hero,.005+.011*cos(t*3),fish,fishAge,t)
- if(eyes&&!piloting())firstPersonParts(liveActors,start)
+ minhParts(liveActors,start,!!eyes&&!piloting())
  if(fish==='catch')pose('fish'+trip.catchId,bx,bz,hero.a,.833,by-.308,1.286+.28*sin(t*17))
  if(by<.014)pose('ripple',bx,bz,t,.125+.277*((t*(fish==='bite'?3:1))%1),-.119,0,1)
 }
@@ -1910,7 +1910,10 @@ function animate(t){
    pose(name,x,z,a,s,y+.039*s*abs(step),-.037*step,s*(1+.006*sin(t*3.914+x)))
    if(name==='torso')for(let k of [-1,1]){
      if(k===-1&&grip)crankArm(liveActors,hero,y,s,lift.handle,grip)
-     else pose('sleeve',x+k*.363*cos(a)*s,z-k*.363*sin(a)*s,a-PI/2,s,y+.833*s,-k*step*.587)
+     else{
+       const u=k*.409*s,v=(.112-k*step*.287)*s
+       reach(liveActors,hero,y,s,k,[x+cos(a)*u+sin(a)*v,y+.392*s,z-sin(a)*u+cos(a)*v],a,0,.28*s)
+     }
    }
    for(let k of [-1,1])pose(boot,x+w*k*cos(a)*s,z-w*k*sin(a)*s,a-PI/2,s,y+up,k*step*.57)
  }
@@ -1919,7 +1922,11 @@ function animate(t){
    return drawLive(t)
  }
  if(view==='warehouse'){
-   if(!eyes)person(hero.x,hero.z,.072,hero.a,.87,stride,'torso','boot')
+   if(!eyes){
+     const start=liveActors.length
+     person(hero.x,hero.z,.072,hero.a,.87,stride,'torso','boot')
+     minhParts(liveActors,start,false)
+   }
    return drawLive(t)
  }
  if(barn){
@@ -1941,7 +1948,7 @@ function animate(t){
      const {side,z}=stall(action.id)
      barnWork(liveActors,herds[action.id],side,z,t,action.key,undefined,action.food)
    }else if(activity)person(hero.x,hero.z,.013,hero.a,.952,stride,'torso','boot')
-   if(eyes)firstPersonParts(liveActors,start)
+   minhParts(liveActors,start,!!eyes)
    return drawLive(t)
  }
  const door=trip?.kind==='inside'?smooth((trip.age-.194)/.422):trip?.kind==='exited'?1-smooth(trip.age/.475):0
@@ -1980,7 +1987,14 @@ function animate(t){
  }else if(withPet(ritual)){
    // Both characters and the hand target share the companion transform below.
  }else if(trip?.kind==='fish'&&!route.length&&trip.age>.349){
-   if(!trip.fish)pose('seated',hero.x,hero.z,hero.a,.928,.005+.118*(1-smooth((trip.age-.349)/.4))+.015*cos(t*3),.016*sin(t*1.8))
+   if(!trip.fish){
+     const y=.005+.118*(1-smooth((trip.age-.349)/.4))+.015*cos(t*3)
+     pose('seated',hero.x,hero.z,hero.a,.928,y,.016*sin(t*1.8))
+     for(const side of [-1,1]){
+       const u=side*.219,a=hero.a
+       reach(liveActors,hero,y,.928,side,[hero.x+u*cos(a)+.34*sin(a),y+.463,hero.z-u*sin(a)+.34*cos(a)],a,0,.324)
+     }
+   }
  }else if(wanted&&!eyes){
    // Remote observations are never an external camera on Minh.
  }else if(eyes&&!piloting()){
@@ -2003,7 +2017,7 @@ function animate(t){
  }
  const petTime=withPet(ritual)?playTime(now):t
  companions(liveActors,indoor,ritual,t,petTime,game.life.activity?.treatId,!view&&!trip&&!activity?hero:null)
- if(eyes&&!piloting())firstPersonParts(liveActors,playerStart)
+ minhParts(liveActors,playerStart,!!eyes&&!piloting())
  const hens=animalState(game,0,now),cows=animalState(game,1,now)
  if(!indoor){
   const worker=giveWay(stewardPose(game,now),piloting()?null:eyes)
@@ -2795,7 +2809,7 @@ function portrait(){
  if(!document.createElement||!document.documentElement)return
  const small=document.createElement('canvas')
  small.width=small.height=192
- const thumbnails=[['minh','farmer',123,-.889,.126],['kettle','kettle',91,-.52,.426],['miso','miso',192,.015,.21],['novel','novel',211,.398,.911],['supper','dish18',385,.348,.741]]
+ const thumbnails=[['minh','farmer',123,-2.527,.126],['kettle','kettle',91,-.52,.426],['miso','miso',192,.015,.21],['novel','novel',211,.398,.911],['supper','dish18',385,.348,.741]]
  // Use the same geometry and colours as the garden and dining table.
  for(const id of [...meatSource.keys(),152,154,155,156])thumbnails.push(['item'+id,'produce'+id,355,.24,.32])
  for(const i of fishIds)thumbnails.push(['item'+i,'fish'+i,182,.39,.14])
@@ -2811,7 +2825,14 @@ function portrait(){
    if(small.width!==edge)small.width=small.height=edge
    let buf=eng.camera(edge,edge,size*edge/192,.27,pitch,0,0)
    eng.begin(0);eng.begin(3)
-   if(id.startsWith('itemPet')){
+   if(id==='minh'){
+     // Match the portrait framing without a second copy of the full mesh.
+     const face=1.98/1.45,coat=[0,1.98/1.23,1.98/1.01,1.98/1.32,0]
+     const y=offset+1.98*(.667-.46/1.01)
+     vector(['minhPack',0,y,0,...coat],3)
+     vector(['torso',0,y,0,...coat],3)
+     vector([model,0,offset+1.98*1.3,0,0,face,face,face,0],3)
+   }else if(id.startsWith('itemPet')){
      const h=herds[Number(id.slice(7))],bird=!!h.hatch
      const angle=-.82,dx=bird?.178:.409
      vector([model,0,offset,0,angle,1,1,1,0],3)
@@ -2843,7 +2864,7 @@ export async function init(state,onTap,tick){
    new Uint8Array(eng.memory.buffer,base,pack.data.length).set(pack.data)
    for(const [name,p,l,f] of pack.spec)geo[name]=[base+p,l,f]
  }
- if(data.length+65536>lodgeBase||data.length!==spec.at(-1)[1]+spec.at(-1)[2]*12+spec.at(-1)[3]*6)throw Error('Thiếu mô hình')
+ validateVillage(spec,data.length,lodgeBase-65536)
  new Uint8Array(eng.memory.buffer,65536,data.length).set(data)
  for(let [n,p,l,f] of spec)geo[n]=[p+65536,l,f]
  // Animated station equipment and gates share the unused end of the outfit buffer.

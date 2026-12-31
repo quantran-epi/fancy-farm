@@ -27,12 +27,7 @@ export function gesture(out,hero,eye,kind,age,now=Date.now()){
  if(radio){
    const u=-.191
    reach(out,hero,eye-1.36,1,-1,point(u-.072,-.083,d),a,0,.36)
-   part('ink',u,0,d,.173,.348,.102)
-   part('brass',u-.068,.263,d,.021,.193,.022)
-   part('lagoon',u,.091,d-.053,.138,.072,.014)
-   for(let i=0;i<4;i++)part('shade',u,.022-i*.023,d-.055,.14,.009,.012)
-   part('clay',u-.095,.072,d,.026,.047,.058)
-   part('grass',u+.044,.144,d-.057,.027,.014,.02)
+   out.push(['minhRadio',...point(u,0,d),a+PI,1,1,1,0])
    return
  }
  // The face is mounted on the forearm just behind the grip.

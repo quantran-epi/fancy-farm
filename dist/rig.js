@@ -24,7 +24,9 @@ export function reach(out,hero,y,s,side,hand,yaw,roll,length){
  const elbow=mix(shoulder,hand,.5).map((v,i)=>v+k*bend[i])
  link(out,'upperArm',shoulder,elbow,s)
  link(out,'forearm',elbow,hand,s)
- out.push(['grip',...hand,yaw,s,s,s,roll])
+ const palm=['grip',...hand,yaw,s,s,s,roll]
+ palm.side=side
+ out.push(palm)
 }
 // Kiên and the tower crew share the same shoulders and handheld props.
 export function guardArms(out,p,y,s,xyz,part,action,t,armed=true){
