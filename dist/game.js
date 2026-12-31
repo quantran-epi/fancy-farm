@@ -49,6 +49,7 @@ import {categories,findRecipes,sourceFor} from './cookbook.js'
 import {species,fishIds,fishCount,chooseFish,landFish,rarity,period,weightText} from './lake.js'
 import {flexibleFish,ingredients} from './catalog.js'
 import {appointment,countdown,climate,skyForecast,isRain,seasons,dateText,OFFSET,remaining,minuteOf,HOUR,DAY} from './climate.js'
+import {newGame,rolling} from './salon.js'
 import {terraceOrder} from './terrace.js'
 import {gyroTurn,quietView} from './minh-view.js'
 import {atmosphere} from './ambience.js'
@@ -1035,6 +1036,10 @@ function strip(kind,title,description,actions=''){
 }
 function leave(){
  reveal()
+ if(outing==='feed'||outing==='salon'){
+   if(outing==='feed')World.clubCamera()
+   stopActivity(g);save()
+ }
  if(outing==='drone'){
    document.body.classList.remove('piloting')
    walkPad.setAttribute('aria-label','Cần di chuyển Minh')
@@ -1179,10 +1184,59 @@ function resumeActivity(){
  const a=g.life.activity
  if(!a)return
  scene(Boolean(a.inside),true,true)
- if(a.key==='terrace')openRoof()
+ if(a.key==='salon')goSalon(a)
+ else if(a.key==='terrace')openRoof()
  else if(a.key==='watch')ascend()
  else if(a.key==='fish')startFishing()
  else playRoutine(true)
+}
+function enterSalon(room){
+ if(!planWork(g,'salon',{inside:true,room,channel:0,pool:newGame()}))return
+ save()
+ const a=g.life.activity
+ if(!stale)travel(true,()=>goSalon(a))
+}
+function goSalon(a){
+ const settle=()=>{
+   if(stale||g.life.activity!==a)return
+   if(a.pending){advanceWork(g,true);save()}
+   if(!stale){World.clubCamera();salonBar()}
+ }
+ if(!a.pending)return settle()
+ strip('walk',a.room==='desk'?'Đến phòng chỉ huy':'Vào phòng giải trí','')
+ World.journey('salon',settle)
+}
+let salonBadge=''
+function salonBar(){
+ const a=g.life.activity,i=a.channel
+ salonBadge=''
+ const quit=btn('Về nhà','leave','alt')
+ if(a.room==='desk'){
+   strip('salon','Bàn chỉ huy','<span id="salonInfo"></span>',
+     btn('Xem M'+(i+1),'feed')+btn('Gọi M'+(i+1),'baseCall-'+i,'alt')+btn('Trạm tiếp','channelNext','alt')+quit)
+ }else if(a.room==='pool'){
+   strip('salon','Bi-a','<span id="salonInfo"></span>',btn('Đánh','strike')+btn('Xếp lại','rackBalls','alt')+btn('Về ghế','tv','alt'))
+ }else strip('salon','Phòng giải trí','<span id="salonInfo"></span>',btn('Chơi bi-a','pool')+quit)
+}
+function salonStatus(){
+ const a=g.life.activity
+ if(!a||a.key!=='salon')return
+ if(outing==='feed'&&g.power.cut){World.clubCamera();salonBar()}
+ const info=$('salonInfo')
+ if(!info)return
+ const meter=a.pool
+ const label=a.room==='pool'?(meter.potted===6?'Đã vào cả 6 bi sau '+meter.shots+' cú đánh.':
+   meter.shot||rolling(meter)?'Đã vào '+meter.potted+'/6 bi':'Chạm bàn để ngắm · '+meter.potted+'/6 bi'):
+   g.power.cut?'Nhà đang mất điện.':a.room==='desk'?baseDuty(a.channel,now()):''
+ if(salonBadge!==label)info.textContent=salonBadge=label
+}
+function monitor(){
+ const i=g.life.activity.channel
+ if(g.power.cut)return toast('Màn hình đang mất điện.')
+ World.clubCamera(i)
+ salonBadge=''
+ strip('feed','Camera M'+(i+1),'<span id="salonInfo"></span>',
+   btn('Gọi trạm','baseCall-'+i)+btn('Trạm tiếp','channelNext','alt')+btn('Về bàn','desk','alt'))
 }
 function climbRoof(seat){
  if(!planWork(g,'terrace',{inside:false,seat}))return
@@ -1349,6 +1403,7 @@ function delivery(){
 function frame(dt){
  if(!active||stale)return
  calm()
+ if(outing==='salon'||outing==='feed')salonStatus()
  if(outing==='glass'&&!panel){
    const index=World.glassTarget()
    if(scopeIndex!==index){
@@ -1856,6 +1911,12 @@ function clickPlot(i){
  selected=i;show('plot')
 }
 function tap(a,i,x,y){
+ if(!stale&&active&&!panel&&outing==='salon'&&a==='feed'&&bases[i]){
+   if(g.power.cut)return toast('Màn hình đang mất điện.')
+   g.life.activity.channel=i
+   save();if(!stale)monitor()
+   return
+ }
  if(!stale&&active&&!panel&&outing==='armory'&&a==='rack')return openRacks(i)
  if(!stale&&active&&!panel&&outing==='lodge'){
    if(a==='roles')return act('roles')
@@ -2241,6 +2302,7 @@ function act(code,el){
  if(a==='riverWatch'&&outing==='outpost')return g.guard.raid?watch('raider'):watchBase(viewedBase)
  if(a==='stations'||a==='dispatchTeam')return show(a)
  if(a==='baseCall'&&bases[i]){
+   if((outing==='salon'||outing==='feed')&&g.power.cut)return toast('Bộ đàm đang mất điện.')
    if(outing==='glass'&&(World.glassTarget()!==i||g.power.cut))return toast(g.power.cut?'Bộ đàm đang mất điện.':'Hướng ống nhòm vào trạm cần gọi.')
    selectedBase=i
    if(useRadio(g,true,t))radioNoise()
@@ -2303,6 +2365,24 @@ function act(code,el){
    if(outing==='pond'&&a==='duckPanel'){leave();return openHerd(pondId)}
    if(outing==='barn'&&a==='choosePen'){leave();openHerd();$('herdBarn').scrollIntoView({block:'start'});return}
    if(outing==='stewardView'&&a==='staffMenu'){leave();return show('steward')}
+   if(outing==='salon'||outing==='feed'){
+     const state=g.life.activity
+     if(!state||state.key!=='salon')return
+     if(a==='leave')return leave()
+     if(a==='channelNext'){
+       state.channel=(state.channel+1)%bases.length
+       save();if(!stale)return outing==='feed'?monitor():salonBar()
+     }
+     if(a==='feed')return monitor()
+     if(a==='strike'){World.shootPool();return}
+     if(a==='rackBalls'){state.pool=newGame();save();return}
+     if(['tv','pool','desk'].includes(a)){
+       state.room=a
+       if(outing==='feed')World.clubCamera()
+       save();if(!stale)salonBar()
+     }
+     return
+   }
    if(outing==='terrace'){
      const active=g.life.activity
      if(active?.key!=='terrace')return
@@ -2473,6 +2553,7 @@ function act(code,el){
    if(!pack(g,cargo,t,deal))return
    cargo={};update();return travel(false,delivery)
  }
+ if(a==='tv'||a==='desk')return enterSalon(a)
  if(a==='terrace'||a==='spa')return climbRoof(a==='spa'?'spa':'chair')
  if(a==='watchDuck')return travel(false,()=>{
    strip('pond','Vịt Cỏ','Cả đàn bơi quanh cầu câu',btn('Xem đàn','duckPanel')+btn('Về vườn','leave','alt'))
@@ -2643,6 +2724,7 @@ window.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&panel)return close()
  if(outing==='armory'&&rackIndex>=0&&e.key==='Escape')return openRacks()
  if(outing==='warehouse'&&e.key!=='Escape')return
+ if(e.key==='Escape'&&outing==='feed')return act('desk')
  if(e.key==='Escape'&&outing==='terrace')return act('downstairs')
  if(e.key==='Escape'&&outing==='lenses')return showSummit()
  if(e.key==='Escape'&&(outing==='summit'||outing==='coast'))return downLadder()

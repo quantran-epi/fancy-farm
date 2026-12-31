@@ -105,6 +105,7 @@ export function gyroTurn(rate,degrees,ms){
 }
 
 export function quietView(outing,a,fishing){
+ if(outing==='salon')return a?.room==='tv'
  if(outing==='fish')return fishing==='wait'
  if(['deck','glass','lenses','coast','pond','terrace'].includes(outing))return true
  return outing==='routine'&&a&&!a.pending&&['nap','sleep','novel','coffee','eat','flame','pet','dog','lounge','spa','grill','screen'].includes(a.key)

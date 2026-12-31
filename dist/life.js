@@ -43,7 +43,7 @@ export function syncLife(g,t=Date.now()){
  const l=g.life
  alignLife(l,t)
  if(t<=l.last)return
- const key=l.activity?.pending?null:l.activity?.key,asleep=sleeping(key),resting=key==='novel'||key==='terrace'
+ const key=l.activity?.pending?null:l.activity?.key,asleep=sleeping(key),resting=key==='novel'||key==='terrace'||key==='salon'
  // While his household runs the farm, Minh can spend idle hours relaxing.
  const leisure=!!g.estate?.enabled&&!l.activity
  const hours=(t-l.last)/HOUR

@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 31/12/2026
 
+## Giải trí và chỉ huy trong nhà · 31/12/2026
+
+- [x] Vào Minh → Góc riêng. Màn hình trên bàn chỉ huy đánh dấu từng trạm, chọn số để xem hình trực tiếp hoặc chuyển trạm và gọi qua bộ đàm. Mất điện tắt màn hình, không ảnh hưởng điện của trạm. Minh ở trong nhà.
+- [x] Phòng giải trí có sofa, TV, loa và bàn bi-a. Chạm mặt bàn để ngắm hoặc chỉnh hướng bằng vuốt, đánh, va băng, vào lỗ, đặt lại bi cái và xếp lại. Thời gian đóng game không tự đánh tiếp.
+- [x] Đã mở M1, đổi M2, gọi trạm, trở về bàn, ngồi ghế xem TV và đánh bi trên Chromium 320 × 568. Sáu bài chọn lọc đạt, gồm kiểm tra chạm bảy điểm, va chạm và WebGL.
+
 ## Sân thượng và chòi câu · 31/12/2026
 
 - [x] Trong mục Minh, chọn Sân thượng hoặc Tắm nóng. Có thang, mái che, ghế và bàn, bếp nướng ngoài trời, bồn gỗ. Ngồi nghỉ hồi sức. Chọn cà phê khi có sữa hoặc ăn cá nướng đã có trong kho lạnh. Mỗi lượt lên sân nhận một món. Khôi phục đúng ghế hoặc bồn khi tải lại. Thêm mái che cầu câu và bàn nhỏ.

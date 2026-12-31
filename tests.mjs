@@ -3103,7 +3103,7 @@ test('the north-up map exposes all five actual camp positions and a separate hom
 import {sections,activities,trailTo,sectionState,switcher,shortcut} from './dist/sheets.js'
 test('twelve activity shortcuts are visible without navigating tabs or duplicating the outdoor toolbar',()=>{
  const commands=activities.flatMap(([,choices])=>choices.map(c=>c[2]))
- assert.deepEqual(commands.sort(),['pet','dog','fish','book','terrace','spa','summit','river','coast','watchDuck','lodge','visitBarn','hearth','fishbook'].sort())
+ assert.deepEqual(commands.sort(),['pet','dog','fish','book','terrace','spa','tv','desk','summit','river','coast','watchDuck','lodge','visitBarn','hearth','fishbook'].sort())
  assert.deepEqual(Object.keys(sections),['map'])
  assert.equal(sections.crew,undefined)
  for(const [key,labels] of Object.entries(sections))for(const [i,label] of labels.entries()){
@@ -9497,5 +9497,33 @@ test('Terrace fits the engine page, uses the same rungs both ways and never char
    const loaded=JSON.parse(JSON.stringify(g))
    assert.equal(terraceOrder(loaded,id,t+10),false)
    assert.equal(loaded.inv[id],3)
+ }
+})
+
+test('Desk detects each live camera and a tap on the felt aims the shot regardless of phone orientation',async()=>{
+ const {newGame,salonEye,salonTap,panelPin,strike,billiards,rolling}=await import('./dist/salon.js')
+ const {eyeCamera}=await import('./dist/eyes.js'),{bases}=await import('./dist/outpost-sites.js')
+ for(const [w,h] of [[320,568],[740,380],[1400,900]]){
+   const camera=room=>{
+     const [x,z,a,eye,pitch]=salonEye(room)
+     return eyeCamera({x,z,eye},{yaw:a-Math.PI,pitch,zoom:1},w,h,true)
+   }
+   const screen=camera('desk')
+   for(const [i,b] of bases.entries())assert.equal(salonTap(screen,{room:'desk'},...screen.project(...panelPin(b))),i)
+   const cam=camera('pool'),pool=newGame()
+   salonTap(cam,{room:'pool',pool},...cam.project(1.65,1.032,-.38))
+   assert.ok(Math.abs(pool.aim)<1e-6)
+   assert.ok(strike(pool,pool.aim))
+   assert.ok(!strike(pool,pool.aim))
+   for(let i=0;i<250;i++)billiards(pool,.02)
+   assert.ok(!rolling(pool))
+   assert.ok(pool.balls[1]===null||pool.balls[1].z!==-.388)
+   assert.equal(pool.shots,1)
+   pool.balls[3].x=.59;pool.balls[3].z=.006
+   const score=pool.potted
+   billiards(pool,.05);assert.equal(pool.potted,score+1)
+   pool.balls[0].x=.59;pool.balls[0].z=.006
+   billiards(pool,.05)
+   assert.ok(pool.balls[0])
  }
 })

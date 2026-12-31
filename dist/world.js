@@ -15,6 +15,7 @@ import {shore,sea,beachRise} from './coast.js'
 import {nightSky,starAim,starlight} from './stars.js'
 import {actionEye,climbEye,eyeRig,footfall,firstBody,sightedStation} from "./minh-view.js"
 import {eyeCamera,walker,stand,nearby,giveWay} from './eyes.js'
+import {salon,salonEye,playSalon,strike,salonTap} from './salon.js'
 import {foot,climbTime,installFurnishings,veranda,roofPose,rooftop} from './terrace.js'
 import {cabinInterior} from './cabin-view.js'
 import {lodge,mill,atLodge,atMill} from './yard-plan.js'
@@ -83,6 +84,7 @@ let walking=false,settling=false,arriveAt=null
 function bodyView(){
  const {x,z,a}=hero,k=trip?.kind
  const base=indoor?1.48:1.63
+ if(view==='salon')return ['room'+game.life.activity.room,salonEye(game.life.activity.room)]
  if(route.length)return ['route',[x,z,a,base,.14],true]
  if(k==='summit'||k==='descend')return ['ladder',climbEye(k==='summit'?trip.age:ascent-trip.age,trip.yaw??.16),true]
  if(k==='terrace'||k==='downstairs'){
@@ -157,13 +159,18 @@ export function walkKey(key,down){
  return eyes&&walk.key(key,down)
 }
 export function useNearby(u=W/2,v=H/2){
+ if(eyes&&view==='salon'){
+   const i=salonTap(eyes,game.life.activity,u,v)
+   if(i>=0)tap('feed',i,u,v)
+   return
+ }
  if(!eyes||!wanted||throughDoor||onDeck()||piloting()||trip||activity)return
  const point=nearby(eyes,game,trees,u-W/2,v-H/2,liveActors)
  if(point)tap(point.key,point.id,u,v)
 }
 function updateWalk(dt,paused){
  const optics=onDeck()?trip.optics:null
- const local=view==null||['stable','lodge','suite','warehouse','hydro','gun','zombie','raider'].includes(view)
+ const local=view==null||['salon','stable','lodge','suite','warehouse','hydro','gun','zombie','raider'].includes(view)
  const allowed=piloting()||!!optics||wanted&&local
  if(!allowed&&!eyes)return
  if(allowed!==!!eyes){
@@ -358,6 +365,7 @@ function world(){
  seed=458487;scene=[];plots=[];trees.length=lamps.length=waves.length=sparks.length=0
  layout()
  appleReady=Date.now()>=game.fruit
+ if(view==='salon')return salon(put)
  if(view==='armory')return rackScene(put,game.guard.armory,wall.places)
  if(view==='lodge'||view==='suite'){
    for(const x of [-1.3,1.3])lamps.push([suite.x+x,2.085,suite.z-1.809])
@@ -912,6 +920,21 @@ function storeCamera(){
  const fit=max(1,min((W-16)/9.18,(H-(W>H?94:162))/7.96))
  focus(0,-.68+(W>H?34:56)/fit,fit/unit,0,.807)
 }
+export function clubCamera(channel=-1){
+ releaseWalk()
+ if(channel>=0){
+   if(indoor)enter(false,true)
+   observeOutpost(channel);cutToView=true
+ }else{
+   indoor=true;view='salon';barn=false;trip=null;route=[]
+   head.reset();previousRoom=true
+   world();changed=shadowDirty=true
+ }
+}
+export function shootPool(){
+ const a=game.life.activity
+ return view==='salon'&&a?.room==='pool'&&strike(a.pool,a.pool.aim??walk.look.yaw)
+}
 export function visitStore(){
  indoor=true;barn=false;view='warehouse';trip=null;activity=''
  hero={x:0,z:3.32,a:PI};route=[[0,.717]]
@@ -1401,6 +1424,13 @@ function followChores(){
  if(!p.barn){target.x=p.x;target.z=p.z}
 }
 export function depart(){
+ if(view==='salon'){
+   enter(true,true)
+   Object.assign(hero,{x:-1.47,z:-1.78,a:0})
+   Object.assign(walk.look,{yaw:PI,pitch:.133,zoom:1})
+   head.reset()
+   return
+ }
  travelerPosition=trackedTraveler=null
  observing=false
  throughDoor=false
@@ -1472,7 +1502,7 @@ export function journey(kind,ready,resume=false){
    ready()
    return
  }
- const dest={summit:ladder,lodge:[lodge.x,lodge.step],warehouse:[storeX,-3.25],barn:[-.31,-3.52],inside:[-4.941,-1.491],outside:[.051,3.45],fish:[6.75,3.75],guard:[-.25,6],drop:[operator.x,operator.z]}[kind]
+ const dest={salon:[-1.47,-1.78],summit:ladder,lodge:[lodge.x,lodge.step],warehouse:[storeX,-3.25],barn:[-.31,-3.52],inside:[-4.941,-1.491],outside:[.051,3.45],fish:[6.75,3.75],guard:[-.25,6],drop:[operator.x,operator.z]}[kind]
  walkTo(...dest)
  // A stopped walk can already round to the operator's grid cell. Finish
  // the last few centimetres too so the arm always reaches the handle.
@@ -1557,7 +1587,7 @@ function direct(dt){
  m.age+=dt
  const aim={lodge:PI,warehouse:PI,inside:PI+.115,guard:.1,fish:fishingYaw,drop:operator.a,outside:0}[k]
  if(aim!==undefined)hero.a+=atan(sin(aim-hero.a),cos(aim-hero.a))*(1-Math.exp(-dt*6.6))
- const wait={terrace:climbTime,downstairs:climbTime,lodge:1.113,summit:ascent,descend:ascent,warehouse:.88,barn:.32,inside:1.447,outside:.53,entered:.01,exited:.53,fish:.819,guard:1.25,drop:.957}[k]
+ const wait={salon:.38,terrace:climbTime,downstairs:climbTime,lodge:1.113,summit:ascent,descend:ascent,warehouse:.88,barn:.32,inside:1.447,outside:.53,entered:.01,exited:.53,fish:.819,guard:1.25,drop:.957}[k]
  if(k==='lodge'){
    const p=smooth((m.age-.357)/.756)
    hero.x=m.x+(lodge.x-m.x)*p;hero.z=m.z+(lodge.door+.098-m.z)*p
@@ -1758,6 +1788,10 @@ function playTime(now){return max(0,now-(game.life.activity?.workingAt??now))/10
 function animate(t){
  liveActors=[]
  const dt=clamp(t-lastFrame,0,gpu?.234:.479);lastFrame=t
+ if(view==='salon'){
+   playSalon(liveActors,game,game.life.activity,t,Date.now(),walk.look,dt)
+   return drawLive(t)
+ }
  if(view==='armory')return drawLive(t)
  let pose=(name,x,z,a,s,y=0,roll=0,h=s,w=s)=>{
   const [u,v]=project(x,y,z),pad=scale*max(2.47*s,h)
@@ -2420,7 +2454,8 @@ function controls(){
      if(eyes){
        const k=2.55/max(330,min(W,H))
        if(piloting())aimCamera(game.fleet.flight,-dx*k,dy*k*.82)
-       else {head.glance();walk.turn(dx*k,dy*k*.82,onDeck()?trip.optics.look:walk.look)}
+       else {if(view==='salon'&&game.life.activity.room==='pool')delete game.life.activity.pool.aim
+         head.glance();walk.turn(dx*k,dy*k*.82,onDeck()?trip.optics.look:walk.look)}
        changed=true
      }else if(drag.pan||view==='lenses')gesture(p.x,p.y,x,y)
      else {target.yaw-=dx*.0051;target.pitch=clamp(target.pitch+dy*.0028,.43,1.159)}
