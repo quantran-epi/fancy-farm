@@ -9416,3 +9416,22 @@ test('The listener turns with Minh and only hears paid station shots at the firi
  s.sweep.spent=0
  assert.equal(stationPulse(s,2100),undefined)
 })
+
+test('Rest hides controls only after settling and reveals the hook immediately. Optics identify all seven stations',async()=>{
+ const {quietView,sightedStation}=await import('./dist/minh-view.js')
+ const {eyeCamera}=await import('./dist/eyes.js'),{bases}=await import('./dist/outpost-sites.js')
+ const {floor}=await import('./dist/valley.js')
+ for(const key of ['nap','coffee','sleep','novel']){
+   assert.ok(quietView('routine',{key}))
+   assert.ok(!quietView('routine',{key,pending:true}))
+ }
+ assert.ok(quietView('fish',null,'wait'))
+ for(const phase of ['bite','miss','catch'])assert.ok(!quietView('fish',null,phase))
+ assert.ok(!quietView('routine',{key:'repair'}))
+ for(const [i,b] of bases.entries()){
+   const o={x:-2.25,z:-3.35,eye:4.967},dx=o.x-b.x,dz=o.z-b.z
+   const look={yaw:Math.atan2(dx,dz),pitch:Math.atan2(o.eye-floor-b.h-4,Math.hypot(dx,dz)),zoom:6}
+   for(const [w,h] of [[320,568],[740,380]])
+     assert.equal(sightedStation(eyeCamera(o,look,w,h,false),bases,floor),i)
+ }
+})

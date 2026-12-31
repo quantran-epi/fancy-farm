@@ -1277,3 +1277,14 @@ body.first:not(.outing) #hud #incoming{
 @media(max-width:360px){
  #noticeAction,#noticeNext{font-size:12px;padding-inline:8px}
 }
+
+/* The first touch brings controls back. A hidden action cannot be pressed. */
+body.restView :is(#hud,#towerDial,#outing,#fps,#toast){
+ opacity:0!important;
+ visibility:hidden;
+ transition:opacity .65s ease,visibility 0s linear .65s
+}
+body.restView :is(#hud,#towerDial,#outing) *{pointer-events:none!important}
+@media(prefers-reduced-motion:reduce){
+ body.restView :is(#hud,#towerDial,#outing,#fps,#toast){transition:none}
+}

@@ -79,7 +79,7 @@ export function giveWay(person,cam){
  const side=cam[axis]<(lo+hi)*.5?hi:lo
  return {...person,[axis]:person[axis]+(side-person[axis])*blend}
 }
-const names={bodyguard:'Vệ sĩ Kiên',steward:'Quản gia Tâm',chef:'Đầu bếp Mai'}
+const names={bodyguard:'Vệ sĩ Kiên',steward:'Quản gia Tâm',chef:'Nhờ Mai nấu'}
 
 // The existing game owns every action and cost. A projected hot spot is
 // available only within reach, in front, and under the reticle or fingertip.
@@ -105,8 +105,8 @@ export function nearby(cam,game,trees,u=0,v=0,actors=[]){
  if(cam.indoor){
    add('door','Ra vườn',.05,1.25,4.1,3.7,.98)
    add('armory','Tủ súng',cabinet.x,1.25,cabinet.z,2.8,1)
-   add('bed','Giường ngủ',-4.12,1.07,-2.34,3.6,1.36)
-   add('sofa','Nghỉ trên ghế',-2.54,.84,2.87,3.4,1.19)
+   add('bed','Đi ngủ',-4.12,1.07,-2.34,3.6,1.36)
+   add('sofa','Chợp mắt trên ghế',-2.54,.84,2.87,3.4,1.19)
    add('hearth','Lò sưởi',-4.77,.98,.02,3.4,1)
    add('meal','Bàn ăn',3.16,1,.56,3.5,1.24)
    add('book','Đọc sách',-1.3,1.51,-3.8,3.3,.93)

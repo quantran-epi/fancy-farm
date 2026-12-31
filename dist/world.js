@@ -13,7 +13,7 @@ import {gangBoat,campBoat,privateBoat,cargoLift,rowBoat} from './boats.js'
 import {riverBank} from './river.js'
 import {shore,sea,beachRise} from './coast.js'
 import {nightSky,starAim,starlight} from './stars.js'
-import {actionEye,climbEye,eyeRig,footfall,firstBody} from "./minh-view.js"
+import {actionEye,climbEye,eyeRig,footfall,firstBody,sightedStation} from "./minh-view.js"
 import {eyeCamera,walker,stand,nearby,giveWay} from './eyes.js'
 import {cabinInterior} from './cabin-view.js'
 import {lodge,mill,atLodge,atMill} from './yard-plan.js'
@@ -1326,6 +1326,7 @@ function summitView(top){
  const lift=(.4-(top?summit.height+.58:2.19))/Math.tan(pitch)+min(61,H*.107)/(zoom*baseScale()*sin(pitch))
  focus(summit.x+lift*sin(yaw),summit.z+lift*cos(yaw),zoom,yaw,pitch)
 }
+export function glassTarget(){return view==='glass'?sightedStation(eyes,bases,floor):-1}
 export function lookout(raised=false){
  if(trip?.kind!=='summit'||!trip.settled)return
  releaseWalk()

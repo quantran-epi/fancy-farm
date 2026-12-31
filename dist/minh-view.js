@@ -103,3 +103,23 @@ export function gyroTurn(rate,degrees,ms){
  const dx=clamp(gamma*cos(a)-beta*sin(a)),dy=clamp(beta*cos(a)+gamma*sin(a))
  if(dx||dy)return [-dx,dy]
 }
+
+export function quietView(outing,a,fishing){
+ if(outing==='fish')return fishing==='wait'
+ if(['deck','glass','lenses','coast','pond','terrace'].includes(outing))return true
+ return outing==='routine'&&a&&!a.pending&&['nap','sleep','novel','coffee','eat','flame','pet','dog','lounge','spa','grill','screen'].includes(a.key)
+}
+
+// Angular size is derived from the actual station crown. Use the same
+// projection as the binoculars, even in landscape or at high magnification.
+export function sightedStation(cam,sites,ground){
+ if(!cam)return -1
+ let best=-1,error=1
+ for(const [i,b] of sites.entries()){
+   const [x,y,d]=cam.project(b.x,ground+b.h+4,b.z)
+   if(d<1)continue
+   const score=Math.hypot(x-cam.focal*cam.hw,y-cam.focal*cam.hh)/cam.focal*d/5.5
+   if(score<error){best=i;error=score}
+ }
+ return best
+}

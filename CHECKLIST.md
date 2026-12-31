@@ -1,5 +1,11 @@
 # Last Survival · Tiến độ ngày 31/12/2026
 
+## Ngắm cảnh và tương tác gần · 31/12/2026
+
+- [x] Chạm giường, sofa và sách để vào thẳng hoạt động. Trên tháp, khi tâm ống nhòm hướng vào M1–M7, nút gọi trạm dùng bộ đàm hiện có. Không tự điều quân.
+- [x] Sau 5,2 giây không thao tác lúc ngồi nghỉ, đọc, dùng bữa, chờ cá hoặc ngắm cảnh, giao diện mờ đi. Chạm để hiện lại. Cá cắn tự hiện nút giật cần. Có thể tắt ở Cài đặt.
+- [x] Thử đọc sách, ẩn nút, chạm hiện lại và dừng trên Chromium 390 × 844. Kiểm tra hướng của cả bảy trạm ở hai khổ màn hình và trạng thái chờ câu.
+
 ## Âm thanh theo vị trí · 31/12/2026
 
 - [x] Bước chân, tiếng chó tuần, tiếng bếp, tiếng zombie ban đêm và loạt đạn ở trạm đổi âm lượng theo khoảng cách và hướng quay. Trong nhà tách âm thanh ngoài sân. Chỉ phát tiếng trạm lúc có đạn và đúng lượt bắn. Giới hạn số âm thanh phát đồng thời.

@@ -49,7 +49,7 @@ import {categories,findRecipes,sourceFor} from './cookbook.js'
 import {species,fishIds,fishCount,chooseFish,landFish,rarity,period,weightText} from './lake.js'
 import {flexibleFish,ingredients} from './catalog.js'
 import {appointment,countdown,climate,skyForecast,isRain,seasons,dateText,OFFSET,remaining,minuteOf,HOUR,DAY} from './climate.js'
-import {gyroTurn} from './minh-view.js'
+import {gyroTurn,quietView} from './minh-view.js'
 import {atmosphere} from './ambience.js'
 import {channels,request} from './radio.js'
 import {raidStatus,patrolTick,sectors,syncGuard,postFor,burstRounds,switchTurret} from './defense.js'
@@ -87,6 +87,7 @@ const g=migrate(previous??start(pref.mode))
 pref.quality??=1;World.quality(pref.quality)
 let focusMachine=0,indoors=false,ambient
 pref.ambient??=true
+pref.calm??=true
 // A sensor session starts only from a button press, including on iOS.
 pref.tilt=false
 let lastTilt=0,tiltTimer
@@ -989,7 +990,35 @@ function openRacks(index=-1){
    btn(index<0?'Về nhà':'Xem toàn kho',index<0?'leave':'rackWall','alt'))
  World.visitArmory(index)
 }
+let lastInput=performance.now(),restView=false,scopeIndex=-1
+function reveal(){
+ lastInput=performance.now()
+ if(!restView)return
+ restView=false
+ document.body.classList.remove('restView')
+}
+function calm(){
+ if(panel||!pref.calm||!quietView(outing,g.life.activity,fishing))return reveal()
+ if(!restView&&performance.now()-lastInput>5200){
+   resetPad()
+   document.body.classList.add('restView')
+   restView=true
+ }
+}
+for(const name of ['pointerdown','pointerup','pointermove','keydown','wheel']){
+ window.addEventListener(name,e=>{
+   if(name==='pointermove'&&!e.buttons&&!e.movementX&&!e.movementY)return
+   if(restView&&name==='pointerdown'){
+     e.stopImmediatePropagation()
+     e.preventDefault()
+   }
+   reveal()
+ },{capture:true,passive:name!=='pointerdown'})
+}
+document.addEventListener('visibilitychange',reveal)
 function strip(kind,title,description,actions=''){
+ reveal()
+ scopeIndex=-1
  resetPad()
  document.body.classList.toggle('cinema',kind==='story')
  document.body.classList.toggle('survey',kind==='rim')
@@ -1004,6 +1033,7 @@ function strip(kind,title,description,actions=''){
  $('outing').innerHTML='<div aria-live="polite"><strong>'+title+'</strong><small>'+description+'</small></div><div class="choices">'+actions+'</div>'
 }
 function leave(){
+ reveal()
  if(outing==='drone'){
    document.body.classList.remove('piloting')
    walkPad.setAttribute('aria-label','Cần di chuyển Minh')
@@ -1295,6 +1325,16 @@ function delivery(){
 }
 function frame(dt){
  if(!active||stale)return
+ calm()
+ if(outing==='glass'&&!panel){
+   const index=World.glassTarget()
+   if(scopeIndex!==index){
+     scopeIndex=index
+     const key=$('outing').querySelector('.choices button:nth-child(2)')
+     key.dataset.a=index<0?'lenses':'baseCall-'+index
+     key.textContent=index<0?'Ngắm cảnh':'Gọi M'+(index+1)
+   }
+ }
  if(panel==='plot')placeCard()
  outingTime+=dt
  if(outing==='drone')flightFrame(dt,now())
@@ -1577,7 +1617,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
   const toggle=(id,label)=>'<button class="settingToggle" data-a="'+id+'" role="switch" aria-checked="'+!!pref[id]+'"><span>'+label+'</span><i></i></button>'
   const quality=['Tiết kiệm','Cao','Siêu nét']
   display('Cài đặt',12,appRow()+
-    '<div class="soundSettings">'+toggle('sound','Tiếng chạm và đọc báo cáo')+toggle('ambient','Âm thanh xung quanh')+(window.DeviceMotionEvent?toggle('tilt','Nghiêng máy để nhìn quanh'):'')+'</div>'+
+    '<div class="soundSettings">'+toggle('sound','Tiếng chạm và đọc báo cáo')+toggle('ambient','Âm thanh xung quanh')+toggle('calm','Tự ẩn các nút khi nghỉ')+(window.DeviceMotionEvent?toggle('tilt','Nghiêng máy để nhìn quanh'):'')+'</div>'+
     sheets.fold('picture','Hình ảnh · '+quality[pref.quality],()=>switcher('Chất lượng',quality,pref.quality,quality.map((_,i)=>'quality-'+i))+
       toggle('fps','Hiện FPS')+'<small>'+(World.hardware()?'WebGL 2':'Chế độ tương thích')+' · 95% khung hình gần nhất được vẽ trong thời gian P95 hoặc nhanh hơn.</small>')+
     sheets.fold('progress','Vườn và lưu · '+modes[g.mode],()=>link(11,'Đổi nông trại','modes')+
@@ -1803,6 +1843,9 @@ function tap(a,i,x,y){
  if(!stale&&active&&outing==='rim'&&a==='rim')return surveyRim(i)
  if(outing==='aim')return
  if(stale||panel||outing||!active||$('hud').hidden)return
+ if(a==='book')return routine('novel',true)
+ if(a==='bed')return routine('sleep',true)
+ if(a==='sofa')return routine('nap',true)
  if(a==='gunControl')return show('guard')
  if(a==='plot')clickPlot(i)
  else if(a==='home')travel(true)
@@ -2158,6 +2201,7 @@ function act(code,el){
  if(a==='riverWatch'&&outing==='outpost')return g.guard.raid?watch('raider'):watchBase(viewedBase)
  if(a==='stations'||a==='dispatchTeam')return show(a)
  if(a==='baseCall'&&bases[i]){
+   if(outing==='glass'&&(World.glassTarget()!==i||g.power.cut))return toast(g.power.cut?'Bộ đàm đang mất điện.':'Hướng ống nhòm vào trạm cần gọi.')
    selectedBase=i
    if(useRadio(g,true,t))radioNoise()
    return show('stationCall')
@@ -2439,6 +2483,7 @@ function act(code,el){
  if(a==='see'){
    return travel(i>0,()=>World.approach(machines[i][3],machines[i][4]))
  }
+ if(a==='calm'){pref.calm=!pref.calm;save();return show('settings',true)}
  if(a==='tilt')return toggleTilt()
  if(a==='sound'||a==='ambient'){pref[a]=!pref[a];unlock();syncAir();save();show('settings',true);return}
  if(a==='save'){save();toast(transient?'Trình duyệt đang chặn lưu dữ liệu':'Đã lưu trên thiết bị');return}
