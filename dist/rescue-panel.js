@@ -56,11 +56,11 @@ export function rescueBoard(g,t,btn,i=null,observe=true){
    card='<section class="proposal rescue"><strong>'+(j.operation?j.work:'Cứu viện')+' · M'+(j.source+1)+' → '+destination(j)+'</strong>'+
      '<p>'+status+'. Đội '+size+' người sẽ về trạm sau '+timer(j.end-t)+'.'+(reward?' Nhận '+reward+' khi đội về.':'')+'</p>'+
      '<progress aria-label="Chuyến cứu viện" max="'+(j.end-j.start)+'" value="'+Math.max(0,t-j.start)+'"></progress>'+
-     (observe&&!g.life.activity?(j.road?btn('Theo đội cứu viện','followRelief-'+j.start,'wide'):step!==2?btn('Xem '+destination(j),(j.operation?'frontLook-':j.guest?'camp-':'lookBase-')+j.target,'wide alt'):
+     (observe&&!g.life.activity?(j.road?btn(j.operation?'Theo xe':'Theo đội cứu viện','followRelief-'+j.start,'wide'):step!==2?btn('Xem '+destination(j),(j.operation?'frontLook-':j.guest?'camp-':'lookBase-')+j.target,'wide alt'):
        j.truck===j.source?btn('Xem xe về M'+(j.source+1),'lookBase-'+j.source,'wide alt'):''):'')+'</section>'
  }else if(i==null){
    card=last?'<section class="proposal rescue"><strong>Tổ M'+(last.source+1)+' đã về từ '+destination(last)+'</strong>'+
-     '<div class="bounty">'+(supplies(last.reward)?'Đã nhận '+supplies(last.reward):'Đủ quân số')+'</div></section>':
+     '<div class="bounty">'+(last.outcome||(supplies(last.reward)?'Đã nhận '+supplies(last.reward):'Đủ quân số'))+'</div></section>':
      ''
  }
  return card

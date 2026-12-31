@@ -324,7 +324,7 @@ function time(){
    const j=g.rescue.job
    if(!j||j.start!==trackingJob){
      leave()
-     toast('Đội đã về trạm'+(trip&&supplies(trip.reward)?' · '+supplies(trip.reward):''))
+     toast('Đội đã về trạm'+(trip?.outcome?' · '+trip.outcome:trip&&supplies(trip.reward)?' · '+supplies(trip.reward):''))
    }else{
      $('reliefStatus').textContent=reliefStatus(j,t)
      if(j.contact&&t>=j.back&&!$('switchTeam').hidden){

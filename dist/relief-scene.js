@@ -104,6 +104,7 @@ export function reliefStatus(j,t){
  if(j.board&&t>=j.end-j.board)return 'Đội đang về vị trí trực'
  if(t<j.arrival)return 'Đến '+(j.guest?districts[j.target].name:'M'+(j.target+1))+' sau '+seconds(j.arrival)
  if(t>=j.back)return 'Về M'+(j.source+1)+' sau '+seconds(j.end)
+ if(j.guardShift)return t<j.arrival+7000?'Đội đang xuống xe':t<j.collectAt?'Đang bảo vệ cổng · Còn '+seconds(j.collectAt):j.outcome||'Đang nhận tiền công'
  if(!j.contact)return j.work+' · '+seconds(j.back)
  if(t<j.arrival+1800)return 'Tổ cứu viện xuống xe'
  if(t<j.arrival+9300)return 'Tiếp cận '+contactPlace(j)

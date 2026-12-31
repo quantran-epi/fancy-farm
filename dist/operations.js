@@ -1,3 +1,4 @@
+import {approach,shiftLength} from './field-duty.js'
 import {stationRoute,boardingTime} from './station-roads.js'
 import {tripTime} from './errands.js'
 import {timeLeft} from './decision-time.js'
@@ -11,13 +12,13 @@ import {bases} from './outpost-sites.js'
 import {syncOutposts,minimumWatch,supplyBlock} from './outposts.js'
 import {airPosition,flyTo} from './flight.js'
 
-export const operations=['Hộ tống','Đóng quân','Giải cứu','Thu hồi hàng','Giải vây','Chiếm căn cứ']
+export const operations=['Hộ tống','Bảo kê','Giải cứu','Thu hồi hàng','Giải vây','Chiếm căn cứ']
 const {min,max,ceil,hypot}=Math
 export const resting=(s,t)=>s.wounded?.until>t
 export function choicesAt(g,i){
  const w=g.frontier,s=w.groups[i]
  if(!s?.people)return []
- return districts[i].hostile?(s.secured>w.last?[]:[5]):[0,1,...(s.captive?[2]:[]),...(s.stolen?[3]:[]),...(s.owner!=null||w.battle?.target===i?[4]:[])]
+ return districts[i].hostile?(s.secured>w.last?[]:[5]):[1,0,...(s.captive?[2]:[]),...(s.stolen?[3]:[]),...(s.owner!=null||w.battle?.target===i?[4]:[])]
 }
 // Deadlines apply at hand-off, before the drive home. A zero deadline
 // denotes a standing order, e.g. an escort unrelated to a witness.
@@ -33,11 +34,11 @@ export function planOperation(g,i,kind,source,t){
  if(!s||!b||!d||!choicesAt(g,i).includes(kind))return null
  const size=kind===0||kind===3?3:4
  const travel=stationRoute(source,i,true).travel
- const duration=kind===1?180000:kind===5?46000:23000
+ const duration=kind===1?shiftLength+2*approach:kind===5?46000:23000
  const food=size+(kind===1?4:0),water=food,ammo=size*(kind>=4?12:6)
  const deadline=operationDeadline(w,i,kind),finish=t+travel+duration
  const late=deadline>0&&finish>=deadline
- const blocked=late?'Không kịp':g.rescue.job?'Xe đang làm nhiệm vụ':g.power.cut?'Mất điện bộ đàm':
+ const blocked=kind===1&&!w.groups[i].meds?'Trại hết thuốc':late?'Không kịp':g.rescue.job?'Xe đang làm nhiệm vụ':g.power.cut?'Mất điện bộ đàm':
   g.guard.raid?.sector===source?'Đang giao tranh':
   resting(s,t)?'Đang chữa thương':s.crew-size<minimumWatch?'Thiếu quân trực':
   supplyBlock(s,{food,water,ammo})
@@ -55,12 +56,13 @@ export function deploy(g,i,cycle,kind,source,t,expected){
  const arrival=t+travel,back=plan.finish
  r.job={operation:true,kind,source,target:i,cycle,road:true,travel,board:boardingTime,truck:source,guest:true,start:t,arrival,back,end:back+travel,
    size,work:operations[kind],reward:{},spent:{food,water,ammo},helped:false}
+ if(kind===1)Object.assign(r.job,{guardShift:true,collectAt:back-approach})
  report(g,t,bases[source].captain+' báo “Rõ, lão đại! Tổ '+size+' người đi '+operations[kind].toLowerCase()+' tại '+districts[i].name+'.”')
  return true
 }
 export function withdraw(g,id,t){
  const j=g.rescue.job
- if(g.power.cut||!j?.operation||j.start!==id||t<j.start||t>=j.back)return false
+ if(g.power.cut||!j?.operation||j.start!==id||t<j.start||t>=j.back||t>=j.collectAt)return false
  const travel=min(t-j.start,j.arrival-j.start)
  j.preArrival=t<j.arrival;j.back=t;j.arrival=min(t,j.arrival);j.end=t+max(1000,travel)
  j.aborted=true;j.helped=true;j.reward={}
@@ -112,7 +114,8 @@ export function completeOperation(g,j){
      result='Đã đưa 2 phần ăn qua cổng'
      break
    case 1:
-     s.protectedUntil=at+300000;result='Đã lập vòng tuần tra 5 phút'
+     if(j.guardShift)result=j.outcome
+     else{s.protectedUntil=at+300000;result='Đã hoàn tất ca gác'}
      break
    case 2:
      if(!s.captive){result='Người bị bắt đã về';break}
@@ -155,6 +158,7 @@ export function completeOperation(g,j){
      result+=' · '+name+' bị thương, quân y đang chăm sóc'
    }
  }
+ j.outcome=result
  report(g,at,'M'+(j.source+1)+' · '+districts[i].name+' · '+result)
 }
 export function medevac(g,source,until,t){
@@ -176,9 +180,10 @@ export function commandPanel(g,t,i,kind,btn,fold,expected){
  const timer=end=>tripTime(max(0,ceil((end-t)/1000)))
  const progress=j&&(!j.operation?'Đang cứu viện · Về sau '+timer(j.end):t<j.arrival?'Đang tới '+districts[j.target].name+' · Đến sau '+timer(j.arrival):
     t<j.back?j.work+' · Xong sau '+timer(j.back):(j.aborted?'Đã rút quân':'Đang về trạm')+' · Còn '+timer(j.end))
- const info=j?'M'+(j.source+1)+' · '+progress:
+ const info=j?'M'+(j.source+1)+' · '+progress+(j.outcome?'. '+j.outcome:''):
     stale?'Cơ hội này đã khép lại. Chọn lệnh khác hoặc xem bản đồ.':
     tooLate?'Không còn trạm nào kịp hoàn thành nhiệm vụ.':
+    p&&kind===1?(s.meds?'4 lính sẽ canh cổng và đẩy lui kẻ tấn công trong 3 phút. Trại trả 1 túi thuốc cuối ca. Rút sớm sẽ mất tiền công.':'Trại đã hết thuốc để trả công.'):
     p?'Cử '+p.size+' người, mang theo '+p.food+' suất ăn, '+p.water+' lít nước và '+p.ammo+' viên đạn.':'Hiện chưa cần điều quân.'
  const left=mission&&deadline?'<p>'+operations[kind]+' · Còn '+(deadline-t<=120000?timer(deadline):timeLeft(deadline-t))+'</p>':''
  const send=({source:k,travel,finish,blocked},n)=>btn((blocked?'':'Cử ')+'M'+(k+1)+' · '+(blocked||
@@ -186,7 +191,8 @@ export function commandPanel(g,t,i,kind,btn,fold,expected){
    'deployUnit-'+k+'-'+i+'-'+s.cycle+'-'+kind+'-'+deadline,n===0?'wide':'alt',!!blocked)
  const tabs=!j&&choices.length>1?'<div class="choices">'+choices.map(n=>btn(operations[n],'opKind-'+n,n===kind&&!stale?'':'alt')).join('')+'</div>':
    mission&&!deadline?'<strong>'+operations[kind]+'</strong>':''
- return tabs+left+'<p>'+info+'</p>'+(mission&&!tooLate?stationChoices(routes,send,fold,'unit'+i):
-     j?.operation&&t<j.back?btn('Rút quân','retreat-'+j.start,'wide alt'):'')+
+ if(j)return '<p>'+info+'</p><div class="choices">'+watch+
+   (j.operation&&t<j.back&&!(t>=j.collectAt)?btn('Rút quân','retreat-'+j.start,'alt'):'')+'</div>'
+ return tabs+left+'<p>'+info+'</p>'+(mission&&!tooLate&&!(kind===1&&!s.meds)?stationChoices(routes,send,fold,'unit'+i):'')+
    '<div class="choices">'+watch+btn('Bản đồ','valleyMap','alt')+'</div>'
 }

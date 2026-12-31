@@ -1,3 +1,4 @@
+import {collectFee} from './field-duty.js'
 import {stationRoute,boardingTime} from './station-roads.js'
 import {decision} from './valley-memory.js'
 // Only a visitor physically waiting at the lift can request a new trip.
@@ -90,7 +91,7 @@ function assist(g,j){
 // calls offline and never pay a second time on restore or a double tap.
 export function syncRescue(g,t,live=false){
  const r=g.rescue??=newRescue(t),j=r.job
- let changed=false
+ let changed=j?collectFee(g,j,t):false
  if(j&&!j.helped&&t>=j.back){
    if(j.operation)completeOperation(g,j)
    else assist(g,j)
@@ -105,7 +106,7 @@ export function syncRescue(g,t,live=false){
      const s=g.outposts[j.source]
      s.trips=(s.trips||0)+1
    }
-   r.last={size:j.size??1,source:j.source,target:j.target,guest:j.guest,reward:j.reward,at:j.end}
+   r.last={size:j.size??1,source:j.source,target:j.target,guest:j.guest,reward:j.reward,at:j.end,...(j.operation?{outcome:j.aborted?'Đã rút quân':j.outcome,work:j.work}:{})}
    r.job=null
    log(g.life,'🎒 Tổ '+(j.size??1)+' người của M'+(j.source+1)+' đã về từ '+destination(j)+(supplies(j.reward)?' · Tủ vật tư nhận '+supplies(j.reward):' · Đủ quân số'),j.end)
    changed=true

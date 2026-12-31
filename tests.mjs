@@ -9626,3 +9626,42 @@ test('All 70 station-to-camp drives keep the pickup and camera on the same road 
    assert.ok(dist(home,truckPose(source,saved,j.end-1))<.001)
  }
 })
+
+test('Paid guards repel real raiders, collect one fee after a full shift and deliver only on return',async()=>{
+ const {onGuard}=await import('./dist/field-duty.js')
+ const {guardPose}=await import('./dist/field-scene.js')
+ const {advanceRaid}=await import('./dist/raids.js')
+ const g=f.start(0,t),i=0,s=g.frontier.groups[i],n=s.meds
+ syncOutside(g,t)
+ assert.ok(ops.deploy(g,i,s.cycle,1,0,t))
+ const j=g.rescue.job,d=region.districts[i]
+ assert.ok(!onGuard(j,i,j.arrival+100))
+ assert.ok(onGuard(j,i,j.collectAt-1)&&!onGuard(j,i,j.collectAt)&&!onGuard(j,3,j.collectAt-1))
+ const at=j.arrival+27000,until=at+8200
+ g.outside.raid={target:i,phase:'siege',until,rounds:22,roll:99,haul:0}
+ g.outside.runners[i].food=5
+ assert.ok(guardPose(g,j,d,0,at+20).shooting)
+ advanceRaid(g.outside,until,.1,false,1,onGuard(j,i,until))
+ assert.equal(g.outside.runners[i].food,5)
+ assert.equal(g.outside.raid.phase,'back')
+ assert.equal(g.outside.raid.haul,0)
+ const early=structuredClone(g)
+ assert.ok(ops.withdraw(early,t,at+9500))
+ syncRescue(early,j.end)
+ assert.equal(early.frontier.groups[i].meds,n)
+ assert.equal(early.guard.materials?.medicine,undefined)
+ syncRescue(g,j.collectAt-1)
+ assert.equal(s.meds,n)
+ syncRescue(g,j.collectAt)
+ assert.equal(s.meds,n-1)
+ assert.equal(guardPose(g,j,d,2,j.collectAt+1500).prop,'medkit')
+ assert.equal(ops.withdraw(g,t,j.collectAt+100),false)
+ assert.equal(g.guard.materials?.medicine,undefined)
+ const copy=structuredClone(g)
+ syncRescue(copy,j.end-1)
+ assert.equal(copy.guard.materials?.medicine,undefined)
+ syncRescue(copy,j.end);syncRescue(copy,j.end+10)
+ assert.equal(copy.guard.materials.medicine,1)
+ assert.equal(copy.frontier.groups[i].meds,n-1)
+ assert.equal(copy.outposts[0].trips,1)
+})

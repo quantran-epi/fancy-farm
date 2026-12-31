@@ -1,3 +1,4 @@
+import {payAtGate} from './field-scene.js'
 import {smooth} from './rig.js'
 import {withRoads} from './road-scene.js'
 import {convoyPose} from './convoys.js'
@@ -151,6 +152,7 @@ export function drawFrontier(g,frustum,now,pose){
      const actor=residentPose({x:px,z:pz,y,yaw:patrol?1.42*cos(t*.89):.28*Math.sin(k*3.78)+.06*a,member:fieldMember(i,k),s:t,
        step:patrol?.66*sin(t*8)*cos(t*.89):0,phase:patrol?'move':'work',prop:patrol?null:d.hostile?'binoculars':'box'},p,s.handoff?.key)
      takeCover(actor,d,alert,k)
+     payAtGate(g,d,actor,k,now)
      if(care)pair.push(actor)
      else drawScout(actor,pose)
    }

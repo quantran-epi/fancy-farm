@@ -61,7 +61,8 @@ Mỗi trạm có một **xe bán tải 4 chỗ** mang màu và số hiệu trạ
 
 Xem **Xong sau** trước khi chọn **Cử M…**. Đội phải làm xong trước hạn, xe có thể về sau. Thời gian vẫn trôi khi đóng game. Lúc đội đang đi, mở **Theo dõi M…** trên bản đồ hoặc trong **Căn cứ → Bộ đàm**. Có thể xem điểm đến và chọn **Rút quân** khi nhiệm vụ còn cho phép.
 
-- Hộ tống và thu hồi hàng cần 3 lính. Giải cứu, giải vây, đóng quân hoặc chiếm căn cứ cần 4 lính. Trạm trưởng, lính gác cổng, lính tuần và người tăng gia ở lại. Trạm giữ đủ thức ăn và nước cho một ngày trước khi xuất quân.
+- **Bảo kê** cử 4 lính đến canh cổng trong 3 phút. Nếu có kẻ tấn công, họ sẽ bảo vệ trại. Trại trả 1 túi thuốc từ kho của họ khi hết ca nếu còn thuốc. Rút sớm không được trả công. Xe về trạm mới nhập thuốc vào tủ vật tư. Thỏa thuận dài hạn với khách dưới chân đồi vẫn do Minh duyệt riêng.
+- Hộ tống và thu hồi hàng cần 3 lính. Giải cứu, giải vây, bảo kê hoặc chiếm căn cứ cần 4 lính. Trạm trưởng, lính gác cổng, lính tuần và người tăng gia ở lại. Trạm giữ đủ thức ăn và nước cho một ngày trước khi xuất quân.
 - Khi khách đã chèo thuyền đến dưới tời cầu cứu, Minh có thể cử đội giao 3 suất ăn và hộ tống người gặp nạn. Nếu đường bị chặn, tổ 3 người có thêm một lính yểm trợ. Duyệt một phương án cho mỗi thuyền. Đội mang vật tư về khi xe tới trạm.
 
 ## Thanh chính

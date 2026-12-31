@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 31/12/2026
 
+## Ca bảo kê có trả công · 31/12/2026
+
+- [x] Trong Chỉ huy, chọn Bảo kê. 4 lính xuống xe, chia nhau tuần tra và giữ cổng trong 3 phút. Khi trại bị tấn công họ yểm trợ, chặn vụ cướp đồ ở cổng. Xong ca, trại trả 1 túi thuốc nếu còn. Trại hết thuốc ngay từ đầu không thể thuê lính. Thuốc chỉ vào tủ vật tư khi xe về.
+- [x] Rút sớm không được trả công. Không giữ hiệu lực bảo vệ khi đội đã đi. Giữ riêng thỏa thuận với đại diện tới chân đồi và xử lý các lệnh cũ theo luật cũ. 10 bài chọn lọc đạt, gồm chặn cướp, nhận thuốc, hồi quân và tải lại.
+- [ ] Tiếp theo là lệnh Cướp trại, các đợt giao tranh và đưa hàng lên xe.
+
 ## Xe của M1–M7 đến trại · 31/12/2026
 
 - [x] Nối đường đến 10 trại. Chuyến cứu viện và điều quân dùng chung mặt đường, bãi đỗ, thời gian lên xe và lộ trình. Cổng trạm mở cho người ra vào. Chọn Theo xe để nhìn đội đi, làm nhiệm vụ và trở về. Rút giữa đường quay về từ đúng vị trí đang chạy.

@@ -1,3 +1,4 @@
+import {onGuard} from './field-duty.js'
 import {replyFor,timeLeft} from './decision-time.js'
 import {departure,shelter,settleConvoys,settleSite,repairShift,fortification} from './site-history.js'
 import {mobilize,presentAlly,loot,ambushScore} from './band-politics.js'
@@ -79,7 +80,7 @@ function startBattle(g,t){
  const w=g.frontier
  // Keep the current case playable. Other districts still fight on their
  // own schedule, including while the player is deciding about an escort.
- const plan=chooseBattle(g,t,i=>!busy(g,i)&&!w.thread?.cast.some(p=>p.i===i))
+ const plan=chooseBattle(g,t,i=>(!busy(g,i)||onGuard(g.rescue?.job,i,t,w.groups[i].cycle))&&!w.thread?.cast.some(p=>p.i===i))
  if(!plan){w.next=t+12000;return}
  const {from,target,ally}=plan
  w.groups[from].ammo-=4
@@ -111,7 +112,7 @@ function settleBattle(g,b){
  if(!a.people||!v.people||a.cycle!==b.sourceCycle||v.cycle!==b.targetCycle)return
  const muster=availablePeople(v,t)
  const j=g.rescue?.job
- const posted=j?.operation&&!j.aborted&&j.target===target&&j.arrival<=t&&t<j.back
+ const posted=j?.guardShift?onGuard(j,target,t,v.cycle):j?.operation&&!j.aborted&&j.kind!==6&&j.target===target&&j.arrival<=t&&t<j.back
  const help=(posted||v.protectedUntil>t?55:0)+(b.support||0)+(honor(g,target,t)?52:0)+(w.scoutedUntil>t?8:0)
  const support=presentAlly(w,b,t)
  a.lastClash=v.lastClash=t

@@ -122,12 +122,13 @@ function launch(o,t,seed){
  const target=choices.find(c=>(pick-=c.weight)<0).i
  o.raid={id:t,target,d:0,phase:'out',rounds:18+((roll>>>5)%23),contact:0,haul:0,stolen:0,roll:roll>>>8}
 }
-function defend(o,r,t){
+function defend(o,r,t,posted){
  const i=r.target,v=o.runners[i]
  const adults=parties[i].filter(p=>p.scale>.6).length
  const absent=(v.d>0||v.hurt>t?1:0)+(o.visit?.order.i===i?1:0)
  const resistance=10+8*max(0,adults-absent)+(r.rounds<6?12:0)
- if(v.escortUntil>t){
+ if(posted)r.reason='Lính của Minh đã đẩy lui toán cướp'
+ else if(v.escortUntil>t){
    r.reason='Đội bảo hộ của Minh giữ được cổng'
    if(v.escortOnce){v.usedEscort=true;v.escortUntil=t}
  }else if(!v.food)r.reason='Kho đã trống'
@@ -151,13 +152,13 @@ export function raidEncounter(o,id,a,p,t,dist){
    r.phase='back';r.haul=0
  }
 }
-export function advanceRaid(o,t,dt,live,seed){
+export function advanceRaid(o,t,dt,live,seed,posted=false){
  o.nextRaid??=t+60000
  if(!o.raid&&live&&t>=o.nextRaid)launch(o,t,seed)
  const r=o.raid
  if(!r)return
  if(r.phase==='siege'){
-   if(t>=r.until)defend(o,r,t)
+   if(t>=r.until)defend(o,r,t,posted)
    return
  }
  const speed=raidPoint(r).boat?3.48:r.d<walkIn?1.75:r.phase==='back'?3.55:3.09

@@ -1,3 +1,4 @@
+import {guardPose} from './field-scene.js'
 import {responsePose,arrivalPose,boardingPose} from './relief-scene.js'
 import {perimeterPost,trappedPost,releaseAt,blockerPose,ramp} from './perimeter.js'
 import {districts} from './frontier.js'
@@ -327,9 +328,9 @@ function readyUnit(i,away,t,pose,recovering,now,q){
    drawScout({...p,s:t+k,member:team[k],phase:'move',prop:pinned?'trailRadio':null},pose)
  }
 }
-function onSite(j,site,now,pose){
+function onSite(g,j,site,now,pose){
  for(let k=0;k<(j.size??1);k++){
-   const p=j.contact&&j.road?responsePose(j,k,now):arrivalPose(j,site,k,now)
+   const p=j.guardShift?guardPose(g,j,site,k,now):j.contact&&j.road?responsePose(j,k,now):arrivalPose(j,site,k,now)
    drawScout({...p,member:squads[j.source][k]},pose)
    const cargo=p.delivered
    if(cargo)pose(cargo.prop,cargo.x,cargo.z,cargo.yaw,.62,groundY(cargo.x,cargo.z))
@@ -409,7 +410,7 @@ export function drawOutposts(game,frustum,now,pose){
  const j=game.rescue?.job
  if(j?.guest&&now>=j.arrival&&now<j.back){
    const c=districts[j.target]
-   if(frustum.sees(c.x,c.y+1,c.z+5,4.1))onSite(j,c,now,pose)
+   if(frustum.sees(c.x,c.y+1,c.z+5,4.1))onSite(game,j,c,now,pose)
  }
  for(const [i,b] of bases.entries()){
    const {x,z}=b,y=floor+b.h,d=side(i)
@@ -436,7 +437,7 @@ export function drawOutposts(game,frustum,now,pose){
      if(p)drawScout({...p,member:squads[i][k]},pose)
    }
    readyUnit(i,deployed(j,i,now),t,pose,s.wounded?.until>now,now,j?.contact&&j.target===i?j:s.sweep)
-   if(visiting(j,i,now))onSite(j,b,now,pose)
+   if(visiting(j,i,now))onSite(game,j,b,now,pose)
    const radio=!!s.sweep||now-s.since<7000&&s.since>s.joined||t%19<4
    drawScout({x:x+watchX*d,z:z+watchZ+.21,y:y+deck,yaw:-.27*d+.69*sin(t*.54),s:t,member:leaders[i],
      phase:'work',prop:radio?'trailRadio':'binoculars'},pose)

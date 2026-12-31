@@ -1,5 +1,7 @@
 // One pose per member. The census, close-up camera and 3D actors all read
 // the same slots even when a runner leaves, changes to a boat or comes back.
+import {districts} from './frontier.js'
+import {payAtGate} from './field-scene.js'
 import {task} from './residents.js'
 import {projectRole} from './valley-days.js'
 import {raidActors,alarm,gateScene} from './raids.js'
@@ -97,6 +99,7 @@ export function cast(g,i,now,outside=g.outside,event=incident(g,now)){
  const fighting=underAttack(g.frontier?.battle,i,now)
  if(fighting&&!alert)actors.forEach((p,k)=>takeCover(p,c,fighting,k))
  tendPatient(actors,c)
+ payAtGate(g,districts[i],worker,2,now)
  return actors
 }
 // Match the short camera caption to the rendered person, including duties
