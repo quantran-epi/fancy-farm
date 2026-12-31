@@ -9665,3 +9665,71 @@ test('Paid guards repel real raiders, collect one fee after a full shift and del
  assert.equal(copy.frontier.groups[i].meds,n-1)
  assert.equal(copy.outposts[0].trips,1)
 })
+
+test('A real sortie spends stock in volleys, pushes through the gate and only banks the truck contents once',async()=>{
+ const {raidPose,reactToSortie,raidGate}=await import('./dist/field-scene.js')
+ const {advanceSortie}=await import('./dist/sortie.js')
+ const {fieldMember}=await import('./dist/front-scene.js')
+ for(const [offset,win] of [[0,false],[3000,true]]){
+   const at=t+offset,g=f.start(0,at),s=g.frontier.groups[2],b=g.outposts[0]
+   const stock=s.meds,enemy=s.ammo,ammo=g.guard.ammo,unit=b.ammo,d=region.districts[2]
+   assert.ok(ops.deploy(g,2,0,6,0,at))
+   const j=g.rescue.job,first=j.arrival+6300
+   syncRescue(g,first)
+   const a=raidPose(j,d,0,first+90)
+   assert.ok(a.shooting&&a.aim)
+   assert.equal(s.ammo,enemy-2)
+   assert.equal(j.fight.used,3)
+   const k=j.fight.slots[0],p={member:fieldMember(2,k),x:d.x,z:d.z,y:d.y}
+   reactToSortie(g,d,p,k,first+1100)
+   assert.ok(p.shooting&&p.aim&&p.z<d.z+2.71)
+   const snap=JSON.parse(JSON.stringify(g))
+   for(let ms=0;ms<20800;ms+=400)advanceSortie(g,j,first+ms)
+   assert.equal(j.fight.shots.length,40)
+   assert.equal(j.fight.won,win)
+   assert.equal(s.meds,stock)
+   assert.equal(raidGate(j,2,j.collectAt)>0,win)
+   syncRescue(g,j.collectAt)
+   assert.equal(s.meds,stock-(win?3:0))
+   assert.equal(s.ammo,enemy-16-(win?24:0))
+   assert.equal(raidPose(j,d,1,j.collectAt+1900).lift!=null,win)
+   assert.equal(truckPose(0,j,j.back+3300).cargo,win)
+   assert.equal(ops.withdraw(g,at,j.collectAt+50),false)
+   assert.equal(g.guard.ammo,ammo)
+   assert.equal(g.guard.materials?.medicine,undefined)
+   syncRescue(g,j.end);syncRescue(g,j.end+10);syncRescue(snap,j.end+20)
+   assert.equal(g.guard.ammo,ammo+(win?24:0))
+   assert.equal(b.ammo,unit-24)
+   assert.equal(g.guard.materials.medicine??0,win?3:0)
+   assert.ok(s.trust<0&&b.crew===8)
+   assert.deepEqual(snap.frontier.groups[2],s)
+   assert.deepEqual(snap.rescue.last,g.rescue.last)
+   assert.deepEqual(snap.guard.materials,g.guard.materials)
+ }
+})
+test('Protected camps are off limits, unarmed residents take cover and an interrupted attack pays nothing',async()=>{
+ const {reactToSortie}=await import('./dist/field-scene.js')
+ const g=f.start(0,t),s=g.frontier.groups[0]
+ s.pact={mode:3,cycle:0,until:t+5000}
+ assert.ok(!ops.deploy(g,0,0,6,0,t))
+ delete s.pact
+ assert.ok(ops.deploy(g,0,0,6,0,t))
+ const j=g.rescue.job
+ syncRescue(g,j.arrival+7200)
+ assert.deepEqual(j.fight.shots,[])
+ const d=region.districts[0],p={member:{},x:d.x,z:d.z}
+ reactToSortie(g,d,p,0,j.arrival+7200)
+ assert.ok(p.duck>0&&!p.shooting)
+ assert.ok(ops.withdraw(g,t,j.arrival+7300))
+ assert.ok(j.back>j.recalledAt)
+ syncRescue(g,j.end)
+ assert.deepEqual(g.rescue.last.reward,{})
+ assert.equal(s.meds,5)
+ const q=f.start(0,t)
+ assert.ok(ops.deploy(q,2,0,6,0,t))
+ const h=q.rescue.job
+ q.frontier.groups[2].cycle++
+ syncRescue(q,h.end)
+ assert.deepEqual(q.rescue.last.reward,{})
+ assert.equal(q.frontier.groups[2].meds,5)
+})

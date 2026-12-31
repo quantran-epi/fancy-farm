@@ -1,3 +1,4 @@
+import {advanceSortie} from './sortie.js'
 import {collectFee} from './field-duty.js'
 import {stationRoute,boardingTime} from './station-roads.js'
 import {decision} from './valley-memory.js'
@@ -58,7 +59,7 @@ export function dispatchRescue(g,source,id,guest,t){
 export function pickupStatus(g,i,t){
  const j=g.rescue.job
  if(j?.truck!==i||t<j.start||t>=j.end)return 'Đỗ tại trạm'
- return t<j.arrival?'Đang đến '+destination(j):t<j.back?'Đỗ ở '+destination(j):'Đang chở hàng về'
+ return t<j.arrival?'Đang đến '+destination(j):t<j.back?'Đỗ ở '+destination(j):supplies(j.reward)?'Đang chở hàng về':'Đang về trạm'
 }
 export function rescueStage(j,t){
  if(j.truck===j.source)return t<j.arrival?'Xe M'+(j.source+1)+' đang đến '+destination(j):
@@ -91,7 +92,7 @@ function assist(g,j){
 // calls offline and never pay a second time on restore or a double tap.
 export function syncRescue(g,t,live=false){
  const r=g.rescue??=newRescue(t),j=r.job
- let changed=j?collectFee(g,j,t):false
+ let changed=j?(j.fight?advanceSortie(g,j,t):collectFee(g,j,t)):false
  if(j&&!j.helped&&t>=j.back){
    if(j.operation)completeOperation(g,j)
    else assist(g,j)
@@ -101,7 +102,11 @@ export function syncRescue(g,t,live=false){
    // A meal can fall between the hand-off and the return, even offline.
    syncOutposts(g,j.end)
    const stock=g.guard.materials??={}
-   for(const [k,n] of Object.entries(j.reward))stock[k]=(stock[k]||0)+n
+   for(const [k,n] of Object.entries(j.reward)){
+     const dest=k==='ammo'?g.guard:stock
+     dest[k]=(dest[k]||0)+n
+   }
+   if(j.fight&&j.kind===6)g.outposts[j.source].ammo+=Math.max(0,j.spent.ammo-j.fight.used)
    if(j.truck===j.source){
      const s=g.outposts[j.source]
      s.trips=(s.trips||0)+1

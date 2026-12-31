@@ -1,4 +1,4 @@
-import {payAtGate} from './field-scene.js'
+import {payAtGate,reactToSortie} from './field-scene.js'
 import {smooth} from './rig.js'
 import {withRoads} from './road-scene.js'
 import {convoyPose} from './convoys.js'
@@ -56,7 +56,14 @@ function districtMesh(i){
      for(let j=0;j<4;j++)m.cone(2.88,.34*j,-3.27,.61,.61,.322,12,dark)
    }
  }
- return {...m.build('camp_front'+i),radius:8}
+ // Extend the raised deck to the loading bay. Some yards stand four
+ // metres above the shore. The squad must not walk over open water.
+ for(let l=0;l<7;l++)box(0,-.11,4.26+l*.49,11.3,.21,.483,l%2?wood:sand)
+ for(const a of [-5,-2,2,5]){
+   box(a,-2.81,7.1,.22,5.37,.22,dark)
+   box(a,-.43,5.7,.23,.52,3.55,wood)
+ }
+ return {...m.build('camp_front'+i),radius:10}
 }
 export function withFrontier(land){
  const props={...land.props},sites=districts.slice(5)
@@ -123,8 +130,9 @@ export function drawFrontier(g,frustum,now,pose){
    if((i<5&&i!==2)||!s.people)continue
    if(i===2||i===6||i===9)vehicle(pose,x+2.6,i===2?groundY(x+2.6,z+5):y,z+(i===2?5:2.54))
    if(i===2)continue
+   const j=g.rescue?.job,raid=j?.fight&&j.target===i&&now>=j.arrival&&now<j.back
    const alert=underAttack(g.frontier.battle,i,now)
-   const lead=!alert&&(witnessRole(g,i,now)||projectRole(g,i,now))
+   const lead=!alert&&!raid&&(witnessRole(g,i,now)||projectRole(g,i,now))
    const list=g.frontier.towns?.[i]?.list
    const who=g.frontier.thread?.site===i?g.frontier.thread?.scene?.witness?.id:s.project?.actor
    const seat=lead?Math.max(0,list?.findIndex(p=>p.id===who)??0):-1
@@ -146,13 +154,14 @@ export function drawFrontier(g,frustum,now,pose){
      // A close camera can see only part of a camp. Cull before building
      // arms and props. The margin includes gait, headgear and held objects.
      const care=p?.action===6||p?.action===9
-     if(close&&!alert&&!care&&!frustum.sees(u,y+.74,v,2.18))continue
+     if(close&&!raid&&!alert&&!care&&!frustum.sees(u,y+.74,v,2.18))continue
      const patrol=p?p.action===5||p.action===7&&!tradeKit(p)[1]:k%3!==1,a=sin(t*.89)
      const px=u+(patrol?.38*a:0),pz=v+(patrol?.156*cos(t*.89):0)
      const actor=residentPose({x:px,z:pz,y,yaw:patrol?1.42*cos(t*.89):.28*Math.sin(k*3.78)+.06*a,member:fieldMember(i,k),s:t,
        step:patrol?.66*sin(t*8)*cos(t*.89):0,phase:patrol?'move':'work',prop:patrol?null:d.hostile?'binoculars':'box'},p,s.handoff?.key)
      takeCover(actor,d,alert,k)
      payAtGate(g,d,actor,k,now)
+     if(raid)reactToSortie(g,d,actor,k,now)
      if(care)pair.push(actor)
      else drawScout(actor,pose)
    }

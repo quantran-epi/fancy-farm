@@ -1,4 +1,4 @@
-import {guardPose} from './field-scene.js'
+import {guardPose,raidPose,raidProps} from './field-scene.js'
 import {responsePose,arrivalPose,boardingPose} from './relief-scene.js'
 import {perimeterPost,trappedPost,releaseAt,blockerPose,ramp} from './perimeter.js'
 import {districts} from './frontier.js'
@@ -329,8 +329,9 @@ function readyUnit(i,away,t,pose,recovering,now,q){
  }
 }
 function onSite(g,j,site,now,pose){
+ if(j.fight)raidProps(j,site,now,pose)
  for(let k=0;k<(j.size??1);k++){
-   const p=j.guardShift?guardPose(g,j,site,k,now):j.contact&&j.road?responsePose(j,k,now):arrivalPose(j,site,k,now)
+   const p=j.fight?raidPose(j,site,k,now):j.guardShift?guardPose(g,j,site,k,now):j.contact&&j.road?responsePose(j,k,now):arrivalPose(j,site,k,now)
    drawScout({...p,member:squads[j.source][k]},pose)
    const cargo=p.delivered
    if(cargo)pose(cargo.prop,cargo.x,cargo.z,cargo.yaw,.62,groundY(cargo.x,cargo.z))

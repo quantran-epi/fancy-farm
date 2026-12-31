@@ -1,7 +1,7 @@
 // One pose per member. The census, close-up camera and 3D actors all read
 // the same slots even when a runner leaves, changes to a boat or comes back.
 import {districts} from './frontier.js'
-import {payAtGate} from './field-scene.js'
+import {payAtGate,reactToSortie} from './field-scene.js'
 import {task} from './residents.js'
 import {projectRole} from './valley-days.js'
 import {raidActors,alarm,gateScene} from './raids.js'
@@ -100,6 +100,7 @@ export function cast(g,i,now,outside=g.outside,event=incident(g,now)){
  if(fighting&&!alert)actors.forEach((p,k)=>takeCover(p,c,fighting,k))
  tendPatient(actors,c)
  payAtGate(g,districts[i],worker,2,now)
+ if(g.rescue?.job?.fight)actors.forEach((p,k)=>reactToSortie(g,districts[i],p,k,now))
  return actors
 }
 // Match the short camera caption to the rendered person, including duties
@@ -116,6 +117,7 @@ export function observedTask(g,i,k,t){
    if(r.phase==='siege')return k===raidingPair[0]?'Đang cảnh giới':p.grab?'Đang lấy hàng':'Đang xô cổng'
    return p.boat?'Đang vượt sông':r.phase==='back'?'Đang rút về':'Đang áp sát trại'
  }
+ if(p.underFire)return p.shooting?'Đang bắn trả':p.aim?'Đang giữ cổng':'Đang tìm chỗ nấp'
  if(p.brace)return 'Giữ cổng'
  if(p.shooting)return 'Đang đẩy lùi zombie'
  if(p.wounded)return 'Đang hồi phục'

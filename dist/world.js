@@ -5,6 +5,7 @@ import {droneMeshes,drawDrones,flightCamera} from './drone-scene.js'
 import {bases} from './outpost-sites.js'
 import {defenseMeshes,drawOutposts,riverDrone,withOutposts,stationLamps} from './outpost-scene.js'
 import {gang,raidingPair} from './camp-people.js'
+import {raidGate} from './field-scene.js'
 import {gateScene,alarm} from './raids.js'
 import {cast} from './camp-cast.js'
 import {drawScout} from './scouts.js'
@@ -1757,7 +1758,7 @@ function valley(t,pose,person,hoistState,now){
    const passing=tour.d>0&&tour.d<2.49
    const gangGate=heist?smooth((heist.d-1.21)/1.39)*smooth((5.92-heist.d)/1.3):0
    const gate=alarm(outside?.raid,i)?(gateScene(outside.raid,now)?.gate||0):max(gangGate,opening?smooth((2.434-r.d)/.74):0,passing?smooth(tour.d/.48)*smooth((2.49-tour.d)/.88):0)
-   pose('entry_'+i,x-1,z+gateZ,1.54*gate,1,floor)
+   pose('entry_'+i,x-1,z+gateZ,1.54*max(gate,raidGate(game.rescue?.job,i,now)),1,floor)
    const [tx,ty]=project(tour.x,tour.y+.8,tour.z)
    const inFrame=tx> -scale*2&&tx<W+scale*2&&ty> -scale*2&&ty<H+scale*2
    if(inFrame&&(!film||hypot(tour.x-film.site.x,tour.z-film.site.z)>4.92))drawExpedition(tour,pose,person,dim)

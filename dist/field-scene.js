@@ -1,3 +1,4 @@
+import {fireAt} from './sortie.js'
 import {loadingBays} from './camp-docks.js'
 import {watchThreat,approach} from './field-duty.js'
 import {smooth} from './rig.js'
@@ -43,4 +44,102 @@ export function payAtGate(g,d,p,k,t){
  p.yaw=ms>500?PI:0;p.phase='move';p.type='shift';delete p.duty
  p.prop=ms<0&&g.frontier.groups[d.i].meds?'medkit':null
  p.step=.76*sin(t*.009)*sin(PI*f)
+}
+
+// The approach, cover, entry, pickup and exit are sampled at absolute time.
+// An early recall freezes the current goal and walks back from that point.
+export function raidGate(j,i,t){
+ if(!j?.fight?.won||j.target!==i||t>=j.back)return 0
+ return smooth((t-j.collectAt+7760)/1650)*smooth((j.back-t-4700)/2600)
+}
+const wallX=[-.84,.84,-1.74,1.74]
+const alleys=[-2.45,.34,2.18,-1.28]
+function guardLine(f,k){
+ const n=f.slots?.indexOf(k)
+ return wallX[n]??0
+}
+function fieldPoint(j,d,k,t){
+ const [bx,bz,,side]=loadingBays[d.i]
+ const home=[bx+side*(k-1.5)*.71,bz-1.03]
+ const f=j.fight,gate=gateDepth(d.i),a=(t-j.arrival)*.001
+ const march=smooth((a-.24*k)/5.1)
+ const advance=smooth((a-7-k*2)/2.3)-smooth((a-15-k*1.4)/2.4)
+ let x=d.x+alleys[k]+(k%2?.62:-.62)*advance,z=d.z+gate+1.68-advance*.82+(k===3?.63:0)
+ // The front pair pass through the gate in single file. The second
+ // soldier collects the box and carries it to the open bed.
+ const enter=f.won&&k<2?smooth((t-j.collectAt+6200-k*580)/3950):0
+ const exit=smooth((t-j.collectAt-300)/3300)
+ const inside=enter*(1-exit)
+ const line=enter*(1-smooth((t-j.collectAt-3470)/2300))
+ x=walk(x,d.x+(k?.34:-.39),line)
+ z=walk(z,d.z+gate-(k?.86:.45),inside)
+ x=walk(home[0],x,march);z=walk(home[1],z,march)
+ if(k===1&&f.won&&t>=j.collectAt){
+   const cargo=smooth((t-j.collectAt-3200)/3860)
+   x=walk(x,bx+side*1.15,cargo);z=walk(z,bz-1.18,cargo)
+ }
+ return {x,z,home,march,advance,inside}
+}
+export function raidPose(j,d,k,t){
+ const f=j.fight,at=min(t,j.recalledAt??Infinity),p=fieldPoint(j,d,k,at)
+ const {home,march,advance}=p
+ const remaining=j.back-t
+ const retreat=smooth(1-remaining/max(1,min(4900-k*240,j.back-(j.recalledAt??j.arrival))))
+ const x=walk(p.x,home[0],retreat),z=walk(p.z,home[1],retreat)
+ const shot=fireAt(j,k,t)
+ const wounded=f.hurt&&k===2
+ const returning=retreat>0||j.aborted
+ const carry=f.won&&k===1&&f.loaded&&Object.keys(j.reward).length&&t<j.collectAt+8100&&!j.aborted
+ const age=(t-j.arrival)*.001,behind=t-j.collectAt
+ const onFoot=march<1||returning
+ const target=f.slots?.[k%f.slots.length]
+ const before=fieldPoint(j,d,k,at-120)
+ const after=fieldPoint(j,d,k,at+120)
+ const stride=Math.hypot(after.x-before.x,after.z-before.z)
+ const heading=returning?atan2(home[0]-p.x,home[1]-p.z):atan2(after.x-before.x,after.z-before.z)
+ const aim=atan2(d.x+guardLine(f,shot?.target??target)-x,d.z+gateDepth(d.i)-.61-z)
+ const yaw=carry&&behind>6800?0:!shot&&(returning||stride>.013)?heading:aim
+ const fight=!returning&&march===1&&f.won==null&&f.slots?.length>0
+ const lift=carry?smooth(behind/930):0
+ return {x,z,y:d.y+.048,yaw,s:age+k,phase:'move',wounded:wounded&&!shot,
+   step:min(1,returning?.88:stride*5.4)*sin(age*10+k),duck:fight?.18-.103*advance:carry?.26*(1-lift):0,
+   aim:fight?1:0,grab:!carry&&k===1&&f.won&&behind<0?smooth((behind+1460)/1270):0,
+   lift:carry?lift:null,ready:!onFoot&&!carry,...shot}
+}
+export function reactToSortie(g,d,p,k,t){
+ const j=g.rescue?.job,f=j?.fight
+ if(!f||j.target!==d.i||j.cycle!==g.frontier.groups[d.i].cycle||t<j.arrival||t>=j.back||
+    p.away||p.absent||p.raiding||p.helper||p.wounded||f.cancelled||[6,9,10,15].includes(p.duty))return
+ const a=(t-j.arrival)*.001,slot=f.slots?.indexOf(k)??-1
+ const armed=slot>=0&&p.member?.gun
+ const push=smooth((a-.36*(k%4))/4.17)*smooth((j.back-t)/3200)
+ const flee=f.won?smooth((t-j.collectAt+7600)/3100):0
+ const targetZ=d.z+gateDepth(d.i)-.61
+ const tx=armed?d.x+wallX[slot]:p.x+(p.x>d.x?.24:-.24)
+ const tz=armed?targetZ-1.52*flee:min(p.z,d.z+.48)-.48
+ p.x=walk(p.x,tx,push);p.z=walk(p.z,tz,push)
+ const shot=fireAt(j,k,t,true)
+ const target=raidPose(j,d,shot?.target??k%4,t)
+ p.yaw=atan2(target.x-p.x,target.z-p.z)
+ p.aim=armed&&!f.won&&!j.aborted?push:0
+ p.duck=push*(armed?.15+.119*sin(a*3+k)**2:.24)
+ p.step=.81*sin(a*9+k)*(sin(PI*push)+sin(PI*flee)*.45)
+ p.phase='move';p.prop=null;p.type='shift';p.duty=undefined;p.exchange=false
+ p.ready=!!p.aim;p.underFire=true
+ if(shot)Object.assign(p,shot)
+}
+export function raidProps(j,d,t,pose){
+ const f=j.fight
+ if(!f||f.cancelled||j.aborted)return
+ if(f.won&&!f.loaded&&j.kind===6)pose('box',d.x+.34,d.z+gateDepth(d.i)-1.33,0,.61,d.y+.03)
+ for(const q of f.shots){
+   const age=t-q.at
+   if(age<0||age>258)continue
+   const team=raidPose(j,d,q.enemy?q.target:q.k,q.at)
+   const wall={x:d.x+guardLine(f,q.enemy?q.k:q.target),z:d.z+gateDepth(d.i)-.61}
+   const [a,b]=q.enemy?[wall,team]:[team,wall]
+   const u=min(1,age/125)
+   if(u<1)pose('loft_brass',walk(a.x,b.x,.28+.72*u),walk(a.z,b.z,.28+.72*u),atan2(b.x-a.x,b.z-a.z),.34,d.y+.63,0,.031,.031)
+   else for(let n=-1;n<=1;n++)pose('oeffae0',b.x+n*.17,b.z+.13*n,0,.052*(258-age)/133,d.y+.48+.002*(age-125)+n*.087)
+ }
 }

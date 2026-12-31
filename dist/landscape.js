@@ -7,7 +7,7 @@ import {baseAt} from './outpost-sites.js'
 import {riverStructures,addCascades} from './river-scene.js'
 import {shore,sea,beachRise,seaTiles} from './coast.js'
 import {territories} from './territories.js'
-import {floor,riverZ,gully,innerRise as elevation,gradePass,shelter,trailAt,drivewayAt} from './highlands.js'
+import {floor,sites,riverZ,gully,innerRise as elevation,gradePass,shelter,trailAt,drivewayAt} from './highlands.js'
 
 const {sin,cos,abs,min,max,sqrt,hypot,floor:fl,PI}=Math
 
@@ -164,7 +164,10 @@ export function outerHeight(x,z){
  if(d<0)return floor+beachRise(d,0,x,z)
  let base=landHeight(x,z)
  const bed=roadAt(x,z),lane=bed&&drivewayAt(x,z)
- if(bed&&base>bed.y-.19&&!baseAt(x,z,1.55)&&(!lane||abs(x-lane.x)>12.3)){
+ // Keep the existing flat gate and footpath to the boats. A parking
+ // spur is laid on top of the graded apron, it must not cut into it.
+ const apron=bed&&sites.some(c=>abs(c.x-x)<5.5&&abs(c.z+5-z)<4.6)
+ if(bed&&!apron&&base>bed.y-.19&&!baseAt(x,z,1.55)&&shelter(x,z,1.56)<0&&(!lane||abs(x-lane.x)>12.3)){
    base=mix(base,bed.y-.19,smooth(4,2.35,bed.distance))
  }
  return d>=1.5?base:floor+beachRise(d,base-floor,x,z)

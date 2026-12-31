@@ -1,3 +1,4 @@
+import {loadingBays} from './camp-docks.js'
 import {roads,roadAt,trunks} from './station-roads.js'
 import {MeshBuilder,outerHeight} from './landscape.js'
 const {sin,cos,atan2,hypot,ceil,max}=Math
@@ -15,6 +16,7 @@ export function withRoads(land){
      const box=(k,side,up,w,ht,d,color,flat=false)=>m.box(k*dx+side*cos(yaw),k*dy+up,
        k*dz-side*sin(yaw),w,ht,d,color,flat?0:pitch,yaw)
      // Start at the lip of the painted parking bay, leaving its markings clear.
+     const bay=index>=trunks-loadingBays.length&&index<trunks&&i>=points.length-2
      const trim=index>=trunks&&i===1?1.96:0
      const span=length-trim,mid=.5+trim/(2*length)
      box(mid,0,-.15,3.36,.29,span+.12,road)
@@ -27,6 +29,7 @@ export function withRoads(land){
        for(const side of [-1,1]){
          const depth=max(drop+1,1.6)
          box(k,side*1.28,-depth/2,.28,depth,.32,girder,true)
+         if(bay)continue
          box(k,side*1.6,.36,.09,.87,.09,post,true)
          box(k,side*1.6,.73,.115,.115,length/n+.03,post)
        }

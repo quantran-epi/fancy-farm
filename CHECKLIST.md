@@ -1,16 +1,23 @@
 # Last Survival · Tiến độ ngày 31/12/2026
 
+## Cướp trại và giao tranh · 31/12/2026
+
+- [x] Bản đồ → chọn trại → Chỉ huy → Cướp trại. Trạm cử 4 người đi và giữ 4 người trực. Không đánh trại đang được Minh bảo vệ. Có thể theo xe và ra lệnh rút trước khi lấy đồ.
+- [x] Hai bên bắn trả theo từng đợt, trừ đạn thật. Người không có súng chạy tìm chỗ nấp. Trinh sát giúp đội có lợi thế. Lính có thể bị thương, cả đội có thể bị đẩy lùi và trại bị cướp sẽ mất lòng tin.
+- [x] Thắng trận, lính vào lấy đồ, mang thùng lên xe rồi về trạm. Lấy tối đa 3 túi thuốc và 24 viên đạn tùy kho trại. Chỉ cộng một lần khi xe về, kể cả khi tải lại. Tách nền bãi xe khỏi lối ra bến và nối sàn đi bộ tới nơi bốc hàng.
+- [x] Đã kiểm tra hướng dẫn và chạy đủ 406 bài kiểm thử. Đã theo dõi trên Chromium mô phỏng điện thoại cả trận bị đẩy lui ở Dốc Đỏ (390×844) và trận thắng ở Chợ Đen (320×568). Hiện chỉ điều được một đội mỗi lần.
+
 ## Ca bảo kê có trả công · 31/12/2026
 
 - [x] Trong Chỉ huy, chọn Bảo kê. 4 lính xuống xe, chia nhau tuần tra và giữ cổng trong 3 phút. Khi trại bị tấn công họ yểm trợ, chặn vụ cướp đồ ở cổng. Xong ca, trại trả 1 túi thuốc nếu còn. Trại hết thuốc ngay từ đầu không thể thuê lính. Thuốc chỉ vào tủ vật tư khi xe về.
 - [x] Rút sớm không được trả công. Không giữ hiệu lực bảo vệ khi đội đã đi. Giữ riêng thỏa thuận với đại diện tới chân đồi và xử lý các lệnh cũ theo luật cũ. 10 bài chọn lọc đạt, gồm chặn cướp, nhận thuốc, hồi quân và tải lại.
-- [ ] Tiếp theo là lệnh Cướp trại, các đợt giao tranh và đưa hàng lên xe.
+- [x] Đã triển khai lệnh Cướp trại, các đợt giao tranh và đưa hàng lên xe.
 
 ## Xe của M1–M7 đến trại · 31/12/2026
 
 - [x] Nối đường đến 10 trại. Chuyến cứu viện và điều quân dùng chung mặt đường, bãi đỗ, thời gian lên xe và lộ trình. Cổng trạm mở cho người ra vào. Chọn Theo xe để nhìn đội đi, làm nhiệm vụ và trở về. Rút giữa đường quay về từ đúng vị trí đang chạy.
 - [x] Bản lưu giữ lịch chuyến đã trả phí. Đã kiểm tra 70 tuyến đến trại, 42 tuyến liên trạm, rút sớm, lưu lại, quân số và bộ nhớ WebGL. 12 bài chọn lọc đạt sau khi dùng lại hình khối có sẵn cho cửa trượt.
-- [ ] Tiếp tục làm rõ lệnh bảo kê, cướp trại, lợi ích và hoạt cảnh giao tranh.
+- [x] Đã làm rõ lệnh bảo kê, cướp trại, lợi ích và hoạt cảnh giao tranh.
 
 ## Mai mang cà phê tới bàn · 31/12/2026
 

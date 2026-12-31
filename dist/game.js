@@ -1,4 +1,5 @@
 import {timeLeft} from './decision-time.js'
+import {advanceSortie} from './sortie.js'
 import {reliefFocus,reliefStatus} from './relief-scene.js'
 import {convoyPose,convoyStatus} from './convoys.js'
 import {fairSite,fairTravelers,fairStatus} from './fair.js'
@@ -327,6 +328,8 @@ function time(){
      toast('Đội đã về trạm'+(trip?.outcome?' · '+trip.outcome:trip&&supplies(trip.reward)?' · '+supplies(trip.reward):''))
    }else{
      $('reliefStatus').textContent=reliefStatus(j,t)
+     const recall=$('recallTeam')
+     if(recall)recall.hidden=j.aborted||t>=j.back||t>=j.collectAt
      if(j.contact&&t>=j.back&&!$('switchTeam').hidden){
        if(watchingSite)watchRelief(j)
        $('switchTeam').hidden=true
@@ -580,7 +583,8 @@ function watchRelief(j,site=false){
  const side=j.contact?.side??1
  World.followTraveler(t=>reliefFocus(j,t,site),site?1.36:1.59,side*(site?1.27:.75))
  const title=j.guest?'M'+(j.source+1)+' · '+destination(j):'M'+(j.source+1)+' · '+bases[j.source].squad[0]+' dẫn '+(j.size-1)+' lính'+(j.contact?' giải vây M'+(j.target+1):' tiếp tế')
- const switcher=j.contact?'<span id="switchTeam">'+btn(site?'Theo đội':'Hiện trường','switchRelief','alt')+'</span>':''
+ const switcher=j.operation&&!j.aborted&&now()<j.back&&!(now()>=j.collectAt)?
+   '<span id="recallTeam">'+btn('Rút quân','recallUnit-'+j.start,'alt')+'</span>':j.contact?'<span id="switchTeam">'+btn(site?'Theo đội':'Hiện trường','switchRelief','alt')+'</span>':''
  strip('relief',title,'<span id="reliefStatus">'+reliefStatus(j,now())+'</span>',switcher+btn('Về vườn','leave','quiet'))
 }
 function watchBase(i){
@@ -1405,8 +1409,31 @@ function delivery(){
  if(g.drop?.phase==='loading'&&release(g))save()
  if(!stale&&g.drop){World.observe('drop');follow()}
 }
+let lastFire=0,shotNoise
+function listenToTeam(j,t){
+ if(!ctx||!pref.ambient||document.hidden||outing!=='relief')return
+ for(const shot of j.fight.shots){
+   if(shot.at<=lastFire||shot.at>t||t-shot.at>190)continue
+   lastFire=shot.at
+   if(!shotNoise){
+     shotNoise=ctx.createBuffer(1,Math.round(ctx.sampleRate*.29),ctx.sampleRate)
+     const data=shotNoise.getChannelData(0)
+     for(let n=0;n<data.length;n++)data[n]=(Math.random()*2-1)*.29*Math.exp(-n/data.length*7.2)
+   }
+   const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter()
+   filter.type='lowpass';filter.frequency.value=shot.enemy?1080:2270
+   src.buffer=shotNoise
+   src.connect(filter).connect(ctx.destination);src.start()
+ }
+}
 function frame(dt){
  if(!active||stale)return
+ const mission=g.rescue.job
+ if(mission?.fight){
+   const t=now()
+   if(advanceSortie(g,mission,t))save()
+   listenToTeam(mission,t)
+ }
  calm()
  if(outing==='salon'||outing==='feed')salonStatus()
  if(outing==='glass'&&!panel){
@@ -2146,6 +2173,9 @@ function act(code,el){
      const ok=a==='retreat'?withdraw(g,i,t):
        dest===opTarget&&kind===opKind&&deadline===opUntil&&deploy(g,dest,cycle,kind,i,t,deadline)
      if(ok){save();radioNoise()}
+     if(ok&&!stale&&a==='deployUnit'&&!g.life.activity&&!indoors){
+       close();return watchRelief(g.rescue.job)
+     }
      if(!stale)show('operation',true)
      return toast(ok?'Đã nhận lệnh của lão đại':'Tình hình đã thay đổi. Hãy xem lại.')
    }
@@ -2304,6 +2334,12 @@ function act(code,el){
      if(!stale)visitRoom(true)
      return
    }
+ }
+ if(a==='recallUnit'&&outing==='relief'&&trackingJob===i){
+   if(!useRadio(g,true,t))return toast('Bộ đàm đang mất điện')
+   if(!withdraw(g,i,t))return toast('Đội đang về trạm.')
+   save();radioNoise();$('recallTeam').hidden=true
+   return toast('Đã gọi đội về.')
  }
  if(a==='switchRelief'&&outing==='relief')return watchRelief(g.rescue.job,!watchingSite)
  if(a==='followRelief'){
