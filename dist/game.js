@@ -1,7 +1,7 @@
 import {timeLeft} from './decision-time.js'
 import {advanceBreach} from './breakout.js'
 import {advanceSortie} from './sortie.js'
-import {reliefFocus,reliefStatus} from './relief-scene.js'
+import {reliefFocus,reliefStatus,resumePickup} from './relief-scene.js'
 import {convoyPose,convoyStatus} from './convoys.js'
 import {fairSite,fairTravelers,fairStatus} from './fair.js'
 import {resident,peacefulRoutes} from './valley-days.js'
@@ -584,6 +584,22 @@ function baseStatus(i){
  return baseDuty(i,now())+' · '+s.food+' suất ăn'
 }
 let trackingJob,watchingSite,watchingWing
+const watchKey=()=>'nang-v1-watch-'+g.mode
+function keepView(j,source){
+ try{
+   if(j?.guest)sessionStorage.setItem(watchKey(),JSON.stringify({start:j.start,source}))
+   else sessionStorage.removeItem(watchKey())
+ }catch{} // The camera still works when tab storage is disabled.
+}
+function resumeWatch(){
+ if(stale||outing||g.life.activity)return
+ const j=g.rescue.job
+ let view
+ try{view=JSON.parse(sessionStorage.getItem(watchKey()))}catch{}
+ const truck=resumePickup(j,view,now())
+ if(truck)watchRelief(j,false,truck===j.support)
+ else keepView(null)
+}
 function teamStatus(j,t){
  if(watchingWing&&j.support){
    if(t<j.support.start)return 'Chuẩn bị lên xe sau '+Math.ceil((j.support.start-t)/1000)+' giây'
@@ -597,13 +613,14 @@ function watchRelief(j,site=false,wing=false){
  watchingSite=site
  watchingWing=wing&&!!j.support&&now()<j.support.end
  const current=watchingWing?j.support:j
+ keepView(j,current.source)
  const side=j.contact?.side??1
- World.followTraveler(t=>reliefFocus(watchingWing&&j.support?j.support:j,t,site),site?1.36:j.support?2.08:1.59,side*(site?1.27:.75))
- const title=j.guest?'M'+(current.source+1)+' · '+(j.via?j.work:destination(j)):'M'+(j.source+1)+' · '+bases[j.source].squad[0]+' dẫn '+(j.size-1)+' lính'+(j.contact?' giải vây M'+(j.target+1):' tiếp tế')
+ World.followTraveler(t=>reliefFocus(j,t,site,watchingWing),site?1.36:j.support?2.08:1.59,side*(site?1.27:j.breach?.31:.75))
+ const title=j.guest?'M'+(current.source+1)+' · '+(j.via?j.work:(j.breach?'Giải vây · ':'')+destination(j)):'M'+(j.source+1)+' · '+bases[j.source].squad[0]+' dẫn '+(j.size-1)+' lính'+(j.contact?' giải vây M'+(j.target+1):' tiếp tế')
  const switcher=j.operation&&!j.aborted&&now()<j.back&&!(now()>=j.collectAt)?
    '<span id="recallTeam">'+btn('Rút quân','recallUnit-'+j.start,'alt')+'</span>':j.contact?'<span id="switchTeam">'+btn(site?'Theo đội':'Hiện trường','switchRelief','alt')+'</span>':''
  const change=j.support&&now()<j.support.end?btn('Xem M'+((watchingWing?j:j.support).source+1),'switchPickup','alt'):''
- strip('relief',title,'<span id="reliefStatus">'+teamStatus(j,now())+'</span>',change+switcher+btn('Về vườn','leave','quiet'))
+ strip('relief',title,'<span id="reliefStatus">'+teamStatus(j,now())+'</span>',change+switcher+btn(indoors?'Về nhà':'Về vườn','leave','quiet'))
 }
 function watchBase(i){
  viewedBase=i
@@ -1058,6 +1075,7 @@ function strip(kind,title,description,actions=''){
 }
 function leave(){
  reveal()
+ if(outing==='relief'){keepView(null);trackingJob=null}
  if(outing==='feed'||outing==='salon'){
    if(outing==='feed')World.clubCamera()
    stopActivity(g);save()
@@ -1924,6 +1942,7 @@ function switchMode(m){
  if(g.drop?.phase==='loading')delivery()
  else if(g.life.activity)resumeActivity()
  else if(g.fleet.flight&&!g.fleet.flight.dismissed)startPiloting()
+ else resumeWatch()
 }
 // Keep the layout read out of the frame loop. Only the crop's projected
 // centre moves when the camera is still settling after a tap.
@@ -2212,7 +2231,7 @@ function act(code,el){
      const ok=a==='retreat'?withdraw(g,i,t):
        dest===opTarget&&kind===opKind&&deadline===opUntil&&deploy(g,dest,cycle,kind,i,t,deadline,second)
      if(ok){save();radioNoise()}
-     if(ok&&!stale&&a==='deployUnit'&&!g.life.activity&&!indoors){
+     if(ok&&!stale&&a==='deployUnit'&&!g.life.activity){
        close();return watchRelief(g.rescue.job)
      }
      if(!stale)show('operation',true)
@@ -2387,7 +2406,7 @@ function act(code,el){
    if(!j?.road||j.start!==i)return toast('Xe đã về trạm')
    if(outing==='outpost')leave()
    if(outing||g.life.activity)return toast('Minh đang bận.')
-   return travel(false,()=>watchRelief(j,false,code.split('-')[2]==='1'))
+   close();return watchRelief(j,false,code.split('-')[2]==='1')
  }
  if(a==='lookBase'&&bases[i]){
    if(outing==='outpost'||outing==='aim'&&g.guard.raid?.sector===i){close();return watchBase(i)}
@@ -2416,6 +2435,7 @@ function act(code,el){
    update()
    if(stale)return
    radioNoise()
+   if(!outing&&!g.life.activity&&g.rescue.job?.blockedRoute){close();return watchRelief(g.rescue.job)}
    show('dispatchTeam',false,null)
    toast(teamName(g.rescue.job)+' · Đã nhận lệnh cử '+totalCrew(g.rescue.job)+' người.')
    return
@@ -2846,6 +2866,7 @@ try{
  if(g.drop?.phase==='loading')delivery()
  else if(g.life.activity)resumeActivity()
  else if(g.fleet.flight&&!g.fleet.flight.dismissed)startPiloting()
+ else resumeWatch()
  setInterval(()=>{
   if(!active||stale||document.hidden)return
   time();World.sync()

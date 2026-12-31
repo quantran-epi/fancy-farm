@@ -23,7 +23,8 @@ export function choicesAt(g,i){
  const w=g.frontier,s=w.groups[i]
  if(!s?.people)return []
  const raid=canRaid(s,w.last)?[raidOrder]:[]
- return districts[i].hostile?(s.secured>w.last?[]:[...raid,5]):[1,...raid,0,...(s.captive?[2]:[]),...(s.stolen?[3]:[]),...(s.owner!=null||w.battle?.target===i?[4]:[])]
+ const besieged=s.owner!=null||w.battle?.target===i&&!w.battle.repelled
+ return districts[i].hostile?(s.secured>w.last?[]:[...raid,5]):[1,...raid,0,...(s.captive?[2]:[]),...(s.stolen?[3]:[]),...(besieged?[4]:[])]
 }
 // Deadlines apply at hand-off, before the drive home. A zero deadline
 // denotes a standing order, e.g. an escort unrelated to a witness.

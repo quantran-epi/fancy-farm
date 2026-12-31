@@ -1,5 +1,11 @@
 # Last Survival · Tiến độ ngày 31/12/2026
 
+## Theo xe giải vây từ sân và trong nhà · 31/12/2026
+
+- [x] Hiện lệnh giải vây cả khi trận đánh đang diễn ra và còn đủ thời gian. Ẩn lệnh khi đối phương đã rút. Khi Minh rảnh, chuyển thẳng tới xe từ lúc tổ lên xe. Rời camera trả Minh về chỗ cũ. Tải lại cùng thẻ theo tiếp đúng xe nếu còn nhiệm vụ và trình duyệt giữ phiên.
+- [x] Hai góc máy cùng hướng vào cổng khi giao tranh rồi theo xe riêng về trạm. Chỉnh chỗ đứng ở hai trại phía nam và cho tổ thứ hai lên xuống theo hướng xe đỗ trên khúc cua. Kiểm tra 6 trại dân, 8 lính và 2 xe mỗi 125 mili giây.
+- [x] Đạt 437/437 bài kiểm thử và kiểm tra hướng dẫn. Đã xem M2 đi Xưởng Máy trên Chromium 390×844 và 320×568, tải lại lượt đi và về, theo từ trong nhà rồi trở lại bếp. Bản ngoại tuyến `f9828b9f1eef65788722`. Chưa đo hiệu năng trên điện thoại thật.
+
 ## Lối ra vào trại khi giao tranh · 31/12/2026
 
 - [x] Bố trí riêng chỗ nấp cho 18 người ở Dốc Đỏ, tách khỏi thùng phuy và kho. Ở ba căn cứ còn lại, giữ khoảng trống ở cổng cho đội giải cứu và người mang hàng. Người nấp dùng hai tay che đầu, súng đeo sau vai. Lính canh lùi lần lượt rồi quay lại vị trí khi đội rời đi.

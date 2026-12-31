@@ -1,5 +1,6 @@
 // One timeline drives the vehicle, the four crew, the radio and the camera.
 // Evaluate it at the saved absolute time, including the return after a reload.
+import {loadingBays} from './camp-docks.js'
 import {breachStatus} from './breakout.js'
 import {atSite} from './intervention.js'
 import {delivery,handoffStatus} from './handoff.js'
@@ -88,13 +89,28 @@ export function arrivalPose(j,site,k,t){
    aim:armed?face:0,lower:handover,
    delivered:handover===1?{prop,x:tx+.43*sin(aim),z:tz+.43*cos(aim),yaw:aim}:null}
 }
-export function reliefFocus(j,t,site=false){
+// The tab remembers a camera choice only. The saved trip remains the
+// sole source of its clock, crew, target and ammunition.
+export function resumePickup(j,view,t){
+ if(!view||!j?.road||!j.guest||j.start!==view.start||t>=j.end)return null
+ return j.support&&j.support.source===view.source&&t<j.support.end?j.support:j
+}
+export function reliefFocus(j,t,site=false,wing=false){
+ const mission=j
+ if(wing&&j.support)j=j.support
  if(site&&j.contact)return trappedPost(j,t)
  const truck=roadPose(j,t)
  j=atSite(j,t)
  if(!j||t<j.arrival||t>=j.back)return {...truck,tilt:.12}
  if(j.guest){
    const d=districts[j.target],mix=ramp(min(t-j.arrival,j.back-t)/3950)
+   if(mission.breach){
+     // Both cameras converge on the lane between the actual dismount
+     // side and the raiders. Tilt above the trees, then return to each cab.
+     const side=loadingBays[j.target][3]
+     const x=d.x+side*(mission.support?3.11:1.86),z=d.z+(d.i>=5?5.42:4.46)
+     return {...truck,x:truck.x+(x-truck.x)*mix,z:truck.z+(z-truck.z)*mix,tilt:.12+.15*mix}
+   }
    return {...truck,x:truck.x+(d.x-truck.x)*mix*.85,z:truck.z+(d.z+(j.fight?2.81:3.52)-truck.z)*mix,tilt:.12*(1-mix)}
  }
  if(!j.contact)return {...truck,z:truck.z-.93}

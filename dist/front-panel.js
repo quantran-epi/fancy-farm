@@ -26,7 +26,7 @@ export function frontPanel(g,t,{btn},air=false){
    if(q&&t>=q.end)offer(q.site,0)
    w.groups.forEach((s,i)=>{
      if(s.captive)offer(i,2)
-     if(s.owner!=null)offer(i,4)
+     if(s.owner!=null||w.battle?.target===i)offer(i,4)
    })
    actions.push(...pending.sort((a,b)=>a.end-b.end).map(p=>p.html))
  }

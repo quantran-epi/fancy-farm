@@ -1,7 +1,7 @@
 import {smooth} from './rig.js'
 import {groundY} from './valley.js'
 import {loadingBays} from './camp-docks.js'
-import {shoulder} from './station-roads.js'
+import {roadPose} from './station-roads.js'
 
 const {sin,cos,min,max,PI,atan2}=Math
 const mix=(a,b,f)=>a+(b-a)*f
@@ -119,18 +119,40 @@ function firing(j,k,t,enemy=false){
  const q=j.breach.shots.find(s=>!!s.enemy===enemy&&s.k===k&&s.at<=t&&s.at+220>t)
  return q&&!j.aborted&&!j.breach.cancelled?{shooting:true,kick:1-(t-q.at)/220,target:q.target}:null
 }
+// On a bend the rear pickup's doors follow its parked heading, not the
+// tangent several steps along the road. Use the same side on the way back.
+const parkedSupport=new WeakMap()
+function wingLane(team,d,k,x,z){
+ let bay=parkedSupport.get(team)
+ if(!bay){
+   const truck=roadPose(team,team.arrival),u=cos(truck.a),v=sin(truck.a)
+   const sign=(d.x+loadingBays[d.i][3]*7-truck.x)*v+(d.z+4-truck.z)*u<0?-1:1
+   bay={truck,u,v,sign}
+   parkedSupport.set(team,bay)
+ }
+ const {truck,u,v,sign}=bay
+ const along=(1.5-k)*.74,across=1.17*sign
+ const home={x:truck.x+u*along+v*across,z:truck.z-v*along+u*across}
+ const shift=sign*max(0,1.15-sign*((x-truck.x)*v+(z-truck.z)*u))
+ return {home,x:x+shift*v,z:z+shift*u}
+}
 function point(j,d,n,t){
  const wing=n>=j.size,k=wing?n-j.size:n
  const [bx,bz,,side]=loadingBays[d.i]
  const a=(t-j.arrival)*.001
  const step=smooth((a-.16*k)/4.27),advance=j.breach.cancelled?0:smooth((t-j.collectAt-80-360*k)/2990)
- const home=wing?shoulder(j.support,k,0):{x:bx+side*(k-1.5)*.71,z:bz-1.03}
- const lane=wing?shoulder(j.support,k,min(1,step/.61)):home
- const f=wing?smooth((step-.61)/.39):step
+
  const shift=sin(PI*smooth((t-j.breach.contact-5000-k*1430)/3280))
- const x=d.x+side*(wing?5.58+.81*k:3.49+.51*k-.25*shift-(2.64+.21*k)*advance)
- const z=d.z+(d.i>=5?4:3.04)+(wing?.44+k%2:1.84-.56*k+.23*shift+(k%2?.65:-.46)*advance)
- return {x:mix(lane.x,x,f),z:mix(lane.z,z,f),home}
+ // The two southern camps have deep yards. Stagger the team along
+ // the narrow fence side of the pickup so the cab never hides a gunner.
+ const deep=d.i>=5
+ const flank=deep?3.22+.67*k:3.49+.51*k
+ const x=d.x+side*(wing?5.97+.81*k:flank-.25*shift-(2.64+.21*k)*advance)
+ const lineZ=deep?4.26+(k%2?0:.5)+.15*shift:3.04+1.84-.56*k+.23*shift
+ const z=d.z+(wing?(deep?4.32:3.48)+.53*(k%2):lineZ+(k%2?.65:-.46)*advance)
+ const lane=wing?wingLane(j.support,d,k,x,z):{home:{x:bx+side*(k-1.5)*.71,z:bz-1.12},x,z}
+ const {home}=lane
+ return {x:mix(home.x,lane.x,step),z:mix(home.z,lane.z,step),home}
 }
 function enemyPoint(j,d,b,k,t){
  const start=j.collectAt+k*255

@@ -1141,7 +1141,7 @@ export function trailView(i){
  focus(p.x,p.z,W<600?2.37:2.28,.315,.876)
  valleyFocus(p.x,p.z)
 }
-let travelerPosition,trackedTraveler
+let travelerPosition,trackedTraveler,travelerRoom
 function trackTraveler(t){
  const p=travelerPosition?.(t)
  if(p){
@@ -1153,6 +1153,12 @@ function trackTraveler(t){
  trackedTraveler=p
 }
 export function followTraveler(position,width=1,yaw=.23){
+ // A radio order from the house must show boarding immediately. Keep
+ // Minh's position and gaze while the outside scene hosts the camera.
+ if(indoor){
+   travelerRoom={hero:{...hero},camera:{...target},look:{...walk.look}}
+   enter(false)
+ }
  view='traveler';travelerPosition=position;trackedTraveler=null
  focus(0,0,clamp(min(W/6.9,H/7.2)/baseScale(),1.8,3.52)/width,yaw,.77)
  trackTraveler(Date.now())
@@ -1485,6 +1491,16 @@ export function depart(){
  travelerPosition=trackedTraveler=null
  observing=false
  throughDoor=false
+ if(travelerRoom){
+   enter(true,true)
+   Object.assign(hero,travelerRoom.hero)
+   Object.assign(target,travelerRoom.camera)
+   Object.assign(cam,target)
+   Object.assign(walk.look,travelerRoom.look)
+   previousRoom=true
+   travelerRoom=null
+   return
+ }
  if(view==='armory'){
    view=null
    Object.assign(target,rackOrigin);Object.assign(cam,target)

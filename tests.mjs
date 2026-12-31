@@ -10467,3 +10467,78 @@ test('Parked local trucks stay out of the four approach and fallback paths at th
    }
  }
 })
+
+test('An active attack offers relief on the map while a station can still reach the gate in time',()=>{
+ const g=f.start(0,t),w=g.frontier
+ w.battle={at:t,from:2,target:0,size:4,kind:0,clash:t+55000,end:t+95000}
+ const map=at=>frontPanel(g,at,{btn:rescueBtn})
+ assert.match(map(t),new RegExp('operation-0-4-'+w.battle.end))
+ assert.doesNotMatch(map(w.battle.end-15000),/operation-0-4-/)
+ w.battle.repelled=true
+ assert.doesNotMatch(map(t),/operation-0-4-/)
+ assert.ok(!ops.deploy(g,0,0,4,3,t))
+ delete w.battle
+ assert.doesNotMatch(map(t),/operation-0-4-/)
+})
+
+test('A reloaded relief view follows the selected pickup, then the lead once support parks, without replaying orders',async()=>{
+ const {resumePickup}=await import('./dist/relief-scene.js')
+ const g=f.start(0,t),s=g.frontier.groups[8]
+ s.owner=2;s.until=t+3600000
+ assert.ok(ops.deploy(g,8,s.cycle,4,0,t,s.until,5))
+ const j=g.rescue.job,view={start:j.start,source:j.support.source}
+ assert.ok(j.support.end<j.end)
+ assert.equal(resumePickup(j,null,t),null)
+ assert.equal(resumePickup(j,{...view,start:t-1},t),null)
+ for(const at of [t,j.support.start+3100,j.arrival-1080,j.arrival+5550,j.back+700,j.support.end-1,j.support.end,j.end-1]){
+   const saved=JSON.stringify(j),copy=JSON.parse(saved)
+   const selected=resumePickup(copy,view,at)
+   const actual=at>=j.support.end?j:j.support
+   assert.equal(selected.source,actual.source)
+   assert.deepEqual(reliefFocus(selected,at),reliefFocus(actual,at))
+   assert.equal(JSON.stringify(copy),saved)
+ }
+ assert.equal(resumePickup(j,view,j.end),null)
+ assert.equal(resumePickup(null,view,j.end),null)
+ assert.ok(ops.withdraw(g,t,t+50))
+ assert.equal(resumePickup(j,view,t+100),j)
+})
+
+test('Both cameras frame the actual firing line at all six civilian gates and return to their own truck',async()=>{
+ const {breachPose,scatter}=await import('./dist/breakout.js')
+ for(const i of region.civil)for(const second of [undefined,3]){
+   const g=f.start(0,t),s=g.frontier.groups[i],d=region.districts[i]
+   s.owner=2;s.until=t+3600000
+   assert.ok(ops.deploy(g,i,s.cycle,4,0,t,s.until,second))
+   const j=g.rescue.job,at=j.arrival+7700
+   syncRescue(g,at)
+   const center=reliefFocus(j,at)
+   const width=6.9*(j.support?2.08:1.59)
+   const inFrame=p=>Math.abs((p.x-center.x)*Math.cos(.31)-(p.z-center.z)*Math.sin(.31))<width/2-.45
+   for(let n=0;n<(j.support?8:4);n++)assert.ok(inFrame(breachPose(j,d,null,n,at)),[i,n])
+   for(let k=0;k<2;k++)assert.ok(inFrame(scatter(j,d,null,k,at)),[i,k])
+   if(!j.support)continue
+   for(const time of [j.arrival-500,j.arrival,at,j.back,j.back+500]){
+     const p=reliefFocus(j,time,false,true),other=time===at?center:truckPose(j.support.source,j,time)
+     assert.ok(Math.hypot(p.x-other.x,p.z-other.z)<.001)
+   }
+ }
+})
+
+test('The relief team holds the gate clear of both parked pickups from dismount through boarding',async()=>{
+ const {breachPose}=await import('./dist/breakout.js')
+ for(const i of region.civil){
+   const g=f.start(0,t),s=g.frontier.groups[i],d=region.districts[i]
+   s.owner=2;s.until=t+3600000
+   assert.ok(ops.deploy(g,i,s.cycle,4,0,t,s.until,3))
+   const j=g.rescue.job
+   const cars=[j,j.support].map(team=>truckPose(team.source,j,j.arrival))
+   for(let at=j.arrival;at<j.back;at+=125)for(let k=0;k<8;k++){
+     const p=breachPose(j,d,null,k,at)
+     for(const b of cars){
+       const dx=p.x-b.x,dz=p.z-b.z,u=Math.cos(b.a),v=Math.sin(b.a)
+       assert.ok(Math.abs(u*dx-v*dz)>2.04||Math.abs(v*dx+u*dz)>1.005,JSON.stringify([i,k,at-j.arrival,dx,dz,b.a]))
+     }
+   }
+ }
+})
