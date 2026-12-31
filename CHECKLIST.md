@@ -1,5 +1,9 @@
 # Last Survival · Tiến độ ngày 31/12/2026
 
+## Khôi phục khói, hơi nước, thời tiết trên kính và hiệu ứng sân vườn ở góc nhìn thứ nhất · 31/12/2026
+
+- [x] Đã sửa nhánh effects() cho khói ống nhà, hơi lò và nồi, mưa tuyết trên bốn cửa kính, gợn nước ở ao, sương thác, côn trùng, tín hiệu ngoài thung lũng, trái tim theo thú cưng, đất khô, cây chín và viền luống đang chọn. Đã kiểm tra với WebGL và CPU.
+
 ## Giữ người trên cáng và động tác ngồi khi nhìn bằng mắt Minh · 31/12/2026
 
 - [x] Bỏ lọc toàn cảnh theo tên mesh. Chỉ ẩn phần đầu và thân liền khối trong đoạn dựng Minh, giữ người bệnh dùng chung mẫu sleepy, bàn tay, dụng cụ, chăn và chân khi ngồi. Kiểm tra chọn lọc đạt 6/6.

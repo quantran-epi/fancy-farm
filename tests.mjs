@@ -10009,3 +10009,76 @@ test('Eye camera hides only Minh’s head, keeping the patient, seated legs, han
  firstPersonParts(sleeping)
  assert.deepEqual(sleeping,[['duvet']])
 })
+
+import * as eyeFx from './dist/eye-effects.js'
+const effectKinds=batch=>Array.from(batch.data).filter((_,i)=>i%12===3)
+test('Window rain and snow remain inside the cabin panes, steam tracks real machine load',()=>{
+ const batch=eyeFx.particles(),g=f.start(0,t)
+ const sample=(x,z,yaw,sky,reduced=false)=>{
+   const cam=eyeCamera({x,z},{yaw,pitch:-.2,zoom:1},390,760,true)
+   batch.reset(cam,390,760)
+   eyeFx.cabinEffects(batch,cam,g,1.23,sky,t,reduced)
+   return effectKinds(batch)
+ }
+ assert.deepEqual(sample(-3.95,-1.85,0,0),[])
+ const rain=sample(-3.95,-1.85,0,2)
+ assert.ok(rain.length>0&&rain.every(i=>i===eyeFx.line))
+ assert.ok(sample(-3.95,-1.85,0,4).length>rain.length)
+ assert.deepEqual(sample(-3.95,-1.85,0,4,true),[])
+ assert.ok(sample(-3.95,-1.85,0,5).includes(eyeFx.dot))
+ assert.ok(sample(-3.32,2,Math.PI,2).includes(eyeFx.line))
+ assert.ok(sample(-3.6,2.2,Math.PI/2,2).includes(eyeFx.line))
+ for(const [machine,x] of [[1,.85],[3,3.65]]){
+   g.power.cut=false
+   g.queues[machine]=[{id:1,start:t-100,end:t+100}]
+   assert.ok(sample(x,-.56,0,0).includes(eyeFx.haze))
+   g.power.cut=true
+   assert.deepEqual(sample(x,-.56,0,0),[])
+   g.power.cut=false;g.queues[machine][0].end=t
+   assert.deepEqual(sample(x,-.56,0,0),[])
+ }
+})
+test('Perspective chimney, pond and wildlife are clipped to the view, motion and weather',()=>{
+ const batch=eyeFx.particles(),g=f.start(0,t)
+ const env={waves:[],sparks:[],insects:[],waterfalls:[],ground:()=>0}
+ function scene(x,z,pitch,sky=0,reduced=false){
+   const eye=eyeCamera({x,z},{yaw:0,pitch,zoom:1},390,760,false)
+   batch.reset(eye,390,760)
+   eyeFx.outdoorEffects(batch,eye,g,1,sky,.2,reduced,env)
+   return effectKinds(batch)
+ }
+ g.life.fire=g.life.minutes+10
+ assert.ok(scene(-4,2,-.55).includes(eyeFx.haze))
+ assert.deepEqual(scene(-4,-10,0),[])
+ g.life.fire=g.life.minutes
+ assert.deepEqual(scene(-4,2,-.55),[])
+ env.waves=[[6.9,0,0]]
+ assert.ok(scene(6.9,2,.6).includes(eyeFx.dot))
+ env.waves=null;env.insects=[{x:6.9,z:-4,phase:0,speed:.3,hue:'#ffe56b'}]
+ assert.ok(scene(6.9,2,0).includes(eyeFx.dot))
+ assert.deepEqual(scene(6.9,2,0,2),[])
+ assert.deepEqual(scene(6.9,2,0,0,true),[])
+ env.waterfalls=[{x:6.9,botY:-3,z:-5}]
+ assert.ok(scene(6.9,2,0,2).includes(eyeFx.haze))
+})
+test('Perspective plot cues respect crop state, occlusion and the near plane',()=>{
+ const batch=eyeFx.particles(),eye=eyeCamera({x:0,z:2},{yaw:0,pitch:.56,zoom:1},390,760,false)
+ const plots=[{grown:0,duration:2,wet:false},{grown:2,duration:2,wet:false}]
+ function sample(id,tour,show){
+   batch.reset(eye,390,760)
+   eyeFx.gardenEffects(batch,eye,plots,[[0,0],[-.8,0]],.945,id,tour,show,1)
+   return effectKinds(batch)
+ }
+ assert.deepEqual(sample(-1,-1,true),[eyeFx.drop,eyeFx.star])
+ assert.deepEqual(sample(-1,-1,false),[eyeFx.star])
+ plots[0].wet=true
+ assert.deepEqual(sample(-1,-1,true),[eyeFx.star])
+ assert.ok(sample(0,-1,true).includes(eyeFx.line))
+ assert.ok(sample(-1,1,true).includes(eyeFx.line))
+ batch.paint({},()=>false)
+ batch.reset(eye,390,760)
+ batch.stroke([0,1.6,3],[0,1,-1],1,0xffffff)
+ assert.equal(batch.data.length,12)
+ assert.ok(batch.data.every(Number.isFinite))
+ assert.ok(batch.data[2]>=.08)
+})

@@ -1,3 +1,4 @@
+import {particles,cabinEffects,outdoorEffects,gardenEffects,heart,haze,dot} from './eye-effects.js'
 import {visibleLamps,shadeRoom,lampGlows,towerBeams,beamGlows} from './local-light.js'
 import {envoyPoint} from './diplomacy.js'
 import {drawConflict,drawFrontier,withFrontier} from './front-scene.js'
@@ -19,7 +20,7 @@ import {firstPersonParts,actionEye,climbEye,eyeRig,footfall,firstBody,sightedSta
 import {eyeCamera,walker,stand,nearby,giveWay} from './eyes.js'
 import {gesture as carryGesture,doorGrip,ceramic} from './gestures.js'
 import {salon,salonEye,playSalon,strike,salonTap} from './salon.js'
-import {foot,climbTime,installFurnishings,veranda,roofPose,rooftop} from './terrace.js'
+import {chimney,foot,climbTime,installFurnishings,veranda,roofPose,rooftop} from './terrace.js'
 import {cabinInterior} from './cabin-view.js'
 import {lodge,mill,atLodge,atMill} from './yard-plan.js'
 import {serving,kitchenActor,inSuite,suite,serveActor} from './chef.js'
@@ -2146,17 +2147,58 @@ function applyTint(){
 }
 const obscured=(u,v,d)=>!gpu&&depthAt(u,v)>d
 const glow=()=>lightLevel
-function visibleEmitter(x,y,d){
+function visibleEmitter(x,y,d,margin=.4){
  if(x<0||x>=W||y<0||y>=H)return false
  // Perspective depth stores 1/d. The orthographic picker subtracts 50.
  const inv=eng.pick(round(x*D),round(y*D))+50
- return inv>0&&1/inv>=d-.4
+ return inv===0||inv>0&&1/inv>=d-margin
+}
+const motes=particles()
+function eyeEffects(t){
+ const now=Date.now(),reduced=reducedMotion?.matches
+ motes.reset(eyes,W,H)
+ if(indoor){
+   if(!view)cabinEffects(motes,eyes,game,t,sky,now,reduced)
+ }else{
+   outdoorEffects(motes,eyes,game,t,sky,lightLevel,reduced,{
+     waves:gpu?null:waves,sparks,insects:wildWorld.pops.insects,waterfalls,ground:outerHeight
+   })
+   if(!view){
+     const a=game.life.activity
+     gardenEffects(motes,eyes,game.plots,fields,plotScale,selectedBed,
+       a?.tour&&a.pending?a.field:-1,!activity&&!trip,reduced?0:t)
+   }
+   const pulse=now%5400
+   function beacon(x,y,z,r,color){
+     motes.puff(haze,x,y,z,r,r,color,.76,36)
+     motes.puff(dot,x,y,z,.11,.11,0xfffef2,1,6,1)
+   }
+   if(!reduced&&pulse<1400&&pulse%500<280)for(const side of [-1,1]){
+     beacon(bus[0]-1.642+.165*side,groundY(...bus)+.597,bus[1]+.531+.484*side,.697,0xffeb82)
+   }
+   if(finale(game)){
+     for(const c of camps)beacon(c.x-1.119,groundY(c.x,c.z)+1.282,c.z+2.69,.727,0x82ffea)
+     const c=camps[4]
+     beacon(c.x+1.982,groundY(c.x,c.z)+4.318,c.z+1.397,.64,0xffeb82)
+   }
+ }
+ if(atWork()&&withPet(activity)){
+   const dog=activity.startsWith('dog')
+   const head=liveActors.find(([id])=>dog?id==='pupHead':id==='catHead'||id==='catNap')
+   if(head){
+     const [,x,y,z]=head
+     motes.puff(heart,x,y+(dog?.43:.36)+(reduced?0:.048*sin(t*5)),z,.052,.052,0xff6380,1,13,7)
+   }
+ }
+ if(gpu)gpu.effects(motes.data,W,H)
+ else motes.paint(pen,visibleEmitter)
 }
 function effects(t){
  pen.clearRect(0,0,W,H)
  if(view==='armory')return
  if(!indoor)precipitation(pen,W,H,sky,t,Date.now(),reducedMotion?.matches)
  if(eyes){
+   eyeEffects(t)
    if(!gpu){
      lampGlows(pen,eyes,litFixtures,lightLevel,visibleEmitter)
      beamGlows(pen,eyes,beams,visibleEmitter)
@@ -2209,7 +2251,7 @@ function effects(t){
  }
  if(!indoor&&warm(game.life))for(let j=0;j<5;j++){
   let f=(t*.273+j*.2)%1
-  let [x,y,d]=project(-4.193-.574*f*f,4.649+1.812*f,-5.182)
+  let [x,y,d]=project(chimney[0]-.574*f*f,chimney[1]+1.812*f,chimney[2])
   if(!obscured(x,y,d+.259))oval(x,y,(.122+f*.22)*scale,(.126+f*.213)*scale,'rgba(255,255,246,'+(1-f)*.69+')')
  }
  if(indoor)for(let i=1;i<=3;i+=2){
@@ -2429,7 +2471,7 @@ function render(ms){
  }
  // New rooms, automatic dawn shutoff and battery changes may not
  // coincide with a weather update or a camera move.
- const state=(indoor?16:0)+(barn?32:view==='warehouse'?64:0)+
+ const state=(indoor&&warm(game.life)?128:0)+(indoor?16:0)+(barn?32:view==='warehouse'?64:0)+
    (game.power.cut?0:game.power.lights.reduce((v,on,i)=>v|(on<<i),0))
  if(state!==lightState){lightState=state;applyTint();changed=true}
  updateWalk(delta*.001,paused)

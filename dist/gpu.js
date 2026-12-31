@@ -287,6 +287,76 @@ void main(){
   if(beamCount>0&&uKind!=3)c+=searchlights(worldPos);
   outputColor=vec4(c,alpha);
 }`
+// Render the projected effects after opaque meshes. Keep the same
+// near/far plane transform as vertexSource. No depth readback or copy.
+const effectVertex=`#version 300 es
+precision highp float;
+layout(location=0) in vec4 centre;
+layout(location=1) in vec4 extent;
+layout(location=2) in vec4 tint;
+uniform vec2 resolution;
+out vec2 uv;
+out vec4 paint;
+flat out int kind;
+void main(){
+  uv=vec2(float(gl_VertexID&1),float(gl_VertexID>>1))*2.-1.;
+  vec2 p=uv*extent.xy;
+  float c=cos(extent.z),s=sin(extent.z);
+  vec2 pixel=centre.xy+mat2(c,s,-s,c)*p;
+  float inv=1./centre.z+extent.w*uv.x;
+  gl_Position=vec4((pixel/resolution*2.-1.)*vec2(1.,-1.),1.000667-.160053*inv,1.);
+  paint=tint;
+  kind=int(centre.w);
+}`
+const effectPixel=`#version 300 es
+precision highp float;
+in vec2 uv;
+in vec4 paint;
+flat in int kind;
+out vec4 outColor;
+void main(){
+  float r=length(uv);
+  vec4 c=paint;
+  if(kind==1)c.a*=max(0.,1.-r);
+  else if(kind==2){
+    vec2 p=vec2(abs(uv.x),uv.y);
+    if(p.y<-.12)r=length(p-vec2(.44,-.36))/.54;
+    else r=p.x+.85*p.y+.17;
+  }else if(kind==3){
+    vec2 p=sqrt(abs(uv));
+    r=p.x+p.y;
+  }else if(kind==4){
+    r=uv.y>.08?length(uv-vec2(0.,.32))/.67:(abs(uv.x)-uv.y*.6+.032)/.63;
+    if(r>.89)c.rgb=vec3(.145,.384,.556);
+    r/=1.12;
+  }else if(kind==5)r=0.;
+  if(r>1.)discard;
+  outColor=c;
+}`
+function effectPass(gl,main){
+ const program=makeProgram(gl,effectVertex,effectPixel)
+ const resolution=gl.getUniformLocation(program,'resolution')
+ const vao=gl.createVertexArray(),buffer=gl.createBuffer()
+ gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
+ for(let i=0;i<3;i++){
+   gl.enableVertexAttribArray(i)
+   gl.vertexAttribPointer(i,4,gl.FLOAT,false,48,i*16)
+   gl.vertexAttribDivisor(i,1)
+ }
+ gl.bindVertexArray(null)
+ return (data,w,h)=>{
+   gl.useProgram(program)
+   gl.bindVertexArray(vao)
+   gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
+   gl.bufferData(gl.ARRAY_BUFFER,data,gl.STREAM_DRAW)
+   gl.uniform2f(resolution,w,h)
+   gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
+   gl.disable(gl.CULL_FACE);gl.depthMask(false)
+   gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,data.length/12)
+   gl.depthMask(true);gl.enable(gl.CULL_FACE);gl.disable(gl.BLEND)
+   gl.bindVertexArray(null);gl.useProgram(main)
+ }
+}
 export function gpuRenderer(canvas,geo,memory){
   const gl=canvas.getContext('webgl2',{antialias:true,alpha:true,depth:true,stencil:false,powerPreference:'high-performance',preserveDrawingBuffer:false})
   if(!gl)return null
@@ -659,5 +729,11 @@ export function gpuRenderer(canvas,geo,memory){
     for(const b of assign(actors,3)){upload(b);draw(b)}
     gl.bindVertexArray(null)
   }
-  return {setScene,camera,render,quality,setOuter,setAtmosphere}
+  let drawEffects
+  function effects(data,w,h){
+    if(!data.length)return
+    if(!drawEffects)drawEffects=effectPass(gl,p)
+    drawEffects(data,w,h)
+  }
+  return {setScene,camera,render,quality,setOuter,setAtmosphere,effects}
 }

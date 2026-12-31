@@ -41,6 +41,9 @@ export function installFurnishings(memory,geo,pack){
  return ptr
 }
 export const upper=4.96,climbTime=6.8
+// The original chimney ended below the deck. Continue the flue behind
+// the bath, clear of both the ladder and the striped awning.
+export const chimney=[-4.205,upper+1.99,-5.454]
 const rungX=-6.28,rungZ=-1.97
 export const foot=[rungX,-1.46]
 const sofa=[-5.23,-4.08],bath=[-3.65,-4.28]
@@ -65,6 +68,11 @@ export function veranda(put){
    block('walnut',x,-2.05,rungZ,.103,5.9,.123)
  }
  for(let i=1;i<=16;i++)block(i%2?'honey':'oak',rungX,.31*i-upper,rungZ,.85,.069,.125)
+ const [cx,,cz]=chimney
+ block('clay',cx,.89,cz,.416,1.93,.436)
+ for(const y of [.11,1.69])block('linen',cx,y,cz,.516,.122,.528)
+ block('walnut',cx,1.89,cz,.48,.154,.48)
+ block('ink',cx,1.971,cz,.34,.018,.34)
  // Awning with a scalloped, striped valance above the sofa.
  for(const x of [-7.56,-4.69])block('teak',x,1.14,-5.93,.127,2.32,.13)
  for(let i=0;i<12;i++){

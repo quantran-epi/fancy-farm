@@ -1,11 +1,18 @@
 # Last Survival · Điểm tiếp tục ngày 31/12/2026
 
+## Khôi phục khói, hơi nước, thời tiết trên kính và hiệu ứng sân vườn ở góc nhìn thứ nhất · 31/12/2026
+
+- [x] Đã sửa nhánh effects() cho khói ống nhà, hơi lò và nồi, mưa tuyết trên bốn cửa kính, gợn nước ở ao, sương thác, côn trùng, tín hiệu ngoài thung lũng, trái tim theo thú cưng, đất khô, cây chín và viền luống đang chọn. Đã kiểm tra với WebGL và CPU.
+- [x] dist/eye-effects.js chiếu từng hiệu ứng theo thấu kính, kích thước màn hình và khoảng cách. WebGL2 vẽ chung một lượt sau các vật thể đặc, kiểm tra độ sâu bằng GPU. CPU so với độ sâu trong khung hình hiện tại của WASM. Không vẽ thêm sóng trùng với shader mặt nước WebGL. Giữ mưa tuyết ngoài trời, đèn và đèn rọi từ bản trước. Tôn trọng tùy chọn giảm chuyển động.
+- [x] Ống khói cũ nằm dưới sàn sân thượng. dist/terrace.js nối ống lên phía sau bồn tắm. Khói chỉ xuất hiện khi lò sưởi ấm, hơi bếp tắt theo hàng đợi nấu và nguồn điện. Đã thử ở sân, trên luống, cạnh bếp, trước cửa kính, chơi với chó mèo, rửa bát và đọc sách trên Chromium 390×760. 6/6 bài chọn lọc đạt, đã tạo lại offline.js.
+- [ ] Kiểm tra các nhãn trong nhà chung, chuồng và kho trên camera của Minh. Chạy cả bộ kiểm thử và tải lại ngoại tuyến.
+
 ## Giữ người trên cáng và động tác ngồi khi nhìn bằng mắt Minh · 31/12/2026
 
 - [x] Bỏ lọc toàn cảnh theo tên mesh. Chỉ ẩn phần đầu và thân liền khối trong đoạn dựng Minh, giữ người bệnh dùng chung mẫu sleepy, bàn tay, dụng cụ, chăn và chân khi ngồi. Kiểm tra chọn lọc đạt 6/6.
 - [x] dist/minh-view.js có firstPersonParts, áp dụng trong dist/world.js và dist/quarters.js. Người trên cáng do workSite('medic') dựng trong thung lũng không còn bị xóa. Khi câu cá, ăn, đọc sách hoặc chơi với thú, dùng seatedLegs cho tư thế ngồi có tay cử động. Chỉnh hướng nhìn ở các tác vụ đàn ngoài chuồng theo hướng tay, kể cả lúc khôi phục bản lưu.
 - [x] Loại vật ngoài khung ở phối cảnh theo kích thước thực của mô hình và vùng nhìn 3D. Không dùng thêm ngưỡng pixel của camera toàn cảnh cho đoàn đi xa và zombie. Kiểm tra WebGL mô phỏng, ống kính, phối cảnh CPU, tay ở bàn và các bộ phận cần câu. Đã chạy node tools/pwa.mjs.
-- [ ] Kiểm tra tiếp các hiệu ứng bị bỏ qua trong effects() khi eyes có giá trị, sau đó kiểm tra các nhãn hiện trường và chạy toàn bộ npm test.
+- [x] Đã rà soát nhánh effects() ở góc nhìn thứ nhất. Xem các bước tiếp theo ở trên.
 
 ## Đồng bộ tia đèn rọi ở mắt Minh với bốn công tắc trên tháp · 31/12/2026
 
