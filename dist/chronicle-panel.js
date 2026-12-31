@@ -1,3 +1,4 @@
+import {teamName} from './teams.js'
 import {timeLeft} from './decision-time.js'
 import {chapterStory,sameCast} from './chronicles.js'
 import {clockText,minuteOf,dateText} from './climate.js'
@@ -26,7 +27,7 @@ export function chapterCard(g,t,btn){
  const relevant=j?.operation&&!j.aborted&&j.start>=q.id&&
    (j.target===q.site&&j.kind===0||j.target===q.from&&j.kind===5)
  const done=q.escort||q.capture
- const pending=done?'Đã mở lối · Chờ hết trận':relevant?(j.back>=q.until?'Xe sẽ hoàn thành sau hạn':'Tổ M'+(j.source+1)+' đang làm nhiệm vụ'):''
+ const pending=done?'Đã mở lối · Chờ hết trận':relevant?(j.back>=q.until?'Xe sẽ hoàn thành sau hạn':teamName(j)+' đang làm nhiệm vụ'):''
  const stage=q.outcome?'Sau trận':q.spotted?'Đã ghi hình':story.rumour?'Tin chưa xác minh':'Dấu vết'
  const eta=timeLeft((done?q.end:q.until)-t)
  const action=(label,cmd,off=false,style='alt')=>btn(label,cmd+'-'+q.id,style,off)

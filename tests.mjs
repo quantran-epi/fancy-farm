@@ -9873,3 +9873,30 @@ test('A second team guards the same gate and escorts the same visitor without pa
  assert.deepEqual(h.rescue.last.reward,v.reward)
  assert.equal(h.rescue.last.size,2*q.size)
 })
+
+test('One or two posts can be selected on the same command or visitor sheet, and both vehicles can be followed',()=>{
+ const g=f.start(0,t),view=picked=>ops.commandPanel(g,t,2,6,rescueBtn,null,0,picked)
+ assert.match(view(),/1 trạm.*2 trạm/s)
+ assert.match(view([0,3]),/8 lính/)
+ assert.match(view([0,3]),/deployUnit-0-2-0-6-0-3/)
+ for(const selection of [[0],[0,0],[]])assert.doesNotMatch(view(selection),/deployUnit-/)
+ const ammo=g.outposts[3].ammo
+ g.outposts[3].ammo=0
+ assert.doesNotMatch(view([0,3]),/deployUnit-/)
+ g.outposts[3].ammo=ammo
+ assert.ok(ops.deploy(g,2,0,6,0,t,0,3))
+ const j=g.rescue.job,w=j.support
+ const map=at=>frontPanel(g,at,{btn:rescueBtn})
+ const html=map(j.arrival)
+ assert.match(html,/id="mapTruck"/)
+ assert.match(html,/id="supportTruck"/)
+ assert.match(html,/Theo xe M1.*Theo xe M4/s)
+ assert.match(html,new RegExp('followRelief-'+j.start+'-1'))
+ assert.match(rescueBoard(g,j.arrival,rescueBtn,w.source),/M1 \+ M4/)
+ assert.match(rescueBoard(g,j.arrival,rescueBtn,w.source),/8 người/)
+ assert.doesNotMatch(map(w.end),/id="supportTruck"|Theo xe M4/)
+ const h=f.start(0,t)
+ arrive(h,2,t)
+ const v=guestRequest(h,t)
+ assert.match(requestCard(h,v,t,rescueBtn,null,[0,3]),new RegExp('rescueGuest-0-'+v.id+'-3'))
+})

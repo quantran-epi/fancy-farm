@@ -15,7 +15,6 @@ export function frontPanel(g,t,{btn},air=false){
  const legend='<div class="atlasKey"><span>Cộng đồng</span><span class="band">Băng nhóm</span><span class="station">Trạm Minh</span></div>'
  const visitor=atFoot(g,t)
  const actions=[]
- if(visitor)actions.push(btn(districts[visitor.i].name+' xin bảo hộ','front'))
  const q=w.thread
  if(!j){
    const pending=[]
@@ -33,8 +32,11 @@ export function frontPanel(g,t,{btn},air=false){
  }
  if(j?.road&&!g.life.activity){
    const where=t>=j.back?'Về trạm':j.guest?districts[j.target].name:'M'+(j.target+1)
-   actions.push(btn('Theo xe M'+(j.source+1)+' · '+where,'followRelief-'+j.start))
+   const wing=j.support&&t<j.support.end
+   actions.push(btn('Theo xe M'+(j.source+1)+(wing?'':' · '+where),'followRelief-'+j.start))
+   if(wing)actions.push(btn('Theo xe M'+(j.support.source+1),'followRelief-'+j.start+'-1','alt'))
  }else if(j?.operation)actions.push(btn('Xem nhiệm vụ M'+(j.source+1),'operation-'+j.target))
+ if(visitor)actions.push(btn(districts[visitor.i].name+' xin bảo hộ','front'))
  if(peacefulRoutes(w,t))actions.push(btn('Xem chợ','riverFair','alt'))
  for(const c of w.convoys??[])actions.push(btn('Theo đoàn · '+districts[c.from].name,'convoy-'+c.id,'alt'))
  return map+legend+(actions.length?'<div class="mapTools">'+actions.join('')+'</div>':'')

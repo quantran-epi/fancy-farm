@@ -48,9 +48,25 @@ export function sectionState(){
  }
 }
 
-// Keep the quickest ready station visible. All alternatives stay on this sheet.
-export function stationChoices(routes,button,fold,key){
+// Keep single-station dispatch one tap away. A pair is chosen on this
+// sheet only. The button carries both explicit IDs, never a live ranking.
+export function stationChoices(routes,button,fold,key,picked){
  const sorted=routes.slice().sort((a,b)=>Number(!!a.blocked)-Number(!!b.blocked)||a.travel-b.travel)
- const rest=()=>'<div class="responders">'+sorted.slice(1).map(button).join('')+'</div>'
- return button(sorted[0],0)+(sorted.length>1?(fold?fold(key,'Chọn trạm khác',rest):rest()):'')
+ const ready=sorted.filter(p=>!p.blocked)
+ const mode=(label,action,on,disabled=false)=>'<button aria-pressed="'+on+'" data-a="'+action+'" '+(disabled?'disabled':'')+'>'+label+'</button>'
+ const tabs='<div class="teamMode">'+mode('1 trạm','teamSolo',!picked)+
+   mode('2 trạm','teamPair-'+ready.slice(0,2).map(p=>p.source).join('-'),!!picked,ready.length<2)+'</div>'
+ if(!picked){
+   const rest=()=>'<div class="responders">'+sorted.slice(1).map((p,i)=>button(p,i+1)).join('')+'</div>'
+   return tabs+button(sorted[0],0)+(sorted.length>1?(fold?fold(key,'Chọn trạm khác',rest):rest()):'')
+ }
+ const options=routes.slice().sort((a,b)=>a.source-b.source).map(p=>{
+   const on=picked.includes(p.source)
+   const detail=p.blocked||Math.ceil(p.travel/1000)+' giây'
+   return mode('M'+(p.source+1)+'<small>'+detail+'</small>','teamPick-'+p.source,on,!!p.blocked&&!on)
+ }).join('')
+ const chosen=picked.map(i=>ready.find(p=>p.source===i)).filter(Boolean).sort((a,b)=>b.travel-a.travel)
+ const confirm=chosen.length===2&&chosen[0].source!==chosen[1].source?button(chosen[0],0,chosen[1].source):
+   '<button class="btn wide" disabled>Chọn đủ 2 trạm</button>'
+ return tabs+'<div class="teamPicks">'+options+'</div>'+confirm
 }

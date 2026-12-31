@@ -51,7 +51,9 @@ Lệnh được giữ đến khi Minh đổi, kể cả sau khi mở lại game.
 
 ### Điều quân ra ngoài
 
-Mỗi trạm có một **xe bán tải 4 chỗ** mang màu và số hiệu trạm. Minh chọn nhiệm vụ trên **Bản đồ → Thung lũng** hoặc chọn **Chỉ huy** khi xem trại ngoài. Các việc sắp hết hạn hiện trước trên bản đồ. Chọn trạm được gợi ý hoặc mở **Chọn trạm khác** để so thời gian và xem lý do trạm chưa thể xuất quân.
+Mỗi trạm có một **xe bán tải 4 chỗ** mang màu và số hiệu trạm. Minh chọn nhiệm vụ trên **Bản đồ → Thung lũng** hoặc chọn **Chỉ huy** khi xem trại ngoài. Các việc sắp hết hạn hiện trước trên bản đồ. Trong **Chỉ huy** hoặc **Cứu viện**, chọn **1 trạm** hoặc **2 trạm** rồi xác nhận. Mặc định game gợi ý các trạm có thể đến sớm nhất. Khi chọn hai trạm, chạm mã trạm để đổi đội hình. Thời gian trên nút ra lệnh tính đến lúc cả hai đội có mặt.
+
+Trạm xa xuất phát trước. Trạm gần chờ đến lượt để hai xe gặp nhau ở cổng trại. Mỗi trạm tự cấp xe, quân và vật tư. Chạm **Theo xe** trên bản đồ để theo từng xe hoặc chuyển qua lại khi đang theo dõi. Hai tổ phối hợp làm cùng một việc nên tiền công và chiến lợi phẩm chỉ tính một lần. Nếu rút quân trước khi trạm gần xuất phát, trạm đó được hoàn vật tư.
 
 | Tình huống | Lệnh của Minh | Hạn hoàn tất tại hiện trường |
 | --- | --- | --- |
@@ -59,12 +61,12 @@ Mỗi trạm có một **xe bán tải 4 chỗ** mang màu và số hiệu trạ
 | Có người bị bắt | Giải cứu | 1 giờ từ lúc bị bắt |
 | Một trại bị phong tỏa | Giải vây | 1 giờ từ lúc bị phong tỏa |
 
-Xem **Xong sau** trước khi chọn **Cử M…**. Đội phải làm xong trước hạn, xe có thể về sau. Thời gian vẫn trôi khi đóng game. Lúc đội đang đi, mở **Theo dõi M…** trên bản đồ hoặc trong **Căn cứ → Bộ đàm**. Có thể xem điểm đến và chọn **Rút quân** khi nhiệm vụ còn cho phép.
+Xem **Xong sau** trước khi chọn **Cử M…**. Đội phải làm xong trước hạn, xe có thể về sau. Thời gian vẫn trôi khi đóng game. Lúc đội đang đi, chọn **Theo xe M…** trên bản đồ hoặc **Theo dõi** trong **Căn cứ → Bộ đàm**. Có thể xem điểm đến và chọn **Rút quân** khi nhiệm vụ còn cho phép.
 
-- **Bảo kê** cử 4 lính đến canh cổng trong 3 phút. Nếu có kẻ tấn công, họ sẽ bảo vệ trại. Trại trả 1 túi thuốc từ kho của họ khi hết ca nếu còn thuốc. Rút sớm không được trả công. Xe về trạm mới nhập thuốc vào tủ vật tư. Thỏa thuận dài hạn với khách dưới chân đồi vẫn do Minh duyệt riêng.
-- **Cướp trại** cử 4 lính tới lấy tối đa 3 túi thuốc và 24 viên đạn còn trong kho. Trại có vũ khí sẽ chống trả. Người không có vũ khí tìm chỗ nấp. Quân Minh luôn thắng nếu đánh tới cùng. Trinh sát trước giúp giảm nguy cơ bị thương. Cướp trại làm mất lòng tin. Không cướp trại đang được bảo vệ.
+- **Bảo kê** cử 4 hoặc 8 lính đến canh cổng trong 3 phút. Nếu có kẻ tấn công, họ sẽ bảo vệ trại. Trại trả 1 túi thuốc từ kho của họ khi hết ca nếu còn thuốc. Rút sớm không được trả công. Xe về trạm mới nhập thuốc vào tủ vật tư. Thỏa thuận dài hạn với khách dưới chân đồi vẫn do Minh duyệt riêng.
+- **Cướp trại** cử 4 hoặc 8 lính tới lấy tối đa 3 túi thuốc và 24 viên đạn còn trong kho. Trại có vũ khí sẽ chống trả. Người không có vũ khí tìm chỗ nấp. Quân Minh luôn thắng nếu đánh tới cùng. Tổ thứ hai bắn yểm trợ. Trinh sát trước và điều hai tổ đều giúp giảm nguy cơ bị thương. Cướp trại làm mất lòng tin. Không cướp trại đang được bảo vệ.
 - Khi ra lệnh từ sân, màn hình theo xe tới trại. Chọn **Rút quân** để gọi đội về trước khi nhận hàng. **Về vườn** chỉ dừng theo dõi. Xe về mới nhập thuốc vào tủ vật tư và đạn vào kho của Minh. Đạn mang đi cướp còn dư trả cho trạm cử quân.
-- Hộ tống và thu hồi hàng cần 3 lính. Giải cứu, giải vây, bảo kê hoặc chiếm căn cứ cần 4 lính. Trạm trưởng, lính gác cổng, lính tuần và người tăng gia ở lại. Trạm giữ đủ thức ăn và nước cho một ngày trước khi xuất quân.
+- Mỗi trạm cử 3 người khi hộ tống hoặc thu hồi hàng, 4 người khi giải cứu, giải vây, bảo kê, chiếm căn cứ hoặc cướp trại. Trạm trưởng, lính gác cổng, lính tuần và người tăng gia ở lại. Trạm giữ đủ thức ăn và nước cho một ngày trước khi xuất quân.
 - Khi khách đã chèo thuyền đến dưới tời cầu cứu, Minh có thể cử đội giao 3 suất ăn và hộ tống người gặp nạn. Nếu đường bị chặn, tổ 3 người có thêm một lính yểm trợ. Duyệt một phương án cho mỗi thuyền. Đội mang vật tư về khi xe tới trạm.
 
 ## Thanh chính

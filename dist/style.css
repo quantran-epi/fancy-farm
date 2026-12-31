@@ -1293,3 +1293,14 @@ body.first:has(#outing:is([data-kind=salon],[data-kind=terrace]):not([hidden])) 
 @media(max-height:480px){
  #outing:is([data-kind=salon],[data-kind=terrace]) .choices:has(button:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+
+.teamMode,.teamPicks{display:grid;gap:5px;margin:7px 0}
+.teamMode{grid-template-columns:1fr 1fr;background:#ebd1a0;border-radius:16px;padding:3px}
+.teamMode button,.teamPicks button{border:1px solid transparent;border-radius:13px;min-height:40px;background:transparent;color:#664017;font-weight:900;font-size:14px;padding:4px}
+.teamPicks{grid-template-columns:repeat(4,minmax(0,1fr))}
+.teamPicks button{display:block;line-height:1.15;background:#fff4d2;border-color:#d6aa65;min-height:46px}
+.teamPicks small{display:block;margin:2px 0 0;color:inherit;font-size:11px;line-height:1.2}
+.teamMode button[aria-pressed=true],.teamPicks button[aria-pressed=true]{background:#155e52;border-color:#104b40;color:#fffce7;box-shadow:inset 0 1px #5bb098}
+.teamPicks button[aria-pressed=true]:before{content:'✓ ' }
+.teamMode button:disabled,.teamPicks button:disabled{color:#706044;background:#e6d8bf;box-shadow:none;opacity:1}
+.mapTools:has(button[data-a^="followRelief-"] + button[data-a^="followRelief-"]) .btn[data-a^="followRelief-"]{flex:1 0 46%}

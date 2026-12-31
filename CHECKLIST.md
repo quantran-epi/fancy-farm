@@ -1,17 +1,23 @@
 # Last Survival · Tiến độ ngày 31/12/2026
 
+## Chọn trạm và theo từng xe · 31/12/2026
+
+- [x] Trong Chỉ huy và Cứu viện, chọn 1 trạm hoặc 2 trạm trên cùng màn hình. Gợi ý các trạm đến nhanh nhất, chạm mã trạm để thay đổi. Nút xác nhận hiện hai mã trạm và thời gian. Không điều trùng trạm hoặc trừ vật tư khi một bên không còn đủ điều kiện.
+- [x] Chọn từng xe trên bản đồ hoặc chuyển xe ngay khi đang theo dõi. Chỉ báo quân số, trạng thái xuất phát, giao tranh, thu hàng và trở về dùng chung lịch nhiệm vụ. Một nhiệm vụ mỗi lần, tối đa 8 người. Cướp trại luôn thắng nếu Minh không rút và mục tiêu vẫn còn. Trinh sát và tổ yểm trợ giảm thương tích.
+- [x] 413/413 bài kiểm thử đạt. Kiểm tra hướng dẫn và gói ngoại tuyến. Trên Chromium mô phỏng điện thoại 320×568, đã chuyển giữa 1 và 2 trạm, đổi trạm, theo hai xe, xem M1 và M4 đánh Dốc Đỏ rồi đưa hàng lên xe. Chưa thử trên thiết bị vật lý.
+
 ## Hai trạm cùng thực hiện một lệnh · 31/12/2026
 
 - [x] Trạm xa xuất phát trước. Trạm gần căn giờ lên xe. Hai đội tới cùng lúc, dừng cách nhau, mỗi trạm vẫn có ít nhất 4 người trực. Tổ thứ hai giữ sườn và yểm trợ, giúp giảm thương tích. Một lần giao hàng, một phần thưởng, hai xe về đúng trạm của mình.
 - [x] Kiểm tra cả hai trạm trước khi trừ kho. Mỗi trạm tự cấp vật tư, nhận lại đạn chưa bắn khi cướp trại. Rút quân trước khi đội gần xuất phát thì hoàn lại vật tư cho đội đó. Tính từng chuyến xe đúng một lần kể cả sau khi tải lại.
 - [x] 9 bài kiểm thử đạt, gồm cả 210 tổ hợp hai trạm đến 10 trại, 70 tuyến riêng, rút quân, bảo kê, cướp trại, cứu viện và lưu giữa hai lượt xe về.
-- [ ] Mở lựa chọn hai trạm trong Chỉ huy và Cứu viện, hiện cả hai xe trên bản đồ.
+- [x] Mở lựa chọn hai trạm trong Chỉ huy và Cứu viện, hiện cả hai xe trên bản đồ.
 
 ## Quân Minh luôn thắng khi cướp trại · 31/12/2026
 
 - [x] Nếu Minh không rút quân và trại vẫn còn, lính luôn vượt qua cổng và lấy đồ có thật trong kho. Giữ thương tích, đạn tiêu hao, lợi thế trinh sát, giới hạn bảo hộ và quyền rút quân.
 - [x] Đã kiểm tra 7 trạm × 4 trại có vũ khí, kho ít đạn, không trinh sát, tải lại và thu chiến lợi phẩm. Cả 3 bài kiểm thử liên quan đạt.
-- [ ] Điều một hoặc hai trạm cùng làm một nhiệm vụ.
+- [x] Điều một hoặc hai trạm cùng làm một nhiệm vụ.
 
 ## Theo xe trên bản đồ · 31/12/2026
 
@@ -22,9 +28,9 @@
 ## Cướp trại và giao tranh · 31/12/2026
 
 - [x] Bản đồ → chọn trại → Chỉ huy → Cướp trại. Trạm cử 4 người đi và giữ 4 người trực. Không đánh trại đang được Minh bảo vệ. Có thể theo xe và ra lệnh rút trước khi lấy đồ.
-- [x] Hai bên bắn trả theo từng đợt, trừ đạn thật. Người không có súng chạy tìm chỗ nấp. Trinh sát giúp đội có lợi thế. Lính có thể bị thương, cả đội có thể bị đẩy lùi và trại bị cướp sẽ mất lòng tin.
+- [x] Hai bên bắn trả theo từng đợt, trừ đạn thật. Người không có súng chạy tìm chỗ nấp. Trinh sát giúp đội có lợi thế. Lính có thể bị thương và trại bị cướp sẽ mất lòng tin. Quy tắc cũ cho phép bị đẩy lùi đã được thay bằng quân Minh luôn thắng.
 - [x] Thắng trận, lính vào lấy đồ, mang thùng lên xe rồi về trạm. Lấy tối đa 3 túi thuốc và 24 viên đạn tùy kho trại. Chỉ cộng một lần khi xe về, kể cả khi tải lại. Tách nền bãi xe khỏi lối ra bến và nối sàn đi bộ tới nơi bốc hàng.
-- [x] Đã kiểm tra hướng dẫn và chạy đủ 406 bài kiểm thử. Đã theo dõi trên Chromium mô phỏng điện thoại cả trận bị đẩy lui ở Dốc Đỏ (390×844) và trận thắng ở Chợ Đen (320×568). Hiện chỉ điều được một đội mỗi lần.
+- [x] Đã kiểm tra hướng dẫn và chạy đủ 406 bài kiểm thử. Đã theo dõi trên Chromium mô phỏng điện thoại cả trận bị đẩy lui ở Dốc Đỏ (390×844) và trận thắng ở Chợ Đen (320×568). Ở phiên bản này chỉ điều được một đội. Phiên bản sau cho phép phối hợp hai trạm.
 
 ## Ca bảo kê có trả công · 31/12/2026
 
