@@ -1,5 +1,10 @@
 # Last Survival · Tiến độ ngày 31/12/2026
 
+## Mẫu 3D của Minh · 31/12/2026
+
+- [x] Lưu [mẫu Minh](tools/characters/minh/) gồm tệp Blender, GLB, mã dựng hình và hai ảnh kết xuất. Đã mở lại cả hai định dạng và kiểm tra 9 phần với 76.703 tam giác trong GLB.
+- [x] Giữ mẫu riêng ngoài gói chơi trên điện thoại. Mẫu chưa có khung xương hay hoạt ảnh. Bản ngoại tuyến giữ nguyên `f9828b9f1eef65788722`.
+
 ## Theo xe giải vây từ sân và trong nhà · 31/12/2026
 
 - [x] Hiện lệnh giải vây cả khi trận đánh đang diễn ra và còn đủ thời gian. Ẩn lệnh khi đối phương đã rút. Khi Minh rảnh, chuyển thẳng tới xe từ lúc tổ lên xe. Rời camera trả Minh về chỗ cũ. Tải lại cùng thẻ theo tiếp đúng xe nếu còn nhiệm vụ và trình duyệt giữ phiên.
