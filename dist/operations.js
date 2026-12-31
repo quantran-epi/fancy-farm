@@ -1,3 +1,4 @@
+import {stationRoute,boardingTime} from './station-roads.js'
 import {tripTime} from './errands.js'
 import {timeLeft} from './decision-time.js'
 import {stationChoices} from './sheets.js'
@@ -31,7 +32,7 @@ export function planOperation(g,i,kind,source,t){
  const w=g.frontier,b=bases[source],s=g.outposts[source],d=districts[i]
  if(!s||!b||!d||!choicesAt(g,i).includes(kind))return null
  const size=kind===0||kind===3?3:4
- const travel=(8+ceil(hypot(d.x-b.x,d.z-b.z)/6.5))*1000
+ const travel=stationRoute(source,i,true).travel
  const duration=kind===1?180000:kind===5?46000:23000
  const food=size+(kind===1?4:0),water=food,ammo=size*(kind>=4?12:6)
  const deadline=operationDeadline(w,i,kind),finish=t+travel+duration
@@ -52,7 +53,7 @@ export function deploy(g,i,cycle,kind,source,t,expected){
  const {size,travel,food,water,ammo}=plan,s=g.outposts[source]
  s.food-=food;s.water-=water;s.ammo-=ammo
  const arrival=t+travel,back=plan.finish
- r.job={operation:true,kind,source,target:i,cycle,truck:source,guest:true,start:t,arrival,back,end:back+travel,
+ r.job={operation:true,kind,source,target:i,cycle,road:true,travel,board:boardingTime,truck:source,guest:true,start:t,arrival,back,end:back+travel,
    size,work:operations[kind],reward:{},spent:{food,water,ammo},helped:false}
  report(g,t,bases[source].captain+' báo “Rõ, lão đại! Tổ '+size+' người đi '+operations[kind].toLowerCase()+' tại '+districts[i].name+'.”')
  return true
@@ -166,7 +167,7 @@ export function medevac(g,source,until,t){
 }
 export function commandPanel(g,t,i,kind,btn,fold,expected){
  const s=g.frontier.groups[i],j=g.rescue.job,choices=choicesAt(g,i)
- const watch=btn('Xem trại','frontLook-'+i,'alt')+btn('Trinh sát','reconSite-'+i,'alt',!!g.life.activity||!!g.fleet.flight?.dockAt)
+ const watch=j?.road?btn('Theo xe M'+(j.source+1),'followRelief-'+j.start):btn('Xem trại','frontLook-'+i,'alt')+btn('Trinh sát','reconSite-'+i,'alt',!!g.life.activity||!!g.fleet.flight?.dockAt)
  const deadline=operationDeadline(g.frontier,i,kind)
  const stale=expected!=null&&expected!==deadline||deadline>0&&t>=deadline
  const mission=choices.includes(kind)&&!j&&!stale

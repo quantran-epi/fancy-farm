@@ -1,5 +1,6 @@
 // A single road network for station pickups, scenery, the atlas and ETA.
 // Coordinates are [x,z,deck height]. Never connect this network to the hill.
+import {loadingBays} from './camp-docks.js'
 import {bases} from './outpost-sites.js'
 import {bayZ,floor} from './highlands.js'
 const {hypot,min,max,atan2,cos,sin,PI}=Math
@@ -27,23 +28,43 @@ const spine=[
  [6,[-9,78,-3.12],7]
 ]
 const nodes=[...junctions,junction]
-const graph=nodes.map(()=>[])
-export const roads=[]
-export const trunks=spine.length
-for(const route of spine){
- const a=route[0],b=route.at(-1),mid=route.slice(1,-1)
- graph[a].push({to:b,mid})
- graph[b].push({to:a,mid:mid.slice().reverse()})
- roads.push([nodes[a],...mid,nodes[b]])
+export const roads=spine.map(r=>[nodes[r[0]],...r.slice(1,-1),nodes[r.at(-1)]])
+// Each spur starts on a real trunk vertex. It ends with a straight,
+// level bay. Extend the pavement under both axles of a parked pickup.
+const links=[
+ [roads[1][3],[-76,-2,.16],[-77,-5,.37],[-76,-6.88,.37]],
+ [junctions[4],[54,-23,3],[72,-24,2.38],[83,-20,1.7],[84,-11,1.57],[81,-7.88,1.57]],
+ [roads[1][5],[-70,33,-2.2],[-68,34.62,-2.63]],
+ [roads[5][5],[72,55,-1.61],[73,36,-3.31],[70,33.62,-3.53]],
+ [junction,[-13,92,-1.32],[-13,99,-.43],[-11,102.12,-.43]],
+ [roads[1][6],[-65,43,-2.67],[-57,46,-2.46],[-49,50.12,-2.14]],
+ [roads[5][2],[77,102,-1.05],[78,109,-1.18],[76,112.12,-1.18]],
+ [roads[1][3],[-74,5.12,1.17]],
+ [roads[4][3],[31,92,-1.82],[31,101,-1.6],[33,104.12,-1.6]],
+ [roads[2][3],[-63,93,-2.57],[-69,98,-2.32],[-71,104,-2.07],[-68,108.12,-2.07]]
+]
+const graph=new Map()
+function connect(a,b){
+ if(!graph.has(a))graph.set(a,[])
+ graph.get(a).push(b)
 }
+for(const [i,path] of links.entries()){
+ const [x,z,y,d]=loadingBays[i]
+ const stop=[x,z,y]
+ nodes.push(stop)
+ roads.push([...path,stop,[x-2.05*d,z,y]])
+}
+for(const path of roads)for(let i=1;i<path.length;i++){
+ connect(path[i-1],path[i]);connect(path[i],path[i-1])
+}
+export const trunks=roads.length
 for(let i=0;i<7;i++)for(const side of [-1,1])roads.push(apron(i,side))
-
-function through(i,j,prev){
- if(i===j)return [nodes[i]]
- for(const {to,mid} of graph[i]){
-   if(to===prev)continue
-   const rest=through(to,j,i)
-   if(rest)return [nodes[i],...mid,...rest]
+function through(a,b,prev){
+ if(a===b)return [a]
+ for(const next of graph.get(a)){
+   if(next===prev)continue
+   const rest=through(next,b,a)
+   if(rest)return [a,...rest]
  }
 }
 const distance=(a,b)=>hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])
@@ -62,15 +83,16 @@ function roundBends(path){
  return [...smooth,path.at(-1)]
 }
 const cache=new Map()
-export function stationRoute(from,to){
- const key=from*10+to
+export const boardingTime=5600
+export function stationRoute(from,to,guest=false){
+ const key=from*20+to+(guest?8:0)
  if(cache.has(key))return cache.get(key)
- const via=through(from,to)
+ const via=through(nodes[from],nodes[guest?8+to:to])
  // The approach and trunk share a short section at some junctions.
  // Cancel retraced edges before smoothing so the truck never U-turns there.
  const points=[]
  for(const node of [...apron(from,bases[from].driveSide).slice(0,-1),...via,
-    ...apron(to,-bases[to].driveSide).slice(0,-1).reverse()]){
+    ...(guest?[]:apron(to,-bases[to].driveSide).slice(0,-1).reverse())]){
    if(points.length>=2&&distance(points.at(-2),node)<.01)points.pop()
    else points.push(node)
  }
@@ -92,7 +114,7 @@ export function stationRoute(from,to){
    legs.push({a,b,at:length,size})
    length+=size
  }
- const route={legs,length,travel:Math.ceil(4+length/6.5)*1000}
+ const route={legs,length,travel:Math.ceil(4+length/6.5)*1000+(guest?boardingTime:0)}
  cache.set(key,route)
  return route
 }
@@ -102,8 +124,10 @@ function atDistance(route,d){
  return mix(l.a,l.b,(d-l.at)/l.size)
 }
 export function roadPose(j,t){
- const route=stationRoute(j.source,j.target)
- const back=t>=j.back,elapsed=back?j.end-t:t-j.start,duration=back?j.end-j.back:j.arrival-j.start
+ const route=stationRoute(j.source,j.target,!!j.guest)
+ const board=j.board||0,back=t>=j.back
+ const elapsed=(back?(j.end-t)*(j.preArrival?(j.back-j.start)/max(1,j.end-j.back):1):t-j.start)-board
+ const duration=max(1,(j.travel??(back?j.end-j.back:j.arrival-j.start))-board)
  const f=max(0,min(1,elapsed/duration))
  // Ease over the first and last second of travel. Reverse into the same
  // bay at home, turning the cab only once it has cleared the parking area.
@@ -112,11 +136,13 @@ export function roadPose(j,t){
  const d=route.length*(f<.5?ramp(f)/(1-edge):1-ramp(1-f)/(1-edge))
  const [x,z,y]=atDistance(route,d)
  const a=atDistance(route,d-1.12),b=atDistance(route,d+1.12)
- const flip=back?min(1,d/4,(route.length-d)/4):0
+ const turnAt=j.preArrival?max(0,(j.back-j.start-board)/duration):1
+ const turn=route.length*(turnAt<.5?ramp(turnAt)/(1-edge):1-ramp(1-turnAt)/(1-edge))
+ const flip=back?max(0,min(1,d/4,(turn-d)/4)):0
  const yaw=atan2(a[1]-b[1],b[0]-a[0])+PI*flip
  const pitch=atan2(b[2]-a[2],hypot(b[0]-a[0],b[1]-a[1]))*cos(PI*flip)
- return {x,z,y,a:yaw,pitch,spin:(back?d-2*route.length:-d)/.374,active:true,
-   visiting:d>=route.length-.05,cargo:t<j.arrival||back}
+ return {x,z,y,a:yaw,pitch,spin:(back?d-2*turn:-d)/.374,active:true,
+   visiting:d>=route.length-.05,cargo:j.operation?!j.aborted&&(back?Object.keys(j.reward).length>0:t<j.arrival&&j.kind===0):t<j.arrival||back}
 }
 // Spatial index shared by terrain cutting and decoration clearance.
 const cells=new Map()

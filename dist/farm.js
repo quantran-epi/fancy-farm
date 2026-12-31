@@ -227,6 +227,12 @@ export function migrate(g,t=Date.now()){
  const legacy=g.power.search
  if(legacy!=null&&!g.power.spotlights)g.power.spotlights=[legacy,legacy,legacy,false]
  syncGuard(g,t)
+ const savedTrip=g.rescue?.job
+ if(savedTrip?.guest&&savedTrip.truck===savedTrip.source&&!savedTrip.road){
+   savedTrip.road=true
+   // Keep the original, already paid trip and its deadlines.
+   savedTrip.travel=savedTrip.arrival-savedTrip.start
+ }
  syncRescue(g,t)
  syncConflict(g,t)
  syncOutposts(g,t)

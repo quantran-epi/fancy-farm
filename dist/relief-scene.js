@@ -1,11 +1,29 @@
 // One timeline drives the vehicle, the four crew, the radio and the camera.
 // Evaluate it at the saved absolute time, including the return after a reload.
 import {truckPose} from './pickup.js'
+import {floor} from './highlands.js'
 import {bases} from './outpost-sites.js'
 import {groundY} from './valley.js'
+import {districts} from './frontier.js'
 import {roadPose} from './station-roads.js'
-import {contactPlace,releaseAt,trappedPost,ramp} from './perimeter.js'
+import {perimeterPost,contactPlace,releaseAt,trappedPost,ramp} from './perimeter.js'
 const {sin,cos,atan2,hypot,min,max,ceil}=Math
+// Walk from each real post through the middle of the sliding doors.
+// Reverse exactly this path when the pickup has parked again.
+export function boardingPose(j,k,t){
+ const i=j.source,b=bases[i],side=b.driveSide,back=t>=j.back
+ const age=min(t-j.start,j.end-t)
+ const begin=k*340,span=j.board-1150
+ if(age<0||age>=span+begin)return null
+ const home=k<2?[side*(k?2.97:2.105),k?.44:.53]:
+   [side*(k===2?3.79:-3.79),perimeterPost(i,k,back?j.end:j.start).z-b.z]
+ const lane=side*(k%2?.29:-.29)
+ const path=[home,[lane,2.43],[lane,4.61],[side*(2.13+k*.68),5.03],[side*(2.13+k*.68),5.37]]
+ const p=ramp((age-begin)/span)*3.07
+ const n=min(3,Math.floor(p)),[x,z]=path[n],[u,v]=path[n+1],f=n===3?(p-3)/.07:p-n
+ return {x:b.x+x+(u-x)*f,z:b.z+z+(v-z)*f,y:b.h+floor+.08,yaw:atan2(u-x,v-z)+(back?Math.PI:0),
+   phase:'move',s:t/1000+k,step:p>0?.76*sin(age*.011+k):0,duck:.16*ramp(f)*(n===3)}
+}
 export function responsePose(j,k,t){
  const b=bases[j.target],c=j.contact,side=c.side
  const elapsed=(t-j.arrival)/1000,left=(j.back-t)/1000
@@ -70,6 +88,10 @@ export function reliefFocus(j,t,site=false){
  if(site&&j.contact)return trappedPost(j,t)
  const truck=roadPose(j,t)
  if(t<j.arrival||t>=j.back)return {...truck,tilt:.12}
+ if(j.guest){
+   const d=districts[j.target],mix=ramp(min(t-j.arrival,j.back-t)/3950)
+   return {...truck,x:truck.x+(d.x-truck.x)*mix*.85,z:truck.z+(d.z+3.52-truck.z)*mix,tilt:.12*(1-mix)}
+ }
  if(!j.contact)return {...truck,z:truck.z-.93}
  const lead=responsePose(j,0,t),c=trappedPost(j,t)
  const blend=ramp(min(t-j.arrival,j.back-t)/1800),weight=ramp(min(t-j.arrival,j.back-t)/7600)*.5
@@ -78,7 +100,9 @@ export function reliefFocus(j,t,site=false){
 }
 export function reliefStatus(j,t){
  const seconds=end=>ceil((end-t)/1000)+' giây'
- if(t<j.arrival)return 'Đến M'+(j.target+1)+' sau '+seconds(j.arrival)
+ if(t<j.start+j.board&&!j.aborted)return 'Đội đang lên xe'
+ if(j.board&&t>=j.end-j.board)return 'Đội đang về vị trí trực'
+ if(t<j.arrival)return 'Đến '+(j.guest?districts[j.target].name:'M'+(j.target+1))+' sau '+seconds(j.arrival)
  if(t>=j.back)return 'Về M'+(j.source+1)+' sau '+seconds(j.end)
  if(!j.contact)return j.work+' · '+seconds(j.back)
  if(t<j.arrival+1800)return 'Tổ cứu viện xuống xe'

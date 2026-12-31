@@ -1,3 +1,4 @@
+import {stationRoute,boardingTime} from './station-roads.js'
 import {decision} from './valley-memory.js'
 // Only a visitor physically waiting at the lift can request a new trip.
 import {completeOperation,resting} from './operations.js'
@@ -34,7 +35,7 @@ export function rescuers(g,q){
      resting(s,g.frontier?.last??q.at)?'Đang chữa thương':
      s.crew-load.size<minimumWatch?'Thiếu người trực':
      supplyBlock(s,load)
-   const travel=1000*(8+Math.ceil(Math.hypot(to.x-x,to.z-z)/6.5))
+   const travel=stationRoute(source,q.target,true).travel
    return {source,blocked,...load,travel,duration:travel*2+18000}
  }).sort((a,b)=>Number(!!a.blocked)-Number(!!b.blocked)||a.travel-b.travel)
 }
@@ -49,7 +50,7 @@ export function dispatchRescue(g,source,id,guest,t){
  v.phase='return';v.age=0
  g.outside.runners[q.target].report=stationName(source)+' đang tới cứu viện'
  const arrival=t+route.travel
- r.job={...q,source,road:false,truck:source,size:route.size,start:t,arrival,back:t+route.duration-route.travel,end:t+route.duration,helped:false}
+ r.job={...q,source,road:true,travel:route.travel,board:boardingTime,truck:source,size:route.size,start:t,arrival,back:t+route.duration-route.travel,end:t+route.duration,helped:false}
  log(g.life,'M'+(source+1)+' đã cử '+route.size+' người đến '+destination(q)+'.',t)
  return true
 }

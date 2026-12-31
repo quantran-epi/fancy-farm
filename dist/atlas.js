@@ -101,7 +101,7 @@ function raidLine(r){
 }
 function stationMark({x,z,name,captain},i,attack,posts,j,air){
  const status=posts?.[i]?.sweep?'holding':j&&(j.source===i||!j.guest&&j.target===i)?'assisting':''
- const follow=j?.road&&(j.source===i||j.target===i)
+ const follow=j?.road&&(j.source===i||!j.guest&&j.target===i)
  const title=name+' · Trạm trưởng '+captain+(status==='holding'?' · Giữ rào':status?' · Cứu viện':'')
  return `<button class="atlasBase${attack===i?' invaded':status?' '+status:''}" style="left:${(x+100)/2}%;top:${(z+40)/1.55}%" data-a="${!air&&follow?'followRelief-'+j.start:'lookBase-'+i}" title="${title}" aria-label="Xem trạm ${title}">M${i+1}</button>`
 }

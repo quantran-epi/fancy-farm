@@ -9594,3 +9594,35 @@ test('Mai sets one paid coffee at Minh’s seat and returns. Restoring the hando
  for(let i=1;i<=7;i++)assert.ok(Math.abs(before[i]-after[i])<.0001)
  assert.equal(copy.inv[7],3)
 })
+
+test('All 70 station-to-camp drives keep the pickup and camera on the same road through reload and early recall',async()=>{
+ const {boardingPose}=await import('./dist/relief-scene.js')
+ for(let source=0;source<7;source++)for(let target=0;target<10;target++){
+   const g=f.start(0,t),kind=region.districts[target].hostile?5:1
+   assert.ok(ops.deploy(g,target,0,kind,source,t))
+   const j=g.rescue.job,home=truckPose(source,null,t),end=truckPose(source,j,j.arrival)
+   assert.equal(j.travel,stationRoute(source,target,true).travel)
+   assert.equal(end.visiting,true)
+   assert.ok(Math.abs(Math.abs(region.districts[target].x-end.x)-4.45)<1e-5)
+   const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)
+   let prev=home
+   for(let dt=0;dt<j.travel;dt+=100){
+     const a=truckPose(source,j,t+dt),b=truckPose(source,j,j.end-dt)
+     assert.ok(dist(a,prev)<.8&&dist(a,b)<.001&&dist(a,reliefFocus(j,t+dt))<.001)
+     assert.ok(!insideBend(a.x,a.z)&&!baseAt(a.x,a.z)&&shelter(a.x,a.z)<0)
+     const bed=roadAt(a.x,a.z)
+     assert.ok(bed.distance<1.25&&Math.abs(a.y-bed.y)<.38)
+     prev=a
+   }
+   for(let k=0;k<j.size;k++){
+     assert.ok(boardingPose(j,k,t+2500))
+     assert.equal(boardingPose(j,k,t+j.board),null)
+   }
+   const turn=t+Math.floor(j.travel*.64),at=truckPose(source,j,turn)
+   assert.ok(ops.withdraw(g,j.start,turn))
+   const saved=JSON.parse(JSON.stringify(j))
+   assert.ok(dist(at,truckPose(source,saved,turn))<.001)
+   assert.ok(dist(at,truckPose(source,saved,turn+90))<.8)
+   assert.ok(dist(home,truckPose(source,saved,j.end-1))<.001)
+ }
+})

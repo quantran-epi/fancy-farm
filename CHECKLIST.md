@@ -1,5 +1,11 @@
 # Last Survival · Tiến độ ngày 31/12/2026
 
+## Xe của M1–M7 đến trại · 31/12/2026
+
+- [x] Nối đường đến 10 trại. Chuyến cứu viện và điều quân dùng chung mặt đường, bãi đỗ, thời gian lên xe và lộ trình. Cổng trạm mở cho người ra vào. Chọn Theo xe để nhìn đội đi, làm nhiệm vụ và trở về. Rút giữa đường quay về từ đúng vị trí đang chạy.
+- [x] Bản lưu giữ lịch chuyến đã trả phí. Đã kiểm tra 70 tuyến đến trại, 42 tuyến liên trạm, rút sớm, lưu lại, quân số và bộ nhớ WebGL. 12 bài chọn lọc đạt sau khi dùng lại hình khối có sẵn cho cửa trượt.
+- [ ] Tiếp tục làm rõ lệnh bảo kê, cướp trại, lợi ích và hoạt cảnh giao tranh.
+
 ## Mai mang cà phê tới bàn · 31/12/2026
 
 - [x] Trong Minh → Ăn uống, chọn Cà phê sữa. Khi rảnh trong ca bếp, Mai đi vòng qua ghế, đặt cốc xuống và trở lại bếp. Minh nhìn về phía Mai rồi đón cốc. Vuốt để tự nhìn quanh. Không đổi lịch nghỉ, không ngắt việc nấu ăn hoặc bữa chung.

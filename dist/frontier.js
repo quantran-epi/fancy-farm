@@ -4,10 +4,7 @@
 import {sites,floor} from './highlands.js'
 import {channels} from './radio.js'
 import {parties} from './camp-people.js'
-const additions=[
- ['Khăn Đỏ',-35,44,-2.17],['Chợ Đen',68,106,-1.21],['Bầy Sói',-81,-1,1.14],
- ['Làng Chài',41,98,-1.63],['Xưởng Máy',-59,102,-2.1]
-]
+import {additions} from './camp-docks.js'
 const origins=[
  ['Cô Mận',5,'Bếp trường · hạt giống','Vườn rau và bếp củi'],
  ['Lâm',4,'Kiểm lâm · dược liệu','Lều dã ngoại và ống nhòm'],

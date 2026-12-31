@@ -1,4 +1,4 @@
-import {responsePose,arrivalPose} from './relief-scene.js'
+import {responsePose,arrivalPose,boardingPose} from './relief-scene.js'
 import {perimeterPost,trappedPost,releaseAt,blockerPose,ramp} from './perimeter.js'
 import {districts} from './frontier.js'
 import {drawPickups,pickupMeshes} from './pickup.js'
@@ -181,11 +181,7 @@ function fortress(m,i,color){
    m.box(k*1.76,wall+.19,-3.615,.8,.47,.53,concrete)
  }
  // Recessed double blast doors, a steel lintel and the station code.
- m.box(0,1.7,3.55,2.46,3.4,.2,dark)
  for(const a of [-1,1]){
-   m.box(a*.57,1.59,3.7,1.08,3.18,.21,iron)
-   for(const h of [.46,1.19,1.92,2.65])m.box(a*.57,h,3.84,.965,.57,.11,steel)
-   for(const h of [1.29,1.87])m.box(a*.48,h,3.921,1.026,.21,.065,gold,0,0,-a*.46)
    m.box(a*gateLampX,1.93,3.67,.42,3.86,.7,steel)
    m.box(a*gateLampX,gateLampY,gateLampZ,.28,.55,.18,ivory)
    for(let k=0;k<3;k++)m.box(a*gateLampX,.38+.35*k,4.04,.32,.13,.07,gold,0,0,-a*.48)
@@ -427,6 +423,18 @@ export function drawOutposts(game,frustum,now,pose){
    if(s.order!==1)aircraft(pose,x+watchX*d,y+.296,z+watchZ-.55,t,0)
    else if(!raid)aircraft(pose,x+2.8*sin(t*.44),y+6.51+.283*sin(t*2),z+2.84+1.55*cos(t*.44),t,t*.44+1.57)
    for(let k=-1;k<=1;k++)pose('gunViper',x+watchX*d+k*.384,z+watchZ+.408,0,.945,y+.64,1.49)
+   const age=j?.source===i&&j.board?min(now-j.start,j.end-now):-1
+   const open=age>0?ramp(age/690)*ramp((j.board-age)/800):0
+   for(const a of [-1,1]){
+     const u=x+a*(.57+1.12*open)
+     pose('loft_iron',u,z+3.7,0,.21,y+1.59,0,3.18,1.115)
+     for(const h of [.46,1.19,1.92,2.65])pose('loft_shade',u,z+3.84,0,.11,y+h,0,.57,.965)
+     for(const h of [1.29,1.87])pose('loft_brass',u-a*.09,z+3.921,0,.065,y+h,-a*.46,.21,1.026)
+   }
+   if(age>=0&&age<j.board)for(let k=0;k<j.size;k++){
+     const p=boardingPose(j,k,now)
+     if(p)drawScout({...p,member:squads[i][k]},pose)
+   }
    readyUnit(i,deployed(j,i,now),t,pose,s.wounded?.until>now,now,j?.contact&&j.target===i?j:s.sweep)
    if(visiting(j,i,now))onSite(j,b,now,pose)
    const radio=!!s.sweep||now-s.since<7000&&s.since>s.joined||t%19<4

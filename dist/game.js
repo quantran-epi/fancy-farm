@@ -324,7 +324,7 @@ function time(){
    const j=g.rescue.job
    if(!j||j.start!==trackingJob){
      leave()
-     toast('Tổ cứu viện đã về trạm · '+(trip?supplies(trip.reward):'Đủ quân số'))
+     toast('Đội đã về trạm'+(trip&&supplies(trip.reward)?' · '+supplies(trip.reward):''))
    }else{
      $('reliefStatus').textContent=reliefStatus(j,t)
      if(j.contact&&t>=j.back&&!$('switchTeam').hidden){
@@ -579,7 +579,7 @@ function watchRelief(j,site=false){
  watchingSite=site
  const side=j.contact?.side??1
  World.followTraveler(t=>reliefFocus(j,t,site),site?1.36:1.59,side*(site?1.27:.75))
- const title='M'+(j.source+1)+' · '+bases[j.source].squad[0]+' dẫn '+(j.size-1)+' lính'+(j.contact?' giải vây M'+(j.target+1):' tiếp tế')
+ const title=j.guest?'M'+(j.source+1)+' · '+destination(j):'M'+(j.source+1)+' · '+bases[j.source].squad[0]+' dẫn '+(j.size-1)+' lính'+(j.contact?' giải vây M'+(j.target+1):' tiếp tế')
  const switcher=j.contact?'<span id="switchTeam">'+btn(site?'Theo đội':'Hiện trường','switchRelief','alt')+'</span>':''
  strip('relief',title,'<span id="reliefStatus">'+reliefStatus(j,now())+'</span>',switcher+btn('Về vườn','leave','quiet'))
 }
