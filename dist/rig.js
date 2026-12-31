@@ -74,10 +74,11 @@ export function angler(out,hero,seat,phase,age,t){
    return [hero.x+dx*z,seat+.661+.115*lift+along*sin(r)+up*cos(r),hero.z+dz*z]
  }
  out.push(['angler',hero.x,seat,hero.z,a,s,s,s,0])
- out.push(['rod',...point(0),a-PI/2,1,1,1,r])
+ const tension=phase==='bite'?.27+.137*sin(t*17):phase==='catch'?.34*(1-haul):0
+ out.push(['rod',...point(0),a-PI/2,1,1+tension,1,r])
  for(const side of [-1,1])reach(out,hero,seat,s,side,point(side*.124),a-PI/2,r,.354)
  // The end eye is the final point on the curved rod in models.py.
- const tip=point(2.028,-.396)
+ const tip=point(2.028,-.396*(1+tension))
  const distance=2.21-1.03*lift
  const by=-.105+.024*sin(t*3.7)+bite*.116-(phase==='bite'?.058:0)+1.908*lift+2.158*cast*(1-cast)
  const bobber=[hero.x+dx*distance,by,hero.z+dz*distance]
@@ -151,29 +152,30 @@ export function stableWork(out,key,t,foodId){
  }
 }
 
-export function houseWork(out,action,t,seat=null){
+export function houseWork(out,action,t,seat=null,mealAge=0){
  const {key,id}=action
  if(key==='eat'||key==='coffee'){
    const cup=key==='coffee',drink=cup||isDrink(id),bowl=isBowl(id)
-   const lift=smooth(.53-.75*cos(2.31*t)),bite=lift*sin(11*t)
+   const left=1-smooth(mealAge/23)
+   const lift=smooth(.53-.75*cos(2.31*(seat?t:mealAge||t)))*smooth(left*10),bite=lift*sin(11*t)
    const {object,hold}=seat?worker(out,seat.x,seat.z,seat.a,.267+.014*bite,.859,t,true,seat.body):
      worker(out,3.121,-.704,0,.407+.022*bite,.903,t,true)
    const food=cup?'coffee':'dish'+id
    const u=.164-.133*lift,z=.788-.199*lift
    const y=.651+(drink?.103:.214)*lift+.016*bite
    if(bowl){
-     object(food,[0,.716,.783],.914)
+     object(food,[0,.716,.783],.914,0,0,.914*(.62+.38*left))
      const spoon=[.222+.015*sin(t*3),.991+.012*bite,.747-.211*lift]
      hold(1,spoon)
      object('spoon',spoon,1,0,.39-.293*lift)
-     object('of1b36a',[spoon[0]-.198,spoon[1]-.052+.054*lift,spoon[2]+.021],.064,0,0,.038)
+     if(left>.05)object('of1b36a',[spoon[0]-.198,spoon[1]-.052+.054*lift,spoon[2]+.021],.064,0,0,.038)
      hold(-1,[-.236,.807,.648])
    }else{
      const height=drink?.155:id===12?.122:.093
-     object(food,[u,y,z],cup?1.078:.854,drink?-PI/2:.081,drink?-.427*lift:.043*bite)
+     if(drink||left>.015)object(food,[u,y,z],cup?1.078:drink?.854:.854*(.45+.55*left),drink?-PI/2:.081,drink?-.427*lift:.043*bite)
      hold(1,[u+.163,y+height,z-.023])
      hold(-1,[u-.17,y+height,z-.017])
-     if(cup)for(let i=0;i<3;i++){
+     if(cup&&!mealAge)for(let i=0;i<3;i++){
        const f=(t*.76+i/3)%1
        object('oeffae0',[u+.027*sin(f*8),y+.277+.274*f,z+.033*i],.026*(1-f),0,0,.053*(1-f))
      }

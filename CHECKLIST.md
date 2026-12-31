@@ -1,5 +1,11 @@
 # Last Survival · Tiến độ ngày 31/12/2026
 
+## Cử chỉ và vật dụng của Minh · 31/12/2026
+
+- [x] Chạm giờ để xem đồng hồ đeo tay. Khi rảnh, dùng Bộ đàm → Gọi người trong nhà để nghe báo cáo. Minh đưa máy lên, lời thoại hiện ngắn gọn. Có thể nghe giọng đọc nếu máy có giọng tiếng Việt. Minh cầm ô khi đi dưới mưa, đưa tay về phía tay nắm cửa khi vào nhà.
+- [x] Cà phê vơi dần, đồ ăn trên đĩa ít đi sau từng miếng. Khi cá cắn và lúc kéo, cần uốn theo lực, dây bám đầu cần. Bổ sung hướng dẫn trong README.
+- [x] Đã thử xem giờ, nghe Kiên báo cáo, vào nhà, trở lại từ bồn tắm và gọi cà phê trên Chromium. Chạy lại toàn bộ sau khi hoàn tất các phòng, 401/401 bài đạt. Đã kiểm tra trợ giúp và cập nhật bản ngoại tuyến. Cần thử độ nhạy cảm biến, loa, tai nghe và giọng đọc trên điện thoại thật.
+
 ## Giải trí và chỉ huy trong nhà · 31/12/2026
 
 - [x] Vào Minh → Góc riêng. Màn hình trên bàn chỉ huy đánh dấu từng trạm, chọn số để xem hình trực tiếp hoặc chuyển trạm và gọi qua bộ đàm. Mất điện tắt màn hình, không ảnh hưởng điện của trạm. Minh ở trong nhà.

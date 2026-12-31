@@ -620,7 +620,7 @@ function intercom(t){
  }).join('')
 }
 function liveReport(i,t){
- return note(reportText(g,i,t))+(localVoice()?wide(reading?.id===i?'Dừng đọc':'Nghe','readReport-'+i,true):'')+
+ return note(reportText(g,i,t))+(!outing&&!g.life.activity&&g.power&&!g.power.cut?wide('Nghe qua bộ đàm','listenHere'):localVoice()?wide(reading?.id===i?'Dừng đọc':'Nghe','readReport-'+i,true):'')+
    (i===chefId?wide('Đầu bếp Mai','chef'):offDuty(g,i,t)?wide('Ghé nhà chung','crew'):(i===bodyguardPost&&!g.guard.errand?wide('Giao việc cho Kiên','errands'):'')+
    (i===stewardPost?wide('Quản gia Tâm','steward'):wide('Theo dõi '+callName(i),'post-'+i,i===bodyguardPost&&!g.guard.errand)))
 }
@@ -1648,7 +1648,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
  }else if(name==='supplies'){
    display('Tủ vật tư','🧰',field.cabinet(g))
  }else if(name==='stations'){
-   display('Bộ đàm · M1–M7','📻',stationList(t))
+   display('Bộ đàm · M1–M7','📻',wide('Gọi người trong nhà','intercom',true)+stationList(t))
  }else if(name==='medical'){
    const all=g.outposts.map((post,i)=>{
      const w=post.wounded
@@ -1729,6 +1729,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
      row('🌌','Đêm đầy sao','Dải Ngân Hà hiện trên đỉnh núi. Thỉnh thoảng có sao băng.')+
        (!outing&&!g.life.activity?wide(indoors?'Ra sân ngắm Ngân Hà':'Ngắm Ngân Hà','stargaze'):''):
      row(current.icon,current.label,details[current.sky]))+
+    (!outing&&!g.life.activity?wide('Xem đồng hồ đeo tay','wrist'):'')+
     '<h2>Dự báo 30 phút tới</h2>'+
     (later.map(p=>row(p.icon,p.clock+' · '+p.label,details[p.sky])).join('')||'<p>Thời tiết ổn định trong nửa giờ tới.</p>')+
     row('🌄','Bình minh '+air.sunrise+' · Hoàng hôn '+air.sunset,'Ước tính theo ngày trong năm tại Sa Pa.')+
@@ -2079,6 +2080,24 @@ function act(code,el){
  }
  if(a==='refresh'){location.reload();return}
  if(stale||!active&&a!=='mode')return
+ if(a==='wrist'&&!outing&&!g.life.activity){
+   close()
+   if(World.liftHand('time'))toast(air.clock)
+   return
+ }
+ if(a==='listenHere'&&panel==='contact'&&!outing&&!g.life.activity){
+   if(!useRadio(g,true,t))return toast('Bộ đàm đang mất điện.')
+   close();radioNoise();World.liftHand('radio')
+   const line=reportText(g,speaking,t)
+   toast(callName(speaking)+' · '+line)
+   const voice=localVoice()
+   if(voice){
+     const speech=new SpeechSynthesisUtterance(reportText(g,speaking,t,true))
+     speech.voice=voice;speech.lang=voice.lang
+     window.speechSynthesis.speak(speech)
+   }
+   return
+ }
  if(panel==='weather'&&a==='stargaze'&&!outing&&!g.life.activity){
    const air=climate(t)
    if(starlight(air.night,air.sky)<=.3)return show('weather',true)

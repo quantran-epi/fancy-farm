@@ -15,6 +15,7 @@ import {shore,sea,beachRise} from './coast.js'
 import {nightSky,starAim,starlight} from './stars.js'
 import {actionEye,climbEye,eyeRig,footfall,firstBody,sightedStation} from "./minh-view.js"
 import {eyeCamera,walker,stand,nearby,giveWay} from './eyes.js'
+import {gesture as carryGesture,doorGrip,ceramic} from './gestures.js'
 import {salon,salonEye,playSalon,strike,salonTap} from './salon.js'
 import {foot,climbTime,installFurnishings,veranda,roofPose,rooftop} from './terrace.js'
 import {cabinInterior} from './cabin-view.js'
@@ -80,6 +81,12 @@ const base=()=>indoor?houseView(W,H,baseScale()):{x:-.25,z:1.0,yaw:.111,pitch:.6
 const cam=base(),target={...cam}
 const greet=greetings()
 const walk=walker(),head=eyeRig(),gait=footfall()
+let held
+export function liftHand(kind){
+ if(view||trip||activity||route.length||!eyes)return false
+ held={kind,since:performance.now()}
+ return true
+}
 let walking=false,settling=false,arriveAt=null
 function bodyView(){
  const {x,z,a}=hero,k=trip?.kind
@@ -824,6 +831,7 @@ function pathAcross(startX,startZ,x,z){
 }
 export function enter(value,restore=false){
  if(!restore&&indoor===value&&hero)return
+ held=null
  if(value||restore)endEscort(game.guard)
  arriveAt=null;film=null;barn=false;indoor=value
  hero=indoor?{x:.25,z:.5,a:.36}:{x:.31,z:2.1,a:.42}
@@ -1867,15 +1875,16 @@ function animate(t){
    }else if(activity)person(hero.x,hero.z,.013,hero.a,.952,stride,'torso','boot')
    return drawLive(t)
  }
- const door=trip?.kind==='inside'?smooth(trip.age/.549):trip?.kind==='exited'?1-smooth(trip.age/.475):0
+ const door=trip?.kind==='inside'?smooth((trip.age-.194)/.422):trip?.kind==='exited'?1-smooth(trip.age/.475):0
  const staff=!indoor&&game.steward&&stewardPose(game,Date.now())
  const approach=staff&&!staff.room&&!staff.barn?smooth((.84-hypot(staff.x-lodge.x,staff.z-lodge.door))/.62):0
  const entry=trip?.kind==='lodge'?smooth(trip.age/.461):smooth((.797-hypot(hero.x-lodge.x,hero.z-lodge.door))/.592)
  const hs=indoor?.94:1.073-.289*door-.269*entry
- if(!indoor)pose('frontDoor',-5.554,-2.39,.115-1.47*door,1.096)
+ if(!indoor)pose('frontDoor',-5.554,-2.39,.115+1.42*door,1.096)
  const dock=!indoor&&abs(hero.x-6.9)<.824&&hero.z<3&&hero.z>1?.186:0
  const steps=indoor?0:abs(hero.x+4.98)<.736?.204*smooth((-hero.z-1.56)/.812):abs(hero.x-lodge.x)<.588?.198*smooth((-hero.z-2.383)/.363):0
  const ritual=atWork()?activity:''
+ if(held&&(trip||view||route.length||activity||performance.now()-held.since>(held.kind==='radio'?4700:3500)))held=null
  if(!route.length&&['terrace','downstairs'].includes(trip?.kind)){
    rooftop(liveActors,trip.kind==='terrace'?trip.age:climbTime-trip.age,smooth(trip.spa),game.life.activity,Date.now(),t)
  }else if(!route.length&&(trip?.kind==='summit'||trip?.kind==='descend')){
@@ -1896,7 +1905,7 @@ function animate(t){
    pose('sleepy',-3.446,2.832,1.51,.776,1.192+.019*sin(t*1.56))
    pose('duvet',-2.422,2.871,-1.571,.827,.902+.029*sin(t*1.56))
  }else if(['eat','coffee','novel','tidy','radio','flame'].includes(ritual)){
-   houseWork(liveActors,game.life.activity??{key:ritual,id:10},t)
+   houseWork(liveActors,game.life.activity??{key:ritual,id:10},t,null,playTime(Date.now()))
  }else if(withPet(ritual)){
    // Both characters and the hand target share the companion transform below.
  }else if(trip?.kind==='fish'&&!route.length&&trip.age>.349){
@@ -1907,8 +1916,13 @@ function animate(t){
    if(!trip&&!route.length&&!serveActor(liveActors,game,t,Date.now(),indoor?'house':'yard',hero)){
      if(grip)crankArm(liveActors,hero,0,hs,lift.handle,grip)
    }
-   if(!grip&&!view&&(!trip||route.length)&&!serving(game,Date.now()))
-     firstBody(liveActors,hero,hs,.014+dock+steps,route.length?sin(walkPhase):gait.swing,eyes.pitch)
+   if(!route.length&&['inside','outside'].includes(trip?.kind)&&trip.age<.538)
+     doorGrip(liveActors,hero,door,trip.age,indoor)
+   if(!grip&&!view&&(!trip||route.length)&&!serving(game,Date.now())){
+     const kind=held?.kind||(!indoor&&!route.length&&isRain(sky)?'rain':null)
+     firstBody(liveActors,hero,hs,.014+dock+steps,route.length?sin(walkPhase):gait.swing,eyes.pitch,kind)
+     if(kind)carryGesture(liveActors,hero,eyes.eye,kind,held?(performance.now()-held.since)/1000:0)
+   }
  }else{
    const onRug=indoor&&((abs(hero.x+2.618)<2.326&&abs(hero.z-1.667)<1.98)||(abs(hero.x-3.367)<1.879&&abs(hero.z-.73)<2.02))
    const y=onRug?.086:.013+dock+steps
@@ -1917,6 +1931,9 @@ function animate(t){
      person(hero.x,hero.z,y,hero.a,hs,door>.1?sin(walkPhase)*.517:stride,'torso','boot')
  }
  const now=Date.now()
+ const meal=game.life.activity
+ if(ritual==='coffee'||trip?.kind==='terrace'&&meal?.served===7)
+   ceramic(liveActors,meal?.poured??meal?.since,now)
  const petTime=withPet(ritual)?playTime(now):t
  companions(liveActors,indoor,ritual,t,petTime,game.life.activity?.treatId,!view&&!trip&&!activity?hero:null)
  const hens=animalState(game,0,now),cows=animalState(game,1,now)

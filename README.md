@@ -4,6 +4,15 @@
 
 Minh sống cùng Miso và Bắp trên đồi. Tâm chăm trại, Mai lo bữa ăn, Kiên tuần tra và nhận nhiệm vụ. Bên kia sông có mười địa bàn của người ngoài và bảy trạm M1–M7 của Minh.
 
+## Một ngày của Minh
+
+Vuốt để nhìn quanh khi Minh đang đi. Nếu điện thoại hỗ trợ, vào **Cài đặt** và bật **Nghiêng máy để nhìn quanh**. Khi ngồi nghỉ, các nút tự ẩn sau vài giây. Chạm màn hình để hiện lại. Khi cá cắn, nút giật cần tự hiện.
+
+- Mở **Minh**, tìm mục **Góc riêng**. Chọn **Sân thượng** để ngồi ngắm sông hoặc **Tắm nóng** để vào bồn. Mỗi lượt lên sân, Minh có thể gọi một ly cà phê sữa nếu còn sữa hoặc ăn một phần cá nướng có sẵn trong tủ lạnh khi đói.
+- Vào **Giải trí** để xem TV hoặc chơi bi-a. Chạm mặt bàn để ngắm rồi đánh. Vào **Chỉ huy** để chọn camera M1–M7 và gọi trạm. Màn hình cần điện trong nhà.
+- Chạm đồng hồ ở góc màn hình, chọn **Xem đồng hồ đeo tay**. Để nghe báo cáo khi đang rảnh, vào **Căn cứ → Bộ đàm → Gọi người trong nhà**, chọn người rồi bấm **Nghe qua bộ đàm**. Giọng đọc tùy thuộc vào giọng tiếng Việt có sẵn trên máy.
+- Đến gần Kiên trong sân để rủ đi cùng. Khi lên tháp, hướng ống nhòm về một trạm để gọi thẳng đến đó.
+
 ## Bản đồ thung lũng
 
 Chạm tên nhóm để quan sát. Tên màu xanh là cộng đồng sinh tồn, màu đỏ là băng nhóm. M1 đến M7 là các trạm của Minh. Khi một nhóm rời đi, tên trại biến mất cho đến khi có người đến ở.
@@ -68,7 +77,7 @@ Khi mở game, bạn nhìn qua mắt Minh. Dùng cần bên trái để đi, vu�
 
 **Ngắm Ngân Hà** vào đêm quang mây. Chạm đồng hồ có biểu tượng 🌌 rồi chọn **Ngắm Ngân Hà** khi Minh đang rảnh. Nếu ở trong nhà, chọn **Ra sân ngắm Ngân Hà**. Vuốt để nhìn quanh, chụm hai ngón để thu phóng hoặc dùng ống nhòm trên tháp. Có thể bắt gặp sao băng. Khi bật giảm chuyển động trên thiết bị, sao đứng yên và không có sao băng.
 
-Thử nhìn xuống luống rau để xem lúc thu hoạch, đi dọc lối giữa hai dãy luống rồi rẽ trái ở chỗ tháp gỗ. Đến trước cửa xanh và chọn **Vào nhà**. Đến gần lò nướng, chạm **Lò nướng** để xem món có thể làm. Quay lại cửa xanh để **Ra vườn**. Khi câu cá hoặc thăm công trình riêng, camera sẽ theo hoạt cảnh rồi trở lại góc nhìn của Minh.
+Thử nhìn xuống luống rau để xem lúc thu hoạch, đi dọc lối giữa hai dãy luống rồi rẽ trái ở chỗ tháp gỗ. Đến trước cửa xanh và chọn **Vào nhà**. Đến gần lò nướng, chạm **Lò nướng** để xem món có thể làm. Quay lại cửa xanh để **Ra vườn**. Khi câu cá, nhìn đầu cần và phao để canh lúc giật.
 
 Khi dùng bàn phím, nhấn **W A S D** để đi và **E** để tương tác.
 

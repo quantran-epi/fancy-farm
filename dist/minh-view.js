@@ -81,12 +81,13 @@ export function footfall(){
  }
 }
 
-export function firstBody(out,hero,s,y,stride,pitch){
+export function firstBody(out,hero,s,y,stride,pitch,held=null){
  const {x,z,a}=hero,c=cos(a),d=sin(a)
  if(pitch>.35)out.push(['o7f5c42',x,y+.007,z,0,.38,.012,.36,0])
  for(const side of [-1,1]){
    const gait=side*stride,u=side*.161*s
    if(pitch>.35)out.push(['boot',x+c*u,y+.464*s,z-d*u,a-PI/2,s,s,s,gait*.55])
+   if(held&&side===(held==='time'?1:-1))continue
    if(pitch>.24||abs(stride)>.08){
      const w=.19+.211*gait
      reach(out,hero,y,s,side,[x+c*side*.32+d*w,y+s*(.483+.081*gait),z-d*side*.32+c*w],a,0,.357*s)

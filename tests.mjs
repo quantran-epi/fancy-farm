@@ -9527,3 +9527,24 @@ test('Desk detects each live camera and a tap on the felt aims the shot regardle
    assert.ok(pool.balls[0])
  }
 })
+
+test('Watch, portable radio, umbrella and front knob follow the hand. A long coffee visibly empties',async()=>{
+ const {gesture,doorGrip,ceramic}=await import('./dist/gestures.js')
+ const hero={a:Math.PI+.115,x:-4.941,z:-1.49}
+ for(const kind of ['rain','time','radio']){
+   const out=[];gesture(out,hero,1.63,kind,1,t)
+   assert.equal(out.filter(p=>p[0]==='grip').length,1)
+   assert.ok(out.every(p=>p.slice(1).every(Number.isFinite)))
+ }
+ const out=[]
+ const grip=doorGrip(out,hero,.12,.28,false)
+ coincident(out.find(p=>p[0]==='grip').slice(1,4),grip)
+ const cup=elapsed=>{
+   const out=[['coffee',1,1,1,.1,1,1,1,.3]]
+   ceramic(out,t,t+elapsed)
+   return out
+ }
+ assert.equal(cup(500).filter(p=>p[0]==='loft_walnut').length,9)
+ assert.equal(cup(24000).filter(p=>p[0]==='loft_walnut').length,0)
+ assert.deepEqual(cup(0).slice(0,16),cup(24000).slice(0,16))
+})
