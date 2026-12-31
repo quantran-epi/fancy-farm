@@ -1,4 +1,4 @@
-import {roads,roadPose,stationRoute} from './station-roads.js'
+import {roads,roadPose,tripRoad} from './station-roads.js'
 import {districts} from './frontier.js'
 import {bases} from './outpost-sites.js'
 // North is up. Use world coordinates throughout so a moved gate or bridge
@@ -107,8 +107,8 @@ export function truckTransform(j,t){
 }
 function tripLine(j,t){
  if(!j?.road||t>=j.end)return ''
- const {legs}=stationRoute(j.source,j.target,!!j.guest)
- const end=roadPose(j,j.back)
+ const {legs,length}=tripRoad(j,t)
+ const end=j.via&&!j.aborted?{distance:length,x:legs.at(-1).b[0],z:legs.at(-1).b[1]}:roadPose(j,j.back)
  const points=line([...legs.filter(p=>p.at<end.distance).map(p=>p.a),[end.x,end.z]])
  return `<polyline points="${points}" stroke="#fff8d8" stroke-width="3.2"/>
  <polyline points="${points}" stroke="${j.stopShort?'#8a3d9b':'#1159b1'}" stroke-width="1.85"/>`

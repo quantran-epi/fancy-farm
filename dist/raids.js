@@ -1,5 +1,6 @@
 // Inter-camp raids stay entirely on the far bank. The two gang members
 // share a skiff and a single cargo ledger, separate from Minh and his guard.
+import {recordTheft} from './intervention.js'
 import {outerRoute,pathPoint,camps,groundY} from './valley.js'
 import {parties,gang,raidingPair} from './camp-people.js'
 import {smooth} from './rig.js'
@@ -152,7 +153,7 @@ export function raidEncounter(o,id,a,p,t,dist){
    r.phase='back';r.haul=0
  }
 }
-export function advanceRaid(o,t,dt,live,seed,posted=false){
+export function advanceRaid(o,t,dt,live,seed,posted=false,world){
  o.nextRaid??=t+60000
  if(!o.raid&&live&&t>=o.nextRaid)launch(o,t,seed)
  const r=o.raid
@@ -171,6 +172,7 @@ export function advanceRaid(o,t,dt,live,seed,posted=false){
    if(r.d)return
    const home=o.runners[gang]
    home.food+=r.haul
+   recordTheft(world,r.target,gang,r.haul)
    o.lastRaid={target:r.target,at:t,stolen:r.stolen,delivered:r.haul,reason:r.reason||''}
    // A loaded skiff or a wounded, empty-handed crew won't head straight
    // back out. The gang regroups and eats from its own stock.

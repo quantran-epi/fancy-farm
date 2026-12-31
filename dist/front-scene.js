@@ -1,4 +1,5 @@
-import {receiverPose} from './handoff.js'
+import {atSite} from './intervention.js'
+import {receiverPose,rejoin} from './handoff.js'
 import {payAtGate,reactToSortie} from './field-scene.js'
 import {smooth} from './rig.js'
 import {withRoads} from './road-scene.js'
@@ -131,7 +132,7 @@ export function drawFrontier(g,frustum,now,pose){
    if((i<5&&i!==2)||!s.people)continue
    if(i===2||i===6||i===9)vehicle(pose,x+2.6,i===2?groundY(x+2.6,z+5):y,z+(i===2?5:2.54))
    if(i===2)continue
-   const j=g.rescue?.job,raid=j?.fight&&j.target===i&&now>=j.arrival&&now<j.back
+   const j=atSite(g.rescue?.job,now),raid=j?.fight&&j.target===i&&now>=j.arrival&&now<j.back
    const alert=underAttack(g.frontier.battle,i,now)
    const lead=!alert&&!raid&&(witnessRole(g,i,now)||projectRole(g,i,now))
    const list=g.frontier.towns?.[i]?.list
@@ -139,10 +140,12 @@ export function drawFrontier(g,frustum,now,pose){
    const seat=lead?Math.max(0,list?.findIndex(p=>p.id===who)??0):-1
    const close=frustum.hw<12
    const pair=[]
-   const fallback=s.captive&&!list?.some(p=>p.action===10)?s.people-1:-1
+   const rescue=g.rescue?.job
+   const slot=rescue?.kind===2&&rescue.via&&rescue.target===i&&!rescue.aborted?rescue.via.slot:-1
+   const fallback=s.captive&&!list?.some(p=>p.action===10)?(slot>=0?slot:s.people-1):-1
    for(let k=0;k<s.people;k++){
      const p=list?.[k]
-     if(p?.action===15||p?.action===10||k===fallback)continue
+     if(p?.action===15||p?.action===10&&!(k===slot&&rescue.delivered)||k===fallback||k===slot&&!rescue.delivered)continue
      if(k===seat&&![6,9].includes(p?.action)){
        const actor={...lead,x:x+lead.x,z:z+lead.z,y,member:fieldMember(i,k)}
        drawScout(actor,pose)
@@ -163,6 +166,7 @@ export function drawFrontier(g,frustum,now,pose){
      takeCover(actor,d,alert,k)
      payAtGate(g,d,actor,k,now)
      receiverPose(g,d,actor,k,now)
+     rejoin(g,d,k,actor,now)
      if(raid)reactToSortie(g,d,actor,k,now)
      if(care)pair.push(actor)
      else drawScout(actor,pose)

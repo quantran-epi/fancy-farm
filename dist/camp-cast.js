@@ -1,7 +1,7 @@
 // One pose per member. The census, close-up camera and 3D actors all read
 // the same slots even when a runner leaves, changes to a boat or comes back.
 import {districts} from './frontier.js'
-import {receiverPose} from './handoff.js'
+import {receiverPose,rejoin} from './handoff.js'
 import {payAtGate,reactToSortie} from './field-scene.js'
 import {task} from './residents.js'
 import {projectRole} from './valley-days.js'
@@ -82,6 +82,12 @@ export function cast(g,i,now,outside=g.outside,event=incident(g,now)){
      p.yaw=Math.atan2(x-p.x,z+3.5-p.z)
      if(p.ready)p.aim=alert
      else p.step=.78*Math.sin(t*10+k)*Math.sin(Math.PI*alert)
+   }
+   const j=g.rescue?.job
+   if(j?.kind===2&&j.target===i&&j.via?.slot===k&&!j.aborted){
+     if(!j.delivered){p.absent=true;p.away=false;continue}
+     rejoin(g,districts[i],k,p,now)
+     if(now<j.handoffAt+4400)continue
    }
    if(resident?.action===15||resident?.action===10){
      p.absent=true;p.away=false;continue

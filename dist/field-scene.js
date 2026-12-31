@@ -1,3 +1,4 @@
+import {atSite} from './intervention.js'
 import {shoulder} from './station-roads.js'
 import {fireAt} from './sortie.js'
 import {loadingBays} from './camp-docks.js'
@@ -50,6 +51,7 @@ export function payAtGate(g,d,p,k,t){
 // The approach, cover, entry, pickup and exit are sampled at absolute time.
 // An early recall freezes the current goal and walks back from that point.
 export function raidGate(j,i,t){
+ j=atSite(j,t)
  if(!j?.fight?.won||j.target!==i||t>=j.back)return 0
  return smooth((t-j.collectAt+7760)/1650)*smooth((j.back-t-4700)/2600)
 }
@@ -90,7 +92,7 @@ export function raidPose(j,d,k,t){
  const shot=fireAt(j,k,t)
  const wounded=f.hurt&&k===2
  const returning=retreat>0||j.aborted
- const carry=f.won&&k===1&&f.loaded&&Object.keys(j.reward).length&&t<j.collectAt+8100&&!j.aborted
+ const carry=f.won&&k===1&&f.loaded&&(Object.keys(j.reward).length||j.kind===3&&j.via?.taken)&&t<j.collectAt+8100&&!j.aborted
  const age=(t-j.arrival)*.001,behind=t-j.collectAt
  const onFoot=march<1||returning
  const target=f.slots?.[k%f.slots.length]
@@ -105,10 +107,10 @@ export function raidPose(j,d,k,t){
  return {x,z,y:d.y+.048,yaw,s:age+k,phase:'move',wounded:wounded&&!shot,
    step:min(1,returning?.88:stride*5.4)*sin(age*10+k),duck:fight?.18-.103*advance:carry?.26*(1-lift):0,
    aim:fight?1:0,grab:!carry&&k===1&&f.won&&behind<0?smooth((behind+1460)/1270):0,
-   lift:carry?lift:null,ready:!onFoot&&!carry,...shot}
+   lift:carry?lift:null,loadBed:carry?smooth((behind-6940)/1030):0,ready:!onFoot&&!carry,signal:j.kind===2&&k===1&&behind>0&&behind<2400?sin(PI*behind/2400):0,...shot}
 }
 export function reactToSortie(g,d,p,k,t){
- const j=g.rescue?.job,f=j?.fight
+ const j=atSite(g.rescue?.job,t),f=j?.fight
  if(!f||j.target!==d.i||j.cycle!==g.frontier.groups[d.i].cycle||t<j.arrival||t>=j.back||
     p.away||p.absent||p.raiding||p.helper||p.wounded||f.cancelled||[6,9,10,15].includes(p.duty))return
  const a=(t-j.arrival)*.001,slot=f.slots?.indexOf(k)??-1
@@ -120,7 +122,7 @@ export function reactToSortie(g,d,p,k,t){
  const tz=armed?targetZ-1.52*flee:min(p.z,d.z+.48)-.48
  p.x=walk(p.x,tx,push);p.z=walk(p.z,tz,push)
  const shot=fireAt(j,k,t,true)
- const target=raidPose(j,d,shot?.target??k%4,t)
+ const target=raidPose(j,d,shot?.target??k%j.size,t)
  p.yaw=atan2(target.x-p.x,target.z-p.z)
  p.aim=armed&&!f.won&&!j.aborted?push:0
  p.duck=push*(armed?.15+.119*sin(a*3+k)**2:.24)
@@ -132,7 +134,7 @@ export function reactToSortie(g,d,p,k,t){
 export function raidProps(j,d,t,pose){
  const f=j.fight
  if(!f||f.cancelled||j.aborted)return
- if(f.won&&!f.loaded&&j.kind===6)pose('box',d.x+.34,d.z+gateDepth(d.i)-1.33,0,.61,d.y+.03)
+ if(f.won&&!f.loaded&&(j.kind===6||j.kind===3||j.kind===5))pose('box',d.x+.34,d.z+gateDepth(d.i)-1.33,0,.61,d.y+.03)
  for(const q of f.shots){
    const age=t-q.at
    if(age<0||age>258)continue

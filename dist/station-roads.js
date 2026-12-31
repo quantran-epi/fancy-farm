@@ -84,15 +84,23 @@ function roundBends(path){
 }
 const cache=new Map()
 export const boardingTime=5600
+export function campRoute(from,to){
+ const key='camp'+from+','+to
+ if(!cache.has(key))buildRoute(key,through(nodes[from+8],nodes[to+8]),false)
+ return cache.get(key)
+}
 export function stationRoute(from,to,guest=false){
  const key=from*20+to+(guest?8:0)
  if(cache.has(key))return cache.get(key)
  const via=through(nodes[from],nodes[guest?8+to:to])
  // The approach and trunk share a short section at some junctions.
  // Cancel retraced edges before smoothing so the truck never U-turns there.
+ return buildRoute(key,[...apron(from,bases[from].driveSide).slice(0,-1),...via,
+    ...(guest?[]:apron(to,-bases[to].driveSide).slice(0,-1).reverse())],guest)
+}
+function buildRoute(key,vertices,guest){
  const points=[]
- for(const node of [...apron(from,bases[from].driveSide).slice(0,-1),...via,
-    ...(guest?[]:apron(to,-bases[to].driveSide).slice(0,-1).reverse())]){
+ for(const node of vertices){
    if(points.length>=2&&distance(points.at(-2),node)<.01)points.pop()
    else points.push(node)
  }
@@ -123,8 +131,18 @@ function atDistance(route,d){
  const l=route.legs.find(p=>p.at+p.size>=d)??route.legs.at(-1)
  return mix(l.a,l.b,(d-l.at)/l.size)
 }
+export function tripRoad(j,t){
+ const v=j.via
+ if(!v)return stationRoute(j.source,j.target,!!j.guest)
+ if(j.aborted||t<v.leave)return stationRoute(j.source,v.site,true)
+ if(t<j.back)return campRoute(v.site,j.target)
+ return stationRoute(j.source,j.target,true)
+}
 export function roadPose(j,t){
- const route=stationRoute(j.source,j.target,!!j.guest)
+ const route=tripRoad(j,t),v=j.via
+ const middle=v&&!j.aborted&&t>=v.leave&&t<j.back
+ if(middle)j={...j,start:v.leave,arrival:v.drop,travel:v.drive,board:0}
+ else if(v&&!j.aborted&&t>=j.back)j={...j,travel:j.end-j.back}
  const length=route.length-(j.stopShort||0)
  const board=j.board||0,back=t>=j.back
  const elapsed=(back?(j.end-t)*(j.preArrival?(j.back-j.start)/max(1,j.end-j.back):1):t-j.start)-board
@@ -147,11 +165,11 @@ export function roadPose(j,t){
  const a=atDistance(route,d-1.12),b=atDistance(route,d+1.12)
  const turnAt=j.preArrival?max(0,(j.back-j.start-board)/duration):1
  const turn=progress(turnAt)
- const flip=back?max(0,min(1,d/4,(turn-d)/4)):0
+ const flip=middle?max(0,1-d/4):back?max(0,min(1,d/4,(turn-d)/4)):0
  const yaw=atan2(a[1]-b[1],b[0]-a[0])+PI*flip
  const pitch=atan2(b[2]-a[2],hypot(b[0]-a[0],b[1]-a[1]))*cos(PI*flip)
  return {x,z,y,a:yaw,pitch,distance:d,spin:(back?d-2*turn:-d)/.374,active:true,
-   visiting:d>=length-.05,cargo:j.guest&&!j.stopShort&&(!j.operation||j.kind===0)&&!back?t<j.arrival+1250:j.operation?!j.aborted&&((back||j.fight&&t>=j.collectAt+8100)?Object.keys(j.reward).length>0:t<j.arrival&&j.kind===0):t<j.arrival||back}
+   visiting:d>=length-.05,cargo:v?!!(j.kind===3&&v.taken&&!j.aborted&&t>=j.collectAt+8100&&t<v.drop+1250):j.guest&&!j.stopShort&&(!j.operation||j.kind===0)&&!back?t<j.arrival+1250:j.operation?!j.aborted&&((back||j.fight&&t>=j.collectAt+8100)?Object.keys(j.reward).length>0:t<j.arrival&&j.kind===0):t<j.arrival||back}
 }
 // Spatial index shared by terrain cutting and decoration clearance.
 const cells=new Map()

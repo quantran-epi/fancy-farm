@@ -1,3 +1,4 @@
+import {trace,scheduleStops,assaultTime,clearRoad,deliveryTime} from './intervention.js'
 import {raidOrder,canRaid,beginSortie,advanceSortie} from './sortie.js'
 import {approach,shiftLength} from './field-duty.js'
 import {teamName,totalCrew,depart,recallTeams} from './teams.js'
@@ -14,7 +15,7 @@ import {bases} from './outpost-sites.js'
 import {syncOutposts,minimumWatch,supplyBlock} from './outposts.js'
 import {airPosition,flyTo} from './flight.js'
 
-export const operations=['Hộ tống','Bảo kê','Giải cứu','Thu hồi hàng','Giải vây','Chiếm căn cứ','Cướp trại']
+export const operations=['Hộ tống','Bảo kê','Giải cứu','Lấy lại lương thực','Giải vây','Chiếm căn cứ','Cướp trại']
 const {min,max,ceil,hypot}=Math
 export const resting=(s,t)=>s.wounded?.until>t
 export function choicesAt(g,i){
@@ -37,16 +38,17 @@ export function planOperation(g,i,kind,source,t){
  if(!s||!b||!d||!choicesAt(g,i).includes(kind))return null
  if(kind===raidOrder&&!canRaid(w.groups[i],t))return null
  const size=kind===0||kind===3?3:4
- const travel=stationRoute(source,i,true).travel
- const duration=kind===1?shiftLength+2*approach:kind===raidOrder&&!d.hostile?29000:kind>=5?46000:23000
+ const via=trace(g,i,kind)
+ const travel=stationRoute(source,via?.site??i,true).travel
+ const duration=via?assaultTime+clearRoad+via.drive+deliveryTime:kind===1?shiftLength+2*approach:kind===raidOrder&&!d.hostile?29000:kind>=5?46000:23000
  const food=size+(kind===1?4:0),water=food,ammo=size*(kind>=4?12:6)
  const deadline=operationDeadline(w,i,kind),finish=t+travel+duration
  const late=deadline>0&&finish>=deadline
- const blocked=kind===raidOrder&&!w.groups[i].meds&&!w.groups[i].ammo?'Kho trống':kind===1&&!w.groups[i].meds?'Trại hết thuốc':late?'Không kịp':g.rescue.job?'Xe đang làm nhiệm vụ':g.power.cut?'Mất điện bộ đàm':
+ const blocked=kind===2&&!via?'Người bị bắt đã rời đi':kind===3&&!via&&w.groups[i].lootTrail?'Bọn cướp đã dùng hết đồ':kind===raidOrder&&!w.groups[i].meds&&!w.groups[i].ammo?'Kho trống':kind===1&&!w.groups[i].meds?'Trại hết thuốc':late?'Không kịp':g.rescue.job?'Xe đang làm nhiệm vụ':g.power.cut?'Mất điện bộ đàm':
   g.guard.raid?.sector===source?'Đang giao tranh':
   resting(s,t)?'Đang chữa thương':s.crew-size<minimumWatch?'Thiếu quân trực':
   supplyBlock(s,{food,water,ammo})
- return {source,travel,duration,food,water,ammo,size,blocked,deadline,finish,late}
+ return {source,travel,duration,food,water,ammo,size,blocked,deadline,finish,late,via}
 }
 export function deploy(g,i,cycle,kind,source,t,expected,second){
  const w=g.frontier,r=g.rescue
@@ -55,9 +57,12 @@ export function deploy(g,i,cycle,kind,source,t,expected,second){
  syncOutposts(g,t)
  const plans=(second==null?[source]:[source,second]).map(k=>Number.isInteger(k)&&planOperation(g,i,kind,k,t))
  if(source===second||plans.some(p=>!p||p.blocked))return false
- r.job=depart(g,{operation:true,kind,target:i,cycle,work:operations[kind],reward:{},helped:false},plans,t,plans[0].duration)
- if(kind>=5)beginSortie(r.job,reconAt(g,i,t)||w.groups[i].surveyed>t)
- if(kind===0)r.job.handoffAt=r.job.collectAt=r.job.arrival+7800
+ const {via}=plans[0]
+ r.job=depart(g,{operation:true,kind,target:via?.site??i,cycle,work:operations[kind],reward:{},helped:false},plans,t,plans[0].duration)
+ const first=via?.site??i
+ if(kind>=5||via)beginSortie(r.job,reconAt(g,first,t)||w.groups[first].surveyed>t)
+ if(via)scheduleStops(r.job,via,i)
+ if(kind===0||kind===3&&!via)r.job.handoffAt=r.job.collectAt=r.job.arrival+7800
  if(kind===1)Object.assign(r.job,{guardShift:true,collectAt:r.job.back-approach})
  report(g,t,teamName(r.job)+' báo “Rõ, lão đại! Tổ '+totalCrew(r.job)+' người đi '+operations[kind].toLowerCase()+' tại '+districts[i].name+'.”')
  return true
@@ -98,6 +103,10 @@ export function completeOperation(g,j){
  const w=g.frontier,s=w.groups[j.target],at=j.back,i=j.target
  j.helped=true
  if(s.cycle!==j.cycle||!s.people||j.aborted)return
+ if(j.via&&!j.delivered){
+   j.outcome||='Đội đã về, chưa giao được hàng.'
+   return
+ }
  if(j.kind===raidOrder||j.fight?.cancelled){
    report(g,at,teamName(j)+' · '+districts[i].name+' · '+j.outcome)
    return
@@ -111,7 +120,7 @@ export function completeOperation(g,j){
    report(g,at,teamName(j)+' · '+districts[i].name+' · Đã quá hạn can thiệp')
    return
  }
- const effective=j.kind===2?!!s.captive:j.kind===3?s.stolen>0:true
+ const effective=j.delivered|| (j.kind===2?!!s.captive:j.kind===3?s.stolen>0:true)
  let result='Đã hoàn thành'
  switch(j.kind){
    case 0:
@@ -124,10 +133,12 @@ export function completeOperation(g,j){
      else{s.protectedUntil=at+300000;result='Đã hoàn tất ca gác'}
      break
    case 2:
+     if(j.delivered){result=j.outcome;break}
      if(!s.captive){result='Người bị bắt đã về';break}
      delete s.captive;s.spirit=min(100,s.spirit+18);result='Đã đưa người về trại'
      break
    case 3:{
+     if(j.delivered){result=j.outcome;break}
      const n=min(s.stolen||0,4)
      reserveFood(g,i).food+=n;s.stolen=(s.stolen||0)-n
      result='Hoàn trả '+n+' phần ăn'
@@ -185,7 +196,7 @@ export function commandPanel(g,t,i,kind,btn,fold,expected,picked){
  const routes=mission?bases.map((_,k)=>planOperation(g,i,kind,k,t)):[]
  const p=routes[0],tooLate=p&&routes.every(r=>r.late)
  const timer=end=>tripTime(max(0,ceil((end-t)/1000)))
- const progress=j&&(!j.operation?'Đang cứu viện · Về sau '+timer(j.end):t<j.arrival?'Đang tới '+districts[j.target].name+' · Đến sau '+timer(j.arrival):
+ const progress=j&&(!j.operation?'Đang cứu viện · Về sau '+timer(j.end):t<j.arrival?'Đang tới '+districts[j.via?.site??j.target].name+' · Đến sau '+timer(j.arrival):
     t<j.back?j.work+' · Xong sau '+timer(j.back):(j.aborted?'Đã rút quân':'Đang về trạm')+' · Còn '+timer(j.end))
  const info=j?teamName(j)+' · '+progress+(j.outcome?'. '+j.outcome:''):
     stale?'Cơ hội này đã khép lại. Chọn lệnh khác hoặc xem bản đồ.':
@@ -195,8 +206,10 @@ export function commandPanel(g,t,i,kind,btn,fold,expected,picked){
       crew+' lính sẽ vào trại lấy '+[s.meds?'thuốc':'',s.ammo?'đạn':''].filter(Boolean).join(' và ')+'. '+
       (districts[i].hostile&&s.ammo?(picked?'Một tổ vào kho, một tổ yểm trợ. Quân ta chắc thắng.':'Quân ta chắc thắng. Lính vẫn có thể bị thương.'):'Người trong trại sẽ mất lòng tin ở Minh.')):
     p&&kind===5?crew+' lính sẽ chiếm cổng, giải thoát người bị giữ và ngăn băng này đi cướp trong 12 phút.':
+    p?.via&&kind===2?'Đến '+districts[p.via.site].name+' cứu người rồi đưa về '+districts[i].name+'.':
+    p?.via&&kind===3?'Đến '+districts[p.via.site].name+' lấy lại lương thực rồi chở về '+districts[i].name+'.':
     p&&kind===2?(picked?'Một tổ đưa người bị bắt về trại, một tổ bảo vệ đường về.':'Đưa người bị bắt về trại. Đội cứu người có thể bị thương.'):
-    p&&kind===3?'Lấy lại tối đa 4 phần ăn đã mất và trả cho trại.':
+    p&&kind===3?(s.lootTrail?'Không còn hàng ở trại cướp.':'Tìm số lương thực thất lạc gần cổng và trả cho trại.'):
     p&&kind===4?'Đẩy lui kẻ tấn công, mở đường cho người trong trại.':
     p?(picked?6:3)+' lính mang 2 suất ăn vào trại và bảo vệ lối vào trong 3 phút. Mỗi trạm cấp 18 viên đạn.':'Hiện chưa cần điều quân.'
  const left=mission&&deadline?' Còn '+(deadline-t<=120000?timer(deadline):timeLeft(deadline-t))+'.':''

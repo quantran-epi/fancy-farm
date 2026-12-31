@@ -1,5 +1,6 @@
 // A single record drives ammunition, injuries, movement and the report.
 // Replay only missing volleys after a pause. Rendering is read-only.
+import {collectRescue,pickupTarget,deliverRescue} from './intervention.js'
 import {districts} from './frontier.js'
 import {bases} from './outpost-sites.js'
 import {decision} from './valley-memory.js'
@@ -16,21 +17,23 @@ export function beginSortie(j,scouted){
 const wave=2400
 export function advanceSortie(g,j,t){
  const f=j.fight
- if(!f||j.aborted||f.loaded||t<j.arrival)return false
- const s=g.frontier.groups[j.target],raid=j.kind===raidOrder
- if(!s?.people||s.cycle!==j.cycle||raid&&!canRaid(s,j.arrival)){
+ if(!f||j.aborted||t<j.arrival)return false
+ if(f.loaded)return deliverRescue(g,j,t)
+ const target=j.via?.site??j.target,s=g.frontier.groups[target],raid=j.kind===raidOrder
+ if(!s?.people||s.cycle!==(j.via?.cycle??j.cycle)||j.via&&!pickupTarget(g,j)||raid&&!canRaid(s,j.arrival)){
    f.loaded=true;f.cancelled=true
+   if(j.via)j.via.cancelled=true
    j.outcome='Không còn mục tiêu. Đội đang về trạm.'
    return true
  }
  let changed=false
  const first=j.arrival+6300
  if(!f.slots){
-   const list=g.frontier.towns?.[j.target]?.list
+   const list=g.frontier.towns?.[target]?.list
    f.slots=[]
-   if(districts[j.target].hostile&&s.ammo>0){
+   if(districts[target].hostile&&s.ammo>0){
      for(let k=3;k<s.people&&f.slots.length<4;k++){
-       if([6,9,10,15].includes(list?.[k]?.action)||j.target===2&&g.outside?.raid&&[5,6].includes(k))continue
+       if([6,9,10,15].includes(list?.[k]?.action)||target===2&&g.outside?.raid&&[5,6].includes(k))continue
        f.slots.push(k)
      }
    }
@@ -76,6 +79,10 @@ export function advanceSortie(g,j,t){
  }
  if(t>=j.collectAt){
    f.loaded=true
+   if(j.via){
+     collectRescue(g,j)
+     deliverRescue(g,j,t)
+   }
    if(raid&&f.won){
      const medicine=min(3,s.meds),ammo=min(24,s.ammo)
      if(medicine){j.reward.medicine=medicine;s.meds-=medicine}
@@ -100,7 +107,9 @@ export function raidStatus(j,t){
  if(f.cancelled)return j.outcome
  if(a<6300)return 'Đội đang áp sát cổng'
  if(f.won==null)return f.slots?.length?'Hai bên đang đấu súng':'Người trong trại đang tìm chỗ trú'
+ if(j.kind===2)return f.loaded?'Đang đưa người lên xe':'Đang mở đường cứu người'
  if(!f.loaded)return 'Đội đã vào trại, đang kiểm tra kho'
+ if(j.kind===3&&j.via?.taken)return 'Đang chuyển lương thực lên xe'
  if(t<j.collectAt+8100&&Object.keys(j.reward).length)return 'Đang chuyển hàng lên xe'
  return j.outcome||'Cả đội đang lên xe'
 }

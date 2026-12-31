@@ -10189,3 +10189,76 @@ test('Escort unloads once, both pairs of hands meet the same parcel and the real
    assert.equal(region.reserveFood(g,i).food,food+2)
  }
 })
+
+test('Recover food from the actual raider, drive to the victim, unload once and never credit Minh',async()=>{
+ const {loot}=await import('./dist/band-politics.js')
+ const {atSite}=await import('./dist/intervention.js')
+ const {raidPose}=await import('./dist/field-scene.js')
+ const {parcelAt}=await import('./dist/handoff.js')
+ for(const i of region.civil)for(const by of region.gangs){
+   const g=f.start(0,t),s=g.frontier.groups[i]
+   syncOutside(g,t)
+   const store=region.reserveFood(g,i),enemy=region.reserveFood(g,by)
+   const n=store.food=9,m=enemy.food=4
+   loot(g,{target:i,from:by},'food',5,false)
+   assert.equal(s.stolen,5)
+   assert.equal(enemy.food,m+5)
+   assert.ok(ops.deploy(g,i,s.cycle,3,0,t,0,4))
+   const j=g.rescue.job,v=j.via
+   assert.equal(v.site,by)
+   const truck=at=>truckPose(j.source,j,at)
+   assert.equal(atSite(j,j.arrival).target,by)
+   assert.equal(atSite(j,v.leave+10),null)
+   let prev=truck(t)
+   for(let at=t;at<j.end;at+=100){
+     const p=truck(at),focus=reliefFocus(j,at)
+     assert.ok(Number.isFinite(focus.x)&&Number.isFinite(focus.z))
+     assert.ok(Math.hypot(p.x-prev.x,p.z-prev.z)<.8,[i,by,at-t,p.x,prev.x])
+     assert.ok(roadAt(p.x,p.z)?.distance<1.25,[i,by,p.x,p.z])
+     prev=p
+   }
+   syncRescue(g,j.collectAt)
+   assert.equal(v.taken,4)
+   assert.equal(atSite(j,v.drop).target,i)
+   assert.equal(enemy.food,m+1)
+   assert.equal(store.food,n-5)
+   assert.ok(raidPose(atSite(j,j.collectAt),region.districts[by],1,j.collectAt+1400).lift)
+   assert.ok(truck(v.leave+1000).cargo)
+   assert.ok(!truck(v.drop+2000).cargo)
+   assert.ok(parcelAt(atSite(j,v.drop+3000),region.districts[i],v.drop+3000))
+   const copy=JSON.parse(JSON.stringify(g))
+   syncRescue(g,j.handoffAt)
+   assert.equal(store.food,n-1)
+   assert.equal(s.stolen,1)
+   syncRescue(g,j.end)
+   syncRescue(copy,j.end+5)
+   assert.equal(region.reserveFood(copy,i).food,store.food)
+   assert.equal(region.reserveFood(copy,by).food,enemy.food)
+   assert.deepEqual(copy.rescue.last,g.rescue.last)
+   assert.deepEqual(g.rescue.last.reward,{})
+ }
+})
+test('Hostage is escorted out of the right camp, boards once and walks back through their own gate',async()=>{
+ const {atSite}=await import('./dist/intervention.js')
+ const {rescuedPose}=await import('./dist/handoff.js')
+ const g=f.start(0,t),s=g.frontier.groups[1]
+ s.captive={by:5,cycle:0,until:t+HOUR}
+ assert.ok(ops.deploy(g,1,0,2,0,t,t+HOUR,4))
+ const j=g.rescue.job,v=j.via
+ syncRescue(g,j.collectAt+10)
+ assert.ok(v.taken)
+ assert.equal(v.site,5)
+ for(const ms of [-4000,1800,6200]){
+   const at=j.collectAt+ms,q=atSite(j,at)
+   const prisoner=rescuedPose(q,region.districts[5],at)
+   assert.ok(Number.isFinite(prisoner.x))
+   assert.equal(cast(g,1,at)[v.slot].absent,true)
+ }
+ assert.equal(atSite(j,v.leave+300),null)
+ assert.ok(rescuedPose(atSite(j,v.drop+3200),region.districts[1],v.drop+3200))
+ syncRescue(g,j.handoffAt)
+ assert.ok(!s.captive)
+ assert.ok(!cast(g,1,j.handoffAt+1)[v.slot].absent)
+ syncRescue(g,j.end)
+ assert.equal(s.trust,10)
+})

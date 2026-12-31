@@ -1,4 +1,7 @@
-import {delivery,deliveryPose,parcelAt} from './handoff.js'
+import {atSite} from './intervention.js'
+import {fieldMember} from './front-scene.js'
+import {parties} from './camp-people.js'
+import {delivery,deliveryPose,parcelAt,rescuedPose,accompany} from './handoff.js'
 import {teamAt} from './teams.js'
 import {guardPose,raidPose,raidProps,supportPose} from './field-scene.js'
 import {responsePose,arrivalPose,boardingPose} from './relief-scene.js'
@@ -331,6 +334,10 @@ function readyUnit(i,away,t,pose,recovering,now,q){
  }
 }
 function onSite(g,j,site,now,pose){
+ if(j.via&&j.kind===2){
+   const slot=j.via.slot,i=j.home??j.target,p=rescuedPose(j,site,now)
+   if(p)drawScout({...p,member:parties[i]?.[slot]??fieldMember(i,slot)},pose)
+ }
  const box=parcelAt(j,site,now)
  if(box)pose('box',box.x,box.z,box.yaw,.607,box.y)
  if(j.fight)raidProps(j,site,now,pose)
@@ -339,7 +346,7 @@ function onSite(g,j,site,now,pose){
    drawScout({...p,member:squads[j.support.source][k]},pose)
  }
  for(let k=0;k<(j.size??1);k++){
-   const p=delivery(j)?deliveryPose(j,site,k,now):j.fight?raidPose(j,site,k,now):j.guardShift?guardPose(g,j,site,k,now):j.contact&&j.road?responsePose(j,k,now):arrivalPose(j,site,k,now)
+   const p=j.returning&&j.kind===2?accompany(j,site,k,now):delivery(j)?deliveryPose(j,site,k,now):j.fight?raidPose(j,site,k,now):j.guardShift?guardPose(g,j,site,k,now):j.contact&&j.road?responsePose(j,k,now):arrivalPose(j,site,k,now)
    drawScout({...p,member:squads[j.source][k]},pose)
    const cargo=p.delivered
    if(cargo)pose(cargo.prop,cargo.x,cargo.z,cargo.yaw,.62,groundY(cargo.x,cargo.z))
@@ -417,9 +424,10 @@ function coverWall(pose,b,s,side,end,now,threat,raid){
 export function drawOutposts(game,frustum,now,pose){
  drawPickups(game,frustum,now,pose)
  const j=game.rescue?.job
- if(j?.guest&&now>=j.arrival&&now<j.back){
-   const c=districts[j.target]
-   if(frustum.sees(c.x,c.y+1,c.z+5,4.1))onSite(game,j,c,now,pose)
+ const local=atSite(j,now)
+ if(local?.guest&&now>=local.arrival&&now<local.back){
+   const c=districts[local.target]
+   if(frustum.sees(c.x,c.y+1,c.z+5,11))onSite(game,local,c,now,pose)
  }
  for(const [i,b] of bases.entries()){
    const {x,z}=b,y=floor+b.h,d=side(i)

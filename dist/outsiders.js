@@ -229,7 +229,7 @@ export function syncOutside(g,t=Date.now(),visible=true){
      const reserved=o.visit?.order.i===i||g.drop&&(!g.drop.order||g.drop.order.i===i)
      forage(r,i,at,reserved||alarm(o.raid,i),g.frontier?.towns?.[i])
    }
-   advanceRaid(o,at,dt,live&&!peacefulRoutes(g.frontier,at),g.guard.seed,onGuard(g.rescue?.job,o.raid?.target,at,g.frontier?.groups[o.raid?.target]?.cycle))
+   advanceRaid(o,at,dt,live&&!peacefulRoutes(g.frontier,at),g.guard.seed,onGuard(g.rescue?.job,o.raid?.target,at,g.frontier?.groups[o.raid?.target]?.cycle),g.frontier)
    danger(g,o,at)
  }
  return o

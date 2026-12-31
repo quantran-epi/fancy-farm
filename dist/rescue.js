@@ -61,6 +61,11 @@ export function dispatchRescue(g,source,id,guest,t,second){
 export function pickupStatus(g,i,t){
  const j=teamAt(g.rescue.job,i)
  if(j?.truck!==i||t<j.start||t>=j.end)return 'Đỗ tại trạm'
+ if(j.via&&!j.aborted&&t<j.back){
+   const v=j.via
+   if(t<v.leave)return (t<j.arrival?'Đang đến ':'Đỗ ở ')+districts[v.site].name
+   return (t<v.drop?'Đang đến ':'Đỗ ở ')+destination(j)
+ }
  return t<j.arrival?'Đang đến '+destination(j):t<j.back?'Đỗ ở '+destination(j):supplies(j.reward)?'Đang chở hàng về':'Đang về trạm'
 }
 export function rescueStage(j,t){
@@ -96,17 +101,19 @@ function assist(g,j){
 function finishTruck(g,j,team,used){
  if(team.truck!==team.source||team.returned)return
  const s=g.outposts[team.source]
- if(j.fight&&j.kind===6)s.ammo+=Math.max(0,team.spent.ammo-used)
+ if(j.fight&&(j.kind===6||j.via))s.ammo+=Math.max(0,team.spent.ammo-used)
  s.trips=(s.trips||0)+1
  team.returned=true
 }
 export function syncRescue(g,t,live=false){
  const r=g.rescue??=newRescue(t),j=r.job
  let changed=j?(j.fight?advanceSortie(g,j,t):collectFee(g,j,t)):false
- if(j&&!j.aborted&&!j.delivered&&t>=j.handoffAt&&j.operation&&j.kind===0){
+ if(j&&!j.aborted&&!j.delivered&&t>=j.handoffAt&&j.operation&&(j.kind===0||j.kind===3&&!j.via)){
    const s=g.frontier.groups[j.target]
    if(s.people&&s.cycle===j.cycle){
-     reserveFood(g,j.target).food+=2
+     const n=j.kind===3?Math.min(s.stolen||0,4):2
+     if(j.kind===3){s.stolen-=n;j.outcome='Đã trả lại '+n+' phần ăn cho '+districts[j.target].name}
+     reserveFood(g,j.target).food+=n
      j.delivered=true;changed=true
    }
  }

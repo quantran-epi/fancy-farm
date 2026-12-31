@@ -1,5 +1,6 @@
 // An agreement between two outside bands only. The ids and both settlement
 // cycles are checked on every read, including reads from old save slots.
+import {recordTheft} from './intervention.js'
 import {gangs,districts,availablePeople,reserveFood} from './frontier.js'
 import {record,validMemory,bond} from './valley-memory.js'
 import {HOUR} from './climate.js'
@@ -60,7 +61,10 @@ export function loot(g,b,key,requested,support){
  src[key]-=n
  store(b.from)[key]+=n-share
  if(share)store(b.ally)[key]+=share
- if(key==='food')w.groups[b.target].stolen=(w.groups[b.target].stolen||0)+n
+ if(key==='food'){
+   recordTheft(w,b.target,b.from,n-share)
+   if(share)recordTheft(w,b.target,b.ally,share)
+ }
  const unit=key==='food'?' phần ăn':key==='water'?' bình nước':' túi thuốc'
  return !n?'Kho đã trống, toán cướp rút lui tay không':
    (key==='food'?'Bị cướp ':'Mất ')+n+unit+(share?' · '+name(b.ally)+' lấy '+share+unit:'')

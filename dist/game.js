@@ -586,7 +586,7 @@ let trackingJob,watchingSite,watchingWing
 function teamStatus(j,t){
  if(watchingWing&&j.support){
    if(t<j.support.start)return 'Chuẩn bị lên xe sau '+Math.ceil((j.support.start-t)/1000)+' giây'
-   if(t<j.arrival||t>=j.back)return reliefStatus(j.support,t)
+   if(t<j.arrival||t>=j.support.back)return reliefStatus(j.support,t)
  }
  return reliefStatus(j,t)
 }
@@ -598,7 +598,7 @@ function watchRelief(j,site=false,wing=false){
  const current=watchingWing?j.support:j
  const side=j.contact?.side??1
  World.followTraveler(t=>reliefFocus(watchingWing&&j.support?j.support:j,t,site),site?1.36:j.support?2.08:1.59,side*(site?1.27:.75))
- const title=j.guest?'M'+(current.source+1)+' · '+destination(j):'M'+(j.source+1)+' · '+bases[j.source].squad[0]+' dẫn '+(j.size-1)+' lính'+(j.contact?' giải vây M'+(j.target+1):' tiếp tế')
+ const title=j.guest?'M'+(current.source+1)+' · '+(j.via?j.work:destination(j)):'M'+(j.source+1)+' · '+bases[j.source].squad[0]+' dẫn '+(j.size-1)+' lính'+(j.contact?' giải vây M'+(j.target+1):' tiếp tế')
  const switcher=j.operation&&!j.aborted&&now()<j.back&&!(now()>=j.collectAt)?
    '<span id="recallTeam">'+btn('Rút quân','recallUnit-'+j.start,'alt')+'</span>':j.contact?'<span id="switchTeam">'+btn(site?'Theo đội':'Hiện trường','switchRelief','alt')+'</span>':''
  const change=j.support&&now()<j.support.end?btn('Xem M'+((watchingWing?j:j.support).source+1),'switchPickup','alt'):''

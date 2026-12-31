@@ -1,5 +1,6 @@
 // One timeline drives the vehicle, the four crew, the radio and the camera.
 // Evaluate it at the saved absolute time, including the return after a reload.
+import {atSite} from './intervention.js'
 import {delivery,handoffStatus} from './handoff.js'
 import {raidStatus} from './sortie.js'
 import {truckPose} from './pickup.js'
@@ -89,7 +90,8 @@ export function arrivalPose(j,site,k,t){
 export function reliefFocus(j,t,site=false){
  if(site&&j.contact)return trappedPost(j,t)
  const truck=roadPose(j,t)
- if(t<j.arrival||t>=j.back)return {...truck,tilt:.12}
+ j=atSite(j,t)
+ if(!j||t<j.arrival||t>=j.back)return {...truck,tilt:.12}
  if(j.guest){
    const d=districts[j.target],mix=ramp(min(t-j.arrival,j.back-t)/3950)
    return {...truck,x:truck.x+(d.x-truck.x)*mix*.85,z:truck.z+(d.z+(j.fight?2.81:3.52)-truck.z)*mix,tilt:.12*(1-mix)}
@@ -105,6 +107,17 @@ export function reliefStatus(j,t){
  if(j.support&&!j.aborted&&t<j.support.start&&t>=j.start+j.board)return 'M'+(j.support.source+1)+' xuất phát sau '+seconds(j.support.start)
  if(t<j.start+j.board&&!j.aborted)return 'Đội đang lên xe'
  if(j.board&&t>=j.end-j.board)return 'Đội đang về vị trí trực'
+ if(j.via&&!j.aborted&&t<j.back){
+   const v=j.via
+   if(t<j.arrival)return 'Đến '+districts[v.site].name+' sau '+seconds(j.arrival)
+   if(v.cancelled)return j.outcome
+   if(t>=v.drop){
+     if(j.kind===3)return handoffStatus(atSite(j,t),t)
+     return t<j.handoffAt?'Đang dìu người được cứu vào trại':'Đã đưa người về an toàn'
+   }
+   if(t>=v.leave)return (j.kind===2?'Đưa người về ':'Chở hàng về ')+districts[j.target].name+' · '+seconds(v.drop)
+   if(t>=j.collectAt+8100)return j.kind===2?'Đã đón được người, chuẩn bị rời trại':'Đã xếp hàng lên xe'
+ }
  if(t<j.arrival)return 'Đến '+(j.guest?districts[j.target].name:'M'+(j.target+1))+' sau '+seconds(j.arrival)
  if(t>=j.back)return 'Về M'+(j.source+1)+' sau '+seconds(j.end)
  if(j.fight)return raidStatus(j,t)

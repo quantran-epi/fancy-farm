@@ -26,7 +26,7 @@ export function report(g,t,text){
  // Outside history stays in the valley, separate from Minh’s diary.
 }
 function busy(g,i){
- return g.drop&&i<5||g.outside?.visit?.order.i===i||g.rescue?.job?.guest&&g.rescue.job.target===i||
+ return g.drop&&i<5||g.outside?.visit?.order.i===i||g.rescue?.job?.guest&&(g.rescue.job.target===i||g.rescue.job.via?.site===i)||
    g.outside?.raid&&(i===2||g.outside.raid.target===i)
 }
 export function casualties(g,i,n,t){
@@ -145,7 +145,7 @@ function settleBattle(g,b){
    }else if(kind===1){
      outcome=loot(g,b,'water',8,support)
    }else if(kind===2&&v.people>3&&!v.captive){
-     v.captive={by:from,until:t+replyFor.rescue}
+     v.captive={by:from,cycle:a.cycle,until:t+replyFor.rescue}
      outcome='Một người bị bắt, chờ giải cứu'
    }else if(kind===3||kind===5){
      v.owner=from;v.until=t+replyFor.blockade

@@ -1,5 +1,12 @@
 # Last Survival · Điểm tiếp tục ngày 31/12/2026
 
+## Lấy lại lương thực và giải cứu · 31/12/2026
+
+- [x] Đổi “Thu hồi hàng” thành “Lấy lại lương thực”. Ghi nơi cất đồ khi vụ cướp xảy ra. Đội đi đến đúng trại cướp, lấy tối đa 4 phần, xếp lên bán tải và trả cho nơi bị mất. Bản lưu cũ thiếu thông tin thủ phạm thì nhặt hàng gần cổng, không gán tội cho trại khác.
+- [x] Giải cứu đi qua nơi giam người. Người bị bắt giữ nguyên diện mạo, được đón lên xe rồi dìu về qua cổng trại mình. Đội thứ hai hỗ trợ tại nơi giao tranh. Bản đồ, xe, cổng và lời báo cùng theo từng chặng. Không cộng hàng vào kho Minh.
+- [x] 426 bài kiểm thử đạt, sau khi chỉnh cảnh nhặt thùng của bản lưu cũ đã chạy lại 23 bài liên quan. Kiểm tra đường đi và giao hàng trên 24 cặp trại, xem các mốc của hai nhiệm vụ bằng Chromium 390×780. Chưa thử điện thoại thật.
+- [ ] Tách cảnh giải vây khỏi động tác canh gác chung.
+
 ## Hộ tống và giao lương thực · 31/12/2026
 
 - [x] Tách cảnh giao hàng khỏi động tác tuần tra. Tổ trưởng ra hiệu, lính lấy thùng ở đuôi xe và mang tới cổng. Người nhận bước ra, hai bên cùng đỡ thùng, người nhận quay vào và đặt hàng xuống. Hai cánh tay dùng chung tọa độ với kiện hàng. Cổng mở theo lúc đi qua.

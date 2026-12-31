@@ -31,7 +31,7 @@ export function frontPanel(g,t,{btn},air=false){
    actions.push(...pending.sort((a,b)=>a.end-b.end).map(p=>p.html))
  }
  if(j?.road&&!g.life.activity){
-   const where=t>=j.back?'Về trạm':j.guest?districts[j.target].name:'M'+(j.target+1)
+   const where=t>=j.back?'Về trạm':j.guest?districts[j.via&&t<j.via.leave?j.via.site:j.target].name:'M'+(j.target+1)
    const wing=j.support&&t<j.support.end
    actions.push(btn('Theo xe M'+(j.source+1)+(wing?'':' · '+where),'followRelief-'+j.start))
    if(wing)actions.push(btn('Theo xe M'+(j.support.source+1),'followRelief-'+j.start+'-1','alt'))
