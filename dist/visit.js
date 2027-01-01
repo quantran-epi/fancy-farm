@@ -2,8 +2,10 @@
 // No choice, elapsed time or camera state goes into a save or the radio roster.
 import {meetingSpot,chefArrival,walkingPose} from './rally.js'
 import {reach,worker,smooth} from './rig.js'
-const {sin,cos,atan2,PI,max}=Math
+const {sin,cos,atan2,PI,max,min}=Math
 const mix=(a,b,k)=>a+(b-a)*k
+const size=1.06
+const lower=p=>.5*(1-cos(p.bend))+.121*p.approach+.081*p.recline
 export const positions=[['near','Blowjob'],['turn','Doggy'],['face','Truyền thống']]
 export function appointment(g,t,path){
  return {inbound:chefArrival(g,t,path),mode:'wait',since:t}
@@ -27,16 +29,15 @@ function stance({mode,depth=0,side=0},h,quiet){
  const active=face+turn+near
  const wave=depth*active
  const breath=quiet?0:sin(1.72*h)
- const shift=wave
  return {
    gap:1.25-.775*near-.683*turn-.83*face-.073*wave,
    x:.006*breath+.054*side, yaw:PI*turn-.084*side,
-   bend:1.14*active+.025*shift, bow:turn*(1.124+.067*shift)+near*(.205+.109*shift)-face*(1.315+.038*shift),
-   nod:-.106-.58*near-.398*turn+.516*face+.092*wave,
+   bend:1.14*active+.025*wave, bow:turn*(1.124+.067*wave)+near*(.205+.109*wave)-face*(1.315+.038*wave),
+   nod:-.106-.58*near-.398*turn+.516*face+.092*wave-.31*near*max(0,wave),
    tilt:.018*breath+.06*side+.055*near*wave,glance:-.49*turn+.02*breath-.15*side,
    stride:0,approach:active,fold:turn,recline:face,pulse:wave,sway:breath,
-   pitch:.167+.722*near+.665*turn+.915*face+.047*shift,
-   eye:1.495-.103*near-.343*turn-.53*face-.032*shift,
+   pitch:.167+.722*near+.665*turn+.915*face+.047*wave,
+   eye:1.495-.103*near-.343*turn-.53*face-.032*wave,
    lean:.52*face+.061*turn-.01*wave
  }
 }
@@ -47,28 +48,46 @@ function sample(q,t,quiet){
  const w=smooth(h/2.25),lift=sin(PI*w)
  for(const key in p)p[key]=mix(q.from[key],p[key],w)
  // Shift weight back while turning so that the two torsos stay clear.
- const turning=Math.abs(q.from.yaw-(q.mode==='turn'?PI:0))/PI
- p.gap+=.18*lift*turning
- p.bend-=.24*lift*turning
+ const turning=min(1,Math.abs(q.from.yaw-(q.mode==='turn'?PI:0))/PI)*lift
+ p.gap+=.33*turning
+ p.lean-=.18*turning
+ p.bow*=1-.78*turning
+ p.eye+=.17*turning
+ p.bend-=.12*turning
  p.stride+=.44*lift*sin(2*PI*w)
  return p
 }
-export function visitPose(q,now,quiet=false){
+export const visitZoom=(w,h)=>min(1,1.72*h/w)
+export function visitPose(q,now,quiet=false,aspect=.5){
  const {x,z}=meetingSpot
  if(now<q.inbound.end){
    const p=walkingPose(q.inbound,now),seen=p.indoor&&now>=q.inbound.start
+   if(seen){
+     const turn=smooth(1-(q.inbound.end-now)/420)
+     p.a+=atan2(sin(-p.a),cos(p.a))*turn
+     p.step*=1-turn
+   }
    return {walk:seen?p:null,eye:[x,z,seen?atan2(p.x-x,p.z-z):0,1.48,.16]}
  }
  const p=sample(q,now,quiet)
- return {p,eye:[x,z-p.lean,PI,p.eye,p.pitch]}
+ // The camera remains at Minh's eye. Track the head joint through a turn,
+ // and leave space for the hair above the eyes on landscape phones.
+ const ahead=size*(.708*sin(p.bow)+.028)
+ const far=max(.12,p.gap-p.lean-ahead*cos(p.yaw))
+ const height=.02+size*(.70-lower(p)+.708*cos(p.bow))
+ const horizontal=atan2(p.x+ahead*sin(p.yaw),far)
+ const downward=atan2(p.eye-height,far)
+ const margin=mix(.406,.228,smooth((aspect-.7)/1.1))
+ const pitch=min(max(p.pitch,downward+.06),downward+margin)
+ return {p,eye:[x,z-p.lean,PI-.54*horizontal,p.eye,pitch]}
 }
 // Emit through the normal chef rig. The separate evening mesh uses the
 // same shoulders and wrists, with a fitted blouse, updo and lower shoes.
 export function visitMai(out,frame,t){
  const p=frame.p,walk=frame.walk
  if(!p&&!walk)return
- const s=1.06,x=p?meetingSpot.x+p.x:walk.x,z=p?meetingSpot.z-p.gap:walk.z
- const drop=p?.5*(1-cos(p.bend))+.121*p.approach+.081*p.recline:0
+ const s=size,x=p?meetingSpot.x+p.x:walk.x,z=p?meetingSpot.z-p.gap:walk.z
+ const drop=p?lower(p):0
  const i=out.length
  const {hold}=worker(out,x,z,walk?.a??p.yaw,.02-drop*s,s,t,false,'chef',walk?.step??p.stride)
  // Bring the hip joints in to the trouser seams.

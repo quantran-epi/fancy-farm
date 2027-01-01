@@ -263,7 +263,7 @@ function ready(geo,cloth,face,prefix){
 function head(out,body,face,t,prefix,look=null,mood=null){
  const [,x,y,z,a,s,h,,r]=body
  const u=t+face.charCodeAt(0)*.27+x*.08
- const at=[...joint(body,0,1.408*h+.004*s*sin(2.6*u)),a+.071*sin(1.15*u)]
+ const at=[...joint(body,0,1.408*h+.004*s*sin(2.6*u)),a+(face==='Evening'?0:.071*sin(1.15*u))]
  // Necks lean forward a little, nobody stands like a tin soldier.
  if(mood){at[0]+=.028*s*sin(a);at[2]+=.028*s*cos(a)}
  if(mood)at[3]+=mood.yaw

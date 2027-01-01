@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 01/01/2027
 
+## Camera khi điều khiển trực tiếp · 01/01/2027
+
+- [x] Căn góc mắt Minh theo chiều cao đầu của Mai khi đổi tư thế. Giữ khuôn mặt trong khung ở màn hình ngang và dọc. Cảm biến nghiêng tạm nhường cho điều khiển bằng tay trong lúc gặp. Thả tay vẫn giữ độ nghiêng, không chạy lặp.
+- Tiếp sau `593b57d`. Trong `dist/visit.js`, Mai quay về phía Minh lúc đi hết lối, thu vai và chuyển trọng tâm khi xoay. `visitZoom` giới hạn tiêu cự theo chiều cao màn hình. `dist/world.js` chỉ bỏ qua góc nghiêng từ cảm biến khi còn phiên. Phần gợi ý thao tác không làm thay đổi vùng kéo, đường viền chọn bằng phím nằm trên thanh chỉ vị trí.
+- Đạt 489/489 bài kiểm thử, hướng dẫn và kiểm tra thay đổi. Bài kiểm tra camera chiếu 1.440 vị trí khớp đầu qua các chuyển tiếp ở 320 × 640, 393 × 852, 960 × 470, 1440 × 600. Đã thử kéo và đổi tư thế trên Chromium WebGL và CPU. Chưa thử cảm biến trên máy thật. Đã tạo lại danh sách tệp PWA.
+
 ## Cuộc hẹn riêng của Minh và Mai · 01/01/2027
 
 - [x] Minh rảnh có thể mời Mai bất kỳ giờ nào từ nhà hoặc sân. Mai tạm ngừng ca, kể cả khi đang ngủ hoặc nấu ăn. Cuộc hẹn ở ngôi thứ nhất có ba tư thế, kéo dọc để điều khiển, kéo ngang để nghiêng, hỗ trợ phím mũi tên. Thả tay giữ vị trí, bấm Dừng để kết thúc. Đã thử đổi liên tục và khóa lại khi ẩn ứng dụng.

@@ -1392,8 +1392,11 @@ body.visitLocked #privateRoom::backdrop{background:#10191b}
 #privateRoom .visitPad[aria-disabled=false]{cursor:grab}
 #privateRoom .visitPad[aria-disabled=false]:active{cursor:grabbing}
 #privateRoom .visitPad[aria-disabled=false]::before{content:'';position:absolute;top:50%;transform:translateY(-50%);right:max(14px,env(safe-area-inset-right));width:6px;height:min(24dvh,138px);border-radius:8px;box-shadow:0 0 0 1px #fff2da80;background:linear-gradient(to bottom,transparent calc(var(--depth) - 6px),#fff4cf calc(var(--depth) - 6px) calc(var(--depth) + 6px),transparent calc(var(--depth) + 6px)),#251a20a6}
-#privateRoom .visitBar{display:grid;box-sizing:border-box;width:min(476px,100vw - 16px);border:1px solid #fff0ce70;grid-template-columns:1fr .87fr 1.46fr .87fr;gap:4px;padding:6px;border-radius:19px;box-shadow:0 5px 22px #180f1066;background:#211e24f2}
+#privateRoom .visitBar{position:relative;display:grid;box-sizing:border-box;width:min(476px,100vw - 16px);border:1px solid #fff0ce70;grid-template-columns:1fr .87fr 1.46fr .87fr;gap:4px;padding:6px;border-radius:19px;box-shadow:0 5px 22px #180f1066;background:#211e24f2}
 #privateRoom.options p{grid-column:1/-1;padding:5px 0;font-size:clamp(12px,3.55vw,14px)}
+#privateRoom.steering p{position:absolute;bottom:calc(100% + 8px);width:max-content;max-width:100%;justify-self:center;padding:5px 11px;pointer-events:none;background:#211e24cf;border-radius:15px}
+#privateRoom .visitPad:focus-visible{outline:0}
+#privateRoom .visitPad:focus-visible::before{outline:2px solid #ffdfa5;outline-offset:4px}
 #privateRoom.liveVisit.options button{border:1px solid transparent;background:none;box-shadow:none;border-radius:13px;font-size:clamp(11px,3.35vw,15px);padding:4px 1px;color:#f7e9da;text-shadow:none;white-space:nowrap}
 #privateRoom.liveVisit.options button:focus-visible{outline:2px solid #9cd9ea;outline-offset:-2px}
 #privateRoom.liveVisit.options button:hover{background-color:#ffffff12}

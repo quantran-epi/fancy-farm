@@ -11966,3 +11966,32 @@ test('three first-person poses are steered by input, switch continuously and hol
    for(const [key,v] of Object.entries(frame.p))assert.ok(Math.abs(visitPose(q,at).p[key]-v)<1e-8,key)
  }
 })
+test('portrait and landscape cameras keep the head joint visible while changing poses',async()=>{
+ const {positions,choose,directVisit,visitPose,visitZoom,visitMai}=await import('./dist/visit.js')
+ const {installCast,dressCast}=await import('./dist/cast.js')
+ const geo={}
+ installCast(gunzipSync(fs.readFileSync('dist/evening.bin.gz')),geo)
+ for(const [w,h] of [[320,640],[393,852],[960,470],[1440,600]]){
+   let left=1,right=0,top=1,bottom=0
+   for(const amount of [-1,0,1]){
+     const q={mode:'wait',inbound:{end:0},since:0}
+     let now=0
+     for(const [key] of [...positions,...positions.slice().reverse().slice(1)]){
+       assert.ok(choose(q,key,now))
+       directVisit(q,amount,-amount)
+       for(let ms=0;ms<=2300;ms+=100){
+         const frame=visitPose(q,now+ms,false,w/h),[x,z,a,eye,pitch]=frame.eye
+         const camera=eyeCamera({x,z,eye},{yaw:a-Math.PI,pitch,zoom:visitZoom(w,h)},w,h,true)
+         const raw=[]
+         visitMai(raw,frame,ms/1000)
+         const head=dressCast(raw,geo,camera,ms/1000,90,true).find(p=>p[0]==='npcHeadEvening')
+         const [u,v]=camera.project(...head.slice(1,4))
+         left=Math.min(left,u/w);right=Math.max(right,u/w);top=Math.min(top,v/h);bottom=Math.max(bottom,v/h)
+       }
+       now+=2500
+     }
+   }
+   assert.ok(left>.22&&right<.78&&top>.20&&bottom<.58,
+     'Keep a clear margin above the pose controls at '+w+' × '+h)
+ }
+})

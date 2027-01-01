@@ -89,6 +89,7 @@ export function privateMenu({prepare,invite,status,select,steer,finish}){
    box.className='liveVisit'
    if(!arrived)return page('Đang gặp Mai','',[],'Hủy lời mời')
    box.classList.add('options')
+   if(chosen)box.classList.add('steering')
    page('Minh và Mai',chosen?'Kéo lên xuống hoặc dùng phím mũi tên':'“Lão đại, em muốn ở bên anh.”',
      positions.map(([mode,label])=>[label,()=>scene(mode)]),'Dừng')
    positions.forEach(([mode],i)=>{
@@ -122,13 +123,15 @@ export function privateMenu({prepare,invite,status,select,steer,finish}){
    }
    box.append(pad,bar)
    feedback()
-   ;(bar.querySelector('[aria-pressed=true]')||bar.querySelector('button')).focus({preventScroll:true})
+   const current=bar.querySelector('[aria-pressed=true]')||bar.querySelector('button')
+   current.focus({preventScroll:true})
  }
  function move(d,x){
    if(!chosen||locked||!steer(meeting,d,x))return
    depth=Math.max(-1,Math.min(1,d))
    side=Math.max(-1,Math.min(1,x))
-   box.querySelector('p').textContent=''
+   const hint=box.querySelector('p')
+   if(hint.textContent)hint.textContent=''
    feedback()
  }
  function feedback(){
@@ -141,6 +144,7 @@ export function privateMenu({prepare,invite,status,select,steer,finish}){
    if(locked||key===chosen||!select(meeting,key))return
    if(!chosen)box.querySelector('p').textContent='Kéo lên xuống hoặc dùng phím mũi tên'
    chosen=key
+   box.classList.add('steering')
    feedback()
    for(const b of box.querySelectorAll('[data-pose]'))b.setAttribute('aria-pressed',b.dataset.pose===key)
  }

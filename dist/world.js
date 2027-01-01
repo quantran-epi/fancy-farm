@@ -38,7 +38,7 @@ import {offDuty} from './crew.js'
 import {crewNames,roleOf,sentries,handlers,isHandler} from './watch.js'
 import {summit,ladder,ascent,onLadder,summitOptics} from './summit.js'
 import {assignHere,summon,dismiss,visitors,meetingSpot} from './rally.js'
-import {appointment,choose,directVisit,visitPose,visitHands,visitMai} from './visit.js'
+import {appointment,choose,directVisit,visitPose,visitZoom,visitHands,visitMai} from './visit.js'
 import {teamMember,gunMounts,ramparts,watchParty,lowerWatch,walkRing,patrolPose,patrolCamera} from './watch-scene.js'
 import {cabinetScene,cabinet,atCabinet,rackPlan,rackScene} from './armory.js'
 import {plantingView} from './planting.js'
@@ -105,7 +105,7 @@ function bodyView(){
  if(!route.length)walkingToTap=false
  if(route.length)return ['route',[x,z,a,base,.14],true]
  if(visit){
-   visitFrame=visitPose(visit,Date.now(),!!reducedMotion?.matches)
+   visitFrame=visitPose(visit,Date.now(),!!reducedMotion?.matches,W/H)
    return ['invitation',visitFrame.eye,true]
  }
  if(k==='summit'||k==='descend')return ['ladder',climbEye(k==='summit'?trip.age:ascent-trip.age,trip.yaw??.16),true]
@@ -179,7 +179,7 @@ export function pilotView(){
 }
 const onDeck=()=>view==='deck'||view==='glass'
 export function lean(dx,dy){
- if(!eyes||!wanted||piloting()||points.size||throughDoor||document.hidden)return
+ if(visit||!eyes||!wanted||piloting()||points.size||throughDoor||document.hidden)return
  if(!onDeck())head.glance()
  walk.turn(dx,dy,onDeck()?trip.optics.look:walk.look)
  changed=true
@@ -255,7 +255,7 @@ function updateWalk(dt,paused){
      point=head.track(pose[0],pose[1],walk.look,dt,pose[2],reduced)
      gait.reset();settling=true
      if(!eyes||point.x!==eyes.x||point.z!==eyes.z||point.eye!==eyes.eye||
-       eyes.yaw!==walk.look.yaw||eyes.pitch!==walk.look.pitch||eyes.zoom!==walk.look.zoom)changed=true
+       eyes.yaw!==walk.look.yaw||eyes.pitch!==walk.look.pitch||eyes.zoom!==(visit?visitZoom(W,H):walk.look.zoom))changed=true
    }else{
      if(settling){stand(hero,walkable);settling=false;changed=true}
      if(arriveAt){
@@ -290,7 +290,11 @@ function updateWalk(dt,paused){
    }
    const lens=document.getElementById('lensPower'),power=String(round(eyes.zoom*10)/10).replace('.',',')+'×'
    if(lens&&lens.textContent!==power)lens.textContent=power
- }else eyes=eyeCamera(point,walk.look,W,H,indoor)
+ }else{
+   // An ultrawide viewport otherwise crops the top of a close face.
+   const look=visit?{...walk.look,zoom:visitZoom(W,H)}:walk.look
+   eyes=eyeCamera(point,look,W,H,indoor)
+ }
  if(entering)applyTint()
  const skyColor=sky===storm?'#263756, #788eab':lightLevel>.42?'#142349, #586391':sky===snow||sky===frost?'#92b2ce, #e6f5ff':sunset>.4?'#8ca1dc, #ffd6a3':sky>=2?'#8cacc7, #dae1e5':'#2f96de, #cfeef5'
  const horizon=50-eyes.focal*Math.tan(eyes.pitch)*100/H

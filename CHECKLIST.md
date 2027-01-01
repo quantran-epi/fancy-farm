@@ -1,5 +1,9 @@
 # Last Survival · Tiến độ ngày 01/01/2027
 
+## Camera khi điều khiển trực tiếp · 01/01/2027
+
+- [x] Căn góc mắt Minh theo chiều cao đầu của Mai khi đổi tư thế. Giữ khuôn mặt trong khung ở màn hình ngang và dọc. Cảm biến nghiêng tạm nhường cho điều khiển bằng tay trong lúc gặp. Thả tay vẫn giữ độ nghiêng, không chạy lặp.
+
 ## Cuộc hẹn riêng của Minh và Mai · 01/01/2027
 
 - [x] Minh rảnh có thể mời Mai bất kỳ giờ nào từ nhà hoặc sân. Mai tạm ngừng ca, kể cả khi đang ngủ hoặc nấu ăn. Cuộc hẹn ở ngôi thứ nhất có ba tư thế, kéo dọc để điều khiển, kéo ngang để nghiêng, hỗ trợ phím mũi tên. Thả tay giữ vị trí, bấm Dừng để kết thúc. Đã thử đổi liên tục và khóa lại khi ẩn ứng dụng.
