@@ -706,6 +706,27 @@ function personSheet(id){
  speaking=id
  show('person')
 }
+async function openPrivate(){
+ let privateMenu
+ try{({privateMenu}=await import('./private.js'))}
+ catch{return toast('Không tải được menu. Hãy kiểm tra bản cập nhật.')}
+ const ready=()=>!stale&&active&&panel==='settings'&&!outing&&!g.life.activity&&!document.hidden
+ if(!ready())return toast('Hãy đợi Minh rảnh.')
+ privateMenu(()=>{
+   if(!ready()||!indoors)return 'Mời Mai khi Minh đang rảnh trong nhà riêng.'
+   const t=now(),block=callBlock(g,chefId,t)
+   if(block)return block
+   if(!useRadio(g,true,t))return 'Bộ đàm đang mất điện.'
+   if(!World.callHere(chefId,t))return 'Chọn chỗ thoáng hơn trong nhà.'
+   update();return g.guard.rally
+ },q=>{
+   const t=now()
+   if(!ready()||!indoors||g.guard.raid||g.guard.rally!==q||t>=q.leave)return false
+   return t<q.inbound.end?'walking':'here'
+ },q=>{
+   if(!stale&&g.guard.rally===q&&World.releaseVisitor(chefId,now()))update()
+ })
+}
 function radioMeeting(id,back,t){
  if(!['person','contact'].includes(panel)||id!==speaking||!householdRadio.includes(id))return
  if(!useRadio(g,true,t))return toast('Bộ đàm đang mất điện.')
@@ -2023,6 +2044,22 @@ function show(name,keep=false,from=keep?null:currentPage()){
  show.previousTitle=title
  show.previousSubtitle=subtitle
  panel=name;$('veil').dataset.panel=name;$('title').textContent=title;$('headingIcon').innerHTML=icon(ico);content.innerHTML=body;$('veil').hidden=false;$('hud').inert=true;content.scrollTop=scroll
+ if(name==='settings'){
+   const trigger=document.createElement('button')
+   trigger.className='settingsTitle';trigger.textContent=title
+   let taps=0,first=0
+   trigger.onclick=()=>{
+     const t=performance.now()
+     if(!taps||t-first>3200){first=t;taps=0}
+     if(++taps===5){
+       taps=0
+       const key=document.createElement('button')
+       key.className='btn alt';key.textContent='Riêng tư';key.onclick=openPrivate
+       content.prepend(key);key.focus();trigger.disabled=true
+     }
+   }
+   $('title').replaceChildren(trigger)
+ }
  if(name==='profile'){
    const role=document.createElement('small'),home=document.createElement('span')
    role.textContent='Lão đại'

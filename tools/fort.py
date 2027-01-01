@@ -12,10 +12,10 @@ sys.path.insert(0,str(ROOT/'tools'))
 from meshlib import *
 plan=json.loads(subprocess.check_output(['node','--input-type=module','-e',f"""
 const d='{ROOT}/dist/',D=await import(d+'defense.js'),Y=await import(d+'yard-plan.js'),H=await import(d+'highlands.js')
-console.log(JSON.stringify({{outer:D.segments(D.lowerRim),lip:D.lowerRim,low:D.lowerY,bays:D.gunBays,links:D.links,rim:D.perimeter,road:D.segments(D.track),track:D.track,paving:Y.paving,floor:H.floor,penGate:Y.penGate}}))"""],text=True,
+console.log(JSON.stringify({{bands:[.61,.77,2.01,2.17,-1.16,.48].map(D.inward),outer:D.segments(D.lowerRim),lip:D.lowerRim,low:D.lowerY,bays:D.gunBays,links:D.links,rim:D.perimeter,road:D.segments(D.track),track:D.track,paving:Y.paving,floor:H.floor,penGate:Y.penGate}}))"""],text=True,
  env={**os.environ,'PATH':os.environ.get('PATH','')+':/opt/homebrew/bin:/usr/local/bin'}))
 FLOOR=plan['floor'];BED=FLOOR-1.9
-stone=['e6dfcd','ddd5c2','ece6d6','e2dac6'];base=['b9b3a6','aea899','c2bcae'];steel='40505c';dusk='2f3b45';plate='5f7280';lit='ffe6a8';water='6d7f78'
+stone=['728c9c','8099aa','8ca4b3','7796aa'];base=['47677d','52728a','486379'];steel='233849';dusk='192c3d';plate='37576b';lit='ffe6a8';water='6d7f78'
 def place(k,x,z,a,y=0):spin(k,a);shift(k,x,y,z)
 def rows(a,b,n):return [(a+(b-a)*i/n,a+(b-a)*(i+1)/n) for i in range(n)]
 LOW=plan['low']
@@ -27,7 +27,7 @@ def ward(l,i):
   for (p,q) in rows(-L/2,L/2,2):
    B((p+q)/2,(lo+hi)/2,-.74+R(-.012,.012),q-p-.02,hi-lo-.025,.56,pick(stone),.035)
  B(0,-.235,-.63,L+.1,.30,.64,steel,.03)
- B(0,-.235,-.305,L*.72,.085,.05,'2c9f9b',.015)
+ B(0,-.235,-.305,L*.72,.085,.05,'d69243',.015)
  # Steel buttress halfway between two climbing lanes, with a wall light.
  B(0,-1.69,-.46,.24,2.8,.12,plate,.02)
  if i%3==0:B(0,-.62,-.33,.30,.22,.13,dusk,.02);B(0,-.63,-.23,.20,.12,.03,lit,.01)
@@ -44,53 +44,53 @@ def crest(L):
  for j in range(n):
   x=-L/2+(j+.5)*L/n;y=.64 if abs(x)<L/2-w else .98
   line((x,y-.08,-.40),(x,y+.13,-.20),.030,plate,b=0)
-def column(p,rear):
+def column(p):
  # Keep the lower passage clear behind the gunners.
  k=len(v)
- if not rear:
-  C(0,(LOW-.2)/2,-.74,.313,-.2-LOW,stone[2],1,0,12)
-  for y in (LOW+.10,-.235):C(0,y,-.66,.375,.20,steel,1,.02,12)
+ C(0,(LOW-.2)/2,-.74,.313,-.2-LOW,stone[2],1,0,12)
+ for y in (LOW+.10,-.235):C(0,y,-.66,.375,.20,steel,1,.02,12)
  C(0,.45,-.49,.175,1.10,stone[2],1,0,12);C(0,1.01,-.49,.205,.09,steel,1,.02,12);C(0,1.09,-.49,.12,.08,plate,.7,0,10)
  place(k,p['x'],p['z'],p['a'])
-rear=lambda i:27<=i<=40
 def wall(name,ids):
  for i in ids:
-  l=plan['links'][i]
-  if rear(i):
-   k=len(v);crest(l['length']);place(k,l['x'],l['z'],l['a'])
-  else:ward(l,i)
-  column(plan['rim'][i],28<=i<=40)
+  ward(plan['links'][i],i)
+  column(plan['rim'][i])
  finish(name,0)
 N=len(plan['links'])
+def strip(i,j,y,n,colors):
+ # Miter both edges at the actual corner. No discs, overlapping boxes or coplanar tops.
+ def edge(r,u):
+  a,b=r[i],r[(i+1)%N]
+  return Vector((a['x']+(b['x']-a['x'])*u,y,a['z']+(b['z']-a['z'])*u))
+ a,b=plan['bands'][j:j+2]
+ for m in range(n):
+  l=m/n;r=(m+1)/n;k=len(v);tone=col(colors[(m+i)%len(colors)])
+  for point in (edge(a,l),edge(a,r),edge(b,r),edge(b,l)):v.append((point,Vector((0,1,0)),tone))
+  f.extend([(k,k+1,k+2),(k,k+2,k+3)])
 def deck():
  for i,l in enumerate(plan['road']):
-  k=len(v);L=l['length']
-  for (p,q) in rows(-L/2,L/2,max(1,round(L/.95))):
-   B((p+q)/2,-.055,.0,q-p-.02,.20,1.24,pick(['c2bdb0','cbc6b9','b9b4a7']),.02)
-  for s in (-1,1):B(0,-.05,s*.70,L+.02,.22,.16,steel,.02)
-  B(0,.052,-.70,L*.34,.016,.05,lit,0)
+  L=l['length'];k=len(v)
+  B(0,-.09,0,L+.03,.18,1.54,steel,.01)
   place(k,l['x'],l['z'],l['a'])
- for p in plan['track']:
-  C(p['x'],-.058,p['z'],.72,.20,'bfbaae',1,.02,16)
- finish('fortDeck',.6)
+  strip(i,0,.045,1,[plate]);strip(i,1,.045,max(1,round(L/.95)),['bdbbb1','c8c5ba','c4c2b8']);strip(i,2,.045,1,[plate])
+ finish('fortDeck',0)
 def quay():
  # Outer wall, continuous lower walk, dry footing and four cantilevered gun bays.
  for i,l in enumerate(plan['outer']):
-  if rear(i):continue
+  strip(i,4,LOW,3,['b9b6a8','c7c4b5','c0bdb3'])
   k=len(v);L=l['length']
-  B(0,(BED+LOW)/2,-.64,L+.09,LOW-BED,.58,plate,.03)
+  B(0,(BED+LOW-.04)/2,-.64,L+.09,LOW-BED-.04,.58,plate,.03)
   for r,(lo,hi) in enumerate(rows(FLOOR,LOW-.12,3)):
    B(0,(lo+hi)/2,-.52,L-.024,hi-lo-.025,.40,pick(base),.022)
   B(0,LOW-.18,-1.04,L+.06,.28,1.57,steel,.02)
-  for a,b in rows(-L/2,L/2,3):B((a+b)/2,LOW-.04-.005*(i%2),-1.04,b-a-.015,.08,1.52,pick(stone),.01)
-  B(0,LOW-.15,-.33,L+.04,.07,.035,'339c99',0)
+  B(0,LOW-.15,-.33,L+.04,.07,.035,'d69243',0)
   if i in plan['bays']:
    B(0,LOW-.116,.04,1.76,.22,1.91,steel,.04)
    B(0,LOW-.011,.04,1.66,.034,1.81,'899295',.015)
    for d in (-1,1):
     line((d*.59,LOW-1.20,-.35),(d*.59,LOW-.21,.74),.132,steel)
-    B(d*.83,LOW+.17,.34,.1,.34,1.22,plate,.025)
-   C(0,LOW+.26,.59,.344,.52,steel,1,.02,12)
+    B(d*.83,LOW+.16,.34,.1,.36,1.22,plate,.025)
+   C(0,LOW+.24,.59,.344,.56,steel,1,.02,12)
   else:
    B(0,LOW+.267,-.39,L+.04,.54,.24,pick(stone),.02);B(0,LOW+.56,-.39,L+.06,.08,.29,steel,.012)
    for d in (-1,1):B(d*L*.35,LOW+.675,-.39,L*.30,.17,.24,plate,.018)
@@ -102,9 +102,23 @@ def quay():
   p=plan['lip'][i];k=len(v)
   C(0,FLOOR-.915,.08,.85,1.82,water,1,0,12);C(0,FLOOR-.068,.08,.85,.114,base[0],1,0,12)
   C(0,LOW+.38,-.4,.14,.8,plate,1,0,10)
-  C(0,LOW-.087,-1.03,.76,.14,stone[1],1,0,12)
   place(k,p['x'],p['z'],p['a'])
  finish('fortQuay',0)
+def bunker():
+ # Open rear access, armour on both flanks, clear barrel traverse over the low sill.
+ for side in (-1,1):
+  x=side*.86
+  for z in (-1.05,.29):B(x,1.06,z,.105,2.16,.105,steel,.014)
+  B(x,.354,-.43,.136,.71,1.47,plate,.018)
+  B(x,.74,-.43,.16,.07,1.48,'d69243',.008)
+  B(x,1.94,-.40,.13,.28,1.51,plate,.018)
+  line((x,1.49,-1.05),(x,1.89,-.64),.077,steel)
+ B(0,2.12,-.39,2.13,.17,1.99,steel,.038)
+ B(0,2.244,-.39,2.04,.11,1.9,'296962',.028)
+ for i in range(-3,4):B(i*.286,2.31,-.39,.036,.033,1.86,'3e8076',.006)
+ B(0,2.094,.612,1.99,.046,.032,'e7ad54',.005)
+ B(0,2.015,-.25,.82,.036,.09,lit,.007)
+ finish('fortBunker',.21)
 def turret():
  """Local +z faces the river. The patrol passes between the legs along x."""
  for sx in (-1,1):
@@ -114,7 +128,7 @@ def turret():
    B(sx*1.02,3.0,sz*.98,.12,1.80,.12,steel,.02)
   line((-.98,.45,sx*.98),(.98,1.85,sx*.98),.07,plate)
  B(0,2.015,0,2.46,.20,2.38,steel,.04);B(0,2.10,0,2.34,.035,2.26,'8c8f8c',.01)
- B(0,1.985,1.215,2.50,.13,.05,'2c9f9b',.015);B(0,1.86,0,1.7,.10,1.6,dusk,.02)
+ B(0,1.985,1.215,2.50,.13,.05,'d69243',.015);B(0,1.86,0,1.7,.10,1.6,dusk,.02)
  # Armoured breastwork: cast panels below, glass above, open at the ladder.
  for s in (-1,1):
   for (p,q) in rows(-1.0,1.0,2):B(s*1.14,2.48,(p+q)/2,.13,.70,q-p-.02,pick(stone),.03)
@@ -127,15 +141,15 @@ def turret():
  B(.82,2.27,-.74,.36,.30,.42,'5a6b43',.03);B(.82,2.44,-.74,.38,.05,.44,'76875a',.01)
  finish('fortFrame',.6)
  # The roof hangs at 3.889 over the same posts and can be cut away alone.
- B(0,.075,.06,2.92,.15,2.86,steel,.04);B(0,.175,.06,2.74,.07,2.68,'2b7f86',.02)
+ B(0,.075,.06,2.92,.15,2.86,steel,.04);B(0,.175,.06,2.74,.07,2.68,'246460',.02)
  for j in range(-3,4):B(j*.39,.225,.06,.045,.045,2.64,'3a979c',.01)
- B(0,.04,1.50,2.90,.10,.05,'2c9f9b',.015);B(0,-.012,.95,1.6,.03,.07,lit,0);B(0,-.012,-.75,1.6,.03,.07,lit,0)
+ B(0,.04,1.50,2.90,.10,.05,'d69243',.015);B(0,-.012,.95,1.6,.03,.07,lit,0);B(0,-.012,-.75,1.6,.03,.07,lit,0)
  B(-.72,.34,-.55,.62,.24,.72,plate,.04);C(-.72,.47,-.55,.22,.04,dusk,1,.01,14)
  C(.95,1.05,-.95,.035,1.70,steel,.6,0,8);B(.95,1.35,-.95,.62,.035,.035,plate,0);B(.95,1.60,-.95,.40,.035,.035,plate,0);S(.95,1.93,-.95,.055,.055,.055,'e8503a',8)
  finish('fortRoof',.5)
 def paving():
  cell=.48;inside=lambda x,z:any(l<x<r and b<z<f for l,b,r,f in plan['paving'])
- nx=range(-26,28);nz=range(-11,15);on={(i,j) for i in nx for j in nz if inside((i+.5)*cell,(j+.5)*cell)}
+ nx=range(-26,28);nz=range(-15,15);on={(i,j) for i in nx for j in nz if inside((i+.5)*cell,(j+.5)*cell)}
  tones=['d8c9a8','cfc0a0','dfd1b2','c9bb9d','d5c6a6']
  for i,j in sorted(on):
   if (i,j) in used:continue
@@ -152,12 +166,12 @@ def paving():
 used=set()
 def gate():
  """Posts and a sliding steel gate for the herd pen."""
- for s in (-1,1):B(0,.62,s*.96,.17,1.24,.17,steel,.03);B(0,1.26,s*.96,.21,.06,.21,'2c9f9b',.02)
+ for s in (-1,1):B(0,.62,s*.96,.17,1.24,.17,steel,.03);B(0,1.26,s*.96,.21,.06,.21,'d69243',.02)
  finish('fortPosts',.4)
  for y in (.22,.52,.82,1.06):B(0,y,0,.055,.055,1.78,plate,.012)
  for s in (-1,0,1):B(0,.64,s*.86,.075,.96,.065,steel,.015)
  finish('fortGate',.3)
-cedar=['c8854a','b9763f','d4935a'];cream='f0ead9';sea='2b7f86';glass='9fd0d4';red=['c4452f','b93d29','cf5138']
+cedar=['c8854a','b9763f','d4935a'];cream='f0ead9';sea='246460';glass='9fd0d4';red=['c4452f','b93d29','cf5138']
 def shell(x0,x1,y0,y1,z0,z1,nx,ny,nz,tones=stone,skip=()):
  """Cast panels over a dark core. skip holds front tiles left open for a door."""
  B((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,x1-x0-.06,y1-y0-.01,z1-z0-.06,dusk,.01)
@@ -315,7 +329,7 @@ def lookout():
  finish('fortLook',.12)
 half=[i for i in range(N) if i>=38 or i<=5],[i for i in range(6,18)],[i for i in range(18,38)]
 for name,ids in zip(('fortWest','fortSouth','fortEast'),half):wall(name,ids)
-deck();quay();turret();paving();gate()
+deck();quay();bunker();turret();paving();gate()
 villa();barn();cabin();depot();turbine();blades();rails();lantern();lookout()
 head=json.dumps(models,separators=(',',':')).encode();head+=b' '*((-len(head))%4)
 out=Path(sys.argv[sys.argv.index('--')+1])/'fort-cast.bin.gz'

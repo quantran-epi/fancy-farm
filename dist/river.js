@@ -14,10 +14,11 @@ const {min,max,sin,cos,sqrt,abs}=Math
 // The fairway bends around the lower wall, independently of the outer bank.
 export const mainChannel=westBank.map(([x,z,w],i)=>[x-(i?min(1.3,max(0,(10-z)/6)):.54),z+min(.82,max(0,z/10)),w])
 export const eastChannel=eastBank.map(([x,z,w],i)=>[x+(i?1.32:.7),z,w])
+export const northChannel=[mainChannel[0],[-18.58,-15.82,2.82],[-16,-19.34,4.3],[-8,-19.92,4.6],[0,-20.18,4.93],[8,-19.91,4.7],[16,-19.35,4.32],[18.26,-15.4,2.8],eastChannel[0]]
 const tributary=[[-19.3,11.51,1.03],[-16.52,11.37,1.23],[-12.37,9.92,2.82]]
 // Precompute bounds so the terrain and daily patrol queries don't need
 // a nearest-point search on every segment in the world.
-const reaches=[westBank,eastBank,tributary].flatMap(channel=>
+const reaches=[westBank,eastBank,tributary,northChannel].flatMap(channel=>
  channel.slice(1).map(([u,v,w],i)=>{
   const [x,z,r]=channel[i],a=u-x,b=v-z,pad=max(w,r)+7.8
   return {x,z,r,a,b,dr:w-r,inv:1/(a*a+b*b),
@@ -25,7 +26,7 @@ const reaches=[westBank,eastBank,tributary].flatMap(channel=>
  }))
 export const westExpansion=(x,z)=>x< -18&&x> -28?1.19*max(0,1-(z/3.1)**2)**2:0
 export function riverBank(x,z){
- if(x< -28||x>30||z< -17||z>24)return 100
+ if(x< -28||x>30||z< -28||z>24)return 100
  let d=100
  for(const s of reaches){
   if(x<s.left||x>s.right||z<s.top||z>s.bottom)continue
@@ -45,11 +46,12 @@ export function riverBank(x,z){
  return d+.112*sin(x*1.42+z*.91)+.073*cos(z*1.72-x*.86)
 }
 
-// Close the inside bend against the impassable north wall. The patrol
+// Close the island along the middle of the northern channel. The patrol
 // population stays outside even on the strips of sand beneath the cliff.
 const rim=[...westBank.slice(0,-1),...eastBank.slice(0,-1).reverse()]
 export function insideBend(x,z){
- if(abs(x)>18||z>14||z< -11)return false
+ if(abs(x)>18||z>14||z< -19)return false
+ if(z< -10.29)return abs(x)<17.1
  let inside=false
  for(let i=0,j=rim.length-1;i<rim.length;j=i++){
   const [a,b]=rim[j],[u,v]=rim[i]

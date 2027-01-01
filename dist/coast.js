@@ -56,8 +56,8 @@ export function seaTiles(Builder){
  for(let i=1;i<=69;i++)columns.push(31+i*.7)
  for(let x=80;x<=152;x+=1.5)columns.push(x)
  const rows=[]
- for(let z=-52;z< -14;z+=1)rows.push(z)
- for(let i=-20;i<=124;i++)rows.push(-9+i*.25)
+ for(let z=-52;z< -27;z+=1)rows.push(z)
+ for(let i=-72;i<=124;i++)rows.push(-9+i*.25)
  for(let z=23;z<=58;z++)rows.push(z)
  // Share the boundary row/column between tiles, never a triangle. Use
  // a single packing scale on CPU so neighbouring edges round identically.
@@ -85,7 +85,7 @@ function buildPatch(m,columns,rows){
   const row=[]
   for(let j=0;j<rows.length;j++){
    const z=rows[j],d=-shore(x,z)
-   if(d< -(x<31?insideBend(x,z)?1:.38:x<80?.94:1.8))continue
+   if(d< -(x<31?insideBend(x,z)||z< -10?1:.38:x<80?.94:1.8))continue
    const foam=1-blend(d,-.03,.23)
    const shallow=1-blend(d,.1,3.7)
    const deep=blend(x,20,64)*(1-shallow)
@@ -107,7 +107,7 @@ function buildPatch(m,columns,rows){
 }
 
 // The overview reuses the original stream's saved camera slot.
-export const riverView=['Sông ôm đồi',0,5.6,.406,'🏞️','Hai thác đầu nguồn · Bến thuyền dưới vách',.04,1.04,-3]
+export const riverView=['Sông ôm đồi',0,5.6,.406,'🏞️','Bốn mặt giáp sông · Bến thuyền dưới vách',.04,1.04,-3]
 // Append at the end of both location lists. Existing saves store numeric IDs.
 export const coastViews=[
  ['Vịnh Cá Heo',22.65,13.15,1.57,'🐬','Cá heo nối đuôi nhau nhảy sóng',.06,.78,sea],

@@ -1,5 +1,11 @@
 # Last Survival · Tiến độ ngày 01/01/2027
 
+## Đảo của Minh · 01/01/2027
+
+- [x] Hạ nền ngoài, khép sông bắc và tách đường xe khỏi hào. Chuyển mốc đường, bến, chợ về cao độ tương đối.
+- [x] Bốn chòi cho xạ thủ, kho cách chòi, mặt sàn không chồng. Kiểm diện tích tam giác trong gói thật.
+- [x] Kiểm khóa cục bộ và hủy cuộc gọi trên đường đi bằng Node với dữ liệu giả.
+
 ## Hai lớp thành · 01/01/2027
 
 - [x] Thành trên: dời chân chòi và giằng chéo khỏi đường tuần. Tách sân bằng rào gỗ có cổng, không cấp điện.

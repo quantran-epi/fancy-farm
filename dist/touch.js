@@ -78,7 +78,7 @@ export function touched(part,hit,b,now){
    const j=towers.findIndex(p=>p.x===x&&p.z===z)
    if(j>=0)return point('person',onWatch(b,sentries[j],now))
  }
- if(name==='hillMount'||name==='hillTwin'){
+ if(name==='hillMount'||name==='hillTwin'||name==='fortBunker'){
    const j=gunMounts.findIndex(p=>hypot(x-p.x,z-p.z)<.3)
    if(j>=0)return point('gunControl',j)
  }

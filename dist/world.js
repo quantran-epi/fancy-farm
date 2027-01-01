@@ -26,7 +26,7 @@ import {gesture as carryGesture,doorGrip,ceramic} from './gestures.js'
 import {salon,salonEye,playSalon,strike,salonTap} from './salon.js'
 import {chimney,foot,climbTime,installFurnishings,veranda,roofPose,rooftop} from './terrace.js'
 import {cabinInterior} from './cabin-view.js'
-import {lodge,mill,atLodge,atMill,west,east,house,slant,lake,pen as fold,grainTub,penGate,aisle,onPaving,avenue} from './yard-plan.js'
+import {lodge,mill,atLodge,atMill,west,east,house,slant,lake,rearWall,pen as fold,grainTub,penGate,aisle,onPaving,avenue} from './yard-plan.js'
 import {chefName,chefId,serving,kitchenActor,inSuite,suite,serveActor} from './chef.js'
 import {windowX,furnish,roomActors,roomLabels,roomSpace,tagAt} from './quarters.js'
 import {drawResident} from './camp-scene.js'
@@ -133,7 +133,7 @@ function bodyView(){
  if(view==='hydro')return [view,[turbineX,turbineZ+2.68,PI,1.59,.16]]
  if(view==='gun'){
    const gun=gunMounts[selectedGun]
-   return [view+selectedGun,[gun.x-1.55*sin(gun.a)+1.26*cos(gun.a),gun.z-1.55*cos(gun.a)-1.26*sin(gun.a),gun.a-.64,gun.y+.77,.34]]
+   return [view+selectedGun,[gun.x-1.78*sin(gun.a)+.77*cos(gun.a),gun.z-1.78*cos(gun.a)-.77*sin(gun.a),gun.a-.41,gun.y+.59,.27]]
  }
  if(view==='zombie'||view==='raider')return [view+watchYaw,[x,z,watchYaw,1.53,.34]]
  if(serving(game,Date.now()))return ['served',[x,z,atan((indoor?1.66:.31)-x,(indoor?-.82:-1.53)-z),base,.43]]
@@ -341,11 +341,10 @@ function terrain(){
     let t=clamp(.51-3.721*(onRoad(x,z)+.065*wave),0,1)
     let noise=between(-3.7,3.7)+wave*3+smooth*4.6
     let r=139+noise*1.49,g=207+noise,b=74+noise*.47
-    // Beyond the north wall, fade into the rocky valley instead of
-    // continuing the garden paths up to the edge of the terrain grid.
-    if(z<-11.53){
-      const depth=clamp((-11.53-z)/4,0,1)
-      return [x,floor*depth+smooth*.15,z,103+noise,116+noise,139+noise]
+    // The upper garden ends at the rear curtain, not at a mountain backdrop.
+    if(z<rearWall+.84){
+      const d=shore(x,z)
+      return [x,d>=0&&insideBend(x,z)?floor-.27:floor-1.96,z,95+noise,116+noise,121+noise]
     }
     if(dist>.979){
       const dust=sin(.783*x+cos(.45*z))*9+noise*.81
@@ -485,11 +484,10 @@ function world(){
  put('trough',-5.257+west,2.905,1.04,.587)
  put('crate',-5.883+west,-.548,.87,.09)
  put('hay',-2.26,-5.9,.9,0);put('hay',-2.26,-4.96,.9,0);put('hay',-2.26,-5.43,.78,.05,.63)
- for(let j of [-1,1]){put('rose',-5.061+west+j*1.749,-2.453,1.144);put('sunflower',-5.094+west+j*1.715,-2.239,.92)}
- tree(-10.35,-4.986,1.05,'apple');tree(-3.44,-6.864,.862,'apple')
- tree(11.02,-3.481,.596,'apple');tree(-10.02,-.44,.996,'apple')
- tree(-10.62,1.55,.584,'oak')
- for(let [x,z,s,id] of [[-9.4,-7.3,1.15,'fir'],[-7.6,-7.3,1.05,'cherry'],[-5.8,-7.3,1.15,'fir'],[-10.9,-6.87,.9,'fir'],[1.7,-8.35,.7,'fir'],[6.9,-7.6,1.1,'fir'],[8.6,-7.8,.92,'cherry'],[10.3,-7.6,1.05,'fir'],[-10.75,-2.9,.7,'fir']])tree(x,z,s,id)
+ // Group the orchard along the back instead of filling the side aisles.
+ tree(-10.24,-4.92,.9,'apple');tree(-3.48,-6.62,.77,'apple')
+ tree(-10.24,-.56,.79,'apple');tree(-10.43,1.48,.48,'oak')
+ for(const [x,id] of [[-8.15,'cherry'],[-5.32,'apple'],[-2.48,'apple'],[.36,'cherry'],[8.45,'apple']])tree(x,-9.26,.82,id)
  for(let [x,z] of [[-4.36,4.85],[5.05,4.85],[-9.95,-1.05],[6.83,2.9],[6.35,-2.52],[-2.3,-2.52],[-4.36,-.84],[5.05,-.84]])lamp(x,z)
  fence(-3.241,5.04,2);fence(2.139,5.04,2)
  fence(-4.324,.297,3,-PI/2);fence(4.951,.28,3,-PI/2)
@@ -501,28 +499,18 @@ function world(){
  fence(-4.35+west,.859,1,-PI/2);build('fence',-4.35+west,4.031,.52,-PI/2,0,1,1)
  put('hay',-5.284+west,.536,.683,.13)
 
- if(game.fastMachines)put('crate',6.3,-5.9,.637,.284)
- for(let [x,z] of [[-10.6,.5],[-10.5,2.1],[7.1,-2.85],[-10.1,-3.3],[-10.15,-2.5],[1.72,-4.3]])bush(x,z,between(.87,1.51))
+ for(let [x,z] of [[-10.16,-2.62],[-3.47,-3.07]])bush(x,z,between(.87,1.51))
  const fort=sculptedFort(),rock=fort?()=>{}:put
  ramparts(put,fort)
  if(fort){
    put('fortPosts',-4.35+west,penGate[1])
    // Every third buttress of the wall carries a yard light.
-   links.forEach(({x,z,a},i)=>{if(i%3===0&&(i<27||i>40))lamps.push([x+.1*sin(a),-.64,z+.1*cos(a),1])})
+   links.forEach(({x,z,a},i)=>{if(i%3===0)lamps.push([x+.1*sin(a),-.64,z+.1*cos(a),1])})
  }
  build('summitDeck',summit.x,summit.z)
  put('winch',hoist.x,hoist.z,hoist.scale,0,0,1.783)
  put('dock',6.915+east,1.221,.947,.05)
  put('riverPlant',turbineX,turbineZ,turbineScale)
- // A single cliff face fills the north. The flanks meet the shelf on
- // both sides, then turn away into a crescent on the valley floor.
- for(let i=-18;i<=18;i++){
-   // Curve the two ends uphill behind M4 and M5.
-   const x=i*2.46,z=-13.51+.252*cos(i*1.351)-max(0,abs(i)-14)*2.19
-   put('crag'+(i+20)%4,x,z,1.13,.134*sin(i*2),floor-.18,1.213,1.169)
-   put('crag'+(i+22)%4,x+1.345,z-1.13,1.264,.187*cos(i),3.18,1.18,1.218+.142*sin(i))
-   if(i%2===0)put('fir',x-.218,z+.42,1.02,.8,4.89)
- }
  for(let i=0;i<65;i++){
    const a=clamp((i-10)*PI/44-PI/2,-PI/2,PI/2)
    let [x,z]=edge(a,between(-.18,.036))
@@ -867,7 +855,7 @@ function fixed(){
 function clearPath(x,z,inside=indoor){
  if(inside)return !atCabinet(x,z)&&abs(x)<5.21&&z>-2.21&&z<3.57&&!(x<-2.44&&z<-.364)&&!(x<-4.145&&z<1.349)&&!(abs(x+2.674)<1.568&&abs(z-1.131)<.997)&&!(x<-.552&&z>2.024)&&!(abs(x-3.198)<1.497&&z>-1.619&&z<2.839)&&!(x>4.338&&z<1.061)
  if(abs(x-summit.x)<.89&&abs(z-summit.z)<.98)return false
- if(atLodge(x,z)||atMill(x,z)||inPlant(x,z)||z<=-8.64||radius(x,z)>.976||abs(x-storeX)<1.622&&abs(z-storeZ)<1.623)return false
+ if(atLodge(x,z)||atMill(x,z)||inPlant(x,z)||z<=-10.54||radius(x,z)>.976||abs(x-storeX)<1.622&&abs(z-storeZ)<1.623)return false
  // The crank housing and the twin posts of the boat hoist.
  if(z>5.872&&(abs(x-hoist.x)<.32||abs(x-davit.x)<.72))return false
  const beds=z>-.982&&z<5.42&&x> -4.5&&x<5.18&&(x<avenue[0]-.253||x>avenue[2]+.111)
@@ -1626,7 +1614,7 @@ export function journey(kind,ready,resume=false){
    ready()
    return
  }
- const dest={salon:[-1.47,-1.78],summit:ladder,lodge:[lodge.x,lodge.step],warehouse:[storeX,-3.25],barn:[-.31,-3.52],inside:[-4.941+west,-1.491],outside:[.051,3.45],fish:[6.75+east,3.75],guard:[-.25,6],drop:[operator.x,operator.z]}[kind]
+ const dest={salon:[-1.47,-1.78],summit:ladder,lodge:[lodge.x,lodge.step],warehouse:[storeX,storeZ+2.32],barn:[-.31,-3.52],inside:[-4.941+west,-1.491],outside:[.051,3.45],fish:[6.75+east,3.75],guard:[-.25,6],drop:[operator.x,operator.z]}[kind]
  walkTo(...dest)
  // A stopped walk can already round to the operator's grid cell. Finish
  // the last few centimetres too so the arm always reaches the handle.
@@ -1636,7 +1624,7 @@ export function journey(kind,ready,resume=false){
  trip={kind,ready,age:0,settled:false}
  if(kind==='summit')focus(-1,-1.7,1.54,.19,.695)
  else if(kind==='lodge')focus(lodge.x-.807,-1.994,1.865,.132,.586)
- else if(kind==='warehouse')focus(storeX-.42,-4.064,2.174,-.18,.596)
+ else if(kind==='warehouse')focus(storeX-.42,storeZ+1.406,2.174,-.18,.596)
  else if(kind==='barn')focus(-.31,-3.82,1.84,.13,.633)
  else if(kind==='inside')focus(-3.289+west,-2.087,1.423,.167,.543)
  else if(kind==='outside')focus(-.11,.669,1.157,.158,.646)

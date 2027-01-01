@@ -3,7 +3,7 @@ import {districts} from './frontier.js'
 import {bases} from './outpost-sites.js'
 // North is up. Use world coordinates throughout so a moved gate or bridge
 // also moves on the map. Buttons remain native, focusable touch targets.
-import {mainChannel,eastChannel} from './river.js'
+import {mainChannel,eastChannel,northChannel} from './river.js'
 import {raidTracks,raidPoint} from './raids.js'
 import {shore} from './coast.js'
 import {camps,routes,spans} from './valley.js'
@@ -36,7 +36,7 @@ function riverNetwork(){
  const bay='<polygon points="'+sea+'" fill="#53bbce" stroke="#378a98" stroke-width="1.4"/>'+
   '<ellipse cx="21" cy="-1" rx="11" ry="5" fill="#65d3de"/>'+
   '<path d="M32 12q2 2 4 0t4 0M56 10q2 2 4 0t4 0M84 13q2 2 4 0t4 0" stroke="#cefaff" stroke-width="1.1"/>'
- const bend=water(line(mainChannel),9)+water(line(eastChannel),8.8)
+ const bend=water(line(northChannel),8.8)+water(line(mainChannel),9)+water(line(eastChannel),8.8)
  const falls=[-1,1].map(sign=>water(curve(-4,southRiverZ(24*sign)+2,z=>[
   sign*(22.059+Math.max(0,z-27)*.061+1.02*Math.sin(z*.414+sign*1.93)+.506*Math.cos(z*.613)),z]),2.3))
  const creeks=[eastStreamX,westStreamX].map(fn=>water(curve(48,74,z=>[fn(z),z]),1.8))
@@ -47,7 +47,7 @@ function riverNetwork(){
 }
 
 function landmarks(){
- const ridges=[[-95,-3,1.3],[-58,-13,1.5],[-41,-18,1.4],[-22,-12,1.6],[-3,-15,1.3],[16,-11,1.7],[37,-19,1.3],[52,-9,1.2],[91,-4,1.6],[-87,91,1.45],[-69,99,1.1],[74,111,1.8],[95,98,1.5]]
+ const ridges=[[-95,-3,1.3],[-58,-13,1.5],[-41,-18,1.4],[-24,-34,1.25],[-3,-39,1.15],[21,-35,1.35],[37,-19,1.3],[52,-9,1.2],[91,-4,1.6],[-87,91,1.45],[-69,99,1.1],[74,111,1.8],[95,98,1.5]]
  const pines=[[-88,1],[-43,6],[39,3],[86,4],[-86,46],[-71,62],[-44,57],[-12,38],[12,51],[36,46],[73,53],[84,34],[-48,81],[-31,104],[34,95],[58,105]]
  return ridges.map(([x,z,s])=>`<use href="#peak" transform="translate(${x} ${z}) scale(${s})"/>`).join('')+
  pines.map(([x,z])=>`<g transform="translate(${x} ${z})"><use href="#pine" x="-4" y="2"/><use href="#pine" x="4" y="3"/><use href="#pine" y="-2"/></g>`).join('')

@@ -1,30 +1,30 @@
 // A tree of footpaths on the far bank. Two paths sharing a node share
 // everything beyond that junction. No connection to either of Minh's lifts.
-import {groundY} from './valley.js'
+import {floor,groundY} from './valley.js'
 import {MeshBuilder} from './landscape.js'
 import {sea} from './coast.js'
 const {hypot,sin,cos,atan2,min,max,ceil}=Math
-export const fairSite={x:44,y:-1.93,z:22.5}
+export const fairSite={x:44,y:floor+3.93,z:22.5}
 // Raised paths use the same anchors for foot placement and for their mesh.
 // The eastern inlet has two separate landings, with open water between them.
-const gorge=[[-46,1,-1.71],[-46,2.1,-.78],[-46,12,-.1]]
-const southwest=[[-34,96,-2.42],[-14,96,-.7]]
-const southeast=[[16,96,-1.44],[36,96,-2.31]]
-const north=[[53,2,-1.02],[53,4.45,-.91],[46.3,6.94,sea+.16]]
+const gorge=[[-46,1,floor+4.15],[-46,2.1,floor+5.08],[-46,12,floor+5.76]]
+const southwest=[[-34,96,floor+3.44],[-14,96,floor+5.16]]
+const southeast=[[16,96,floor+4.42],[36,96,floor+3.55]]
+const north=[[53,2,floor+4.84],[53,4.45,floor+4.95],[46.3,6.94,sea+.16]]
 const pier=[39.15,23.96,fairSite.y]
-const south=[[46.3,15,sea+.16],[37.05,15.18,-2.03],[37.05,pier[1],fairSite.y],pier]
+const south=[[46.3,15,sea+.16],[37.05,15.18,floor+3.83],[37.05,pier[1],fairSite.y],pier]
 // The hull stays just off the gangway. A passenger crosses the bow on foot.
 const bow=1.14
 export function ferryAt(z){
  return {x:south[0][0],z:max(north.at(-1)[1]+bow,min(south[0][1]-bow,z))}
 }
-const fish=[[41,101.75,-1.63],[41,103.6,-1.77]]
-const shop=[[-59,105.75,-2.1],[-59,107.1,-2.06]]
-const red=[[-35,47.75,-2.17],[-35,48.77,-2.86],[-32.9,48.77,-3.72]]
-const wolves=[[-81,2.75,1.14],[-81,4.57,.07]]
-const bazaar=[[68,109.75,-1.21],[68,111.18,-1.85]]
+const fish=[[41,101.75,floor+4.23],[41,103.6,floor+4.09]]
+const shop=[[-59,105.75,floor+3.76],[-59,107.1,floor+3.80]]
+const red=[[-35,47.75,floor+3.69],[-35,48.77,floor+3.00],[-32.9,48.77,floor+2.14]]
+const wolves=[[-81,2.75,floor+7.00],[-81,4.57,floor+5.93]]
+const bazaar=[[68,109.75,floor+4.65],[68,111.18,floor+4.01]]
 const raised=[gorge,southwest,southeast,north,south,fish,shop,red,wolves,bazaar]
-const landing=[39.15,27,-3.15],steps=[39.15,25.84,-1.93]
+const landing=[39.15,27,floor+2.71],steps=[39.15,25.84,floor+3.93]
 const east=[[0,26],[7,23],[17,22],[27,22],[33,24],landing,steps,pier]
 const west=[...gorge,[-46,19],[-46,28],[-35,24],[-27,22],[-17,22],[-15,22],[-9,21],[-5,24],...east]
 const ridge=[[16,93],[9,91],[9,71],[7,60],[2,47],[-3,36],[0,30],...east]

@@ -1,6 +1,5 @@
 import {decision} from './valley-memory.js'
-// World coordinates are in metres. The refuge is a ledge in a north wall,
-// never an island. Use the same boundary for terrain, agents and picking.
+// World coordinates are in metres. The refuge is an island. Use the same boundary for terrain, agents and picking.
 import {insideBend,westExpansion} from './river.js'
 import {plateau,radius} from './yard-plan.js'
 import {shore,sea,beachRise} from './coast.js'

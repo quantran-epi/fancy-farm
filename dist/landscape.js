@@ -4,7 +4,6 @@ import {baseAt} from './outpost-sites.js'
 // Extends seamlessly to ~272m x 212m with Sa Pa-inspired hills, terraced slopes,
 // deep misty chasms, winding rivers, twin waterfalls, highland lakes, a natural
 // stone arch, alpine peaks, drifting valley clouds and diverse multi-species forests.
-import {riverStructures,addCascades} from './river-scene.js'
 import {shore,sea,beachRise,seaTiles} from './coast.js'
 import {territories} from './territories.js'
 import {floor,sites,riverZ,gully,innerRise as elevation,gradePass,shelter,trailAt,drivewayAt} from './highlands.js'
@@ -76,8 +75,8 @@ export const stoneArch={x:-4,z:64.5,yaw:.12,span:10.5,height:9.6}
 
 export const waterfalls=[
  {x:-31,z:mainRiverZ(-31),topY:floor-.3,botY:floor-11.2,width:3.8,yaw:-PI/2},
- {x:-25.5,z:-24.5,topY:floor+14.5,botY:floor-6.5,width:3.1,yaw:.25},
- {x:31.0,z:-23.0,topY:floor+16.2,botY:floor-6.8,width:3.4,yaw:-.22},
+ {x:-25.5,z:-39,topY:floor+14.5,botY:floor+4.5,width:3.1,yaw:.25},
+ {x:25.5,z:-39,topY:floor+14.5,botY:floor+4.5,width:3.4,yaw:-.22},
  {x:39.2,z:50.5,topY:floor-1.3,botY:floor-9.6,width:3.2,yaw:-.82},
  {x:-42.8,z:51.0,topY:floor-1.5,botY:floor-10.0,width:3.0,yaw:.78}
 ]
@@ -259,9 +258,9 @@ function landHeight(x,z){
   if(wx<2.8)h=mix(h,floor-3.4-smooth(46,72,z)*6.5,smooth(2.8,.5,wx)*.82)
  }
 
- // Soften terrain directly underneath the north crag wall behind Minh's cliff
- if(z<-9.2&&z>-18&&abs(x)<36){
-  h=mix(floor,h,smooth(-9.2,-17.5,z))
+ // Keep the far bank low across the northern channel
+ if(z<-9.2&&z>-49&&abs(x)<36){
+  h=mix(h,mix(floor,h,smooth(-28,-49,z)),smooth(36,23,abs(x)))
  }
 
  if(x>-46&&x<-26&&z>24&&z<52){
@@ -469,7 +468,8 @@ function buildOuterTerrain(){
  const zs=[-76,-42,-8,26,60,94,128]
  for(const x0 of xs)for(const z0 of zs){
   const x1=x0+tileSize,z1=min(WORLD_BOUNDS.maxZ,z0+tileSize)
-  const detail=z0===26&&x0>=-68&&x0<0?4:z0===-8&&x0>=0&&x0<102?3:1
+  const north=z0===-42&&(x0===-34||x0===0)
+  const detail=z0===26&&x0>=-68&&x0<0?4:north||z0===-8&&x0>=0&&x0<102?3:1
   const nz=Math.round((z1-z0)/tileSize*segs)*detail
   const cols=segs+1,rows=nz+1
   const hGrid=new Float32Array(cols*rows)
@@ -624,7 +624,6 @@ function buildOuterWater(){
   }
  }
 
- addCascades(m)
  return m.build('outerWater')
 }
 
@@ -978,6 +977,10 @@ function scatterWorld(){
  const dry=items.filter(([name,x,,z])=>{
    if(shore(x,z)<=1.05||shelter(x,z,2.1)>=0||trailAt(x,z)?.distance<2.12)return false
    if(baseAt(x,z,2.4)||drivewayAt(x,z))return false
+   if(z< -20&&z> -55&&abs(x)<50&&name!=='outerWaterfallLedge'){
+     const r=name==='outerPeakCrag'?3:.5
+     if(abs(outerHeight(x,z+r)-outerHeight(x,z-r))>r*1.8)return false
+   }
    // Keep the approach in front of a station visible above its gate.
    return name==='outerArch'||!baseAt(x,z-6.1,3.93)
  })
@@ -1038,7 +1041,7 @@ let cached=null,cachedPacked=false
 export function createLandscape(packed=null){
  const hasPacked=Boolean(packed&&Object.keys(packed).length)
  if(cached&&(!hasPacked||cachedPacked))return cached
- const terrainChunks=buildOuterTerrain().concat(riverStructures(MeshBuilder))
+ const terrainChunks=buildOuterTerrain()
  const waterMesh=buildOuterWater()
  const props=buildPropLibrary()
  if(hasPacked){

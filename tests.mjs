@@ -463,8 +463,8 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   world.inspectRim()
   for(let i=0;i<30;i++)await step()
   assert.ok(drawn('insulator',wire.length))
-  assert.equal(instances(/^stakeRow$/),perimeter.length+wire.length-1-gunBays.length)
-  assert.equal(instances(/^razorWire$/),wire.length-1)
+  assert.equal(instances(/^stakeRow$/),perimeter.length+wire.length-gunBays.length)
+  assert.equal(instances(/^razorWire$/),wire.length)
   for(const mesh of ['watchFrame','watchRoof','sweepLamp'])assert.ok(drawn(mesh,4),mesh)
   checkCast()
   assert.equal(instances(/^npc(?:Lite)?HeadKien$/),1)
@@ -682,7 +682,7 @@ test('all camps collect by boat, one carrier returns, restored saves complete ex
  }
  assert.equal(winners.size,camps.length)
 })
-test('valley is open only on three sides and paths clear zombie patrols',()=>{
+test('island paths clear zombie patrols on the outer banks',()=>{
  assert.equal(horde.length,174)
  for(const o of horde)for(let t=0;t<21;t++){
    const [x,z]=wander(o,t)
@@ -1058,7 +1058,7 @@ test('the entire rim forms one closed chain including the rear wall, both slopes
  assert.equal(links.length,perimeter.length)
  assert.equal(towers.length,4)
  assert.ok(towers[3].x>10&&towers[3].z===towers[0].z&&towers[3].z< -6)
- assert.equal(perimeter.filter(p=>p.z===-11.2).length,15)
+ assert.equal(perimeter.filter(p=>p.z===rearWall).length,15)
  assert.ok(towers[0].x< -10&&towers[1].x>8&&towers[2].x< -8&&towers[2].z>5)
  assert.ok(Math.abs(towers[1].x+towers[2].x+.384)<.01&&Math.abs(towers[1].z-towers[2].z)<.01,'front turrets mirror each other')
  for(const ring of [perimeter,track]){
@@ -1256,7 +1256,7 @@ test('the outer mesh stops all three climbers before the dogs; without power the
    const last=Math.max(...raid.raiders.map(r=>r.stop))
    if(powered){
      const r=raid.raiders[0]
-     tickGuard(g,r.climb+3900)
+     tickGuard(g,r.stop-7201)
      assert.ok(r.hit>r.climb&&r.hit<r.stop-7200)
      const p=climber(raid,r,r.hit+100)
      assert.ok(p.contact&&p.y<lowerY-1&&p.y+1.2>gridY)
@@ -5635,9 +5635,9 @@ test('the sea is drawn in bounded patches with no cracks from CPU packing',()=>{
  }
 })
 
-import {mainChannel,eastChannel,insideBend} from './dist/river.js'
-test('a continuous broad river encloses three sides of the refuge and joins the sea',()=>{
- for(const channel of [mainChannel,eastChannel]){
+import {mainChannel,eastChannel,northChannel,insideBend} from './dist/river.js'
+test('a continuous broad river encloses four sides of the refuge and joins the sea',()=>{
+ for(const channel of [mainChannel,eastChannel,northChannel]){
   for(const [i,[u,v]] of channel.slice(1).entries()){
    const [x,z]=channel[i],len=Math.hypot(u-x,v-z)
    for(let j=0;j<=20;j++){
@@ -11687,7 +11687,7 @@ test('Slung rifles ride on the torso and carried tools stay inside the fists',as
  reaches(tam('water'),'npcGearCan',{L:[.05,.235,0],R:[-.17,0,0]},.05)
  reaches(tam('sow'),'npcGearPail',{L:[0,.345,0]},.02)
 })
-import {paving,onPaving,quay,plateau,penGate,house as homePlan,store as storePlan,lodge as lodgePlan,mill as millPlan,barnYard as barnPlan} from './dist/yard-plan.js'
+import {paving,onPaving,quay,plateau,rearWall,penGate,house as homePlan,store as storePlan,lodge as lodgePlan,mill as millPlan,barnYard as barnPlan} from './dist/yard-plan.js'
 test('the walled base keeps every building off the lanes and the lanes off the wall',()=>{
  // Every lane is reachable from every other without stepping on a bed.
  const touch=(p,q)=>p[0]<=q[2]&&q[0]<=p[2]&&p[1]<=q[3]&&q[1]<=p[3]
@@ -11709,7 +11709,7 @@ test('the sculpted base pack holds the whole wall and every modern building insi
   for(let i=0;i<n;i++)for(let k=0;k<3;k++){const v=raw.readInt16LE(start+o+i*12+2*k)/1000;lo[k]=Math.min(lo[k],v);hi[k]=Math.max(hi[k],v)}
   return [lo,hi]
  }
- for(const id of ['fortWest','fortSouth','fortEast','fortDeck','fortQuay','fortPave','fortFrame','fortRoof','fortPosts','fortGate','fortFence','fortLamp','fortMill','fortBlades'])assert.ok(pack.has(id),id)
+ for(const id of ['fortWest','fortSouth','fortEast','fortDeck','fortQuay','fortPave','fortBunker','fortFrame','fortRoof','fortPosts','fortGate','fortFence','fortLamp','fortMill','fortBlades'])assert.ok(pack.has(id),id)
  // The roof terrace sits on the house, the drone pads stand on the store
  // and the lookout keeps its deck at the height the ladder climb ends.
  assert.ok(reach('fortHouse')[1][1]<4.96-.23)
@@ -11736,7 +11736,7 @@ test('both patrol levels stay clear of parapets and the outside mesh, including 
   const c=Math.cos(l.a),s=Math.sin(l.a),dx=x-l.x,dz=z-l.z,u=Math.max(-l.length/2,Math.min(l.length/2,dx*c-dz*s))
   return Math.hypot(dx-u*c,dz+u*s)
  }))
- const guard=f.start(0,t).guard,mesh=segments(wire).slice(0,-1)
+ const guard=f.start(0,t).guard,mesh=segments(wire)
  const scene=[]
  ramparts((...args)=>scene.push(args),true)
  assert.equal(scene.filter(p=>p[0]==='fortFence').length,rail.length-1)
@@ -11767,4 +11767,63 @@ test('lower watch has two leashed dogs and four gunners holding the moving breec
      assert.ok(Math.abs(Math.hypot(h[1]-gun.x,h[2]-gun.y,h[3]-gun.z)-Math.hypot(.38+.104*gun.kick,.243))<1e-6)
    }
  }
+})
+
+test('both patrol floors have exactly one upward surface across the full ring',async()=>{
+ const {inward}=await import('./dist/defense.js')
+ const raw=gunzipSync(fs.readFileSync('dist/fort-cast.bin.gz')),start=4+raw.readUInt32LE(0)
+ const area=ring=>ring.reduce((sum,p,i)=>{const q=ring[(i+1)%ring.length];return sum+p.z*q.x-p.x*q.z},0)/2
+ for(const [name,y,outside,inside] of [['fortDeck',45,.61,2.17],['fortQuay',lowerY*1000,-1.16,.48]]){
+   const [,o,n,count]=JSON.parse(raw.subarray(4,start)).find(([id])=>id===name)
+   const offset=start+o,indices=offset+12*n
+   let total=0
+   for(let i=0;i<count;i++){
+     const face=[0,2,4].map(k=>offset+12*raw.readUInt16LE(indices+6*i+k))
+     if(!face.every(p=>raw.readInt16LE(p+2)===y))continue
+     const a=area(face.map(p=>({x:raw.readInt16LE(p)/1000,z:raw.readInt16LE(p+4)/1000})))
+     assert.ok(a>0,name);total+=a
+   }
+   assert.ok(Math.abs(total-(area(inward(outside))-area(inward(inside))))<.05,name+' '+total)
+ }
+})
+test('cancelled kitchen calls return from the actual position without a second visitor',async()=>{
+ const {summon,dismiss,visitors}=await import('./dist/rally.js')
+ const path=(_a,_b,x,z)=>[[x,z]],goal={x:.31,z:2.1,yaw:0,indoor:true}
+ for(const delay of [0,901,1500]){
+   const g=f.start(0,noonVN),now=noonVN+delay
+   assert.ok(summon(g,chefId,noonVN,goal,path))
+   const before=visitors(g.guard,now,goal)
+   assert.ok(dismiss(g,chefId,now,path))
+   if(!delay){assert.equal(g.guard.rally,undefined);continue}
+   const q=g.guard.rally,back=visitors(g.guard,now,goal)
+   assert.equal(back.length,1)
+   assert.equal(back[0].x,before[0].x);assert.equal(back[0].z,before[0].z)
+   assert.ok(Number.isFinite(q.finish)&&q.finish>=now)
+   assert.deepEqual(visitors(g.guard,q.finish,goal),[])
+ }
+})
+test('the raised island has a clear north moat and separate warehouse and lookout roofs',()=>{
+ assert.ok(floor< -8&&lowerY< -4)
+ for(let x=-15;x<=15;x+=.25)for(let z=-22;z<=-16;z+=.25){
+   assert.ok(shore(x,z)<0&&!onSpan(x,z)&&!roadAt(x,z))
+ }
+ for(const p of towers)assert.ok(Math.abs(p.x-storePlan.x)>3.45||Math.abs(p.z-storePlan.z)>3.45)
+ const parts=[];ramparts((...v)=>parts.push(v),true)
+ assert.equal(parts.filter(([name])=>name==='fortBunker').length,4)
+})
+test('private screen lock rejects wrong passwords and never stores clear text',async()=>{
+ const {unlock}=await import('./dist/private.js')
+ let saved=null
+ const storage={getItem:()=>saved,setItem:(k,v)=>saved=v}
+ assert.equal(await unlock('short',storage),false)
+ assert.equal(saved,null)
+ assert.equal(await unlock('test phrase 1',storage),false)
+ const controller=new AbortController(),pending=unlock('test phrase 1',storage,true,controller.signal)
+ controller.abort()
+ assert.equal(await pending,false)
+ assert.equal(saved,null)
+ assert.ok(await unlock('test phrase 1',storage,true))
+ assert.ok(!saved.includes('test phrase 1'))
+ assert.equal(await unlock('test phrase 2',storage),false)
+ assert.ok(await unlock('test phrase 1',storage))
 })

@@ -1,10 +1,10 @@
-import {links,track,wire,gridY,lowerY,lowerShift,lowerRim,outerWalk,gunBays,inward,towers,segments,lanes,threat,postFor,climber,lockMs,burstRounds} from './defense.js'
+import {links,track,wire,gridY,lowerY,lowerShift,lowerRim,gunBays,inward,towers,segments,lanes,threat,postFor,climber,lockMs,burstRounds} from './defense.js'
 import {activeOrder,stationDuty,walked,sentries,handlers,isHandler,onWatch,uniform} from './watch.js'
 import {lookout} from './patrol.js'
 import {afterDark,securityLoad} from './power.js'
 import {reach,guardArms,smooth} from './rig.js'
 const {sin,cos,atan2,PI,hypot,min,max}=Math
-const road=segments(track),fence=segments(wire).slice(0,-1)
+const road=segments(track),fence=segments(wire)
 // Ordinary timber rail on the garden side. Only the outer mesh draws power.
 export const rail=segments(inward(2.06)),gateIndex=11
 const circuit=road.at(-1).start+road.at(-1).length
@@ -32,6 +32,7 @@ export function ramparts(put,fort=false){
    }
  }
  for(const p of wire)put('insulator',p.x,p.z,1,p.a,gridY)
+ if(fort)for(const {x,z,a} of gunMounts)put('fortBunker',x,z,1,a,lowerY)
  for(const {x,z,a} of towers){
    put(fort?'fortFrame':'watchFrame',x,z,1,a)
    put(fort?'fortRoof':'watchRoof',x,z,1,a,3.889)
@@ -136,7 +137,7 @@ function hound(out,p,t,moving,grip,alert,base=0){
 // handler teleport ahead when returning to the same boardwalk.
 // Opposite arcs leave over eleven metres between handlers, even if
 // only one has been fed. Each team turns outward at both ends.
-const span=circuit/2-11.5,pace=.86,turnAt=span/pace+5.7
+const span=circuit/2-13.5,pace=.86,turnAt=span/pace+5.7
 const pauses=[[[6,2.6],[21,3.1]],[[10,2.6],[25,3.1]]]
 // Rotate the starting exercise after each set. There is no reroll on load.
 const drills=['survey','scent','sit','fan','whistle','gather']
@@ -269,9 +270,9 @@ function bearing(b,i,t,now){
  const [lo,hi]=sightlines[i]
  return lo+(hi-lo)*(.5+.5*sin(t*.338+i))
 }
-// One handler per half of the open lower walk. Turn in place before
+// One handler per half of the lower walk. Turn in place before
 // walking back; the dog curves around its handler instead of cutting through.
-const gallery=segments(outerWalk(inward(-.26))).slice(0,-1)
+const gallery=segments(inward(-.26))
 const half=(gallery.at(-1).start+gallery.at(-1).length)/2
 function alongGallery(d){
  const l=gallery.find(l=>l.start+l.length>=d)??gallery.at(-1)

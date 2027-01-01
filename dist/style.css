@@ -1367,3 +1367,13 @@ body.first:not(.outing) #hud #reach{
  body.first:not(.outing) #hud #reach{bottom:calc(var(--bottom) + 82px);right:max(var(--dx),env(safe-area-inset-right));max-width:min(220px,34vw)}
 }
 #toast .seeOrder{pointer-events:auto;color:#653710;background:#ffe49c;border:0;border-radius:14px;padding:8px 12px;font-weight:900;min-height:42px;white-space:nowrap;display:inline-flex}
+
+.sheet header .settingsTitle{width:auto;max-width:100%;padding:0 4px;font:inherit;color:inherit;background:none;border:none;text-shadow:inherit}
+#privateRoom{box-sizing:border-box;width:min(410px,100vw - 32px);max-height:90dvh;overflow:auto;border:2px solid #a27848;background:#fff6d9;color:#51331d;border-radius:22px;padding:22px;font:700 16px/1.5 Nun,system-ui}
+#privateRoom::backdrop{background:#142226a6}
+#privateRoom h2{font-size:22px;margin:0}
+#privateRoom :is(label,button,input){display:block;box-sizing:border-box;width:100%;margin:9px 0 0}
+#privateRoom :is(input,button){min-height:46px;font-size:16px}
+#privateRoom input{border:1px solid #886442;border-radius:12px;padding:8px;color:#432e20;background:white;user-select:text}
+#privateRoom.curtains{color:#fff4db;background:#372a38;border-color:#ca9e70}
+#privateRoom.curtains::backdrop{background:#191620f7}

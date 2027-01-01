@@ -198,7 +198,14 @@ export function assignHere(g,id,t,key,path){
 }
 export function dismiss(g,id,t,path){
  const b=g.guard,q=b.rally
- if(!q||id!==q.id||t<q.inbound.end||t>=q.leave)return false
+ if(!q||id!==q.id||t>=q.leave)return false
+ if(t<q.inbound.end){
+   if(id!==chefId)return false
+   if(t<=q.swap){delete b.rally;return true}
+   const p=walkingPose(q.inbound,t)
+   q.inbound.list=q.inbound.list.filter(k=>k.t<t)
+   q.inbound.list.push({p:[p.x,p.z,p.y,+p.indoor],t});q.inbound.end=t
+ }
  planReturn(b,q,path,t)
  if(id!==chefId)member(b,id).visitUntil=q.until
  if(id===7&&g.estate)g.estate.next=q.until

@@ -2,9 +2,10 @@ import {airCover} from './flight.js'
 import {secureBase,intercept} from './outposts.js'
 import {bases} from './outpost-sites.js'
 // The shelf follows a curved southern edge, two straight flanks and the
-// rock wall behind the house. List vertices clockwise, including both rear
+// north embankment. List vertices clockwise, including both rear
 // corners once. Combat, picking and the overview share these coordinates.
 import {riverRoute,embark,approach,hitInWater,sinkTime} from './river-raid.js'
+import {rearWall} from './yard-plan.js'
 import {HOUR} from './climate.js'
 import {stopDrill,initWatch,stationDuty,posts,sentries,handlers} from './watch.js'
 import {securityLoad,syncPower} from './power.js'
@@ -28,8 +29,8 @@ function buildRim(){
    if(i===12||i===13)add(winch[0]+(i===12?-.856:.856),7.99)
    else add(x,z)
  }
- const west=points[0].x,east=points.at(-1).x,rear=-11.2
- const flank=[-4.04,-6.32,-8.73]
+ const west=points[0].x,east=points.at(-1).x,rear=rearWall
+ const flank=[-4.62,-7.41,-10.2]
  for(const z of flank)add(east,z)
  for(let i=0;i<=14;i++)add(east+(west-east)*i/14-(i>0&&i<14?.761*(7-i)/6:0),rear)
  for(const z of flank.reverse())add(west,z)
@@ -59,7 +60,7 @@ export function segments(points){
  })
 }
 export const links=segments(perimeter),track=inward(1.39)
-export const towers=[track[43],track[18],track[5],track[25]]
+export const towers=[track[42],track[18],track[5],track[26]]
 // Retain the first three saved sector IDs. Attackers can climb on open
 // faces only, away from tents, the occupied lift and the solid north wall.
 export const sectors=[
@@ -71,11 +72,10 @@ export const sectors=[
  {name:'Vách bên hồ',first:14},
  {name:'Vách cạnh tời',first:9}
 ]
-// The north edge backs onto rock. Only the other three faces need a second wall.
-export const lowerY=-3.04,gridY=lowerY-1.19
+// The outer rampart, walk and live mesh form a second closed circuit.
+export const lowerY=-4.36,gridY=lowerY-1.86
 export const lowerRim=inward(-1.36)
-export const outerWalk=points=>[...points.slice(41),...points.slice(0,28)]
-export const wire=outerWalk(inward(-1.11))
+export const wire=inward(-1.11)
 export const gunBays=[43,16,7,24]
 export const lanes=sectors.map(({first})=>[0,1,2].map(i=>lowerRim[(first+i)%lowerRim.length]))
 export const routesToCliff=lanes.map((face,i)=>face.map((p,j)=>riverRoute(p,i,j)))
@@ -142,7 +142,7 @@ export function climber(raid,r,t){
  const ms=t-r.stop,ground=(t-landedAt(r))/1000
  const fall=clamp((t-dropAt(r))/flight)
  // Hand over hand: each pull lifts the body, then it hangs while one hand moves.
- const pull=up*32,step=sin(pull),risen=up+.0055*sin(2*pull)
+ const pull=up*49,step=sin(pull),risen=up+.0055*sin(2*pull)
  let y=max(floor,floor+(ledge-floor)*min(1,risen))
  let gait=step,turn=0
  const contact=r.result==='wire'&&r.hit!=null&&t>=r.hit&&t<dropAt(r)
@@ -188,7 +188,7 @@ function startRaid(b,at,random){
    const [outfit]=looks.splice(integer(pick()*looks.length),1)
    const via=(raiders.length%2===0)===boatFirst?'boat':'swim'
    const cross=embark(routesToCliff[sector][lane],start,via)
-   raiders.push({lane,outfit,start,...cross,stop:cross.climb+11200+integer(random()*4200)})
+   raiders.push({lane,outfit,start,...cross,stop:cross.climb+15600+integer(random()*4700)})
  }
  for(const i of Object.keys(b.focus??{}))stopDrill(b,i,at)
  b.raid={sector,raiders}

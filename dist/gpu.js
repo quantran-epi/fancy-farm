@@ -541,7 +541,7 @@ export function gpuRenderer(canvas,geo,memory){
       let x=o[1],y=o[2],z=o[3],a=o[4],s=o[5],q=o[8]
       if(shadow&&(!o[9]||Math.abs(x)>20||Math.abs(z)>20))continue
       if(cam?.eye){
-        if(!cam.sees(x,y,z,Math.max(s,o[6],o[7])*(name.startsWith('crag')?13:name.startsWith('fort')?16:6)))continue
+        if(!cam.sees(x,y,z,Math.max(s,o[6],o[7])*(name.startsWith('crag')?13:name.startsWith('fort')?22:6)))continue
       }else if(cam){
         if(name.startsWith('crag')&&cam.cy<-.06)continue
         let dx=x-cam.x,dz=z-cam.z

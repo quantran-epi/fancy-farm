@@ -66,6 +66,15 @@ export function layLoop(cx,cz,rx,rz,trail=0,room=0){
    const u=i/steps*rays,j=floor(u)%rays,f=u-floor(u),k=f*f*(3-2*f),d=r[j]+(r[(j+1)%rays]-r[j])*k,q=2*PI*i/steps
    return [home.x+d*cos(q),home.z+d*sin(q)]
  }
+ // A thin obstacle can fall between two rays. Pull both ends of that arc in together.
+ for(let i=0;i<steps;i++){
+   const j=floor(i*rays/steps),k=(j+1)%rays
+   const [a,b]=at(i),[x,z]=at(i+1)
+   if(!openGround(a,b,trail)||!openGround((a+x)/2,(b+z)/2,trail)){
+     r[j]=max(0,r[j]-.25);r[k]=max(0,r[k]-.25)
+     i=j*steps/rays-1
+   }
+ }
  let length=0,last=null
  for(let i=0;i<=steps;i++){
    const [x,z]=at(i)

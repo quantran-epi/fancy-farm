@@ -1,7 +1,7 @@
 import {sites,floor,bayZ} from './highlands.js'
 export const additions=[
- ['Khăn Đỏ',-35,44,-2.17],['Chợ Đen',68,106,-1.21],['Bầy Sói',-81,-1,1.14],
- ['Làng Chài',41,98,-1.63],['Xưởng Máy',-59,102,-2.1]
+ ['Khăn Đỏ',-35,44,floor+3.69],['Chợ Đen',68,106,floor+4.65],['Bầy Sói',-81,-1,floor+7.00],
+ ['Làng Chài',41,98,floor+4.23],['Xưởng Máy',-59,102,floor+3.76]
 ]
 
 // Permanent loading points never depend on the clan living here.

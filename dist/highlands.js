@@ -3,7 +3,7 @@
 import {bases,baseAt} from './outpost-sites.js'
 import {territories,insidePlot} from './territories.js'
 const {abs,hypot,max,min,cos,sin}=Math
-export const floor=-5.86
+export const floor=-8.85
 export const bus=[-16.4,15.5]
 export const nearBus=(x,z)=>abs(x-bus[0])<2.33&&abs(z-bus[1])<1.98
 const streamZ=x=>11.628+.641*sin(x*.471)+.39*cos(x*.828)
