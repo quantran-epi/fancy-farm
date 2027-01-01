@@ -1,4 +1,4 @@
-"""Station captains, the five groups, the Red Scarves and three walkers in clay. WebGL only.
+"""Station captains, the five groups, the Red Scarves and nine walkers in clay. WebGL only.
 
 blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/folk.py -- dist final
 
@@ -252,6 +252,20 @@ def z0(K,ft,h,L):teeth(K);mop(h,3.28,.16,top=.452,wide=.97,comb=.016);tufts(h,3)
 def z1(K,ft,h,L):teeth(K);mop(h,3.06);tufts(h,5,7);tilt(add(knit_cap,K,'6A3532','4A3036',None,metal),0,-.02);seam(ft,K,[(-.33,3.13),(-.27,3.10),(-.21,3.11),(-.165,3.075)]);box((.25,-.498,3.60),(.11,.03,.08),dye('Patch','A98A58',K,rough=.9,cloth=120),.008,(.1,.3,.5))
 def z2(K,ft,h,L):teeth(K);mop(h,3.16,.14,top=.458,wide=1.0,comb=.016);tufts(h,8,10);jawline(h);seam(ft,K,[(-.09,3.50),(-.04,3.53),(.02,3.51),(.07,3.54)])
 
+def strands(m,seed,low=2.72,n=11):
+ """Long wet hair hanging past the shoulders."""
+ rr=random.Random(seed)
+ for k in range(n):
+  a=.62+(2*pi-1.24)*k/(n-1);x,y=.455*sin(a),.03-.43*cos(a);z=low+rr.uniform(-.10,.14);w=rr.uniform(.046,.066);tube([(x*.92,y*.92,3.62),(x*1.03,y*1.03,3.36),(x*1.05,y*1.05,3.10),(x*(.98+rr.uniform(-.05,.05)),y*1.0,.5*(z+3.04)),(x*.90+rr.uniform(-.03,.03),y*.92,z)],[w*.8,w,w,w*.8,.008],m,8,4)
+def z3(K,ft,h,L):lashes(ft);teeth(K);mop(h,3.00,.03,top=.462,wide=1.02,comb=.014);locks(h,[([(.05,-.30,3.78),(-.12,-.41,3.64),(-.235,-.42,3.44),(-.265,-.40,3.20),(-.25,-.37,3.02)],[.085,.090,.072,.048,.008]),([(.08,-.30,3.78),(.24,-.36,3.64),(.35,-.30,3.46),(.40,-.22,3.24)],[.080,.076,.055,.010])]);strands(h,4);seam(ft,K,[(.17,3.10),(.22,3.08),(.27,3.10)])
+def z4(K,ft,h,L):teeth(K);mop(h,3.10);jawline(h);tilt(add(hardhat,K,'A9782E',False),1,-.03);seam(ft,K,[(-.30,3.44),(-.25,3.46),(-.20,3.44)])
+def z5(K,ft,h,L):teeth(K);scalp(pelt('8F9C86',K+' crown'));tufts(h,13,8);moustache(h,.95,1.05);seam(ft,K,[(.02,3.66),(.07,3.60),(.05,3.53),(.10,3.48)]);eyewear(ft,dye('Wire','4A4038',K,rough=.5))
+def z6(K,ft,h,L):teeth(K);scalp(dye('Shaved','3A3436',K,rough=.8,cloth=90));crest(h);earring(K);seam(ft,K,[(-.235,3.49),(-.25,3.42),(-.235,3.35)])
+def z7(K,ft,h,L):
+ lashes(ft);teeth(K);hairline(h,3.61);mop(h,3.03,.03,top=.462,wide=1.03,comb=.014);locks(h,SWEEP);strands(h,8,2.96,7);knob((.11,.27,3.86),.160,h,dye('Ribbon','7A7266',K,rough=.85,cloth=110),(.3,.55,.8))
+ m=dye('Bandage','B8AE94',K,rough=.95,cloth=130);clay('Bandage',(-.56,-.50,3.40),(.56,.60,3.72),.0085,lambda P:np.sqrt(np.maximum(np.abs(np.hypot(P[0],(P[1]-.045)*1.04)-.462)-.006,0)**2+np.maximum(np.abs(P[2]-3.56-.10*P[0])-.052,0)**2)-.016-.006*np.abs(np.sin(60*(P[2]-.10*P[0]))),m);egg((.20,-.452,3.58),(.050,.014,.040),dye('Stain','4A2724',K,rough=.8),n=14)
+def z8(K,ft,h,L):teeth(K);mop(h,3.05);tufts(h,21,7);tilt(add(straw_hat,K,'8C7446','5A3A34'),0,-.10);moustache(h,.8,.7)
+
 HEADS={
  'VVy':('bronze',BLACK,dict(WOMAN,arch=.10,lift=.004,smile=.7),vy),'VHawk':('tea','B5792E',TOUGH,hawk),'VBeanie':('peach','2B1E1C',dict(TOUGH,wide=1.03),beanie),
  'VBlade':('peach','3A2A26',dict(TOUGH,beard=.5,smile=.5),blade),'VShade':('tea',BLACK,TOUGH,shade),'VFang':('bronze',BLACK,dict(TOUGH,jaw=.98,wide=.97),fang),'VPunk':('tea','9A2A26',dict(TOUGH,wide=1.02),punk),
@@ -261,7 +275,9 @@ HEADS={
  'VHat0':('peach','3A2320',dict(WOMAN,cheek=1.07),mum),'VHat1':('tea','33221C',dict(MAN,beard=.1),pathfinder),'VHat3':('peach','2A1C1C',dict(WOMAN,smile=1.1),doctor),
  **{'M'+str(i):(['peach','tea','bronze'][i%3],[BLACK,'4A2E22','33221C'][i%3],dict([TOUGH,MAN][i%2],smile=[.8,1.1,.7,1.3,.8,.6,.5][i],beard=.35,open=.95),boss(i)) for i in range(7)},
  'R0':('tea','33221C',TOUGH,r0),'R1':('bronze',BLACK,dict(TOUGH,cheek=1.05),r1),'R2':('peach','552C2A',dict(WOMAN,arch=.14,lift=-.004,smile=.5),r2),'R3':('bronze',BLACK,TOUGH,r3),'R4':('tea','342A28',dict(TOUGH,wide=1.02),r4),'R5':('peach','7A3F2A',dict(WOMAN,arch=.14,lift=-.004,smile=.4),r5),'R6':('peach','73462F',dict(TOUGH,beard=.5,jaw=.96),r6),
- 'Z0':('grey','39423A',DEAD,z0),'Z1':('grey','4A342C',dict(DEAD,wide=1.03,tone='86A08C'),z1),'Z2':('grey','7E7C6E',dict(DEAD,jaw=.94,tone='98A488'),z2)}
+ 'Z0':('grey','39423A',DEAD,z0),'Z1':('grey','4A342C',dict(DEAD,wide=1.03,tone='86A08C'),z1),'Z2':('grey','7E7C6E',dict(DEAD,jaw=.94,tone='98A488'),z2),
+ 'Z3':('grey','2E2A2C',dict(DEAD,jaw=.93,cheek=.96,chin=.85,brow=.72,lash=1.2,tone='A3A88A'),z3),'Z4':('grey','3E3027',dict(DEAD,wide=1.05,jaw=1.05,tone='8C9A78'),z4),'Z5':('grey','9A9688',dict(DEAD,wide=.98,tone='9DA892'),z5),
+ 'Z6':('grey','7A4436',dict(DEAD,jaw=.97,tone='7F957F'),z6),'Z7':('grey','6A4A34',dict(DEAD,jaw=.94,cheek=.98,chin=.85,brow=.72,lash=1.2,tone='A8AA94'),z7),'Z8':('grey','55483A',dict(DEAD,cheek=.94,wide=1.02,tone='8A9468'),z8)}
 
 # --- Clothes ---
 SLIM=[(z,x,y,w*k,d*k) for (z,x,y,w,d),k in zip(COAT,[1.04,1.04,.95,.92,.94,.95,.94,.95,1])]
@@ -435,8 +451,30 @@ def walk1():
  s=Suit('Z1','7C4438','43303A',tone='86A08C');rags(s,5);v=s.vest(s.dye('Waistcoat','6E5840'),lift=.030);s.t=v;s.buttons((1.80,2.00),-.045);s.collar(2.30);tear(s,.0,2.46,s.dye('Dead skin','7E8C66',rough=.6));return s
 def walk2():
  s=Suit('Z2','46647A','2C343E',tone='98A488');rags(s,9);s.collar(2.40);tie=s.dye('Tie','6E2A30');tube([(0,front(s.t,0,2.58,.030),2.58),(-.012,front(s.t,0,2.40,.030),2.40),(.020,front(s.t,.02,2.12,.030),2.12),(.055,front(s.t,.05,1.88,.032),1.88),(.085,front(s.t,.08,1.74,.030),1.74)],[.030,.034,.046,.058,.006],tie,10,4);egg((0,front(s.t,0,2.58,.040),2.585),(.046,.034,.040),tie,n=14);s.buttons((1.76,1.98),-.05,s.pale,.018);s.patch(-.22,2.18,s.pale,.070,.026);return s
+def dead(s):return s.dye('Dead skin','7E8C66',rough=.6)
+def walk3():
+ s=Suit('Z3','7E6A48','5C3E42',True,tone='A3A88A');rags(s,14);s.collar(2.34);s.buttons((1.80,1.98,2.16),0,s.pale);s.tape(1.66,s.trim,.040);dot=s.dye('Print','B59E74')
+ for k in range(16):x,z=-.30+.20*(k%4)+.09*(k//4%2),1.78+.17*(k//4);egg((x,front(s.t,x,z,.004),z),(.020,.006,.020),dot,n=10)
+ tear(s,.17,2.20,dead(s));return s
+def walk4():
+ s=Suit('Z4','4B5A66','36424C',tone='8C9A78');rags(s,21);v=s.vest(s.dye('Work vest','B0602A'),lift=.036);glow=s.dye('Reflective','B9AD78',rough=.5)
+ for z in (1.84,2.14):s.tape(z,glow,.030,.050)
+ s.t=v;s.belt();tear(s,-.25,2.30,dead(s));return s
+def walk5():
+ s=Suit('Z5','6B4A42','8A7A58',tone='9DA892');rags(s,33);s.collar(2.30);wool=s.dye('Wool','6B4A42',rough=.95)
+ clay('Cardigan',(-.60,-.48,1.50),(.60,.46,2.56),.0105,lambda P:(lambda a:si(shell(P,0,s.rows)-.020-.014*np.abs(np.cos(15*a))**.6,np.maximum(np.maximum(1.53-P[2],P[2]-2.50),(.040-np.abs(P[0]))*(P[1]<0)),.02))(np.arctan2(P[0],-P[1])),wool)
+ for z in (1.74,1.94,2.34):stud((-.075,front(s.t,-.075,z)-.046,z),.024,s.hide)
+ return s
+def walk6():s=Suit('Z6','34343A','4E3436',lapped=0,tone='7F957F');s.leather();rags(s,40);s.collar(2.20);zipper(s);spikes(s,2);s.belt();tear(s,.20,2.14,dead(s));return s
+def walk7():
+ s=Suit('Z7','A8A48E','7C8A84',True,tone='A8AA94');rags(s,52);s.collar(2.28,s.main);s.buttons((1.70,1.88,2.06),0,s.trim);p=s.pocket(-.21,2.18,.085,.078);red_cross(-.21,front(p,-.21,2.165)-.008,2.165,.82,-.25);s.pocket(.25,1.75,.100,.090);tear(s,.22,2.24,dead(s));return s
+def walk8():
+ s=Suit('Z8','74705A','4A3A30',tone='8A9468');rags(s,61);bib=lambda x,z:np.maximum(np.abs(x)-np.interp(z,[1.50,1.98,2.10,2.34],[.45,.42,.265,.225]).astype('f4'),np.abs(z-1.915)-.420);den=s.dye('Overalls','3C5068')
+ b=caster(panel('Bib',(-.58,-.54,1.44),(.58,.20,2.40),den,bib,.034,.018,seed=8,rows=s.rows))
+ for k in (-1,1):tube([(k*.195,front(b,k*.195,2.28,.006),2.28),(k*.265,-.320,2.43),(k*.310,-.235,2.59),(k*.315,.02,2.680),(k*.28,.24,2.54),(k*.20,.35,2.20)],.032,den,10,6);stud((k*.195,front(b,k*.195,2.285,.028),2.285),.024,s.brass)
+ return s
 COATS=dict(Leather=leather,Ox=ox,Chief=chief,Apron=apron,Indigo=indigo,Honey=honey,Sky=sky,Hike=hike,Clay=clay_,Lilac=lilac,Mint=mint,Linen=linen,Medic=medic,Rescue=rescue,Storm=storm,
- R0=raid0,R1=raid1,R2=raid2,R3=raid3,R4=raid4,R5=raid5,R6=raid6,Z0=walk0,Z1=walk1,Z2=walk2)
+ R0=raid0,R1=raid1,R2=raid2,R3=raid3,R4=raid4,R5=raid5,R6=raid6,Z0=walk0,Z1=walk1,Z2=walk2,Z3=walk3,Z4=walk4,Z5=walk5,Z6=walk6,Z7=walk7,Z8=walk8)
 # Who wears what most often, for the preview
 PAIR=dict(VVy='Chief',VHawk='Leather',VBeanie='Ox',VBlade='Ox',VShade='Leather',VFang='Leather',VPunk='Leather',VSun='Sky',VDenim='Indigo',VRose='Sky',VBlue='Mint',VKnit='Lilac',VBuns='Honey',VSilver='Lilac',VBraids='Medic',VAmber='Storm',VCloud='Rescue',VLime='Rescue',VHat0='Apron',VHat1='Hike',VHat3='Linen')
 worn_by=lambda K:PAIR.get(K,'Storm' if K[0]=='M' else K)
@@ -468,6 +506,7 @@ for name,test in (('folk',lambda k:k[0] not in 'RZ' or k=='Rescue'),('foes',lamb
  pack={}
  for h in filter(test,heads):
   pack['npcClayHead'+h]=bake(parts('Head '+h,4000,up()))
+  pack['npcClayLiteHead'+h]=bake(parts('Head '+h,700,up(),8))
   if 'Lids '+h in nodes:pack['npcClayLids'+h]=bake(parts('Lids '+h,360,up()))
- for c in filter(test,coats):s=suits[c];pack['npcClayCoat'+c]=bake(parts('Coat '+c,3600,stand));sleeves(pack,c,s.main.name,s.trim.name,.90 if s.slim else .96)
+ for c in filter(test,coats):s=suits[c];pack['npcClayCoat'+c]=bake(parts('Coat '+c,3600,stand));pack['npcClayLiteCoat'+c]=bake(parts('Coat '+c,560,stand,8));sleeves(pack,c,s.main.name,s.trim.name,.90 if s.slim else .96)
  if pack:mobile.pack(dest/(name+'-cast.bin.gz'),pack)

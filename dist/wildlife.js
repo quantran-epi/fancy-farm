@@ -7,8 +7,9 @@ import {shore} from './coast.js'
 import {marineMeshes,sampleSea} from './marine.js'
 import {floor,sites,shelter,trailAt,drivewayAt,bayZ} from './highlands.js'
 import {outerHeight,lakes,meadows,southRiverZ} from './landscape.js'
+import {layLoop,onLoop,roam} from './roam.js'
 
-const {sin,cos,abs,atan2,hypot,PI}=Math
+const {sin,cos,abs,atan2,hypot,min,max,PI}=Math
 
 function makeRng(seed=918273){
  let s=seed>>>0
@@ -378,13 +379,11 @@ function createPopulations(){
  ]
  for(const hz of hordeSpecs){
   for(let i=0;i<hz.n;i++){
-   const modePool=hz.density==='dense'?['shamble','shamble','sprint','idle','stalk']:['shamble','idle','stalk','sprint']
    outerZombies.push({
-    variant:i%3,cx:hz.cx,cz:hz.cz,
+    variant:i%3,way:i%2?1:-1,cx:hz.cx,cz:hz.cz,
     rx:between(hz.r*.28,hz.r),rz:between(hz.r*.28,hz.r),
     speed:between(.10,.26),phase:rng()*PI*2,
     scale:between(.92,1.12),density:hz.density,
-    baseMode:modePool[i%modePool.length],
     cycleOffset:between(0,40),cycleLen:between(24,42)
    })
   }
@@ -398,11 +397,10 @@ function createPopulations(){
  for(let i=0;i<stragglerSpots.length;i++){
   const [sx,sz]=stragglerSpots[i]
   outerZombies.push({
-   variant:i%3,cx:sx,cz:sz,
+   variant:i%3,way:i%2?1:-1,cx:sx,cz:sz,
    rx:between(3.0,6.5),rz:between(3.0,6.5),
    speed:between(.06,.14),phase:rng()*PI*2,
    scale:between(.92,1.12),density:'sparse',
-   baseMode:i%3===0?'idle':'shamble',
    cycleOffset:between(0,30),cycleLen:between(28,46)
   })
  }
@@ -426,56 +424,75 @@ function createPopulations(){
 
  // Small roaming groups on the outer ridges. They exist regardless of
  // radio, patrols or missions and never spawn in response to a request.
- for(const [cx,cz] of [[-88,52],[-54,90],[-58,-14],[33,-13],[50,86],[1,54]]){
-   for(let j=0;j<5;j++)outerZombies.push({cx,cz,variant:j%3,density:'medium',
-     rx:between(1.6,2.55),rz:between(2.7,4.6),speed:between(.12,.255),phase:rng()*PI*2,
+ for(const [cx,cz] of [[-87.1,53.6],[-53.1,91.6],[-57.1,-12.4],[52.1,-9.6],[50.9,87.6],[.1,57.4]]){
+   for(let j=0;j<5;j++)outerZombies.push({cx,cz,variant:j%3,way:j%2?1:-1,density:'medium',
+     rx:between(1.3,1.6),rz:between(3.2,4.6),speed:between(.12,.255),phase:rng()*PI*2,
      scale:between(.91,1.07),cycleOffset:between(0,30),cycleLen:between(28,46),ridge:true})
  }
  return {groundCritters,eagles,birdFlocks,lakeFish,insects,outerZombies,huntPacks,pushOutCore}
 }
 
+// Metres a second, and the share of the time spent on it.
+const habits={
+ deer:[['graze',.48,0],['walk',.30,.55],['graze',.14,0],['trot',.08,2.1]],
+ goat:[['graze',.55,0],['walk',.30,.45],['graze',.15,0]],
+ boar:[['root',.36,0],['walk',.40,.60],['root',.14,0],['trot',.10,1.7]],
+ fox:[['watch',.22,0],['walk',.38,.85],['watch',.12,0],['trot',.28,2.0]]
+}
 let wildPopulation
 const population=()=>wildPopulation??=createPopulations()
+// Mostly standing and drifting. Now and then something sets one off.
+const drift=[['idle',.26,0],['shamble',.34,.34],['stalk',.20,.20],['idle',.10,0],['sprint',.10,1.05]]
+const alone=[['idle',.40,0],['shamble',.38,.30],['stalk',.22,.18]]
+const grounds=new WeakMap()
+function ground(c,trail){
+ if(!grounds.has(c))grounds.set(c,layLoop(c.cx,c.cz,c.rx,c.rz,c.ridge?1.45:trail))
+ return grounds.get(c)
+}
+// The packs beside a station keep pacing its fence.
+const prowl=[['shamble',.42,.42],['stalk',.16,.24],['shamble',.42,.42]]
+const planOf=z=>z.ridge?prowl:z.density==='sparse'?alone:drift
+function modeAt(z,t){
+ let u=((t+z.cycleOffset)%z.cycleLen)/z.cycleLen
+ for(const [mode,share] of planOf(z))if((u-=share)<0)return mode
+ return 'idle'
+}
 export function roamingZombie(id,now,camera){
  const pops=population(),z=pops.outerZombies[id],t=now*.001
- const cycle=((t+z.cycleOffset)%z.cycleLen)/z.cycleLen
- // Periodically shift behavior so crowds feel unpredictable and alive
- const behavior=cycle<.18?'idle':cycle<.34&&z.density!=='sparse'?'sprint':cycle<.52?'stalk':'shamble'
- let x,zPos,yaw,pitch,bob=0,scaleY=z.scale
- if(z.ridge){
-  const a=t*z.speed+z.phase
-  ;[x,zPos]=pops.pushOutCore(z.cx+cos(a)*z.rx,z.cz+sin(a)*z.rz)
-  yaw=atan2(-sin(a)*z.rx,cos(a)*z.rz)
-  pitch=.09*sin(t*3+z.phase)
-  bob=.056*abs(sin(t*3+z.phase))
- }else if(behavior==='idle'){
-  const a=z.phase+Math.floor((t+z.cycleOffset)/z.cycleLen)*1.7
-  ;[x,zPos]=pops.pushOutCore(z.cx+cos(a)*z.rx*.55,z.cz+sin(a)*z.rz*.55)
-  yaw=a+sin(t*.7+z.phase)*.65
-  pitch=.06*sin(t*.9+z.phase)
-  scaleY=z.scale*(1+.02*sin(t*1.6+z.phase))
- }else{
-  const mult=behavior==='sprint'?1.95:behavior==='stalk'?.62:1.0
-  const a=t*z.speed*mult+z.phase
-  const rx=z.rx*(behavior==='stalk'?.65:1.0)
-  const rz=z.rz*(behavior==='stalk'?.65:1.0)
-  const rawX=z.cx+cos(a)*rx,rawZ=z.cz+sin(a)*(behavior==='sprint'?rz*.82:rz)
-  ;[x,zPos]=pops.pushOutCore(rawX,rawZ)
-  const dx=-sin(a)*rx,dz=cos(a)*rz
-  yaw=atan2(dx,dz)+sin(t*2.1+z.phase)*.16
-  const rate=behavior==='sprint'?7.2:behavior==='stalk'?2.4:3.6
-  bob=abs(sin(t*rate+z.phase))*(behavior==='sprint'?.14:.06)
-  pitch=behavior==='stalk'?.22:behavior==='sprint'?.18:.07*sin(t*rate+z.phase)
-  if(behavior==='stalk')scaleY=z.scale*.92
- }
- if(camera&&!camera.across(x,zPos,3)||shore(x,zPos)<.65||trailAt(x,zPos)?.distance<1.42)return null
- const y=outerHeight(x,zPos)
- return {id,x,z:zPos,y,yaw,scaleY,pitch,bob}
+ if(camera&&!camera.across(z.cx,z.cz,18))return null
+ const loop=ground(z,1.9)
+ if(!loop)return null
+ const p=roam(loop,planOf(z),z.cycleLen,t+z.cycleOffset+z.phase*40,z.way),{x,z:zPos,mode}=p
+ if(camera&&!camera.across(x,zPos,3))return null
+ const yaw=p.yaw+(mode==='idle'?.5*sin(t*.31+z.phase):0),bob=.05*min(1,p.speed*2)*abs(sin(p.d*5))
+ const pitch=mode==='sprint'?.18:mode==='stalk'?.22:.07*sin(t*.9+z.phase)
+ return {id,x,z:zPos,y:outerHeight(x,zPos),yaw,scaleY:z.scale,pitch,bob,mode}
 }
 export function outerWalkers(now){
  return population().outerZombies.map((_,id)=>roamingZombie(id,now)).filter(Boolean)
 }
 
+const undead=(p,who,mode,y)=>Object.assign(p,{who,mode,ground:y})
+const ramp=(a,b,v)=>{v=min(1,max(0,(v-a)/(b-a)));return v*v*(3-2*v)}
+const quarry=[['graze',.40,0],['trot',.16,2.6],['graze',.20,0],['walk',.24,.5]]
+function hunt(hp,t){
+ const loop=hp.loop===undefined?hp.loop=layLoop(hp.cx,hp.cz,hp.r,hp.r,1.9,2):hp.loop
+ if(!loop||loop.length<9)return null
+ const s=t+hp.offset,n=Math.floor(s/hp.cycle),u=s/hp.cycle-n
+ const prey=roam(loop,quarry,hp.cycle,s),kx=loop.x,kz=loop.z
+ // Where the animal stood grazing decides the direction of this attempt.
+ const [gx,gz]=onLoop(loop,roam(loop,quarry,hp.cycle,n*hp.cycle).d),far=hypot(gx-kx,gz-kz)||1
+ const out=ramp(0,.38,u)*.45+ramp(.38,.54,u)*.50,back=ramp(.56,.72,u),k=out*(1-back)
+ const members=hp.members.map(mb=>{
+   const ax=kx+1.18*cos(mb.ang),az=kz+1.18*sin(mb.ang)
+   // Fan out a little on the way, always inside the clearing.
+   const side=.35*cos(mb.ang*2),reach=max(.5,1-1.5/far)
+   const bx=kx+(gx-kx)*reach-(gz-kz)/far*side,bz=kz+(gz-kz)*reach+(gx-kx)/far*side
+   const feeding=k<.004,ahead=u<.55?1:-1
+   return {x:ax+(bx-ax)*k,z:az+(bz-az)*k,feeding,yaw:feeding?atan2(kx-ax,kz-az):atan2((bx-ax)*ahead,(bz-az)*ahead)}
+ })
+ return {prey,kx,kz,u,members}
+}
 let cached=null,cachedPacked=false
 export function createWildlife(packed=null){
  const hasPacked=Boolean(packed&&Object.keys(packed).length)
@@ -493,20 +510,16 @@ export function createWildlife(packed=null){
   sampleSea(list,t,camera)
   // Walking / grazing land wildlife
   for(const c of pops.groundCritters){
-   const a=t*c.speed+c.phase
-   // Gentle figure-eight / elliptical loop so creatures stay grounded and varied
-   const x=c.cx+cos(a)*c.rx
-   const z=c.cz+sin(a)*(c.kind==='fox'?c.rz*sin(a*.5):c.rz)
-   if(shore(x,z)<.58||(camera&&!camera.across(x,z,4))||baseAt(x,z,2.95)||drivewayAt(x,z)||shelter(x,z,1.5)>=0)continue
-   const dx=-sin(a)*c.rx*c.speed
-   const dz=c.kind==='fox'
-    ?c.rz*(cos(a)*sin(a*.5)+.5*sin(a)*cos(a*.5))*c.speed
-    :cos(a)*c.rz*c.speed
-   const yaw=atan2(dx,dz)
-   const y=outerHeight(x,z)
-   const hop=c.kind==='deer'||c.kind==='fox'?abs(sin(t*c.bobRate+c.phase))*.09:abs(sin(t*c.bobRate+c.phase))*.05
-   const pitch=sin(t*c.bobRate*.5+c.phase)*.03
-   list.push([c.model,x,y+hop,z,yaw,c.scale,c.scale*(1+.025*sin(t*2+c.phase)),c.scale,pitch])
+   if(camera&&!camera.across(c.cx,c.cz,c.rx+12))continue
+   const loop=ground(c,0)
+   if(!loop)continue
+   const p=roam(loop,habits[c.kind],c.cycleLen??=26+(c.phase*7.3)%19,t+c.phase*37,c.speed*50%2<1?1:-1)
+   if(camera&&!camera.across(p.x,p.z,4))continue
+   // Hooves only leave the ground while they cover it. A grazing head dips.
+   const going=min(1,p.speed*1.6),pace=p.d*(c.kind==='fox'?6:4.2)
+   const hop=going*abs(sin(pace))*(c.kind==='deer'||c.kind==='fox'?.07:.035)
+   const graze=(1-going)*(c.kind==='fox'?0:.10*max(0,sin(t*.5+c.phase)))
+   list.push([c.model,p.x,outerHeight(p.x,p.z)+hop,p.z,p.yaw+(1-going)*.25*sin(t*.23+c.phase),c.scale,c.scale*(1+.012*sin(t*2+c.phase)),c.scale,going*.05*sin(pace)+graze])
   }
 
   // Soaring golden eagles with articulated flapping wings
@@ -574,64 +587,23 @@ export function createWildlife(packed=null){
    const p=bound?blockerPose(bound.q,bound.p,clock):roamingZombie(id,clock,camera)
    if(bound)p.y=outerHeight(p.x,p.z)
    if(!p||camera&&!camera.across(p.x,p.z,3))continue
-   list.push(['wildZombie'+z.variant,p.x,p.y+p.bob,p.z,p.yaw,z.scale,p.scaleY,z.scale,p.pitch])
+   list.push(undead(['wildZombie'+z.variant,p.x,p.y+p.bob,p.z,p.yaw,z.scale,z.scale,z.scale,p.pitch],id,bound?'siege':p.mode,p.y))
   }
 
-  // 4 live hunt packs cycling smoothly: stalk -> chase prey -> feed on carcass -> disperse
-  for(const hp of pops.huntPacks){
-   const u=((t+hp.offset)%hp.cycle)/hp.cycle
-   // Deterministic kill/carcass spot inside the meadow
-   const kAng=Math.floor((t+hp.offset)/hp.cycle)*1.9+hp.offset*.17
-   const [kx,kz]=pops.pushOutCore(hp.cx+cos(kAng)*hp.r*.42,hp.cz+sin(kAng)*hp.r*.42)
-   if(camera&&!camera.across(kx,kz,18))continue
-   const ky=outerHeight(kx,kz)
-   if(u<.36){
-    // STALK: prey grazes calmly while zombies slowly close in around it
-    const pa=u/.36*PI*1.1+kAng
-    const [px,pz]=pops.pushOutCore(kx+cos(pa)*2.2,kz+sin(pa)*2.2)
-    const py=outerHeight(px,pz)
-    list.push([hp.preyModel,px,py+abs(sin(t*2.2+hp.offset))*.05,pz,atan2(-sin(pa),cos(pa)),1.02,1.02,1.02,.04*sin(t*2)])
-    const dist=7.6-4.2*(u/.36)
-    for(const mb of hp.members){
-     const a=mb.ang+t*.09
-     const [zx,zz]=pops.pushOutCore(px+cos(a)*dist,pz+sin(a)*dist)
-     const zy=outerHeight(zx,zz)
-     list.push(['wildZombie'+mb.variant,zx,zy+abs(sin(t*2.6+mb.bitePhase))*.05,zz,atan2(px-zx,pz-zz),mb.scale,mb.scale*.93,mb.scale,.20])
-    }
-   }else if(u<.54){
-    // CHASE: prey bolts fast toward the center; pack sprints in hot pursuit
-    const ct=(u-.36)/.18
-    const sAng=kAng+1.8
-    const sx=hp.cx+cos(sAng)*hp.r*.78,sz=hp.cz+sin(sAng)*hp.r*.78
-    const [px,pz]=pops.pushOutCore(sx+(kx-sx)*ct,sz+(kz-sz)*ct)
-    const py=outerHeight(px,pz)
-    const pyaw=atan2(kx-sx,kz-sz)
-    list.push([hp.preyModel,px,py+abs(sin(t*9.5+hp.offset))*.26,pz,pyaw,1.02,1.02,1.02,.12*sin(t*9.5)])
-    for(const mb of hp.members){
-     const trail=4.8-3.5*ct
-     const [zx,zz]=pops.pushOutCore(px-sin(pyaw)*trail+cos(mb.ang)*1.3,pz-cos(pyaw)*trail+sin(mb.ang)*1.3)
-     const zy=outerHeight(zx,zz)
-     list.push(['wildZombie'+mb.variant,zx,zy+abs(sin(t*7.8+mb.bitePhase))*.14,zz,atan2(px-zx,pz-zz),mb.scale,mb.scale,mb.scale,.24])
-    }
-   }else if(u<.90){
-    // FEED: prey lies as wildCarcass while pack crouches & gnaws around it
-    list.push(['wildCarcass',kx,ky-.04,kz,kAng*.6,1.05,1.05,1.05,0])
-    for(const mb of hp.members){
-     const r=1.18
-     const [zx,zz]=pops.pushOutCore(kx+cos(mb.ang)*r,kz+sin(mb.ang)*r)
-     const zy=outerHeight(zx,zz)
-     const chomp=abs(sin(t*mb.biteRate+mb.bitePhase))
-     list.push(['wildZombieFeed',zx,zy-.02,zz,atan2(kx-zx,kz-zz),mb.scale,mb.scale*(.94+.07*chomp),mb.scale,.12+.22*chomp])
-    }
-   }else{
-    // DISPERSE: carcass gone, zombies straighten up and drift back into the treeline
-    const dt=(u-.90)/.10
-    for(const mb of hp.members){
-     const dist=1.4+dt*6.8
-     const [zx,zz]=pops.pushOutCore(kx+cos(mb.ang)*dist,kz+sin(mb.ang)*dist)
-     const zy=outerHeight(zx,zz)
-     list.push(['wildZombie'+mb.variant,zx,zy+abs(sin(t*3.2+mb.bitePhase))*.06,zz,mb.ang,mb.scale,mb.scale,mb.scale,.08])
-    }
+  // The pack rises from a carcass, creeps up on a grazing animal, loses the
+  // race and shuffles back to its meal. Nobody appears out of thin air.
+  for(const [n,hp] of pops.huntPacks.entries()){
+   if(camera&&!camera.across(hp.cx,hp.cz,20))continue
+   const h=hunt(hp,t)
+   if(!h)continue
+   const {prey:p,kx,kz,u}=h
+   list.push([hp.preyModel,p.x,outerHeight(p.x,p.z)+abs(sin(p.d*3.2))*.11*min(1,p.speed),p.z,p.yaw,1.02,1.02,1.02,.05*sin(p.d*3.2)*min(1,p.speed)+(p.speed<.1?.10*max(0,sin(t*.5)):0)])
+   list.push(['wildCarcass',kx,outerHeight(kx,kz)-.04,kz,hp.offset,1.05,1.05,1.05,0])
+   for(const [j,mb] of hp.members.entries()){
+    const q=h.members[j],y=outerHeight(q.x,q.z),chomp=abs(sin(t*mb.biteRate+mb.bitePhase))
+    list.push(undead(q.feeding
+     ?['wildZombieFeed',q.x,y-.02,q.z,q.yaw,mb.scale,mb.scale*(.94+.07*chomp),mb.scale,.12+.22*chomp]
+     :['wildZombie'+mb.variant,q.x,y,q.z,q.yaw,mb.scale,mb.scale,mb.scale,.16],200+n*8+j,q.feeding?'feed':u<.36?'stalk':u<.54?'sprint':'shamble',y))
    }
   }
 
@@ -641,28 +613,14 @@ export function createWildlife(packed=null){
  function zombieSnapshot(t){
   const modes=new Set()
   let carcassCount=0,feedCount=0,standingCount=0
-  for(const z of pops.outerZombies){
-   const cycle=((t+z.cycleOffset)%z.cycleLen)/z.cycleLen
-   modes.add(cycle<.18?'idle':cycle<.34&&z.density!=='sparse'?'sprint':cycle<.52?'stalk':'shamble')
-   standingCount++
-  }
+  for(const z of pops.outerZombies){modes.add(modeAt(z,t+z.phase*40));standingCount++}
   const carcasses=[],feeders=[]
   for(const hp of pops.huntPacks){
-   const u=((t+hp.offset)%hp.cycle)/hp.cycle
-   if(u<.36)modes.add('stalk')
-   else if(u<.54)modes.add('chase')
-   else if(u<.90){
-    modes.add('feed')
-    const kAng=Math.floor((t+hp.offset)/hp.cycle)*1.9+hp.offset*.17
-    const [kx,kz]=pops.pushOutCore(hp.cx+cos(kAng)*hp.r*.42,hp.cz+sin(kAng)*hp.r*.42)
-    carcasses.push([kx,kz])
-    carcassCount++
-    for(const mb of hp.members){
-     const [zx,zz]=pops.pushOutCore(kx+cos(mb.ang)*1.18,kz+sin(mb.ang)*1.18)
-     feeders.push([zx,zz,kx,kz])
-     feedCount++
-    }
-   }else modes.add('shamble')
+   const h=hunt(hp,t)
+   if(!h)continue
+   modes.add(h.u<.38?'stalk':h.u<.54?'chase':'shamble')
+   carcasses.push([h.kx,h.kz]);carcassCount++
+   for(const q of h.members)if(q.feeding){modes.add('feed');feeders.push([q.x,q.z,h.kx,h.kz]);feedCount++}
   }
   return {modes:[...modes],carcassCount,feedCount,standingCount,carcasses,feeders}
  }

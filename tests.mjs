@@ -4137,7 +4137,7 @@ test('the private boat lowers, rows, waits and returns on its own slings during 
  assert.deepEqual(scene(j.end).tender,rest.tender)
 })
 
-test('Kiên keeps the rifle slung for six idle actions and raises it only for a live intrusion',()=>{
+test('Kiên carries the rifle muzzle down for six idle actions and raises it only for a live intrusion',()=>{
  const g=f.start(0,t),seen=new Set()
  const scene=at=>{
    const p=escortPose(g.guard,at),out=[]
@@ -4150,7 +4150,7 @@ test('Kiên keeps the rifle slung for six idle actions and raises it only for a 
  for(const sec of [1,10,22,35,49,61,74]){
    const at=t+sec*1000,{p,out,angle}=scene(at)
    seen.add(p.action)
-   assert.ok(angle>1)
+   assert.ok(angle<-.4)
    assert.equal(out.some(o=>o[0]==='binoculars'),p.action==='scan')
    assert.equal(out.some(o=>o[0]==='page'),p.action==='notes')
    assert.deepEqual(p,escortPose(structuredClone(g.guard),at))
@@ -4162,7 +4162,7 @@ test('Kiên keeps the rifle slung for six idle actions and raises it only for a 
  assert.ok(Math.abs(scene(at).angle)<.1)
  assert.match(reportFrom(g,6,at).voice,/cảnh giới/)
  g.guard.raid.raiders[0].hit=at+500
- assert.ok(scene(at+500).angle>1)
+ assert.ok(scene(at+500).angle<-.4)
  assert.equal(scene(at+500).p.action,'scan')
 })
 
@@ -4279,7 +4279,7 @@ test('each lookout changes gestures on an independent clock, with props, day and
    for(let ms=0;ms<62000;ms+=500){
      const at=base+ms,out=[]
      watchParty(out,g,ms/1000,at)
-     assert.equal(out.filter(o=>o[0]==='rifle'&&o[8]>1).length,4)
+     assert.equal(out.filter(o=>o[0]==='rifle'&&o[8]<-.4).length,4)
      assert.equal(out.filter(o=>o[0]==='grip').length,12)
      assert.ok(out.every(o=>o.slice(1).every(Number.isFinite)))
      for(const [i,id] of sentries.entries()){
@@ -4308,7 +4308,7 @@ test('only the assigned active tower aims at live climbers, switching to binocul
    const ready=now=>{
      const scene=[]
      watchParty(scene,g,0,now)
-     return scene.filter(o=>o[0]==='rifle'&&o[8]<0)
+     return scene.filter(o=>o[0]==='rifle'&&Math.abs(o[8])<.2)
    }
    b.armory.watch=1
    assert.equal(ready(at-1).length,0)
@@ -6671,7 +6671,10 @@ test('No station request or offline attack, and walkers on a single flank do not
    syncRescue(g,patrolClock+n*60000,true)
    assert.equal(g.rescue.call,null)
  }
- const target=5,k=2,at=patrolClock+8000,p=perimeterPost(target,k,at)
+ const target=5
+ let k=2,at=patrolClock
+ while(!surrounded(target,k=2,at,outerWalkers(at))&&!surrounded(target,k=3,at,outerWalkers(at)))at+=1000
+ const p=perimeterPost(target,k,at)
  const walkers=outerWalkers(at)
  const group=surrounded(target,k,at,walkers)
  assert.ok(group)
@@ -11394,7 +11397,7 @@ test('All twelve guards wear their own clay head, lids, sleeves and matching kit
    assert.ok(ids.includes('npcClayHeadG'+id),ids.join())
    assert.equal(ids.filter(n=>n.startsWith('npcClayPalm')).length,2)
    assert.equal(ids.includes('npcGearHolster')&&ids.includes('npcGearCrossbelt')&&ids.includes('npcGearTorch'),handler,ids.join())
-   assert.equal(ids.includes('npcGearRifle')&&ids.includes('npcGearSling'),!handler)
+   assert.equal(ids.includes('npcGearRifle'),!handler)
    blinked+=ids.includes('npcClayLidsG'+id)
   }
   assert.ok(blinked>1&&blinked<100,id+' blinks '+blinked)
@@ -11548,6 +11551,54 @@ test('Tâm steps up on a bed to work it, turns gradually and stays level on the 
  for(const [x,z] of [[.34,-1.56],[.34,.4],[.34,5.9],[-4.75,-1.42]])assert.ok(bedStep(x,z)<.001,x+','+z)
 })
 
+test('Walkers near or far, wandering, chasing or feeding are all sculpted, varied and light from afar',async()=>{
+ const {installCast,installClay,clayCast,dressCast}=await import('./dist/cast.js')
+ const geo={}
+ for(const pack of ['range','house','hazards','minh','foes'])installCast(new Uint8Array(gunzipSync(fs.readFileSync('dist/'+pack+'-cast.bin.gz'))),geo)
+ installClay(geo)
+ for(const far of [3,60]){
+  const faces=new Set()
+  for(let who=0;who<36;who++)for(const mode of ['idle','sprint','feed'])for(const t of [3,3.1,3.2]){
+   const list=[Object.assign(['walker'+who%3,0,0,0,.4,.87,.87,.87,0],{who,mode})]
+   if(mode!=='feed')for(const k of [-1,1])list.push(['shoe',.12*k,.34,0,-1.17,.87,.87,.87,k*.2*Math.sin(t*9)])
+   const out=clayCast(dressCast(list,geo,{x:0,z:far,eye:1.2,focal:900},t,0,true))
+   const head=out.find(p=>/Head/.test(p[0])),body=out.filter(p=>/Head|Coat|Arm|Wrist/.test(p[0]))
+   assert.ok(body.every(p=>p[0].startsWith('npcClay')&&geo[p[0]]),body.map(p=>p[0]).join())
+   assert.ok(out.flat().every(v=>typeof v!=='number'||Number.isFinite(v)))
+   assert.equal(out.filter(p=>/Palm/.test(p[0])).length,2)
+   if(far>50)assert.ok(body.reduce((n,p)=>n+geo[p[0]][2],0)<2600,'heavy')
+   faces.add(head[0]+out.find(p=>/Coat/.test(p[0]))[0])
+  }
+  assert.ok(faces.size>=18,'only '+faces.size+' looks')
+ }
+})
+test('The household and the guards stay sculpted when seen from far away',async()=>{
+ const {installCast,installClay,clayCast,dressCast}=await import('./dist/cast.js')
+ const {walkingStaff}=await import('./dist/household.js'),{teamMember}=await import('./dist/watch-scene.js')
+ const geo={}
+ for(const pack of ['range','house','watch','minh','clay','crew'])installCast(new Uint8Array(gunzipSync(fs.readFileSync('dist/'+pack+'-cast.bin.gz'))),geo)
+ installClay(geo)
+ const people=[out=>walkingStaff(out,{x:0,z:0,a:.3,step:.2},true,1),out=>walkingStaff(out,{x:0,z:0,a:.3,step:.2},false,1),out=>walkingStaff(out,{x:0,z:0,a:.3,step:.2},false,1,true),
+  ...[0,1,2,3,8,13].map(id=>out=>teamMember(out,id,{x:0,z:0,a:.3,step:0,action:'walk',lift:0,wave:0,sign:1},.02,0,1))]
+ for(const make of people){
+  const list=[];make(list)
+  const body=clayCast(dressCast(list,geo,{x:0,z:60,eye:1.2,focal:900},1,0,true)).filter(p=>/Head|Coat|Arm|Wrist|Eyes/.test(p[0]))
+  assert.ok(body.length>=6&&body.every(p=>p[0].startsWith('npcClayLite')&&geo[p[0]]),body.map(p=>p[0]).join())
+ }
+})
+test('Animals and walkers outside keep to open ground and never jump',async()=>{
+ const {openGround}=await import('./dist/roam.js'),wild=createWildlife(),last=new Map()
+ for(let t=500;t<620;t+=.25){
+  const count={}
+  for(const p of wild.sample(t)){
+   if(!/^wild/.test(p[0]))continue
+   const kind=p[0].replace(/[0-9]|Feed/g,''),id=p.who??kind+(count[kind]=(count[kind]??0)+1),q=last.get(id)
+   assert.ok(openGround(p[1],p[3]),p[0]+' inside a wall or water at '+p[1]+','+p[3])
+   if(q)assert.ok(Math.hypot(p[1]-q[1],p[3]-q[3])<1.5,id+' jumps')
+   last.set(id,p)
+  }
+ }
+})
 test('A climber hangs by at least one fist, pulls in surges and keeps every part of the rig',async()=>{
  const {installCast,dressCast}=await import('./dist/cast.js')
  const geo={}
@@ -11584,15 +11635,14 @@ test('Slung rifles ride on the torso and carried tools stay inside the fists',as
  const apart=(p,q)=>hypot(...p.map((v,i)=>v-q[i]))
  const dress=(pose,t)=>{const list=[];pose(list,t);return clayCast(dressCast(list,geo,eyes,t,0,true))}
  const part=(list,id)=>{const q=list.find(p=>p[0]===id);assert.ok(q,id+' in '+list.map(p=>p[0]).join());return q}
+ // The rifle lies across the chest and keeps to the torso while hands come and go.
  const gaps=[]
  for(const action of ['walk','notes','scan','stretch'])for(let t=0;t<6;t+=.17){
   const list=dress(out=>walkingStaff(out,{x:1,z:2,a:.6,step:action==='walk'?sin(7*t):0,action,lift:1},true,t),t)
   const body=part(list,'npcClayCoatKien'),gun=part(list,'npcGearRifle')
-  part(list,'npcGearSling')
-  for(const [on,back] of [[[.15,0,0],[.03,.86,-.2]],[[-.2,0,0],[-.2,.58,-.2]]])
-    gaps.push(apart(at(gun,gun.pitch??0,on),at(body,body.pitch,back)))
+  gaps.push(apart(at(gun,gun.pitch??0,[0,0,0]),at(body,body.pitch,action==='walk'?[-.165,.90,.235]:[-.145,.77,.25])))
  }
- assert.ok(Math.max(...gaps)<.12,'rifle off the back '+Math.max(...gaps))
+ assert.ok(Math.max(...gaps)<.08,'rifle off the chest '+Math.max(...gaps))
  const reaches=(pose,id,points,limit)=>{
   for(let t=0;t<4;t+=.23){
    const list=dress(pose,t),item=part(list,id)
@@ -11605,6 +11655,7 @@ test('Slung rifles ride on the torso and carried tools stay inside the fists',as
  }
  const guard=action=>(out,t)=>walkingStaff(out,{x:1,z:2,a:.6,step:0,action,lift:1},true,t)
  const tam=key=>(out,t)=>stewardActor(out,{key,id:0,x:1,z:2,a:.6},t)
+ reaches((out,t)=>walkingStaff(out,{x:1,z:2,a:.6,step:sin(7*t),action:'walk',lift:1},true,t),'npcGearRifle',{R:[-.005,-.055,0],L:[.19,-.005,0]},.05)
  reaches(guard('alert'),'npcGearRifle',{R:[-.005,-.055,0],L:[.19,-.005,0]},.05)
  reaches(guard('notes'),'npcGearLog',{R:[.03,0,-.04]},.05)
  reaches(guard('notes'),'npcGearPencil',{L:[0,0,0]},.01)

@@ -1,5 +1,17 @@
 # Last Survival · Điểm tiếp tục ngày 01/01/2027
 
+## Hàng đợi theo yêu cầu · 01/01/2027
+
+Lão đại đã duyệt cho tự quyết, với điều kiện: thực tế, chân thực, chơi để thư giãn, không gây căng thẳng, đội Minh luôn mạnh nhất và áp đảo.
+
+- [x] Zombie: bầy hoang vẽ bằng cùng bộ người đất sét (`wildWalker` trong `world.js`), chín dáng người, 18 kiểu phối đồ (`wardrobe`), lê chân, đuổi, quỳ gặm.
+- [x] Súng ôm trước ngực bằng hai tay (`carried` trong `rig.js`), treo trên dây khi tay bận. Người đi chúi về trước. Kẻ đột nhập leo dây bằng hai tay thay nhau.
+- [x] `dist/roam.js`: thú và zombie ngoài bìa có lối đi khép kín, tránh trại, nhà, cây, đá, sông và vực, không nhảy chỗ. Quanh bảy trạm dọn trống cây.
+- [x] Bản nhẹ nhìn xa bằng đất sét cho người nhà, đội gác, Khăn Đỏ, zombie. Người ngoài: đang xuất lại `folk-cast.bin.gz` (`folk.py -- <thư mục> final`, chỉ chép gói folk).
+- [ ] Thiết kế lại cả trại của Minh: thành cao hào sâu, hiện đại, ngăn nắp và rộng hơn một chút.
+- [ ] Thế giới bên ngoài: xấu, thiếu chi tiết, phi vật lý, đường là tấm phẳng đứt khúc trên cọc mảnh, cầu gỗ cắt ngang mặt đường, vách đá nhòe, cỏ trống.
+- [ ] Thế giới tự vận hành: kẻ tấn công có lai lịch, khách nhớ Minh, tiếng súng và ánh đèn kéo zombie, thời tiết có hậu quả, người nhà phản ứng, quyết định có giá nhẹ.
+
 ## Hoạt cảnh mới · 01/01/2027
 
 - Yêu cầu: làm lại tất cả hoạt cảnh và hành động, bản cũ chưa tốt.

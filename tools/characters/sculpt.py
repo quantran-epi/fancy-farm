@@ -492,13 +492,13 @@ def studio(W,H,samples):
  return cam,aim
 # Weight says how much detail a pigment deserves per area.
 WEIGHT={'Cheeks':4,'Espresso':1.6,'Honey clay':1.3,'Coffee':5,'Obsidian':9,'Sclera':2,'Light':9,'Navy':.3}
-def parts(node,budget,frame):
+def parts(node,budget,frame,least=60):
  import mobile
  me=bpy.data.objects[node].data;area=defaultdict(float);count=defaultdict(int)
  for p in me.polygons:area[p.material_index]+=p.area;count[p.material_index]+=len(p.vertices)-2
  names_=[m.name for m in me.materials];w={i:a*WEIGHT.get(next((k for k in WEIGHT if names_[i].startswith(k)),''),1) for i,a in area.items()}
  total=sum(w.values())
- return [mobile.select(node,names_[i],min(count[i],max(60,round(budget*w[i]/total))),frame) for i in sorted(w)]
+ return [mobile.select(node,names_[i],min(count[i],max(least,round(budget*w[i]/total))),frame) for i in sorted(w)]
 # Heads sit a little lower than Minh's tilted one.
 def up(low=.040):return lambda x,y,z:(.45*x,.45*(z-low)-1.408,-.45*y)
 def lie(low=.040):

@@ -801,6 +801,15 @@ function buildPropLibrary(){
 }
 
 // --- Populate hundreds of biome-matched trees, bamboo, boulders, ferns & clouds ---
+let scattered
+export function scenery(){
+ if(!scattered){
+   scattered=scatterWorld()
+   // Guards keep a clear field of view: nothing grows along a station fence.
+   scattered.items=scattered.items.filter(([name,x,,z])=>/Arch|Ledge|Crag/.test(name)||!baseAt(x,z,7))
+ }
+ return scattered
+}
 function scatterWorld(){
  const rng=makeRng(771883)
  const between=(a,b)=>a+(b-a)*rng()
@@ -1037,7 +1046,7 @@ export function createLandscape(packed=null){
    if(packed[k])props[k]=packed[k]
   }
  }
- const {items,clouds}=scatterWorld()
+ const {items,clouds}=scenery()
  cached={terrainChunks,waterMesh,seaTiles:seaTiles(MeshBuilder),props,items,clouds,
   sampleClouds(t){
    return clouds.map(c=>{

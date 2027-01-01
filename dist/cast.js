@@ -138,7 +138,7 @@ function posture(list,i,p,eyes,t,walk){
  for(let j=i+1;j<min(list.length,i+24)&&!leads(list[j]);j++){
    const q=list[j]
    if(q[0]==='boot'&&!step)step=(walk?swing(walk,q[8],-1):q[8])/.6
-   if(q[0]!=='grip'||q.swing!=null)continue
+   if(q[0]!=='grip'||q.swing!=null||q.hold)continue
    if(q.turn)turn=q.turn
    const dx=q[1]-x,dz=q[3]-z
    hands.push([(c*dx-d*dz)/s,(q[2]-y)/h,(d*dx+c*dz)/s,q.side??(hands.length?1:-1)])
@@ -215,10 +215,10 @@ function pose(body,{bow,twist,roll,breath}){
  return out
 }
 // A holster, anything on the back or a rifle across the chest belongs to the torso, not to the spot it was drawn.
-function worn(q,body){
+function worn(q,body,held=false){
  const [,x,y,z,a,,h]=body.stance,c=cos(a),d=sin(a)
  const dx=q[1]-x,dz=q[3]-z,v=q[2]-y,w=d*dx+c*dz
- if(q[0]!=='sidearm'&&(w>(q[0]==='rifle'?.3:-.08)*h||w<-.5*h||v<.3*h||v>1.6*h||abs(c*dx-d*dz)>.5*h))return q
+ if(!held&&q[0]!=='sidearm'&&(w>(q[0]==='rifle'?.3:-.08)*h||w<-.5*h||v<.3*h||v>1.6*h||abs(c*dx-d*dz)>.5*h))return q
  // Carry the offset behind the spine through the bow as well.
  const bow=body.pitch,turn=body[4]
  const at=joint(body,c*dx-d*dz,v),e=w*cos(bow)
@@ -234,9 +234,9 @@ function arm(out,body,hand,k,cloth,tone,prefix,walk=null){
  // Only retarget a free arm. Every carried prop already owns a wrist target.
  if(hand.swing!=null){
    const pace=walk?hand.swing-(walk.tread/.615+hand.swing)*walk.own:hand.swing,run=walk?min(1,max(0,walk.speed-1.3)):0
-   const w=(.094-k*pace*.25+.10*run)*s,u=k*(.305-.035*max(0,-k*pace)-.05*run)*s
+   const w=(.120-k*pace*.23+.10*run)*s,u=k*(.285-.045*max(0,-k*pace)-.05*run)*s
    target[0]=x+u*cos(a)+w*sin(a)
-   target[1]=y+s*(.668+.040*pace**2+.10*max(0,-k*pace)**1.5+.14*run)
+   target[1]=y+s*(.690+.040*pace**2+.10*max(0,-k*pace)**1.5+.14*run)
    target[2]=z+w*cos(a)-u*sin(a)
  }
  const j=out.length
@@ -254,6 +254,8 @@ function head(out,body,face,t,prefix,look=null,mood=null){
  const [,x,y,z,a,s,h,,r]=body
  const u=t+face.charCodeAt(0)*.27+x*.08
  const at=[...joint(body,0,1.408*h+.004*s*sin(2.6*u)),a+.071*sin(1.15*u)]
+ // Necks lean forward a little, nobody stands like a tin soldier.
+ if(mood){at[0]+=.028*s*sin(a);at[2]+=.028*s*cos(a)}
  if(mood)at[3]+=mood.yaw
  if(look){
    // Original focus, chewing, head turn and lean relative to its neck joint.
@@ -311,9 +313,34 @@ function climbing(out,list,i,key,t,prefix){
  }
  return i
 }
+// Nine sculpted walkers. Some swap clothes, so a pack is never a row of twins.
+const wardrobe=[0,1,2,3,4,5,6,7,8].map(k=>[k,k]).concat([[0,5],[1,8],[2,4],[3,7],[5,2],[6,0],[8,1],[0,6],[2,8]])
+const dressed=n=>{
+ const [face,cloth]=wardrobe[n%wardrobe.length]
+ return clay.has('npcLiteCoatZ'+cloth)&&clay.has('npcLiteHeadZ'+face)?['Z'+face,'Z'+cloth]:null
+}
+// Down on both knees at a carcass: tear with one hand, bring it up, chew.
+function gnawing(out,p,t,prefix,face,cloth){
+ const [,x,y,z,a,s]=p,u=(t*.34+p.who*.37)%1,up=ease(.30,.52,u)*(1-ease(.84,1,u)),tug=up?0:.05*sin(t*9)
+ const low=.34,back=.10,stance=['',x-sin(a)*back*s,y-low*s,z-cos(a)*back*s,a,s,s,s,0]
+ const body=pose([prefix+'Coat'+cloth,...stance.slice(1)],{bow:.98-.34*up+tug,twist:.16*sin(u*2*PI),roll:.03*sin(t*1.3),breath:0})
+ out.push(body)
+ head(out,body,face,t,prefix,null,{yaw:.12*sin(t*.8+p.who),nod:-.18+.10*up+.07*sin(t*11)*up,tilt:.10*sin(t*.6)})
+ const at=(u,v,w)=>['grip',x+s*(u*cos(a)+w*sin(a)),y+v*s,z+s*(w*cos(a)-u*sin(a)),a,s,s,s,0]
+ for(const k of [-1,1]){
+   const lift=k<0?up:.12*up
+   arm(out,body,at(k*(.17-.11*lift),.14+.46*lift+(k>0?tug:0),.46-.05*lift),k,cloth,3,prefix)
+   const from=out.length
+   leg(out,['shoe',x+k*.12*s*cos(a)-sin(a)*back*s,y+(.464-low)*s,z-k*.12*s*sin(a)-cos(a)*back*s,a,s,s,s,0],k,null,{r:1.15,bend:2.25,foot:.5})
+   if(prefix==='npcLite')for(let j=from;j<out.length;j++)out[j][0]=prefix+out[j][0].slice(4)
+ }
+}
 function hazard(out,list,i,key,t,prefix,lively,counts){
  const p=list[i]
  if(lively&&p.climb!=null)return climbing(out,list,i,key,t,prefix)
+ const skin=lively&&p.who!=null&&dressed(p.who),face=skin?skin[0]:key
+ if(skin)key=skin[1]
+ if(lively&&p.mode==='feed'){gnawing(out,p,t,prefix,face,key);return i}
  let body=[prefix+'Coat'+key,...p.slice(1)]
  const [,x,y,z,a,s]=body
  const undead=key[0]==='Z',number=+key[1]
@@ -322,26 +349,37 @@ function hazard(out,list,i,key,t,prefix,lively,counts){
  if(lively&&(sole?.[0]==='shoe'||sole?.[0]==='boot'&&abs(p[8])<.1&&abs(sole[8])<.95)){
    const order=(counts.get(key)||0)+1
    counts.set(key,order)
-   walk=stride(key+order,sole[8],t,p)
-   if(undead)walk.drag=number%2?1:-1
+   walk=stride(p.who!=null?'walker'+p.who:key+order,sole[8],t,p)
+   if(undead)walk.drag=(p.who??number)%3?(p.who??number)%2?1:-1:0
    settle(walk,sole[8],list.slice(i+2).find(q=>q[0]===sole[0])?.[8]??-sole[8])
    body[2]-=walk.drop*s
  }
  if(lively&&undead){
    // Shoulders lead, the head lolls after them and snaps up now and then.
-   const u=t*1.7+number*2.1+x*.3,jerk=ease(.86,.97,sin(u*.61))
-   mood={bow:.20+.05*sin(2*u),twist:.16*sin(u),roll:.07*sin(u+.6),breath:0,
-     yaw:-.10*sin(u)+.34*sin(u*.37),nod:.05+.08*sin(2*u+.9)-.22*jerk,tilt:.24*sin(u*.5+number)*(1-.8*jerk)}
+   // Each one is broken in its own way: hunched, tipped aside or stiff.
+   const own=p.who??number,u=t*(1.1+.13*(own%5))+own*2.1,jerk=ease(.86,.97,sin(u*.61)),hunt=p.mode==='sprint'||p.mode==='siege'
+   const way=own%2?1:-1,stepping=walk?walk.tread*walk.on:0
+   mood={bow:[.26,.12,.19,.34][own%4]+.03*sin(2*u)+(hunt?.14:0),twist:.10*sin(u)-.22*stepping,roll:way*[.03,.10,.06][own%3]+.05*sin(u+.6)+.10*stepping,breath:0,
+     yaw:-.10*sin(u)+(hunt?.06:.30)*sin(u*.37),nod:(hunt?-.16:.10)+.06*sin(2*u+.9)-.22*jerk,tilt:way*[.22,.10,.30][own%3]+.10*sin(u*.5)*(1-.8*jerk)}
    body=pose(body,mood)
  }
  out.push(body)
- head(out,body,key,t,prefix,null,mood)
+ head(out,body,face,t,prefix,null,mood)
  if(undead){
-   const swing=sin(t*3.4+number+x*.3)+p[8]*11
+   const swing=sin(t*3.4+number+x*.3)+p[8]*11,own=p.who??number,hunt=p.mode==='sprint'||p.mode==='siege'
    for(const k of [-1,1]){
-     const u=s*k*(.245+.041*swing),w=s*(.402-.076*k*swing)
-     const h=y+s*(.986+.123*k*swing+.041*number)
-     const hand=['grip',x+u*cos(a)+w*sin(a),h,z-u*sin(a)+w*cos(a),a-PI/2,s,s,s,-.24]
+     let u=s*k*(.245+.041*swing),w=s*(.402-.076*k*swing),h=y+s*(.986+.123*k*swing+.041*number),turn=a-PI/2
+     let hand=['grip',x+u*cos(a)+w*sin(a),h,z-u*sin(a)+w*cos(a),turn,s,s,s,-.24]
+     if(mood){
+       // Dead weight hangs and swings late. Only a chase brings the claws up.
+       const q=t*(1.1+.13*(own%5))+own*2.1,lag=walk?-.5*k*walk.tread*walk.on:0
+       const raised=hunt?1:[0,k<0?.75:0,k>0?.55:.1,.35][own%4],claw=hunt?.07*sin(q*4+k):.02*sin(q*1.7+k)
+       const side=.30-.10*raised,rest=[side*k,.60+.44*raised+claw,.13+.26*raised+lag*(1-raised)+.05*sin(q+k)]
+       // Hands belong to the crooked spine above them, not to the ground.
+       const at=joint(['',...body.stance.slice(1,4),a,1,1,1,body[8]*.7],rest[0]*s,rest[1]*s)
+       const ahead=s*(rest[2]+.62*sin(mood.bow)*(.3+.5*rest[1]))
+       hand=['grip',at[0]+ahead*sin(a),at[1]-.05*s*mood.bow,at[2]+ahead*cos(a),turn,s,s,s,-.24-.5*(1-raised)]
+     }
      arm(out,body,hand,k,key,3,prefix)
      if(list[i+1]?.[0]==='shoe'){
        const shoe=list[++i].slice()
@@ -442,7 +480,7 @@ export function dressCast(list,geo,eyes,t,scale=0,lively=false){
        const idle=(1-walk.on)*walk.lean
        body[1]-=.022*idle*p[5]*cos(p[4]);body[3]+=.022*idle*p[5]*sin(p[4])
        mood.roll+=.022*idle;mood.tilt-=.03*idle
-       mood.bow+=walk.on*(.03+.05*max(0,walk.speed-1))
+       mood.bow+=walk.on*(.11+.10*max(0,walk.speed-1));mood.nod-=walk.on*.07
      }
      stoop(mood,seated?.226:0,walk?1-walk.on:0,dip)
      follow(key,mood,p,t)
@@ -471,10 +509,10 @@ export function dressCast(list,geo,eyes,t,scale=0,lively=false){
        step(out,q,feet++?1:-1,prefix,walk)
      }else if(name===(kit?.arm??'upperArm')&&list[i+2]?.[0]===(kit?.cuff??'forearm')&&list[i+3]?.[0]==='grip'){
        const hand=list[i+3]
-       arm(out,body,hand,hand.side??(hands?1:-1),cloth,tone,prefix,walk)
+       arm(out,body,hand.hold&&mood?Object.assign(worn(hand,body,true),{side:hand.side}):hand,hand.side??(hands?1:-1),cloth,tone,prefix,walk)
        hands++
        i+=2
-     }else out.push(mood?worn(q,body):q)
+     }else out.push(mood?worn(q,body,q.hold):q)
      i++
    }
    // All visible parts, down to the moving hands, belong to this person.
@@ -493,9 +531,42 @@ const girth={Mai:.93,Kien:1.04,Watch1:1.03,Watch2:.98}
 const clay=new Map(),tint=[[1.052,1.073,1.17],[.967,.947,.906],[.862,.795,.717],[.70,1.08,1.15]]
 // Hands follow the face, whoever happens to wear it.
 const palms={Vy:2,Hawk:1,Beanie:0,Blade:0,Shade:1,Fang:2,Punk:1,Sun:0,Denim:1,Rose:0,Blue:1,Knit:0,Buns:0,Silver:1,Braids:1,Amber:0,Cloud:1,Lime:1,Hat0:0,Hat1:1,Hat3:0}
+// Distant sleeves: merge the vertices that share a cell of a coarse grid.
+export function thinned([start,n,f,block],cells=7){
+ const from=new DataView(block.buffer,start),lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9]
+ const read=(i,k)=>from.getInt16(i*12+k*2,true)
+ for(let i=0;i<n;i++)for(let k=0;k<3;k++){lo[k]=min(lo[k],read(i,k));hi[k]=max(hi[k],read(i,k))}
+ const step=max(1,(hi[0]-lo[0])/cells),wide=max(1,(hi[1]-lo[1])/4),ids=new Map(),to=[],sums=[]
+ for(let i=0;i<n;i++){
+   const key=[0,1,2].map(k=>Math.round((read(i,k)-lo[k])/(k?wide:step))).join()
+   if(!ids.has(key)){ids.set(key,sums.length);sums.push(new Array(10).fill(0))}
+   const q=sums[to[i]=ids.get(key)]
+   for(let k=0;k<3;k++){q[k]+=read(i,k);q[3+k]+=from.getInt8(i*12+6+k);q[6+k]+=from.getUint8(i*12+9+k)}
+   q[9]++
+ }
+ const faces=[]
+ for(let i=0;i<f;i++){
+   const t=[0,1,2].map(k=>to[from.getUint16(n*12+i*6+k*2,true)])
+   if(t[0]!==t[1]&&t[1]!==t[2]&&t[0]!==t[2])faces.push(t)
+ }
+ const data=new Uint8Array(sums.length*12+faces.length*6),out=new DataView(data.buffer)
+ for(const [i,q] of sums.entries()){
+   const long=hypot(q[3],q[4],q[5])||1
+   for(let k=0;k<3;k++){out.setInt16(i*12+k*2,Math.round(q[k]/q[9]),true);out.setInt8(i*12+6+k,Math.round(127*q[3+k]/long));out.setUint8(i*12+9+k,Math.round(q[6+k]/q[9]))}
+ }
+ for(const [i,t] of faces.entries())for(let k=0;k<3;k++)out.setUint16(sums.length*12+i*6+k*2,t[k],true)
+ return [0,sums.length,faces.length,data]
+}
 export function installClay(geo){
  if(!geo.npcMinhGripl)return // No hands or seat without Minh's pack. Keep the older cast.
- for(const id of Object.keys(geo))if(id.startsWith('npcClay'))clay.set('npc'+id.slice(7),id)
+ for(const id of Object.keys(geo))if(id.startsWith('npcClay')){
+   clay.set('npc'+id.slice(7),id)
+   if(/^npcClay(Arm|Wrist)/.test(id)&&geo['npcClayLiteCoat'+id.replace(/^npcClay(Arm|Wrist)/,'')]){
+     const small='npcClayLite'+id.slice(7)
+     geo[small]??=thinned(geo[id])
+     clay.set('npcLite'+id.slice(7),small)
+   }
+ }
  for(const [tone,gain] of tint.entries())for(const side of ['L','R']){
    const id='Palm'+side+tone
    if(geo['npcClay'+id])continue
@@ -561,14 +632,16 @@ export function clayCast(parts){
      continue
    }
    if(!id.startsWith('npc')){out.push(p);continue}
-   if(id.startsWith('npcCoat')){who=id.slice(7);writing=false;book=coat=null}
+   if(id.startsWith('npcCoat')||id.startsWith('npcLiteCoat')){who=id.slice(id[3]==='L'?11:7);writing=false;book=coat=null}
    let to=clay.get(id),shut=false
+   if(id==='npcLiteEyes'&&face.startsWith('Lite'))continue // Sculpted in.
    if(id==='npcEyes'&&face){
      // The sculpt has its own eyes. Only a blink needs a lid.
      if(p[6]>p[5]*.5)continue
      to=clay.get('npcLids'+face);shut=true
    }else if(id.startsWith('npcPalm')&&clay.has('npcCoat'+who))to='npcClay'+(face[0]==='V'?id.slice(3,-1)+palms[face.slice(1)]:id.slice(3))
    if(id.startsWith('npcHead'))face=to?id.slice(7):''
+   else if(id.startsWith('npcLiteHead'))face=to?'Lite'+id.slice(11):''
    if(!to){out.push(p);continue}
    const q=p.slice()
    q[0]=to

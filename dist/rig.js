@@ -46,17 +46,29 @@ export function reach(out,hero,y,s,side,hand,yaw,roll,length,anchor){
 }
 // A slung rifle lies flat on the back, muzzle over the left shoulder.
 export const slung=[-.12,.73,-.235,0,1.01]
+// On patrol the rifle lies across the chest, muzzle down to the left, both
+// hands on it. Hands that are needed elsewhere leave it hanging on its strap.
+export const carried=(free=0)=>{
+ const yaw=-.74-.10*free,roll=-.50-.22*free,at=[-.165+.02*free,.90-.13*free,.235+.015*free]
+ const line=(d,drop)=>[at[0]+d*cos(yaw)*cos(roll)+drop*sin(-roll)*cos(yaw),at[1]+d*sin(roll)+drop*cos(roll),at[2]-d*sin(yaw)*cos(roll)-drop*sin(-roll)*sin(yaw)]
+ return {at,yaw,roll,right:line(-.005,-.055),left:line(.19,-.005)}
+}
 // Kiên and the tower crew share the same shoulders and handheld props.
 export function guardArms(out,p,y,s,xyz,part,action,t,armed=true){
  if(action==='track')action='scan'
  const {a,step=0}=p
  const lift=p.lift??1,breath=.008*sin(t*2)
  const ready=armed&&action==='alert',kick=p.kick??0
+ const climbing=action==='climb',busy=!!gestures[action]||action==='scan'
+ const hold=armed&&!ready&&!p.stage&&!climbing?carried(busy?smooth(lift*2.5):0):null
  if(armed){
    if(ready)part('rifle',-.115,1.10+breath,.31-.05*kick,-PI/2,-.05+.09*kick)
    // On an errand the supplies take up the back.
    else if(p.stage)part('rifle',.10,.90,.25,PI,-.8)
+   else if(hold){part('rifle',...hold.at,hold.yaw,hold.roll);out.at(-1).hold=true}
    else part('rifle',...slung)
+   // Something to sort through at the end of an errand.
+   if(action==='inspect'&&p.stage)part('box',0,0,.50,0,0,.62)
  }
  // Raise and lower props along with their grips. The rest of the walk
  // leaves both hands free and the barrel pointed up behind the shoulder.
@@ -68,7 +80,7 @@ export function guardArms(out,p,y,s,xyz,part,action,t,armed=true){
  // Nobody starts a gesture on the same beat as the next post.
  const act=gestures[action]?.(t+p.x*.7+p.z*.3)
  for(const side of [-1,1]){
-   const hang=[side*.33,.62+breath,.063+side*step*.2]
+   const hang=hold?side<0?hold.right:hold.left:[side*.33,.62+breath,.063+side*step*.2]
    let hand=hang
    // Stock in the shoulder, the far hand under the barrel, chest turned away.
    if(ready)hand=side<0?[-.110,1.04+breath,.305-.05*kick]:[-.105,1.085+breath,.49-.05*kick]
@@ -78,7 +90,8 @@ export function guardArms(out,p,y,s,xyz,part,action,t,armed=true){
    else if(act)hand=act[side]
    if(lift<1&&hand!==hang&&!ready)hand=hand.map((v,i)=>hang[i]+(v-hang[i])*lift)
    reach(out,p,y,s,side,xyz(...hand),a,0,s*.372)
-   if(hand===hang)out.at(-1).swing=step
+   if(hand===hang&&hold)out.at(-1).hold=true
+   else if(hand===hang)out.at(-1).swing=step
    if(ready)out.at(-1).turn=-.62
  }
  // The handset goes up to the ear in the fist.

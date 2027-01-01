@@ -1811,7 +1811,9 @@ function valley(t,pose,person,hoistState,now){
    const [px,pz,a,step]=walkerPose(hunt,id,t)
    const floor=groundY(px,pz)
    pose('o4c5367',px,pz,0,.369*o.s,floor+.014,0,.012)
+   const own=liveActors.length
    person(px,pz,floor,a,o.s,step,'walker'+o.style,'shoe')
+   Object.assign(liveActors[own]??{},{who:id,mode:hunt?.pursuit?.actors[id]?.walking?'sprint':'idle'})
    if(view==='zombie'||cover&&escortTarget(d,id))mark(id,px,floor+.85*o.s,pz)
  }
  for(const [i,c] of camps.entries()){
@@ -2128,11 +2130,21 @@ function animate(t){
  }
  drawLive(t)
 }
+function wildWalker(p){
+ if(p.who==null)return []
+ const [,x,,z,a,,,size]=p,s=.87*size,y=p.ground,who=p.who+200,going=p.mode==='idle'?0:.3*sin(x*7+z*9)
+ const body=Object.assign(['walker'+who%3,x,y,z,a,s,s,s,0],{who,mode:p.mode})
+ return [body,...(p.mode==='feed'?[]:[-1,1].map(k=>['shoe',x+.136*k*cos(a)*s,y+.396*s,z-.136*k*sin(a)*s,a-PI/2,s,s,s,k*going]))]
+}
 function drawLive(t){
  beams=towerBeams(liveActors,eyes)
- const displayActors=dressCast(liveActors,geo,eyes,reducedMotion?.matches?0:t,scale,!!gpu)
- touchActors=eyes&&!view?displayActors:[]
  const field={now:Date.now(),rescue:game.rescue,outposts:game.outposts}
+ // The dead beyond the valley wear the same clay as the ones at the river.
+ const wilds=gpu&&!indoor&&outerWorld?wildWorld.sample(reducedMotion?.matches?0:t,frustum,field):null
+ const clay=wilds&&geo.npcLiteCoatZ0,beasts=clay?wilds.filter(p=>p.who==null):wilds
+ const crowd=clay?[...liveActors,...wilds.flatMap(wildWalker)]:liveActors
+ const displayActors=dressCast(crowd,geo,eyes,reducedMotion?.matches?0:t,scale,!!gpu)
+ touchActors=eyes&&!view?displayActors:[]
  if(distant)for(const actor of displayActors){
    const name=reduced.get(actor[0])
    if(name)actor[0]=name
@@ -2140,7 +2152,7 @@ function drawLive(t){
  if(gpu){
   const outside=!indoor&&outerWorld
   const waterTime=reducedMotion?.matches?0:t
-  gpu.render(distant?displayActors:clayCast(sculptMinh(displayActors,geo)),waterTime,outside?wildWorld.sample(t,frustum,field):null,outside?outerWorld.sampleClouds(waterTime):null,beams)
+  gpu.render(distant?displayActors:clayCast(sculptMinh(displayActors,geo)),waterTime,beasts,outside?outerWorld.sampleClouds(waterTime):null,beams)
   return
  }
  if(crop.cache.pad&&(view==='patrol'||view==='member'||view==='traveler'))eng.liveCrop(crop.left,crop.top,canvas.width,canvas.height)

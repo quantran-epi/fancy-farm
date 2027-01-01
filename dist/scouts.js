@@ -182,12 +182,13 @@ export function drawScout(p,pose){
  }else if(armed){
    const fired=p.shooting,kick=fired?p.kick??0:0
    const aim=fired?1:p.aim||0
-   const angle=-2.655+(2.655-PI/2)*aim,roll=-.21+.175*aim+.162*kick+.054*swing*(1-aim)
-   const f=.364-.139*aim-.083*kick,u=.187-.076*aim,h=.745+.121*aim+.026*beat*(1-aim)
+   // Across the chest on the road, into the shoulder to fire.
+   const angle=-.74+(.74-PI/2)*aim,roll=-.50+.465*aim+.162*kick+.03*swing*(1-aim)
+   const f=.265+.02*aim-.083*kick,u=-.165+.05*aim,h=.90+.10*aim+.012*beat*(1-aim)
    // Stock, barrel and hand targets use the same two rotations.
    const line=d=>[u+d*cos(angle)*cos(roll),h+d*sin(roll),f-d*sin(angle)*cos(roll)]
    item(member.gun,u,h,f,1,roll,angle)
-   right=[u,h-.083,f];left=line(.361);left[1]-=.041
+   left=[u,h-.083,f];right=line(.30);right[1]-=.041
    if(fired&&kick>.33){
      const muzzle=line(member.gun==='gunPump'?.86:member.gun==='gunDrum'?.70:.86)
      muzzle[1]+=.068

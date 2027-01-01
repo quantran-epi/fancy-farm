@@ -111,8 +111,8 @@ mobile.CLOSE=True
 dest=Path(sys.argv[sys.argv.index('--')+1]).resolve()
 pack={}
 for i in which:
- K='G'+str(i);pack['npcClayHead'+K]=bake(parts('Head '+K,13000,up()));pack['npcClayLids'+K]=bake(parts('Lids '+K,600,up()));pack['npcClayRest'+K]=bake(parts('Rest '+K,5000,lie()))
-for c in coats.values():K=c['key'];pack['npcClayCoat'+K]=bake(parts('Coat '+K,15000,stand));sleeves(pack,K,c['cloth'],c['cuff'])
+ K='G'+str(i);pack['npcClayHead'+K]=bake(parts('Head '+K,13000,up()));pack['npcClayLids'+K]=bake(parts('Lids '+K,600,up()));pack['npcClayRest'+K]=bake(parts('Rest '+K,5000,lie()));pack['npcClayLiteHead'+K]=bake(parts('Head '+K,800,up(),8))
+for c in coats.values():K=c['key'];pack['npcClayCoat'+K]=bake(parts('Coat '+K,15000,stand));pack['npcClayLiteCoat'+K]=bake(parts('Coat '+K,640,stand,8));sleeves(pack,K,c['cloth'],c['cuff'])
 mobile.pack(dest/'crew-cast.bin.gz',pack)
 if len(which)==len(MEN):
  # Roster portraits: four across, three down, one strip at a time.

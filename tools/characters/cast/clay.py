@@ -224,6 +224,7 @@ for c in crew:
  pack['npcClayLids'+K]=bake(parts('Lids '+K,900,up(low)))
  pack['npcClayRest'+K]=bake(parts('Rest '+K,12000,lie(low)))
  pack['npcClayCoat'+K]=bake(parts('Coat '+K,22000,stand))
+ pack['npcClayLiteHead'+K]=bake(parts('Head '+K,900,up(low),8));pack['npcClayLiteCoat'+K]=bake(parts('Coat '+K,700,stand,8))
  sleeves(pack,K,c['cloth'],c['cuff'],.88 if K=='Mai' else .96)
 mobile.pack(dest/'clay-cast.bin.gz',pack)
 
