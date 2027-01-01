@@ -124,5 +124,5 @@ export function labor(out,p,t,size){
  else if(key==='incubate')nest(man,age)
  else if(milking)milk(man,age)
  else if(h.model==='sheep')shear(man,age,lift)
- else gather(man,beat,lift,id?'produce'+h.item:'offf7ca',id?{low:.22,far:.52,size:.55,tug:0,soft:true}:{low:.34,far:.56,size:.07,tug:0,soft:true})
+ else gather(man,beat,lift,id?'produce'+h.item:'offf7ca',id?{low:.26,far:.52,size:.55,tug:0,soft:true}:{low:.34,far:.56,size:.07,tug:0,soft:true})
 }

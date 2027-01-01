@@ -4,7 +4,7 @@
 import {distanceBase} from './detail.js'
 import {reach} from './rig.js'
 import {leg,sink,knee,squat} from './minh-view.js'
-const {cos,sin,hypot,abs,min,max,atan2,sqrt,exp,PI}=Math
+const {cos,sin,hypot,abs,min,max,asin,atan2,sqrt,exp,PI}=Math
 export function installCast(bytes,geo){
  const offset=4+new DataView(bytes.buffer,bytes.byteOffset).getUint32(0,true)
  if(offset%2||offset>bytes.length)throw Error('Mục lục nhân vật')
@@ -59,8 +59,8 @@ function rig(geo,cloth,face,close){
 function step(out,pose,side,prefix,walk=null){
  const start=out.length
  if(walk){
-   const [x,z]=walk.aside,r=pose[8]
-   pose=pose.slice()
+   const [x,z]=walk.aside,r=swing(walk,pose[8],side)
+   pose=pose.slice();pose[8]=r
    pose[1]+=x;pose[2]-=(walk.drop+walk.low)*pose[6];pose[3]+=z
    // The first boot drawn is the right one. It swings forward while `dir` is positive.
    let gait=slack(walk,side)
@@ -80,38 +80,64 @@ function joint(body,u,v){
  const side=u*cos(r)-v*sin(r)
  return [x+cos(a)*side+sin(a)*w,y+v*cos(r)+u*sin(r),z-sin(a)*side+cos(a)*w]
 }
-const slack=({dir,lift,on,lean,drag},side)=>({lift:side*dir<0?lift*(side===drag?.22:1):0,on,ease:max(0,side*lean)*(1-on)})
+const slack=({dir,lift,on,lean,drag,own,foot},side)=>{
+ const f=foot[side],k=(side*dir<0?lift:0)*(1-own)+f.lift*own
+ return {lift:k*(side===drag?.22:1),on,ease:max(0,side*lean)*(1-on),push:own>.5?f.push:null,land:f.land}
+}
 // The lower of the two soles carries the body.
-const settle=(walk,a,b)=>{walk.drop=min(sink(a,slack(walk,-1)),sink(b,slack(walk,1)))}
-// Callers only give the swing of a stride. Which foot is in the air follows
-// from the last frame. Forgetting this costs one frame of a flat step.
+const settle=(walk,a,b)=>{walk.drop=min(sink(swing(walk,a,-1),slack(walk,-1)),sink(swing(walk,b,1),slack(walk,1)))}
+// Callers only say that somebody walks, each at a tempo of their own. The feet
+// follow the ground actually covered: a planted sole stays where it landed, and
+// a faster walker takes longer steps. Anyone marching on the spot, or seen for
+// the first time, keeps the caller's swing.
 const strides=new Map()
-function stride(key,r,t){
+function stride(key,r,t,[,x,,z,a,,h]){
  let g=strides.get(key)
- if(!g||t<g.t||t-g.t>1)strides.set(key,g={r,t,dir:1,peak:.3,on:0})
- const dt=t-g.t,moved=abs(r-g.r)>.0008
+ if(!g||t<g.t||t-g.t>1)strides.set(key,g={r,t,x,z,a,dir:1,peak:.3,on:0,phase:0,v:0,own:0,still:0})
+ const dt=t-g.t
  if(dt>0){
+   const moved=abs(r-g.r)>.0008,dx=x-g.x,dz=z-g.z,far=hypot(dx,dz),ahead=dx*sin(a)+dz*cos(a)
    if(moved){g.dir=r>g.r?1:-1;g.still=0}
-   else g.still=(g.still||0)+dt
+   else g.still+=dt
    g.on=min(1,max(0,g.on+(g.still>.12?-4:5)*dt))
    g.peak=max(.12,abs(r),g.peak*(1-.5*dt))
-   g.r=r;g.t=t
+   if(!g.on)g.phase=.6*PI
+   // Turning on the spot shuffles the feet as well.
+   const move=far>.7?0:far*(ahead<-.3*far?-1:1)+.15*h*abs(sin((a-g.a)/2))
+   g.v+=(move/dt-g.v)*(1-exp(-8*dt))
+   g.phase+=PI*move/(h*paceOf(g.v))
+   g.own+=((g.on>0&&abs(g.v)>.1?1:0)-g.own)*(1-exp(-10*dt))
+   Object.assign(g,{r,t,x,z,a})
  }
- const part=min(1,abs(r)/g.peak)
- return {dir:g.dir,on:g.on,lift:g.on*sqrt(1-part*part)*min(1,g.peak*2.1),drop:0,lean:0,low:0,back:0,aside:[0,0]}
+ const speed=abs(g.v),part=min(1,abs(r)/g.peak),foot={}
+ for(const side of [-1,1])foot[side]=tread(g.phase/(2*PI)+(side>0?.5:0),speed,g.on)
+ return {dir:g.dir,on:g.on,lift:g.on*sqrt(1-part*part)*min(1,g.peak*2.1),foot,
+   own:g.own,tread:(foot[-1].r-foot[1].r)/2,speed:g.own*speed,drop:0,lean:0,low:0,back:0,aside:[0,0]}
 }
+// Length of one step in body heights.
+const paceOf=v=>min(.82,.24+.19*abs(v))
+// One leg through a cycle: the planted sole runs back with the ground, then
+// swings ahead. Both feet are down for a moment, unless the walk is a run.
+function tread(u,speed,on){
+ u-=Math.floor(u)
+ const down=.6-.18*min(1,max(0,(speed-1.4)/1.1)),air=max(0,(u-down)/(1-down)),far=down*paceOf(speed)
+ const at=air?far*(2*air*air*(3-2*air)-1):far*(1-2*u/down)
+ return {r:asin(max(-.95,min(.95,2*at)))/.8,lift:on*sin(PI*air)**.7*min(1,.40+.24*speed),
+   push:air?max(0,1-5*air):max(0,(u-down+.13)/.13),land:air?max(0,4*air-3):max(0,1-12*u)}
+}
+const swing=(walk,r,side)=>r+(walk.foot[side].r-r)*walk.own
 const ease=(lo,hi,v)=>{v=min(1,max(0,(v-lo)/(hi-lo)));return v*v*(3-2*v)}
 const near=(v,k)=>min(k,max(-k,v))
 // The jobs only choreograph hands and boots. Let the spine follow: bend to
 // low work, turn with the busy hand, sway with each step, breathe at rest.
 // The head watches the work, and a visitor who comes close.
-function posture(list,i,p,eyes,t){
+function posture(list,i,p,eyes,t,walk){
  const [,x,y,z,a,s,h]=p,c=cos(a),d=sin(a),u=t+x*.9+z*.4
  const hands=[]
  let step=0
  for(let j=i+1;j<min(list.length,i+24)&&!leads(list[j]);j++){
    const q=list[j]
-   if(q[0]==='boot'&&!step)step=q[8]/.6
+   if(q[0]==='boot'&&!step)step=(walk?swing(walk,q[8],-1):q[8])/.6
    if(q[0]!=='grip'||q.swing!=null)continue
    const dx=q[1]-x,dz=q[3]-z
    hands.push([(c*dx-d*dz)/s,(q[2]-y)/h,(d*dx+c*dz)/s,q.side??(hands.length?1:-1)])
@@ -197,15 +223,16 @@ function worn(q,body){
  out.pitch=bow*abs(cos(q[4]-a))
  return out
 }
-function arm(out,body,hand,k,cloth,tone,prefix){
+function arm(out,body,hand,k,cloth,tone,prefix,walk=null){
  const [,x,y,z,a,s,h]=body.stance??body
  const shoulder=joint(body,k*.212*s,1.088*h)
  const target=hand.slice(1,4)
  // Only retarget a free arm. Every carried prop already owns a wrist target.
  if(hand.swing!=null){
-   const w=(.094-k*hand.swing*.25)*s,u=k*(.305-.035*max(0,-k*hand.swing))*s
+   const pace=walk?hand.swing-(walk.tread/.615+hand.swing)*walk.own:hand.swing,run=walk?min(1,max(0,walk.speed-1.3)):0
+   const w=(.094-k*pace*.25+.10*run)*s,u=k*(.305-.035*max(0,-k*pace)-.05*run)*s
    target[0]=x+u*cos(a)+w*sin(a)
-   target[1]=y+s*(.668+.040*hand.swing**2+.10*max(0,-k*hand.swing)**1.5)
+   target[1]=y+s*(.668+.040*pace**2+.10*max(0,-k*pace)**1.5+.14*run)
    target[2]=z+w*cos(a)-u*sin(a)
  }
  const j=out.length
@@ -265,7 +292,7 @@ function hazard(out,list,i,key,t,prefix,lively,counts){
  if(lively&&(sole?.[0]==='shoe'||sole?.[0]==='boot'&&abs(p[8])<.1&&abs(sole[8])<.95)){
    const order=(counts.get(key)||0)+1
    counts.set(key,order)
-   walk=stride(key+order,sole[8],t)
+   walk=stride(key+order,sole[8],t,p)
    if(undead)walk.drag=number%2?1:-1
    settle(walk,sole[8],list.slice(i+2).find(q=>q[0]===sole[0])?.[8]??-sole[8])
    body[2]-=walk.drop*s
@@ -359,26 +386,30 @@ export function dressCast(list,geo,eyes,t,scale=0,lively=false){
    const seated=list[i+1]?.[0]==='seatedLegs'
    let body=[prefix+'Coat'+cloth,...p.slice(1)]
    if(seated)body[2]-=.226*p[6]
-   const mood=lively?posture(list,i,p,eyes,t):null
+   let walk=null
+   const key=face+order
+   if(lively){
+     const mine=list.slice(i+1,i+24),last=mine.findIndex(leads)
+     const [boot,other]=(last<0?mine:mine.slice(0,last)).filter(q=>q[0]==='boot')
+     if(other){
+       walk=stride(key,boot[8],t,p)
+       settle(walk,boot[8],other[8])
+     }
+   }
+   const mood=lively?posture(list,i,p,eyes,t,walk):null
    // Lookouts, readers and riflemen already choose where to look.
    if(mood&&look){
      mood.yaw=.35*mood.yaw+near(look[4]-p[4],1)
      mood.nod+=near((look[2]-p[2])/p[6]-.931,.08)*-1.6
    }
-   let walk=null
    if(mood){
-     const key=face+order
-     const mine=list.slice(i+1,i+24),last=mine.findIndex(leads)
-     const [boot,other]=(last<0?mine:mine.slice(0,last)).filter(q=>q[0]==='boot')
-     if(other){
-       walk=stride(key,boot[8],t)
+     if(walk){
        // Weight settles on one leg, then the other, every few seconds.
        walk.lean=ease(.1,.7,abs(sin(.34*t+p[1])))*(sin(.34*t+p[1])<0?-1:1)
-       settle(walk,boot[8],other[8])
        const idle=(1-walk.on)*walk.lean
        body[1]-=.022*idle*p[5]*cos(p[4]);body[3]+=.022*idle*p[5]*sin(p[4])
        mood.roll+=.022*idle;mood.tilt-=.03*idle
-       mood.bow+=.03*walk.on
+       mood.bow+=walk.on*(.03+.05*max(0,walk.speed-1))
      }
      stoop(mood,seated?.226:0,walk?1-walk.on:0)
      follow(key,mood,p,t)
@@ -407,7 +438,7 @@ export function dressCast(list,geo,eyes,t,scale=0,lively=false){
        step(out,q,feet++?1:-1,prefix,walk)
      }else if(name===(kit?.arm??'upperArm')&&list[i+2]?.[0]===(kit?.cuff??'forearm')&&list[i+3]?.[0]==='grip'){
        const hand=list[i+3]
-       arm(out,body,hand,hand.side??(hands?1:-1),cloth,tone,prefix)
+       arm(out,body,hand,hand.side??(hands?1:-1),cloth,tone,prefix,walk)
        hands++
        i+=2
      }else out.push(mood?worn(q,body):q)

@@ -211,9 +211,9 @@ function bust(parts,[,x,y,z,a,w,h,d,r],pack,glance){
 
 // Straight on the planted foot, folded while it swings. The heel lands first
 // and the toes push off last.
-export function knee(r,{lift,on,ease}){
- const push=min(1,max(0,(-r-.16)/.24))*(1-lift),land=min(1,max(0,(r-.24)/.2))*(lift>.05?1:0)
- return {r:r+.42*lift+.07*ease,bend:.05+.95*lift+.16*ease+.34*push*on,foot:on*(-.42*lift-.5*push+.26*land)}
+export function knee(r,{lift,on,ease,push=null,land}){
+ if(push==null){push=min(1,max(0,(-r-.16)/.24))*(1-lift);land=min(1,max(0,(r-.24)/.2))*(lift>.05?1:0)}
+ return {r:r+.5*lift+.07*ease,bend:.05+1.5*lift+.16*ease+.34*push*on,foot:on*(-.42*lift-.5*push+.26*land)}
 }
 // How far the hips sink for this leg to touch the ground, in body heights.
 export function sink(r,gait){

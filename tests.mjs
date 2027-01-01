@@ -11499,9 +11499,21 @@ test('Walkers keep the planted sole on the ground, lift the other foot and rock 
  }
  assert.ok(high>.05&&high<.3,'lift '+high)
  assert.ok(top-low>.02&&top-low<.08,'hips '+(top-low))
+ // Crossing the yard, each planted sole stays where it landed at any pace.
+ for(const speed of [.5,.9,1.3]){
+  let before,slides=[]
+  for(let t=20;t<26;t+=1/60){
+   const z=2+speed*(t-20),list=[];walkingStaff(list,{x:1,z,a:0,step:Math.sin(9*t),action:'walk',lift:1},true,t)
+   const feet=dressCast(list,geo,{...eyes,z:z+1.6},t,0,true).filter(p=>p[0]==='minhBoot'),floor=Math.min(...feet.map(p=>p[2]))
+   if(t>21)slides.push(Math.min(...feet.map((p,i)=>p[2]-floor<.03?Math.abs(p[3]-before[i][3])*60:9)))
+   before=feet
+  }
+  slides.sort((a,b)=>a-b)
+  assert.ok(slides[Math.floor(slides.length*.8)]<.04*speed+.01,speed+' slides '+slides[Math.floor(slides.length*.8)])
+ }
  // Standing still, the gait fades and both soles settle.
  let still
- for(let t=6;t<8;t+=.05)still=frame(t,0)
+ for(let t=46;t<48;t+=.05)still=frame(t,0)
  assert.ok(still.feet.every(p=>Math.abs(p[2]-ground[2])<.02))
 })
 
