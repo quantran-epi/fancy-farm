@@ -11542,6 +11542,12 @@ test('Jobs run through key poses without a jump, and the back bends before an ar
  }
 })
 
+test('Tâm steps up on a bed to work it, turns gradually and stays level on the yard path',async()=>{
+ const {bedStep,bedCenter}=await import('./dist/steward.js')
+ for(let i=0;i<12;i++){const [x,z]=bedCenter(i);assert.ok(bedStep(x-Math.sign(x)*.702,z)>.15)}
+ for(const [x,z] of [[.34,-1.56],[.34,.4],[.34,5.9],[-4.75,-1.42]])assert.ok(bedStep(x,z)<.001,x+','+z)
+})
+
 test('Slung rifles ride on the torso and carried tools stay inside the fists',async()=>{
  const {installCast,installClay,installGear,clayCast,dressCast}=await import('./dist/cast.js')
  const {walkingStaff,stewardActor}=await import('./dist/household.js')

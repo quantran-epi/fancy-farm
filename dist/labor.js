@@ -8,7 +8,7 @@ const {sin,cos,abs,max,min}=Math
 const mix=(p,q,k)=>p.map((v,i)=>v+(q[i]-v)*k)
 const rest=side=>[side*.33,.62,.10]
 // Loose things leave the hand at `born` and fall to `floor`.
-function fall(object,mesh,t,period,path,births,{floor=.24,size=.022,push=[0,0,0],tall=size}){
+function fall(object,mesh,t,period,path,births,{floor=.03,size=.022,push=[0,0,0],tall=size}){
  births.forEach((born,i)=>{
    const age=((t-born)%period+period)%period
    const from=path(born),y=from[1]+push[1]*age-3.6*age*age
@@ -38,7 +38,7 @@ function water({point,object,hold},t,lift){
    fall(object,shift?'o49c8cf':'oeffae0',t,period,t=>{const p=spout(t,.13,.50);p[0]+=shift;return p},spread(.72+abs(shift),1.95,26),{size:.012,push:[2*shift,-.1,.5],tall:.045})
 }
 // Pick, tug, pull free, then lower it into the basket on the ground.
-function gather({object,hold},t,lift,item,{low=.30,far=.60,size=.5,tug=1,soft=false}){
+function gather({object,hold},t,lift,item,{low=.26,far=.56,size=.5,tug=1,soft=false}){
  const period=1.45,basket=[.40,.0,.30]
  const path=t=>keyed(t,period,[[0,-.06,low+.16,far-.04],[.2,-.07,low+.02,far],[.36,-.07,low+.05*tug,far-.02],[.46,-.07,low+.01,far],
    [.72,-.10,low+.40+.06*tug,far-.20],[1.02,.24,.56,.40],[1.16,.27,.45,.36],[1.28,.20,.55,.42]])
@@ -68,7 +68,7 @@ function toss({object,hold},t,lift,mesh,item,ahead){
  object('pail',[pail[0],pail[1]-.204,pail[2]],.6);object('cornmeal',[pail[0],pail[1]-.145,pail[2]],.2)
  if(item)object(item,[pail[0],pail[1]-.13,pail[2]],.3)
  hold(1,pail);hold(-1,mix(rest(-1),path(t),lift))
- if(lift>.9)fall(object,mesh,t,period,path,spread(.78,.95,12),{floor:.06,size:.021,push:[.25,1.0,ahead]})
+ if(lift>.9)fall(object,mesh,t,period,path,spread(.78,.95,12),{size:.021,push:[.25,1.0,ahead]})
 }
 // On the stool, one hand closes while the other opens.
 function milk({object,hold},t){
@@ -111,7 +111,7 @@ export function labor(out,p,t,size){
  // Age counts from the moment he arrives, so each job starts from its first move.
  const age=p.age??t,lift=smooth(min(age,p.left??9)/.28)
  const h=herds[id],milking=key==='collect'&&id===1
- const man=worker(out,x,z,a,.02,size,t,milking,'steward',0)
+ const man=worker(out,x,z,a,.02+(p.y??0),size,t,milking,'steward',0)
  const beat=(age%1.45+1.45)%1.45
  if(key==='sow')sow(man,age,lift)
  else if(key==='water')water(man,age,lift)

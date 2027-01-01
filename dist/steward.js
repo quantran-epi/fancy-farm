@@ -182,6 +182,13 @@ function dismiss(g,t){
  g.steward=back.steps.length?back:null
  return true
 }
+// The beds are boxes of soil. Step up on the rim instead of wading through.
+const ramp=v=>{v=Math.max(0,Math.min(1,v/.2));return v*v*(3-2*v)}
+export function bedStep(x,z){
+ let y=0
+ for(let i=0;i<12;i++){const [u,v]=bedCenter(i);y=Math.max(y,.2*ramp(.88-Math.abs(x-u))*ramp(.95-Math.abs(z-v)))}
+ return y
+}
 export function stewardPose(g,t){
  const job=g.steward
  let i=job?.index
@@ -191,9 +198,10 @@ export function stewardPose(g,t){
  // Turn on the spot over a few steps, never in one frame.
  const before=job.steps[i-1]?.a??s.a,turn=Math.min(1,(t-s.start)/300),way=s.a-before
  const a=before+Math.atan2(Math.sin(way),Math.cos(way))*turn*turn*(3-2*turn)
- if(s.key)return {...s,a,age:(t-s.start)/1000,left:(s.end-t)/1000,id:s.crop??job.id,food:job.food,step:0}
+ if(s.key)return {...s,a,y:s.barn||s.room?0:bedStep(s.x,s.z),age:(t-s.start)/1000,left:(s.end-t)/1000,id:s.crop??job.id,food:job.food,step:0}
  const f=Math.max(0,(t-s.start)/(s.end-s.start))
- return {x:s.x+f*(s.u-s.x),z:s.z+f*(s.v-s.z),a,barn:s.barn,step:Math.sin(t*.012)}
+ const x=s.x+f*(s.u-s.x),z=s.z+f*(s.v-s.z)
+ return {x,z,y:s.barn?0:bedStep(x,z),a,barn:s.barn,step:Math.sin(t*.012)}
 }
 
 // A bed or pen being worked by Minh has priority over routine maintenance.
