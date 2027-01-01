@@ -112,6 +112,6 @@ export const riverView=['Sông ôm đồi',0,5.6,.406,'🏞️','Hai thác đầ
 export const coastViews=[
  ['Vịnh Cá Heo',22.65,13.15,1.57,'🐬','Cá heo nối đuôi nhau nhảy sóng',.06,.78,sea],
  ['Ngoài khơi',81.8,10.95,1.22,'🐋','Cá voi phun nước rồi lặn sâu',-.34,.76,sea],
- ['Bãi Rùa',16.03,-.54,2.66,'🐢','Rùa biển ngoi lên hít thở',.28,.95,sea],
+ ['Bãi Rùa',17.66,-.54,2.66,'🐢','Rùa biển ngoi lên hít thở',.28,.95,sea],
  ['Cửa sông',18.54,7.18,.60,'🌊','Dòng sông gặp biển dưới chân đồi',.68,.96,sea]
 ]

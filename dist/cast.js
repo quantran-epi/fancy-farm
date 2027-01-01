@@ -434,14 +434,14 @@ export function dressCast(list,geo,eyes,t,scale=0,lively=false){
      else out.push(p)
      continue
    }
-   const watch=p.crew!=null&&id.startsWith('ranger')
+   const watch=(p.crew!=null||p.lower!=null)&&id.startsWith('ranger')
    const kit=p.kit
    const cloth=kit?id.slice(4):watch?'Watch'+id.slice(6):home[id]
    if(!cloth){
      out.push(p)
      continue
    }
-   const face=kit?(kit.captain!=null?'M'+kit.captain:headwear(kit.hat)):watch?'G'+p.crew:cloth
+   const face=kit?(kit.captain!=null?'M'+kit.captain:headwear(kit.hat)):watch?'G'+(p.lower??p.crew):cloth
    const tone=kit?(tones[kit.captain]??+kit.face.slice(-1)):(skin[face]??1)
    const look=kit&&(list[i+1]?.[0]===kit.face?list[i+1]:list[i+2]?.[0]===kit.face?list[i+2]:null)
    const prefix=rig(geo,cloth,face,detailed(p,eyes,scale))
@@ -516,7 +516,7 @@ export function dressCast(list,geo,eyes,t,scale=0,lively=false){
      i++
    }
    // All visible parts, down to the moving hands, belong to this person.
-   if(!kit&&(watch||home[id])){
+   if(!kit&&p.lower==null&&(watch||home[id])){
      const person=watch?p.crew:id==='chef'?14:id==='steward'?7:6
      for(let j=first;j<out.length;j++)if(out[j][0].startsWith('npc'))out[j].person=person
    }

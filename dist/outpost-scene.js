@@ -254,11 +254,9 @@ function pivotHead(gun,name){
 function hillHardware(gun){
  const head=pivotHead(gun,'hillTwin')
  const m=new MeshBuilder()
- m.box(0,-.52,-.246,1.186,.156,1.586,iron)
+ m.box(0,-.52,0,1.186,.156,1.05,iron)
  for(const d of [-1,1]){
-   m.box(d*.436,-.902,-.443,.134,.147,1.178,dark,.742)
    m.box(d*.446,-.493,.476,.199,.125,.155,gold)
-   m.box(d*.47,-.46,-.964,.14,.45,.142,iron)
  }
  m.cone(0,-.452,0,.529,.529,.161,12,dark)
  m.cone(0,-.291,0,.426,.426,.081,12,gold)
@@ -284,6 +282,8 @@ export function defenseMeshes(){
  drone.box(0,-.192,.329,.109,.078,.355,iron)
  drone.box(0,.012,.32,.342,.119,.061,glass)
  rotor.box(0,0,0,.797,.024,.081,dark)
+ // Spade grips on the lower-wall gun, clear of the operator's chest.
+ for(const side of [-1,1])gun.box(.312*side,.254,-.46,.08,.218,.134,dark)
  const hill=hillHardware(gun)
  for(const a of [-1,1]){
    gun.box(a*.53,.26,-.05,.149,.55,.92,dark)

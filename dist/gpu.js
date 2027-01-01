@@ -40,6 +40,41 @@ vec3 coat(vec3 base,vec2 xz,float up){
   float mask=smoothstep(.28,.89,up)*coverage*iceCover;
   return mix(base,vec3(.82,.916,.98)+.04*base,mask);
 }
+// Ground detail drawn per pixel: layered rock where it is steep, tufts and a
+// few flowers where it is green. It fades out long before it could shimmer.
+vec3 terrain(vec3 c,vec3 p,float up,vec2 eye){
+  float away=length(p.xz-eye),warp=.17*sin(p.x*.9+p.z*.7)+.07*sin(p.x*2.3-p.z*1.9);
+  float steep=smoothstep(.74,.60,up+.05*sin(p.x*3.1)*sin(p.z*2.7));
+  if(steep>0.){
+    // Uneven beds of stone, split here and there by slanted joints.
+    float y=p.y*.72+2.1*warp+.10*sin(p.x*.31-p.z*.27);
+    y+=.30*sin(y*2.3);
+    float id=floor(y),band=y-id,tone=fract(sin(id*12.99)*437.5);
+    vec3 rock=mix(vec3(.47,.42,.49),vec3(.64,.54,.44),tone*.8);
+    rock*=.84+.20*smoothstep(0.,.10,band)-.08*smoothstep(.86,1.,band);
+    rock*=1.-.07*smoothstep(.0,.05,abs(fract(y*2.6+.4*sin(p.x*1.7+p.z*1.3))-.5)-.44);
+    float run=(p.x*.8-p.z*.6)*(.12+.16*tone)+id*.37+.16*band+.05*sin(band*9.),block=floor(run);
+    float h=fract(sin(block*41.3+id*17.7)*437.5);
+    rock*=.93+.14*h;
+    float crack=min(fract(run),1.-fract(run))/(.12+.16*tone);
+    rock*=1.-.26*step(.45,h)*smoothstep(.11,.02,crack)*smoothstep(80.,30.,away);
+    c=mix(c,rock*(.72+.55*dot(c,vec3(.33))),steep*.9);
+  }
+  float green=smoothstep(.0,.10,c.g-max(c.r,c.b))*(1.-steep);
+  float n=sin(p.x*1.3+1.7*sin(p.z*.9))*sin(p.z*1.1+1.5*sin(p.x*.7));
+  c*=1.+(.07*smoothstep(.1,.5,n)-.07*smoothstep(.1,.5,-n))*(1.-steep);
+  float near=smoothstep(34.,14.,away)*(1.-steep);
+  if(near>0.){
+    vec2 q=p.xz*2.3,cell=floor(q),f=q-cell-.5;
+    float h=fract(sin(dot(cell,vec2(127.1,311.7)))*43758.5453),k=fract(h*57.3);
+    f+=vec2(h-.5,k-.5)*.5;
+    float blade=smoothstep(.075,.03,abs(abs(f.x)-.10-.28*f.y))*smoothstep(.26,.16,abs(f.y));
+    c*=1.+near*green*step(.42,h)*blade*(k>.5?.20:-.17);
+    if(h>.955)c=mix(c,k>.6?vec3(1.,.97,.88):k>.3?vec3(1.,.83,.30):vec3(.98,.55,.60),near*green*smoothstep(.13,.09,length(f)));
+    if(h<.10)c*=1.-near*(1.-green)*.16*smoothstep(.17,.10,length(f));
+  }
+  return c;
+}
 vec3 sunDirection(){return normalize(vec3(sunlight.x,1.,sunlight.y));}
 // Rich daylight for the whole scene: an S-curve for depth, fuller pigment,
 // golden highlights over cool shadows. Night keeps its own palette.
@@ -115,11 +150,11 @@ void main(){
   vec2 rel=p.xz-lens.xy;
   float dz=dot(rel,orbit.xy);
   float vx=dot(rel,vec2(orbit.y,-orbit.x));
-  float height=p.y-(eyeY>0.?eyeY:.4);
+  float height=p.y-(eyeY!=0.?eyeY:.4);
   float vy=dot(vec2(height,-dz),orbit.wz);
   float d=-dot(vec2(height,dz),orbit.zw);
   // Positive w in front of Minh. Near 8 cm, far 240 m.
-  gl_Position=eyeY>0.?vec4(vec2(vx,vy)*lens.zw,1.000667*d-.160053,d)
+  gl_Position=eyeY!=0.?vec4(vec2(vx,vy)*lens.zw,1.000667*d-.160053,d)
                      :vec4(vec2(vx,vy)*lens.zw,d/240.,1.);
 }`
 export const fragmentSource=`#version 300 es
@@ -221,7 +256,12 @@ void main(){
   if(pass==2){
     float a=(1.-visibility(lightPos,.0018))*sunlight.z;
     if(norm.x>.5)c=surface(c,groundPos,norm.y,norm.z,1.-a*.8);
-    else c=coat(c,groundPos,1.);
+    else{
+      vec3 face=normalize(cross(dFdx(fixturePos),dFdy(fixturePos)));
+      // The yard has its own lawn. Detail starts below the rim of the hill.
+      if(fixturePos.y<-1.)c=terrain(c,fixturePos,abs(face.y),observer.xz);
+      c=coat(c,groundPos,1.);
+    }
     c=c*(1.-a*vec3(.46,.37,.25))+vec3(0.,0.,.031)*a;
     c*=mix(vec3(1.),sunColor(),.36*(1.-a));
   }else{
@@ -293,11 +333,11 @@ void main(){
   vec2 rel=p.xz-lens.xy;
   float dz=dot(rel,orbit.xy);
   float vx=dot(rel,vec2(orbit.y,-orbit.x));
-  float height=p.y-(eyeY>0.?eyeY:.4);
+  float height=p.y-(eyeY!=0.?eyeY:.4);
   float vy=dot(vec2(height,-dz),orbit.wz);
   float d=-dot(vec2(height,dz),orbit.zw);
   // Positive w in front of Minh. Near 8 cm, far 240 m.
-  gl_Position=eyeY>0.?vec4(vec2(vx,vy)*lens.zw,1.000667*d-.160053,d)
+  gl_Position=eyeY!=0.?vec4(vec2(vx,vy)*lens.zw,1.000667*d-.160053,d)
                      :vec4(vec2(vx,vy)*lens.zw,d/240.,1.);
 }`
 const outerFragmentSource=`#version 300 es
@@ -315,10 +355,11 @@ ${lighting}
 out vec4 outputColor;
 void main(){
   vec3 N=normalize(norm);
+  vec3 paint=uKind==4?terrain(color,worldPos,N.y,lens.xy):color;
   float lit=max(0.,dot(N,sunDirection()));
   float s=mix(.26,lit,sunlight.z);
   float b=.72+.09*N.y+.40*s;
-  vec3 c=color*(b+vec3(.032*s,0.,.055-.085*s))+vec3(0.,0.,.022)*(1.-s);
+  vec3 c=paint*(b+vec3(.032*s,0.,.055-.085*s))+vec3(0.,0.,.022)*(1.-s);
   c*=mix(vec3(1.),sunColor(),s);
   float alpha=1.;
   if(uKind==1){
@@ -342,7 +383,7 @@ void main(){
   }else{
     float sheen=pow(max(0.,dot(N,normalize(vec3(-.32,.83,.54)))),16.);
     c+=.028*sheen*s;
-    if(uKind==0||uKind==2)c=coat(c,worldPos.xz,N.y);
+    if(uKind==0||uKind==2||uKind==4)c=coat(c,worldPos.xz,N.y);
   }
   // Gentle atmospheric perspective beyond the inner farm valley
   float dist=length(worldPos.xz-lens.xy);
@@ -730,13 +771,14 @@ export function gpuRenderer(canvas,geo,memory){
     gl.uniform2f(outerU.water,t,rainLevel(atmo.sky))
     gl.uniform1f(outerU.ice,atmo.ice)
     // 1) Outer chunked terrain (culled per chunk for high FPS)
-    gl.uniform1i(outerU.kind,0)
+    gl.uniform1i(outerU.kind,4)
     for(const ch of outerChunks){
       const dx=ch.cx-cam.x,dz=ch.cz-cam.z
       if(cam.eye?!cam.sees(ch.cx,0,ch.cz,ch.radius):
         Math.abs(cam.cy*dx-cam.sy*dz)>cam.hw+ch.radius||Math.abs((dx*cam.sy+dz*cam.cy)*cam.sp)>cam.hh+ch.radius*1.85)continue
       draw(ch)
     }
+    gl.uniform1i(outerU.kind,0)
     // 2) Rigid landmarks & rocks (no breeze sway)
     for(const [name,g] of outerPropGroups){
       if(name==='outerCloud'||!rigid(name))continue

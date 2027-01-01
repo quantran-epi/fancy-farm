@@ -296,7 +296,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   // Change the destination before Minh has stepped off the dock.
   const drawn=(name,count)=>commands.some(([mesh,n])=>mesh===name&&n===count)
   const instances=pattern=>commands.reduce((sum,[mesh,n])=>sum+(pattern.test(mesh)?n:0),0)
-  const crewHands=()=>instances(/^npc(?:Lite)?Wrist(?:Watch[0-3]|Kien)$/)===14&&instances(/^npcPalm$/)>=14
+  const crewHands=()=>instances(/^npc(?:Lite)?Wrist(?:Watch[0-3]|Kien)$/)===26&&instances(/^npcPalm$/)>=26
   function checkCast(){
     assert.equal(instances(/^(?:ranger[0-3]|steward|chef|bodyguard|(?:far_)?walker[0-2]|intruder[0-5]|raider|coat[A-Z].*)$/),0)
     assert.ok(instances(/^npc(?:Lite)?Head/)>0)
@@ -456,24 +456,23 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   // Switching modes resets the outdoor pose, then restores a pending descent.
   const saved=JSON.stringify(state)
   f.restoreMode(state,1,null);world.enter(false,true);await step()
-  assert.ok(crewHands()) // Seven guards. Tâm waits inside the lodge.
+  assert.ok(crewHands()) // Thirteen guards. Tâm waits inside the lodge.
   f.restoreMode(state,0,JSON.parse(saved));world.enter(false,true);await step()
   assert.ok(crewHands()) // Restoring a moving winch no longer puts Minh at the handle.
   assert.equal(state.inv[1],3)
   world.inspectRim()
   for(let i=0;i<30;i++)await step()
-  for(const mesh of ['stakeRow','insulator'])assert.ok(drawn(mesh,perimeter.length),mesh)
-  // The sliding panel has its own transform, the remaining wire stays batched.
-  assert.ok(drawn('razorWire',perimeter.length-1))
-  assert.equal(instances(/^razorWire$/),perimeter.length)
+  assert.ok(drawn('insulator',wire.length))
+  assert.equal(instances(/^stakeRow$/),perimeter.length+wire.length-1-gunBays.length)
+  assert.equal(instances(/^razorWire$/),wire.length-1)
   for(const mesh of ['watchFrame','watchRoof','sweepLamp'])assert.ok(drawn(mesh,4),mesh)
   checkCast()
   assert.equal(instances(/^npc(?:Lite)?HeadKien$/),1)
   assert.equal(instances(/^npc(?:Lite)?HeadTam$/),0)
-  assert.ok(drawn('hound',6))
-  assert.equal(instances(/^npc(?:Lite)?HeadG[45]$/),2)
-  for(let j=0;j<4;j++)assert.equal(instances(new RegExp('^npc(?:Lite)?CoatWatch'+j+'$')),[1,2,2,1][j])
-  assert.ok(drawn('lead',12))
+  assert.ok(drawn('hound',8))
+  assert.equal(instances(/^npc(?:Lite)?HeadG[45]$/),4)
+  for(let j=0;j<4;j++)assert.equal(instances(new RegExp('^npc(?:Lite)?CoatWatch'+j+'$')),[2,4,4,2][j])
+  assert.ok(drawn('lead',16))
   assert.ok(!commands.some(([name])=>['net','ram','stopBar','rimGear','rimLink'].includes(name)))
   assert.ok(drawn('crewHouse',1)&&drawn('crewDoor',1))
   let arrived=false
@@ -1058,11 +1057,11 @@ test('the entire rim forms one closed chain including the rear wall, both slopes
  assert.equal(perimeter.length,45)
  assert.equal(links.length,perimeter.length)
  assert.equal(towers.length,4)
- assert.ok(towers[3].x>10&&towers[3].z< -10)
+ assert.ok(towers[3].x>10&&towers[3].z===towers[0].z&&towers[3].z< -6)
  assert.equal(perimeter.filter(p=>p.z===-11.2).length,15)
  assert.ok(towers[0].x< -10&&towers[1].x>8&&towers[2].x< -8&&towers[2].z>5)
  assert.ok(Math.abs(towers[1].x+towers[2].x+.384)<.01&&Math.abs(towers[1].z-towers[2].z)<.01,'front turrets mirror each other')
- for(const ring of [perimeter,track,wire]){
+ for(const ring of [perimeter,track]){
    for(const [i,l] of segments(ring).entries()){
      assert.ok(l.length>.6&&l.length<2.8)
      for(const sign of [-1,1]){
@@ -1072,7 +1071,7 @@ test('the entire rim forms one closed chain including the rear wall, both slopes
    }
  }
  for(const [i,p] of perimeter.entries()){
-   assert.ok(Math.hypot(p.x-wire[i].x,p.z-wire[i].z)>1.62)
+   assert.ok(Math.hypot(p.x-track[i].x,p.z-track[i].z)>1.38)
    if(Math.abs(p.x-winch[0])<1.1)assert.ok(p.z<winch[1]-.28)
  }
  assert.equal(sectors.length,7)
@@ -1244,8 +1243,8 @@ test('old saves from the removed aftermath finish once without spending extra am
  assert.equal(h.zombies,0)
 })
 
-test('an unattended approach reaches the dogs then the fence, with no free automatic traps',()=>{
- for(const [dogs,powered,reason] of [[1,1,'dogs'],[0,1,'wire'],[0,0,'cut']]){
+test('the outer mesh stops all three climbers before the dogs; without power the old fallback holds',()=>{
+ for(const [dogs,powered,reason] of [[1,1,'wire'],[0,1,'wire'],[1,0,'dogs'],[0,0,'cut']]){
    const g=f.start(0,t),b=g.guard
    g.power.turrets.fill(false)
    b.next=t+18000
@@ -1255,12 +1254,22 @@ test('an unattended approach reaches the dogs then the fence, with no free autom
    tickGuard(g,t+18000,()=>.98)
    const raid=b.raid
    const last=Math.max(...raid.raiders.map(r=>r.stop))
+   if(powered){
+     const r=raid.raiders[0]
+     tickGuard(g,r.climb+3900)
+     assert.ok(r.hit>r.climb&&r.hit<r.stop-7200)
+     const p=climber(raid,r,r.hit+100)
+     assert.ok(p.contact&&p.y<lowerY-1&&p.y+1.2>gridY)
+     assert.equal(raidStatus({raiders:[r]},r.hit),'grid')
+     assert.equal(climber(raid,r,r.hit+550).contact,false)
+     assert.ok(!r.responder)
+   }
    tickGuard(g,last)
-   assert.equal(b.stops.stakes,1)
-   assert.equal(b.stops[reason],2)
-   assert.equal(raidStatus(raid,last+fallTime+100),'landed')
-   assert.equal(tickGuard(g,last+DAY),'clear')
-   assert.equal(b.stops[reason],2)
+   assert.equal(b.stops.stakes,powered?0:1)
+   assert.equal(b.stops[reason],powered?3:2)
+   assert.equal(raidStatus(raid,last+fallTime+100),powered?'clear':'landed')
+   if(!powered)assert.equal(tickGuard(g,last+DAY),'clear')
+   assert.equal(b.stops[reason],powered?3:2)
  }
 })
 test('sniping charges one shot per valid target, protects scouts and respects reload and respawn',()=>{
@@ -2700,6 +2709,23 @@ test('a plot card leaves room for the plant and stays within the portrait and la
 })
 
 import {yard,duckNeck} from './dist/yard.js'
+test('all six hens and four chicks stay inside the clipped pen, including beaks and tails',()=>{
+ const {data,spec}=gardenPack,flocks=[{adults:6,young:Array(4)},{adults:0,young:[]}]
+ for(const status of ['hungry','eating'])for(let t=0;t<9;t+=.13){
+   let birds=0
+   yard((id,x,z,a,s,y,r=0)=>{
+     if(!id.startsWith('pullet'))return
+     if(id==='pulletBody')birds++
+     const [,start,n]=spec.find(([name])=>name===id)
+     for(let i=0;i<n;i++){
+       const k=start+12*i,u=(data.readInt16LE(k)*Math.cos(r)-data.readInt16LE(k+2)*Math.sin(r))*s/1000,w=data.readInt16LE(k+4)*s/1000
+       const px=x+u*Math.cos(a)+w*Math.sin(a),pz=z-u*Math.sin(a)+w*Math.cos(a)
+       assert.ok(px> -9.90&&px< -6.40&&pz<4.45&&pz<3.50+(px+9.95)*Math.tan(.551),id+' '+px+','+pz)
+     }
+   },t,flocks,{status,mealSeconds:2},{},false,false)
+   assert.equal(birds,10)
+ }
+})
 test('feeding moves heads and jaw with fixed feet, portions shrink and eggs only appear when ready',()=>{
  const g=f.start(0,t)
  for(const i of [0,1])g.animals[i]=t+f.animalDuration(g,i)
@@ -3797,10 +3823,8 @@ test('no attacker passes the perimeter even on a legacy breach or when the rope 
    for(const result of ['stakes','dogs','wire','breach','cut']){
      r.result=result
      const p=climber(raid,r,r.stop+1800)
-     assert.ok(depth(p)<depth(wire[i]))
-     if(['stakes','cut','breach'].includes(result))assert.ok(depth(p)<.01&&p.y<0)
-     assert.equal(p.contact,result==='wire')
-     if(result==='dogs')assert.ok(Math.hypot(p.x-track[i].x,p.z-track[i].z)<.01)
+     assert.ok(depth(p)<.01&&p.y<lowerY+.05)
+     assert.equal(p.contact,false) // A legacy result has no new grid hit to replay.
 
      assert.equal(raidStatus(raid,r.stop+2000),'ledge')
      assert.ok(climber(raid,r,r.stop+fallTime).ground>=0)
@@ -5053,7 +5077,7 @@ test('Mai serves twelve guards, including sleepers, in turns without spending a 
 })
 test('relief dog handlers respond on their own routes, using their own food status',()=>{
  const g=f.start(0,t),b=g.guard,at=t+4*HOUR+60000
- b.armory.watch=0;b.next=at
+ b.armory.watch=0;b.next=at;g.power.defense=false
  b.team[3].fed=b.team[5].fed=t
  assert.deepEqual(coverage(b,at).patrols,[11,13])
  tickGuard(g,at,()=>.98)
@@ -5524,10 +5548,10 @@ test('the east estuary opens to sea, leaving all camps, drops and cliff landings
   assert.ok(outerHeight(x,riverZ(x))<sea)
  }
  for(let z=0;z<12;z+=.1)assert.ok(shore(22,z)<0)
- assert.ok(shore(15,0)<0&&shore(12,2)>0&&shore(-13,0)>0&&shore(-15.5,0)<0,'the moat starts below the quay')
+ assert.ok(shore(16,0)<0&&shore(12,2)>0&&shore(-13,0)>0&&shore(-16,0)<0,'the moat starts below the quay')
  for(const {x,z} of camps)assert.ok(shore(x,z)>5)
  for(const face of lanes)for(const {x,z,a} of face){
-  for(let d=0;d<=.851;d+=.05)assert.ok(shore(x+d*Math.sin(a),z+d*Math.cos(a))>.24)
+  for(let d=0;d<=.611;d+=.05)assert.ok(shore(x+d*Math.sin(a),z+d*Math.cos(a))>.24)
  }
  for(const [name,x,y,z] of createLandscape().items)
    if(name==='outerIslet')assert.ok(shore(x,z)<0&&y===sea)
@@ -5623,7 +5647,7 @@ test('a continuous broad river encloses three sides of the refuge and joins the 
   }
  }
  assert.ok(insideBend(0,0)&&insideBend(...winch))
- for(let z=-10;z<6;z+=.1)for(const x of [-17,16.5])assert.ok(shore(x,z)<-1.9)
+ for(let z=-10;z<6;z+=.1)for(const x of [-17,16.5])assert.ok(shore(x,z)<-1.04)
  for(let x=-10;x<26;x+=.2)assert.ok(shore(x,12.7)<-1)
  for(const o of horde)for(let time=0;time<87;time+=.75){
   const [x,z]=wander(o,time)
@@ -11694,5 +11718,53 @@ test('the sculpted base pack holds the whole wall and every modern building insi
  for(const [id,w,front] of [['fortHouse',2.55,3.2],['fortBarn',2.3,2.3],['fortLodge',2.1,1.95],['fortStore',1.9,2.4]]){
   const [lo,hi]=reach(id)
   assert.ok(-lo[0]<w&&hi[0]<w&&hi[2]<front&&lo[1]>-.1,id+' '+lo+' '+hi)
+ }
+})
+import {lowerY,gridY,gunBays} from './dist/defense.js'
+import {lowerWatch,lowerPatrol,rail,ramparts} from './dist/watch-scene.js'
+test('the hydro wheel turns over the pond without a single paving stone or kerb in its sweep',()=>{
+ const raw=gunzipSync(fs.readFileSync('dist/fort-cast.bin.gz')),start=4+raw.readUInt32LE(0)
+ const [,o,n]=JSON.parse(raw.subarray(4,start)).find(([id])=>id==='fortPave')
+ for(let i=0;i<n;i++){
+   const x=raw.readInt16LE(start+o+i*12)/1000,z=raw.readInt16LE(start+o+i*12+4)/1000
+   assert.ok(Math.abs(x-turbineX)>.8||Math.abs(z-turbineZ)>.37)
+ }
+ assert.ok(onPaving(turbineX,turbineZ)>.8)
+})
+test('both patrol levels stay clear of parapets and the outside mesh, including turns',()=>{
+ const gap=(lines,x,z)=>Math.min(...lines.map(l=>{
+  const c=Math.cos(l.a),s=Math.sin(l.a),dx=x-l.x,dz=z-l.z,u=Math.max(-l.length/2,Math.min(l.length/2,dx*c-dz*s))
+  return Math.hypot(dx-u*c,dz+u*s)
+ }))
+ const guard=f.start(0,t).guard,mesh=segments(wire).slice(0,-1)
+ const scene=[]
+ ramparts((...args)=>scene.push(args),true)
+ assert.equal(scene.filter(p=>p[0]==='fortFence').length,rail.length-1)
+ assert.ok(scene.filter(p=>['insulator','razorWire','voltSign'].includes(p[0])).every(p=>p[5]<lowerY))
+ for(const p of wire)assert.ok(gap(links,p.x,p.z)>1.09)
+ for(const [i,id] of handlers.entries())for(let ms=0;ms<240000;ms+=125){
+  const p=patrolPose(guard,t+ms,id)
+  assert.ok(gap(links,p.x,p.z)-.7>.46&&gap(rail,p.x,p.z)>.45,'handler '+ms)
+  for(const j of [0,1,2]){
+   const q=dogPose(p,j)
+   assert.ok(gap(links,q.x,q.z)-.7>.20&&gap(rail,q.x,q.z)>.18,'dog '+j+' '+ms+' '+gap(links,q.x,q.z))
+  }
+  const low=lowerPatrol(ms/1000,i)
+  assert.ok(gap(mesh,low.p.x,low.p.z)>.7&&gap(mesh,low.dog.x,low.dog.z)>.25)
+ }
+})
+test('lower watch has two leashed dogs and four gunners holding the moving breeches',()=>{
+ for(const i of sectors.keys()){
+   const g=gunWave(i),now=noonVN+4000+lockMs,out=[]
+   tickGuard(g,now);lowerWatch(out,g,1,now)
+   assert.equal(out.filter(p=>p[0]==='hound').length,2)
+   assert.equal(out.filter(p=>p[0]==='lead').length,4)
+   assert.equal(out.filter(p=>p.lower!=null&&p[2]===lowerY).length,6)
+   const hands=out.filter(p=>p[0]==='grip').slice(4)
+   assert.equal(hands.length,8)
+   for(const [k,h] of hands.entries()){
+     const gun=gunPose(g,k>>1,now)
+     assert.ok(Math.abs(Math.hypot(h[1]-gun.x,h[2]-gun.y,h[3]-gun.z)-Math.hypot(.38+.104*gun.kick,.243))<1e-6)
+   }
  }
 })

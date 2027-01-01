@@ -1,11 +1,12 @@
-import {links,track,wire,towers,segments,lanes,threat,postFor,climber,lockMs,burstRounds} from './defense.js'
+import {links,track,wire,gridY,lowerY,lowerShift,lowerRim,outerWalk,gunBays,inward,towers,segments,lanes,threat,postFor,climber,lockMs,burstRounds} from './defense.js'
 import {activeOrder,stationDuty,walked,sentries,handlers,isHandler,onWatch,uniform} from './watch.js'
 import {lookout} from './patrol.js'
 import {afterDark,securityLoad} from './power.js'
 import {reach,guardArms,smooth} from './rig.js'
 const {sin,cos,atan2,PI,hypot,min,max}=Math
-const road=segments(track),fence=segments(wire)
-export const gateIndex=11
+const road=segments(track),fence=segments(wire).slice(0,-1)
+// Ordinary timber rail on the garden side. Only the outer mesh draws power.
+export const rail=segments(inward(2.06)),gateIndex=11
 const circuit=road.at(-1).start+road.at(-1).length
 // `fort` is set once the sculpted wall has arrived. Its parts share one
 // origin. Until then, and without WebGL, the timber rampart stands in.
@@ -18,20 +19,29 @@ export function ramparts(put,fort=false){
    // Square corner landings close the mitres of the planked boardwalk.
    for(const i of [27,41])put('rampartDeck',track[i].x,track[i].z,1.856,0,.006,1,1)
  }
- for(const [i,l] of fence.entries()){
-   if(i!==gateIndex)put('razorWire',l.x,l.z,l.length,l.a,0,1,1)
-   put('insulator',wire[i].x,wire[i].z,1,l.a)
-   if(i%4===2)put('voltSign',l.x,l.z,.74,l.a,.487)
+ for(const [i,l] of rail.entries()){
+   if(i!==gateIndex)put(fort?'fortFence':'fence',l.x,l.z,l.length/1.803,l.a,0,.82,.72)
  }
+ for(const [i,l] of fence.entries()){
+   put('razorWire',l.x,l.z,l.length,l.a,gridY,1,1)
+   if(i%4===2)put('voltSign',l.x+.05*sin(l.a),l.z+.05*cos(l.a),.74,l.a,gridY+.487)
+   if(!fort){
+     put('rampartDeck',l.x-.85*sin(l.a),l.z-.85*cos(l.a),l.length,l.a,lowerY,1,1)
+     if(gunBays.includes(wire[i].index))put('rampartDeck',l.x+.45*sin(l.a),l.z+.45*cos(l.a),1.55,l.a,lowerY,1,1)
+     else put('stakeRow',l.x,l.z,l.length,l.a,lowerY,1,.64)
+   }
+ }
+ for(const p of wire)put('insulator',p.x,p.z,1,p.a,gridY)
  for(const {x,z,a} of towers){
    put(fort?'fortFrame':'watchFrame',x,z,1,a)
    put(fort?'fortRoof':'watchRoof',x,z,1,a,3.889)
  }
 }
+const pointOn=(l,k)=>[l.x+k*cos(l.a),l.z-k*sin(l.a)]
 function point(d){
  d=(d%circuit+circuit)%circuit
  const l=road.find(l=>l.start+l.length>d)??road.at(-1),k=d-l.start-l.length/2
- return [l.x+k*cos(l.a),l.z-k*sin(l.a)]
+ return pointOn(l,k)
 }
 export function walkRing(d,side=0){
  const [x,z]=point(d),p=point(d-.285),q=point(d+.285)
@@ -67,10 +77,15 @@ export function teamMember(out,i,p,base,step,t,visitor=false){
  const xyz=(u,v,w)=>[x+s*(c*u+d*w),y+s*v,z+s*(c*w-d*u)]
  const body=(name,u,v,w,r=0,roll=0,k=1)=>out.push([name,...xyz(u,v,w),a+r,s*k,s*k,s*k,roll])
  body(uniform(i),0,0,0)
- out.at(-1).crew=i
+ if(p.lower)out.at(-1).lower=i
+ else out.at(-1).crew=i
  if(i>=4)body('watchBadge',0,1.571,.464)
  const handler=!visitor&&isHandler(i)
  for(const sign of [-1,1])body('boot',sign*.161,.464,0,-PI/2,sign*step*.64)
+ if(p.grips){
+   for(const side of [-1,1])reach(out,p,y,s,side,p.grips(side),a,0,s*.372)
+   return
+ }
  if(!handler){
    guardArms(out,p,y,s,xyz,body,p.action,t)
    return
@@ -88,9 +103,9 @@ export function teamMember(out,i,p,base,step,t,visitor=false){
  }
  return grip
 }
-function hound(out,p,t,moving,grip,alert){
+function hound(out,p,t,moving,grip,alert,base=0){
  const {x,z,a,sit=0,scent=0,look=0,wag=0}=p,c=cos(a),d=sin(a),trot=moving?.75:.51*(p.adjust??0),stride=sin(t*11)*trot
- const s=.736,y=alert?.025-.27*(1-cos(.625*stride)):-.139+.005*sin(t*2.6)
+ const s=.736,y=base+(alert?.025-.27*(1-cos(.625*stride)):-.139+.005*sin(t*2.6))
  const xyz=(u,v,w)=>[x+s*(c*u+d*w),y+s*v,z+s*(c*w-d*u)]
  const part=(name,u,v,w,yaw=0,r=0)=>out.push([name,...xyz(u,v,w),a+yaw,s,s,s,r])
  // Hips descend while the front paws stay planted. All joints, including
@@ -119,9 +134,9 @@ function hound(out,p,t,moving,grip,alert){
 }
 // The clock follows time on duty. A meal or a break must not make the
 // handler teleport ahead when returning to the same boardwalk.
-// Opposite arcs leave at least thirteen metres between handlers, even if
+// Opposite arcs leave over eleven metres between handlers, even if
 // only one has been fed. Each team turns outward at both ends.
-const span=circuit/2-13,pace=.86,turnAt=span/pace+5.7
+const span=circuit/2-11.5,pace=.86,turnAt=span/pace+5.7
 const pauses=[[[6,2.6],[21,3.1]],[[10,2.6],[25,3.1]]]
 // Rotate the starting exercise after each set. There is no reroll on load.
 const drills=['survey','scent','sit','fan','whistle','gather']
@@ -198,7 +213,7 @@ export function dogPose(p,i){
  const fan=action==='fan'?k:0,gather=action==='gather'?k:0
  const back=action==='whistle'?k:0
  const d=p.d+sign*([1.19,1.54,2.33][i]-.26*gather+.12*scent)*cos(PI*u)
- const side=[-.29,.29,0][i]*(1+.69*fan)+[-.31,.31,-.54][i]*sin(PI*u)
+ const side=[-.27,.27,0][i]*(1+.54*fan)+[-.08,.10,-.35][i]*sin(PI*u)
  const q=walkRing(d,side),outward=i===1?1:-1
  q.a+=(sign<0?PI:0)+sign*outward*u*PI
  q.a+=sign*outward*(.42*fan+1.66*back)
@@ -254,11 +269,35 @@ function bearing(b,i,t,now){
  const [lo,hi]=sightlines[i]
  return lo+(hi-lo)*(.5+.5*sin(t*.338+i))
 }
-// The platform is cantilevered beyond the stakes. Keep the lamp, stairs,
-// patrol walkway and the cargo winch clear at all four towers.
-export const gunMounts=towers.map(({x,z,a})=>({
- x:x+1.731*sin(a),z:z+1.731*cos(a),y:2.334,a
-}))
+// One handler per half of the open lower walk. Turn in place before
+// walking back; the dog curves around its handler instead of cutting through.
+const gallery=segments(outerWalk(inward(-.26))).slice(0,-1)
+const half=(gallery.at(-1).start+gallery.at(-1).length)/2
+function alongGallery(d){
+ const l=gallery.find(l=>l.start+l.length>=d)??gallery.at(-1)
+ return pointOn(l,d-l.start-l.length/2)
+}
+function galleryPoint(d){
+ const [x,z]=alongGallery(d),p=alongGallery(d-.36),q=alongGallery(d+.36)
+ return {x,z,a:atan2(q[0]-p[0],q[1]-p[1])}
+}
+export function lowerPatrol(t,i){
+ const phase=(max(0,t)+i*19)%72,back=phase>=36,age=phase%36
+ const turn=smooth((age-32)/4),dir=back?-1:1
+ const distance=(half-6)*min(1,age/32)
+ const d=i*half+(back?half-3-distance:3+distance)
+ const p=galleryPoint(d),dog=galleryPoint(d+dir*1.32*cos(PI*turn))
+ const side=.43*sin(PI*turn)
+ dog.x+=side*cos(dog.a);dog.z-=side*sin(dog.a)
+ p.a+=(back?PI:0)+dir*PI*turn
+ dog.a+=(back?PI:0)+dir*PI*turn
+ return {p,dog,step:sin(distance*9.6)*smooth(age/.4)*smooth((32-age)/.4)}
+}
+const outer=segments(lowerRim)
+export const gunMounts=gunBays.map(i=>{
+ const {x,z,a}=outer[i]
+ return {x:x+.59*sin(a),z:z+.59*cos(a),y:lowerY+.99,a}
+})
 export function gunPose(g,i,now){
  const {x,y,z,a}=gunMounts[i],p=g.power,b=g.guard
  const run=p.turretRun,live=run?.index===i&&securityLoad(p,now).turret
@@ -280,31 +319,42 @@ export function gunPose(g,i,now){
 }
 function machineGun(out,g,i,now){
  const {x,y,z,yaw,pitch,kick,ready}=gunPose(g,i,now),a=gunMounts[i].a
- out.push(['hillMount',x,y,z,a,1,1,1,0])
+ out.push(['hillMount',x,y,z,a,.78,.78,.78,0])
  const dx=sin(yaw)*cos(pitch),dy=sin(pitch),dz=cos(yaw)*cos(pitch)
  const recoil=.104*kick
- out.push(['hillTwin',x-dx*recoil,y-dy*recoil,z-dz*recoil,yaw-PI/2,1,1,1,pitch])
- out.push([ready?'o49c8cf':'o4c5367',x+.541*sin(a),y-.368,z+.541*cos(a),a,.068,.068,.068,0])
+ out.push(['hillTwin',x-dx*recoil,y-dy*recoil,z-dz*recoil,yaw-PI/2,.78,.78,.78,pitch])
+ out.push([ready?'o49c8cf':'o4c5367',x+.422*sin(a),y-.287,z+.422*cos(a),a,.068,.068,.068,0])
  if(kick>.1)for(const d of [-1,1]){
-   const f=1.572-recoil,s=.184*kick
-   out.push(['offd939',x+dx*f+d*.249*cos(yaw),y+dy*f,z+dz*f-d*.249*sin(yaw),yaw,s,s,s,0])
+   const f=1.226-recoil,s=.184*kick
+   out.push(['offd939',x+dx*f+d*.194*cos(yaw),y+dy*f,z+dz*f-d*.194*sin(yaw),yaw,s,s,s,0])
  }
 }
-export function watchParty(out,g,t,now,cutaway=-1,greet=null,guests=[]){
- // One of the fence panels slides along the fence while a guard crosses.
- const gate=fence[gateIndex]
- let slide=0
- for(const p of guests){
-   if(p.indoor||p.action!=='walk')continue
-   const dist=hypot(p.x-gate.x,p.z-gate.z)
-   slide=max(slide,smooth((1.08-dist)/.53))
+// Separate uniformed detail, not copies of the named guards on the radio.
+export function lowerWatch(out,g,t,now){
+ const relief=8*lowerShift(g.guard,now)
+ for(const i of [0,1]){
+   const {p,dog,step}=lowerPatrol((now-g.guard.watchStart)/1000,i)
+   const lead=teamMember(out,handlers[i]+relief,{...p,lower:true,lift:0,step},lowerY,step,t)
+   hound(out,dog,t+i,true,lead,true,lowerY)
  }
+ for(const [i,id] of sentries.entries()){
+   // Target the back corners of the breech, after both depression and recoil.
+   const {x,y,z,yaw,pitch,kick}=gunPose(g,i,now),c=cos(yaw),s=sin(yaw)
+   const d=.38+.104*kick,u=d*cos(pitch)
+   const grips=side=>[x-u*s+side*.243*c,y-d*sin(pitch),z-u*c-side*.243*s]
+   teamMember(out,id+relief,{x:x-.76*s,z:z-.76*c,a:yaw,lower:true,grips},lowerY,0,t)
+ }
+}
+export function watchParty(out,g,t,now,cutaway=-1,greet=null,guests=[],fort=false,kien=null){
+ const gate=rail[gateIndex]
+ let slide=kien?.stage==='yard'?smooth((1.45-hypot(kien.x-gate.x,kien.z-gate.z))/.82):0
+ for(const p of guests)if(!p.indoor&&p.action==='walk')slide=max(slide,smooth((1.25-hypot(p.x-gate.x,p.z-gate.z))/.62))
  const offset=slide*gate.length
- out.push(['razorWire',gate.x+offset*cos(gate.a),0,gate.z-offset*sin(gate.a),gate.a,gate.length,1,1,0])
+ out.push([fort?'fortFence':'fence',gate.x-offset*cos(gate.a),0,gate.z+offset*sin(gate.a)-.10,gate.a,gate.length/1.803,.72,.82,0])
  const b=g.guard,raid=b.raid,{lamps}=securityLoad(g.power,now)
  for(const [i,p] of towers.entries()){
-   if(i===cutaway)continue
    machineGun(out,g,i,now)
+   if(i===cutaway)continue
    const id=onWatch(b,sentries[i],now),state=stationDuty(b,sentries[i],now),sweep=bearing(b,i,t,now)
    const pose=towerPose(b,i,now,state)
    if(state.active){
@@ -339,12 +389,12 @@ export function watchTraces(g,now,emit,cutaway=-1){
  const raid=g.guard.raid
  if(!raid)return
  const i=postFor(raid.sector)
- if(i===cutaway)return
  const gun=gunPose(g,i,now)
  if(gun.kick>.22){
-   const {x,y,z,yaw,pitch,q}=gun,f=1.47*cos(pitch)
-   emit([x+sin(yaw)*f,y+sin(pitch)*1.47,z+cos(yaw)*f],[q.x,q.aimY??q.y+.761,q.z],true)
+   const {x,y,z,yaw,pitch,q}=gun,f=1.16*cos(pitch)
+   emit([x+sin(yaw)*f,y+sin(pitch)*1.16,z+cos(yaw)*f],[q.x,q.aimY??q.y+.761,q.z],true)
  }
+ if(i===cutaway)return
  const p=towers[i]
  for(const r of raid.raiders){
    if(r.result!=='tower'||r.hit==null||now<r.hit||now-r.hit>540)continue
@@ -359,7 +409,7 @@ export function watchLight(pen,project,scale,g,t,now,cutaway=-1){
  if(fence){
    pen.fillStyle='#8affff'
    for(const p of wire){
-     const [x,y]=project(p.x,.82,p.z)
+     const [x,y]=project(p.x,gridY+.834,p.z)
      const r=max(1,scale*.033)
      pen.beginPath();pen.arc(x,y,r,0,2*PI);pen.fill()
    }

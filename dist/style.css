@@ -678,8 +678,7 @@ body:not(.outing) #fps{top:calc(var(--top) + 80px);right:calc(var(--gap) + 148px
 }
 #veil .stockHint{font-size:14px}
 #veil[data-panel=craft] .machineState span{font-size:13px}
-#master{min-width:44px}
-#energy:after,#master:after{content:"";position:absolute;inset:-5px 0}
+#energy,#master,#hud :is(.clock,.meter,.setting){min-width:44px;min-height:44px}
 @media(pointer:coarse){
  body:not(.outing) .camctrl{grid-template-columns:1fr}
  body:not(.outing) .camctrl button:not(.compass){display:none}
@@ -1263,7 +1262,7 @@ body.first:has(#outing:is([data-kind=routine],[data-kind=walk],[data-kind=fish])
 body.first:not(.outing) #hud #incoming{
  pointer-events:auto;display:flex;flex-direction:row;justify-content:space-between;gap:0;align-items:stretch;
  background:#193f38f2;border:1px solid #ffdf99;padding:0;margin:0;overflow:hidden;
- top:calc(var(--top) + 100px);left:50%;transform:translateX(-50%);
+ top:calc(var(--top) + 118px);left:50%;transform:translateX(-50%);
  width:max-content;max-width:min(430px,94vw);box-shadow:0 4px 14px #20190f4a
 }
 #hud #incoming[data-tone=danger]{background:#842e20f5!important}

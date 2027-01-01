@@ -14,7 +14,7 @@ import {edge,floor,horde,winch,leading} from './valley.js'
 const {sin,cos,min,max,PI,atan2,hypot,floor:integer}=Math
 const clamp=k=>max(0,min(1,k))
 // A hungry handler keeps walking and holding the leads but cannot send
-// the dogs out to intercept. The fence remains the last line of defense.
+// the dogs out to intercept. A guard can still cut the rope.
 function canRelease(b,i,t){
  const s=stationDuty(b,i,t)
  return s.active&&!s.hungry
@@ -58,8 +58,8 @@ export function segments(points){
    return l
  })
 }
-export const links=segments(perimeter),track=inward(.824),wire=inward(1.678)
-export const towers=[track[43],track[18],track[5],{...track[27],a:1.31}]
+export const links=segments(perimeter),track=inward(1.39)
+export const towers=[track[43],track[18],track[5],track[25]]
 // Retain the first three saved sector IDs. Attackers can climb on open
 // faces only, away from tents, the occupied lift and the solid north wall.
 export const sectors=[
@@ -71,7 +71,13 @@ export const sectors=[
  {name:'Vách bên hồ',first:14},
  {name:'Vách cạnh tời',first:9}
 ]
-export const lanes=sectors.map(({first})=>[0,1,2].map(i=>perimeter[(first+i)%perimeter.length]))
+// The north edge backs onto rock. Only the other three faces need a second wall.
+export const lowerY=-3.04,gridY=lowerY-1.19
+export const lowerRim=inward(-1.36)
+export const outerWalk=points=>[...points.slice(41),...points.slice(0,28)]
+export const wire=outerWalk(inward(-1.11))
+export const gunBays=[43,16,7,24]
+export const lanes=sectors.map(({first})=>[0,1,2].map(i=>lowerRim[(first+i)%lowerRim.length]))
 export const routesToCliff=lanes.map((face,i)=>face.map((p,j)=>riverRoute(p,i,j)))
 // Select the closest post to the middle lane, retaining saved tower IDs.
 const postsByFace=lanes.map(([,p])=>{
@@ -93,11 +99,16 @@ export function newGuard(t){
  return scheduleWatch(initWatch({armory:issueStock({}),guns:1,ammo:12,ready:0,down:{},repelled:0,zombies:0,
    raid:null,seed:Math.floor(Math.random()*4294967296)},t),t)
 }
-// The ledge encounter includes a vault, contact, retreat and fall. A
-// marksman hit on the cliff skips the ledge and falls from its exact pose.
+// The mesh holds a climber briefly. A marksman hit starts the fall immediately.
 const flight=1350,crossing=3450
 export const fallTime=crossing+flight,impactTime=900
-const dropAt=r=>r.hit??(r.stop+crossing)
+const dropAt=r=>r.hit==null?r.stop+crossing:r.hit+(r.result==='wire'?540:0)
+// The raised hand reaches the bottom strand before the boots reach the coping.
+const ledge=lowerY-.18
+function gridContact(r){
+ const climb=r.climb??r.start
+ return climb+Math.round((r.stop-climb)*(gridY-1-floor)/(ledge-floor))
+}
 // Only the brief landing and dust remain on the protected bank. Derive
 // the end from the recorded hit so old saves also finish on this clock.
 const landedAt=r=>dropAt(r)+flight
@@ -106,6 +117,7 @@ export function raidStatus(raid,t=Date.now()){
  if(!raid||raid.raiders.every(r=>t>=raidEnd(r)))return 'clear'
  if(raid.raiders.some(r=>r.hit==null&&t<r.ashore))return 'crossing'
  if(raid.raiders.some(r=>r.hit==null&&t<r.climb))return 'landing'
+ if(raid.raiders.some(r=>r.result==='wire'&&r.hit!=null&&t>=r.hit&&t<dropAt(r)))return 'grid'
  if(raid.raiders.some(r=>r.hit==null&&t<r.stop))return 'climbing'
  if(raid.raiders.some(r=>r.hit==null&&t<dropAt(r)))return 'ledge'
  if(raid.raiders.some(r=>hitInWater(r)&&t<raidEnd(r)))return 'sinking'
@@ -114,7 +126,7 @@ export function raidStatus(raid,t=Date.now()){
 const ease=x=>clamp(x)**2*(3-2*clamp(x))
 export function climber(raid,r,t){
  if(t<r.start||t>=raidEnd(r))return null
- const lane=lanes[raid.sector][r.lane],{x,z,a,index}=lane
+ const lane=lanes[raid.sector][r.lane],{x,z,a}=lane
  // Saves from before the river still start directly on their rope.
  const climb=r.climb??r.start
  if(min(t,r.hit??t)<climb){
@@ -130,28 +142,21 @@ export function climber(raid,r,t){
  const ms=t-r.stop,ground=(t-landedAt(r))/1000
  const fall=clamp((t-dropAt(r))/flight)
  // Hand over hand: each pull lifts the body, then it hangs while one hand moves.
- const pull=up*66,step=sin(pull),risen=up+.0055*sin(2*pull)
- let y=max(floor,floor+(-.18-floor)*min(1,risen))
- let dx=0,dz=0,gait=step,turn=0,contact=false
+ const pull=up*32,step=sin(pull),risen=up+.0055*sin(2*pull)
+ let y=max(floor,floor+(ledge-floor)*min(1,risen))
+ let gait=step,turn=0
+ const contact=r.result==='wire'&&r.hit!=null&&t>=r.hit&&t<dropAt(r)
+ if(contact)y+=.05*sin(t*.064)
  if(ms>=0&&r.hit==null){
-   const result=r.result??'stakes',barrier=wire[index],route=track[index]
-   const vault=clamp(ms/850),run=ease((ms-720)/1040),back=ease((ms-2170)/1280)
-   const trackPart=result==='dogs'||result==='wire'?ease(vault)*(1-back):0
-   const depth=result==='wire'?.71:0
-   const inner=depth*run*(1-back)
-   dx=(route.x-x)*trackPart+(barrier.x-route.x)*inner
-   dz=(route.z-z)*trackPart+(barrier.z-route.z)*inner
-   contact=result==='wire'&&ms>=1510&&ms<=2200
-   y=-.18+.225*ease(vault)+sin(PI*vault)*(result==='stakes'?.743:1.296)
-   y+=.966*sin(PI*back)+(contact?.106*Math.abs(sin(ms*.064)):0)
-   if(!trackPart)y=-.18-.24*sin(PI*run)
-   turn=PI*ease((ms-1850)/480)
-   gait=sin(ms*.014)*(contact?.27:.84)
+   // No vault into the patrol. The sentry holds the climber outside the parapet.
+   y=ledge+.22*sin(PI*clamp(ms/crossing))
+   turn=.6*ease((ms-1850)/480)
+   gait=sin(ms*.014)*.84
  }
- return {climb:ms<0&&r.hit==null?pull:null,x:x+dx+sin(a)*fall*.85,z:z+dz+cos(a)*fall*.85,a,turn,contact,
+ return {climb:contact||ms<0&&r.hit==null?pull:null,x:x+sin(a)*fall*.61,z:z+cos(a)*fall*.61,a,turn,contact,
    y:y+(floor-y)*fall*fall,step:gait,fall,ground,active:t<(r.hit??r.stop)}
 }
-export const stopLabel={recon:'Drone của Minh',turret:'Súng máy',outpost:'Trạm gác',tower:'Chòi gác',stakes:'Chông nhọn',dogs:'Đội tuần chó',wire:'Rào điện',cut:'Cắt dây leo',breach:'Chặn ở mép vách',legacy:'Vách núi'}
+export const stopLabel={recon:'Drone của Minh',turret:'Súng máy',outpost:'Trạm gác',tower:'Chòi gác',stakes:'Chông nhọn',dogs:'Đội tuần chó',wire:'Lưới điện ngoài thành',cut:'Cắt dây leo',breach:'Chặn ở mép vách',legacy:'Vách núi'}
 export function threat(b,i,t){
  if(!b.raid||postFor(b.raid.sector)!==i)return
  return b.raid.raiders.find(r=>r.hit==null&&!r.result&&t>=r.start&&t<r.stop)
@@ -183,7 +188,7 @@ function startRaid(b,at,random){
    const [outfit]=looks.splice(integer(pick()*looks.length),1)
    const via=(raiders.length%2===0)===boatFirst?'boat':'swim'
    const cross=embark(routesToCliff[sector][lane],start,via)
-   raiders.push({lane,outfit,start,...cross,stop:cross.climb+18000+integer(random()*9500)})
+   raiders.push({lane,outfit,start,...cross,stop:cross.climb+11200+integer(random()*4200)})
  }
  for(const i of Object.keys(b.focus??{}))stopDrill(b,i,at)
  b.raid={sector,raiders}
@@ -191,6 +196,11 @@ function startRaid(b,at,random){
 // The drone has first refusal. One burst covers the lead threat while
 // the sentries keep their normal detection, ammunition and fallback rules.
 export const burstRounds=4,driveMs=4200,lockMs=1100
+// The lower detail relieves every four hours. Finish an engagement before handing over.
+export function lowerShift(b,t){
+ const start=b.raid?.raiders[0]?.start??t
+ return Math.floor(Math.max(0,start-b.watchStart)/(4*HOUR))%2
+}
 export function switchTurret(g,index,on,t=Date.now()){
  if(index!==null&&(!Number.isInteger(index)||!towers[index]))return false
  if(t<g.power.last)return false
@@ -210,14 +220,15 @@ function operateTurret(g,raid,r,at,lock){
  const run=p.turretRun
  if(lock){
    if(run&&at<run.until)return
-   p.turretRun={index:i,start:at,until:at+driveMs,target:r.start}
+   p.turretRun={index:i,start:at,until:at+driveMs,target:r.start,shift:lowerShift(b,at)}
    return
  }
  if(run?.index!==i||run.target!==r.start||!securityLoad(p,at).turret)return
+ if(run.shift!=null&&run.shift!==lowerShift(b,at))return
  b.armory.rounds-=burstRounds
  b.stops.turret=(b.stops.turret||0)+1
  r.seen=r.hit=at;r.result='turret'
- return 'Súng máy · '+posts[sentries[i]]+' đã chặn một tên trên sông'
+ return 'Súng máy · Xạ thủ thành dưới đã chặn một tên trên sông'
 }
 // Fire at identification. Resolve all lanes
 // in time order across all lanes, including when only one round remains.
@@ -248,6 +259,7 @@ export function tickGuard(g,t=Date.now(),random,settle=false){
    }
    // Older saves can contain a detected target still awaiting the old firing delay.
    if(r.seen!=null&&!r.checkedShot)add(Math.max(r.seen,after+1),'fire')
+   add(gridContact(r),'grid')
    if(r.lane!==0)add(r.stop-7200,'release')
    add(r.stop,'stop')
  }
@@ -291,12 +303,16 @@ export function tickGuard(g,t=Date.now(),random,settle=false){
        r.hit=at;r.result='tower';b.stops.tower++;b.armory.watch--
        event=posts[post]+' đã bắn hạ một tên'+(hitInWater(r)?' trên sông':'')
      }
+   }else if(kind==='grid'){
+     if(!light.fence)continue
+     r.hit=at;r.result='wire';b.stops.wire++
+     event=stopLabel.wire+' đã chặn một tên đang leo'
    }else if(kind==='release'){
      // Send one dog per open lane. Keep its route ID across reloads.
      const ready=handlers.filter(i=>canRelease(b,i,at)&&canRelease(b,i,r.stop))
      if(ready.length)r.responder=ready[(r.lane-1)%ready.length]
    }else{
-     r.result=r.lane===0?'stakes':handlers.some(i=>canRelease(b,i,at))?'dogs':light.fence?'wire':'cut'
+     r.result=r.lane===0?'stakes':handlers.some(i=>canRelease(b,i,at))?'dogs':'cut'
      b.stops[r.result]=(b.stops[r.result]||0)+1
      event=stopLabel[r.result]+' đã chặn một tên'
    }

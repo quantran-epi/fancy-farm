@@ -42,17 +42,17 @@ export function beamControls(p,m,sheets){
 }
 export function turretControls(p,m,sheets){
  const armed=p.turrets.filter(Boolean).length
- return sheets.fold('turrets','Súng máy · '+armed+'/'+p.turrets.length+' tự động · '+m.turret+' W',()=>{
+ return sheets.fold('turrets','Súng máy · '+armed+'/'+p.turrets.length+' ụ bật · '+m.turret+' W',()=>{
    const switches=sentries.map((id,i)=>{
      const on=p.turrets[i],firing=m.turret&&p.turretRun?.index===i
-     const label=!on?'Tắt':p.cut?'Chờ điện':firing?'Đang chạy · '+turretWatts+' W':'Tự động · Chờ địch'
+     const label=!on?'Tắt':p.cut?'Chờ điện':firing?'Đang chạy · '+turretWatts+' W':'Xạ thủ trực'
      return '<button class="circuit" role="switch" aria-checked="'+on+'" data-a="turret-'+i+'" '+(p.cut&&!on?'disabled':'')+'>'+
        '<span>'+posts[id]+'</span><small>'+label+'</small><i aria-hidden="true"></i></button>'
    }).join('')
    return '<div class="circuits">'+switches+'</div><div class="choices">'+
     '<button class="btn" data-a="turretsOn" '+(p.cut?'disabled':'')+'>Bật cả bốn ụ</button>'+
     '<button class="btn alt" data-a="turretsOff">Tắt cả bốn ụ</button></div>'+
-    '<small class="dawn">Mỗi ụ dùng '+turretWatts+' W khi bám mục tiêu và nhả đạn. Tự ngắt khi hết chu kỳ hoặc mất điện.</small>'
+    '<small class="dawn">Mỗi ụ dùng '+turretWatts+' W khi xạ thủ bám mục tiêu và nhả đạn. Tự ngắt khi hết chu kỳ hoặc mất điện.</small>'
  })
 }
 export function lightingControls(p,m,t,sheets){

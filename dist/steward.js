@@ -36,7 +36,7 @@ function positions(key,id){
    const {side,z}=stall(id)
    return [[...pathOut,door],[inside,[0,z],[side*.756,z]],side*Math.PI/2]
  }
- if(id===pondId)return [[...pathOut,gate,[.34,5.7],[4.9,5.6],[5.9,5.1],[7.3,4.3],[6.75+east,3.75],[6.624+east,2.919]],null,Math.PI]
+ if(id===pondId)return [[...pathOut,gate,[.34,5.51],[4.7,5.32],[5.9,4.9],[7.2,4.1],[6.75+east,3.75],[6.624+east,2.919]],null,Math.PI]
  const cow=id===1,meal=key==='feed'
  const point=(cow?(meal?pen.feedCow:pen.milk):(meal?pen.feedHen:pen.eggs)).slice(0,2)
  return [[...pathOut,gate,[-5.3,-1.42],penGate,[aisle,penGate[1]],[aisle,point[1]],point],null,cow?-.81:key==='collect'?3.065:-1.19]

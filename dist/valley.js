@@ -1,7 +1,7 @@
 import {decision} from './valley-memory.js'
 // World coordinates are in metres. The refuge is a ledge in a north wall,
 // never an island. Use the same boundary for terrain, agents and picking.
-import {insideBend} from './river.js'
+import {insideBend,westExpansion} from './river.js'
 import {plateau,radius} from './yard-plan.js'
 import {shore,sea,beachRise} from './coast.js'
 import {channels,request,confirmRequest} from './radio.js'
@@ -119,11 +119,16 @@ function scatter(){
    // Spread the displaced walkers onto the far banks, not the refuge.
    const outer=out.length>=88
    let x=outer?r()*80-40:r()*52.8-26.4,z=r()*(outer?45:33.5)-7.216
-   if(!outerBank(x,z,.954)||trailAt(x,z)?.distance<2||nearBus(x,z)||(!valleyPoint(x,z)&&!beyond(x,z))||shelter(x,z,1.55)>=0||gap(x,z)<2.68||grove(x,z)>1.679)continue
+   if(!outerBank(x,z,.954-westExpansion(x,z))||trailAt(x,z)?.distance<2||nearBus(x,z)||(!valleyPoint(x,z)&&!beyond(x,z))||shelter(x,z,1.55)>=0||gap(x,z)<2.68||grove(x,z)>1.679)continue
    if(roadNear(x,z,1.36))continue
    if(out.length<29&&j<900&&clearing(x,z)>2.44)continue
    if(out.some(o=>hypot(x-o.x,z-o.z)<(j<6000?1.454:1.246)))continue
-   out.push({x,z,y:groundY(x,z),a:r()*PI*2,phase:r()*6,s:.731+r()*.249,style:out.length%3})
+   out.push({x,z,a:r()*PI*2,phase:r()*6,s:.731+r()*.249,style:out.length%3})
+ }
+ // Saved walker IDs depend on rejection order. Shift the bank strip only after sampling.
+ for(const p of out){
+   p.x-=westExpansion(p.x,p.z)
+   p.y=groundY(p.x,p.z)
  }
  // Keep the original total of 174. A small patrol on each approach
  // makes escort possible before the runners reach the central valley.

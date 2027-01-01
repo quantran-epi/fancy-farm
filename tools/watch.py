@@ -39,19 +39,15 @@ for i in range(4):
     spin(k,.31, x,0,0,'X')
 for y in [.182,.517]:plank(0,y,.022,1.037,.103,.121,bark)
 finish('stakeRow',.071)
-# Strained wire and short, paired barbs on both upper strands.
-for y in [.198,.498,.811]:plank(0,y,0,1.018,.031,.036,iron)
-for j in range(4):
-    x=(j-1.5)/4
-    bar((x-.125,.811,0),(x+.125,.811,.067*(-1)**j),.018,silver)
-    for s in [-1,1]:bar((x-.037,.817+s*.083,0),(x+.037,.817-s*.083,0),.026,steel)
+# Insulated mesh panels stand off the outside face, below the parapet.
+for j in range(6):plank(0,.06+.168*j,0,1.01,.027,.033,iron if j%2 else steel)
+for j in range(1,9):plank(j/9-.5,.48,.012,.012,.87,.022,iron)
 finish('razorWire',0)
-plank(0,.448,0,.116,.952,.122,iron)
-plank(0,.043,0,.227,.136,.216,blue)
-plank(0,.94,0,.146,.097,.151,stripe)
-for y in [.198,.498,.811]:
-    pin(0,y,0,.098,.099,'4bb5c4')
-    pin(0,y+.023,0,.105,.033,'d7fafa')
+plank(0,.48,0,.076,.99,.078,iron)
+for y in [.12,.811]:
+    plank(0,y,-.082,.09,.097,.223,steel)
+    pin(0,y,0,.081,.105,'4bb5c4')
+    pin(0,y+.023,0,.086,.033,'d7fafa')
 finish('insulator',.06)
 plank(0,0,0,.388,.388,.063,stripe,(0,0,pi/4))
 for d in [-1,1]:

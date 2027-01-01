@@ -514,7 +514,7 @@ const labelDrop=()=>g.drop?'Theo dõi tiếp tế':'Duyệt tiếp tế'
 const guardStock=()=>g.guard.armory.watch+' viên tại chòi'
 const raidLabel={
  crossing:'Đang vượt sông',landing:'Đang lên bờ',climbing:'Đang leo dây',
- ledge:'Kẻ đột nhập đã tới hàng chông',landed:'Kẻ đột nhập đã ngã xuống bờ',
+ grid:'Lưới điện chặn kẻ leo thành',ledge:'Kẻ đột nhập đang bám mép thành dưới',landed:'Kẻ đột nhập đã ngã xuống bờ',
  falling:'Kẻ đột nhập đang rơi…',sinking:'Mục tiêu đang chìm dưới sông',clear:'Đợt đột nhập đã kết thúc'
 }
 const breach=()=>g.guard.raid?sectors[g.guard.raid.sector].name:''
@@ -889,21 +889,21 @@ function guardMenu(){
  const b=g.guard,m=meter(g)
  return (b.raid?row('🚩','Đột nhập · '+breach(),raidLabel[raidStatus(b.raid,now())],btn('Quan sát','cliff')):'')+
    row('🛡️','Chòi gác',guardStock(),b.armory.watch<180?btn('Cấp đạn','supplyWatch','alt',!b.armory.rounds):'')+
-   row('⚡','Hàng rào điện',m.fence?'Đang bật':g.power.defense?'Mất điện':'Đã tắt',btn(g.power.defense?'Tắt':'Bật','defense','alt'))+
-   row('🧰','Ụ súng',b.armory.rounds<burstRounds?'Thiếu đạn':b.armory.rounds.toLocaleString('vi-VN')+' viên dự trữ',btn('Xem ụ','viewGun-0','alt'))+
+   row('⚡','Lưới điện ngoài thành',m.fence?'Đang bật':g.power.defense?'Mất điện':'Đã tắt',btn(g.power.defense?'Tắt':'Bật','defense','alt'))+
+   row('🧰','Xạ thủ thành dưới',b.armory.rounds<burstRounds?'Thiếu đạn':b.armory.rounds.toLocaleString('vi-VN')+' viên dự trữ',btn('Xem ụ','viewGun-0','alt'))+
    turretControls(g.power,m,sheets)
 }
 let gunIndex=0
 function gunStatus(){
  const p=g.power,b=g.guard,active=p.turretRun?.index===gunIndex&&meter(g).turret
  const status=!p.turrets[gunIndex]?'Tắt':p.cut?'Chờ điện':active?'Đang chạy · '+active+' W':
-   b.armory.rounds<burstRounds?'Thiếu đạn':'Tự động · Chờ địch'
+   b.armory.rounds<burstRounds?'Thiếu đạn':'Xạ thủ trực'
  return status+' · Kho còn '+b.armory.rounds.toLocaleString('vi-VN')+' viên'
 }
 function viewGun(i){
  gunIndex=i
  World.inspectGun(i)
- strip('gun','Súng máy · '+posts[sentries[i]],'<span id="gunStatus">'+gunStatus()+'</span>',
+ strip('gun','Thành dưới · '+posts[sentries[i]],'<span id="gunStatus">'+gunStatus()+'</span>',
    btn(g.power.turrets[i]?'Tắt ụ':'Bật ụ','turret-'+i)+btn('Ụ kế tiếp','viewGun-'+((i+1)%sentries.length),'alt')+btn('Về vườn','leave','alt'))
 }
 let rimIndex=-1
@@ -916,8 +916,8 @@ function postStatus(i,t){
 }
 function rimStatus(){
  const i=rimIndex
- const title=i<0?'Ba lớp bảo vệ':i===bodyguardPost?household[0]+' · Vệ sĩ':callName(i)+' · '+assignment(i)
- const detail=g.guard.raid?breach()+' đang có kẻ đột nhập':i<0?'Chông và chòi gác · Đường tuần chó · Rào điện':'<span id="postStatus">'+postStatus(i,now())+'</span>'
+ const title=i<0?'Hai lớp thành':i===bodyguardPost?household[0]+' · Vệ sĩ':callName(i)+' · '+assignment(i)
+ const detail=g.guard.raid?breach()+' đang có kẻ đột nhập':i<0?'Chòi gác trên cao · Thành dưới có đội tuần chó, xạ thủ và lưới điện':'<span id="postStatus">'+postStatus(i,now())+'</span>'
  strip('rim',title,detail,
    (g.guard.raid?btn('Xem đột nhập','cliff','danger'):'')+
    (i>=0?btn('Ra lệnh','person-'+i,'alt'):'')+btn(i<0?'Xem chòi':'Vị trí kế','postNext','alt')+btn('Về vườn','leave'))
@@ -1815,7 +1815,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
    display('Dự trữ thực phẩm','🥕',reserveCard(g,t)+careCard(t))
  }else if(name==='power'){
    const p=syncPower(g,t),m=meter(g)
-   const devices=[['Tủ lạnh',m.fridge],['Bộ đàm'+(m.radio===4?' chờ':''),m.radio],['Hàng rào điện',m.fence],['Đèn rọi chòi gác',m.spots],['Súng máy trên đồi',m.turret],['Đế sạc drone',m.docks],
+   const devices=[['Tủ lạnh',m.fridge],['Bộ đàm'+(m.radio===4?' chờ':''),m.radio],['Lưới điện ngoài thành',m.fence],['Đèn rọi chòi gác',m.spots],['Súng máy thành dưới',m.turret],['Đế sạc drone',m.docks],
      ...machines.map(([label],i)=>[label,m.appliances[i]])]
    common=powerReadout(m)
    display('Bảng điện','⚡',powerControls(m,devices,sheets)+link('💡','Chiếu sáng','lights','Đèn và đèn rọi'))
@@ -1895,7 +1895,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
     row(0,'Đi lại','Kéo để nhìn quanh. Dùng cần trái hoặc WASD để đi. Chạm vật gần hoặc nhấn E khi tâm ngắm chuyển vàng. Chụm hai ngón để thu phóng.')+
     row(17,'Minh','Chọn ăn, ngủ hoặc thư giãn. Nhấn Dừng hoặc Thức dậy khi muốn kết thúc.')+
     row(12,'Căn cứ','Tâm lo vườn và vật nuôi. Mai lo bữa ăn. Chọn Bộ đàm để chỉ đạo M1–M7. Mở Nhà chung → Gọi đội để nghe từng người khi cần.')+
-    row('⚡','Điện','Xem công suất ở Điện. Đèn nhà và đèn rọi ở Đèn. Ụ súng và hàng rào ở Phòng thủ.')+
+    row('⚡','Điện','Xem công suất ở Điện. Đèn nhà và đèn rọi ở Đèn. Ụ súng và lưới điện ở Phòng thủ.')+
     row('🛡️','Trạm gác','Trạm tự giữ rào bằng bốn tháp súng máy và tự lo dự trữ. Chạm M1–M7 trên bản đồ, rồi chọn Bộ đàm để xem kết quả và ra lệnh.')+
     row('🛶','Khách dưới đồi','Thuyền cầu cứu hoặc đổi hàng chờ 2 giờ. Người xin bảo hộ chờ 3 giờ. Đóng game vẫn tính giờ.')+
     row('📻','Điều quân','Chọn nhiệm vụ trên Bản đồ. Sau trận, Minh có 2 giờ để hộ tống hoặc chiếm căn cứ bên tấn công. Giải cứu và phá phong tỏa có hạn 1 giờ. Đội phải xong việc trước hạn, xe có thể về sau.')+
@@ -1943,7 +1943,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
   const places=ids=>grid(ids.map(i=>i==='suite'?tile('🛏️','Phòng Mai','Trong Nhà chung','suite'):
     tile(all[i][4],all[i][0],all[i][5],'loc-'+i)).join(''))
   display('Bản đồ',11,page===0?frontPanel(g,t,{btn}):
-   page===1?summitLink()+link('🛡️','Ba lớp bảo vệ','rim','Chòi gác · Đường tuần · Rào điện')+
+   page===1?summitLink()+link('🛡️','Hai lớp thành','rim','Chòi gác · Tuần chó · Lưới điện')+
      link('⚡','Trạm thủy điện','hydro','Xem guồng')+
      places([0,1,16,'suite',7,2,3,4,5,6,15]):
    link('📻','Chuyến xe 04:17','casebook')+
@@ -2158,7 +2158,7 @@ function worldLabel(kind){
  if(kind==='relief')return 'Theo tổ cứu viện. Kéo để xoay, chụm để thu phóng.'
  if(kind==='convoy')return 'Theo đoàn sơ tán. Kéo để xoay, chụm để thu phóng.'
  if(kind==='fairWalk')return 'Theo người đi chợ. Kéo để xoay, chụm để thu phóng.'
- if(kind==='gun')return 'Ụ súng máy nòng đôi trên đồi Minh. Kéo để xoay, chụm hai ngón để thu phóng.'
+ if(kind==='gun')return 'Xạ thủ điều khiển súng máy nòng đôi ở thành dưới. Kéo để xoay, chụm hai ngón để thu phóng.'
  if(kind==='outpost')return 'Trạm gác của Minh. Kéo để xoay, chụm hai ngón để thu phóng.'
  if(kind==='robbery')return 'Theo dõi băng Dốc Đỏ đi cướp ở bờ ngoài.'
  if(kind==='visitor')return 'Người đưa tin vẫy gọi trên thuyền dưới chân đồi.'
@@ -2789,6 +2789,7 @@ function act(code,el){
  if(panel==='guard'){
    if(a==='post')return travel(false,()=>surveyRim(i))
    if(a==='defense'){
+     syncGuard(g,t)
      const p=syncPower(g,t)
      p[a]=!p[a]
      save()

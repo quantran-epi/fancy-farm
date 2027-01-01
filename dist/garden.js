@@ -12,7 +12,7 @@ export function gardenScene(put,lamps){
    const [x,z]=joint(side*1.276,1.807)
    lamps.push([x,1.276*size,z,2])
  }
- for(const [x,z,angle,s] of [[-3.46,5.33,0,.8],[-1.44,5.33,0,.66],[2.2,5.33,0,.8],[4.1,5.33,0,.72],
+ for(const [x,z,angle,s] of [[-3.46,5.02,0,.8],[-1.44,5.02,0,.66],[2.2,5.02,0,.8],[4.1,5.02,0,.72],
     [-4.45,.9,-PI/2,.76],[-4.45,3.4,-PI/2,.76],[5.1,.9,PI/2,.73],[5.1,3.4,PI/2,.73],[-1.443,-.907,PI,.73],[3.26,-.922,PI,.82]]){
    put('borderFlowers',x,z,s,angle)
  }
@@ -24,7 +24,7 @@ export function gardenLife(pose,now,t,sky,dark,reduced){
  const breeze=.42*sin(t*.343)+.113*sin(t*1.502)+.21*cos(t*.215)
  pose('weatherCock',...pivot,yaw+(reduced?0:breeze*(sky===storm?2.62:sky===2?1.61:1)),size,4.969*size)
  if(reduced||dark>.38||sky>=2)return
- for(const [index,x0,z0] of [[0,-3.44,5.33],[1,2.24,5.33],[2,3.26,-.922]]){
+ for(const [index,x0,z0] of [[0,-3.44,5.02],[1,2.24,5.02],[2,3.26,-.922]]){
    const phase=t*(.73+.088*index)+index*4
    // A smooth take-off, loop above the bed and a pause on the flowers.
    const flying=min(1,max(0,.69+1.08*sin(phase*.465)))

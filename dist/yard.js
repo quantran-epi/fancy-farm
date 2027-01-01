@@ -2,7 +2,7 @@
 // both the tilt and the yaw of the head. All coordinates here are metres.
 import {mealLength} from './farm.js'
 import {smooth} from './rig.js'
-import {west} from './yard-plan.js'
+import {west,grainTub} from './yard-plan.js'
 const {cos,sin,PI}=Math
 function reach(state){
  if(state.status!=='eating')return 0
@@ -36,6 +36,7 @@ function hen(pose,t,x,z,yaw,s,dip,still){
  pose('pulletBody',x,z,a,s,.008)
  pose('pulletHead',x+.119*s*cos(a),z-.119*s*sin(a),a+glance,s,.008+.49*s,tilt)
 }
+export const hensAt=[[-6.92,2.99,.36,.69],[-5.99,3.64,-1.83,.65],[-6.27,3.02,-.35,.65]]
 export function yard(place,t,flocks,hens,cows,milking,still){
  const pose=(id,x,...rest)=>place(id,x+west,...rest)
  if(still)t=0
@@ -45,14 +46,12 @@ export function yard(place,t,flocks,hens,cows,milking,still){
    else cow(pose,t+j*2.1,-7.042+1.123*(j-1),.686,.86,.537,0,still)
  }
  for(let j=0;j<Math.min(2,flocks[1].young.length);j++)cow(pose,t+j,-7.152,1.692+.682*j,1.65,.363,0,still)
- for(let j=0;j<Math.min(4,flocks[0].young.length);j++)hen(pose,t+j,-7.19+.384*j,4.726,.816,.332,0,still)
+ for(let j=0;j<Math.min(4,flocks[0].young.length);j++)hen(pose,t+j,-6.47+.325*j,4.19,-2.95,.259,0,still)
  for(let j=0;j<Math.min(flocks[0].adults,6);j++){
-   if(j===0)hen(pose,t,-6.84,3.219,.234,.851,peck,still)
-   else if(j===1)hen(pose,t+.85,-5.866,4.218,-2.166,.83,peck,still)
-   else if(j===2)hen(pose,t+1.41,-6.184,3.239,-.287,.751,peck,still)
-   else hen(pose,t+j,-7.172+.493*(j-3),4.422,.262,.594,0,still)
+   if(hensAt[j])hen(pose,t+j*.81,...hensAt[j],peck,still)
+   else hen(pose,t+j,-7.55+.43*(j-3),3.42+.26*(j-3),2.31,.432,0,still)
  }
- if(hens.status==='eating')pose('cornmeal',-6.57,3.835,.042,.876,.042,0,level(hens)*.86)
+ if(hens.status==='eating')pose('cornmeal',grainTub.x,grainTub.z,.042,.72,.042,0,level(hens)*.86)
  if(cows.status==='eating')pose('fodder',-5.257,2.905,.587,1.01,.041,0,level(cows)*1.092)
  if(hens.status==='ready')pose('eggs',-4.995,4.11,.22,.931)
 }

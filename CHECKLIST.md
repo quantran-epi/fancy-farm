@@ -1,5 +1,11 @@
 # Last Survival · Tiến độ ngày 01/01/2027
 
+## Hai lớp thành · 01/01/2027
+
+- [x] Thành trên: dời chân chòi và giằng chéo khỏi đường tuần. Tách sân bằng rào gỗ có cổng, không cấp điện.
+- [x] Thành dưới: hai đội dắt chó, bốn xạ thủ giữ ụ và lưới điện ngoài vách. Không nối điện hoặc đạn từ trại ngoài.
+- [x] Guồng quay trên nước. Gà và máng nằm trong chuồng vát góc, cách đường tuần.
+
 ## Đội chó tập theo lệnh và chòi báo hiệu · 01/01/2027
 
 - [x] Ra lệnh trực tiếp cho người đang trực. Bài tập 15 giây gồm huýt sáo gọi đàn, ra hiệu ngồi, cho đánh hơi, tỏa ra và thu đội hình. Chờ hết cua mới tập. Giữ nguyên quãng đường khi dừng, tải lại hoặc chuyển sang tuần nhanh.

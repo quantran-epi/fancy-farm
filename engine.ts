@@ -28,7 +28,7 @@ export function begin(mode:i32):void{
 // dx and dy are camera motion in whole pixels. Use the live buffer as
 // scratch space before drawing this frame's actors, never last frame's actors.
 export function scroll(dx:i32,dy:i32):void{
-  if(eye>0||dx<=-w||dx>=w||dy<=-h||dy>=h){begin(0);return}
+  if(eye!=0||dx<=-w||dx>=w||dy<=-h||dy>=h){begin(0);return}
   let scratch=BASE+2*bytes
   memory.copy(scratch,BASE,2*bytes)
   begin(0)
@@ -104,7 +104,7 @@ function triangle(a:i32,b:i32,c:i32,mode:i32):void{
       if(mode==2){
         let tx=(f32(x)-f32(w)*.5)/zoom,tz=(f32(y)-f32(h)*.5)/zoom
         let along=z-50,origin:f32=.4
-        if(eye>0){along=-1/z;tx*=-along;tz*=-along;origin=eye}
+        if(eye!=0){along=-1/z;tx*=-along;tz*=-along;origin=eye}
         let ht=sp*along-cp*tz+origin,lz=tz*sp+along*cp
         let sx=(ox+cy*tx+sy*lz+.56*ht)*48+768,sz=(oz-sy*tx+cy*lz-.29*ht)*48+768
         let ao=shade(sx,sz,Mathf.max(.014,ht+.025),1.22)
@@ -161,7 +161,7 @@ export function draw(p:i32,num:i32,faces:i32,mode:i32,X:f32,Y:f32,Z:f32,rot:f32,
     }
     let dz=(x-ox)*sy+(z-oz)*cy
     let vx=((x-ox)*cy-(z-oz)*sy)*zoom
-    if(eye>0){
+    if(eye!=0){
       let d=sp*(eye-y)-cp*dz,vy=((eye-y)*cp+dz*sp)*zoom
       if(d>=NEAR){
         store<f32>(k,f32(w)*.5+vx/d);store<f32>(k+4,f32(h)*.5+vy/d);store<f32>(k+8,1/d)
@@ -188,7 +188,7 @@ export function draw(p:i32,num:i32,faces:i32,mode:i32,X:f32,Y:f32,Z:f32,rot:f32,
   }
   for(let i=0;i<faces;i++,p+=6){
     let a=TEMP+load<u16>(p)*24,b=TEMP+load<u16>(p+2)*24,c=TEMP+load<u16>(p+4)*24
-    if(eye>0&&mode!=1){
+    if(eye!=0&&mode!=1){
       let count=i32(load<f32>(a+8)>0)+i32(load<f32>(b+8)>0)+i32(load<f32>(c+8)>0)
       if(count==0)continue
       if(count<3){clipped(a,b,c,mode);continue}

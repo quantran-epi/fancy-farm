@@ -9,8 +9,8 @@ export const bodyguardPost=6
 export {staffNames as household} from './watch.js'
 export const salute=text=>'Thưa lão đại, '+text
 // The inner patrol runs only along the yard, never on the dog walkway.
-const path=[[-5.42,-1.42],[-5.42,2.3],[-5.36,5.2],[-4.9,5.6],[-2.4,5.82],
- [-.2,5.86],[.64,5.79],[.73,2.39],[.73,-1.29],[1.23,-1.78],
+const path=[[-5.42,-1.42],[-5.42,2.3],[-5.3,5.05],[-4.8,5.41],[-2.4,5.51],
+ [-.84,5.52],[-.25,5.52],[.73,2.39],[.73,-1.29],[1.23,-1.78],
  [5.35,-1.78],[5.9,-1.5],[5.35,-1.29],[1.04,-1.3],[.26,-1.93],[-4.9,-1.93]]
 let loop=0
 const legs=path.map(([x,z],i)=>{

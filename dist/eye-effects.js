@@ -1,7 +1,7 @@
 // The same projected particles feed the software canvas and a single
 // depth-tested WebGL draw. All dimensions are in CSS pixels after projection.
 import {isRain,snow,storm} from './climate.js'
-import {wire} from './defense.js'
+import {wire,gridY} from './defense.js'
 import {watchTraces} from './watch-scene.js'
 import {machineRunning,securityLoad} from './power.js'
 import {warm} from './life.js'
@@ -180,12 +180,12 @@ export function gardenEffects(batch,eye,plots,fields,scale,selected,tour,showDry
 // follow the house breaker. The hand rig already controls torchGlass.
 export function guardEffects(batch,eye,g,now,actors){
  if(securityLoad(g.power,now).fence)for(const p of wire){
-   if(!eye.sees(p.x,.834,p.z,.2))continue
+   if(!eye.sees(p.x,gridY+.834,p.z,.2))continue
    // Move the indicator from the centre to the visible ceramic surface.
    const dx=eye.x-p.x,dz=eye.z-p.z,k=.116/max(.116,Math.hypot(dx,dz))
    const x=p.x+dx*k,z=p.z+dz*k
-   batch.puff(haze,x,.834,z,.123,.123,0x4effff,.56,9)
-   batch.puff(dot,x,.834,z,.033,.033,0x8affff,.93,3.6,1)
+   batch.puff(haze,x,gridY+.834,z,.123,.123,0x4effff,.56,9)
+   batch.puff(dot,x,gridY+.834,z,.033,.033,0x8affff,.93,3.6,1)
  }
  for(const part of actors){
    if(part[0]!=='torchGlass')continue

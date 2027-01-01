@@ -26,7 +26,7 @@ import {gesture as carryGesture,doorGrip,ceramic} from './gestures.js'
 import {salon,salonEye,playSalon,strike,salonTap} from './salon.js'
 import {chimney,foot,climbTime,installFurnishings,veranda,roofPose,rooftop} from './terrace.js'
 import {cabinInterior} from './cabin-view.js'
-import {lodge,mill,atLodge,atMill,west,east,house,slant,lake,pen as fold,penGate,aisle,onPaving,avenue} from './yard-plan.js'
+import {lodge,mill,atLodge,atMill,west,east,house,slant,lake,pen as fold,grainTub,penGate,aisle,onPaving,avenue} from './yard-plan.js'
 import {chefName,chefId,serving,kitchenActor,inSuite,suite,serveActor} from './chef.js'
 import {windowX,furnish,roomActors,roomLabels,roomSpace,tagAt} from './quarters.js'
 import {drawResident} from './camp-scene.js'
@@ -38,12 +38,12 @@ import {offDuty} from './crew.js'
 import {crewNames,roleOf,sentries,handlers,isHandler} from './watch.js'
 import {summit,ladder,ascent,onLadder,summitOptics} from './summit.js'
 import {assignHere,summon,dismiss,visitors} from './rally.js'
-import {teamMember,gunMounts,ramparts,watchParty,watchLight,walkRing,patrolPose,patrolCamera} from './watch-scene.js'
+import {teamMember,gunMounts,ramparts,watchParty,lowerWatch,watchLight,walkRing,patrolPose,patrolCamera} from './watch-scene.js'
 import {cabinetScene,cabinet,atCabinet,rackPlan,rackScene} from './armory.js'
 import {plantingView} from './planting.js'
 import {gateZ} from './territories.js'
 import {gateMesh,withSettlements,settlements,drawLocal} from './settlements.js'
-import {yard,duckNeck} from './yard.js'
+import {yard,duckNeck,hensAt} from './yard.js'
 import {gardenScene,gardenLife,groundLight} from './garden.js'
 import {gardenBase,distanceBase,distantSet,distantObject,farView} from './detail.js'
 import {turbineX,turbineZ,turbineScale,inPlant,runHydro} from './hydro.js'
@@ -58,7 +58,7 @@ import {precipitation} from './precipitation.js'
 import {remaining,sunlight,storm,frost,snow,isRain} from './climate.js'
 import {bus,nearBus,groundY,riverZ,spans,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,pickup,davit,docks,horde,walkerPose,chaseSpace,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
 import {crossingPose,beachedSkiff,hitInWater} from './river-raid.js'
-import {escortTarget,impactTime,raidStatus,climber,raiderLook,lanes,perimeter,links,towers,routesToCliff} from './defense.js'
+import {escortTarget,impactTime,raidStatus,climber,raiderLook,lanes,lowerY,perimeter,links,towers,routesToCliff} from './defense.js'
 import {reach,livestock,barnWork,marksman,smooth,fieldWork,companions,petSpot,playSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
 import {warm,withPet,isDrink} from './life.js'
 import {machines,animalState,items,seeds,cropMeshes,crafts} from './farm.js'
@@ -133,7 +133,7 @@ function bodyView(){
  if(view==='hydro')return [view,[turbineX,turbineZ+2.68,PI,1.59,.16]]
  if(view==='gun'){
    const gun=gunMounts[selectedGun]
-   return [view+selectedGun,[gun.x-1.64*sin(gun.a),gun.z-1.64*cos(gun.a),gun.a,gun.y+1.53,.43]]
+   return [view+selectedGun,[gun.x-1.55*sin(gun.a)+1.26*cos(gun.a),gun.z-1.55*cos(gun.a)-1.26*sin(gun.a),gun.a-.64,gun.y+.77,.34]]
  }
  if(view==='zombie'||view==='raider')return [view+watchYaw,[x,z,watchYaw,1.53,.34]]
  if(serving(game,Date.now()))return ['served',[x,z,atan((indoor?1.66:.31)-x,(indoor?-.82:-1.53)-z),base,.43]]
@@ -481,7 +481,7 @@ function world(){
    lamps.push([lodge.x+.45*sign,1.892,lodge.door+(sculptedFort()?.45:.105),0])
    if(!sculptedFort())put('daisy',lodge.x+sign*1.07,lodge.door+.258,.616)
  }
- put('trough',-6.57+west,3.835,.927,.042)
+ put('trough',grainTub.x+west,grainTub.z,.76,.042)
  put('trough',-5.257+west,2.905,1.04,.587)
  put('crate',-5.883+west,-.548,.87,.09)
  put('hay',-2.26,-5.9,.9,0);put('hay',-2.26,-4.96,.9,0);put('hay',-2.26,-5.43,.78,.05,.63)
@@ -490,15 +490,15 @@ function world(){
  tree(11.02,-3.481,.596,'apple');tree(-10.02,-.44,.996,'apple')
  tree(-10.62,1.55,.584,'oak')
  for(let [x,z,s,id] of [[-9.4,-7.3,1.15,'fir'],[-7.6,-7.3,1.05,'cherry'],[-5.8,-7.3,1.15,'fir'],[-10.9,-6.87,.9,'fir'],[1.7,-8.35,.7,'fir'],[6.9,-7.6,1.1,'fir'],[8.6,-7.8,.92,'cherry'],[10.3,-7.6,1.05,'fir'],[-10.75,-2.9,.7,'fir']])tree(x,z,s,id)
- for(let [x,z] of [[-4.36,5.3],[5.05,5.3],[-9.95,-1.05],[6.83,2.9],[6.35,-2.52],[-2.3,-2.52],[-4.36,-.84],[5.05,-.84]])lamp(x,z)
- fence(-3.241,5.29,2);fence(2.139,5.29,2)
+ for(let [x,z] of [[-4.36,4.85],[5.05,4.85],[-9.95,-1.05],[6.83,2.9],[6.35,-2.52],[-2.3,-2.52],[-4.36,-.84],[5.05,-.84]])lamp(x,z)
+ fence(-3.241,5.04,2);fence(2.139,5.04,2)
  fence(-4.324,.297,3,-PI/2);fence(4.951,.28,3,-PI/2)
  fence(-3.187,-.669,2);fence(2.037,-.669,2)
  // The pen's outer corner is cut off so its rails clear the wall walk.
- fence(-7.95+west,.859,2,-PI/2);fence(-7.05+west,-.065,2);fence(-7.275+west,4.155,1,-.723)
- for(const x of [-6.037,-4.912])build('fence',x+west,4.75,.624,0,0,1,1)
+ fence(-7.95+west,.859,2,-PI/2);fence(-7.05+west,-.065,2);fence(-7.185+west,4.03,1,-.551)
+ for(const x of [-5.9025,-4.8675])build('fence',x+west,4.5,.574,0,0,1,1)
  // The middle panel on the lane side is the gateway.
- fence(-4.35+west,.859,1,-PI/2);build('fence',-4.35+west,4.155,.66,-PI/2,0,1,1)
+ fence(-4.35+west,.859,1,-PI/2);build('fence',-4.35+west,4.031,.52,-PI/2,0,1,1)
  put('hay',-5.284+west,.536,.683,.13)
 
  if(game.fastMachines)put('crate',6.3,-5.9,.637,.284)
@@ -795,7 +795,7 @@ function fixed(){
  litFixtures=eyes?visibleLamps(lightSources(),game,eyes,lightLevel):null
  sy=sin(cam.yaw);cy=cos(cam.yaw);sp=sin(cam.pitch);cp=cos(cam.pitch)
  scale=baseScale()*cam.zoom
- const feet=indoor?[]:[[-5.954,1.976,.785],[-6.84,3.219,.301],[-5.866,4.218,.308],[-6.184,3.239,.286]].map(([x,z,s])=>[x+west,z,s]).filter((_,i)=>i?game.flocks[0].adults>=i:game.flocks[1].adults>0).map(([x,z,s])=>['o878e81',x,.049,z,0,s,.038,s,0,true])
+ const feet=indoor?[]:[[-5.954,1.976,.785],...hensAt.map(([x,z,,s])=>[x,z,.38*s])].map(([x,z,s])=>[x+west,z,s]).filter((_,i)=>i?game.flocks[0].adults>=i:game.flocks[1].adults>0).map(([x,z,s])=>['o878e81',x,.049,z,0,s,.038,s,0,true])
  const low=!eyes&&farView(distant,scale,qualityLevel,indoor||barn||view==='warehouse'||view==='rim')
  if(shadowDirty){
    visible=scene.concat(...plots.map(p=>p.list))
@@ -1392,7 +1392,7 @@ function impact(p,lane,pose,[body,arm,size]){
 function cliff(raid,pose,person,now){
  if(!raid)return
  // Hooked over the steel cap of a pillar.
- const top=sculptedFort()?1.06:.27
+ const top=lowerY+.78
  for(const [index,r] of raid.raiders.entries()){
    const {x,z,a}=lanes[raid.sector][r.lane]
    const p=climber(raid,r,now)
@@ -1414,10 +1414,10 @@ function cliff(raid,pose,person,now){
        p.y+.79*size-.44*fall,-1.12-.69*p.step*side+1.91*p.rope)
      continue
    }
-   if(p.active)pose('rope',x-.25*sin(a),z-.25*cos(a),a,.9,top,0,max(.01,top-.21-p.y))
+   if(p.active||p.contact)pose('rope',x-.25*sin(a),z-.25*cos(a),a,.9,top,0,max(.01,top-.21-p.y))
    if(p.contact)for(let j=0;j<9;j++){
      const ray=now*.019+j*2.4,d=.19+.26*abs(sin(ray*1.83))
-     pose(j%2?'oeffae0':'o49c8cf',p.x+d*cos(ray),p.z+d*sin(ray),ray,.044,p.y+.62+.463*sin(ray),ray,.174)
+     pose(j%2?'oeffae0':'o49c8cf',p.x+d*cos(ray),p.z+d*sin(ray),ray,.044,p.y+1.07+.24*sin(ray),ray,.174)
    }
    const angle=a+PI+p.turn+2*p.fall
    const own=liveActors.length
@@ -2107,7 +2107,8 @@ function animate(t){
     }
   }
   drawDrones(game,now,pose,piloting())
-  watchParty(liveActors,game,t,now,cutaway,(id,p)=>greet('post'+id,p,hero,now,game.guard.raid,3.75),guests)
+  lowerWatch(liveActors,game,t,now)
+  watchParty(liveActors,game,t,now,cutaway,(id,p)=>greet('post'+id,p,hero,now,game.guard.raid,3.75),guests,sculptedFort(),kien)
   gardenLife(pose,now,t,sky,lightLevel,reducedMotion?.matches)
   runHydro(pose,now)
   valley(t,pose,person,lift,now)
@@ -2894,7 +2895,7 @@ function hit(u,v){
  const apple=trees.some(t=>t[3]==='apple'&&near(t[0],t[1],t[2]*1.497))
  if(abs(x-storeX)<1.622&&abs(z-storeZ)<1.688)return tap('warehouse',-1,u,v)
  let action=pos>=0?'plot':near(house.x,house.z,2.613)?'home':near(-.31,-6.438,2.337)?'visitBarn':
- x< -4.32+west&&x> -7.95+west&&z>-.111&&z<5.374?'animals':
+ x< -4.32+west&&x> -7.95+west&&z>-.111&&z<4.5&&z<3.56+(x+9.95)*.615?'animals':
  near(mill.x,mill.z,2.34)?'craft':pond(x,z)<.369||near(6.915+east,2.197,1.121)?'fish':apple?'fruit':
  trees.some(([a,b,s])=>near(a,b,1.29*s))?'wood':null
  if(action)tap(action,pos,u,v)

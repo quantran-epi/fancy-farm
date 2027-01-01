@@ -12,44 +12,45 @@ sys.path.insert(0,str(ROOT/'tools'))
 from meshlib import *
 plan=json.loads(subprocess.check_output(['node','--input-type=module','-e',f"""
 const d='{ROOT}/dist/',D=await import(d+'defense.js'),Y=await import(d+'yard-plan.js'),H=await import(d+'highlands.js')
-console.log(JSON.stringify({{links:D.links,rim:D.perimeter,road:D.segments(D.track),track:D.track,paving:Y.paving,floor:H.floor,penGate:Y.penGate}}))"""],text=True,
+console.log(JSON.stringify({{outer:D.segments(D.lowerRim),lip:D.lowerRim,low:D.lowerY,bays:D.gunBays,links:D.links,rim:D.perimeter,road:D.segments(D.track),track:D.track,paving:Y.paving,floor:H.floor,penGate:Y.penGate}}))"""],text=True,
  env={**os.environ,'PATH':os.environ.get('PATH','')+':/opt/homebrew/bin:/usr/local/bin'}))
 FLOOR=plan['floor'];BED=FLOOR-1.9
 stone=['e6dfcd','ddd5c2','ece6d6','e2dac6'];base=['b9b3a6','aea899','c2bcae'];steel='40505c';dusk='2f3b45';plate='5f7280';lit='ffe6a8';water='6d7f78'
 def place(k,x,z,a,y=0):spin(k,a);shift(k,x,y,z)
 def rows(a,b,n):return [(a+(b-a)*i/n,a+(b-a)*(i+1)/n) for i in range(n)]
+LOW=plan['low']
 def ward(l,i):
  """One straight length of curtain wall. Local +x runs along it, +z faces the moat."""
  k=len(v);L=l['length']
  # Courses of cast panels over a dark wet base. Short tiles carry the shading.
- for r,(lo,hi) in enumerate(rows(FLOOR+1.05,-.42,4)):
+ for r,(lo,hi) in enumerate(rows(LOW-.05,-.42,3)):
   for (p,q) in rows(-L/2,L/2,2):
-   B((p+q)/2,(lo+hi)/2,-.60+R(-.012,.012),q-p-.02,hi-lo-.025,.56,pick(stone),.035)
- B(0,(BED+FLOOR+1.0)/2,-.59,L+.12,FLOOR+1.0-BED,.62,pick(base),.05)
- B(0,FLOOR+1.04,-.58,L+.16,.11,.62,steel,.02)
+   B((p+q)/2,(lo+hi)/2,-.74+R(-.012,.012),q-p-.02,hi-lo-.025,.56,pick(stone),.035)
  B(0,-.235,-.63,L+.1,.30,.64,steel,.03)
  B(0,-.235,-.305,L*.72,.085,.05,'2c9f9b',.015)
  # Steel buttress halfway between two climbing lanes, with a wall light.
- B(0,-1.9,-.275,.30,3.1,.17,plate,.03);B(0,-3.55,-.30,.40,.26,.16,steel,.03)
- if i%3==0:B(0,-.62,-.18,.30,.22,.13,dusk,.02);B(0,-.63,-.11,.20,.12,.03,lit,.01)
+ B(0,-1.69,-.46,.24,2.8,.12,plate,.02)
+ if i%3==0:B(0,-.62,-.33,.30,.22,.13,dusk,.02);B(0,-.63,-.23,.20,.12,.03,lit,.01)
  crest(L);place(k,l['x'],l['z'],l['a'])
 def crest(L):
- """Parapet with one firing notch and a comb of steel against climbers."""
+ """Slim parapet on the outer lip. Everything above the wall walk stays within
+ .70 of the rim, so the handlers and their dogs have a clear lane behind it."""
  w=L*.30
- B(0,.30,-.60,L+.06,.64,.42,pick(stone),.03)
+ B(0,.30,-.47,L+.06,.64,.24,pick(stone),.03)
  for s in (-1,1):
-  B(s*(L/2-w/2),.78,-.60,w+.03,.36,.42,pick(stone),.03);B(s*(L/2-w/2),.975,-.60,w+.07,.055,.50,steel,.015)
- B(0,.635,-.60,L-2*w-.02,.05,.50,steel,.015)
+  B(s*(L/2-w/2),.78,-.47,w+.03,.36,.24,pick(stone),.03);B(s*(L/2-w/2),.975,-.47,w+.07,.055,.32,steel,.015)
+ B(0,.635,-.47,L-2*w-.02,.05,.32,steel,.015)
  n=max(3,round(L/.30))
  for j in range(n):
   x=-L/2+(j+.5)*L/n;y=.64 if abs(x)<L/2-w else .98
-  line((x,y-.08,-.44),(x,y+.13,-.20),.030,plate,b=0)
+  line((x,y-.08,-.40),(x,y+.13,-.20),.030,plate,b=0)
 def column(p,rear):
- # Set back a little: the climbing rope hangs .25 m inside the rim.
- k=len(v);lo=-.1 if rear else BED
- C(0,(lo+.96)/2,-.66,.335,.96-lo,stone[2],1,0,12);C(0,1.01,-.66,.37,.09,steel,1,.02,12);C(0,1.09,-.66,.20,.10,plate,.7,0,10)
+ # Keep the lower passage clear behind the gunners.
+ k=len(v)
  if not rear:
-  for y in (FLOOR+1.04,-.235):C(0,y,-.66,.375,.20,steel,1,.02,12)
+  C(0,(LOW-.2)/2,-.74,.313,-.2-LOW,stone[2],1,0,12)
+  for y in (LOW+.10,-.235):C(0,y,-.66,.375,.20,steel,1,.02,12)
+ C(0,.45,-.49,.175,1.10,stone[2],1,0,12);C(0,1.01,-.49,.205,.09,steel,1,.02,12);C(0,1.09,-.49,.12,.08,plate,.7,0,10)
  place(k,p['x'],p['z'],p['a'])
 rear=lambda i:27<=i<=40
 def wall(name,ids):
@@ -73,14 +74,36 @@ def deck():
   C(p['x'],-.058,p['z'],.72,.20,'bfbaae',1,.02,16)
  finish('fortDeck',.6)
 def quay():
- """Granite ledge at the foot of the wall, dropping sheer into the moat."""
- for i,l in enumerate(plan['links']):
+ # Outer wall, continuous lower walk, dry footing and four cantilevered gun bays.
+ for i,l in enumerate(plan['outer']):
   if rear(i):continue
   k=len(v);L=l['length']
-  for (p,q) in rows(-L/2-.06,L/2+.06,2):
-   B((p+q)/2,FLOOR-.07-.008*(i%2),.36,q-p-.02,.18,1.22,pick(base),.03);B((p+q)/2,FLOOR-.95,.44,q-p-.02,1.62,1.02,pick([water,'55635c','637068']),.04)
-  B(0,FLOOR+.045,.90,L+.12,.07,.13,steel,.015);place(k,l['x'],l['z'],l['a'])
-  p=plan['rim'][i];k=len(v);C(0,FLOOR-.9,.15,.80,1.82,water,1,.03,14);C(0,FLOOR-.06,.15,.82,.10,base[0],1,.02,14);place(k,p['x'],p['z'],p['a'])
+  B(0,(BED+LOW)/2,-.64,L+.09,LOW-BED,.58,plate,.03)
+  for r,(lo,hi) in enumerate(rows(FLOOR,LOW-.12,3)):
+   B(0,(lo+hi)/2,-.52,L-.024,hi-lo-.025,.40,pick(base),.022)
+  B(0,LOW-.18,-1.04,L+.06,.28,1.57,steel,.02)
+  for a,b in rows(-L/2,L/2,3):B((a+b)/2,LOW-.04-.005*(i%2),-1.04,b-a-.015,.08,1.52,pick(stone),.01)
+  B(0,LOW-.15,-.33,L+.04,.07,.035,'339c99',0)
+  if i in plan['bays']:
+   B(0,LOW-.116,.04,1.76,.22,1.91,steel,.04)
+   B(0,LOW-.011,.04,1.66,.034,1.81,'899295',.015)
+   for d in (-1,1):
+    line((d*.59,LOW-1.20,-.35),(d*.59,LOW-.21,.74),.132,steel)
+    B(d*.83,LOW+.17,.34,.1,.34,1.22,plate,.025)
+   C(0,LOW+.26,.59,.344,.52,steel,1,.02,12)
+  else:
+   B(0,LOW+.267,-.39,L+.04,.54,.24,pick(stone),.02);B(0,LOW+.56,-.39,L+.06,.08,.29,steel,.012)
+   for d in (-1,1):B(d*L*.35,LOW+.675,-.39,L*.30,.17,.24,plate,.018)
+  for a,b in rows(-L/2,L/2,2):
+   B((a+b)/2,FLOOR-.069-.005*(i%2),.24,b-a-.016,.18,1.39,pick(base),.02)
+   B((a+b)/2,FLOOR-.95,.24,b-a-.016,1.62,1.31,water,.02)
+  B(0,FLOOR+.035,.86,L+.05,.07,.12,steel,.01)
+  place(k,l['x'],l['z'],l['a'])
+  p=plan['lip'][i];k=len(v)
+  C(0,FLOOR-.915,.08,.85,1.82,water,1,0,12);C(0,FLOOR-.068,.08,.85,.114,base[0],1,0,12)
+  C(0,LOW+.38,-.4,.14,.8,plate,1,0,10)
+  C(0,LOW-.087,-1.03,.76,.14,stone[1],1,0,12)
+  place(k,p['x'],p['z'],p['a'])
  finish('fortQuay',0)
 def turret():
  """Local +z faces the river. The patrol passes between the legs along x."""
@@ -89,7 +112,7 @@ def turret():
    B(sx*1.02,1.0,sz*.98,.22,2.02,.22,steel,.03);B(sx*1.02,.16,sz*.98,.40,.34,.40,stone[1],.05)
    line((sx*1.02,1.25,sz*.98),(sx*.52,1.92,sz*.98),.10,plate)
    B(sx*1.02,3.0,sz*.98,.12,1.80,.12,steel,.02)
-  line((sx*1.02,.45,-.9),(sx*1.02,1.85,.9),.07,plate)
+  line((-.98,.45,sx*.98),(.98,1.85,sx*.98),.07,plate)
  B(0,2.015,0,2.46,.20,2.38,steel,.04);B(0,2.10,0,2.34,.035,2.26,'8c8f8c',.01)
  B(0,1.985,1.215,2.50,.13,.05,'2c9f9b',.015);B(0,1.86,0,1.7,.10,1.6,dusk,.02)
  # Armoured breastwork: cast panels below, glass above, open at the ladder.
@@ -99,8 +122,8 @@ def turret():
  for (p,q) in rows(-1.14,1.14,3):B((p+q)/2,2.40,1.13,q-p-.02,.54,.13,pick(stone),.03)
  B(0,2.70,1.13,2.40,.06,.17,steel,.015)
  for s in (-1,1):B(s*.80,2.48,-1.12,.58,.70,.11,pick(stone),.03);B(s*.80,2.86,-1.12,.62,.06,.15,steel,.015)
- for s in (-1,1):line((s*.27,.0,-1.42),(s*.27,2.75,-1.22),.065,plate)
- for j in range(8):B(0,.25+.25*j,-1.405+.018*j,.50,.05,.07,plate,.01)
+ for s in (-1,1):line((s*.27,.0,-.92),(s*.27,2.75,-1.20),.065,plate)
+ for j in range(8):B(0,.25+.25*j,-.945-.025*j,.50,.05,.07,plate,.01)
  B(.82,2.27,-.74,.36,.30,.42,'5a6b43',.03);B(.82,2.44,-.74,.38,.05,.44,'76875a',.01)
  finish('fortFrame',.6)
  # The roof hangs at 3.889 over the same posts and can be cut away alone.

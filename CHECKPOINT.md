@@ -10,9 +10,12 @@ Lão đại đã duyệt cho tự quyết, với điều kiện: thực tế, ch
 - [x] Bản nhẹ nhìn xa bằng đất sét cho người nhà, đội gác, Khăn Đỏ, zombie và người ngoài.
 - [x] Trại Minh, phần một: thành bê tông thép cao 5,8 m quanh ba mặt, hào nước sâu sát chân kè, bốn chòi ở góc, lối lát, chuồng có cổng trượt, đèn trên thành.
   - Mặt bằng gom trong `dist/yard-plan.js`. Dựng bằng `blender -b --factory-startup --python-exit-code 1 -P tools/fort.py -- dist`, ra `dist/fort-cast.bin.gz` (chỉ WebGL, thiếu gói thì vẽ cọc gỗ cũ). Đổi mặt bằng thì phải chạy lại.
-  - Dây leo treo cách vành 0,25 m vào trong. Cột và đai thép phải lùi sau dây này.
+  - Dây leo bám mặt ngoài thành dưới. Cột và đai thép phải lùi sau dây này.
 - [x] Trại Minh, phần hai: nhà, chuồng, Nhà chung, kho, cối xay, chòi ngắm, hàng rào, đèn kiểu hiện đại (`villa`, `barn`, `cabin`, `depot`… trong `tools/fort.py`). `build` và `modern` trong `world.js` đổi mẫu cũ sang mẫu mới khi có gói. `slant` trong `yard-plan.js` là góc nghiêng của mẫu cũ, về 0 khi dùng mẫu mới. Trạm thủy điện và cầu câu giữ mẫu cũ.
-- [ ] Thế giới bên ngoài: xấu, thiếu chi tiết, phi vật lý, đường là tấm phẳng đứt khúc trên cọc mảnh, cầu gỗ cắt ngang mặt đường, vách đá nhòe, cỏ trống.
+- [x] Thành trên nới hành lang tuần, giữ rào gỗ phía sân và cổng trượt. Thành dưới ở cao độ −3,04 m, hai lính dắt chó và bốn xạ thủ vận hành bốn ụ, dùng điện và đạn nhà. Lưới điện treo ngoài mặt thành dưới, tính chạm khi còn trên dây. `dist/defense.js`, `dist/watch-scene.js`, `tools/fort.py` và `tools/watch.py` dùng chung vị trí trong game. Khi đổi lưới chạy thêm `blender -b --factory-startup --python-exit-code 1 -P tools/watch.py`.
+- [x] Ngắt gạch trước guồng thủy điện; dời máng ăn và đàn gà vào trong góc vát chuồng. Có kiểm thử đỉnh lưới 6 gà lớn, 4 gà con.
+- [x] Đường ngoài nối khúc, cầu cạn có trụ và lan can (`withRoads`), vách đá và cỏ có chi tiết bề mặt (`terrain` trong `gpu.js`).
+- [ ] Thế giới bên ngoài: rà cầu gỗ cắt ngang mặt đường, cọc cầu và va chạm của thú, chuyển màu bờ.
 - [ ] Thế giới tự vận hành: kẻ tấn công có lai lịch, khách nhớ Minh, tiếng súng và ánh đèn kéo zombie, thời tiết có hậu quả, người nhà phản ứng, quyết định có giá nhẹ.
 
 ## Hoạt cảnh mới · 01/01/2027
