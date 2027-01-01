@@ -30,13 +30,24 @@ export function castSource(memory,block){
  new Uint8Array(memory.buffer,ptr,block.length).set(block)
  return ptr
 }
+// Use the sculpted fingers without mixing a guard into Minh's tool batch.
+// The small copies also let each skin tone keep its original vertex shading.
+export function castHands(geo,buffer){
+ for(const side of ['L','R'])for(const [tone,gain] of [[1,1,1],[.95,.84,.78],[.8,.64,.58]].entries()){
+   const [p,n,f]=geo['minhGrip'+side]
+   const data=new Uint8Array(buffer,p,n*12+f*6).slice()
+   for(let i=0;i<n;i++)for(let c=0;c<3;c++)data[i*12+9+c]*=gain[c]
+   geo['npcPalm'+side+tone]=[0,n,f,data]
+ }
+}
+const skin={Mai:0,Tam:1,Kien:2,G0:1,G1:2,G2:0,G3:1,G4:2,G5:1,G8:0,G9:1,G10:2,G11:1,G12:0,G13:2}
 const home={chef:'Mai',steward:'Tam',bodyguard:'Kien'}
 function detailed(p,eyes){
  const [,x,y,z,,s]=p
  if(!eyes.sees(x,y+.95*s,z,1.3*s))return false
  return s*eyes.focal>43*hypot(x-eyes.x,y+.95*s-eyes.eye,z-eyes.z)
 }
-function arm(out,body,hand,k,cloth){
+function arm(out,body,hand,k,cloth,face){
  const [,x,y,z,a,s,h,,r]=body
  const xp=k*.212*s*cos(r)-1.088*h*sin(r)
  const shoulder=[x+cos(a)*xp,y+1.088*h*cos(r)+k*.212*s*sin(r),z-sin(a)*xp]
@@ -52,7 +63,7 @@ function arm(out,body,hand,k,cloth){
  reach(out,{x,z,a},y,s,k,target,hand[4],hand[8],s*.236,shoulder)
  out[j][0]='npcArm'+cloth
  out[j+1][0]='npcWrist'+cloth
- out[j+2][0]=k<0?'minhGripR':'minhGripL'
+ out[j+2][0]=(k<0?'npcPalmR':'npcPalmL')+(skin[face]??1)
  out[j+2][5]=out[j+2][6]=out[j+2][7]=s*.7
 }
 function ready(geo,cloth,face){
@@ -73,11 +84,14 @@ export function dressCast(list,geo,eyes,t){
  const out=[]
  for(let i=0;i<list.length;i++){
    const p=list[i],id=p[0]
-   if(id==='maiAsleep'&&geo.npcRestMai){
-     out.push(['npcRestMai',...p.slice(1)])
+   if(id==='maiAsleep'||id==='dozing'){
+     const key=id==='maiAsleep'?'Mai':p.crew===6?'Kien':p.crew===7?'Tam':'G'+p.crew
+     const rest='npcRest'+key
+     out.push(geo[rest]? [rest,...p.slice(1)]:p)
      continue
    }
-   const cloth=home[id],face=cloth
+   const watch=p.crew!=null&&id.startsWith('ranger')
+   const cloth=watch?'Watch'+id.slice(6):home[id],face=watch?'G'+p.crew:cloth
    if(!cloth||!ready(geo,cloth,face)||!detailed(p,eyes)){
      out.push(p)
      continue
@@ -93,11 +107,13 @@ export function dressCast(list,geo,eyes,t){
    for(;i+1<list.length&&hands<2;){
      const q=list[i+1],name=q[0]
      if(home[name]||name.startsWith('ranger')||name==='torso'||name.startsWith('minh'))break
-     if(name==='boot'&&feet<2){
+     if(name==='watchBadge'&&watch){
+       // Its chevrons are built into the cap of the close model.
+     }else if(name==='boot'&&feet<2){
        leg(out,q,feet++?1:-1)
      }else if(name==='upperArm'&&list[i+2]?.[0]==='forearm'&&list[i+3]?.[0]==='grip'){
        const hand=list[i+3]
-       arm(out,body,hand,hand.side??(hands?1:-1),cloth)
+       arm(out,body,hand,hand.side??(hands?1:-1),cloth,face)
        hands++
        i+=2
      }else out.push(q)

@@ -104,6 +104,7 @@ export function roomActors(out,g,t,now,visiting=true,eyes=false){
    }
    if(!key)continue
    let spot
+   const first=out.length
    if(nap){
      out.push(['dozing',x,.76+breath,-3.709,0,1,1,1,0])
      spot={x,y:1.27,z:-3.625}
@@ -124,6 +125,7 @@ export function roomActors(out,g,t,now,visiting=true,eyes=false){
      if(key==='eat'||key==='visit')houseWork(out,{key:key==='visit'?'coffee':key,id:p.meal},time,spot)
      else seatActor(out,spot,time,key)
    }
+   if(key!=='wash')out[first].crew=i
    seats.push({...spot,key,i})
  }
  if(!visiting)return seats

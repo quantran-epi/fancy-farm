@@ -210,12 +210,17 @@ def portraits(dest,group,cast,cols):
     for i,(key,head) in enumerate(cast):
         x=(i%cols-(cols-1)*.5)*unit
         z=((rows-1)*.5-i//cols)*unit-1.359
-        copy('npcCoat'+key,x,z)
+        torso=copy('npcCoat'+key,x,z)
+        if rows>1:
+            # Crop the bust within its tile before rendering the next row.
+            torso.data=torso.data.copy()
+            for point in torso.data.vertices:
+                point.co.z=max(.898,point.co.z)
         copy('npcHead'+head,x,z+1.408)
         copy('npcEyes',x,z+1.408)
         for d in (-1,1):
             arm=copy('npcArm'+key,x+d*.199,z+1.086)
-            arm.scale=(.338,1,1)
+            arm.scale=(.338 if rows==1 else .166,1,1)
             arm.rotation_euler[1]=pi/2-.36*d
     camera=bpy.data.cameras.new('Studio')
     camera.type='ORTHO'
@@ -258,3 +263,34 @@ def bedtime(key,tone,hair,style=0,soft=False,stern=False):
     spin(0,-pi/2,axis='X')
     shift(0,0,.089,0,1.12)
     finish('npcRest'+key,.09)
+
+
+def field_cap(main,trim):
+    shape([(.118,.232,.219),(.14,.249,.232),(.206,.229,.217),
+           (.255,.179,.178),(.281,.088,.085)],main,22)
+    shape([(.118,.234,.224),(.128,.246,.231),(.153,.248,.234)],trim,24)
+    S(0,.117,.179,.209,.024,.162,main,16,(-.02,0,0))
+    for d in [-1,1]:
+        curl([(0,.279,.036),(d*.077,.255,.151),(d*.123,.214,.181),(d*.145,.149,.187)],.004,trim,5)
+    B(0,.19,.226,.056,.056,.011,gold,.005,(0,0,.785))
+    B(0,.193,.232,.031,.031,.008,main,.002,(0,0,.785))
+
+
+def knit(main,trim):
+    shape([(.092,.234,.217),(.135,.257,.24),(.187,.254,.237),
+           (.246,.202,.209),(.295,.111,.108),(.312,.048,.045)],main,48,.018)
+    shape([(.094,.242,.227),(.104,.267,.242),(.173,.264,.244),(.184,.251,.234)],trim,48,.024)
+    B(-.076,.139,.238,.072,.063,.013,snow,.006,(0,-.27,0))
+    S(-.078,.139,.247,.012,.019,.009,main,7)
+
+
+def whiskers(style,hair):
+    for d in [-1,1]:
+        if style in (1,3):
+            curl([(d*.016,-.071,.212),(d*.05,-.073,.205),(d*.091,-.086,.185)],
+                 [.011,.017,.003],hair)
+        if style in (2,3):
+            curl([(0,-.156,.145),(d*.097,-.132,.15),(d*.157,-.093,.122),
+                  (d*.187,-.029,.076)],[.032,.027,.019,.009],hair,8)
+        if style==4:
+            curl([(d*.097,.082,.19),(d*.11,.035,.203)],.005,'bc6649')

@@ -2,6 +2,12 @@
 
 ## Nhân vật ngoài Minh
 
+**01/01/2027 · Mỗi lính có một gương mặt theo ca**
+
+- [x] Sau `0938a72`, [xem sáu ví dụ](tools/characters/cast/watch.jpg). Bộ 12 chân dung trên bảng Phân công và 12 đầu có biến thể ngủ. Mã người lấy theo ca thật ở chòi, đội dắt chó, bàn ăn, chỗ đọc sách và giường. Không đổi thứ tự, trang bị hay ca trực. Gắn huy hiệu vào mũ, tránh huy hiệu nổi trước mặt.
+- [x] Tách tay NPC khỏi lượt vẽ tay Minh khi dùng tời, điều chỉnh sắc da. 36 khối của `watch-cast` dùng 938.736 byte sau giải nén. PWA `ecec08dc22ccd49dbab4`. 445/445 bài đạt. Kiểm tra 8 giờ cách nhau 8 phút qua cả hai ca và chụp cận cảnh ở Chromium. Hoàn tác riêng mốc này về `0938a72`.
+- [ ] Tiếp tục 7 trạm và nhóm ngoài. Theo dõi riêng nhà, trạm, người ngoài để không gán nhầm khuôn mặt hay quyền lợi.
+
 **01/01/2027 · Mai, Tâm, Kiên**
 
 - [x] Bắt đầu từ `6bc1124`. [Ảnh trước và sau, lệnh dựng Blender](tools/characters/cast/README.md). Ba mẫu có nét mặt, tóc, áo và đồ nghề riêng. Bảng Phân công dùng chân dung Cycles. Bộ khung chi tiết dùng lại chân và bàn tay của Minh, giữ đích của dụng cụ và chuyển động tay rảnh.

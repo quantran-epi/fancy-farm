@@ -12,13 +12,17 @@ export function crewBoard(g,t){
    const portrait='<i aria-hidden="true" class="crewFace" style="background-position:'+ (i===chefId?0:i===7?50:100)+'% 0"></i>'
    return '<div class="houseJob">'+portrait+'<strong>'+callName(i)+' · '+(i===chefId?assignment(i):roleOf(i))+'</strong><span>'+task+'</span><small>'+state+'</small></div>'
  }
+ const portrait=i=>{
+   const tile=i<6?i:i-2
+   return '<i aria-hidden="true" class="watchFace" style="background-position:'+tile%4*100/3+'% '+Math.floor(tile/4)*50+'%"></i>'
+ }
  const pair=slot=>{
    const i=onWatch(g.guard,slot,t),j=partner(i)
    const next=clockText(minuteOf(duty(g.guard,i,t).next))
    const post=handlers.includes(slot)?roleOf(slot)+' · 3 con chó':posts[slot]
    return '<section class="postPair"><h3>'+post+'</h3>'+
-     '<div><strong>'+crewNames[i]+'</strong><span>Đang trực</span></div>'+
-     '<div><strong>'+crewNames[j]+'</strong><span>Thay lúc '+next+'</span></div></section>'
+     '<div>'+portrait(i)+'<strong>'+crewNames[i]+'</strong><span>Đang trực</span></div>'+
+     '<div>'+portrait(j)+'<strong>'+crewNames[j]+'</strong><span>Thay lúc '+next+'</span></div></section>'
  }
  return '<div class="crewBoard">'+
    '<div class="houseJob"><strong>Minh · Lão đại</strong><span>Chỉ huy và giao việc cho '+householdRadio.length+' thành viên.</span></div>'+

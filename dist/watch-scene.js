@@ -58,6 +58,7 @@ function teamMember(out,i,p,base,step,t){
  const xyz=(u,v,w)=>[x+s*(c*u+d*w),y+s*v,z+s*(c*w-d*u)]
  const body=(name,u,v,w,r=0,roll=0,k=1)=>out.push([name,...xyz(u,v,w),a+r,s*k,s*k,s*k,roll])
  body(uniform(i),0,0,0)
+ out.at(-1).crew=i
  if(i>=4)body('watchBadge',0,1.571,.464)
  const handler=isHandler(i)
  for(const sign of [-1,1])body('boot',sign*.161,.464,0,-PI/2,sign*step*.64)

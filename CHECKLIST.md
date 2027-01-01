@@ -3,7 +3,7 @@
 ## Nhân vật ngoài Minh
 
 - [x] Mai, Tâm, Kiên. [So hình trong game](tools/characters/cast/home.jpg), chân dung, hai bộ dựng hình, điểm chạm tay và dự phòng lưới xa.
-- [ ] 12 người trực chòi và tuần chó, cả hai ca và khi nghỉ tại Nhà chung.
+- [x] 12 người trực chòi và tuần chó, cả hai ca và khi nghỉ tại Nhà chung.
 - [ ] Người của 7 trạm và 5 nhóm bên ngoài.
 - [ ] Kẻ đột nhập và zombie. Kiểm tra ngưỡng chi tiết cùng bộ nhớ ngoại tuyến.
 

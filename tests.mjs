@@ -10802,7 +10802,7 @@ test('Household close-ups keep wrists on props, never replace Minh or change occ
  const close=dressCast(actors,geo,castView,3.1)
  assert.deepEqual(original,actors)
  assert.deepEqual(close.at(-1),actors.at(-1))
- const grips=close.filter(p=>p[0].startsWith('minhGrip'))
+ const grips=close.filter(p=>p[0].startsWith('npcPalm'))
  assert.equal(grips.length,6)
  for(const [i,hand] of grips.entries()){
    coincident(transform(hand),hands[i])
@@ -10813,4 +10813,42 @@ test('Household close-ups keep wrists on props, never replace Minh or change occ
  assert.deepEqual(dressCast(actors,{},castView,3),actors)
  assert.deepEqual(dressCast(actors,geo,{...castView,z:120},3),actors)
  assert.ok(close.every(p=>p.slice(1).every(Number.isFinite)))
+})
+
+test('Twelve distinct watch faces follow the wearer across changes, supper and sleep, including the dog teams',async()=>{
+ const {dressCast}=await import('./dist/cast.js')
+ const {watchParty}=await import('./dist/watch-scene.js')
+ const {roomActors}=await import('./dist/quarters.js')
+ const {uniform,guards}=await import('./dist/watch.js')
+ const geo=await castLibrary('house','watch')
+ const seen=new Set(),asleep=new Set(),resting=new Set()
+ const game=f.start(0,t)
+ const camera={...castView,focal:12000}
+ for(let minute=0;minute<8*60;minute+=8){
+   const now=t+minute*60000,list=[],base=[]
+   watchParty(list,game,17,now)
+   const posts=list.filter(p=>p[0].startsWith('ranger'))
+   for(const p of posts){
+     seen.add(p.crew)
+     assert.equal(p[0],uniform(p.crew))
+   }
+   const ids=dressCast(list,geo,camera,17).map(p=>p[0])
+   for(const p of posts)assert.ok(ids.includes('npcHeadG'+p.crew))
+   assert.equal(ids.filter(k=>k==='houndHead').length,6)
+   assert.ok(!ids.includes('watchBadge'))
+   roomActors(base,game,17,now,false,true)
+   const rooms=dressCast(base,geo,camera,17)
+   for(const p of base){
+     if(!guards.includes(p.crew))continue
+     if(p[0]==='dozing'){
+       asleep.add(p.crew)
+       assert.ok(rooms.some(q=>q[0]==='npcRestG'+p.crew))
+     }else{
+       resting.add(p.crew)
+       assert.ok(rooms.some(q=>q[0]==='npcHeadG'+p.crew))
+     }
+   }
+ }
+ for(const ids of [seen,asleep,resting])assert.deepEqual(ids,new Set(guards))
+ assert.equal((crewBoard(game,t).match(/class="watchFace"/g)||[]).length,12)
 })

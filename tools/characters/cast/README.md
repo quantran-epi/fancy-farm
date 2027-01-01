@@ -10,6 +10,7 @@ Chạy từ gốc kho. Có thể thay `dist` bằng một thư mục tạm có s
 
 ```sh
 blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/home.py -- dist
+blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/guards.py -- dist
 node tools/pwa.mjs
 npm test
 ```
@@ -20,3 +21,10 @@ npm test
 - `dressCast` trả về danh sách vẽ riêng. Danh sách gốc còn dùng cho va chạm, ví dụ khi Mai đi trong bếp. Đầu và mắt tách nhau để có thể chớp mắt. Tư thế ngồi hạ thân trên theo ghế.
 - Khi một mét của mô hình chiếm hơn 43 pixel CSS trong tầm mắt hoặc drone, dùng bản chi tiết. Khi xa hoặc thiếu gói, giữ mẫu nhẹ. Kiểm tra cả hai phía của ngưỡng khi đổi camera.
 - Mỗi khối có 12 byte mỗi đỉnh, 6 byte mỗi tam giác. WebGL tải từng khối khi cần. CPU chép một khối vào cuối vùng tạm, kiểm tra đủ chỗ cho đỉnh đã chiếu trước khi cài cả gói. Giữ nguyên vùng đệm sân, nhà chung và bản đồ. Thử với cả hai bộ dựng hình và khi mất mạng.
+
+
+## Lính gác và đội tuần chó
+
+![Sáu người thuộc hai ca](watch.jpg)
+
+Chỉ số bản ghi 0–5 và 8–13 là người trực và người thay. Hai vị trí 6 và 7 thuộc Kiên và Tâm. Không dùng số chòi để chọn gương mặt. Mũ, kính, râu và tai nghe theo từng người. Khi đi ngủ, dùng đầu nằm không đội mũ, mắt nhắm.
