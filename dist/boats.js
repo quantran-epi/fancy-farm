@@ -86,8 +86,9 @@ export function campBoat(out,i,d,now){
 }
 // Both hands stay on the grips as the blades sweep and dip into the water.
 export function rowBoat(out,passenger,hullPose,now,i=-1,rowing=true,calling=false,member=parties[i]?.[1]){
+ // A hard pull, then an easy reach forward for the next stroke.
  const personal=i===-1,{x,z}=passenger
- const a=hullPose.a,phase=now*.0048+i*1.51,drive=rowing?sin(phase):0
+ const a=hullPose.a,beat=now*.0048+i*1.51,phase=beat-.35*sin(beat),drive=rowing?sin(phase):0
  const s=personal?stature.Kien:scale,y=hullPose.y-.06+.026*drive
  const dx=sin(a),dz=cos(a),hero={x,z,a}
  const part=(name,u,v,w,yaw=0,roll=0)=>out.push([name,x+u*dz+w*dx,y+v,z-u*dx+w*dz,a+yaw,s,s,s,roll])
@@ -104,8 +105,8 @@ export function rowBoat(out,passenger,hullPose,now,i=-1,rowing=true,calling=fals
  for(const side of [-1,1]){
    if(calling){
      // A cupped hand to the mouth and a raised arm visible from the cliff.
-     const u=side<0?-.13:.58+.19*sin(phase),w=side<0?.31:.19
-     const hand=[x+u*dz+w*dx,y+(side<0?.99:1.27+.08*cos(phase)),z-u*dx+w*dz]
+     const u=s*(side<0?-.13:.43+.12*sin(1.5*beat)),w=s*(side<0?.36:.18)
+     const hand=[x+u*dz+w*dx,y+s*(side<0?1.33:1.45-.05*sin(1.5*beat)**2),z-u*dx+w*dz]
      reach(out,hero,y,s,side,hand,a,0,.343)
      continue
    }

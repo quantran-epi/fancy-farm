@@ -1,10 +1,17 @@
 # Last Survival · Điểm tiếp tục ngày 01/01/2027
 
-## Hoạt cảnh mới, phần 1: bước đi và dồn trọng tâm · 01/01/2027
+## Hoạt cảnh mới · 01/01/2027
 
 - Yêu cầu: làm lại tất cả hoạt cảnh và hành động, bản cũ chưa tốt.
 - [x] `stride`, `settle` trong `dist/cast.js` và `knee`, `sink` trong `dist/minh-view.js`: chân trụ luôn chạm đất, chân đưa gập gối, gót chạm trước, mũi đẩy sau, hông hạ theo chân trụ. Đứng yên thì đổi chân trụ. Zombie lê một chân. Chỉ dùng cho WebGL.
-- [ ] Soát từng động tác: Minh (nhìn từ drone), Tâm, Mai, Kiên, lính gác, người trạm, năm nhóm, kẻ leo dây và chèo thuyền, vật nuôi.
+- [x] Bàn chân theo đúng quãng đường đã đi (`stride`, `tread`): chân trụ không trượt, đi nhanh thì bước dài, từ 1,4 m/s chuyển dần sang chạy. Nơi gọi chỉ báo có đang đi hay không.
+- [x] `stoop`: tay không giãn. Với xa thì gập hông, với thấp thì khuỵu gối, mông lùi ra sau. `follow`: lưng và đầu đến sau bàn tay một nhịp.
+- [x] `keyed` trong `dist/rig.js`: chuỗi tư thế theo mốc thời gian, thay cho dao động `sin` đều.
+- [x] Tâm: `dist/labor.js`, mỗi việc bắt đầu từ động tác đầu tiên khi vừa đến nơi, quay người dần ở góc đường. `fieldWork`, `barnWork`, `stableWork` chỉ còn phục vụ Minh.
+- [x] Mai khuấy, gõ thìa, nếm, rắc gia vị, lật sách, vuốt tóc. Kiên và lính gác có bộ đàm khi nghe, vào thế bắn nghiêng vai, súng giật khi chòi bắn. Người dắt chó, chó tuần, bữa ăn, đọc sách, chơi cờ.
+- [x] Người ngoài ngồi xổm thật, nhắm bắn nghiêng vai, ống nhòm và bộ đàm lên đúng mắt và tai, chèo thuyền kéo mạnh rồi vươn nhẹ.
+- [x] Đo: `dressCast` 0,42 ms cho 40 người đang làm việc (Node, máy Mac).
+- [ ] Còn lại: bước đi của Minh khi nhìn từ drone, kẻ leo dây, zombie cắn rào, quần áo và đồ vật thô (bát, hòm). Chưa xem trên điện thoại thật.
 
 ## Trạm trưởng, năm nhóm, Khăn Đỏ và zombie chất đất sét · 01/01/2027
 

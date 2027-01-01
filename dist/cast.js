@@ -156,7 +156,7 @@ function posture(list,i,p,eyes,t,walk){
    yaw+=near(.65*atan2(mid[0],reach),.5)
    bow=max(-.05,bow-.14)-.12*ease(1.25,1.5,min(...hands.map(q=>q[1])))
    // A rifleman stands side on and looks along the barrel.
-   if(turn){twist=turn;yaw=.06-turn;nod=.02;tilt=-.13;bow=.10}
+   if(turn){const aim=min(1,abs(turn)/.6);twist=turn;yaw=-.9*turn;nod=.02;tilt=.21*turn;bow=.03+.07*aim}
  }
  if(eyes&&!turn){
    const dx=eyes.x-x,dz=eyes.z-z,far=hypot(dx,dz)
@@ -168,20 +168,21 @@ function posture(list,i,p,eyes,t,walk){
    nod+=(near(atan2(y+1.45*h-eyes.eye,max(.4,far)),.4)-bow-nod)*k
    tilt+=.07*k*rest*sin(.9*u)
  }
- return {hands,low:0,bow,twist,yaw,nod,tilt,roll:.05*step+.014*rest*sin(.61*u),breath:.011*sin(1.9*u)}
+ return {hands,aim:turn?1:0,low:0,bow,twist,yaw,nod,tilt,roll:.05*step+.014*rest*sin(.61*u),breath:.011*sin(1.9*u)}
 }
 // Arms keep their length. Fold at the hips, then at the knees, until both
 // hands get to their job. `seat` is how far a sitter's hips are down already.
 const span=.45
-function stoop(mood,seat,stand){
+function stoop(mood,seat,stand,dip=0){
  const {hands,bow,twist}=mood
  delete mood.hands
- if(!hands.length)return
- const low=ease(.86,.42,min(...hands.map(q=>q[1]))),more=.10+.14*ease(1.25,1,min(...hands.map(q=>q[1])))+.48*low,sunk=.28*low*stand
+ mood.low=dip
+ if(!hands.length||mood.aim)return
+ const low=ease(.86,.42,min(...hands.map(q=>q[1]))),more=.10+.14*ease(1.25,1,min(...hands.map(q=>q[1])))+.48*low,sunk=max(0,.28*low-dip)*stand
  const far=k=>{
-   const b=bow+more*k,ahead=.388*sin(b),up=.7-seat-sunk*k+.388*cos(b)
+   const b=bow+more*k,ahead=.388*sin(b),up=.7-seat-dip-sunk*k+.388*cos(b)
    return max(...hands.map(([u,v,w,side])=>hypot(u-.212*side*cos(twist)-ahead*sin(twist),v-up,
-     w+.212*side*sin(twist)-ahead*cos(twist)+.3*sunk*k)))
+     w+.212*side*sin(twist)-ahead*cos(twist)+.3*(dip+sunk*k))))
  }
  let k=0
  const reach=far(0),most=far(1)
@@ -192,7 +193,7 @@ function stoop(mood,seat,stand){
      for(let i=0;i<9;i++){const mid=(from+k)/2;if(far(mid)>span)from=mid;else k=mid}
    }
  }
- mood.bow+=more*k;mood.low=sunk*k
+ mood.bow+=more*k;mood.low=dip+sunk*k
  mood.nod=min(mood.nod-.4*more*k,.9-mood.bow)
 }
 // A body has weight. The spine and the head arrive a moment after the hands.
@@ -389,7 +390,7 @@ export function dressCast(list,geo,eyes,t,scale=0,lively=false){
    const seated=list[i+1]?.[0]==='seatedLegs'
    let body=[prefix+'Coat'+cloth,...p.slice(1)]
    if(seated)body[2]-=.226*p[6]
-   let walk=null
+   let walk=null,dip=0
    const key=face+order
    if(lively){
      const mine=list.slice(i+1,i+24),last=mine.findIndex(leads)
@@ -397,11 +398,14 @@ export function dressCast(list,geo,eyes,t,scale=0,lively=false){
      if(other){
        walk=stride(key,boot[8],t,p)
        settle(walk,boot[8],other[8])
+       // Callers crouch by pushing the coat down over the boots. Bend the knees instead.
+       const down=(boot[2]-p[2])/p[6]-.464
+       if(down>.03){dip=min(.3,down);body[2]+=down*p[6]}
      }
    }
-   const mood=lively?posture(list,i,p,eyes,t,walk):null
+   const mood=lively?posture(list,i,dip?body:p,eyes,t,walk):null
    // Lookouts, readers and riflemen already choose where to look.
-   if(mood&&look){
+   if(mood&&look&&!mood.aim){
      mood.yaw=.35*mood.yaw+near(look[4]-p[4],1)
      mood.nod+=near((look[2]-p[2])/p[6]-.931,.08)*-1.6
    }
@@ -414,7 +418,7 @@ export function dressCast(list,geo,eyes,t,scale=0,lively=false){
        mood.roll+=.022*idle;mood.tilt-=.03*idle
        mood.bow+=walk.on*(.03+.05*max(0,walk.speed-1))
      }
-     stoop(mood,seated?.226:0,walk?1-walk.on:0)
+     stoop(mood,seated?.226:0,walk?1-walk.on:0,dip)
      follow(key,mood,p,t)
      if(walk){
        // The seat goes back as the knees go forward.

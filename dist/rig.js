@@ -326,14 +326,15 @@ export function companions(out,inside,key,t,age=t,treatId=9,visitor=null){
  }
  const [hello,bearing]=notice(dx,dz),[rub,facing]=notice(mx,mz)
  const sniff=dog||hello>.3?0:smooth((cos(.41*t)-.27)*3),sit=dog?+(!ball&&!spin):smooth(-(cos(.41*t)+.44)*5)
- const gait=(1-sit)*sin((dog?age:t)*(spin?16:8.3))
+ // A paw leaves the ground while it swings ahead, not at the end of its reach.
+ const trot=(dog?age:t)*(spin?16:8.3),gait=(1-sit)*sin(trot)
  const pace=dog?0:(1-hello)*.34*max(0,cos(.41*t)+.44)
  const leap=ball?.266*arc((cycle-.67)/.89):0
  const away=ball?smooth(age/.68):0
  const turn=spin?2*PI*smooth((cycle-.4)/1.71):0
  const wag=.85*sin(.79*t)+.27
  const yaw=dog?(inside?-1:1)*(1.738-1.184*away)+turn:wag+hello*atan2(sin(bearing-wag),cos(bearing-wag))
- const pup=joints(dx,.028+.032*Math.abs(gait)+leap,dz-pace-1.12*away-(cat&&!inside?.29:0),yaw,.336)
+ const pup=joints(dx,.028+.014*(1-sit)*Math.abs(cos(trot))+leap,dz-pace-1.12*away-(cat&&!inside?.29:0),yaw,.336)
  pup('pupBody',0,.018-.077*sit,0)
  // The clay body drops its hips and lifts its chest.
  if(sit)out.at(-1).pitch=-.3*sit
@@ -345,7 +346,7 @@ export function companions(out,inside,key,t,age=t,treatId=9,visitor=null){
  for(const side of [-1,1])for(const front of [-1,1]){
    const step=side*front*gait,folded=front<0?sit:0
    const reachOut=front>0&&side===1?shake:0
-   const h=(.323-.069*folded)+.067*max(0,step)+reachOut*(.112+.04*bob)
+   const h=(.323-.069*folded)+.067*(1-sit)*max(0,side*front*cos(trot))+reachOut*(.112+.04*bob)
    const z=front*(.229-.14*folded)+.117*step
    const angle=step*.33-.937*folded-1.34*reachOut
    pup('pupPaw',side*.167,h,z,PI/2,angle)
@@ -360,14 +361,14 @@ export function companions(out,inside,key,t,age=t,treatId=9,visitor=null){
  const rest=-.486+.392*sin(t*1.12)
  const angle=cat?-1.73:rest+rub*(1-nap)*atan2(sin(facing-rest),cos(facing-rest))
  const lean=rub*(1-nap)*.114*sin(4*t)
- const kitty=joints(mx-.197*roam+lean*cos(angle),.027+.039*Math.abs(stride)+.444*spring,mz+.306*roam-lean*sin(angle),angle,.312)
+ const kitty=joints(mx-.197*roam+lean*cos(angle),.027+.012*roam*Math.abs(cos(t*9.1))+.444*spring,mz+.306*roam-lean*sin(angle),angle,.312)
  kitty('catBody',0,-.061*nap+.015*sin(3*t),0)
  kitty('catTail',0,.343-.21*nap,-.357,(cat?1.15:.76)*sin(4*t),.23*sin(5*t)-1.39*nap)
  const look=.504-.184*nap+(cat?.041*bob:.019*cos(4*t))-(cat&&treat?.114:0)
  kitty(nap>.82?'catNap':'catHead',0,look,.205,bat*.36+.13*sin(t*2),.124*sin(2.6*t)+.17*nap)
  for(const side of [-1,1])for(const front of [-1,1]){
    const step=side*front*stride,swipe=front>0?max(spring,max(0,side*bat)):0
-   kitty('catPaw',side*.133,.234+.053*max(0,step)+.19*spring,front*.175+.096*step+.096*swipe,PI/2,step*.3-1.62*swipe-.81*nap)
+   kitty('catPaw',side*.133,.234+.053*roam*max(0,side*front*cos(t*9.1))+.19*spring,front*.175+.096*step+.096*swipe,PI/2,step*.3-1.62*swipe-.81*nap)
  }
  if(yarn)kitty('yarn',bat*.24,.126,.473+.112*cos(7.04*age),0,-bat*2)
  if(!dog&&!cat)return
@@ -486,7 +487,7 @@ export function livestock(out,h,side,z,t,feeding,ready,working,adults=h.count){
    part(model+'Head',bird?.178:.409,(bird?.456:.803)+bob,0,-nod)
    for(const v of [-1,1])for(const u of bird?[0]:[-1,1]){
      const swing=step*v*(u||1)
-     part(model+'Leg',u*.37,(bird?.221:.418)+max(0,swing)*.062,v*(bird?.114:.22),.27*swing)
+     part(model+'Leg',u*.37,(bird?.221:.418)+.062*abs(walk)*max(0,v*(u||1)*cos(phase*5)*(walk<0?-1:1)),v*(bird?.114:.22),.27*swing)
    }
  }
  if(feeding)out.push([bird?'cornmeal':'fodder',side*1.617,.075,z,PI/2,.89,.79,.75,0])

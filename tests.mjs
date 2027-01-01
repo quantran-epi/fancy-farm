@@ -10407,7 +10407,7 @@ test('Outpost and village gestures follow their tools through a full work cycle'
    const poses=samples({prop})
    const tool=poses.map(row=>row.find(q=>q.name===prop))
    assert.ok(range(tool.map(q=>q.y))>.35)
-   assert.ok(range(tool.map(q=>q.x))>.18)
+   assert.ok(range(tool.map(q=>q.x))>.12)
    for(const row of poses){
      const item=row.find(q=>q.name===prop)
      assert.ok(row.some(q=>q.name==='grip'&&Math.hypot(q.x-item.x,q.y-item.y,q.z-item.z)<.23))

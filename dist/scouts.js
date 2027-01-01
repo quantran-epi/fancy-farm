@@ -2,7 +2,7 @@ import {tradeKit} from './work-kit.js'
 import {parties,outfitArms} from './camp-people.js'
 // Hand targets, the held object and the head use the same local coordinates.
 // Both the trail teams and the workers inside each gate use these poses.
-import {reach,smooth} from './rig.js'
+import {reach,smooth,keyed} from './rig.js'
 const {sin,cos,PI}=Math
 // Each gesture has an approach, a pause at the object and a release.
 // All linked parts sample the same phase, even after pausing the game.
@@ -109,7 +109,7 @@ export function drawScout(p,pose){
  }
  const hanging=[[-.402,.413,.106-.24*step],[.402,.413,.106+.24*step]]
  let [left,right]=hanging
- const lift=.023*beat,raise=.5+.5*swing
+ const lift=.009*sin(1.9*t),raise=.5+.5*swing
  if(p.parcel){
    // Aim both forearms at the same world-space corners of the crate.
    const q=p.parcel,rx=q.x-x,rz=q.z-z
@@ -125,18 +125,18 @@ export function drawScout(p,pose){
    const up=p.shelter
    // Cover the head with the forearms and keep the weapon slung.
    for(const [hand,side] of [[left,-1],[right,1]]){
-     hand[0]=blend(hand[0],side*.386,up)
-     hand[1]=blend(hand[1],1.16+side*.046*beat,up)
-     hand[2]=blend(hand[2],.29+.028*swing,up)
+     hand[0]=blend(hand[0],side*.27,up)
+     hand[1]=blend(hand[1],1.47+side*.02*beat,up)
+     hand[2]=blend(hand[2],.17+.02*swing,up)
    }
  }else if(p.signal){
    const up=p.signal
-   right=[.402+.14*up,.41+.64*up,.1+.28*up]
+   right=[.36+(.07+.10*sin(t*6.2))*up,.55+.9*up,.1+.1*up]
    left=[-.38,.44+.13*up,.21]
  }else if(resting){
-   item('box',0,-.169,-.057,.57)
+   item('box',0,crouch/scale,-.2,.57)
    const breath=.011*swing
-   left=[-.18,.34+breath,.41];right=[.17,.356+breath,.406]
+   left=[-.18,.74+breath,.36];right=[.17,.75+breath,.355]
    if(p.wounded){
      if(!p.tended)item('medkit',-.45,-.13,.14,.59)
      right=p.tended?[-.078,.656,.371]:[-.14,.61+.037*beat,.337]
@@ -148,7 +148,7 @@ export function drawScout(p,pose){
  }else if(p.duty===2){
    const u=phase(t,4.82),pick=hold(u,.02,.17,.54,.73)
    const h=.626+lift+.067*bite
-   left=[-.202,h,.472];right=[.046+.132*pick-.121*bite,h+.105+.325*bite,.479-.125*bite]
+   left=[-.202,h,.472];right=[.046+.132*pick-.03*bite,h+.105+.63*bite,.479-.10*bite]
    item('plate',-.127,h+.032,.466,.54)
    item('buns',-.168,h+.081,.466,.29)
    item('buns',...right,.213-.088*hold(u,.3,.4,.76,.93),-.41*bite)
@@ -194,8 +194,9 @@ export function drawScout(p,pose){
      item('offd939',...muzzle,.126*kick)
    }
  }else if(work&&type==='track'){
-   const trace=.5-.5*cos(2.71*t)
-   left=[-.24,.391,.322];right=[.106+.084*swing,.122+.083*trace,.484+.177*trace]
+   // Measure the print, feel its edge, then look where it leads.
+   left=[-.24,.46,.30]
+   right=keyed(t,5.4,[[0,.10,.16,.50],[.9,.02,.14,.60],[1.5,.16,.15,.58],[2.1,.05,.14,.50],[2.6,.10,.30,.48],[3.1,.22,.96,.46],[4.6,.24,.98,.45]])
  }else if(work&&type==='mark'){
    const loop=t*3.4
    left=[-.12,.946+.047*beat,.656]
@@ -212,10 +213,10 @@ export function drawScout(p,pose){
    left=[-.18,.379,.375];right=[.22,.358+.074*stoke,.506+.191*stoke]
    item('kindling',...right,.521,-.25)
  }else if(prop==='binoculars'){
-   const h=blend(.659+lift,1.21+nod,focus),f=.514+.1*focus+.052*sin(PI*focus)
+   const h=blend(.80+lift,1.42+nod,focus),f=.40+.03*focus+.05*sin(PI*focus)
    const r=f*sin(look)*focus
    item(prop,r,h,f,.849,0,look)
-   left=[r-.211,h-.032,f-.09+.19*sin(look)];right=[r+.211,h-.032,f-.09-.19*sin(look)]
+   left=[r-.172,h-.055,f-.075+.19*sin(look)];right=[r+.172,h-.055,f-.075-.19*sin(look)]
  }else if(p.duty===3||work&&type==='water'&&prop==='pail'){
    // Dip into the tank, wait for the pail to fill, then lift it level.
    const u=phase(t,5.6),dip=hold(u,.05,.29,.49,.75)
@@ -234,7 +235,7 @@ export function drawScout(p,pose){
      item(bench?'kindling':'gear',.16,bench?.26:.4,.674,.49)
    }
    const hit=hold(cycle,.39,.417,.43,.49)+hold(cycle,.81,.837,.85,.914)
-   right=[.226,.592+.452*tap-.036*hit,.559-.116*tap]
+   right=[.226,.592+.66*tap-.036*hit,.52-.24*tap]
    item(prop,...right,.964,-.37+.77*tap,-PI/2)
    left=[-.213,.474+.066*tap,.548]
    if(hit&&p.trade===9)item('offd939',.182,.512+.058*hit,.719,.069*hit)
@@ -245,7 +246,7 @@ export function drawScout(p,pose){
    if(work)left=[-.482,.866,.397]
  }else if(prop==='trailRadio'){
    const u=phase(t,7.32),talk=work?hold(u,.36,.45,.59,.67):0
-   const r=.145+.344*radio-.222*talk,h=.575+lift+.588*radio-.087*talk,f=.446-.295*radio+.238*talk
+   const r=.145+.17*radio-.17*talk,h=.70+lift+.72*radio-.10*talk,f=.36-.22*radio+.20*talk
    left=[-.21-.11*radio,.586+lift-.12*radio,.442-.24*radio];right=[r,h,f]
    item(prop,r,h-.093,f,.67,-.154*radio)
  }else if(prop==='page'||prop==='novel'){
@@ -312,7 +313,7 @@ export function drawScout(p,pose){
    const h=.532+lift+(work?.074*swing:0),size=({logs:.393,box:.737,buns:.537,kindling:.89,plate:.837})[prop]??.72
    item(prop,0,h-(prop==='box'?.112:0),.532,size,.064*beat)
    left=[-.264,h,.481];right=[.264,h,.481]
- }else if(work)right=[.538+.115*sin(t*5),1.309+.1*beat,.198]
+ }else if(work)right=[.43+.11*sin(t*6.2),1.44-.05*sin(t*6.2)**2,.2]
  for(const side of [-1,1])reach(arms,{x,z,a},base,scale,side,at(...(side<0?left:right)),a,0,.37*scale)
  outfitArms(arms,0,member)
  for(const part of arms){
@@ -322,6 +323,8 @@ export function drawScout(p,pose){
      drawn.side=part.side
      const j=part.side>0?1:0
      if((j?right:left)===hanging[j])drawn.swing=step
+     // The shoulder behind the barrel drops back as the gun comes up.
+     if(armed)drawn.turn=.16+.46*(p.shooting?1:p.aim||0)
    }
  }
 }
