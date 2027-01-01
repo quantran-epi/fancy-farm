@@ -1,5 +1,9 @@
 # Last Survival · Tiến độ ngày 01/01/2027
 
+## Điều khiển hai nhân vật 3D trong phiên riêng · 01/01/2027
+
+- [x] Tách hai mẫu người lớn 3D khỏi nhân vật sinh hoạt. Mai vẫn mặc trang phục khi đi tới và chờ. Sau khi mở khóa, xác nhận 18+ và tự chọn tư thế, cảnh riêng diễn ra trên giường Minh. Giữ điều khiển kéo và phím mũi tên, đổi ba tư thế, thả tay giữ vị trí, bấm Dừng để kết thúc.
+
 ## Chân dung Mai ở cự ly gần · 01/01/2027
 
 - [x] Làm lại đường nét gương mặt, mắt và tóc của Mai ngoài giờ làm. Cập nhật chớp mắt, trâm hoa và khuyên tai. Giữ nguyên các mẫu khi làm bếp, ngủ và đi lại trong khu nhà.

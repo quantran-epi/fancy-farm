@@ -11951,7 +11951,8 @@ test('three first-person poses are steered by input, switch continuously and hol
        minhParts(parts)
        visitMai(parts,frame,1)
        const all=dressCast(parts,geo,null,1,90,gpu)
-       for(const [name,count] of [['npcHeadEvening',1],['npcCoatEvening',1],['npcEveningShoe',2],['npcArmEvening',2],['sleeve',2]]){
+       for(const [name,count] of [['npcHeadEvening',1],['npcPairMai',1],['npcPairMinh',1],['npcPairAnatomy',1],
+         ['npcPairArmA',2],['npcPairArmB',2],['npcPairForeA',2],['npcPairForeB',2],['sleeve',0],['npcCoatEvening',0]]){
          assert.equal(all.filter(p=>p[0]===name).length,count,name)
        }
        for(const p of all)assert.ok(p.slice(1).every(Number.isFinite)&&Number.isFinite(p.pitch??0),p[0])
@@ -11994,4 +11995,47 @@ test('portrait and landscape cameras keep the head joint visible while changing 
    assert.ok(left>.22&&right<.78&&top>.20&&bottom<.58,
      'Keep a clear margin above the pose controls at '+w+' × '+h)
  }
+})
+test('private meshes appear only after a deliberate selection, both wrists meet the forearms in every pose',async()=>{
+ const {positions,choose,directVisit,visitPose,visitMai,visitHands}=await import('./dist/visit.js')
+ const {pairMeshes}=await import('./dist/duet.js')
+ const {installCast}=await import('./dist/cast.js')
+ const geo={}
+ installCast(gunzipSync(fs.readFileSync('dist/duet.bin.gz')),geo)
+ assert.deepEqual(Object.keys(geo).sort(),pairMeshes.map(n=>'npcPair'+n).sort())
+ installCast(gunzipSync(fs.readFileSync('dist/evening.bin.gz')),geo)
+ const session=()=>({mode:'wait',since:0,inbound:{end:0}})
+ const frame=(q,ms)=>{
+   const f=visitPose(q,ms,false,1.5),out=[]
+   visitMai(out,f,ms/1000)
+   visitHands(out,f)
+   return out
+ }
+ const q=session()
+ const dressed=arr=>arr.some(p=>p[0]==='chef')&&!arr.some(p=>p[0].startsWith('npcPair'))
+ assert.ok(dressed(frame(q,9*HOUR)))
+ let now=10*HOUR
+ for(const [key] of positions){
+   assert.ok(choose(q,key,now))
+   if(now===10*HOUR)assert.ok(dressed(frame(q,now+100)))
+   for(let ms=360;ms<4000;ms+=48){
+     assert.ok(directVisit(q,Math.cos(ms/280),Math.sin(ms/520)))
+     const parts=frame(q,now+ms)
+     let arms=0
+     for(const [i,p] of parts.entries()){
+       assert.ok(geo[p[0]],p[0])
+       assert.ok(p.slice(1).every(Number.isFinite))
+       if(!p[0].startsWith('npcPairFore'))continue
+       const palm=parts[i+1],length=p[5],plane=length*Math.cos(p[8])
+       assert.ok(palm[0].startsWith('npcPairPalm'))
+       const err=Math.hypot(p[1]+plane*Math.cos(p[4])-palm[1],
+         p[2]+length*Math.sin(p[8])-palm[2],p[3]-plane*Math.sin(p[4])-palm[3])
+       assert.ok(err<1e-6)
+       arms++
+     }
+     assert.equal(arms,4)
+   }
+   now+=4000
+ }
+ assert.ok(dressed(frame(session(),now)))
 })

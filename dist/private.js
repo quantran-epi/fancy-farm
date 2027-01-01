@@ -142,7 +142,11 @@ export function privateMenu({prepare,invite,status,select,steer,finish}){
  }
  function scene(key){
    if(locked||key===chosen||!select(meeting,key))return
-   if(!chosen)box.querySelector('p').textContent='Kéo lên xuống hoặc dùng phím mũi tên'
+   if(!chosen){
+     box.querySelector('p').textContent='Kéo lên xuống hoặc dùng phím mũi tên'
+     pad.animate?.([{background:'#23131f00'},{background:'#23131f',offset:.30},
+       {background:'#23131f',offset:.56},{background:'#23131f00'}],{duration:820})
+   }
    chosen=key
    box.classList.add('steering')
    feedback()
@@ -170,7 +174,7 @@ export function privateMenu({prepare,invite,status,select,steer,finish}){
          document.body.classList.remove('visitLocked')
          return controls()
        }
-       page('Cuộc hẹn riêng · 18+','Minh và Mai đều trưởng thành và tự nguyện. Hai người sẽ gặp nhau trong nhà Minh. Bạn có thể dừng bất cứ lúc nào.',[['Tôi đủ 18 tuổi · Mời Mai',call]])
+       page('Cuộc hẹn riêng · 18+','Minh và Mai đều trưởng thành và tự nguyện. Chỉ khi chọn tư thế, bạn mới xem cảnh khỏa thân và quan hệ bằng đồ họa 3D. Bạn có thể dừng bất cứ lúc nào.',[['Tôi đủ 18 tuổi · Mời Mai',call]])
      }catch{error.textContent='Không thể mở khóa. Cần HTTPS và quyền lưu cục bộ.'}
      finally{form.lastChild.disabled=false}
    }

@@ -38,6 +38,7 @@ import {offDuty} from './crew.js'
 import {crewNames,roleOf,sentries,handlers,isHandler} from './watch.js'
 import {summit,ladder,ascent,onLadder,summitOptics} from './summit.js'
 import {assignHere,summon,dismiss,visitors,meetingSpot} from './rally.js'
+import {pairMeshes} from './duet.js'
 import {appointment,choose,directVisit,visitPose,visitZoom,visitHands,visitMai} from './visit.js'
 import {teamMember,gunMounts,ramparts,watchParty,lowerWatch,walkRing,patrolPose,patrolCamera} from './watch-scene.js'
 import {cabinetScene,cabinet,atCabinet,rackPlan,rackScene} from './armory.js'
@@ -252,7 +253,7 @@ function updateWalk(dt,paused){
    if(paused)walk.stop()
    if(pose){
      if(!paused&&walk.rotate(min(dt,.14)))head.glance()
-     point=head.track(pose[0],pose[1],walk.look,dt,pose[2],reduced)
+     point=head.track(pose[0],pose[1],walk.look,dt,pose[2],reduced||!!visitFrame?.pair)
      gait.reset();settling=true
      if(!eyes||point.x!==eyes.x||point.z!==eyes.z||point.eye!==eyes.eye||
        eyes.yaw!==walk.look.yaw||eyes.pitch!==walk.look.pitch||eyes.zoom!==(visit?visitZoom(W,H):walk.look.zoom))changed=true
@@ -921,14 +922,17 @@ export function walkTo(x,z){
  route=pathAcross(startX,startZ,x,z)
  route.push(...exit.reverse())
 }
-let visit=null,visitFrame=null,visitAsset
+let visit=null,visitFrame=null,visitAsset,clearingVisit=false
 export async function prepareVisit(){
- if(geo.npcHeadEvening)return
+ if(geo.npcHeadEvening&&geo.npcPairMai)return
  if(!visitAsset)visitAsset=(async()=>{
-   const file=await fetch('evening.bin.gz',{cache:'no-cache'})
-   if(!file.ok)throw Error('Thiếu mô hình')
-   const bytes=await decode(await file.arrayBuffer()),pack={}
-   installCast(bytes,pack)
+   const pack={}
+   await Promise.all(['evening','duet'].map(async key=>{
+     const file=await fetch(key+'.bin.gz',{cache:'no-cache'})
+     if(!file.ok)throw Error('Thiếu mô hình')
+     installCast(await decode(await file.arrayBuffer()),pack)
+   }))
+   for(const name of pairMeshes)if(!pack['npcPair'+name])throw Error('Thiếu khớp')
    for(const name of ['HeadEvening','EveningEyes','CoatEvening','ArmEvening','WristEvening','EveningThigh','EveningShin','EveningShoe'])
      if(!pack['npc'+name])throw Error('Thiếu khớp')
    if(!geo.npcPalmL0)castHands(geo,eng.memory.buffer)
@@ -937,7 +941,7 @@ export async function prepareVisit(){
  return visitAsset
 }
 export function beginVisit(t){
- if(!geo.npcHeadEvening||!indoor||!hero||trip||view||activity||visit)return null
+ if(!geo.npcHeadEvening||!geo.npcPairMai||!indoor||!hero||trip||view||activity||visit)return null
  releaseWalk()
  walkTo(meetingSpot.x,meetingSpot.z)
  visit=appointment(game,t,pathAcross)
@@ -959,6 +963,12 @@ export function steerVisit(q,depth,side){
 }
 export function endVisit(q){
  if(!q||q!==visit)return
+ if(visitFrame?.pair){
+   // The last WebGL frame may still be on screen when a locked session
+   // is dismissed. Reveal only after a normal frame has been painted.
+   canvas.style.visibility='hidden'
+   clearingVisit=true
+ }
  visit=visitFrame=null
  route=[];head.reset();releaseWalk()
  walk.look.pitch=.14;walk.look.zoom=1;changed=true
@@ -2707,6 +2717,7 @@ function render(ms){
    if(!gpu&&performance.now()-start>107)slowFrame=true
  }
  animate(ms*.001);effects(ms*.001)
+ if(clearingVisit){canvas.style.visibility='';clearingVisit=false}
  if(counter&&!paused){
    const fps=measure(ms)
    const p95=frameTime(ms,fps!=null)

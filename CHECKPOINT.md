@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 01/01/2027
 
+## Điều khiển hai nhân vật 3D trong phiên riêng · 01/01/2027
+
+- [x] Tách hai mẫu người lớn 3D khỏi nhân vật sinh hoạt. Mai vẫn mặc trang phục khi đi tới và chờ. Sau khi mở khóa, xác nhận 18+ và tự chọn tư thế, cảnh riêng diễn ra trên giường Minh. Giữ điều khiển kéo và phím mũi tên, đổi ba tư thế, thả tay giữ vị trí, bấm Dừng để kết thúc.
+- Sau `dd98755`, dựng thêm 20 bộ phận bằng `blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/duet.py -- dist`. Giữ cùng tông hoạt hình đất sét, mẫu cơ thể người lớn có chi tiết giải phẫu. `dist/duet.js` nối các khớp, bàn tay, điểm tì, gối và mắt Minh với tọa độ giường. `dist/visit.js` điều phối chuyển tiếp theo thời gian, chỉ tạo cảnh riêng khi đã chọn. `dist/world.js` kiểm tra đủ cả hai gói và ẩn khung cuối khi thoát cho đến khi vẽ xong cảnh thường. Không lưu phiên hay ảnh vào repo. Khóa cục bộ chỉ bảo vệ giao diện, không hạn chế truy cập tài nguyên tĩnh trên Pages.
+- Đã chạy `node tools/pwa.mjs`, 490/490 bài kiểm thử, kiểm tra hướng dẫn và diff. Chromium CPU dọc và WebGL ngang đều đã thử chạm hoặc chuột, phím, đổi ba tư thế, giữ, khóa lại, mở khóa và Dừng. Chưa đo trên máy thật. Nếu tiếp tục, ưu tiên chỉnh vị trí bàn tay ở hai đầu biên độ và kiểm tra xuyên khớp khi kéo ngang liên tục. Ảnh duyệt gửi riêng.
+
 ## Chân dung Mai ở cự ly gần · 01/01/2027
 
 - [x] Làm lại đường nét gương mặt, mắt và tóc của Mai ngoài giờ làm. Cập nhật chớp mắt, trâm hoa và khuyên tai. Giữ nguyên các mẫu khi làm bếp, ngủ và đi lại trong khu nhà.

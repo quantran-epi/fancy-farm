@@ -1,7 +1,8 @@
 // All times are real timestamps. Only numeric pose values cross a transition.
 // No choice, elapsed time or camera state goes into a save or the radio roster.
 import {meetingSpot,chefArrival,walkingPose} from './rally.js'
-import {reach,worker,smooth} from './rig.js'
+import {worker,smooth} from './rig.js'
+import {duetFrame,drawPartner,drawFirstPerson} from './duet.js'
 const {sin,cos,atan2,PI,max,min}=Math
 const mix=(a,b,k)=>a+(b-a)*k
 const size=1.06
@@ -12,6 +13,7 @@ export function appointment(g,t,path){
 }
 export function choose(q,mode,t,quiet=false){
  if(!q||t<q.inbound.end||mode===q.mode||!positions.some(([key])=>mode===key))return false
+ if(q.mode==='wait')q.enter=t+340
  q.from=sample(q,t,quiet)
  q.mode=mode;q.since=t
  return true
@@ -70,6 +72,10 @@ export function visitPose(q,now,quiet=false,aspect=.5){
    return {walk:seen?p:null,eye:[x,z,seen?atan2(p.x-x,p.z-z):0,1.48,.16]}
  }
  const p=sample(q,now,quiet)
+ if(q.enter!=null&&now>=q.enter){
+   const pair=duetFrame(p,aspect)
+   return {p,pair,eye:pair.eye}
+ }
  // The camera remains at Minh's eye. Track the head joint through a turn,
  // and leave space for the hair above the eyes on landscape phones.
  const ahead=size*(.708*sin(p.bow)+.028)
@@ -84,6 +90,7 @@ export function visitPose(q,now,quiet=false,aspect=.5){
 // Emit through the normal chef rig. The separate evening mesh uses the
 // same shoulders and wrists, with a fitted blouse, updo and lower shoes.
 export function visitMai(out,frame,t){
+ if(frame.pair)return drawPartner(out,frame,t)
  const p=frame.p,walk=frame.walk
  if(!p&&!walk)return
  const s=size,x=p?meetingSpot.x+p.x:walk.x,z=p?meetingSpot.z-p.gap:walk.z
@@ -107,15 +114,5 @@ export function visitMai(out,frame,t){
  }
 }
 export function visitHands(out,frame){
- const p=frame.p
- if(!p)return
- const {x,z}=meetingSpot,actor={x,z,a:PI}
- const k=p.approach,chest=p.eye-.304
- for(const side of [-1,1]){
-   const lift=.734+.201*k-.492*p.fold-.584*p.recline
-   const width=.307-.136*k+.029*p.fold+.087*p.recline
-   const forward=.128+.301*k+.07*p.fold+.445*p.recline
-   const target=[x-side*width+p.x*k,lift+.022*side*p.sway,z-forward+.037*p.pulse]
-   reach(out,actor,0,.66,side,target,PI-side*.77,.18*side,.31,[x-side*.241,chest,z-p.lean+.064])
- }
+ if(frame.pair)drawFirstPerson(out,frame)
 }
