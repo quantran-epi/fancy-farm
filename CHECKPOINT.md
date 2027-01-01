@@ -1,5 +1,13 @@
 # Last Survival · Điểm tiếp tục ngày 01/01/2027
 
+## Nhân vật ngoài Minh
+
+**01/01/2027 · Mai, Tâm, Kiên**
+
+- [x] Bắt đầu từ `6bc1124`. [Ảnh trước và sau, lệnh dựng Blender](tools/characters/cast/README.md). Ba mẫu có nét mặt, tóc, áo và đồ nghề riêng. Bảng Phân công dùng chân dung Cycles. Bộ khung chi tiết dùng lại chân và bàn tay của Minh, giữ đích của dụng cụ và chuyển động tay rảnh.
+- [x] Cài gói `house-cast.bin.gz` 16 khối, 303.888 byte thô. `dist/cast.js` đổi danh sách vẽ cận cảnh, không ghi ngược lên va chạm, AI hay ô lưu. Lưới xa và dự phòng giữ nguyên. Đã xem ba mẫu trên Chromium CPU và WebGL2 SwiftShader, kiểm tra bảng Phân công. PWA `f4b949368bcfbb4fc892`. 444/444 bài đạt.
+- [ ] Tiếp theo gắn danh tính 12 lính theo mã người xuyên suốt ca gác, tuần tra, nghỉ và ngủ. Sau đó làm các trạm, người ngoài và kẻ đột nhập. Khi tiếp tục, đọc phần mới nhất ở đầu tệp trước các mốc cũ. Hoàn tác riêng đợt đầu về `6bc1124`.
+
 ## Minh 3D
 
 **01/01/2027 · Hoàn tất đợt đối chiếu với Minh.blend**

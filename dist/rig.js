@@ -61,6 +61,7 @@ export function guardArms(out,p,y,s,xyz,part,action,t,armed=true){
    else if(action==='inspect')hand=[side*.207,.511+.082*side*beat,.526]
    if(lift<1&&hand!==hang&&!ready)hand=hand.map((v,i)=>hang[i]+(v-hang[i])*lift)
    reach(out,p,y,s,side,xyz(...hand),a,0,s*.372)
+   if(hand===hang)out.at(-1).swing=step
  }
 }
 export const fishingYaw=PI+.047

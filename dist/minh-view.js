@@ -194,7 +194,7 @@ function bust(parts,[,x,y,z,a,w,h,d,r],pack,glance){
  parts.push(['farmer',x+cos(a)*side,y+neck*cos(r),z-sin(a)*side,a+glance,w,w,d,r*.55])
 }
 
-function leg(parts,[,x,y,z,a,w,h,d,r],side,down){
+export function leg(parts,[,x,y,z,a,w,h,d,r],side,down){
  // Retarget the shared .464 m hip to the .70 m seam on Minh's coat.
  y+=(.70-.464)*h
  r*=.8

@@ -9,7 +9,8 @@ import {minuteOf,clockText} from './climate.js'
 export function crewBoard(g,t){
  const person=(i,task)=>{
    const {state}=reportFrom(g,i,t,false)
-   return '<div class="houseJob"><strong>'+callName(i)+' · '+(i===chefId?assignment(i):roleOf(i))+'</strong><span>'+task+'</span><small>'+state+'</small></div>'
+   const portrait='<i aria-hidden="true" class="crewFace" style="background-position:'+ (i===chefId?0:i===7?50:100)+'% 0"></i>'
+   return '<div class="houseJob">'+portrait+'<strong>'+callName(i)+' · '+(i===chefId?assignment(i):roleOf(i))+'</strong><span>'+task+'</span><small>'+state+'</small></div>'
  }
  const pair=slot=>{
    const i=onWatch(g.guard,slot,t),j=partner(i)

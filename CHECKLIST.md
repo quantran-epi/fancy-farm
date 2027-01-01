@@ -1,5 +1,12 @@
 # Last Survival · Tiến độ ngày 01/01/2027
 
+## Nhân vật ngoài Minh
+
+- [x] Mai, Tâm, Kiên. [So hình trong game](tools/characters/cast/home.jpg), chân dung, hai bộ dựng hình, điểm chạm tay và dự phòng lưới xa.
+- [ ] 12 người trực chòi và tuần chó, cả hai ca và khi nghỉ tại Nhà chung.
+- [ ] Người của 7 trạm và 5 nhóm bên ngoài.
+- [ ] Kẻ đột nhập và zombie. Kiểm tra ngưỡng chi tiết cùng bộ nhớ ngoại tuyến.
+
 ## Minh 3D
 
 - [x] **01/01/2027 · Chân dung** Dùng ảnh 480×544 kết xuất từ Minh.blend cho HUD, thanh dưới và hồ sơ. Chụp lại màn hình dọc nhỏ, dọc thường và ngang. Bản ngoại tuyến có cả ảnh và nền núi.

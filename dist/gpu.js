@@ -376,7 +376,7 @@ export function gpuRenderer(canvas,geo,memory){
   const groups=new Map(),meshes=new Map()
   let staticList=[],liveList=[],shadows=[],dirty=true,res=0
   function drawGroup(name,n){
-    const [ptr,size,count]=geo[name]
+    const [ptr,size,count,block]=geo[name]
     const vao=gl.createVertexArray()
     gl.bindVertexArray(vao)
     function attach(target,data,usage=gl.STATIC_DRAW){
@@ -390,8 +390,8 @@ export function gpuRenderer(canvas,geo,memory){
     // Only the transforms and VAO need to be specific to a render pass.
     let mesh=meshes.get(name)
     if(!mesh){
-      const vertices=attach(gl.ARRAY_BUFFER,new Uint8Array(memory.buffer,ptr,size*12))
-      const indices=attach(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(memory.buffer,ptr+size*12,count*3))
+      const vertices=attach(gl.ARRAY_BUFFER,new Uint8Array(block?.buffer??memory.buffer,ptr,size*12))
+      const indices=attach(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(block?.buffer??memory.buffer,ptr+size*12,count*3))
       meshes.set(name,{vertices,indices})
     }else{
       gl.bindBuffer(gl.ARRAY_BUFFER,mesh.vertices)

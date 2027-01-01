@@ -10765,3 +10765,52 @@ test('Looking down shows the field jacket, keeps the boots planted and swings wr
    if(step)assert.ok(hand*(forward(r)-forward(l))<0)
  }
 })
+
+const castView={x:0,z:2,eye:1.6,focal:360,sees:()=>true}
+async function castLibrary(...packs){
+ const {installCast,castSource}=await import('./dist/cast.js')
+ const geo={},memory={buffer:new ArrayBuffer(9100000)}
+ for(const pack of packs){
+   const bytes=new Uint8Array(gunzipSync(fs.readFileSync('dist/'+pack+'-cast.bin.gz')))
+   assert.throws(()=>installCast(bytes.subarray(0,-2),{}))
+   installCast(bytes,geo)
+   assert.throws(()=>installCast(bytes,geo))
+ }
+ for(const [offset,n,f,block] of Object.values(geo)){
+   const start=castSource(memory,block)
+   assert.equal(offset,block.byteOffset)
+   assert.ok(start>=7500000+24*n)
+   assert.ok(f>0&&block.byteLength===n*12+6*f)
+   assert.deepEqual(new Uint8Array(memory.buffer,start,block.length),block)
+ }
+ return geo
+}
+test('Household close-ups keep wrists on props, never replace Minh or change occupancy and fall back as a unit',async()=>{
+ const {dressCast}=await import('./dist/cast.js')
+ const {worker}=await import('./dist/rig.js')
+ const geo=await castLibrary('house')
+ const actors=[],hands=[]
+ for(const [i,id] of ['chef','bodyguard','steward'].entries()){
+   const person=worker(actors,i-.8,0,i*.58,0,.94,1,i===1,id,i*.21)
+   for(const k of [-1,1]){
+     person.hold(k,[k*.241,.81,.523])
+     hands.push(transform(actors.at(-1)))
+   }
+ }
+ actors.push(['minhRadio',0,0,0,0,1,1,1,0])
+ const original=structuredClone(actors)
+ const close=dressCast(actors,geo,castView,3.1)
+ assert.deepEqual(original,actors)
+ assert.deepEqual(close.at(-1),actors.at(-1))
+ const grips=close.filter(p=>p[0].startsWith('minhGrip'))
+ assert.equal(grips.length,6)
+ for(const [i,hand] of grips.entries()){
+   coincident(transform(hand),hands[i])
+   coincident(transform(close.filter(p=>p[0].startsWith('npcWrist'))[i],1),hands[i])
+ }
+ for(const name of ['Mai','Kien','Tam'])assert.equal(close.filter(p=>p[0]==='npcHead'+name).length,1)
+ assert.equal(close.filter(p=>p[0]==='minhBoot').length,4)
+ assert.deepEqual(dressCast(actors,{},castView,3),actors)
+ assert.deepEqual(dressCast(actors,geo,{...castView,z:120},3),actors)
+ assert.ok(close.every(p=>p.slice(1).every(Number.isFinite)))
+})

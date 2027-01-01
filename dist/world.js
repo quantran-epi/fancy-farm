@@ -1,3 +1,4 @@
+import {installCast,castSource,dressCast} from './cast.js'
 import {eyeLabels,labelAt} from './eye-labels.js'
 import {particles,cabinEffects,outdoorEffects,gardenEffects,guardEffects,heart,haze,dot} from './eye-effects.js'
 import {visibleLamps,shadeRoom,lampGlows,towerBeams,beamGlows} from './local-light.js'
@@ -691,7 +692,7 @@ function unproject(x,y){
 const radii=new Map()
 function meshRadius(name){
  if(radii.has(name))return radii.get(name)
- const [base,n]=geo[name],v=new Int16Array(eng.memory.buffer,base,n*6)
+ const [base,n,,block]=geo[name],v=new Int16Array(block?.buffer??eng.memory.buffer,base,n*6)
  let r2=0
  for(let i=0;i<v.length;i+=6)r2=max(r2,v[i]**2+v[i+1]**2+v[i+2]**2)
  const r=sqrt(r2)*.001
@@ -717,7 +718,7 @@ function vector(obj,mode){
 
  }
  let g=geo[name]
- eng.draw(g[0],g[1],g[2],mode,x,y,z,r,s,h,t,q)
+ eng.draw(g[3]?castSource(eng.memory,g[3]):g[0],g[1],g[2],mode,x,y,z,r,s,h,t,q)
 }
 let distant=false,reduced,scenery=[],softwareValley,frustum
 // A conservative screen-space test used before terrain sampling and posing.
@@ -2084,20 +2085,21 @@ function animate(t){
 }
 function drawLive(t){
  beams=towerBeams(liveActors,eyes)
+ const displayActors=dressCast(liveActors,geo,eyes,reducedMotion?.matches?0:t)
  const field={now:Date.now(),rescue:game.rescue,outposts:game.outposts}
- if(distant)for(const actor of liveActors){
+ if(distant)for(const actor of displayActors){
    const name=reduced.get(actor[0])
    if(name)actor[0]=name
  }
  if(gpu){
   const outside=!indoor&&outerWorld
   const waterTime=reducedMotion?.matches?0:t
-  gpu.render(liveActors,waterTime,outside?wildWorld.sample(t,frustum,field):null,outside?outerWorld.sampleClouds(waterTime):null,beams)
+  gpu.render(displayActors,waterTime,outside?wildWorld.sample(t,frustum,field):null,outside?outerWorld.sampleClouds(waterTime):null,beams)
   return
  }
  if(crop.cache.pad&&(view==='patrol'||view==='member'||view==='traveler'))eng.liveCrop(crop.left,crop.top,canvas.width,canvas.height)
  else eng.begin(3)
- for(let o of liveActors)vector(o,3)
+ for(let o of displayActors)vector(o,3)
  if(!indoor)softwareValley.wildlife(frustum,t,field)
  ctx.putImageData(frame,-crop.left,-crop.top,crop.left,crop.top,canvas.width,canvas.height)
 }
@@ -2835,6 +2837,8 @@ export async function init(state,onTap,tick){
  onFrame=tick
  game=state;tap=onTap;radii.clear()
  const asset=url=>fetch(url,{cache:'no-cache'})
+ const castFiles=['house-cast']
+ const castPacks=Promise.all(castFiles.map(name=>asset(name+'.bin.gz').then(r=>r.arrayBuffer()).catch(()=>null)))
  const [wasm,spec,bin,store,hydro,far,garden,cache,watch,raidModels,staffModels,scoutModels,roomModels,houseModels,outfits,wildRaw]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer()),asset('warehouse.bin.gz').then(r=>r.arrayBuffer()),asset('hydro.bin.gz').then(r=>r.arrayBuffer()),asset('distance.bin.gz').then(r=>r.arrayBuffer()),asset('garden.bin.gz').then(r=>r.arrayBuffer()),asset('armory.bin.gz').then(r=>r.arrayBuffer()),asset('watch.bin.gz').then(r=>r.arrayBuffer()),asset('raiders.bin.gz').then(r=>r.arrayBuffer()),asset('household.bin.gz').then(r=>r.arrayBuffer()),asset('scouts.bin.gz').then(r=>r.arrayBuffer()),asset('quarters.bin.gz').then(r=>r.arrayBuffer()),asset('bunkhouse.bin.gz').then(r=>r.arrayBuffer()),asset('outsiders.bin.gz').then(r=>r.arrayBuffer()),asset('wilds.bin.gz').then(r=>r.arrayBuffer()).catch(()=>null)])
  eng=(await WebAssembly.instantiate(wasm,{env:{abort(){throw Error('Bộ nhớ 3D')}}})).instance.exports
  const decode=async src=>{
@@ -2863,6 +2867,10 @@ export async function init(state,onTap,tick){
    if(ptr+bytes.length>20500000)throw Error('Vượt bộ nhớ cổng trại')
    new Uint8Array(eng.memory.buffer,ptr,bytes.length).set(bytes)
    geo[mesh.name]=[ptr,count,faces];ptr+=bytes.length
+ }
+ for(const pack of await castPacks)if(pack){
+   try{installCast(await decode(pack),geo)}
+   catch(error){console.warn('Dùng nhân vật dự phòng',error.message)}
  }
  geo.innerCabin=cabinInterior(eng.memory)
  installFurnishings(eng.memory,geo,packScenery)
