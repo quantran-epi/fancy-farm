@@ -192,7 +192,11 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
    if(n==='bindVertexArray')return v=>{vao=v}
    if(n==='createBuffer')return ()=>({})
    if(n==='bindBuffer')return (_,b)=>{bound=b;if(b?.name)vao.name=b.name}
-   if(n==='bufferData')return (_,data)=>{if(data instanceof Uint8Array){bound.name=vao.name=identify(data);uploaded++}else if(vao&&typeof data==='number')bound.mesh=vao.name}
+   if(n==='bufferData')return (_,data)=>{
+     // Overview lamps are depth-tested sprites. Their bright cores carry one colour.
+     if(data instanceof Float32Array&&data.length%12===0)for(let i=0;i<data.length;i+=12)
+       if(data[i+3]===eyeFx.haze&&data[i+8]===1&&Math.abs(data[i+9]-223/255)<1e-6&&Math.abs(data[i+10]-154/255)<1e-6)halos.push([Math.round(data[i]),Math.round(data[i+1])])
+     if(data instanceof Uint8Array){bound.name=vao.name=identify(data);uploaded++}else if(vao&&typeof data==='number')bound.mesh=vao.name}
    if(n==='bufferSubData')return (_,offset,data,start,count)=>{
      // Other lookouts and camp residents can hold binoculars in view.
      // Only Minh's pair is mounted above the observation platform.
@@ -4357,7 +4361,7 @@ test('only the assigned active tower aims at live climbers, switching to binocul
  }
 })
 
-import {dogPose,watchLight} from './dist/watch-scene.js'
+import {dogPose} from './dist/watch-scene.js'
 test('both handlers cue all six exercises, replay on reload and keep every lead on the moving hand',()=>{
  const g=f.start(0,noonVN),b=g.guard,copy=structuredClone(b)
  for(const id of handlers){
@@ -4423,12 +4427,11 @@ test('night beams follow the two torch lenses during gestures even with the grid
    watchParty(scene,g,sec,at)
    const lenses=scene.filter(o=>o[0]==='torchGlass')
    assert.equal(lenses.length,2)
-   const pen=new Proxy({createLinearGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]??(()=>{})})
-   watchLight(pen,(...v)=>{coords.push(v);return [v[0],v[2]]},1,g,sec,at)
-   assert.equal(coords.length,4)
+   eyeFx.guardEffects({puff:(kind,...v)=>kind===eyeFx.dot&&coords.push(v),stroke(){}},{x:0,z:0,sees:()=>true},g,at,scene)
+   assert.equal(coords.length,2)
    for(const [i,[,x,y,z,a,s]] of lenses.entries()){
-     const [u,v,w]=coords[2*i]
-     assert.ok(Math.hypot(u-x-.281*s*Math.sin(a),v-y,w-z-.281*s*Math.cos(a))<1e-6)
+     const [u,v,w]=coords[i],d=.281*s+.012
+     assert.ok(Math.hypot(u-x-d*Math.sin(a),v-y,w-z-d*Math.cos(a))<1e-6)
    }
  }
  assert.equal(JSON.stringify(g),initial)
@@ -10053,8 +10056,9 @@ test('First-person searchlights use the live lens bearing, per-post switches and
    for(const [i,[,x,y,z,a]] of parts.filter(o=>o[0]==='beamLens').entries()){
      const [u,v,w,dx,dy,dz]=beams.slice(i*6)
      assert.ok(Math.hypot(u-x-.28*Math.sin(a),v-y-.224,w-z-.28*Math.cos(a))<1e-6)
-     assert.ok(Math.abs(v+dy+5.7)<1e-6)
-     assert.ok(Math.hypot(u+dx-x-5.8*Math.sin(a),w+dz-z-5.8*Math.cos(a))<1e-6)
+     assert.ok(Math.abs(v+dy-(floor-.3))<1e-6)
+     assert.ok(Math.hypot(u+dx-x-8*Math.sin(a),w+dz-z-8*Math.cos(a))<1e-6)
+     assert.ok(shore(u+dx,w+dz)<1.1,'the spot always touches the moat')
    }
    return beams
  }
@@ -10127,7 +10131,7 @@ test('Window rain and snow remain inside the cabin panes, steam tracks real mach
 })
 test('Perspective chimney, pond and wildlife are clipped to the view, motion and weather',()=>{
  const batch=eyeFx.particles(),g=f.start(0,t)
- const env={waves:[],sparks:[],insects:[],waterfalls:[],ground:()=>0}
+ const env={waves:[],insects:[],waterfalls:[],ground:()=>0}
  function scene(x,z,pitch,sky=0,reduced=false){
    const eye=eyeCamera({x,z},{yaw:0,pitch,zoom:1},390,760,false)
    batch.reset(eye,390,760)
@@ -11826,4 +11830,27 @@ test('private screen lock rejects wrong passwords and never stores clear text',a
  assert.ok(!saved.includes('test phrase 1'))
  assert.equal(await unlock('test phrase 2',storage),false)
  assert.ok(await unlock('test phrase 1',storage))
+})
+test('lower patrol torches light their own walk, overview lights scale with zoom and no dots fly at night',()=>{
+ const at=noonVN+9*HOUR,g=f.start(0,at),parts=[],puffs=[]
+ g.power.cut=true
+ lowerWatch(parts,g,1,at)
+ const glass=parts.filter(p=>p[0]==='torchGlass')
+ assert.equal(glass.length,2)
+ eyeFx.guardEffects({puff:(...v)=>puffs.push(v),stroke(){}},{x:0,z:0,sees:()=>true},g,at,parts)
+ assert.ok(puffs.length>40&&puffs.every(p=>p[2]>lowerY&&p[2]<lowerY+2))
+ const noon=[];lowerWatch(noon,g,1,noonVN)
+ assert.ok(!noon.some(p=>p[0]==='torchGlass'))
+ // One metre of halo covers one metre of scenery at any zoom.
+ const batch=eyeFx.particles()
+ for(const scale of [6,20,90]){
+   const eye={flat:true,focal:scale,project:(x,y,z)=>[200+scale*x,200-scale*y,119.6-z]}
+   batch.reset(eye,400,400);batch.puff(eyeFx.haze,1,.5,0,1.05,1.05,0xffad2b,.5,500)
+   assert.deepEqual([...batch.data.slice(0,6)].map(v=>Math.round(v*100)/100),[200+scale,200-scale/2,119.6,1,1.05*scale,1.05*scale].map(v=>Math.round(v*100)/100))
+ }
+ const env={waves:null,insects:[{x:0,z:-4,phase:0,speed:.3,hue:'#ffe56b'}],waterfalls:[],ground:()=>0}
+ const eye=eyeCamera({x:0,z:2},{yaw:0,pitch:0,zoom:1},390,760,false)
+ g.life.fire=g.life.minutes
+ const count=night=>{batch.reset(eye,390,760);eyeFx.outdoorEffects(batch,eye,g,1,0,night,false,env);return batch.data.length}
+ assert.ok(count(.1)>0);assert.equal(count(.9),0)
 })

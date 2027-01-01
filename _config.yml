@@ -13,4 +13,5 @@ exclude:
   - package.json
   - package-lock.json
   - tests.mjs
+  - tests-packs.mjs
   - tools

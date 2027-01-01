@@ -1,5 +1,12 @@
 # Last Survival · Tiến độ ngày 01/01/2027
 
+## Ánh sáng · 01/01/2027
+
+- [x] Đèn sân, thành, nhà, Nhà chung, kho và bốn chòi súng đúng vị trí bóng đèn ở zoom 0,34 / 0,62 / 1,3 / 1,7.
+- [x] Mất điện thì tắt hết đèn nhà, đèn rọi và đèn báo lưới. Đèn pin chạy pin riêng vẫn sáng.
+- [x] Sửa lỗi nhìn xa làm mất người, thú và đèn.
+- [x] WebGL thật lúc 21 giờ không có lỗi shader. Khổ 360, 390, 768, 1280 không tràn ngang, nút nhỏ nhất 44 px.
+
 ## Đảo của Minh · 01/01/2027
 
 - [x] Hạ nền ngoài, khép sông bắc và tách đường xe khỏi hào. Chuyển mốc đường, bến, chợ về cao độ tương đối.

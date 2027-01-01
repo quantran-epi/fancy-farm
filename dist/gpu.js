@@ -178,18 +178,24 @@ vec3 localLight(){
   vec3 ray=fixturePos-observer.xyz;
   float denom=max(.001,dot(ray,ray));
   float pool=0.,halo=0.;
+  // The side of this surface that faces the viewer. A lamp behind it, such
+  // as a strip under a roof, cannot light it.
+  vec3 face=cross(dFdx(fixturePos),dFdy(fixturePos));
+  face*=(dot(face,ray)>0.?-1.:1.)/max(1e-9,length(face));
   for(int i=0;i<fixtureCount;i++){
     vec4 lamp=fixtures[i];
     vec3 offset=lamp.xyz-fixturePos;
     float dd=dot(offset,offset);
     float fall=max(0.,1.-dd*lamp.w);
-    pool+=fall*fall/(1.+dd*1.1);
+    float open=smoothstep(-.28,-.1,dot(offset,face));
+    pool+=open*fall*fall/(1.+dd*1.1);
     // Clamp to the visible part of this ray. A lamp behind the wall
     // should not bloom through it when the camera turns.
     vec3 edge=offset-ray*clamp(dot(offset,ray)/denom,-1.,0.);
     float core=max(0.,1.-dot(edge,edge)*1.6);
-    halo=max(halo,core*core*core*smoothstep(.12,.5,length(lamp.xyz-observer.xyz)));
+    halo=max(halo,open*core*core*core*smoothstep(.12,.5,length(lamp.xyz-observer.xyz)));
   }
+  pool=1.2*(1.-exp(-pool/1.1)); // Overlapping lamps stay amber instead of clipping to lime.
   return observer.w*(pool*vec3(.64,.34,.07)+halo*vec3(.58,.30,.066));
 }
 ${lighting}
@@ -282,7 +288,7 @@ void main(){
   // bulbs are not capped at the brightness of an unlit wall.
   if(clay<.5)c=grade(c);
   c=nightColor(c);
-  if(fixtureCount>0)c+=localLight();
+  if(fixtureCount>0)c+=localLight()*(1.-.6*min(c,1.));
   if(beamCount>0)c+=searchlights(fixturePos);
   outputColor=vec4(c,1.);
 }`
@@ -403,6 +409,7 @@ layout(location=0) in vec4 centre;
 layout(location=1) in vec4 extent;
 layout(location=2) in vec4 tint;
 uniform vec2 resolution;
+uniform bool flatView;
 out vec2 uv;
 out vec4 paint;
 flat out int kind;
@@ -412,7 +419,7 @@ void main(){
   float c=cos(extent.z),s=sin(extent.z);
   vec2 pixel=centre.xy+mat2(c,s,-s,c)*p;
   float inv=1./centre.z+extent.w*uv.x;
-  gl_Position=vec4((pixel/resolution*2.-1.)*vec2(1.,-1.),1.000667-.160053*inv,1.);
+  gl_Position=vec4((pixel/resolution*2.-1.)*vec2(1.,-1.),flatView?(1./inv-120.)/240.:1.000667-.160053*inv,1.);
   paint=tint;
   kind=int(centre.w);
 }`
@@ -443,7 +450,7 @@ void main(){
 }`
 function effectPass(gl,main){
  const program=makeProgram(gl,effectVertex,effectPixel)
- const resolution=gl.getUniformLocation(program,'resolution')
+ const resolution=gl.getUniformLocation(program,'resolution'),flatLoc=gl.getUniformLocation(program,'flatView')
  const vao=gl.createVertexArray(),buffer=gl.createBuffer()
  gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
  for(let i=0;i<3;i++){
@@ -452,8 +459,9 @@ function effectPass(gl,main){
    gl.vertexAttribDivisor(i,1)
  }
  gl.bindVertexArray(null)
- return (data,w,h)=>{
+ return (data,w,h,flat)=>{
    gl.useProgram(program)
+   gl.uniform1i(flatLoc,+flat)
    gl.bindVertexArray(vao)
    gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
    gl.bufferData(gl.ARRAY_BUFFER,data,gl.STREAM_DRAW)
@@ -476,7 +484,8 @@ export function gpuRenderer(canvas,geo,memory){
   function setBeams(loc,beams){
     gl.uniform1i(loc.count,beams.length/6)
     if(!beams.length)return
-    gl.uniform3f(loc.eye,lastCam.x,lastCam.eye,lastCam.z)
+    const c=lastCam,far=c.eye?0:200 // overhead rays are parallel
+    gl.uniform3f(loc.eye,c.x+far*c.cp*c.sy,c.eye??.4+far*c.sp,c.z+far*c.cp*c.cy)
     gl.uniform3fv(loc.data,beams)
   }
   const nightLoc=loc('nightTint'),emitters=loc('fixtures[0]'),countLoc=loc('fixtureCount'),eyeLight=loc('observer')
@@ -709,8 +718,8 @@ export function gpuRenderer(canvas,geo,memory){
       dirty=true
     }
   }
-  // Indoor and orthographic cameras still use the room-specific overlay.
-  const darkness=cam=>cam.eye&&!cam.indoor&&atmo.night>.03?atmo.night*.468:0
+  // Indoor cameras still use the room-specific overlay.
+  const darkness=cam=>!cam.indoor&&atmo.night>.03?atmo.night*.468:0
   function camera(cam,fixtures){
     gl.uniform1f(nightLoc,darkness(cam))
     const n=cam.eye&&fixtures?fixtures.length/4:0
@@ -826,7 +835,8 @@ export function gpuRenderer(canvas,geo,memory){
   }
   function render(actors,t,wildActors,clouds,beams=[]){
     if(outerActive&&lastCam&&!lastCam.indoor&&!lastCam.eye){
-      gl.clearColor(atmo.fog[0],atmo.fog[1],atmo.fog[2],1.)
+      const k=darkness(lastCam),night=[27/255,33/255,104/255]
+      gl.clearColor(...atmo.fog.map((v,i)=>v+(night[i]-v)*k),1.)
     }else gl.clearColor(0,0,0,0)
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
     renderOuter(t,wildActors,clouds,beams)
@@ -842,10 +852,10 @@ export function gpuRenderer(canvas,geo,memory){
     gl.bindVertexArray(null)
   }
   let drawEffects
-  function effects(data,w,h){
+  function effects(data,w,h,flat=false){
     if(!data.length)return
     if(!drawEffects)drawEffects=effectPass(gl,p)
-    drawEffects(data,w,h)
+    drawEffects(data,w,h,flat)
   }
   return {setScene,camera,render,quality,setOuter,setAtmosphere,effects}
 }

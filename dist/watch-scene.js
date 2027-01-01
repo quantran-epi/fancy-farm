@@ -335,7 +335,7 @@ export function lowerWatch(out,g,t,now){
  const relief=8*lowerShift(g.guard,now)
  for(const i of [0,1]){
    const {p,dog,step}=lowerPatrol((now-g.guard.watchStart)/1000,i)
-   const lead=teamMember(out,handlers[i]+relief,{...p,lower:true,lift:0,step},lowerY,step,t)
+   const lead=teamMember(out,handlers[i]+relief,{...p,lower:true,lift:0,step,lit:afterDark(now)},lowerY,step,t)
    hound(out,dog,t+i,true,lead,true,lowerY)
  }
  for(const [i,id] of sentries.entries()){
@@ -402,56 +402,4 @@ export function watchTraces(g,now,emit,cutaway=-1){
    const q=climber(raid,r,r.hit)
    if(q)emit([p.x,2.871,p.z],[q.x,q.aimY??q.y+.763,q.z],false)
  }
-}
-export function watchLight(pen,project,scale,g,t,now,cutaway=-1){
- const {fence,lamps}=securityLoad(g.power,now)
- const b=g.guard
- pen.save()
- if(fence){
-   pen.fillStyle='#8affff'
-   for(const p of wire){
-     const [x,y]=project(p.x,gridY+.834,p.z)
-     const r=max(1,scale*.033)
-     pen.beginPath();pen.arc(x,y,r,0,2*PI);pen.fill()
-   }
- }
- for(const [i,p] of towers.entries()){
-   if(i===cutaway)continue
-   const a=bearing(b,i,t,now)
-   const x=p.x+.803*sin(p.a),z=p.z+.803*cos(p.a)
-   if(lamps[i]){
-     const [u,v]=project(x+.28*sin(a),2.98,z+.28*cos(a))
-     const [dx,dy]=project(x+5.8*sin(a),-5.7,z+5.8*cos(a))
-     const k=atan2(dy-v,dx-u),r=scale*1.04
-     const light=pen.createLinearGradient(u,v,dx,dy)
-     light.addColorStop(0,'#ffffd394');light.addColorStop(1,'#fff7a61f')
-     pen.fillStyle=light;pen.beginPath();pen.moveTo(u,v)
-     pen.lineTo(dx-r*sin(k),dy+r*cos(k));pen.lineTo(dx+r*sin(k),dy-r*cos(k));pen.fill()
-     pen.fillStyle='#ffe29744';pen.beginPath();pen.ellipse(dx,dy,r,r*.63,0,0,2*PI);pen.fill()
-     pen.fillStyle='#fffed5';pen.beginPath();pen.arc(u,v,max(1.7,scale*.11),0,2*PI);pen.fill()
-   }
- }
- watchTraces(g,now,(a,b,turret)=>{
-   const [u,v]=project(...a),[dx,dy]=project(...b)
-   pen.strokeStyle=turret?'#ffe49b':'#ffd568';pen.lineWidth=turret?1.5:2
-   pen.beginPath();pen.moveTo(u,v);pen.lineTo(dx,dy);pen.stroke()
- },cutaway)
- if(afterDark(now))for(const id of handlers){
-   const p=patrolPose(b,now,id)
-   if(!p.lit)continue
-   const {torch:[lx,ly,lz],angle}=handlerHands(p)
-   const c=cos(p.a+angle),d=sin(p.a+angle)
-   const x=p.x+tall*(lx*cos(p.a)+lz*sin(p.a)+.281*d)
-   const z=p.z+tall*(lz*cos(p.a)-lx*sin(p.a)+.281*c)
-   const [u,v]=project(x,.045+tall*ly,z)
-   const [dx,dy]=project(x+3.46*d,.06,z+3.46*c)
-   const k=atan2(dy-v,dx-u),r=scale*.54
-   const light=pen.createLinearGradient(u,v,dx,dy)
-   light.addColorStop(0,'#fffbc2aa');light.addColorStop(1,'#fff9ac26')
-   pen.fillStyle=light;pen.beginPath();pen.moveTo(u,v)
-   pen.lineTo(dx-r*sin(k),dy+r*cos(k));pen.lineTo(dx+r*sin(k),dy-r*cos(k));pen.fill()
-   pen.fillStyle='#fff5a757';pen.beginPath();pen.ellipse(dx,dy,r,r*.56,0,0,2*PI);pen.fill()
-   pen.fillStyle='#fffed7';pen.beginPath();pen.arc(u,v,max(1.7,scale*.085),0,2*PI);pen.fill()
- }
- pen.restore()
 }

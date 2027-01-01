@@ -38,7 +38,7 @@ import {offDuty} from './crew.js'
 import {crewNames,roleOf,sentries,handlers,isHandler} from './watch.js'
 import {summit,ladder,ascent,onLadder,summitOptics} from './summit.js'
 import {assignHere,summon,dismiss,visitors} from './rally.js'
-import {teamMember,gunMounts,ramparts,watchParty,lowerWatch,watchLight,walkRing,patrolPose,patrolCamera} from './watch-scene.js'
+import {teamMember,gunMounts,ramparts,watchParty,lowerWatch,walkRing,patrolPose,patrolCamera} from './watch-scene.js'
 import {cabinetScene,cabinet,atCabinet,rackPlan,rackScene} from './armory.js'
 import {plantingView} from './planting.js'
 import {gateZ} from './territories.js'
@@ -297,7 +297,7 @@ function updateWalk(dt,paused){
  tint.style.maskImage=light?'linear-gradient(rgba(0,0,0,'+(1-light)+') '+(horizon-24)+'%,black '+horizon+'%)':''
 }
 let scale=1,sy,cy,sp,cp,game,tap,drag,frameT=0,ready=false
-const trees=[],lamps=[],waves=[],sparks=[]
+const trees=[],lamps=[],waves=[]
 export const population=(now=Date.now())=>horde.filter((_,id)=>!(game.guard.down[id]>now||game.outside?.down[id]>now)).length
 const pond=(x,z)=>hypot((x-lake.x)*1.159,(z-lake.z)*.765)-1.93+.067*sin(4*x+z)
 const onRoad=onPaving
@@ -413,7 +413,7 @@ function build(id,x,z,s=1,a=0,...rest){
  return put(name,x,z,unit??s,a,...rest)
 }
 function world(){
- seed=458487;scene=[];plots=[];trees.length=lamps.length=waves.length=sparks.length=0
+ seed=458487;scene=[];plots=[];trees.length=lamps.length=waves.length=0
  layout()
  appleReady=Date.now()>=game.fruit
  if(view==='salon'){
@@ -505,7 +505,9 @@ function world(){
  if(fort){
    put('fortPosts',-4.35+west,penGate[1])
    // Every third buttress of the wall carries a yard light.
-   links.forEach(({x,z,a},i)=>{if(i%3===0)lamps.push([x+.1*sin(a),-.64,z+.1*cos(a),1])})
+   links.forEach(({x,z,a},i)=>{if(i%3===0)lamps.push([x-.19*sin(a),-.63,z-.19*cos(a),1])})
+   // The strip under each gun shelter roof.
+   for(const {x,z,a} of gunMounts)lamps.push([x-.25*sin(a),lowerY+1.97,z-.25*cos(a),1,1.6])
  }
  build('summitDeck',summit.x,summit.z)
  put('winch',hoist.x,hoist.z,hoist.scale,0,0,1.783)
@@ -617,7 +619,6 @@ function world(){
      if(x< -7.56+west||x> -4.51+west||z<.24||z>5.11)put('daisy',x,z,s)
    }
  }
- for(let i=0;i<81;i++)sparks.push([between(-11,11),between(.21,3.55),between(-8,6),rand()*9])
  updatePlots()
 }
 let selectedBed=-1
@@ -775,8 +776,36 @@ export function frameBeds(rect){
  return targets
 }
 let litFixtures,beams=[],lightState=-1
+// The overview seen as a very distant eye, so particles and searchlights share
+// one code path and one depth test at every zoom. Emitters sit .4 m towards the
+// viewer, clear of their own glass.
+function highEye(){
+ return {...frustum,flat:true,focal:scale,x:cam.x+200*cp*sy,eye:.4+200*sp,z:cam.z+200*cp*cy,
+   project(x,y,z){const [u,v,d]=project(x,y,z);return [u,v,119.6-d]}}
+}
+function highLights(now){
+ const eye=highEye()
+ motes.reset(eye,W,H)
+ for(let [x,y,z,zone=0,reach=2.8] of lightSources()){
+   if(zone==='camp'?lightLevel<=.038:zone!=='fire'&&!lightOn(game,zone))continue
+   if(!eye.sees(x,y,z,1.2))continue
+   const level=.33+.67*lightLevel
+   // A shaded lamp keeps its true depth, so its roof hides the halo.
+   if(reach<2){x-=.4*cp*sy;y-=.4*sp;z-=.4*cp*cy}
+   const r=.375*reach
+   motes.puff(haze,x,y,z,r,r,0xff9a3c,.5*level,500)
+   motes.puff(haze,x,y,z,.3,.3,0xffdf9a,level,160,1.5)
+ }
+ guardEffects(motes,eye,game,now,liveActors)
+ if(gpu)return gpu.effects(motes.data,W,H,true)
+ const shown=(x,y,d)=>x>=0&&x<W&&y>=0&&y<H&&depthAt(x,y)<=120-d
+ motes.paint(pen,shown);beamGlows(pen,eye,beams,shown)
+}
 function lightSources(){
- if(!indoor)return [...lamps,sculptedFort()?[-4.3+west,3.45,-2.1]:[-4.94+west,3.032,-2.524],[-6.36+west,1.47,-2.583],[-3.67+west,1.47,-2.827],[lodge.x+.27,1.25,-3.798,1]]
+ if(!indoor)return [...lamps,...sculptedFort()?
+   // Porch strip and the lit windows of the new house, then the lodge.
+   [[house.x+1.02,3.45,house.z+2.14],[house.x+.43,2.17,house.z+2.44],[house.x-1.9,1.35,house.z+2.1],[house.x+1.72,1.42,house.z+2.1],[lodge.x+1.108,1.29,lodge.z+1.08,1],[lodge.x-1.108,1.29,lodge.z+1.08,1]]:
+   [[-4.94+west,3.032,-2.524],[-6.36+west,1.47,-2.583],[-3.67+west,1.47,-2.827],[lodge.x+.27,1.25,-3.798,1]]]
  return !view&&warm(game.life)?[...lamps,[-4.621,.697,0,'fire']]:lamps
 }
 function fixed(){
@@ -2151,14 +2180,16 @@ function wildWalker(p){
  return [body,...(p.mode==='feed'?[]:[-1,1].map(k=>['shoe',x+.136*k*cos(a)*s,y+.396*s,z-.136*k*sin(a)*s,a-PI/2,s,s,s,k*going]))]
 }
 function drawLive(t){
- beams=towerBeams(liveActors,eyes)
+ beams=towerBeams(liveActors,eyes??(indoor?null:highEye()))
  const field={now:Date.now(),rescue:game.rescue,outposts:game.outposts}
  // The dead beyond the valley wear the same clay as the ones at the river.
  const wilds=gpu&&!indoor&&outerWorld?wildWorld.sample(reducedMotion?.matches?0:t,frustum,field):null
  const clay=wilds&&geo.npcLiteCoatZ0,beasts=clay?wilds.filter(p=>p.who==null):wilds
  const crowd=clay?[...liveActors,...wilds.flatMap(wildWalker)]:liveActors
- const displayActors=dressCast(crowd,geo,eyes,reducedMotion?.matches?0:t,scale,!!gpu)
+ let displayActors=dressCast(crowd,geo,eyes,reducedMotion?.matches?0:t,scale,!!gpu)
  touchActors=eyes&&!view?displayActors:[]
+ // Clay first: most far walkers exist only as clay, and one unknown mesh stops the whole frame.
+ if(gpu)displayActors=clayCast(sculptMinh(displayActors,geo))
  if(distant)for(const actor of displayActors){
    const name=reduced.get(actor[0])
    if(name)actor[0]=name
@@ -2166,7 +2197,7 @@ function drawLive(t){
  if(gpu){
   const outside=!indoor&&outerWorld
   const waterTime=reducedMotion?.matches?0:t
-  gpu.render(distant?displayActors:clayCast(sculptMinh(displayActors,geo)),waterTime,beasts,outside?outerWorld.sampleClouds(waterTime):null,beams)
+  gpu.render(displayActors,waterTime,beasts,outside?outerWorld.sampleClouds(waterTime):null,beams)
   return
  }
  if(crop.cache.pad&&(view==='patrol'||view==='member'||view==='traveler'))eng.liveCrop(crop.left,crop.top,canvas.width,canvas.height)
@@ -2249,7 +2280,7 @@ function applyTint(){
  const night=lightLevel,dusk=sunset
  const inside=indoor,on=lightOn(game,barn?2:view==='warehouse'?3:0)
  tint.style.transition=eyes?'none':''
- if(gpu&&eyes&&!inside){
+ if(gpu&&!inside){
    // The shader already cools the light. A flat veil would bleach every pigment.
    tint.style.backgroundColor=night>.03?'transparent':sky===storm?'#19396838':sky===snow?'#b7d9f512':sky===frost?'#94c5eb16':sky===3?'#bedbea16':sky===2?'#375d8820':sky===1?'#507caa10':'transparent'
    return
@@ -2301,7 +2332,7 @@ function eyeEffects(t){
    if(!view)cabinEffects(motes,eyes,game,t,sky,now,reduced)
  }else{
    outdoorEffects(motes,eyes,game,t,sky,lightLevel,reduced,{
-     waves:gpu?null:waves,sparks,insects:wildWorld.pops.insects,waterfalls,ground:outerHeight
+     waves:gpu?null:waves,insects:wildWorld.pops.insects,waterfalls,ground:outerHeight
    })
    guardEffects(motes,eyes,game,now,liveActors)
    if(!view){
@@ -2405,12 +2436,12 @@ function effects(t){
     oval(x,y,(.094+a*.106)*scale,(.136+a*.096)*scale,'rgba(255,255,255,'+(1-a)*.73+')')
   }
  }
- {
+ if(indoor){
   const lights=lightSources()
   for(let l of lights){
     const [lx,ly,lz,zone=0]=l
     if(zone==='camp'?glow()<=.038:zone!=='fire'&&!lightOn(game,zone))continue
-    const lightLevel=indoor?(.41+.45*glow()):.33+.67*glow()
+    const lightLevel=.41+.45*glow()
     let [x,y,d]=project(lx,ly,lz)
     if(x< -scale*1.13||x>W+scale*1.13||y< -scale*1.13||y>H+scale*1.13||obscured(x,y,d+.399))continue
     let g=pen.createRadialGradient(x,y,1,x,y,scale*1.123)
@@ -2485,7 +2516,7 @@ function effects(t){
    pen.save();pen.lineWidth=3;pen.strokeStyle='#ffeb93';pen.beginPath()
    pen.moveTo(x-6,y-6);pen.lineTo(x,y);pen.lineTo(x+6,y-6);pen.stroke();pen.restore()
  }
- if(!indoor&&view!=='warehouse')watchLight(pen,project,scale,game,t,Date.now(),cutaway)
+ if(!indoor)highLights(Date.now())
  if(!observing&&(cover||view==='zombie'||view==='raider'))reticles()
  if(view==='drop'&&game.drop&&['approach','pickup','return'].includes(game.drop.phase)){
    const d=game.drop,idx=d.winner<0?leading(d):d.winner,p=runnerPosition(d,idx)
@@ -2496,13 +2527,6 @@ function effects(t){
    const w=pen.measureText(text).width+24
    pen.fillStyle='#462a24e8';pen.beginPath();pen.roundRect(x-w/2,y-23,w,26,13);pen.fill()
    pen.fillStyle='#fff6d3';pen.fillText(text,x,y-5);pen.restore()
- }
- if(sky<2){
-  for(let [x,y,z,a] of sparks){
-   let [u,v,d]=project(x+.45*sin(t*.52+a),y+.242*cos(a+t),z)
-   let bright=.45+.49*sin(t*2+a)
-   if(!obscured(u,v,d+.021))oval(u,v,1.6,1.6,'rgba(255,254,180,'+bright+')')
-  }
  }
  if(!indoor&&wildWorld&&!reducedMotion?.matches&&(view==null||typeof view==='number'||view==='patrol')){
   // Gentle mist puffs rising at the base of each outer waterfall
@@ -2515,22 +2539,16 @@ function effects(t){
     oval(u,v,r*1.15,r*.78,'rgba(232,248,255,'+((1-f)*.24)+')')
    }
   }
-  // Butterflies flitting across sunlit meadows by day, glowing fireflies by night
-  const atNight=lightLevel>.25
-  if(sky<2)for(const ins of wildWorld.pops.insects){
+  // Butterflies flit across sunlit meadows by day. No night firefly dots.
+  if(sky<2&&lightLevel<=.25)for(const ins of wildWorld.pops.insects){
    const px=ins.x+sin(t*ins.speed+ins.phase)*2.1
    const pz=ins.z+cos(t*ins.speed*.8+ins.phase)*1.8
    if(!frustum.across(px,pz,1))continue
-   const py=outerHeight(px,pz)+(atNight?1.35:1.0)+sin(t*3.2+ins.phase)*.45
+   const py=outerHeight(px,pz)+1.0+sin(t*3.2+ins.phase)*.45
    const [u,v]=project(px,py,pz)
    if(u<0||v<0||u>W||v>H)continue
-   if(atNight){
-    const b=.35+.65*max(0,sin(t*2.6+ins.phase))
-    oval(u,v,2.1,2.1,'rgba(255,244,150,'+b+')')
-   }else{
-    const flap=max(.5,abs(sin(t*11+ins.phase))*2.6)
-    oval(u,v,flap,1.5,ins.hue)
-   }
+   const flap=max(.5,abs(sin(t*11+ins.phase))*2.6)
+   oval(u,v,flap,1.5,ins.hue)
   }
  }
  for(let i=0;i<game.plots.length;i++){

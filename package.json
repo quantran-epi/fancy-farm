@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build": "bash build.sh",
-    "test": "node --test tests.mjs",
+    "test": "node --test tests.mjs tests-packs.mjs",
     "start": "python3 -m http.server 8080 --directory dist"
   }
 }

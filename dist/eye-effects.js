@@ -1,7 +1,7 @@
 // The same projected particles feed the software canvas and a single
 // depth-tested WebGL draw. All dimensions are in CSS pixels after projection.
 import {isRain,snow,storm} from './climate.js'
-import {wire,gridY} from './defense.js'
+import {wire,gridY,lowerY} from './defense.js'
 import {watchTraces} from './watch-scene.js'
 import {machineRunning,securityLoad} from './power.js'
 import {warm} from './life.js'
@@ -27,7 +27,7 @@ export function particles(){
  function puff(kind,x,y,z,r,h,color,alpha,limit=60,minimum=0){
    const [u,v,d]=eye.project(x,y,z)
    if(d<.08)return
-   const k=eye.focal/d
+   const k=eye.flat?eye.focal:eye.focal/d
    add(kind,u,v,d,max(minimum,min(limit,k*r)),max(minimum,min(limit,k*h)),color,alpha)
  }
  // Split at the near plane before projecting a line which crosses the eye.
@@ -109,7 +109,7 @@ export function cabinEffects(batch,eye,g,t,sky,now,reduced){
  }
 }
 export function outdoorEffects(batch,eye,g,time,sky,night,reduced,env){
- const {waves,sparks,insects,waterfalls,ground}=env
+ const {waves,insects,waterfalls,ground}=env
  const t=reduced?0:time
  if(warm(g.life))for(let j=0;j<8;j++){
    const f=(t*.19+j/8)%1
@@ -127,22 +127,13 @@ export function outdoorEffects(batch,eye,g,time,sky,night,reduced,env){
      batch.puff(haze,wf.x+sin(t+j*2)*.9,wf.botY+.4+f*2.9,wf.z+cos(t*.8+j)*.9,r*1.15,r*.78,0xe8f8ff,(1-f)*.42,86)
    }
  }
- if(sky>=2)return
- for(const [x,y,z,a] of sparks){
-   batch.puff(dot,x+.45*sin(t*.52+a),y+.242*cos(a+t),z,.021,.021,0xfffeb4,.45+.49*sin(t*2+a),1.75)
- }
- const dark=night>.25
+ if(sky>=2||night>.25)return
  for(const ins of insects){
    const x=ins.x+sin(t*ins.speed+ins.phase)*2.1,z=ins.z+cos(t*ins.speed*.8+ins.phase)*1.8
    if(!eye.across(x,z,1))continue
-   const y=ground(x,z)+(dark?1.35:1)+sin(t*3.2+ins.phase)*.45
-   if(dark){
-     const b=.35+.65*max(0,sin(t*2.6+ins.phase))
-     batch.puff(haze,x,y,z,.18,.18,0xfff496,b,6,1.55)
-   }else{
-     const flap=.025+.108*abs(sin(t*11+ins.phase))
-     batch.puff(dot,x,y,z,flap,.071,parseInt(ins.hue.slice(1),16),.94,4,.67)
-   }
+   const y=ground(x,z)+1+sin(t*3.2+ins.phase)*.45
+   const flap=.025+.108*abs(sin(t*11+ins.phase))
+   batch.puff(dot,x,y,z,flap,.071,parseInt(ins.hue.slice(1),16),.94,4,.67)
  }
 }
 
@@ -191,11 +182,13 @@ export function guardEffects(batch,eye,g,now,actors){
    if(part[0]!=='torchGlass')continue
    const [,u,y,v,a,s]=part,dx=sin(a),dz=cos(a)
    const x=u+.281*s*dx,z=v+.281*s*dz
-   if(!eye.sees(x+1.73*dx,y*.5,z+1.73*dz,2.4))continue
+   // The lower patrol lights its own walk, not the yard above.
+   const ground=(y<-1?lowerY:0)+.06
+   if(!eye.sees(x+1.73*dx,(y+ground)/2,z+1.73*dz,2.4))continue
    batch.puff(dot,x+.012*dx,y,z+.012*dz,.079,.079,0xfffed7,1,6)
    for(let j=1;j<=24;j++){
      const k=j/24,r=.109+.431*k
-     batch.puff(haze,x+3.46*k*dx,y+(.06-y)*k,z+3.46*k*dz,r,r,0xfff4a1,
+     batch.puff(haze,x+3.46*k*dx,y+(ground-y)*k,z+3.46*k*dz,r,r,0xfff4a1,
        j===24?.6:.32/(1+5*k),84)
    }
  }

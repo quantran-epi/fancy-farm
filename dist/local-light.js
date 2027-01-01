@@ -1,6 +1,7 @@
 // Fixtures in metres, shared by the perspective renderers. The last
 // component is the inverse squared radius of the pool of warm light.
 import {lightOn} from './power.js'
+import {floor as terrainFloor} from './highlands.js'
 export const maxLamps=20
 const {min,max,ceil,floor}=Math
 export function visibleLamps(sources,game,eye,night){
@@ -82,8 +83,9 @@ export function towerBeams(actors,eye){
    if(part[0]!=='beamLens')continue
    const [,x,y,z,a]=part,s=Math.sin(a),c=Math.cos(a)
    const u=x+.28*s,v=y+.224,w=z+.28*c
-   const dx=5.52*s,dy=-5.7-v,dz=5.52*c
-   if(eye.sees(u+dx/2,v+dy/2,w+dz/2,6.3))beams.push(u,v,w,dx,dy,dz)
+   // Reach past the lower rampart even at the end of a sweep, onto the moat.
+   const dx=7.72*s,dy=terrainFloor-.3-v,dz=7.72*c
+   if(eye.sees(u+dx/2,v+dy/2,w+dz/2,8.2))beams.push(u,v,w,dx,dy,dz)
  }
  return beams
 }
@@ -96,7 +98,7 @@ export function beamGlows(pen,eye,beams,visible){
      const u=j/40
      const [x,y,d]=eye.project(beams[i]+u*beams[i+3],beams[i+1]+u*beams[i+4],beams[i+2]+u*beams[i+5])
      if(d<.25||!visible(x,y,d))continue
-     const r=min(.55*eye.focal,eye.focal*(.26+.88*u)/d)
+     const r=eye.flat?eye.focal*(.26+.88*u):min(.55*eye.focal,eye.focal*(.26+.88*u)/d)
      if(r<1)continue
      const g=pen.createRadialGradient(x,y,0,x,y,r)
      g.addColorStop(0,'rgba(255,250,192,'+(j===0?.86:j===40?.48:.21/(1+5*u))+')')
