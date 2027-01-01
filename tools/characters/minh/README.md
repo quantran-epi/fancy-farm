@@ -21,7 +21,22 @@ Mẫu chưa có khung xương hay hoạt ảnh. Thư mục này nằm ngoài gó
 [Kế hoạch tích hợp vào game trên điện thoại](../../../CHECKLIST.md#minh-3d)
 
 
-## Thử chân dung riêng
+## Đối chiếu mẫu Blender với game
+
+[![Mẫu Blender, bản cũ và hai góc sau khi chỉnh](studio.jpg)](studio.jpg)
+
+Hai ảnh chính diện trong game chụp cùng vị trí ở 10:05 giờ Sa Pa, Chromium 141, 390×844. Để thấy rõ đường may, dùng camera kiểm thử ở 2,8 m. Drone trong game vẫn có giới hạn bay ban đầu. Mốc cũ là `f581a65`. Ánh sáng, bóng đổ và độ chi tiết của lưới trong game khác cảnh Cycles.
+
+Lưới chuyển động lấy trực tiếp tọa độ đầu, áo và ba lô. Gốc cổ cao 1,30 m và đỉnh mũ cao 1,847 m trước khi áp dụng tỷ lệ của cảnh. Giữ riêng 48 gân mũ khi giảm lưới. Tay phải đi theo quai, tay trái vung ngược chân cùng bên. Bộ đàm hiển thị khi Minh điều khiển drone hoặc liên lạc, nhường tay cho tời. Vị trí bàn tay và đế giày được kiểm tra trong `tests.mjs`.
+
+Để tạo lại ảnh hồ sơ từ cảnh gốc với Blender 4.3.2, chạy ở thư mục gốc dự án.
+
+```sh
+blender --background --factory-startup --python-exit-code 1 -P tools/characters/minh/portrait.py -- dist
+node tools/pwa.mjs
+```
+
+## Thử chân dung riêng trước đây
 
 Từ thư mục gốc, dùng Blender 4.3.2 và thư mục tạm. Dùng dữ liệu gốc của `d77c18f` để so sánh đúng mốc ban đầu. Không ghi vào bản Blender hoặc bản chơi.
 
@@ -49,25 +64,25 @@ Chỉ lấy đầu, khăn, áo và ba lô. Đổi (X,Y,Z) thành (X,Z,−Y), ph�
 
 [![Drone, ba lô, tay và bộ đàm](movement.jpg)](movement.jpg)
 
-Hàng trên là `d77c18f`, hàng dưới là bản ghép chuyển động. Cùng máy mô phỏng, thời gian và điểm đứng như ảnh hồ sơ. Hai ảnh đầu dùng camera drone hạ tạm xuống 2,8 m trong phiên kiểm thử để nhìn rõ khớp. Giới hạn trong trò chơi vẫn từ 10 m đến 36 m. Hai ảnh cuối là tầm mắt Minh.
+Hàng trên là `d77c18f`, hàng dưới là bản ghép chuyển động đầu tiên. Bảng bên dưới ghi số liệu sau khi chỉnh theo Blender. Cùng máy mô phỏng, thời gian và điểm đứng như ảnh hồ sơ. Hai ảnh đầu dùng camera drone hạ tạm xuống 2,8 m trong phiên kiểm thử để nhìn rõ khớp. Giới hạn trong trò chơi vẫn từ 10 m đến 36 m. Hai ảnh cuối là tầm mắt Minh.
 
 | Nguồn | Khối trong game | Đỉnh | Tam giác | Gắn vào |
 | --- | --- | ---: | ---: | --- |
-| Head | farmer | 2.052 | 3.957 | Cổ, dùng lại cho chân dung |
-| Body và Scarf | torso | 911 | 1.674 | Áo và khăn theo thân |
-| Pack | minhPack | 602 | 1.104 | Cùng gốc với áo khi đứng |
+| Head | farmer | 3.972 | 7.234 | Cổ |
+| Body và Scarf | torso | 1.080 | 2.012 | Áo và khăn theo thân |
+| Pack | minhPack | 701 | 1.294 | Cùng gốc với áo khi đứng |
 | Arm.R, Arm.L | sleeve | 84 | 164 | Vai tới khuỷu |
 | Arm.R, Arm.L | minhCuff | 168 | 324 | Khuỷu tới cổ tay |
 | Arm.R | minhGripR | 234 | 444 | Tay phải của Minh |
 | Arm.L | minhGripL | 234 | 444 | Tay trái của Minh |
-| Leg.R, Leg.L | minhThigh | 60 | 116 | Hông |
-| Leg.R, Leg.L | minhShin | 108 | 208 | Gối |
+| Leg.R, Leg.L | minhThigh | 72 | 140 | Hông |
+| Leg.R, Leg.L | minhShin | 144 | 280 | Gối |
 | Leg.L dùng chung | minhBoot | 349 | 618 | Cổ chân, bỏ góc xoay tạo dáng |
-| Hai chân gập | angler | 336 | 648 | Quần khi ngồi |
+| Hai chân gập | angler | 432 | 840 | Quần khi ngồi |
 | Đôi giày | seated | 698 | 1.236 | Giày khi ngồi |
 | Radio | minhRadio | 222 | 404 | Đưa về gốc máy, chỉ vẽ lúc dùng |
 
-Hai ống tay và ống quần được dựng lại theo các đoạn khớp của game với màu vải trong Blender. Giữ bàn tay đã tách quai và máy. Tư thế đứng gồm 5.571 đỉnh và 10.483 tam giác tính cả hai bên và ba lô. Ở góc nhìn thứ nhất, chỉ giữ chi tiết trong tầm mắt. Lính, Mai và người trên cáng vẫn dùng các phần cũ.
+Hai ống tay và ống quần được dựng lại theo các đoạn khớp của game với màu vải trong Blender. Giữ bàn tay đã tách quai và máy. Tư thế đứng gồm 7.855 đỉnh và 14.480 tam giác tính cả hai bên và ba lô. Ở góc nhìn thứ nhất, chỉ giữ chi tiết trong tầm mắt. Lính, Mai và người trên cáng vẫn dùng các phần cũ.
 
 ### Xuất lại
 
@@ -83,7 +98,7 @@ cmp "$out/village.bin.gz" dist/village.bin.gz
 
 Để dựng lại cả thư viện, chạy `blender -b -t 4 --factory-startup --python-exit-code 1 -P models.py` trong bản sao sạch. Lệnh lưu cảnh thư viện rồi mở nguồn Minh và ghép vào dữ liệu game. Bảng chỉ số, tổng byte thô và cả 13 khối của Minh trùng khớp. Khi dựng lại mọi vật thể từ nguồn có 250 khối khác sai khác so với gói cũ. Bản phát hành dùng cách xuất riêng ở trên để giữ nguyên từng byte ngoài Minh.
 
-Cả gói mới có 4.025.766 byte thô và 2.091.113 byte nén, còn 248.698 byte trước Nhà chung. Không tải GLB hoặc ảnh so sánh khi chơi.
+Cả gói mới có 4.078.308 byte thô và 2.126.469 byte nén, còn 196.156 byte trước Nhà chung. Không tải GLB hoặc ảnh so sánh khi chơi.
 
 ### So bản lưu trước và sau
 

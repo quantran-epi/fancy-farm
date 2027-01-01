@@ -81,6 +81,35 @@ export function footfall(){
  }
 }
 
+// Source measurements use metres in Minh.blend. Rotate the shoulder and
+// the hand together so the right fingers stay on the pack strap on a turn.
+export function minhWalk(out,hero,y,s,step,t,grip=0,handle=null,radio=false){
+ const {x,z,a}=hero,c=cos(a),d=sin(a)
+ const roll=-.027*step,h=s*(1+.005*sin(t*3.9+x)),base=y-.026*s*step*step
+ const point=(u,v,w)=>{
+   const side=s*u*cos(roll)-h*v*sin(roll)
+   return [x+c*side+d*w*s,base+s*u*sin(roll)+h*v*cos(roll),z-d*side+c*w*s]
+ }
+ const torso=['torso',x,base,z,a,s,h,s,roll]
+ torso.glance=.059*sin(t*1.05)
+ out.push(torso)
+ for(const k of [-1,1]){
+   const shoulder=point(k*.215,1.12,0)
+   const palm=k<0?point(-.188,.977,.20):point(.318,.742+.033*step*step,.116-step*.187)
+   if(k<0&&grip)for(let i=0;i<3;i++)palm[i]+=(handle[i]-palm[i])*grip
+   reach(out,hero,y,s,k,palm,a,roll,.218*s,shoulder)
+   if(k>0&&radio&&!grip){
+     const size=s*.45/.89
+     out.push(['minhRadio',palm[0]+s*(.053*d-.011*c),palm[1]+.032*s,
+       palm[2]+s*(.053*c+.011*d),a+.247,size,size,size,.075+roll])
+   }
+   const u=k*.138*s
+   const boot=['boot',x+c*u,base+.464*s,z-d*u,a-PI/2,s,s,s,k*step*.55]
+   boot.side=k
+   out.push(boot)
+ }
+}
+
 export function firstBody(out,hero,s,y,stride,pitch,held=null){
  const {x,z,a}=hero,c=cos(a),d=sin(a)
  if(pitch>.35)out.push(['o7f5c42',x,y+.007,z,0,.38,.012,.36,0])
@@ -125,33 +154,41 @@ export function minhParts(parts,start=0,eyes=true){
    const p=parts[i],id=p[0]
    if(id==='sleepy'&&eyes)continue
    if(id==='boot'){
-     leg(parts,p)
+     leg(parts,p,p.side??0)
      continue
    }
    if(id==='torso'||id==='angler'||id==='seated'){
      const sitting=id!=='torso'
-     if(!eyes)bust(parts,p,!sitting)
+     if(!eyes)bust(parts,p,!sitting,p.glance??0)
      if(sitting)parts.push(['angler',...p.slice(1)],['seated',...p.slice(1)])
      continue
    }
    if(id==='upperArm')p[0]='sleeve'
    if(id==='forearm')p[0]='minhCuff'
    if(id==='grip')p[0]=p.side<0?'minhGripR':'minhGripL'
+   if(!eyes){
+     if(id==='upperArm'||id==='forearm') {p[6]*=.7;p[7]*=.7}
+     if(id==='grip') {p[5]/=1.55;p[6]/=1.48;p[7]/=1.5}
+   }
    parts[next++]=p
  }
  for(let i=end;i<parts.length;i++)parts[next++]=parts[i]
  parts.length=next
 }
 
-function bust(parts,[,x,y,z,a,w,h,d,r],pack){
+function bust(parts,[,x,y,z,a,w,h,d,r],pack,glance){
+ if(!pack)y-=.2*h
  parts.push(['torso',x,y,z,a,w,h,d,r])
  if(pack)parts.push(['minhPack',x,y,z,a,w,h,d,r])
  // Move the neck pivot with the coat's breathing and lateral sway.
- const neck=1.10*h,side=-neck*sin(r)
- parts.push(['farmer',x+cos(a)*side,y+neck*cos(r),z-sin(a)*side,a,w,w,d,r*.55])
+ const neck=1.30*h,side=-neck*sin(r)
+ parts.push(['farmer',x+cos(a)*side,y+neck*cos(r),z-sin(a)*side,a+glance,w,w,d,r*.55])
 }
 
-function leg(parts,[,x,y,z,a,w,h,d,r]){
+function leg(parts,[,x,y,z,a,w,h,d,r],side){
+ // Retarget the shared .464 m hip to the .70 m seam on Minh's coat.
+ y+=(.70-.464)*h
+ r*=.8
  const bend=.34*max(0,sin(2*r))
  const shin=r-bend
  const move=(dist,angle)=>{
@@ -160,11 +197,11 @@ function leg(parts,[,x,y,z,a,w,h,d,r]){
    y-=dist*h*cos(angle)
    z-=sin(a)*u
  }
- parts.push(['minhThigh',x,y,z,a,w,h,d,r])
- move(.16,r)
- parts.push(['minhShin',x,y,z,a,w,h,d,shin])
- move(.14,shin)
- parts.push(['minhBoot',x,y,z,a,w,h,d,shin*.28])
+ parts.push(['minhThigh',x,y,z,a,w*.85,h*.25/.16,d*.85,r])
+ move(.25,r)
+ parts.push(['minhShin',x,y,z,a,w*.82,h*.25/.14,d*.82,shin])
+ move(.25,shin)
+ parts.push(['minhBoot',x,y,z,a+.19*side,w,h*.2/.164,d,shin*.28])
 }
 
 // Device X and Y are fixed to the phone, even after a screen rotation.

@@ -18,7 +18,7 @@ import {gangBoat,campBoat,privateBoat,cargoLift,rowBoat} from './boats.js'
 import {riverBank} from './river.js'
 import {shore,sea,beachRise} from './coast.js'
 import {nightSky,starAim,starlight} from './stars.js'
-import {validateVillage,minhParts,actionEye,climbEye,eyeRig,footfall,firstBody,sightedStation} from "./minh-view.js"
+import {validateVillage,minhParts,minhWalk,actionEye,climbEye,eyeRig,footfall,firstBody,sightedStation} from "./minh-view.js"
 import {eyeCamera,walker,stand,nearby,giveWay} from './eyes.js'
 import {gesture as carryGesture,doorGrip,ceramic} from './gestures.js'
 import {salon,salonEye,playSalon,strike,salonTap} from './salon.js'
@@ -1906,15 +1906,9 @@ function animate(t){
    hero.a+=atan(sin(aim-hero.a),cos(aim-hero.a))*min(1,dt*2.08)
  }
  function person(x,z,y,a,s,step,name,boot){
+   if(name==='torso')return minhWalk(liveActors,hero,y,s,step,t,grip,lift?.handle,piloting())
    const w=boot==='boot'?.161:.136,up=(boot==='boot'?.464:.396)*s
    pose(name,x,z,a,s,y+.039*s*abs(step),-.037*step,s*(1+.006*sin(t*3.914+x)))
-   if(name==='torso')for(let k of [-1,1]){
-     if(k===-1&&grip)crankArm(liveActors,hero,y,s,lift.handle,grip)
-     else{
-       const u=k*.409*s,v=(.112-k*step*.287)*s
-       reach(liveActors,hero,y,s,k,[x+cos(a)*u+sin(a)*v,y+.392*s,z-sin(a)*u+cos(a)*v],a,0,.28*s)
-     }
-   }
    for(let k of [-1,1])pose(boot,x+w*k*cos(a)*s,z-w*k*sin(a)*s,a-PI/2,s,y+up,k*step*.57)
  }
  if(view==='lodge'||view==='suite'){

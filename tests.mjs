@@ -10698,3 +10698,42 @@ test('Turning, walking, looking down and returning from a drone only change Minh
    }
  }
 })
+
+test('Minh in the drone keeps his Blender proportions, grips the strap and plants his boots',async()=>{
+ const {minhWalk,minhParts}=await import('./dist/minh-view.js')
+ const spec=JSON.parse(fs.readFileSync('dist/models.json'))
+ const data=gunzipSync(fs.readFileSync('dist/village.bin.gz'))
+ const mesh=id=>{
+   const [,offset,n]=spec.find(m=>m[0]===id)
+   return Array.from({length:n},(_,i)=>[0,2,4].map(j=>data.readInt16LE(offset+12*i+j)/1000))
+ }
+ const head=mesh('farmer'),sole=mesh('minhBoot')
+ const height=Math.max(...head.map(p=>p[1]))+1.30
+ assert.ok(Math.abs(height-1.847)<.01)
+ const width=Math.max(...head.map(p=>p[0]))-Math.min(...head.map(p=>p[0]))
+ assert.ok(Math.abs(width-.555)<.015)
+ for(const a of [-2.26,-.88,0,1.57,2.61])for(const step of [-1,-.5,0,.5,1]){
+   const hero={x:2.4,z:1.6,a},frame=[],s=1.073
+   minhWalk(frame,hero,.07,s,step,1.2,0,null,true)
+   minhParts(frame,0,false)
+   const all=id=>frame.filter(p=>p[0]===id)
+   const [coat]=all('torso')
+   coincident(transform(all('farmer')[0]),transform(coat,0,1.30))
+   coincident(transform(all('minhGripR')[0]),transform(coat,-.188,.977,.2))
+   for(const [i,id] of ['minhGripR','minhGripL'].entries()){
+     coincident(transform(all('sleeve')[i]),transform(coat,i?.215:-.215,1.12))
+     coincident(transform(all('sleeve')[i],1),transform(all('minhCuff')[i]))
+     coincident(transform(all('minhCuff')[i],1),transform(all(id)[0]))
+   }
+   const floors=all('minhBoot').map(p=>Math.min(...sole.map(v=>transform(p,...v)[1]))-.07)
+   assert.equal(floors.length,2)
+   assert.ok(Math.abs(Math.min(...floors))<.009,JSON.stringify(floors))
+   assert.ok(Math.max(...floors)<.029)
+   assert.equal(all('minhRadio').length,1)
+   const lifting=[],handle=[2.3,.87,1.76]
+   minhWalk(lifting,hero,.07,s,step,1.2,1,handle,true)
+   minhParts(lifting,0,false)
+   coincident(transform(lifting.find(p=>p[0]==='minhGripR')),handle)
+   assert.ok(!lifting.some(p=>p[0]==='minhRadio'))
+ }
+})

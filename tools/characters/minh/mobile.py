@@ -99,7 +99,7 @@ def parts(name, palette, transform):
         yield select(name, material, budget, transform, keep)
 
 
-def bake(pieces):
+def bake(pieces, *, studio=False):
     vertices, faces = [], []
     for points, triangles in pieces:
         offset = len(vertices)
@@ -127,6 +127,12 @@ def bake(pieces):
             d = tree.ray_cast(p+n*.003, ray, .13)[3]
             if d is not None:
                 occ += 1-d/.13
+        if studio:
+            # Simulate soft bounce from the ground and a warm fill on upward
+            # surfaces. The game's moving sun and lamps still shade these colours.
+            light = .5 + .5*n.y
+            color = [min(255, c*(1.03+.13*light) + (2+5*light)*tint)
+                     for c,tint in zip(color,(1.0,1.06,1.18))]
         buf.extend(struct.pack('<hhhbbbBBB', *map(int, rounded[i]), *(round(x*127) for x in n),
                                *(round(ch*(1-.44*occ/12)) for ch in color)))
     return len(ids), len(indices)//6, buf + indices
@@ -162,7 +168,7 @@ def tube(material, rings, segments=12):
     lo, hi = rings[0][0], rings[-1][0]
     def shade(x):
         seam = abs(2*(x-lo)/(hi-lo)-1)**3
-        return tuple(round(c*(1-.16*seam)) for c in color)
+        return tuple(round((c+3)*(1-.21*seam)) for c in color)
     return [(p, n, shade(p.x)) for p, n in vertices], triangles
 
 
@@ -173,16 +179,29 @@ def move(piece, rot, offset=(0,0,0)):
 def mobile():
     # The head rotates around the neck. Clothes and straps share the coat origin.
     def jacket(x, y, z):
-        return x*1.23, (z-.667)*1.01+.46, -y*1.32
-    yield 'farmer', parts('Head', head, lambda x,y,z: (1.45*x, 1.45*(z-1.30), -1.45*y))
-    yield 'torso', [*parts('Body', coat, jacket), *parts('Scarf', scarf, jacket)]
-    yield 'minhPack', parts('Pack', pack, jacket)
+        return x, z, -y
+
+    def face(x, y, z):
+        return x, z-1.30, -y
+
+    # Decimate the 48 individual ribs separately from the fold underneath.
+    # Otherwise they collapse before the larger surfaces lose any detail.
+    detail = {**head, 'Cheeks': 1100, 'Espresso': 1250, 'Persimmon': 890,
+              'Chestnut': 252, 'Stubble': 780, 'Coffee': 188, 'Tangerine': 765}
+    def knit():
+        ribs, faces = select('Head', 'Tangerine', 1120, face, lambda g: len(g) < 500)
+        return [(p, n, (245, 142, 70)) for p, n, _ in ribs], faces
+    yield 'farmer', [*parts('Head', detail, face), knit()]
+    yield 'torso', [*parts('Body', {**coat, 'Pine canvas': 395, 'Buckle edge': 160,
+                                    'Antique brass': 135}, jacket),
+                    *parts('Scarf', {**scarf, 'Chili scarf': 624}, jacket)]
+    yield 'minhPack', parts('Pack', {**pack, 'Olive welt': 190}, jacket)
     yield 'sleeve', [tube('Pine canvas', [(-.21,.042),(-.11,.101),(.06,.121),(.46,.117),
                                          (.78,.105),(.99,.104),(1.18,.064)])]
     yield 'minhCuff', [
         tube('Pine canvas', [(-.21,.045),(-.09,.095),(.2,.109),(.44,.102),(.52,.107),(.78,.086)]),
-        tube('Juniper', [(.57,.094),(.61,.112),(.8,.11),(.85,.098)]),
-        tube('Trim', [(.8,.109),(.82,.112),(.853,.109),(.86,.092)])]
+        tube('Juniper', [(.57,.094),(.61,.112),(.77,.11),(.85,.098)]),
+        tube('Pine canvas', [(.78,.106),(.80,.112),(.83,.109),(.84,.092)])]
     for side, (x0,y0,z0) in [('R',(-.418,-.444,2.17)), ('L',(.706,-.257,1.648))]:
         def palm(x, y, z):
             return ((x-.45*x0)*1.55, (z-.45*z0)*1.48, -(y-.45*y0)*1.5)
@@ -191,13 +210,16 @@ def mobile():
     def sole(x,y,z):
         # Undo Leg.L's toe-out. The walking rig points the boot along local X.
         x, y, z = Matrix.Rotation(-.245, 3, 'Z') @ Vector((x-.378*.45,y-.094*.45,z))
-        return -1.29*y, (z-.003375)*.82-.164, -1.36*x
+        return -y, (z-.003375)*.82-.164, -x
     shoe = list(parts('Leg.L', {'Tread': 156, 'Saddle leather': 128, 'Waxed boots': 153,
                                 'Flax stitch': 128, 'Antique brass': 55}, sole))
     down = Matrix.Rotation(-pi/2, 3, 'Z')
-    thigh = move(tube('Navy', [(-.063,.071),(-.031,.132),(.09,.139),(.17,.11),(.204,.079)]), down)
-    shin = [move(tube('Navy', [(-.047,.067),(-.01,.113),(.057,.126),(.151,.111),(.187,.086)]), down),
-            move(tube('Denim cuffs', [(.061,.119),(.073,.133),(.139,.132),(.154,.116)]), down)]
+    thigh = move(tube('Navy', [(-.045,.059),(.016,.106),(.075,.124),(.15,.12),
+                              (.174,.115),(.204,.061)]), down)
+    shin = [move(tube('Navy', [(-.032,.067),(-.01,.114),(.046,.126),(.071,.111),
+                              (.086,.121),(.125,.106),(.145,.085)]), down),
+            move(tube('Denim cuffs', [(.098,.113),(.103,.131),(.132,.133),(.139,.124),
+                                      (.14,.107)]), down)]
     yield 'minhThigh', [thigh]
     yield 'minhShin', shin
     yield 'minhBoot', shoe
@@ -253,7 +275,7 @@ def meshes(mode):
     if mode == 'portrait':
         result = {'farmer': bake(portrait())}
     elif mode == 'mobile':
-        result = {name: bake(pieces) for name, pieces in mobile()}
+        result = {name: bake(pieces, studio=True) for name, pieces in mobile()}
     else:
         raise ValueError('Expected portrait or mobile')
     return result

@@ -3,7 +3,8 @@
 ## Minh 3D
 
 - [x] **01/01/2027 · Chân dung** Dùng ảnh 480×544 kết xuất từ Minh.blend cho HUD, thanh dưới và hồ sơ. Chụp lại màn hình dọc nhỏ, dọc thường và ngang. Bản ngoại tuyến có cả ảnh và nền núi.
-- [ ] **Tạo hình** So khớp dáng đứng, mặt và quần áo của Minh trong game với bản Blender. Kiểm tra riêng tay áo, bàn tay ở góc nhìn thứ nhất và dáng đi qua drone.
+- [x] **Tạo hình** [So dáng đứng, mặt, quần áo](tools/characters/minh/studio.jpg) và kiểm tra bước chân qua drone. 14.884 tam giác kể cả bộ đàm.
+- [ ] **Tầm mắt** Che mặt cắt đùi bằng vạt áo, kiểm tra lòng bàn tay và mũi giày khi đứng, bước và nhìn xuống.
 
 **Kế hoạch tích hợp trên điện thoại · 01/01/2027**
 

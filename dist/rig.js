@@ -13,9 +13,9 @@ function link(out,name,p,q,s){
 }
 // Two equal links meet on the perpendicular bisector. Project the elbow
 // hint into that plane to keep the elbows down and out through a full turn.
-export function reach(out,hero,y,s,side,hand,yaw,roll,length){
+export function reach(out,hero,y,s,side,hand,yaw,roll,length,anchor){
  const right=side*cos(hero.a),back=-side*sin(hero.a)
- const shoulder=[hero.x+.327*s*right,y+.796*s,hero.z+.327*s*back]
+ const shoulder=anchor??[hero.x+.327*s*right,y+.796*s,hero.z+.327*s*back]
  const d=hand.map((v,i)=>v-shoulder[i]),span=hypot(...d)
  const pole=[.62*right,-1,.62*back]
  const dot=pole.reduce((a,v,i)=>a+v*d[i],0)/max(1e-8,span*span)

@@ -2,6 +2,13 @@
 
 ## Minh 3D
 
+**01/01/2027 · Mô hình chuyển động theo dáng Blender**
+
+- [x] Sau chân dung `ee6131e`, [so sánh cùng góc chụp](tools/characters/minh/studio.jpg). Bỏ phóng đầu ×1,45 và nới áo. Khôi phục gân mũ, tóc, râu, cúc áo, viền chăn và chân dài theo mẫu. `minhWalk` gắn tay phải với quai theo độ nghiêng của vai, tay trái đưa bộ đàm theo bước khi nhìn qua drone. Nhả quai khi quay tời. Giữ thuật toán đặt tay cũ cho các nhân vật khác.
+- [x] Blender 4.3.2, cả người và máy 14.884 tam giác. Gói nén 2.126.469 byte. PWA `4dee0f4e347f0caa0c0e`. 442/442 bài đạt, so năm bản lưu với `f581a65`, kiểm tra hướng dẫn và khoảng trắng đạt. Bài mới đo chiều cao đầu, hai vai, quai, cổ tay, đế giày và tời ở 25 tổ hợp góc và bước.
+- [x] Chromium 141 CPU và WebGL2 SwiftShader ở 390×844. Kiểm tra bốn hướng, năm khung bước và dừng trên CPU. Chụp cận bằng camera thử ở 2,8 m và kiểm tra lại ở 10 m. Không thay giới hạn bay thực tế. Hoàn tác mốc này về `ee6131e`, giữ cặp chỉ mục và tệp nén cùng phiên bản.
+- [ ] Tiếp theo xử lý đùi bị lộ mặt cắt khi nhìn xuống, kiểm tra giày và gấu áo trong nhà lẫn ngoài sân. Kiểm thử cập nhật PWA và tải lại ngoại tuyến.
+
 **01/01/2027 · Chân dung theo mẫu Blender**
 
 - [x] Sau `f581a65`, người chơi chọn [Minh.blend](tools/characters/minh/Minh.blend) làm mẫu đối chiếu. Hồ sơ dùng chân dung Cycles nền trong, có gân mũ, tóc, râu, quai đeo và bàn tay. HUD và thanh dưới dùng chung ảnh. Bỏ lượt dựng ảnh Minh bằng lưới giảm chi tiết khi vào game.
