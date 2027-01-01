@@ -7,6 +7,22 @@ import {sea} from './coast.js'
 const {atan2,cos,sin,hypot,PI,sqrt,max,min,abs}=Math
 export const smooth=v=>{v=max(0,min(1,v));return v*v*(3-2*v)}
 const mix=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t)
+// A looping motion through key poses, [moment, ...values], the first at 0. It
+// eases out of every turning point and runs straight through the rest.
+export function keyed(t,period,rows){
+ t=(t%period+period)%period
+ const n=rows.length
+ let i=n-1
+ while(rows[i][0]>t)i--
+ const at=j=>{const turn=Math.floor(j/n),r=rows[j-turn*n];return [r[0]+turn*period,...r.slice(1)]}
+ const [a,b,c,d]=[i-1,i,i+1,i+2].map(at),h=c[0]-b[0],u=(t-b[0])/h
+ const slope=(p,q)=>p*q>0?2*p*q/(p+q):0
+ return b.slice(1).map((v,k)=>{
+   k++
+   const s=(c[k]-v)/h,m=slope((v-a[k])/(b[0]-a[0]),s)*h,w=slope(s,(d[k]-c[k])/(d[0]-c[0]))*h
+   return v+u*(m+u*(3*(c[k]-v)-2*m-w+u*(m+w-2*(c[k]-v))))
+ })
+}
 function link(out,name,p,q,s){
  const [x,y,z]=q.map((v,i)=>v-p[i])
  out.push([name,...p,atan2(-z,x),hypot(x,y,z),s,s,atan2(y,hypot(x,z))])
@@ -120,10 +136,11 @@ export function crankArm(out,hero,y,s,handle,weight){
 // the animated hand target, so camera rotation never separates them.
 export function worker(out,x,z,a,y,s,t,sit=false,body=null,stride=0){
  const hero={x,z,a},c=cos(a),d=sin(a)
- y+=.012*sin(t*3.4)
  const point=(u,v,w)=>[x+c*u+d*w,y+v,z-d*u+c*w]
  const object=(name,pos,size=1,yaw=0,roll=0,h=size,depth=size)=>{
-   out.push([name,...point(...pos),a+yaw,size,h,depth,roll])
+   const part=[name,...point(...pos),a+yaw,size,h,depth,roll]
+   out.push(part)
+   return part
  }
  const hold=(side,pos)=>reach(out,hero,y,s,side,point(...pos),a,0,s*.357)
  object(body??(sit?'angler':'torso'),[0,0,0],s)

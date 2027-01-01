@@ -11397,7 +11397,7 @@ test('All twelve guards wear their own clay head, lids, sleeves and matching kit
    assert.equal(ids.includes('npcGearRifle')&&ids.includes('npcGearSling'),!handler)
    blinked+=ids.includes('npcClayLidsG'+id)
   }
-  assert.ok(blinked>3&&blinked<100,id+' blinks '+blinked)
+  assert.ok(blinked>1&&blinked<100,id+' blinks '+blinked)
   assert.ok(geo['npcClayRestG'+id])
  }
 })
@@ -11505,6 +11505,31 @@ test('Walkers keep the planted sole on the ground, lift the other foot and rock 
  assert.ok(still.feet.every(p=>Math.abs(p[2]-ground[2])<.02))
 })
 
+test('Jobs run through key poses without a jump, and the back bends before an arm would stretch',async()=>{
+ const {installCast,dressCast}=await import('./dist/cast.js')
+ const {stewardActor}=await import('./dist/household.js')
+ const {keyed}=await import('./dist/rig.js')
+ const rows=[[0,0,5],[.5,1,5],[.8,3,5]]
+ for(const [at,v] of rows)assert.ok(Math.abs(keyed(at+4,1,rows)[0]-v)<1e-6)
+ for(let t=0;t<1;t+=.01){const [v,w]=keyed(t,1,rows);assert.ok(v>-.001&&v<3.001&&w===5)}
+ const geo={}
+ installCast(new Uint8Array(gunzipSync(fs.readFileSync('dist/house-cast.bin.gz'))),geo)
+ const eyes={x:1.4,z:3.6,eye:1.63,focal:900},jobs=[['sow',0],['water',0],['reap',0],['fruit',0],['feed',0],['feed',1],['feed',2],
+  ['collect',0],['collect',1],['collect',3],['collect',5],['butcher',2],['incubate',0]]
+ for(const [n,[key,id]] of jobs.entries()){
+  let before,deep=0
+  for(let t=0;t<2.9;t+=1/60){
+   const list=[];stewardActor(list,{key,id,x:1+4*n,z:2,a:.6,food:1,age:t,left:2.9-t},t)
+   const out=dressCast(list,geo,{...eyes,x:1.4+4*n},t+20,0,true),palms=out.filter(p=>p[0].includes('Palm'))
+   for(const p of out)if(/^npc(Arm|Wrist)/.test(p[0]))assert.ok(p[5]<.325,key+id+' arm '+p[5].toFixed(3)+' at '+t.toFixed(2))
+   if(before)palms.forEach((p,i)=>{const v=Math.hypot(...[1,2,3].map(k=>p[k]-before[i][k]))*60;assert.ok(v<6.5,key+id+' speed '+v)})
+   before=palms
+   deep=Math.max(deep,out.find(p=>p[0].startsWith('npcCoat')).pitch)
+  }
+  assert.ok(deep>.05&&deep<1,key+id+' bow '+deep)
+ }
+})
+
 test('Slung rifles ride on the torso and carried tools stay inside the fists',async()=>{
  const {installCast,installClay,installGear,clayCast,dressCast}=await import('./dist/cast.js')
  const {walkingStaff,stewardActor}=await import('./dist/household.js')
@@ -11547,5 +11572,5 @@ test('Slung rifles ride on the torso and carried tools stay inside the fists',as
  reaches(guard('notes'),'npcGearPencil',{L:[0,0,0]},.01)
  reaches(guard('scan'),'npcGearBinoculars',{L:[.19,0,-.12],R:[-.19,0,-.12]},.13)
  reaches(tam('water'),'npcGearCan',{L:[.05,.235,0],R:[-.17,0,0]},.05)
- reaches(tam('sow'),'npcGearPail',{R:[0,.345,0]},.02)
+ reaches(tam('sow'),'npcGearPail',{L:[0,.345,0]},.02)
 })

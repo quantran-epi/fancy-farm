@@ -188,9 +188,12 @@ export function stewardPose(g,t){
  while(job&&job.steps[i]?.end<=t)i++
  const s=job?.steps[i]
  if(!s)return {room:true,key:'standby',x:homeSpot[0],z:homeSpot[1],a:0,step:0}
- if(s.key)return {...s,id:s.crop??job.id,food:job.food,step:0}
+ // Turn on the spot over a few steps, never in one frame.
+ const before=job.steps[i-1]?.a??s.a,turn=Math.min(1,(t-s.start)/300),way=s.a-before
+ const a=before+Math.atan2(Math.sin(way),Math.cos(way))*turn*turn*(3-2*turn)
+ if(s.key)return {...s,a,age:(t-s.start)/1000,left:(s.end-t)/1000,id:s.crop??job.id,food:job.food,step:0}
  const f=Math.max(0,(t-s.start)/(s.end-s.start))
- return {x:s.x+f*(s.u-s.x),z:s.z+f*(s.v-s.z),a:s.a,barn:s.barn,step:Math.sin(t*.012)}
+ return {x:s.x+f*(s.u-s.x),z:s.z+f*(s.v-s.z),a,barn:s.barn,step:Math.sin(t*.012)}
 }
 
 // A bed or pen being worked by Minh has priority over routine maintenance.

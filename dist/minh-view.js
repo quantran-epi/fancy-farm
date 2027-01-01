@@ -3,7 +3,7 @@
 import {playSpot,reach} from './rig.js'
 import {withPet} from './life.js'
 import {ladderPose} from './summit.js'
-const {PI,sin,cos,atan2,exp,min,max,abs}=Math
+const {PI,sin,cos,acos,atan2,hypot,exp,min,max,abs}=Math
 const seat=[3.121,-.704,0,1.48,.465]
 const poses={
  eat:seat,coffee:seat,tidy:[4.337,-.985,PI/2,1.74,.58],
@@ -211,7 +211,7 @@ function bust(parts,[,x,y,z,a,w,h,d,r],pack,glance){
 
 // Straight on the planted foot, folded while it swings. The heel lands first
 // and the toes push off last.
-function knee(r,{lift,on,ease}){
+export function knee(r,{lift,on,ease}){
  const push=min(1,max(0,(-r-.16)/.24))*(1-lift),land=min(1,max(0,(r-.24)/.2))*(lift>.05?1:0)
  return {r:r+.42*lift+.07*ease,bend:.05+.95*lift+.16*ease+.34*push*on,foot:on*(-.42*lift-.5*push+.26*land)}
 }
@@ -220,6 +220,12 @@ export function sink(r,gait){
  const k=knee(.8*r,gait)
  return .5-.25*(cos(k.r)+cos(k.r-k.bend))
 }
+// A planted foot below sunken hips: two equal links meet at the knee, in front.
+export function squat(r,{drop,low,back}){
+ const ahead=.5*sin(.8*r)+back,down=.5-drop-low
+ const fold=acos(min(1,hypot(ahead,down)/.5)),lean=atan2(ahead,down)
+ return {r:lean+fold,bend:2*fold,foot:0}
+}
 // `gait` is set for a living walker: `lift` raises a swinging foot, `on` says
 // how much of this is a walk, `ease` slackens the resting knee.
 export function leg(parts,[,x,y,z,a,w,h,d,r],side,down,gait=null){
@@ -227,7 +233,7 @@ export function leg(parts,[,x,y,z,a,w,h,d,r],side,down,gait=null){
  y+=(.70-.464)*h
  r*=.8
  let bend=.34*max(0,sin(2*r)),foot=null
- if(gait)({r,bend,foot}=knee(r,gait))
+ if(gait)({r,bend,foot}=gait.r==null?knee(r,gait):gait)
  const shin=r-bend
  const move=(dist,angle)=>{
    const u=dist*h*sin(angle)

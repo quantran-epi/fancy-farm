@@ -2,8 +2,8 @@
 // to the valley settlements or have access to their inventories.
 import {lanes} from './defense.js'
 import {lookout} from './patrol.js'
-import {reach,smooth,slung,guardArms,barnWork,stableWork,fieldWork} from './rig.js'
-import {stall,herds} from './herds.js'
+import {reach,smooth,slung,guardArms} from './rig.js'
+import {labor} from './labor.js'
 const {sin,cos,atan2,PI,hypot}=Math
 export const bodyguardPost=6
 export {staffNames as household} from './watch.js'
@@ -89,24 +89,9 @@ export function walkingStaff(out,p,armed,t,chef=false){
  guardArms(out,p,y,s,xyz,part,action,t,armed)
 }
 
-// Share hand targets and props with Minh. Substitute Tâm's standing or
-// kneeling body only, never the worker transform, food or animal.
 export function stewardActor(out,p,t){
- if(!p.key)return walkingStaff(out,p,false,t)
- const start=out.length
- const {key,id,x,z,a,food}=p
- if(['sow','water','reap','fruit'].includes(key))fieldWork(out,p,x,z,a,t)
- else if(id<2&&['collect','feed'].includes(key)){
-   const action=key==='feed'?id?'feedCow':'feedHen':id?'milk':'eggs'
-   stableWork(out,action,t,food)
- }else{
-   const side=p.barn?stall(id).side:1
-   const action=key==='feed'?'barnFeed':key==='collect'?'barnCollect':key
-   barnWork(out,herds[id],side,z,t,action,[x,z,a],food)
- }
- const body=out[start]
- if(body[0]==='angler')out.push(['seatedLegs',...body.slice(1)])
- body[0]='steward'
+ if(p.key)labor(out,p,t,stature.Tam)
+ else walkingStaff(out,p,false,t)
 }
 
 // A short acknowledgement on entry, once per encounter. Never divert a

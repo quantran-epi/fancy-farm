@@ -3,8 +3,8 @@
 // temporary tail used by valleyCPU, after all projected vertices.
 import {distanceBase} from './detail.js'
 import {reach} from './rig.js'
-import {leg,sink} from './minh-view.js'
-const {cos,sin,hypot,abs,min,max,atan2,sqrt,PI}=Math
+import {leg,sink,knee,squat} from './minh-view.js'
+const {cos,sin,hypot,abs,min,max,atan2,sqrt,exp,PI}=Math
 export function installCast(bytes,geo){
  const offset=4+new DataView(bytes.buffer,bytes.byteOffset).getUint32(0,true)
  if(offset%2||offset>bytes.length)throw Error('Mục lục nhân vật')
@@ -59,10 +59,16 @@ function rig(geo,cloth,face,close){
 function step(out,pose,side,prefix,walk=null){
  const start=out.length
  if(walk){
+   const [x,z]=walk.aside,r=pose[8]
    pose=pose.slice()
-   pose[2]-=walk.drop*pose[6]
+   pose[1]+=x;pose[2]-=(walk.drop+walk.low)*pose[6];pose[3]+=z
    // The first boot drawn is the right one. It swings forward while `dir` is positive.
-   leg(out,pose,side,null,slack(walk,side))
+   let gait=slack(walk,side)
+   if(walk.low>0){
+     const up=knee(.8*r,gait),down=squat(r,walk),k=min(1,walk.low/.04)
+     gait={r:up.r+(down.r-up.r)*k,bend:up.bend+(down.bend-up.bend)*k,foot:up.foot*(1-k)}
+   }
+   leg(out,pose,side,null,gait)
  }else leg(out,pose,side)
  if(prefix==='npcLite')for(let i=start;i<out.length;i++)out[i][0]=prefix+out[i][0].slice(4)
 }
@@ -92,7 +98,7 @@ function stride(key,r,t){
    g.r=r;g.t=t
  }
  const part=min(1,abs(r)/g.peak)
- return {dir:g.dir,on:g.on,lift:g.on*sqrt(1-part*part)*min(1,g.peak*2.1),drop:0,lean:0}
+ return {dir:g.dir,on:g.on,lift:g.on*sqrt(1-part*part)*min(1,g.peak*2.1),drop:0,lean:0,low:0,back:0,aside:[0,0]}
 }
 const ease=(lo,hi,v)=>{v=min(1,max(0,(v-lo)/(hi-lo)));return v*v*(3-2*v)}
 const near=(v,k)=>min(k,max(-k,v))
@@ -108,7 +114,7 @@ function posture(list,i,p,eyes,t){
    if(q[0]==='boot'&&!step)step=q[8]/.6
    if(q[0]!=='grip'||q.swing!=null)continue
    const dx=q[1]-x,dz=q[3]-z
-   hands.push([(c*dx-d*dz)/s,(q[2]-y)/h,(d*dx+c*dz)/s])
+   hands.push([(c*dx-d*dz)/s,(q[2]-y)/h,(d*dx+c*dz)/s,q.side??(hands.length?1:-1)])
  }
  step=near(step,1)
  const rest=1-min(1,abs(step)*3)
@@ -117,7 +123,7 @@ function posture(list,i,p,eyes,t){
    const mid=[0,1,2].map(k=>hands.reduce((sum,q)=>sum+q[k],0)/hands.length)
    const pull=hands.length>1?near(hands[0][2]-hands[1][2],.5)*(hands[0][0]<hands[1][0]?1:-1):0
    bow+=near(.55*(mid[2]-.42)+.42*(.85-mid[1])+.03,.20)+.14
-   twist+=near(.34*pull+.30*mid[0],.22)
+   twist+=near(.46*pull+.36*mid[0],.34)
    const reach=max(.22,mid[2])
    nod=near(.55*atan2(1.34-mid[1],reach),.44)-.5*bow
    yaw+=near(.65*atan2(mid[0],reach),.5)
@@ -133,7 +139,42 @@ function posture(list,i,p,eyes,t){
    nod+=(near(atan2(y+1.45*h-eyes.eye,max(.4,far)),.4)-bow-nod)*k
    tilt+=.07*k*rest*sin(.9*u)
  }
- return {bow,twist,yaw,nod,tilt,roll:.05*step+.014*rest*sin(.61*u),breath:.011*sin(1.9*u)}
+ return {hands,low:0,bow,twist,yaw,nod,tilt,roll:.05*step+.014*rest*sin(.61*u),breath:.011*sin(1.9*u)}
+}
+// Arms keep their length. Fold at the hips, then at the knees, until both
+// hands get to their job. `seat` is how far a sitter's hips are down already.
+const span=.45
+function stoop(mood,seat,stand){
+ const {hands,bow,twist}=mood
+ delete mood.hands
+ if(!hands.length)return
+ const low=ease(.86,.42,min(...hands.map(q=>q[1]))),more=.10+.62*low,sunk=.28*low*stand
+ const far=k=>{
+   const b=bow+more*k,ahead=.388*sin(b),up=.7-seat-sunk*k+.388*cos(b)
+   return max(...hands.map(([u,v,w,side])=>hypot(u-.212*side*cos(twist)-ahead*sin(twist),v-up,
+     w+.212*side*sin(twist)-ahead*cos(twist)+.3*sunk*k)))
+ }
+ let k=0
+ const reach=far(0),most=far(1)
+ if(reach>span&&most<reach){
+   k=1
+   if(most<span){
+     let from=0
+     for(let i=0;i<9;i++){const mid=(from+k)/2;if(far(mid)>span)from=mid;else k=mid}
+   }
+ }
+ mood.bow+=more*k;mood.low=sunk*k
+ mood.nod=min(mood.nod-.4*more*k,.9-mood.bow)
+}
+// A body has weight. The spine and the head arrive a moment after the hands.
+const habits=new Map()
+function follow(key,mood,[,x,,z],t){
+ const g=habits.get(key),dt=g?t-g.t:-1
+ if(dt>=0&&dt<.5&&hypot(x-g.x,z-g.z)<.6){
+   const k=1-exp(-11*dt)
+   for(const id in mood)mood[id]=g.mood[id]+(mood[id]-g.mood[id])*k
+ }
+ habits.set(key,{t,x,z,mood:{...mood}})
 }
 function pose(body,{bow,twist,roll,breath}){
  const [id,x,y,z,a,s,h,d,r]=body,hip=.7*h
@@ -326,18 +367,26 @@ export function dressCast(list,geo,eyes,t,scale=0,lively=false){
    }
    let walk=null
    if(mood){
+     const key=face+order
      const mine=list.slice(i+1,i+24),last=mine.findIndex(leads)
      const [boot,other]=(last<0?mine:mine.slice(0,last)).filter(q=>q[0]==='boot')
      if(other){
-       walk=stride(face+order,boot[8],t)
+       walk=stride(key,boot[8],t)
        // Weight settles on one leg, then the other, every few seconds.
        walk.lean=ease(.1,.7,abs(sin(.34*t+p[1])))*(sin(.34*t+p[1])<0?-1:1)
        settle(walk,boot[8],other[8])
        const idle=(1-walk.on)*walk.lean
        body[1]-=.022*idle*p[5]*cos(p[4]);body[3]+=.022*idle*p[5]*sin(p[4])
-       body[2]-=walk.drop*p[6]
        mood.roll+=.022*idle;mood.tilt-=.03*idle
        mood.bow+=.03*walk.on
+     }
+     stoop(mood,seated?.226:0,walk?1-walk.on:0)
+     follow(key,mood,p,t)
+     if(walk){
+       // The seat goes back as the knees go forward.
+       walk.low=mood.low;walk.back=.3*mood.low
+       walk.aside=[-sin(p[4])*walk.back*p[5],-cos(p[4])*walk.back*p[5]]
+       body[1]+=walk.aside[0];body[2]-=(walk.drop+walk.low)*p[6];body[3]+=walk.aside[1]
      }
      body=pose(body,mood)
    }
@@ -425,7 +474,8 @@ export function clayCast(parts){
      // A dog handler has no rifle. The chest strap is a shoulder belt instead.
      if(id==='sidearm'&&coat)out.push(Object.assign(['npcGearCrossbelt',...coat.slice(1)],{pitch:coat.pitch}))
      // A long gun always hangs on a strap, also while it is in the hands.
-     if(id.startsWith('gun')&&coat&&!coat.strap&&hypot(p[1]-coat[1],p[3]-coat[3])<.7*coat[5]){
+     const lean=coat?.pitch?.7*coat[6]*sin(coat.pitch):0
+     if(id.startsWith('gun')&&coat&&!coat.strap&&hypot(p[1]-coat[1]-lean*sin(coat[4]),p[3]-coat[3]-lean*cos(coat[4]))<.7*coat[5]){
        coat.strap=true
        out.push(Object.assign(['npcGearStrap',...coat.slice(1)],{pitch:coat.pitch}))
      }
