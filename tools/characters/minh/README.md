@@ -72,7 +72,7 @@ Hàng trên là `d77c18f`, hàng dưới là bản ghép chuyển động đầu
 | Body và Scarf | torso | 1.080 | 2.012 | Áo và khăn theo thân |
 | Pack | minhPack | 701 | 1.294 | Cùng gốc với áo khi đứng |
 | Arm.R, Arm.L | sleeve | 84 | 164 | Vai tới khuỷu |
-| Arm.R, Arm.L | minhCuff | 168 | 324 | Khuỷu tới cổ tay |
+| Arm.R, Arm.L | minhCuff | 192 | 368 | Khuỷu tới cổ tay |
 | Arm.R | minhGripR | 234 | 444 | Tay phải của Minh |
 | Arm.L | minhGripL | 234 | 444 | Tay trái của Minh |
 | Leg.R, Leg.L | minhThigh | 72 | 140 | Hông |
@@ -80,9 +80,16 @@ Hàng trên là `d77c18f`, hàng dưới là bản ghép chuyển động đầu
 | Leg.L dùng chung | minhBoot | 349 | 618 | Cổ chân, bỏ góc xoay tạo dáng |
 | Hai chân gập | angler | 432 | 840 | Quần khi ngồi |
 | Đôi giày | seated | 698 | 1.236 | Giày khi ngồi |
+| Body | minhHem | 415 | 742 | Thay áo toàn thân khi nhìn xuống |
 | Radio | minhRadio | 222 | 404 | Đưa về gốc máy, chỉ vẽ lúc dùng |
 
-Hai ống tay và ống quần được dựng lại theo các đoạn khớp của game với màu vải trong Blender. Giữ bàn tay đã tách quai và máy. Tư thế đứng gồm 7.855 đỉnh và 14.480 tam giác tính cả hai bên và ba lô. Ở góc nhìn thứ nhất, chỉ giữ chi tiết trong tầm mắt. Lính, Mai và người trên cáng vẫn dùng các phần cũ.
+Hai ống tay và ống quần được dựng lại theo các đoạn khớp của game với màu vải trong Blender. Giữ bàn tay đã tách quai và máy. Tư thế đứng gồm 7.903 đỉnh và 14.568 tam giác tính cả hai bên và ba lô. Thêm bộ đàm là 14.972 tam giác. Ở góc nhìn thứ nhất, chỉ giữ chi tiết trong tầm mắt. Lính, Mai và người trên cáng vẫn dùng các phần cũ.
+
+### Nhìn xuống áo và giày
+
+[![Góc cúi trước và sau, lúc bước chân và hồ sơ](first-person.jpg)](first-person.jpg)
+
+Áo góc nhìn thứ nhất giữ túi, cúc và nẹp từ thân áo gốc. Phần trên lùi về sau dưới tầm mắt. Khi cúi, hông dịch về sau và hạ thấp. Tính lại độ dài và góc đùi theo vị trí gối để bàn chân ở đúng vị trí như khi xem qua drone. Khi nhìn thẳng, bỏ vạt áo và hai chân khỏi danh sách vẽ. Dùng lại khuy đồng trên ống tay cả khi rửa bát, ăn, đọc sách và cầm bộ đàm.
 
 ### Xuất lại
 
@@ -96,9 +103,9 @@ cmp "$out/models.json" dist/models.json
 cmp "$out/village.bin.gz" dist/village.bin.gz
 ```
 
-Để dựng lại cả thư viện, chạy `blender -b -t 4 --factory-startup --python-exit-code 1 -P models.py` trong bản sao sạch. Lệnh lưu cảnh thư viện rồi mở nguồn Minh và ghép vào dữ liệu game. Bảng chỉ số, tổng byte thô và cả 13 khối của Minh trùng khớp. Khi dựng lại mọi vật thể từ nguồn có 250 khối khác sai khác so với gói cũ. Bản phát hành dùng cách xuất riêng ở trên để giữ nguyên từng byte ngoài Minh.
+Để dựng lại cả thư viện, chạy `blender -b -t 4 --factory-startup --python-exit-code 1 -P models.py` trong bản sao sạch. Lệnh lưu cảnh thư viện rồi mở nguồn Minh và ghép vào dữ liệu game. Lần kiểm tra cũ với 13 khối cho thấy dựng lại mọi vật thể từ nguồn làm 250 khối khác sai khác so với gói cũ. Với 14 khối hiện tại, đã kiểm tra xuất riêng lần hai bằng lệnh trên và đối chiếu từng byte của cả hai tệp. Bản phát hành dùng cách xuất riêng ở trên để giữ nguyên từng byte ngoài Minh.
 
-Cả gói mới có 4.078.308 byte thô và 2.126.469 byte nén, còn 196.156 byte trước Nhà chung. Không tải GLB hoặc ảnh so sánh khi chơi.
+Cả gói mới có 4.088.292 byte thô và 2.133.689 byte nén, còn 186.172 byte trước Nhà chung. Không tải GLB hoặc ảnh so sánh khi chơi.
 
 ### So bản lưu trước và sau
 

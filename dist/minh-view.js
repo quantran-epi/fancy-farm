@@ -112,14 +112,23 @@ export function minhWalk(out,hero,y,s,step,t,grip=0,handle=null,radio=false){
 
 export function firstBody(out,hero,s,y,stride,pitch,held=null){
  const {x,z,a}=hero,c=cos(a),d=sin(a)
- if(pitch>.35)out.push(['o7f5c42',x,y+.007,z,0,.38,.012,.36,0])
+ if(pitch>.35){
+   out.push(['o7f5c42',x,y+.007,z,0,.38,.012,.36,0])
+   out.push(['minhHem',x+d*.022*s,y,z+c*.022*s,a,1.08*s,s,s,-.024*stride])
+ }
  for(const side of [-1,1]){
-   const gait=side*stride,u=side*.161*s
-   if(pitch>.35)out.push(['boot',x+c*u,y+.464*s,z-d*u,a-PI/2,s,s,s,gait*.55])
+   const gait=side*stride,u=side*.138*s
+   if(pitch>.35){
+     const boot=['boot',x+c*u-d*.16*s,y+(.464-.026*stride*stride)*s,z-d*u-c*.16*s,a-PI/2,s,s,s,gait*.55]
+     boot.side=side
+     boot.down=true
+     out.push(boot)
+   }
    if(held&&side===(held==='time'?1:-1))continue
    if(pitch>.24||abs(stride)>.08){
-     const w=.19+.211*gait
-     reach(out,hero,y,s,side,[x+c*side*.32+d*w,y+s*(.483+.081*gait),z-d*side*.32+c*w],a,0,.357*s)
+     const w=.103-.205*gait
+     const point=(u,v,f)=>[x+c*side*u*s+d*f*s,y+v*s,z-d*side*u*s+c*f*s]
+     reach(out,hero,y,s*.76,side,point(.32,.688+.064*gait*gait,w),a-.56*side,0,.298*s,point(.228,1.12,-.294))
    }
  }
 }
@@ -128,7 +137,7 @@ export function firstBody(out,hero,s,y,stride,pitch,held=null){
 // Validate the paired byte ranges before touching the WASM heap.
 export function validateVillage(spec,size,limit){
  let end=0
- const missing=new Set(['farmer','torso','sleeve','seated','angler','minhPack','minhCuff','minhGripR','minhGripL','minhThigh','minhShin','minhBoot','minhRadio'])
+ const missing=new Set(['farmer','torso','sleeve','seated','angler','minhPack','minhCuff','minhGripR','minhGripL','minhThigh','minhShin','minhBoot','minhHem','minhRadio'])
  const seen=new Set()
  for(const [name,offset,n,f] of spec){
    if(seen.has(name)||offset!==end||!Number.isInteger(n)||n<1||n>65535||!Number.isInteger(f)||f<1)
@@ -154,7 +163,7 @@ export function minhParts(parts,start=0,eyes=true){
    const p=parts[i],id=p[0]
    if(id==='sleepy'&&eyes)continue
    if(id==='boot'){
-     leg(parts,p,p.side??0)
+     leg(parts,p,p.side??0,p.down)
      continue
    }
    if(id==='torso'||id==='angler'||id==='seated'){
@@ -185,7 +194,7 @@ function bust(parts,[,x,y,z,a,w,h,d,r],pack,glance){
  parts.push(['farmer',x+cos(a)*side,y+neck*cos(r),z-sin(a)*side,a+glance,w,w,d,r*.55])
 }
 
-function leg(parts,[,x,y,z,a,w,h,d,r],side){
+function leg(parts,[,x,y,z,a,w,h,d,r],side,down){
  // Retarget the shared .464 m hip to the .70 m seam on Minh's coat.
  y+=(.70-.464)*h
  r*=.8
@@ -197,8 +206,17 @@ function leg(parts,[,x,y,z,a,w,h,d,r],side){
    y-=dist*h*cos(angle)
    z-=sin(a)*u
  }
- parts.push(['minhThigh',x,y,z,a,w*.85,h*.25/.16,d*.85,r])
- move(.25,r)
+ // The eyes sit in front of the hips. Keep the soles in place as the
+ // knees come into view below the jacket.
+ let thigh=r,length=.25
+ if(down){
+   const forward=.25*sin(r)+.16,drop=.25*cos(r)-.105
+   y-=.105*h
+   thigh=atan2(forward,drop)
+   length=Math.hypot(forward,drop)
+ }
+ parts.push(['minhThigh',x,y,z,a,w*.85,h*length/.16,d*.85,thigh])
+ move(length,thigh)
  parts.push(['minhShin',x,y,z,a,w*.82,h*.25/.14,d*.82,shin])
  move(.25,shin)
  parts.push(['minhBoot',x,y,z,a+.19*side,w,h*.2/.164,d,shin*.28])

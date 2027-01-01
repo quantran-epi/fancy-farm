@@ -2,18 +2,26 @@
 
 ## Minh 3D
 
+**01/01/2027 · Hoàn tất đợt đối chiếu với Minh.blend**
+
+- [x] Sau `17d6300`, [góc nhìn thứ nhất và hồ sơ](tools/characters/minh/first-person.jpg), [mẫu gốc và góc drone](tools/characters/minh/studio.jpg). `firstBody` vẽ vạt áo `minhHem` khi cúi, hai tay vung ngược chân, khuy đồng ở ống tay. Dời hông dưới vạt áo và tính lại hai đùi đến đúng đầu gối. Giày đứng cùng tọa độ khi chuyển góc. Không đổi luật chơi, thời gian, bản lưu, giới hạn drone hay tài nguyên của NPC.
+- [x] Blender 4.3.2 xuất riêng 14 khối, chạy lại cho tệp chỉ mục và dữ liệu giống từng byte. [Lệnh tái tạo và số liệu](tools/characters/minh/README.md#xuất-lại). Toàn thân kèm bộ đàm 14.972 tam giác. Vạt áo góc nhìn thứ nhất thay thân áo, không cộng dồn hai lưới. Gói nén 2.133.689 byte, sau giải nén còn 186.172 byte trước Nhà chung.
+- [x] Chromium 141, CPU và WebGL2 SwiftShader. Thử nhìn thẳng, cúi, xoay, hai pha bước, trong nhà, sân, màn hình dọc và ngang. Thử bộ đàm, xem giờ, cà phê, ăn, đọc, rửa bát, ngủ, đi lại, mở bản đồ, câu cá. 443/443 bài đạt gồm kiểm tra vị trí tay chân qua 40 tổ hợp. Đối chiếu năm bản lưu với `f581a65`, kiểm tra hướng dẫn và khoảng trắng đạt.
+- [x] PWA từ `1d20ead4b8f09b845f75` → `913ac50ce00c137fca6e`. Giả lập lỗi HTTP 503 khi tải lưới, bản cũ vẫn chơi ngoại tuyến. Thử lại cài đủ 159 tài nguyên, ảnh hồ sơ giải mã đúng 480×544 khi ngắt mạng. Mở lại khi ăn, ngủ, câu, đi bộ, theo xe và bay drone. Ghép nhầm chỉ mục báo tải lại và giữ nguyên ô lưu. Hoàn tác riêng bước này về `17d6300`, toàn bộ đợt về `f581a65`, luôn đồng bộ cả cặp tệp và PWA.
+- [ ] **M1.1 và M5.2** Tiếp theo đo tốc độ, nhiệt và bộ nhớ trên iPhone Safari và Android Chrome thật theo [mục 5](CHECKLIST.md#5-đo-trên-điện-thoại-và-nghiệm-thu). Chưa có kết quả thiết bị thật.
+
 **01/01/2027 · Mô hình chuyển động theo dáng Blender**
 
 - [x] Sau chân dung `ee6131e`, [so sánh cùng góc chụp](tools/characters/minh/studio.jpg). Bỏ phóng đầu ×1,45 và nới áo. Khôi phục gân mũ, tóc, râu, cúc áo, viền chăn và chân dài theo mẫu. `minhWalk` gắn tay phải với quai theo độ nghiêng của vai, tay trái đưa bộ đàm theo bước khi nhìn qua drone. Nhả quai khi quay tời. Giữ thuật toán đặt tay cũ cho các nhân vật khác.
 - [x] Blender 4.3.2, cả người và máy 14.884 tam giác. Gói nén 2.126.469 byte. PWA `4dee0f4e347f0caa0c0e`. 442/442 bài đạt, so năm bản lưu với `f581a65`, kiểm tra hướng dẫn và khoảng trắng đạt. Bài mới đo chiều cao đầu, hai vai, quai, cổ tay, đế giày và tời ở 25 tổ hợp góc và bước.
 - [x] Chromium 141 CPU và WebGL2 SwiftShader ở 390×844. Kiểm tra bốn hướng, năm khung bước và dừng trên CPU. Chụp cận bằng camera thử ở 2,8 m và kiểm tra lại ở 10 m. Không thay giới hạn bay thực tế. Hoàn tác mốc này về `ee6131e`, giữ cặp chỉ mục và tệp nén cùng phiên bản.
-- [ ] Tiếp theo xử lý đùi bị lộ mặt cắt khi nhìn xuống, kiểm tra giày và gấu áo trong nhà lẫn ngoài sân. Kiểm thử cập nhật PWA và tải lại ngoại tuyến.
+- [x] Đã xử lý đùi bị lộ mặt cắt khi nhìn xuống, kiểm tra giày và gấu áo trong nhà lẫn ngoài sân. Kiểm thử cập nhật PWA và tải lại ngoại tuyến.
 
 **01/01/2027 · Chân dung theo mẫu Blender**
 
 - [x] Sau `f581a65`, người chơi chọn [Minh.blend](tools/characters/minh/Minh.blend) làm mẫu đối chiếu. Hồ sơ dùng chân dung Cycles nền trong, có gân mũ, tóc, râu, quai đeo và bàn tay. HUD và thanh dưới dùng chung ảnh. Bỏ lượt dựng ảnh Minh bằng lưới giảm chi tiết khi vào game.
 - [x] Dựng lại bằng `blender --background --factory-startup --python-exit-code 1 -P tools/characters/minh/portrait.py -- dist` với Blender 4.3.2. Giữ nguyên tệp nguồn. Hồ sơ hiển thị ngày và chế độ trên nền núi, giữ nút đóng và các thanh nhu cầu. Kiểm tra Chromium ở 390×844, 320×568 và 740×380. PWA `2522a2d2e31ef2ddfccd`, 441 bài kiểm thử đạt, hướng dẫn và khoảng trắng đạt.
-- [ ] Tiếp theo chỉnh tỷ lệ đầu, chân, tay nắm quai và chất liệu của mô hình chuyển động, chụp cùng góc với bản cũ. M1.1 và M5.2 vẫn chờ thiết bị thật. Hoàn tác riêng phần chân dung bằng cách hoàn nguyên commit này và tạo lại PWA.
+- [x] Đã chỉnh tỷ lệ đầu, chân, tay nắm quai và chất liệu của mô hình chuyển động, chụp cùng góc với bản cũ. M1.1 và M5.2 vẫn chờ thiết bị thật. Hoàn tác riêng phần chân dung bằng cách hoàn nguyên commit này và tạo lại PWA.
 
 **01/01/2027 · Đã ghép Minh 3D vào bản chơi. Tiếp theo đo trên điện thoại**
 

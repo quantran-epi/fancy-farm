@@ -200,8 +200,10 @@ def mobile():
                                          (.78,.105),(.99,.104),(1.18,.064)])]
     yield 'minhCuff', [
         tube('Pine canvas', [(-.21,.045),(-.09,.095),(.2,.109),(.44,.102),(.52,.107),(.78,.086)]),
-        tube('Juniper', [(.57,.094),(.61,.112),(.77,.11),(.85,.098)]),
-        tube('Pine canvas', [(.78,.106),(.80,.112),(.83,.109),(.84,.092)])]
+        tube('Juniper', [(.51,.094),(.56,.112),(.77,.11),(.85,.098)]),
+        tube('Pine canvas', [(.77,.106),(.79,.112),(.83,.109),(.84,.092)]),
+        move(tube('Buckle edge', [(0,.019),(.011,.021),(.018,.014)], 8),
+             Matrix.Rotation(pi/2, 3, 'Z'), (.665,.104,0))]
     for side, (x0,y0,z0) in [('R',(-.418,-.444,2.17)), ('L',(.706,-.257,1.648))]:
         def palm(x, y, z):
             return ((x-.45*x0)*1.55, (z-.45*z0)*1.48, -(y-.45*y0)*1.5)
@@ -233,6 +235,13 @@ def mobile():
     yield 'angler', pants
     yield 'seated', boots
 
+    # A downward view only needs the jacket below the chest. Keep the
+    # buttons and pockets but sweep the upper cloth back under the eye.
+    def hem(x, y, z):
+        return x, z, -y-.21-1.28*(z-.67)
+    cloth = {k:v for k,v in coat.items() if k not in ('Honey clay', 'Navy')}
+    yield 'minhHem', parts('Body', cloth, hem)
+
     undo = Euler((-.12,.247,.075)).to_matrix().transposed()
     def handset(x,y,z):
         x, y, z = undo @ (Vector((x,y,z))/.45 - Vector((.681,-.374,1.719)))
@@ -250,6 +259,9 @@ def rebuild(raw, specs, out, mode='mobile'):
         models[name] = nv, nf, raw[start:cursor]
     assert cursor == len(raw)
     replace = meshes(mode)
+    # Keep the radio last even when upgrading the old thirteen-part pack.
+    if 'minhRadio' in replace:
+        models.pop('minhRadio', None)
     models.update(replace)
     data, index = bytearray(), []
     for name, (nv, nf, block) in models.items():

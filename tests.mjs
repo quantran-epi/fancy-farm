@@ -10568,7 +10568,7 @@ test('Mobile Minh fits the village heap and every triangle has valid colour, nor
  const count=ids=>ids.reduce((v,k)=>v+meshes.get(k).f,0)
  const rendered=count(one)+2*count(pair)
  assert.ok(rendered>=8000&&rendered+count(['minhRadio'])<=15000)
- for(const name of [...one,...pair,'minhRadio','seated','angler']){
+ for(const name of [...one,...pair,'minhRadio','minhHem','seated','angler']){
    const {p,n,f}=meshes.get(name),colors=new Set()
    assert.ok(n>30&&f>50,name)
    for(let i=0;i<n;i++){
@@ -10735,5 +10735,33 @@ test('Minh in the drone keeps his Blender proportions, grips the strap and plant
    minhParts(lifting,0,false)
    coincident(transform(lifting.find(p=>p[0]==='minhGripR')),handle)
    assert.ok(!lifting.some(p=>p[0]==='minhRadio'))
+ }
+})
+
+test('Looking down shows the field jacket, keeps the boots planted and swings wrists opposite knees',async()=>{
+ const {minhWalk,firstBody,minhParts,validateVillage}=await import('./dist/minh-view.js')
+ const spec=JSON.parse(fs.readFileSync('dist/models.json'))
+ const bytes=gunzipSync(fs.readFileSync('dist/village.bin.gz'))
+ assert.throws(()=>validateVillage(spec.map(p=>p[0]==='minhHem'?['oldCoat',...p.slice(1)]:p),bytes.length,lodgeBase-65536),/minhHem/)
+ for(const a of [-1.2,0,1.3,3.1])for(const s of [.94,1.073])for(const step of [-1,-.34,0,.41,1]){
+   const hero={x:.31,z:2.1,a},body=[],drone=[],level=[]
+   firstBody(body,hero,s,.014,step,1.29)
+   firstBody(level,hero,s,.014,step,.16)
+   minhWalk(drone,hero,.014,s,step,2)
+   minhParts(body)
+   minhParts(level)
+   minhParts(drone,0,false)
+   assert.equal(body.filter(p=>p[0]==='minhHem').length,1)
+   assert.ok(!body.some(p=>['torso','farmer','minhPack'].includes(p[0])))
+   assert.ok(![...drone,...level].some(p=>p[0]==='minhHem'))
+   const all=(frame,k)=>frame.filter(p=>p[0]===k)
+   const forward=([,x,,z])=>Math.sin(a)*(x-hero.x)+Math.cos(a)*(z-hero.z)
+   const [l,r]=all(body,'minhBoot')
+   for(const [i,id] of ['minhGripR','minhGripL'].entries()){
+     coincident(transform(all(drone,'minhBoot')[i]),transform([l,r][i]))
+     coincident(transform(all(body,'minhCuff')[i],1),transform(all(body,id)[0]))
+   }
+   const hand=forward(all(body,'minhGripL')[0])-forward(all(body,'minhGripR')[0])
+   if(step)assert.ok(hand*(forward(r)-forward(l))<0)
  }
 })

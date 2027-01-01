@@ -4,7 +4,7 @@
 
 - [x] **01/01/2027 · Chân dung** Dùng ảnh 480×544 kết xuất từ Minh.blend cho HUD, thanh dưới và hồ sơ. Chụp lại màn hình dọc nhỏ, dọc thường và ngang. Bản ngoại tuyến có cả ảnh và nền núi.
 - [x] **Tạo hình** [So dáng đứng, mặt, quần áo](tools/characters/minh/studio.jpg) và kiểm tra bước chân qua drone. 14.884 tam giác kể cả bộ đàm.
-- [ ] **Tầm mắt** Che mặt cắt đùi bằng vạt áo, kiểm tra lòng bàn tay và mũi giày khi đứng, bước và nhìn xuống.
+- [x] **Tầm mắt** [Chụp trước và sau](tools/characters/minh/first-person.jpg) khi cúi và bước. Vạt áo và khuy đồng, tay vung ngược chân. Kiểm tra chỗ đặt giày ở 40 tổ hợp góc, tỷ lệ và bước. Sau khi thêm cúc, toàn thân và bộ đàm có 14.972 tam giác.
 
 **Kế hoạch tích hợp trên điện thoại · 01/01/2027**
 
