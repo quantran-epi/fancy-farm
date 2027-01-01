@@ -948,8 +948,8 @@ body:has(#outing:is([data-kind=lenses],[data-kind=glass]):not([hidden])) #tint::
 .crewBoard p{margin:3px 0 9px;font-size:14px;line-height:1.35}
 .crewBoard .postPair{display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:7px 0;padding:0 0 9px;overflow:hidden}
 .crewBoard .postPair h3{grid-column:1/-1;background:#fbe8ba;font-size:15px;line-height:1.25;padding:6px;margin:0}
-.crewBoard .postPair div{display:grid;gap:2px;font-size:14px;font-variant-numeric:tabular-nums}
-.crewBoard .postPair div:first-of-type{color:#215f4c;border-right:1px solid #dfbd8d}
+.crewBoard .postPair button{display:grid;background:none;border:0;font:inherit;color:inherit;gap:2px;font-size:14px;font-variant-numeric:tabular-nums}
+.crewBoard .postPair button:first-of-type{color:#215f4c;border-right:1px solid #dfbd8d}
 
 #mealBell{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--bottom) + 112px);width:max-content;max-width:min(350px,72vw);min-height:42px;line-height:1.25;padding:8px 14px;font-size:14px;font-weight:850;color:#fff6d4;background:#264c40;border:2px solid #ffd78f;border-radius:16px;box-shadow:0 3px 0 #422c1a55}
 #mealBell::before{content:"🍲 ";font-size:16px}
@@ -1339,5 +1339,10 @@ body.first:has(#outing:is([data-kind=salon],[data-kind=terrace]):not([hidden])) 
 .crewBoard .houseJob:has(.crewFace){grid-template-columns:auto 1fr;column-gap:12px}
 @media(max-width:365px){.crewBoard .crewFace{width:50px}}
 .crewBoard .watchFace{background:#286158 url(watch-cast.webp) no-repeat 0 0/400% 300%;width:58px;aspect-ratio:1;margin:3px auto;border-radius:50%;box-shadow:0 0 0 2px #e0ae63}
-.crewBoard .postPair div+div .watchFace{background-color:#66544a}
+.crewBoard .postPair button+button .watchFace{background-color:#66544a}
 .radioEntry .stationFace{display:block;width:46px;aspect-ratio:1;background:#2c4a57 url(valley-cast.webp) no-repeat 0 0/700% 100%;border-radius:50%;box-shadow:0 0 0 2px #dfa957}
+.crewBoard button.houseJob{width:100%;color:inherit;font-family:inherit;text-align:left}
+.crewBoard button:active{background:#ffe6ac}
+.crewActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.crewActions button{min-width:0;min-height:46px;line-height:1.25;text-wrap:balance}
+.crewActions button:last-child:nth-child(odd){grid-column:1/-1}

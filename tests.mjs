@@ -11024,3 +11024,44 @@ test('Every close Blender part has a matching wide mesh before optional download
  assert.ok(partial.some(q=>q[0]==='npcLiteHeadMai'))
  assert.ok(partial.some(q=>q[0]==='npcHeadKien'))
 })
+
+test('Tapping a Blender guard identifies the person on duty across a handover, including the feet and head on mobile',async()=>{
+ const {crewTarget}=await import('./dist/eyes.js')
+ const {watchParty}=await import('./dist/watch-scene.js')
+ const {onWatch}=await import('./dist/watch.js')
+ const g=f.start(0,t)
+ for(const at of [t,t+4*HOUR]){
+   const actors=[]
+   watchParty(actors,g,0,at)
+   for(const slot of [0,1,2,3,4,5]){
+     const id=onWatch(g.guard,slot,at),p=actors.find(p=>p.crew===id)
+     const cam=eyeCamera({x:p[1],z:p[3]+6},{yaw:0,pitch:0,zoom:1},390,780,false)
+     for(const y of [.14,.78,1.38]){
+       const [x,v]=cam.project(p[1],p[2]+y,p[3])
+       assert.equal(crewTarget(cam,[p],x,v).id,id)
+     }
+     assert.equal(crewTarget(cam,[p],1,5),null)
+   }
+ }
+})
+test('Personal orders preserve post coverage, patrol continuity and decisions across reloads',async()=>{
+ const {personalOrders,focusWatch}=await import('./dist/crew-orders.js')
+ const {walked,onWatch,coverage}=await import('./dist/watch.js')
+ const {towerPose}=await import('./dist/watch-scene.js')
+ const g=f.start(0,t),b=g.guard,old=structuredClone(g)
+ for(let i=0;i<15;i++)assert.ok(personalOrders(g,i,t,true).state)
+ assert.equal(personalOrders(g,15,t,true),undefined)
+ assert.deepEqual(g,old)
+ const chief=onWatch(b,0,t),handler=onWatch(b,3,t)
+ assert.ok(!focusWatch(g,(chief+8)%16,t,true))
+ assert.ok(focusWatch(g,chief,t,true))
+ assert.equal(towerPose(b,0,t+3000).action,'scan')
+ assert.ok(focusWatch(g,handler,t,true))
+ assert.equal(walked(b,t+1000,3)-walked(b,t,3),1320)
+ const copy=JSON.parse(JSON.stringify(g))
+ assert.equal(walked(copy.guard,t+200000,3),walked(b,t+200000,3))
+ const was=walked(b,t+5300,3)
+ assert.ok(focusWatch(g,handler,t+5300,false))
+ assert.equal(was,walked(b,t+5300,3))
+ assert.deepEqual(coverage(b,t+6000),coverage(old.guard,t+6000))
+})

@@ -1,5 +1,5 @@
 import {links,track,wire,towers,segments,lanes,threat,postFor,climber,lockMs,burstRounds} from './defense.js'
-import {stationDuty,walked,sentries,handlers,isHandler,onWatch,uniform} from './watch.js'
+import {activeOrder,stationDuty,walked,sentries,handlers,isHandler,onWatch,uniform} from './watch.js'
 import {lookout} from './patrol.js'
 import {afterDark,securityLoad} from './power.js'
 import {reach,guardArms,smooth} from './rig.js'
@@ -207,6 +207,8 @@ const towerRoutine=['scan','time','listen','shade','notes','signal','belt']
 export function towerPose(b,post,now,state=stationDuty(b,sentries[post],now)){
  if(!state.active)return {action:'rest',lift:0}
  if(threat(b,post,now))return {action:b.armory.watch?'alert':'track',lift:1}
+ const order=activeOrder(b,onWatch(b,sentries[post],now),now)
+ if(order)return {action:'scan',lift:smooth(min(now-order.start,order.until-now)/550)}
  const age=(now-(b.team[sentries[post]].joined??b.watchStart))/1000
  const length=6.5+.43*post,elapsed=age+post*1.23
  const phase=elapsed%length,remaining=length-phase-1.6

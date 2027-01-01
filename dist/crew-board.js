@@ -10,7 +10,7 @@ export function crewBoard(g,t){
  const person=(i,task)=>{
    const {state}=reportFrom(g,i,t,false)
    const portrait='<i aria-hidden="true" class="crewFace" style="background-position:'+ (i===chefId?0:i===7?50:100)+'% 0"></i>'
-   return '<div class="houseJob">'+portrait+'<strong>'+callName(i)+' · '+(i===chefId?assignment(i):roleOf(i))+'</strong><span>'+task+'</span><small>'+state+'</small></div>'
+   return '<button class="houseJob" data-a="person-'+i+'">'+portrait+'<strong>'+callName(i)+' · '+(i===chefId?assignment(i):roleOf(i))+'</strong><span>'+task+'</span><small>'+state+'</small></button>'
  }
  const portrait=i=>{
    const tile=i<6?i:i-2
@@ -21,8 +21,8 @@ export function crewBoard(g,t){
    const next=clockText(minuteOf(duty(g.guard,i,t).next))
    const post=handlers.includes(slot)?roleOf(slot)+' · 3 con chó':posts[slot]
    return '<section class="postPair"><h3>'+post+'</h3>'+
-     '<div>'+portrait(i)+'<strong>'+crewNames[i]+'</strong><span>Đang trực</span></div>'+
-     '<div>'+portrait(j)+'<strong>'+crewNames[j]+'</strong><span>Thay lúc '+next+'</span></div></section>'
+     '<button data-a="person-'+i+'">'+portrait(i)+'<strong>'+crewNames[i]+'</strong><span>Đang trực</span></button>'+
+     '<button data-a="person-'+j+'">'+portrait(j)+'<strong>'+crewNames[j]+'</strong><span>Thay lúc '+next+'</span></button></section>'
  }
  return '<div class="crewBoard">'+
    '<div class="houseJob"><strong>Minh · Lão đại</strong><span>Chỉ huy và giao việc cho '+householdRadio.length+' thành viên.</span></div>'+

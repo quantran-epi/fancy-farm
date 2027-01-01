@@ -132,9 +132,19 @@ function legacyWalk(m,origin,t){
  const meal=span(Math.max(m.mealAt??from,m.visitUntil??from),m.eatingUntil??from)
  return (m.walked??0)+Math.max(0,clock(t)-clock(from)-visit-meal-(m.paused||0))
 }
+export function activeOrder(b,id,t){
+ const order=b.focus?.[id]
+ return order&&order.start<=t&&t<order.until&&onWatch(b,slotOf(id),t)===id?order:null
+}
 export function walked(b,t,i){
  const slot=slotOf(i)
- return t>=b.relievedAt?b.routes[slot]+t-b.relievedAt:legacyWalk(b.team[slot],b.watchStart,t)
+ if(t<b.relievedAt)return legacyWalk(b.team[slot],b.watchStart,t)
+ let total=b.routes[slot]+t-b.relievedAt
+ if(b.focus)for(const id of [slot,partner(slot)]){
+   const q=b.focus[id]
+   if(q)total+=.32*Math.max(0,Math.min(q.until,t)-q.start)
+ }
+ return total
 }
 // Both partners must be awake throughout a handover. First shower, then
 // breakfast and leisure, 150 minutes of sleep, and time to get ready.

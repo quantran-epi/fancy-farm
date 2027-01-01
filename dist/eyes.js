@@ -1,4 +1,5 @@
 // Eye-space forward is -Z at yaw zero. Reuse the farm's yaw and pitch signs.
+import {crewNames,guards} from './watch.js'
 import {bedCenter} from './steward.js'
 import {petSpot,hoist} from './rig.js'
 import {lodge,mill} from './yard-plan.js'
@@ -81,6 +82,30 @@ export function giveWay(person,cam){
 }
 const names={bodyguard:'Vệ sĩ Kiên',steward:'Quản gia Tâm',chef:'Nhờ Mai nấu'}
 
+// Test the projected body, not a fixed map pin. The uniform belongs to
+// the current shift, and the hand that draws a dog lead belongs to its handler.
+export function crewTarget(cam,actors,u,v){
+ let best=null,score=Infinity
+ for(const p of actors){
+   const [name,x,y,z,,s=1]=p
+   const watch=name.startsWith('ranger')&&guards.includes(p.crew)
+   if(!watch&&!Object.hasOwn(names,name)||y<-.24)continue
+   if(hypot(x-cam.x,z-cam.z)>(watch?23:2.88))continue
+   const [px,top,d]=cam.project(x,y+1.62*s,z)
+   const [,bottom,b]=cam.project(x,y+.15*s,z)
+   if(d<.08||b<.08)continue
+   const r=max(20,min(104,.42*s*cam.focal/d))
+   const error=hypot(px-u,clamp(v,top,bottom)-v)/r
+   if(error>1)continue
+   const rank=error+.016*d
+   if(rank>=score)continue
+   const id=watch?p.crew:name==='chef'?14:name==='steward'?7:6
+   score=rank
+   best={id,key:watch?'person':name,label:'Gọi '+(crewNames[id]||'Mai')}
+ }
+ return best
+}
+
 // The existing game owns every action and cost. A projected hot spot is
 // available only within reach, in front, and under the reticle or fingertip.
 export function nearby(cam,game,trees,u=0,v=0,actors=[]){
@@ -94,10 +119,8 @@ export function nearby(cam,game,trees,u=0,v=0,actors=[]){
    const s=delta/max(24,min(cam.focal*.43,r*cam.focal/d))
    if(s<=1&&s<score){best={key,label,id};score=s}
  }
- for(const [name,x,y,z] of actors){
-   if(Object.hasOwn(names,name)&&y>-.24)add(name,names[name],x,y+1.23,z,2.88,.56)
- }
- if(best)return best
+ const person=crewTarget(cam,actors,cam.hw*cam.focal+u,cam.hh*cam.focal+v)
+ if(person)return person
  for(const dog of [true,false]){
    const [x,z]=petSpot(cam.indoor,dog)
    add(dog?'dog':'pet',dog?'Chơi với Bắp':'Chơi với Miso',x,.37,z,2.65,.53)

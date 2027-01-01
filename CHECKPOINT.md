@@ -1,5 +1,12 @@
 # Last Survival · Điểm tiếp tục ngày 01/01/2027
 
+## Lệnh trực tiếp theo người · 01/01/2027
+
+- [x] Chạm vào người trong góc nhìn của Minh, tên trong Nhà chung, thẻ nhân sự hoặc người đang trực ở màn hình chòi để mở đúng bảng lệnh. Dùng mã của người đang trực, không dùng số chòi làm tên lính.
+- [x] Có thể tăng nhịp tuần chó, yêu cầu lính dùng ống nhòm, cho Kiên theo Minh hoặc tìm thuốc và vật liệu, nhờ Tâm ưu tiên việc đã sẵn sàng, nhờ Mai làm món đủ nguyên liệu. Không tự nhận việc khi chỉ mở bảng.
+- [x] 19 bài chọn lọc cùng 2 bài mới đạt. Kiểm tra chạm từ đầu tới chân trước và sau đổi ca, nhịp tuần, tải lại và hủy lệnh.
+- [ ] Nối bộ đàm với đường đi tới Minh và kiểm tra tương tác đồ vật.
+
 ## Chuyến xe và cáng cứu thương · 01/01/2027
 
 - [x] Bắt đầu từ main f1cd24d. Mỗi nhóm cử đúng người trong cảnh xe khách. Người khuân cáng đồng bộ bước và tay, người bệnh có gối, chăn và nhịp thở. Dùng lại một mẫu đầu đang ngủ trong gói Blender cho người bệnh, không gán vào lịch trực. Giữ nguyên lựa chọn và kết thúc.
