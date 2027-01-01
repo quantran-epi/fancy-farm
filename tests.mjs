@@ -11402,6 +11402,41 @@ test('All twelve guards wear their own clay head, lids, sleeves and matching kit
  }
 })
 
+test('Bap, Miso and the patrol hounds swap to clay with every joint in place',async()=>{
+ const {installCast,installGear,clayCast}=await import('./dist/cast.js')
+ const {companions}=await import('./dist/rig.js')
+ const {watchParty}=await import('./dist/watch-scene.js')
+ const geo={},{hypot,sin,cos}=Math
+ installCast(new Uint8Array(gunzipSync(fs.readFileSync('dist/pets-cast.bin.gz'))),geo)
+ installGear(geo)
+ const old=/^(pup(Head|Body|Paw|Tail)|cat(Head|Nap|Body|Paw|Tail)|hound(Head|Leg|Tail)?)$/
+ let sat=0,stood=0,last
+ for(let t=0;t<32;t+=.05){
+  const list=[];companions(list,false,'',t)
+  const clay=clayCast(list),body=clay.find(p=>p[0]==='npcClayPetPupBody')
+  assert.ok(clay.every(p=>!old.test(p[0])&&(!p[0].startsWith('npc')||geo[p[0]])))
+  const bow=-(body.pitch||0),head=clay.find(p=>p[0]==='npcClayPetPupHead')
+  if(bow>.29)sat++;if(!bow)stood++
+  // No jump between standing and sitting.
+  if(last)assert.ok(Math.abs(bow-last[0])<.05&&Math.abs(head[2]-last[1])<.06)
+  last=[bow,head[2]]
+  assert.ok(hypot(body[1]-head[1],body[3]-head[3])<.45)
+ }
+ assert.ok(sat>40&&stood>40,sat+' '+stood)
+ const at=Date.UTC(2026,0,5,3),game=f.start(0,at)
+ for(let t=0;t<40;t+=.5){
+  const list=[];watchParty(list,game,t,at+t*1000)
+  const clay=clayCast(list),heads=clay.filter(p=>p[0]==='npcClayPetHoundHead'),necks=clay.filter(p=>p[0]==='npcClayPetHoundNeck')
+  assert.equal(heads.length,6);assert.equal(necks.length,6)
+  // Each neck ends at its head, and each lead at the middle of a neck.
+  const end=(p,u)=>{const l=p[5]*u;return [p[1]+l*cos(p[8])*cos(p[4]),p[2]+l*sin(p[8]),p[3]-l*cos(p[8])*sin(p[4])]}
+  const gap=(a,b)=>hypot(...a.map((v,i)=>v-b[i]))
+  necks.forEach((n,i)=>assert.ok(gap(end(n,.217),heads[i].slice(1,4))<.002))
+  const leads=clay.filter(p=>p[0]==='lead').filter((_,i)=>i%2)
+  for(const l of leads)assert.ok(Math.min(...necks.map(n=>gap(end(n,.1085),end(l,1))))<.002)
+ }
+})
+
 test('Slung rifles ride on the torso and carried tools stay inside the fists',async()=>{
  const {installCast,installClay,installGear,clayCast,dressCast}=await import('./dist/cast.js')
  const {walkingStaff,stewardActor}=await import('./dist/household.js')

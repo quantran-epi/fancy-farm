@@ -39,6 +39,8 @@ npm test
 
 `gear.py` nặn đồ cầm tay: đèn pin, bao súng, đai dắt chó, súng, dây đeo, ống nhòm, sổ trực, bút chì, xô, bình tưới, thìa, sách. Mỗi món dùng lại gốc tọa độ và điểm cầm của lưới cũ trong `village.bin.gz`. `gear.py -- look` ghi `gear.png`.
 
+`pets.py` nặn Bắp, Miso và chó tuần, xuất `pets-cast.bin.gz`. Khối `HoundNeck` nằm dọc trục +x, gốc ở vai và dài 0,217 m tới khớp đầu; `clayCast` tự xoay và kéo theo đầu. Khi sửa khớp vai (.28, .60), sửa cả `hound` trong `watch-scene.js`. `pets.py -- look` ghi `pets.png`.
+
 ## Kiểm tra khi sửa
 
 - Bộ xương nhìn theo +Z, trục Y hướng lên. Gốc của đầu ở 1,408 m, khớp vai ở 1,088 m trước khi nhân tỷ lệ. Dùng lại hình học bàn tay, quần và giày của Minh. Bàn tay làm việc theo đích gốc của dụng cụ. Tay rảnh đánh ngược chân.

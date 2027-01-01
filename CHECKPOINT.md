@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 01/01/2027
 
+## Bắp, Miso và chó tuần chất đất sét · 01/01/2027
+
+- `tools/characters/cast/pets.py` nặn Bắp, Miso và chó tuần theo đúng khớp cũ. Xuất `dist/pets-cast.bin.gz`, chỉ dùng cho WebGL. Thiếu gói thì giữ mẫu cũ.
+- Bắp ngồi xuống và đứng lên từ từ: hông hạ, ngực nhô, hai chân sau gập.
+- Chó tuần có cổ riêng nối vai với đầu. Cúi đánh hơi thì cổ và vòng cổ theo đầu, dây dắt móc đúng giữa cổ.
+
 ## Đội gác chất đất sét · 01/01/2027
 
 - `tools/characters/cast/crew.py` nặn 12 người của hai ca (0–5, 8–13) và 4 bộ quân phục. Xuất `dist/crew-cast.bin.gz` (chỉ WebGL) và chân dung `watch-cast.webp`. Khăn và đai đạn phân biệt từng tổ.

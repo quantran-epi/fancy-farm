@@ -270,8 +270,8 @@ export function companions(out,inside,key,t,age=t,treatId=9,visitor=null){
    return [smooth((2.35-hypot(u,w))/1.55),atan2(u,w)]
  }
  const [hello,bearing]=notice(dx,dz),[rub,facing]=notice(mx,mz)
- const sniff=dog||hello>.3?0:smooth((cos(.41*t)-.27)*3),sitting=dog?!ball&&!spin:cos(.41*t)<-.44
- const gait=sitting?0:sin((dog?age:t)*(spin?16:8.3))
+ const sniff=dog||hello>.3?0:smooth((cos(.41*t)-.27)*3),sit=dog?+(!ball&&!spin):smooth(-(cos(.41*t)+.44)*5)
+ const gait=(1-sit)*sin((dog?age:t)*(spin?16:8.3))
  const pace=dog?0:(1-hello)*.34*max(0,cos(.41*t)+.44)
  const leap=ball?.266*arc((cycle-.67)/.89):0
  const away=ball?smooth(age/.68):0
@@ -279,18 +279,20 @@ export function companions(out,inside,key,t,age=t,treatId=9,visitor=null){
  const wag=.85*sin(.79*t)+.27
  const yaw=dog?(inside?-1:1)*(1.738-1.184*away)+turn:wag+hello*atan2(sin(bearing-wag),cos(bearing-wag))
  const pup=joints(dx,.028+.032*Math.abs(gait)+leap,dz-pace-1.12*away-(cat&&!inside?.29:0),yaw,.336)
- pup('pupBody',0,sitting?-.059:.018,0)
- pup('pupTail',0,sitting?.249:.396,-.364,(dog?1.193:.77+.44*hello)*sin(t*(dog?13:6)+hello*sin(7*t)),.129*sin(8*t))
- const head=(sitting?.687:.761)+(dog?.046*bob:.02*cos(4*t))-(dog&&treat?.149:0)-.282*sniff
+ pup('pupBody',0,.018-.077*sit,0)
+ // The clay body drops its hips and lifts its chest.
+ if(sit)out.at(-1).pitch=-.3*sit
+ pup('pupTail',0,(.396-.147*sit),-.364,(dog?1.193:.77+.44*hello)*sin(t*(dog?13:6)+hello*sin(7*t)),.129*sin(8*t))
+ const head=(.761-.074*sit)+(dog?.046*bob:.02*cos(4*t))-(dog&&treat?.149:0)-.282*sniff
  pup('pupHead',0,head,.27+.121*sniff,.17*sin(2*t),.136*sin(2.57*t)+.21*hello)
  const shake=paw?smooth((.48-cos(3*age))*1.78):0
  let pawTip
  for(const side of [-1,1])for(const front of [-1,1]){
-   const step=side*front*gait,folded=front<0&&sitting
+   const step=side*front*gait,folded=front<0?sit:0
    const reachOut=front>0&&side===1?shake:0
-   const h=(folded?.254:.323)+.067*max(0,step)+reachOut*(.112+.04*bob)
-   const z=front*(folded?.089:.229)+.117*step
-   const angle=folded?-.937:step*.33-1.34*reachOut
+   const h=(.323-.069*folded)+.067*max(0,step)+reachOut*(.112+.04*bob)
+   const z=front*(.229-.14*folded)+.117*step
+   const angle=step*.33-.937*folded-1.34*reachOut
    pup('pupPaw',side*.167,h,z,PI/2,angle)
    if(reachOut)pawTip=pup('',.167,h-.266*cos(angle)-.059,z-.266*sin(angle))
  }

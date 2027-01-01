@@ -324,17 +324,18 @@ export function installClay(geo){
    geo['npcClay'+id]=[0,n,f,data]
  }
 }
-// Tools in clay, on the grip points of the village meshes they replace.
-const gear={handTorch:'Torch',torchGlass:'Beam',sidearm:'Holster',rifle:'Rifle',binoculars:'Binoculars',pail:'Pail',wateringCan:'Can',spoon:'Spoon',novel:'Book'}
+// Tools and animals in clay, on the grips and joints of the meshes they replace.
+const stand={handTorch:'GearTorch',torchGlass:'GearBeam',sidearm:'GearHolster',rifle:'GearRifle',binoculars:'GearBinoculars',
+ pail:'GearPail',wateringCan:'GearCan',spoon:'GearSpoon',novel:'GearBook',log:'GearLog',leaf:'GearPage'}
+for(const id of ['pupHead','pupBody','pupPaw','pupTail','catHead','catNap','catBody','catPaw','catTail','hound','houndHead','houndLeg','houndTail','houndNeck'])
+ stand[id]='ClayPet'+id[0].toUpperCase()+id.slice(1)
 export function installGear(geo){
- for(const [id,name] of Object.entries(gear))if(geo['npcGear'+name])clay.set(id,'npcGear'+name)
- if(geo.npcGearPage)clay.set('leaf','npcGearPage')
- if(geo.npcGearLog&&geo.npcGearPencil)clay.set('log','npcGearLog')
+ for(const [id,name] of Object.entries(stand))if(geo['npc'+name])clay.set(id,'npc'+name)
 }
 export function clayCast(parts){
  if(!clay.size)return parts
  const out=[]
- let who='',face='',writing=false,book=null,coat=null
+ let who='',face='',writing=false,book=null,coat=null,dog=null
  for(const p of parts){
    // A guard's loose page is the duty log. Mai turns a real one in her book.
    const id=p[0]==='page'&&/Kien|Watch/.test(who)&&clay.has('log')?'log':p[0]
@@ -345,15 +346,25 @@ export function clayCast(parts){
      out.push(q)
      continue
    }
-   if(id==='log'||gear[id]&&clay.has(id)){
+   if(stand[id]&&clay.has(id)){
      const q=[clay.get(id),...p.slice(1)]
      q.pitch=p.pitch
+     // Keep the lifted chest of a sitting pup above its front paws.
+     if(id==='pupBody'&&p.pitch){q[1]-=.33*p.pitch*sin(p[4]);q[3]-=.33*p.pitch*cos(p[4])}
      out.push(q)
      if(id==='rifle'&&p[8]>.5)out.push(Object.assign(['npcGearSling',...p.slice(1)],{pitch:p.pitch}))
      // A dog handler has no rifle. The chest strap is a shoulder belt instead.
      if(id==='sidearm'&&coat)out.push(Object.assign(['npcGearCrossbelt',...coat.slice(1)],{pitch:coat.pitch}))
      writing=id==='log'
      if(id==='novel')book=q
+     if(id==='hound')dog=p
+     if(id==='houndHead'&&dog&&clay.has('houndNeck')){
+       // The neck and its collar run from the shoulders to wherever the head is.
+       const [,x,y,z,a,s,,,r]=dog,c=cos(a),d=sin(a),u=s*(.28*cos(r)-.6*sin(r))
+       const from=[x+c*u,y+s*(.28*sin(r)+.6*cos(r)),z-d*u]
+       const ahead=(p[1]-from[0])*c-(p[3]-from[2])*d,up=p[2]-from[1]
+       out.push([clay.get('houndNeck'),...from,a,hypot(ahead,up)/.217,s,s,atan2(up,ahead)])
+     }
      continue
    }
    if(id==='seatedLegs'){

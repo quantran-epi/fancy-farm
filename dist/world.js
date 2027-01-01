@@ -2963,7 +2963,7 @@ export async function init(state,onTap,tick){
      installCast(bytes,geo)
      if(name==='house')castHands(geo,eng.memory.buffer)
      if(name==='clay'||name==='crew')installClay(geo)
-     if(name==='gear')installGear(geo)
+     if(name==='gear'||name==='pets')installGear(geo)
      changed=true
    }catch(error){console.warn('Dùng nhân vật dự phòng',name,error.message)}
  }
@@ -2974,5 +2974,6 @@ export async function init(state,onTap,tick){
    void loadCast('clay',minh)
    void loadCast('crew',minh)
    void loadCast('gear')
+   void loadCast('pets')
  }
 }

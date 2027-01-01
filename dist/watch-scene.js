@@ -95,14 +95,15 @@ function hound(out,p,t,moving,grip,alert){
  const nod=.5+.5*sin(9*t)
  const neck=alert?.799+.025*sin(t*4)+.073*sit-(.359+.038*nod)*scent:.644+.018*sin(t*2)
  const turn=look+(.14+.21*scent)*sin(t*(scent?5:2))
- part('houndHead',0,...joint(neck,alert?.365+.105*sit+.225*scent:.462),turn-PI/2,.126*sit-(.681+.098*nod)*scent)
+ const nape=joint(neck,alert?.365+.105*sit+.225*scent:.462)
+ part('houndHead',0,...nape,turn-PI/2,.126*sit-(.681+.098*nod)*scent)
  part('houndTail',0,...joint(.534,-.347),(.15+(moving?.295:0)+.62*wag)*sin(t*(moving?7:wag?13:2)))
  for(const side of [-1,1])for(const end of [-1,1]){
    const tilt=!alert?end*1.264:end<0&&sit?1.29*sit:side*end*stride*.625
    part('houndLeg',side*.132,...joint(.372,end*.26),-PI/2,tilt)
  }
  if(!grip)return
- const collar=xyz(0,...joint(.711,.312)),mid=collar.map((v,i)=>(v+grip[i])/2-(i===1?(moving?.119:.046):0))
+ const collar=xyz(0,...joint(.6,.28).map((v,i)=>(v+nape[i])/2)),mid=collar.map((v,i)=>(v+grip[i])/2-(i===1?(moving?.119:.046):0))
  for(const [from,to] of [[grip,mid],[mid,collar]]){
    const [x,y,z]=to.map((v,i)=>v-from[i])
    out.push(['lead',...from,atan2(-z,x),hypot(x,y,z),1,1,atan2(y,hypot(x,z))])
