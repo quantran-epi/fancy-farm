@@ -1,5 +1,13 @@
 # Last Survival · Tiến độ ngày 01/01/2027
 
+## Mô hình Mai và tiếp xúc trong phiên riêng · 01/01/2027
+
+- [x] Dựng liền lưng, eo và hông Mai. Chỉnh đường hàm, mắt, môi và dáng người cho mẫu riêng. Giữ các mẫu làm việc, đi lại và ngủ.
+- [x] Neo tay vào vai và điểm tì ở cả ba tư thế. Kéo lùi hết cỡ tạo khoảng cách. Khi chạm, bề mặt thay đổi theo độ sâu và thu lại khi rời nhau. Đồng bộ môi, hàm và lưỡi với thao tác của người chơi.
+- [x] Thêm **Nhìn xuống** và **Nhìn lên** ngay trong phiên. Giữ góc nhìn thứ nhất, thao tác kéo, phím mũi tên, khóa khi ẩn trang và nút Dừng.
+- [x] Kiểm tra lưới, điểm chạm và độ che khuất trên bộ dựng phần mềm ở khung dọc và ngang. Cả 494 bài kiểm thử đều qua.
+- [ ] Kiểm tra trên điện thoại thật, nhất là độ mượt khi vừa kéo ngang vừa đổi góc nhìn và khi quay lại sau khi khóa màn hình.
+
 ## Điều khiển hai nhân vật 3D trong phiên riêng · 01/01/2027
 
 - [x] Tách hai mẫu người lớn 3D khỏi nhân vật sinh hoạt. Mai vẫn mặc trang phục khi đi tới và chờ. Sau khi mở khóa, xác nhận 18+ và tự chọn tư thế, cảnh riêng diễn ra trên giường Minh. Giữ điều khiển kéo và phím mũi tên, đổi ba tư thế, thả tay giữ vị trí, bấm Dừng để kết thúc.

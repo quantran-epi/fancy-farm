@@ -12039,3 +12039,190 @@ test('private meshes appear only after a deliberate selection, both wrists meet 
  }
  assert.ok(dressed(frame(session(),now)))
 })
+test('visit input settles at its exact endpoint, survives reversals and does not move when held',async()=>{
+ const {choose,directVisit,lookDown,visitPose}=await import('./dist/visit.js')
+ const q={mode:'wait',inbound:{end:0},since:0}
+ const frame=t=>visitPose(q,t,true)
+ assert.equal(lookDown(q,true,0),false)
+ choose(q,'turn',0,true)
+ const initial=frame(3000)
+ directVisit(q,1,-1,3000)
+ assert.deepEqual(frame(3000),initial)
+ const mid=frame(3040)
+ assert.ok(mid.p.pulse>0&&mid.p.pulse<1&&mid.p.x<0)
+ directVisit(q,-1,1,3040)
+ assert.deepEqual(frame(3040),mid)
+ const rebound=frame(3141),held=frame(3201)
+ assert.equal(rebound.p.pulse,-1)
+ assert.ok(rebound.p.soft>held.p.soft)
+ assert.equal(held.p.pulse,-1)
+ assert.ok(held.p.x>0)
+ lookDown(q,true,3201)
+ assert.deepEqual(frame(3201),held)
+ const half=frame(3351)
+ assert.equal(half.pair.close,.5)
+ lookDown(q,false,3351)
+ assert.deepEqual(frame(3351),half)
+ assert.deepEqual(frame(3651),held)
+ lookDown(q,true,3700,true)
+ assert.equal(frame(3700).pair.close,1)
+ assert.deepEqual(frame(3700),frame(3700+HOUR))
+ assert.deepEqual(frame(3700).pair.contact,held.pair.contact)
+})
+test('the continuous waist bends from immutable rest vertices and both shoulders stay attached through turns',async()=>{
+ const {choose,visitPose,visitMai,visitHands,directVisit}=await import('./dist/visit.js')
+ const {installCast}=await import('./dist/cast.js')
+ const geo={}
+ installCast(gunzipSync(fs.readFileSync('dist/duet.bin.gz')),geo)
+ installCast(gunzipSync(fs.readFileSync('dist/evening.bin.gz')),geo)
+ const [,n,faces,src]=geo.npcPairMai,copy=new Uint8Array(src)
+ // A connected path from the lower contour to the shoulders, with
+ // no disconnected islands on the back or at the waist.
+ const pos=new Int16Array(src.buffer,src.byteOffset,n*6)
+ const triangles=new Uint16Array(src.buffer,src.byteOffset+n*12,faces*3)
+ const group=Array.from({length:n},(_,i)=>i)
+ const root=i=>group[i]===i?i:(group[i]=root(group[i]))
+ for(let i=0;i<triangles.length;i+=3){
+   const a=root(triangles[i])
+   group[root(triangles[i+1])]=group[root(triangles[i+2])]=a
+ }
+ const back=new Set()
+ for(let i=0;i<n;i++)if(pos[i*6+2]<0)back.add(root(i))
+ assert.equal(back.size,1)
+ const {sin,cos,hypot}=Math
+ const q={mode:'wait',inbound:{end:0},since:0}
+ let time=0,first
+ for(const key of ['face','near','turn','near','face','turn','face']){
+   choose(q,key,time,true)
+   for(let dt=0;dt<=2400;dt+=40){
+     directVisit(q,cos(dt/125),sin(dt/96))
+     const f=visitPose(q,time+dt,true)
+     if(!f.pair)continue
+     const out=[]
+     visitMai(out,f,0)
+     visitHands(out,f)
+     const {spine,a,bow,eyePoint}=f.pair
+     for(const k of [-1,1]){
+       const front=.414*sin(bow)+.004*cos(bow)
+       const ma=[spine[0]+k*.163*cos(a)+front*sin(a),spine[1]+.414*cos(bow)-.004*sin(bow),spine[2]+front*cos(a)-k*.163*sin(a)]
+       for(const [who,point] of [['A',ma],['B',[eyePoint[0]+k*.218,eyePoint[1]-.245,eyePoint[2]+.062]]]){
+         const arm=out.filter(o=>o[0]==='npcPairArm'+who)[k<0?0:1]
+         assert.ok(hypot(arm[1]+4.121-point[0],arm[2]-1.003-point[1],arm[3]+1.45-point[2])<1e-6)
+       }
+     }
+   }
+   const parts=[]
+   visitMai(parts,visitPose(q,time+2500,true),0,geo)
+   const current=parts.find(o=>o[0]==='npcPairMai').deformed
+   if(!first)first=current.slice()
+   assert.equal(first.every((v,i)=>current[i]===v),key==='face')
+   time+=2600
+ }
+ assert.deepEqual(new Uint8Array(src),copy)
+})
+test('lowered gaze frames the same physical contact on narrow and wide phones, with both meshes visible',async()=>{
+ const {choose,visitPose,visitMai,visitHands,directVisit,visitZoom,lookDown,positions}=await import('./dist/visit.js')
+ const {installCast,castSource}=await import('./dist/cast.js')
+ const geo={}
+ for(const pack of ['duet','evening'])installCast(gunzipSync(fs.readFileSync('dist/'+pack+'.bin.gz')),geo)
+ const eng=(await WebAssembly.instantiate(fs.readFileSync('dist/engine.wasm'),{env:{abort:assert.fail}})).instance.exports
+ for(const [w,h] of [[172,368],[384,166]])for(const [mode] of positions){
+   const q={mode:'wait',inbound:{end:0},since:0}
+   choose(q,mode,0,true)
+   lookDown(q,true,2500)
+   for(const side of [-1,1]){
+     let last=Infinity
+     for(const depth of [-1,0,1]){
+       directVisit(q,depth,side)
+       const f=visitPose(q,3000,true,w/h),[x,z,a,eye,pitch]=f.eye
+       const cam=eyeCamera({x,z,eye},{yaw:a-Math.PI,pitch,zoom:visitZoom(w,h,f)},w,h,true)
+       const out=[]
+       visitHands(out,f)
+       visitMai(out,f,0,geo)
+       const link=out.find(o=>o[0]==='npcPairAnatomy')
+       const [cx,cy,cz]=f.pair.touch,[u,v]=cam.project(cx,cy,cz)
+       assert.ok(u>.35*w&&u<.65*w&&v>.35*h&&v<.65*h)
+       const yaw=link[4],tilt=link.pitch,d=Math.hypot(cx-link[1],cy-link[2],cz-link[3])
+       assert.ok(d<last&&d>.05&&d<.21)
+       last=d
+       assert.ok(Math.hypot(link[1]+d*Math.sin(yaw)*Math.cos(tilt)-cx,link[2]-d*Math.sin(tilt)-cy,
+         link[3]+d*Math.cos(yaw)*Math.cos(tilt)-cz)<1e-6)
+       // Draw the full scene into a disposable depth buffer. Counting
+       // changed pixels catches an occluding hand or torso even if the
+       // mathematical centre alone would have passed the camera test.
+       const buf=eng.camera(w,h,cam.focal,cam.yaw,cam.pitch,x,z)
+       eng.perspective(eye)
+       eng.begin(0);eng.begin(3)
+       const pixels=new Uint32Array(eng.memory.buffer,buf,w*h)
+       const draw=o=>{
+         const [,size,faces,block]=geo[o[0]]
+         eng.draw(castSource(eng.memory,o.deformed||block,o.pitch,size),size,faces,3,...o.slice(1))
+       }
+       const rim=out.find(o=>o[0]===(mode==='near'?'npcPairLips':'npcPairContour'))
+       for(const o of out)if(o!==link&&o!==rim)draw(o)
+       const background=pixels.slice()
+       draw(rim)
+       const after=pixels.slice()
+       draw(link)
+       let visible=0,edge=0
+       for(let i=0;i<pixels.length;i++){
+         if(pixels[i]!==after[i])visible++
+         else if(pixels[i]!==background[i])edge++
+       }
+       assert.ok(visible>50&&edge>8,[mode,w,h,depth,side,visible,edge].join(' '))
+     }
+   }
+ }
+})
+test('the relaxed and loaded shapes follow the mesh profile, then recover on withdrawal',async()=>{
+ const {choose,directVisit,visitPose,visitMai,positions}=await import('./dist/visit.js')
+ const {installCast}=await import('./dist/cast.js')
+ const geo={}
+ for(const id of ['duet','evening'])installCast(gunzipSync(fs.readFileSync('dist/'+id+'.bin.gz')),geo)
+ const [,count,,rod]=geo.npcPairAnatomy
+ const pos=new Int16Array(rod.buffer,rod.byteOffset,count*6)
+ let end=0
+ for(let i=0;i<count;i++)end=Math.max(end,pos[6*i+2]/1000)
+ const head=geo.npcHeadEvening[3],copy=new Uint8Array(head)
+ for(const [mode] of positions){
+   const q={mode:'wait',inbound:{end:0},since:0}
+   choose(q,mode,0,true)
+   const id=mode==='near'?'Lips':'Contour'
+   const sample=(g,ms=3000)=>{
+     directVisit(q,g,.5)
+     const f=visitPose(q,ms,true),out=[]
+     visitMai(out,f,0,geo)
+     const rim=out.find(o=>o[0]==='npcPair'+id)
+     return {...f.pair,data:rim.deformed.slice(),tongue:out.find(o=>o[0]==='npcPairTongue')}
+   }
+   const rest=sample(-1),loaded=sample(1)
+   assert.ok(rest.depth<0&&loaded.depth>0)
+   assert.equal(rest.open,0)
+   assert.ok(loaded.open>.8)
+   assert.deepEqual(rest.data,new Uint8Array(geo['npcPairRest'+id][3]))
+   assert.ok(rest.data.some((v,i)=>loaded.data[i]!==v))
+   let tongue=0,purse=0,previous=0
+   for(let i=-50;i<=50;i++){
+     directVisit(q,i/50,Math.sin(i*.3))
+     const {pair:r}=visitPose(q,3000,true)
+     const d=Math.hypot(...r.contact.map((v,i)=>v-r.pivot[i]))
+     assert.ok(Math.abs(end-d-r.depth)<1e-6)
+     assert.ok(r.open>=0&&r.open<=1&&Math.abs(r.open-previous)<.24)
+     if(d>end)assert.equal(r.open,0)
+     previous=r.open
+     tongue=Math.max(tongue,r.lick)
+     purse=Math.max(purse,r.purse)
+   }
+   assert.equal(tongue>.8,mode==='near')
+   assert.equal(purse>.8,mode==='near')
+   assert.equal(!!sample(-.7).tongue,mode==='near')
+   assert.ok(!loaded.tongue&&!rest.tongue)
+   sample(1)
+   directVisit(q,-1,0,4000)
+   const release=visitPose(q,4050,true).pair
+   assert.ok(release.depth<0&&release.open>0)
+   assert.equal(visitPose(q,4160,true).pair.open,0)
+   assert.deepEqual(sample(-1,5000).data,rest.data)
+   assert.deepEqual(new Uint8Array(head),copy)
+ }
+})

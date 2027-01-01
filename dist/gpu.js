@@ -166,6 +166,7 @@ in vec3 lightPos;
 in vec3 norm;
 uniform int pass;
 uniform float clay;
+uniform vec4 touchPoint;
 in vec3 clayPos;
 uniform sampler2DShadow sunDepth;
 uniform float texel;
@@ -276,7 +277,18 @@ void main(){
     float lit=max(0.,dot(N,sunDirection()));
     float vis=pass==3?1.:visibility(lightPos,.0026+.003*(1.-lit));
     vis=mix(1.,vis,sunlight.z);
-    if(clay>.5){c=sculpted(c,N,vis);}else{
+    if(clay>1.5){
+      // Smooth clay in the close-up. A broad fill tracks the viewer,
+      // and only the short shadow around the shared contact moves.
+      vec3 view=normalize(observer.xyz-fixturePos);
+      vec3 lamp=normalize(view+vec3(-.43,.45,.32));
+      float wrap=smoothstep(-.65,1.,dot(N,lamp));
+      float edge=1.-clamp(dot(N,view),0.,1.);
+      float occlusion=touchPoint.w*(1.-smoothstep(.018,.060,distance(fixturePos,touchPoint.xyz)));
+      c*=vec3(.64,.60,.61)+vec3(.34,.39,.36)*wrap+.11*lit;
+      c+=vec3(.08,.044,.032)*edge*edge+.028*pow(wrap,12.);
+      c*=1.-occlusion*vec3(.22,.34,.37);
+    }else if(clay>.5){c=sculpted(c,N,vis);}else{
     float s=mix(.26,lit*vis,sunlight.z);
     float b=.70+.085*N.y+.43*s-.05*(1.-vis);
     c=c*(b+vec3(.033*s,0.,.06-.09*s))+vec3(0.,0.,.02353)*(1.-s);
@@ -490,6 +502,7 @@ export function gpuRenderer(canvas,geo,memory){
   }
   const nightLoc=loc('nightTint'),emitters=loc('fixtures[0]'),countLoc=loc('fixtureCount'),eyeLight=loc('observer')
   const pass=loc('pass'),orbit=loc('orbit'),lens=loc('lens'),eyeLoc=loc('eyeY'),clayLoc=loc('clay')
+  const touchLoc=loc('touchPoint')
   const groups=new Map(),meshes=new Map()
   let staticList=[],liveList=[],shadows=[],dirty=true,res=0
   function drawGroup(name,n){
@@ -540,6 +553,16 @@ export function gpuRenderer(canvas,geo,memory){
   }
   function upload(batch,cam=null,shadow=false){
     const {items,buffer}=batch,name=batch.source
+    // An articulated surface has one instance. Replace only its vertex
+    // stream, leaving the element buffer and all static assets untouched.
+    const morph=items[0]?.deformed
+    // A shared head may next be drawn in its ordinary resting pose.
+    const mesh=meshes.get(batch.name)
+    if(morph||mesh.deformed){
+      gl.bindBuffer(gl.ARRAY_BUFFER,mesh.vertices)
+      gl.bufferSubData(gl.ARRAY_BUFFER,0,morph||geo[name][3],0,geo[name][1]*12)
+      mesh.deformed=!!morph
+    }
     gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
     if(items.length*11>batch.data.length){
       batch.data=new Float32Array(items.length*11)
@@ -562,13 +585,14 @@ export function gpuRenderer(canvas,geo,memory){
     batch.n=i/11
     if(i)gl.bufferSubData(gl.ARRAY_BUFFER,0,d,0,i)
   }
-  function draw(batch){
+  function draw(batch,close=false){
     if(!batch.n)return
     const dense=batch.source?.startsWith('npcMinh')||batch.source?.startsWith('npcClay')
-    if(dense)gl.uniform1f(clayLoc,1)
+    const pair=close&&(batch.source.startsWith('npcPair')||batch.source==='npcHeadEvening'||batch.source==='npcEveningEyes')
+    if(dense||pair)gl.uniform1f(clayLoc,pair?2:1)
     gl.bindVertexArray(batch.vao)
     gl.drawElementsInstanced(gl.TRIANGLES,batch.count,gl.UNSIGNED_SHORT,0,batch.n)
-    if(dense)gl.uniform1f(clayLoc,0)
+    if(dense||pair)gl.uniform1f(clayLoc,0)
   }
   const shadow=gl.createFramebuffer()
   const dummy=gl.createTexture()
@@ -833,7 +857,7 @@ export function gpuRenderer(canvas,geo,memory){
     gl.disable(gl.BLEND)
     gl.useProgram(p)
   }
-  function render(actors,t,wildActors,clouds,beams=[]){
+  function render(actors,t,wildActors,clouds,beams=[],touch=null){
     if(outerActive&&lastCam&&!lastCam.indoor&&!lastCam.eye){
       const k=darkness(lastCam),night=[27/255,33/255,104/255]
       gl.clearColor(...atmo.fog.map((v,i)=>v+(night[i]-v)*k),1.)
@@ -848,7 +872,11 @@ export function gpuRenderer(canvas,geo,memory){
     gl.uniform1i(pass,0)
     for(const b of staticList)draw(b)
     gl.uniform1i(pass,3)
-    for(const b of assign(actors,3)){upload(b);draw(b)}
+    if(touch){
+      gl.uniform4fv(touchLoc,touch)
+      gl.uniform4f(eyeLight,lastCam.x,lastCam.eye,lastCam.z,.38+.62*atmo.night)
+    }
+    for(const b of assign(actors,3)){upload(b);draw(b,!!touch)}
     gl.bindVertexArray(null)
   }
   let drawEffects

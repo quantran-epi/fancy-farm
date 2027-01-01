@@ -12,7 +12,7 @@ const at=(p,yaw,pitch,u,v,w)=>{
  return add(p,u*cos(yaw)+h*sin(yaw),v*cos(pitch)-w*sin(pitch),h*cos(yaw)-u*sin(yaw))
 }
 const themes=['A','B']
-export const pairMeshes=['Mai','Minh','HipsA','HipsB','Anatomy','Cushion',
+export const pairMeshes=['Mai','Minh','Contour','RestContour','Lips','RestLips','Tongue','Anatomy','Cushion',
  ...themes.flatMap(t=>['Arm'+t,'Fore'+t,'Thigh'+t,'Shin'+t,'Palm'+t+'L','Palm'+t+'R','Foot'+t])]
 function part(out,id,[x,y,z],yaw=0,bow=0,roll=0,w=1,h=w,d=w){
  const p=['npc'+id,x+x0,y+y0,z+z0,yaw,w,h,d,roll]
@@ -31,17 +31,23 @@ function hinge(a,b,pole,l1,l2){
  const dot=d.reduce((s,v,i)=>s+v*pole[i],0)
  const n=pole.map((v,i)=>v-d[i]*dot)
  const along=min(len*.61,max(len*.39,(len*len+l1*l1-l2*l2)/(2*len)))
- const reach=max(0,l1*l1-along*along)
+ // Ease into extension instead of flipping at the square-root singularity.
+ const r=l1*l1-along*along
+ const reach=.5*(r+sqrt(r*r+.000004))
  const side=sqrt(reach)/max(.001,hypot(...n))
  return a.map((v,i)=>v+d[i]*along+n[i]*side)
 }
 function limb(out,who,k,shoulder,wrist,tip,pole,twist){
  const big=who==='B',span=big?.306:.254
+ const [x,y,z]=dir(wrist,tip)
+ const length=hypot(...dir(shoulder,wrist))
+ // Constrain the moving target during transitions, never disconnect
+ // the shoulder. Planted targets lie inside the reach of both links.
+ if(length>span*1.91)wrist=blend(shoulder,wrist,span*1.91/length)
  const elbow=hinge(shoulder,wrist,pole,span,span*.94)
  segment(out,'Arm'+who,shoulder,elbow)
  segment(out,'Fore'+who,elbow,wrist)
- const [x,y,z]=dir(wrist,tip)
- part(out,'PairPalm'+who+(k>0?'R':'L'),wrist,atan2(-z,x),twist,
+ part(out,'PairPalm'+who+((big?-k:k)>0?'R':'L'),wrist,atan2(-z,x),twist,
    atan2(y,hypot(x,z)),big?1.12:.98)
 }
 function leg(out,who,k,hip,knee,ankle,yaw,tip){
@@ -49,86 +55,238 @@ function leg(out,who,k,hip,knee,ankle,yaw,tip){
  segment(out,'Shin'+who,knee,ankle)
  part(out,'PairFoot'+who,ankle,yaw,tip,0,who==='B'?1.10:1)
 }
-export function duetFrame(p,aspect){
+// Only the lower part of the continuous torso flexes. Always bend from the
+// original millimetre coordinates, never from last frame's rounded result.
+// The packed index buffer, paint and rest pose are shared across sessions.
+const waist=.128
+const skins=new WeakMap()
+function skin([,count,,src],angle,load){
+ let mesh=skins.get(src)
+ if(!mesh){
+   const data=new Uint8Array(src),rows=[]
+   const pos=new Int16Array(src.buffer,src.byteOffset,6*count)
+   for(let i=0;i<count;i++){
+     const y=pos[i*6+1]
+     if(y>=232)continue
+     const prev=rows.at(-1)
+     if(prev?.y===y&&prev.end===i)prev.end++
+     else rows.push({y,start:i,end:i+1})
+   }
+   mesh={rows,data,pos,n:new Int8Array(src.buffer,src.byteOffset,count*12),
+     dst:new Int16Array(data.buffer,0,6*count),norm:new Int8Array(data.buffer,0,count*12)}
+   skins.set(src,mesh)
+ }
+ if(mesh.angle===angle&&mesh.load===load)return mesh.data
+ const {rows,data,pos,n,dst,norm}=mesh
+ for(const {y,start,end} of rows){
+   const t=min(1,max(0,(232-y)/208)),a=angle*smooth(t),d=-angle*6*t*(1-t)/208
+   const c=cos(a),s=sin(a),h=y-waist*1000
+   const squash=load*smooth((-y-48)/68)
+   for(let j=start;j<end;j++){
+     const i=j*6,k=j*12,z=pos[i+2],v=h+6*squash
+     dst[i]=Math.round(pos[i]*(1+.032*squash))
+     dst[i+1]=Math.round(waist*1000+v*c-z*s)
+     dst[i+2]=Math.round(v*s+z*c)
+     // Inverse transpose of the bend, including its varying slope.
+     const x=n[k+6],w=n[k+8],u=(n[k+7]-d*h*w)/(1-d*z)
+     const scale=127/max(1,sqrt(x*x+u*u+w*w))
+     norm[k+6]=Math.round(scale*x)
+     norm[k+7]=Math.round(scale*(u*c-w*s))
+     norm[k+8]=Math.round(scale*(u*s+w*c))
+   }
+ }
+ mesh.angle=angle;mesh.load=load
+ return data
+}
+// Both shapes were sampled from the same rings in Blender. Blend the
+// normal and the paint as well as the location, leaving the UV-free
+// outer edge embedded in the skin. Reuse one working buffer per mesh.
+const targets=new WeakMap()
+function shape(geo,id,amount){
+ const [,count,,src]=geo['npcPair'+id]
+ let m=targets.get(src)
+ if(!m){
+   const [,n,,base]=geo['npcPairRest'+id]
+   if(count!==n)throw Error('Sai số đỉnh '+id)
+   const data=new Uint8Array(src)
+   const view=b=>new Int16Array(b.buffer,b.byteOffset,n*6)
+   const bytes=b=>new Int8Array(b.buffer,b.byteOffset,n*12)
+   m={data,base,start:view(base),end:view(src),pos:view(data),a:bytes(base),b:bytes(src),norm:bytes(data)}
+   targets.set(src,m)
+ }
+ if(m.amount===amount)return m.data
+ const {data,base,start,end,pos,a,b,norm}=m
+ for(let j=0;j<count;j++){
+   for(let i=j*6,k=j*12;i<j*6+3;i++,k++){
+     pos[i]=Math.round(mix(start[i],end[i],amount))
+     norm[k+6]=Math.round(mix(a[k+6],b[k+6],amount))
+     data[k+9]=Math.round(mix(base[k+9],src[k+9],amount))
+   }
+ }
+ m.amount=amount
+ return data
+}
+function jaw([,count,,src],open,purse){
+ let m=targets.get(src)
+ if(!m){
+   const data=new Uint8Array(src),weights=[]
+   const rest=new Int16Array(src.buffer,src.byteOffset,6*count)
+   for(let i=0;i<count*6;i+=6){
+     const x=Math.abs(rest[i]),y=rest[i+1],z=rest[i+2]
+     if(y>=-40||z<36||x>76)continue
+     const weight=smooth((-40-y)/57)*smooth((76-x)/42)*smooth((z-36)/35)
+     const lips=smooth((46-x)/25)*smooth((z-83)/16)*smooth((29-Math.abs(y+65))/14)
+     weights.push({i,weight,lips})
+   }
+   m={data,weights,rest,dst:new Int16Array(data.buffer,0,6*count)}
+   targets.set(src,m)
+ }
+ const {data,weights,rest,dst}=m
+ if(m.open===open&&m.purse===purse)return data
+ for(const {i,weight,lips} of weights){
+   dst[i]=Math.round(rest[i]*(1-.045*weight*purse))
+   dst[i+1]=Math.round(rest[i+1]-weight*open*10)
+   dst[i+2]=Math.round(rest[i+2]-lips*open*14+weight*purse*4)
+ }
+ m.open=open;m.purse=purse
+ return data
+}
+// Signed depth relative to the 165 mm tip. The rounded leading edge
+// loads the rim first. It settles onto the narrower section behind it.
+// The jaw follows the stroke, never a looping playback timer.
+function response(g,n,grip){
+ const travel=.205-(.145-.020*n)*(.5+.5*g+.065*(1-g*g))
+ const depth=.165-travel
+ const load=grip*smooth(depth/.087)
+ const touch=grip*smooth(depth/.018)
+ const roll=smooth((depth+.040)/.017)*(1-smooth((depth-.001)/.046))
+ const lick=n*grip*roll
+ const purse=n*touch*smooth((depth-.012)/.026)*(1-smooth((depth-.05)/.03))
+ const open=min(1,touch*(1-.16*smooth((depth-.025)/.021)+.10*load)-.10*purse)
+ return {travel,depth,load,touch,lick,purse,open}
+}
+export function duetFrame(p,aspect,focus=0){
  const b=p.fold,c=p.recline,n=p.approach-b-c,base=1-p.approach
  const value=(standing,front,back,rest)=>standing*base+front*n+back*b+rest*c
  const g=p.pulse,lean=p.x,w=p.sway
- const turn=sin(p.yaw)**2,away=.25*turn+.21*base
- const y=value(.37,.328,.378,.168)+.016*g+.046*turn
- const z=-value(.70,.530,.355,.346)-away+.062*g
- const hip=[lean,y,z],a=p.yaw
+ // Release before a change of support, including a switch interrupted
+ // halfway through. A sideways gesture by itself never releases a grasp.
+ const grip=smooth((max(b,c,n)-.72)/.28)
+ const now=response(g,n,grip)
+ const {travel,depth,touch,lick,purse}=now
+ const soft=p.soft==null||p.soft===g?now:response(p.soft,n,grip)
+ const load=mix(now.load,soft.load,.38)
+ const open=now.open+.35*max(0,soft.open-now.open)
+ const a=p.yaw
+ const turn=sin(a)**2,away=.25*turn+.21*base+.14*(1-grip)
+ const y=value(.37,.328,.378,.168)+.013*g+.046*turn-.008*load
+ const z=-value(.70,.530,.355,.346)-away+.043*g-.029*load
+ const hip=[lean,y,z]
  const bow=value(.04,.268,1.354,-1.493)*(1-.87*turn)+.053*g+.009*w
+ const pelvic=bow+(.19*b-.105*n-.106*c+.064*load)*(1-turn)
+ const spine=at(at(hip,a,pelvic,0,waist,0),a,bow,0,-waist,0)
  const tilt=p.tilt*.53
- const root=at(hip,a,bow,0,.676+.004*w,.019)
- const headYaw=a+p.glance*.64,headPitch=bow+value(-.12,-.644,-.725,.491)-.064*g
+ const root=at(spine,a,bow,0,.676+.004*w,.019)
+ const headYaw=a+p.glance*.64,headPitch=bow+value(-.12,-1.182,-.725,.491)-.064*g+.040*purse-.065*lick
  const head=add(root,-.009*tilt,0,.01*cos(a))
- const body=[-.012*lean,value(.492,.917,.423,.268)+.004*g,value(.035,.006,-.060,-.166)-.014*g]
+ const mouthY=.067+.005*open+.002*lick
+ const mouth=at(head,headYaw,headPitch,mouthY*sin(tilt),-mouthY,.110+.004*open+.003*purse-.003*load)
+ const lower=at(hip,a,pelvic,0,-.121+.006*load,.018)
+ const contact=blend(lower,mouth,n)
+ // A common surface constraint solves both roots. Slide along the
+ // contact normal, progressively yielding less near the end of travel.
+ const bend=-.075-.025*b+.22*c
+ const normal=[-1.38*lean,.105+.56*n+.055*b-.09*c-.22*lick,1]
+ const reach=travel/hypot(...normal)
+ const locked=add(contact,...normal.map(v=>v*reach))
+ const offset=at([0,0,0],PI,bend,0,-.057,.095)
+ const free=[0,value(.492,.917,.423,.268),value(.035,.006,-.06,-.166)+.125]
+ const body=blend(free,dir(offset,locked),grip)
+ const pivot=add(body,...offset)
+ const axis=blend([0,-.24,-1],normal.map(v=>-v),grip)
  const eye=[.012*lean,value(1.184,1.532,1.066,.887)+.13*turn-.028*g,value(-.042,-.128,-.207,-.420)+.110*turn]
  const gap=dir(eye,head),far=max(.105,-gap[2])
  const yaw=PI-atan2(gap[0],far)*.78
  const margin=mix(.416,.236,smooth((aspect-.56)/1.28))
  const pitch=atan2(-gap[1],hypot(gap[0],far))+margin*value(.82,.34,1,1)
- return {hip,a,bow,head,headYaw,headPitch,tilt,body,turn,eyePoint:eye,
-   eye:[x0+eye[0],z0+eye[2],yaw,y0+eye[1],pitch]}
+ // Minh leans in and lowers his gaze. Keep the horizon steady even
+ // directly above the contact point. Do not move the planted hands.
+ const close=focus*grip
+ const gaze=blend(eye,add(pivot,.01+.16*lean,.50+.044*b,-.026),close)
+ const aim=dir(gaze,blend(contact,pivot,.18))
+ const look=mix(pitch,atan2(-aim[1],-aim[2])-.045,close)
+ return {hip,a,bow,spine,pelvic,head,headYaw,headPitch,tilt,body,bend,turn,grip,load,
+   mouth,contact,pivot,axis,close,eyePoint:eye,depth,lick,purse,open,
+   touch:[...add(contact,x0,y0,z0),touch*(.55+.45*load)],
+   eye:[x0+gaze[0],z0+gaze[2],mix(yaw,PI,close),y0+gaze[1],look]}
 }
-export function drawPartner(out,{pair,p},t){
- const {hip,a,bow,head,headYaw,headPitch,tilt,turn}=pair
+export function drawPartner(out,{pair,p},t,geo){
+ const {hip,a,bow,spine,pelvic,head,headYaw,headPitch,tilt,grip,load,mouth}=pair
  const b=p.fold,c=p.recline,n=p.approach-b-c
- const pelvic=.33*bow-.82*c
- part(out,'PairHipsA',hip,a,pelvic)
- part(out,'PairMai',hip,a,bow,0,1,1+.006*p.sway,1)
- part(out,'HeadEvening',head,headYaw,headPitch,tilt,1.045)
+ const torso=part(out,'PairMai',spine,a,bow)
+ if(geo)torso.deformed=skin(geo.npcPairMai,pelvic-bow,load*(1-n))
+ const {depth,lick,purse,open}=pair
+ const lower=part(out,'PairContour',hip,a,pelvic,0,1,1-.05*load*(1-n),1)
+ if(geo)lower.deformed=shape(geo,'Contour',open*(1-n))
+ const face=part(out,'HeadEvening',head,headYaw,headPitch,tilt,1.045)
+ const visible=smooth((n-.74)/.23)
+ if(visible>.001){
+   const aperture=min(1,visible*open+.51*lick*(1-open))
+   const lip=at(mouth,headYaw,headPitch,0,0,-.014*(1-visible))
+   const rim=part(out,'PairLips',lip,headYaw,headPitch,tilt,visible)
+   if(geo){
+     face.deformed=jaw(geo.npcHeadEvening,aperture,purse)
+     rim.deformed=shape(geo,'Lips',aperture)
+   }
+   if(lick>.001){
+     const sweep=sin(PI*(depth+.025)/.054)
+     const root=at(mouth,headYaw,headPitch,.009*sweep*lick,-.002-.013*open,-.007+.010*lick)
+     part(out,'PairTongue',root,headYaw+.66*sweep,headPitch+.17+.38*open,tilt+.72*sweep,lick)
+   }
+ }
  const phase=t%7.9
  const blink=1-.96*max(smooth((phase-1.6)/.09)*smooth((1.9-phase)/.19),
    smooth((phase-5.8)/.09)*smooth((6.12-phase)/.20))
  part(out,'EveningEyes',head,headYaw,headPitch,tilt,1.045,1.045*blink,1.045)
- // The head rests on a cushion only in the reclining pose.
  if(c>.36){
    const k=smooth((c-.36)/.64)
    part(out,'PairCushion',[0,.058*k,-1.095],0,0,0,4.37*k,4*k,4.55*k)
  }
  for(const k of [-1,1]){
-   const top=at(hip,a,pelvic,k*.085,-.004,0)
+   const top=at(hip,a,pelvic,k*.072,-.019,.018)
    const knee=at(hip,a,0,k*(.158+.055*b+.135*c),.068-hip[1]+.066*n+.294*c+.035*k*p.stride,.095+.148*n+.068*c)
    const ankle=at(hip,a,0,k*(.19+.17*c),.058-hip[1],-.231+.159*n+.703*c)
    leg(out,'A',k,top,knee,ankle,a+PI*(1-c)+k*.24,.13-.64*c)
-   const shoulder=at(hip,a,bow,k*.163,.414,.004)
+   const shoulder=at(spine,a,bow,k*.163,.414,.004)
    const loose=at(hip,a,0,k*.204,.143,.25+.087*n)
-   const reach=at(hip,a,0,k*.209,.026-hip[1],.59)
+   const reach=[-k*.226,.032,-.977]
    const raised=at(hip,a,0,k*.282,.252,-.119)
-   const wrist=blend(blend(loose,reach,b*(1-turn)),raised,c*(1-turn))
+   const planted=b*grip
+   const wrist=blend(blend(loose,reach,planted),raised,c*grip)
    const tip=at(wrist,a,0,-k*(.042+.061*c),-.08+.08*b+.11*c,.13)
-   limb(out,'A',k,shoulder,wrist,tip,[k*cos(a),-.54,-k*sin(a)-.21*cos(a)],k*.35)
+   limb(out,'A',k,shoulder,wrist,tip,[k*cos(a),-.54,-k*sin(a)-.21*cos(a)],mix(k*.35,-PI/2,planted))
  }
 }
 export function drawFirstPerson(out,{pair,p}){
- const {hip,a,bow,head,body,eyePoint,turn}=pair
- const b=p.fold,c=p.recline,n=p.approach-b-c
- const bend=-.075-.025*b+.22*c
- part(out,'PairHipsB',body,PI,bend*.23)
- part(out,'PairMinh',body,PI,bend,0,1,1.05,1)
- const pivot=add(body,0,-.057,-.082)
- const contact=at(head,pair.headYaw,pair.headPitch,0,-.068,.103)
- const axis=dir(pivot,blend(add(hip,0,-.074,.06*b-.07*c),contact,n))
- part(out,'PairAnatomy',pivot,PI+atan2(-axis[0],-axis[2]),-atan2(axis[1],max(.10,-axis[2])))
+ const {hip,a,bow,spine,pelvic,head,body,bend,eyePoint,grip,pivot,axis,load}=pair
+ const c=p.recline,n=p.approach-p.fold-c
+ part(out,'PairMinh',body,PI,bend)
+ part(out,'PairAnatomy',pivot,atan2(axis[0],axis[2]),-atan2(axis[1],hypot(axis[0],axis[2])))
  for(const k of [-1,1]){
-   const top=add(body,k*.089,-.04,0)
-   const knee=add(body,k*(.186+.104*c),-.335-.021*n+.15*c,-.114-.047*c)
+   const top=at(body,PI,bend,-k*.084,-.037,0)
+   const knee=add(body,k*(.186+.104*c),max(.063-body[1],-.335-.021*n+.15*c),-.114-.047*c)
    const ankle=add(knee,k*.029,-.354*n,-.12*n+.323*(1-n))
    leg(out,'B',k,top,knee,ankle,0,.22)
-   // Put the palms on the two moving shoulder/waist anchors. Release
-   // before crossing sides, then settle onto the new contact points.
    const shoulder=add(eyePoint,k*.218,-.245,.062)
-   const temple=add(head,k*.118,-.052,.065)
-   const waist=add(hip,k*.161,.056,.024)
-   const clavicle=at(hip,a,bow,k*.19,.292,.105)
-   const target=blend(blend(waist,temple,n),clavicle,c)
+   // Contact is on the pad of the palm, 6 cm beyond its wrist.
+   const temple=at(head,pair.headYaw,pair.headPitch,k*.115,-.022,.006)
+   const flank=at(hip,a,pelvic,-k*(.166+.002*load),-.009,.002)
+   const ribs=at(spine,a,bow,k*.131,.237,.012)
+   const pad=blend(blend(flank,temple,n),ribs,c)
+   const target=add(pad,k*(.025-.004*load),.012-.026*n,.063)
    const rest=add(shoulder,k*.078,-.374,-.257)
-   const release=max(turn,1-p.approach)
-   let wrist=blend(target,rest,release)
-   const length=hypot(...dir(shoulder,wrist))
-   if(length>.59)wrist=blend(shoulder,wrist,.59/length)
-   const tip=add(wrist,-k*(.018+.03*c),-.014+.055*n-.011*b,-.143)
-   limb(out,'B',k,shoulder,wrist,tip,[k*.74,-1,.38],k*(.54+.77*n))
+   const wrist=blend(rest,target,grip)
+   const tip=add(wrist,-k*(.021+.013*c),-.022+.052*n,-.143)
+   limb(out,'B',k,shoulder,wrist,tip,[k*.74,-1,.38],(k<0?PI:0)+k*(.12+.16*n))
  }
 }

@@ -733,6 +733,7 @@ async function openPrivate(){
      return World.visitStatus(s.visit,now())
    },
    select(s,key){return ready()&&World.visitAction(s.visit,key,now())},
+   gaze(s,down){return ready()&&World.gazeVisit(s.visit,down)},
    steer(s,depth,side){return ready()&&World.steerVisit(s.visit,depth,side)},
    finish(s){
      s.closed=true

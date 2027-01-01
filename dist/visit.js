@@ -20,13 +20,39 @@ export function choose(q,mode,t,quiet=false){
 }
 // Offset is a hand position, not a playback clock. A pointer release leaves
 // the two characters at their last offset. Only breathing uses wall time.
-export function directVisit(q,depth,side){
+export function directVisit(q,depth,side,now){
  if(!q||q.mode==='wait'||![depth,side].every(Number.isFinite))return false
+ if(Number.isFinite(now)){
+   const {depth:d=0,side:x=0,soft=d}=controls(q,now)
+   q.input={time:now,depth:d,side:x,soft}
+ }else q.input=null
  q.depth=Math.min(1,max(-1,depth))
  q.side=Math.min(1,max(-1,side))
  return true
 }
-function stance({mode,depth=0,side=0},h,quiet){
+// Time-based easing is independent of pointer frequency. In particular,
+// a final drag always settles exactly, without oscillation or autoplay.
+function controls(q,t){
+ const {input,depth=0,side=0}=q
+ if(!input||t>=input.time+160)return q
+ const elapsed=max(0,t-input.time)
+ const ease=ms=>1-(1-min(1,elapsed/ms))**3
+ const u=ease(100)
+ // Tissue relaxes a little later than the rigid joint, including on
+ // quick reversals. The extra 60 ms never advances the gesture itself.
+ return {mode:q.mode,depth:mix(input.depth,depth,u),side:mix(input.side,side,u),
+   soft:mix(input.soft,depth,ease(160))}
+}
+function gaze(q,t){
+ const {look}=q
+ return look?mix(look.from,+look.down,smooth((t-look.time)/300)):0
+}
+export function lookDown(q,down,t,quiet=false){
+ if(!q||q.mode==='wait')return false
+ q.look={down,from:quiet?+down:gaze(q,t),time:t}
+ return true
+}
+function stance({mode,depth=0,side=0,soft=depth},h,quiet){
  const turn=+(mode==='turn'),face=+(mode==='face'),near=+(mode==='near')
  const active=face+turn+near
  const wave=depth*active
@@ -37,7 +63,7 @@ function stance({mode,depth=0,side=0},h,quiet){
    bend:1.14*active+.025*wave, bow:turn*(1.124+.067*wave)+near*(.205+.109*wave)-face*(1.315+.038*wave),
    nod:-.106-.58*near-.398*turn+.516*face+.092*wave-.31*near*max(0,wave),
    tilt:.018*breath+.06*side+.055*near*wave,glance:-.49*turn+.02*breath-.15*side,
-   stride:0,approach:active,fold:turn,recline:face,pulse:wave,sway:breath,
+   stride:0,approach:active,fold:turn,recline:face,pulse:wave,soft:soft*active,sway:breath,
    pitch:.167+.722*near+.665*turn+.915*face+.047*wave,
    eye:1.495-.103*near-.343*turn-.53*face-.032*wave,
    lean:.52*face+.061*turn-.01*wave
@@ -45,7 +71,7 @@ function stance({mode,depth=0,side=0},h,quiet){
 }
 function sample(q,t,quiet){
  const h=max(0,(t-q.since)/1000)
- const p=stance(q,h,quiet)
+ const p=stance(controls(q,t),h,quiet)
  if(!q.from||h>=2.25)return p
  const w=smooth(h/2.25),lift=sin(PI*w)
  for(const key in p)p[key]=mix(q.from[key],p[key],w)
@@ -59,7 +85,7 @@ function sample(q,t,quiet){
  p.stride+=.44*lift*sin(2*PI*w)
  return p
 }
-export const visitZoom=(w,h)=>min(1,1.72*h/w)
+export const visitZoom=(w,h,frame)=>min(1,1.72*h/w)*(1+(frame?.pair?.close||0)*1.25)
 export function visitPose(q,now,quiet=false,aspect=.5){
  const {x,z}=meetingSpot
  if(now<q.inbound.end){
@@ -73,7 +99,7 @@ export function visitPose(q,now,quiet=false,aspect=.5){
  }
  const p=sample(q,now,quiet)
  if(q.enter!=null&&now>=q.enter){
-   const pair=duetFrame(p,aspect)
+   const pair=duetFrame(p,aspect,gaze(q,now))
    return {p,pair,eye:pair.eye}
  }
  // The camera remains at Minh's eye. Track the head joint through a turn,
@@ -89,8 +115,8 @@ export function visitPose(q,now,quiet=false,aspect=.5){
 }
 // Emit through the normal chef rig. The separate evening mesh uses the
 // same shoulders and wrists, with a fitted blouse, updo and lower shoes.
-export function visitMai(out,frame,t){
- if(frame.pair)return drawPartner(out,frame,t)
+export function visitMai(out,frame,t,geo){
+ if(frame.pair)return drawPartner(out,frame,t,geo)
  const p=frame.p,walk=frame.walk
  if(!p&&!walk)return
  const s=size,x=p?meetingSpot.x+p.x:walk.x,z=p?meetingSpot.z-p.gap:walk.z

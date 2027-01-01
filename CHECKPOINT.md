@@ -1,5 +1,13 @@
 # Last Survival · Điểm tiếp tục ngày 01/01/2027
 
+## Mô hình Mai và tiếp xúc trong phiên riêng · 01/01/2027
+
+- [x] Chỉ cập nhật phiên riêng của hai nhân vật trưởng thành sau `e3c2965`. Mở khóa, xác nhận 18+, chọn tư thế rồi bấm **Nhìn xuống** để xem gần bằng mắt Minh. **Nhìn lên** trở về góc cũ. Kéo dọc để điều khiển khoảng cách, kéo ngang để nghiêng, thả để giữ, bấm **Dừng** để thoát. Không thêm dữ liệu vào bản lưu, không đưa ảnh riêng vào kho mã.
+- `tools/characters/cast/duet.py` dựng một mặt liền qua lưng, eo và hông, hai cặp lưới có cùng thứ tự đỉnh khi nghỉ và khi chịu lực, cùng phần lưỡi riêng. `evening.py` chỉnh chân dung Mai. Để dựng lại, chạy `blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/duet.py -- dist`, rồi thay `duet.py` bằng `evening.py`. Hai gói lần lượt có 23 và 8 khối.
+- `dist/duet.js` dùng chung một điểm tiếp xúc và trục chuyển động, giới hạn tầm tay, uốn lưng và nội suy bề mặt theo độ sâu. Môi, hàm và lưỡi đi theo thao tác. Mô mềm hồi chậm hơn khớp 60 ms. Đây là mô phỏng theo hình dạng đặt trước, chưa có bộ giải va chạm toàn thân. CPU và WebGL cùng dùng đỉnh biến dạng. WebGL thêm bóng mềm ở điểm tì và trả khuôn mặt về trạng thái nghỉ khi đổi cảnh.
+- Đã chạy `node tools/pwa.mjs`, `npm test` (494/494), `node tools/guide.mjs --check` và `git diff --check`. Đã kiểm tra khung dọc và ngang bằng bộ dựng WASM, biên dịch và liên kết shader trên OpenGL ES 3.2. Mô phỏng điều khiển và khóa lại bằng sự kiện trong Node. Thiếu tệp chạy Chromium nên chưa thử lượt này trong trình duyệt hoặc trên điện thoại thật.
+- Tiếp theo, thử kéo nhanh hai chiều và đổi góc trên Safari iOS và Chrome Android. Kiểm tra tốc độ khung hình, vùng chạm, ngón tay tại hai đầu biên độ, đổi tư thế giữa chừng và khóa khi chuyển ứng dụng. Khóa cục bộ chỉ bảo vệ giao diện. Tài nguyên tĩnh trên Pages vẫn có đường dẫn trực tiếp.
+
 ## Điều khiển hai nhân vật 3D trong phiên riêng · 01/01/2027
 
 - [x] Tách hai mẫu người lớn 3D khỏi nhân vật sinh hoạt. Mai vẫn mặc trang phục khi đi tới và chờ. Sau khi mở khóa, xác nhận 18+ và tự chọn tư thế, cảnh riêng diễn ra trên giường Minh. Giữ điều khiển kéo và phím mũi tên, đổi ba tư thế, thả tay giữ vị trí, bấm Dừng để kết thúc.

@@ -11,6 +11,19 @@ red, navy, forest = 'ba303b', '233750', '22645b'
 brown, coffee = '533133', '352325'
 
 
+def blend(a,b,w):
+    return tuple(round(u+(v-u)*w) for u,v in zip(a,b))
+
+def spline(nodes,steps=4):
+    out=[]
+    for j in range(len(nodes)-1):
+        a,b,c,d=(nodes[max(0,min(len(nodes)-1,j+k))] for k in (-1,0,1,2))
+        for m in range(steps):
+            t=m/steps
+            out.append(tuple(y+.5*t*((z-x)+t*(2*x-5*y+4*z-w+t*(3*(y-z)+w-x)))
+                             for x,y,z,w in zip(a,b,c,d)))
+    return out+[nodes[-1]]
+
 def surface(grid, color, closed=True):
     """Rows wrap around Y, starting at the centre front (+Z)."""
     offset = len(v)

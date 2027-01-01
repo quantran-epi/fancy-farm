@@ -14,14 +14,14 @@ export async function unlock(password,storage=localStorage,setup=false,signal){
  if(setup)storage.setItem(storageKey,token)
  return storage.getItem(storageKey)===token
 }
-export function privateMenu({prepare,invite,status,select,steer,finish}){
+export function privateMenu({prepare,invite,status,select,steer,gaze,finish}){
  if(document.querySelector('#privateRoom'))return
  const box=document.createElement('dialog')
  box.id='privateRoom'
  box.setAttribute('aria-labelledby','privateTitle')
  document.body.append(box)
  let timer,meeting,locked=false,arrived=false,chosen
- let depth=0,side=0,drag=null,pad
+ let depth=0,side=0,drag=null,pad,look,down=false
  const session=new AbortController()
  const stop=()=>{
    if(session.signal.aborted)return
@@ -121,7 +121,15 @@ export function privateMenu({prepare,invite,status,select,steer,finish}){
    pad.onlostpointercapture=pad.onpointercancel=pad.onpointerup=e=>{
      if(drag?.id===e.pointerId)drag=null
    }
-   box.append(pad,bar)
+   look=document.createElement('button')
+   look.type='button'
+   look.className='visitLook'
+   look.onclick=()=>{
+     if(!chosen||locked||!gaze(meeting,!down))return
+     down=!down
+     feedback()
+   }
+   box.append(pad,bar,look)
    feedback()
    const current=bar.querySelector('[aria-pressed=true]')||bar.querySelector('button')
    current.focus({preventScroll:true})
@@ -135,6 +143,8 @@ export function privateMenu({prepare,invite,status,select,steer,finish}){
    feedback()
  }
  function feedback(){
+   look.hidden=!chosen
+   look.textContent=down?'Nhìn lên':'Nhìn xuống'
    pad.tabIndex=chosen?0:-1
    pad.setAttribute('aria-disabled',!chosen)
    pad.setAttribute('aria-valuenow',Math.round(depth*100))

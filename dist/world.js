@@ -39,7 +39,7 @@ import {crewNames,roleOf,sentries,handlers,isHandler} from './watch.js'
 import {summit,ladder,ascent,onLadder,summitOptics} from './summit.js'
 import {assignHere,summon,dismiss,visitors,meetingSpot} from './rally.js'
 import {pairMeshes} from './duet.js'
-import {appointment,choose,directVisit,visitPose,visitZoom,visitHands,visitMai} from './visit.js'
+import {appointment,choose,directVisit,lookDown,visitPose,visitZoom,visitHands,visitMai} from './visit.js'
 import {teamMember,gunMounts,ramparts,watchParty,lowerWatch,walkRing,patrolPose,patrolCamera} from './watch-scene.js'
 import {cabinetScene,cabinet,atCabinet,rackPlan,rackScene} from './armory.js'
 import {plantingView} from './planting.js'
@@ -256,7 +256,7 @@ function updateWalk(dt,paused){
      point=head.track(pose[0],pose[1],walk.look,dt,pose[2],reduced||!!visitFrame?.pair)
      gait.reset();settling=true
      if(!eyes||point.x!==eyes.x||point.z!==eyes.z||point.eye!==eyes.eye||
-       eyes.yaw!==walk.look.yaw||eyes.pitch!==walk.look.pitch||eyes.zoom!==(visit?visitZoom(W,H):walk.look.zoom))changed=true
+       eyes.yaw!==walk.look.yaw||eyes.pitch!==walk.look.pitch||eyes.zoom!==(visit?visitZoom(W,H,visitFrame):walk.look.zoom))changed=true
    }else{
      if(settling){stand(hero,walkable);settling=false;changed=true}
      if(arriveAt){
@@ -293,7 +293,7 @@ function updateWalk(dt,paused){
    if(lens&&lens.textContent!==power)lens.textContent=power
  }else{
    // An ultrawide viewport otherwise crops the top of a close face.
-   const look=visit?{...walk.look,zoom:visitZoom(W,H)}:walk.look
+   const look=visit?{...walk.look,zoom:visitZoom(W,H,visitFrame)}:walk.look
    eyes=eyeCamera(point,look,W,H,indoor)
  }
  if(entering)applyTint()
@@ -754,7 +754,7 @@ function vector(obj,mode){
 
  }
  let g=geo[name]
- eng.draw(g[3]?castSource(eng.memory,g[3],visit?obj.pitch:0,g[1]):g[0],g[1],g[2],mode,x,y,z,r,s,h,t,q)
+ eng.draw(g[3]?castSource(eng.memory,obj.deformed||g[3],visit?obj.pitch:0,g[1]):g[0],g[1],g[2],mode,x,y,z,r,s,h,t,q)
 }
 let distant=false,reduced,scenery=[],softwareValley,frustum
 // A conservative screen-space test used before terrain sampling and posing.
@@ -956,8 +956,13 @@ export function visitStatus(q,t){
 export function visitAction(q,key,t){
  return visitStatus(q,t)==='here'&&choose(q,key,t,!!reducedMotion?.matches)
 }
+export function gazeVisit(q,down){
+ if(!q||q!==visit||!lookDown(q,down,Date.now(),!!reducedMotion?.matches))return false
+ changed=true
+ return true
+}
 export function steerVisit(q,depth,side){
- if(!q||q!==visit||!directVisit(q,depth,side))return false
+ if(!q||q!==visit||!directVisit(q,depth,side,reducedMotion?.matches?undefined:Date.now()))return false
  changed=true
  return true
 }
@@ -2154,7 +2159,7 @@ function animate(t){
  const petTime=withPet(ritual)?playTime(now):t
  if(!visit)companions(liveActors,indoor,ritual,t,petTime,game.life.activity?.treatId,!view&&!trip&&!activity?hero:null)
  minhParts(liveActors,playerStart,!!eyes&&!piloting())
- if(visit)visitMai(liveActors,route.length?visitPose(visit,now):visitFrame,t)
+ if(visit)visitMai(liveActors,route.length?visitPose(visit,now):visitFrame,t,geo)
  const guests=visit?[]:visitors(game.guard,now,hero)
  for(const p of guests){
    if(p.indoor!==indoor)continue
@@ -2260,7 +2265,7 @@ function drawLive(t){
  if(gpu){
   const outside=!indoor&&outerWorld
   const waterTime=reducedMotion?.matches?0:t
-  gpu.render(displayActors,waterTime,beasts,outside?outerWorld.sampleClouds(waterTime):null,beams)
+  gpu.render(displayActors,waterTime,beasts,outside?outerWorld.sampleClouds(waterTime):null,beams,visitFrame?.pair?.touch)
   return
  }
  if(crop.cache.pad&&(view==='patrol'||view==='member'||view==='traveler'))eng.liveCrop(crop.left,crop.top,canvas.width,canvas.height)
