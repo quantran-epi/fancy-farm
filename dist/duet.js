@@ -2,7 +2,7 @@
 // room. A joint, the hand it supports and the camera all sample the same frame.
 import {mai,femur,tibia} from './mai-rig.js'
 import {smooth} from './rig.js'
-const {cos,sin,atan2,hypot,min,max,sqrt,PI}=Math
+const {cos,sin,atan2,hypot,min,max,sqrt,exp,abs,PI}=Math
 const x0=-4.121,z0=-1.45,y0=1.003
 const mix=(a,b,t)=>a+(b-a)*t
 const add=([x,y,z],a,b,c)=>[x+a,y+b,z+c]
@@ -17,7 +17,7 @@ const at=(p,yaw,pitch,u,v,w,roll=0)=>{
 }
 const themes=['A','B']
 export const pairMeshes=['Mai','Minh','Contour','RestContour','Lips','RestLips','Tongue','Anatomy','Cushion',
- ...themes.flatMap(t=>['Arm'+t,'Fore'+t,'Thigh'+t,'Shin'+t,'Palm'+t+'L','Palm'+t+'R','Foot'+t])]
+ ...themes.flatMap(t=>['Arm'+t,'Fore'+t,'Elbow'+t,'Thigh'+t,'Shin'+t,'Knee'+t,'Palm'+t+'L','Palm'+t+'R','Foot'+t])]
 function part(out,id,[x,y,z],yaw=0,bow=0,roll=0,w=1,h=w,d=w){
  const p=['npc'+id,x+x0,y+y0,z+z0,yaw,w,h,d,roll]
  p.pitch=bow
@@ -41,7 +41,12 @@ function hinge(a,b,pole,l1,l2){
  const side=sqrt(reach)/max(.001,hypot(...n))
  return a.map((v,i)=>v+d[i]*along+n[i]*side)
 }
-function limb(out,who,k,shoulder,wrist,tip,pole,twist){
+// Flesh rebounds around a joint: the hinge stays put, the tissue past it
+// lags behind and overshoots. Small angles keep the wrist on its target.
+function soft(target,pivot,amount){
+ return dir(pivot,target).map((v,i)=>pivot[i]+v*(1+amount*(i===1?.7:1)))
+}
+function limb(out,who,k,shoulder,wrist,tip,pole,twist,jiggle=0){
  const big=who==='B',span=big?.306:mai.arm,fore=big?span*.94:mai.forearm
  const [x,y,z]=dir(wrist,tip)
  const length=hypot(...dir(shoulder,wrist))
@@ -51,12 +56,17 @@ function limb(out,who,k,shoulder,wrist,tip,pole,twist){
  if(length>limit)wrist=blend(shoulder,wrist,limit/length)
  const elbow=hinge(shoulder,wrist,pole,span,fore)
  segment(out,'Arm'+who,shoulder,elbow)
- segment(out,'Fore'+who,elbow,wrist)
- part(out,'PairPalm'+who+((big?-k:k)>0?'R':'L'),wrist,atan2(-z,x),twist,
+ // A capped, rounded forearm overlaps the upper arm at the hinge, so the
+ // elbow reads as one continuous limb instead of two pushed-together rods.
+ const softWrist=jiggle?soft(wrist,elbow,.5*jiggle):wrist
+ part(out,'PairElbow'+who,elbow,0,0,0,1,1,1)
+ segment(out,'Fore'+who,elbow,softWrist)
+ part(out,'PairPalm'+who+((big?-k:k)>0?'R':'L'),softWrist,atan2(-z,x),twist,
    atan2(y,hypot(x,z)),big?1.12:.98)
 }
 function leg(out,who,k,hip,knee,ankle,yaw,tip){
  segment(out,'Thigh'+who,hip,knee)
+ part(out,'PairKnee'+who,knee,0,0,0,1,1,1)
  segment(out,'Shin'+who,knee,ankle)
  part(out,'PairFoot'+who,ankle,yaw,tip,0,who==='B'?1.10:1)
 }
@@ -77,13 +87,22 @@ function skin([,count,,src],angle,load,breath,lag,bow,recoil){
      if(prev?.y===y&&prev.end===i)prev.end++
      else rows.push({y,start:i,end:i+1})
    }
-   mesh={rows,data,pos,n:new Int8Array(src.buffer,src.byteOffset,count*12),
+   // Breast tissue is its own soft body: it lags behind the ribs and
+   // overshoots. Keep one static influence map so the cost stays per-vertex.
+   const bust=new Float32Array(count)
+   for(let i=0;i<count;i++){
+     const x=pos[i*6],y=pos[i*6+1],z=pos[i*6+2]
+     if(z<95||y<250||y>400)continue
+     const d=((abs(x)-77)/34)**2+((y-292)/40)**2
+     bust[i]=z>120?exp(-d*1.15):exp(-d*1.15)*.55
+   }
+   mesh={rows,data,pos,bust,n:new Int8Array(src.buffer,src.byteOffset,count*12),
      dst:new Int16Array(data.buffer,0,6*count),norm:new Int8Array(data.buffer,0,count*12)}
    skins.set(src,mesh)
  }
  if(mesh.angle===angle&&mesh.load===load&&mesh.breath===breath&&mesh.lag===lag&&
     mesh.bow===bow&&mesh.recoil===recoil)return mesh.data
- const {rows,data,pos,n,dst,norm}=mesh
+ const {rows,data,pos,n,dst,norm,bust}=mesh
  // Project gravity into the local chest frame. A supported back flattens
  // the profile and redistributes volume sideways, never moving the ribs.
  const gravity=sin(bow),back=max(0,-gravity)
@@ -105,9 +124,14 @@ function skin([,count,,src],angle,load,breath,lag,bow,recoil){
      const soft=slope*(z-84-16*edge)
      const v=h+6*squash+front*3*breath+soft*drop
      const stretch=width+spread*soft
-     dst[i]=Math.round(pos[i]*stretch)
-     dst[i+1]=Math.round(waist*1000+v*c-z*s)
-     dst[i+2]=Math.round(v*s+z*c+front*6*breath+soft*depth)
+     // Each side of the chest springs with the recoil, one beat behind the
+     // torso and slightly out of phase, so the two never move as one plate.
+     const wb=bust[j],side=pos[i]>0?1:-1
+     const bounce=wb*(1.9*recoil*cos(9*j*.0007)+.9*lag)
+     const out2=1+wb*(.05*squash+.018*breath+.05*bounce)
+     dst[i]=Math.round((pos[i]+side*wb*1.1*bounce)*stretch*out2)
+     dst[i+1]=Math.round(waist*1000+v*c-z*s+wb*3.4*bounce)
+     dst[i+2]=Math.round(v*s+z*c+front*6*breath+soft*depth+wb*(4.6*bounce-1.6*recoil))
      // Inverse transpose of the local shear and spine bend. Keep the
      // highlights on the curved surface as it changes shape.
      const x=n[k+6]/stretch
@@ -342,6 +366,9 @@ export function drawPartner(out,{pair,p},t,geo){
  const b=p.fold,c=p.recline,n=p.approach-b-c
  const {depth,lick,purse,open,feel,breath,lag,visible,aperture}=pair
  const {side}=p
+ // Spring, stored softness and the frame-to-frame joint lag all feed the
+ // flesh so limbs lag behind the pelvis instead of moving as one rigid block.
+ const jiggle=.055*pair.recoil+.020*pair.lag
  const torso=part(out,'PairMai',spine,a,bow)
  if(geo)torso.deformed=skin(geo.npcPairMai,pelvic-bow,load*(1-n),breath,lag,bow,pair.recoil)
  const lower=part(out,'PairContour',hip,a,pelvic,0,1,1-.05*load*(1-n),1)
@@ -349,7 +376,7 @@ export function drawPartner(out,{pair,p},t,geo){
  const face=part(out,'HeadEvening',head,headYaw,headPitch,tilt,mai.head)
  if(visible>.001){
    const lip=at(mouth,headYaw,headPitch,0,0,-.014*(1-visible),tilt)
-   const rim=part(out,'PairLips',lip,headYaw,headPitch,tilt,visible*(.68+.16*aperture+.10*load))
+   const rim=part(out,'PairLips',lip,headYaw,headPitch,tilt,visible*(.70+.16*aperture+.10*load))
    if(geo)rim.deformed=shape(geo,'Lips',aperture,purse,side)
    if(lick>.001){
      const sweep=sin(PI*(depth+.025)/.054)*lick
@@ -389,11 +416,13 @@ export function drawPartner(out,{pair,p},t,geo){
    const planted=b*grip
    const wrist=blend(blend(loose,reach,planted),raised,c*grip)
    const tip=at(wrist,a,0,-k*(.042+.061*c),-.08+.08*b+.11*c,.13)
-   limb(out,'A',k,shoulder,wrist,tip,[k*cos(a),-.54,-k*sin(a)-.21*cos(a)],mix(k*.35,-PI/2,planted))
+   limb(out,'A',k,shoulder,wrist,tip,[k*cos(a),-.54,-k*sin(a)-.21*cos(a)],mix(k*.35,-PI/2,planted),jiggle)
  }
 }
 export function drawFirstPerson(out,{pair,p}){
  const {hip,a,bow,spine,pelvic,head,body,bend,eyePoint,grip,pivot,axis,load}=pair
+ // Minh's limbs trail his driving pelvis by the same soft margin as Mai's.
+ const jiggle=.055*pair.recoil+.020*pair.lag
  const c=p.recline,n=p.approach-p.fold-c
  part(out,'PairMinh',body,PI,bend)
  part(out,'PairAnatomy',pivot,atan2(axis[0],axis[2]),-atan2(axis[1],hypot(axis[0],axis[2])))
@@ -412,6 +441,6 @@ export function drawFirstPerson(out,{pair,p}){
    const rest=add(shoulder,k*.078,-.374,-.257)
    const wrist=blend(rest,target,grip)
    const tip=add(wrist,-k*(.021+.013*c),-.022+.052*n,-.143)
-   limb(out,'B',k,shoulder,wrist,tip,[k*.74,-1,.38],(k<0?PI:0)+k*(.12+.16*n))
+   limb(out,'B',k,shoulder,wrist,tip,[k*.74,-1,.38],(k<0?PI:0)+k*(.12+.16*n),jiggle)
  }
 }

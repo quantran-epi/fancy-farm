@@ -109,15 +109,15 @@ def torso(m):
         if z>0 and low<y<high:
             t=(y-low)/(high-low)
             density=max(0,1-(x/extent(t))**2)*sin(pi*t)**.6
-            base=blend(base,col('573435'),.49*density)
+            base=blend(base,col('573435'),.62*density)
         return base
     surface(grid,paint,closed=not m)
     rng=Random(23 if m else 17)
-    for _ in range(76 if m else 54):
-        t=rng.uniform(.17,.98)
+    for _ in range(108 if m else 82):
+        t=rng.uniform(.10,.99)
         x=extent(t)*rng.uniform(-1,1)
         y=low+(high-low)*t
-        length=rng.uniform(.008,.015)
+        length=rng.uniform(.009,.017)
         drift=rng.uniform(-.005,.005)-.09*x
         path=[]
         for s,rise in [(0,0),(.48,.003),(1,.001)]:
@@ -256,6 +256,12 @@ def tint(p,i,j):
 surface(grid,tint)
 spin(0,pi/2,axis='X')
 end('Anatomy',.012)
+for label,c,m in (('A',warm,False),('B',bronze,True)):
+    r=.052 if m else .048
+    S(0,0,0,r,r*.92,r,c,20)
+    end('Elbow'+label,.02)
+    S(0,0,0,r*1.02,r*.95,r*1.04,c,20)
+    end('Knee'+label,.02)
 # The length of each link is set by the rig. Cross sections are in metres.
 for label,c,m in [('A',warm,False),('B',bronze,True)]:
     for key,rows in (
