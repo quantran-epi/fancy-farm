@@ -12,6 +12,7 @@ Chạy từ gốc kho. Có thể thay `dist` bằng một thư mục tạm có s
 blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/home.py -- dist
 blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/guards.py -- dist
 blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/valley.py -- dist
+blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/hazards.py -- dist
 node tools/pwa.mjs
 npm test
 ```
@@ -36,3 +37,10 @@ Chỉ số bản ghi 0–5 và 8–13 là người trực và người thay. Hai
 ![Hai trạm trưởng và người thuộc cả năm nhóm](valley.jpg)
 
 Bảy trạm trưởng có đầu riêng theo thứ tự M1 đến M7. Người của trạm và cư dân năm nhóm lấy mũ tóc, trang phục, trang bị và tỉ lệ ngay từ hồ sơ người đó. Một số người trong toán đông dùng chung mẫu. Khi chèo thuyền, tay vẫn nhắm đúng tọa độ của mái chèo.
+
+
+## Khăn Đỏ và zombie
+
+![Bảy kiểu đột nhập và ba kiểu zombie](hazards.jpg)
+
+Mỗi bộ đồ đi theo cùng người từ khi vượt sông đến lúc leo dây. Trong hình là dáng đi trên cạn. Zombie có tay vươn và mắt đục cố định. Gói này chỉ dựng mô hình vì không có hồ sơ chân dung của kẻ đột nhập.

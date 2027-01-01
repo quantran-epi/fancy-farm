@@ -71,11 +71,11 @@ def eyes():
     finish('npcEyes',0)
 
 
-def face(tone,hair,style=0,soft=False,sleep=False,stern=False):
+def face(tone,hair,style=0,soft=False,sleep=False,stern=False,undead=False):
     # Curvature and vertex blush stay visible on the software renderer.
     def blush(p,i,j):
         import math
-        q=(.78 if soft else .47)*math.exp(-((abs(p.x)-.127)/.061)**2-((p.y+.048)/.049)**2) if p.z>.07 else 0
+        q=0 if undead else (.78 if soft else .47)*math.exp(-((abs(p.x)-.127)/.061)**2-((p.y+.048)/.049)**2) if p.z>.07 else 0
         return tuple(round(a+(b-a)*q) for a,b in zip(col(tone),col('f46957')))
     shape([(-.169,.056,.081,0,.042),(-.158,.111,.128,0,.038),(-.13,.158,.161,0,.032),
            (-.087,.191,.184,0,.026),(-.053,.206,.193,0,.021),(-.02,.211,.198,0,.015),
@@ -84,7 +84,7 @@ def face(tone,hair,style=0,soft=False,sleep=False,stern=False):
     S(0,.038,-.042,.236,.229,.215,hair,18)
     for s in [-1,1]:
         S(s*.203,-.031,.008,.043,.062,.051,tone,10)
-        S(s*.219,-.03,.042,.022,.034,.019,'dc7651',8)
+        S(s*.219,-.03,.042,.022,.034,.019,'575847' if undead else 'dc7651',8)
         S(s*.214,-.037,.053,.012,.019,.011,tone,7)
         if soft:
             stud(s*.218,-.083,.042,.011)
@@ -97,7 +97,7 @@ def face(tone,hair,style=0,soft=False,sleep=False,stern=False):
             curl([(s*.085,.024,.197),(s*.104,.018,.196),(s*.123,.026,.181)],[.006,.006,.002],hair)
         curl([(s*.16,.142,.084),(s*.204,.074,.082),(s*.194,.008,.087),(s*.18,-.041,.087)],
              [.052,.039,.022,.003],hair,9)
-    S(0,-.039,.215,.028 if soft else .037,.025,.026,'f49c65' if tone==peach else 'd47c49',12)
+    S(0,-.039,.215,.028 if soft else .037,.025,.026,'778b70' if undead else 'f49c65' if tone==peach else 'd47c49',12)
     lift=.001 if stern else .018
     curl([(-.072,-.092+lift,.193),(-.034,-.093,.206),(.008,-.096,.211),(.049,-.09,.202),(.075,-.091+lift,.193)],
          [.002,.005,.006,.005,.002],'ac4242' if soft else '693320')

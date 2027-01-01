@@ -2,12 +2,19 @@
 
 ## Nhân vật ngoài Minh
 
+**01/01/2027 · Bảy kiểu đột nhập và ba kiểu zombie**
+
+- [x] Sau `b2fda71`, [xem mười mẫu Blender trong game](tools/characters/cast/hazards.jpg). Gói `hazards-cast.bin.gz` 449.048 byte, 40 phần. Mũ đèn, kính, mặt nạ hàn, tai nghe, mũ lông, ống tên và khăn đỏ theo trang phục cũ. Khi xuống nước giữ sải bơi và điểm đặt mái chèo, khi đi bộ nâng tay rảnh theo khớp vai mới. Không đổi hitbox, tuyến sông, lịch đột nhập hay mô phỏng.
+- [x] Zombie có mắt đục, răng, tóc, áo rách và tay vươn luân phiên. Dùng mẫu chi tiết trên 69 px/m và mẫu nhẹ ở xa. Chỉ thay danh sách hiển thị, không tạo thêm người hay đổi vị trí bầy.
+- [x] 448/448 bài kiểm thử, hướng dẫn và diff đạt. Ảnh dọc Chromium CPU và WebGL2 phần mềm, so dữ liệu lưu với `6bc1124` cho đi, ăn, ngủ, câu và đi xe. Mô phỏng đứt cập nhật PWA, mở bản cũ ngoại tuyến rồi cập nhật lại 167 mục và mở lại ngoại tuyến cả sáu tình huống kể cả drone, không lỗi JavaScript. Đã xem cảnh drone thật ở M1, gia đình, băng nhóm và khu y tế.
+- [ ] Khi thử ở tầm drone rộng hơn, bầy zombie còn đổi về mẫu xa sớm. Kiểm tra lại ngưỡng theo cỡ màn hình và thời gian chờ tải gói chi tiết. Chưa kiểm tra trên điện thoại thật.
+
 **01/01/2027 · Trạm M1–M7 và năm nhóm ngoài đồi**
 
 - [x] Sau `ceee494`, [xem tám mẫu trong cảnh thử](tools/characters/cast/valley.jpg). Dựng 7 đầu trạm trưởng theo mã trạm, ảnh Cycles cho danh sách bộ đàm, 15 loại trang phục và 23 kiểu đầu cho người đi đường, quân của trạm và nhóm bên ngoài. Băng nhóm có trang bị riêng. Các thành viên mặc cùng bộ có thể dùng chung gương mặt.
 - [x] `drawScout` và `rowBoat` mang theo thông tin người mặc. Giữ đúng đồ cầm tay, vị trí tay chèo, cỡ người lớn và trẻ nhỏ, hướng quay đầu và đường đi gốc. Không mở bộ đàm cho người ngoài. Gói `valley-cast.bin.gz` 889.778 byte, 75 phần. Mất gói sẽ dùng mô hình cũ.
 - [x] `npm test` 446/446, kiểm tra hướng dẫn và diff đạt. Chromium CPU và WebGL2 phần mềm, khung dọc 390×844, đã xem mẫu trong sân thử. Kiểm thử duyệt trạm trưởng, các thành viên của 5 nhóm và người chèo thuyền từng nhóm, cả trường hợp nhìn xa và thiếu gói.
-- [ ] Tiếp theo dựng bảy kiểu đột nhập và ba kiểu zombie, thử tay chèo, dáng bơi, leo dây và kiểm tra nâng cấp bộ nhớ đệm PWA.
+- [x] Đợt đột nhập, zombie và kiểm tra PWA được ghi ở mục phía trên.
 
 **01/01/2027 · Mỗi lính có một gương mặt theo ca**
 

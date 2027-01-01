@@ -10888,3 +10888,60 @@ test('Close drone views keep all captains, five camps, their couriers and both o
    validate(boat,group[1])
  }
 })
+test('All seven Red Scarf rigs retain skiff pivots, swimming strokes, rope grips and their detached fall',async()=>{
+ const {crossingPose}=await import('./dist/river-raid.js')
+ const {dressCast}=await import('./dist/cast.js')
+ const geo=await castLibrary('house','hazards')
+ for(const [j,look] of outfits.entries()){
+   const [id,sleeve,s]=look
+   const check=list=>{
+     const copy=structuredClone(list)
+     const r=dressCast(list,geo,castView,2.5)
+     assert.deepEqual(list,copy)
+     assert.deepEqual(dressCast(list,geo,{...castView,z:140},2.5),list)
+     assert.deepEqual(dressCast(list,{npcEyes:1},castView,2.5),list)
+     assert.ok(r.find(q=>q[0]==='npcHeadR'+j))
+     assert.ok(r.every(q=>q.slice(1).every(Number.isFinite)&&![id,sleeve].includes(q[0])))
+     const wrists=r.filter(q=>q[0].startsWith('npcPalm'))
+     assert.equal(wrists.length,2)
+     return wrists
+   }
+   for(const stage of ['boat','swim'])for(const phase of [0,1.5,3.9,5.3]){
+     const list=[]
+     crossingPose((id,x,z,a,s,y=0,r=0,h=s,w=s)=>list.push([id,x,y,z,a,w,h,s,r]),
+       {x:0,z:0,y:0,a:.37,phase,stage,active:true,age:0,sink:0,off:0,emerge:0,hullX:0,hullZ:0},look)
+     const hands=check(list)
+     if(stage==='boat'){
+       assert.deepEqual(hands.map(q=>q.slice(1,4)),list.filter(q=>q[0]==='raidOar').map(q=>q.slice(1,4)))
+     }else assert.notEqual(hands[0][3],hands[1][3])
+   }
+   for(const roll of [-1.1,.82,-Math.PI/2]){
+     const fall=roll===-Math.PI/2
+     const list=[[id,0,0,0,0,s,s,s,fall?roll:0]]
+     for(const k of [-1,1]){
+       list.push(['boot',k*.16*s,.464*s,0,-Math.PI/2,s,s,s,fall?.98:.19*k])
+       list.push([sleeve,k*.33*s,.79*s,0,-Math.PI/2,s,s,s,roll])
+     }
+     const hands=check(list)
+     if(roll>0)assert.ok(Math.abs(hands[0][2]-s*(.79+.45*Math.sin(roll)+.041*Math.cos(roll)))<1e-6)
+     if(!fall&&roll<0)assert.ok(hands[1][2]>.6*s)
+   }
+ }
+})
+test('Walkers reach in alternating poses only at close range and keep horde slots and adjacent characters intact',async()=>{
+ const {dressCast}=await import('./dist/cast.js')
+ const geo=await castLibrary('house','hazards','valley')
+ const parts=Array.from({length:3},(_,n)=>[
+   ['walker'+n,n,0,0,.45,1,1,1,.01],
+   ['shoe',n-.13,.396,0,-1,1,1,1,.13],['shoe',n+.13,.396,0,-1,1,1,1,-.13]]).flat()
+ const scout=['coatStorm',0,0,0,0,1,1,1,0]
+ scout.kit=parties[4][1]
+ const pose=t=>dressCast([scout,...parts],geo,castView,t)
+ const still=pose(0)
+ assert.equal(still.filter(q=>q[0].startsWith('npcHeadZ')).length,3)
+ assert.equal(still.filter(q=>q[0]==='npcEyes').length,1)
+ assert.equal(still.filter(q=>q[0]==='minhBoot').length,6)
+ assert.equal(still.filter(q=>q[0].startsWith('npcPalm')&&q[0].endsWith('3')).length,6)
+ assert.notDeepEqual(still.find(q=>q[0]==='npcPalmL3'),pose(.5).find(q=>q[0]==='npcPalmL3'))
+ for(const view of [{...castView,z:6},{...castView,sees:()=>false}])assert.deepEqual(dressCast(parts,geo,view,3),parts)
+})
