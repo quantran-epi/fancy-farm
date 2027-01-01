@@ -306,7 +306,9 @@ export function defenseMeshes(){
 function uniform(coat,hat,face,gun='gunViper'){
  return {coat:'coat'+coat,arm:'arm'+coat,cuff:'cuff'+coat,hat:'look'+hat,face:'trailFace'+face,scale:.837,gun}
 }
-const leaders=['Amber','Blue','Denim','Lime','Cloud','Rose','Beanie'].map((hat,i)=>uniform('Storm',hat,i%3))
+export const leaders=['Amber','Blue','Denim','Lime','Cloud','Rose','Beanie'].map((hat,i)=>({
+ ...uniform('Storm',hat,i%3),captain:i
+}))
 const soldier=uniform('Indigo','Shade',1),gardener=uniform('Hike','Denim',0)
 const sentry=uniform('Storm','Beanie',2,'gunPump')
 const squads=bases.map((_,i)=>[

@@ -41,13 +41,16 @@ export function castHands(geo,buffer){
  }
 }
 const skin={Mai:0,Tam:1,Kien:2,G0:1,G1:2,G2:0,G3:1,G4:2,G5:1,G8:0,G9:1,G10:2,G11:1,G12:0,G13:2}
+// The same headwear travels with a courier or rescue team, including boats.
+const headwear=hat=>'V'+hat.replace(/^(look|trail)/,'')
+const tones=[0,1,2,0,1,2,0]
 const home={chef:'Mai',steward:'Tam',bodyguard:'Kien'}
 function detailed(p,eyes){
  const [,x,y,z,,s]=p
  if(!eyes.sees(x,y+.95*s,z,1.3*s))return false
  return s*eyes.focal>43*hypot(x-eyes.x,y+.95*s-eyes.eye,z-eyes.z)
 }
-function arm(out,body,hand,k,cloth,face){
+function arm(out,body,hand,k,cloth,tone){
  const [,x,y,z,a,s,h,,r]=body
  const xp=k*.212*s*cos(r)-1.088*h*sin(r)
  const shoulder=[x+cos(a)*xp,y+1.088*h*cos(r)+k*.212*s*sin(r),z-sin(a)*xp]
@@ -63,17 +66,24 @@ function arm(out,body,hand,k,cloth,face){
  reach(out,{x,z,a},y,s,k,target,hand[4],hand[8],s*.236,shoulder)
  out[j][0]='npcArm'+cloth
  out[j+1][0]='npcWrist'+cloth
- out[j+2][0]=(k<0?'npcPalmR':'npcPalmL')+(skin[face]??1)
+ out[j+2][0]=(k<0?'npcPalmR':'npcPalmL')+tone
  out[j+2][5]=out[j+2][6]=out[j+2][7]=s*.7
 }
 function ready(geo,cloth,face){
  return geo.npcEyes&&geo['npcCoat'+cloth]&&geo['npcHead'+face]&&geo['npcArm'+cloth]&&geo['npcWrist'+cloth]
 }
-function head(out,body,face,t){
+function head(out,body,face,t,look=null){
  const [,x,y,z,a,s,h,,r]=body
  const u=t+face.charCodeAt(0)*.27+x*.08
  const lift=1.408*h+.004*s*sin(2.6*u),side=-lift*sin(r)
  const at=[x+side*cos(a),y+lift*cos(r),z-side*sin(a),a+.071*sin(1.15*u)]
+ if(look){
+   // Original focus, chewing, head turn and lean relative to its neck joint.
+   at[0]+=(look[1]-x)*.64
+   at[1]+=(look[2]-y-.931*h)*.6
+   at[2]+=(look[3]-z)*.64
+   at[3]=look[4]
+ }
  const blink=min(1,.08+abs((u%4.7+4.7)%4.7-2.2)*12)
  out.push(['npcHead'+face,...at,s,s,s,r],['npcEyes',...at,s,s*blink,s,r])
 }
@@ -91,8 +101,16 @@ export function dressCast(list,geo,eyes,t){
      continue
    }
    const watch=p.crew!=null&&id.startsWith('ranger')
-   const cloth=watch?'Watch'+id.slice(6):home[id],face=watch?'G'+p.crew:cloth
-   if(!cloth||!ready(geo,cloth,face)||!detailed(p,eyes)){
+   const kit=p.kit
+   const cloth=kit?id.slice(4):watch?'Watch'+id.slice(6):home[id]
+   if(!cloth||!detailed(p,eyes)){
+     out.push(p)
+     continue
+   }
+   const face=kit?(kit.captain!=null?'M'+kit.captain:headwear(kit.hat)):watch?'G'+p.crew:cloth
+   const tone=kit?(tones[kit.captain]??+kit.face.slice(-1)):(skin[face]??1)
+   const look=kit&&(list[i+1]?.[0]===kit.face?list[i+1]:list[i+2]?.[0]===kit.face?list[i+2]:null)
+   if(!ready(geo,cloth,face)){
      out.push(p)
      continue
    }
@@ -100,20 +118,23 @@ export function dressCast(list,geo,eyes,t){
    const body=['npcCoat'+cloth,...p.slice(1)]
    if(seated)body[2]-=.226*p[6]
    out.push(body)
-   head(out,body,face,t)
+   head(out,body,face,t,look)
    let hands=0,feet=0
+   const end=i+24
    // A job can insert a prop between body and hands, or alternate boots
    // and arms on a rope. Stop at the next person, never process Minh here.
-   for(;i+1<list.length&&hands<2;){
+   for(;i+1<list.length&&hands<2&&i<end;){
      const q=list[i+1],name=q[0]
-     if(home[name]||name.startsWith('ranger')||name==='torso'||name.startsWith('minh'))break
-     if(name==='watchBadge'&&watch){
+     if(q.kit||name.startsWith('coat')||name==='raider'||name.startsWith('intruder')||name.startsWith('walker')||name==='dozing'||name==='maiAsleep'||home[name]||name.startsWith('ranger')||name==='torso'||name.startsWith('minh'))break
+     if(kit&&(name===kit.face||name===kit.hat)){
+       // The new sculpt combines the hair and headwear.
+     }else if(name==='watchBadge'&&watch){
        // Its chevrons are built into the cap of the close model.
      }else if(name==='boot'&&feet<2){
        leg(out,q,feet++?1:-1)
-     }else if(name==='upperArm'&&list[i+2]?.[0]==='forearm'&&list[i+3]?.[0]==='grip'){
+     }else if(name===(kit?.arm??'upperArm')&&list[i+2]?.[0]===(kit?.cuff??'forearm')&&list[i+3]?.[0]==='grip'){
        const hand=list[i+3]
-       arm(out,body,hand,hand.side??(hands?1:-1),cloth,face)
+       arm(out,body,hand,hand.side??(hands?1:-1),cloth,tone)
        hands++
        i+=2
      }else out.push(q)

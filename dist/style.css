@@ -1340,3 +1340,4 @@ body.first:has(#outing:is([data-kind=salon],[data-kind=terrace]):not([hidden])) 
 @media(max-width:365px){.crewBoard .crewFace{width:50px}}
 .crewBoard .watchFace{background:#286158 url(watch-cast.webp) no-repeat 0 0/400% 300%;width:58px;aspect-ratio:1;margin:3px auto;border-radius:50%;box-shadow:0 0 0 2px #e0ae63}
 .crewBoard .postPair div+div .watchFace{background-color:#66544a}
+.radioEntry .stationFace{display:block;width:46px;aspect-ratio:1;background:#2c4a57 url(valley-cast.webp) no-repeat 0 0/700% 100%;border-radius:50%;box-shadow:0 0 0 2px #dfa957}

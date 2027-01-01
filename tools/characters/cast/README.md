@@ -11,6 +11,7 @@ Chạy từ gốc kho. Có thể thay `dist` bằng một thư mục tạm có s
 ```sh
 blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/home.py -- dist
 blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/guards.py -- dist
+blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/valley.py -- dist
 node tools/pwa.mjs
 npm test
 ```
@@ -28,3 +29,10 @@ npm test
 ![Sáu người thuộc hai ca](watch.jpg)
 
 Chỉ số bản ghi 0–5 và 8–13 là người trực và người thay. Hai vị trí 6 và 7 thuộc Kiên và Tâm. Không dùng số chòi để chọn gương mặt. Mũ, kính, râu và tai nghe theo từng người. Khi đi ngủ, dùng đầu nằm không đội mũ, mắt nhắm.
+
+
+## Trạm gác và năm nhóm bên ngoài
+
+![Hai trạm trưởng và người thuộc cả năm nhóm](valley.jpg)
+
+Bảy trạm trưởng có đầu riêng theo thứ tự M1 đến M7. Người của trạm và cư dân năm nhóm lấy mũ tóc, trang phục, trang bị và tỉ lệ ngay từ hồ sơ người đó. Một số người trong toán đông dùng chung mẫu. Khi chèo thuyền, tay vẫn nhắm đúng tọa độ của mái chèo.

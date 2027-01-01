@@ -15,7 +15,6 @@ stripes=['f08439','53bdbd','d9433c','efc648']
 moss='315f53'
 pine='1e453e'
 dest=Path(sys.argv[sys.argv.index('--')+1]).resolve()
-eyes()
 for j,stripe in enumerate(stripes):
     key='Watch'+str(j)
     jacket(moss,pine,tea)
@@ -46,11 +45,4 @@ for i,j,tone,hair,style,beard in roster:
                 B(d*.026,.178,.237,.062,.012,.013,snow,0,(0,0,-d*.54))
         finish('npcHead'+key,.095)
     cast.append(('Watch'+str(j),key))
-# The eyes are shared with house-cast. Keep the Blender object for portraits.
-_,_,n,fcount=models.pop(0)
-skip=n*12+fcount*6
-del buf[:skip]
-for part in models:
-    part[1]-=skip
-export(dest,'watch-cast')
-portraits(dest,'watch-cast',cast,4)
+standalone(dest,'watch-cast',cast,4)

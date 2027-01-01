@@ -95,6 +95,7 @@ export function rowBoat(out,passenger,hullPose,now,i=-1,rowing=true,calling=fals
    part('rifle',-.19,.81,-.34,0,1.05)
  }else{
    part(member.coat,0,0,0)
+   out.at(-1).kit=member
    if(member.gun)part(member.gun,-.12,.59,-.281,0,1.035)
    for(const name of [member.face,member.hat])part(name,0,.931*s,.054*drive)
  }

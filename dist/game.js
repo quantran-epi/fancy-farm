@@ -636,7 +636,8 @@ function stationList(t){
  const urgent=g.rescue.job
  const list=()=>bases.map(({captain,name},i)=>{
    const alert=g.guard.raid?.sector===i
-   return '<button class="radioEntry" data-a="baseCall-'+i+'">'+icon(alert?'🚩':'🛡️')+
+   const captainFace='<i class="stationFace" aria-hidden="true" style="background-position:'+i*100/6+'% 0"></i>'
+   return '<button class="radioEntry" data-a="baseCall-'+i+'">'+(alert?icon('🚩'):captainFace)+
      '<span><strong>'+name+'</strong><small>'+baseDuty(i,t)+'</small></span><b>Gọi '+captain+'</b></button>'
  }).join('')
  return (urgent?wide('Theo dõi '+teamName(urgent)+' · '+destination(urgent),'dispatchTeam'):'')+

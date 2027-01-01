@@ -87,9 +87,10 @@ export function drawScout(p,pose){
  const at=(r,h,f)=>[x+scale*(r*dz+f*dx),base+scale*h,z+scale*(f*dz-r*dx)]
  const item=(name,r,h,f,size=1,roll=0,turn=0)=>{
    const [u,v,w]=at(r,h,f)
-   pose(name,u,w,a+turn,size*scale,v,roll)
+   return pose(name,u,w,a+turn,size*scale,v,roll)
  }
- item(member.coat,0,0,0,1,-.028*step)
+ const coat=item(member.coat,0,0,0,1,-.028*step)
+ if(Array.isArray(coat))coat.kit=member
  const look=p.aim||p.brace||p.grab?0:focus?.24*sin(t*1.26)*focus:study?.084*sin(t*2.43):radio?.19*radio:sin(1.79*t)*.16
  const chew=p.duty===2?.019*sin(t*10)*hold(phase(t,4.82),.33,.44,.77,.95):0
  const nod=resting?-.065+.014*swing:.016*beat-.05*bite+chew-(study?.046:0)-.36*bend
@@ -105,7 +106,8 @@ export function drawScout(p,pose){
    const [u,,v]=at(.161*side,0,0)
    pose('boot',u,v,a-PI/2,scale,y+.464*scale,side*(.57*step+crouch*2.9))
  }
- let left=[-.402,.413,.106-.24*step],right=[.402,.413,.106+.24*step]
+ const hanging=[[-.402,.413,.106-.24*step],[.402,.413,.106+.24*step]]
+ let [left,right]=hanging
  const lift=.023*beat,raise=.5+.5*swing
  if(p.parcel){
    // Aim both forearms at the same world-space corners of the crate.
@@ -312,7 +314,15 @@ export function drawScout(p,pose){
  }else if(work)right=[.538+.115*sin(t*5),1.309+.1*beat,.198]
  for(const side of [-1,1])reach(arms,{x,z,a},base,scale,side,at(...(side<0?left:right)),a,0,.37*scale)
  outfitArms(arms,0,member)
- for(const [name,u,h,v,yaw,sx,sy,sz,roll] of arms)pose(name,u,v,yaw,sz,h,roll,sy,sx)
+ for(const part of arms){
+   const [name,u,h,v,yaw,sx,sy,sz,roll]=part
+   const drawn=pose(name,u,v,yaw,sz,h,roll,sy,sx)
+   if(name==='grip'&&Array.isArray(drawn)){
+     drawn.side=part.side
+     const j=part.side>0?1:0
+     if((j?right:left)===hanging[j])drawn.swing=step
+   }
+ }
 }
 
 // About ten seconds of work, with visible progress at the destination.

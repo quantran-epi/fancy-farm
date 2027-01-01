@@ -10852,3 +10852,39 @@ test('Twelve distinct watch faces follow the wearer across changes, supper and s
  for(const ids of [seen,asleep,resting])assert.deepEqual(ids,new Set(guards))
  assert.equal((crewBoard(game,t).match(/class="watchFace"/g)||[]).length,12)
 })
+test('Close drone views keep all captains, five camps, their couriers and both oars in sync',async()=>{
+ const {leaders}=await import('./dist/outpost-scene.js')
+ const {dressCast}=await import('./dist/cast.js')
+ const geo=await castLibrary('house','valley')
+ const validate=(list,m)=>{
+   const face=m.captain!=null?'M'+m.captain:'V'+m.hat.replace(/^(look|trail)/,'')
+   const close=dressCast(list,geo,castView,3.6)
+   assert.deepEqual(close.filter(([id])=>id.startsWith('npcHead')).map(q=>q[0]),['npcHead'+face])
+   assert.ok(close.find(([id])=>id==='npcCoat'+m.coat.slice(4)))
+   assert.ok(!close.some(([id])=>[m.face,m.hat,m.arm,m.cuff,m.coat].includes(id)))
+   assert.ok(close.every(q=>q.slice(1).every(Number.isFinite)))
+   const hands=close.filter(q=>q[0].startsWith('npcPalm'))
+   assert.equal(hands.length,2)
+   list.filter(q=>q[0]==='grip').forEach((q,j)=>{
+     if(q.swing==null)assert.deepEqual(hands[j].slice(1,4),q.slice(1,4))
+   })
+   for(const q of list)if(q[0]===m.gun||q[0]==='raidOar')assert.ok(close.includes(q))
+   assert.deepEqual(dressCast(list,geo,{...castView,z:350},1),list)
+   assert.deepEqual(dressCast(list,{npcEyes:1},castView,1),list)
+ }
+ assert.equal(leaders.length,7)
+ for(const member of [...leaders,...parties.flat()]){
+   const list=[]
+   drawScout({x:0,z:0,y:0,yaw:.21,s:2.4,member,step:.4,ready:true},(name,x,z,yaw,s,y=0,r=0,h=s,w=s)=>{
+     const q=[name,x,y,z,yaw,w,h,s,r]
+     list.push(q)
+     return q
+   })
+   validate(list,member)
+ }
+ for(const [i,group] of parties.entries()){
+   const boat=[]
+   rowBoat(boat,{x:0,z:0},{a:.04,y:0},2325,i,true,false,group[1])
+   validate(boat,group[1])
+ }
+})

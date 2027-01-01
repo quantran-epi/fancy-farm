@@ -1872,7 +1872,9 @@ function animate(t){
     const [u,v]=project(x,y,z),pad=scale*max(2.47*s,h)
     if(u< -pad||u>W+pad||v< -pad||v>H+pad)return
   }
-  liveActors.push([name,x,y,z,a,w,h,s,roll])
+  const part=[name,x,y,z,a,w,h,s,roll]
+  liveActors.push(part)
+  return part
  }
  const lift=indoor?null:hoistPose(game.drop)
  if(cover&&game.drop){
@@ -2837,7 +2839,7 @@ export async function init(state,onTap,tick){
  onFrame=tick
  game=state;tap=onTap;radii.clear()
  const asset=url=>fetch(url,{cache:'no-cache'})
- const castFiles=['house-cast','watch-cast']
+ const castFiles=['house-cast','watch-cast','valley-cast']
  const castPacks=Promise.all(castFiles.map(name=>asset(name+'.bin.gz').then(r=>r.arrayBuffer()).catch(()=>null)))
  const [wasm,spec,bin,store,hydro,far,garden,cache,watch,raidModels,staffModels,scoutModels,roomModels,houseModels,outfits,wildRaw]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer()),asset('warehouse.bin.gz').then(r=>r.arrayBuffer()),asset('hydro.bin.gz').then(r=>r.arrayBuffer()),asset('distance.bin.gz').then(r=>r.arrayBuffer()),asset('garden.bin.gz').then(r=>r.arrayBuffer()),asset('armory.bin.gz').then(r=>r.arrayBuffer()),asset('watch.bin.gz').then(r=>r.arrayBuffer()),asset('raiders.bin.gz').then(r=>r.arrayBuffer()),asset('household.bin.gz').then(r=>r.arrayBuffer()),asset('scouts.bin.gz').then(r=>r.arrayBuffer()),asset('quarters.bin.gz').then(r=>r.arrayBuffer()),asset('bunkhouse.bin.gz').then(r=>r.arrayBuffer()),asset('outsiders.bin.gz').then(r=>r.arrayBuffer()),asset('wilds.bin.gz').then(r=>r.arrayBuffer()).catch(()=>null)])
  eng=(await WebAssembly.instantiate(wasm,{env:{abort(){throw Error('Bộ nhớ 3D')}}})).instance.exports

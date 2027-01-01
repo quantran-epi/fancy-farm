@@ -2,6 +2,13 @@
 
 ## Nhân vật ngoài Minh
 
+**01/01/2027 · Trạm M1–M7 và năm nhóm ngoài đồi**
+
+- [x] Sau `ceee494`, [xem tám mẫu trong cảnh thử](tools/characters/cast/valley.jpg). Dựng 7 đầu trạm trưởng theo mã trạm, ảnh Cycles cho danh sách bộ đàm, 15 loại trang phục và 23 kiểu đầu cho người đi đường, quân của trạm và nhóm bên ngoài. Băng nhóm có trang bị riêng. Các thành viên mặc cùng bộ có thể dùng chung gương mặt.
+- [x] `drawScout` và `rowBoat` mang theo thông tin người mặc. Giữ đúng đồ cầm tay, vị trí tay chèo, cỡ người lớn và trẻ nhỏ, hướng quay đầu và đường đi gốc. Không mở bộ đàm cho người ngoài. Gói `valley-cast.bin.gz` 889.778 byte, 75 phần. Mất gói sẽ dùng mô hình cũ.
+- [x] `npm test` 446/446, kiểm tra hướng dẫn và diff đạt. Chromium CPU và WebGL2 phần mềm, khung dọc 390×844, đã xem mẫu trong sân thử. Kiểm thử duyệt trạm trưởng, các thành viên của 5 nhóm và người chèo thuyền từng nhóm, cả trường hợp nhìn xa và thiếu gói.
+- [ ] Tiếp theo dựng bảy kiểu đột nhập và ba kiểu zombie, thử tay chèo, dáng bơi, leo dây và kiểm tra nâng cấp bộ nhớ đệm PWA.
+
 **01/01/2027 · Mỗi lính có một gương mặt theo ca**
 
 - [x] Sau `0938a72`, [xem sáu ví dụ](tools/characters/cast/watch.jpg). Bộ 12 chân dung trên bảng Phân công và 12 đầu có biến thể ngủ. Mã người lấy theo ca thật ở chòi, đội dắt chó, bàn ăn, chỗ đọc sách và giường. Không đổi thứ tự, trang bị hay ca trực. Gắn huy hiệu vào mũ, tránh huy hiệu nổi trước mặt.
