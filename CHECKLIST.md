@@ -2,6 +2,9 @@
 
 ## Nhân vật ngoài Minh
 
+- [x] Mắt Minh, chòi, ống nhòm, toàn cảnh và drone dùng chung mẫu Blender ở cả hai mức chi tiết.
+- [ ] Xử lý nhân vật riêng ở cảnh kể chuyện xe khách và bệnh nhân nằm cáng.
+
 - [x] Mai, Tâm, Kiên. [So hình trong game](tools/characters/cast/home.jpg), chân dung, hai bộ dựng hình, điểm chạm tay và dự phòng lưới xa.
 - [x] 12 người trực chòi và tuần chó, cả hai ca và khi nghỉ tại Nhà chung.
 - [x] Người của 7 trạm và 5 nhóm bên ngoài.

@@ -4,11 +4,17 @@
 
 Mỗi cột là cùng một vị trí trước và sau khi thay mô hình. Cảnh để so sánh dùng Chromium, lấy riêng từng người trong sân, cùng giờ và hướng nhìn. Trong game họ vẫn ở đúng vị trí theo lịch.
 
+## Các góc nhìn trong game
+
+![Mắt Minh, chòi, toàn cảnh và drone](views.jpg)
+
+Bản nhẹ được rút gọn từ chính mô hình Blender mới. Dựng lại sau bốn gói bên dưới, trong cùng thư mục với `models.json` và `village.bin.gz`.
+
 ## Drone trong game
 
 ![Trạm M1, gia đình, băng nhóm và zombie ở bờ sông](drone.jpg)
 
-Bốn cảnh trên bản đồ lấy từ camera drone ở cùng mức phóng 1,34×, WebGL2 trong Chromium dọc 390×844. Mẫu nhẹ hiện trước khi tải xong các gói chi tiết. Mắt và màu bàn tay dùng chung cần gói `house-cast`.
+Bốn cảnh trên bản đồ lấy từ camera drone ở cùng mức phóng 1,34×, WebGL2 trong Chromium dọc 390×844. Mẫu nhẹ hiện trước khi tải xong các gói chi tiết. Gói nhẹ có sẵn mắt và bàn tay riêng.
 
 ## Dựng lại bằng Blender 4.3.2
 
@@ -19,6 +25,7 @@ blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/home.
 blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/guards.py -- dist
 blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/valley.py -- dist
 blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/hazards.py -- dist
+blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/range.py -- dist
 node tools/pwa.mjs
 npm test
 ```

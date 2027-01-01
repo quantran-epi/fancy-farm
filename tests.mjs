@@ -170,6 +170,17 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   for(const [name,offset] of outfitPack.spec)meshes.set(outfitBase+offset,name)
   for(const [name,offset] of scoutPack.spec)meshes.set(scoutBase+offset,name)
   for(const [name,offset] of gardenPack.spec)meshes.set(gardenBase+offset,name)
+  // Optional rigs live in their own buffers, whose offsets overlap WASM.
+  const casts=new Map(),palms=new Set()
+  for(const pack of ['house','watch','valley','hazards','range']){
+    const raw=gunzipSync(fs.readFileSync('dist/'+pack+'-cast.bin.gz')),start=4+raw.readUInt32LE(0)
+    const index=JSON.parse(raw.subarray(4,start))
+    casts.set(raw.length,new Map(index.map(([id,offset])=>[start+offset,id])))
+    for(const [id,,n,f] of index)if(id.startsWith('npcLiteGrip'))palms.add(12*n+6*f)
+  }
+  for(const [id,,n,f] of spec)if(id.startsWith('minhGrip'))palms.add(12*n+6*f)
+  const identify=data=>casts.get(data.buffer.byteLength)?.get(data.byteOffset)??
+    (data.byteOffset===0&&palms.has(data.buffer.byteLength)?'npcPalm':meshes.get(data.byteOffset))
   let vao,bound,uploaded=0,eyeHeight=0,orbit,lens,deckPair=false,fixtureCount
   const gl=new Proxy({FRAMEBUFFER_COMPLETE:1},{get:(o,n)=>{
    if(n in o)return o[n]
@@ -181,11 +192,11 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
    if(n==='bindVertexArray')return v=>{vao=v}
    if(n==='createBuffer')return ()=>({})
    if(n==='bindBuffer')return (_,b)=>{bound=b;if(b?.name)vao.name=b.name}
-   if(n==='bufferData')return (_,data)=>{if(data instanceof Uint8Array){bound.name=vao.name=meshes.get(data.byteOffset);uploaded++}else if(vao&&typeof data==='number')bound.mesh=vao.name}
+   if(n==='bufferData')return (_,data)=>{if(data instanceof Uint8Array){bound.name=vao.name=identify(data);uploaded++}else if(vao&&typeof data==='number')bound.mesh=vao.name}
    if(n==='bufferSubData')return (_,offset,data,start,count)=>{
      // Other lookouts and camp residents can hold binoculars in view.
      // Only Minh's pair is mounted above the observation platform.
-     if(/^(far_)?walker[0-2]$/.test(bound.mesh))for(let i=start;i<start+count;i+=10){
+     if(/^(?:(?:far_)?walker|npc(?:Lite)?CoatZ)[0-2]$/.test(bound.mesh))for(let i=start;i<start+count;i+=10){
        assert.ok(!insideBend(data[i],data[i+2])&&shore(data[i],data[i+2])>0,'zombie rendered inside the river boundary')
      }
      if(bound.mesh==='binoculars')for(let i=start;i<start+count;i+=10){
@@ -284,12 +295,19 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   assert.ok(commands.length>200)
   // Change the destination before Minh has stepped off the dock.
   const drawn=(name,count)=>commands.some(([mesh,n])=>mesh===name&&n===count)
+  const instances=pattern=>commands.reduce((sum,[mesh,n])=>sum+(pattern.test(mesh)?n:0),0)
+  const crewHands=()=>instances(/^npc(?:Lite)?Wrist(?:Watch[0-3]|Kien)$/)===14&&instances(/^npcPalm$/)>=14
+  function checkCast(){
+    assert.equal(instances(/^(?:ranger[0-3]|steward|chef|bodyguard|(?:far_)?walker[0-2]|intruder[0-5]|raider|coat[A-Z].*)$/),0)
+    assert.ok(instances(/^npc(?:Lite)?Head/)>0)
+  }
   let ms=1000
   const step=async()=>{commands.length=0;deckPair=false;loop(ms+=150);await Promise.resolve()}
   // The hero remains the camera origin while passing through the two
   // sides of the front door. Keep the same perspective while climbing down.
   world.firstPerson(true);await step()
   assert.equal(eyeHeight,1.63)
+  checkCast()
   assert.ok(!drawn('torso',1))
   for(const inside of [true,false]){
     let crossed=false
@@ -317,8 +335,8 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
     if(kind==='fish')world.fishingPhase('cast')
     if(kind==='drop')assert.ok(release(state))
     await step()
-    if(kind==='fish')assert.ok(drawn('angler',1)&&drawn('seated',1)&&drawn('grip',14)&&drawn('minhGripL',1)&&drawn('minhGripR',1))
-    if(kind==='drop')assert.ok(drawn('crank',1)&&drawn('grip',14)&&drawn('minhGripR',1)&&drawn('minhGripL',1))
+    if(kind==='fish')assert.ok(drawn('angler',1)&&drawn('seated',1)&&crewHands()&&drawn('minhGripL',1)&&drawn('minhGripR',1))
+    if(kind==='drop')assert.ok(drawn('crank',1)&&crewHands()&&drawn('minhGripR',1)&&drawn('minhGripL',1))
     world.depart()
   }
   assert.ok(!commands.some(([mesh])=>mesh==='bench'))
@@ -335,6 +353,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   world.lookout();await step()
   assert.ok(Math.abs(eyeHeight-summit.height-1.262)<1e-6)
   assert.ok(!deckPair&&!drawn('torso',1))
+  checkCast()
   const bearing=[...orbit],field=[...lens]
   assert.equal(world.walkKey('KeyW',true),false)
   taps=[]
@@ -342,6 +361,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   assert.deepEqual(taps,[])
   world.lookout(true)
   for(let i=0;i<5;i++)await step()
+  checkCast()
   assert.deepEqual(orbit,bearing)
   assert.deepEqual(lens.slice(0,2),field.slice(0,2))
   assert.ok(Math.abs(lens[2]/field[2]-3)<.001)
@@ -357,6 +377,8 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   assert.ok(drawn('binoculars',2))
   world.vista(['Toàn cảnh',0,34,.27])
   for(let i=0;i<6;i++)await step()
+  checkCast()
+  assert.ok(instances(/^npcLiteHead/)>0)
   world.magnify(1.25);world.vista();await step()
   assert.ok(drawn('binoculars',2))
   world.descend(()=>{down++;world.depart()})
@@ -434,17 +456,20 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   // Switching modes resets the outdoor pose, then restores a pending descent.
   const saved=JSON.stringify(state)
   f.restoreMode(state,1,null);world.enter(false,true);await step()
-  assert.ok(drawn('grip',14)) // Seven guards. Tâm waits inside the lodge.
+  assert.ok(crewHands()) // Seven guards. Tâm waits inside the lodge.
   f.restoreMode(state,0,JSON.parse(saved));world.enter(false,true);await step()
-  assert.ok(drawn('grip',14)) // Restoring a moving winch no longer puts Minh at the handle.
+  assert.ok(crewHands()) // Restoring a moving winch no longer puts Minh at the handle.
   assert.equal(state.inv[1],3)
   world.inspectRim()
   for(let i=0;i<30;i++)await step()
   for(const mesh of ['stakeRow','razorWire','insulator'])assert.ok(drawn(mesh,perimeter.length),mesh)
   for(const mesh of ['watchFrame','watchRoof','sweepLamp'])assert.ok(drawn(mesh,4),mesh)
-  assert.ok(drawn('bodyguard',1)&&!drawn('steward',1))
-  assert.ok(drawn('hound',6)&&drawn('watchBadge',2))
-  for(let j=0;j<4;j++)assert.ok(drawn('ranger'+j,[1,2,2,1][j]))
+  checkCast()
+  assert.equal(instances(/^npc(?:Lite)?HeadKien$/),1)
+  assert.equal(instances(/^npc(?:Lite)?HeadTam$/),0)
+  assert.ok(drawn('hound',6))
+  assert.equal(instances(/^npc(?:Lite)?HeadG[45]$/),2)
+  for(let j=0;j<4;j++)assert.equal(instances(new RegExp('^npc(?:Lite)?CoatWatch'+j+'$')),[1,2,2,1][j])
   assert.ok(drawn('lead',12))
   assert.ok(!commands.some(([name])=>['net','ram','stopBar','rimGear','rimLink'].includes(name)))
   assert.ok(drawn('crewHouse',1)&&drawn('crewDoor',1))
@@ -510,12 +535,13 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
     state.guard.raid={sector:4,raiders:[r]}
     world.scope('raider')
     for(let i=0;i<22;i++)await step()
-    assert.ok(drawn('intruder1',1))
+    checkCast()
+    assert.equal(instances(/^npc(?:Lite)?HeadR2$/),1)
     assert.ok(!commands.some(([name])=>/^(kneel|gnaw)/.test(name)))
     for(const time of [raidEnd(r),hit+4400,hit+9800]){
       Date.now=()=>time
       await step()
-      assert.ok(!commands.some(([name])=>name==='intruder1'||/^(kneel|gnaw)/.test(name)))
+      assert.ok(!commands.some(([name])=>/^(?:intruder1|npc(?:Lite)?HeadR2|kneel|gnaw)/.test(name)))
     }
     state.guard.raid=null
     world.depart()
@@ -2196,7 +2222,8 @@ test('CPU renderer reuses the padded frame on pan, resamples after a turn and ke
    const clicks=[]
    await world.init(f.start(),(kind,i)=>clicks.push([kind,i]))
    assert.ok(draws.length,'the first playable frame precedes the delayed horde pack')
-   assert.equal(requested.length,4)
+   assert.equal(requested.length,5)
+   assert.ok(requested.includes('range-cast.bin.gz'))
    assert.ok(requested.includes('hazards-cast.bin.gz'))
    deliver()
    world.go(.85,1.45)
@@ -10820,7 +10847,7 @@ test('Household close-ups keep wrists on props, never replace Minh or change occ
  for(const name of ['Mai','Kien','Tam'])assert.equal(close.filter(p=>p[0]==='npcHead'+name).length,1)
  assert.equal(close.filter(p=>p[0]==='minhBoot').length,4)
  assert.deepEqual(dressCast(actors,{},castView,3),actors)
- assert.deepEqual(dressCast(actors,geo,{...castView,z:120},3),actors)
+ assert.deepEqual(dressCast(actors,geo,{...castView,z:120},3.1),close)
  assert.ok(close.every(p=>p.slice(1).every(Number.isFinite)))
 })
 
@@ -10878,7 +10905,7 @@ test('Close drone views keep all captains, five camps, their couriers and both o
      if(q.swing==null)assert.deepEqual(hands[j].slice(1,4),q.slice(1,4))
    })
    for(const q of list)if(q[0]===m.gun||q[0]==='raidOar')assert.ok(close.includes(q))
-   assert.deepEqual(dressCast(list,geo,{...castView,z:350},1),list)
+   assert.deepEqual(dressCast(list,geo,{...castView,z:350},3.6),close)
    assert.deepEqual(dressCast(list,{npcEyes:1},castView,1),list)
  }
  assert.equal(leaders.length,7)
@@ -10907,7 +10934,7 @@ test('All seven Red Scarf rigs retain skiff pivots, swimming strokes, rope grips
      const copy=structuredClone(list)
      const r=dressCast(list,geo,castView,2.5)
      assert.deepEqual(list,copy)
-     assert.deepEqual(dressCast(list,geo,{...castView,z:140},2.5),list)
+     assert.deepEqual(dressCast(list,geo,{...castView,z:140},2.5),r)
      assert.deepEqual(dressCast(list,{npcEyes:1},castView,2.5),list)
      assert.ok(r.find(q=>q[0]==='npcHeadR'+j))
      assert.ok(r.every(q=>q.slice(1).every(Number.isFinite)&&![id,sleeve].includes(q[0])))
@@ -10937,9 +10964,9 @@ test('All seven Red Scarf rigs retain skiff pivots, swimming strokes, rope grips
    }
  }
 })
-test('Walkers reach in alternating poses only at close range and keep horde slots and adjacent characters intact',async()=>{
+test('Walkers reach in alternating poses and keep horde slots and adjacent characters intact at any distance',async()=>{
  const {dressCast}=await import('./dist/cast.js')
- const geo=await castLibrary('house','hazards','valley')
+ const geo=await castLibrary('house','hazards','valley','range')
  const parts=Array.from({length:3},(_,n)=>[
    ['walker'+n,n,0,0,.45,1,1,1,.01],
    ['shoe',n-.13,.396,0,-1,1,1,1,.13],['shoe',n+.13,.396,0,-1,1,1,1,-.13]]).flat()
@@ -10953,5 +10980,40 @@ test('Walkers reach in alternating poses only at close range and keep horde slot
  assert.equal(still.filter(q=>q[0].startsWith('npcPalm')&&q[0].endsWith('3')).length,6)
  assert.notDeepEqual(still.find(q=>q[0]==='npcPalmL3'),pose(.5).find(q=>q[0]==='npcPalmL3'))
  assert.equal(dressCast(parts,geo,{...castView,z:6},3).filter(q=>q[0].startsWith('npcHeadZ')).length,3)
- for(const view of [{...castView,z:9},{...castView,sees:()=>false}])assert.deepEqual(dressCast(parts,geo,view,3),parts)
+ for(const view of [{...castView,z:9},null]){
+   const distant=dressCast(parts,geo,view,3,12)
+   assert.equal(distant.filter(q=>q[0].startsWith('npcLiteHeadZ')).length,3)
+   assert.equal(distant.filter(q=>q[0]==='npcLiteBoot').length,6)
+ }
+})
+test('Every close Blender part has a matching wide mesh before optional downloads complete',async()=>{
+ const {castHands,dressCast}=await import('./dist/cast.js')
+ const {worker}=await import('./dist/rig.js')
+ const wide=await castLibrary('range'),full=await castLibrary('house','watch','valley','hazards')
+ castHands(wide,null,true)
+ const all={...wide,...full}
+ for(const [name,[,,faces]] of Object.entries(full)){
+   const lite=wide[name.replace(/^npc/,'npcLite')]
+   assert.ok(lite&&lite[2]<faces,name)
+ }
+ const actors=[]
+ for(const id of ['chef','steward','bodyguard']){
+   const person=worker(actors,0,0,.23,0,.89,1,false,id,.47)
+   for(const k of [-1,1])person.hold(k,[k*.28,.85,.29])
+ }
+ const first=dressCast(actors,all,castView,1)
+ const light=dressCast(actors,wide,castView,1)
+ for(const part of light)assert.ok(wide[part[0]],part[0])
+ const canonical=parts=>parts.map(([id,...pose])=>[
+   id.replace(/^npcLite/,'npc').replace(/^minh(Shin|Boot|Thigh)$/,'npc$1'),...pose])
+ assert.deepEqual(canonical(light),canonical(first))
+ assert.deepEqual(dressCast(actors,all,null,1,14),light)
+ assert.deepEqual(dressCast(actors,all,null,1,86),first)
+ assert.deepEqual(dressCast(actors,all,{...castView,z:100},1),light)
+ assert.deepEqual(dressCast(actors,all,{...castView,z:33,focal:1790},1),first)
+ const missing={...all}
+ delete missing.npcCoatMai
+ const partial=dressCast(actors,missing,castView,1)
+ assert.ok(partial.some(q=>q[0]==='npcLiteHeadMai'))
+ assert.ok(partial.some(q=>q[0]==='npcHeadKien'))
 })

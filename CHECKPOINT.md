@@ -2,6 +2,13 @@
 
 ## Nhân vật ngoài Minh
 
+**01/01/2027 · Giữ mẫu Blender ở mọi góc nhìn**
+
+- [x] Sau `2503ba7`, sửa lỗi `dressCast` bỏ qua toàn cảnh và dùng người cũ ở xa. [Ảnh trong game](tools/characters/cast/views.jpg). Mắt Minh, chòi, ống nhòm, toàn cảnh và drone cùng dùng mẫu mới. Ngưỡng 43 px/m chỉ chọn mức chi tiết. Không đổi điều khiển.
+- [x] `dist/range-cast.bin.gz` 210.235 byte, 172 phần lấy từ 4 gói cận cảnh và tay chân Minh. Nạp cùng cảnh gốc, không cần đợi gói cận cảnh. Nếu cả hai mức đều lỗi mới giữ người cũ. Dựng lại `range.py` sau khi đổi mô hình. PWA `4bf8c23897b4c2b2911f`.
+- [x] Kiểm tra Chromium CPU và WebGL2 phần mềm ở 7 góc, không thấy thân người cũ trong danh sách vẽ. Test riêng camera, gói nhẹ và tay cầm đạt. Chưa đo máy thật.
+- [ ] Phiên sau xem `dist/nightbus.js` hàm `stage` của cảnh xe khách còn dựng `scout` theo số, chuyển sang `drawScout` với người đúng nhóm. Rà lại đầu bệnh nhân `sleepy` trên cáng. Chạy lại `npm test` và kiểm tra nâng cấp PWA.
+
 **01/01/2027 · Hoàn tất đợt nâng cấp nhân vật**
 
 - [x] [Ảnh so sánh, chân dung và lệnh dựng](tools/characters/cast/README.md) · [Góc nhìn drone trên bản đồ](tools/characters/cast/drone.jpg). Các mốc đã đẩy lên main gồm `0938a72` Mai, Tâm, Kiên, `ceee494` 12 lính, `b2fda71` trạm và người ngoài, `2904e36` đột nhập và zombie. Mã nguồn Blender nằm ở `tools/characters/cast`. Chỉ thay nhân vật người và zombie. Vật nuôi giữ nguyên.

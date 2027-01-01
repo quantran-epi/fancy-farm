@@ -32,12 +32,13 @@ export function castSource(memory,block){
 }
 // Use the sculpted fingers without mixing a guard into Minh's tool batch.
 // The small copies also let each skin tone keep its original vertex shading.
-export function castHands(geo,buffer){
+export function castHands(geo,buffer,small=false){
+ const prefix=small?'npcLite':'npc'
  for(const side of ['L','R'])for(const [tone,gain] of [[1,1,1],[.95,.84,.78],[.8,.64,.58],[.59,.94,1]].entries()){
-   const [p,n,f]=geo['minhGrip'+side]
-   const data=new Uint8Array(buffer,p,n*12+f*6).slice()
+   const [p,n,f,block]=geo[(small?'npcLiteGrip':'minhGrip')+side]
+   const data=new Uint8Array(block?.buffer??buffer,p,n*12+f*6).slice()
    for(let i=0;i<n;i++)for(let c=0;c<3;c++)data[i*12+9+c]*=gain[c]
-   geo['npcPalm'+side+tone]=[0,n,f,data]
+   geo[prefix+'Palm'+side+tone]=[0,n,f,data]
  }
 }
 const skin={Mai:0,Tam:1,Kien:2,G0:1,G1:2,G2:0,G3:1,G4:2,G5:1,G8:0,G9:1,G10:2,G11:1,G12:0,G13:2}
@@ -45,12 +46,22 @@ const skin={Mai:0,Tam:1,Kien:2,G0:1,G1:2,G2:0,G3:1,G4:2,G5:1,G8:0,G9:1,G10:2,G11
 const headwear=hat=>'V'+hat.replace(/^(look|trail)/,'')
 const tones=[0,1,2,0,1,2,0]
 const home={chef:'Mai',steward:'Tam',bodyguard:'Kien'}
-function detailed(p,eyes){
- const [,x,y,z,,s]=p
- if(!eyes.sees(x,y+.95*s,z,1.3*s))return false
+// Perspective cameras use distance to the actor. The orthographic overview
+// has one constant scale. Neither projection changes the actor or their rig.
+function detailed([,x,y,z,,s],eyes,scale){
+ if(!eyes)return s*scale>43
  return s*eyes.focal>43*hypot(x-eyes.x,y+.95*s-eyes.eye,z-eyes.z)
 }
-function arm(out,body,hand,k,cloth,tone){
+function rig(geo,cloth,face,close){
+ const first=close?'npc':'npcLite',second=close?'npcLite':'npc'
+ return ready(geo,cloth,face,first)?first:ready(geo,cloth,face,second)?second:null
+}
+function step(out,pose,side,prefix){
+ const start=out.length
+ leg(out,pose,side)
+ if(prefix==='npcLite')for(let i=start;i<out.length;i++)out[i][0]=prefix+out[i][0].slice(4)
+}
+function arm(out,body,hand,k,cloth,tone,prefix){
  const [,x,y,z,a,s,h,,r]=body
  const xp=k*.212*s*cos(r)-1.088*h*sin(r)
  const shoulder=[x+cos(a)*xp,y+1.088*h*cos(r)+k*.212*s*sin(r),z-sin(a)*xp]
@@ -64,15 +75,16 @@ function arm(out,body,hand,k,cloth,tone){
  }
  const j=out.length
  reach(out,{x,z,a},y,s,k,target,hand[4],hand[8],s*.236,shoulder)
- out[j][0]='npcArm'+cloth
- out[j+1][0]='npcWrist'+cloth
- out[j+2][0]=(k<0?'npcPalmR':'npcPalmL')+tone
+ out[j][0]=prefix+'Arm'+cloth
+ out[j+1][0]=prefix+'Wrist'+cloth
+ out[j+2][0]=prefix+(k<0?'PalmR':'PalmL')+tone
  out[j+2][5]=out[j+2][6]=out[j+2][7]=s*.7
 }
-function ready(geo,cloth,face){
- return geo.npcEyes&&geo['npcCoat'+cloth]&&geo['npcHead'+face]&&geo['npcArm'+cloth]&&geo['npcWrist'+cloth]
+function ready(geo,cloth,face,prefix){
+ return geo[prefix+'Eyes']&&geo[prefix+'Coat'+cloth]&&geo[prefix+'Head'+face]&&
+   geo[prefix+'Arm'+cloth]&&geo[prefix+'Wrist'+cloth]
 }
-function head(out,body,face,t,look=null){
+function head(out,body,face,t,prefix,look=null){
  const [,x,y,z,a,s,h,,r]=body
  const u=t+face.charCodeAt(0)*.27+x*.08
  const lift=1.408*h+.004*s*sin(2.6*u),side=-lift*sin(r)
@@ -85,8 +97,8 @@ function head(out,body,face,t,look=null){
    at[3]=look[4]
  }
  const blink=min(1,.08+abs((u%4.7+4.7)%4.7-2.2)*12)
- out.push(['npcHead'+face,...at,s,s,s,r])
- if(face[0]!=='Z')out.push(['npcEyes',...at,s,s*blink,s,r])
+ out.push([prefix+'Head'+face,...at,s,s,s,r])
+ if(face[0]!=='Z')out.push([prefix+'Eyes',...at,s,s*blink,s,r])
 }
 // The old raider arm rotates around its shoulder. Reconstruct its hand in
 // world space, or use the oar pivot itself when a boat is being rowed.
@@ -101,23 +113,23 @@ function raidHand([,x,y,z,a,w,h,,r],oar,standing){
 const threats={raider:'R0',intruder0:'R1',intruder1:'R2',intruder2:'R3',intruder3:'R4',
  intruder4:'R5',intruder5:'R6',walker0:'Z0',walker1:'Z1',walker2:'Z2'}
 const raidTone=[1,2,0,2,1,0,0]
-function hazard(out,list,i,key,t){
- const p=list[i],body=['npcCoat'+key,...p.slice(1)]
+function hazard(out,list,i,key,t,prefix){
+ const p=list[i],body=[prefix+'Coat'+key,...p.slice(1)]
  const [,x,y,z,a,s]=body
  const undead=key[0]==='Z',number=+key[1]
  out.push(body)
- head(out,body,key,t)
+ head(out,body,key,t,prefix)
  if(undead){
    const swing=sin(t*3.4+number+x*.3)+p[8]*11
    for(const k of [-1,1]){
      const u=s*k*(.245+.041*swing),w=s*(.402-.076*k*swing)
      const h=y+s*(.986+.123*k*swing+.041*number)
      const hand=['grip',x+u*cos(a)+w*sin(a),h,z-u*sin(a)+w*cos(a),a-PI/2,s,s,s,-.24]
-     arm(out,body,hand,k,key,3)
+     arm(out,body,hand,k,key,3,prefix)
      if(list[i+1]?.[0]==='shoe'){
        const shoe=list[++i].slice()
        shoe[2]+=(.464-.396)*s
-       leg(out,shoe,k)
+       step(out,shoe,k,prefix)
      }
    }
    return i
@@ -130,11 +142,11 @@ function hazard(out,list,i,key,t){
    const q=list[i+1]
    if(q[0]==='boot'&&boots<2){
      if(abs(p[8])>.6||abs(q[8])>.95)out.push(q)
-     else leg(out,q,boots?1:-1)
+     else step(out,q,boots?1:-1,prefix)
      boots++
    }else if(q[0]===sleeve&&arms<2){
      const next=list[i+2]
-     arm(out,body,raidHand(q,next,abs(p[8])<.1),arms?1:-1,key,raidTone[number])
+     arm(out,body,raidHand(q,next,abs(p[8])<.1),arms?1:-1,key,raidTone[number],prefix)
      arms++
      if(next?.[0]==='raidOar'){
        out.push(next)
@@ -146,43 +158,46 @@ function hazard(out,list,i,key,t){
  return i
 }
 // Dress the final visible pose only. Game logic, order IDs and hand targets
-// remain owned by the actor routines. A failed optional pack keeps the old rig.
-export function dressCast(list,geo,eyes,t){
- if(!eyes||!geo.npcEyes)return list
+// remain owned by the actor routines. The two detail levels share every joint.
+export function dressCast(list,geo,eyes,t,scale=0){
+ if(!geo.npcLiteEyes&&!geo.npcEyes)return list
  const out=[]
  for(let i=0;i<list.length;i++){
    const p=list[i],id=p[0]
    if(id==='maiAsleep'||id==='dozing'){
      const key=id==='maiAsleep'?'Mai':p.crew===6?'Kien':p.crew===7?'Tam':'G'+p.crew
-     const rest='npcRest'+key
-     out.push(geo[rest]? [rest,...p.slice(1)]:p)
+     const full='npcRest'+key,lite='npcLiteRest'+key
+     const rest=geo[full]&&(!geo[lite]||detailed(p,eyes,scale))?full:lite
+     out.push(geo[rest]?[rest,...p.slice(1)]:p)
      continue
    }
    const threat=threats[id]
    if(threat){
-     if(detailed(p,eyes)&&ready(geo,threat,threat))i=hazard(out,list,i,threat,t)
+     const prefix=rig(geo,threat,threat,detailed(p,eyes,scale))
+     if(prefix)i=hazard(out,list,i,threat,t,prefix)
      else out.push(p)
      continue
    }
    const watch=p.crew!=null&&id.startsWith('ranger')
    const kit=p.kit
    const cloth=kit?id.slice(4):watch?'Watch'+id.slice(6):home[id]
-   if(!cloth||!detailed(p,eyes)){
+   if(!cloth){
      out.push(p)
      continue
    }
    const face=kit?(kit.captain!=null?'M'+kit.captain:headwear(kit.hat)):watch?'G'+p.crew:cloth
    const tone=kit?(tones[kit.captain]??+kit.face.slice(-1)):(skin[face]??1)
    const look=kit&&(list[i+1]?.[0]===kit.face?list[i+1]:list[i+2]?.[0]===kit.face?list[i+2]:null)
-   if(!ready(geo,cloth,face)){
+   const prefix=rig(geo,cloth,face,detailed(p,eyes,scale))
+   if(!prefix){
      out.push(p)
      continue
    }
    const seated=list[i+1]?.[0]==='seatedLegs'
-   const body=['npcCoat'+cloth,...p.slice(1)]
+   const body=[prefix+'Coat'+cloth,...p.slice(1)]
    if(seated)body[2]-=.226*p[6]
    out.push(body)
-   head(out,body,face,t,look)
+   head(out,body,face,t,prefix,look)
    let hands=0,feet=0
    const end=i+24
    // A job can insert a prop between body and hands, or alternate boots
@@ -195,10 +210,10 @@ export function dressCast(list,geo,eyes,t){
      }else if(name==='watchBadge'&&watch){
        // Its chevrons are built into the cap of the close model.
      }else if(name==='boot'&&feet<2){
-       leg(out,q,feet++?1:-1)
+       step(out,q,feet++?1:-1,prefix)
      }else if(name===(kit?.arm??'upperArm')&&list[i+2]?.[0]===(kit?.cuff??'forearm')&&list[i+3]?.[0]==='grip'){
        const hand=list[i+3]
-       arm(out,body,hand,hand.side??(hands?1:-1),cloth,tone)
+       arm(out,body,hand,hand.side??(hands?1:-1),cloth,tone,prefix)
        hands++
        i+=2
      }else out.push(q)
