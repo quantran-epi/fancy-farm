@@ -52,11 +52,11 @@ export function veranda(put){
  const block=(name,x,y,z,w,h,d,a=0)=>put('loft_'+name,x+west,z,w,a,upper+y,d,h)
  // Support the platform on the four outside corner posts of the cottage.
  for(const x of [-7.65,-2.99])for(const z of [-6.48,-2.39]){
-   block('walnut',x,-2.42,z,.18,5,.18)
+   block('iron',x,-2.42,z,.18,5,.18)
    block('teak',x,.44,z,.12,.92,.12)
    block('brass',x,.93,z,.17,.09,.17)
  }
- block('walnut',-5.32,-.18,-4.44,4.96,.23,4.29)
+ block('iron',-5.32,-.18,-4.44,4.96,.23,4.29)
  for(let i=0;i<17;i++)block(i%3?'oak':'honey',-5.32,-.041,-6.44+i*.249,4.87,.084,.241)
  for(const y of [.16,.83]){
    for(const x of [-7.65,-2.99])block('pine',x,y,-4.44,.093,.089,4.11)
@@ -66,7 +66,7 @@ export function veranda(put){
  }
  for(const x of [-6.71,-5.85]){
    block('teak',x,.42,-2.39,.108,.89,.11)
-   block('walnut',x,-2.05,rungZ,.103,5.9,.123)
+   block('iron',x,-2.05,rungZ,.103,5.9,.123)
  }
  for(let i=1;i<=16;i++)block(i%2?'honey':'oak',rungX-west,.31*i-upper,rungZ,.85,.069,.125)
  const cx=chimney[0]-west,cz=chimney[2]

@@ -51,6 +51,7 @@ const action={
  dock:'fish',winch:'drop',riverPlant:'hydro',summitDeck:'summit',lamp:'lights',
  airDeck:'drones',baseDrone:'drones',baseRotor:'drones',apple:'fruit',cherry:'wood',tree:'wood',oak:'wood',fir:'wood',
  razorWire:'guard',stakeRow:'guard',fortWest:'guard',fortSouth:'guard',fortEast:'guard',fortDeck:'guard',
+ fortHouse:'home',fortBarn:'visitBarn',fortLodge:'lodge',fortStore:'warehouse',fortMill:'station-0',fortBlades:'station-0',fortLook:'summit',fortLamp:'lights',
  fortPosts:'animals',fortGate:'animals',insulator:'guard',voltSign:'power',
  bodyguard:'bodyguard',steward:'steward',chef:'chef'
 }

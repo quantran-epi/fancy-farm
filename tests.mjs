@@ -11677,3 +11677,22 @@ test('the walled base keeps every building off the lanes and the lanes off the w
  // The moat hugs the wall: dry under it, deep water a stride past the quay.
  for(const p of perimeter){assert.ok(quay(p.x,p.z)>.5);if(p.z>plateau.z)assert.ok(shore(p.x+4*Math.sin(p.a),p.z+4*Math.cos(p.a))<-1)}
 })
+test('the sculpted base pack holds the whole wall and every modern building inside the old footprints',()=>{
+ const raw=gunzipSync(fs.readFileSync('dist/fort-cast.bin.gz')),start=4+raw.readUInt32LE(0)
+ const pack=new Map(JSON.parse(raw.subarray(4,start)).map(([id,o,n])=>[id,[o,n]]))
+ const reach=id=>{
+  const [o,n]=pack.get(id),lo=[9e9,9e9,9e9],hi=[-9e9,-9e9,-9e9]
+  for(let i=0;i<n;i++)for(let k=0;k<3;k++){const v=raw.readInt16LE(start+o+i*12+2*k)/1000;lo[k]=Math.min(lo[k],v);hi[k]=Math.max(hi[k],v)}
+  return [lo,hi]
+ }
+ for(const id of ['fortWest','fortSouth','fortEast','fortDeck','fortQuay','fortPave','fortFrame','fortRoof','fortPosts','fortGate','fortFence','fortLamp','fortMill','fortBlades'])assert.ok(pack.has(id),id)
+ // The roof terrace sits on the house, the drone pads stand on the store
+ // and the lookout keeps its deck at the height the ladder climb ends.
+ assert.ok(reach('fortHouse')[1][1]<4.96-.23)
+ assert.ok(Math.abs(reach('fortStore')[1][1]-2.9)<.2)
+ assert.ok(reach('fortLook')[1][1]>5)
+ for(const [id,w,front] of [['fortHouse',2.55,3.2],['fortBarn',2.3,2.3],['fortLodge',2.1,1.95],['fortStore',1.9,2.4]]){
+  const [lo,hi]=reach(id)
+  assert.ok(-lo[0]<w&&hi[0]<w&&hi[2]<front&&lo[1]>-.1,id+' '+lo+' '+hi)
+ }
+})

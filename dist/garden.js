@@ -1,13 +1,13 @@
-import {lodge,mill,house,store,barnYard,west} from './yard-plan.js'
+import {lodge,mill,house,store,barnYard,slant,west} from './yard-plan.js'
 import {minuteOf,storm} from './climate.js'
 const {PI,sin,cos,abs,max,min}=Math
-const {x:rootX,z:rootZ}=barnYard,size=1.071,yaw=.13
+const {x:rootX,z:rootZ}=barnYard,size=1.071
 function joint(x,z){
+ const yaw=slant.barn
  return [rootX+size*(x*cos(yaw)+z*sin(yaw)),rootZ+size*(z*cos(yaw)-x*sin(yaw))]
 }
-const pivot=joint(0,-.308),hour=joint(0,1.811),minute=joint(0,1.832)
 export function gardenScene(put,lamps){
- put('redBarn',rootX,rootZ,size,yaw)
+ put('redBarn',rootX,rootZ,size,slant.barn)
  for(const side of [-1,1]){
    const [x,z]=joint(side*1.276,1.807)
    lamps.push([x,1.276*size,z,2])
@@ -18,7 +18,7 @@ export function gardenScene(put,lamps){
  }
 }
 export function gardenLife(pose,now,t,sky,dark,reduced){
- const m=minuteOf(now)
+ const m=minuteOf(now),yaw=slant.barn,pivot=joint(0,-.308),hour=joint(0,1.811),minute=joint(0,1.832)
  pose('barnHour',...hour,yaw,size,2.544*size,-(m%720)*PI/360)
  pose('barnMinute',...minute,yaw,size,2.544*size,-(m%60)*PI/30)
  const breeze=.42*sin(t*.343)+.113*sin(t*1.502)+.21*cos(t*.215)

@@ -26,7 +26,7 @@ import {gesture as carryGesture,doorGrip,ceramic} from './gestures.js'
 import {salon,salonEye,playSalon,strike,salonTap} from './salon.js'
 import {chimney,foot,climbTime,installFurnishings,veranda,roofPose,rooftop} from './terrace.js'
 import {cabinInterior} from './cabin-view.js'
-import {lodge,mill,atLodge,atMill,west,east,house,lake,pen as fold,penGate,aisle,onPaving,avenue} from './yard-plan.js'
+import {lodge,mill,atLodge,atMill,west,east,house,slant,lake,pen as fold,penGate,aisle,onPaving,avenue} from './yard-plan.js'
 import {chefName,chefId,serving,kitchenActor,inSuite,suite,serveActor} from './chef.js'
 import {windowX,furnish,roomActors,roomLabels,roomSpace,tagAt} from './quarters.js'
 import {drawResident} from './camp-scene.js'
@@ -395,16 +395,24 @@ function put(id,x,z,s=1,a=0,y=0,dz=s,dy=s,casts=true){
 }
 const peb=(c,x,y,z,w,h,d,a=0,casts=false)=>put('o'+c,x,z,w,a,y,d,h,casts)
 function fence(x,z,num,angle=0){
- for(let i=0;i<num;i++)put('fence',x+1.803*i*cos(angle),z-1.803*i*sin(angle),1,angle)
+ for(let i=0;i<num;i++)build('fence',x+1.803*i*cos(angle),z-1.803*i*sin(angle),1,angle)
 }
-function lamp(x,z){put('lamp',x,z,.88);lamps.push([x,1.58,z,1])}
+function lamp(x,z){build('lamp',x,z,.88);lamps.push([x,1.58,z,1])}
 function tree(x,z,s=1,id=choice(['apple','tree','oak'])){
  put(id==="apple"&&!appleReady?"oak":id,x,z,s,rand()*6,-.015);trees.push([x,z,s,id])
 }
 function bush(x,z,s=1){put(choice(['rose','bush','hedge','bush']),x,z,s,rand()*6)}
 let shelfCounts=[],millAngle=.64
-// The sculpted wall streams in after the first frame and needs WebGL.
+// The sculpted base streams in after the first frame and needs WebGL.
 const sculptedFort=()=>!!gpu&&!!geo.fortSouth
+// Old model, its replacement and the scale the replacement was drawn at.
+const modern={redBarn:['fortBarn',1],warehouse:['fortStore',1],mill:['fortMill',1],crewHouse:['fortLodge',1],
+ fence:['fortFence'],lamp:['fortLamp'],summitDeck:['fortLook']}
+// Settlements outside keep their own timber fences and lamps.
+function build(id,x,z,s=1,a=0,...rest){
+ const [name,unit]=sculptedFort()&&modern[id]||[id]
+ return put(name,x,z,unit??s,a,...rest)
+}
 function world(){
  seed=458487;scene=[];plots=[];trees.length=lamps.length=waves.length=sparks.length=0
  layout()
@@ -460,15 +468,18 @@ function world(){
    return
  }
  veranda(put)
- put('cottage',house.x,house.z,1.096,.115)
- gardenScene(put,lamps)
- put('warehouse',storeX,storeZ)
+ if(sculptedFort()){
+   slant.house=slant.barn=slant.mill=0
+   put('fortHouse',-5.32+west,-4.44)
+ }else put('cottage',house.x,house.z,1.096,slant.house)
+ gardenScene(build,lamps)
+ build('warehouse',storeX,storeZ)
  lamps.push([storeX-.95,1.46,storeZ+1.4,3],[storeX+.95,1.46,storeZ+1.4,3])
- put('mill',mill.x,mill.z,1.045,-.046)
- put('crewHouse',lodge.x,lodge.z,lodge.scale)
+ build('mill',mill.x,mill.z,1.045,slant.mill)
+ build('crewHouse',lodge.x,lodge.z,lodge.scale)
  for(const sign of [-1,1]){
-   lamps.push([lodge.x+.45*sign,1.892,lodge.door+.105,0])
-   put('daisy',lodge.x+sign*1.07,lodge.door+.258,.616)
+   lamps.push([lodge.x+.45*sign,1.892,lodge.door+(sculptedFort()?.45:.105),0])
+   if(!sculptedFort())put('daisy',lodge.x+sign*1.07,lodge.door+.258,.616)
  }
  put('trough',-6.57+west,3.835,.927,.042)
  put('trough',-5.257+west,2.905,1.04,.587)
@@ -485,9 +496,9 @@ function world(){
  fence(-3.187,-.669,2);fence(2.037,-.669,2)
  // The pen's outer corner is cut off so its rails clear the wall walk.
  fence(-7.95+west,.859,2,-PI/2);fence(-7.05+west,-.065,2);fence(-7.275+west,4.155,1,-.723)
- for(const x of [-6.037,-4.912])put('fence',x+west,4.75,.624,0,0,1,1)
+ for(const x of [-6.037,-4.912])build('fence',x+west,4.75,.624,0,0,1,1)
  // The middle panel on the lane side is the gateway.
- fence(-4.35+west,.859,1,-PI/2);put('fence',-4.35+west,4.155,.66,-PI/2,0,1,1)
+ fence(-4.35+west,.859,1,-PI/2);build('fence',-4.35+west,4.155,.66,-PI/2,0,1,1)
  put('hay',-5.284+west,.536,.683,.13)
 
  if(game.fastMachines)put('crate',6.3,-5.9,.637,.284)
@@ -499,7 +510,7 @@ function world(){
    // Every third buttress of the wall carries a yard light.
    links.forEach(({x,z,a},i)=>{if(i%3===0&&(i<27||i>40))lamps.push([x+.1*sin(a),-.64,z+.1*cos(a),1])})
  }
- put('summitDeck',summit.x,summit.z)
+ build('summitDeck',summit.x,summit.z)
  put('winch',hoist.x,hoist.z,hoist.scale,0,0,1.783)
  put('dock',6.915+east,1.221,.947,.05)
  put('riverPlant',turbineX,turbineZ,turbineScale)
@@ -777,7 +788,7 @@ export function frameBeds(rect){
 }
 let litFixtures,beams=[],lightState=-1
 function lightSources(){
- if(!indoor)return [...lamps,[-4.94+west,3.032,-2.524],[-6.36+west,1.47,-2.583],[-3.67+west,1.47,-2.827],[lodge.x+.27,1.25,-3.798,1]]
+ if(!indoor)return [...lamps,sculptedFort()?[-4.3+west,3.45,-2.1]:[-4.94+west,3.032,-2.524],[-6.36+west,1.47,-2.583],[-3.67+west,1.47,-2.827],[lodge.x+.27,1.25,-3.798,1]]
  return !view&&warm(game.life)?[...lamps,[-4.621,.697,0,'fire']]:lamps
 }
 function fixed(){
@@ -2000,7 +2011,7 @@ function animate(t){
  const approach=staff&&!staff.room&&!staff.barn?smooth((.84-hypot(staff.x-lodge.x,staff.z-lodge.door))/.62):0
  const entry=trip?.kind==='lodge'?smooth(trip.age/.461):smooth((.797-hypot(hero.x-lodge.x,hero.z-lodge.door))/.592)
  const hs=indoor?.94:1.073-.289*door-.269*entry
- if(!indoor)pose('frontDoor',-5.554+west,-2.39,.115+1.42*door,1.096)
+ if(!indoor)pose('frontDoor',-5.554+west,-2.39,slant.house+1.42*door,1.096)
  const dock=!indoor&&abs(hero.x-lake.x)<.824&&hero.z<3&&hero.z>1?.186:0
  const steps=indoor?0:abs(hero.x-west+4.98)<.736?.204*smooth((-hero.z-1.56)/.812):abs(hero.x-lodge.x)<.588?.198*smooth((-hero.z-2.383)/.363):0
  const playerStart=liveActors.length
@@ -2108,7 +2119,7 @@ function animate(t){
   if(machineRunning(game,0,Date.now()))millAngle-=dt*.65
   const visitorDoor=guests.some(p=>!p.indoor&&hypot(p.x-lodge.x,p.z-lodge.door)<.92)?1:0
   pose('crewDoor',lodge.x-.456*lodge.scale,lodge.door,-max(entry,approach,visitorDoor)*1.427,lodge.scale,.197)
-  pose('blades',mill.x-.066,mill.z+1.421,-.046,1.045,3.254,millAngle)
+  pose(sculptedFort()?'fortBlades':'blades',mill.x-.066,mill.z+1.421,slant.mill,1.045,3.254,millAngle)
   yard(pose,t,game.flocks,hens,cows,ritual==='milk',reducedMotion?.matches)
   if(sculptedFort()){
     // The pen gate slides along its fence for whoever walks up to it.

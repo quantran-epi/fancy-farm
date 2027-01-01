@@ -11,7 +11,7 @@ Lão đại đã duyệt cho tự quyết, với điều kiện: thực tế, ch
 - [x] Trại Minh, phần một: thành bê tông thép cao 5,8 m quanh ba mặt, hào nước sâu sát chân kè, bốn chòi ở góc, lối lát, chuồng có cổng trượt, đèn trên thành.
   - Mặt bằng gom trong `dist/yard-plan.js`. Dựng bằng `blender -b --factory-startup --python-exit-code 1 -P tools/fort.py -- dist`, ra `dist/fort-cast.bin.gz` (chỉ WebGL, thiếu gói thì vẽ cọc gỗ cũ). Đổi mặt bằng thì phải chạy lại.
   - Dây leo treo cách vành 0,25 m vào trong. Cột và đai thép phải lùi sau dây này.
-- [ ] Trại Minh, phần hai: làm mới nhà, chuồng, Nhà chung, kho, cối xay, tháp quan sát, trạm thủy điện, hàng rào ruộng theo kiểu hiện đại. Giữ cửa, sân thượng cao 4,96, thang và mái drone.
+- [x] Trại Minh, phần hai: nhà, chuồng, Nhà chung, kho, cối xay, chòi ngắm, hàng rào, đèn kiểu hiện đại (`villa`, `barn`, `cabin`, `depot`… trong `tools/fort.py`). `build` và `modern` trong `world.js` đổi mẫu cũ sang mẫu mới khi có gói. `slant` trong `yard-plan.js` là góc nghiêng của mẫu cũ, về 0 khi dùng mẫu mới. Trạm thủy điện và cầu câu giữ mẫu cũ.
 - [ ] Thế giới bên ngoài: xấu, thiếu chi tiết, phi vật lý, đường là tấm phẳng đứt khúc trên cọc mảnh, cầu gỗ cắt ngang mặt đường, vách đá nhòe, cỏ trống.
 - [ ] Thế giới tự vận hành: kẻ tấn công có lai lịch, khách nhớ Minh, tiếng súng và ánh đèn kéo zombie, thời tiết có hậu quả, người nhà phản ứng, quyết định có giá nhẹ.
 

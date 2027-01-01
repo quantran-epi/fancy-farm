@@ -1,6 +1,6 @@
 import {reach,smooth} from './rig.js'
 import {minuteOf} from './climate.js'
-import {west} from './yard-plan.js'
+import {west,slant} from './yard-plan.js'
 const {sin,cos,PI,min,max}=Math
 
 // Carry props in the body frame. They stay on the wrist even if the
@@ -53,7 +53,7 @@ export function gesture(out,hero,eye,kind,age,now=Date.now()){
 }
 
 export function doorGrip(out,hero,open,age,indoor){
- const a=.115+1.42*open
+ const a=slant.house+1.42*open
  const knob=indoor?[.57,1.18,3.91]:[-5.554+west+1.096*(.925*cos(a)+.142*sin(a)),.966,-2.39+1.096*(.142*cos(a)-.925*sin(a))]
  const lift=smooth(age/.203)*smooth(((indoor?.502:.535)-age)/.183)
  const side=indoor?1:-1

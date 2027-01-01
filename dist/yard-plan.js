@@ -14,6 +14,8 @@ export const quay=(x,z)=>{
 export const west=-2,east=2
 export const house={x:-5.182+west,z:-4.517}
 export const barnYard={x:-.31,z:-6.438}
+// The old models stand at a slant. Their replacements square up to the street.
+export const slant={house:.115,barn:.13,mill:-.046}
 export const store={x:7.34+east,z:-5.47}
 export const lake={x:6.91+east,z:.52}
 export const lodge={x:4.412,z:-4.047,door:-3.028,scale:.947,step:-2.25}
