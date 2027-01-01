@@ -84,16 +84,16 @@ const names={bodyguard:'Vệ sĩ Kiên',steward:'Quản gia Tâm',chef:'Nhờ Ma
 
 // Test the projected body, not a fixed map pin. The uniform belongs to
 // the current shift, and the hand that draws a dog lead belongs to its handler.
-export function crewTarget(cam,actors,u,v){
+export function crewTarget(cam,actors,u,v,depth=null){
  let best=null,score=Infinity
  for(const p of actors){
    const [name,x,y,z,,s=1]=p
    const watch=name.startsWith('ranger')&&guards.includes(p.crew)
    if(!watch&&!Object.hasOwn(names,name)||y<-.24)continue
-   if(hypot(x-cam.x,z-cam.z)>(watch?23:2.88))continue
+   if(hypot(x-cam.x,z-cam.z)>(watch?23:depth!=null?12:2.88))continue
    const [px,top,d]=cam.project(x,y+1.62*s,z)
    const [,bottom,b]=cam.project(x,y+.15*s,z)
-   if(d<.08||b<.08)continue
+   if(d<.08||b<.08||depth!=null&&d>depth+.52*s)continue
    const r=max(20,min(104,.42*s*cam.focal/d))
    const error=hypot(px-u,clamp(v,top,bottom)-v)/r
    if(error>1)continue
@@ -108,18 +108,18 @@ export function crewTarget(cam,actors,u,v){
 
 // The existing game owns every action and cost. A projected hot spot is
 // available only within reach, in front, and under the reticle or fingertip.
-export function nearby(cam,game,trees,u=0,v=0,actors=[]){
+export function nearby(cam,game,trees,u=0,v=0,actors=[],depth=null){
  let best=null,score=Infinity
  const add=(key,label,x,y,z,reach,r=.65,id=-1)=>{
    const distance=hypot(x-cam.x,z-cam.z)
    if(distance>reach)return
    const [px,py,d]=cam.project(x,y,z)
-   if(d<.08||px<0||px>cam.hw*cam.focal*2||py<0||py>cam.hh*cam.focal*2)return
+   if(d<.08||depth!=null&&d>depth+r||px<0||px>cam.hw*cam.focal*2||py<0||py>cam.hh*cam.focal*2)return
    const delta=hypot(px-cam.hw*cam.focal-u,py-cam.hh*cam.focal-v)
    const s=delta/max(24,min(cam.focal*.43,r*cam.focal/d))
    if(s<=1&&s<score){best={key,label,id};score=s}
  }
- const person=crewTarget(cam,actors,cam.hw*cam.focal+u,cam.hh*cam.focal+v)
+ const person=crewTarget(cam,actors,cam.hw*cam.focal+u,cam.hh*cam.focal+v,depth)
  if(person)return person
  for(const dog of [true,false]){
    const [x,z]=petSpot(cam.indoor,dog)
@@ -151,7 +151,7 @@ export function nearby(cam,game,trees,u=0,v=0,actors=[]){
    add('visitBarn','Chuồng mái đỏ',-.11,1.36,-4.53,4.6,1.72)
    add('lodge','Nhà chung',lodge.x,1.18,lodge.door,3.8,1.39)
    for(const d of hangar)add('drones','Điều khiển drone',d.x,d.y+.14,d.z,5.4,.57)
-   for(const g of gunMounts)add('gunControl','Phòng thủ · Ụ súng',g.x,g.y+.49,g.z,6,.9)
+   for(const [i,g] of gunMounts.entries())add('gunControl','Xem ụ súng',g.x,g.y+.49,g.z,6,.9,i)
    add('warehouse','Nhà kho',storeX,1.21,storeZ+1.25,3.85,1.35)
    add('craft','Cối xay',mill.x,1.51,mill.z+1.42,3.3,1.36)
    add('summit','Lên tháp',summit.x,1.85,summit.z+.77,2.85,.86)

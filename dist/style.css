@@ -1346,3 +1346,24 @@ body.first:has(#outing:is([data-kind=salon],[data-kind=terrace]):not([hidden])) 
 .crewActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .crewActions button{min-width:0;min-height:46px;line-height:1.25;text-wrap:balance}
 .crewActions button:last-child:nth-child(odd){grid-column:1/-1}
+
+/* Keep the two thumb actions on one row, clear of the four main tabs. */
+body.first:not(.outing) #hud #quickCall{
+ pointer-events:auto;position:absolute;right:max(var(--dx),env(safe-area-inset-right));
+ bottom:calc(var(--bottom) + 109px);width:50px;height:52px;padding:0;
+ display:grid;place-items:center;border:2px solid #fff0bd;border-radius:19px;
+ background:linear-gradient(#ffedb4,#efaa46);color:#6b361c;
+ box-shadow:inset 0 -4px #d08134,0 3px #854821,0 5px 10px #46290952
+}
+body.first:not(.outing) #hud #quickCall.receiving{background:linear-gradient(#a3e9da,#49ab9e);color:#194a45;box-shadow:inset 0 -4px #31877c,0 3px #254e43}
+#quickCall.receiving::after{content:"";position:absolute;top:-3px;right:-3px;border:2px solid #fff6dd;border-radius:50%;width:11px;height:11px;background:#ffb73f}
+#quickCall.waiting::after{background:#5ce345}
+body.first:not(.outing) #hud #reach{
+ right:calc(max(var(--dx),env(safe-area-inset-right)) + 60px);
+ max-width:calc(100% - clamp(94px,24vmin,128px) - 2 * var(--dx) - 72px);
+ white-space:normal;line-height:1.12
+}
+@media(min-width:680px) and (orientation:landscape){
+ body.first:not(.outing) #hud #quickCall{bottom:calc(var(--bottom) + 16px)}
+ body.first:not(.outing) #hud #reach{bottom:calc(var(--bottom) + 82px);right:max(var(--dx),env(safe-area-inset-right));max-width:min(220px,34vw)}
+}

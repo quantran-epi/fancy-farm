@@ -11146,3 +11146,49 @@ test('only available household members can answer, pass through the door and ret
    assert.equal(visitors(g.guard,q.finish,goal).length,0)
  }
 })
+
+test('finger taps use the front triangle in the same perspective, rotation and millimetres as the renderer',async()=>{
+ const {fingerTarget}=await import('./dist/touch.js')
+ const {eyeCamera}=await import('./dist/eyes.js')
+ const g=f.start(0,t)
+ const memory=new ArrayBuffer(42)
+ new Int16Array(memory,0,18).set([-410,-430,0,0,0,0,410,-430,0,0,0,0,0,465,0,0,0,0])
+ new Uint16Array(memory,36,3).set([0,1,2])
+ const mesh=[0,3,1],geo={redBarn:mesh,npcHeadTam:mesh,stone:mesh}
+ for(const [w,h,yaw] of [[390,780,0],[820,390,.7],[328,579,-1.1]]){
+   const cam=eyeCamera({x:1.23,z:-.2},{yaw,pitch:.23,zoom:1.23},w,h,false)
+   const place=(name,d)=>[name,cam.x-d*Math.sin(yaw)+.19,1.32,cam.z-d*Math.cos(yaw),yaw,.91,1.18,1,.19]
+   const tam=place('npcHeadTam',4),barn=place('redBarn',8)
+   tam.person=7
+   const [u,v]=cam.project(...tam.slice(1,4))
+   const tap=sets=>fingerTarget(cam,u,v,sets,geo,memory,()=>.7,g.guard,t)
+   for(const sets of [[[tam],[barn]],[[barn,tam]]])assert.deepEqual(tap(sets).point,{key:'person',id:7})
+   assert.equal(tap([[barn]]).point.key,'visitBarn')
+   assert.equal(tap([[place('stone',2),tam,barn]]).point,null)
+ }
+})
+
+test('touching a field, a pet, livestock, tower, pack or machine targets the right group and does not spend stock',async()=>{
+ const {touched}=await import('./dist/touch.js')
+ const {watchParty,gunMounts}=await import('./dist/watch-scene.js')
+ const {towers}=await import('./dist/defense.js')
+ const {onWatch,sentries,handlers}=await import('./dist/watch.js')
+ const g=f.start(0,t),before=structuredClone(g.inv)
+ const action=p=>touched(p,[0,0,0],g.guard,t)
+ assert.equal(action(['pupHead']).key,'dog')
+ assert.equal(action(['catBody']).key,'pet')
+ assert.equal(action(['mixer']).key,'station-2')
+ assert.equal(action(['oven']).key,'station-1')
+ assert.equal(action(['ammoCase']).key,'armory')
+ assert.deepEqual(action(Object.assign(['sprout'],{bed:8})),{key:'plot',id:8})
+ for(const [id,name] of [[0,'pulletBody'],[1,'dairyHead'],[4,'duckHead']])assert.deepEqual(action([name]),{key:'herd',id})
+ const poses=[]
+ watchParty(poses,g,1,t)
+ for(const [i,p] of towers.entries()){
+   assert.deepEqual(action(['watchRoof',p.x,3,p.z]),{key:'person',id:onWatch(g.guard,sentries[i],t)})
+   assert.equal(action(['hillMount',gunMounts[i].x,1,gunMounts[i].z]).id,i)
+ }
+ const leads=poses.filter(p=>p[0]==='houndHead').map(p=>action(p).id)
+ assert.deepEqual(leads,handlers.flatMap(i=>Array(3).fill(onWatch(g.guard,i,t))))
+ assert.deepEqual(g.inv,before)
+})

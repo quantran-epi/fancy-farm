@@ -290,10 +290,13 @@ export function watchParty(out,g,t,now,cutaway=-1,greet=null,guests=[]){
  }
  for(const id of handlers){
    const p=patrolPose(b,now,id),s=stationDuty(b,id,now)
-   const grip=s.active?teamMember(out,onWatch(b,id,now),p,.045,p.step,t):null
+   const lead=onWatch(b,id,now)
+   const grip=s.active?teamMember(out,lead,p,.045,p.step,t):null
    for(let i=0;i<3;i++){
      const dog=dogPose(p,i),sent=intercept(raid,id,i,now,dog.d)
+     const first=out.length
      hound(out,sent??dog,t+i+id,p.walking||!!(s.active&&p.turn)||!!sent,sent?null:grip,s.active||!!sent)
+     if(s.active)for(let j=first;j<out.length;j++)out[j].handler=lead
    }
  }
 }

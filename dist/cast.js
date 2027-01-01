@@ -193,6 +193,7 @@ export function dressCast(list,geo,eyes,t,scale=0){
      out.push(p)
      continue
    }
+   const first=out.length
    const seated=list[i+1]?.[0]==='seatedLegs'
    const body=[prefix+'Coat'+cloth,...p.slice(1)]
    if(seated)body[2]-=.226*p[6]
@@ -218,6 +219,11 @@ export function dressCast(list,geo,eyes,t,scale=0){
        i+=2
      }else out.push(q)
      i++
+   }
+   // All visible parts, down to the moving hands, belong to this person.
+   if(!kit&&(watch||home[id])){
+     const person=watch?p.crew:id==='chef'?14:id==='steward'?7:6
+     for(let j=first;j<out.length;j++)if(out[j][0].startsWith('npc'))out[j].person=person
    }
  }
  return out

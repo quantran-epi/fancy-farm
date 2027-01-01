@@ -1,11 +1,19 @@
 # Last Survival · Tiến độ ngày 01/01/2027
 
+## Chạm trực tiếp trong sân và trong nhà · 01/01/2027
+
+- [x] Nút bộ đàm cạnh ngón cái phải mở danh sách đội ở nhà hoặc người đang tới. Đổi đèn khi họ đến. Giữ nguyên bốn mục điều hướng chính.
+- [x] Khi chạm, dò mặt tam giác gần nhất theo hướng nhìn. Gắn người vào từng bộ phận của mẫu 3D, chó tuần vào người dắt, cây vào ô ruộng. Chạm bộ phận của con vật mở đúng đàn, chạm chòi để gọi người trực, chạm ụ súng để xem đúng ụ. Chạm lính tại màn hình trạm để liên lạc trạm trưởng.
+- [x] Chạm công trình, cầu câu, máy móc, đồ đạc và thú cưng để tương tác. Chạm nền trống có lối để đi, đẩy cần để ngắt. Các chi tiết trang trí không có hành động riêng. Không tự chi vật tư khi mở bảng.
+- [x] 455/455 kiểm thử và kiểm tra hướng dẫn đạt. Trên Chromium cảm ứng 390×780 đã thử gọi qua nút nhanh, chạm Hải khi đến, cho về sớm rồi chạm từ xa vào chuồng để Minh đi tới.
+- [ ] Kiểm tra cập nhật ngoại tuyến và hoàn thiện lệnh khi gặp trực tiếp.
+
 ## Hẹn gặp bằng bộ đàm · 01/01/2027
 
 - [x] Chọn Đến chỗ tôi trên bảng lệnh. Tại chòi và Nhà chung có thể hẹn ra sân. Mỗi lần hẹn một người tại vị trí Minh lúc gọi. Khi đến, họ quay về phía Minh, vẫy tay, chờ 45 giây rồi trở về hoặc nghe lệnh Về vị trí.
 - [x] Tính đường qua lối đi, cửa và cổng trượt. Người thay đến chòi hoặc đón đội chó rồi người trực mới rời đi. Lưu giờ bàn giao và đường về cùng bản lưu. Kiểm tra ca, nguồn điện, bữa ăn và việc đang làm.
 - [x] Thử bằng Chromium giả lập cảm ứng 390×780. Gọi Hải qua bộ đàm, tua đến lúc gặp, chạm vào người mở đúng bảng lệnh. 5 bài hồi quy chọn lọc đạt, gồm tải lại, WebGL, đèn trên cầu, quyền mở thẻ và kiểm tra đủ 4 chòi, 2 đội tuần.
-- [ ] Tăng độ chính xác khi chạm đồ vật, thêm lối tắt bộ đàm và chạy lại toàn bộ kiểm thử.
+- [x] Chạm đồ vật, thêm lối tắt bộ đàm và chạy lại toàn bộ kiểm thử.
 
 ## Lệnh trực tiếp theo người · 01/01/2027
 

@@ -277,6 +277,12 @@ let arrival
 function time(){
  const t=now(),l=g.life
  const q=g.guard.rally
+ const meeting=q&&t<q.until,arrived=meeting&&t>=q.inbound.end&&t<q.leave
+ const quick=$('quickCall')
+ quick.classList.toggle('receiving',!!meeting)
+ quick.classList.toggle('waiting',!!arrived)
+ const title=meeting?callName(q.id)+' · '+rallyState(g.guard,q.id,t):'Gọi đội qua bộ đàm'
+ if(quick.title!==title){quick.title=title;quick.setAttribute('aria-label',title)}
  if(q&&t>=q.inbound.end&&t<q.leave&&arrival!==q.at&&!document.hidden&&!panel&&!outing){
    arrival=q.at
    toast(callName(q.id)+' đã đến '+(q.goal.indoor?'trong nhà.':'điểm hẹn.'))
@@ -2107,6 +2113,7 @@ function tap(a,i,x,y){
    if(a==='guest')return i===chefId?act('chef'):i===7?act('steward'):act('crew')
    if(a==='roomView'||a==='suite')return act(a)
  }
+ if(!stale&&active&&!panel&&outing==='outpost'&&a==='baseCall')return act('baseCall-'+i)
  if(!stale&&active&&!panel&&outing==='hydro'&&a==='hydro')return show('power')
  if(!stale&&active&&!panel&&outing==='warehouse'&&a==='shelf'){
    shelfIndex=i;return show('shelf')
@@ -2125,7 +2132,11 @@ function tap(a,i,x,y){
  if(a==='book')return routine('novel',true)
  if(a==='bed')return routine('sleep',true)
  if(a==='sofa')return routine('nap',true)
- if(a==='gunControl')return show('guard')
+ if(a==='gunControl')return sentries[i]!=null?viewGun(i):show('guard')
+ if(a==='herd'&&herds[i])return openHerd(i)
+ if(a==='pet'||a==='dog')return routine(a,indoors)
+ if(a==='wash')return can(g,'tidy')?routine('tidy',true):toast('Bát đĩa đã sạch.')
+ if(a==='lights'||a==='weather')return show(a)
  if(a==='plot')clickPlot(i)
  else if(a==='home')travel(true)
  else if(a==='door')travel(false)
@@ -2386,6 +2397,11 @@ function act(code,el){
  }
  if(a==='drones'&&!outing)return show('drones')
  if(panel==='drones'&&(a==='takeoff'||a==='resumeAir'))return startPiloting(a==='takeoff'?i:null)
+ if(a==='quickCall'&&!outing&&!panel&&!g.life.activity){
+   const q=g.guard.rally
+   if(q&&t<q.until)return personSheet(q.id)
+   return show('intercom')
+ }
  if(a==='reach')return World.useNearby()
  ping()
  if(a==='viewGun'&&sentries[i]!=null){

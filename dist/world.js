@@ -20,6 +20,7 @@ import {riverBank} from './river.js'
 import {shore,sea,beachRise} from './coast.js'
 import {nightSky,starAim,starlight} from './stars.js'
 import {validateVillage,minhParts,minhWalk,actionEye,climbEye,eyeRig,footfall,firstBody,sightedStation} from "./minh-view.js"
+import {fingerTarget} from './touch.js'
 import {eyeCamera,walker,stand,nearby,giveWay} from './eyes.js'
 import {gesture as carryGesture,doorGrip,ceramic} from './gestures.js'
 import {salon,salonEye,playSalon,strike,salonTap} from './salon.js'
@@ -71,7 +72,7 @@ let seed=19758
 const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
 const between=(a,b)=>a+(b-a)*rand(), choice=a=>a[Math.floor(rand()*a.length)]
 export const clamp=(v,a,b)=>Math.min(b,Math.max(v,a))
-let canvas=document.querySelector('#world'),ctx=null,gpu=null,outerWorld=null,wildWorld=null,qualityLevel=1,visible=[],liveActors=[]
+let canvas=document.querySelector('#world'),ctx=null,gpu=null,outerWorld=null,wildWorld=null,qualityLevel=1,visible=[],liveActors=[],touchActors=[]
 const skyWindow=document.querySelector('#skyWindow'),tint=document.querySelector('#tint')
 const paintSky=nightSky(document.querySelector('#galaxy'),document.querySelector('#starlight'))
 const fx=document.querySelector('#fx'),pen=fx.getContext('2d'),aimDot=document.getElementById('aimDot')
@@ -94,12 +95,13 @@ export function liftHand(kind){
  held={kind,since:performance.now()}
  return true
 }
-let walking=false,settling=false,arriveAt=null
+let walking=false,settling=false,arriveAt=null,walkingToTap=false
 const herdFacing=id=>id===1?-.81:PI
 function bodyView(){
  const {x,z,a}=hero,k=trip?.kind
  const base=indoor?1.48:1.63
  if(view==='salon')return ['room'+game.life.activity.room,salonEye(game.life.activity.room)]
+ if(!route.length)walkingToTap=false
  if(route.length)return ['route',[x,z,a,base,.14],true]
  if(k==='summit'||k==='descend')return ['ladder',climbEye(k==='summit'?trip.age:ascent-trip.age,trip.yaw??.16),true]
  if(k==='terrace'||k==='downstairs'){
@@ -177,9 +179,18 @@ export function lean(dx,dy){
  walk.turn(dx,dy,onDeck()?trip.optics.look:walk.look)
  changed=true
 }
-export function moveStick(x,y){if(eyes&&!onDeck())walk.stick(x,y)}
+function stopTapWalk(){
+ if(walkingToTap&&!view&&!trip&&!activity){route=[];walkingToTap=false}
+}
+export function moveStick(x,y){
+ if(eyes&&!onDeck()){
+   if(x||y)stopTapWalk()
+   walk.stick(x,y)
+ }
+}
 export function walkKey(key,down){
  if(onDeck())return key.startsWith('Arrow')&&walk.key(key,down)
+ if(down&&/^Key[WASD]$/.test(key))stopTapWalk()
  return eyes&&walk.key(key,down)
 }
 export function useNearby(u=W/2,v=H/2){
@@ -189,8 +200,16 @@ export function useNearby(u=W/2,v=H/2){
    return
  }
  if(!eyes||!wanted||throughDoor||onDeck()||piloting()||trip||activity)return
- const point=nearby(eyes,game,trees,u-W/2,v-H/2,liveActors)
- if(point)tap(point.key,point.id,u,v)
+ const finger=arguments.length&&!view?fingerTarget(eyes,u,v,[touchActors,visible],geo,eng.memory.buffer,meshRadius,game.guard,Date.now()):null
+ const point=finger?.point??nearby(eyes,game,trees,u-W/2,v-H/2,liveActors,finger?.depth)
+ if(point){stopTapWalk();return tap(point.key,point.id,u,v)}
+ if(finger?.ground){
+   const [x,,z]=finger.ground
+   if(walkable(x,z)&&hypot(hero.x-x,hero.z-z)>.44){
+     walkTo(x,z)
+     walkingToTap=true
+   }
+ }
 }
 function updateWalk(dt,paused){
  const optics=onDeck()?trip.optics:null
@@ -624,6 +643,7 @@ function updatePlots(){
       list.push([stage<2?'sprout':cropMeshes[p.id],x+.543*plotScale*(j%3-1),.209,z+.544*plotScale*(Math.floor(j/3)-1),j*1.439,size*plotScale,size*plotScale,size*plotScale,0,true])
     }
   }
+  for(const p of list)p.bed=i
   plots[i]={key,list}
  })
  if(diff){shadowDirty=changed=true}
@@ -845,6 +865,7 @@ export function approach(x,z){
  changed=true
 }
 export function walkTo(x,z){
+ walkingToTap=false
  arriveAt=null
  activity=''
  // Flood the reachable floor on a quarter-metre grid. Approach occupied
@@ -859,6 +880,7 @@ export function walkTo(x,z){
 }
 export function callHere(id,t){
  if(!hero||trip||activity||view||throughDoor)return false
+ stopTapWalk()
  return summon(game,id,t,{x:hero.x,z:hero.z,indoor,yaw:walk.look.yaw},pathAcross)
 }
 export function releaseVisitor(id,t){
@@ -2103,6 +2125,7 @@ function animate(t){
 function drawLive(t){
  beams=towerBeams(liveActors,eyes)
  const displayActors=dressCast(liveActors,geo,eyes,reducedMotion?.matches?0:t,scale)
+ touchActors=eyes&&!view?displayActors:[]
  const field={now:Date.now(),rescue:game.rescue,outposts:game.outposts}
  if(distant)for(const actor of displayActors){
    const name=reduced.get(actor[0])
@@ -2752,6 +2775,16 @@ function hit(u,v){
      }
    }
    if(id>=0)tap('rim',id,u,v)
+   return
+ }
+ if(view==='outpost'){
+   // Contact the station being viewed, including when its crew is moving.
+   const b=bases[visibleBase]
+   for(const p of liveActors){
+     if(!p.kit||hypot(p[1]-b.x,p[3]-b.z)>5)continue
+     const [x,y]=project(p[1],p[2]+.8*p[5],p[3])
+     if(abs(u-x)<max(20,.48*scale)&&abs(v-y)<max(24,.87*scale))return tap('baseCall',visibleBase,u,v)
+   }
    return
  }
  if(view==='hydro')return tap('hydro',-1,u,v)
