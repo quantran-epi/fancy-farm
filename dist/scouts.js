@@ -327,6 +327,14 @@ export function drawScout(p,pose){
 
 // About ten seconds of work, with visible progress at the destination.
 // All props belong to the local camp. Nothing here accesses Minh's supplies.
+export function patientOnLitter(pose,x,z,a,y,size,t){
+ const part=(id,f,h,s,w=s)=>pose(id,x+f*size*sin(a),z+f*size*cos(a),a,s,y+h*size,0,s,w)
+ const breath=.011*sin(t*2.14)
+ part('stretcher',0,0,size)
+ part('duvet',.17,.54+breath,.68*size,.457*size)
+ const patient=part('sleepy',-.54,.65+breath,.575*size)
+ if(Array.isArray(patient))patient.patient=true
+}
 export function workSite(type,t,point,height,yaw,pose,progress){
  const beat=sin(4.1*t),swing=sin(2.37*t),growth=smooth(progress)
  const put=(name,f,r,size,h=0,turn=0,roll=0,sy=size)=>{
@@ -368,8 +376,10 @@ export function workSite(type,t,point,height,yaw,pose,progress){
    }
    break
  case 'medic':
-   put('stretcher',.887,.02,.666,0,PI/2)
-   put('sleepy',.887,.02,.456,.303+.008*swing,PI/2)
+   {
+     const [x,z]=point(.887,.02)
+     patientOnLitter(pose,x,z,yaw+PI/2,height(x,z),.666,t)
+   }
    put('medkit',.587,-.634,.683)
    break
  case 'beacon':case 'relay':

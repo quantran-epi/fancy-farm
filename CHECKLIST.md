@@ -1,9 +1,15 @@
 # Last Survival · Tiến độ ngày 01/01/2027
 
+## Chuyến xe và cáng cứu thương · 01/01/2027
+
+- [x] Bắt đầu từ main f1cd24d. Mỗi nhóm cử đúng người trong cảnh xe khách. Người khuân cáng đồng bộ bước và tay, người bệnh có gối, chăn và nhịp thở. Dùng lại một mẫu đầu đang ngủ trong gói Blender cho người bệnh, không gán vào lịch trực. Giữ nguyên lựa chọn và kết thúc.
+- [x] 9 bài kiểm tra chọn lọc đạt, gồm các góc quay và hai lựa chọn. Đã tạo lại bộ nhớ đệm.
+- [ ] Tiếp theo cho Minh chạm người để ra lệnh, gọi đến bằng bộ đàm, giữ đủ chòi và đội tuần rồi kiểm tra các vật có thể chạm.
+
 ## Nhân vật ngoài Minh
 
 - [x] Mắt Minh, chòi, ống nhòm, toàn cảnh và drone dùng chung mẫu Blender ở cả hai mức chi tiết.
-- [ ] Xử lý nhân vật riêng ở cảnh kể chuyện xe khách và bệnh nhân nằm cáng.
+- [x] Xử lý nhân vật riêng ở cảnh kể chuyện xe khách và bệnh nhân nằm cáng.
 
 - [x] Mai, Tâm, Kiên. [So hình trong game](tools/characters/cast/home.jpg), chân dung, hai bộ dựng hình, điểm chạm tay và dự phòng lưới xa.
 - [x] 12 người trực chòi và tuần chó, cả hai ca và khi nghỉ tại Nhà chung.

@@ -164,8 +164,8 @@ export function dressCast(list,geo,eyes,t,scale=0){
  const out=[]
  for(let i=0;i<list.length;i++){
    const p=list[i],id=p[0]
-   if(id==='maiAsleep'||id==='dozing'){
-     const key=id==='maiAsleep'?'Mai':p.crew===6?'Kien':p.crew===7?'Tam':'G'+p.crew
+   if(p.patient||id==='maiAsleep'||id==='dozing'){
+     const key=p.patient?'G8':id==='maiAsleep'?'Mai':p.crew===6?'Kien':p.crew===7?'Tam':'G'+p.crew
      const full='npcRest'+key,lite='npcLiteRest'+key
      const rest=geo[full]&&(!geo[lite]||detailed(p,eyes,scale))?full:lite
      out.push(geo[rest]?[rest,...p.slice(1)]:p)

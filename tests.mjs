@@ -2019,15 +2019,22 @@ test('the 04:17 mystery keeps every decision after reload, reaches all three end
 })
 test('all story camera cuts can draw either choice with available actors, props and finite coordinates',()=>{
  const models=new Set(JSON.parse(fs.readFileSync('dist/models.json')).map(([name])=>name))
+ for(const [name] of [...scoutPack.spec,...outfitPack.spec])models.add(name)
  const g=f.start(0,t),copy=structuredClone(g)
  for(let i=0;i<5;i++)for(let cut=0;cut<=(i===4?3:2);cut++){
    assert.ok(Object.values(filmSite(i,cut)).every(Number.isFinite))
    for(const choice of [0,1])for(const ms of [0,1500,3200,8000]){
-     let cast=0
-     const pose=(mesh,...nums)=>{assert.ok(models.has(mesh),mesh);assert.ok(nums.every(Number.isFinite))}
-     const person=(x,z,y,a,s,step,name,boot)=>{pose(name,x,z,y,a,s,step);pose(boot);cast++}
-     caseStage(g,{i,cut,choice,start:t},pose,person,t+ms)
-     assert.ok(cast)
+     const parts=[]
+     const pose=(mesh,...nums)=>{
+       assert.ok(models.has(mesh),mesh);assert.ok(nums.every(Number.isFinite))
+       assert.ok(!/^scout[0-9]/.test(mesh))
+       const p=[mesh,...nums];parts.push(p);return p
+     }
+     caseStage(g,{i,cut,choice,start:t},pose,()=>assert.fail('legacy scout'),t+ms)
+     const actors=parts.filter(p=>p.kit)
+     assert.equal(actors.length,cut===3||i===3&&!cut?2:1)
+     if(cut!==3&&(i!==3||cut))assert.equal(actors[0].kit,parties[i][1])
+     if(i===3)assert.ok(parts.some(p=>p.patient)&&parts.some(p=>p[0]==='duvet'))
    }
  }
  assert.deepEqual(g,copy)

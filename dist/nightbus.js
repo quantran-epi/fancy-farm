@@ -1,5 +1,7 @@
 // The case belongs to one garden. Replaying a completed scene never
 // rewrites the actual choice or adds a second journal entry.
+import {parties} from './camp-people.js'
+import {drawScout,patientOnLitter} from './scouts.js'
 import {log} from './life.js'
 import {channels} from './radio.js'
 import {bus,camps,groundY,trailPoint} from './valley.js'
@@ -86,49 +88,42 @@ const {sin,cos,PI,min,max}=Math
 const ease=x=>{x=min(1,max(0,x));return x*x*(3-2*x)}
 export function stage(g,film,pose,person,now){
  const {i,cut,choice}=film,c=camps[i],s=max(0,(now-film.start)/1000)
- const walk=(x,z,a,who,step=0)=>person(x,z,groundY(x,z),a,.798,step,'scout'+who,'boot')
+ const actor=(x,z,yaw,member,prop,step=0,extra={})=>drawScout({
+   x,z,y:groundY(x,z),yaw,step,s,member,prop,phase:step?'move':'work',...extra},pose)
  if(cut===3){
    const f=ease(s/6),z=10.49+3.266*f
-   walk(1,z,0,2,sin(f*28)*.799*(f<1))
+   actor(1,z,0,parties[4][2],'lantern',sin(f*28)*.799*(f<1))
    const end=finale(g)
-   walk(1,14.716,PI,end===endings[2]?0:3)
-   pose('lantern',1.319,z,0,.726,groundY(1,z)+.568+.049*sin(f*28))
+   actor(1,14.716,PI,end===endings[2]?parties[0][1]:parties[3][2],
+     end===endings[0]?'page':end===endings[1]?'lantern':'plate')
    if(end===endings[1]){
      for(const side of [-1,1])for(let k=0;k<3;k++){
        const x=1+.43*side,z=10.83+k*1.431
        if(s>=k*1.42)pose('lantern',x,z,0,.58,groundY(x,z)+.128)
      }
-   }else if(end===endings[0]){
-     pose('page',1,14.327,PI,.497,groundY(1,14.716)+.49+.326*ease((s-4)/2))
-   }else{
-     pose('plate',1,14.327,PI,.706,groundY(1,14.716)+.419)
-     pose('buns',1,14.327,PI,.402,groundY(1,14.716)+.503)
    }
    return
  }
  if(i===3&&cut===0){
-   for(const k of [-1,0,1]){
-     const p=trailPoint(3,6-2.4*ease(s/4)+k*.58,true)
-     if(k===0){
-       pose('stretcher',p.x,p.z,p.yaw,.824,p.y+.14)
-       pose('sleepy',p.x,p.z,p.yaw,.54,p.y+.514)
-     }else walk(p.x,p.z,p.yaw,k===1?3:1,s<4?sin(s*8)*.62:0)
+   const p=trailPoint(3,6-2.4*ease(s/4),true),step=sin(s*8)*.62*sin(PI*ease(s/4))
+   for(const k of [-1,1]){
+     actor(p.x+sin(p.yaw)*k*.648,p.z+cos(p.yaw)*k*.648,p.yaw,parties[3][k===1?3:0],null,step,
+       {carry:true,front:k===1,y:p.y,phase:'move'})
    }
+   patientOnLitter(pose,p.x,p.z,p.yaw,p.y+.16+.018*sin(s*4.1),.78,s)
    return
  }
  const x=i===2?bus[0]:c.x+1.982,z=i===2?bus[1]:c.z+1.397
  const y=groundY(x,z),pulse=sin(7*s),respond=cut===2,inspect=respond&&choice===0
  if(i===2){
    const u=x+.71-1.06*ease(s/3)
-   walk(u,z+1.312,PI,2,s<3?.56*sin(5*s):0)
-   pose('lantern',u-.269,z+.996,.7,.609,y+.51+.138*cos(s*2))
-   if(respond)pose(inspect?'page':'gear',u,z+.856,0,.588,y+.654)
+   actor(u,z+1.312,PI,parties[2][1],respond?(inspect?'page':'gear'):'lantern',s<3?.56*sin(5*s):0)
    return
  }
  const u=x-.714-.515*(1-ease(s/2)),v=z-.102
- walk(u,v,1.45,c.coat,s<2?.41*sin(5*s):0)
  const prop=['plate','binoculars','gear','medkit','page'][i]
- pose(respond?(inspect?'page':'lantern'):prop,u+.349,v,1.59,.564,y+.573+.065*pulse)
+ actor(u,v,1.45,parties[i][1],respond?(inspect?'page':'lantern'):prop,s<2?.41*sin(5*s):0,
+   i===3&&!respond?{type:'medic'}:{})
  if(i===0){
    pose('plate',x,z+.444,0,.797,y+.028)
    pose('buns',x,z+.444,0,.41,y+.109)
@@ -137,7 +132,7 @@ export function stage(g,film,pose,person,now){
    for(let j=0;j<7;j++)pose('off7680',x+j*.183,z-.15*j,.65,.078,y+1.527+.063*cos(j+s*3),0,.046)
    for(let j=0;j<5;j++)pose('o573d39',x+.166*cos(j*PI),z-.276*j,0,.084,y+.014,0,.019)
  }else if(i===3){
-   pose('sleepy',x,z,-.453,.594,y+.394+.014*cos(s*3))
+   patientOnLitter(pose,x,z,-.453,y,.78,s)
    pose('medkit',x-.48,z-.623,.56,.572,y)
  }else if(i===4){
    pose('generator',x+.372,z-.461,.1,.627,y)

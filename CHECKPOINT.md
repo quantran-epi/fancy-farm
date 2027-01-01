@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 01/01/2027
 
+## Chuyến xe và cáng cứu thương · 01/01/2027
+
+- [x] Bắt đầu từ main f1cd24d. Mỗi nhóm cử đúng người trong cảnh xe khách. Người khuân cáng đồng bộ bước và tay, người bệnh có gối, chăn và nhịp thở. Dùng lại một mẫu đầu đang ngủ trong gói Blender cho người bệnh, không gán vào lịch trực. Giữ nguyên lựa chọn và kết thúc.
+- [x] 9 bài kiểm tra chọn lọc đạt, gồm các góc quay và hai lựa chọn. Đã tạo lại bộ nhớ đệm.
+- [ ] Tiếp theo cho Minh chạm người để ra lệnh, gọi đến bằng bộ đàm, giữ đủ chòi và đội tuần rồi kiểm tra các vật có thể chạm.
+
 ## Nhân vật ngoài Minh
 
 **01/01/2027 · Giữ mẫu Blender ở mọi góc nhìn**
@@ -7,7 +13,7 @@
 - [x] Sau `2503ba7`, sửa lỗi `dressCast` bỏ qua toàn cảnh và dùng người cũ ở xa. [Ảnh trong game](tools/characters/cast/views.jpg). Mắt Minh, chòi, ống nhòm, toàn cảnh và drone cùng dùng mẫu mới. Ngưỡng 43 px/m chỉ chọn mức chi tiết. Không đổi điều khiển.
 - [x] `dist/range-cast.bin.gz` 210.235 byte, 172 phần lấy từ 4 gói cận cảnh và tay chân Minh. Nạp cùng cảnh gốc, không cần đợi gói cận cảnh. Nếu cả hai mức đều lỗi mới giữ người cũ. Dựng lại `range.py` sau khi đổi mô hình. PWA `4bf8c23897b4c2b2911f`.
 - [x] Kiểm tra Chromium CPU và WebGL2 phần mềm ở 7 góc, không thấy thân người cũ trong danh sách vẽ. Test riêng camera, gói nhẹ và tay cầm đạt. Chưa đo máy thật.
-- [ ] Phiên sau xem `dist/nightbus.js` hàm `stage` của cảnh xe khách còn dựng `scout` theo số, chuyển sang `drawScout` với người đúng nhóm. Rà lại đầu bệnh nhân `sleepy` trên cáng. Chạy lại `npm test` và kiểm tra nâng cấp PWA.
+- [x] Đã rà `dist/nightbus.js` hàm `stage` của cảnh xe khách còn dựng `scout` theo số, chuyển sang `drawScout` với người đúng nhóm. Rà lại đầu bệnh nhân `sleepy` trên cáng. Chạy lại `npm test` và kiểm tra nâng cấp PWA.
 
 **01/01/2027 · Hoàn tất đợt nâng cấp nhân vật**
 
