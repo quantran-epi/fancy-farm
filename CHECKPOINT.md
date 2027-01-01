@@ -1,5 +1,119 @@
 # Last Survival · Điểm tiếp tục ngày 01/01/2027
 
+## BÀN GIAO · dừng giữa chừng theo lệnh · 01/01/2027, khoảng 21 giờ
+
+Đọc mục này trước. Nó đủ để làm tiếp mà không cần hội thoại cũ.
+
+### Đang ở đâu
+
+| Nhánh | Nội dung | Trạng thái |
+|---|---|---|
+| `main`, `minh-clay` = `9511712` | Bản live: đảo bốn mặt sông, hai lớp thành, bốn chòi súng, ánh sáng mới | 485/485 kiểm thử đạt. 25/25 tệp đã đổi khớp SHA-256 trên GitHub Pages |
+| `perf-north` (nhánh này) | Phần sửa lag làm dở, bộ đo, bàn giao | **484/485, chưa được đưa lên `main`** |
+
+### Việc còn lại, đúng thứ tự được giao
+
+1. **Sửa lag trước.** Lời giao: “có vẻ hơi lag”. Chưa rõ máy nào, cảnh nào. Game dùng trên cả máy tính và điện thoại. Cần số đo trước và sau.
+2. **Thêm chòi và ụ súng ở mặt bắc.** Chưa bắt đầu.
+3. **Danh sách dài hạn**, ở cuối mục này.
+
+### 1. Sửa lag: đã đo gì
+
+Máy đo: Apple M1, Chrome, khung 1280×800 ở mật độ 2 (canvas 2560×1600), màn hình 75 Hz. Chưa đo trên điện thoại, kể cả giả lập.
+
+“GPU” là thời gian từ lúc bắt đầu khung tới khi `readPixels` trả về, tính cả CPU. Ngân sách cho 60 khung/giây là 16,7 ms.
+
+**Bản live, 11 giờ trưa**
+
+| Góc | Khung/giây | CPU giữa / p95 | Lệnh vẽ | Tam giác mỗi khung |
+|---|---|---|---|---|
+| Mắt Minh | 75 | 2,4 / 2,9 ms | 259 | 1.564.000 |
+| Trên cao (`__cam`) | 75 | 2,9 / 3,3 ms | 335 | 1.457.000 |
+| Toàn cảnh 0,8 | 75 | 3,1 / 3,6 ms | 316 | 1.421.000 |
+| Toàn cảnh 0,478 | 75 | 4,1 / 4,3 ms | 373 | 1.898.000 |
+
+**Lúc 21 giờ, trước và sau phần làm dở.** “Trước” đo trên bản live.
+
+| Góc | Khung/giây trước | GPU giữa trước | GPU giữa sau | Tam giác trước | Tam giác sau |
+|---|---|---|---|---|---|
+| Mắt Minh | 75 | 24,3 ms | 20,8 ms | 1.564.000 | 1.217.000 |
+| Trên cao | 63,5 | chưa đo | 28,7 ms | 1.459.000 | 1.384.000 |
+| Toàn cảnh 0,8 | 68,5 | 17,5 ms | 17,8 ms | 1.425.000 | 1.338.000 |
+| Toàn cảnh 0,478 | 61,5 | 20,3 ms | 21,5 ms | 1.897.000 | 1.793.000 |
+
+Đọc số: góc mắt giảm khoảng 14%. Hai góc toàn cảnh không cải thiện, chênh lệch nhỏ có thể là nhiễu. Chưa đo lại khung/giây sau khi sửa. Mỗi góc mới đo một lần, lính di chuyển nên cảnh không giống hệt nhau. **Chưa đạt mục tiêu.**
+
+**Kết luận chắc:** nghẽn ở GPU, không phải CPU. Ban đêm nặng hơn ban ngày.
+
+**Nghi vấn, chưa chứng minh:**
+
+- Shader từng điểm ảnh. `localLight` lặp tới 20 đèn, `searchlights` lặp 4 chùm, cộng `terrain` và `sculpted`. Cách kiểm: hạ `D` một nửa rồi đo. GPU giảm gần bốn lần thì nghẽn điểm ảnh, gần như không đổi thì nghẽn đỉnh.
+- Lưới quá dày cho kích thước trên màn hình. Mỗi khung toàn cảnh: đầu Minh 53.000 tam giác, tám chó khoảng 97.000, `fortEast` 38.000, `fortQuay` 36.000. Chó chưa có bản nhẹ. Góc mắt: ống chân `npcMinhShin` 9.000 mỗi chiếc, dùng chung cho cả lính.
+- Không có cơ chế tự hạ độ phân giải cho WebGL. `slowFrame` và `preview` trong `world.js` chỉ chạy cho CPU.
+
+### 1. Sửa lag: mã đang dở
+
+Chỉ `dist/gpu.js`, trong `gpuRenderer`:
+
+- `render`: vẽ nhân vật, vật tĩnh, mặt đất rồi mới tới `renderOuter`. Trước đây thung lũng vẽ đầu tiên rồi bị nhà che.
+- `render`: `upload(b, lastCam)` bỏ nhân vật ngoài khung nhìn.
+- `camera`: góc mắt bỏ các ô `ground` ngoài khung nhìn.
+
+Còn vướng:
+
+- Hỏng bài “WebGL camera keeps pixel density…”, `tests.mjs:342`. `crewHands()` đòi đủ 26 cổ tay lính trong khung câu cá. Nhiều khả năng do giờ đã lọc lính ngoài khung nhìn, nhưng chưa xác minh. Kiểm chứng trước khi sửa bài; đừng nới số cho qua.
+- Mây giờ vẽ sau trại nên có thể phủ lên nhà Minh ở toàn cảnh. Chưa xem ảnh.
+- Mặt phẳng trùng cao độ giờ do vật tĩnh thắng mặt đất. Chưa xem ảnh tìm nhấp nháy. Nước quanh thuyền và cọc cũng cần xem lại.
+- Mới xem một ảnh góc mắt lúc 21 giờ sau khi đổi, trông đúng.
+
+Hướng dự định tiếp, chưa làm: thử `D` để biết nghẽn ở đâu; tạo bản nhẹ cho chó bằng `thinned` trong `cast.js`; nâng ngưỡng 43 trong `detailed`; bớt vòng lặp đèn; tự hạ độ phân giải khi khung chậm kéo dài.
+
+### Bộ đo
+
+`python3 tools/bench/stage.py /tmp/farm-stage`, rồi chạy `python3 -m http.server 8125` trong thư mục đó. Nó chép `dist/` và gắn móc đo, không sửa `dist/`.
+
+- Nạp `bench.js` trước, `probe.js` sau bằng thẻ `script`. `__bench()` trả khung/giây, CPU, lệnh vẽ, tam giác. `__night()` trả thời gian GPU và lưới nặng nhất; cần thay `Date` trước khi tải trang để ra giờ đêm.
+- `__tallyRun()` cộng hai khung, nên chia đôi.
+- `__cam={x,z,eye,yaw,pitch,zoom}` đặt camera tự do và buộc tính lại cảnh mỗi khung, nên nặng hơn lúc đứng yên.
+- Lỗi 404 của `sw.js` trên bản thử là bình thường.
+
+### 2. Chòi và ụ súng mặt bắc: điểm bắt đầu
+
+- Vị trí ụ: `gunBays`, `links`, `postFor`, `sectors` trong `dist/defense.js`; `gunMounts` trong `dist/watch-scene.js`. Chòi là lưới `fortBunker` dựng trong `tools/fort.py`.
+- Đèn dưới mái lấy theo `gunMounts` trong `world()` của `dist/world.js`, nên tự có khi thêm ụ.
+- Cần thêm xạ thủ cho ụ mới, giữ nguyên mã thành viên cũ để bảo toàn bản lưu. Đạn và điện lấy từ nhà Minh.
+- Giữ lối tuần thành dưới không bị ụ chặn. Hào bắc không có cầu. Đổi mặt bằng thì dựng lại `fort-cast.bin.gz`; đổi lưới điện thì chạy thêm `tools/watch.py`.
+- Một số bài kiểm thử đang giả định bốn ụ và số lính hiện tại.
+
+### 3. Danh sách dài hạn đã duyệt
+
+- Cầu gỗ cắt ngang mặt đường, cọc cầu, chuyển màu bờ sông, va chạm của thú.
+- Dáng đi của Minh khi nhìn từ drone. Cảnh bơi và lên bờ, báo động, cứu viện, cáng. Đồ vật thô `dish13`, `box`.
+- Thế giới tự vận hành: kẻ tấn công có lai lịch và quân số từ nhóm thật; khách nhớ 3–4 chuyện; tiếng súng và ánh đèn kéo zombie bờ ngoài; thời tiết có hậu quả; người nhà phản ứng; lựa chọn có giá nhẹ.
+
+### Lệnh đã dặn trực tiếp
+
+- Tự quyết thiết kế. Thực tế, chân thực, chơi để thư giãn, không gây căng thẳng. Đội Minh luôn áp đảo.
+- Tuyệt đối không mở cảnh riêng hoặc menu “Riêng tư” trên Chrome. Chỉ kiểm phần đó bằng Node. Cảnh ngoài trời thì được xem trên Chrome. Không tự đặt mật khẩu thay người chơi.
+- Nhân vật nam cao lớn hơn một chút, nữ nhỏ nhắn hơn. Súng và đồ dùng phải khớp tay, không lơ lửng.
+- Không đom đóm. Đèn phải đúng vị trí ở mọi mức zoom.
+- Không đẩy mã chưa qua kiểm thử lên `main`. Mỗi màn đo ở 360, 390, 768, 1280 px: không tràn ngang, nút từ 44 px.
+- Toàn bộ luật trong `AGENTS.md` vẫn áp dụng.
+
+### Chạy thử và đưa lên live
+
+1. Sửa `dist/` xong chạy `node tools/pwa.mjs`, rồi `npm test`. Lệnh này chạy `tests.mjs` và `tests-packs.mjs`. Commit cả `dist/offline.js`.
+2. Chạy riêng một bài: `node --test --test-name-pattern='tên bài' tests.mjs`.
+3. Dựng lại thành: `/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 -P tools/fort.py -- dist`.
+4. Chỉ khi mọi bài đạt: đưa vào `main` rồi `git push --atomic origin HEAD:main HEAD:minh-clay`. GitHub Pages phục vụ `main`.
+5. Xác nhận bằng SHA-256 từng tệp `dist/` đã đổi tại `https://quantran-epi.github.io/fancy-farm/dist/`, chờ `offline.js` khớp trước.
+
+### Trên máy, không thuộc commit
+
+- `feat-vast-valley-landscape.patch`: có từ trước, không đụng tới.
+- `.claude/worktrees/`: cây phụ cũ của phần đèn, đã ghép đủ, có thể dọn.
+- Máy chủ thử cổng 8125 và trang đo đã tắt.
+
 ## Hàng đợi theo yêu cầu · 01/01/2027
 
 Lão đại đã duyệt cho tự quyết, với điều kiện: thực tế, chân thực, chơi để thư giãn, không gây căng thẳng, đội Minh luôn mạnh nhất và áp đảo.

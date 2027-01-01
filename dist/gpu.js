@@ -750,8 +750,8 @@ export function gpuRenderer(canvas,geo,memory){
     gl.clearColor(0,0,0,0)
     liveList=cam.indoor?[]:ground.filter(g=>{
       if(g.name==='valley')return !outerActive
-      if(cam.eye)return true
       const k=g.items[0][0].slice(6),dx=+k[0]*14-21-cam.x,dz=+k[1]*14-21-cam.z
+      if(cam.eye)return cam.sees(dx+cam.x,-3,dz+cam.z,13)
       return Math.abs(dx*cam.cy-dz*cam.sy)<cam.hw+10.15&&Math.abs((dx*cam.sy+dz*cam.cy)*cam.sp)<cam.hh+11.2
     })
     for(const b of staticList)upload(b,cam.indoor?null:cam)
@@ -764,6 +764,7 @@ export function gpuRenderer(canvas,geo,memory){
   }
   const rigidProps=new Set(['outerIslet','outerArch','outerBoulder','outerPeakCrag','outerRiverRock','outerWaterfallLedge','outerLily'])
   const rigid=name=>name.startsWith('camp_')||rigidProps.has(name)
+  // Solid ground first, then its water and clouds over everything.
   function renderOuter(t,wildActors,clouds,beams){
     if(!outerActive||!lastCam||lastCam.indoor||!outerProg)return
     const cam=lastCam
@@ -839,16 +840,18 @@ export function gpuRenderer(canvas,geo,memory){
       gl.clearColor(...atmo.fog.map((v,i)=>v+(night[i]-v)*k),1.)
     }else gl.clearColor(0,0,0,0)
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
-    renderOuter(t,wildActors,clouds,beams)
     setBeams(beamLoc,beams)
     gl.uniform2f(waterLoc,t,rainLevel(atmo.sky))
     gl.uniform1f(iceLoc,lastCam?.indoor?0:atmo.ice)
-    gl.uniform1i(pass,2)
-    for(const b of liveList)draw(b)
+    gl.uniform1i(pass,3)
+    for(const b of assign(actors,3)){upload(b,lastCam?.indoor?null:lastCam);draw(b)}
     gl.uniform1i(pass,0)
     for(const b of staticList)draw(b)
-    gl.uniform1i(pass,3)
-    for(const b of assign(actors,3)){upload(b);draw(b)}
+    gl.uniform1i(pass,2)
+    for(const b of liveList)draw(b)
+    // Most of the valley is hidden behind the camp. Draw it last, so the depth
+    // test skips those pixels before their costly rock and light shading.
+    renderOuter(t,wildActors,clouds,beams)
     gl.bindVertexArray(null)
   }
   let drawEffects
