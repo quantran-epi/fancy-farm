@@ -41,6 +41,16 @@ vec3 coat(vec3 base,vec2 xz,float up){
   return mix(base,vec3(.82,.916,.98)+.04*base,mask);
 }
 vec3 sunDirection(){return normalize(vec3(sunlight.x,1.,sunlight.y));}
+// Rich daylight for the whole scene: an S-curve for depth, fuller pigment,
+// golden highlights over cool shadows. Night keeps its own palette.
+vec3 grade(vec3 c){
+  c=clamp(c,0.,1.);
+  float l=dot(c,vec3(.2126,.7152,.0722));
+  vec3 g=mix(vec3(l),c,1.15);
+  g=mix(g,g*g*(3.-2.*g),.50);
+  g*=mix(vec3(.90,.92,1.00),vec3(1.06,.985,.95),smoothstep(.12,.70,l));
+  return mix(c,clamp(g,0.,1.),1.-.8*nightTint);
+}
 vec3 sunColor(){return mix(vec3(1.),vec3(1.24,.94,.71),sunlight.w);}
 vec3 surface(vec3 base,vec2 p,float stream,float bank,float exposure){
   float t=water.x;
@@ -84,6 +94,7 @@ out vec2 groundPos;
 out vec3 color;
 out vec3 lightPos;
 out vec3 norm;
+out vec3 clayPos;
 vec3 transformAxis(vec3 p){
   float x=p.x*turn.w-p.y*turn.z;
   return vec3(x*turn.y+p.z*turn.x,p.x*turn.z+p.y*turn.w,p.z*turn.y-x*turn.x);
@@ -92,6 +103,7 @@ void main(){
   vec3 p=origin+transformAxis(position*.001*size);
   norm=transformAxis(normal);
   color=paint;
+  clayPos=position*.001;
   fixturePos=p;
   groundPos=p.xz;
   vec3 sun=vec3((p.x-2.8-sunlight.x*p.y)/19.75,(-p.z+sunlight.y*p.y)/17.,.092-p.y*.121);
@@ -115,6 +127,8 @@ in vec3 color;
 in vec3 lightPos;
 in vec3 norm;
 uniform int pass;
+uniform float clay;
+in vec3 clayPos;
 uniform sampler2DShadow sunDepth;
 uniform float texel;
 in vec2 groundPos;
@@ -151,6 +165,51 @@ float visibility(vec3 v, float bias){
   texture(sunDepth,v+vec3(-.4*t,-t,0.))+
   texture(sunDepth,v+vec3(.4*t,t,0.)));
 }
+float grain(vec3 p){
+  vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  vec4 a=fract(sin(vec4(0.,57.,113.,170.)+dot(i,vec3(1.,57.,113.)))*43758.55);
+  vec4 b=fract(sin(vec4(1.,58.,114.,171.)+dot(i,vec3(1.,57.,113.)))*43758.55);
+  vec4 x=mix(a,b,f.x);
+  return mix(mix(x.x,x.y,f.y),mix(x.z,x.w,f.y),f.z);
+}
+// Minh's sculpt: pressed-in grain, a wrapped key light and a warm edge where
+// the light turns away, like a hand-made figure photographed up close.
+vec3 sculpted(vec3 c,vec3 N,float vis){
+  // Skin is the only bright warm pigment here. Keep it smooth and translucent.
+  float skin=smoothstep(.38,.52,c.g)*smoothstep(.12,.24,c.r-c.b);
+  float fine=clamp(1.6-length(fwidth(clayPos))*330.,0.,1.)*(1.-.9*skin);
+  vec3 q=clayPos*210.;float g=grain(q);
+  vec3 tilt=vec3(grain(q+vec3(.6,0.,0.)),grain(q+vec3(0.,.6,0.)),grain(q+vec3(0.,0.,.6)))-g;
+  N=normalize(N-tilt*.22*fine);
+  vec3 eye=normalize(observer.xyz-fixturePos);
+  float sun=dot(N,sunDirection()),key=smoothstep(-.35,1.,sun)*mix(1.,vis,.75);
+  key=mix(.34,key,sunlight.z);
+  float turn=smoothstep(-.35,.05,sun)*(1.-smoothstep(.05,.45,sun));
+  // Light the pigment in linear space, as the Blender scene does. Scaling the
+  // encoded colour instead turns orange wool brown and green canvas grey.
+  vec3 a=pow(c*(1.+(g-.5)*.10*fine),vec3(2.2));
+  // A warm lamp follows the viewer from above one shoulder. It keeps him clear
+  // of a bright sky while the nose and folds still cast shape.
+  vec3 lamp=normalize(eye+vec3(-.62*eye.z,.75,.62*eye.x));
+  vec3 light=vec3(.50,.48,.45)*(.88+.24*N.y)+vec3(.20,.13,.06)*(1.-N.y)
+    +vec3(1.15,1.,.76)*pow(max(0.,dot(N,lamp)),1.5)*mix(.55,1.,sunlight.z)
+    +vec3(1.50,1.24,.90)*key*mix(vec3(1.),sunColor(),.5);
+  light*=mix(vec3(.70,.69,.72),vec3(.63,.60,.74),skin)*(1.+.28*(1.-sunlight.z));
+  vec3 x=a*light;
+  x+=a*mix(vec3(.12,.02,0.),vec3(.42,.06,.01),skin)*turn*sunlight.z;
+  float rim=pow(1.-max(0.,dot(N,eye)),3.);
+  x+=a*vec3(1.,.86,.66)*rim*(.45+.45*N.y);
+  x+=vec3(.045,.040,.032)*pow(max(0.,dot(N,normalize(sunDirection()+eye))),22.)*key;
+  // Filmic contrast around middle grey, then a soft shoulder. Only skin pales in full light.
+  x=.18*pow(max(x,0.)/.18,vec3(1.28));
+  // Wool and canvas are more vivid than skin.
+  float grey=dot(x,vec3(.2126,.7152,.0722));
+  x=max(vec3(0.),grey+(x-grey)*mix(1.06,1.10,skin));
+  x=x/(1.+.30*x);
+  float top=max(x.r,max(x.g,x.b));
+  x=mix(x,vec3(top),.16*skin*smoothstep(.55,1.4,top));
+  return pow(min(x,1.),vec3(1./2.2));
+}
 void main(){
   if(pass==1){outputColor=vec4(1.);return;}
   vec3 c=color;
@@ -158,7 +217,7 @@ void main(){
     float a=(1.-visibility(lightPos,.0018))*sunlight.z;
     if(norm.x>.5)c=surface(c,groundPos,norm.y,norm.z,1.-a*.8);
     else c=coat(c,groundPos,1.);
-    c=c*(1.-a*vec3(.302,.208,.121))+vec3(0.,0.,.031)*a;
+    c=c*(1.-a*vec3(.46,.37,.25))+vec3(0.,0.,.031)*a;
     c*=mix(vec3(1.),sunColor(),.36*(1.-a));
   }else{
     vec3 N=normalize(norm);
@@ -166,14 +225,17 @@ void main(){
     float lit=max(0.,dot(N,sunDirection()));
     float vis=pass==3?1.:visibility(lightPos,.0026+.003*(1.-lit));
     vis=mix(1.,vis,sunlight.z);
+    if(clay>.5){c=sculpted(c,N,vis);}else{
     float s=mix(.26,lit*vis,sunlight.z);
-    float b=.844+.074*N.y+.242*s-.033*(1.-vis);
+    float b=.70+.085*N.y+.43*s-.05*(1.-vis);
     c=c*(b+vec3(.033*s,0.,.06-.09*s))+vec3(0.,0.,.02353)*(1.-s);
     float sheen=pow(max(0.,dot(N,normalize(vec3(-.32,.83,.54)))),15.);
     c=(c+.037*sheen*s)*mix(vec3(1.),sunColor(),s);
+    }
   }
   // Darken the daylight pass before adding electric light, so bright
   // bulbs are not capped at the brightness of an unlit wall.
+  if(clay<.5)c=grade(c);
   c=nightColor(c);
   if(fixtureCount>0)c+=localLight();
   if(beamCount>0)c+=searchlights(fixturePos);
@@ -250,7 +312,7 @@ void main(){
   vec3 N=normalize(norm);
   float lit=max(0.,dot(N,sunDirection()));
   float s=mix(.26,lit,sunlight.z);
-  float b=.84+.08*N.y+.24*s;
+  float b=.72+.09*N.y+.40*s;
   vec3 c=color*(b+vec3(.032*s,0.,.055-.085*s))+vec3(0.,0.,.022)*(1.-s);
   c*=mix(vec3(1.),sunColor(),s);
   float alpha=1.;
@@ -282,7 +344,7 @@ void main(){
   float fogT=clamp((dist-uFogRange.x)/(uFogRange.y-uFogRange.x),0.,1.);
   fogT=fogT*fogT*(3.-2.*fogT);
   if(uKind==3)fogT*=.45;
-  c=mix(c,uFogColor,fogT*.72);
+  c=mix(grade(c),uFogColor,fogT*.58);
   c=nightColor(c);
   if(beamCount>0&&uKind!=3)c+=searchlights(worldPos);
   outputColor=vec4(c,alpha);
@@ -372,7 +434,7 @@ export function gpuRenderer(canvas,geo,memory){
     gl.uniform3fv(loc.data,beams)
   }
   const nightLoc=loc('nightTint'),emitters=loc('fixtures[0]'),countLoc=loc('fixtureCount'),eyeLight=loc('observer')
-  const pass=loc('pass'),orbit=loc('orbit'),lens=loc('lens'),eyeLoc=loc('eyeY')
+  const pass=loc('pass'),orbit=loc('orbit'),lens=loc('lens'),eyeLoc=loc('eyeY'),clayLoc=loc('clay')
   const groups=new Map(),meshes=new Map()
   let staticList=[],liveList=[],shadows=[],dirty=true,res=0
   function drawGroup(name,n){
@@ -447,8 +509,11 @@ export function gpuRenderer(canvas,geo,memory){
   }
   function draw(batch){
     if(!batch.n)return
+    const dense=batch.source?.startsWith('npcMinh')
+    if(dense)gl.uniform1f(clayLoc,1)
     gl.bindVertexArray(batch.vao)
     gl.drawElementsInstanced(gl.TRIANGLES,batch.count,gl.UNSIGNED_SHORT,0,batch.n)
+    if(dense)gl.uniform1f(clayLoc,0)
   }
   const shadow=gl.createFramebuffer()
   const dummy=gl.createTexture()

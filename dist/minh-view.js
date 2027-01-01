@@ -185,6 +185,21 @@ export function minhParts(parts,start=0,eyes=true){
  parts.length=next
 }
 
+// WebGL draws the dense sculpt once its pack arrives. Same joints, same pose.
+// Until then, and on the CPU renderer, Minh keeps the light parts.
+const dense=new Map(['farmer','torso','sleeve','angler','seated','minhPack','minhCuff','minhGripR','minhGripL',
+ 'minhThigh','minhShin','minhBoot','minhHem','minhRadio'].map(id=>{
+   const name=id.replace(/^minh/,'')
+   return [id,'npcMinh'+name[0].toUpperCase()+name.slice(1).toLowerCase()]
+ }))
+export function sculptMinh(parts,geo){
+ if(!geo.npcMinhFarmer)return parts
+ return parts.map(p=>{
+   const id=dense.get(p[0])
+   return id?[id,...p.slice(1)]:p
+ })
+}
+
 function bust(parts,[,x,y,z,a,w,h,d,r],pack,glance){
  if(!pack)y-=.2*h
  parts.push(['torso',x,y,z,a,w,h,d,r])

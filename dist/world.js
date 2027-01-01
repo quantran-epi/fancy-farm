@@ -19,7 +19,7 @@ import {gangBoat,campBoat,privateBoat,cargoLift,rowBoat} from './boats.js'
 import {riverBank} from './river.js'
 import {shore,sea,beachRise} from './coast.js'
 import {nightSky,starAim,starlight} from './stars.js'
-import {validateVillage,minhParts,minhWalk,actionEye,climbEye,eyeRig,footfall,firstBody,sightedStation} from "./minh-view.js"
+import {validateVillage,minhParts,sculptMinh,minhWalk,actionEye,climbEye,eyeRig,footfall,firstBody,sightedStation} from "./minh-view.js"
 import {fingerTarget} from './touch.js'
 import {eyeCamera,walker,stand,nearby,giveWay} from './eyes.js'
 import {gesture as carryGesture,doorGrip,ceramic} from './gestures.js'
@@ -287,7 +287,7 @@ function updateWalk(dt,paused){
    if(lens&&lens.textContent!==power)lens.textContent=power
  }else eyes=eyeCamera(point,walk.look,W,H,indoor)
  if(entering)applyTint()
- const skyColor=sky===storm?'#263756, #788eab':lightLevel>.42?'#142349, #586391':sky===snow||sky===frost?'#92b2ce, #e6f5ff':sunset>.4?'#8ca1dc, #ffd6a3':sky>=2?'#8cacc7, #dae1e5':'#58b9ef, #d9f6ff'
+ const skyColor=sky===storm?'#263756, #788eab':lightLevel>.42?'#142349, #586391':sky===snow||sky===frost?'#92b2ce, #e6f5ff':sunset>.4?'#8ca1dc, #ffd6a3':sky>=2?'#8cacc7, #dae1e5':'#2f96de, #cfeef5'
  const horizon=50-eyes.focal*Math.tan(eyes.pitch)*100/H
  canvas.style.background=indoor?'#bc8055':''
  skyWindow.hidden=indoor
@@ -2138,7 +2138,7 @@ function drawLive(t){
  if(gpu){
   const outside=!indoor&&outerWorld
   const waterTime=reducedMotion?.matches?0:t
-  gpu.render(displayActors,waterTime,outside?wildWorld.sample(t,frustum,field):null,outside?outerWorld.sampleClouds(waterTime):null,beams)
+  gpu.render(distant?displayActors:sculptMinh(displayActors,geo),waterTime,outside?wildWorld.sample(t,frustum,field):null,outside?outerWorld.sampleClouds(waterTime):null,beams)
   return
  }
  if(crop.cache.pad&&(view==='patrol'||view==='member'||view==='traveler'))eng.liveCrop(crop.left,crop.top,canvas.width,canvas.height)
@@ -2959,5 +2959,5 @@ export async function init(state,onTap,tick){
      changed=true
    }catch(error){console.warn('Dùng nhân vật dự phòng',name,error.message)}
  }
- for(const name of ['house','watch','valley','hazards'])void loadCast(name)
+ for(const name of ['house','watch','valley','hazards',...gpu?['minh']:[]])void loadCast(name)
 }

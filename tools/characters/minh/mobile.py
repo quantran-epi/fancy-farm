@@ -1,4 +1,8 @@
-"""Bake Minh.blend to the little-endian mesh format used by both game renderers."""
+"""Bake Minh.blend to the little-endian mesh format used by both game renderers.
+
+`mobile` refreshes the light parts inside village.bin.gz. `close` writes the same
+parts, on the same joints, to minh-cast.bin.gz for WebGL.
+"""
 import gzip
 import json
 from math import cos, pi, sin, sqrt
@@ -7,7 +11,7 @@ import struct
 import sys
 
 import bpy
-from mathutils import Euler, Matrix, Vector, kdtree
+from mathutils import Euler, Matrix, Vector, kdtree, noise
 from mathutils.bvhtree import BVHTree
 
 
@@ -68,8 +72,21 @@ def select(name, material, target, transform, keep=None):
         faces = [tuple(remap[i] for i in f) for f in faces if f[0] in remap]
         pos = [pos[i] for i in remap]
     points = [transform(*p) for p in pos]
+    original = faces
     vertices, faces = simplify(points, faces, target)
     color = tuple(map(srgb, bpy.data.materials[material].diffuse_color[:3]))
+    # Borrow the sculpt's own normals. Collapsed triangles lose the fine creases
+    # and can leave a vertex without any normal at all.
+    normals = kdtree.KDTree(len(pos))
+    source = bpy.data.meshes.new('normals')
+    source.from_pydata(points, [], original)
+    for v in source.vertices:
+        normals.insert(v.co, v.index)
+    normals.balance()
+    own, sculpt = (.35, 1) if CLOSE else (1, .5)
+    vertices = [(p, (source.vertices[normals.find(p)[1]].normal*sculpt+n*own).normalized())
+                for p, n in vertices]
+    bpy.data.meshes.remove(source)
     if material == 'Cheeks':
         # Recover the painted skin after decimation by sampling the original face.
         tree = kdtree.KDTree(len(pos))
@@ -77,17 +94,42 @@ def select(name, material, target, transform, keep=None):
             tree.insert(p, i)
         tree.balance()
         blush = mesh.color_attributes['Blush'].data
-        colors = [tuple(map(srgb, blush[tree.find(p)[1]].color[:3])) for p, n in vertices]
+        # One vertex covers many painted flecks, so average them into a soft shadow.
+        def tone(p):
+            near = [blush[i].color for _, i, _ in tree.find_n(p, 60 if CLOSE else 24)]
+            return tuple(srgb(sum(c[k] for c in near)/len(near)) for k in range(3))
+        colors = [tone(p) for p, n in vertices]
     else:
         colors = [color] * len(vertices)
-    return [(p, n, c) for (p, n), c in zip(vertices, colors)], faces
+    return [(p, n, mottle(p, c, material)) for (p, n), c in zip(vertices, colors)], faces
 
 
-head = {'Cheeks': 790, 'Espresso': 1050, 'Honey clay': 300, 'Apricot': 100,
-        'Obsidian': 250, 'Light': 62, 'Sun-kissed': 134, 'Coffee': 112,
-        'Persimmon': 470, 'Tangerine': 580, 'Linen': 76, 'Trim': 43}
-scarf = {'Carmine': 225, 'Chili scarf': 490, 'Scarf trim': 72}
-coat = {'Navy': 82, 'Pine canvas': 310, 'Juniper': 220, 'Trim': 38,
+CLOSE = False
+# The game's sky is bluer than the studio. Warm these dyes so they match the render.
+dyes = {'Pine canvas': (46, 75, 57), 'Juniper': (63, 97, 75), 'Navy': (42, 49, 61)}
+plain = {'Obsidian', 'Sclera', 'Light', 'Buckle edge', 'Antique brass', 'Grille', 'Radio'}
+
+
+def mottle(p, color, material):
+    """Uneven pigment, as in the source clay."""
+    if material in plain:
+        return color
+    if CLOSE and material in dyes:
+        base = tuple(map(srgb, bpy.data.materials[material].diffuse_color[:3]))
+        color = tuple(c*d/b for c, d, b in zip(color, dyes[material], base))
+    q = Vector(p)
+    if material in ('Cheeks', 'Honey clay'):
+        k = 1 + .035*noise.noise(q*9)
+    else:
+        k = 1.05 + .09*noise.noise(q*9) + .05*noise.noise(q*31)
+    return tuple(min(255, max(0, c*k)) for c in color)
+
+
+head = {'Cheeks': 1400, 'Espresso': 1350, 'Honey clay': 260, 'Obsidian': 120,
+        'Sclera': 150, 'Light': 24, 'Coffee': 110, 'Persimmon': 1230,
+        'Tangerine': 1550, 'Linen': 60, 'Trim': 90}
+scarf = {'Carmine': 330, 'Chili scarf': 620, 'Scarf trim': 72}
+coat = {'Navy': 82, 'Pine canvas': 560, 'Juniper': 300, 'Trim': 30,
         'Buckle edge': 95, 'Antique brass': 80, 'Honey clay': 65}
 pack = {'Saddle leather': 135, 'Cognac': 325, 'Waxed boots': 355,
         'Buckle edge': 120, 'Bedroll': 172}
@@ -95,8 +137,12 @@ pack = {'Saddle leather': 135, 'Cognac': 325, 'Waxed boots': 355,
 
 def parts(name, palette, transform):
     for material, budget in palette.items():
-        keep = (lambda g: len(g) > 500) if material == 'Tangerine' else None
-        yield select(name, material, budget, transform, keep)
+        yield select(name, material, budget*(rich.get(material, 5) if CLOSE else 1), transform)
+
+
+# Extra density for WebGL goes where the eye lands: face, hair, knit and folds.
+rich = {'Cheeks': 9, 'Espresso': 7, 'Honey clay': 8, 'Persimmon': 10, 'Tangerine': 9,
+        'Chili scarf': 12, 'Carmine': 12, 'Pine canvas': 18, 'Juniper': 12, 'Light': 3}
 
 
 def bake(pieces, *, studio=False):
@@ -127,14 +173,16 @@ def bake(pieces, *, studio=False):
             d = tree.ray_cast(p+n*.003, ray, .13)[3]
             if d is not None:
                 occ += 1-d/.13
-        if studio:
+        if studio and not CLOSE:
             # Simulate soft bounce from the ground and a warm fill on upward
             # surfaces. The game's moving sun and lamps still shade these colours.
             light = .5 + .5*n.y
             color = [min(255, c*(1.03+.13*light) + (2+5*light)*tint)
                      for c,tint in zip(color,(1.0,1.06,1.18))]
         buf.extend(struct.pack('<hhhbbbBBB', *map(int, rounded[i]), *(round(x*127) for x in n),
-                               *(round(ch*(1-.44*occ/12)) for ch in color)))
+                               *(round(ch*(1-k*occ/12)) for ch, k in
+                                 zip(color, (.44,)*3 if not CLOSE else
+                                                  (.34, .54, .62) if color[1] > 110 else (.20, .30, .36)))))
     return len(ids), len(indices)//6, buf + indices
 
 
@@ -149,11 +197,28 @@ def portrait():
 
 # The source arms are sculpted in a fixed pose. Rebuild the sleeve and trouser
 # tubes around the existing IK axes. Only the palms and shoes keep their pose.
-def tube(material, rings, segments=12):
+def tube(material, rings, segments=12, seed=0):
+    if CLOSE and segments > 8:
+        # Resample the same silhouette and press creases into it, deepest at
+        # both ends where the cloth bunches around a joint.
+        n, span, old, segments = 46, rings[-1][0]-rings[0][0], rings, 48
+        rings = []
+        for k in range(n+1):
+            x = old[0][0] + span*(k/n)
+            j = next(j for j in range(1, len(old)) if x <= old[j][0]+1e-6)
+            (x0, r0), (x1, r1) = old[j-1], old[j]
+            t = (x-x0)/(x1-x0)
+            rings.append((x, r0+(r1-r0)*t*t*(3-2*t)))
     points, triangles = [], []
-    for k, (x, radius) in enumerate(rings):
+    for k, (x, base) in enumerate(rings):
         for i in range(segments):
             angle = 2*pi*i/segments
+            radius = base
+            if CLOSE and segments > 8:
+                u = k/(len(rings)-1)
+                bunch = .35 + 1.0*abs(2*u-1)**1.6
+                crease = 1-2.1*abs(noise.noise((u*7+.35*sin(angle), 1.1*cos(angle)+seed, 1.1*sin(angle))))
+                radius *= 1 + .085*bunch*crease*min(1, 8*u, 8*(1-u)) + .02*noise.noise((u*3, 2*cos(angle), 2*sin(angle)))
             points.append((x, radius*cos(angle), radius*sin(angle)))
             if k:
                 a = (k-1)*segments + i
@@ -169,7 +234,7 @@ def tube(material, rings, segments=12):
     def shade(x):
         seam = abs(2*(x-lo)/(hi-lo)-1)**3
         return tuple(round((c+3)*(1-.21*seam)) for c in color)
-    return [(p, n, shade(p.x)) for p, n in vertices], triangles
+    return [(p, n, mottle(p, shade(p.x), material)) for p, n in vertices], triangles
 
 
 def move(piece, rot, offset=(0,0,0)):
@@ -184,17 +249,11 @@ def mobile():
     def face(x, y, z):
         return x, z-1.30, -y
 
-    # Decimate the 48 individual ribs separately from the fold underneath.
-    # Otherwise they collapse before the larger surfaces lose any detail.
-    detail = {**head, 'Cheeks': 1100, 'Espresso': 1250, 'Persimmon': 890,
-              'Chestnut': 252, 'Stubble': 780, 'Coffee': 188, 'Tangerine': 765}
-    def knit():
-        ribs, faces = select('Head', 'Tangerine', 1120, face, lambda g: len(g) < 500)
-        return [(p, n, (245, 142, 70)) for p, n, _ in ribs], faces
-    yield 'farmer', [*parts('Head', detail, face), knit()]
-    yield 'torso', [*parts('Body', {**coat, 'Pine canvas': 395, 'Buckle edge': 160,
-                                    'Antique brass': 135}, jacket),
-                    *parts('Scarf', {**scarf, 'Chili scarf': 624}, jacket)]
+    extra = {'Flax stitch': 400} if CLOSE else {}
+    yield 'farmer', parts('Head', {**head, **extra}, face)
+    yield 'torso', [*parts('Body', {**coat, **extra, 'Buckle edge': 130,
+                                    'Antique brass': 110}, jacket),
+                    *parts('Scarf', scarf, jacket)]
     yield 'minhPack', parts('Pack', {**pack, 'Olive welt': 190}, jacket)
     yield 'sleeve', [tube('Pine canvas', [(-.21,.042),(-.11,.101),(.06,.121),(.46,.117),
                                          (.78,.105),(.99,.104),(1.18,.064)])]
@@ -207,14 +266,14 @@ def mobile():
     for side, (x0,y0,z0) in [('R',(-.418,-.444,2.17)), ('L',(.706,-.257,1.648))]:
         def palm(x, y, z):
             return ((x-.45*x0)*1.55, (z-.45*z0)*1.48, -(y-.45*y0)*1.5)
-        yield 'minhGrip'+side, [select('Arm.'+side, 'Honey clay', 444, palm)]
+        yield 'minhGrip'+side, [select('Arm.'+side, 'Honey clay', 6500 if CLOSE else 620, palm)]
 
     def sole(x,y,z):
         # Undo Leg.L's toe-out. The walking rig points the boot along local X.
         x, y, z = Matrix.Rotation(-.245, 3, 'Z') @ Vector((x-.378*.45,y-.094*.45,z))
         return -y, (z-.003375)*.82-.164, -x
-    shoe = list(parts('Leg.L', {'Tread': 156, 'Saddle leather': 128, 'Waxed boots': 153,
-                                'Flax stitch': 128, 'Antique brass': 55}, sole))
+    shoe = list(parts('Leg.L', {'Tread': 170, 'Saddle leather': 90, 'Waxed boots': 260,
+                                'Flax stitch': 110, 'Antique brass': 48}, sole))
     down = Matrix.Rotation(-pi/2, 3, 'Z')
     thigh = move(tube('Navy', [(-.045,.059),(.016,.106),(.075,.124),(.15,.12),
                               (.174,.115),(.204,.061)]), down)
@@ -239,7 +298,7 @@ def mobile():
     # buttons and pockets but sweep the upper cloth back under the eye.
     def hem(x, y, z):
         return x, z, -y-.21-1.28*(z-.67)
-    cloth = {k:v for k,v in coat.items() if k not in ('Honey clay', 'Navy')}
+    cloth = {k:v for k,v in {**coat, **extra}.items() if k not in ('Honey clay', 'Navy')}
     yield 'minhHem', parts('Body', cloth, hem)
 
     undo = Euler((-.12,.247,.075)).to_matrix().transposed()
@@ -281,12 +340,30 @@ def rebuild(raw, specs, out, mode='mobile'):
     (out/'models.json').write_text(json.dumps(index))
 
 
+def pack_close(out):
+    """Same container as tools/characters/cast, loaded after the first frame."""
+    index, data = [], bytearray()
+    for name, (nv, nf, block) in meshes('close').items():
+        key = 'npcMinh' + name.removeprefix('minh').capitalize()
+        print(key, nv, nf)
+        assert 0 < nv < 65536, name
+        index.append([key, len(data), nv, nf])
+        data.extend(block)
+    spec = json.dumps(index, separators=(',', ':')).encode()
+    spec += b' '*(len(spec) % 2)
+    out.mkdir(parents=True, exist_ok=True)
+    (out/'minh-cast.bin.gz').write_bytes(
+        gzip.compress(struct.pack('<I', len(spec))+spec+data, compresslevel=9, mtime=0))
+
+
 def meshes(mode):
+    global CLOSE
+    CLOSE = mode == 'close'
     bpy.ops.wm.open_mainfile(filepath=str(Path(__file__).with_name('Minh.blend')),
                              load_ui=False, use_scripts=False)
     if mode == 'portrait':
         result = {'farmer': bake(portrait())}
-    elif mode == 'mobile':
+    elif mode in ('mobile', 'close'):
         result = {name: bake(pieces, studio=True) for name, pieces in mobile()}
     else:
         raise ValueError('Expected portrait or mobile')
@@ -297,6 +374,9 @@ if __name__ == '__main__':
     src, dest, mode = sys.argv[sys.argv.index('--') + 1:]
     if Path(src).resolve() == Path(dest).resolve():
         raise ValueError('Choose a staging directory')
+    if mode == 'close':
+        pack_close(Path(dest))
+        sys.exit()
     raw = gzip.decompress((Path(src)/'village.bin.gz').read_bytes())
     specs = json.loads((Path(src)/'models.json').read_text())
     rebuild(raw, specs, Path(dest), mode)

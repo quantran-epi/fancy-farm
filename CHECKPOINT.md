@@ -1,5 +1,12 @@
 # Last Survival · Điểm tiếp tục ngày 01/01/2027
 
+## Minh chất đất sét thu nhỏ · 01/01/2027
+
+- [x] Nặn lại Minh theo mẫu chất liệu do lão đại chọn, giữ trang phục và khung xương. [Ảnh và lệnh dựng](tools/characters/minh/README.md). Thêm `dist/minh-cast.bin.gz` cho WebGL, khối nhẹ cho CPU, shader riêng và chân dung mới.
+- [x] Hàm `grade` trong `dist/gpu.js` tăng tương phản, bóng và độ rực cho toàn cảnh WebGL. Ban đêm giảm còn 20%. Bản CPU giữ màu cũ.
+- [x] 460/460 bài kiểm thử đạt. Đã xem trên Chromium ở 1200×772 và 390×844, ban ngày, ban đêm, góc nhìn thứ nhất khi cúi.
+- [ ] Chưa đo điện thoại thật. Các nhân vật khác vẫn là mẫu cũ, lệch chất liệu với Minh khi đứng cạnh.
+
 ## Đội chó tập theo lệnh và chòi báo hiệu · 01/01/2027
 
 - [x] Ra lệnh trực tiếp cho người đang trực. Bài tập 15 giây gồm huýt sáo gọi đàn, ra hiệu ngồi, cho đánh hơi, tỏa ra và thu đội hình. Chờ hết cua mới tập. Giữ nguyên quãng đường khi dừng, tải lại hoặc chuyển sang tuần nhanh.

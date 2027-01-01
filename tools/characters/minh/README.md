@@ -2,13 +2,14 @@
 
 ![Minh nhìn nghiêng, chính diện và từ sau](Minh-views.png)
 
-Mẫu 3D để xem cận cảnh. Minh đội mũ len cam, đeo khăn đỏ, mang ba lô và cầm bộ đàm.
+Minh theo chất mô hình đất sét thu nhỏ chụp cận. Mặt có mí, cánh mũi, môi và gò má. Tóc chải rãnh, mũ len đan nổi, áo quần có nếp gấp thật. Giữ mũ cam, khăn đỏ, áo xanh, ba lô và bộ đàm.
 
-- [Minh.glb](Minh.glb) gồm 9 phần, tổng cộng 76.703 tam giác. Đầu, thân, tay, chân, khăn, ba lô và bộ đàm có thể chỉnh riêng.
-- [Minh.blend](Minh.blend) lưu cả cảnh chụp, đèn, máy ảnh và đế trưng bày.
-- [Minh.png](Minh.png) là ảnh kết xuất từ góc ba phần tư.
+- [minh.py](minh.py) nặn bằng trường khoảng cách có dấu (numpy và OpenVDB kèm Blender), rồi dựng sân nhà, đèn và máy ảnh.
+- [Minh.blend](Minh.blend), [Minh.glb](Minh.glb) (nén Draco), [Minh.png](Minh.png) và ảnh ba góc ở trên là kết quả của lệnh dựng.
+- `dist/minh-cast.bin.gz` là 14 khối chi tiết cho WebGL, tải sau khung hình đầu. `sculptMinh` trong `dist/minh-view.js` thay từng khối, giữ nguyên khớp và tư thế. Chưa tải xong, tải lỗi hoặc chạy CPU thì dùng khối nhẹ trong `village.bin.gz`.
+- Shader `sculpted` trong `dist/gpu.js` chỉ áp dụng cho khối `npcMinh*`.
 
-Để dựng lại mẫu và hai ảnh với Blender 4.3.2, chạy lệnh sau từ thư mục gốc của kho mã. Các tệp mới được ghi vào một thư mục tạm, tách riêng khỏi bản gốc.
+Để dựng lại với Blender 4.3.2, chạy từ thư mục gốc. Tệp mới nằm trong thư mục tạm.
 
 ```sh
 script="$PWD/tools/characters/minh/minh.py"
@@ -16,7 +17,20 @@ output="$(mktemp -d)" && cd "$output" && pwd &&
   blender --background --factory-startup --python-exit-code 1 --python "$script" -- final
 ```
 
-Mẫu chưa có khung xương hay hoạt ảnh. Thư mục này nằm ngoài gói ngoại tuyến.
+Sau khi chép `Minh.blend` mới vào đây, xuất cả hai mức chi tiết và chân dung:
+
+```sh
+out=$(mktemp -d)
+for mode in close mobile; do
+  blender -b --factory-startup --python-exit-code 1 \
+    -P tools/characters/minh/mobile.py -- dist "$out" $mode
+done
+cp "$out"/* dist/
+blender -b --factory-startup --python-exit-code 1 -P tools/characters/minh/portrait.py -- dist
+node tools/pwa.mjs && npm test
+```
+
+Các mục bên dưới là nhật ký của mẫu cũ trước khi nặn lại. Số đo và ảnh ở đó không mô tả mẫu hiện tại.
 
 [Kế hoạch tích hợp vào game trên điện thoại](../../../CHECKLIST.md#minh-3d)
 

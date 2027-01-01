@@ -11304,3 +11304,26 @@ test('tower check uses binoculars, writes, turns and signals without firing or t
  }
  assert.equal(g.guard.armory.watch,before)
 })
+
+test('Dense Minh keeps the light parts, joints and silhouette, and falls back until it loads',async()=>{
+ const {sculptMinh}=await import('./dist/minh-view.js')
+ const {installCast}=await import('./dist/cast.js')
+ const spec=JSON.parse(fs.readFileSync('dist/models.json')),light=gunzipSync(fs.readFileSync('dist/village.bin.gz'))
+ const ids=['farmer','torso','sleeve','angler','seated','minhPack','minhCuff','minhGripR','minhGripL','minhThigh','minhShin','minhBoot','minhHem','minhRadio']
+ const pose=ids.map((id,i)=>[id,i,0,0,0,1,1,1,0]),geo={}
+ assert.equal(sculptMinh(pose,geo),pose)
+ installCast(new Uint8Array(gunzipSync(fs.readFileSync('dist/minh-cast.bin.gz'))),geo)
+ const close=sculptMinh([...pose,['grip',0,0,0,0,1,1,1,0]],geo)
+ assert.equal(close.at(-1)[0],'grip')
+ const box=(data,p,n)=>[0,2,4].flatMap(k=>{
+   const v=Array.from({length:n},(_,i)=>data.readInt16LE(p+12*i+k)/1000)
+   return [Math.min(...v),Math.max(...v)]
+ })
+ ids.forEach((id,i)=>{
+   const [,p,n]=spec.find(m=>m[0]===id),dense=geo[close[i][0]]
+   assert.ok(dense,id)
+   assert.deepEqual(close[i].slice(1),pose[i].slice(1))
+   const a=box(light,p,n),b=box(Buffer.from(dense[3]),0,dense[1])
+   a.forEach((v,k)=>assert.ok(Math.abs(v-b[k])<.035,id+' '+k+' '+v+' '+b[k]))
+ })
+})
