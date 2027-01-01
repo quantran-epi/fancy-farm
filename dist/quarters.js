@@ -6,6 +6,7 @@ import {worker,houseWork,smooth} from './rig.js'
 import {crewNames,onWatch,partner,uniform,roleOf} from './watch.js'
 import {offDuty} from './crew.js'
 import {stewardPose} from './steward.js'
+import {stature} from './household.js'
 import {HOUR} from './climate.js'
 const {PI,sin,cos}=Math
 const bedX=i=>(i-3.5)*1.296
@@ -75,7 +76,7 @@ function attend(out,p,t,now){
  const progress=smooth((now-p.start)/(p.end-p.start))
  const x=food?2.87:2.95-5.81*progress,z=food?tableZ:-1.386
  const a=food?-PI/2:-PI+.69*sin(PI*progress)
- const {object,hold}=worker(out,x,z,a,.044,.872,t,false,food?'chef':'steward')
+ const {object,hold}=worker(out,x,z,a,.044,food?stature.Mai:stature.Tam,t,false,food?'chef':'steward')
  const reach=.5-.5*cos(4*PI*progress)
  const y=food?1.045-.139*reach:.88+.07*reach,w=.47+.38*reach
  if(food)object('dish'+p.food,[0,y,w],.91)

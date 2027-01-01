@@ -196,10 +196,10 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
    if(n==='bufferSubData')return (_,offset,data,start,count)=>{
      // Other lookouts and camp residents can hold binoculars in view.
      // Only Minh's pair is mounted above the observation platform.
-     if(/^(?:(?:far_)?walker|npc(?:Lite)?CoatZ)[0-2]$/.test(bound.mesh))for(let i=start;i<start+count;i+=10){
+     if(/^(?:(?:far_)?walker|npc(?:Lite)?CoatZ)[0-2]$/.test(bound.mesh))for(let i=start;i<start+count;i+=11){
        assert.ok(!insideBend(data[i],data[i+2])&&shore(data[i],data[i+2])>0,'zombie rendered inside the river boundary')
      }
-     if(bound.mesh==='binoculars')for(let i=start;i<start+count;i+=10){
+     if(bound.mesh==='binoculars')for(let i=start;i<start+count;i+=11){
        if(data[i+1]>summit.height&&Math.hypot(data[i]-summit.x,data[i+2]-summit.z)<1)deckPair=true
      }
    }
@@ -9663,7 +9663,8 @@ test('Mai sets one paid coffee at Minh’s seat and returns. Restoring the hando
    kitchenActor(out,g,2,at+ms)
    const [,x,y,z,,scale]=out.find(p=>p[0]==='chef')
    assert.ok(Math.hypot(x-3.121,z+.704)>.96)
-   assert.ok(y+1.204*scale>1.28)
+   // Eyes sit 1.411 m up the rig, and must clear the table and the cup.
+   assert.ok(y+1.411*scale>1.28)
  }
  const before=sample(g,-1),after=sample(copy,0)
  for(let i=1;i<=7;i++)assert.ok(Math.abs(before[i]-after[i])<.0001)
@@ -11326,4 +11327,49 @@ test('Dense Minh keeps the light parts, joints and silhouette, and falls back un
    const a=box(light,p,n),b=box(Buffer.from(dense[3]),0,dense[1])
    a.forEach((v,k)=>assert.ok(Math.abs(v-b[k])<.035,id+' '+k+' '+v+' '+b[k]))
  })
+})
+test('The men stand taller than Mai, on the move and at work',async()=>{
+ const {walkingStaff}=await import('./dist/household.js'),{teamMember}=await import('./dist/watch-scene.js')
+ const size=(armed,chef)=>{const out=[];walkingStaff(out,{x:0,z:0,a:0,step:0},armed,0,chef);return out.find(p=>/^(chef|steward|bodyguard)$/.test(p[0]))[6]}
+ const mai=size(false,true),tam=size(false,false),kien=size(true,false)
+ const out=[];teamMember(out,0,{x:0,z:0,a:0,step:0,action:'walk'},0,0,0)
+ const guard=out.find(p=>p[0].startsWith('ranger'))[6]
+ assert.ok(kien>tam&&tam>guard&&guard>mai,[kien,tam,guard,mai].join())
+})
+test('Clay household keeps every hand on its job while the spine bends and eyes blink',async()=>{
+ const {installCast,installClay,clayCast,dressCast}=await import('./dist/cast.js')
+ const {stewardActor,walkingStaff}=await import('./dist/household.js')
+ const geo={}
+ for(const pack of ['house','minh','clay'])installCast(new Uint8Array(gunzipSync(fs.readFileSync('dist/'+pack+'-cast.bin.gz'))),geo)
+ const people=[out=>stewardActor(out,{key:'sow',id:0,x:1,z:2,a:.7},3.3),
+  out=>stewardActor(out,{key:'fruit',id:0,x:1,z:2,a:-2},3.3),
+  out=>stewardActor(out,{x:1,z:2,a:.7,step:.8},3.3),
+  out=>walkingStaff(out,{x:1,z:2,a:3,step:0,action:'scan',lift:1},true,3.3),
+  out=>walkingStaff(out,{x:1,z:2,a:3,step:0},false,3.3,true)]
+ const eyes={x:1.4,z:3.6,eye:1.63,focal:900}
+ const grips=list=>list.filter(p=>/Palm/.test(p[0])).map(p=>p.slice(1,4).map(v=>+v.toFixed(3)))
+ assert.equal(clayCast(dressCast([['stone',0,0,0]],geo,eyes,1)).length,1)
+ for(const pose of people){
+  const list=[];pose(list)
+  const still=dressCast(list,geo,eyes,3.3),alive=dressCast(list,geo,eyes,3.3,0,true)
+  assert.ok(still.every(p=>!p.pitch))
+  // Carried tools own their hands. Only an idle arm may drift with the body.
+  if(list.some(p=>p[0]==='grip'&&p.swing==null))assert.deepEqual(grips(alive),grips(still))
+  const body=alive.find(p=>p[0].startsWith('npcCoat')),head=alive.find(p=>p[0].startsWith('npcHead'))
+  assert.ok(Math.abs(body.pitch)<.4&&Math.abs(head.pitch)<.9&&Math.abs(head[8])<.2)
+  const neck=Math.hypot(head[1]-body[1],head[2]-body[2],head[3]-body[3])/body[6]
+  assert.ok(Math.abs(neck-1.408)<.02,'neck '+neck)
+  assert.ok(alive.flat().every(v=>typeof v!=='number'||Number.isFinite(v)))
+ }
+ installClay(geo)
+ let blinked=0
+ for(const pose of people)for(let t=0;t<9;t+=.03){
+  const list=[];pose(list)
+  const clay=clayCast(dressCast(list,geo,eyes,t,0,true))
+  assert.ok(clay.every(p=>p[0]!=='npcEyes'&&p[0]!=='seatedLegs'&&(!p[0].startsWith('npc')||geo[p[0]])),clay.map(p=>p[0]).join())
+  assert.equal(clay.filter(p=>p[0].startsWith('npcClayHead')).length,1)
+  assert.equal(clay.filter(p=>p[0].startsWith('npcClayPalm')).length,2)
+  blinked+=clay.some(p=>p[0].startsWith('npcClayLids'))
+ }
+ assert.ok(blinked>20&&blinked<200,'blinks '+blinked)
 })

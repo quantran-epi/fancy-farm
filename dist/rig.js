@@ -41,22 +41,23 @@ export function guardArms(out,p,y,s,xyz,part,action,t,armed=true){
  }
  // Raise and lower props along with their grips. The rest of the walk
  // leaves both hands free and the barrel pointed up behind the shoulder.
- const lens=.72+.47*lift+breath,forward=.438+.226*lift
+ // Binoculars come all the way up to the eyes, a hand to the ear or brow.
+ const lens=.72+.70*lift+breath,forward=.438+.03*lift
  const page=.53+.276*lift+breath
- if(action==='scan'&&lift>.025)part('binoculars',0,lens,forward,0,0,.79*smooth(lift*3))
+ if(action==='scan'&&lift>.025)part('binoculars',0,lens,forward,0,0,.62*smooth(lift*3))
  if(action==='notes'&&lift>.025)part('page',-.152,page,.523,0,-.08,smooth(lift*3))
  for(const side of [-1,1]){
    const hang=[side*.405,.376+breath,.063+side*step*.275]
    let hand=hang
    if(ready)hand=side>0?[.103,.84+breath,.291]:[.103,.90+breath,.646]
    else if(action==='climb')hand=[side*.334,1.03+side*step*.39,.392]
-   else if(action==='scan')hand=[side*.197,lens-.077,forward-.064]
-   else if(action==='listen')hand=side<0?[-.536,1.206,.076]:[.34,.538,.209]
+   else if(action==='scan')hand=[side*.172,lens-.065,forward-.075]
+   else if(action==='listen')hand=side<0?[-.345,1.375+.5*breath,.085]:[.34,.538,.209]
    else if(action==='notes')hand=side<0?[-.153,page,.488]:[.063+.06*beat,page+.061,.524]
-   else if(action==='shade')hand=side>0?[.272,1.355,.446]:[-.31,.543,.216]
-   else if(action==='signal')hand=side>0?[.563+.13*sin(t*4.7),1.376+.05*beat,.153]:[-.337,.558,.286]
+   else if(action==='shade')hand=side>0?[.215,1.505,.30]:[-.31,.543,.216]
+   else if(action==='signal')hand=side>0?[.50+.13*sin(t*4.7),1.50+.05*beat,.17]:[-.337,.558,.286]
    else if(action==='time')hand=side<0?[-.061,.747,.43]:[.103,.814+.032*beat,.444]
-   else if(action==='ear')hand=side>0?[.546,1.203,-.035]:[-.324,.594,.256]
+   else if(action==='ear')hand=side>0?[.35,1.37,.05]:[-.324,.594,.256]
    else if(action==='belt')hand=[side*(.22+.038*beat),.54+.034*side*beat,.258]
    else if(action==='stretch')hand=[side*(.64+.069*beat),.968+.135*beat,.077]
    else if(action==='inspect')hand=[side*.207,.511+.082*side*beat,.526]
@@ -373,8 +374,8 @@ export function fieldWork(out,{key,id},x,z,a,t){
  }else if(key==='fruit'){
    const rise=smooth(.52+.56*sin(t*2.49)),y=.672+.72*rise,z=.414+.171*rise
    hold(1,[.237,y,z]);hold(-1,[-.168,.615,.49])
-   object('dish8',[.179,y+.034,z+.079],1.137)
-   object('dish8',[-.167,.691,.518],.958)
+   object('dish8',[.205,y+.055,z+.075],.56)
+   object('dish8',[-.155,.665,.545],.5)
  }else if(key==='cook'&&id!==0){
    const u=.182*sin(t*4.16),v=.546+.108*cos(t*4.16)
    object('dish13',[0,.812,.591],1.155)

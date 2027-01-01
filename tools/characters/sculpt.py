@@ -1,0 +1,316 @@
+"""Clay sculpting shared by Minh and the cast. Import into Blender 4.3.2.
+
+Importing clears the scene. Every mesh joins `pieces[sculpt.group]`.
+Pass `final` after -- for the fine grid. Drafts use a coarser one.
+"""
+import bpy, math, os, random, sys
+from math import pi,sin,cos,sqrt,atan2,radians,exp
+from mathutils import Vector, Matrix, Euler
+from collections import defaultdict
+import numpy as np, pyopenvdb as vdb
+from mathutils.bvhtree import BVHTree
+from types import SimpleNamespace
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene=bpy.context.scene
+final='final' in sys.argv
+def rgb(h):
+ def channel(x):
+  f=int(x,16)/255
+  return ((f+.055)/1.055)**2.4 if f>.04045 else f/12.92
+ return [channel(h[i:i+2]) for i in (0,2,4)]+[1.]
+def mat(name,h,rough=.65,metal=0,cloth=0,wear=0,sss=0):
+ m=bpy.data.materials.new(name);m.use_nodes=True;m.diffuse_color=rgb(h)
+ t=m.node_tree;bs=t.nodes.get('Principled BSDF');I=bs.inputs
+ I['Base Color'].default_value=rgb(h);I['Roughness'].default_value=rough;I['Metallic'].default_value=metal
+ if not cloth:return m
+ N=lambda kind,**kw:(lambda n:([n.inputs[k].__setattr__('default_value',v) for k,v in kw.items()],n)[1])(t.nodes.new('ShaderNode'+kind))
+ geo=N('NewGeometry');link=t.links.new
+ # Uneven pigment, then a fine nap and broad dents pressed in by fingers.
+ big=N('TexNoise',Scale=9,Detail=5,Roughness=.62);fine=N('TexNoise',Scale=cloth*2.1,Detail=3);dent=N('TexNoise',Scale=26,Detail=1.5)
+ for n in (big,fine,dent):link(geo.outputs['Position'],n.inputs['Vector'])
+ ramp=N('ValToRGB');c=rgb(h);e=ramp.color_ramp.elements
+ e[0].position=.3;e[0].color=[x*.66 for x in c[:3]]+[1];e[1].position=.72;e[1].color=[min(1,x*1.2+.006) for x in c[:3]]+[1]
+ link(big.outputs['Fac'],ramp.inputs['Fac']);col=ramp.outputs['Color']
+ if wear:
+  # Rubbed edges on leather, from mesh curvature.
+  edge=N('ValToRGB');edge.color_ramp.elements[0].position=.515;edge.color_ramp.elements[1].position=.60
+  link(geo.outputs['Pointiness'],edge.inputs['Fac'])
+  mix=t.nodes.new('ShaderNodeMix');mix.data_type='RGBA';mix.inputs[7].default_value=[min(1,x*2.3+.03) for x in c[:3]]+[1]
+  amt=N('Math');amt.operation='MULTIPLY';amt.inputs[1].default_value=wear
+  link(edge.outputs['Color'],amt.inputs[0]);link(amt.outputs[0],mix.inputs[0]);link(col,mix.inputs[6]);col=mix.outputs[2]
+ link(col,I['Base Color'])
+ b1=N('Bump',Strength=.6 if not sss else .10,Distance=.002);b2=N('Bump',Strength=.3 if not sss else .2,Distance=.005)
+ link(fine.outputs['Fac'],b1.inputs['Height']);link(dent.outputs['Fac'],b2.inputs['Height']);link(b2.outputs['Normal'],b1.inputs['Normal']);link(b1.outputs['Normal'],I['Normal'])
+ if sss:
+  I['Subsurface Weight'].default_value=sss;I['Subsurface Radius'].default_value=(1,.34,.16);I['Subsurface Scale'].default_value=.022
+  I['Coat Weight'].default_value=.07;I['Coat Roughness'].default_value=.42
+ elif not wear:
+  I['Sheen Weight'].default_value=.22;I['Sheen Roughness'].default_value=.55;I['Sheen Tint'].default_value=[min(1,x*1.6+.05) for x in c[:3]]+[1]
+ return m
+skin=mat('Honey clay','D2976A',.5,0,60,sss=.35)
+ear=mat('Apricot','B9694A',.6)
+hair=mat('Espresso','231A18',.50,0,70);hair.node_tree.nodes['Principled BSDF'].inputs['Sheen Weight'].default_value=.04
+ink=mat('Coffee','2E1812',.6)
+eye=mat('Obsidian','1C100C',.12);sclera=mat('Sclera','E9DCC6',.25);glint=mat('Light','FFF4CF',.2)
+red=mat('Chili scarf','8E241F',.88,0,120);cherry=mat('Carmine','6A1A1B',.9,0,120);fray=mat('Scarf trim','A93A2C',.88,0,120)
+cap=mat('Persimmon','A94A1D',.9,0,120);cuff=mat('Tangerine','B85724',.9,0,120)
+pine=mat('Pine canvas','2C4A41',.9,0,130);sage=mat('Juniper','3D5F53',.9,0,130);dark=mat('Trim','1B3029',.9,0,120)
+metal=mat('Antique brass','A87436',.38,.8);gold=mat('Buckle edge','C99A50',.34,.75)
+flax=mat('Linen','D8C195',.88,0,96);string=mat('Flax stitch','B98F55',.8)
+jean=mat('Navy','2B3546',.92,0,140);denim=mat('Denim cuffs','56616C',.92,0,140)
+leather=mat('Saddle leather','6E3D20',.56,0,60,.55);tan=mat('Cognac','8C5029',.54,0,60,.5);umber=mat('Waxed boots','4A2819',.5,0,60,.6);sole=mat('Tread','2A1F1C',.8,0,60)
+olive=mat('Bedroll','5E653B',.92,0,120);piping=mat('Olive welt','7E7A4D',.88)
+rubber=mat('Graphite','24282B',.5,.1);black=mat('Radio','141517',.5);dial=mat('Grille','505256',.4,.28)
+group='Body';pieces=defaultdict(list)
+def mark(ob,m):
+ ob.data.materials.append(m);pieces[group].append(ob)
+ return ob
+def mesh(name,v,f,m,smooth=True):
+ data=bpy.data.meshes.new(name);data.from_pydata(v,[],f);data.update()
+ o=bpy.data.objects.new(name,data);scene.collection.objects.link(o)
+ if smooth:
+  for p in data.polygons:p.use_smooth=True
+ return mark(o,m)
+def egg(c,r,m,rot=(0,0,0),n=20):
+ bpy.ops.mesh.primitive_uv_sphere_add(segments=n,ring_count=max(6,n//2),radius=1,location=c)
+ o=bpy.context.object;o.scale=r;o.rotation_euler=rot
+ for p in o.data.polygons:p.use_smooth=True
+ return mark(o,m)
+def box(c,d,m,b=.015,rot=(0,0,0),seg=3):
+ bpy.ops.mesh.primitive_cube_add(size=1,location=c)
+ o=bpy.context.object;o.data.transform(Matrix.Diagonal((*d,1)));o.rotation_euler=rot
+ if b:
+  mod=o.modifiers.new('Edge','BEVEL');mod.width=b;mod.segments=seg;mod.harden_normals=True
+  o.modifiers.new('Soft normals','WEIGHTED_NORMAL')
+ return mark(o,m)
+def tube(coords,r,m,n=8,sub=3,closed=False):
+ q=[Vector(x) for x in coords];rad=r if isinstance(r,(list,tuple)) else [r]*len(q)
+ a=[];rs=[]
+ for i in range(len(q) if closed else len(q)-1):
+  u=q[i];v=q[(i+1)%len(q)];left=q[i-1] if i or closed else u;right=q[(i+2)%len(q)] if i+2<len(q) or closed else v
+  for k in range(sub):
+   t=k/sub
+   a.append(u+(v-left)*.5*t+(2*left-5*u+4*v-right)*.5*t*t+(3*(u-v)+right-left)*.5*t**3)
+   rs.append(rad[i]*(1-t)+rad[(i+1)%len(q)]*t)
+ if not closed:a.append(q[-1]);rs.append(rad[-1])
+ V=[];F=[];U=None
+ for j,p in enumerate(a):
+  tangent=(a[(j+1)%len(a) if closed else min(j+1,len(a)-1)]-a[j-1 if closed else max(j-1,0)]).normalized()
+  if U is None:U=tangent.orthogonal().normalized()
+  U=(U-U.dot(tangent)*tangent).normalized();B=tangent.cross(U)
+  for k in range(n):
+   ang=2*pi*k/n;V.append(p+(U*cos(ang)+B*sin(ang))*rs[j])
+   if j or closed:
+    b=j*n;c=(j-1)%len(a)*n;l=(k+1)%n
+    F.append([c+k,c+l,b+l,b+k])
+ if not closed:F.extend([list(reversed(range(n))),list(range(len(V)-n,len(V)))])
+ return mesh('Contour',V,F,m)
+def signed(x,e):return math.copysign(abs(x)**e,x)
+def body(name,profile,m,n=36,e=1,bend=None):
+ v=[];f=[]
+ for i,row in enumerate(profile):
+  z,x,y,w,d=row
+  for k in range(n):
+   a=2*pi*k/n;p=(x+w*signed(sin(a),e),y-d*signed(cos(a),e),z)
+   v.append(bend(p,a,i) if bend else p)
+   if i:
+    l=(k+1)%n;c=(i-1)*n
+    f.append((c+k,c+l,c+n+l,c+n+k))
+ f.extend([list(reversed(range(n))),list(range(len(v)-n,len(v)))])
+ return mesh(name,v,f,m)
+def band(x,y,z,w,d,r,m,tilt=0,e=1):
+ return tube([(x+w*signed(sin(a),e),y-d*signed(cos(a),e),z+tilt*sin(a)) for a in [2*pi*k/28 for k in range(28)]],r,m,8,2,True)
+def stud(c,r=.031,ma=gold):
+ x,y,z=c;egg(c,(r,.48*r,r),ma,n=14);egg((x,y-.012,z),(.65*r,.25*r,.65*r),metal,n=12)
+def transform(start,origin,rot,offset=(0,0,0)):
+ M=Matrix.Translation(Vector(origin)+Vector(offset))@Euler(rot).to_matrix().to_4x4()@Matrix.Translation(-Vector(origin))
+ bpy.context.view_layer.update()
+ for ob in pieces[group][start:]:ob.matrix_world=M@ob.matrix_world
+def buckle(x,y,z,w=.126,h=.114):
+ pts=[(x+a*w/2,y,z+b*h/2) for a,b in [(-.7,-1),(.7,-1),(1,-.72),(1,.72),(.7,1),(-.7,1),(-1,.72),(-1,-.72)]]
+ tube(pts,.014,gold,8,2,True);tube([(x,y,z+h*.12),(x+.054,y-.009,z+h*.05)],.009,metal)
+def stitches(p,q,n,ma=string):
+ a,b=Vector(p),Vector(q)
+ for i in range(n):tube([a+(b-a)*((i+.2)/n),a+(b-a)*((i+.72)/n)],.0037,ma,5,1)
+
+# --- Clay: signed distance sculpting, so every join blends like pressed material ---
+def noise(x,y,z,seed=0):
+ g=np.random.RandomState(seed).uniform(-1,1,(32,)*3).astype('f4');r=0
+ cells=[]
+ for c in (x,y,z):
+  c=np.asarray(c,'f4')+91.7;i=np.floor(c).astype('i4');f=c-i;cells.append((i,f*f*(3-2*f)))
+ for a in (0,1):
+  for b in (0,1):
+   for c in (0,1):
+    w=1
+    for (i,f),k in zip(cells,(a,b,c)):w=w*(f if k else 1-f)
+    r=r+w*g[tuple((i+k)&31 for (i,f),k in zip(cells,(a,b,c)))]
+ return r
+def ell(P,c,r,rot=None):
+ q=[p-k for p,k in zip(P,c)]
+ if rot:
+  M=Euler(rot).to_matrix().transposed();q=[sum(M[i][j]*q[j] for j in range(3)) for i in range(3)]
+ a=np.sqrt(sum((p/k)**2 for p,k in zip(q,r)));b=np.sqrt(sum((p/k**2)**2 for p,k in zip(q,r)))
+ return a*(a-1)/np.maximum(b,1e-5)
+def cone(P,a,b,ra,rb):
+ ab=[v-u for u,v in zip(a,b)];n=sum(v*v for v in ab)
+ t=np.clip(sum((p-u)*v for p,u,v in zip(P,a,ab))/n,0,1)
+ return np.sqrt(sum((p-u-v*t)**2 for p,u,v in zip(P,a,ab)))-(ra+(rb-ra)*t)
+def su(a,b,k):
+ h=np.clip(.5+.5*(b-a)/k,0,1);return b*(1-h)+a*h-k*h*(1-h)
+def ss(a,b,k):return -su(-a,b,k)      # a minus b
+def si(a,b,k):return -su(-a,-b,k)     # a and b
+def chain(P,pts,rad,k=.03):
+ d=None
+ for a,b,ra,rb in zip(pts,pts[1:],rad,rad[1:]):
+  c=cone(P,a,b,ra,rb);d=c if d is None else su(d,c,k)
+ return d
+def step(a,b,x):
+ t=np.clip((x-a)/(b-a),0,1);return t*t*(3-2*t)
+def clay(name,lo,hi,h,f,m,paint=None):
+ """Mesh the zero surface of f. Draft renders use a coarser grid."""
+ h*=1 if final else 1.35
+ P=np.meshgrid(*[np.arange(a-3*h,b+3*h,h,dtype='f4') for a,b in zip(lo,hi)],indexing='ij')
+ d=np.clip(f(P).astype('f4'),-3*h,3*h)
+ g=vdb.FloatGrid(3*h);g.copyFromArray(d);v,q=g.convertToQuads(isovalue=0)
+ v=v*h+np.array([a-3*h for a in lo],'f4')
+ a,b,c=(v[q[:,i]] for i in (0,1,2))
+ if np.einsum('ij,ij->',a,np.cross(b,c))+np.einsum('ij,ij->',a,np.cross(c,v[q[:,3]]))<0:q=q[:,::-1]
+ o=mesh(name,v.tolist(),q.tolist(),m)
+ if paint:
+  c=o.data.color_attributes.new(name='Blush',type='FLOAT_COLOR',domain='POINT')
+  rgba=np.ones((len(v),4),'f4');rgba[:,:3]=paint(v.T).T;c.data.foreach_set('color',rgba.ravel())
+ return o
+def caster(o):
+ t=BVHTree.FromPolygons([v.co for v in o.data.vertices],[tuple(p.vertices) for p in o.data.polygons])
+ return t
+def front(t,x,z,lift=0):
+ p=t.ray_cast(Vector((x,-2,z)),Vector((0,1,0)))[0];return p.y-lift if p else -.3
+def topz(t,x,y,lift=0):
+ p=t.ray_cast(Vector((x,y,2)),Vector((0,0,-1)))[0];return p.z+lift if p else .3
+def folds(P,s,amp,seed,sharp=1):
+ """Pinched cloth creases. The ridges are thin and the valleys broad."""
+ n=noise(*[p*k for p,k in zip(P,s)],seed);return amp*(1-np.abs(n)*2.1)*sharp
+
+# Coat silhouette shared by the whole household
+COAT=[(1.483,0,0,.560,.376),(1.534,0,.001,.566,.380),(1.84,0,.015,.528,.350),(2.02,0,.016,.503,.332),(2.19,0,.01,.508,.334),(2.42,0,0,.531,.337),(2.54,0,0,.505,.318),(2.636,0,.008,.42,.272),(2.72,0,.01,.28,.2)]
+def shell(P,grow=0,rows=COAT):
+ x,y,z=P;zs=[r[0] for r in rows];W,D,Y=(np.interp(z,zs,[r[k] for r in rows]).astype('f4')+g for k,g in ((3,grow),(4,grow),(2,0)))
+ q=2.35;n=(np.abs(x/W)**q+np.abs((y-Y)/D)**q)**(1/q)
+ return (n-1)*np.minimum(W,D)*1.05
+def jacket(P,lapped=1,rows=COAT):
+ x,y,z=P;d=shell(P,0,rows);a=np.arctan2(x,-y)
+ low=step(2.0,1.55,z);waist=np.exp(-((z-2.03)/.13)**2);chest=step(2.2,2.5,z);side=np.abs(np.sin(a))
+ d-=low*(.020*np.sin(6*a+1.5*noise(a*1.5,z*2,z*0,2))+folds((a,z,z*0),(2.6,1.3,1),.030,7))
+ d-=waist*folds((x,y,z+.28*np.abs(x)),(2.2,2.2,11),.040,14)*(.35+.65*side)
+ d-=chest*folds((x+.6*z*np.sign(x),y,z),(5,2,4.5),.030,21)
+ d-=.008*noise(x*5,y*5,z*4,6)
+ front_=step(.02,-.08,y)
+ # The left front laps over the right. A raised edge runs down beside the buttons.
+ lap=step(.062,.050,x)*step(-.12,-.10,x);d-=lapped*front_*.017*lap
+ d+=lapped*front_*.008*np.exp(-((x-.067)/.006)**2)
+ d+=.005*np.exp(-((z-1.535)/.005)**2)
+ body_=si(d,1.488+.012*np.sin(5*a)-z,.022)
+ return ss(body_,np.maximum(shell(P,-.045,rows),z-1.57),.015)
+def wrap(zc,w,dd,R,tilt,seed,tw):
+ def f(P):
+  x,y,z=P;a=np.arctan2(x/w,-y/dd);rho=(np.hypot(x/w,y/dd)-1)*(w+dd)/2;v=z-zc-tilt*np.sin(a)-.02*np.cos(2*a+seed)
+  phi=np.arctan2(v,rho);r=np.hypot(rho*1.12,v*.92)
+  # Long folds spiral slowly along the wrapped cloth.
+  n=noise(np.sin(a)*2+np.cos(phi)*1.1,np.cos(a)*2+np.sin(phi)*1.1,a*0+seed,seed)
+  return (r-R*(1+.12*np.sin(3*phi+tw*a+1.9*n)+.075*np.sin(7*phi-tw*a+1.5*n)))*.9
+ return f
+
+# One face for everybody. Minh keeps the defaults, others state what differs.
+LOOK=dict(tone='D2976A',blush='C0522F',flush=.80,lips='B3553F',beard=1,wide=1,jaw=1,cheek=1,chin=1,
+ snout=1,smile=1,open=1,brow=1,arch=0,lift=0,lash=1,sleep=False)
+# Eyes sit low and flush with the face. The ball is large, its opening small.
+EX,EY,EZ,ER=.166,-.262,3.238,.122
+def eyeball(s,L):
+ egg((s*EX,EY,EZ),(ER,)*3,sclera,n=40)
+ gaze=Vector((-s*.045,-1,.0)).normalized();c=Vector((s*EX,EY,EZ))
+ iris=c+gaze*(ER*.925);egg(tuple(iris),(.052,.014,.052),eye,(0,0,0),n=28)
+ egg(tuple(c+gaze*(ER*1.035)+Vector((-.014,0,.017))),(.0115,.004,.0115),glint,n=12)
+def face(name='Minh',skin=skin,hair=hair,suffix='',**look):
+ L=SimpleNamespace(**{**LOOK,**look})
+ def face_sdf(P):
+  x,y,z=P;ax=np.sqrt(x*x+1e-5);M=(ax,y,z)
+  d=ell(P,(0,-.010,3.385),(.420*L.wide,.402,.430))
+  d=su(d,ell(P,(0,-.085,3.095),(.368*L.jaw,.325,.215)),.11)
+  d=su(d,ell(M,(.205*L.jaw,-.238,3.108),(.180*L.cheek,.168*L.cheek,.148*L.cheek)),.08)            # cheeks
+  d=su(d,ell(P,(0,-.325,2.965),(.110*L.chin,.075*L.chin,.060)),.09)               # chin
+  d=su(d,cone(M,(.06,-.368,3.370),(.270,-.290,3.372),.030,.026),.09)  # brow
+  d=ss(d,ell(M,(EX,-.455,EZ+.004),(.090,.052,.050)),.06)              # sockets
+  lids=np.sqrt((ax-EX)**2+(y-EY)**2+(z-EZ)**2)-ER-.009+.006*step(.0,-.06,z-EZ)
+  d=su(d,lids,.05)
+  # Almond opening: two arcs, slightly lifted at the outer corner.
+  u=ax-EX;w=z-EZ-.06*u
+  almond=np.maximum(np.hypot(u,w+.030)-.071*L.open,np.hypot(u,w-.050)-.082*L.open)
+  if not L.sleep:d=ss(d,np.maximum(almond,y-EY+.02),.009)
+  if not L.sleep:d+=.0045*np.exp(-((np.hypot(u,w+.030)-.093)/.007)**2)*step(-.30,-.34,y)*step(.0,.02,w) # lid crease
+  # Nose with a soft bridge, round tip, wings and nostrils
+  d=su(d,cone(P,(0,-.372,3.300),(0,-.428,3.185),.024,.034),.05)
+  d=su(d,ell(P,(0,-.446,3.168),tuple(k*L.snout for k in (.050,.042,.041))),.028)
+  d=su(d,ell(M,(.043*L.snout,-.420,3.158),tuple(k*L.snout for k in (.026,.030,.025))),.016)
+  d=ss(d,ell(M,(.022,-.446,3.129),(.010,.014,.008)),.008)
+  # Lips, closed in a small confident smile
+  c=3.040+1.15*L.smile*x*x+.010*x
+  d=su(d,ell((x,y,z-c),(0,-.385,.014),(.074,.034,.015)),.016)
+  d=su(d,ell((x,y,z-c),(0,-.383,-.018),(.058,.036,.018)),.016)
+  d+=.014*np.exp(-((z-c+.001)/.0065)**2)*step(.108,.084,ax)*step(-.2,-.3,y)
+  d=ss(d,ell(M,(.110,-.402,3.056),(.013,.015,.013)),.018)
+  d+=.006*np.exp(-(x/.016)**2-((z-3.092)/.016)**2)*(y<-.3)
+  return d-.0022*noise(x*11,y*11,z*11,9)
+ def paint(p):
+  x,y,z=p;ax=np.abs(x);base=np.array(rgb(L.tone)[:3])[:,None];c=np.repeat(base,len(x),1)
+  def mix(c,h,q):return c*(1-q)+np.array(rgb(h)[:3])[:,None]*q
+  g=lambda cx,cy,cz,r:np.exp(-((ax-cx)**2+(y-cy)**2+(z-cz)**2)/r**2)
+  f=(y<-.2)
+  c=mix(c,L.blush,L.flush*g(.250,-.35,3.120,.100)*f)
+  c=mix(c,L.blush if L.tone!='D2976A' else 'BC4F2E',.62*g(0,-.48,3.165,.052))
+  c=mix(c,'A85A3C',.25*g(EX,-.40,EZ,.07)*f)
+  # Two-day beard: a cool shadow broken by tiny flecks
+  jaw=step(3.135,3.04,z)*step(-.02,-.18,y)+.75*np.exp(-((z-3.118)/.024)**2)*step(.13,.09,ax)*f
+  jaw=L.beard*np.clip(jaw,0,1)*(1-np.exp(-((z-3.058-.5*x*x)/.030)**2)*step(.11,.085,ax))
+  fleck=step(.10,.62,noise(x*130,y*130,z*85,17))
+  c=mix(c,'6E4A38',jaw*.12);c=mix(c,'38231C',jaw*.07*fleck)
+  lip=np.exp(-((z-3.038-1.15*L.smile*x*x)/.019)**2)*step(.088,.066,ax)*(y<-.33);c=mix(c,L.lips,.70*lip)
+  return c
+ head=clay(name,(-.46,-.58,2.86),(.46,.42,3.84),.0062,face_sdf,skin,paint);ft=caster(head)
+ cheeks=skin.copy();cheeks.name='Cheeks'+suffix;t=cheeks.node_tree;nd=t.nodes.new('ShaderNodeVertexColor');nd.layer_name='Blush'
+ # Multiply the painted colour by the clay's own mottling.
+ ramp=next(n for n in t.nodes if n.type=='VALTORGB');ramp.color_ramp.elements[0].color=(.86,.84,.82,1);ramp.color_ramp.elements[1].color=(1.05,1.05,1.05,1)
+ mx=t.nodes.new('ShaderNodeMix');mx.data_type='RGBA';mx.blend_type='MULTIPLY';mx.inputs[0].default_value=1
+ t.links.new(nd.outputs['Color'],mx.inputs[6]);t.links.new(ramp.outputs['Color'],mx.inputs[7]);t.links.new(mx.outputs[2],t.nodes['Principled BSDF'].inputs['Base Color'])
+ head.data.materials[0]=cheeks
+ for s in [-1,1]:
+  def ear_sdf(P):
+   x,y,z=P;M=(s*x,y,z)
+   d=ell(M,(.437,-.020,3.215),(.050,.098,.128),(0,.18,-.25))
+   d=su(d,ell(M,(.428,-.045,3.120),(.040,.052,.045)),.03)
+   d=ss(d,ell(M,(.487,-.045,3.230),(.030,.058,.082),(0,.18,-.25)),.014)
+   return su(d,ell(M,(.455,-.085,3.205),(.022,.020,.030)),.012)
+  clay('Ear',(min(s*.34,s*.56),-.18,3.04),(max(s*.34,s*.56),.14,3.38),.0062,ear_sdf,skin)
+  if not L.sleep:eyeball(s,L)
+  # A fine dark line under the upper lid reads as lashes from the yard.
+  rim=[];k_=L.open
+  for k in range(9):
+   u=(-.061+.01525*k)*(k_ if not L.sleep else 1);w=((.071*k_)**2-u*u)**.5-.030+.06*u if not L.sleep else -.030+5*u*u;rim.append((s*(EX+u),front(ft,s*(EX+u),EZ+w+.006)-.001,EZ+w+.001))
+  tube(rim,[L.lash*q for q in (.002,.0045,.006,.007,.0075,.0078,.0075,.007,.003)],ink,8,3)
+  def brow(P):
+   x,y,z=P;M=(s*x,y,z)
+   pts=[(a,front(ft,s*a,b+L.arch*a+L.lift)-.002,b+L.arch*a+L.lift) for a,b in [(.084,3.346),(.135,3.370),(.203,3.373),(.264,3.343)]]
+   d=chain(M,pts,[L.brow*q for q in (.011,.0165,.0150,.006)],.02)
+   return d+.0012*np.abs(np.sin(120*(z*1.2-s*x*.35)))
+  clay('Brow',(min(s*.03,s*.32),-.5,3.33),(max(s*.03,s*.32),-.2,3.47),.005,brow,hair)
+ return head,ft
+def lids(skin,ft,**look):
+ """Closed eyelids that cover the opening for the moment of a blink."""
+ L=SimpleNamespace(**{**LOOK,**look})
+ for s in [-1,1]:
+  def cover(P):
+   x,y,z=P;u=s*x-EX;w=z-EZ-.06*u
+   almond=np.maximum(np.hypot(u,w+.030)-.071*L.open,np.hypot(u,w-.050)-.082*L.open)
+   return si(np.sqrt((s*x-EX)**2+(y-EY)**2+(z-EZ)**2)-ER-.014,np.maximum(almond-.012,y-EY),.006)
+  clay('Lid',(s*EX-.12,EY-.16,EZ-.1),(s*EX+.12,EY+.02,EZ+.12),.006,cover,skin)
+  tube([(s*(EX+u),EY-(ER+.014)*(1-((u*u+(5*u*u-.030)**2)/(ER+.014)**2))**.5-.002,EZ-.030+5*u*u) for u in [-.06+.015*k for k in range(9)]],[.003,.006,.0075,.0085,.009,.0085,.0075,.006,.003],ink,8,3)

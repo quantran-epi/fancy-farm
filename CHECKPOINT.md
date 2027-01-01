@@ -1,5 +1,15 @@
 # Last Survival · Điểm tiếp tục ngày 01/01/2027
 
+## Mai, Tâm, Kiên chất đất sét và cử động toàn thân · 01/01/2027
+
+- `tools/characters/sculpt.py` giữ phần nặn dùng chung (vải, mặt, mí mắt). `minh.py` nhập từ đó, lưới Minh không đổi. `tools/characters/cast/clay.py` nặn ba người nhà, xuất `dist/clay-cast.bin.gz` và chân dung `house-cast.webp`.
+- Gói đất sét chỉ dùng cho WebGL, cài sau gói Minh vì mượn bàn tay, quần và giày của Minh. Thiếu một trong hai thì giữ mẫu cũ. Bản nhẹ khi nhìn xa vẫn là mẫu cũ.
+- `posture` trong `dist/cast.js` suy ra dáng người từ đích của bàn tay và bước chân: cúi, xoay, lắc khi đi, thở khi đứng yên, đầu nhìn việc đang làm và nhìn Minh khi tới gần. Mọi người mặc đồ của `dressCast` đều dùng, trừ người trên thuyền có hướng đầu riêng và kẻ đột nhập. Bản CPU không dùng.
+- Khung dữ liệu mỗi vật trong WebGL dài 11 số, số cuối là góc cúi `pitch`.
+- Lớp phủ thời tiết ngoài trời mỏng đi để tuyết, mưa, mây không làm bạc màu.
+- Tỉ lệ cơ thể: Minh 1,07; Kiên 1,09; Tâm 1,03; lính gác 0,98; Mai 0,95 và mảnh hơn. Khai báo ở `stature` trong `dist/household.js` và `tall` trong `dist/watch-scene.js`.
+- Còn lại: nặn lại lính gác, thú cưng, trạm trưởng, kẻ đột nhập; cảnh sát sân; cử động riêng của Minh.
+
 ## Minh chất đất sét thu nhỏ · 01/01/2027
 
 - [x] Nặn lại Minh theo mẫu chất liệu do lão đại chọn, giữ trang phục và khung xương. [Ảnh và lệnh dựng](tools/characters/minh/README.md). Thêm `dist/minh-cast.bin.gz` cho WebGL, khối nhẹ cho CPU, shader riêng và chân dung mới.

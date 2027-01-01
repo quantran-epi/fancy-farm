@@ -22,6 +22,7 @@ Chạy từ gốc kho. Có thể thay `dist` bằng một thư mục tạm có s
 
 ```sh
 blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/home.py -- dist
+blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/clay.py -- dist final
 blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/guards.py -- dist
 blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/valley.py -- dist
 blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/hazards.py -- dist
@@ -29,6 +30,8 @@ blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/range
 node tools/pwa.mjs
 npm test
 ```
+
+`home.py` ghi mẫu dự phòng và chân dung cũ. Chạy `clay.py` sau đó để lấy lại chân dung đất sét. Muốn xem nhanh một người: `clay.py -- look Tam` ghi `look.png` vào thư mục đang đứng.
 
 ## Kiểm tra khi sửa
 

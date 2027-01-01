@@ -4,7 +4,7 @@
 import {distanceBase} from './detail.js'
 import {reach} from './rig.js'
 import {leg} from './minh-view.js'
-const {cos,sin,hypot,abs,min,max,PI}=Math
+const {cos,sin,hypot,abs,min,max,atan2,PI}=Math
 export function installCast(bytes,geo){
  const offset=4+new DataView(bytes.buffer,bytes.byteOffset).getUint32(0,true)
  if(offset%2||offset>bytes.length)throw Error('Mục lục nhân vật')
@@ -61,10 +61,66 @@ function step(out,pose,side,prefix){
  leg(out,pose,side)
  if(prefix==='npcLite')for(let i=start;i<out.length;i++)out[i][0]=prefix+out[i][0].slice(4)
 }
+// A point on the upper body, after its bow, sideways roll and yaw.
+function joint(body,u,v){
+ const [,x,y,z,a,,,,r]=body,bow=body.pitch||0
+ const w=v*sin(bow)
+ v*=cos(bow)
+ const side=u*cos(r)-v*sin(r)
+ return [x+cos(a)*side+sin(a)*w,y+v*cos(r)+u*sin(r),z-sin(a)*side+cos(a)*w]
+}
+const ease=(lo,hi,v)=>{v=min(1,max(0,(v-lo)/(hi-lo)));return v*v*(3-2*v)}
+const near=(v,k)=>min(k,max(-k,v))
+// The jobs only choreograph hands and boots. Let the spine follow: bend to
+// low work, turn with the busy hand, sway with each step, breathe at rest.
+// The head watches the work, and a visitor who comes close.
+function posture(list,i,p,eyes,t){
+ const [,x,y,z,a,s,h]=p,c=cos(a),d=sin(a),u=t+x*.9+z*.4
+ const hands=[]
+ let step=0
+ for(let j=i+1;j<min(list.length,i+24)&&!leads(list[j]);j++){
+   const q=list[j]
+   if(q[0]==='boot'&&!step)step=q[8]/.6
+   if(q[0]!=='grip'||q.swing!=null)continue
+   const dx=q[1]-x,dz=q[3]-z
+   hands.push([(c*dx-d*dz)/s,(q[2]-y)/h,(d*dx+c*dz)/s])
+ }
+ step=near(step,1)
+ const rest=1-min(1,abs(step)*3)
+ let bow=.03+.05*abs(step),twist=-.10*step,yaw=.09*step,nod=-.02,tilt=.045*rest*sin(.47*u)
+ if(hands.length){
+   const mid=[0,1,2].map(k=>hands.reduce((sum,q)=>sum+q[k],0)/hands.length)
+   const pull=hands.length>1?near(hands[0][2]-hands[1][2],.5)*(hands[0][0]<hands[1][0]?1:-1):0
+   bow+=near(.55*(mid[2]-.42)+.42*(.85-mid[1])+.03,.20)+.14
+   twist+=near(.34*pull+.30*mid[0],.22)
+   const reach=max(.22,mid[2])
+   nod=near(.55*atan2(1.34-mid[1],reach),.44)-.5*bow
+   yaw+=near(.65*atan2(mid[0],reach),.5)
+   bow=max(-.05,bow-.14)
+ }
+ if(eyes){
+   const dx=eyes.x-x,dz=eyes.z-z,far=hypot(dx,dz)
+   const side=atan2(sin(atan2(dx,dz)-a),cos(atan2(dx,dz)-a))
+   // Busy people glance up now and then. Idle ones keep looking.
+   const wish=hands.length?ease(.72,.9,sin(.83*u)):1
+   const k=ease(4.2,2.6,far)*ease(2.1,1.35,abs(side))*wish
+   yaw+=(near(side,1.05)-twist-yaw)*k
+   nod+=(near(atan2(y+1.45*h-eyes.eye,max(.4,far)),.4)-bow-nod)*k
+   tilt+=.07*k*rest*sin(.9*u)
+ }
+ return {bow,twist,yaw,nod,tilt,roll:.05*step+.014*rest*sin(.61*u),breath:.011*sin(1.9*u)}
+}
+function pose(body,{bow,twist,roll,breath}){
+ const [id,x,y,z,a,s,h,d,r]=body,hip=.7*h
+ const out=[id,x-sin(a+twist)*hip*sin(bow),y+hip*(1-cos(bow)),z-cos(a+twist)*hip*sin(bow),a+twist,
+   s*(1-.5*breath),h*(1+breath),d*(1+.8*breath),r+roll]
+ out.pitch=bow
+ out.stance=body
+ return out
+}
 function arm(out,body,hand,k,cloth,tone,prefix){
- const [,x,y,z,a,s,h,,r]=body
- const xp=k*.212*s*cos(r)-1.088*h*sin(r)
- const shoulder=[x+cos(a)*xp,y+1.088*h*cos(r)+k*.212*s*sin(r),z-sin(a)*xp]
+ const [,x,y,z,a,s,h]=body.stance??body
+ const shoulder=joint(body,k*.212*s,1.088*h)
  const target=hand.slice(1,4)
  // Only retarget a free arm. Every carried prop already owns a wrist target.
  if(hand.swing!=null){
@@ -84,11 +140,11 @@ function ready(geo,cloth,face,prefix){
  return geo[prefix+'Eyes']&&geo[prefix+'Coat'+cloth]&&geo[prefix+'Head'+face]&&
    geo[prefix+'Arm'+cloth]&&geo[prefix+'Wrist'+cloth]
 }
-function head(out,body,face,t,prefix,look=null){
+function head(out,body,face,t,prefix,look=null,mood=null){
  const [,x,y,z,a,s,h,,r]=body
  const u=t+face.charCodeAt(0)*.27+x*.08
- const lift=1.408*h+.004*s*sin(2.6*u),side=-lift*sin(r)
- const at=[x+side*cos(a),y+lift*cos(r),z-side*sin(a),a+.071*sin(1.15*u)]
+ const at=[...joint(body,0,1.408*h+.004*s*sin(2.6*u)),a+.071*sin(1.15*u)]
+ if(mood)at[3]+=mood.yaw
  if(look){
    // Original focus, chewing, head turn and lean relative to its neck joint.
    at[0]+=(look[1]-x)*.64
@@ -97,8 +153,15 @@ function head(out,body,face,t,prefix,look=null){
    at[3]=look[4]
  }
  const blink=min(1,.08+abs((u%4.7+4.7)%4.7-2.2)*12)
- out.push([prefix+'Head'+face,...at,s,s,s,r])
- if(face[0]!=='Z')out.push([prefix+'Eyes',...at,s,s*blink,s,r])
+ const roll=mood?.5*r+mood.tilt:r,from=out.length
+ out.push([prefix+'Head'+face,...at,s,s,s,roll])
+ if(face[0]!=='Z')out.push([prefix+'Eyes',...at,s,s*blink,s,roll])
+ if(mood)for(let i=from;i<out.length;i++)out[i].pitch=body.pitch+mood.nod
+}
+// The next person in the draw list. A job can insert a prop between its own parts.
+const leads=q=>{
+ const name=q[0]
+ return q.kit||name.startsWith('coat')||threats[name]||name==='dozing'||name==='maiAsleep'||home[name]||name.startsWith('ranger')||name==='torso'||name.startsWith('minh')
 }
 // The old raider arm rotates around its shoulder. Reconstruct its hand in
 // world space, or use the oar pivot itself when a boat is being rowed.
@@ -159,7 +222,7 @@ function hazard(out,list,i,key,t,prefix){
 }
 // Dress the final visible pose only. Game logic, order IDs and hand targets
 // remain owned by the actor routines. The two detail levels share every joint.
-export function dressCast(list,geo,eyes,t,scale=0){
+export function dressCast(list,geo,eyes,t,scale=0,lively=false){
  if(!geo.npcLiteEyes&&!geo.npcEyes)return list
  const out=[]
  for(let i=0;i<list.length;i++){
@@ -195,17 +258,19 @@ export function dressCast(list,geo,eyes,t,scale=0){
    }
    const first=out.length
    const seated=list[i+1]?.[0]==='seatedLegs'
-   const body=[prefix+'Coat'+cloth,...p.slice(1)]
+   let body=[prefix+'Coat'+cloth,...p.slice(1)]
    if(seated)body[2]-=.226*p[6]
+   const mood=lively&&!look?posture(list,i,p,eyes,t):null
+   if(mood)body=pose(body,mood)
    out.push(body)
-   head(out,body,face,t,prefix,look)
+   head(out,body,face,t,prefix,look,mood)
    let hands=0,feet=0
    const end=i+24
    // A job can insert a prop between body and hands, or alternate boots
    // and arms on a rope. Stop at the next person, never process Minh here.
    for(;i+1<list.length&&hands<2&&i<end;){
      const q=list[i+1],name=q[0]
-     if(q.kit||name.startsWith('coat')||threats[name]||name==='dozing'||name==='maiAsleep'||home[name]||name.startsWith('ranger')||name==='torso'||name.startsWith('minh'))break
+     if(leads(q))break
      if(kit&&(name===kit.face||name===kit.hat)){
        // The new sculpt combines the hair and headwear.
      }else if(name==='watchBadge'&&watch){
@@ -225,6 +290,51 @@ export function dressCast(list,geo,eyes,t,scale=0){
      const person=watch?p.crew:id==='chef'?14:id==='steward'?7:6
      for(let j=first;j<out.length;j++)if(out[j][0].startsWith('npc'))out[j].person=person
    }
+ }
+ return out
+}
+
+// Hand-sculpted stand-ins share every joint with the cast above. WebGL swaps
+// them in once both clay packs arrive. Palms borrow Minh's, in each skin tone.
+const girth={Mai:.93,Kien:1.04}
+const clay=new Map(),tint={Tam:[.967,.947,.906],Mai:[1.052,1.073,1.17],Kien:[.862,.795,.717]}
+export function installClay(geo){
+ if(!geo.npcMinhGripl)return // No hands or seat without Minh's pack. Keep the older cast.
+ for(const id of Object.keys(geo))if(id.startsWith('npcClay'))clay.set('npc'+id.slice(7),id)
+ for(const [who,gain] of Object.entries(tint))for(const side of ['L','R']){
+   const [p,n,f,block]=geo['npcMinhGrip'+side.toLowerCase()]
+   const data=new Uint8Array(block.buffer,p,n*12+f*6).slice()
+   for(let i=0;i<n;i++)for(let c=0;c<3;c++)data[i*12+9+c]=min(255,data[i*12+9+c]*gain[c])
+   geo['npcClayPalm'+side+who]=[0,n,f,data]
+ }
+}
+export function clayCast(parts){
+ if(!clay.size)return parts
+ const out=[]
+ let who='',face=false
+ for(const p of parts){
+   const id=p[0]
+   if(id==='seatedLegs'){
+     // Minh's kneeling trousers and boots, on the same seat.
+     for(const part of ['npcMinhAngler','npcMinhSeated'])out.push([part,...p.slice(1)])
+     continue
+   }
+   if(!id.startsWith('npc')){out.push(p);continue}
+   if(id.startsWith('npcCoat'))who=id.slice(7)
+   let to=clay.get(id),shut=false
+   if(id==='npcEyes'&&face){
+     // The sculpt has its own eyes. Only a blink needs a lid.
+     if(p[6]>p[5]*.5)continue
+     to=clay.get('npcLids'+who);shut=true
+   }else if(id.startsWith('npcPalm')&&clay.has('npcCoat'+who))to='npcClayPalm'+id[7]+who
+   if(id.startsWith('npcHead'))face=!!to
+   if(!to){out.push(p);continue}
+   const q=p.slice()
+   q[0]=to
+   if(shut)q[6]=q[5]
+   if(id.startsWith('npcCoat')){q[5]*=girth[who]??1;q[7]*=girth[who]??1}
+   q.pitch=p.pitch
+   out.push(q)
  }
  return out
 }

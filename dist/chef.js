@@ -6,9 +6,9 @@ import {worker,smooth,houseWork} from './rig.js'
 import {serviceTime} from './kitchen.js'
 export const chefId=14
 export const chefName='Mai'
-// Her eyes are at y=1.204 in the model. Clear the 1.06 m table and
-// keep the same standing height from the stove to the guest's seat.
-const standing=1.11
+// Petite, with her eyes at 1.34 m, still clear of the 1.06 m table.
+// Keep the same standing height from the stove to the guest's seat.
+const standing=.95
 // The private room meets the east side of the lodge, by the reading nook.
 // Both the full lodge and close-up use the same floor and moving partition.
 export const suite={x:7.91,z:0,doorX:5.29,doorZ:1.53}

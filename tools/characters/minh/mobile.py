@@ -87,7 +87,7 @@ def select(name, material, target, transform, keep=None):
     vertices = [(p, (source.vertices[normals.find(p)[1]].normal*sculpt+n*own).normalized())
                 for p, n in vertices]
     bpy.data.meshes.remove(source)
-    if material == 'Cheeks':
+    if material.startswith('Cheeks'):
         # Recover the painted skin after decimation by sampling the original face.
         tree = kdtree.KDTree(len(pos))
         for i, p in zip(ids, points):
@@ -118,7 +118,7 @@ def mottle(p, color, material):
         base = tuple(map(srgb, bpy.data.materials[material].diffuse_color[:3]))
         color = tuple(c*d/b for c, d, b in zip(color, dyes[material], base))
     q = Vector(p)
-    if material in ('Cheeks', 'Honey clay'):
+    if material.startswith(('Cheeks', 'Honey clay')):
         k = 1 + .035*noise.noise(q*9)
     else:
         k = 1.05 + .09*noise.noise(q*9) + .05*noise.noise(q*31)
@@ -342,17 +342,21 @@ def rebuild(raw, specs, out, mode='mobile'):
 
 def pack_close(out):
     """Same container as tools/characters/cast, loaded after the first frame."""
+    pack(out/'minh-cast.bin.gz', {'npcMinh' + name.removeprefix('minh').capitalize(): part
+                                  for name, part in meshes('close').items()})
+
+
+def pack(path, parts):
     index, data = [], bytearray()
-    for name, (nv, nf, block) in meshes('close').items():
-        key = 'npcMinh' + name.removeprefix('minh').capitalize()
+    for key, (nv, nf, block) in parts.items():
         print(key, nv, nf)
-        assert 0 < nv < 65536, name
+        assert 0 < nv < 65536, key
         index.append([key, len(data), nv, nf])
         data.extend(block)
     spec = json.dumps(index, separators=(',', ':')).encode()
     spec += b' '*(len(spec) % 2)
-    out.mkdir(parents=True, exist_ok=True)
-    (out/'minh-cast.bin.gz').write_bytes(
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(
         gzip.compress(struct.pack('<I', len(spec))+spec+data, compresslevel=9, mtime=0))
 
 

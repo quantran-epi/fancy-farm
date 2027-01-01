@@ -1,3 +1,4 @@
+import {stature} from './household.js'
 import {skiffPose} from './raids.js'
 import {parties,outfitArms} from './camp-people.js'
 // Cargo stops over the river. Minh's private tender travels on its own
@@ -87,7 +88,7 @@ export function campBoat(out,i,d,now){
 export function rowBoat(out,passenger,hullPose,now,i=-1,rowing=true,calling=false,member=parties[i]?.[1]){
  const personal=i===-1,{x,z}=passenger
  const a=hullPose.a,phase=now*.0048+i*1.51,drive=rowing?sin(phase):0
- const s=personal?.929:scale,y=hullPose.y-.06+.026*drive
+ const s=personal?stature.Kien:scale,y=hullPose.y-.06+.026*drive
  const dx=sin(a),dz=cos(a),hero={x,z,a}
  const part=(name,u,v,w,yaw=0,roll=0)=>out.push([name,x+u*dz+w*dx,y+v,z-u*dx+w*dz,a+yaw,s,s,s,roll])
  if(personal){

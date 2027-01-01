@@ -63,9 +63,11 @@ export function toGate(b,t){
    .filter(p=>p.d>1e-6&&p.d<distance-1e-6).sort((a,b)=>a.d-b.d)
  return [{x,z,d:0},...via,{x:gate.x,z:gate.z,d:distance}]
 }
+// Kiên stands a little over Minh's 1.07, Tâm a little under. Mai is petite.
+export const stature={Kien:1.09,Tam:1.03,Mai:.95}
 // Kiên rides the suspended tender. He braces against its front sling.
 function holdSling(out,p){
- const {x,y,z,a}=p,s=.929
+ const {x,y,z,a}=p,s=stature.Kien
  out.push(['bodyguard',x,y,z,a,s,s,s,0])
  out.push(['rifle',x-.19,y+.81,z-.34,0,s,s,s,1.05])
  for(const side of [-1,1]){
@@ -76,7 +78,7 @@ function holdSling(out,p){
 // Boots, shoulders, hands and the carried object use the same basis.
 export function walkingStaff(out,p,armed,t,chef=false){
  if(armed&&p.stage==='rope')return holdSling(out,p)
- const {x,z,a,step}=p,s=chef?1.11:armed?.929:.872,c=cos(a),d=sin(a)
+ const {x,z,a,step}=p,s=chef?stature.Mai:armed?stature.Kien:stature.Tam,c=cos(a),d=sin(a)
  const y=(p.y??0)+.02+.026*Math.abs(step)
  const xyz=(u,v,w)=>[x+s*(c*u+d*w),y+s*v,z+s*(c*w-d*u)]
  const part=(name,u,v,w,angle=0,roll=0,k=1)=>out.push([name,...xyz(u,v,w),a+angle,s*k,s*k,s*k,roll])

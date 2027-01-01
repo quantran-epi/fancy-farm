@@ -1,4 +1,4 @@
-import {installCast,castHands,castSource,dressCast} from './cast.js'
+import {installCast,installClay,clayCast,castHands,castSource,dressCast} from './cast.js'
 import {eyeLabels,labelAt} from './eye-labels.js'
 import {particles,cabinEffects,outdoorEffects,gardenEffects,guardEffects,heart,haze,dot} from './eye-effects.js'
 import {visibleLamps,shadeRoom,lampGlows,towerBeams,beamGlows} from './local-light.js'
@@ -2128,7 +2128,7 @@ function animate(t){
 }
 function drawLive(t){
  beams=towerBeams(liveActors,eyes)
- const displayActors=dressCast(liveActors,geo,eyes,reducedMotion?.matches?0:t,scale)
+ const displayActors=dressCast(liveActors,geo,eyes,reducedMotion?.matches?0:t,scale,!!gpu)
  touchActors=eyes&&!view?displayActors:[]
  const field={now:Date.now(),rescue:game.rescue,outposts:game.outposts}
  if(distant)for(const actor of displayActors){
@@ -2138,7 +2138,7 @@ function drawLive(t){
  if(gpu){
   const outside=!indoor&&outerWorld
   const waterTime=reducedMotion?.matches?0:t
-  gpu.render(distant?displayActors:sculptMinh(displayActors,geo),waterTime,outside?wildWorld.sample(t,frustum,field):null,outside?outerWorld.sampleClouds(waterTime):null,beams)
+  gpu.render(distant?displayActors:clayCast(sculptMinh(displayActors,geo)),waterTime,outside?wildWorld.sample(t,frustum,field):null,outside?outerWorld.sampleClouds(waterTime):null,beams)
   return
  }
  if(crop.cache.pad&&(view==='patrol'||view==='member'||view==='traveler'))eng.liveCrop(crop.left,crop.top,canvas.width,canvas.height)
@@ -2221,7 +2221,11 @@ function applyTint(){
  const night=lightLevel,dusk=sunset
  const inside=indoor,on=lightOn(game,barn?2:view==='warehouse'?3:0)
  tint.style.transition=eyes?'none':''
- if(gpu&&eyes&&!inside&&night>.03){tint.style.backgroundColor='transparent';return}
+ if(gpu&&eyes&&!inside){
+   // The shader already cools the light. A flat veil would bleach every pigment.
+   tint.style.backgroundColor=night>.03?'transparent':sky===storm?'#19396838':sky===snow?'#b7d9f512':sky===frost?'#94c5eb16':sky===3?'#bedbea16':sky===2?'#375d8820':sky===1?'#507caa10':'transparent'
+   return
+ }
  tint.style.backgroundColor=inside?(on?'rgba(56,28,84,'+night*.21+')':'rgba(23,29,83,'+night*.559+')'):night>.03?'rgba(27,33,104,'+night*.468+')':sky===storm?'#19396864':sky===snow?'#b7d9f53d':sky===frost?'#94c5eb4c':dusk>.05?'rgba(255,117,31,'+dusk*.222+')':sky===3?'#bedbea55':sky===2?'#375d883b':sky===1?'#507caa21':'transparent'
 }
 const obscured=(u,v,d)=>!gpu&&depthAt(u,v)>d
@@ -2950,14 +2954,19 @@ export async function init(state,onTap,tick){
  ready=true;render(1)
  // Paint the playable base world first. A slow or broken optional pack
  // must neither hold the loading screen nor delay the other characters.
- const loadCast=async name=>{
+ const loadCast=async (name,after)=>{
    try{
      const response=await asset(name+'-cast.bin.gz')
      if(!response.ok)return
-     installCast(await decode(await response.arrayBuffer()),geo)
+     const bytes=await decode(await response.arrayBuffer())
+     await after
+     installCast(bytes,geo)
      if(name==='house')castHands(geo,eng.memory.buffer)
+     if(name==='clay')installClay(geo)
      changed=true
    }catch(error){console.warn('Dùng nhân vật dự phòng',name,error.message)}
  }
- for(const name of ['house','watch','valley','hazards',...gpu?['minh']:[]])void loadCast(name)
+ for(const name of ['house','watch','valley','hazards'])void loadCast(name)
+ // Clay hands come from Minh's pack, so his sculpt lands first.
+ if(gpu)void loadCast('clay',loadCast('minh'))
 }

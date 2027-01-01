@@ -84,6 +84,7 @@ layout(location=2) in vec3 paint;
 layout(location=3) in vec3 origin;
 layout(location=4) in vec3 size;
 layout(location=5) in vec4 turn;
+layout(location=6) in float pitch; // bow towards local +Z, before roll and yaw
 uniform vec4 orbit;
 uniform float eyeY;
 uniform vec4 lens;
@@ -96,6 +97,8 @@ out vec3 lightPos;
 out vec3 norm;
 out vec3 clayPos;
 vec3 transformAxis(vec3 p){
+  float bow=sin(pitch),hold=cos(pitch);
+  p=vec3(p.x,p.y*hold-p.z*bow,p.y*bow+p.z*hold);
   float x=p.x*turn.w-p.y*turn.z;
   return vec3(x*turn.y+p.z*turn.x,p.x*turn.z+p.y*turn.w,p.z*turn.y-x*turn.x);
 }
@@ -176,7 +179,8 @@ float grain(vec3 p){
 // the light turns away, like a hand-made figure photographed up close.
 vec3 sculpted(vec3 c,vec3 N,float vis){
   // Skin is the only bright warm pigment here. Keep it smooth and translucent.
-  float skin=smoothstep(.38,.52,c.g)*smoothstep(.12,.24,c.r-c.b);
+  // Straw and mustard are bright too, but fall off towards blue instead.
+  float skin=smoothstep(.38,.52,c.g)*smoothstep(.12,.24,c.r-c.b)*smoothstep(1.3,1.,(c.g-c.b)/max(.01,c.r-c.g));
   float fine=clamp(1.6-length(fwidth(clayPos))*330.,0.,1.)*(1.-.9*skin);
   vec3 q=clayPos*210.;float g=grain(q);
   vec3 tilt=vec3(grain(q+vec3(.6,0.,0.)),grain(q+vec3(0.,.6,0.)),grain(q+vec3(0.,0.,.6)))-g;
@@ -205,7 +209,8 @@ vec3 sculpted(vec3 c,vec3 N,float vis){
   // Wool and canvas are more vivid than skin.
   float grey=dot(x,vec3(.2126,.7152,.0722));
   x=max(vec3(0.),grey+(x-grey)*mix(1.06,1.10,skin));
-  x=x/(1.+.30*x);
+  // White linen and straw keep their folds instead of clipping.
+  x=x/(1.+mix(.30,.72,smoothstep(.38,.95,grey)*(1.-skin))*x);
   float top=max(x.r,max(x.g,x.b));
   x=mix(x,vec3(top),.16*skin*smoothstep(.55,1.4,top));
   return pow(min(x,1.),vec3(1./2.2));
@@ -460,8 +465,8 @@ export function gpuRenderer(canvas,geo,memory){
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.indices)
     }
     field(0,3,gl.SHORT,false,12,0);field(1,3,gl.BYTE,true,12,6);field(2,3,gl.UNSIGNED_BYTE,true,12,9)
-    let data=new Float32Array(10*Math.max(n,8)),buffer=attach(gl.ARRAY_BUFFER,data.byteLength,gl.DYNAMIC_DRAW)
-    field(3,3,gl.FLOAT,false,40,0);field(4,3,gl.FLOAT,false,40,12);field(5,4,gl.FLOAT,false,40,24)
+    let data=new Float32Array(11*Math.max(n,8)),buffer=attach(gl.ARRAY_BUFFER,data.byteLength,gl.DYNAMIC_DRAW)
+    field(3,3,gl.FLOAT,false,44,0);field(4,3,gl.FLOAT,false,44,12);field(5,4,gl.FLOAT,false,44,24);field(6,1,gl.FLOAT,false,44,40)
     gl.bindVertexArray(null)
     return {vao,buffer,count:count*3,data,n:0,source:name.replace(/^far_/,'')}
   }
@@ -486,8 +491,8 @@ export function gpuRenderer(canvas,geo,memory){
   function upload(batch,cam=null,shadow=false){
     const {items,buffer}=batch,name=batch.source
     gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
-    if(items.length*10>batch.data.length){
-      batch.data=new Float32Array(items.length*10)
+    if(items.length*11>batch.data.length){
+      batch.data=new Float32Array(items.length*11)
       gl.bufferData(gl.ARRAY_BUFFER,batch.data.byteLength,gl.DYNAMIC_DRAW)
     }
     let d=batch.data,i=0
@@ -502,14 +507,14 @@ export function gpuRenderer(canvas,geo,memory){
         let m=s*(name.startsWith('crag')?5.1:batch.name==='cottage'?3.39:batch.name==='bridge'?2.8:name==='redBarn'?2.63:1.96)
         if(Math.abs(cam.cy*dx-cam.sy*dz)>cam.hw+m||Math.abs((dx*cam.sy+dz*cam.cy)*cam.sp+(.4-y)*cam.cp)>cam.hh+m*2.95)continue
       }
-      d[i++]=x;d[i++]=y;d[i++]=z;d[i++]=s;d[i++]=o[6];d[i++]=o[7];d[i++]=Math.sin(a);d[i++]=Math.cos(a);d[i++]=Math.sin(q);d[i++]=Math.cos(q)
+      d[i++]=x;d[i++]=y;d[i++]=z;d[i++]=s;d[i++]=o[6];d[i++]=o[7];d[i++]=Math.sin(a);d[i++]=Math.cos(a);d[i++]=Math.sin(q);d[i++]=Math.cos(q);d[i++]=o.pitch||0
     }
-    batch.n=i/10
+    batch.n=i/11
     if(i)gl.bufferSubData(gl.ARRAY_BUFFER,0,d,0,i)
   }
   function draw(batch){
     if(!batch.n)return
-    const dense=batch.source?.startsWith('npcMinh')
+    const dense=batch.source?.startsWith('npcMinh')||batch.source?.startsWith('npcClay')
     if(dense)gl.uniform1f(clayLoc,1)
     gl.bindVertexArray(batch.vao)
     gl.drawElementsInstanced(gl.TRIANGLES,batch.count,gl.UNSIGNED_SHORT,0,batch.n)

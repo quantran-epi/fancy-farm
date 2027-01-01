@@ -196,7 +196,7 @@ export function sculptMinh(parts,geo){
  if(!geo.npcMinhFarmer)return parts
  return parts.map(p=>{
    const id=dense.get(p[0])
-   return id?[id,...p.slice(1)]:p
+   return id?Object.assign([id,...p.slice(1)],{pitch:p.pitch}):p
  })
 }
 
