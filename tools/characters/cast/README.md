@@ -39,6 +39,8 @@ npm test
 
 `gear.py` nặn đồ cầm tay: đèn pin, bao súng, đai dắt chó, súng, dây đeo, ống nhòm, sổ trực, bút chì, xô, bình tưới, thìa, sách. Mỗi món dùng lại gốc tọa độ và điểm cầm của lưới cũ trong `village.bin.gz`. `gear.py -- look` ghi `gear.png`.
 
+`folk.py` nặn trạm trưởng, người năm nhóm, Khăn Đỏ và zombie, xuất `folk-cast.bin.gz` và `foes-cast.bin.gz`. Thêm tên (`Vy`, `M0`, `R3`, `Z1`, `Leather`) để nặn riêng. `folk.py -- look` ghi `folk.png`, thêm `back` để xem mặt lưng. Khi đổi màu da của một khuôn mặt, sửa cả bảng `palms` trong `dist/cast.js`.
+
 `pets.py` nặn Bắp, Miso và chó tuần, xuất `pets-cast.bin.gz`. Khối `HoundNeck` nằm dọc trục +x, gốc ở vai và dài 0,217 m tới khớp đầu; `clayCast` tự xoay và kéo theo đầu. Khi sửa khớp vai (.28, .60), sửa cả `hound` trong `watch-scene.js`. `pets.py -- look` ghi `pets.png`.
 
 ## Kiểm tra khi sửa

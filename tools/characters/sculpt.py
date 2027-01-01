@@ -51,7 +51,7 @@ skin=mat('Honey clay','D2976A',.5,0,60,sss=.35)
 ear=mat('Apricot','B9694A',.6)
 hair=mat('Espresso','231A18',.50,0,70);hair.node_tree.nodes['Principled BSDF'].inputs['Sheen Weight'].default_value=.04
 ink=mat('Coffee','2E1812',.6)
-eye=mat('Obsidian','1C100C',.12);sclera=mat('Sclera','E9DCC6',.25);glint=mat('Light','FFF4CF',.2)
+eye=mat('Obsidian','1C100C',.12);sclera=mat('Sclera','E9DCC6',.25);glint=mat('Light','FFF4CF',.2);murk=mat('Sclera dull','C9C58E',.35)
 red=mat('Chili scarf','8E241F',.88,0,120);cherry=mat('Carmine','6A1A1B',.9,0,120);fray=mat('Scarf trim','A93A2C',.88,0,120)
 cap=mat('Persimmon','A94A1D',.9,0,120);cuff=mat('Tangerine','B85724',.9,0,120)
 pine=mat('Pine canvas','2C4A41',.9,0,130);sage=mat('Juniper','3D5F53',.9,0,130);dark=mat('Trim','1B3029',.9,0,120)
@@ -223,13 +223,13 @@ def wrap(zc,w,dd,R,tilt,seed,tw):
 
 # One face for everybody. Minh keeps the defaults, others state what differs.
 LOOK=dict(tone='D2976A',blush='C0522F',flush=.80,lips='B3553F',beard=1,wide=1,jaw=1,cheek=1,chin=1,
- snout=1,smile=1,open=1,brow=1,arch=0,lift=0,lash=1,sleep=False)
+ snout=1,smile=1,open=1,brow=1,arch=0,lift=0,lash=1,sleep=False,rot=0)
 # Eyes sit low and flush with the face. The ball is large, its opening small.
 EX,EY,EZ,ER=.166,-.262,3.238,.122
 def eyeball(s,L):
- egg((s*EX,EY,EZ),(ER,)*3,sclera,n=40)
+ egg((s*EX,EY,EZ),(ER,)*3,murk if L.rot else sclera,n=40)
  gaze=Vector((-s*.045,-1,.0)).normalized();c=Vector((s*EX,EY,EZ))
- iris=c+gaze*(ER*.925);egg(tuple(iris),(.052,.014,.052),eye,(0,0,0),n=28)
+ iris=c+gaze*(ER*.925);k=.024 if L.rot else .052;egg(tuple(iris),(k,.014+.006*L.rot,k),eye,(0,0,0),n=28)
  egg(tuple(c+gaze*(ER*1.035)+Vector((-.014,0,.017))),(.0115,.004,.0115),glint,n=12)
 def face(name='Minh',skin=skin,hair=hair,suffix='',**look):
  L=SimpleNamespace(**{**LOOK,**look})
@@ -260,6 +260,8 @@ def face(name='Minh',skin=skin,hair=hair,suffix='',**look):
   d+=.014*np.exp(-((z-c+.001)/.0065)**2)*step(.108,.084,ax)*step(-.2,-.3,y)
   d=ss(d,ell(M,(.110,-.402,3.056),(.013,.015,.013)),.018)
   d+=.006*np.exp(-(x/.016)**2-((z-3.092)/.016)**2)*(y<-.3)
+  if L.rot: # a slack jaw and hollow cheeks
+   d=ss(d,ell(P,(.012,-.420,3.030),(.098,.085,.046)),.018);d=ss(d,ell(M,(.345,-.270,3.090),(.070,.070,.095)),.06)
   return d-.0022*noise(x*11,y*11,z*11,9)
  def paint(p):
   x,y,z=p;ax=np.abs(x);base=np.array(rgb(L.tone)[:3])[:,None];c=np.repeat(base,len(x),1)
@@ -275,6 +277,8 @@ def face(name='Minh',skin=skin,hair=hair,suffix='',**look):
   fleck=step(.10,.62,noise(x*130,y*130,z*85,17))
   c=mix(c,'6E4A38',jaw*.12);c=mix(c,'38231C',jaw*.07*fleck)
   lip=np.exp(-((z-3.038-1.15*L.smile*x*x)/.019)**2)*step(.088,.066,ax)*(y<-.33);c=mix(c,L.lips,.70*lip)
+  if L.rot:
+   c=mix(c,'3A3C34',.62*g(EX,-.40,EZ,.105)*f);c=mix(c,'2A1518',np.exp(-(x/.090)**4-((z-3.030)/.042)**4)*(y<-.30));c=mix(c,'5C6A4C',.45*step(.05,.5,noise(x*6,y*6,z*6,33)))
   return c
  head=clay(name,(-.46,-.58,2.86),(.46,.42,3.84),.0062,face_sdf,skin,paint);ft=caster(head)
  cheeks=skin.copy();cheeks.name='Cheeks'+suffix;t=cheeks.node_tree;nd=t.nodes.new('ShaderNodeVertexColor');nd.layer_name='Blush'
@@ -398,6 +402,67 @@ def beret(m):
   a=np.arctan2(x,-y);d-=folds((a,z,x),(2.1,3.0,1.2),.022,41)*step(3.92,3.66,z)+.010*noise(x*4,y*4,z*4,42)
   return si(d,3.60-z,.03)
  return clay('Beret',(-.76,-.66,3.5),(.66,.70,4.06),.0105,cap_,m)
+
+def jawline(m):
+ """A full beard, combed down from the ears."""
+ def f(P):
+  x,y,z=P;M=(np.sqrt(x*x+2e-5),y,z)
+  d=chain(M,[(.0,-.405,2.945),(.120,-.385,2.960),(.245,-.300,2.995),(.345,-.170,3.075),(.392,-.075,3.190),(.405,-.050,3.300)],[.078,.076,.070,.060,.050,.030],.04)
+  a=np.arctan2(M[0],-(y+.02));return d+.008*np.abs(np.sin(19*a+4*z+2.5*noise(x*5,y*5,z*5,4)))+.003*np.sin(61*a+6*noise(x*6,y*6,z*6,8))-.003
+ clay('Beard',(-.52,-.56,2.80),(.52,.06,3.36),.0066,f,m)
+CUTS=dict(fringe=[([(.16,-.37,3.62),(0,-.42,3.59),(-.15,-.435,3.52),(-.28,-.39,3.46)],[.055,.064,.048,.009]),([(.12,-.38,3.62),(.25,-.37,3.56),(.36,-.30,3.48)],[.055,.052,.010])],
+ side=[([(.20,-.36,3.63),(.05,-.42,3.60),(-.11,-.435,3.56),(-.25,-.40,3.52),(-.34,-.33,3.50)],[.045,.056,.050,.030,.007])],
+ short=[([(.17,-.39,3.63),(.0,-.43,3.615),(-.17,-.40,3.60)],[.030,.034,.012])])
+BARE=[([(.12,-.33,3.70),(-.05,-.40,3.65),(-.21,-.40,3.55),(-.34,-.31,3.48)],[.080,.084,.060,.012]),([(.06,-.34,3.71),(.20,-.37,3.63),(.34,-.30,3.51)],[.08,.075,.013])]
+
+def chevrons(at,n,m):
+ """Rank tape: small folded strips, sewn to the band."""
+ for k in range(n):
+  x,y,z=at;z+=.030*k;tube([(x-.040,y+.012,z-.020),(x,y,z+.006),(x+.040,y+.012,z-.020)],.0085,m,8,3)
+def field_cap(K,main,band,rank,brass):
+ cloth=dye('Felt',main,K,rough=.92,cloth=130);tape=dye('Cap band',band,K,rough=.88,cloth=120)
+ def crown(P):
+  x,y,z=P;a=np.arctan2(x,-y);q=np.hypot(x,(y-.02)*1.04)
+  side=.505-.085*step(3.60,3.96,z);d=su(np.maximum(q-side,np.abs(z-3.70)-.150),ell(P,(0,.02,3.80),(.44,.43,.135)),.06)
+  d=d-.030-.016*noise(x*4,y*4,z*4,12)-folds((a,z,q),(3.0,2.2,1.4),.020,15)*step(3.90,3.64,z)
+  for c in (0,2.1,-2.1):d=d+.010*np.exp(-((np.sin((a-c)/2)*2*np.maximum(q,.15))/.012)**2)*step(3.66,3.74,z)
+  return si(d,3.585-z,.02)*.85
+ clay('Cap crown',(-.66,-.64,3.50),(.66,.68,4.02),.0100,crown,cloth)
+ def bill(P):
+  x,y,z=P;e=np.sqrt((x/.405)**2+((y+.34)/.440)**2);lift=3.600-.62*np.maximum(-y-.46,0)**1.15-.50*x*x
+  return si(np.sqrt(np.maximum((e-1)*.40,0)**2+(z-lift)**2)-.021+.004*np.exp(-((e-.90)/.02)**2),y+.38,.02)*.9
+ clay('Cap bill',(-.46,-.86,3.36),(.46,-.34,3.70),.0078,bill,cloth)
+ clay('Cap band',(-.60,-.60,3.54),(.60,.62,3.72),.0090,lambda P:np.sqrt(np.maximum(np.abs(np.hypot(P[0],(P[1]-.02)*1.04)-.552)-.008,0)**2+np.maximum(np.abs(P[2]-3.632)-.034,0)**2)-.016-.004*noise(*[p*9 for p in P],7),tape)
+ tube([(.566*sin(a),.02-.546*cos(a),3.680) for a in [2*pi*k/44 for k in range(44)]],.0065,string,6,2,True)
+ t=caster(pieces[group][-4]);y=front(t,0,3.79)
+ box((0,y-.010,3.795),(.082,.024,.082),brass,.006,(0,pi/4,0));box((0,y-.024,3.795),(.048,.018,.048),dye('Cap badge',band,K,rough=.5),.004,(0,pi/4,0))
+ if rank:chevrons((.0,-.562,3.632),1,rank)
+ egg((0,.02,topz(t,0,.02,.006)),(.034,.034,.014),cloth,n=14)
+def knit_cap(K,main,band,rank,brass):
+ yarn=dye('Yarn',main,K,rough=.95,cloth=120);turn=dye('Cap turn-up',band,K,rough=.95,cloth=120)
+ def rib(a,z,n,deep):return deep*(np.abs(np.cos(n*a/2))**.7)*(.72+.28*np.abs(np.sin(z/.0135*pi/2+pi*np.floor(n*a/(2*pi)))))
+ def dome(P):
+  x,y,z=P;a=np.arctan2(x,y-.02);d=ell(P,(0,.030,3.62),(.500,.475,.455));q=np.hypot(x,y-.02)
+  d=d-rib(a,z,44,.019)*step(.05,.26,q)+.004-.010*noise(x*4,y*4,z*4,8);return si(d,3.56-z,.03)
+ clay('Knit dome',(-.58,-.54,3.50),(.58,.60,4.14),.0078,dome,yarn)
+ def cuff_(P):
+  x,y,z=P;a=np.arctan2(x,y-.02);w=.520+.010*np.sin(3*a+1);c=3.655+.030*np.cos(a)
+  d=np.sqrt(np.maximum(np.abs(np.hypot(x,(y-.025)*1.05)-w)-.010,0)**2+np.maximum(np.abs(z-c)-.082,0)**2)-.026
+  return d-rib(a,z,40,.020)+.004
+ clay('Knit turn-up',(-.62,-.60,3.48),(.62,.62,3.84),.0076,cuff_,turn)
+ t=caster(pieces[group][-1]);y=front(t,-.15,3.63)
+ # A leather tag with a stitched edge, off centre
+ tag=dye('Cap tag','6B4026',K,rough=.55,cloth=60,wear=.5);box((-.15,y-.004,3.630),(.130,.026,.092),tag,.010,(0,0,-.27))
+ for u in (-.050,.050):stitches((-.15+u,y-.022-.27*u,3.600),(-.15+u,y-.022-.27*u,3.662),4)
+ egg((-.15,y-.020,3.630),(.018,.008,.022),brass,n=12)
+ if rank:chevrons((.10,front(t,.10,3.66)-.004,3.640),1,rank)
+def beret_hat(K,main,band,rank,brass):
+ felt=dye('Felt',main,K,rough=.95,cloth=120);strap=dye('Cap band',band,K,rough=.8,cloth=110);j=len(pieces[group]);beret(felt);bt=caster(pieces[group][j])
+ clay('Beret band',(-.58,-.58,3.5),(.58,.60,3.70),.009,lambda P:np.sqrt(np.maximum(np.abs(np.hypot(P[0],(P[1]-.02)*1.04)-.502)-.010,0)**2+np.maximum(np.abs(P[2]-3.592)-.036,0)**2)-.016-.003*noise(*[p*9 for p in P],7),strap)
+ egg((-.04,.05,topz(bt,-.04,.05,.012)),(.018,.018,.032),felt,n=12)
+ y=front(bt,.21,3.735);box((.21,y-.004,3.735),(.094,.024,.094),brass,.006,(0,pi/4+.1,0));box((.21,y-.018,3.735),(.056,.018,.056),strap,.004,(0,pi/4+.1,0));egg((.21,y-.032,3.735),(.014,.008,.014),brass,n=10)
+ if rank:chevrons((.0,-.552,3.598),1,rank)
+HATS=dict(cap=field_cap,beret=beret_hat,knit=knit_cap)
 
 # --- Joining, lighting and baking ---
 def assemble():

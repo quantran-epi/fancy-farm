@@ -189,12 +189,21 @@ function raidHand([,x,y,z,a,w,h,,r],oar,standing){
 const threats={raider:'R0',intruder0:'R1',intruder1:'R2',intruder2:'R3',intruder3:'R4',
  intruder4:'R5',intruder5:'R6',walker0:'Z0',walker1:'Z1',walker2:'Z2'}
 const raidTone=[1,2,0,2,1,0,0]
-function hazard(out,list,i,key,t,prefix){
- const p=list[i],body=[prefix+'Coat'+key,...p.slice(1)]
+function hazard(out,list,i,key,t,prefix,lively){
+ const p=list[i]
+ let body=[prefix+'Coat'+key,...p.slice(1)]
  const [,x,y,z,a,s]=body
  const undead=key[0]==='Z',number=+key[1]
+ let mood=null
+ if(lively&&undead){
+   // Shoulders lead, the head lolls after them and snaps up now and then.
+   const u=t*1.7+number*2.1+x*.3,jerk=ease(.86,.97,sin(u*.61))
+   mood={bow:.20+.05*sin(2*u),twist:.16*sin(u),roll:.07*sin(u+.6),breath:0,
+     yaw:-.10*sin(u)+.34*sin(u*.37),nod:.05+.08*sin(2*u+.9)-.22*jerk,tilt:.24*sin(u*.5+number)*(1-.8*jerk)}
+   body=pose(body,mood)
+ }
  out.push(body)
- head(out,body,key,t,prefix)
+ head(out,body,key,t,prefix,null,mood)
  if(undead){
    const swing=sin(t*3.4+number+x*.3)+p[8]*11
    for(const k of [-1,1]){
@@ -250,7 +259,7 @@ export function dressCast(list,geo,eyes,t,scale=0,lively=false){
    const threat=threats[id]
    if(threat){
      const prefix=rig(geo,threat,threat,detailed(p,eyes,scale))
-     if(prefix)i=hazard(out,list,i,threat,t,prefix)
+     if(prefix)i=hazard(out,list,i,threat,t,prefix,lively)
      else out.push(p)
      continue
    }
@@ -273,10 +282,15 @@ export function dressCast(list,geo,eyes,t,scale=0,lively=false){
    const seated=list[i+1]?.[0]==='seatedLegs'
    let body=[prefix+'Coat'+cloth,...p.slice(1)]
    if(seated)body[2]-=.226*p[6]
-   const mood=lively&&!look?posture(list,i,p,eyes,t):null
+   const mood=lively?posture(list,i,p,eyes,t):null
+   // Lookouts, readers and riflemen already choose where to look.
+   if(mood&&look){
+     mood.yaw=.35*mood.yaw+near(look[4]-p[4],1)
+     mood.nod+=near((look[2]-p[2])/p[6]-.931,.08)*-1.6
+   }
    if(mood)body=pose(body,mood)
    out.push(body)
-   head(out,body,face,t,prefix,look,mood)
+   head(out,body,face,t,prefix,mood?null:look,mood)
    let hands=0,feet=0
    const end=i+24
    // A job can insert a prop between body and hands, or alternate boots
@@ -311,7 +325,9 @@ export function dressCast(list,geo,eyes,t,scale=0,lively=false){
 // them in once both clay packs arrive. Palms borrow Minh's, in each skin tone.
 const girth={Mai:.93,Kien:1.04,Watch1:1.03,Watch2:.98}
 // Minh's clay palms in the three skin tones, in the order of `skin` above.
-const clay=new Map(),tint=[[1.052,1.073,1.17],[.967,.947,.906],[.862,.795,.717]]
+const clay=new Map(),tint=[[1.052,1.073,1.17],[.967,.947,.906],[.862,.795,.717],[.70,1.08,1.15]]
+// Hands follow the face, whoever happens to wear it.
+const palms={Vy:2,Hawk:1,Beanie:0,Blade:0,Shade:1,Fang:2,Punk:1,Sun:0,Denim:1,Rose:0,Blue:1,Knit:0,Buns:0,Silver:1,Braids:1,Amber:0,Cloud:1,Lime:1,Hat0:0,Hat1:1,Hat3:0}
 export function installClay(geo){
  if(!geo.npcMinhGripl)return // No hands or seat without Minh's pack. Keep the older cast.
  for(const id of Object.keys(geo))if(id.startsWith('npcClay'))clay.set('npc'+id.slice(7),id)
@@ -326,6 +342,7 @@ export function installClay(geo){
 }
 // Tools and animals in clay, on the grips and joints of the meshes they replace.
 const stand={handTorch:'GearTorch',torchGlass:'GearBeam',sidearm:'GearHolster',rifle:'GearRifle',binoculars:'GearBinoculars',
+ gunViper:'GearViper',gunDrum:'GearDrum',gunPump:'GearPump',medkit:'GearMedkit',lantern:'GearLantern',hammer:'GearHammer',trailRadio:'GearRadio',
  pail:'GearPail',wateringCan:'GearCan',spoon:'GearSpoon',novel:'GearBook',log:'GearLog',leaf:'GearPage'}
 for(const id of ['pupHead','pupBody','pupPaw','pupTail','catHead','catNap','catBody','catPaw','catTail','hound','houndHead','houndLeg','houndTail','houndNeck'])
  stand[id]='ClayPet'+id[0].toUpperCase()+id.slice(1)
@@ -355,6 +372,11 @@ export function clayCast(parts){
      if(id==='rifle'&&p[8]>.5)out.push(Object.assign(['npcGearSling',...p.slice(1)],{pitch:p.pitch}))
      // A dog handler has no rifle. The chest strap is a shoulder belt instead.
      if(id==='sidearm'&&coat)out.push(Object.assign(['npcGearCrossbelt',...coat.slice(1)],{pitch:coat.pitch}))
+     // A long gun always hangs on a strap, also while it is in the hands.
+     if(id.startsWith('gun')&&coat&&!coat.strap&&hypot(p[1]-coat[1],p[3]-coat[3])<.7*coat[5]){
+       coat.strap=true
+       out.push(Object.assign(['npcGearStrap',...coat.slice(1)],{pitch:coat.pitch}))
+     }
      writing=id==='log'
      if(id==='novel')book=q
      if(id==='hound')dog=p
@@ -379,7 +401,7 @@ export function clayCast(parts){
      // The sculpt has its own eyes. Only a blink needs a lid.
      if(p[6]>p[5]*.5)continue
      to=clay.get('npcLids'+face);shut=true
-   }else if(id.startsWith('npcPalm')&&clay.has('npcCoat'+who))to='npcClay'+id.slice(3)
+   }else if(id.startsWith('npcPalm')&&clay.has('npcCoat'+who))to='npcClay'+(face[0]==='V'?id.slice(3,-1)+palms[face.slice(1)]:id.slice(3))
    if(id.startsWith('npcHead'))face=to?id.slice(7):''
    if(!to){out.push(p);continue}
    const q=p.slice()

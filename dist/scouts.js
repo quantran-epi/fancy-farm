@@ -100,8 +100,9 @@ export function drawScout(p,pose){
  // Holster long guns behind the shoulder when hands are busy. The same
  // person keeps the same weapon on sentry duty, out on the road and afloat.
  if(p.cache)pose('box',p.cache.x,p.cache.z,PI,scale*.737,p.cache.y)
- const armed=!p.shelter&&p.lift==null&&!p.signal&&!p.parcel&&!p.grab&&!p.brace&&member.gun&&!p.carry&&!p.wounded&&(p.shooting||!work&&!prop||p.ready)
- if(member.gun&&!armed)item(member.gun,-.11,.628,-.311,.96,1.02)
+ const busy=p.exchange||[1,2,3,6,9].includes(p.duty)
+ const armed=!busy&&!p.shelter&&p.lift==null&&!p.signal&&!p.parcel&&!p.grab&&!p.brace&&member.gun&&!p.carry&&!p.wounded&&(p.shooting||!work&&!prop||p.ready)
+ if(member.gun&&!armed)item(member.gun,-.11,.628,-.235,.96,1.02)
  if(!p.boat)for(const side of [-1,1]){
    const [u,,v]=at(.161*side,0,0)
    pose('boot',u,v,a-PI/2,scale,y+.464*scale,side*(.57*step+crouch*2.9))
@@ -188,7 +189,7 @@ export function drawScout(p,pose){
    item(member.gun,u,h,f,1,roll,angle)
    right=[u,h-.083,f];left=line(.361);left[1]-=.041
    if(fired&&kick>.33){
-     const muzzle=line(member.gun==='gunPump'?1.1:member.gun==='gunDrum'?.79:1.03)
+     const muzzle=line(member.gun==='gunPump'?.86:member.gun==='gunDrum'?.70:.86)
      muzzle[1]+=.068
      item('offd939',...muzzle,.126*kick)
    }

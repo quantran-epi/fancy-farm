@@ -11437,6 +11437,46 @@ test('Bap, Miso and the patrol hounds swap to clay with every joint in place',as
  }
 })
 
+test('Captains, the five groups, Red Scarves and walkers all wear clay from head to hand',async()=>{
+ const {installCast,installClay,installGear,clayCast,dressCast}=await import('./dist/cast.js')
+ const {drawScout}=await import('./dist/scouts.js')
+ const {parties}=await import('./dist/camp-people.js')
+ const {leaders}=await import('./dist/outpost-scene.js')
+ const geo={}
+ for(const pack of ['house','valley','hazards','minh','folk','foes','gear'])installCast(new Uint8Array(gunzipSync(fs.readFileSync('dist/'+pack+'-cast.bin.gz'))),geo)
+ installClay(geo);installGear(geo)
+ const eyes={x:1.4,z:3.6,eye:1.63,focal:900}
+ const dress=(list,t)=>{
+  const clay=clayCast(dressCast(list,geo,eyes,t,0,true))
+  for(const q of clay){
+   assert.ok([...q.slice(1),q.pitch??0].every(Number.isFinite),q.join())
+   assert.ok(!q[0].startsWith('npc')||geo[q[0]],q[0])
+  }
+  return clay.map(q=>q[0])
+ }
+ const acts=[{phase:'stand'},{phase:'work',prop:'hammer'},{phase:'work',prop:'binoculars'},{phase:'work',prop:'medkit',type:'medic'},
+  {phase:'work',prop:'lantern'},{phase:'work',prop:'trailRadio'},{phase:'work',prop:'novel'},{phase:'out',step:.8},{duty:2},{wounded:true},{aim:1,ready:true}]
+ for(const member of [...parties.flat(),...leaders])for(const act of acts)for(let t=0;t<5;t+=.9){
+  const list=[]
+  drawScout({x:1,z:2,y:.1,yaw:.4,s:t,member,...act},(name,x,z,a=0,s=1,y=0,r=0,h=s,d=s)=>{const q=[name,x,y,z,a,s,h,d,r];list.push(q);return q})
+  const ids=dress(list,t),key=member.captain!=null?'M'+member.captain:'V'+member.hat.replace(/^(look|trail)/,'')
+  assert.equal(ids.filter(n=>n==='npcClayHead'+key).length,1,member.name+' '+key)
+  assert.ok(ids.includes('npcClay'+member.coat.replace('coat','Coat')))
+  assert.equal(ids.filter(n=>/^npcClayPalm[LR][0-2]$/.test(n)).length,2,member.name)
+  assert.equal(ids.filter(n=>n==='npcGearStrap').length,member.gun?1:0,member.name+JSON.stringify(act)+ids.join())
+  assert.ok(!ids.some(n=>/^(gun|hammer|medkit|lantern|trailRadio)/.test(n)))
+ }
+ const foes=['raider','intruder0','intruder1','intruder2','intruder3','intruder4','intruder5','walker0','walker1','walker2']
+ for(const [k,id] of foes.entries())for(let t=0;t<8;t+=.5){
+  const list=[[id,1,.1,2,.3,.83,.83,.83,.03]],key=(k<7?'R'+k:'Z'+(k-7))
+  for(const side of [-1,1])list.push([k<7?'boot':'shoe',1+.13*side,.45,2,.3,.83,.83,.83,.2*side])
+  if(k<7)for(const side of [-1,1])list.push([k?'sleeveRaid'+(k-1):'climbArm',1+.24*side,.65,2,.3,.83,.83,.83,-1])
+  const ids=dress(list,t)
+  assert.ok(ids.includes('npcClayHead'+key)&&ids.includes('npcClayCoat'+key),ids.join())
+  assert.equal(ids.filter(n=>n.startsWith('npcClayPalm')).length,2)
+ }
+})
+
 test('Slung rifles ride on the torso and carried tools stay inside the fists',async()=>{
  const {installCast,installClay,installGear,clayCast,dressCast}=await import('./dist/cast.js')
  const {walkingStaff,stewardActor}=await import('./dist/household.js')

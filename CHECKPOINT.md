@@ -1,5 +1,13 @@
 # Last Survival · Điểm tiếp tục ngày 01/01/2027
 
+## Trạm trưởng, năm nhóm, Khăn Đỏ và zombie chất đất sét · 01/01/2027
+
+- `tools/characters/cast/folk.py` nặn 38 khuôn mặt và 25 bộ áo, giữ tên, màu da và màu áo của `valley.py`, `hazards.py`. Xuất `folk-cast.bin.gz` và `foes-cast.bin.gz`, chỉ dùng cho WebGL.
+- `gear.py` thêm ba loại súng của người ngoài, dây đeo, hòm thuốc, đèn bão, búa và bộ đàm. Bàn tay theo tông da khuôn mặt.
+- Người ngoài có thân cúi, xoay, thở như người nhà. Zombie lảo đảo, đầu gục rồi giật lên.
+- Sửa lỗi cũ: súng biến mất khi người có súng ngồi ăn, nghỉ hoặc múc nước. Nay súng nằm trên lưng.
+- Việc tiếp theo theo yêu cầu: làm lại toàn bộ hoạt cảnh và hành động của mọi nhân vật.
+
 ## Bắp, Miso và chó tuần chất đất sét · 01/01/2027
 
 - `tools/characters/cast/pets.py` nặn Bắp, Miso và chó tuần theo đúng khớp cũ. Xuất `dist/pets-cast.bin.gz`, chỉ dùng cho WebGL. Thiếu gói thì giữ mẫu cũ.

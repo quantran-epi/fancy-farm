@@ -2962,7 +2962,7 @@ export async function init(state,onTap,tick){
      await after
      installCast(bytes,geo)
      if(name==='house')castHands(geo,eng.memory.buffer)
-     if(name==='clay'||name==='crew')installClay(geo)
+     if(after)installClay(geo)
      if(name==='gear'||name==='pets')installGear(geo)
      changed=true
    }catch(error){console.warn('Dùng nhân vật dự phòng',name,error.message)}
@@ -2973,6 +2973,8 @@ export async function init(state,onTap,tick){
    const minh=loadCast('minh')
    void loadCast('clay',minh)
    void loadCast('crew',minh)
+   void loadCast('folk',minh)
+   void loadCast('foes',minh)
    void loadCast('gear')
    void loadCast('pets')
  }

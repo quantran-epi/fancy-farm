@@ -184,8 +184,85 @@ def crossbelt():
  pts=[(.345,.10,2.700),(.345,.235,2.640)]+[(x,back(x,z),z) for x,z in [(.285,2.50),(.17,2.34),(.03,2.17),(-.12,2.00),(-.28,1.83),(-.42,1.70)]]+[(-.560,.130,1.620),(-.590,-.02,1.600)]
  tube([tuple(.45*q for q in p) for p in pts],.0117,hide,10,6)
  y=.45*back(.03,2.17);lump('Treat pouch',(-.07,y-.03,.88),(.09,y+.09,1.06),lambda P:rb(P,(.012,y+.022,.965),(.058,.028,.058),.020,(0,.72,0)),canvas,.0045);lump('Pouch lid',(-.08,y-.02,.92),(.10,y+.09,1.07),lambda P:rb(P,(-.006,y+.030,.985),(.060,.028,.030),.016,(0,.72,0)),hide,.0045);egg((.014,y+.062,.966),(.009,.006,.009),brass_,n=12)
-THINGS=dict(Torch=torch,Beam=beam,Holster=holster,Crossbelt=crossbelt,Page=page,Rifle=rifle,Sling=sling,Binoculars=binoculars,Log=log,Pencil=pencil,Pail=pail,Can=can,Spoon=spoon,Book=book)
-BUDGET=dict(Torch=4000,Beam=300,Holster=3000,Crossbelt=2500,Page=1500,Rifle=11000,Sling=900,Binoculars=7000,Log=4000,Pencil=260,Pail=7000,Can=9000,Spoon=1400,Book=4500)
+# --- What the people of the valley carry ---
+worn=mat('Worn steel','4A4642',.5,.4,50,.5);taped=mat('Grip tape','6E5B3E',.9,0,100);crimson=mat('Kit red','9E2E28',.6,0,60,.3);ivory=mat('Kit cream','CFC3A4',.8,0,80);glow=mat('Lamp flame','FFD58A',.3);navy=mat('Radio case','3A4C5A',.55,0,50,.4)
+def handle(at=(0,0,0),m=walnut):
+ x0=at[0];lump('Grip',(x0-.07,-.04,-.14),(x0+.05,.04,.03),lambda P:chain(P,[(x0+.006,0,.005),(x0-.006,0,-.052),(x0-.018,0,-.106)],[.026,.024,.021],.02),m)
+ tube([(x0+.026,0,-.010),(x0+.034,0,-.048),(x0+.062,0,-.054),(x0+.084,0,-.040),(x0+.086,0,-.010)],.0052,worn,8,4);tube([(x0+.050,0,-.006),(x0+.056,0,-.026),(x0+.050,0,-.036)],[.005,.004,.003],brass_,8,3)
+def butt(x0,x1,drop,m=walnut):
+ lump('Stock',(x0-.02,-.05,-.12),(x1+.03,.05,.09),lambda P:(lambda k:rb((P[0],P[1],P[2]-.018+drop*(1-k)),((x0+x1)/2,0,0),((x1-x0)/2,.0225,.050-.020*k),.018))(np.clip((P[0]-x0)/(x1-x0),0,1)),m)
+ lump('Butt pad',(x0-.03,-.05,-.12),(x0+.02,.05,.09),lambda P:rb(P,(x0-.004,0,.018-drop),(.010,.025,.053),.009),rubber)
+def wraps(xs,w,z,h,m=taped):
+ for x in xs:tube([(x,w*signed(sin(a),.7),z+h*signed(cos(a),.7)) for a in [2*pi*k/24 for k in range(24)]],.0072,m,8,2,True)
+def viper():
+ """A curved-magazine rifle, patched with tape."""
+ sculpt.group='Viper';butt(-.340,-.055,.040);handle()
+ lump('Receiver',(-.08,-.05,-.03),(.22,.05,.10),lambda P:su(rb(P,(.065,0,.030),(.135,.027,.034),.012),rb(P,(.050,0,.060),(.110,.022,.016),.014),.02),worn)
+ lump('Magazine',(.05,-.03,-.24),(.26,.03,.02),lambda P:(lambda u,v:np.maximum(np.maximum(np.abs(np.hypot(u,v)-.235)-.031,np.abs(P[1])-.0165),np.maximum(P[2]-.010,-.160-P[2]-.25*(P[0]-.15)))+.0018*np.abs(np.sin(np.arctan2(v,u)*60)))(P[0]-.345,P[2]-.020),blued,.0038)
+ lump('Handguard',(.18,-.05,-.03),(.46,.05,.10),lambda P:rb(P,(.320,0,.024),(.120,.030,.034),.024)+.0035*np.abs(np.sin(P[0]*120))*step(.21,.23,P[0])*step(.43,.41,P[0]),walnut)
+ rod('Barrel',(.42,0,.030),(.770,0,.030),.0145,.0130,worn);rod('Gas tube',(.20,0,.066),(.520,0,.058),.0120,.0110,blued)
+ lump('Muzzle',(.73,-.04,-.01),(.83,.04,.07),lambda P:ss(cone(P,(.765,0,.030),(.800,0,.030),.0215,.0215),cone(P,(.80,0,.030),(.85,0,.030),.010,.010),.006),worn)
+ lump('Front sight',(.66,-.03,.02),(.73,.03,.11),lambda P:rb(P,(.695,0,.060),(.012,.008,.036),.006),worn);lump('Rear sight',(.17,-.03,.06),(.25,.03,.11),lambda P:rb(P,(.210,0,.082),(.022,.012,.014),.006),worn)
+ wraps((-.215,-.201,-.187,-.173),.0285,.000,.046);wraps((.290,.303,.316),.036,.024,.040,cover)
+ tube([(.11,-.028,.040),(.11,-.050,.040)],.0065,worn,8,2);egg((.11,-.054,.040),(.010,.010,.010),worn,n=12)
+def drum():
+ """A short gun with a round magazine and a front grip."""
+ sculpt.group='Drum';butt(-.330,-.055,.050);handle()
+ lump('Receiver',(-.09,-.05,-.03),(.28,.05,.10),lambda P:rb(P,(.090,0,.034),(.160,.027,.040),.014),blued)
+ lump('Drum',(.06,-.09,-.22),(.28,.09,.03),lambda P:np.maximum(np.hypot(P[0]-.165,P[2]+.095)-.094,np.abs(P[1])-.046)*.95-.004*np.cos(8*np.arctan2(P[0]-.165,P[2]+.095))*step(.02,.05,np.hypot(P[0]-.165,P[2]+.095)),worn,.0042)
+ for k in (-1,1):egg((.165,k*.047,-.095),(.024,.010,.024),brass_,n=14);ring((.165,k*.045,-.095),.072,.0045,blued,'y',28)
+ rod('Barrel',(.24,0,.036),(.610,0,.036),.0165,.0150,worn)
+ for k in range(8):ring((.275+.022*k,0,.036),.0235,.0048,worn,'x',20)
+ lump('Front grip',(.31,-.04,-.13),(.43,.04,.03),lambda P:chain(P,[(.365,0,.010),(.362,0,-.045),(.352,0,-.098)],[.024,.026,.021],.02)+.0025*np.abs(np.sin(P[2]*150)),walnut)
+ lump('Muzzle',(.58,-.05,-.01),(.69,.05,.08),lambda P:ss(cone(P,(.610,0,.036),(.650,0,.036),.0245,.0265),cone(P,(.65,0,.036),(.70,0,.036),.012,.012),.006),worn)
+ lump('Sight',(.54,-.02,.04),(.60,.02,.10),lambda P:rb(P,(.570,0,.066),(.010,.006,.022),.005),worn);wraps((-.19,-.176,-.162),.0285,-.004,.045,cover);egg((.08,0,.082),(.016,.011,.011),brass_,n=12)
+def pump():
+ """A pump shotgun with spare shells on the stock."""
+ sculpt.group='Pump';butt(-.345,-.055,.046,mat('Cherry stock','7A3A22',.5,0,40,.5));handle(m=mat('Cherry grip','7A3A22',.5,0,40,.5))
+ lump('Receiver',(-.08,-.05,-.03),(.22,.05,.10),lambda P:rb(P,(.070,0,.030),(.130,.029,.040),.016),worn)
+ rod('Barrel',(.18,0,.050),(.810,0,.050),.0185,.0180,worn);rod('Tube',(.18,0,.008),(.660,0,.008),.0165,.0165,blued)
+ lump('Pump',(.25,-.05,-.05),(.49,.05,.06),lambda P:np.maximum(np.hypot(P[1],P[2]-.006)-.036+.0042*np.abs(np.sin(P[0]*110)),np.abs(P[0]-.365)-.095),mat('Cherry pump','7A3A22',.5,0,40,.5))
+ lump('Clamp',(.62,-.04,-.02),(.68,.04,.09),lambda P:rb(P,(.645,0,.029),(.013,.024,.046),.012),worn);ring((.808,0,.050),.0180,.0050,blued,'x',20);egg((.800,0,.074),(.006,.006,.008),brass_,n=10)
+ for k in range(5):
+  x=-.245+.030*k;z=.016-.026*(1-k*.20);rod('Shell',(x,-.030,z-.020),(x,-.030,z+.016),.0105,.0105,crimson,.0032);rod('Cap',(x,-.030,z+.016),(x,-.030,z+.026),.0112,.0112,brass_,.0032)
+ lump('Shell band',(-.27,-.05,-.04),(-.10,.05,.05),lambda P:rb(P,(-.185,0,.000-.0+.08*(P[0]+.185)),(.078,.031,.012),.008),hide)
+def strap():
+ """The gun's sling, in the coat's own frame: over the left shoulder, under the right arm."""
+ sculpt.group='Strap';at=lambda z,k:float(np.interp(z,[q[0] for q in COAT],[q[k] for q in COAT]))
+ def y(x,z,sign,lift=.050):return at(z,2)+sign*(at(z,4)*max(.02,1-abs(x/at(z,3))**2.35)**(1/2.35)+lift)
+ pts=[(.345,.10,2.715),(.365,-.06,2.730),(.290,-.285,2.58)]+[(x,y(x,z,-1),z) for x,z in [(.19,2.38),(.05,2.19),(-.10,2.00),(-.25,1.84)]]+[(-.440,-.325,1.72),(-.575,-.160,1.65),(-.600,.0,1.62),(-.560,.170,1.64),(-.42,y(-.42,1.70,1),1.70)]+[(x,y(x,z,1),z) for x,z in [(-.28,1.83),(-.12,2.00),(.03,2.17),(.17,2.34),(.285,2.50)]]
+ tube([tuple(.45*q for q in p) for p in pts],.0125,hide,10,5,True)
+def medkit():
+ sculpt.group='Medkit';lump('Case',(-.29,-.17,-.02),(.29,.17,.33),lambda P:rb(P,(0,0,.150),(.255,.130,.150),.045)-.006*np.exp(-((P[2]-.205)/.008)**2)*-1,crimson,.0060,.003)
+ for z in (.185,.226):tube([(.257*signed(cos(a),.35),.132*signed(sin(a),.35),z) for a in [2*pi*k/40 for k in range(40)]],.0075,brass_,7,2,True)
+ lump('Disc',(-.11,-.16,.05),(.11,-.10,.26),lambda P:np.maximum(np.hypot(P[0],P[2]-.108)-.076,np.abs(P[1]+.130)-.010),ivory,.0048,.001)
+ for w,h in ((.019,.054),(.054,.019)):box((0,-.143,.108),(w*2,.012,h*2),cover,.005)
+ tube([(-.10,0,.298),(-.095,0,.345),(-.05,0,.368),(.05,0,.368),(.095,0,.345),(.10,0,.298)],[.012,.014,.019,.019,.014,.012],hide,10,5)
+ for k in (-1,1):lump('Latch',(k*.17-.04,-.17,.15),(k*.17+.04,-.10,.26),lambda P:rb(P,(k*.17,-.137,.205),(.022,.010,.034),.007),brass_,.0045);[egg((k*.235,j*.112,.030),(.026,.026,.026),hide,n=12) for j in (-1,1)]
+def lantern():
+ sculpt.group='Lantern';iron=mat('Lantern iron','2F4A54',.45,.3,50,.4);pane=mat('Lantern glass','F2C877',.15)
+ lump('Base',(-.17,-.17,-.01),(.17,.17,.09),lambda P:si(su(cone(P,(0,0,.018),(0,0,.022),.138,.138)*1.,cone(P,(0,0,.05),(0,0,.066),.112,.100),.03),-P[2]+.004,.008),iron,.0055)
+ clay('Glass',(-.13,-.13,.05),(.13,.13,.31),.0060,lambda P:np.maximum(ell(P,(0,0,.180),(.098,.098,.140)),np.abs(P[2]-.180)-.108),pane);egg((0,0,.165),(.034,.034,.058),glow,n=18)
+ lump('Hood',(-.17,-.17,.25),(.17,.17,.42),lambda P:su(su(np.maximum(np.hypot(P[0],P[1])-.132+.55*np.maximum(P[2]-.300,0),np.abs(P[2]-.316)-.026),cone(P,(0,0,.34),(0,0,.368),.060,.046),.03),cone(P,(0,0,.385),(0,0,.392),.055,.050),.012),iron,.0055)
+ for k in range(4):a=pi/4+k*pi/2;tube([(.118*cos(a),.118*sin(a),.06),(.124*cos(a),.124*sin(a),.18),(.118*cos(a),.118*sin(a),.305)],.0070,iron,8,4)
+ ring((0,0,.120),.1235,.0055,brass_,'z');ring((0,0,.240),.1235,.0055,brass_,'z');tube([(-.118,0,.310),(-.128,0,.375),(-.080,0,.445),(0,0,.468),(.080,0,.445),(.128,0,.375),(.118,0,.310)],.0065,iron,8,5);rod('Bail grip',(-.038,0,.466),(.038,0,.466),.0150,.0150,beech,.0045);egg((.135,0,.060),(.020,.012,.020),brass_,n=12)
+def hammer():
+ sculpt.group='Hammer';tube([(0,0,-.060),(0,0,.0),(0,0,.12),(0,0,.26),(0,0,.395)],[.0205,.0190,.0215,.0165,.0180],beech,12,5);egg((0,0,-.062),(.0205,.0205,.010),beech,n=12)
+ lump('Head',(-.17,-.07,.28),(.17,.07,.44),lambda P:su(su(rb(P,(0,0,.358),(.050,.034,.036),.012),cone(P,(.03,0,.358),(.125,0,.358),.026,.029),.02),np.maximum(np.abs(P[1])-.031,np.abs(P[2]-.358-.9*np.maximum(-P[0]-.05,0)**1.3)-.030*np.clip((P[0]+.170)/.12,.10,1))+np.maximum(P[0],0)+np.maximum(-P[0]-.160,0),.016),worn,.0042)
+ lump('Face',(.11,-.05,.31),(.16,.05,.41),lambda P:np.maximum(np.hypot(P[1],P[2]-.358)-.038,np.abs(P[0]-.132)-.012),worn,.0040);wraps((),0,0,0)
+ for z in (-.030,-.017,-.004,.009,.022):ring((0,0,z),.0200,.0062,cover,'z',18)
+def radio():
+ """A field set with two dials, a speaker cloth and a folding aerial."""
+ sculpt.group='Radio';lump('Case',(-.30,-.15,-.02),(.30,.13,.43),lambda P:rb(P,(0,0,.205),(.262,.092,.195),.040),navy,.0060,.003)
+ lump('Speaker',(-.07,-.13,.15),(.24,-.06,.37),lambda P:rb(P,(.082,-.096,.262),(.135,.012,.088),.018)+.0035*np.abs(np.sin(P[0]*95))+.0035*np.abs(np.sin(P[2]*95)),taped,.0048,.001)
+ for z,w in ((.290,.046),(.155,.034)):lump('Dial',(-.24,-.15,z-.06),(-.10,-.06,z+.06),lambda P:np.maximum(np.hypot(P[0]+.168,P[2]-z)-w-.003*np.cos(14*np.arctan2(P[0]+.168,P[2]-z)),np.abs(P[1]+.108)-.022),brass_ if w>.04 else rubber,.0042);egg((-.168+w*.4,-.131,z+w*.5),(.006,.004,.012),glint,(0,.7,0),10)
+ for k in range(4):egg((-.005+.055*k,-.100,.108),(.015,.014,.015),[cover,rubber,rubber,green][k],n=12)
+ box((.088,-.096,.060),(.26,.010,.030),ivory,.004)
+ for x in (-.262,.262):lump('Corner',(x-.05,-.13,-.02),(x+.05,.13,.43),lambda P:np.maximum(np.abs(rb(P,(0,0,.205),(.262,.092,.195),.040))-.007,np.minimum(np.abs(P[2]-.03),np.abs(P[2]-.38))-.026)+np.maximum(.235-np.abs(P[0]),0),brass_,.0055,.001)
+ tube([(-.235,.03,.39),(-.258,.03,.50),(-.300,.03,.68),(-.325,.03,.815)],[.0100,.0080,.0055,.0045],worn,8,4);egg((-.326,.03,.822),(.012,.012,.012),brass_,n=12);egg((-.233,.03,.400),(.022,.022,.014),worn,n=12)
+ tube([(-.13,.01,.400),(-.12,.01,.445),(0,.01,.462),(.12,.01,.445),(.13,.01,.400)],.0140,hide,10,5)
+THINGS=dict(Viper=viper,Drum=drum,Pump=pump,Strap=strap,Medkit=medkit,Lantern=lantern,Hammer=hammer,Radio=radio,Torch=torch,Beam=beam,Holster=holster,Crossbelt=crossbelt,Page=page,Rifle=rifle,Sling=sling,Binoculars=binoculars,Log=log,Pencil=pencil,Pail=pail,Can=can,Spoon=spoon,Book=book)
+BUDGET=dict(Viper=5500,Drum=6000,Pump=5500,Strap=900,Medkit=3500,Lantern=3500,Hammer=1600,Radio=5000,Torch=4000,Beam=300,Holster=3000,Crossbelt=2500,Page=1500,Rifle=11000,Sling=900,Binoculars=7000,Log=4000,Pencil=260,Pail=7000,Can=9000,Spoon=1400,Book=4500)
 for f in THINGS.values():f()
 nodes={}
 bpy.ops.object.select_all(action='SELECT');bpy.context.view_layer.objects.active=next(iter(pieces.values()))[0];bpy.ops.object.convert(target='MESH')
@@ -200,8 +277,8 @@ if 'look' in sys.argv:
  for p,power,size in (((-2,-3,3),160,1.6),((2.4,-2.4,1.8),90,2.5),((1.5,2,2.5),80,1)):
   d=bpy.data.lights.new('L','AREA');d.energy=power;d.size=size;o=bpy.data.objects.new('L',d);scene.collection.objects.link(o);o.location=p;aim(o,(0,0,0))
  scene.world=bpy.data.worlds.new('W');scene.world.use_nodes=True;scene.world.node_tree.nodes['Background'].inputs[0].default_value=(.35,.42,.45,1)
- at=dict(Rifle=(-.55,0,.62),Binoculars=(.55,0,.62),Log=(-.95,0,.02),Pencil=(-.45,0,.02),Pail=(0,0,-.05),Can=(.62,0,.08),Spoon=(-.45,0,-.25),Torch=(.3,0,-.5),Beam=(.6,0,-.5),Holster=(.85,0,-.5),Crossbelt=(1.3,0,-1),Page=(-3,0,0),Sling=(-3,0,0),Book=(-.55,0,-.55))
- for k,ob in nodes.items():ob.location=at[k];ob.rotation_euler=(.55 if k in('Log','Book') else 0,0,.0 if k in('Rifle','Spoon') else .6)
+ at=dict(Viper=(-.5,0,.95),Drum=(-.5,0,.72),Pump=(.45,0,.95),Strap=(-3,0,0),Medkit=(-.95,0,-.62),Lantern=(1.0,0,.1),Hammer=(1.02,0,.72),Radio=(.35,0,.25),Rifle=(-.5,0,.48),Binoculars=(.55,0,.62),Log=(-.95,0,.02),Pencil=(-.45,0,.02),Pail=(0,0,-.05),Can=(.62,0,.08),Spoon=(-.45,0,-.25),Torch=(.3,0,-.5),Beam=(.6,0,-.5),Holster=(.85,0,-.5),Crossbelt=(1.3,0,-1),Page=(-3,0,0),Sling=(-3,0,0),Book=(-.55,0,-.55))
+ for k,ob in nodes.items():ob.location=at[k];ob.rotation_euler=(.55 if k in('Log','Book') else 0,0,.0 if k in('Rifle','Spoon','Viper','Drum','Pump','Hammer') else .6)
  d=bpy.data.cameras.new('C');cam=bpy.data.objects.new('C',d);scene.collection.objects.link(cam);scene.camera=cam;d.type='ORTHO';d.ortho_scale=2.3;cam.location=(0,-5,2.2);aim(cam,(0,0,.08))
  scene.render.engine='CYCLES';scene.cycles.samples=48;scene.cycles.use_denoising=True
  q=bpy.context.preferences.addons['cycles'].preferences
