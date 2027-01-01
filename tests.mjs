@@ -2180,16 +2180,25 @@ test('CPU renderer reuses the padded frame on pan, resamples after a turn and ke
  const previous=new Map(),noop=()=>{},draws=[]
  const ctx=new Proxy({createLinearGradient:()=>({addColorStop:noop}),createRadialGradient:()=>({addColorStop:noop}),putImageData:(...args)=>draws.push(args)},{get:(o,k)=>o[k]??noop})
  const canvas={style:{},setPointerCapture:noop,getContext:k=>k==='2d'?ctx:null,addEventListener:noop}
- let loop
+ let loop,deliver
+ const delayed=new Promise(resolve=>{deliver=resolve}),requested=[]
  const api={window:globalThis,addEventListener:noop,innerWidth:390,innerHeight:816,devicePixelRatio:1,
    ImageData:class{constructor(data,w,h){this.data=data;this.width=w;this.height=h}},
-   requestAnimationFrame:cb=>{loop=cb},fetch:async url=>new Response(fs.readFileSync('dist/'+url)),
+   requestAnimationFrame:cb=>{loop=cb},fetch:async url=>{
+     if(url.endsWith('-cast.bin.gz'))requested.push(url)
+     if(url==='hazards-cast.bin.gz')await delayed
+     return new Response(fs.readFileSync('dist/'+url))
+   },
    document:{hidden:false,querySelector:q=>q==='#world'?canvas:{...canvas},getElementById:()=>({hidden:true})}}
  for(const [key,value] of Object.entries(api)){previous.set(key,globalThis[key]);globalThis[key]=value}
  try{
    const world=await import('./dist/world.js?cpu')
    const clicks=[]
    await world.init(f.start(),(kind,i)=>clicks.push([kind,i]))
+   assert.ok(draws.length,'the first playable frame precedes the delayed horde pack')
+   assert.equal(requested.length,4)
+   assert.ok(requested.includes('hazards-cast.bin.gz'))
+   deliver()
    world.go(.85,1.45)
    loop(51);loop(101)
    const [a,x1,y1]=draws.at(-2),[b,x2,y2,left,top,w,h]=draws.at(-1)
@@ -10943,5 +10952,6 @@ test('Walkers reach in alternating poses only at close range and keep horde slot
  assert.equal(still.filter(q=>q[0]==='minhBoot').length,6)
  assert.equal(still.filter(q=>q[0].startsWith('npcPalm')&&q[0].endsWith('3')).length,6)
  assert.notDeepEqual(still.find(q=>q[0]==='npcPalmL3'),pose(.5).find(q=>q[0]==='npcPalmL3'))
- for(const view of [{...castView,z:6},{...castView,sees:()=>false}])assert.deepEqual(dressCast(parts,geo,view,3),parts)
+ assert.equal(dressCast(parts,geo,{...castView,z:6},3).filter(q=>q[0].startsWith('npcHeadZ')).length,3)
+ for(const view of [{...castView,z:9},{...castView,sees:()=>false}])assert.deepEqual(dressCast(parts,geo,view,3),parts)
 })

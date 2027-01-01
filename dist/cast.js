@@ -45,10 +45,10 @@ const skin={Mai:0,Tam:1,Kien:2,G0:1,G1:2,G2:0,G3:1,G4:2,G5:1,G8:0,G9:1,G10:2,G11
 const headwear=hat=>'V'+hat.replace(/^(look|trail)/,'')
 const tones=[0,1,2,0,1,2,0]
 const home={chef:'Mai',steward:'Tam',bodyguard:'Kien'}
-function detailed(p,eyes,threshold=43){
+function detailed(p,eyes){
  const [,x,y,z,,s]=p
  if(!eyes.sees(x,y+.95*s,z,1.3*s))return false
- return s*eyes.focal>threshold*hypot(x-eyes.x,y+.95*s-eyes.eye,z-eyes.z)
+ return s*eyes.focal>43*hypot(x-eyes.x,y+.95*s-eyes.eye,z-eyes.z)
 }
 function arm(out,body,hand,k,cloth,tone){
  const [,x,y,z,a,s,h,,r]=body
@@ -160,7 +160,7 @@ export function dressCast(list,geo,eyes,t){
    }
    const threat=threats[id]
    if(threat){
-     if(detailed(p,eyes,threat[0]==='Z'?69:43)&&ready(geo,threat,threat))i=hazard(out,list,i,threat,t)
+     if(detailed(p,eyes)&&ready(geo,threat,threat))i=hazard(out,list,i,threat,t)
      else out.push(p)
      continue
    }

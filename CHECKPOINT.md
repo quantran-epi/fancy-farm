@@ -2,12 +2,20 @@
 
 ## Nhân vật ngoài Minh
 
+**01/01/2027 · Hoàn tất đợt nâng cấp nhân vật**
+
+- [x] [Ảnh so sánh, chân dung và lệnh dựng](tools/characters/cast/README.md) · [Góc nhìn drone trên bản đồ](tools/characters/cast/drone.jpg). Các mốc đã đẩy lên main gồm `0938a72` Mai, Tâm, Kiên, `ceee494` 12 lính, `b2fda71` trạm và người ngoài, `2904e36` đột nhập và zombie. Mã nguồn Blender nằm ở `tools/characters/cast`. Chỉ thay nhân vật người và zombie. Vật nuôi giữ nguyên.
+- [x] Trên Chromium dọc 390×844, cùng góc drone ở bờ sông, zoom 1,34, trước có 0 mẫu zombie chi tiết, sau có 10. Cả bốn gói theo ngưỡng 43 px/m tính từ tiêu cự và khoảng cách, ở xa vẫn dùng mẫu nhẹ. Thử tại M1, gia đình, băng nhóm, trại y tế, bờ sông và trên đồi với CPU lẫn WebGL2 phần mềm, không lỗi JS.
+- [x] `dist/world.js` dựng khung hình đầu bằng dữ liệu gốc rồi tải từng gói riêng. `house-cast` cung cấp mắt chung và kích hoạt bàn tay, thiếu gói này thì toàn bộ dùng bản dự phòng. Một gói khác đến trễ chỉ ảnh hưởng nhóm đó. Lỗi mạng không giữ màn hình nhóm lửa. Không đổi dữ liệu lưu hay camera.
+- [x] PWA `9e3a9bc797631540727d`, 167 mục. 448/448 bài kiểm thử gồm cố tình giữ gói zombie trong khi vào game. `node tools/guide.mjs --check` và `git diff --check` đạt. Đã kiểm tra lại nâng cấp bị gián đoạn, mở cache cũ khi offline, thử nâng cấp lại, khởi động lại offline ở 6 trạng thái gồm lái drone.
+- [ ] Còn đo trên máy thật theo M1.1 và M5.2. Khi có iPhone Safari và Android Chrome, thử zoom ra vào ở bờ sông và băng nhóm, đổi cảnh về Nhà chung, theo dõi thời gian khung hình và bộ nhớ. Chưa có số đo điện thoại thật.
+
 **01/01/2027 · Bảy kiểu đột nhập và ba kiểu zombie**
 
 - [x] Sau `b2fda71`, [xem mười mẫu Blender trong game](tools/characters/cast/hazards.jpg). Gói `hazards-cast.bin.gz` 449.048 byte, 40 phần. Mũ đèn, kính, mặt nạ hàn, tai nghe, mũ lông, ống tên và khăn đỏ theo trang phục cũ. Khi xuống nước giữ sải bơi và điểm đặt mái chèo, khi đi bộ nâng tay rảnh theo khớp vai mới. Không đổi hitbox, tuyến sông, lịch đột nhập hay mô phỏng.
 - [x] Zombie có mắt đục, răng, tóc, áo rách và tay vươn luân phiên. Dùng mẫu chi tiết trên 69 px/m và mẫu nhẹ ở xa. Chỉ thay danh sách hiển thị, không tạo thêm người hay đổi vị trí bầy.
 - [x] 448/448 bài kiểm thử, hướng dẫn và diff đạt. Ảnh dọc Chromium CPU và WebGL2 phần mềm, so dữ liệu lưu với `6bc1124` cho đi, ăn, ngủ, câu và đi xe. Mô phỏng đứt cập nhật PWA, mở bản cũ ngoại tuyến rồi cập nhật lại 167 mục và mở lại ngoại tuyến cả sáu tình huống kể cả drone, không lỗi JavaScript. Đã xem cảnh drone thật ở M1, gia đình, băng nhóm và khu y tế.
-- [ ] Khi thử ở tầm drone rộng hơn, bầy zombie còn đổi về mẫu xa sớm. Kiểm tra lại ngưỡng theo cỡ màn hình và thời gian chờ tải gói chi tiết. Chưa kiểm tra trên điện thoại thật.
+- [x] Đã chỉnh ngưỡng và tải gói ở đợt tiếp theo, xem mục đầu tệp.
 
 **01/01/2027 · Trạm M1–M7 và năm nhóm ngoài đồi**
 
@@ -20,13 +28,13 @@
 
 - [x] Sau `0938a72`, [xem sáu ví dụ](tools/characters/cast/watch.jpg). Bộ 12 chân dung trên bảng Phân công và 12 đầu có biến thể ngủ. Mã người lấy theo ca thật ở chòi, đội dắt chó, bàn ăn, chỗ đọc sách và giường. Không đổi thứ tự, trang bị hay ca trực. Gắn huy hiệu vào mũ, tránh huy hiệu nổi trước mặt.
 - [x] Tách tay NPC khỏi lượt vẽ tay Minh khi dùng tời, điều chỉnh sắc da. 36 khối của `watch-cast` dùng 938.736 byte sau giải nén. PWA `ecec08dc22ccd49dbab4`. 445/445 bài đạt. Kiểm tra 8 giờ cách nhau 8 phút qua cả hai ca và chụp cận cảnh ở Chromium. Hoàn tác riêng mốc này về `0938a72`.
-- [ ] Tiếp tục 7 trạm và nhóm ngoài. Theo dõi riêng nhà, trạm, người ngoài để không gán nhầm khuôn mặt hay quyền lợi.
+- [x] Trạm và người ngoài đã tách ở đợt tiếp theo.
 
 **01/01/2027 · Mai, Tâm, Kiên**
 
 - [x] Bắt đầu từ `6bc1124`. [Ảnh trước và sau, lệnh dựng Blender](tools/characters/cast/README.md). Ba mẫu có nét mặt, tóc, áo và đồ nghề riêng. Bảng Phân công dùng chân dung Cycles. Bộ khung chi tiết dùng lại chân và bàn tay của Minh, giữ đích của dụng cụ và chuyển động tay rảnh.
 - [x] Cài gói `house-cast.bin.gz` 16 khối, 303.888 byte thô. `dist/cast.js` đổi danh sách vẽ cận cảnh, không ghi ngược lên va chạm, AI hay ô lưu. Lưới xa và dự phòng giữ nguyên. Đã xem ba mẫu trên Chromium CPU và WebGL2 SwiftShader, kiểm tra bảng Phân công. PWA `f4b949368bcfbb4fc892`. 444/444 bài đạt.
-- [ ] Tiếp theo gắn danh tính 12 lính theo mã người xuyên suốt ca gác, tuần tra, nghỉ và ngủ. Sau đó làm các trạm, người ngoài và kẻ đột nhập. Khi tiếp tục, đọc phần mới nhất ở đầu tệp trước các mốc cũ. Hoàn tác riêng đợt đầu về `6bc1124`.
+- [x] Các nhóm còn lại đã hoàn thành ở các mục trên. Mốc trước toàn bộ thay đổi nhân vật ngoài Minh là `6bc1124`.
 
 ## Minh 3D
 

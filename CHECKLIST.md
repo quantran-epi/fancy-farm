@@ -6,6 +6,7 @@
 - [x] 12 người trực chòi và tuần chó, cả hai ca và khi nghỉ tại Nhà chung.
 - [x] Người của 7 trạm và 5 nhóm bên ngoài.
 - [x] Kẻ đột nhập và zombie. Kiểm tra ngưỡng chi tiết cùng bộ nhớ ngoại tuyến.
+- [x] [Drone trên bản đồ thật](tools/characters/cast/drone.jpg), hai bộ dựng hình. Mở được game khi gói zombie chưa về, phục hồi sau lỗi cập nhật PWA.
 
 ## Minh 3D
 

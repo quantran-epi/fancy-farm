@@ -4,9 +4,15 @@
 
 Mỗi cột là cùng một vị trí trước và sau khi thay mô hình. Cảnh để so sánh dùng Chromium, lấy riêng từng người trong sân, cùng giờ và hướng nhìn. Trong game họ vẫn ở đúng vị trí theo lịch.
 
+## Drone trong game
+
+![Trạm M1, gia đình, băng nhóm và zombie ở bờ sông](drone.jpg)
+
+Bốn cảnh trên bản đồ lấy từ camera drone ở cùng mức phóng 1,34×, WebGL2 trong Chromium dọc 390×844. Mẫu nhẹ hiện trước khi tải xong các gói chi tiết. Mắt và màu bàn tay dùng chung cần gói `house-cast`.
+
 ## Dựng lại bằng Blender 4.3.2
 
-Chạy từ gốc kho. Có thể thay `dist` bằng một thư mục tạm có sẵn để xem trước. Mỗi lệnh dựng lại lưới và chân dung từ cùng tọa độ. Tệp nguồn Python tạo hình trực tiếp trong Blender.
+Chạy từ gốc kho. Có thể thay `dist` bằng một thư mục tạm có sẵn để xem trước. Ba nhóm đầu dựng lại lưới và chân dung từ cùng tọa độ. Nhóm cuối chỉ có lưới. Tệp nguồn Python tạo hình trực tiếp trong Blender.
 
 ```sh
 blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/home.py -- dist
@@ -24,20 +30,17 @@ npm test
 - Khi một mét của mô hình chiếm hơn 43 pixel CSS trong tầm mắt hoặc drone, dùng bản chi tiết. Khi xa hoặc thiếu gói, giữ mẫu nhẹ. Kiểm tra cả hai phía của ngưỡng khi đổi camera.
 - Mỗi khối có 12 byte mỗi đỉnh, 6 byte mỗi tam giác. WebGL tải từng khối khi cần. CPU chép một khối vào cuối vùng tạm, kiểm tra đủ chỗ cho đỉnh đã chiếu trước khi cài cả gói. Giữ nguyên vùng đệm sân, nhà chung và bản đồ. Thử với cả hai bộ dựng hình và khi mất mạng.
 
-
 ## Lính gác và đội tuần chó
 
 ![Sáu người thuộc hai ca](watch.jpg)
 
 Chỉ số bản ghi 0–5 và 8–13 là người trực và người thay. Hai vị trí 6 và 7 thuộc Kiên và Tâm. Không dùng số chòi để chọn gương mặt. Mũ, kính, râu và tai nghe theo từng người. Khi đi ngủ, dùng đầu nằm không đội mũ, mắt nhắm.
 
-
 ## Trạm gác và năm nhóm bên ngoài
 
 ![Hai trạm trưởng và người thuộc cả năm nhóm](valley.jpg)
 
 Bảy trạm trưởng có đầu riêng theo thứ tự M1 đến M7. Người của trạm và cư dân năm nhóm lấy mũ tóc, trang phục, trang bị và tỉ lệ ngay từ hồ sơ người đó. Một số người trong toán đông dùng chung mẫu. Khi chèo thuyền, tay vẫn nhắm đúng tọa độ của mái chèo.
-
 
 ## Khăn Đỏ và zombie
 

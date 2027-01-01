@@ -2839,8 +2839,6 @@ export async function init(state,onTap,tick){
  onFrame=tick
  game=state;tap=onTap;radii.clear()
  const asset=url=>fetch(url,{cache:'no-cache'})
- const castFiles=['house-cast','watch-cast','valley-cast','hazards-cast']
- const castPacks=Promise.all(castFiles.map(name=>asset(name+'.bin.gz').then(r=>r.arrayBuffer()).catch(()=>null)))
  const [wasm,spec,bin,store,hydro,far,garden,cache,watch,raidModels,staffModels,scoutModels,roomModels,houseModels,outfits,wildRaw]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer()),asset('warehouse.bin.gz').then(r=>r.arrayBuffer()),asset('hydro.bin.gz').then(r=>r.arrayBuffer()),asset('distance.bin.gz').then(r=>r.arrayBuffer()),asset('garden.bin.gz').then(r=>r.arrayBuffer()),asset('armory.bin.gz').then(r=>r.arrayBuffer()),asset('watch.bin.gz').then(r=>r.arrayBuffer()),asset('raiders.bin.gz').then(r=>r.arrayBuffer()),asset('household.bin.gz').then(r=>r.arrayBuffer()),asset('scouts.bin.gz').then(r=>r.arrayBuffer()),asset('quarters.bin.gz').then(r=>r.arrayBuffer()),asset('bunkhouse.bin.gz').then(r=>r.arrayBuffer()),asset('outsiders.bin.gz').then(r=>r.arrayBuffer()),asset('wilds.bin.gz').then(r=>r.arrayBuffer()).catch(()=>null)])
  eng=(await WebAssembly.instantiate(wasm,{env:{abort(){throw Error('Bộ nhớ 3D')}}})).instance.exports
  const decode=async src=>{
@@ -2870,11 +2868,6 @@ export async function init(state,onTap,tick){
    new Uint8Array(eng.memory.buffer,ptr,bytes.length).set(bytes)
    geo[mesh.name]=[ptr,count,faces];ptr+=bytes.length
  }
- for(const pack of await castPacks)if(pack){
-   try{installCast(await decode(pack),geo)}
-   catch(error){console.warn('Dùng nhân vật dự phòng',error.message)}
- }
- if(geo.npcEyes)castHands(geo,eng.memory.buffer)
  geo.innerCabin=cabinInterior(eng.memory)
  installFurnishings(eng.memory,geo,packScenery)
  reduced=distantSet(geo)
@@ -2894,4 +2887,16 @@ export async function init(state,onTap,tick){
  }
  portrait();enter(false,true);controls();resize()
  ready=true;render(1)
+ // Paint the playable base world first. A slow or broken optional pack
+ // must neither hold the loading screen nor delay the other characters.
+ const loadCast=async name=>{
+   try{
+     const response=await asset(name+'-cast.bin.gz')
+     if(!response.ok)return
+     installCast(await decode(await response.arrayBuffer()),geo)
+     if(name==='house')castHands(geo,eng.memory.buffer)
+     changed=true
+   }catch(error){console.warn('Dùng nhân vật dự phòng',name,error.message)}
+ }
+ for(const name of ['house','watch','valley','hazards'])void loadCast(name)
 }
