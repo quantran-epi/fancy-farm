@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 01/01/2027
 
+## Chân dung Mai ở cự ly gần · 01/01/2027
+
+- [x] Làm lại đường nét gương mặt, mắt và tóc của Mai ngoài giờ làm. Cập nhật chớp mắt, trâm hoa và khuyên tai. Giữ nguyên các mẫu khi làm bếp, ngủ và đi lại trong khu nhà.
+- Trên nền `b2e5ade`, `tools/characters/cast/evening.py` tạo mặt liền khối, chuyển màu theo gò má, các lọn tóc uốn theo bề mặt đầu. `dist/cast.js` khép và mở mi với thời gian khác nhau. Mẫu `evening.bin.gz` gồm 8 khối, tải khi mời Mai. Dựng lại bằng Blender như hướng dẫn bên dưới rồi chạy `node tools/pwa.mjs`.
+- Kiểm tra 489/489 bài đạt, hướng dẫn đạt, đã xem bằng Chromium ở ngôi thứ nhất. Tiếp tục tách mẫu riêng và bàn tay khỏi bộ trang phục mặc định. Không đưa hình ảnh của phiên riêng vào repo.
+
 ## Camera khi điều khiển trực tiếp · 01/01/2027
 
 - [x] Căn góc mắt Minh theo chiều cao đầu của Mai khi đổi tư thế. Giữ khuôn mặt trong khung ở màn hình ngang và dọc. Cảm biến nghiêng tạm nhường cho điều khiển bằng tay trong lúc gặp. Thả tay vẫn giữ độ nghiêng, không chạy lặp.

@@ -1,5 +1,9 @@
 # Last Survival · Tiến độ ngày 01/01/2027
 
+## Chân dung Mai ở cự ly gần · 01/01/2027
+
+- [x] Làm lại đường nét gương mặt, mắt và tóc của Mai ngoài giờ làm. Cập nhật chớp mắt, trâm hoa và khuyên tai. Giữ nguyên các mẫu khi làm bếp, ngủ và đi lại trong khu nhà.
+
 ## Camera khi điều khiển trực tiếp · 01/01/2027
 
 - [x] Căn góc mắt Minh theo chiều cao đầu của Mai khi đổi tư thế. Giữ khuôn mặt trong khung ở màn hình ngang và dọc. Cảm biến nghiêng tạm nhường cho điều khiển bằng tay trong lúc gặp. Thả tay vẫn giữ độ nghiêng, không chạy lặp.

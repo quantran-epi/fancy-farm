@@ -274,7 +274,10 @@ function head(out,body,face,t,prefix,look=null,mood=null){
    at[2]+=(look[3]-z)*.64
    at[3]=look[4]
  }
- const blink=min(1,.08+abs((u%4.7+4.7)%4.7-2.2)*12)
+ // The close portrait blinks in two beats: quick closure, softer opening.
+ const phase=(u%7.9+7.9)%7.9
+ const blink=face==='Evening'?1-.956*max(ease(1.6,1.69,phase)*ease(1.89,1.71,phase),
+   ease(5.85,5.94,phase)*ease(6.10,5.97,phase)):min(1,.08+abs((u%4.7+4.7)%4.7-2.2)*12)
  const roll=mood?.5*r+mood.tilt:r,from=out.length
  out.push([prefix+'Head'+face,...at,s,s,s,roll])
  if(face[0]!=='Z')out.push([face==='Evening'?'npcEveningEyes':prefix+'Eyes',...at,s,s*blink,s,roll])
