@@ -3,8 +3,8 @@
 // temporary tail used by valleyCPU, after all projected vertices.
 import {distanceBase} from './detail.js'
 import {reach} from './rig.js'
-import {leg} from './minh-view.js'
-const {cos,sin,hypot,abs,min,max,atan2,PI}=Math
+import {leg,sink} from './minh-view.js'
+const {cos,sin,hypot,abs,min,max,atan2,sqrt,PI}=Math
 export function installCast(bytes,geo){
  const offset=4+new DataView(bytes.buffer,bytes.byteOffset).getUint32(0,true)
  if(offset%2||offset>bytes.length)throw Error('Mục lục nhân vật')
@@ -56,9 +56,14 @@ function rig(geo,cloth,face,close){
  const first=close?'npc':'npcLite',second=close?'npcLite':'npc'
  return ready(geo,cloth,face,first)?first:ready(geo,cloth,face,second)?second:null
 }
-function step(out,pose,side,prefix){
+function step(out,pose,side,prefix,walk=null){
  const start=out.length
- leg(out,pose,side)
+ if(walk){
+   pose=pose.slice()
+   pose[2]-=walk.drop*pose[6]
+   // The first boot drawn is the right one. It swings forward while `dir` is positive.
+   leg(out,pose,side,null,slack(walk,side))
+ }else leg(out,pose,side)
  if(prefix==='npcLite')for(let i=start;i<out.length;i++)out[i][0]=prefix+out[i][0].slice(4)
 }
 // A point on the upper body, after its bow, sideways roll and yaw.
@@ -68,6 +73,26 @@ function joint(body,u,v){
  v*=cos(bow)
  const side=u*cos(r)-v*sin(r)
  return [x+cos(a)*side+sin(a)*w,y+v*cos(r)+u*sin(r),z-sin(a)*side+cos(a)*w]
+}
+const slack=({dir,lift,on,lean,drag},side)=>({lift:side*dir<0?lift*(side===drag?.22:1):0,on,ease:max(0,side*lean)*(1-on)})
+// The lower of the two soles carries the body.
+const settle=(walk,a,b)=>{walk.drop=min(sink(a,slack(walk,-1)),sink(b,slack(walk,1)))}
+// Callers only give the swing of a stride. Which foot is in the air follows
+// from the last frame. Forgetting this costs one frame of a flat step.
+const strides=new Map()
+function stride(key,r,t){
+ let g=strides.get(key)
+ if(!g||t<g.t||t-g.t>1)strides.set(key,g={r,t,dir:1,peak:.3,on:0})
+ const dt=t-g.t,moved=abs(r-g.r)>.0008
+ if(dt>0){
+   if(moved){g.dir=r>g.r?1:-1;g.still=0}
+   else g.still=(g.still||0)+dt
+   g.on=min(1,max(0,g.on+(g.still>.12?-4:5)*dt))
+   g.peak=max(.12,abs(r),g.peak*(1-.5*dt))
+   g.r=r;g.t=t
+ }
+ const part=min(1,abs(r)/g.peak)
+ return {dir:g.dir,on:g.on,lift:g.on*sqrt(1-part*part)*min(1,g.peak*2.1),drop:0,lean:0}
 }
 const ease=(lo,hi,v)=>{v=min(1,max(0,(v-lo)/(hi-lo)));return v*v*(3-2*v)}
 const near=(v,k)=>min(k,max(-k,v))
@@ -137,9 +162,9 @@ function arm(out,body,hand,k,cloth,tone,prefix){
  const target=hand.slice(1,4)
  // Only retarget a free arm. Every carried prop already owns a wrist target.
  if(hand.swing!=null){
-   const u=k*.305*s,w=(.094-k*hand.swing*.202)*s
+   const w=(.094-k*hand.swing*.25)*s,u=k*(.305-.035*max(0,-k*hand.swing))*s
    target[0]=x+u*cos(a)+w*sin(a)
-   target[1]=y+s*(.673+.045*hand.swing**2)
+   target[1]=y+s*(.668+.040*hand.swing**2+.10*max(0,-k*hand.swing)**1.5)
    target[2]=z+w*cos(a)-u*sin(a)
  }
  const j=out.length
@@ -189,12 +214,21 @@ function raidHand([,x,y,z,a,w,h,,r],oar,standing){
 const threats={raider:'R0',intruder0:'R1',intruder1:'R2',intruder2:'R3',intruder3:'R4',
  intruder4:'R5',intruder5:'R6',walker0:'Z0',walker1:'Z1',walker2:'Z2'}
 const raidTone=[1,2,0,2,1,0,0]
-function hazard(out,list,i,key,t,prefix,lively){
+function hazard(out,list,i,key,t,prefix,lively,counts){
  const p=list[i]
  let body=[prefix+'Coat'+key,...p.slice(1)]
  const [,x,y,z,a,s]=body
  const undead=key[0]==='Z',number=+key[1]
- let mood=null
+ let mood=null,walk=null
+ const sole=list[i+1]
+ if(lively&&(sole?.[0]==='shoe'||sole?.[0]==='boot'&&abs(p[8])<.1&&abs(sole[8])<.95)){
+   const order=(counts.get(key)||0)+1
+   counts.set(key,order)
+   walk=stride(key+order,sole[8],t)
+   if(undead)walk.drag=number%2?1:-1
+   settle(walk,sole[8],list.slice(i+2).find(q=>q[0]===sole[0])?.[8]??-sole[8])
+   body[2]-=walk.drop*s
+ }
  if(lively&&undead){
    // Shoulders lead, the head lolls after them and snaps up now and then.
    const u=t*1.7+number*2.1+x*.3,jerk=ease(.86,.97,sin(u*.61))
@@ -214,7 +248,8 @@ function hazard(out,list,i,key,t,prefix,lively){
      if(list[i+1]?.[0]==='shoe'){
        const shoe=list[++i].slice()
        shoe[2]+=(.464-.396)*s
-       step(out,shoe,k,prefix)
+       // One leg still works. The other is dragged along.
+       step(out,shoe,k,prefix,walk)
      }
    }
    return i
@@ -227,7 +262,7 @@ function hazard(out,list,i,key,t,prefix,lively){
    const q=list[i+1]
    if(q[0]==='boot'&&boots<2){
      if(abs(p[8])>.6||abs(q[8])>.95)out.push(q)
-     else step(out,q,boots?1:-1,prefix)
+     else step(out,q,boots?1:-1,prefix,walk)
      boots++
    }else if(q[0]===sleeve&&arms<2){
      const next=list[i+2]
@@ -246,7 +281,7 @@ function hazard(out,list,i,key,t,prefix,lively){
 // remain owned by the actor routines. The two detail levels share every joint.
 export function dressCast(list,geo,eyes,t,scale=0,lively=false){
  if(!geo.npcLiteEyes&&!geo.npcEyes)return list
- const out=[]
+ const out=[],counts=new Map()
  for(let i=0;i<list.length;i++){
    const p=list[i],id=p[0]
    if(p.patient||id==='maiAsleep'||id==='dozing'){
@@ -259,7 +294,7 @@ export function dressCast(list,geo,eyes,t,scale=0,lively=false){
    const threat=threats[id]
    if(threat){
      const prefix=rig(geo,threat,threat,detailed(p,eyes,scale))
-     if(prefix)i=hazard(out,list,i,threat,t,prefix,lively)
+     if(prefix)i=hazard(out,list,i,threat,t,prefix,lively,counts)
      else out.push(p)
      continue
    }
@@ -278,7 +313,8 @@ export function dressCast(list,geo,eyes,t,scale=0,lively=false){
      out.push(p)
      continue
    }
-   const first=out.length
+   const first=out.length,order=(counts.get(face)||0)+1
+   counts.set(face,order)
    const seated=list[i+1]?.[0]==='seatedLegs'
    let body=[prefix+'Coat'+cloth,...p.slice(1)]
    if(seated)body[2]-=.226*p[6]
@@ -288,7 +324,23 @@ export function dressCast(list,geo,eyes,t,scale=0,lively=false){
      mood.yaw=.35*mood.yaw+near(look[4]-p[4],1)
      mood.nod+=near((look[2]-p[2])/p[6]-.931,.08)*-1.6
    }
-   if(mood)body=pose(body,mood)
+   let walk=null
+   if(mood){
+     const mine=list.slice(i+1,i+24),last=mine.findIndex(leads)
+     const [boot,other]=(last<0?mine:mine.slice(0,last)).filter(q=>q[0]==='boot')
+     if(other){
+       walk=stride(face+order,boot[8],t)
+       // Weight settles on one leg, then the other, every few seconds.
+       walk.lean=ease(.1,.7,abs(sin(.34*t+p[1])))*(sin(.34*t+p[1])<0?-1:1)
+       settle(walk,boot[8],other[8])
+       const idle=(1-walk.on)*walk.lean
+       body[1]-=.022*idle*p[5]*cos(p[4]);body[3]+=.022*idle*p[5]*sin(p[4])
+       body[2]-=walk.drop*p[6]
+       mood.roll+=.022*idle;mood.tilt-=.03*idle
+       mood.bow+=.03*walk.on
+     }
+     body=pose(body,mood)
+   }
    out.push(body)
    head(out,body,face,t,prefix,mood?null:look,mood)
    let hands=0,feet=0
@@ -303,7 +355,7 @@ export function dressCast(list,geo,eyes,t,scale=0,lively=false){
      }else if(name==='watchBadge'&&watch){
        // Its chevrons are built into the cap of the close model.
      }else if(name==='boot'&&feet<2){
-       step(out,q,feet++?1:-1,prefix)
+       step(out,q,feet++?1:-1,prefix,walk)
      }else if(name===(kit?.arm??'upperArm')&&list[i+2]?.[0]===(kit?.cuff??'forearm')&&list[i+3]?.[0]==='grip'){
        const hand=list[i+3]
        arm(out,body,hand,hand.side??(hands?1:-1),cloth,tone,prefix)

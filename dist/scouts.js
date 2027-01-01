@@ -83,7 +83,7 @@ export function drawScout(p,pose){
  const stoop=work&&['track','water','seed','medic','cache','herb','mend','latch','kit','brace'].includes(type)
  const resting=p.duty===1||p.duty===9
  const crouch=p.lower&&p.prop ? .216*p.lower : p.duck??(p.tending?.21:resting?.279+.008*beat:stoop?.137*(.75+.25*swing):0)
- const base=y-crouch+scale*(.03*Math.abs(step)-bend)
+ const base=y-crouch-scale*bend
  const at=(r,h,f)=>[x+scale*(r*dz+f*dx),base+scale*h,z+scale*(f*dz-r*dx)]
  const item=(name,r,h,f,size=1,roll=0,turn=0)=>{
    const [u,v,w]=at(r,h,f)

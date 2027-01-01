@@ -57,7 +57,7 @@ function handlerHands(p){
 // One height for every lookout and dog handler, torches included.
 const tall=.98
 export function teamMember(out,i,p,base,step,t,visitor=false){
- const {x,z,a}=p,s=tall,y=base+.024*Math.abs(step),c=cos(a),d=sin(a)
+ const {x,z,a}=p,s=tall,y=base,c=cos(a),d=sin(a)
  const xyz=(u,v,w)=>[x+s*(c*u+d*w),y+s*v,z+s*(c*w-d*u)]
  const body=(name,u,v,w,r=0,roll=0,k=1)=>out.push([name,...xyz(u,v,w),a+r,s*k,s*k,s*k,roll])
  body(uniform(i),0,0,0)
@@ -383,7 +383,7 @@ export function watchLight(pen,project,scale,g,t,now,cutaway=-1){
    const c=cos(p.a+angle),d=sin(p.a+angle)
    const x=p.x+tall*(lx*cos(p.a)+lz*sin(p.a)+.281*d)
    const z=p.z+tall*(lz*cos(p.a)-lx*sin(p.a)+.281*c)
-   const [u,v]=project(x,.045+tall*ly+.024*Math.abs(p.step),z)
+   const [u,v]=project(x,.045+tall*ly,z)
    const [dx,dy]=project(x+3.46*d,.06,z+3.46*c)
    const k=atan2(dy-v,dx-u),r=scale*.54
    const light=pen.createLinearGradient(u,v,dx,dy)

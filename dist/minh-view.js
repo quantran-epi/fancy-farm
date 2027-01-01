@@ -209,11 +209,25 @@ function bust(parts,[,x,y,z,a,w,h,d,r],pack,glance){
  parts.push(['farmer',x+cos(a)*side,y+neck*cos(r),z-sin(a)*side,a+glance,w,w,d,r*.55])
 }
 
-export function leg(parts,[,x,y,z,a,w,h,d,r],side,down){
+// Straight on the planted foot, folded while it swings. The heel lands first
+// and the toes push off last.
+function knee(r,{lift,on,ease}){
+ const push=min(1,max(0,(-r-.16)/.24))*(1-lift),land=min(1,max(0,(r-.24)/.2))*(lift>.05?1:0)
+ return {r:r+.42*lift+.07*ease,bend:.05+.95*lift+.16*ease+.34*push*on,foot:on*(-.42*lift-.5*push+.26*land)}
+}
+// How far the hips sink for this leg to touch the ground, in body heights.
+export function sink(r,gait){
+ const k=knee(.8*r,gait)
+ return .5-.25*(cos(k.r)+cos(k.r-k.bend))
+}
+// `gait` is set for a living walker: `lift` raises a swinging foot, `on` says
+// how much of this is a walk, `ease` slackens the resting knee.
+export function leg(parts,[,x,y,z,a,w,h,d,r],side,down,gait=null){
  // Retarget the shared .464 m hip to the .70 m seam on Minh's coat.
  y+=(.70-.464)*h
  r*=.8
- const bend=.34*max(0,sin(2*r))
+ let bend=.34*max(0,sin(2*r)),foot=null
+ if(gait)({r,bend,foot}=knee(r,gait))
  const shin=r-bend
  const move=(dist,angle)=>{
    const u=dist*h*sin(angle)
@@ -234,7 +248,7 @@ export function leg(parts,[,x,y,z,a,w,h,d,r],side,down){
  move(length,thigh)
  parts.push(['minhShin',x,y,z,a,w*.82,h*.25/.14,d*.82,shin])
  move(.25,shin)
- parts.push(['minhBoot',x,y,z,a+.19*side,w,h*.2/.164,d,shin*.28])
+ parts.push(['minhBoot',x,y,z,a+.19*side,w,h*.2/.164,d,foot??shin*.28])
 }
 
 // Device X and Y are fixed to the phone, even after a screen rotation.

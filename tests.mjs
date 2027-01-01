@@ -11477,6 +11477,34 @@ test('Captains, the five groups, Red Scarves and walkers all wear clay from head
  }
 })
 
+test('Walkers keep the planted sole on the ground, lift the other foot and rock their hips',async()=>{
+ const {installCast,dressCast}=await import('./dist/cast.js')
+ const {walkingStaff}=await import('./dist/household.js')
+ const geo={}
+ installCast(new Uint8Array(gunzipSync(fs.readFileSync('dist/house-cast.bin.gz'))),geo)
+ const eyes={x:1.4,z:3.6,eye:1.63,focal:900}
+ const frame=(t,step)=>{
+  const list=[];walkingStaff(list,{x:1,z:2,a:.6,step,action:'walk',lift:1},true,t)
+  const out=dressCast(list,geo,eyes,t,0,true),h=out.find(p=>p[0]==='npcCoatKien')[6]
+  return {h,feet:out.filter(p=>p[0]==='minhBoot'),body:out.find(p=>p[0]==='npcCoatKien')}
+ }
+ const rest=frame(0,0).feet,ground=rest[0][2]<rest[1][2]?rest[0]:rest[1]
+ let high=0,low=1,top=-1
+ for(let t=.02;t<6;t+=.02){
+  const {feet,body,h}=frame(t,Math.sin(6.2*t))
+  if(t<1)continue
+  const ankle=feet.map(p=>p[2]-ground[2]).sort((a,b)=>a-b)
+  assert.ok(Math.abs(ankle[0])<.004*h,'planted '+ankle[0].toFixed(3)+' at '+t.toFixed(2))
+  high=Math.max(high,ankle[1]);low=Math.min(low,body[2]);top=Math.max(top,body[2])
+ }
+ assert.ok(high>.05&&high<.3,'lift '+high)
+ assert.ok(top-low>.02&&top-low<.08,'hips '+(top-low))
+ // Standing still, the gait fades and both soles settle.
+ let still
+ for(let t=6;t<8;t+=.05)still=frame(t,0)
+ assert.ok(still.feet.every(p=>Math.abs(p[2]-ground[2])<.02))
+})
+
 test('Slung rifles ride on the torso and carried tools stay inside the fists',async()=>{
  const {installCast,installClay,installGear,clayCast,dressCast}=await import('./dist/cast.js')
  const {walkingStaff,stewardActor}=await import('./dist/household.js')

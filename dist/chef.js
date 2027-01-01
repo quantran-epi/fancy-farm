@@ -114,7 +114,7 @@ export function serveActor(out,g,t,now,place,hero,firstPerson=false){
  const yaw=startYaw+atan2(sin(face-startYaw),cos(face-startYaw))*turn
  const stride=sin(distance*4.8)*sin(PI*travel)
  const offer=smooth((phase-.56)/.12),accepted=phase>=.68
- const chef=worker(out,x,z,yaw,.028+.028*Math.abs(stride),standing,t,false,'chef',stride)
+ const chef=worker(out,x,z,yaw,.028,standing,t,false,'chef',stride)
  const h=1.057-.085*offer,w=.55+.136*offer,lower=smooth((phase-.68)/.13)
  if(!accepted)chef.object('dish'+p.id,[0,h,w],.9)
  for(const side of [-1,1])chef.hold(side,[side*(.212+.09*lower),h+.045-.36*lower,w-.07-.43*lower])
@@ -165,7 +165,7 @@ export function coffeeRound(out,a,t,now){
  const face=atan2(.802,-.36)
  const start=elapsed<0?-PI:PI,end=elapsed<0?angle:angle+PI
  const yaw=start+(end-start)*smooth(phase/.22)+(face-end)*turn
- const {object,hold}=worker(out,x,z,yaw,.02+.021*abs(stride),standing,t,false,'chef',stride)
+ const {object,hold}=worker(out,x,z,yaw,.02,standing,t,false,'chef',stride)
  const lower=smooth((phase-.78)/.22),release=elapsed<0?0:smooth(elapsed/640)
  const y=1.11-.072*lower,w=.72+(Math.hypot(.802,.36)-.72)*lower
  if(elapsed<0)object('coffee',[0,y,w],1.078,-PI/2-face)
@@ -189,7 +189,7 @@ export function kitchenActor(out,g,t,now){
    const stride=sin(phase*36)*sin(walk*PI)
    const x=dx+(2.4-dx)*walk,z=-2.14+2.225*walk
    const a=Math.atan2(2.4-dx,2.225)*(1-smooth((phase-.58)/.19))+PI/2*smooth((phase-.58)/.19)
-   const {object,hold}=worker(out,x,z,a,.02+.021*Math.abs(stride),standing,t,false,'chef',stride)
+   const {object,hold}=worker(out,x,z,a,.02,standing,t,false,'chef',stride)
    const y=1.16-.122*lower,w=.5+.226*lower
    object('dish'+p.id,[0,y,w],.89)
    for(const side of [-1,1])hold(side,[side*.199,y+.037,w-.072])

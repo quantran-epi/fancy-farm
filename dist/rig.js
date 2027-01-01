@@ -424,7 +424,7 @@ export function livestock(out,h,side,z,t,feeding,ready,working,adults=h.count){
    function part(name,u,v,w,roll=0,scale=s,height=scale){
      out.push([name,x+(cs*u+sn*w)*s,.047+v*s,pz+(-sn*u+cs*w)*s,a,scale,height,scale,roll])
    }
-   const bob=.01*sin(phase*3)+.016*abs(step)
+   const bob=.01*sin(phase*3)
    part('o7f5c42',0,.012,0,0,s*(bird?.354:.593),.013)
    part(model,0,bob,0,0,s,model==='sheep'&&!ready?.867*s:s)
    const nod=feeding?.79+.18*sin(t*6+j):.18*sin(phase*1.84)+.04

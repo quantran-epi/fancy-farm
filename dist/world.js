@@ -1870,7 +1870,7 @@ function valley(t,pose,person,hoistState,now){
      if(home||r?.d)drawScout({...p,y:trailY-lift,step,ready:p.duty==null?!r?.d:p.ready},pose)
    }
    const angle=p.boat?boat.a:p.yaw,space=p.boat?.726:.473
-   const cargo=(name,size)=>pose(name,p.x+space*sin(angle),p.z+space*cos(angle),angle,size,trailY+.312+.025*abs(step))
+   const cargo=(name,size)=>pose(name,p.x+space*sin(angle),p.z+space*cos(angle),angle,size,trailY+.312)
    if(d?.reward&&d.winner<0&&r.d>0)cargo('armoryBox',.638)
    if(['raising','return'].includes(d?.phase)&&d.winner===i)cargo('supply',.727)
  }
@@ -1945,7 +1945,7 @@ function animate(t){
  function person(x,z,y,a,s,step,name,boot){
    if(name==='torso')return minhWalk(liveActors,hero,y,s,step,t,grip,lift?.handle,piloting())
    const w=boot==='boot'?.161:.136,up=(boot==='boot'?.464:.396)*s
-   pose(name,x,z,a,s,y+.039*s*abs(step),-.037*step,s*(1+.006*sin(t*3.914+x)))
+   pose(name,x,z,a,s,y,-.037*step,s*(1+.006*sin(t*3.914+x)))
    for(let k of [-1,1])pose(boot,x+w*k*cos(a)*s,z-w*k*sin(a)*s,a-PI/2,s,y+up,k*step*.57)
  }
  if(view==='lodge'||view==='suite'){

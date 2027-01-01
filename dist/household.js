@@ -80,7 +80,7 @@ function holdSling(out,p){
 export function walkingStaff(out,p,armed,t,chef=false){
  if(armed&&p.stage==='rope')return holdSling(out,p)
  const {x,z,a,step}=p,s=chef?stature.Mai:armed?stature.Kien:stature.Tam,c=cos(a),d=sin(a)
- const y=(p.y??0)+.02+.026*Math.abs(step)
+ const y=(p.y??0)+.02
  const xyz=(u,v,w)=>[x+s*(c*u+d*w),y+s*v,z+s*(c*w-d*u)]
  const part=(name,u,v,w,angle=0,roll=0,k=1)=>out.push([name,...xyz(u,v,w),a+angle,s*k,s*k,s*k,roll])
  part(chef?'chef':armed?'bodyguard':'steward',0,0,0)

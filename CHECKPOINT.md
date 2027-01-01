@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 01/01/2027
 
+## Hoạt cảnh mới, phần 1: bước đi và dồn trọng tâm · 01/01/2027
+
+- Yêu cầu: làm lại tất cả hoạt cảnh và hành động, bản cũ chưa tốt.
+- [x] `stride`, `settle` trong `dist/cast.js` và `knee`, `sink` trong `dist/minh-view.js`: chân trụ luôn chạm đất, chân đưa gập gối, gót chạm trước, mũi đẩy sau, hông hạ theo chân trụ. Đứng yên thì đổi chân trụ. Zombie lê một chân. Chỉ dùng cho WebGL.
+- [ ] Soát từng động tác: Minh (nhìn từ drone), Tâm, Mai, Kiên, lính gác, người trạm, năm nhóm, kẻ leo dây và chèo thuyền, vật nuôi.
+
 ## Trạm trưởng, năm nhóm, Khăn Đỏ và zombie chất đất sét · 01/01/2027
 
 - `tools/characters/cast/folk.py` nặn 38 khuôn mặt và 25 bộ áo, giữ tên, màu da và màu áo của `valley.py`, `hazards.py`. Xuất `folk-cast.bin.gz` và `foes-cast.bin.gz`, chỉ dùng cho WebGL.
