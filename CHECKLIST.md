@@ -1,12 +1,19 @@
 # Last Survival · Tiến độ ngày 01/01/2027
 
+## Ra lệnh tại điểm hẹn · 01/01/2027
+
+- [x] Khi gặp trong sân, có thể giao cho lính gác tại đó 3 phút nếu còn đủ ca. Họ quay ra quan sát, giơ ống nhòm, nghe bộ đàm rồi trở về nhận lại chòi hoặc đội chó. Có thể cho về sớm. Kiên nhận lệnh Đi cùng tôi từ chính điểm hẹn.
+- [x] Lúc gặp, Nghe báo cáo cho biết tình hình gác và tuần tra, thức ăn vật nuôi hoặc số bữa bếp có thể nấu. Hướng dẫn điều khiển ở đầu README.md.
+- [x] 457/457 bài kiểm thử đạt. Đã thử gọi Hải, chạm người, giao gác tại chỗ, mở lại qua bộ đàm và cho về trên Chromium cảm ứng 358×712. Kiểm tra trên 740×384 khi nâng bản f1cd24d lên bản có lối tắt bộ đàm, giữ lượt chơi đang mở và khôi phục bàn giao sau khi tải lại ngoại tuyến.
+- Phạm vi hiện tại gồm sân, nhà Minh và điểm hẹn ngoài sân khi xem chòi hoặc Nhà chung. Ở trạm M1–M7, Minh ra lệnh qua trạm trưởng. Không gọi người ngoài vào căn cứ. Chưa đo hiệu năng trên điện thoại thật.
+
 ## Chạm trực tiếp trong sân và trong nhà · 01/01/2027
 
 - [x] Nút bộ đàm cạnh ngón cái phải mở danh sách đội ở nhà hoặc người đang tới. Đổi đèn khi họ đến. Giữ nguyên bốn mục điều hướng chính.
 - [x] Khi chạm, dò mặt tam giác gần nhất theo hướng nhìn. Gắn người vào từng bộ phận của mẫu 3D, chó tuần vào người dắt, cây vào ô ruộng. Chạm bộ phận của con vật mở đúng đàn, chạm chòi để gọi người trực, chạm ụ súng để xem đúng ụ. Chạm lính tại màn hình trạm để liên lạc trạm trưởng.
 - [x] Chạm công trình, cầu câu, máy móc, đồ đạc và thú cưng để tương tác. Chạm nền trống có lối để đi, đẩy cần để ngắt. Các chi tiết trang trí không có hành động riêng. Không tự chi vật tư khi mở bảng.
 - [x] 455/455 kiểm thử và kiểm tra hướng dẫn đạt. Trên Chromium cảm ứng 390×780 đã thử gọi qua nút nhanh, chạm Hải khi đến, cho về sớm rồi chạm từ xa vào chuồng để Minh đi tới.
-- [ ] Kiểm tra cập nhật ngoại tuyến và hoàn thiện lệnh khi gặp trực tiếp.
+- [x] Đã kiểm tra cập nhật ngoại tuyến và bổ sung lệnh khi gặp trực tiếp.
 
 ## Hẹn gặp bằng bộ đàm · 01/01/2027
 

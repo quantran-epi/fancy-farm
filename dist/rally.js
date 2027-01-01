@@ -6,7 +6,7 @@ import {gateIndex,patrolPose,walkRing} from './watch-scene.js'
 import {offDuty} from './crew.js'
 import {chefId,chefShift,diningRound,serving} from './chef.js'
 import {lodge} from './yard-plan.js'
-import {escortPose,accompanying} from './household.js'
+import {escortPose,accompanying,accompany} from './household.js'
 import {machines} from './farm.js'
 
 const {sin,cos,PI,hypot,atan2,min,max}=Math
@@ -83,6 +83,7 @@ export function rallyState(b,id,t){
  if(!q||t<q.at||t>=q.finish)return ''
  if(q.peer===id)return t<q.swap?'Đang đến thay ca':t<q.until?'Đang trực thay':'Đang về Nhà chung'
  if(q.id!==id||t>=q.until)return ''
+ if(q.stand!=null&&t>=q.stand&&t<q.leave)return 'Đang gác tại chỗ'
  return t<q.swap?'Đang chờ bàn giao':t<q.inbound.end?'Đang đến gặp lão đại':t<q.leave?'Đang chờ lệnh':'Đang về vị trí'
 }
 function connect(route,path,to){
@@ -164,6 +165,36 @@ export function summon(g,id,t,goal,path){
  b.rally=q
  return true
 }
+// A second instruction can only be acknowledged by the person who
+// actually reached the meeting point. Keep the relief on duty until the
+// full return trip ends, even on a moving dog patrol.
+export function fieldOrder(g,id,t){
+ const b=g.guard,q=b.rally
+ if(!q||q.id!==id||t<q.inbound.end||t>=q.leave||q.stand!=null||b.raid||q.goal.indoor)return
+ if(id===6&&q.patrol&&!b.errand)return 'follow'
+ if(!guards.includes(id))return
+ // Budget both walks back before a shift change or a reserved meal.
+ for(const i of q.peer==null?[id]:[id,q.peer]){
+   const m=member(b,i)
+   if(duty(b,i,q.until).next<=t+300000||m.mealAt>t&&m.mealAt<=t+300000)return
+ }
+ return 'post'
+}
+export function assignHere(g,id,t,key,path){
+ if(!key||fieldOrder(g,id,t)!==key)return false
+ const b=g.guard,q=b.rally,m=member(b,id)
+ if(key==='follow'){
+   const p=walkingPose(q.inbound,t)
+   if(!accompany(b,true,t,{x:p.x,z:p.z,a:p.a}))return false
+   m.visitUntil=t
+   delete b.rally
+ }else{
+   q.stand=t
+   planReturn(b,q,path,t+180000)
+   m.visitUntil=q.until
+ }
+ return true
+}
 export function dismiss(g,id,t,path){
  const b=g.guard,q=b.rally
  if(!q||id!==q.id||t<q.inbound.end||t>=q.leave)return false
@@ -199,6 +230,13 @@ export function visitors(b,t,hero){
      const a=(t-q.inbound.end)*.001
      p.step=0;p.a=atan2(hero.x-p.x,hero.z-p.z)
      p.action=a<1.82?'signal':'watch';p.lift=a<1.82?sin(PI*a/1.82):0
+     if(q.stand!=null&&t>=q.stand){
+       const seconds=(t-q.stand)*.001,phase=seconds%12
+       const face=q.goal.yaw+PI+.92*sin(seconds*.51)
+       p.a+=atan2(sin(face-p.a),cos(face-p.a))*min(1,seconds/.84)
+       p.action=phase<3?'watch':phase<8?'scan':'listen'
+       p.lift=max(0,min(1,(phase-(phase<8?3:8))/.63,((phase<8?8:12)-phase)/.63))
+     }
    }
    out.push({...p,id:q.id})
  }

@@ -6,7 +6,7 @@ import {farmOutlook,feedReserve} from './provisions.js'
 import {missionState,supplies,tripTime} from './errands.js'
 // The portable set shares Minh's radio power lease. Its channels belong
 // only to the household. No tuning or walking to a camp radio is required.
-import {member,crewNames,posts,duty,isHandler,sentries,slotOf,partner} from './watch.js'
+import {coverage,member,crewNames,posts,duty,isHandler,sentries,slotOf,partner} from './watch.js'
 import {bodyguardPost,escortPose,guardActions,salute,accompanying} from './household.js'
 import {sectors,threat} from './defense.js'
 import {patrolPose,towerPose} from './watch-scene.js'
@@ -129,6 +129,22 @@ export function reportFrom(g,i,t,details=true){
 }
 
 export function reportText(g,i,t,spoken=false){
+ const q=g.guard.rally
+ if(i===q?.id&&t>=q.inbound.end&&t<q.leave){
+   let text
+   if(i===chefId){
+     const meals=g.estate?.kitchen?kitchenReserve(g):0
+     text=meals?'bếp còn đủ nguyên liệu nấu '+meals+' bữa.':'bếp đang thiếu nguyên liệu.'
+   }else if(i===stewardPost){
+     const span=feedReserve(g,t).span
+     text=span?'thức ăn cho đàn còn đủ dùng trong '+remaining(span)+'.':'đàn vật nuôi đang thiếu thức ăn.'
+   }else{
+     const {posts,patrols}=coverage(g.guard,t)
+     text=g.guard.raid?'có kẻ đột nhập từ '+sectors[g.guard.raid.sector].name+'.':
+       posts.length+' chòi có người gác, '+patrols.length+' đội chó đang tuần tra.'
+   }
+   return spoken?salute(text):text[0].toUpperCase()+text.slice(1)
+ }
  const {voice,extra,state}=reportFrom(g,i,t)
  if(i===chefId)return state.startsWith('Đang ngủ')?'Mai đang ngủ ở nhà chung.':spoken?voice:state+'.'
  if(state.includes('Nghỉ ca · Ngủ'))return callName(i)+' đang ngủ. Đổi ca sau '+remaining(duty(g.guard,i,t).next-t)+'.'

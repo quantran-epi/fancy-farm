@@ -37,7 +37,7 @@ import {bodyguardPost,escortPose,walkingStaff,stewardActor,escortStep,endEscort,
 import {offDuty} from './crew.js'
 import {crewNames,roleOf,sentries,handlers,isHandler} from './watch.js'
 import {summit,ladder,ascent,onLadder,summitOptics} from './summit.js'
-import {summon,dismiss,visitors} from './rally.js'
+import {assignHere,summon,dismiss,visitors} from './rally.js'
 import {teamMember,gunMounts,ramparts,watchParty,watchLight,walkRing,patrolPose,patrolCamera} from './watch-scene.js'
 import {cabinetScene,cabinet,atCabinet,rackPlan,rackScene} from './armory.js'
 import {plantingView} from './planting.js'
@@ -882,6 +882,10 @@ export function callHere(id,t){
  if(!hero||trip||activity||view||throughDoor)return false
  stopTapWalk()
  return summon(game,id,t,{x:hero.x,z:hero.z,indoor,yaw:walk.look.yaw},pathAcross)
+}
+export function instructVisitor(id,t,key){
+ if(key==='follow'&&(indoor||view||trip||activity))return false
+ return assignHere(game,id,t,key,pathAcross)
 }
 export function releaseVisitor(id,t){
  return dismiss(game,id,t,pathAcross)

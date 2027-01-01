@@ -11192,3 +11192,51 @@ test('touching a field, a pet, livestock, tower, pack or machine targets the rig
  assert.deepEqual(leads,handlers.flatMap(i=>Array(3).fill(onWatch(g.guard,i,t))))
  assert.deepEqual(g.inv,before)
 })
+
+test('meeting orders stay with the arriving guard, hold real cover, then reconnect a moving patrol',async()=>{
+ const {summon,assignHere,visitors,fieldOrder,walkingPose,dismiss}=await import('./dist/rally.js')
+ const {reportText}=await import('./dist/intercom.js')
+ const {coverage,onWatch}=await import('./dist/watch.js')
+ const {patrolPose}=await import('./dist/watch-scene.js')
+ const path=(_a,_b,x,z)=>[[x,z]],goal={x:.31,z:2.1,yaw:.33}
+ const g=f.start(0,t)
+ assert.ok(summon(g,3,t,goal,path))
+ const q=g.guard.rally,at=q.inbound.end+100
+ assert.equal(fieldOrder(g,3,at),'post')
+ assert.equal(assignHere(g,3,q.inbound.end-1,'post',path),false)
+ assert.equal(assignHere(g,q.peer,at,'post',path),false)
+ assert.equal(assignHere(g,3,at,'post',path),true)
+ assert.equal(assignHere(g,3,at+100,'post',path),false)
+ assert.equal(q.leave-at,180000)
+ assert.match(reportText(g,3,at,true),/Thưa lão đại, 4 chòi.*2 đội/)
+ const copy=f.migrate(JSON.parse(JSON.stringify(g)),at+5000)
+ const scan=visitors(copy.guard,at+5000,goal)[0]
+ assert.equal(scan.action,'scan');assert.equal(scan.lift,1)
+ assert.ok(dismiss(copy,3,at+7000,path))
+ for(const game of [g,copy]){
+   const b=game.guard,leg=b.rally.outbound
+   assert.equal(onWatch(b,3,leg.end-1),q.peer)
+   assert.equal(onWatch(b,3,leg.end),3)
+   assert.equal(coverage(b,leg.end-1).patrols.length,2)
+   const dog=patrolPose(b,leg.end,3),person=walkingPose(leg,leg.end)
+   assert.ok(Math.hypot(dog.x-person.x,dog.z-person.z)<.002)
+ }
+})
+
+test('Kiên starts following on foot at the meeting point, without returning to the patrol first',async()=>{
+ const {summon,assignHere,visitors,fieldOrder}=await import('./dist/rally.js')
+ const {escortStep,accompanying}=await import('./dist/household.js')
+ const path=(_a,_b,x,z)=>[[x,z]],goal={x:0,z:2.1,yaw:0}
+ for(const indoor of [true,false]){
+   const g=f.start(0,t)
+   assert.ok(summon(g,6,t,{...goal,indoor},path))
+   const at=g.guard.rally.inbound.end+100
+   const p=visitors(g.guard,at,goal)[0]
+   if(indoor){assert.equal(fieldOrder(g,6,at),undefined);continue}
+   assert.ok(assignHere(g,6,at,'follow',path))
+   assert.equal(accompanying(g.guard),true)
+   assert.equal(visitors(g.guard,at,goal).length,0)
+   const e=escortStep(g.guard,goal,at,.01,()=>[])
+   assert.ok(Math.hypot(e.x-p.x,e.z-p.z)<.01)
+ }
+})

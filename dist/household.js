@@ -132,10 +132,10 @@ export function greetings(){
 // priority. The guard walks back to the moving patrol instead of warping.
 const escorts=new WeakMap()
 export const accompanying=b=>!!escorts.get(b)?.following
-export function accompany(b,follow,now){
+export function accompany(b,follow,now,from=null){
  const state=escorts.get(b)
  if(follow&&!b.errand&&!b.raid){
-   escorts.set(b,{pos:state?.pos??escortPose(b,now),following:true,path:[],next:0,phase:0})
+   escorts.set(b,{pos:from??state?.pos??escortPose(b,now),following:true,path:[],next:0,phase:0})
    return true
  }
  if(state){state.following=false;state.next=0}

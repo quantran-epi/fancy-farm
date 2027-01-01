@@ -23,7 +23,7 @@ import {gang,raidingPair,parties} from './camp-people.js'
 import {syncOutside,waiting,turnAway} from './outsiders.js'
 import {starlight} from './stars.js'
 import {lodge,mill} from './yard-plan.js'
-import {callBlock,rallyState} from './rally.js'
+import {callBlock,rallyState,fieldOrder} from './rally.js'
 import {personalOrders,focusWatch} from './crew-orders.js'
 import {crewBoard} from './crew-board.js'
 import {offDuty,sitDown,nextWatch,replacement} from './crew.js'
@@ -680,7 +680,12 @@ function commandBody(i,t){
    const arrived=lead&&t>=q.inbound.end&&t<q.leave
    const end=lead?(t<q.inbound.end?q.inbound.end:arrived?q.leave:q.until):t<q.swap?q.swap:t<q.until?q.until:q.finish
    line=meeting+' · '+Math.max(1,Math.ceil((end-t)/1000))+' giây'
-   if(arrived)commands.push(btn('Về vị trí','dismiss-'+i))
+   if(arrived){
+     const order=fieldOrder(g,i,t)
+     if(order==='post')commands.push(btn('Gác ở đây 3 phút','here-'+i+'-post'))
+     if(order==='follow'&&!indoors&&!outing)commands.push(btn('Đi cùng tôi','here-'+i+'-follow'))
+     commands.push(btn('Về vị trí','dismiss-'+i,'alt'))
+   }
  }else if(here&&!g.life.activity){
    const block=callBlock(g,i,t)
    if(!block)commands.unshift(btn(outing?'Ra sân gặp tôi':'Đến chỗ tôi','summon-'+i))
@@ -2280,6 +2285,14 @@ function act(code,el){
    return
  }
  if(a==='person'&&householdRadio.includes(i))return personSheet(i)
+ if(a==='here'&&['person','contact'].includes(panel)&&i===speaking){
+   const order=code.split('-')[2]
+   if(!useRadio(g,true,t))return toast('Bộ đàm đang mất điện.')
+   if(!World.instructVisitor(i,t,order))return show(panel,true)
+   close();update()
+   if(!stale)toast(callName(i)+(order==='follow'?' đang đi cùng Minh.':' sẽ gác ở đây 3 phút.'))
+   return
+ }
  if(a==='summon'||a==='dismiss')return radioMeeting(i,a==='dismiss',t)
  if(a==='give')return giveCommand(i,code.split('-')[2],code.split('-')[3],t)
  if(panel==='person'&&a==='close')return close()

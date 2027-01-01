@@ -4,13 +4,20 @@
 
 Minh sống cùng Miso và Bắp trên đồi. Tâm chăm trại, Mai lo bữa ăn, Kiên tuần tra và nhận nhiệm vụ. Bên kia sông có mười địa bàn của người ngoài và bảy trạm M1–M7 của Minh.
 
+## Chạm để tương tác
+
+- Chạm đường trống để Minh đi tới. Đẩy cần để tự đi tiếp. Chạm vào ô rau, bò, gà hoặc vịt để xem đúng luống hay đàn. Chạm Bắp để xoa đầu, Miso để vuốt ve, giường để ngủ hoặc cầu câu để ra ao.
+- Chạm vào người để giao việc. Chạm chòi hoặc chó tuần cũng mở bảng lệnh của người đang trực. Tại màn hình M1–M7, chạm một lính trong trạm để gọi trạm trưởng.
+- Muốn gặp ai ở nhà, chạm **bộ đàm** bên phải, chọn người rồi bấm **Đến chỗ tôi**. Người đó sẽ tới chỗ Minh đứng khi gọi. Nếu đang trực, họ đợi đồng đội đến thay. Lúc theo dõi chòi hoặc ghé Nhà chung, chọn **Ra sân gặp tôi**.
+- Mỗi lần hẹn một người. Nút bộ đàm đổi màu khi có cuộc hẹn. Chạm lại để xem còn bao lâu. Người đến chờ 45 giây, có thể cho **Về vị trí** sớm. Ngoài sân, Minh có thể bảo lính **Gác ở đây 3 phút** hoặc bảo Kiên **Đi cùng tôi** khi còn đủ thời gian trong ca.
+
 ## Một ngày của Minh
 
 Vuốt để nhìn quanh khi Minh đang đi. Nếu điện thoại hỗ trợ, vào **Cài đặt** và bật **Nghiêng máy để nhìn quanh**. Khi ngồi nghỉ, các nút tự ẩn sau vài giây. Chạm màn hình để hiện lại. Khi cá cắn, nút giật cần tự hiện.
 
 - Mở **Minh**, tìm mục **Góc riêng**. Chọn **Sân thượng** để ngồi ngắm sông hoặc **Tắm nóng** để vào bồn. Mỗi lượt lên sân, Minh có thể gọi một ly cà phê sữa nếu còn sữa hoặc ăn một phần cá nướng có sẵn trong tủ lạnh khi đói.
 - Vào **Giải trí** để xem TV hoặc chơi bi-a. Chạm mặt bàn để ngắm rồi đánh. Vào **Chỉ huy** để chọn camera M1–M7 và gọi trạm. Màn hình cần điện trong nhà.
-- Chạm đồng hồ ở góc màn hình, chọn **Xem đồng hồ đeo tay**. Để nghe báo cáo khi đang rảnh, vào **Căn cứ → Bộ đàm → Gọi người trong nhà**, chọn người rồi bấm **Nghe qua bộ đàm**. Giọng đọc tùy thuộc vào giọng tiếng Việt có sẵn trên máy.
+- Chạm đồng hồ ở góc màn hình, chọn **Xem đồng hồ đeo tay**. Để nghe báo cáo khi đang rảnh, chạm **bộ đàm** bên phải, chọn người rồi bấm **Nghe báo cáo**. Giọng đọc tùy thuộc vào giọng tiếng Việt có sẵn trên máy.
 - Vào **Minh → Ăn uống** để uống cà phê sữa. Khi rảnh trong ca bếp, Mai sẽ mang cốc đến tận bàn. Đến gần Kiên trong sân để rủ đi cùng. Khi lên tháp, hướng ống nhòm về một trạm để gọi thẳng đến đó.
 
 ## Bản đồ thung lũng
