@@ -74,13 +74,13 @@ function holdSling(out,p){
  }
 }
 // Boots, shoulders, hands and the carried object use the same basis.
-export function walkingStaff(out,p,armed,t){
+export function walkingStaff(out,p,armed,t,chef=false){
  if(armed&&p.stage==='rope')return holdSling(out,p)
- const {x,z,a,step}=p,s=armed?.929:.872,c=cos(a),d=sin(a)
+ const {x,z,a,step}=p,s=chef?1.11:armed?.929:.872,c=cos(a),d=sin(a)
  const y=(p.y??0)+.02+.026*Math.abs(step)
  const xyz=(u,v,w)=>[x+s*(c*u+d*w),y+s*v,z+s*(c*w-d*u)]
  const part=(name,u,v,w,angle=0,roll=0,k=1)=>out.push([name,...xyz(u,v,w),a+angle,s*k,s*k,s*k,roll])
- part(armed?'bodyguard':'steward',0,0,0)
+ part(chef?'chef':armed?'bodyguard':'steward',0,0,0)
  for(const side of [-1,1])part('boot',side*.161,.464,0,-PI/2,side*step*.615)
  const action=p.action??(p.stage==='work'?'inspect':'walk')
  guardArms(out,p,y,s,xyz,part,action,t,armed)

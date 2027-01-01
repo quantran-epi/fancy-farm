@@ -1,6 +1,6 @@
 // Short assignments belong to the person who acknowledged them. Changing
 // watch never reassigns a personal order to the next soldier.
-import {activeOrder,guards,onWatch,isHandler,slotOf,duty} from './watch.js'
+import {meeting,activeOrder,guards,onWatch,isHandler,slotOf,duty} from './watch.js'
 import {assignment,callName,householdRadio,reportFrom} from './intercom.js'
 import {offDuty} from './crew.js'
 import {accompanying} from './household.js'
@@ -10,7 +10,7 @@ import {choices} from './kitchen.js'
 import {items} from './farm.js'
 export function focusWatch(g,id,t,start){
  const b=g.guard
- if(!guards.includes(id)||b.raid||onWatch(b,slotOf(id),t)!==id)return false
+ if(meeting(b,id,t)||!guards.includes(id)||b.raid||onWatch(b,slotOf(id),t)!==id)return false
  const old=activeOrder(b,id,t)
  if(!!old===start)return false
  const focus=b.focus??={}
@@ -30,6 +30,7 @@ export function personalOrders(g,id,t,yard){
  const task=active&&activeOrder(g.guard,id,t)
  const pause=id!==chefId&&offDuty(g,id,t)
  let state=reportFrom(g,id,t,false).state
+ if(meeting(g.guard,id,t))return {name:callName(id),role:assignment(id),state,actions}
  if(task&&!g.guard.raid)state=(isHandler(id)?'Đang tuần nhanh':'Đang dùng ống nhòm quan sát')+' · '+Math.ceil((task.until-t)/1000)+' giây'
  if(active&&!g.guard.raid){
    if(task)add('Trở lại ca thường','normal')

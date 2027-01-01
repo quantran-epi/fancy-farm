@@ -102,7 +102,7 @@ export function roomActors(out,g,t,now,visiting=true,eyes=false){
      const since=now-g.guard.team[slot].breakAt
      if(since<0||now-tidy<since%(4*HOUR))out.push(['quilt'+((slot+1)%4),x,.65,-2.476,0,.42,.49,.26,0])
    }
-   if(!key)continue
+   if(!key||key==='called')continue
    let spot
    const first=out.length
    if(nap){

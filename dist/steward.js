@@ -293,7 +293,7 @@ export function cancelOrder(g,t=Date.now()){
 export function orderSteward(g,{key,id,food,confirmed=false},t=Date.now()){
  syncSteward(g,t)
  const e=g.estate
- if(duty(g.guard,7,t).eating||!e||e.priority||g.steward&&!g.steward.auto||!Object.hasOwn(names,key))return false
+ if((g.guard.rally?.id===7&&t<g.guard.rally.until)||duty(g.guard,7,t).eating||!e||e.priority||g.steward&&!g.steward.auto||!Object.hasOwn(names,key))return false
  if(key==='butcher'&&confirmed!==true)return false
  if(garden.includes(key)){
    if(!availableBeds(g,key).length||key==='sow'&&!seeds.includes(id))return false

@@ -23,6 +23,7 @@ import {gang,raidingPair,parties} from './camp-people.js'
 import {syncOutside,waiting,turnAway} from './outsiders.js'
 import {starlight} from './stars.js'
 import {lodge,mill} from './yard-plan.js'
+import {callBlock,rallyState} from './rally.js'
 import {personalOrders,focusWatch} from './crew-orders.js'
 import {crewBoard} from './crew-board.js'
 import {offDuty,sitDown,nextWatch,replacement} from './crew.js'
@@ -272,8 +273,14 @@ function update(rebuild=false){
 let air=climate(now())
 let lastSave=0
 document.addEventListener('visibilitychange',()=>{if(stale||!worldReady)return;syncOutside(g,now(),false);time();deliveryTick(!document.hidden);syncAir();if(document.hidden){silence();save()}})
+let arrival
 function time(){
  const t=now(),l=g.life
+ const q=g.guard.rally
+ if(q&&t>=q.inbound.end&&t<q.leave&&arrival!==q.at&&!document.hidden&&!panel&&!outing){
+   arrival=q.at
+   toast(callName(q.id)+' đã đến '+(q.goal.indoor?'trong nhà.':'điểm hẹn.'))
+ }
  const trip=g.rescue.job
  if(syncRescue(g,t,!document.hidden)){
    save()
@@ -656,22 +663,53 @@ function stationCall(i,t){
      fieldState(s,t).map(({id,left})=>row(itemIcon(id),items[id][0],left?'Thu hoạch sau '+remaining(left):'Đã đến lúc thu hoạch')).join(''))
 }
 let speaking=bodyguardPost
-function commandBody(i,t,radio=false){
+function commandBody(i,t){
  const person=personalOrders(g,i,t,!indoors&&!outing&&!g.life.activity)
  const commands=person.actions.map(([label,key])=>btn(label,'give-'+i+'-'+key,'alt'))
- if(i===chefId&&!outing){
+ const q=g.guard.rally,meeting=rallyState(g.guard,i,t)
+ const here=!outing||outing==='lodge'||outing==='rim'
+ let line=person.state
+ if(meeting){
+   const lead=q.id===i
+   const arrived=lead&&t>=q.inbound.end&&t<q.leave
+   const end=lead?(t<q.inbound.end?q.inbound.end:arrived?q.leave:q.until):t<q.swap?q.swap:t<q.until?q.until:q.finish
+   line=meeting+' · '+Math.max(1,Math.ceil((end-t)/1000))+' giây'
+   if(arrived)commands.push(btn('Về vị trí','dismiss-'+i))
+ }else if(here&&!g.life.activity){
+   const block=callBlock(g,i,t)
+   if(!block)commands.unshift(btn(outing?'Ra sân gặp tôi':'Đến chỗ tôi','summon-'+i))
+   else if(!line.startsWith(block.slice(0,-1)))line+=' · '+block
+ }
+ if(!meeting&&i===chefId&&!outing){
    if(chefShift(t)==='kitchen'&&can(g,'coffee'))commands.push(btn('Pha cà phê · 1 sữa','do-coffee','alt'))
    commands.push(btn('Chọn món','chef','alt'))
  }
- if(i===stewardPost&&!outing)commands.push(btn('Xem công việc','steward','alt'))
+ if(!meeting&&i===stewardPost&&!outing)commands.push(btn('Xem công việc','steward','alt'))
  if(!outing&&!g.life.activity&&!g.power.cut)commands.push(btn('Nghe báo cáo','listenHere','alt'))
  else if(!commands.length)commands.push(btn('Đã rõ','close','alt'))
- return note(person.state)+'<div class="choices crewActions">'+commands.join('')+'</div>'
+ return note(line)+'<div class="choices crewActions">'+commands.join('')+'</div>'
 }
 function personSheet(id){
  if(!householdRadio.includes(id))return
  speaking=id
  show('person')
+}
+function radioMeeting(id,back,t){
+ if(!['person','contact'].includes(panel)||id!==speaking||!householdRadio.includes(id))return
+ if(!useRadio(g,true,t))return toast('Bộ đàm đang mất điện.')
+ if(!back){
+   if(g.life.activity||outing&&!['rim','lodge'].includes(outing))return
+   const why=callBlock(g,id,t)
+   if(why)return toast(why)
+   if(outing)leave()
+ }
+ const ok=back?World.releaseVisitor(id,t):World.callHere(id,t)
+ if(!ok){show(panel,true);return toast(back?'Đã hết giờ gặp.':'Chỗ này khó tới. Lão đại chọn chỗ thoáng hơn nhé.')}
+ const q=g.guard.rally
+ close();update()
+ if(stale)return
+ radioNoise();World.liftHand('radio')
+ toast(callName(id)+(back?' đang quay về.':q.peer!=null?' sẽ đến sau khi '+callName(q.peer)+' thay ca.':' đang đến gặp lão đại.'))
 }
 function giveCommand(id,key,param,t){
  if(!['person','contact'].includes(panel)||id!==speaking)return
@@ -710,7 +748,7 @@ function liveReport(i,t){
 }
 let closeUp=false,roomKey=''
 function roomStrip(t){
- const l=g.life,who=roster.filter(i=>offDuty(g,i,t))
+ const l=g.life,who=roster.filter(i=>offDuty(g,i,t)&&!rallyState(g.guard,i,t))
  const sitting=t<l.table?.until
  const meal=sitting?(l.table.key==='coffee'?'Cà phê sữa':items[l.table.id][0]):''
  const coffee=can(g,'coffee')
@@ -756,7 +794,7 @@ function crewMenu(t){
    const s=duty(g.guard,i,t),p=offDuty(g,i,t)
    const state=p?.key==='eat'?'Ăn '+items[p.meal][0].toLowerCase():p?.label??reportFrom(g,i,t,false).state
    const status=state+(p?.until?' · Còn '+remaining(p.until-t):!p&&s.active?' · Nghỉ sau '+remaining(s.next-t):'')
-   const symbol=p?.key==='eat'?itemIcon(p.meal):p?({wash:'🚿',sleep:'💤',wait:'🍽️',visit:'☕',standby:'📖',read:'📖',play:'♟️'})[p.key]:i===7?'👒':isHandler(i)?'🐕':'🛡️'
+   const symbol=p?.key==='eat'?itemIcon(p.meal):p?({wash:'🚿',sleep:'💤',wait:'🍽️',visit:'☕',called:'📻',standby:'📖',read:'📖',play:'♟️'})[p.key]:i===7?'👒':isHandler(i)?'🐕':'🛡️'
    const food=s.queued?'Đã để phần · Ăn sau '+remaining(member(g.guard,i).mealAt-t):
      s.hungry?(p&&p.key!=='wait'||i===bodyguardPost&&g.guard.errand?'Chờ bữa':''):'No thêm '+remaining(s.fed-t)
    return row(symbol,callName(i)+' · '+assignment(i),status+(food?'<br>'+food:''))
@@ -1790,7 +1828,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
  }else if(name==='intercom'){
    display('Bộ đàm · Đội của Minh','📻',intercom(t))
  }else if(name==='contact'){
-   display(callName(speaking)+' · '+assignment(speaking),'📻',commandBody(speaking,t,true))
+   display(callName(speaking)+' · '+assignment(speaking),'📻',commandBody(speaking,t))
  }else if(spots[name]){
    display(...corner(name))
  }else if(name==='guestTeam'){
@@ -2231,6 +2269,7 @@ function act(code,el){
    return
  }
  if(a==='person'&&householdRadio.includes(i))return personSheet(i)
+ if(a==='summon'||a==='dismiss')return radioMeeting(i,a==='dismiss',t)
  if(a==='give')return giveCommand(i,code.split('-')[2],code.split('-')[3],t)
  if(panel==='person'&&a==='close')return close()
  if(panel==='person'&&a==='back')return goBack()

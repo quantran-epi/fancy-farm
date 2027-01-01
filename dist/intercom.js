@@ -1,4 +1,5 @@
 import {chefId,chefName,chefStatus} from './chef.js'
+import {rallyState} from './rally.js'
 import {offDuty} from './crew.js'
 import {items} from './farm.js'
 import {farmOutlook,feedReserve} from './provisions.js'
@@ -52,7 +53,8 @@ export function staffProgress(g,t){
  return j.title+' · '+(j.done+j.skipped)+'/'+j.total+' · '+(left<60000?Math.ceil(left/1000)+' giây':remaining(left))
 }
 export function reportFrom(g,i,t,details=true){
- const b=g.guard
+ const b=g.guard,meeting=rallyState(b,i,t)
+ if(meeting)return {state:meeting,voice:salute('tôi '+meeting.toLowerCase()+'.'),extra:''}
  if(i===chefId){
    const state=chefStatus(g,t)
    return {state,voice:salute('tôi '+state.toLowerCase()+'.'),extra:''}

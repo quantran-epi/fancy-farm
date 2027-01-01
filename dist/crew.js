@@ -1,12 +1,15 @@
 // One clock for the roster, the radio and both 3D views. A short visit
 // never moves the eight-hour rotation or advances the patrol odometer.
-import {member,duty,coverage,crewNames,guards,slotOf,partner,onWatch,reliefWindow,guardSleep,guardWake,committed,rationPlan,serve} from './watch.js'
+import {meeting,member,duty,coverage,crewNames,guards,slotOf,partner,onWatch,reliefWindow,guardSleep,guardWake,committed,rationPlan,serve} from './watch.js'
 import {HOUR,remaining} from './climate.js'
 import {items} from './farm.js'
 import {log,eat,enjoy} from './life.js'
 const minute=60000
 export function offDuty(g,i,t){
  if(committed(g,i))return null
+ const q=g.guard.rally
+ if(meeting(g.guard,i,t)&&!duty(g.guard,i,t).active)
+   return {key:'called',label:q.id===i?'Gặp lão đại':'Bàn giao ca',until:i===q.id?q.until:q.finish,detail:'tôi đã nhận lệnh qua bộ đàm.'}
  const s=duty(g.guard,i,t),m=member(g.guard,i)
  const state=(key,label,until,detail)=>({key,label,until,detail,meal:m.meal})
  if(s.active)return i===7?state('standby','Chờ việc ở Nhà chung',null,'tôi đang đọc sách ở Nhà chung, sẵn sàng nhận việc.'):null
@@ -33,7 +36,7 @@ export function replacement(g,i,t){
 }
 export function canVisit(g,i,t){
  const b=g.guard
- if(!crewNames[i]||b.raid||committed(g,i)||!duty(b,i,t).active||duty(b,i,t).next<t+10*minute)return false
+ if(t<b.rally?.finish||!crewNames[i]||b.raid||committed(g,i)||!duty(b,i,t).active||duty(b,i,t).next<t+10*minute)return false
  if(crewNames.some((_,j)=>duty(b,j,t).visiting)||duty(b,i,t).queued)return false
  if(!guards.includes(i))return true
  // The partner has to be awake and free for the full ten minutes.
@@ -41,7 +44,7 @@ export function canVisit(g,i,t){
 }
 export function teaBreak(g,i,t){
  const b=g.guard
- if(!crewNames[i])return false
+ if(!crewNames[i]||meeting(b,i,t))return false
  const m=member(b,i),back=duty(b,i,t).visiting
  if(!back&&!canVisit(g,i,t))return false
  m.visitAt=t

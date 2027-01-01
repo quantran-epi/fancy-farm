@@ -5,6 +5,7 @@ import {afterDark,securityLoad} from './power.js'
 import {reach,guardArms,smooth} from './rig.js'
 const {sin,cos,atan2,PI,hypot,min,max}=Math
 const road=segments(track),fence=segments(wire)
+export const gateIndex=11
 const circuit=road.at(-1).start+road.at(-1).length
 export function ramparts(put){
  for(const l of links)put('stakeRow',l.x,l.z,l.length,l.a,0,1,1)
@@ -12,7 +13,7 @@ export function ramparts(put){
  // Square corner landings close the mitres of the planked boardwalk.
  for(const i of [27,41])put('rampartDeck',track[i].x,track[i].z,1.856,0,.006,1,1)
  for(const [i,l] of fence.entries()){
-   put('razorWire',l.x,l.z,l.length,l.a,0,1,1)
+   if(i!==gateIndex)put('razorWire',l.x,l.z,l.length,l.a,0,1,1)
    put('insulator',wire[i].x,wire[i].z,1,l.a)
    if(i%4===2)put('voltSign',l.x,l.z,.74,l.a,.487)
  }
@@ -53,14 +54,14 @@ function handlerHands(p){
  const move=(hand,to)=>hand.map((v,i)=>v+(to[i]-v)*k)
  return {lead:move(lead,target),torch:move(torch,lamp),angle:angle*k}
 }
-function teamMember(out,i,p,base,step,t){
+export function teamMember(out,i,p,base,step,t,visitor=false){
  const {x,z,a}=p,s=.796,y=base+.024*Math.abs(step),c=cos(a),d=sin(a)
  const xyz=(u,v,w)=>[x+s*(c*u+d*w),y+s*v,z+s*(c*w-d*u)]
  const body=(name,u,v,w,r=0,roll=0,k=1)=>out.push([name,...xyz(u,v,w),a+r,s*k,s*k,s*k,roll])
  body(uniform(i),0,0,0)
  out.at(-1).crew=i
  if(i>=4)body('watchBadge',0,1.571,.464)
- const handler=isHandler(i)
+ const handler=!visitor&&isHandler(i)
  for(const sign of [-1,1])body('boot',sign*.161,.464,0,-PI/2,sign*step*.64)
  if(!handler){
    guardArms(out,p,y,s,xyz,body,p.action,t)
@@ -262,7 +263,17 @@ function machineGun(out,g,i,now){
    out.push(['offd939',x+dx*f+d*.249*cos(yaw),y+dy*f,z+dz*f-d*.249*sin(yaw),yaw,s,s,s,0])
  }
 }
-export function watchParty(out,g,t,now,cutaway=-1,greet=null){
+export function watchParty(out,g,t,now,cutaway=-1,greet=null,guests=[]){
+ // One of the fence panels slides along the fence while a guard crosses.
+ const gate=fence[gateIndex]
+ let slide=0
+ for(const p of guests){
+   if(p.indoor||p.action!=='walk')continue
+   const dist=hypot(p.x-gate.x,p.z-gate.z)
+   slide=max(slide,smooth((1.08-dist)/.53))
+ }
+ const offset=slide*gate.length
+ out.push(['razorWire',gate.x+offset*cos(gate.a),0,gate.z-offset*sin(gate.a),gate.a,gate.length,1,1,0])
  const b=g.guard,raid=b.raid,{lamps}=securityLoad(g.power,now)
  for(const [i,p] of towers.entries()){
    if(i===cutaway)continue

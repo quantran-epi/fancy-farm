@@ -95,7 +95,7 @@ export function stage(g,film,pose,person,now){
    actor(1,z,0,parties[4][2],'lantern',sin(f*28)*.799*(f<1))
    const end=finale(g)
    actor(1,14.716,PI,end===endings[2]?parties[0][1]:parties[3][2],
-     end===endings[0]?'page':end===endings[1]?'lantern':'plate')
+     end===endings[0]?'page':end===endings[1]?null:'plate')
    if(end===endings[1]){
      for(const side of [-1,1])for(let k=0;k<3;k++){
        const x=1+.43*side,z=10.83+k*1.431

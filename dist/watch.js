@@ -132,6 +132,11 @@ function legacyWalk(m,origin,t){
  const meal=span(Math.max(m.mealAt??from,m.visitUntil??from),m.eatingUntil??from)
  return (m.walked??0)+Math.max(0,clock(t)-clock(from)-visit-meal-(m.paused||0))
 }
+// Include the radio acknowledgement so no second job can take a caller.
+export function meeting(b,id,t){
+ const q=b?.rally
+ return !!q&&t>=q.at&&(q.id===id&&t<q.until||q.peer===id&&t<q.finish)
+}
 export function activeOrder(b,id,t){
  const order=b.focus?.[id]
  return order&&order.start<=t&&t<order.until&&onWatch(b,slotOf(id),t)===id?order:null

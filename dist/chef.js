@@ -1,4 +1,5 @@
 // Mai keeps her own room and schedule, outside the rotating bunks.
+import {meeting} from './watch.js'
 import {minuteOf} from './climate.js'
 import {items,machines} from './farm.js'
 import {worker,smooth,houseWork} from './rig.js'
@@ -85,7 +86,7 @@ export function privateActor(out,t,now){
 // A short service round at the end of the shared table. An overnight
 // portion is set aside in advance and does not wake Mai.
 export function diningRound(g,now){
- if(serving(g,now))return null
+ if(meeting(g.guard,chefId,now)||serving(g,now))return null
  const c=g.estate?.care,p=g.estate?.kitchen?.pot
  if(!c?.servedAt||!c.food||chefShift(now)!=='kitchen'||p)return null
  const start=c.servedAt+12000,end=start+8200
@@ -178,7 +179,7 @@ export function kitchenActor(out,g,t,now){
    const eating=['eat','coffee'].includes(g.life.activity?.key)&&!g.life.activity.pending
    out.push(['dish'+plate.id,eating?3.66:3.126,1.058,.085,0,.89,.89,.89,0])
  }
- if(chefShift(now)!=='kitchen'||diningRound(g,now))return
+ if(meeting(g.guard,chefId,now)||chefShift(now)!=='kitchen'||diningRound(g,now))return
  if(coffeeRound(out,g.life.activity,t,now))return
  const {sin,cos,PI}=Math
  const dx=machines[p?.machine??3][3]

@@ -1,5 +1,6 @@
 // Tâm tends staggered rows of rice and vegetables reserved for the kitchen.
 // Only ripe rows yield food, using the same hydrated hours as Minh's plots.
+import {meeting} from './watch.js'
 import {DAY,HOUR,OFFSET,localDay,minuteOf} from './climate.js'
 import {advancePlot,items,crafts,recipeIndex,station,duration} from './farm.js'
 import {herds} from './herds.js'
@@ -169,7 +170,7 @@ export function storePlate(g,at){
 }
 export function orderDish(g,id,t){
  const k=g.estate.kitchen,m=minuteOf(t)%1440
- if(m<320||m>=1270||k.pot||k.plate||!menu.includes(id))return false
+ if(meeting(g.guard,14,t)||m<320||m>=1270||k.pot||k.plate||!menu.includes(id))return false
  syncGuard(g,t);syncPower(g,t)
  const scheduled=t>=k.due-lead
  if(!startPot(g,t,id,t))return false
@@ -203,7 +204,7 @@ function serveMinh(g,t){
  const k=g.estate.kitchen,p=k.plate
  if(!p||k.autoServe===false)return false
  const l=g.life,m=minuteOf(t)%1440
- const available=!l.activity&&!(l.table?.until>t)&&!k.pot&&m>=320&&m<1290
+ const available=!meeting(g.guard,14,t)&&!l.activity&&!(l.table?.until>t)&&!k.pot&&m>=320&&m<1290
  if(available)syncLife(g,t)
  if(!available||l.hunger>80){
    if(p.serving==null)return false
@@ -229,6 +230,10 @@ function step(g,t){
  // queue through this instant before starting or removing a job.
  syncGuard(g,t)
  syncPower(g,t)
+ if(meeting(g.guard,14,t)){
+   k.next=g.guard.rally.until
+   return false
+ }
  let next=t+10*minute,changed=false
  const m=minuteOf(t)%1440,awake=m>=320&&m<1290
  if(k.pot){

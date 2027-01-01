@@ -36,7 +36,8 @@ import {bodyguardPost,escortPose,walkingStaff,stewardActor,escortStep,endEscort,
 import {offDuty} from './crew.js'
 import {crewNames,roleOf,sentries,handlers,isHandler} from './watch.js'
 import {summit,ladder,ascent,onLadder,summitOptics} from './summit.js'
-import {gunMounts,ramparts,watchParty,watchLight,walkRing,patrolPose,patrolCamera} from './watch-scene.js'
+import {summon,dismiss,visitors} from './rally.js'
+import {teamMember,gunMounts,ramparts,watchParty,watchLight,walkRing,patrolPose,patrolCamera} from './watch-scene.js'
 import {cabinetScene,cabinet,atCabinet,rackPlan,rackScene} from './armory.js'
 import {plantingView} from './planting.js'
 import {gateZ} from './territories.js'
@@ -827,8 +828,8 @@ function fixed(){
  }
  changed=false
 }
-function clearPath(x,z){
- if(indoor)return !atCabinet(x,z)&&abs(x)<5.21&&z>-2.21&&z<3.57&&!(x<-2.44&&z<-.364)&&!(x<-4.145&&z<1.349)&&!(abs(x+2.674)<1.568&&abs(z-1.131)<.997)&&!(x<-.552&&z>2.024)&&!(abs(x-3.198)<1.497&&z>-1.619&&z<2.839)&&!(x>4.338&&z<1.061)
+function clearPath(x,z,inside=indoor){
+ if(inside)return !atCabinet(x,z)&&abs(x)<5.21&&z>-2.21&&z<3.57&&!(x<-2.44&&z<-.364)&&!(x<-4.145&&z<1.349)&&!(abs(x+2.674)<1.568&&abs(z-1.131)<.997)&&!(x<-.552&&z>2.024)&&!(abs(x-3.198)<1.497&&z>-1.619&&z<2.839)&&!(x>4.338&&z<1.061)
  if(abs(x-summit.x)<.89&&abs(z-summit.z)<.98)return false
  if(atLodge(x,z)||atMill(x,z)||inPlant(x,z)||z<=-8.64||radius(x,z)>.976||abs(x-storeX)<1.622&&abs(z-storeZ)<1.623)return false
  if(z>=5.48&&z<5.8&&x>4.148&&x<=5.76)return true
@@ -856,7 +857,14 @@ export function walkTo(x,z){
  route=pathAcross(startX,startZ,x,z)
  route.push(...exit.reverse())
 }
-function pathAcross(startX,startZ,x,z){
+export function callHere(id,t){
+ if(!hero||trip||activity||view||throughDoor)return false
+ return summon(game,id,t,{x:hero.x,z:hero.z,indoor,yaw:walk.look.yaw},pathAcross)
+}
+export function releaseVisitor(id,t){
+ return dismiss(game,id,t,pathAcross)
+}
+function pathAcross(startX,startZ,x,z,inside=indoor){
  const id=(x,z)=>x*128+z
  const nodes=[[round(startX*4),round(startZ*4),-1]],seen=new Set([id(...nodes[0])])
  let best=0,error=Infinity
@@ -865,7 +873,7 @@ function pathAcross(startX,startZ,x,z){
    if(d<error){error=d;best=i;if(error<.016)break}
    for(let [dx,dz] of [[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]]){
      const u=a+dx,v=b+dz,k=id(u,v)
-     if(seen.has(k)||!clearPath(u/4,v/4)||dx&&dz&&(!clearPath(a/4,v/4)||!clearPath(u/4,b/4)))continue
+     if(seen.has(k)||!clearPath(u/4,v/4,inside)||dx&&dz&&(!clearPath(a/4,v/4,inside)||!clearPath(u/4,b/4,inside)))continue
      seen.add(k);nodes.push([u,v,i])
    }
  }
@@ -2017,6 +2025,12 @@ function animate(t){
  const petTime=withPet(ritual)?playTime(now):t
  companions(liveActors,indoor,ritual,t,petTime,game.life.activity?.treatId,!view&&!trip&&!activity?hero:null)
  minhParts(liveActors,playerStart,!!eyes&&!piloting())
+ const guests=visitors(game.guard,now,hero)
+ for(const p of guests){
+   if(p.indoor!==indoor)continue
+   if(p.id===6||p.id===7||p.id===chefId)walkingStaff(liveActors,p,p.id===6,t,p.id===chefId)
+   else teamMember(liveActors,p.id,p,p.y+.035,p.step,t,true)
+ }
  const hens=animalState(game,0,now),cows=animalState(game,1,now)
  if(!indoor){
   const worker=giveWay(stewardPose(game,now),piloting()?null:eyes)
@@ -2043,7 +2057,7 @@ function animate(t){
     }
   }
   drawDrones(game,now,pose,piloting())
-  watchParty(liveActors,game,t,now,cutaway,(id,p)=>greet('post'+id,p,hero,now,game.guard.raid,3.75))
+  watchParty(liveActors,game,t,now,cutaway,(id,p)=>greet('post'+id,p,hero,now,game.guard.raid,3.75),guests)
   gardenLife(pose,now,t,sky,lightLevel,reducedMotion?.matches)
   runHydro(pose,now)
   valley(t,pose,person,lift,now)
@@ -2053,7 +2067,8 @@ function animate(t){
   pose('storeLeft',storeX-.609*slide,storeZ+1.255,0,1)
   pose('storeRight',storeX+.609*slide,storeZ+1.255,0,1)
   if(machineRunning(game,0,Date.now()))millAngle-=dt*.65
-  pose('crewDoor',lodge.x-.456*lodge.scale,lodge.door,-max(entry,approach)*1.427,lodge.scale,.197)
+  const visitorDoor=guests.some(p=>!p.indoor&&hypot(p.x-lodge.x,p.z-lodge.door)<.92)?1:0
+  pose('crewDoor',lodge.x-.456*lodge.scale,lodge.door,-max(entry,approach,visitorDoor)*1.427,lodge.scale,.197)
   pose('blades',mill.x-.066,mill.z+1.421,-.046,1.045,3.254,millAngle)
   yard(pose,t,game.flocks,hens,cows,ritual==='milk',reducedMotion?.matches)
 

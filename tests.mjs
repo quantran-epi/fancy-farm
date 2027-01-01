@@ -462,7 +462,10 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   assert.equal(state.inv[1],3)
   world.inspectRim()
   for(let i=0;i<30;i++)await step()
-  for(const mesh of ['stakeRow','razorWire','insulator'])assert.ok(drawn(mesh,perimeter.length),mesh)
+  for(const mesh of ['stakeRow','insulator'])assert.ok(drawn(mesh,perimeter.length),mesh)
+  // The sliding panel has its own transform, the remaining wire stays batched.
+  assert.ok(drawn('razorWire',perimeter.length-1))
+  assert.equal(instances(/^razorWire$/),perimeter.length)
   for(const mesh of ['watchFrame','watchRoof','sweepLamp'])assert.ok(drawn(mesh,4),mesh)
   checkCast()
   assert.equal(instances(/^npc(?:Lite)?HeadKien$/),1)
@@ -5721,7 +5724,9 @@ test('Minh can inspect live shifts and hear reports without assigning jobs or sp
  const before=structuredClone(g)
  const html=crewBoard(g,t)
  for(const text of ['Mai','Tâm','Kiên','Thay lúc'])assert.ok(html.includes(text),text)
- assert.doesNotMatch(html,/reportTab|data-a=|Ngồi ăn cùng/)
+ assert.doesNotMatch(html,/reportTab|Ngồi ăn cùng/)
+ assert.deepEqual([...html.matchAll(/data-a="([^"]+)"/g)].map(m=>m[1]).sort(),
+   householdRadio.map(i=>'person-'+i).sort())
  for(const i of householdRadio)assert.ok(reportText(g,i,t))
  assert.deepEqual(g,before)
  g.guard.armory.watch=0
@@ -11064,4 +11069,80 @@ test('Personal orders preserve post coverage, patrol continuity and decisions ac
  assert.ok(focusWatch(g,handler,t+5300,false))
  assert.equal(was,walked(b,t+5300,3))
  assert.deepEqual(coverage(b,t+6000),coverage(old.guard,t+6000))
+})
+
+test('radio meetings hand over at the platform or moving patrol and keep six slots covered through reload',async()=>{
+ const {summon,visitors,dismiss,rallyState,walkingPose}=await import('./dist/rally.js')
+ const {coverage,onWatch,partner,slotOf}=await import('./dist/watch.js')
+ const {patrolPose}=await import('./dist/watch-scene.js')
+ const {teaBreak}=await import('./dist/crew.js')
+ const {personalOrders,focusWatch}=await import('./dist/crew-orders.js')
+ const path=(_a,_b,x,z)=>[[x,z]]
+ for(const id of [0,3,5]){
+   const g=f.start(0,t),goal={x:.31,z:2.1,yaw:0,indoor:false}
+   assert.ok(summon(g,id,t,goal,path))
+   const q=g.guard.rally
+   assert.equal(q.peer,partner(id))
+   assert.equal(visitors(g.guard,q.at,goal).length,0)
+   assert.equal(onWatch(g.guard,slotOf(id),q.swap-1),id)
+   assert.equal(onWatch(g.guard,slotOf(id),q.swap),q.peer)
+   assert.ok(!summon(g,6,t+4000,goal,path))
+   assert.ok(!teaBreak(g,id,q.swap+3000))
+   assert.ok(!focusWatch(g,q.peer,q.swap+2500,true))
+   assert.equal(q.leave-q.inbound.end,45000)
+   assert.equal(personalOrders(g,id,q.inbound.end,true).actions.length,0)
+   const old=q.until,arrive=q.inbound.end
+   const restored=f.migrate(JSON.parse(JSON.stringify(g)),arrive)
+   assert.deepEqual(visitors(restored.guard,arrive,goal),visitors(g.guard,arrive,goal))
+   assert.equal(rallyState(restored.guard,id,arrive),'Đang chờ lệnh')
+   assert.equal(visitors(g.guard,arrive+150,goal)[0].action,'signal')
+   assert.ok(!dismiss(g,q.peer,arrive,path))
+   assert.ok(dismiss(g,id,arrive+3000,path))
+   assert.ok(!dismiss(g,id,arrive+3001,path))
+   assert.ok(q.until<old)
+   if(id===0)assert.ok(q.inbound.list.some(o=>o.p[2]===2.125))
+   else for(const leg of [q.relieve,q.outbound]){
+     const p=walkingPose(leg,leg.end),dog=patrolPose(g.guard,leg.end,id)
+     assert.ok(Math.hypot(p.x-dog.x,p.z-dog.z)<.002)
+   }
+   for(let n=t;n<q.finish;n+=250){
+     const w=coverage(g.guard,n)
+     assert.equal(w.posts.length,4);assert.equal(w.patrols.length,2)
+     for(const p of visitors(g.guard,n,goal)){
+       assert.ok([p.x,p.y,p.z,p.a,p.step].every(Number.isFinite))
+       assert.ok(![...w.posts,...w.patrols].includes(p.id))
+     }
+   }
+   assert.equal(onWatch(g.guard,id,q.until),id)
+   assert.deepEqual(visitors(g.guard,q.finish,goal),[])
+ }
+})
+
+test('only available household members can answer, pass through the door and return on their own',async()=>{
+ const {summon,visitors,callBlock}=await import('./dist/rally.js')
+ const {orderDish}=await import('./dist/kitchen.js')
+ const {orderSteward}=await import('./dist/steward.js')
+ const path=(_a,_b,x,z)=>[[x,z]]
+ const goal={indoor:true,x:.15,z:1,yaw:0}
+ for(const id of [-1,22,8,2]){
+   const g=f.start(0,t)
+   assert.equal(summon(g,id,t,goal,path),false)
+   assert.equal(g.guard.rally,undefined)
+ }
+ for(const id of [6,7,11,14]){
+   const at=t+3600000,g=f.start(0,at)
+   g.power.cut=true
+   assert.ok(!summon(g,id,at,goal,path))
+   g.power.cut=false
+   assert.equal(callBlock(g,id,at),'')
+   assert.ok(summon(g,id,at,goal,path))
+   const q=g.guard.rally
+   assert.ok(visitors(g.guard,q.inbound.end,goal)[0].indoor)
+   if(id===14){
+     g.estate={kitchen:{}}
+     assert.equal(orderDish(g,18,q.inbound.end),false)
+   }
+   if(id===7)assert.ok(!orderSteward(g,{key:'fruit'},q.inbound.end))
+   assert.equal(visitors(g.guard,q.finish,goal).length,0)
+ }
 })

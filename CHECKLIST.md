@@ -1,17 +1,24 @@
 # Last Survival · Tiến độ ngày 01/01/2027
 
+## Hẹn gặp bằng bộ đàm · 01/01/2027
+
+- [x] Chọn Đến chỗ tôi trên bảng lệnh. Tại chòi và Nhà chung có thể hẹn ra sân. Mỗi lần hẹn một người tại vị trí Minh lúc gọi. Khi đến, họ quay về phía Minh, vẫy tay, chờ 45 giây rồi trở về hoặc nghe lệnh Về vị trí.
+- [x] Tính đường qua lối đi, cửa và cổng trượt. Người thay đến chòi hoặc đón đội chó rồi người trực mới rời đi. Lưu giờ bàn giao và đường về cùng bản lưu. Kiểm tra ca, nguồn điện, bữa ăn và việc đang làm.
+- [x] Thử bằng Chromium giả lập cảm ứng 390×780. Gọi Hải qua bộ đàm, tua đến lúc gặp, chạm vào người mở đúng bảng lệnh. 5 bài hồi quy chọn lọc đạt, gồm tải lại, WebGL, đèn trên cầu, quyền mở thẻ và kiểm tra đủ 4 chòi, 2 đội tuần.
+- [ ] Tăng độ chính xác khi chạm đồ vật, thêm lối tắt bộ đàm và chạy lại toàn bộ kiểm thử.
+
 ## Lệnh trực tiếp theo người · 01/01/2027
 
 - [x] Chạm vào người trong góc nhìn của Minh, tên trong Nhà chung, thẻ nhân sự hoặc người đang trực ở màn hình chòi để mở đúng bảng lệnh. Dùng mã của người đang trực, không dùng số chòi làm tên lính.
 - [x] Có thể tăng nhịp tuần chó, yêu cầu lính dùng ống nhòm, cho Kiên theo Minh hoặc tìm thuốc và vật liệu, nhờ Tâm ưu tiên việc đã sẵn sàng, nhờ Mai làm món đủ nguyên liệu. Không tự nhận việc khi chỉ mở bảng.
 - [x] 19 bài chọn lọc cùng 2 bài mới đạt. Kiểm tra chạm từ đầu tới chân trước và sau đổi ca, nhịp tuần, tải lại và hủy lệnh.
-- [ ] Nối bộ đàm với đường đi tới Minh và kiểm tra tương tác đồ vật.
+- [x] Nối bộ đàm với đường đi tới Minh.
 
 ## Chuyến xe và cáng cứu thương · 01/01/2027
 
 - [x] Bắt đầu từ main f1cd24d. Mỗi nhóm cử đúng người trong cảnh xe khách. Người khuân cáng đồng bộ bước và tay, người bệnh có gối, chăn và nhịp thở. Dùng lại một mẫu đầu đang ngủ trong gói Blender cho người bệnh, không gán vào lịch trực. Giữ nguyên lựa chọn và kết thúc.
 - [x] 9 bài kiểm tra chọn lọc đạt, gồm các góc quay và hai lựa chọn. Đã tạo lại bộ nhớ đệm.
-- [ ] Tiếp theo cho Minh chạm người để ra lệnh, gọi đến bằng bộ đàm, giữ đủ chòi và đội tuần rồi kiểm tra các vật có thể chạm.
+- [x] Lệnh trực tiếp và bộ đàm được tiếp tục ở mốc bên trên.
 
 ## Nhân vật ngoài Minh
 

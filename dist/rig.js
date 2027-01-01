@@ -49,6 +49,7 @@ export function guardArms(out,p,y,s,xyz,part,action,t,armed=true){
    const hang=[side*.405,.376+breath,.063+side*step*.275]
    let hand=hang
    if(ready)hand=side>0?[.103,.84+breath,.291]:[.103,.90+breath,.646]
+   else if(action==='climb')hand=[side*.334,1.03+side*step*.39,.392]
    else if(action==='scan')hand=[side*.197,lens-.077,forward-.064]
    else if(action==='listen')hand=side<0?[-.536,1.206,.076]:[.34,.538,.209]
    else if(action==='notes')hand=side<0?[-.153,page,.488]:[.063+.06*beat,page+.061,.524]
