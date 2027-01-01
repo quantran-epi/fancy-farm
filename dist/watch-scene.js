@@ -7,19 +7,25 @@ const {sin,cos,atan2,PI,hypot,min,max}=Math
 const road=segments(track),fence=segments(wire)
 export const gateIndex=11
 const circuit=road.at(-1).start+road.at(-1).length
-export function ramparts(put){
- for(const l of links)put('stakeRow',l.x,l.z,l.length,l.a,0,1,1)
- for(const l of road)put('rampartDeck',l.x,l.z,l.length,l.a,-.002,1,1)
- // Square corner landings close the mitres of the planked boardwalk.
- for(const i of [27,41])put('rampartDeck',track[i].x,track[i].z,1.856,0,.006,1,1)
+// `fort` is set once the sculpted wall has arrived. Its parts share one
+// origin. Until then, and without WebGL, the timber rampart stands in.
+export const fortParts=['fortWest','fortSouth','fortEast','fortDeck','fortQuay','fortPave']
+export function ramparts(put,fort=false){
+ if(fort)for(const id of fortParts)put(id,0,0)
+ else{
+   for(const l of links)put('stakeRow',l.x,l.z,l.length,l.a,0,1,1)
+   for(const l of road)put('rampartDeck',l.x,l.z,l.length,l.a,-.002,1,1)
+   // Square corner landings close the mitres of the planked boardwalk.
+   for(const i of [27,41])put('rampartDeck',track[i].x,track[i].z,1.856,0,.006,1,1)
+ }
  for(const [i,l] of fence.entries()){
    if(i!==gateIndex)put('razorWire',l.x,l.z,l.length,l.a,0,1,1)
    put('insulator',wire[i].x,wire[i].z,1,l.a)
    if(i%4===2)put('voltSign',l.x,l.z,.74,l.a,.487)
  }
  for(const {x,z,a} of towers){
-   put('watchFrame',x,z,1,a)
-   put('watchRoof',x,z,1,a,3.889)
+   put(fort?'fortFrame':'watchFrame',x,z,1,a)
+   put(fort?'fortRoof':'watchRoof',x,z,1,a,3.889)
  }
 }
 function point(d){
@@ -113,9 +119,9 @@ function hound(out,p,t,moving,grip,alert){
 }
 // The clock follows time on duty. A meal or a break must not make the
 // handler teleport ahead when returning to the same boardwalk.
-// Opposite arcs leave at least nine metres between handlers, even if
+// Opposite arcs leave at least thirteen metres between handlers, even if
 // only one has been fed. Each team turns outward at both ends.
-const span=circuit/2-9,pace=.86,turnAt=span/pace+5.7
+const span=circuit/2-13,pace=.86,turnAt=span/pace+5.7
 const pauses=[[[6,2.6],[21,3.1]],[[10,2.6],[25,3.1]]]
 // Rotate the starting exercise after each set. There is no reroll on load.
 const drills=['survey','scent','sit','fan','whistle','gather']

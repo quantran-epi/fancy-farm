@@ -2,6 +2,7 @@
 // both the tilt and the yaw of the head. All coordinates here are metres.
 import {mealLength} from './farm.js'
 import {smooth} from './rig.js'
+import {west} from './yard-plan.js'
 const {cos,sin,PI}=Math
 function reach(state){
  if(state.status!=='eating')return 0
@@ -35,7 +36,8 @@ function hen(pose,t,x,z,yaw,s,dip,still){
  pose('pulletBody',x,z,a,s,.008)
  pose('pulletHead',x+.119*s*cos(a),z-.119*s*sin(a),a+glance,s,.008+.49*s,tilt)
 }
-export function yard(pose,t,flocks,hens,cows,milking,still){
+export function yard(place,t,flocks,hens,cows,milking,still){
+ const pose=(id,x,...rest)=>place(id,x+west,...rest)
  if(still)t=0
  const peck=reach(hens),graze=reach(cows)
  for(let j=0;j<Math.min(flocks[1].adults,3);j++){

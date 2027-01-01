@@ -13,7 +13,7 @@ export function installCast(bytes,geo){
  let cursor=0
  for(const [id,start,n,f] of spec){
    const length=12*n+6*f
-   if(!/^npc[A-Za-z0-9]+$/.test(id)||id in geo||id in entries||start!==cursor||
+   if(!/^(npc|fort)[A-Za-z0-9]+$/.test(id)||id in geo||id in entries||start!==cursor||
       !Number.isInteger(n)||!Number.isInteger(f)||n<1||n>65535||f<1||
       7500000+24*n+length>distanceBase||offset+cursor+length>bytes.length)throw Error('Khối nhân vật '+id)
    const block=bytes.subarray(offset+cursor,offset+cursor+length)

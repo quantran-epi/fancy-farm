@@ -1,6 +1,7 @@
 // Mai keeps her own room and schedule, outside the rotating bunks.
 import {meeting} from './watch.js'
 import {minuteOf} from './climate.js'
+import {west} from './yard-plan.js'
 import {items,machines} from './farm.js'
 import {worker,smooth,houseWork,keyed,leafing} from './rig.js'
 import {serviceTime} from './kitchen.js'
@@ -104,7 +105,7 @@ export function serveActor(out,g,t,now,place,hero,firstPerson=false){
  if(!p)return false
  const {sin,cos,PI,atan2}=Math,phase=Math.min(1,(now-p.serving)/serviceTime)
  const seated=place==='lodge',yard=place==='yard'
- const [sx,sz,mx,mz]=yard?[-4.94,-1.53,.31,-1.53]:seated?[-2.95,4.27,-2.88,3.61]:[2.39,.085,1.66,-.82]
+ const [sx,sz,mx,mz]=yard?[-4.94+west,-1.53,.31,-1.53]:seated?[-2.95,4.27,-2.88,3.61]:[2.39,.085,1.66,-.82]
  const face=atan2(hero.x-mx,hero.z-mz)
  const ex=hero.x-sin(face)*1.24,ez=hero.z-cos(face)*1.24
  const first=Math.hypot(mx-sx,mz-sz),last=Math.hypot(ex-mx,ez-mz)

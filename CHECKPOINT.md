@@ -7,8 +7,11 @@ Lão đại đã duyệt cho tự quyết, với điều kiện: thực tế, ch
 - [x] Zombie: bầy hoang vẽ bằng cùng bộ người đất sét (`wildWalker` trong `world.js`), chín dáng người, 18 kiểu phối đồ (`wardrobe`), lê chân, đuổi, quỳ gặm.
 - [x] Súng ôm trước ngực bằng hai tay (`carried` trong `rig.js`), treo trên dây khi tay bận. Người đi chúi về trước. Kẻ đột nhập leo dây bằng hai tay thay nhau.
 - [x] `dist/roam.js`: thú và zombie ngoài bìa có lối đi khép kín, tránh trại, nhà, cây, đá, sông và vực, không nhảy chỗ. Quanh bảy trạm dọn trống cây.
-- [x] Bản nhẹ nhìn xa bằng đất sét cho người nhà, đội gác, Khăn Đỏ, zombie. Người ngoài: đang xuất lại `folk-cast.bin.gz` (`folk.py -- <thư mục> final`, chỉ chép gói folk).
-- [ ] Thiết kế lại cả trại của Minh: thành cao hào sâu, hiện đại, ngăn nắp và rộng hơn một chút.
+- [x] Bản nhẹ nhìn xa bằng đất sét cho người nhà, đội gác, Khăn Đỏ, zombie và người ngoài.
+- [x] Trại Minh, phần một: thành bê tông thép cao 5,8 m quanh ba mặt, hào nước sâu sát chân kè, bốn chòi ở góc, lối lát, chuồng có cổng trượt, đèn trên thành.
+  - Mặt bằng gom trong `dist/yard-plan.js`. Dựng bằng `blender -b --factory-startup --python-exit-code 1 -P tools/fort.py -- dist`, ra `dist/fort-cast.bin.gz` (chỉ WebGL, thiếu gói thì vẽ cọc gỗ cũ). Đổi mặt bằng thì phải chạy lại.
+  - Dây leo treo cách vành 0,25 m vào trong. Cột và đai thép phải lùi sau dây này.
+- [ ] Trại Minh, phần hai: làm mới nhà, chuồng, Nhà chung, kho, cối xay, tháp quan sát, trạm thủy điện, hàng rào ruộng theo kiểu hiện đại. Giữ cửa, sân thượng cao 4,96, thang và mái drone.
 - [ ] Thế giới bên ngoài: xấu, thiếu chi tiết, phi vật lý, đường là tấm phẳng đứt khúc trên cọc mảnh, cầu gỗ cắt ngang mặt đường, vách đá nhòe, cỏ trống.
 - [ ] Thế giới tự vận hành: kẻ tấn công có lai lịch, khách nhớ Minh, tiếng súng và ánh đèn kéo zombie, thời tiết có hậu quả, người nhà phản ứng, quyết định có giá nhẹ.
 

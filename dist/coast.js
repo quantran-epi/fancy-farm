@@ -1,6 +1,7 @@
 // East-facing tidal inlet. Positive distances are on land. The two
 // coves meet at the eastern inlet.
 import {riverBank,insideBend} from './river.js'
+import {quay} from './yard-plan.js'
 import {floor,riverZ} from './highlands.js'
 const {sin,cos,min,max,abs}=Math
 const join=(a,b,k)=>min(a,b)-max(0,k-abs(a-b))**2/(4*k)
@@ -10,6 +11,8 @@ const blend=(x,a,b)=>{
 }
 export const sea=floor-.318
 export function shore(x,z){
+ // The moat: inside the bend, deep water reaches the quay under the wall.
+ if(insideBend(x,z))return quay(x,z)
  const river=riverBank(x,z)
  if(x<8)return river
  return join(river,tidalBank(x,z),1.18)
@@ -36,7 +39,8 @@ function tidalBank(x,z){
 export function beachRise(distance,original,x,z){
  // A short rocky lip at the foot of the hill keeps the winch, the
  // cliff path and the landing ledges dry and level.
- if(distance>0&&distance<1.5&&insideBend(x,z))distance*=2.84
+ // The quay is a sheer step from the ledge into the moat.
+ if(distance>0&&insideBend(x,z))return 0
  if(distance>=1.5)return original
  if(distance<0)return -.318-1.65*blend(-distance,0,1.5)
  const sand=-.318+.272*blend(distance,0,1.04)
@@ -81,18 +85,20 @@ function buildPatch(m,columns,rows){
   const row=[]
   for(let j=0;j<rows.length;j++){
    const z=rows[j],d=-shore(x,z)
-   if(d< -(x<31?.38:x<80?.94:1.8))continue
+   if(d< -(x<31?insideBend(x,z)?1:.38:x<80?.94:1.8))continue
    const foam=1-blend(d,-.03,.23)
    const shallow=1-blend(d,.1,3.7)
    const deep=blend(x,20,64)*(1-shallow)
    const ray=sin(x*2.8+z*7.1+cos(z*2.6))*.5+.5*sin(x*1.83-z*3.24+.8*cos(.56*x+z))
    const gleam=ray*8+max(0,ray-.63)*64
    const fresh=1-blend(x,9,21)
-   const rgb=[12+shallow*56-deep*3,153+shallow*39-48*deep+fresh*6,177+shallow*5-deep*20-fresh*8]
+   // No shelving beach under the wall. The moat drops straight into the dark.
+   const moat=insideBend(x,z)?1-blend(d,.5,4.6):0,sunk=(v,to)=>v+(to-v)*.8*moat
+   const rgb=[sunk(12+shallow*56-deep*3,7),sunk(153+shallow*39-48*deep+fresh*6,74),sunk(177+shallow*5-deep*20-fresh*8,112)]
    const id=m.pos.length/3
    row[j]=id
    m.pos.push(x,sea,z);m.norm.push(0,1,0)
-   for(const c of rgb)m.col.push(min(247,(c+gleam)*(1-foam*.82)+237*foam*.82)/255)
+   for(const c of rgb)m.col.push(min(247,(c+gleam)*(1-foam*(.82-.5*moat))+237*foam*(.82-.5*moat))/255)
    if(row[j-1]!=null&&last[j-1]!=null&&last[j]!=null)
      m.idx.push(last[j-1],last[j],row[j-1],last[j],id,row[j-1])
   }

@@ -50,7 +50,8 @@ const action={
  gunCabinet:'armory',ammoCase:'armory',logs:'hearth',novel:'book',coffee:'meal',serving:'meal',
  dock:'fish',winch:'drop',riverPlant:'hydro',summitDeck:'summit',lamp:'lights',
  airDeck:'drones',baseDrone:'drones',baseRotor:'drones',apple:'fruit',cherry:'wood',tree:'wood',oak:'wood',fir:'wood',
- razorWire:'guard',stakeRow:'guard',insulator:'guard',voltSign:'power',
+ razorWire:'guard',stakeRow:'guard',fortWest:'guard',fortSouth:'guard',fortEast:'guard',fortDeck:'guard',
+ fortPosts:'animals',fortGate:'animals',insulator:'guard',voltSign:'power',
  bodyguard:'bodyguard',steward:'steward',chef:'chef'
 }
 function interior(x,y,z){
@@ -72,7 +73,7 @@ export function touched(part,hit,b,now){
  if(part.person!=null)return point('person',part.person)
  if(part.bed!=null)return point('plot',part.bed)
  if(part.handler!=null)return point('person',part.handler)
- if(name==='watchFrame'||name==='watchRoof'){
+ if(['watchFrame','watchRoof','fortFrame','fortRoof'].includes(name)){
    const j=towers.findIndex(p=>p.x===x&&p.z===z)
    if(j>=0)return point('person',onWatch(b,sentries[j],now))
  }

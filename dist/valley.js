@@ -2,6 +2,7 @@ import {decision} from './valley-memory.js'
 // World coordinates are in metres. The refuge is a ledge in a north wall,
 // never an island. Use the same boundary for terrain, agents and picking.
 import {insideBend} from './river.js'
+import {plateau,radius} from './yard-plan.js'
 import {shore,sea,beachRise} from './coast.js'
 import {channels,request,confirmRequest} from './radio.js'
 import {buildPursuit} from './pursuit.js'
@@ -14,10 +15,10 @@ export const winch=[1.183,8.338]
 // Separate winches. Outsiders pick up at water level and never set foot on the hill.
 export const pickup=[winch[0],12.18]
 export const davit={x:-.277,z:9.29,waterZ:12.18,top:2.15}
-export const radius=(x,z)=>((abs(x+.192)/9.71)**3.15+(max(0,z+1.835)/8.27)**3.15)**(1/3.15)
+export {radius}
 export function edge(a,d=0){
  const x=sin(a),z=cos(a),r=1/radius(x-.192,z-1.835)+d
- return [x*r-.192,z*r-1.835]
+ return [x*r+plateau.x,z*r+plateau.z]
 }
 export const camps=[
  {coat:0,likes:[0,2,4,9,13,19,153,155,156,167],thanks:'Nồi súp tối nay đủ chia cho cả đội rồi.'},
@@ -29,7 +30,9 @@ export const camps=[
 export const spawn=i=>passes[i][0].slice(0,2)
 export const gap=(x,z)=>hypot(x-winch[0],z-winch[1])
 export const campNear=(x,z,pad=4)=>camps.findIndex(c=>hypot(c.x-x,c.z-z)<pad)
-export const valleyPoint=(x,z)=>z> -7.65&&radius(x,z)>1.219&&abs(x)<27&&z<27
+// How far the outer bank keeps from the hill. It does not move with the wall.
+const clearing=(x,z)=>((abs(x+.192)/9.71)**3.15+(max(0,z+1.835)/8.27)**3.15)**(1/3.15)
+export const valleyPoint=(x,z)=>z> -7.65&&clearing(x,z)>1.219&&abs(x)<27&&z<27
 const beyond=(x,z)=>abs(x)>28||z>28||z< -9.2
 export function bank(x,z){
  if(!beyond(x,z))return Math.min(shore(x,z),gully(x,z)-1.829,x< -18?abs(z-riverZ(x))-.981:100)
@@ -118,7 +121,7 @@ function scatter(){
    let x=outer?r()*80-40:r()*52.8-26.4,z=r()*(outer?45:33.5)-7.216
    if(!outerBank(x,z,.954)||trailAt(x,z)?.distance<2||nearBus(x,z)||(!valleyPoint(x,z)&&!beyond(x,z))||shelter(x,z,1.55)>=0||gap(x,z)<2.68||grove(x,z)>1.679)continue
    if(roadNear(x,z,1.36))continue
-   if(out.length<29&&j<900&&radius(x,z)>2.44)continue
+   if(out.length<29&&j<900&&clearing(x,z)>2.44)continue
    if(out.some(o=>hypot(x-o.x,z-o.z)<(j<6000?1.454:1.246)))continue
    out.push({x,z,y:groundY(x,z),a:r()*PI*2,phase:r()*6,s:.731+r()*.249,style:out.length%3})
  }

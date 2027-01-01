@@ -220,9 +220,9 @@ export function sampleSea(out,t,camera){
   porpoise(out,t-2.84,22.64,12.54,4.74,1.87,11,.95)
  }
  if(near(18,-1,9)){
-  glitter(out,t,16.6,-.56,3.5,1.68)
-  paddle(out,t,14.84,-.24,1.18)
-  paddle(out,t+.95,16.99,-.86,.76)
+  glitter(out,t,18.6,-.56,3.3,1.68)
+  paddle(out,t,17,-.24,1.18)
+  paddle(out,t+.95,19.9,-.66,.76)
   porpoise(out,t-1.86,21.26,-3.35,3.27,.82,10.3,.81)
  }
  if(near(82,10,12)){

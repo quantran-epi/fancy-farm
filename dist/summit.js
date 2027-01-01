@@ -1,7 +1,7 @@
 // Shared by the ladder mesh in tools/watch.py, pathfinding and the camera.
 import {reach,smooth} from './rig.js'
 const {PI,sin,cos,max,min}=Math
-export const summit={x:-2.25,z:-3.35,height:3.72}
+export const summit={x:-3.44,z:-3.35,height:3.72}
 export const ladder=[summit.x,summit.z+1.1]
 export const ascent=4.8
 const deckZ=ladder[1]-1.14,eyeLevel=1.247

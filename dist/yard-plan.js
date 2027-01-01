@@ -1,5 +1,36 @@
-// World metres. The lane to the left of the lodge serves the mill behind it.
-export const lodge={x:3.812,z:-4.047,door:-3.028,scale:.947,step:-2.25}
-export const mill={x:3.673,z:-7.693,work:-5.68}
+// The hilltop base, in world metres. Two side yards flank the vegetable
+// beds, and every building in the north row faces one straight street.
+export const plateau={x:-.192,z:-1.835,w:11.7,d:8.27}
+// 1 on the rim of the plateau, less inside.
+export const radius=(x,z)=>((Math.abs(x-plateau.x)/plateau.w)**3.15+(Math.max(0,z-plateau.z)/plateau.d)**3.15)**(1/3.15)
+// Metres of quay left before the moat. The wall stands 1.61 m out from the
+// rim and a raider still needs a ledge to step ashore below it.
+export const quay=(x,z)=>{
+ if(z<plateau.z)return 2.72+plateau.w-Math.abs(x-plateau.x)
+ const r=radius(x,z),slope=Math.hypot(radius(x+.01,z)-r,radius(x,z+.01)-r)*100
+ return 2.72-(r-1)/Math.max(slope,.05)
+}
+// Offsets of everything that belongs to the west and to the east yard.
+export const west=-2,east=2
+export const house={x:-5.182+west,z:-4.517}
+export const barnYard={x:-.31,z:-6.438}
+export const store={x:7.34+east,z:-5.47}
+export const lake={x:6.91+east,z:.52}
+export const lodge={x:4.412,z:-4.047,door:-3.028,scale:.947,step:-2.25}
+// The lane to the left of the lodge serves the mill behind it.
+export const mill={x:4.273,z:-7.693,work:-5.68}
+// Work marks inside the herd pen: x, z, facing.
+export const pen={milk:[-5.14+west,1.19,-.81],eggs:[-4.94+west,3.39,3.065],
+ feedCow:[-4.74+west,2.49,-.84],feedHen:[-5+west,3.47,-1.19]}
+// Through the gate from the west lane, then along the aisle by the troughs.
+export const penGate=[-5.3,2.7],aisle=-4.775+west
+// Paved lanes: left, back, right, front.
+export const avenue=[-.41,-4.38,1.03,6.28],street=[-9.78,-2.34,10.96,-.98]
+export const westLane=[-6.1,-.98,-4.5,6.28],eastLane=[5.18,-.98,6.66,6.28]
+export const southLane=[-6.1,5.42,6.66,6.28]
+export const paving=[avenue,street,westLane,eastLane,southLane,
+ [-2.06,-4.72,1.44,-2.34],[store.x-1.3,-4.16,store.x+1.3,-2.34],[lodge.x-1.7,-3.02,lodge.x+1.7,-2.34]]
+// Negative inside a lane, in metres to its kerb.
+export const onPaving=(x,z)=>Math.min(...paving.map(([l,b,r,f])=>Math.max(l-x,x-r,b-z,z-f)))
 export const atLodge=(x,z)=>Math.abs(x-lodge.x)<1.678&&Math.abs(z-lodge.z)<1.281
 export const atMill=(x,z)=>Math.abs(x-mill.x)<1.694&&Math.abs(z-mill.z)<1.795

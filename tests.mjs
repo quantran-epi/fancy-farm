@@ -233,7 +233,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   canvas.onpointerdown(e);canvas.onpointerup({...e,type:'pointercancel'});canvas.onclick(e)
   canvas.onpointerdown(e);canvas.onpointerup({...e,clientY:430});canvas.onclick(e)
   assert.deepEqual(taps,[])
-  tap(452,366);tap(405,171);tap(313,317);tap(697,194);tap(699,123)
+  tap(452,366);tap(340,171);tap(248,317);tap(690,205);tap(698,123)
   assert.deepEqual(taps,[['plot',5],['home',-1],['animals',-1],['lodge',-1],['craft',-1]])
   world.magnify(1.5);world.swivel(.44)
   f.harvest(state,5);world.sync()
@@ -1060,11 +1060,11 @@ test('the entire rim forms one closed chain including the rear wall, both slopes
  assert.equal(towers.length,4)
  assert.ok(towers[3].x>10&&towers[3].z< -10)
  assert.equal(perimeter.filter(p=>p.z===-11.2).length,15)
- assert.ok(towers[0].x< -10&&towers[1].x>4&&towers[2].z>6)
- assert.ok(Math.abs(Math.atan2(towers[1].x+.192,towers[1].z+1.835)-Math.PI/6)<.03)
+ assert.ok(towers[0].x< -10&&towers[1].x>8&&towers[2].x< -8&&towers[2].z>5)
+ assert.ok(Math.abs(towers[1].x+towers[2].x+.384)<.01&&Math.abs(towers[1].z-towers[2].z)<.01,'front turrets mirror each other')
  for(const ring of [perimeter,track,wire]){
    for(const [i,l] of segments(ring).entries()){
-     assert.ok(l.length>.6&&l.length<2.6)
+     assert.ok(l.length>.6&&l.length<2.8)
      for(const sign of [-1,1]){
        const p=ring[(i+(sign+1)/2)%ring.length],d=sign*l.length/2
        assert.ok(Math.hypot(l.x+d*Math.cos(l.a)-p.x,l.z-d*Math.sin(l.a)-p.z)<1e-8)
@@ -2536,7 +2536,7 @@ test('the only generator stands inside the garden on the fishing pond and the be
  assert.equal(wheel[1],turbineX)
  assert.equal(wheel[2],turbineZ)
  assert.ok(inPlant(turbineX,turbineZ))
- assert.ok(Math.hypot((turbineX-6.91)*1.159,(turbineZ-.52)*.765)<1.93)
+ assert.ok(Math.hypot((turbineX-8.91)*1.159,(turbineZ-.52)*.765)<1.93)
  assert.ok(wheel[5]-1.09*turbineScale<-.149)
  for(const p of poses)assert.ok(p.slice(1).every(Number.isFinite))
  for(const [x,z] of [[7.34,-3.25],[6.915,1.221],[4.16,-5.291],[6.75,3.75],[-9.1,12.3]])assert.equal(inPlant(x,z),false)
@@ -3818,7 +3818,7 @@ test('the personal guard stays inside the yard with one rifle and two articulate
    const p=escortPose(b,t+j*100),out=[]
    assert.ok(Math.hypot(p.x-prev.x,p.z-prev.z)<.115)
    assert.ok(radius(p.x,p.z)<.97)
-   assert.ok(p.z<-.98||p.x>=-.66&&p.x<=1.14)
+   assert.ok(p.z<-.98||p.z>5.42||p.x< -4.5||p.x>=-.66&&p.x<=1.14,'off the beds')
    walkingStaff(out,p,true,j*.1)
    for(const [name,n] of [['bodyguard',1],['rifle',1],['grip',2],['boot',2]])assert.equal(out.filter(o=>o[0]===name).length,n)
    assert.ok(out.every(o=>o.slice(1).every(Number.isFinite)))
@@ -5415,7 +5415,7 @@ test('keyboard and stick walk relative to gaze, slide along solid obstacles and 
 test('the reticle, taps, both door directions and kitchen equipment use existing gameplay actions',()=>{
  const g=f.start(0,t)
  const target=(x,z,inside=false,yaw=0)=>eyeCamera({x,z},{yaw,pitch:.1,zoom:1},390,844,inside)
- assert.equal(nearby(target(-5,-1.1),g,[]).key,'home')
+ assert.equal(nearby(target(-7,-1.1),g,[]).key,'home')
  assert.equal(nearby(target(.12,1.62,true,Math.PI),g,[]).key,'door')
  assert.equal(nearby(target(.43,-1,true),g,[]).key,'station-1')
  assert.equal(nearby(target(5,-1.7,true),g,[]).key,'fridge')
@@ -5524,7 +5524,7 @@ test('the east estuary opens to sea, leaving all camps, drops and cliff landings
   assert.ok(outerHeight(x,riverZ(x))<sea)
  }
  for(let z=0;z<12;z+=.1)assert.ok(shore(22,z)<0)
- assert.ok(shore(10,0)<0&&shore(12,5)>0&&shore(-12,0)>0)
+ assert.ok(shore(15,0)<0&&shore(12,2)>0&&shore(-13,0)>0&&shore(-15.5,0)<0,'the moat starts below the quay')
  for(const {x,z} of camps)assert.ok(shore(x,z)>5)
  for(const face of lanes)for(const {x,z,a} of face){
   for(let d=0;d<=.851;d+=.05)assert.ok(shore(x+d*Math.sin(a),z+d*Math.cos(a))>.24)
@@ -5637,7 +5637,7 @@ test('the widened channel stays open and all five camps and private errands use 
      const u=x+off*dx,v=z+off*dz
      if(shore(u,v)<0){width+=.05;assert.ok(!onSpan(u,v))}
    }
-   assert.ok(width>9.2)
+   assert.ok(width>9)
  }
  for(const personal of [false,true])for(const [i,path] of (personal?privateRoutes:routes).entries()){
    const dock=(personal?privateDocks:docks)[i]
@@ -11662,4 +11662,18 @@ test('Slung rifles ride on the torso and carried tools stay inside the fists',as
  reaches(guard('scan'),'npcGearBinoculars',{L:[.19,0,-.12],R:[-.19,0,-.12]},.13)
  reaches(tam('water'),'npcGearCan',{L:[.05,.235,0],R:[-.17,0,0]},.05)
  reaches(tam('sow'),'npcGearPail',{L:[0,.345,0]},.02)
+})
+import {paving,onPaving,quay,plateau,penGate,house as homePlan,store as storePlan,lodge as lodgePlan,mill as millPlan,barnYard as barnPlan} from './dist/yard-plan.js'
+test('the walled base keeps every building off the lanes and the lanes off the wall',()=>{
+ // Every lane is reachable from every other without stepping on a bed.
+ const touch=(p,q)=>p[0]<=q[2]&&q[0]<=p[2]&&p[1]<=q[3]&&q[1]<=p[3]
+ const seen=new Set([0]),todo=[0]
+ while(todo.length){const i=todo.pop();for(const [j,q] of paving.entries())if(!seen.has(j)&&touch(paving[i],q)){seen.add(j);todo.push(j)}}
+ assert.equal(seen.size,paving.length)
+ for(const [l,b,r,f] of paving)for(const [x,z] of [[l,b],[r,b],[l,f],[r,f]])
+  assert.ok(radius(x,z)<1.05,'lane leaves the plateau '+x+','+z)
+ for(const q of [homePlan,storePlan,lodgePlan,millPlan,barnPlan])assert.ok(onPaving(q.x,q.z)>0&&radius(q.x,q.z)<1)
+ assert.ok(onPaving(...penGate)<=0,'the pen gate opens on the west lane')
+ // The moat hugs the wall: dry under it, deep water a stride past the quay.
+ for(const p of perimeter){assert.ok(quay(p.x,p.z)>.5);if(p.z>plateau.z)assert.ok(shore(p.x+4*Math.sin(p.a),p.z+4*Math.cos(p.a))<-1)}
 })

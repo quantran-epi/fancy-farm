@@ -180,7 +180,7 @@ export function drawScout(p,pose){
    left=[-.29,h,f];right=[.29,h+.021*push,f]
    if(load)item('box',0,h-.112-.10*grip,f,.737,.064*beat*p.lift)
  }else if(armed){
-   const fired=p.shooting,kick=fired?p.kick??0:0
+   const fired=p.shooting,kick=fired?Math.max(0,Math.min(1,p.kick??0)):0
    const aim=fired?1:p.aim||0
    // Across the chest on the road, into the shoulder to fire.
    const angle=-.74+(.74-PI/2)*aim,roll=-.50+.465*aim+.162*kick+.03*swing*(1-aim)

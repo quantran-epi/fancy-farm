@@ -1,4 +1,5 @@
 import {distanceBase,gardenBase} from './detail.js'
+import {store} from './yard-plan.js'
 // The packed library lives between the software shadow map and colour buffer
 // (SM + 1536² * 4 through BASE in engine.ts), separate from the terrain.
 // Field crew between the last ground tile and the software vertex buffer.
@@ -30,7 +31,7 @@ import {fishIds} from './lake.js'
 import {ingredients} from './catalog.js'
 import {productSource,meatSource} from './herds.js'
 
-export const storeX=7.34,storeZ=-5.47
+export const {x:storeX,z:storeZ}=store
 // A single saved count per item. Each ID has exactly one storage location,
 // so old saves, cooking and deliveries always see the same quantities.
 export const shelves=[

@@ -2,6 +2,7 @@ import {MeshBuilder} from './landscape.js'
 import {smooth,reach} from './rig.js'
 import {eat,enjoy,syncLife} from './life.js'
 
+import {west,east} from './yard-plan.js'
 const {PI,sin,cos}=Math
 const palette={
  teak:0x955439,oak:0xd08a4f,honey:0xf3bf75,walnut:0x542e2c,iron:0x283b46,brass:0xf1b943,
@@ -43,12 +44,12 @@ export function installFurnishings(memory,geo,pack){
 export const upper=4.96,climbTime=6.8
 // The original chimney ended below the deck. Continue the flue behind
 // the bath, clear of both the ladder and the striped awning.
-export const chimney=[-4.205,upper+1.99,-5.454]
-const rungX=-6.28,rungZ=-1.97
+export const chimney=[-4.205+west,upper+1.99,-5.454]
+const rungX=-6.28+west,rungZ=-1.97
 export const foot=[rungX,-1.46]
-const sofa=[-5.23,-4.08],bath=[-3.65,-4.28]
+const sofa=[-5.23+west,-4.08],bath=[-3.65+west,-4.28]
 export function veranda(put){
- const block=(name,x,y,z,w,h,d,a=0)=>put('loft_'+name,x,z,w,a,upper+y,d,h)
+ const block=(name,x,y,z,w,h,d,a=0)=>put('loft_'+name,x+west,z,w,a,upper+y,d,h)
  // Support the platform on the four outside corner posts of the cottage.
  for(const x of [-7.65,-2.99])for(const z of [-6.48,-2.39]){
    block('walnut',x,-2.42,z,.18,5,.18)
@@ -67,8 +68,8 @@ export function veranda(put){
    block('teak',x,.42,-2.39,.108,.89,.11)
    block('walnut',x,-2.05,rungZ,.103,5.9,.123)
  }
- for(let i=1;i<=16;i++)block(i%2?'honey':'oak',rungX,.31*i-upper,rungZ,.85,.069,.125)
- const [cx,,cz]=chimney
+ for(let i=1;i<=16;i++)block(i%2?'honey':'oak',rungX-west,.31*i-upper,rungZ,.85,.069,.125)
+ const cx=chimney[0]-west,cz=chimney[2]
  block('clay',cx,.89,cz,.416,1.93,.436)
  for(const y of [.11,1.69])block('linen',cx,y,cz,.516,.122,.528)
  block('walnut',cx,1.89,cz,.48,.154,.48)
@@ -80,7 +81,7 @@ export function veranda(put){
    block(k,x,2.32,-4.79,.266,.077,2.53)
    block(k,x,2.21,-3.54,.258,.197,.052)
  }
- const [x,z]=sofa
+ const x=sofa[0]-west,z=sofa[1]
  block('pine',x,.286,z,.96,.39,.82)
  block('lagoon',x,.525,z,.87,.12,.71)
  block('pine',x,.82,z-.38,1.02,.86,.18)
@@ -90,7 +91,7 @@ export function veranda(put){
  block('honey',x,.648,z+.824,.96,.085,.53)
  block('clay',x,.697,z+.824,.68,.018,.387)
  // Cedar bath with separate water, rim, bands and a step.
- const [u,v]=bath
+ const u=bath[0]-west,v=bath[1]
  for(const [key,y,d,h] of [['timber',0,1.44,.59],['lip',.58,1.49,.051],['water',.63,1.315,.006]])
    block(key,u,y,v,d,h,d)
  for(let j=0;j<20;j++){
@@ -109,13 +110,13 @@ export function veranda(put){
  block('brass',-6.76,.617,-3.385,.78,.04,.049)
  for(const x of [-7.22,-3.53]){
    block('clay',x,.201,-6.12,.521,.399,.492)
-   put('bush',x,-6.12,.79,.71,upper+.35)
+   put('bush',x+west,-6.12,.79,.71,upper+.35)
  }
  // Fishing shelter. Keep the middle of the pier and the casting arc open.
- for(const x of [6.13,7.74])for(const z of [1.12,2.52])put('loft_teak',x,z,.091,0,1.27,.091,2.53)
- for(let i=0;i<8;i++)put(i%2?'loft_pine':'loft_sage',6.03+i*.25,1.88,.253,0,2.59,2.07,.122)
- put('loft_oak',7.45,1.65,.43,0,.644,.52,.095)
- put('loft_teak',7.45,1.65,.089,0,.412,.101,.471)
+ for(const x of [6.13,7.74])for(const z of [1.12,2.52])put('loft_teak',x+east,z,.091,0,1.27,.091,2.53)
+ for(let i=0;i<8;i++)put(i%2?'loft_pine':'loft_sage',6.03+east+i*.25,1.88,.253,0,2.59,2.07,.122)
+ put('loft_oak',7.45+east,1.65,.43,0,.644,.52,.095)
+ put('loft_teak',7.45+east,1.65,.089,0,.412,.101,.471)
 }
 export function terraceOrder(g,id,at){
  const a=g.life.activity

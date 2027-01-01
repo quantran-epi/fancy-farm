@@ -1,6 +1,7 @@
 // Both renderers use [mesh, x, y, z, yaw, sx, sy, sz, roll].
 // In Blender the rod and arm links run along X, the crank turns around Z.
 import {cropMeshes} from './farm.js'
+import {pen} from './yard-plan.js'
 import {isDrink,isBowl,withPet} from './life.js'
 import {winch,pickup,loweringSeconds} from './valley.js'
 import {sea} from './coast.js'
@@ -199,7 +200,7 @@ export function worker(out,x,z,a,y,s,t,sit=false,body=null,stride=0){
 export function stableWork(out,key,t,foodId){
  const cow=key==='milk'||key==='feedCow'
  const milking=key==='milk',gather=key==='eggs'
- const [x,z,a]=milking?[-5.14,1.19,-.81]:cow?[-4.74,2.49,-.84]:gather?[-4.94,3.39,3.065]:[-5,3.47,-1.19]
+ const [x,z,a]=milking?pen.milk:cow?pen.feedCow:gather?pen.eggs:pen.feedHen
  const {object,hold}=worker(out,x,z,a,.025,.925,t,true)
  if(milking){
    object('pail',[0,0,.755],.95)

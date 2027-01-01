@@ -22,7 +22,7 @@ import {robberyStatus} from './raids.js'
 import {gang,raidingPair,parties} from './camp-people.js'
 import {syncOutside,waiting,turnAway} from './outsiders.js'
 import {starlight} from './stars.js'
-import {lodge,mill} from './yard-plan.js'
+import {lodge,mill,lake,west,east} from './yard-plan.js'
 import {callBlock,rallyState,fieldOrder} from './rally.js'
 import {personalOrders,focusWatch} from './crew-orders.js'
 import {crewBoard} from './crew-board.js'
@@ -2035,7 +2035,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
  World.markPlot(name==='plot'?selected:-1)
  if(name==='plot')placeCard(true)
 }
-const locations=[['Vườn rau',.31,2.14,1.64,4,'Xem các luống rau'],['Nhà của Minh',0,0,1,12,'Vào trong nhà'],['Chuồng trại',-5.98,2.41,2.11,14,'Gà và bò sữa'],['Cối xay',mill.x,mill.z,1.89,'🌾','Xay bột mì'],['Hồ trên núi',6.67,.87,1.98,13,'Câu cá'],['Chuồng mái đỏ',-.31,-6.438,1.86,8,'Heo, cừu, ngỗng, cút'],['Vườn cây',-7.47,-1.52,1.874,'🍎','Xem vườn táo'],['Góc bếp',2.152,-2.433,1.653,16,'Lò, máy trộn, nồi'],riverView,['Vực đá',-20,5.38,1.469,'⛰️','Vách núi phía tây'],['Rừng thông',33,24,1.18,'🌲','Sườn núi phía đông'],
+const locations=[['Vườn rau',.31,2.14,1.64,4,'Xem các luống rau'],['Nhà của Minh',0,0,1,12,'Vào trong nhà'],['Chuồng trại',-5.98+west,2.41,2.11,14,'Gà và bò sữa'],['Cối xay',mill.x,mill.z,1.89,'🌾','Xay bột mì'],['Hồ trên núi',6.67+east,.87,1.98,13,'Câu cá'],['Chuồng mái đỏ',-.31,-6.438,1.86,8,'Heo, cừu, ngỗng, cút'],['Vườn cây',-7.47+west,-1.52,1.874,'🍎','Xem vườn táo'],['Góc bếp',2.152,-2.433,1.653,16,'Lò, máy trộn, nồi'],riverView,['Vực đá',-20,5.38,1.469,'⛰️','Vách núi phía tây'],['Rừng thông',33,24,1.18,'🌲','Sườn núi phía đông'],
  ['Thềm đất đỏ',-12.3,18.9,1.037,'🪨','Đường đèo phía tây'],['Đồng lau',12.5,19.3,1.067,'🌾','Lối lên Hồ Sương'],
  ['Đồi cỏ',.4,22.49,1.12,'🌿','Lối mòn đi về phía nam'],['Xe khách bỏ lại',...bus,1.971,'🚌','Bên đèo đất đỏ'],['Nhà kho',storeX,storeZ,2,8,'Sau hồ, cạnh cối xay'],
  ['Nhà chung',lodge.x,lodge.z,2,'🏠','Mái xanh bên chuồng đỏ']]
@@ -2822,7 +2822,7 @@ function act(code,el){
  if(a==='terrace'||a==='spa')return climbRoof(a==='spa'?'spa':'chair')
  if(a==='watchDuck')return travel(false,()=>{
    strip('pond','Vịt Cỏ','Cả đàn bơi quanh cầu câu',btn('Xem đàn','duckPanel')+btn('Về vườn','leave','alt'))
-   World.approach(6.91,.42)
+   World.approach(lake.x,.42)
  })
  if(a==='animals')return openHerd()
  if(a==='care'&&herds[i])return openHerd(i)

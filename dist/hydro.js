@@ -1,7 +1,8 @@
 // The inlet is on the north bank of Minh's fishing pond, below the path
 // to the warehouse. Local (0,0,0) is directly under the wheel bearing.
-export const turbineX=7.36,turbineZ=-1.23,turbineScale=.66
-export const inPlant=(x,z)=>x>5.43&&x<9.14&&z> -2.96&&z< -.91
+import {east} from './yard-plan.js'
+export const turbineX=7.36+east,turbineZ=-1.23,turbineScale=.66
+export const inPlant=(x,z)=>x>5.43+east&&x<9.14+east&&z> -2.96&&z< -.91
 export function runHydro(pose,now){
  const x=turbineX,z=turbineZ,s=turbineScale
  // An 8 s revolution at the wheel drives the half-size pulley at twice

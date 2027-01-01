@@ -59,7 +59,7 @@ export function segments(points){
  })
 }
 export const links=segments(perimeter),track=inward(.824),wire=inward(1.678)
-export const towers=[track[43],track[15],track[7],{...track[27],a:1.31}]
+export const towers=[track[43],track[18],track[5],{...track[27],a:1.31}]
 // Retain the first three saved sector IDs. Attackers can climb on open
 // faces only, away from tents, the occupied lift and the solid north wall.
 export const sectors=[

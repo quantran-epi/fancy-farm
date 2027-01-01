@@ -6,7 +6,7 @@ import {HOUR} from './climate.js'
 import {pickSeed,freeStock,nextFeed,stockKey} from './provisions.js'
 import {duty,member} from './watch.js'
 import {log} from './life.js'
-import {lodge} from './yard-plan.js'
+import {lodge,pen,penGate,aisle,west,east} from './yard-plan.js'
 import {openKitchen,syncKitchen,supplyGarden,balanceStores} from './kitchen.js'
 import {finishRound} from './mess.js'
 
@@ -36,10 +36,10 @@ function positions(key,id){
    const {side,z}=stall(id)
    return [[...pathOut,door],[inside,[0,z],[side*.756,z]],side*Math.PI/2]
  }
- if(id===pondId)return [[...pathOut,gate,[.34,5.9],[4.45,5.9],[5.83,5.36],[6.75,3.75],[6.624,2.919]],null,Math.PI]
+ if(id===pondId)return [[...pathOut,gate,[.34,5.7],[4.9,5.6],[5.9,5.1],[7.3,4.3],[6.75+east,3.75],[6.624+east,2.919]],null,Math.PI]
  const cow=id===1,meal=key==='feed'
- const point=cow?(meal?[-4.74,2.49]:[-5.14,1.19]):(meal?[-5,3.47]:[-4.94,3.39])
- return [[...pathOut,gate,[-4.75,-1.42],[-4.775,point[1]],point],null,cow?-.81:key==='collect'?3.065:-1.19]
+ const point=(cow?(meal?pen.feedCow:pen.milk):(meal?pen.feedHen:pen.eggs)).slice(0,2)
+ return [[...pathOut,gate,[-5.3,-1.42],penGate,[aisle,penGate[1]],[aisle,point[1]],point],null,cow?-.81:key==='collect'?3.065:-1.19]
 }
 function walk(job,route,barn=false){
  for(let i=1;i<route.length;i++){
@@ -77,7 +77,7 @@ function giveOrder(g,{key,id,food,confirmed=false,auto=false},t=Date.now()){
    walk(job,[pos,[gate[0],pos[1]],gate,...pathOut.slice().reverse()])
  }else if(key==='fruit'){
    if(g.fruit>t)return false
-   const route=[...pathOut,gate,[-4.75,-1.42],[-7.064,-1.069]]
+   const route=[...pathOut,gate,[-5.3,-1.42],[-7.064+west,-1.069]]
    job.title=names.fruit
    walk(job,route);work(job,route.at(-1),-.916,key);walk(job,route.reverse())
  }else{

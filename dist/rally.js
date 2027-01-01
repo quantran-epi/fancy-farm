@@ -5,14 +5,14 @@ import {track,segments,towers} from './defense.js'
 import {gateIndex,patrolPose,walkRing} from './watch-scene.js'
 import {offDuty} from './crew.js'
 import {chefId,chefShift,diningRound,serving} from './chef.js'
-import {lodge} from './yard-plan.js'
+import {lodge,west} from './yard-plan.js'
 import {escortPose,accompanying,accompany} from './household.js'
 import {machines} from './farm.js'
 
 const {sin,cos,PI,hypot,atan2,min,max}=Math
 const ring=segments(track),length=ring.at(-1).start+ring.at(-1).length
 const entry=ring[gateIndex].start+ring[gateIndex].length/2
-const threshold=[.05,3.49,0,1],porch=[-4.98,-1.71],yard=[.05,5.91]
+const threshold=[.05,3.49,0,1],porch=[-4.98+west,-1.71],yard=[.05,5.91]
 const home=[lodge.x,lodge.step],door=[lodge.x,lodge.door+.11,.14]
 const crossing=[ring[gateIndex].x,ring[gateIndex].z]
 const pace=1.86
