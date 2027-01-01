@@ -127,6 +127,14 @@ function patrolAction(b,t,id,clock,turn){
  const n=clock.cycle*2+stop
  return drills[(n+Math.floor(n/drills.length)+(id===5?3:0))%drills.length]
 }
+function drillStep(order,t,steps){
+ const elapsed=(t-order.begin)/1000
+ const phase=min(steps.length-1,Math.floor(elapsed/3))
+ const age=elapsed-3*phase
+ return {action:steps[phase],age,duration:3,lift:smooth(min(age,3-age)/.55),drill:true}
+}
+const exercises=['whistle','sit','scent','fan','gather']
+const signals=['listen','scan','notes','signal','watch']
 export function patrolPose(b,t,i=3){
  const east=i===5,clock=lookout(walked(b,t,i)/1000,40,pauses[+east])
  const sign=clock.cycle%2?-1:1
@@ -143,6 +151,13 @@ export function patrolPose(b,t,i=3){
  const wave=sin(clock.phase*4.8)
  const scan=action==='survey'?clock.scan:action==='fan'?.52*clock.scan:.14*clock.scan
  p.a+=(sign<0?PI:0)-sign*(turn*PI+scan)
+ const order=activeOrder(b,onWatch(b,i,t),t)
+ if(!b.raid&&order?.drill&&t>=order.begin){
+   const phase=drillStep(order,t,exercises)
+   const wave=sin((t-order.begin)*.0048)
+   p.a+=sign*phase.lift*(phase.action==='scent'?.25:phase.action==='fan'?-.24:0)
+   return {...p,d,sign,turn:0,...phase,walking:false,step:0,dir:sign,lit:afterDark(t),wave}
+ }
  return {...p,d,sign,turn,walking,action,lift,wave,age,duration,lit:active&&afterDark(t),
    step:walking?sin(progress*9.6):0,dir:sign*cos(PI*turn)}
 }
@@ -209,6 +224,7 @@ export function towerPose(b,post,now,state=stationDuty(b,sentries[post],now)){
  if(!state.active)return {action:'rest',lift:0}
  if(threat(b,post,now))return {action:b.armory.watch?'alert':'track',lift:1}
  const order=activeOrder(b,onWatch(b,sentries[post],now),now)
+ if(order?.drill&&!b.raid)return drillStep(order,now,signals)
  if(order)return {action:'scan',lift:smooth(min(now-order.start,order.until-now)/550)}
  const age=(now-(b.team[sentries[post]].joined??b.watchStart))/1000
  const length=6.5+.43*post,elapsed=age+post*1.23
@@ -282,7 +298,12 @@ export function watchParty(out,g,t,now,cutaway=-1,greet=null,guests=[]){
    const pose=towerPose(b,i,now,state)
    if(state.active){
      const guard={...p,...pose,a:sweep}
-     teamMember(out,id,greet?greet(id,guard):guard,2.125,0,t)
+     if(pose.drill){
+       const order=activeOrder(b,id,now),age=(now-order.begin)*.001
+       const face=atan2(-p.x,-p.z),turn=smooth(min(age-7.6,14.6-age)/1.33)
+       guard.a+=atan2(sin(face-sweep),cos(face-sweep))*turn
+     }
+     teamMember(out,id,greet&&!pose.drill?greet(id,guard):guard,2.125,0,t)
    }
    const lamp=[p.x+.803*sin(p.a),2.766,p.z+.803*cos(p.a),lamps[i]?sweep:p.a,1,1,1,0]
    out.push(['sweepLamp',...lamp])

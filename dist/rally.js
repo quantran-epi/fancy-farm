@@ -1,6 +1,6 @@
 // One meeting on Minh's side of the river. Paths are saved as timed
 // waypoints so returning from a background tab never replays a handover.
-import {guards,member,slotOf,partner,duty,onWatch,isHandler,sentries} from './watch.js'
+import {activeOrder,guards,member,slotOf,partner,duty,onWatch,isHandler,sentries} from './watch.js'
 import {track,segments,towers} from './defense.js'
 import {gateIndex,patrolPose,walkRing} from './watch-scene.js'
 import {offDuty} from './crew.js'
@@ -61,6 +61,7 @@ export function callBlock(g,id,t){
  if(q&&t<q.finish)return 'Đang có người đến gặp Minh.'
  if(g.power.cut)return 'Bộ đàm đang mất điện.'
  if(b.raid)return 'Đội đang chặn kẻ đột nhập.'
+ if(guards.includes(id)&&activeOrder(b,id,t)?.drill)return 'Chờ hoàn thành lệnh.'
  if(id===chefId){
    if(chefShift(t)!=='kitchen'||chefShift(t+150000)!=='kitchen')return 'Mai đang nghỉ hoặc sắp hết ca.'
    if(g.estate?.kitchen?.pot||serving(g,t)||diningRound(g,t))return 'Mai đang lo bữa ăn.'

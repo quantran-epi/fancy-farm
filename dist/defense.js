@@ -6,7 +6,7 @@ import {bases} from './outpost-sites.js'
 // corners once. Combat, picking and the overview share these coordinates.
 import {riverRoute,embark,approach,hitInWater,sinkTime} from './river-raid.js'
 import {HOUR} from './climate.js'
-import {initWatch,stationDuty,posts,sentries,handlers} from './watch.js'
+import {stopDrill,initWatch,stationDuty,posts,sentries,handlers} from './watch.js'
 import {securityLoad,syncPower} from './power.js'
 import {issueStock} from './armory.js'
 import {log} from './life.js'
@@ -184,6 +184,7 @@ function startRaid(b,at,random){
    const cross=embark(routesToCliff[sector][lane],start,via)
    raiders.push({lane,outfit,start,...cross,stop:cross.climb+18000+integer(random()*9500)})
  }
+ for(const i of Object.keys(b.focus??{}))stopDrill(b,i,at)
  b.raid={sector,raiders}
 }
 // The drone has first refusal. One burst covers the lead threat while

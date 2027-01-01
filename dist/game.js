@@ -38,7 +38,7 @@ import {enlist,orderSteward,cancelOrder} from './steward.js'
 import {chefId,chefStatus,chefShift,roomStatus,offerCoffee} from './chef.js'
 import {roster,householdRadio,stewardPost,callName,assignment,reportFrom,reportText,staffProgress} from './intercom.js'
 import {bodyguardPost,household,accompanying,accompany} from './household.js'
-import {onWatch,sentries,posts,guards,partner,slotOf,duty,isHandler,rationPlan,coverage,member} from './watch.js'
+import {activeOrder,onWatch,sentries,posts,guards,partner,slotOf,duty,isHandler,rationPlan,coverage,member} from './watch.js'
 import {rearm} from './armory.js'
 import {careList,meatDecision,attention,gatherAtPen} from './care.js'
 import {alerts,storeBatches,reserveCard} from './domain.js'
@@ -673,6 +673,7 @@ function commandBody(i,t){
  const person=personalOrders(g,i,t,!indoors&&!outing&&!g.life.activity)
  const commands=person.actions.map(([label,key])=>btn(label,'give-'+i+'-'+key,'alt'))
  const q=g.guard.rally,meeting=rallyState(g.guard,i,t)
+ if(!outing&&guards.includes(i)&&activeOrder(g.guard,i,t)&&!meeting)commands.unshift(btn(isHandler(i)?'Xem đội tuần':'Xem chòi','post-'+i))
  const here=!outing||outing==='lodge'||outing==='rim'
  let line=person.state
  if(meeting){
@@ -729,7 +730,7 @@ function giveCommand(id,key,param,t){
  if(!row){show(panel,true);return toast('Công việc vừa thay đổi.')}
  if((panel==='contact'||guards.includes(id)&&outing!=='lodge')&&!useRadio(g,true,t))return toast('Bộ đàm đang mất điện.')
  let done=false
- if(key==='focus'||key==='normal')done=focusWatch(g,id,t,key==='focus')
+ if(['focus','normal','drill'].includes(key))done=focusWatch(g,id,t,key!=='normal',key==='drill')
  if(key==='follow'||key==='retire'){
    accompany(g.guard,key==='follow',t)
    done=true
@@ -743,7 +744,11 @@ function giveCommand(id,key,param,t){
  if(!done){show(panel,true);return toast('Chưa thể nhận việc này.')}
  if(panel==='contact'||guards.includes(id))radioNoise()
  close();update()
- if(!stale)toast(callName(id)+' · Đã nhận lệnh “'+row[0]+'”')
+ if(stale)return
+ if(key==='drill'&&!outing&&!indoors){
+   const text=isHandler(id)?'đang tập cho đàn chó.':'đang kiểm tra chòi.'
+   toast(callName(id)+' '+text+' <button class="seeOrder" data-a="seeOrder-'+id+'">Xem ngay</button>')
+ }else toast(callName(id)+' · Đã nhận lệnh “'+row[0]+'”')
 }
 function intercom(t){
  return householdRadio.map(i=>{
@@ -2294,6 +2299,10 @@ function act(code,el){
    return
  }
  if(a==='summon'||a==='dismiss')return radioMeeting(i,a==='dismiss',t)
+ if(a==='seeOrder'&&guards.includes(i)&&!outing&&!indoors&&!panel&&!g.life.activity){
+   if(activeOrder(g.guard,i,t)?.drill){close();return surveyRim(i)}
+   return toast('Đã kết thúc lượt kiểm tra.')
+ }
  if(a==='give')return giveCommand(i,code.split('-')[2],code.split('-')[3],t)
  if(panel==='person'&&a==='close')return close()
  if(panel==='person'&&a==='back')return goBack()
@@ -2737,7 +2746,7 @@ function act(code,el){
    if(useRadio(g,true,t))radioNoise()
    return show('contact')
  }
- if(a==='post'&&(panel==='contact'&&speaking===i||panel==='watchlist'&&guards.includes(i)))return travel(false,()=>surveyRim(i))
+ if(a==='post'&&!outing&&(['person','contact'].includes(panel)&&speaking===i||panel==='watchlist'&&guards.includes(i)))return travel(false,()=>surveyRim(i))
  if(a==='visitor')return show('visitor')
  if(a==='lookGuest'&&waiting(g,t))return travel(false,()=>{
    const v=waiting(g,now())

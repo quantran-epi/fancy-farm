@@ -141,13 +141,23 @@ export function activeOrder(b,id,t){
  const order=b.focus?.[id]
  return order&&order.start<=t&&t<order.until&&onWatch(b,slotOf(id),t)===id?order:null
 }
+// A drill stops the handler's feet, not the watch clock. Replacing a
+// command banks only its elapsed distance, never the unplayed remainder.
+export function paceOffset(q,t){
+ if(!q)return 0
+ return (q.drill?-1:.32)*Math.max(0,Math.min(q.until,t)-(q.begin??q.start))
+}
+export function stopDrill(b,i,t){
+ const q=b.focus?.[i]
+ if(q?.drill&&t<q.until)q.until=Math.max(q.start,t)
+}
 export function walked(b,t,i){
  const slot=slotOf(i)
  if(t<b.relievedAt)return legacyWalk(b.team[slot],b.watchStart,t)
  let total=b.routes[slot]+t-b.relievedAt
  if(b.focus)for(const id of [slot,partner(slot)]){
    const q=b.focus[id]
-   if(q)total+=.32*Math.max(0,Math.min(q.until,t)-q.start)
+   total+=paceOffset(q,t)
  }
  return total
 }
@@ -181,6 +191,7 @@ function reserve(b,i,t,length){
    const s=schedule(b,i,t)
    if(s.resting)start=Math.max(t,s.next-22*minute)
  }
+ if(guards.includes(i))stopDrill(b,i,start)
  m.mealAt=start
  m.eatingUntil=start+length
  m.beforeMeal=m.fed

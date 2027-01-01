@@ -11240,3 +11240,67 @@ test('Kiên starts following on foot at the meeting point, without returning to 
    assert.ok(Math.hypot(e.x-p.x,e.z-p.z)<.01)
  }
 })
+
+test('dog training holds a continuous position through five cues, cancellation, reload and a raid',async()=>{
+ const {personalOrders,focusWatch}=await import('./dist/crew-orders.js')
+ const {activeOrder,walked,coverage}=await import('./dist/watch.js')
+ const {patrolPose,dogPose,watchParty}=await import('./dist/watch-scene.js')
+ const {tickGuard}=await import('./dist/defense.js')
+ const {callBlock}=await import('./dist/rally.js')
+ for(const slot of [3,5]){
+   const g=f.start(0,t),b=g.guard
+   assert.ok(personalOrders(g,slot,t,true).actions.some(([,k])=>k==='drill'))
+   assert.ok(focusWatch(g,slot,t,true,true))
+   const {begin,until}=activeOrder(b,slot,t)
+   assert.ok(callBlock(g,slot,begin))
+   assert.equal(until-begin,15000)
+   const start=patrolPose(b,begin,slot)
+   const copy=JSON.parse(JSON.stringify(g))
+   for(const [i,action] of ['whistle','sit','scent','fan','gather'].entries()){
+     const at=begin+i*3000+1300,p=patrolPose(copy.guard,at,slot)
+     assert.equal(p.action,action)
+     assert.equal(p.d,start.d)
+     assert.equal(p.walking,false)
+     const dogs=[0,1,2].map(i=>dogPose(p,i))
+     if(i===1)assert.ok(dogs.every(p=>p.sit===1))
+     if(i===2)assert.ok(dogs[2].scent===1&&dogs[1].scent===0)
+     const drawn=[]
+     watchParty(drawn,copy,at/1000,at)
+     assert.equal(drawn.filter(p=>p[0]==='lead').length,12)
+     assert.equal(coverage(copy.guard,at).patrols.length,2)
+   }
+   assert.equal(walked(b,until+123,slot),walked(b,begin,slot)+123)
+   assert.ok(focusWatch(g,slot,until+234,true))
+   assert.equal(walked(b,until+1234,slot),walked(copy.guard,until+234,slot)+1320)
+   const raid=structuredClone(copy)
+   raid.guard.next=begin+5000
+   tickGuard(raid,raid.guard.next,()=>.3)
+   assert.ok(raid.guard.raid)
+   assert.equal(activeOrder(raid.guard,slot,begin+5001),null)
+   assert.equal(walked(raid.guard,begin+5200,slot),walked(copy.guard,begin,slot)+200)
+   const pausedAt=walked(copy.guard,begin+3980,slot)
+   assert.ok(focusWatch(copy,slot,begin+3980,false))
+   assert.equal(walked(copy.guard,begin+4700,slot),pausedAt+720)
+ }
+})
+test('tower check uses binoculars, writes, turns and signals without firing or taking the post offline',async()=>{
+ const {focusWatch}=await import('./dist/crew-orders.js')
+ const {towerPose,watchParty}=await import('./dist/watch-scene.js')
+ const {coverage}=await import('./dist/watch.js')
+ const g=f.start(0,t),before=g.guard.armory.watch
+ assert.ok(focusWatch(g,0,t,true,true))
+ for(const [i,action] of ['listen','scan','notes','signal','watch'].entries()){
+   const at=t+1250+3000*i
+   assert.equal(towerPose(g.guard,0,at).action,action)
+   const drawn=[]
+   watchParty(drawn,g,at/1000,at)
+   if(i===1)assert.ok(drawn.some(p=>p[0]==='binoculars'))
+   if(i===2)assert.ok(drawn.some(p=>p[0]==='page'))
+   if(i===3){
+     const [,x,,z,a]=drawn.find(p=>p.crew===0)
+     assert.ok(Math.abs(Math.atan2(-x,-z)-a)<1e-4)
+   }
+   assert.equal(coverage(g.guard,at).posts.length,4)
+ }
+ assert.equal(g.guard.armory.watch,before)
+})

@@ -1,6 +1,6 @@
 // One clock for the roster, the radio and both 3D views. A short visit
 // never moves the eight-hour rotation or advances the patrol odometer.
-import {meeting,member,duty,coverage,crewNames,guards,slotOf,partner,onWatch,reliefWindow,guardSleep,guardWake,committed,rationPlan,serve} from './watch.js'
+import {activeOrder,meeting,member,duty,coverage,crewNames,guards,slotOf,partner,onWatch,reliefWindow,guardSleep,guardWake,committed,rationPlan,serve} from './watch.js'
 import {HOUR,remaining} from './climate.js'
 import {items} from './farm.js'
 import {log,eat,enjoy} from './life.js'
@@ -36,7 +36,7 @@ export function replacement(g,i,t){
 }
 export function canVisit(g,i,t){
  const b=g.guard
- if(t<b.rally?.finish||!crewNames[i]||b.raid||committed(g,i)||!duty(b,i,t).active||duty(b,i,t).next<t+10*minute)return false
+ if(t<b.rally?.finish||activeOrder(b,i,t)?.drill||!crewNames[i]||b.raid||committed(g,i)||!duty(b,i,t).active||duty(b,i,t).next<t+10*minute)return false
  if(crewNames.some((_,j)=>duty(b,j,t).visiting)||duty(b,i,t).queued)return false
  if(!guards.includes(i))return true
  // The partner has to be awake and free for the full ten minutes.

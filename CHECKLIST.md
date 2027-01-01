@@ -1,5 +1,12 @@
 # Last Survival · Tiến độ ngày 01/01/2027
 
+## Đội chó tập theo lệnh và chòi báo hiệu · 01/01/2027
+
+- [x] Ra lệnh trực tiếp cho người đang trực. Bài tập 15 giây gồm huýt sáo gọi đàn, ra hiệu ngồi, cho đánh hơi, tỏa ra và thu đội hình. Chờ hết cua mới tập. Giữ nguyên quãng đường khi dừng, tải lại hoặc chuyển sang tuần nhanh.
+- [x] Lính chòi nghe lệnh, quan sát, ghi sổ, quay vào sân ra hiệu rồi canh tiếp. Từ sân có thể bấm Xem ngay. Báo động thật ngắt bài tập, không làm mất người trực.
+- [x] 10 bài kiểm tra liên quan đạt. Đã cập nhật bộ nhớ đệm.
+- [ ] Tiếp theo thêm cử chỉ giữa Minh và người tới gặp, giao việc riêng cho Tâm và Mai.
+
 ## Ra lệnh tại điểm hẹn · 01/01/2027
 
 - [x] Khi gặp trong sân, có thể giao cho lính gác tại đó 3 phút nếu còn đủ ca. Họ quay ra quan sát, giơ ống nhòm, nghe bộ đàm rồi trở về nhận lại chòi hoặc đội chó. Có thể cho về sớm. Kiên nhận lệnh Đi cùng tôi từ chính điểm hẹn.
