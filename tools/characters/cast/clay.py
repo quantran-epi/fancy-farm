@@ -11,54 +11,6 @@ sys.path[:0]=[str(HERE.parent),str(HERE.parent/'minh')]
 import sculpt
 from sculpt import *
 
-# --- Cloth and hats shared by the three ---
-def joint(z,a,b,k):return step(a,b,z) if k else 1
-def panel(name,lo,hi,m,inside,lift=.02,thick=.018,puff=0,h=.0095,seed=3,rows=COAT,edge=.02):
- """A cloth or leather sheet that hugs the coat. `inside(u,z)` is negative in the sheet."""
- def f(P):
-  x,y,z=P;e=inside(x,z);b=puff*(1-np.exp(np.minimum(e,0)/.05)) if puff else 0
-  return si(np.abs(shell(P,0,rows)-lift)-thick-b-.004*noise(x*8,y*8,z*8,seed),e,edge)+(y>.16)*1.
- return clay(name,lo,hi,h,f,m)
-def rect(cx,cz,w,h):return lambda x,z:np.maximum(np.abs(x-cx)-w,np.abs(z-cz)-h)
-def hang(t,pts,r,m,n=10,lift=.012,sub=4):
- """Lay a cord or strap over the front of a sculpted surface."""
- return tube([(x,front(t,x,z,lift),z) for x,z in pts],r,m,n,sub)
-def neck(m):clay('Neck',(-.23,-.25,2.5),(.23,.23,3.12),.014,lambda P:cone(P,(0,0,2.6),(0,-.015,3.0),.20,.185),m)
-def hips(m,rows=COAT):clay('Seat',(-.55,-.38,1.28),(.55,.38,1.9),.014,lambda P:ell(P,(0,.005,1.581),(.49,.322,.275)),m)
-def coat(m,lapped=1,rows=COAT):
- o=clay('Coat',(-.62,-.45,1.44),(.62,.45,2.74),.0105,lambda P:jacket(P,lapped,rows),m);return caster(o)
-def collar(m,s,drop=2.33):
- def f(P):
-  x,y,z=P;u=s*x
-  return si(np.abs(shell(P)-.030)-.020-.005*noise(x*7,y*7,z*7,4),np.maximum.reduce([.085-u,u-(.07+.75*(z-drop-.03)),z-2.66,u-.30]),.02)+(y>.12)*1.
- clay('Collar',(min(s*.05,s*.34),-.46,drop),(max(s*.05,s*.34),.1,2.7),.0095,f,m)
-def mop(m,low=3.035,side=.10,h=.0075,top=.480,wide=1,comb=.011):
- """Hair pressed on as one mass, then combed with a tool."""
- def f(P):
-  x,y,z=P;a=np.arctan2(x,y-.06);ax=np.abs(x)
-  d=ell(P,(0,.085,3.405),(.462*wide,.415,top))
-  d=su(d,cone((ax,y,z),(.415*wide,-.120,3.50),(.408*wide,-.155,3.245),.060,.022),.05)
-  d=su(d,ell(P,(0,.27,3.09),(.27,.17,.13)),.08)
-  n=noise(x*3,y*3,z*2.2,23);d+=comb*np.abs(np.sin(21*a+2.6*n+3*(z-3.3)))-.006+.003*np.sin(63*a+5*n)
-  return si(d,low+.05*np.cos(5*a)+side*step(.1,-.1,y)-z,.03)
- return clay('Hair',(-.56,-.44,2.5),(.56,.56,3.98),h,f,m)
-def locks(m,LOCKS,lo=(-.56,-.56,2.9),hi=(.56,-.06,3.96),h=.0066):
- def f(P):
-  d=None
-  for i,(q,r) in enumerate(LOCKS):
-   q=[Vector(v) for v in q];c=chain(P,q,r,.02);ax=(q[-1]-q[0]).normalized();n=ax.cross(Vector((0,-1,0))).normalized()
-   t=sum(p*k for p,k in zip(P,n));c=c+.007*np.abs(np.sin(95*t+2*noise(*[p*5 for p in P],i)));d=c if d is None else su(d,c,.008)
-  return d
- return clay('Locks',lo,hi,h,f,m)
-def dye(name,h,key,**kw):return mat(name+' '+key,h,**kw)
-def pelt(tone,key):
- m=mat('Honey clay '+key,tone,.5,0,60,sss=.35);return m
-def eyewear(ft,m,w=.112):
- for s in [-1,1]:
-  tube([(s*(EX+.008)+w*cos(a),-.462+.10*abs(s*(EX+.008)+w*cos(a))**1.4+.012*sin(a),3.230+w*.95*sin(a)) for a in [2*pi*k/24 for k in range(24)]],.0125,m,8,2,True)
-  tube([(s*(EX+.008+w),-.425,3.250),(s*.375,-.300,3.262),(s*.455,-.07,3.268),(s*.462,.04,3.235)],.0105,m,8,4)
- tube([(-.060,-.462,3.246),(0,-.484,3.266),(.060,-.462,3.246)],.0115,m,8,4)
-
 # --- Tam, the steward: straw hat, round glasses, full moustache, leather apron ---
 def tam():
  K='Tam';skin_=pelt('CB8F60',K);hair_=dye('Espresso','3A2A24',K,rough=.55,cloth=70)
@@ -70,11 +22,7 @@ def tam():
  look=dict(tone='CB8F60',blush='BC5533',flush=.72,beard=.25,wide=1.02,jaw=1.03,cheek=1.05,snout=1.16,open=.96,brow=1.25,arch=-.05,lift=.012,smile=1.1)
  def mug(name,sleep=False):
   h,ft=face(name,skin_,hair_,' '+K,sleep=sleep,**look)
-  def tache(P):
-   x,y,z=P;M=(np.sqrt(x*x+2e-5),y,z)
-   d=chain(M,[(.004,-.452,3.098),(.062,-.452,3.084),(.128,-.418,3.068),(.178,-.372,3.090)],[.028,.036,.026,.007],.02)
-   return d+.005*np.abs(np.sin(70*(M[0]*.55+z*1.1)))
-  clay('Moustache',(-.24,-.54,2.98),(.24,-.30,3.18),.0055,tache,hair_)
+  moustache(hair_)
   return ft
  sculpt.group='Rest '+K;mug(K+'Asleep',True);mop(hair_,3.05)
  locks(hair_,[([(.10,-.33,3.70),(-.06,-.40,3.64),(-.22,-.40,3.52),(-.35,-.32,3.46)],[.085,.085,.060,.012]),([(.06,-.34,3.71),(.20,-.37,3.62),(.34,-.31,3.50),(.42,-.22,3.42)],[.08,.08,.055,.012])])
@@ -108,14 +56,7 @@ def tam():
  sculpt.group='Lids '+K;lids(skin_,ft,**look)
  sculpt.group='Coat '+K;hips(jean);neck(skin_);t=coat(green)
  for s in (-1,1):collar(moss_,s)
- clay('Kerchief',(-.52,-.5,2.52),(.52,.46,2.95),.0105,wrap(2.735,.335,.285,.098,.035,6,2),ochre)
- for k,(x1,z1) in enumerate([(-.125,2.455),(.105,2.430)]):
-  def tail(P):
-   x,y,z=P;k_=np.clip((z-z1)/(2.66-z1),0,1);u=x-x1*(1-k_)-.0*k_;h=.066*(1-k_)+.022
-   v=y+.432-.030*k_+.012*np.sin(u*50+k)
-   return (np.sqrt(np.maximum(np.abs(u)-h,0)**2+np.maximum(np.abs(v)-.008,0)**2+np.maximum(z1+.45*np.abs(u+.03*(1-2*k))-z,0)**2+np.maximum(z-2.67,0)**2)-.019)*.8
-  clay('Kerchief tail',(-.26,-.54,2.36),(.26,-.30,2.72),.0085,tail,ochre)
- clay('Kerchief knot',(-.12,-.54,2.56),(.12,-.32,2.78),.0085,lambda P:ell(P,(0,-.428,2.672),(.066,.050,.056))-.010*noise(*[p*13 for p in P],5),ochre)
+ kerchief(ochre)
  bib=lambda x,z:np.maximum(np.abs(x)-np.interp(z,[1.50,1.98,2.10,2.34],[.43,.41,.275,.235]).astype('f4'),np.abs(z-1.915)-.420)
  o=panel('Bib',(-.56,-.50,1.44),(.56,.20,2.40),apron,bib,.034,.019,seed=8);b=caster(o)
  # Stitched hem, a cord waist and two straps over the shoulders
@@ -214,14 +155,7 @@ def kien():
  sculpt.group='Head '+K;ft=mug(K);mop(hair_,3.12,.14)
  locks(hair_,[([(.18,-.37,3.62),(.04,-.415,3.595),(-.11,-.43,3.55),(-.23,-.405,3.52)],[.045,.052,.042,.008])])
  start=len(pieces[sculpt.group])
- def cap_(P):
-  x,y,z=P
-  d=ell((x+.10*step(3.6,3.95,z),y-.03,z),(0,.02,3.765),(.600,.555,.205))
-  d=su(d,ell(P,(-.30,-.04,3.735),(.340,.360,.150),(0,-.30,0)),.10)
-  d=ss(d,ell(P,(.20,-.10,4.02),(.36,.42,.11),(0,.20,0)),.10)
-  a=np.arctan2(x,-y);d-=folds((a,z,x),(2.1,3.0,1.2),.022,41)*step(3.92,3.66,z)+.010*noise(x*4,y*4,z*4,42)
-  return si(d,3.60-z,.03)
- clay('Beret',(-.76,-.66,3.5),(.66,.70,4.06),.0105,cap_,felt)
+ beret(felt)
  clay('Beret band',(-.58,-.58,3.5),(.58,.60,3.68),.009,lambda P:np.sqrt(np.maximum(np.abs(np.hypot(P[0],(P[1]-.02)*1.04)-.500)-.012,0)**2+np.maximum(np.abs(P[2]-3.588)-.032,0)**2)-.016-.003*noise(*[p*9 for p in P],7),strap)
  bt=caster(pieces[sculpt.group][start]);egg((-.04,.05,topz(bt,-.04,.05,.012)),(.018,.018,.032),felt,n=12)
  # Brass shield with a star, over the left eye
@@ -231,12 +165,7 @@ def kien():
   a=k*2*pi/5;egg((.21+.018*sin(a),-.590,3.737+.018*cos(a)),(.010,.007,.021),gold,(0,a,0),10)
  y=front(bt,.21,3.735);transform(j,(.21,-.575,3.735),(.10,0,.34),(0,y+.575-.004,0))
  transform(start,(0,0,3.55),(-.10,-.07,0),(0,0,-.012))
- # Headset on the right ear with a boom to the mouth
- clay('Ear cup',(-.62,-.20,3.06),(-.38,.16,3.40),.0075,lambda P:si(ell(P,(-.480,-.020,3.225),(.085,.130,.150)),-P[0]-.555,.02)-.002*noise(*[p*9 for p in P],3),rubber)
- egg((-.556,-.02,3.225),(.012,.060,.070),dial,n=20)
- tube([(-.50,-.06,3.56),(-.525,-.03,3.45),(-.520,-.02,3.34)],[.020,.022,.024],black,10,4)
- tube([(-.525,-.09,3.170),(-.478,-.28,3.060),(-.330,-.415,3.005),(-.205,-.462,3.012)],[.013,.011,.010,.010],black,9,5)
- egg((-.180,-.466,3.016),(.040,.026,.026),black,n=16)
+ headset()
  sculpt.group='Lids '+K;lids(skin_,ft,**look)
  sculpt.group='Coat '+K;hips(jean);neck(skin_);t=coat(navy)
  clay('Gaiter',(-.50,-.46,2.54),(.50,.42,2.96),.0105,wrap(2.735,.315,.268,.100,.0,9,3),gaiter)
@@ -253,9 +182,7 @@ def kien():
   panel('Flap',(min(s*.03,s*.40),-.66,1.80),(max(s*.03,s*.40),-.1,2.02),webbing,rect(s*.205,1.910,.118,.046),.140,.016,0,.0085,16);stud((s*.205,front(p,s*.205,1.88)-.048,1.885),.021)
  tube([(.578*sin(a),.004-.412*cos(a),1.620) for a in [2*pi*k/44 for k in range(44)]],.044,strap,12,2,True)
  buckle(0,-.458,1.620,.150,.120)
- # Rifle sling: over the left shoulder, across the plate, under the right arm
- sl=lambda x,z:front(b,x,z,.030)
- tube([(.345,.10,2.700),(.365,-.06,2.715),(.290,-.275,2.57),(.200,sl(.200,2.38),2.38),(.060,sl(.060,2.19),2.19),(-.100,sl(-.100,2.00),2.00),(-.250,sl(-.250,1.84)-.05,1.84),(-.420,-.275,1.700),(-.560,-.02,1.60)],.026,strap,10,5)
+ sling(strap,b)
  # Name tape and a shoulder radio with its curled cord
  y=front(b,-.115,2.285)-.008;box((-.115,y,2.290),(.170,.020,.052),steel,.007,(-.10,0,0));stitches((-.185,y-.014,2.290),(-.045,y-.014,2.290),6,pale_)
  y=front(b,.13,2.27)-.040;box((.130,y,2.275),(.098,.066,.165),rubber,.018);box((.130,y-.030,2.300),(.074,.016,.060),dial,.005);tube([(.160,y,2.34),(.160,y,2.44),(.162,y+.01,2.52)],[.013,.008,.007],black,8)
@@ -268,29 +195,7 @@ names=[a for a in sys.argv[sys.argv.index('--')+1:] if a in WHO] or list(WHO)
 crew=[]
 for n in names:
  k0=set(pieces);crew.append(WHO[n]());print('SCULPTED',n,flush=True)
-nodes={}
-bpy.ops.object.select_all(action='SELECT');bpy.context.view_layer.objects.active=next(iter(pieces.values()))[0];bpy.ops.object.convert(target='MESH')
-for key,obs in pieces.items():
- bpy.ops.object.select_all(action='DESELECT')
- for ob in obs:ob.select_set(True)
- bpy.context.view_layer.objects.active=obs[0];bpy.ops.object.join();ob=bpy.context.object;ob.name=key;nodes[key]=ob
- bpy.ops.object.transform_apply(location=True,rotation=True,scale=True)
- print('NODE',key,len(ob.data.polygons),flush=True)
-
-def studio(W,H,samples):
- def aim(o,at):o.rotation_euler=(Vector(at)-o.location).to_track_quat('-Z','Y').to_euler()
- def lamp(p,power,h,size):
-  d=bpy.data.lights.new('Lamp','AREA');d.energy=power;d.color=rgb(h)[:3];d.shape='DISK';d.size=size
-  o=bpy.data.objects.new('Lamp',d);scene.collection.objects.link(o);o.location=p;aim(o,(0,0,3))
- lamp((-5.5,-7.8,7.3),1330,'FFE2BF',4.2);lamp((5.8,-6.7,5.8),1040,'CFE0EE',7);lamp((4.2,4.2,6.4),840,'FFB36B',2.2)
- scene.world=bpy.data.worlds.new('Dusk');scene.world.use_nodes=True;bg=scene.world.node_tree.nodes['Background'];bg.inputs[0].default_value=rgb('9FB6BE');bg.inputs[1].default_value=.22
- d=bpy.data.cameras.new('Cam');cam=bpy.data.objects.new('Cam',d);scene.collection.objects.link(cam);scene.camera=cam;d.type='ORTHO'
- scene.render.engine='CYCLES';scene.cycles.samples=samples;scene.cycles.use_denoising=True
- if sys.platform=='darwin':
-  q=bpy.context.preferences.addons['cycles'].preferences;q.compute_device_type='METAL';q.get_devices();scene.cycles.device='GPU'
- scene.view_settings.view_transform='AgX';scene.view_settings.look='AgX - High Contrast';scene.view_settings.exposure=.25
- scene.render.resolution_x=W;scene.render.resolution_y=H;scene.render.film_transparent=True
- return cam,aim
+nodes=assemble()
 for o in nodes.values():o.hide_render=True
 if 'look' in sys.argv:
  # A row of busts, then a second row seen from the side
@@ -311,30 +216,15 @@ mobile.CLOSE=True
 mobile.dyes.update({'Straw Tam':(184,148,92),'Mustard Tam':(160,106,44),'Chef white Mai':(188,181,168),'Toque Mai':(196,190,178),
  'Crimson Mai':(146,38,34),'Apron Mai':(146,46,38)})
 dest=Path(sys.argv[sys.argv.index('--')+1]).resolve()
-WEIGHT={'Cheeks':4,'Espresso':1.6,'Honey clay':1.3,'Coffee':5,'Obsidian':9,'Sclera':2,'Light':9,'Navy':.3}
-def parts(node,budget,frame):
- me=nodes[node].data;area=defaultdict(float);count=defaultdict(int)
- for p in me.polygons:area[p.material_index]+=p.area;count[p.material_index]+=len(p.vertices)-2
- names_=[m.name for m in me.materials];w={i:a*WEIGHT.get(names_[i].split(' Tam')[0].split(' Mai')[0].split(' Kien')[0],1) for i,a in area.items()}
- total=sum(w.values())
- return [mobile.select(node,names_[i],min(count[i],max(60,round(budget*w[i]/total))),frame) for i in sorted(w)]
-LOW={'Tam':.040,'Mai':.010,'Kien':.040} # Heads sit a little lower than Minh's tilted one
-def up(x,y,z):return .45*x,.45*(z-LOW[K])-1.408,-.45*y
-def lie(x,y,z):a,b,c=up(x,y,z);return 1.12*a,1.12*c+.089,-1.12*b
-def stand(x,y,z):return .45*x,.45*z,-.45*y
-def bake(p):return mobile.bake(p,studio=True)
+LOW={'Mai':.010}
 pack={}
 for c in crew:
- K=c['key']
- pack['npcClayHead'+K]=bake(parts('Head '+K,30000,up))
- pack['npcClayLids'+K]=bake(parts('Lids '+K,900,up))
- pack['npcClayRest'+K]=bake(parts('Rest '+K,12000,lie))
+ K=c['key'];low=LOW.get(K,.040)
+ pack['npcClayHead'+K]=bake(parts('Head '+K,30000,up(low)))
+ pack['npcClayLids'+K]=bake(parts('Lids '+K,900,up(low)))
+ pack['npcClayRest'+K]=bake(parts('Rest '+K,12000,lie(low)))
  pack['npcClayCoat'+K]=bake(parts('Coat '+K,22000,stand))
- g=.88 if K=='Mai' else .96
- sleeve=lambda m,rows,*a:mobile.tube(m,[(x,q*g) for x,q in rows],*a)
- pack['npcClayArm'+K]=bake([sleeve(c['cloth'],[(-.21,.040),(-.11,.092),(.06,.110),(.46,.106),(.78,.096),(.99,.095),(1.18,.058)])])
- pack['npcClayWrist'+K]=bake([sleeve(c['cloth'],[(-.21,.041),(-.09,.087),(.2,.099),(.44,.093),(.52,.096),(.78,.080)]),
-  sleeve(c['cuff'],[(.51,.086),(.56,.104),(.80,.102),(.86,.088)],12,4)])
+ sleeves(pack,K,c['cloth'],c['cuff'],.88 if K=='Mai' else .96)
 mobile.pack(dest/'clay-cast.bin.gz',pack)
 
 # Portraits for the household menus, in the same light as Minh's
@@ -342,7 +232,7 @@ if len(crew)==3:
  cam,aim=studio(576,192,128)
  for i,K in enumerate(('Mai','Tam','Kien')):
   for k in ('Head ','Coat '):
-   o=nodes[k+K].copy();scene.collection.objects.link(o);o.hide_render=False;o.location=((i-1)*2.1,0,-LOW[K] if k=='Head ' else 0);o.rotation_euler=(0,0,.22)
+   o=nodes[k+K].copy();scene.collection.objects.link(o);o.hide_render=False;o.location=((i-1)*2.1,0,-LOW.get(K,.040) if k=='Head ' else 0);o.rotation_euler=(0,0,.22)
  cam.location=(0,-12,4.1);aim(cam,(0,0,3.36));cam.data.ortho_scale=6.3
  scene.render.image_settings.file_format='WEBP';scene.render.image_settings.color_mode='RGBA';scene.render.image_settings.quality=93
  scene.render.filepath=str(dest/'house-cast.webp');bpy.ops.render.render(write_still=True)

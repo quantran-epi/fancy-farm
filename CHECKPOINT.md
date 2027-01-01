@@ -1,5 +1,12 @@
 # Last Survival · Điểm tiếp tục ngày 01/01/2027
 
+## Đội gác chất đất sét · 01/01/2027
+
+- `tools/characters/cast/crew.py` nặn 12 người của hai ca (0–5, 8–13) và 4 bộ quân phục. Xuất `dist/crew-cast.bin.gz` (chỉ WebGL) và chân dung `watch-cast.webp`. Khăn và đai đạn phân biệt từng tổ.
+- Phần nặn dùng chung (áo, tóc, khăn, mũ nồi, tai nghe, dây súng, đóng gói) nằm trong `tools/characters/sculpt.py`.
+- Người dắt chó đeo bao súng ở hông phải và đai chéo có túi thưởng, không đeo súng dài. Bao súng đi theo thân.
+- Bàn tay đất sét dựng theo ba tông da, dùng chung cho người nhà và đội gác.
+
 ## Đồ cầm tay khớp với người · 01/01/2027
 
 - `tools/characters/cast/gear.py` nặn súng, dây đeo, ống nhòm, sổ trực, bút chì, xô có quai, bình tưới, thìa, sách. Xuất `dist/gear-cast.bin.gz`, chỉ dùng cho WebGL. Thiếu gói thì giữ vật dụng cũ.

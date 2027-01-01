@@ -11375,6 +11375,33 @@ test('Clay household keeps every hand on its job while the spine bends and eyes 
  assert.ok(blinked>20&&blinked<200,'blinks '+blinked)
 })
 
+test('All twelve guards wear their own clay head, lids, sleeves and matching kit',async()=>{
+ const {installCast,installClay,installGear,clayCast,dressCast}=await import('./dist/cast.js')
+ const {teamMember}=await import('./dist/watch-scene.js')
+ const geo={}
+ for(const pack of ['house','watch','minh','clay','gear','crew'])installCast(new Uint8Array(gunzipSync(fs.readFileSync('dist/'+pack+'-cast.bin.gz'))),geo)
+ installClay(geo);installGear(geo)
+ const eyes={x:1.4,z:3.6,eye:1.63,focal:900}
+ for(const id of [0,1,2,3,4,5,8,9,10,11,12,13]){
+  let blinked=0
+  const handler=[3,5,11,13].includes(id)
+  for(let t=0;t<9;t+=.04){
+   const list=[]
+   teamMember(list,id,{x:1,z:2,a:.6,step:0,action:'walk',lift:0,wave:0,sign:1,lit:true},.02,0,t)
+   assert.ok(list.flat().every(v=>typeof v!=='number'||Number.isFinite(v)))
+   const clay=clayCast(dressCast(list,geo,eyes,t,0,true)),ids=clay.map(p=>p[0])
+   assert.ok(ids.every(n=>!n.startsWith('npc')||geo[n]),ids.join())
+   assert.ok(ids.includes('npcClayHeadG'+id),ids.join())
+   assert.equal(ids.filter(n=>n.startsWith('npcClayPalm')).length,2)
+   assert.equal(ids.includes('npcGearHolster')&&ids.includes('npcGearCrossbelt')&&ids.includes('npcGearTorch'),handler,ids.join())
+   assert.equal(ids.includes('npcGearRifle')&&ids.includes('npcGearSling'),!handler)
+   blinked+=ids.includes('npcClayLidsG'+id)
+  }
+  assert.ok(blinked>3&&blinked<100,id+' blinks '+blinked)
+  assert.ok(geo['npcClayRestG'+id])
+ }
+})
+
 test('Slung rifles ride on the torso and carried tools stay inside the fists',async()=>{
  const {installCast,installClay,installGear,clayCast,dressCast}=await import('./dist/cast.js')
  const {walkingStaff,stewardActor}=await import('./dist/household.js')

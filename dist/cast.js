@@ -118,11 +118,11 @@ function pose(body,{bow,twist,roll,breath}){
  out.stance=body
  return out
 }
-// Anything worn on the back, or a rifle across the chest, belongs to the torso, not to the spot it was drawn.
+// A holster, anything on the back or a rifle across the chest belongs to the torso, not to the spot it was drawn.
 function worn(q,body){
  const [,x,y,z,a,,h]=body.stance,c=cos(a),d=sin(a)
  const dx=q[1]-x,dz=q[3]-z,v=q[2]-y,w=d*dx+c*dz
- if(w>(q[0]==='rifle'?.3:-.08)*h||w<-.5*h||v<.3*h||v>1.6*h||abs(c*dx-d*dz)>.5*h)return q
+ if(q[0]!=='sidearm'&&(w>(q[0]==='rifle'?.3:-.08)*h||w<-.5*h||v<.3*h||v>1.6*h||abs(c*dx-d*dz)>.5*h))return q
  // Carry the offset behind the spine through the bow as well.
  const bow=body.pitch,turn=body[4]
  const at=joint(body,c*dx-d*dz,v),e=w*cos(bow)
@@ -309,20 +309,23 @@ export function dressCast(list,geo,eyes,t,scale=0,lively=false){
 
 // Hand-sculpted stand-ins share every joint with the cast above. WebGL swaps
 // them in once both clay packs arrive. Palms borrow Minh's, in each skin tone.
-const girth={Mai:.93,Kien:1.04}
-const clay=new Map(),tint={Tam:[.967,.947,.906],Mai:[1.052,1.073,1.17],Kien:[.862,.795,.717]}
+const girth={Mai:.93,Kien:1.04,Watch1:1.03,Watch2:.98}
+// Minh's clay palms in the three skin tones, in the order of `skin` above.
+const clay=new Map(),tint=[[1.052,1.073,1.17],[.967,.947,.906],[.862,.795,.717]]
 export function installClay(geo){
  if(!geo.npcMinhGripl)return // No hands or seat without Minh's pack. Keep the older cast.
  for(const id of Object.keys(geo))if(id.startsWith('npcClay'))clay.set('npc'+id.slice(7),id)
- for(const [who,gain] of Object.entries(tint))for(const side of ['L','R']){
+ for(const [tone,gain] of tint.entries())for(const side of ['L','R']){
+   const id='Palm'+side+tone
+   if(geo['npcClay'+id])continue
    const [p,n,f,block]=geo['npcMinhGrip'+side.toLowerCase()]
    const data=new Uint8Array(block.buffer,p,n*12+f*6).slice()
    for(let i=0;i<n;i++)for(let c=0;c<3;c++)data[i*12+9+c]=min(255,data[i*12+9+c]*gain[c])
-   geo['npcClayPalm'+side+who]=[0,n,f,data]
+   geo['npcClay'+id]=[0,n,f,data]
  }
 }
 // Tools in clay, on the grip points of the village meshes they replace.
-const gear={rifle:'Rifle',binoculars:'Binoculars',pail:'Pail',wateringCan:'Can',spoon:'Spoon',novel:'Book'}
+const gear={handTorch:'Torch',torchGlass:'Beam',sidearm:'Holster',rifle:'Rifle',binoculars:'Binoculars',pail:'Pail',wateringCan:'Can',spoon:'Spoon',novel:'Book'}
 export function installGear(geo){
  for(const [id,name] of Object.entries(gear))if(geo['npcGear'+name])clay.set(id,'npcGear'+name)
  if(geo.npcGearPage)clay.set('leaf','npcGearPage')
@@ -331,7 +334,7 @@ export function installGear(geo){
 export function clayCast(parts){
  if(!clay.size)return parts
  const out=[]
- let who='',face=false,writing=false,book=null
+ let who='',face='',writing=false,book=null,coat=null
  for(const p of parts){
    // A guard's loose page is the duty log. Mai turns a real one in her book.
    const id=p[0]==='page'&&/Kien|Watch/.test(who)&&clay.has('log')?'log':p[0]
@@ -347,6 +350,8 @@ export function clayCast(parts){
      q.pitch=p.pitch
      out.push(q)
      if(id==='rifle'&&p[8]>.5)out.push(Object.assign(['npcGearSling',...p.slice(1)],{pitch:p.pitch}))
+     // A dog handler has no rifle. The chest strap is a shoulder belt instead.
+     if(id==='sidearm'&&coat)out.push(Object.assign(['npcGearCrossbelt',...coat.slice(1)],{pitch:coat.pitch}))
      writing=id==='log'
      if(id==='novel')book=q
      continue
@@ -357,19 +362,19 @@ export function clayCast(parts){
      continue
    }
    if(!id.startsWith('npc')){out.push(p);continue}
-   if(id.startsWith('npcCoat')){who=id.slice(7);writing=false;book=null}
+   if(id.startsWith('npcCoat')){who=id.slice(7);writing=false;book=coat=null}
    let to=clay.get(id),shut=false
    if(id==='npcEyes'&&face){
      // The sculpt has its own eyes. Only a blink needs a lid.
      if(p[6]>p[5]*.5)continue
-     to=clay.get('npcLids'+who);shut=true
-   }else if(id.startsWith('npcPalm')&&clay.has('npcCoat'+who))to='npcClayPalm'+id[7]+who
-   if(id.startsWith('npcHead'))face=!!to
+     to=clay.get('npcLids'+face);shut=true
+   }else if(id.startsWith('npcPalm')&&clay.has('npcCoat'+who))to='npcClay'+id.slice(3)
+   if(id.startsWith('npcHead'))face=to?id.slice(7):''
    if(!to){out.push(p);continue}
    const q=p.slice()
    q[0]=to
    if(shut)q[6]=q[5]
-   if(id.startsWith('npcCoat')){q[5]*=girth[who]??1;q[7]*=girth[who]??1}
+   if(id.startsWith('npcCoat')){q[5]*=girth[who]??1;q[7]*=girth[who]??1;coat=q}
    q.pitch=p.pitch
    out.push(q)
    if(writing&&id.startsWith('npcPalmL')){out.push(['npcGearPencil',...q.slice(1,5),1,1,1,0]);writing=false}

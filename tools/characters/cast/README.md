@@ -25,6 +25,7 @@ blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/home.
 blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/clay.py -- dist final
 blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/gear.py -- dist final
 blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/guards.py -- dist
+blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/crew.py -- dist final
 blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/valley.py -- dist
 blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/hazards.py -- dist
 blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/range.py -- dist
@@ -34,7 +35,9 @@ npm test
 
 `home.py` ghi mẫu dự phòng và chân dung cũ. Chạy `clay.py` sau đó để lấy lại chân dung đất sét. Muốn xem nhanh một người: `clay.py -- look Tam` ghi `look.png` vào thư mục đang đứng.
 
-`gear.py` nặn đồ cầm tay: súng, dây đeo, ống nhòm, sổ trực, bút chì, xô, bình tưới, thìa, sách. Mỗi món dùng lại gốc tọa độ và điểm cầm của lưới cũ trong `village.bin.gz`. `gear.py -- look` ghi `gear.png`.
+`guards.py` ghi mẫu dự phòng và chân dung cũ của đội gác. Chạy `crew.py` sau đó để lấy mười hai người đất sét và chân dung mới. `crew.py -- look 0 4` chỉ nặn hai người và ghi `crew.png`. Kiểu mũ, màu da và màu khăn trong hai tệp phải khớp nhau, để mặt không đổi khi lại gần.
+
+`gear.py` nặn đồ cầm tay: đèn pin, bao súng, đai dắt chó, súng, dây đeo, ống nhòm, sổ trực, bút chì, xô, bình tưới, thìa, sách. Mỗi món dùng lại gốc tọa độ và điểm cầm của lưới cũ trong `village.bin.gz`. `gear.py -- look` ghi `gear.png`.
 
 ## Kiểm tra khi sửa
 

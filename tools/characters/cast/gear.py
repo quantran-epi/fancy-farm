@@ -32,7 +32,7 @@ def ring(c,r,thick,m,axis='y',n=32):
 
 walnut=mat('Walnut','6E3F22',.5,0,40,.5);steel=mat('Gunmetal','2B3138',.4,.4,50);blued=mat('Blued steel','39434C',.4,.4,50)
 canvas=mat('Gear canvas','55603F',.9,0,120);hide=mat('Gear leather','5A3220',.55,0,60,.5);brass_=mat('Gear brass','A9803A',.35,.7)
-lens_=mat('Lens','3E6C78',.1);paper=mat('Log paper','D2C29B',.9,0,90);ruled=mat('Ruled line','8D8468',.9);cover=mat('Log cover','7A2F26',.6,0,60,.4)
+lit=mat('Light beam','FFF6D2',.3);glass=mat('Lamp glass','C9D2C8',.1);lens_=mat('Lens','3E6C78',.1);paper=mat('Log paper','D2C29B',.9,0,90);ruled=mat('Ruled line','8D8468',.9);cover=mat('Log cover','7A2F26',.6,0,60,.4)
 tin=mat('Galvanised','7D8C90',.45,.4,50);green=mat('Enamel','4C7A66',.5,0,50);beech=mat('Gear beech','A9743F',.6,0,40);lead_=mat('Pencil','C4902F',.5);dark=mat('Pencil lead','2A2624',.5)
 
 def rifle():
@@ -156,8 +156,36 @@ def page():
  for s in (-1,1):
   for k in range(9):
    y=-.140+.034*k;tube([(x,y,w(x)+s*.0034) for x in np.linspace(.045,.265-.07*(k==3),6)],.0016,ruled,6,3)
-THINGS=dict(Page=page,Rifle=rifle,Sling=sling,Binoculars=binoculars,Log=log,Pencil=pencil,Pail=pail,Can=can,Spoon=spoon,Book=book)
-BUDGET=dict(Page=1500,Rifle=11000,Sling=900,Binoculars=7000,Log=4000,Pencil=260,Pail=7000,Can=9000,Spoon=1400,Book=4500)
+def torch():
+ """Gripped round the barrel at the origin. The lens faces game +z."""
+ sculpt.group='Torch'
+ lump('Barrel',(-.07,-.16,-.07),(.07,.22,.07),lambda P:cone(P,(0,.165,0),(0,-.12,0),.0430,.0430)-.0035*np.abs(np.sin(P[1]*130))*step(.14,.11,P[1])*step(-.10,-.07,P[1]),canvas,.0042)
+ lump('Torch head',(-.13,-.30,-.13),(.13,-.08,.13),lambda P:ss(si(chain(P,[(0,-.095,0),(0,-.150,0),(0,-.215,0),(0,-.262,0)],[.046,.060,.094,.098],.01),-(P[1]+.276),.006),si(cone(P,(0,-.200,0),(0,-.33,0),.058,.108),P[1]+.222,.01),.006),steel,.0042)
+ ring((0,-.268,0),.0935,.0105,brass_);ring((0,-.118,0),.0495,.0075,brass_);ring((0,.150,0),.0440,.0075,brass_)
+ egg((0,-.236,0),(.080,.010,.080),glass,n=24);egg((0,-.240,0),(.020,.012,.020),glint,n=12)
+ lump('Switch',(-.02,-.12,.03),(.02,-.03,.07),lambda P:rb(P,(0,-.082,.047),(.011,.024,.010),.007),cover)
+ tube([(0,.205,-.01),(.030,.235,-.035),(.026,.245,-.095),(-.010,.240,-.110),(-.024,.225,-.060),(0,.205,-.012)],.0055,hide,8,5)
+def beam():
+ """The lit lens, just proud of the glass."""
+ sculpt.group='Beam';egg((0,-.262,0),(.084,.012,.084),lit,n=28)
+def holster():
+ """Hangs from the belt on the right hip, pistol butt to the rear."""
+ sculpt.group='Holster'
+ lump('Holster',(-.06,-.09,-.16),(.07,.11,.15),lambda P:chain(P,[(.004,.012,.085),(.004,.004,.020),(.004,-.012,-.085)],[.046,.040,.027],.03)+np.maximum(0,np.abs(P[0]-.004)-.030)*1.2,hide,.0042)
+ lump('Belt loop',(-.02,-.05,.04),(.08,.07,.20),lambda P:rb(P,(.036,.012,.125),(.016,.036,.055),.010),hide,.0042)
+ lump('Flap',(-.07,-.07,.02),(.07,.10,.15),lambda P:rb(P,(-.012,.012,.088),(.030,.052,.038),.022),hide,.0042);egg((-.045,.004,.066),(.007,.011,.011),brass_,n=12)
+ lump('Pistol grip',(-.04,.02,.05),(.04,.16,.18),lambda P:chain(P,[(.004,.040,.100),(.004,.078,.122),(.004,.106,.090)],[.021,.021,.019],.02),walnut,.0038);ring((.004,.112,.070),.011,.0035,brass_,'x',16)
+ tube([(.0,-.040,-.060),(.0,-.030,-.090),(.0,-.010,-.108)],.004,brass_,7,3)
+def crossbelt():
+ """A dog handler's shoulder belt crosses the back, with a pouch of treats. In the coat's own frame."""
+ sculpt.group='Crossbelt'
+ def back(x,z,lift=.072):
+  W,D,Y=(float(np.interp(z,[r[0] for r in COAT],[r[k] for r in COAT])) for k in (3,4,2));return Y+D*max(.02,1-abs(x/W)**2.35)**(1/2.35)+lift
+ pts=[(.345,.10,2.700),(.345,.235,2.640)]+[(x,back(x,z),z) for x,z in [(.285,2.50),(.17,2.34),(.03,2.17),(-.12,2.00),(-.28,1.83),(-.42,1.70)]]+[(-.560,.130,1.620),(-.590,-.02,1.600)]
+ tube([tuple(.45*q for q in p) for p in pts],.0117,hide,10,6)
+ y=.45*back(.03,2.17);lump('Treat pouch',(-.07,y-.03,.88),(.09,y+.09,1.06),lambda P:rb(P,(.012,y+.022,.965),(.058,.028,.058),.020,(0,.72,0)),canvas,.0045);lump('Pouch lid',(-.08,y-.02,.92),(.10,y+.09,1.07),lambda P:rb(P,(-.006,y+.030,.985),(.060,.028,.030),.016,(0,.72,0)),hide,.0045);egg((.014,y+.062,.966),(.009,.006,.009),brass_,n=12)
+THINGS=dict(Torch=torch,Beam=beam,Holster=holster,Crossbelt=crossbelt,Page=page,Rifle=rifle,Sling=sling,Binoculars=binoculars,Log=log,Pencil=pencil,Pail=pail,Can=can,Spoon=spoon,Book=book)
+BUDGET=dict(Torch=4000,Beam=300,Holster=3000,Crossbelt=2500,Page=1500,Rifle=11000,Sling=900,Binoculars=7000,Log=4000,Pencil=260,Pail=7000,Can=9000,Spoon=1400,Book=4500)
 for f in THINGS.values():f()
 nodes={}
 bpy.ops.object.select_all(action='SELECT');bpy.context.view_layer.objects.active=next(iter(pieces.values()))[0];bpy.ops.object.convert(target='MESH')
@@ -172,7 +200,7 @@ if 'look' in sys.argv:
  for p,power,size in (((-2,-3,3),160,1.6),((2.4,-2.4,1.8),90,2.5),((1.5,2,2.5),80,1)):
   d=bpy.data.lights.new('L','AREA');d.energy=power;d.size=size;o=bpy.data.objects.new('L',d);scene.collection.objects.link(o);o.location=p;aim(o,(0,0,0))
  scene.world=bpy.data.worlds.new('W');scene.world.use_nodes=True;scene.world.node_tree.nodes['Background'].inputs[0].default_value=(.35,.42,.45,1)
- at=dict(Rifle=(-.55,0,.62),Binoculars=(.55,0,.62),Log=(-.95,0,.02),Pencil=(-.45,0,.02),Pail=(0,0,-.05),Can=(.62,0,.08),Spoon=(-.45,0,-.25),Book=(-.55,0,-.55))
+ at=dict(Rifle=(-.55,0,.62),Binoculars=(.55,0,.62),Log=(-.95,0,.02),Pencil=(-.45,0,.02),Pail=(0,0,-.05),Can=(.62,0,.08),Spoon=(-.45,0,-.25),Torch=(.3,0,-.5),Beam=(.6,0,-.5),Holster=(.85,0,-.5),Crossbelt=(1.3,0,-1),Page=(-3,0,0),Sling=(-3,0,0),Book=(-.55,0,-.55))
  for k,ob in nodes.items():ob.location=at[k];ob.rotation_euler=(.55 if k in('Log','Book') else 0,0,.0 if k in('Rifle','Spoon') else .6)
  d=bpy.data.cameras.new('C');cam=bpy.data.objects.new('C',d);scene.collection.objects.link(cam);scene.camera=cam;d.type='ORTHO';d.ortho_scale=2.3;cam.location=(0,-5,2.2);aim(cam,(0,0,.08))
  scene.render.engine='CYCLES';scene.cycles.samples=48;scene.cycles.use_denoising=True

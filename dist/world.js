@@ -2962,7 +2962,7 @@ export async function init(state,onTap,tick){
      await after
      installCast(bytes,geo)
      if(name==='house')castHands(geo,eng.memory.buffer)
-     if(name==='clay')installClay(geo)
+     if(name==='clay'||name==='crew')installClay(geo)
      if(name==='gear')installGear(geo)
      changed=true
    }catch(error){console.warn('Dùng nhân vật dự phòng',name,error.message)}
@@ -2970,7 +2970,9 @@ export async function init(state,onTap,tick){
  for(const name of ['house','watch','valley','hazards'])void loadCast(name)
  // Clay hands come from Minh's pack, so his sculpt lands first.
  if(gpu){
-   void loadCast('clay',loadCast('minh'))
+   const minh=loadCast('minh')
+   void loadCast('clay',minh)
+   void loadCast('crew',minh)
    void loadCast('gear')
  }
 }
