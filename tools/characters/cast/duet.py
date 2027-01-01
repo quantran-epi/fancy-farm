@@ -4,6 +4,7 @@ blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/duet.
 from pathlib import Path
 import sys
 from math import exp
+from random import Random
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from studio import *
 
@@ -31,7 +32,12 @@ def torso(m):
                         (.326,.144,.104,0),(.416,.158,.116,0),(.53,.159,.114,0)]
     grid=[]
     steps=60 if m else 108
-    for y,w,d,mid in spline(rings,3 if m else 4):
+    rows=spline(rings,3 if m else 4)
+    if not m:
+        # Extra loops only between the lower ribs and collarbones. Keep the
+        # end tangents from the complete spline, not a separate chest mesh.
+        rows[48:60]=spline(rings,12)[144:180]
+    for y,w,d,mid in rows:
         row=[]
         for k in range(steps):
             a=k*tau/steps
@@ -43,11 +49,20 @@ def torso(m):
             if front>0:
                 # Gradual falloff on the sides, a soft collarbone and a
                 # continuous contour from the ribcage to the abdomen.
-                chest=exp(-((y-(.337 if m else .313))/(.074 if m else .065))**2)
-                z+=front**.76*(.023 if m else .092)*chest*exp(-((u-.075)/.070)**2)
-                if not m:
-                    z+=.005*exp(-((y-.306)/.008)**2-((u-.077)/.008)**2)
-                    z-=.003*exp(-((y-.244)/.009)**2-((u-.084)/.064)**2)
+                if m:
+                    chest=exp(-((y-.337)/.074)**2)
+                    z+=front**.76*.023*chest*exp(-((u-.075)/.070)**2)
+                else:
+                    # Long upper slope, shorter rounded underside. Soften the
+                    # midline and wrap the outer edge around the ribs.
+                    height=y-.304
+                    axis=.079-.12*height
+                    lateral=((x*x+.000064)**.5-axis)/.081
+                    radius=lateral*lateral+(height/(.078 if height<0 else .124))**2
+                    dome=max(0,1-radius/1.32)**1.65
+                    z+=.095*front**.56*dome
+                    z+=.004*exp(-((y-.300)/.009)**2-((u-.077)/.010)**2)
+                    z-=.003*exp(-((y-.233-.018*lateral*lateral)/.011)**2-lateral*lateral*2)
                 z-=.008*exp(-((y-.107)/.012)**2-(u/.012)**2)
                 z+=.007*exp(-((y-.422-.12*u)/.015)**2-((u-.067)/.074)**2)
                 z+=.004*front**2*exp(-((y-.045)/.064)**2)
@@ -65,6 +80,20 @@ def torso(m):
                 z-=max(0,y-.074)*.86
             row.append(Vector((x,yy,z)))
         grid.append(row)
+    # Short clay tufts share the torso's vertex stream and skin weights.
+    # Sample the actual front rings so the roots follow both body shapes.
+    low,high=(-.052,.036) if m else (-.066,.009)
+    def extent(t):
+        return (.063 if m else .052)*(.31+.69*t)*(1-.25*t**8)
+    def coat(x,y):
+        def front(row):
+            for a,b in zip(row,row[1:]):
+                if b.x>=abs(x):
+                    return a.z+(b.z-a.z)*(abs(x)-a.x)/(b.x-a.x)
+        for a,b in zip(grid,grid[1:]):
+            if a[0].y<=y<=b[0].y:
+                t=(y-a[0].y)/(b[0].y-a[0].y)
+                return front(a)*(1-t)+front(b)*t
     def paint(p,i,j):
         # Warm half-tones at the joints and in the hollow of the spine.
         x,y,z=abs(p.x),p.y,p.z
@@ -75,10 +104,27 @@ def torso(m):
             shade+=.13*exp(-((x-.076)/.065)**2-((y-.244)/.033)**2)
         base=blend(col(color),col('ae5253'),shade)
         if not m and z>.126:
-            r=((x-.077)/.016)**2+((y-.306)/.014)**2
+            r=((x-.077)/.016)**2+((y-.300)/.014)**2
             base=blend(base,col('ce7366'),.62*exp(-r*r)+.22*exp(-r*4))
+        if z>0 and low<y<high:
+            t=(y-low)/(high-low)
+            density=max(0,1-(x/extent(t))**2)*sin(pi*t)**.6
+            base=blend(base,col('573435'),.49*density)
         return base
     surface(grid,paint,closed=not m)
+    rng=Random(23 if m else 17)
+    for _ in range(76 if m else 54):
+        t=rng.uniform(.17,.98)
+        x=extent(t)*rng.uniform(-1,1)
+        y=low+(high-low)*t
+        length=rng.uniform(.008,.015)
+        drift=rng.uniform(-.005,.005)-.09*x
+        path=[]
+        for s,rise in [(0,0),(.48,.003),(1,.001)]:
+            u=x+s*drift+rise*sin(135*x)
+            h=y-length*s
+            path.append((u,h,coat(u,h)+rise))
+        curl(path,[.0011,.001,.00045],rng.choice(['472e32','624043','79504a']),4)
     if m:
         for k in (-1,1):
             S(k*.017,-.094,.076,.029,.041,.031,'c08063',24,(.19,k*.18,0))

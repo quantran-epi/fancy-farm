@@ -3,7 +3,7 @@
 import {meetingSpot,chefArrival,walkingPose} from './rally.js'
 import {mai,femur,tibia,solveStep} from './mai-rig.js'
 import {worker,smooth} from './rig.js'
-import {duetFrame,drawPartner,drawFirstPerson} from './duet.js'
+import {duetFrame,drawPartner,drawFirstPerson,compression} from './duet.js'
 const {sin,cos,atan2,PI,max,min}=Math
 const mix=(a,b,k)=>a+(b-a)*k
 const size=1
@@ -66,15 +66,27 @@ export function choose(q,mode,t,quiet=false){
  q.mode=mode;q.since=t
  return true
 }
-// Offset is a hand position, not a playback clock. A pointer release leaves
-// the two characters at their last offset. Only breathing uses wall time.
+// Analytic damped spring. Store position and its quadrature at the last
+// input, not the last rendered frame. Sampling never advances the gesture.
+function spring(input,t){
+ if(!input||t>=input.time+560)return [0,0]
+ const dt=max(0,t-input.time)/1000,decay=Math.exp(-11*dt)
+ const c=cos(29*dt)*decay,s=sin(29*dt)*decay
+ return [input.bounce*c+input.kick*s,input.kick*c-input.bounce*s]
+}
 export function directVisit(q,depth,side,now){
  if(!q||q.mode==='wait'||![depth,side].every(Number.isFinite))return false
+ depth=min(1,max(-1,depth))
  if(Number.isFinite(now)){
    const {depth:d=0,side:x=0,soft=d}=controls(q,now)
-   q.input={time:now,depth:d,side:x,soft}
+   const [bounce,v]=spring(q.input,now)
+   // Only increasing compression delivers an impulse. Repeated pointer
+   // events at the limit and sideways drags must not pump the spring.
+   const hit=max(0,compression(depth)-compression(q.depth??0))
+   const kick=min(Math.sqrt(max(0,4-bounce*bounce)),v+1.6*hit)
+   q.input={time:now,depth:d,side:x,soft,bounce,kick}
  }else q.input=null
- q.depth=Math.min(1,max(-1,depth))
+ q.depth=depth
  q.side=Math.min(1,max(-1,side))
  return true
 }
@@ -107,7 +119,7 @@ function stance({mode,depth=0,side=0,soft=depth},h,quiet){
  const breath=quiet?0:sin(1.72*h)
  return {
    gap:1.25-.775*near-.683*turn-.83*face-.073*wave,
-   x:.006*breath+.054*side, yaw:PI*turn-.084*side,
+   side,x:.006*breath+.054*side, yaw:PI*turn-.084*side,
    bend:1.14*active+.025*wave, bow:turn*(1.124+.067*wave)+near*(.205+.109*wave)-face*(1.315+.038*wave),
    nod:-.106-.58*near-.398*turn+.516*face+.092*wave-.31*near*max(0,wave),
    tilt:.018*breath+.06*side+.055*near*wave,glance:-.49*turn+.02*breath-.15*side,
@@ -120,6 +132,7 @@ function stance({mode,depth=0,side=0,soft=depth},h,quiet){
 function sample(q,t,quiet){
  const h=max(0,(t-q.since)/1000)
  const p=stance(controls(q,t),h,quiet)
+ p.bounce=quiet?0:spring(q.input,t)[0]
  if(!q.from||h>=2.25)return p
  const w=smooth(h/2.25),lift=sin(PI*w)
  for(const key in p)p[key]=mix(q.from[key],p[key],w)

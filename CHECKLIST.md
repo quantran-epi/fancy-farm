@@ -1,4 +1,20 @@
-# Last Survival · Tiến độ ngày 01/01/2027
+# Last Survival · Tiến độ ngày 02/01/2027
+
+## Mẫu Mai theo GLB có xương · 02/01/2027
+
+- [x] Gắn 17 xương, khớp chiều dài tay chân, giữ nguyên file GLB gốc bằng SHA-256.
+- [x] Mắt, mí, miệng và tóc dùng chung cho cảnh mặc đồ; kiểm tra bốn khung hình, kéo, nhìn xuống/ lên và Dừng.
+- [ ] Tách tà váy và tua lưng thành xương riêng nếu cần, chỉnh trang phục riêng cho phiên bằng lưới chung.
+
+## Trọng lực và phản lực trong phiên riêng · 02/01/2027
+
+- [x] Cập nhật hai lưới thân. Kiểm tra độ dàn theo tư thế, độ nảy khi tiếp xúc, giới hạn khi đảo chiều liên tục, giảm chuyển động, điểm neo và góc nhìn.
+- [x] Dựng lại bộ đệm, kiểm thử tự động và thử điều khiển bằng Chrome headless cách ly.
+
+## Biểu cảm và chuyển động của Mai · 01/01/2027
+
+- [x] Giữ khuôn mặt khi nghỉ. Kiểm tra mí, màu má, môi, gốc lưỡi, chuyển động lồng ngực và độ hồi của bề mặt ở cả ba tư thế.
+- [x] Kiểm thử Chrome headless với hồ sơ tạm, hai bộ dựng, bốn chiều rộng, thao tác kéo, đổi góc, đổi tư thế giữa chừng và Dừng.
 
 ## Tỉ lệ và dáng đi của Mai trong buổi hẹn · 01/01/2027
 

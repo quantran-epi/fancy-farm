@@ -1,4 +1,22 @@
-# Last Survival · Điểm tiếp tục ngày 01/01/2027
+# Last Survival · Điểm tiếp tục ngày 02/01/2027
+
+## Mẫu Mai theo GLB có xương · 02/01/2027
+
+- `tools/characters/cast/rig_mai.py` đọc `mai-specs/mai_shiranui_kunoichi_dress.glb`, kiểm SHA-256, gắn 17 xương (hông, ngực, cổ, đầu, đuôi tóc, hai tay ba khúc, hai chân ba khúc), ghi `mai-specs/mai_rigged.glb` và gói đỉnh `dist/evening.bin.gz`. Màu đỉnh đã lấy từ texture gốc bằng OpenImageIO của Blender, không cần tải texture lúc chạy.
+- `dist/mai-rig.js` khớp xương theo điểm IK có sẵn, chuẩn hoá chiều dài để vai không trượt. `dist/cast.js` đổi khớp rời thành một lưới liền, thêm bóng mềm. `dist/duet.js` gộp `expression` và `eyelids` thành `animateFace`: sép mắt theo cảm xúc, mí GLB khép đúng theo rãnh mắt. Đầu, tóc và mắt dùng chung cho cả cảnh mặc đồ và phiên riêng.
+- Váy và tua lưng vẫn dính hông như bản gốc vì lưới gộp chung. Trang phục mới cho phiên riêng và hình khối ngực đã có trong `duet.py`, chưa làm thêm.
+- `npm test` 498/498. Ảnh soát mắt, miệng, dáng đi, bốn góc bằng Chrome headless + WASM.
+
+## Trọng lực và phản lực trong phiên riêng · 02/01/2027
+
+- `tools/characters/cast/duet.py` tăng mật độ lưới vùng ngực của Mai và gắn chi tiết lông cách điệu vào hai lưới thân. `dist/duet.bin.gz` giữ nguyên 21 khối khác. `dist/duet.js` điều chỉnh dáng theo trọng lực, không đổi khuôn mặt khi nghỉ.
+- `dist/visit.js` dùng dao động tắt dần theo thời gian thực khi độ nén tăng. Giới hạn biên độ, dừng sau 560 ms hoặc khi mất tiếp xúc, tắt khi giảm chuyển động. Đây là phản lực theo điểm chạm của từng tư thế, không phải mô phỏng va chạm mọi tam giác. Không ghi vào bản lưu.
+- `npm test` đạt 498/498. Chrome headless WebGL 2: kéo hết biên, đổi góc, đổi tư thế giữa chừng và Dừng ở 360, 390, 768, 1280 px. Vùng chạm nhỏ nhất 44 px, không tràn ngang.
+
+## Biểu cảm và chuyển động của Mai · 01/01/2027
+
+- `dist/duet.js` biến dạng lưới gốc ngay khi vẽ. Mí mắt, chân mày, má, hàm và khóe môi phối hợp theo tiếp xúc. Lồng ngực theo nhịp thở, thân và hông lệch nhịp khi đảo chiều. Lưỡi uốn từ gốc, hai bề mặt tiếp xúc phản ứng theo chiều kéo. Vẫn dùng hình dạng đặt trước, chưa mô phỏng va chạm toàn thân. Không cần dựng lại gói Blender, không đổi bản lưu.
+- 497/497 bài kiểm thử đạt. Chỉ dùng Chrome headless với hồ sơ tạm: WebGL 2 và WASM, rộng 360, 390, 768, 1280 px. Không tràn ngang, vùng chạm nhỏ nhất 44 px. Chưa đo trên điện thoại thật. Tuyệt đối không dùng Chrome có cửa sổ để thử phiên riêng.
 
 ## Tỉ lệ và dáng đi của Mai trong buổi hẹn · 01/01/2027
 

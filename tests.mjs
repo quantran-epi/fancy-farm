@@ -11922,8 +11922,11 @@ test('three first-person poses are steered by input, switch continuously and hol
  const {minhParts}=await import('./dist/minh-view.js')
  const geo={}
  installCast(gunzipSync(fs.readFileSync('dist/evening.bin.gz')),geo)
- assert.equal(Object.keys(geo).length,10)
- assert.ok(geo.npcEveningPalmL&&geo.npcEveningPalmR)
+ assert.deepEqual(Object.keys(geo).sort(),['npcCoatEvening','npcEveningEyes','npcHeadEvening'])
+ const {pivots,joints}=geo.npcCoatEvening.skin
+ assert.equal(pivots.length,17)
+ assert.equal(joints.length,geo.npcCoatEvening[1]*4)
+ for(const hand of [10,16])assert.ok(joints.some((v,i)=>i%4===0&&v===hand))
  const g=f.start(0,noonVN)
  enlist(g,noonVN)
  const q=appointment(g,noonVN,(_x,_z,u,v)=>[[u,v]])
@@ -12237,6 +12240,113 @@ test('the relaxed and loaded shapes follow the mesh profile, then recover on wit
    assert.deepEqual(new Uint8Array(head),copy)
  }
 })
+test('Mai reacts to contact, breathes above the waist and recovers her exact resting face',async()=>{
+ const {visitPose,visitMai,directVisit,positions}=await import('./dist/visit.js')
+ const {installCast}=await import('./dist/cast.js')
+ const geo={}
+ for(const pack of ['duet','evening'])installCast(gunzipSync(fs.readFileSync(`dist/${pack}.bin.gz`)),geo)
+ const original=id=>new Uint8Array(geo['npc'+id][3])
+ const head=original('HeadEvening'),eyes=original('EveningEyes'),tip=original('PairTongue')
+ const q={inbound:{end:0},enter:0,since:0}
+ const draw=(depth,side=0,time=3000,quiet=true)=>{
+   directVisit(q,depth,side)
+   const frame=visitPose(q,time,quiet),out=[]
+   visitMai(out,frame,0,geo)
+   return id=>out.find(o=>o[0]==='npc'+id).deformed.slice()
+ }
+ const vertices=data=>new Int16Array(data.buffer,data.byteOffset)
+ for(const [mode] of positions){
+   q.mode=mode
+   const rest=draw(-1)
+   assert.deepEqual(rest('HeadEvening'),head)
+   assert.deepEqual(rest('EveningEyes'),eyes)
+   const high=draw(1),face=high('HeadEvening'),closed=high('EveningEyes')
+   const span=data=>{
+     const ys=Array.from({length:geo.npcEveningEyes[1]},(_,i)=>vertices(data)[6*i+1])
+     return Math.max(...ys)-Math.min(...ys)
+   }
+   assert.ok(span(closed)<span(eyes)*.45)
+   assert.ok(face.some((v,i)=>i%12===10&&v<head[i]))
+   const patch=mode==='near'?'PairLips':'PairContour'
+   const left=draw(-.42,-1)(patch)
+   assert.ok(draw(-.42,1)(patch).some((v,i)=>v!==left[i]))
+   assert.deepEqual(draw(-1)('HeadEvening'),head)
+   assert.deepEqual(original('EveningEyes'),eyes)
+ }
+ q.mode='near'
+ const rolled=vertices(draw(-.72)('PairTongue')),base=vertices(tip)
+ let moved=0
+ for(let i=0;i<geo.npcPairTongue[1]*6;i+=6){
+   const shift=Math.abs(rolled[i]-base[i])+Math.abs(rolled[i+1]-base[i+1])
+   if(base[i+2]<=-5)assert.equal(shift,0)
+   if(base[i+2]>=30&&shift>5)moved++
+ }
+ assert.ok(moved>20)
+ assert.deepEqual(original('PairTongue'),tip)
+ const inhale=vertices(draw(0,0,4500,false)('PairMai')),exhale=vertices(draw(0,0,6400,false)('PairMai'))
+ let expansion=0
+ for(let i=0;i<geo.npcPairMai[1]*6;i+=6){
+   if(inhale[i+1]>320)expansion=Math.max(expansion,inhale[i+2]-exhale[i+2])
+   if(inhale[i+1]>=526)assert.equal(inhale[i+2],exhale[i+2])
+ }
+ assert.ok(expansion>=6)
+})
+test('gravity redistributes the chest; contact recoil is bounded, damped and independent of render cadence',async()=>{
+ const {visitPose,visitMai,directVisit,positions}=await import('./dist/visit.js')
+ const {installCast}=await import('./dist/cast.js')
+ const geo={}
+ for(const pack of ['duet','evening'])installCast(gunzipSync(fs.readFileSync(`dist/${pack}.bin.gz`)),geo)
+ // Both sets of tufts are part of the front skin, not extra draw calls.
+ for(const [,count,,block] of [geo.npcPairMai,geo.npcPairMinh]){
+   const xyz=new Int16Array(block.buffer,block.byteOffset,6*count)
+   let dark=0
+   for(let j=0;j<count;j++)if(block[12*j+9]<130&&xyz[6*j+2]>80&&Math.abs(xyz[6*j+1])<80){
+     assert.ok(Math.abs(xyz[6*j])<65)
+     dark++
+   }
+   assert.ok(dark>400&&dark<1100)
+ }
+ const [,n,,src]=geo.npcPairMai,rest=new Int16Array(src.buffer,src.byteOffset,6*n)
+ let peak=0
+ for(let i=0;i<rest.length;i+=6)if(rest[i+2]>rest[peak+2])peak=i
+ const pose=mode=>({mode,inbound:{end:0},since:0,enter:0,depth:-1})
+ const torso=f=>{
+   const out=[]
+   visitMai(out,f,0,geo)
+   return new Int16Array(out.find(o=>o[0]==='npcPairMai').deformed.slice().buffer,0,n*6)
+ }
+ const lying=torso(visitPose(pose('face'),3000,true)),forward=torso(visitPose(pose('turn'),3000,true))
+ assert.ok(Math.abs(lying[peak])>Math.abs(forward[peak])+8)
+ assert.ok(lying[peak+2]<forward[peak+2]-20)
+ for(const [mode] of positions){
+   const q=pose(mode)
+   directVisit(q,-.9,0,2800)
+   assert.equal(visitPose(q,2850).pair.recoil,0)
+   directVisit(q,1,0,3000)
+   const sample=ms=>visitPose(q,3000+ms).pair
+   const hit=sample(45),reverse=sample(150),settle=sample(255)
+   assert.ok(hit.recoil>0&&reverse.recoil<0&&settle.recoil>0)
+   assert.ok(hit.recoil>-reverse.recoil&&-reverse.recoil>settle.recoil)
+   assert.equal(sample(560).recoil,0)
+   assert.equal(visitPose(q,3045,true).pair.recoil,0)
+   const still=structuredClone(q)
+   still.input.kick=0;still.input.bounce=0
+   const quiet=visitPose(still,3045)
+   assert.deepEqual(hit.eye,quiet.eye)
+   assert.deepEqual(hit.contact,quiet.pair.contact)
+   assert.ok(hit.bow<quiet.pair.bow&&hit.bend>quiet.pair.bend)
+   assert.ok(torso(visitPose(q,3045))[peak+1]<torso(quiet)[peak+1])
+   for(let i=0;i<45;i+=5)sample(i)
+   assert.deepEqual(sample(45),hit)
+   directVisit(q,1,1,3045)
+   assert.equal(sample(45).recoil,hit.recoil)
+   for(let ms=55;ms<=555;ms+=10){
+     directVisit(q,ms%20===5?1:-1,0,3000+ms)
+     assert.ok(Math.abs(sample(ms+6).recoil)<=2)
+   }
+   assert.equal(sample(1200).recoil,0)
+ }
+})
 test('Mai walks on alternating planted feet with a matching arm swing on both renderers',async()=>{
  const {visitPose,visitMai,appointment}=await import('./dist/visit.js')
  const {installCast,dressCast}=await import('./dist/cast.js')
@@ -12257,7 +12367,10 @@ test('Mai walks on alternating planted feet with a matching arm swing on both re
  const legsAt=(t,gpu)=>{
    const raw=[]
    visitMai(raw,visitPose(q,t,true),t/1000)
-   return dressCast(raw,geo,null,t/1000,90,gpu)
+   const parts=dressCast(raw,geo,null,t/1000,90,gpu)
+   const body=parts.find(o=>o[0]==='npcCoatEvening')
+   assert.equal(body.bones.length,12)
+   return [...parts,...body.bones]
  }
  const close=(x,y)=>assert.ok(Math.abs(x-y)<1e-6,x+' vs '+y)
  const height=legsAt(4000,true)

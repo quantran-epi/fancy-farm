@@ -4,3 +4,7 @@ node_modules/
 *.log
 
 __pycache__/
+
+# Third-party Sketchfab asset, kept locally only
+mai_shiranui_kunoichi_dress.glb
+mai-specs/*.glb

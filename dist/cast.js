@@ -1,7 +1,8 @@
 // Each detail mesh has its own source outside the fixed WASM frame buffers.
 // WebGL uploads it once. The CPU streams one block at a time into the same
 // temporary tail used by valleyCPU, after all projected vertices.
-import {mai,femur,tibia} from './mai-rig.js'
+import {mai,femur,tibia,skinDress} from './mai-rig.js'
+import {animateFace} from './duet.js'
 import {distanceBase} from './detail.js'
 import {reach} from './rig.js'
 import {leg,sink,knee,squat} from './minh-view.js'
@@ -12,7 +13,7 @@ export function installCast(bytes,geo){
  const spec=JSON.parse(new TextDecoder().decode(bytes.subarray(4,offset)))
  const entries=Object.create(null)
  let cursor=0
- for(const [id,start,n,f] of spec){
+ for(const [id,start,n,f,pivots] of spec){
    const length=12*n+6*f
    if(!/^(npc|fort)[A-Za-z0-9]+$/.test(id)||id in geo||id in entries||start!==cursor||
       !Number.isInteger(n)||!Number.isInteger(f)||n<1||n>65535||f<1||
@@ -20,8 +21,18 @@ export function installCast(bytes,geo){
    const block=bytes.subarray(offset+cursor,offset+cursor+length)
    const indices=new Uint16Array(block.buffer,block.byteOffset+12*n,3*f)
    for(let i=0;i<indices.length;i++)if(indices[i]>=n)throw Error('Đỉnh nhân vật '+id)
-   entries[id]=[block.byteOffset,n,f,block]
+   const mesh=entries[id]=[block.byteOffset,n,f,block]
    cursor+=length
+   if(pivots!==undefined){
+     if(id!=='npcCoatEvening'||!Array.isArray(pivots)||pivots.length!==17||
+        !pivots.every(p=>Array.isArray(p)&&p.length===3&&p.every(x=>Number.isInteger(x)&&abs(x)<2000))||
+        offset+cursor+n*4>bytes.length)throw Error('Sai khung xương')
+     const joints=bytes.subarray(offset+cursor,offset+cursor+n*4)
+     const valid=i=>i<17&&i!==3&&i!==4 // Head and hair have their own mesh.
+     for(let i=0;i<joints.length;i+=4)if(!valid(joints[i])||!valid(joints[i+1]))throw Error('Sai chỉ số xương')
+     mesh.skin={pivots,joints,data:new Uint8Array(block)}
+     cursor+=n*4
+   }
  }
  if(!cursor||offset+cursor!==bytes.length)throw Error('Thiếu dữ liệu nhân vật')
  Object.assign(geo,entries)
@@ -559,6 +570,16 @@ export function dressCast(list,geo,eyes,t,scale=0,lively=false){
        i+=2
      }else out.push(mood?worn(q,body,q.hold):q)
      i++
+   }
+   if(p.evening&&geo.npcCoatEvening.skin){
+     // Retarget the same IK joints as the private rig. Render one stitched
+     // dress instead of overlapping rigid pieces at elbows and knees.
+     const face=out[first+1],eyes=out[first+2]
+     const closed=1-eyes[6]/eyes[5]
+     eyes[6]=eyes[5]
+     if(closed>0)animateFace(geo,face,eyes,closed)
+     body.bones=out.splice(first+3)
+     skinDress(geo.npcCoatEvening,body,face,duet)
    }
    // All visible parts, down to the moving hands, belong to this person.
    if(!kit&&p.lower==null&&(watch||home[id])){
