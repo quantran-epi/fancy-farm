@@ -1,5 +1,6 @@
 """Stylised adult figures and bedding, for the opt-in private scene only.
-blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/duet.py -- dist
+blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/duet.py -- build_dir
+Then run mai_skin.py with the rigged GLB and both intermediate packs.
 """
 from pathlib import Path
 import sys
@@ -171,7 +172,7 @@ def rim(name,rings,colors):
                 # the same angular samples in the compressed shape.
                 fold=exp(-((w-.025)/.007)**2)
                 x*=1-.17*cos(a)**2+.034*sin(2*a)*fold
-                depth+=.003*cos(2*a)*fold+.0025*cos(a)*exp(-((w-.032)/.006)**2)
+                depth+=.002*fold+.003*cos(2*a)*fold+.0025*cos(a)*exp(-((w-.032)/.006)**2)
                 depth+=.002*exp(-(x/.009)**2-((v-.064)/.011)**2)
                 row.append(Vector((x,-depth,v)))
         grid.append(row)
@@ -207,7 +208,7 @@ rim('Contour',[(.052,.076,.101),(.047,.071,.111),(.041,.065,.118),
                (.036,.060,.123),(.032,.055,.122),(.029,.048,.118),
                (.027,.043,.120),(.025,.039,.125),(.023,.033,.126),
                (.021,.028,.122),(.019,.025,.118),(.016,.019,.112),(.003,.004,.109)],
-    ['efa581','eba182','e38f75','bc615a','e38576','bd5457','89384a'])
+    ['efa581','eba182','e38f75','a9504e','d8766a','ac454c','762b41'])
 
 # A tapered, cupped surface resting behind the lower lip. The root stays
 # inside the jaw while the tip rolls forward and to the side.
@@ -245,54 +246,54 @@ for y,w,d,mid in profile:
         axial=y-.005*arc*ridge
         x=w*sin(a)*(1+.025*cos(2*a)-.016*arc)
         z=mid+d*arc+.0017*exp(-(x/.006)**2)*max(0,arc)**3
-        row.append(Vector((x,axial,z)))
+        row.append(Vector((1.06*x,axial,1.06*z)))
     grid.append(row)
 def tint(p,i,j):
     t=min(1,max(0,(profile[j][0]-.118)/.016))
-    base=blend(col(bronze),col('c97668'),t*t*(3-2*t))
+    base=blend(col('c77c5d'),col('bb645b'),t*t*(3-2*t))
     crease=.36*exp(-((profile[j][0]-.124)/.004)**2)
     shade=.11*(1+cos(tau*i/52))
-    return blend(base,col('984948'),crease+shade)
+    return blend(base,col('883e40'),crease+shade)
 surface(grid,tint)
 spin(0,pi/2,axis='X')
 end('Anatomy',.012)
-for label,c,m in (('A',warm,False),('B',bronze,True)):
-    r=.052 if m else .048
-    S(0,0,0,r,r*.92,r,c,20)
-    end('Elbow'+label,.02)
-    S(0,0,0,r*1.02,r*.95,r*1.04,c,20)
-    end('Knee'+label,.02)
+# Mai's limbs and hands come directly from the skinned GLB.
+r=.052
+S(0,0,0,r,r*.92,r,bronze,20)
+end('ElbowB',.02)
+S(0,0,0,r*1.02,r*.95,r*1.04,bronze,20)
+end('KneeB',.02)
 # The length of each link is set by the rig. Cross sections are in metres.
-for label,c,m in [('A',warm,False),('B',bronze,True)]:
-    for key,rows in (
-        ('Arm',[(-.19,.019),(-.12,.051),(.04,.064),(.22,.059),(.45,.049),(.62,.049),(.90,.040),(1,.038),(1.12,.016)]),
-        ('Fore',[(-.14,.018),(0,.038),(.17,.042),(.32,.043),(.62,.032),(.92,.024),(1.06,.022)]),
-        ('Thigh',[(-.18,.037),(-.060,.062),(.075,.076),(.24,.084),(.42,.079),(.70,.060),(.94,.049),(1.03,.044),(1.12,.02)]),
-        ('Shin',[(-.14,.015),(-.04,.047),(.09,.048),(.22,.054),(.36,.053),(.72,.032),(.90,.027),(1.06,.025)])):
-        scale=1.19 if m else (.88 if key in ('Arm','Fore') else 1)
-        shape([(y,r*scale,r*scale*.94) for y,r in spline(rows,3)],c,32)
-        spin(0,-pi/2,axis='Z')
-        end(key+label)
-    for sign,hand in [(1,'R'),(-1,'L')]:
-        # The palm is open. A shallow arch and a different tip and
-        # knuckle for every finger keep the silhouette legible at 1x.
-        shade='efb08d' if m else 'ffc2a6'
-        shape([(-.014,.022,.018),(.009,.030,.020),(.036,.041,.017),
-               (.066,.042,.014),(.081,.032,.010)],c,22)
-        for j,(l,r) in enumerate([(.073,.010),(.080,.010),(.074,.0095),(.059,.008)]):
-            x=(.028-.019*j)*sign
-            path=[]
-            for u in [0,.30,.53,.75,.88,1]:
-                path.append((x*(1+.20*u),.066+l*u,-.002-(.017+.003*j)*u*u))
-            curl(path,[r*1.13,r*1.05,r,r*.92,r*.85,r*.65],c,12)
-            S(*path[-1],r*.74,r*.76,r*.75,c,12)
-            x,y,z=path[-2]
-            S(x,y,z+r*.81,r*.54,.007,.0017,shade,12,(-.44,0,0))
-        curl([(sign*.019,.018,0),(sign*.037,.033,-.006),(sign*.054,.050,-.011),
-              (sign*.063,.070,-.023)],[.018,.017,.013,.009],c,14)
-        S(sign*.063,.07,-.023,.009,.010,.009,c,12)
-        spin(0,-pi/2,axis='Z')
-        end('Palm'+label+hand,.017)
+for key,rows in (
+    ('Arm',[(-.19,.019),(-.12,.051),(.04,.064),(.22,.059),(.45,.049),(.62,.049),(.90,.040),(1,.038),(1.12,.016)]),
+    ('Fore',[(-.14,.018),(0,.038),(.17,.042),(.32,.043),(.62,.032),(.92,.024),(1.06,.022)]),
+    ('Thigh',[(-.18,.037),(-.060,.062),(.075,.076),(.24,.084),(.42,.079),(.70,.060),(.94,.049),(1.03,.044),(1.12,.02)]),
+    ('Shin',[(-.14,.015),(-.04,.047),(.09,.048),(.22,.054),(.36,.053),(.72,.032),(.90,.027),(1.06,.025)])):
+    scale=1.19
+    shape([(y,r*scale,r*scale*.94) for y,r in spline(rows,3)],bronze,32)
+    spin(0,-pi/2,axis='Z')
+    end(key+'B')
+for sign,hand in [(1,'R'),(-1,'L')]:
+    # The palm is open. A shallow arch and a different tip and
+    # knuckle for every finger keep the silhouette legible at 1x.
+    shade='efb08d'
+    shape([(-.014,.022,.018),(.009,.030,.020),(.036,.041,.017),
+           (.066,.042,.014),(.081,.032,.010)],bronze,22)
+    for j,(l,r) in enumerate([(.073,.010),(.080,.010),(.074,.0095),(.059,.008)]):
+        x=(.028-.019*j)*sign
+        path=[]
+        for u in [0,.30,.53,.75,.88,1]:
+            path.append((x*(1+.20*u),.066+l*u,-.002-(.017+.003*j)*u*u))
+        curl(path,[r*1.13,r*1.05,r,r*.92,r*.85,r*.65],bronze,12)
+        S(*path[-1],r*.74,r*.76,r*.75,bronze,12)
+        x,y,z=path[-2]
+        S(x,y,z+r*.81,r*.54,.007,.0017,shade,12,(-.44,0,0))
+    curl([(sign*.019,.018,0),(sign*.037,.033,-.006),(sign*.054,.050,-.011),
+          (sign*.063,.070,-.023)],[.018,.017,.013,.009],bronze,14)
+    S(sign*.063,.07,-.023,.009,.010,.009,bronze,12)
+    spin(0,-pi/2,axis='Z')
+    end('PalmB'+hand,.017)
+for label,c in [('A',warm),('B',bronze)]:
     S(0,0,.025,.041,.047,.078,c,18)
     S(0,-.014,.078,.047,.031,.08,c,18)
     for j in range(5):

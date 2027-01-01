@@ -8,7 +8,7 @@ const {sin,cos,atan2,PI,max,min}=Math
 const mix=(a,b,k)=>a+(b-a)*k
 const size=1
 const lower=p=>.5*(1-cos(p.bend))+.121*p.approach+.081*p.recline
-export const positions=[['near','Blowjob'],['turn','Doggy'],['face','Truyền thống']]
+export const positions=[['near','Blowjob'],['turn','Doggy'],['face','Truyền thống'],['prop','Tựa tay'],['kneel','Quỳ cao']]
 export function appointment(g,t,path){
  const inbound=chefArrival(g,t,path)
  // Give the indoor walk its own pace. Keep the outdoor leg and door
@@ -68,26 +68,44 @@ export function choose(q,mode,t,quiet=false){
 }
 // Analytic damped spring. Store position and its quadrature at the last
 // input, not the last rendered frame. Sampling never advances the gesture.
-function spring(input,t){
- if(!input||t>=input.time+560)return [0,0]
- const dt=max(0,t-input.time)/1000,decay=Math.exp(-11*dt)
- const c=cos(29*dt)*decay,s=sin(29*dt)*decay
- return [input.bounce*c+input.kick*s,input.kick*c-input.bounce*s]
+function spring(input,t,tissue=false){
+ if(!input||t>=input.time+(tissue?850:560))return [0,0]
+ const dt=max(0,t-input.time)/1000,decay=Math.exp(-(tissue?6:11)*dt)
+ const angle=(tissue?19:29)*dt
+ const c=cos(angle)*decay,s=sin(angle)*decay
+ const x=tissue?input.follow:input.bounce,v=tissue?input.impulse:input.kick
+ return [x*c+v*s,v*c-x*s]
 }
-export function directVisit(q,depth,side,now){
+// An input integrates only its positive travel. Store one sample; repeated
+// reads, frame rate, sideways motion and holding a limit cannot add work.
+export function climaxState(q,t){
+ const elapsed=max(0,t-(q.heatAt??t))
+ if(q.climaxAt!=null&&t-q.climaxAt<6000)return {level:1-smooth((t-q.climaxAt-500)/5500),spent:true}
+ return {level:max(0,(q.heat??0)-elapsed*(q.depth<-.55?.00032:.00014)),spent:false}
+}
+export function directVisit(q,depth,side,now,quiet=false){
  if(!q||q.mode==='wait'||![depth,side].every(Number.isFinite))return false
  depth=min(1,max(-1,depth))
  if(Number.isFinite(now)){
+   const previous=q.depth??0
+   const hit=max(0,compression(depth)-compression(previous))
+   if(depth!==previous){
+     const state=climaxState(q,now)
+     if(!state.spent){
+       const work=.32*hit+.07*max(0,depth-previous)-.075*max(0,previous-depth)
+       q.heat=max(0,state.level+work)
+       q.heatAt=now
+       if(q.heat>=1){q.climaxAt=now;q.heat=0}
+     }
+   }
    const {depth:d=0,side:x=0,soft=d}=controls(q,now)
-   const [bounce,v]=spring(q.input,now)
-   // Only increasing compression delivers an impulse. Repeated pointer
-   // events at the limit and sideways drags must not pump the spring.
-   const hit=max(0,compression(depth)-compression(q.depth??0))
+   const [bounce,v]=spring(q.input,now),[follow,speed]=spring(q.input,now,true)
    const kick=min(Math.sqrt(max(0,4-bounce*bounce)),v+1.6*hit)
-   q.input={time:now,depth:d,side:x,soft,bounce,kick}
+   const impulse=min(Math.sqrt(max(0,3-follow*follow)),speed+1.55*hit)
+   q.input=quiet?null:{time:now,depth:d,side:x,soft,bounce,kick,follow,impulse}
  }else q.input=null
  q.depth=depth
- q.side=Math.min(1,max(-1,side))
+ q.side=min(1,max(-1,side))
  return true
 }
 // Time-based easing is independent of pointer frequency. In particular,
@@ -113,7 +131,8 @@ export function lookDown(q,down,t,quiet=false){
  return true
 }
 function stance({mode,depth=0,side=0,soft=depth},h,quiet){
- const turn=+(mode==='turn'),face=+(mode==='face'),near=+(mode==='near')
+ const prop=+(mode==='prop'),kneel=+(mode==='kneel')
+ const turn=+(mode==='turn')+kneel,face=+(mode==='face')+prop,near=+(mode==='near')
  const active=face+turn+near
  const wave=depth*active
  const breath=quiet?0:sin(1.72*h)
@@ -123,21 +142,27 @@ function stance({mode,depth=0,side=0,soft=depth},h,quiet){
    bend:1.14*active+.025*wave, bow:turn*(1.124+.067*wave)+near*(.205+.109*wave)-face*(1.315+.038*wave),
    nod:-.106-.58*near-.398*turn+.516*face+.092*wave-.31*near*max(0,wave),
    tilt:.018*breath+.06*side+.055*near*wave,glance:-.49*turn+.02*breath-.15*side,
-   stride:0,approach:active,fold:turn,recline:face,pulse:wave,soft:soft*active,sway:breath,
+   prop,kneel,stride:0,approach:active,fold:turn,recline:face,pulse:wave,soft:soft*active,sway:breath,
    pitch:.167+.722*near+.665*turn+.915*face+.047*wave,
    eye:1.495-.103*near-.343*turn-.53*face-.032*wave,
    lean:.52*face+.061*turn-.01*wave
  }
 }
-function sample(q,t,quiet){
+function sample(q,t,quiet,frameMs=0){
  const h=max(0,(t-q.since)/1000)
  const p=stance(controls(q,t),h,quiet)
- p.bounce=quiet?0:spring(q.input,t)[0]
+ // A slow frame can skip the entire first lobe. Display the missed crest
+ // once, without retiming the gesture, the camera or the next impulse.
+ const age=t-q.input?.time
+ const missed=age>90&&age<420&&age-frameMs<45&&q.input.impulse>0
+ const impact=missed?q.input.time+60:t
+ p.bounce=quiet?0:spring(q.input,impact)[0]
+ p.follow=quiet?0:spring(q.input,impact,true)[0]
  if(!q.from||h>=2.25)return p
  const w=smooth(h/2.25),lift=sin(PI*w)
- for(const key in p)p[key]=mix(q.from[key],p[key],w)
+ for(const key in p)if(key!=='follow'&&key!=='bounce')p[key]=mix(q.from[key],p[key],w)
  // Shift weight back while turning so that the two torsos stay clear.
- const turning=min(1,Math.abs(q.from.yaw-(q.mode==='turn'?PI:0))/PI)*lift
+ const turning=min(1,Math.abs(q.from.yaw-(q.mode==='turn'||q.mode==='kneel'?PI:0))/PI)*lift
  p.gap+=.33*turning
  p.lean-=.18*turning
  p.bow*=1-.78*turning
@@ -147,13 +172,13 @@ function sample(q,t,quiet){
  return p
 }
 export const visitZoom=(w,h,frame)=>min(1,1.72*h/w)*(1+(frame?.pair?.close||0)*1.25)
-export function visitPose(q,now,quiet=false,aspect=.5){
+export function visitPose(q,now,quiet=false,aspect=.5,frameMs=0){
  const {x,z}=meetingSpot
  if(now<q.inbound.end){
    const p=walkingPose(q.inbound,now),seen=p.indoor&&now>=q.inbound.start
    return {walk:seen?arrival(q.inbound,now,p):null,eye:[x,z,seen?atan2(p.x-x,p.z-z):0,1.48,.16]}
  }
- const p=sample(q,now,quiet)
+ const p=sample(q,now,quiet,frameMs)
  if(q.enter!=null&&now>=q.enter){
    const pair=duetFrame(p,aspect,gaze(q,now))
    return {p,pair,eye:pair.eye}

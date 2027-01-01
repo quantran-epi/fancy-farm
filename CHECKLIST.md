@@ -4,7 +4,9 @@
 
 - [x] Gắn 17 xương, khớp chiều dài tay chân, giữ nguyên file GLB gốc bằng SHA-256.
 - [x] Mắt, mí, miệng và tóc dùng chung cho cảnh mặc đồ; kiểm tra bốn khung hình, kéo, nhìn xuống/ lên và Dừng.
-- [ ] Tách tà váy và tua lưng thành xương riêng nếu cần, chỉnh trang phục riêng cho phiên bằng lưới chung.
+- [x] Dùng chung lưới thân và tay chân với lớp trang phục tách riêng. Kiểm tra đường nối vai tới bàn tay, chiều dài xương và đỉnh đùi không đi theo đai váy.
+- [x] Kiểm tra phản lực trên đỉnh lưới, năm tư thế, thanh trạng thái theo nhịp kéo, giảm khi dừng và chu kỳ hồi phục. `npm test` đạt 499/499.
+- [ ] Nếu cần tà váy và tua lưng chuyển động độc lập với hông, thêm xương riêng.
 
 ## Trọng lực và phản lực trong phiên riêng · 02/01/2027
 

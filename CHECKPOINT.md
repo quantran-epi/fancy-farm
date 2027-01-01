@@ -2,10 +2,9 @@
 
 ## Mẫu Mai theo GLB có xương · 02/01/2027
 
-- `tools/characters/cast/rig_mai.py` đọc `mai-specs/mai_shiranui_kunoichi_dress.glb`, kiểm SHA-256, gắn 17 xương (hông, ngực, cổ, đầu, đuôi tóc, hai tay ba khúc, hai chân ba khúc), ghi `mai-specs/mai_rigged.glb` và gói đỉnh `dist/evening.bin.gz`. Màu đỉnh đã lấy từ texture gốc bằng OpenImageIO của Blender, không cần tải texture lúc chạy.
-- `dist/mai-rig.js` khớp xương theo điểm IK có sẵn, chuẩn hoá chiều dài để vai không trượt. `dist/cast.js` đổi khớp rời thành một lưới liền, thêm bóng mềm. `dist/duet.js` gộp `expression` và `eyelids` thành `animateFace`: sép mắt theo cảm xúc, mí GLB khép đúng theo rãnh mắt. Đầu, tóc và mắt dùng chung cho cả cảnh mặc đồ và phiên riêng.
-- Váy và tua lưng vẫn dính hông như bản gốc vì lưới gộp chung. Trang phục mới cho phiên riêng và hình khối ngực đã có trong `duet.py`, chưa làm thêm.
-- `npm test` 498/498. Ảnh soát mắt, miệng, dáng đi, bốn góc bằng Chrome headless + WASM.
+- Dựng `evening.bin.gz` bằng `tools/characters/cast/rig_mai.py` và `duet.bin.gz` bằng `duet.py` vào **cùng thư mục trung gian**, không ghi thẳng vào `dist`. Sau đó chạy `python3 -I tools/characters/cast/mai_skin.py mai-specs/mai_rigged.glb <thư-mục-trung-gian> dist`. Không đưa hai GLB lên Git.
+- Khi bước vào, chờ và đổi tư thế, Mai dùng chung `npcPairMai` (10.101 đỉnh), 17 xương, cùng bộ giải vai, khuỷu, cổ tay, đầu và mắt. `npcCoatEvening` chỉ chứa trang phục. GLB thiếu da dưới găng và đai nên nối cổ tay, bổ sung eo trong lưới chung. Bàn chân trần là chi tiết riêng thay giày. Tà váy và tua lưng vẫn theo hông.
+- Phản lực theo độ nén: thân tắt sau 560 ms, mô mềm sau 850 ms. Không mô phỏng va chạm từng tam giác. Giảm chuyển động tắt cả hai dao động, vẫn nhận điều khiển. Thêm Tựa tay và Quỳ cao. Thanh trạng thái giảm khi ngừng hoặc rút, hồi phục trong 6 giây, không lưu vào bản chơi.
 
 ## Trọng lực và phản lực trong phiên riêng · 02/01/2027
 

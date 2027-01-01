@@ -14,14 +14,14 @@ export async function unlock(password,storage=localStorage,setup=false,signal){
  if(setup)storage.setItem(storageKey,token)
  return storage.getItem(storageKey)===token
 }
-export function privateMenu({prepare,invite,status,select,steer,gaze,finish}){
+export function privateMenu({prepare,invite,status,select,steer,gaze,finish,climax}){
  if(document.querySelector('#privateRoom'))return
  const box=document.createElement('dialog')
  box.id='privateRoom'
  box.setAttribute('aria-labelledby','privateTitle')
  document.body.append(box)
  let timer,meeting,locked=false,arrived=false,chosen
- let depth=0,side=0,drag=null,pad,look,down=false
+ let depth=0,side=0,drag=null,pad,look,down=false,meter
  const session=new AbortController()
  const stop=()=>{
    if(session.signal.aborted)return
@@ -80,7 +80,8 @@ export function privateMenu({prepare,invite,status,select,steer,gaze,finish}){
      if(locked||document.hidden)return
      const state=status(meeting)
      if(!state)return stop()
-     if(state==='walking'||arrived)return
+     if(arrived)return updateMeter()
+     if(state==='walking')return
      arrived=true
      controls()
    },150)
@@ -129,7 +130,15 @@ export function privateMenu({prepare,invite,status,select,steer,gaze,finish}){
      down=!down
      feedback()
    }
-   box.append(pad,bar,look)
+   // One meter, no autoplay: it only reads how much work has been done.
+   meter=document.createElement('div')
+   meter.className='visitHeat'
+   meter.setAttribute('role','meter')
+   meter.setAttribute('aria-label','Mức kích thích')
+   meter.setAttribute('aria-valuemin',0)
+   meter.setAttribute('aria-valuemax',100)
+   meter.hidden=true
+   box.append(pad,meter,bar,look)
    feedback()
    const current=bar.querySelector('[aria-pressed=true]')||bar.querySelector('button')
    current.focus({preventScroll:true})
@@ -149,6 +158,19 @@ export function privateMenu({prepare,invite,status,select,steer,gaze,finish}){
    pad.setAttribute('aria-disabled',!chosen)
    pad.setAttribute('aria-valuenow',Math.round(depth*100))
    pad.style.setProperty('--depth',50-46*depth+'%')
+   updateMeter()
+ }
+ function updateMeter(){
+   const state=chosen&&climax?.(meeting)
+   if(state){
+     const pct=Math.round(state.level*100)
+     meter.style.setProperty('--heat',pct+'%')
+     meter.setAttribute('aria-valuenow',pct)
+     meter.classList.toggle('spent',state.spent)
+     meter.dataset.label=state.spent?(pct===100?'Xuất tinh':'Hồi phục'):'Minh · '+pct+'%'
+     meter.setAttribute('aria-valuetext',meter.dataset.label)
+     meter.hidden=false
+   }else meter.hidden=true
  }
  function scene(key){
    if(locked||key===chosen||!select(meeting,key))return

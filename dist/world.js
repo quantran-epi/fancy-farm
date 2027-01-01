@@ -39,7 +39,7 @@ import {crewNames,roleOf,sentries,handlers,isHandler} from './watch.js'
 import {summit,ladder,ascent,onLadder,summitOptics} from './summit.js'
 import {assignHere,summon,dismiss,visitors,meetingSpot} from './rally.js'
 import {pairMeshes} from './duet.js'
-import {appointment,choose,directVisit,lookDown,visitPose,visitZoom,visitHands,visitMai} from './visit.js'
+import {appointment,choose,directVisit,lookDown,visitPose,visitZoom,visitHands,visitMai,climaxState} from './visit.js'
 import {teamMember,gunMounts,ramparts,watchParty,lowerWatch,walkRing,patrolPose,patrolCamera} from './watch-scene.js'
 import {cabinetScene,cabinet,atCabinet,rackPlan,rackScene} from './armory.js'
 import {plantingView} from './planting.js'
@@ -99,14 +99,14 @@ export function liftHand(kind){
 }
 let walking=false,settling=false,arriveAt=null,walkingToTap=false
 const herdFacing=id=>id===1?-.81:PI
-function bodyView(){
+function bodyView(frameMs){
  const {x,z,a}=hero,k=trip?.kind
  const base=indoor?1.48:1.63
  if(view==='salon')return ['room'+game.life.activity.room,salonEye(game.life.activity.room)]
  if(!route.length)walkingToTap=false
  if(route.length)return ['route',[x,z,a,base,.14],true]
  if(visit){
-   visitFrame=visitPose(visit,Date.now(),!!reducedMotion?.matches,W/H)
+   visitFrame=visitPose(visit,Date.now(),!!reducedMotion?.matches,W/H,frameMs)
    return ['invitation',visitFrame.eye,true]
  }
  if(k==='summit'||k==='descend')return ['ladder',climbEye(k==='summit'?trip.age:ascent-trip.age,trip.yaw??.16),true]
@@ -249,7 +249,7 @@ function updateWalk(dt,paused){
    const yaw=optics.look.yaw+PI
    trip.yaw=(yaw%(2*PI)+2*PI)%(2*PI)
  }else{
-   const pose=bodyView(),reduced=reducedMotion?.matches
+   const pose=bodyView(dt*1000),reduced=reducedMotion?.matches
    if(paused)walk.stop()
    if(pose){
      if(!paused&&walk.rotate(min(dt,.14)))head.glance()
@@ -933,7 +933,7 @@ export async function prepareVisit(){
      installCast(await decode(await file.arrayBuffer()),pack)
    }))
    for(const name of pairMeshes)if(!pack['npcPair'+name])throw Error('Thiếu khớp')
-   if(!pack.npcHeadEvening||!pack.npcEveningEyes||!pack.npcCoatEvening?.skin)throw Error('Thiếu khung xương Mai')
+   if(!pack.npcHeadEvening||!pack.npcEveningEyes||!pack.npcPairMai?.skin||!pack.npcCoatEvening?.skin)throw Error('Thiếu khung xương Mai')
    Object.assign(geo,pack)
  })().finally(()=>{visitAsset=null})
  return visitAsset
@@ -959,8 +959,9 @@ export function gazeVisit(q,down){
  changed=true
  return true
 }
+export function climaxVisit(q){return q?climaxState(q,Date.now()):null}
 export function steerVisit(q,depth,side){
- if(!q||q!==visit||!directVisit(q,depth,side,reducedMotion?.matches?undefined:Date.now()))return false
+ if(!q||q!==visit||!directVisit(q,depth,side,Date.now(),!!reducedMotion?.matches))return false
  changed=true
  return true
 }

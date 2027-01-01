@@ -735,6 +735,7 @@ async function openPrivate(){
    select(s,key){return ready()&&World.visitAction(s.visit,key,now())},
    gaze(s,down){return ready()&&World.gazeVisit(s.visit,down)},
    steer(s,depth,side){return ready()&&World.steerVisit(s.visit,depth,side)},
+   climax(s){return s.visit?World.climaxVisit(s.visit):null},
    finish(s){
      s.closed=true
      if(s.pending&&outing==='walk')leave()

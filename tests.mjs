@@ -11916,22 +11916,24 @@ test('Mai leaves a paid pot and a served plate intact and can finish the same or
  assert.equal(k.plate.id,id)
  resumeChef(g,due+60000)
 })
-test('three first-person poses are steered by input, switch continuously and hold after release',async()=>{
+test('five first-person poses are steered by input, switch continuously and hold after release',async()=>{
  const {appointment,positions,choose,directVisit,visitPose,visitMai,visitHands}=await import('./dist/visit.js')
  const {installCast,dressCast}=await import('./dist/cast.js')
  const {minhParts}=await import('./dist/minh-view.js')
  const geo={}
  installCast(gunzipSync(fs.readFileSync('dist/evening.bin.gz')),geo)
  assert.deepEqual(Object.keys(geo).sort(),['npcCoatEvening','npcEveningEyes','npcHeadEvening'])
- const {pivots,joints}=geo.npcCoatEvening.skin
+ installCast(gunzipSync(fs.readFileSync('dist/duet.bin.gz')),geo)
+ const {pivots,joints}=geo.npcPairMai.skin
+ assert.deepEqual(pivots,geo.npcCoatEvening.skin.pivots)
  assert.equal(pivots.length,17)
- assert.equal(joints.length,geo.npcCoatEvening[1]*4)
+ assert.equal(joints.length,geo.npcPairMai[1]*4)
  for(const hand of [10,16])assert.ok(joints.some((v,i)=>i%4===0&&v===hand))
  const g=f.start(0,noonVN)
  enlist(g,noonVN)
  const q=appointment(g,noonVN,(_x,_z,u,v)=>[[u,v]])
  const modes=positions.map(([id])=>id)
- assert.equal(new Set(modes).size,3)
+ assert.equal(new Set(modes).size,5)
  let at=q.inbound.end+100
  assert.equal(choose(q,'invalid',at),false)
  for(const mode of modes){
@@ -11953,10 +11955,11 @@ test('three first-person poses are steered by input, switch continuously and hol
        const parts=[]
        visitHands(parts,frame)
        minhParts(parts)
-       visitMai(parts,frame,1)
+       visitMai(parts,frame,1,geo)
        const all=dressCast(parts,geo,null,1,90,gpu)
+       assert.equal(all.find(o=>o[0]==='npcPairMai').deformed,geo.npcPairMai.skin.data)
        for(const [name,count] of [['npcHeadEvening',1],['npcPairMai',1],['npcPairMinh',1],['npcPairAnatomy',1],
-         ['npcPairArmA',2],['npcPairArmB',2],['npcPairForeA',2],['npcPairForeB',2],['sleeve',0],['npcCoatEvening',0]]){
+         ['npcPairArmA',0],['npcPairArmB',2],['npcPairForeA',0],['npcPairForeB',2],['sleeve',0],['npcCoatEvening',0]]){
          assert.equal(all.filter(p=>p[0]===name).length,count,name)
        }
        for(const p of all)assert.ok(p.slice(1).every(Number.isFinite)&&Number.isFinite(p.pitch??0),p[0])
@@ -11976,6 +11979,7 @@ test('portrait and landscape cameras keep the head joint visible while changing 
  const {installCast,dressCast}=await import('./dist/cast.js')
  const geo={}
  installCast(gunzipSync(fs.readFileSync('dist/evening.bin.gz')),geo)
+ installCast(gunzipSync(fs.readFileSync('dist/duet.bin.gz')),geo)
  for(const [w,h] of [[320,640],[393,852],[960,470],[1440,600]]){
    let left=1,right=0,top=1,bottom=0
    for(const amount of [-1,0,1]){
@@ -12037,11 +12041,54 @@ test('private meshes appear only after a deliberate selection, both wrists meet 
        assert.ok(err<1e-6)
        arms++
      }
-     assert.equal(arms,4)
+     assert.equal(arms,2)
+     const {bones}=parts.find(o=>o[0]==='npcPairMai')
+     assert.equal(bones.length,12)
+     for(const wrist of [8,11]){
+       assert.ok(bones[wrist].every(Number.isFinite)&&bones.tips[wrist].every(Number.isFinite))
+       for(const [j,len] of [[wrist,.242],[wrist-1,.296]]){
+         assert.ok(Math.abs(Math.hypot(...bones[j].map((v,i)=>v-bones[j-1][i]))-len)<1e-6)
+       }
+     }
    }
    now+=4000
  }
  assert.ok(dressed(frame(session(),now)))
+})
+test('arousal builds with work, not with pointer events, and needs a rest before another release',async()=>{
+ const {directVisit,climaxState}=await import('./dist/visit.js')
+ const session=()=>({mode:'near',inbound:{end:0},since:0})
+ const run=(gap,quiet=false)=>{
+   const q=session()
+   for(let i=0;i<40;i++){
+     directVisit(q,i%2?1:0,0,i*gap,quiet)
+     if(climaxState(q,i*gap).spent)break
+   }
+   return q
+ }
+ const fast=run(120),slow=run(900)
+ assert.ok(fast.climaxAt>0&&fast.climaxAt<3000)
+ assert.equal(run(120,true).climaxAt,fast.climaxAt)
+ assert.equal(slow.climaxAt,undefined)
+ assert.ok(climaxState(slow,39*900).level<.6)
+ const q=session()
+ directVisit(q,1,0,0)
+ const after=climaxState(q,0).level
+ const held=climaxState(q,640)
+ for(let i=1;i<40;i++)directVisit(q,1,i%2,16*i)
+ assert.deepEqual(climaxState(q,640),held)
+ assert.ok(held.level>0&&held.level<after)
+ directVisit(q,-1,0,640)
+ assert.ok(climaxState(q,640).level<held.level)
+ assert.equal(climaxState(q,5000).level,0)
+ const t=fast.climaxAt
+ assert.deepEqual(climaxState(fast,t),{level:1,spent:true})
+ directVisit(fast,-1,0,t+1800);directVisit(fast,1,0,t+2100)
+ assert.equal(fast.climaxAt,t)
+ assert.ok(climaxState(fast,t+3000).spent)
+ assert.deepEqual(climaxState(fast,t+6000),{level:0,spent:false})
+ for(let i=0;i<20;i++)directVisit(fast,i%2?1:0,0,t+6001+i*120)
+ assert.ok(fast.climaxAt>t+6000)
 })
 test('visit input settles at its exact endpoint, survives reversals and does not move when held',async()=>{
  const {choose,directVisit,lookDown,visitPose}=await import('./dist/visit.js')
@@ -12092,13 +12139,20 @@ test('the continuous waist bends from immutable rest vertices and both shoulders
    const a=root(triangles[i])
    group[root(triangles[i+1])]=group[root(triangles[i+2])]=a
  }
- const back=new Set()
- for(let i=0;i<n;i++)if(pos[i*6+2]<0)back.add(root(i))
- assert.equal(back.size,1)
+ // One actual connected component from waist through both shoulders,
+ // elbows and cuff bridges into the two original GLB hands.
+ const {joints}=geo.npcPairMai.skin
+ const trunk=root(group.findIndex((_,i)=>joints[4*i+3]===1&&pos[6*i+2]<0))
+ // No vertices on the front of the thighs may follow the sash when bent.
+ for(let i=0;i<n;i++)if(pos[i*6+1]<-250)assert.ok(joints[4*i+1]>=5)
+ for(const joint of [8,9,10,14,15,16]){
+   const indices=group.map((_,i)=>i).filter(i=>joints[4*i]===joint)
+   assert.ok(indices.length>12&&indices.some(i=>root(i)===trunk),'disconnected joint '+joint)
+ }
  const {sin,cos,hypot}=Math
  const q={mode:'wait',inbound:{end:0},since:0}
  let time=0,first
- for(const key of ['face','near','turn','near','face','turn','face']){
+ for(const key of ['face','near','turn','kneel','prop','near','face','turn','face']){
    choose(q,key,time,true)
    for(let dt=0;dt<=2400;dt+=40){
      directVisit(q,cos(dt/125),sin(dt/96))
@@ -12113,6 +12167,10 @@ test('the continuous waist bends from immutable rest vertices and both shoulders
        const ma=[spine[0]+k*half*cos(a)+front*sin(a),spine[1]+h*cos(bow)-.004*sin(bow),spine[2]+front*cos(a)-k*half*sin(a)]
        for(const [who,point] of [['A',ma],['B',[eyePoint[0]+k*.218,eyePoint[1]-.245,eyePoint[2]+.062]]]){
          const arm=out.filter(o=>o[0]==='npcPairArm'+who)[k<0?0:1]
+         if(who==='A'){
+           const joint=out.find(o=>o[0]==='npcPairMai').bones[k<0?6:9]
+           assert.ok(hypot(...joint.map((v,i)=>v-point[i]))<1e-6);continue
+         }
          assert.ok(hypot(arm[1]+4.121-point[0],arm[2]-1.003-point[1],arm[3]+1.45-point[2])<1e-6)
        }
      }
@@ -12120,6 +12178,11 @@ test('the continuous waist bends from immutable rest vertices and both shoulders
    const parts=[]
    visitMai(parts,visitPose(q,time+2500,true),0,geo)
    const current=parts.find(o=>o[0]==='npcPairMai').deformed
+   const vertices=new Int16Array(current.buffer,current.byteOffset,n*6)
+   for(let i=0;i<triangles.length;i++){
+     const a=6*triangles[i],b=6*triangles[i%3===2?i-2:i+1]
+     assert.ok(hypot(vertices[a]-vertices[b],vertices[a+1]-vertices[b+1],vertices[a+2]-vertices[b+2])<190)
+   }
    if(!first)first=current.slice()
    assert.equal(first.every((v,i)=>current[i]===v),key==='face')
    time+=2600
@@ -12211,9 +12274,10 @@ test('the relaxed and loaded shapes follow the mesh profile, then recover on wit
    }
    const rest=sample(-1),loaded=sample(1)
    assert.ok(rest.depth<0&&loaded.depth>0)
-   assert.ok(rest.open>=0&&rest.open<.35)
+   assert.equal(rest.open,0)
    assert.ok(loaded.open>.8)
-   assert.ok(rest.data.length===geo['npcPairRest'+id][3].length)
+   assert.deepEqual(rest.data,new Uint8Array(geo['npcPairRest'+id][3]))
+   assert.ok(!loaded.tongue&&!rest.tongue)
    assert.ok(rest.data.some((v,i)=>loaded.data[i]!==v))
    let tongue=0,purse=0,previous=0
    for(let i=-50;i<=50;i++){
@@ -12233,7 +12297,7 @@ test('the relaxed and loaded shapes follow the mesh profile, then recover on wit
    sample(1)
    directVisit(q,-1,0,4000)
    const release=visitPose(q,4050,true).pair
-   assert.ok(Number.isFinite(release.depth))
+   assert.ok(release.depth<0&&release.open>0)
    assert.equal(visitPose(q,4160,true).pair.open,0)
    assert.deepEqual(sample(-1,5000).data,rest.data)
    assert.deepEqual(new Uint8Array(head),copy)
@@ -12257,8 +12321,8 @@ test('Mai reacts to contact, breathes above the waist and recovers her exact res
  for(const [mode] of positions){
    q.mode=mode
    const rest=draw(-1)
-   assert.ok(rest('HeadEvening').length===head.length)
-   assert.ok(rest('EveningEyes').length===eyes.length)
+   assert.deepEqual(rest('HeadEvening'),head)
+   assert.deepEqual(rest('EveningEyes'),eyes)
    const high=draw(1),face=high('HeadEvening'),closed=high('EveningEyes')
    const span=data=>{
      const ys=Array.from({length:geo.npcEveningEyes[1]},(_,i)=>vertices(data)[6*i+1])
@@ -12268,8 +12332,8 @@ test('Mai reacts to contact, breathes above the waist and recovers her exact res
    assert.ok(face.some((v,i)=>i%12===10&&v<head[i]))
    const patch=mode==='near'?'PairLips':'PairContour'
    const left=draw(-.42,-1)(patch)
-   assert.ok(left.length>0&&draw(-.42,1)(patch).length===left.length)
-   assert.ok(draw(-1)('HeadEvening').length===head.length)
+   assert.ok(draw(-.42,1)(patch).some((v,i)=>v!==left[i]))
+   assert.deepEqual(draw(-1)('HeadEvening'),head)
    assert.deepEqual(original('EveningEyes'),eyes)
  }
  q.mode='near'
@@ -12285,6 +12349,8 @@ test('Mai reacts to contact, breathes above the waist and recovers her exact res
  const inhale=vertices(draw(0,0,4500,false)('PairMai')),exhale=vertices(draw(0,0,6400,false)('PairMai'))
  let expansion=0
  for(let i=0;i<geo.npcPairMai[1]*6;i+=6){
+   const k=i/6*4,joints=geo.npcPairMai.skin.joints
+   if(joints[k]>2||joints[k+1]>2||joints[k+3])continue
    if(inhale[i+1]>320)expansion=Math.max(expansion,inhale[i+2]-exhale[i+2])
    if(inhale[i+1]>=526)assert.equal(inhale[i+2],exhale[i+2])
  }
@@ -12299,7 +12365,8 @@ test('gravity redistributes the chest; contact recoil is bounded, damped and ind
  for(const [,count,,block] of [geo.npcPairMai,geo.npcPairMinh]){
    const xyz=new Int16Array(block.buffer,block.byteOffset,6*count)
    let dark=0
-   for(let j=0;j<count;j++)if(block[12*j+9]<130&&xyz[6*j+2]>80&&Math.abs(xyz[6*j+1])<80){
+   const center=block===geo.npcPairMai[3]?-60:0
+   for(let j=0;j<count;j++)if(block[12*j+9]<130&&xyz[6*j+2]>80&&Math.abs(xyz[6*j+1]-center)<80){
      assert.ok(Math.abs(xyz[6*j])<65)
      dark++
    }
@@ -12329,12 +12396,20 @@ test('gravity redistributes the chest; contact recoil is bounded, damped and ind
    assert.equal(sample(560).recoil,0)
    assert.equal(visitPose(q,3045,true).pair.recoil,0)
    const still=structuredClone(q)
-   still.input.kick=0;still.input.bounce=0
+   still.input.kick=0;still.input.bounce=0;still.input.impulse=0;still.input.follow=0
    const quiet=visitPose(still,3045)
    assert.deepEqual(hit.eye,quiet.eye)
    assert.deepEqual(hit.contact,quiet.pair.contact)
    assert.ok(hit.bow<quiet.pair.bow&&hit.bend>quiet.pair.bend)
-   assert.ok(torso(visitPose(q,3045))[peak+1]<torso(quiet)[peak+1])
+   const delta=t=>torso(visitPose(q,t))[peak+1]-torso(visitPose(still,t))[peak+1]
+   assert.ok(delta(3045)<=-6&&delta(3230)>=2)
+   assert.equal(delta(3850),0)
+   const skipped=visitPose(q,3280,false,.5,280),normal=visitPose(q,3280)
+   assert.deepEqual(skipped.eye,normal.eye)
+   assert.deepEqual(skipped.pair.contact,normal.pair.contact)
+   assert.ok(torso(skipped)[peak+1]<=torso(normal)[peak+1]-6)
+   assert.deepEqual(visitPose(q,3560,false,.5,280),visitPose(q,3560))
+   assert.equal(visitPose(q,3280,true,.5,280).pair.follow,0)
    for(let i=0;i<45;i+=5)sample(i)
    assert.deepEqual(sample(45),hit)
    directVisit(q,1,1,3045)
@@ -12363,12 +12438,14 @@ test('Mai walks on alternating planted feet with a matching arm swing on both re
    {t:0,p:[.25,-5.23,0,1]},{t:4000,p:[.25,-.75,0,1]}]},since:0}
  const geo={}
  installCast(gunzipSync(fs.readFileSync('dist/evening.bin.gz')),geo)
+ installCast(gunzipSync(fs.readFileSync('dist/duet.bin.gz')),geo)
  const legsAt=(t,gpu)=>{
    const raw=[]
    visitMai(raw,visitPose(q,t,true),t/1000)
    const parts=dressCast(raw,geo,null,t/1000,90,gpu)
    const body=parts.find(o=>o[0]==='npcCoatEvening')
    assert.equal(body.bones.length,12)
+   assert.equal(parts.filter(o=>o[0]==='npcPairMai'&&o.deformed===geo.npcPairMai.skin.data).length,1)
    return [...parts,...body.bones]
  }
  const close=(x,y)=>assert.ok(Math.abs(x-y)<1e-6,x+' vs '+y)
@@ -12398,6 +12475,8 @@ test('Mai walks on alternating planted feet with a matching arm swing on both re
          last[i]=foot
        }
        const palm=part(i?'PalmR':'PalmL',0)
+       close(length(part('Arm',i),part('Wrist',i)),mai.arm)
+       close(length(part('Wrist',i),palm),mai.forearm)
        if(foot[3]-top[3]>.13)assert.ok(palm[3]<top[3])
      }
    }
@@ -12405,12 +12484,12 @@ test('Mai walks on alternating planted feet with a matching arm swing on both re
    assert.deepEqual(legsAt(1234,gpu),legsAt(1234,!gpu))
  }
 })
-test('Mai keeps both leg lengths through all three poses and interrupted turns',async()=>{
+test('Mai keeps both leg lengths through all five poses and interrupted turns',async()=>{
  const {visitPose,visitMai,choose,directVisit}=await import('./dist/visit.js')
  const {femur,tibia}=await import('./dist/mai-rig.js')
  const q={mode:'wait',inbound:{end:0},since:0}
  let now=0
- for(const [key,duration] of [['turn',2500],['face',2500],['near',850],['turn',900],['near',2800]]){
+ for(const [key,duration] of [['turn',2500],['kneel',2500],['face',2500],['prop',2500],['near',850],['turn',900],['near',2800]]){
    choose(q,key,now,true)
    for(let t=0;t<duration;t+=25){
      directVisit(q,Math.sin(t/140),Math.cos(t/170))
@@ -12419,9 +12498,11 @@ test('Mai keeps both leg lengths through all three poses and interrupted turns',
      const out=[]
      visitMai(out,pose,0)
      for(const [id,length] of [['Thigh',femur],['Shin',tibia]]){
-       const parts=out.filter(o=>o[0]==='npcPair'+id+'A')
-       assert.equal(parts.length,2)
-       for(const part of parts)assert.ok(Math.abs(part[5]-length)<1e-6)
+       const {bones}=out.find(o=>o[0]==='npcPairMai')
+       for(const side of [0,3]){
+         const i=side+(id==='Shin'?1:0)
+         assert.ok(Math.abs(Math.hypot(...bones[i].map((v,j)=>v-bones[i+1][j]))-length)<1e-6)
+       }
      }
    }
    now+=duration

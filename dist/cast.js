@@ -1,7 +1,7 @@
 // Each detail mesh has its own source outside the fixed WASM frame buffers.
 // WebGL uploads it once. The CPU streams one block at a time into the same
 // temporary tail used by valleyCPU, after all projected vertices.
-import {mai,femur,tibia,skinDress} from './mai-rig.js'
+import {mai,femur,tibia,skinDress,armJoints} from './mai-rig.js'
 import {animateFace} from './duet.js'
 import {distanceBase} from './detail.js'
 import {reach} from './rig.js'
@@ -24,7 +24,7 @@ export function installCast(bytes,geo){
    const mesh=entries[id]=[block.byteOffset,n,f,block]
    cursor+=length
    if(pivots!==undefined){
-     if(id!=='npcCoatEvening'||!Array.isArray(pivots)||pivots.length!==17||
+     if(!['npcCoatEvening','npcPairMai'].includes(id)||!Array.isArray(pivots)||pivots.length!==17||
         !pivots.every(p=>Array.isArray(p)&&p.length===3&&p.every(x=>Number.isInteger(x)&&abs(x)<2000))||
         offset+cursor+n*4>bytes.length)throw Error('Sai khung xương')
      const joints=bytes.subarray(offset+cursor,offset+cursor+n*4)
@@ -275,21 +275,20 @@ function arm(out,body,hand,k,cloth,tone,prefix,walk=null){
    target[1]=y+s*(.690+.040*pace**2+.10*max(0,-k*pace)**1.5+.14*run)
    target[2]=z+w*cos(a)-u*sin(a)
  }
+ if(evening){
+   const pole=[.22*k*cos(a)-sin(a),-.54,-.22*k*sin(a)-cos(a)]
+   const [elbow,wrist]=armJoints(shoulder,target,pole,s*mai.arm,s*mai.forearm)
+   out.push(['npcEveningArm',...shoulder],['npcEveningWrist',...elbow],
+     [k<0?'npcEveningPalmL':'npcEveningPalmR',...wrist,a,s,s,s,k*.055])
+   return
+ }
  const j=out.length
- const pole=evening?[.22*k*cos(a)-sin(a),-.54,-.22*k*sin(a)-cos(a)]:null
- reach(out,{x,z,a},y,s,k,target,hand[4],hand[8],s*(evening?(mai.arm+mai.forearm)/2:.236),shoulder,pole)
+ reach(out,{x,z,a},y,s,k,target,hand[4],hand[8],s*.236,shoulder)
  out[j][0]=prefix+'Arm'+cloth
  out[j+1][0]=prefix+'Wrist'+cloth
  const palm=out[j+2]
- if(evening){
-   palm[0]=k<0?'npcEveningPalmL':'npcEveningPalmR'
-   const wrist=out[j+1],dx=palm[1]-wrist[1],dz=palm[3]-wrist[3]
-   palm.pitch=-.57*atan2(dx*sin(a)+dz*cos(a),wrist[2]-palm[2])
-   palm[8]=k*.055
- }else{
-   palm[0]=prefix+(k<0?'PalmR':'PalmL')+tone
-   palm[5]=palm[6]=palm[7]=s*.7
- }
+ palm[0]=prefix+(k<0?'PalmR':'PalmL')+tone
+ palm[5]=palm[6]=palm[7]=s*.7
 }
 function ready(geo,cloth,face,prefix){
  return geo[prefix+'Eyes']&&geo[prefix+'Coat'+cloth]&&geo[prefix+'Head'+face]&&
@@ -572,14 +571,14 @@ export function dressCast(list,geo,eyes,t,scale=0,lively=false){
      i++
    }
    if(p.evening&&geo.npcCoatEvening.skin){
-     // Retarget the same IK joints as the private rig. Render one stitched
-     // dress instead of overlapping rigid pieces at elbows and knees.
+     // IK markers are not drawable parts. Skin the body and garment together.
      const face=out[first+1],eyes=out[first+2]
      const closed=1-eyes[6]/eyes[5]
      eyes[6]=eyes[5]
      if(closed>0)animateFace(geo,face,eyes,closed)
      body.bones=out.splice(first+3)
-     skinDress(geo.npcCoatEvening,body,face,duet)
+     const skin=skinDress(geo,body,face)
+     out.push(skin)
    }
    // All visible parts, down to the moving hands, belong to this person.
    if(!kit&&p.lower==null&&(watch||home[id])){
