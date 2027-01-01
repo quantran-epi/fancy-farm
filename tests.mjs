@@ -4314,7 +4314,7 @@ test('only the assigned active tower aims at live climbers, switching to binocul
    assert.equal(ready(at-1).length,0)
    const [gun]=ready(at)
    assert.equal(ready(at).length,1)
-   assert.ok(Math.hypot(gun[1]-towers[post].x,gun[3]-towers[post].z)<.4)
+   assert.ok(Math.hypot(gun[1]-towers[post].x,gun[3]-towers[post].z)<.45)
    assert.equal(reportFrom(g,id,at).state,'Bám mục tiêu')
    b.armory.watch=0
    assert.equal(ready(at).length,0)
@@ -11337,10 +11337,10 @@ test('The men stand taller than Mai, on the move and at work',async()=>{
  assert.ok(kien>tam&&tam>guard&&guard>mai,[kien,tam,guard,mai].join())
 })
 test('Clay household keeps every hand on its job while the spine bends and eyes blink',async()=>{
- const {installCast,installClay,clayCast,dressCast}=await import('./dist/cast.js')
+ const {installCast,installClay,installGear,clayCast,dressCast}=await import('./dist/cast.js')
  const {stewardActor,walkingStaff}=await import('./dist/household.js')
  const geo={}
- for(const pack of ['house','minh','clay'])installCast(new Uint8Array(gunzipSync(fs.readFileSync('dist/'+pack+'-cast.bin.gz'))),geo)
+ for(const pack of ['house','minh','clay','gear'])installCast(new Uint8Array(gunzipSync(fs.readFileSync('dist/'+pack+'-cast.bin.gz'))),geo)
  const people=[out=>stewardActor(out,{key:'sow',id:0,x:1,z:2,a:.7},3.3),
   out=>stewardActor(out,{key:'fruit',id:0,x:1,z:2,a:-2},3.3),
   out=>stewardActor(out,{x:1,z:2,a:.7,step:.8},3.3),
@@ -11362,6 +11362,7 @@ test('Clay household keeps every hand on its job while the spine bends and eyes 
   assert.ok(alive.flat().every(v=>typeof v!=='number'||Number.isFinite(v)))
  }
  installClay(geo)
+ installGear(geo)
  let blinked=0
  for(const pose of people)for(let t=0;t<9;t+=.03){
   const list=[];pose(list)
@@ -11372,4 +11373,49 @@ test('Clay household keeps every hand on its job while the spine bends and eyes 
   blinked+=clay.some(p=>p[0].startsWith('npcClayLids'))
  }
  assert.ok(blinked>20&&blinked<200,'blinks '+blinked)
+})
+
+test('Slung rifles ride on the torso and carried tools stay inside the fists',async()=>{
+ const {installCast,installClay,installGear,clayCast,dressCast}=await import('./dist/cast.js')
+ const {walkingStaff,stewardActor}=await import('./dist/household.js')
+ const geo={}
+ for(const pack of ['house','minh','clay','gear'])installCast(new Uint8Array(gunzipSync(fs.readFileSync('dist/'+pack+'-cast.bin.gz'))),geo)
+ installClay(geo);installGear(geo)
+ const eyes={x:1.4,z:3.6,eye:1.63,focal:900},{sin,cos,hypot}=Math
+ // Same order as the vertex shader: pitch, roll, yaw.
+ const at=([,x,y,z,a,sx,sy,sz,r],pitch,[u,v,w])=>{
+  u*=sx;v*=sy;w*=sz;[v,w]=[v*cos(pitch)-w*sin(pitch),v*sin(pitch)+w*cos(pitch)]
+  ;[u,v]=[u*cos(r)-v*sin(r),u*sin(r)+v*cos(r)]
+  return [x+u*cos(a)+w*sin(a),y+v,z-u*sin(a)+w*cos(a)]
+ }
+ const apart=(p,q)=>hypot(...p.map((v,i)=>v-q[i]))
+ const dress=(pose,t)=>{const list=[];pose(list,t);return clayCast(dressCast(list,geo,eyes,t,0,true))}
+ const part=(list,id)=>{const q=list.find(p=>p[0]===id);assert.ok(q,id+' in '+list.map(p=>p[0]).join());return q}
+ const gaps=[]
+ for(const action of ['walk','notes','scan','stretch'])for(let t=0;t<6;t+=.17){
+  const list=dress(out=>walkingStaff(out,{x:1,z:2,a:.6,step:action==='walk'?sin(7*t):0,action,lift:1},true,t),t)
+  const body=part(list,'npcClayCoatKien'),gun=part(list,'npcGearRifle')
+  part(list,'npcGearSling')
+  for(const [on,back] of [[[.15,0,0],[.03,.86,-.2]],[[-.2,0,0],[-.2,.58,-.2]]])
+    gaps.push(apart(at(gun,gun.pitch??0,on),at(body,body.pitch,back)))
+ }
+ assert.ok(Math.max(...gaps)<.12,'rifle off the back '+Math.max(...gaps))
+ const reaches=(pose,id,points,limit)=>{
+  for(let t=0;t<4;t+=.23){
+   const list=dress(pose,t),item=part(list,id)
+   for(const [hand,point] of Object.entries(points)){
+    const palm=list.find(p=>p[0].startsWith('npcClayPalm'+hand))
+    const gap=apart(palm.slice(1,4),at(item,item.pitch??0,point))
+    assert.ok(gap<limit,id+' '+hand+' '+gap)
+   }
+  }
+ }
+ const guard=action=>(out,t)=>walkingStaff(out,{x:1,z:2,a:.6,step:0,action,lift:1},true,t)
+ const tam=key=>(out,t)=>stewardActor(out,{key,id:0,x:1,z:2,a:.6},t)
+ reaches(guard('alert'),'npcGearRifle',{R:[-.005,-.055,0],L:[.19,-.005,0]},.05)
+ reaches(guard('notes'),'npcGearLog',{R:[.03,0,-.04]},.05)
+ reaches(guard('notes'),'npcGearPencil',{L:[0,0,0]},.01)
+ reaches(guard('scan'),'npcGearBinoculars',{L:[.19,0,-.12],R:[-.19,0,-.12]},.13)
+ reaches(tam('water'),'npcGearCan',{L:[.05,.235,0],R:[-.17,0,0]},.05)
+ reaches(tam('sow'),'npcGearPail',{R:[0,.345,0]},.02)
 })

@@ -1,5 +1,11 @@
 # Last Survival · Điểm tiếp tục ngày 01/01/2027
 
+## Đồ cầm tay khớp với người · 01/01/2027
+
+- `tools/characters/cast/gear.py` nặn súng, dây đeo, ống nhòm, sổ trực, bút chì, xô có quai, bình tưới, thìa, sách. Xuất `dist/gear-cast.bin.gz`, chỉ dùng cho WebGL. Thiếu gói thì giữ vật dụng cũ.
+- Súng đeo nằm sát lưng, cúi và xoay cùng thân. Dây đeo nối hai đầu súng với phần dây nặn trên áo. Cảnh giới thì tì báng vào vai phải, tay trái đỡ ốp lót. Đi việc ngoài bờ sông, hàng ở trên lưng nên súng nằm trước ngực.
+- Gieo hạt và cho ăn: xách xô nhỏ đựng hạt thay cho nắm hạt xuyên qua tay. Nhặt trứng có giỏ. Củ quả nhổ lên nằm dưới nắm tay.
+
 ## Mai, Tâm, Kiên chất đất sét và cử động toàn thân · 01/01/2027
 
 - `tools/characters/sculpt.py` giữ phần nặn dùng chung (vải, mặt, mí mắt). `minh.py` nhập từ đó, lưới Minh không đổi. `tools/characters/cast/clay.py` nặn ba người nhà, xuất `dist/clay-cast.bin.gz` và chân dung `house-cast.webp`.

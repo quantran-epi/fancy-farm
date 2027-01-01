@@ -1,4 +1,4 @@
-import {installCast,installClay,clayCast,castHands,castSource,dressCast} from './cast.js'
+import {installCast,installClay,installGear,clayCast,castHands,castSource,dressCast} from './cast.js'
 import {eyeLabels,labelAt} from './eye-labels.js'
 import {particles,cabinEffects,outdoorEffects,gardenEffects,guardEffects,heart,haze,dot} from './eye-effects.js'
 import {visibleLamps,shadeRoom,lampGlows,towerBeams,beamGlows} from './local-light.js'
@@ -2963,10 +2963,14 @@ export async function init(state,onTap,tick){
      installCast(bytes,geo)
      if(name==='house')castHands(geo,eng.memory.buffer)
      if(name==='clay')installClay(geo)
+     if(name==='gear')installGear(geo)
      changed=true
    }catch(error){console.warn('Dùng nhân vật dự phòng',name,error.message)}
  }
  for(const name of ['house','watch','valley','hazards'])void loadCast(name)
  // Clay hands come from Minh's pack, so his sculpt lands first.
- if(gpu)void loadCast('clay',loadCast('minh'))
+ if(gpu){
+   void loadCast('clay',loadCast('minh'))
+   void loadCast('gear')
+ }
 }

@@ -118,6 +118,19 @@ function pose(body,{bow,twist,roll,breath}){
  out.stance=body
  return out
 }
+// Anything worn on the back, or a rifle across the chest, belongs to the torso, not to the spot it was drawn.
+function worn(q,body){
+ const [,x,y,z,a,,h]=body.stance,c=cos(a),d=sin(a)
+ const dx=q[1]-x,dz=q[3]-z,v=q[2]-y,w=d*dx+c*dz
+ if(w>(q[0]==='rifle'?.3:-.08)*h||w<-.5*h||v<.3*h||v>1.6*h||abs(c*dx-d*dz)>.5*h)return q
+ // Carry the offset behind the spine through the bow as well.
+ const bow=body.pitch,turn=body[4]
+ const at=joint(body,c*dx-d*dz,v),e=w*cos(bow)
+ const out=[q[0],at[0]+sin(turn)*e,at[1]-w*sin(bow),at[2]+cos(turn)*e,q[4]+turn-a,q[5],q[6],q[7],q[8]+body[8]]
+ // Nearly upright, the same bow turns the item itself.
+ out.pitch=bow*abs(cos(q[4]-a))
+ return out
+}
 function arm(out,body,hand,k,cloth,tone,prefix){
  const [,x,y,z,a,s,h]=body.stance??body
  const shoulder=joint(body,k*.212*s,1.088*h)
@@ -282,7 +295,7 @@ export function dressCast(list,geo,eyes,t,scale=0,lively=false){
        arm(out,body,hand,hand.side??(hands?1:-1),cloth,tone,prefix)
        hands++
        i+=2
-     }else out.push(q)
+     }else out.push(mood?worn(q,body):q)
      i++
    }
    // All visible parts, down to the moving hands, belong to this person.
@@ -308,19 +321,43 @@ export function installClay(geo){
    geo['npcClayPalm'+side+who]=[0,n,f,data]
  }
 }
+// Tools in clay, on the grip points of the village meshes they replace.
+const gear={rifle:'Rifle',binoculars:'Binoculars',pail:'Pail',wateringCan:'Can',spoon:'Spoon',novel:'Book'}
+export function installGear(geo){
+ for(const [id,name] of Object.entries(gear))if(geo['npcGear'+name])clay.set(id,'npcGear'+name)
+ if(geo.npcGearPage)clay.set('leaf','npcGearPage')
+ if(geo.npcGearLog&&geo.npcGearPencil)clay.set('log','npcGearLog')
+}
 export function clayCast(parts){
  if(!clay.size)return parts
  const out=[]
- let who='',face=false
+ let who='',face=false,writing=false,book=null
  for(const p of parts){
-   const id=p[0]
+   // A guard's loose page is the duty log. Mai turns a real one in her book.
+   const id=p[0]==='page'&&/Kien|Watch/.test(who)&&clay.has('log')?'log':p[0]
+   if(id==='page'&&book&&clay.has('leaf')){
+     // The leaf turns on the spine of the open book.
+     const q=[clay.get('leaf'),...p.slice(1)]
+     q[2]=book[2]+.02*book[6]
+     out.push(q)
+     continue
+   }
+   if(id==='log'||gear[id]&&clay.has(id)){
+     const q=[clay.get(id),...p.slice(1)]
+     q.pitch=p.pitch
+     out.push(q)
+     if(id==='rifle'&&p[8]>.5)out.push(Object.assign(['npcGearSling',...p.slice(1)],{pitch:p.pitch}))
+     writing=id==='log'
+     if(id==='novel')book=q
+     continue
+   }
    if(id==='seatedLegs'){
      // Minh's kneeling trousers and boots, on the same seat.
      for(const part of ['npcMinhAngler','npcMinhSeated'])out.push([part,...p.slice(1)])
      continue
    }
    if(!id.startsWith('npc')){out.push(p);continue}
-   if(id.startsWith('npcCoat'))who=id.slice(7)
+   if(id.startsWith('npcCoat')){who=id.slice(7);writing=false;book=null}
    let to=clay.get(id),shut=false
    if(id==='npcEyes'&&face){
      // The sculpt has its own eyes. Only a blink needs a lid.
@@ -335,6 +372,7 @@ export function clayCast(parts){
    if(id.startsWith('npcCoat')){q[5]*=girth[who]??1;q[7]*=girth[who]??1}
    q.pitch=p.pitch
    out.push(q)
+   if(writing&&id.startsWith('npcPalmL')){out.push(['npcGearPencil',...q.slice(1,5),1,1,1,0]);writing=false}
  }
  return out
 }

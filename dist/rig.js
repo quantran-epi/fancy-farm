@@ -28,6 +28,8 @@ export function reach(out,hero,y,s,side,hand,yaw,roll,length,anchor){
  palm.side=side
  out.push(palm)
 }
+// A slung rifle lies flat on the back, muzzle over the left shoulder.
+export const slung=[-.12,.73,-.235,0,1.01]
 // Kiên and the tower crew share the same shoulders and handheld props.
 export function guardArms(out,p,y,s,xyz,part,action,t,armed=true){
  if(action==='track')action='scan'
@@ -35,9 +37,10 @@ export function guardArms(out,p,y,s,xyz,part,action,t,armed=true){
  const lift=p.lift??1,breath=.012*sin(t*3),beat=sin(t*4)
  const ready=armed&&action==='alert'
  if(armed){
-   if(ready)part('rifle',.103,.936+breath,.291,-PI/2,-.09)
-   else if(p.stage)part('rifle',-.41,.78,-.18,0,1.36)
-   else part('rifle',-.169,.609,-.365,0,1.01)
+   if(ready)part('rifle',-.105,1.09+breath,.405,-PI/2,-.05)
+   // On an errand the supplies take up the back.
+   else if(p.stage)part('rifle',.10,.90,.25,PI,-.8)
+   else part('rifle',...slung)
  }
  // Raise and lower props along with their grips. The rest of the walk
  // leaves both hands free and the barrel pointed up behind the shoulder.
@@ -45,15 +48,15 @@ export function guardArms(out,p,y,s,xyz,part,action,t,armed=true){
  const lens=.72+.70*lift+breath,forward=.438+.03*lift
  const page=.53+.276*lift+breath
  if(action==='scan'&&lift>.025)part('binoculars',0,lens,forward,0,0,.62*smooth(lift*3))
- if(action==='notes'&&lift>.025)part('page',-.152,page,.523,0,-.08,smooth(lift*3))
+ if(action==='notes'&&lift>.025)part('page',-.190,page,.523,0,-.08,smooth(lift*3))
  for(const side of [-1,1]){
    const hang=[side*.405,.376+breath,.063+side*step*.275]
    let hand=hang
-   if(ready)hand=side>0?[.103,.84+breath,.291]:[.103,.90+breath,.646]
+   if(ready)hand=side<0?[-.105,1.03+breath,.398]:[-.090,1.07+breath,.585]
    else if(action==='climb')hand=[side*.334,1.03+side*step*.39,.392]
    else if(action==='scan')hand=[side*.172,lens-.065,forward-.075]
    else if(action==='listen')hand=side<0?[-.345,1.375+.5*breath,.085]:[.34,.538,.209]
-   else if(action==='notes')hand=side<0?[-.153,page,.488]:[.063+.06*beat,page+.061,.524]
+   else if(action==='notes')hand=side<0?[-.153,page+.012,.488]:[.050+.045*beat,page+.112,.524]
    else if(action==='shade')hand=side>0?[.215,1.505,.30]:[-.31,.543,.216]
    else if(action==='signal')hand=side>0?[.50+.13*sin(t*4.7),1.50+.05*beat,.17]:[-.337,.558,.286]
    else if(action==='time')hand=side<0?[-.061,.747,.43]:[.103,.814+.032*beat,.444]
@@ -146,9 +149,11 @@ export function stableWork(out,key,t,foodId){
    const food=gather?'offf7ca':cropMeshes[foodId]??(cow?'carrot':'grain')
    hold(1,[u,.432+.299*rise,.62-.218*rise])
    object(food,[u-.065,.431+.321*rise,.704-.218*rise],gather?.097:.55,0,.6*rise,gather?.136:.55)
-   hold(-1,[-.302,.552+.056*cos(t*3),.465])
-   if(!gather){
-     object('cornmeal',[-.268,.535,.479],.473)
+   const pail=[-.34,.552+.03*cos(t*3),.465]
+   hold(-1,pail)
+   if(gather)object('harvestBasket',[pail[0],pail[1]-.342,pail[2]],.91)
+   else{
+     seedPail(object,pail)
      for(let i=0;i<6;i++){
        const r=(t*1.45+i/6)%1
        object(cow?'o87c935':'offd939',[u-.065+.1*sin(i*5)*r,.55-.42*r*r,.68+.392*r],.039)
@@ -338,6 +343,11 @@ export function companions(out,inside,key,t,age=t,treatId=9,visitor=null){
  }
 }
 
+// A small pail of grain hangs from the left fist by its handle.
+function seedPail(object,[u,v,w]){
+ object('pail',[u,v-.204,w],.6)
+ object('cornmeal',[u,v-.145,w],.2)
+}
 export function fieldWork(out,{key,id},x,z,a,t){
  const plot=['sow','water','reap'].includes(key)
  const down=.5+.5*sin(t*3.83)
@@ -356,12 +366,12 @@ export function fieldWork(out,{key,id},x,z,a,t){
    }
  }else if(key==='sow'||key==='reap'){
    const take=key==='reap',u=.195*cos(t*3.83),y=.191+.418*down,w=.695-.262*down
-   hold(1,[u+.08,y,w]);hold(-1,[-.291,.553,.416])
+   hold(1,[u+.08,y,w]);hold(-1,[take?-.291:-.34,.553,.416])
    if(take){
      object('harvestBasket',[-.291,.211,.416],.91)
      object(cropMeshes[id],[-.291,.366,.416],.363)
-   }else object('cornmeal',[-.281,.49,.427],.356)
-   if(take)object(cropMeshes[id],[u,y-.12,w+.075],.604,0,.37*down)
+   }else seedPail(object,[-.34,.553,.416])
+   if(take)object(cropMeshes[id],[u+.06,y-.20,w+.035],.604,0,.37*down)
    else for(let i=0;i<5;i++){
      const r=(2*t+i/5)%1
      object('offd939',[u+.179*sin(i*4)*r,y*(1-r*r),w+.31*r],.032)
@@ -394,7 +404,7 @@ export function marksman(out,hero,t,recoil=0){
  const r=-.32+recoil*.15,w=.245-recoil*.07
  object('rifle',[.105,.903,w],1,-PI/2,r)
  hold(1,[.105,.805,w])
- hold(-1,[.105,.88+.352*sin(r),w+.352*cos(r)])
+ hold(-1,[.105,.90+.27*sin(r),w+.27*cos(r)])
 }
 
 // Local +X points toward the feeding rail. Each hoof and the neck have
@@ -439,7 +449,7 @@ export function barnWork(out,h,side,z,t,key,spot,foodId=h.feed){
    if(key==='incubate')object('offf7ca',pos,.078,0,0,.103)
    else object('page',pos,.318,0,.31*up)
  }else if(key==='barnFeed'){
-   hold(-1,[-.276,.544,.415]);object('pail',[-.276,.219,.415],.78)
+   hold(-1,[-.276,.544,.415]);object('pail',[-.276,.300,.415],.78)
    hold(1,[.127,.414+up*.269,.473+up*.237])
    object(cropMeshes[foodId],[.127,.438+up*.273,.516+up*.238],.42)
    for(let i=0;i<6;i++){

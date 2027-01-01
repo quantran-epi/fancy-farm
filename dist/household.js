@@ -2,7 +2,7 @@
 // to the valley settlements or have access to their inventories.
 import {lanes} from './defense.js'
 import {lookout} from './patrol.js'
-import {reach,smooth,guardArms,barnWork,stableWork,fieldWork} from './rig.js'
+import {reach,smooth,slung,guardArms,barnWork,stableWork,fieldWork} from './rig.js'
 import {stall,herds} from './herds.js'
 const {sin,cos,atan2,PI,hypot}=Math
 export const bodyguardPost=6
@@ -69,7 +69,8 @@ export const stature={Kien:1.09,Tam:1.03,Mai:.95}
 function holdSling(out,p){
  const {x,y,z,a}=p,s=stature.Kien
  out.push(['bodyguard',x,y,z,a,s,s,s,0])
- out.push(['rifle',x-.19,y+.81,z-.34,0,s,s,s,1.05])
+ const [u,v,w,,roll]=slung
+ out.push(['rifle',x+s*u,y+s*v,z+s*w,0,s,s,s,roll])
  for(const side of [-1,1]){
    out.push(['boot',x+side*.15,y+.485,z,a-PI/2,s,s,s,0])
    reach(out,p,y,s,side,[x+side*.12,y+.79,z+.81],a,0,.43)

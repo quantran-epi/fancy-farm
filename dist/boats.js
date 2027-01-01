@@ -5,7 +5,7 @@ import {parties,outfitArms} from './camp-people.js'
 // retractable davit. Both winches can operate at the same time.
 import {davit,winch,docks,privateDocks,trailPoint,privateRoutes,routes} from './valley.js'
 import {sea} from './coast.js'
-import {reach,smooth} from './rig.js'
+import {reach,smooth,slung} from './rig.js'
 const {sin,cos,max,hypot,atan2,PI}=Math
 const scale=.89
 
@@ -93,7 +93,7 @@ export function rowBoat(out,passenger,hullPose,now,i=-1,rowing=true,calling=fals
  const part=(name,u,v,w,yaw=0,roll=0)=>out.push([name,x+u*dz+w*dx,y+v,z-u*dx+w*dz,a+yaw,s,s,s,roll])
  if(personal){
    part('bodyguard',0,0,0)
-   part('rifle',-.19,.81,-.34,0,1.05)
+   part('rifle',...slung.slice(0,3).map(v=>v*s),0,slung[4])
  }else{
    part(member.coat,0,0,0)
    out.at(-1).kit=member

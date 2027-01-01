@@ -23,6 +23,7 @@ Chạy từ gốc kho. Có thể thay `dist` bằng một thư mục tạm có s
 ```sh
 blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/home.py -- dist
 blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/clay.py -- dist final
+blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/gear.py -- dist final
 blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/guards.py -- dist
 blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/valley.py -- dist
 blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/hazards.py -- dist
@@ -33,9 +34,12 @@ npm test
 
 `home.py` ghi mẫu dự phòng và chân dung cũ. Chạy `clay.py` sau đó để lấy lại chân dung đất sét. Muốn xem nhanh một người: `clay.py -- look Tam` ghi `look.png` vào thư mục đang đứng.
 
+`gear.py` nặn đồ cầm tay: súng, dây đeo, ống nhòm, sổ trực, bút chì, xô, bình tưới, thìa, sách. Mỗi món dùng lại gốc tọa độ và điểm cầm của lưới cũ trong `village.bin.gz`. `gear.py -- look` ghi `gear.png`.
+
 ## Kiểm tra khi sửa
 
 - Bộ xương nhìn theo +Z, trục Y hướng lên. Gốc của đầu ở 1,408 m, khớp vai ở 1,088 m trước khi nhân tỷ lệ. Dùng lại hình học bàn tay, quần và giày của Minh. Bàn tay làm việc theo đích gốc của dụng cụ. Tay rảnh đánh ngược chân.
+- Đồ đeo lưng và súng trước ngực đi theo thân trong `worn`, kể cả lúc cúi và xoay. Đồ cầm tay giữ tọa độ của bàn tay. Khi đổi điểm cầm, sửa cả lưới trong `gear.py` lẫn đích tay trong `rig.js`, rồi chạy bài kiểm tra 'Slung rifles ride on the torso…'.
 - `dressCast` trả về danh sách vẽ riêng. Danh sách gốc còn dùng cho va chạm, ví dụ khi Mai đi trong bếp. Đầu và mắt tách nhau để có thể chớp mắt. Tư thế ngồi hạ thân trên theo ghế.
 - Khi một mét của mô hình chiếm hơn 43 pixel CSS trong tầm mắt hoặc drone, dùng bản chi tiết. Khi xa hoặc thiếu gói, giữ mẫu nhẹ. Kiểm tra cả hai phía của ngưỡng khi đổi camera.
 - Mỗi khối có 12 byte mỗi đỉnh, 6 byte mỗi tam giác. WebGL tải từng khối khi cần. CPU chép một khối vào cuối vùng tạm, kiểm tra đủ chỗ cho đỉnh đã chiếu trước khi cài cả gói. Giữ nguyên vùng đệm sân, nhà chung và bản đồ. Thử với cả hai bộ dựng hình và khi mất mạng.
