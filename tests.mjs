@@ -11548,6 +11548,26 @@ test('Tâm steps up on a bed to work it, turns gradually and stays level on the 
  for(const [x,z] of [[.34,-1.56],[.34,.4],[.34,5.9],[-4.75,-1.42]])assert.ok(bedStep(x,z)<.001,x+','+z)
 })
 
+test('A climber hangs by at least one fist, pulls in surges and keeps every part of the rig',async()=>{
+ const {installCast,dressCast}=await import('./dist/cast.js')
+ const geo={}
+ for(const pack of ['house','hazards'])installCast(new Uint8Array(gunzipSync(fs.readFileSync('dist/'+pack+'-cast.bin.gz'))),geo)
+ const rate=.42*.85/(2*Math.PI) // metres of rope per radian
+ let before,slides=[]
+ for(let c=0;c<20;c+=.05){
+  const y=c*rate+.0055*66*rate*Math.sin(2*c),s=.85,list=[Object.assign(['raider',0,y,0,0,s,s,s,0],{climb:c})]
+  for(const k of [-1,1])list.push(['boot',.13*k,y+.39,0,-1.57,s,s,s,0])
+  for(const k of [-1,1])list.push(['climbArm',.28*k,y+.67,0,-1.57,s,s,s,.6])
+  const out=dressCast(list,geo,{x:1,z:2.5,eye:y+1,focal:900},c,0,true),palms=out.filter(p=>p[0].includes('Palm'))
+  assert.equal(palms.length,2);assert.equal(out.filter(p=>/Boot$/.test(p[0])).length,2)
+  assert.ok(!out.some(p=>['climbArm','boot','raider'].includes(p[0])))
+  assert.ok(out.flat().every(v=>typeof v!=='number'||Number.isFinite(v)))
+  if(before)slides.push(Math.min(...palms.map((p,i)=>Math.hypot(...[1,2,3].map(k=>p[k]-before[i][k])))))
+  before=palms
+ }
+ assert.ok(Math.max(...slides)<.012,'grip slides '+Math.max(...slides))
+})
+
 test('Slung rifles ride on the torso and carried tools stay inside the fists',async()=>{
  const {installCast,installClay,installGear,clayCast,dressCast}=await import('./dist/cast.js')
  const {walkingStaff,stewardActor}=await import('./dist/household.js')

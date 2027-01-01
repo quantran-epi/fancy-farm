@@ -129,8 +129,9 @@ export function climber(raid,r,t){
  const up=clamp((min(t,r.hit??r.stop)-climb)/(r.stop-climb))
  const ms=t-r.stop,ground=(t-landedAt(r))/1000
  const fall=clamp((t-dropAt(r))/flight)
- const step=sin(up*66)
- let y=max(floor,floor+(-.18-floor)*up+.044*step)
+ // Hand over hand: each pull lifts the body, then it hangs while one hand moves.
+ const pull=up*66,step=sin(pull),risen=up+.0055*sin(2*pull)
+ let y=max(floor,floor+(-.18-floor)*min(1,risen))
  let dx=0,dz=0,gait=step,turn=0,contact=false
  if(ms>=0&&r.hit==null){
    const result=r.result??'stakes',barrier=wire[index],route=track[index]
@@ -147,7 +148,7 @@ export function climber(raid,r,t){
    turn=PI*ease((ms-1850)/480)
    gait=sin(ms*.014)*(contact?.27:.84)
  }
- return {x:x+dx+sin(a)*fall*.85,z:z+dz+cos(a)*fall*.85,a,turn,contact,
+ return {climb:ms<0&&r.hit==null?pull:null,x:x+dx+sin(a)*fall*.85,z:z+dz+cos(a)*fall*.85,a,turn,contact,
    y:y+(floor-y)*fall*fall,step:gait,fall,ground,active:t<(r.hit??r.stop)}
 }
 export const stopLabel={recon:'Drone của Minh',turret:'Súng máy',outpost:'Trạm gác',tower:'Chòi gác',stakes:'Chông nhọn',dogs:'Đội tuần chó',wire:'Rào điện',cut:'Cắt dây leo',breach:'Chặn ở mép vách',legacy:'Vách núi'}

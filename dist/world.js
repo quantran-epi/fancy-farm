@@ -1400,7 +1400,9 @@ function cliff(raid,pose,person,now){
      pose(j%2?'oeffae0':'o49c8cf',p.x+d*cos(ray),p.z+d*sin(ray),ray,.044,p.y+.62+.463*sin(ray),ray,.174)
    }
    const angle=a+PI+p.turn+2*p.fall
+   const own=liveActors.length
    person(p.x,p.z,p.y,angle,size,p.step,body,'boot')
+   if(p.climb!=null&&liveActors[own]?.[0]===body)liveActors[own].climb=p.climb
    for(const side of [-1,1]){
      pose(arm,p.x+.337*size*side*cos(angle),p.z-.337*size*side*sin(angle),angle-PI/2,size,p.y+.79*size,.61+.724*p.step*side+p.fall)
    }

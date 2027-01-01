@@ -286,8 +286,34 @@ function raidHand([,x,y,z,a,w,h,,r],oar,standing){
 const threats={raider:'R0',intruder0:'R1',intruder1:'R2',intruder2:'R3',intruder3:'R4',
  intruder4:'R5',intruder5:'R6',walker0:'Z0',walker1:'Z1',walker2:'Z2'}
 const raidTone=[1,2,0,2,1,0,0]
+// On the rope: one fist holds while the other reaches past it, the knees draw
+// up, then the legs push. The gripping hand stays at its spot on the rope.
+function climbing(out,list,i,key,t,prefix){
+ const p=list[i],[,x,y,z,a,s]=p,u=p.climb/(2*PI),push=.5-.5*cos(2*p.climb)
+ const body=pose([prefix+'Coat'+key,...p.slice(1)],{bow:.10-.10*push,twist:.20*sin(p.climb),roll:.05*sin(p.climb),breath:0})
+ out.push(body)
+ head(out,body,key,t,prefix,null,{yaw:-.15*sin(p.climb)+.25*sin(t*.9),nod:-.30,tilt:0})
+ const number=+key[1],sleeve=number?'sleeveRaid'+(number-1):'climbArm'
+ for(const k of [-1,1]){
+   const f=(u+(k>0?.5:0))%1,hold=f<.68,far=hold?1-f/.68:ease(.68,1,f)
+   const h=1.0+.44*far,w=.27+(hold?0:-.07*sin(PI*(f-.68)/.32)),side=k*(.03+(hold?0:.07*sin(PI*(f-.68)/.32)))
+   arm(out,body,['grip',x+s*(side*cos(a)+w*sin(a)),y+s*h,z+s*(w*cos(a)-side*sin(a)),a,s,s,s,.2*k],k,key,raidTone[number],prefix)
+ }
+ let boots=0
+ for(;i+1<list.length;i++){
+   const q=list[i+1]
+   if(q[0]==='boot'&&boots<2){
+     const from=out.length,side=boots++?1:-1
+     // Ankles cross around the rope.
+     leg(out,q,side,null,{r:1.20-.50*push+.06*side,bend:1.75-.75*push,foot:.35})
+     if(prefix==='npcLite')for(let j=from;j<out.length;j++)out[j][0]=prefix+out[j][0].slice(4)
+   }else if(q[0]!==sleeve)break
+ }
+ return i
+}
 function hazard(out,list,i,key,t,prefix,lively,counts){
  const p=list[i]
+ if(lively&&p.climb!=null)return climbing(out,list,i,key,t,prefix)
  let body=[prefix+'Coat'+key,...p.slice(1)]
  const [,x,y,z,a,s]=body
  const undead=key[0]==='Z',number=+key[1]
