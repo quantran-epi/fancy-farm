@@ -32,7 +32,7 @@ import {signalPanel,signalClock} from './signal-view.js'
 import {farmOutlook} from './provisions.js'
 import {fieldPanels} from './field-panel.js'
 import {previewOrder,sendKien,settleErrand,useSupplies,supplies,missionState,tripTime} from './errands.js'
-import {choices as menuChoices,orderDish,storePlate,setService} from './kitchen.js'
+import {choices as menuChoices,orderDish,storePlate,setService,pauseChef,resumeChef} from './kitchen.js'
 import {provisions} from './mess.js'
 import {enlist,orderSteward,cancelOrder} from './steward.js'
 import {chefId,chefStatus,chefShift,roomStatus,offerCoffee} from './chef.js'
@@ -710,21 +710,37 @@ async function openPrivate(){
  let privateMenu
  try{({privateMenu}=await import('./private.js'))}
  catch{return toast('Không tải được menu. Hãy kiểm tra bản cập nhật.')}
- const ready=()=>!stale&&active&&panel==='settings'&&!outing&&!g.life.activity&&!document.hidden
- if(!ready())return toast('Hãy đợi Minh rảnh.')
- privateMenu(()=>{
-   if(!ready()||!indoors)return 'Mời Mai khi Minh đang rảnh trong nhà riêng.'
-   const t=now(),block=callBlock(g,chefId,t)
-   if(block)return block
-   if(!useRadio(g,true,t))return 'Bộ đàm đang mất điện.'
-   if(!World.callHere(chefId,t))return 'Chọn chỗ thoáng hơn trong nhà.'
-   update();return g.guard.rally
- },q=>{
-   const t=now()
-   if(!ready()||!indoors||g.guard.raid||g.guard.rally!==q||t>=q.leave)return false
-   return t<q.inbound.end?'walking':'here'
- },q=>{
-   if(!stale&&g.guard.rally===q&&World.releaseVisitor(chefId,now()))update()
+ const current=g
+ const ready=()=>!stale&&active&&current===g&&!g.life.activity&&!document.hidden
+ if(!ready()||panel!=='settings'||outing)return toast('Hãy đợi Minh rảnh.')
+ privateMenu({
+   prepare:World.prepareVisit,
+   invite(){
+     if(!ready()||outing||panel!=='settings'||!pauseChef(current))return 'Hãy đợi Minh rảnh.'
+     const session={pending:true,closed:false}
+     // Call locally in a blackout. A working radio still pays for the call.
+     if(!current.power.cut)useRadio(current,true,now())
+     travel(true,()=>{
+       if(session.closed||stale||current!==g||g.life.activity)return
+       session.pending=false
+       session.visit=World.beginVisit(now())
+     })
+     return session
+   },
+   status(s){
+     if(!ready()||panel)return false
+     if(s.pending)return outing==='walk'?'walking':false
+     return World.visitStatus(s.visit,now())
+   },
+   select(s,key){return ready()&&World.visitAction(s.visit,key,now())},
+   steer(s,depth,side){return ready()&&World.steerVisit(s.visit,depth,side)},
+   finish(s){
+     s.closed=true
+     if(s.pending&&outing==='walk')leave()
+     World.endVisit(s.visit)
+     resumeChef(current,now())
+     if(!stale&&current===g)update()
+   }
  })
 }
 function radioMeeting(id,back,t){

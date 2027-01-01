@@ -113,6 +113,26 @@ function planReturn(b,q,path,leave){
  }else trip=journey(back,leave)
  Object.assign(q,{leave,outbound:trip,relief,until:trip.end,finish:relief?.end??trip.end})
 }
+// In-memory invitation. Use the same floor grid and threshold as a
+// public visit, without changing a sentry's relief or the public timer.
+export const meetingSpot={x:.25,z:.5}
+export function chefArrival(g,t,path){
+ const shift=chefShift(t),k=g.estate.kitchen
+ const visitor=visitors(g.guard,t,meetingSpot).find(p=>p.id===chefId)
+ const lodgeStart=shift!=='kitchen'||diningRound(g,t)
+ const route=visitor?[[visitor.x,visitor.z,visitor.y,+visitor.indoor]]:
+   lodgeStart?[door,home]:[[machines[k.pot?.machine??3][3],-2.14,0,1]]
+ if(!route[0][3]){
+   connect(route,path,porch)
+   route.push(threshold)
+   // Walk around Minh when coming in from the lodge.
+   connect(route,path,[1.25,1.5,0,1])
+   connect(route,path,[1.25,-.75,0,1])
+ }
+ connect(route,path,[meetingSpot.x,meetingSpot.z-1.25,0,1])
+ const start=t+(shift==='sleep'?2800:lodgeStart?1100:480)
+ return journey(route,start)
+}
 export function summon(g,id,t,goal,path){
  const b=g.guard
  if(callBlock(g,id,t)||!goal||![goal.x,goal.z,goal.yaw].every(Number.isFinite))return false

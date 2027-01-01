@@ -11854,3 +11854,115 @@ test('lower patrol torches light their own walk, overview lights scale with zoom
  const count=night=>{batch.reset(eye,390,760);eyeFx.outdoorEffects(batch,eye,g,1,0,night,false,env);return batch.data.length}
  assert.ok(count(.1)>0);assert.equal(count(.9),0)
 })
+test('a local visit can start across all Mai shifts without a radio slot or a saved order',async()=>{
+ const {appointment,visitPose,choose,directVisit}=await import('./dist/visit.js')
+ const {pauseChef,resumeChef,chefAway,syncKitchen}=await import('./dist/kitchen.js')
+ const path=(_x,_z,u,v)=>[[u,v]]
+ for(const at of [noonVN,noonVN+9.56*HOUR,noonVN+9.8*HOUR,noonVN+12*HOUR,noonVN+17.1*HOUR]){
+   const g=f.start(0,at)
+   enlist(g,at)
+   const k=g.estate.kitchen
+   g.power.cut=true
+   const saved=JSON.stringify(g)
+   assert.ok(pauseChef(g)&&chefAway(g))
+   assert.equal(pauseChef(g),false)
+   const q=appointment(g,at,path),{start,end,list}=q.inbound
+   assert.ok(start>at&&end>start)
+   assert.equal(visitPose(q,at).walk,null)
+   assert.equal(choose(q,'turn',end-1),false)
+   assert.equal(directVisit(q,1,1),false)
+   if(chefShift(at)==='sleep'){
+     assert.ok(start-at>=2000)
+     assert.ok(!list[0].p[3]&&list.at(-1).p[3])
+   }
+   assert.ok(visitPose(q,end-20).walk.indoor)
+   assert.ok(choose(q,'face',end))
+   assert.ok(directVisit(q,.6,-.8))
+   const parts=[]
+   kitchenActor(parts,g,1,end)
+   assert.ok(!parts.some(p=>p[0]==='chef'))
+   assert.equal(syncKitchen(g,end+HOUR),false)
+   assert.equal(JSON.stringify(g),saved)
+   assert.ok(!chefAway(structuredClone(g)))
+   resumeChef(g,end+HOUR)
+   assert.ok(!chefAway(g))
+   assert.equal(k.next,end+HOUR)
+ }
+})
+test('Mai leaves a paid pot and a served plate intact and can finish the same order',async()=>{
+ const {pauseChef,resumeChef,syncKitchen}=await import('./dist/kitchen.js')
+ const at=noonVN+2*HOUR,g=f.start(0,at),now=at+600000
+ enlist(g,at)
+ syncSteward(g,now)
+ const k=g.estate.kitchen,id=choices(g)[0]
+ assert.ok(orderDish(g,id,now))
+ const job=g.queues[k.pot.machine][0],later=job.end+60000
+ assert.ok(pauseChef(g))
+ assert.equal(orderDish(g,id,now),false)
+ assert.equal(syncKitchen(g,later),false)
+ assert.equal(g.queues[k.pot.machine][0],job)
+ resumeChef(g,later)
+ syncKitchen(g,later)
+ assert.equal(k.pot.ready,true)
+ const due=k.pot.due
+ syncKitchen(g,due)
+ assert.equal(k.plate.id,id)
+ k.plate.serving=due
+ const hunger=g.life.hunger
+ assert.ok(pauseChef(g))
+ assert.equal(k.plate.serving,undefined)
+ assert.equal(syncKitchen(g,due+60000),false)
+ assert.equal(g.life.hunger,hunger)
+ assert.equal(k.plate.id,id)
+ resumeChef(g,due+60000)
+})
+test('three first-person poses are steered by input, switch continuously and hold after release',async()=>{
+ const {appointment,positions,choose,directVisit,visitPose,visitMai,visitHands}=await import('./dist/visit.js')
+ const {installCast,dressCast}=await import('./dist/cast.js')
+ const {minhParts}=await import('./dist/minh-view.js')
+ const geo={}
+ installCast(gunzipSync(fs.readFileSync('dist/evening.bin.gz')),geo)
+ assert.equal(Object.keys(geo).length,8)
+ const g=f.start(0,noonVN)
+ enlist(g,noonVN)
+ const q=appointment(g,noonVN,(_x,_z,u,v)=>[[u,v]])
+ const modes=positions.map(([id])=>id)
+ assert.equal(new Set(modes).size,3)
+ let at=q.inbound.end+100
+ assert.equal(choose(q,'invalid',at),false)
+ for(const mode of modes){
+   const previous=visitPose(q,at,true)
+   assert.ok(choose(q,mode,at,true))
+   assert.deepEqual(visitPose(q,at,true),previous)
+   assert.equal(choose(q,mode,at),false)
+   assert.equal(directVisit(q,Infinity,0),false)
+   at+=3000
+   const eyes=[]
+   for(const value of [-2,0,2]){
+     assert.ok(directVisit(q,value,-value))
+     const frame=visitPose(q,at,true)
+     assert.equal(frame.p.pulse,Math.sign(value))
+     assert.equal(visitPose(q,at+2*HOUR).p.pulse,frame.p.pulse)
+     assert.deepEqual(visitPose(q,at+2*HOUR,true),frame)
+     eyes.push(frame.eye)
+     for(const gpu of [false,true]){
+       const parts=[]
+       visitHands(parts,frame)
+       minhParts(parts)
+       visitMai(parts,frame,1)
+       const all=dressCast(parts,geo,null,1,90,gpu)
+       for(const [name,count] of [['npcHeadEvening',1],['npcCoatEvening',1],['npcEveningShoe',2],['npcArmEvening',2],['sleeve',2]]){
+         assert.equal(all.filter(p=>p[0]===name).length,count,name)
+       }
+       for(const p of all)assert.ok(p.slice(1).every(Number.isFinite)&&Number.isFinite(p.pitch??0),p[0])
+     }
+   }
+   assert.notDeepEqual(eyes[0],eyes[2])
+ }
+ for(const mode of modes){
+   at+=180
+   const frame=visitPose(q,at)
+   assert.ok(choose(q,mode,at))
+   for(const [key,v] of Object.entries(frame.p))assert.ok(Math.abs(visitPose(q,at).p[key]-v)<1e-8,key)
+ }
+})

@@ -1375,5 +1375,27 @@ body.first:not(.outing) #hud #reach{
 #privateRoom :is(label,button,input){display:block;box-sizing:border-box;width:100%;margin:9px 0 0}
 #privateRoom :is(input,button){min-height:46px;font-size:16px}
 #privateRoom input{border:1px solid #886442;border-radius:12px;padding:8px;color:#432e20;background:white;user-select:text}
-#privateRoom.curtains{color:#fff4db;background:#372a38;border-color:#ca9e70}
-#privateRoom.curtains::backdrop{background:#191620f7}
+#privateRoom.liveVisit{inset:auto 0 max(12px,env(safe-area-inset-bottom));margin:auto;width:min(476px,100vw - 24px);max-height:48dvh;padding:10px;border:1px solid #fff3ce70;border-radius:20px;color:#fff9ea;background:#132623e6;box-shadow:0 6px 24px #150e0840;display:flex;flex-wrap:wrap;gap:8px}
+#privateRoom.liveVisit::backdrop{background:transparent}
+#privateRoom.liveVisit h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#privateRoom.liveVisit p{width:100%;margin:0;text-align:center;font-size:14px}
+#privateRoom.liveVisit p:empty{display:none}
+#privateRoom.liveVisit button{width:auto;min-width:0;flex:1 1 120px;margin:0;white-space:normal;font-size:14px;line-height:1.25;padding:8px}
+#privateRoom.liveVisit button.alt{background:#563134;color:#fff7ea;border-color:#ba8782}
+body.inVisit :is(#hud,#outing,#toast,#incoming,#reach,#aimDot,#pins){visibility:hidden}
+@media(max-height:480px){#privateRoom.liveVisit{width:min(590px,100vw - 24px);max-height:38dvh;padding:6px;gap:4px;bottom:6px}}
+
+body.visitLocked :is(#world,#fx){visibility:hidden}
+body.visitLocked #privateRoom::backdrop{background:#10191b}
+#privateRoom.liveVisit.options{display:flex;flex-flow:column;align-items:center;gap:0;inset:0;width:100%;max-width:none;height:100dvh;max-height:none;border:0;border-radius:0;box-shadow:none;background:none;padding:0 0 max(8px,env(safe-area-inset-bottom));touch-action:none}
+#privateRoom .visitPad{flex:1 1 auto;width:100%;position:relative;min-height:0;user-select:none;touch-action:none}
+#privateRoom .visitPad[aria-disabled=false]{cursor:grab}
+#privateRoom .visitPad[aria-disabled=false]:active{cursor:grabbing}
+#privateRoom .visitPad[aria-disabled=false]::before{content:'';position:absolute;top:50%;transform:translateY(-50%);right:max(14px,env(safe-area-inset-right));width:6px;height:min(24dvh,138px);border-radius:8px;box-shadow:0 0 0 1px #fff2da80;background:linear-gradient(to bottom,transparent calc(var(--depth) - 6px),#fff4cf calc(var(--depth) - 6px) calc(var(--depth) + 6px),transparent calc(var(--depth) + 6px)),#251a20a6}
+#privateRoom .visitBar{display:grid;box-sizing:border-box;width:min(476px,100vw - 16px);border:1px solid #fff0ce70;grid-template-columns:1fr .87fr 1.46fr .87fr;gap:4px;padding:6px;border-radius:19px;box-shadow:0 5px 22px #180f1066;background:#211e24f2}
+#privateRoom.options p{grid-column:1/-1;padding:5px 0;font-size:clamp(12px,3.55vw,14px)}
+#privateRoom.liveVisit.options button{border:1px solid transparent;background:none;box-shadow:none;border-radius:13px;font-size:clamp(11px,3.35vw,15px);padding:4px 1px;color:#f7e9da;text-shadow:none;white-space:nowrap}
+#privateRoom.liveVisit.options button:focus-visible{outline:2px solid #9cd9ea;outline-offset:-2px}
+#privateRoom.liveVisit.options button:hover{background-color:#ffffff12}
+#privateRoom.liveVisit.options button[aria-pressed=true]{background:#fce1b0;color:#3b2718}
+#privateRoom.liveVisit.options button.alt{background:#863f46;color:#fff6e9;border-color:#ce7a75}

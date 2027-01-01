@@ -1,5 +1,9 @@
 # Last Survival · Tiến độ ngày 01/01/2027
 
+## Cuộc hẹn riêng của Minh và Mai · 01/01/2027
+
+- [x] Minh rảnh có thể mời Mai bất kỳ giờ nào từ nhà hoặc sân. Mai tạm ngừng ca, kể cả khi đang ngủ hoặc nấu ăn. Cuộc hẹn ở ngôi thứ nhất có ba tư thế, kéo dọc để điều khiển, kéo ngang để nghiêng, hỗ trợ phím mũi tên. Thả tay giữ vị trí, bấm Dừng để kết thúc. Đã thử đổi liên tục và khóa lại khi ẩn ứng dụng.
+
 ## Ánh sáng · 01/01/2027
 
 - [x] Đèn sân, thành, nhà, Nhà chung, kho và bốn chòi súng đúng vị trí bóng đèn ở zoom 0,34 / 0,62 / 1,3 / 1,7.

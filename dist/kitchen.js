@@ -170,7 +170,7 @@ export function storePlate(g,at){
 }
 export function orderDish(g,id,t){
  const k=g.estate.kitchen,m=minuteOf(t)%1440
- if(meeting(g.guard,14,t)||m<320||m>=1270||k.pot||k.plate||!menu.includes(id))return false
+ if(chefAway(g)||meeting(g.guard,14,t)||m<320||m>=1270||k.pot||k.plate||!menu.includes(id))return false
  syncGuard(g,t);syncPower(g,t)
  const scheduled=t>=k.due-lead
  if(!startPot(g,t,id,t))return false
@@ -277,8 +277,25 @@ function step(g,t){
  k.next=next
  return changed
 }
+// A local interruption never becomes a saved order or a shift in the
+// public roster. The appliance queue still runs on its own power clock.
+const away=new WeakSet()
+export const chefAway=g=>away.has(g.estate?.kitchen)
+export function pauseChef(g){
+ const k=g.estate.kitchen
+ if(away.has(k))return false
+ away.add(k)
+ // Put down an offered portion. Never eat it on Minh's behalf while away.
+ if(k.plate)delete k.plate.serving
+ return true
+}
+export function resumeChef(g,t){
+ const k=g.estate.kitchen
+ if(away.delete(k))k.next=t
+}
 export function syncKitchen(g,until){
  const k=g.estate.kitchen
+ if(away.has(k))return false
  let changed=false
  while(k.next<=until)if(step(g,k.next))changed=true
  return changed

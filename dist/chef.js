@@ -4,7 +4,7 @@ import {minuteOf} from './climate.js'
 import {west} from './yard-plan.js'
 import {items,machines} from './farm.js'
 import {worker,smooth,houseWork,keyed,leafing} from './rig.js'
-import {serviceTime} from './kitchen.js'
+import {serviceTime,chefAway} from './kitchen.js'
 export const chefId=14
 export const chefName='Mai'
 // Petite, with her eyes at 1.34 m, still clear of the 1.06 m table.
@@ -88,7 +88,7 @@ export function privateActor(out,t,now){
 // A short service round at the end of the shared table. An overnight
 // portion is set aside in advance and does not wake Mai.
 export function diningRound(g,now){
- if(meeting(g.guard,chefId,now)||serving(g,now))return null
+ if(chefAway(g)||meeting(g.guard,chefId,now)||serving(g,now))return null
  const c=g.estate?.care,p=g.estate?.kitchen?.pot
  if(!c?.servedAt||!c.food||chefShift(now)!=='kitchen'||p)return null
  const start=c.servedAt+12000,end=start+8200
@@ -98,7 +98,7 @@ export function diningRound(g,now){
 // The chef and dish change hands once, including after a reload mid-walk.
 export function serving(g,now){
  const p=g.estate?.kitchen?.plate
- return p?.serving!=null&&now>=p.serving&&!g.life.activity&&chefShift(now)==='kitchen'?p:null
+ return !chefAway(g)&&p?.serving!=null&&now>=p.serving&&!g.life.activity&&chefShift(now)==='kitchen'?p:null
 }
 export function serveActor(out,g,t,now,place,hero,firstPerson=false){
  const p=serving(g,now)
@@ -181,7 +181,7 @@ export function kitchenActor(out,g,t,now){
    const eating=['eat','coffee'].includes(g.life.activity?.key)&&!g.life.activity.pending
    out.push(['dish'+plate.id,eating?3.66:3.126,1.058,.085,0,.89,.89,.89,0])
  }
- if(meeting(g.guard,chefId,now)||chefShift(now)!=='kitchen'||diningRound(g,now))return
+ if(chefAway(g)||meeting(g.guard,chefId,now)||chefShift(now)!=='kitchen'||diningRound(g,now))return
  if(coffeeRound(out,g.life.activity,t,now))return
  const {sin,cos,PI}=Math
  const dx=machines[p?.machine??3][3]

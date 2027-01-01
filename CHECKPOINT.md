@@ -1,5 +1,13 @@
 # Last Survival · Điểm tiếp tục ngày 01/01/2027
 
+## Cuộc hẹn riêng của Minh và Mai · 01/01/2027
+
+- [x] Minh rảnh có thể mời Mai bất kỳ giờ nào từ nhà hoặc sân. Mai tạm ngừng ca, kể cả khi đang ngủ hoặc nấu ăn. Cuộc hẹn ở ngôi thứ nhất có ba tư thế, kéo dọc để điều khiển, kéo ngang để nghiêng, hỗ trợ phím mũi tên. Thả tay giữ vị trí, bấm Dừng để kết thúc. Đã thử đổi liên tục và khóa lại khi ẩn ứng dụng.
+- Bắt đầu từ main `9511712`. Giữ mật khẩu cục bộ và xác nhận người chơi đủ 18 tuổi, cả hai nhân vật đều là người lớn tự nguyện. Phiên ở bộ nhớ, không ghi tư thế vào save, bộ đàm hoặc nhật ký. Khi ẩn tab, khóa hình và yêu cầu nhập lại mật khẩu trước khi tiếp tục. Đóng trang hoặc tải lại sẽ xóa phiên.
+- `dist/game.js` lo hành trình về nhà và giải phóng ca. `dist/rally.js` tính đường Mai đi qua cửa, tách khỏi bộ đếm cuộc gọi công khai. `dist/kitchen.js` và `dist/chef.js` giữ nồi đang nấu, đĩa đã dọn và tránh hiển thị Mai hai lần. Tránh ngắt hoạt động Minh đã chọn. Mất điện vẫn mời được trong khu nhà.
+- `dist/visit.js` điều khiển tư thế, tay, hướng mắt và chuyển tiếp từ đúng vị trí hiện thời. Chỉ có nhịp thở và chớp mắt tự nhiên khi đứng yên. `dist/private.js` bắt thao tác chạm, chuột, phím, hủy và khóa màn hình. `dist/world.js` và `dist/cast.js` dùng chung khung xương cho WebGL và CPU. Mẫu Mai cách điệu có trang phục, gồm tám bộ phận. Dựng lại bằng `blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/evening.py -- dist`, sau đó chạy `node tools/pwa.mjs` để thay bộ nhớ đệm.
+- Đạt 488/488 bài của `npm test`, `node tools/guide.mjs --check` và `git diff --check`. Chromium thử dọc 320 × 640 từ sân lúc đêm, WebGL ngang 960 × 470, đổi tư thế, kéo, giữ trên 90 giây, khóa, mở lại và Dừng. Chưa đo trên điện thoại thật.
+
 ## Hàng đợi theo yêu cầu · 01/01/2027
 
 Lão đại đã duyệt cho tự quyết, với điều kiện: thực tế, chân thực, chơi để thư giãn, không gây căng thẳng, đội Minh luôn mạnh nhất và áp đảo.

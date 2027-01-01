@@ -37,7 +37,8 @@ import {bodyguardPost,escortPose,walkingStaff,stewardActor,escortStep,endEscort,
 import {offDuty} from './crew.js'
 import {crewNames,roleOf,sentries,handlers,isHandler} from './watch.js'
 import {summit,ladder,ascent,onLadder,summitOptics} from './summit.js'
-import {assignHere,summon,dismiss,visitors} from './rally.js'
+import {assignHere,summon,dismiss,visitors,meetingSpot} from './rally.js'
+import {appointment,choose,directVisit,visitPose,visitHands,visitMai} from './visit.js'
 import {teamMember,gunMounts,ramparts,watchParty,lowerWatch,walkRing,patrolPose,patrolCamera} from './watch-scene.js'
 import {cabinetScene,cabinet,atCabinet,rackPlan,rackScene} from './armory.js'
 import {plantingView} from './planting.js'
@@ -103,6 +104,10 @@ function bodyView(){
  if(view==='salon')return ['room'+game.life.activity.room,salonEye(game.life.activity.room)]
  if(!route.length)walkingToTap=false
  if(route.length)return ['route',[x,z,a,base,.14],true]
+ if(visit){
+   visitFrame=visitPose(visit,Date.now(),!!reducedMotion?.matches)
+   return ['invitation',visitFrame.eye,true]
+ }
  if(k==='summit'||k==='descend')return ['ladder',climbEye(k==='summit'?trip.age:ascent-trip.age,trip.yaw??.16),true]
  if(k==='terrace'||k==='downstairs'){
    const phase=k==='terrace'?trip.age:climbTime-trip.age
@@ -744,7 +749,7 @@ function vector(obj,mode){
 
  }
  let g=geo[name]
- eng.draw(g[3]?castSource(eng.memory,g[3]):g[0],g[1],g[2],mode,x,y,z,r,s,h,t,q)
+ eng.draw(g[3]?castSource(eng.memory,g[3],visit?obj.pitch:0,g[1]):g[0],g[1],g[2],mode,x,y,z,r,s,h,t,q)
 }
 let distant=false,reduced,scenery=[],softwareValley,frustum
 // A conservative screen-space test used before terrain sampling and posing.
@@ -911,6 +916,48 @@ export function walkTo(x,z){
  const [startX,startZ]=exit.at(-1)??[hero.x,hero.z]
  route=pathAcross(startX,startZ,x,z)
  route.push(...exit.reverse())
+}
+let visit=null,visitFrame=null,visitAsset
+export async function prepareVisit(){
+ if(geo.npcHeadEvening)return
+ if(!visitAsset)visitAsset=(async()=>{
+   const file=await fetch('evening.bin.gz',{cache:'no-cache'})
+   if(!file.ok)throw Error('Thiếu mô hình')
+   const bytes=await decode(await file.arrayBuffer()),pack={}
+   installCast(bytes,pack)
+   for(const name of ['HeadEvening','EveningEyes','CoatEvening','ArmEvening','WristEvening','EveningThigh','EveningShin','EveningShoe'])
+     if(!pack['npc'+name])throw Error('Thiếu khớp')
+   if(!geo.npcPalmL0)castHands(geo,eng.memory.buffer)
+   Object.assign(geo,pack)
+ })().finally(()=>{visitAsset=null})
+ return visitAsset
+}
+export function beginVisit(t){
+ if(!geo.npcHeadEvening||!indoor||!hero||trip||view||activity||visit)return null
+ releaseWalk()
+ walkTo(meetingSpot.x,meetingSpot.z)
+ visit=appointment(game,t,pathAcross)
+ visitFrame=visitPose(visit,t)
+ held=null;changed=true
+ return visit
+}
+export function visitStatus(q,t){
+ if(!q||q!==visit||!indoor||trip||view||activity)return false
+ return route.length||t<q.inbound.end?'walking':'here'
+}
+export function visitAction(q,key,t){
+ return visitStatus(q,t)==='here'&&choose(q,key,t,!!reducedMotion?.matches)
+}
+export function steerVisit(q,depth,side){
+ if(!q||q!==visit||!directVisit(q,depth,side))return false
+ changed=true
+ return true
+}
+export function endVisit(q){
+ if(!q||q!==visit)return
+ visit=visitFrame=null
+ route=[];head.reset();releaseWalk()
+ walk.look.pitch=.14;walk.look.zoom=1;changed=true
 }
 export function callHere(id,t){
  if(!hero||trip||activity||view||throughDoor)return false
@@ -2077,7 +2124,8 @@ function animate(t){
      crankArm(liveActors,hero,0,hs,lift.handle,grip)
    if(!route.length&&['inside','outside'].includes(trip?.kind)&&trip.age<.538)
      doorGrip(liveActors,hero,door,trip.age,indoor)
-   if(!grip&&!view&&(!trip||route.length)&&!serving(game,Date.now())){
+   if(visit&&!route.length)visitHands(liveActors,visitFrame)
+   else if(!grip&&!view&&(!trip||route.length)&&!serving(game,Date.now())){
      const kind=held?.kind||(!indoor&&!route.length&&isRain(sky)?'rain':null)
      firstBody(liveActors,hero,hs,.014+dock+steps,route.length?sin(walkPhase):gait.swing,eyes.pitch,kind)
      if(kind)carryGesture(liveActors,hero,eyes.eye,kind,held?(performance.now()-held.since)/1000:0)
@@ -2090,9 +2138,10 @@ function animate(t){
      person(hero.x,hero.z,y,hero.a,hs,door>.1?sin(walkPhase)*.517:stride,'torso','boot')
  }
  const petTime=withPet(ritual)?playTime(now):t
- companions(liveActors,indoor,ritual,t,petTime,game.life.activity?.treatId,!view&&!trip&&!activity?hero:null)
+ if(!visit)companions(liveActors,indoor,ritual,t,petTime,game.life.activity?.treatId,!view&&!trip&&!activity?hero:null)
  minhParts(liveActors,playerStart,!!eyes&&!piloting())
- const guests=visitors(game.guard,now,hero)
+ if(visit)visitMai(liveActors,route.length?visitPose(visit,now):visitFrame,t)
+ const guests=visit?[]:visitors(game.guard,now,hero)
  for(const p of guests){
    if(p.indoor!==indoor)continue
    if(p.id===6||p.id===7||p.id===chefId)walkingStaff(liveActors,p,p.id===6,t,p.id===chefId)
@@ -2937,6 +2986,10 @@ function portrait(){
    document.documentElement.style.setProperty('--'+id,'url('+small.toDataURL()+')')
  }
 }
+const decode=async src=>{
+  const bytes=new Uint8Array(src)
+  return bytes[0]===31&&bytes[1]===139?new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()):bytes
+}
 export async function init(state,onTap,tick){
  onFrame=tick
  game=state;tap=onTap;radii.clear()
@@ -2947,10 +3000,6 @@ export async function init(state,onTap,tick){
    .then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)
  const [wasm,spec,bin,store,hydro,far,garden,cache,watch,raidModels,staffModels,scoutModels,roomModels,houseModels,outfits,wildRaw]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer()),asset('warehouse.bin.gz').then(r=>r.arrayBuffer()),asset('hydro.bin.gz').then(r=>r.arrayBuffer()),asset('distance.bin.gz').then(r=>r.arrayBuffer()),asset('garden.bin.gz').then(r=>r.arrayBuffer()),asset('armory.bin.gz').then(r=>r.arrayBuffer()),asset('watch.bin.gz').then(r=>r.arrayBuffer()),asset('raiders.bin.gz').then(r=>r.arrayBuffer()),asset('household.bin.gz').then(r=>r.arrayBuffer()),asset('scouts.bin.gz').then(r=>r.arrayBuffer()),asset('quarters.bin.gz').then(r=>r.arrayBuffer()),asset('bunkhouse.bin.gz').then(r=>r.arrayBuffer()),asset('outsiders.bin.gz').then(r=>r.arrayBuffer()),asset('wilds.bin.gz').then(r=>r.arrayBuffer()).catch(()=>null)])
  eng=(await WebAssembly.instantiate(wasm,{env:{abort(){throw Error('Bộ nhớ 3D')}}})).instance.exports
- const decode=async src=>{
-   const bytes=new Uint8Array(src)
-   return bytes[0]===31&&bytes[1]===139?new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()):bytes
- }
  const [data,shop,plant,lod,art,cacheData,watchData,raidData,staffData,scoutData,roomData,houseData,outfitData]=await Promise.all([decode(bin),decode(store),decode(hydro),decode(far),decode(garden),decode(cache),decode(watch),decode(raidModels),decode(staffModels),decode(scoutModels),decode(roomModels),decode(houseModels),decode(outfits)])
  // Procedural meshes remain usable if an older offline copy lacks the pack.
  let wilds=null

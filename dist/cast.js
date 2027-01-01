@@ -25,9 +25,19 @@ export function installCast(bytes,geo){
  if(!cursor||offset+cursor!==bytes.length)throw Error('Thiếu dữ liệu nhân vật')
  Object.assign(geo,entries)
 }
-export function castSource(memory,block){
+export function castSource(memory,block,tilt=0,n=0){
  const ptr=distanceBase-block.length
  new Uint8Array(memory.buffer,ptr,block.length).set(block)
+ // Software has no pitch uniform. Rotate only the temporary copy, including
+ // its normals, before the ordinary roll and yaw in the WASM renderer.
+ if(tilt){
+   const c=cos(tilt),s=sin(tilt),pos=new Int16Array(memory.buffer,ptr,6*n),norm=new Int8Array(memory.buffer,ptr,12*n)
+   for(let j=0;j<n;j++){
+     const i=j*6,k=j*12,y=pos[i+1],z=pos[i+2],up=norm[k+7],front=norm[k+8]
+     pos[i+1]=Math.round(y*c-z*s);pos[i+2]=Math.round(y*s+z*c)
+     norm[k+7]=Math.round(up*c-front*s);norm[k+8]=Math.round(up*s+front*c)
+   }
+ }
  return ptr
 }
 // Use the sculpted fingers without mixing a guard into Minh's tool batch.
@@ -244,7 +254,7 @@ function arm(out,body,hand,k,cloth,tone,prefix,walk=null){
  out[j][0]=prefix+'Arm'+cloth
  out[j+1][0]=prefix+'Wrist'+cloth
  out[j+2][0]=prefix+(k<0?'PalmR':'PalmL')+tone
- out[j+2][5]=out[j+2][6]=out[j+2][7]=s*.7
+ out[j+2][5]=out[j+2][6]=out[j+2][7]=s*(cloth==='Evening'?.54:.7)
 }
 function ready(geo,cloth,face,prefix){
  return geo[prefix+'Eyes']&&geo[prefix+'Coat'+cloth]&&geo[prefix+'Head'+face]&&
@@ -267,7 +277,7 @@ function head(out,body,face,t,prefix,look=null,mood=null){
  const blink=min(1,.08+abs((u%4.7+4.7)%4.7-2.2)*12)
  const roll=mood?.5*r+mood.tilt:r,from=out.length
  out.push([prefix+'Head'+face,...at,s,s,s,roll])
- if(face[0]!=='Z')out.push([prefix+'Eyes',...at,s,s*blink,s,roll])
+ if(face[0]!=='Z')out.push([face==='Evening'?'npcEveningEyes':prefix+'Eyes',...at,s,s*blink,s,roll])
  if(mood)for(let i=from;i<out.length;i++)out[i].pitch=body.pitch+mood.nod
 }
 // The next person in the draw list. A job can insert a prop between its own parts.
@@ -416,7 +426,7 @@ function hazard(out,list,i,key,t,prefix,lively,counts){
 // Dress the final visible pose only. Game logic, order IDs and hand targets
 // remain owned by the actor routines. The two detail levels share every joint.
 export function dressCast(list,geo,eyes,t,scale=0,lively=false){
- if(!geo.npcLiteEyes&&!geo.npcEyes)return list
+ if(!geo.npcLiteEyes&&!geo.npcEyes&&!geo.npcHeadEvening)return list
  const out=[],counts=new Map()
  for(let i=0;i<list.length;i++){
    const p=list[i],id=p[0]
@@ -436,15 +446,15 @@ export function dressCast(list,geo,eyes,t,scale=0,lively=false){
    }
    const watch=(p.crew!=null||p.lower!=null)&&id.startsWith('ranger')
    const kit=p.kit
-   const cloth=kit?id.slice(4):watch?'Watch'+id.slice(6):home[id]
+   const cloth=p.evening?'Evening':kit?id.slice(4):watch?'Watch'+id.slice(6):home[id]
    if(!cloth){
      out.push(p)
      continue
    }
    const face=kit?(kit.captain!=null?'M'+kit.captain:headwear(kit.hat)):watch?'G'+(p.lower??p.crew):cloth
-   const tone=kit?(tones[kit.captain]??+kit.face.slice(-1)):(skin[face]??1)
+   const tone=p.evening?0:kit?(tones[kit.captain]??+kit.face.slice(-1)):(skin[face]??1)
    const look=kit&&(list[i+1]?.[0]===kit.face?list[i+1]:list[i+2]?.[0]===kit.face?list[i+2]:null)
-   const prefix=rig(geo,cloth,face,detailed(p,eyes,scale))
+   const prefix=p.evening?'npc':rig(geo,cloth,face,detailed(p,eyes,scale))
    if(!prefix){
      out.push(p)
      continue
@@ -456,7 +466,7 @@ export function dressCast(list,geo,eyes,t,scale=0,lively=false){
    if(seated)body[2]-=.226*p[6]
    let walk=null,dip=0
    const key=face+order
-   if(lively){
+   if(lively&&!p.duet){
      const mine=list.slice(i+1,i+24),last=mine.findIndex(leads)
      const [boot,other]=(last<0?mine:mine.slice(0,last)).filter(q=>q[0]==='boot')
      if(other){
@@ -467,13 +477,16 @@ export function dressCast(list,geo,eyes,t,scale=0,lively=false){
        if(down>.03){dip=min(.3,down);body[2]+=down*p[6]}
      }
    }
-   const mood=lively?posture(list,i,dip?body:p,eyes,t,walk):null
+   const duet=p.duet
+   const mood=duet?{bow:duet.bow,twist:0,roll:duet.tilt*.32,breath:.006*duet.sway,
+     nod:duet.nod,yaw:duet.glance,tilt:duet.tilt}:lively?posture(list,i,dip?body:p,eyes,t,walk):null
    // Lookouts, readers and riflemen already choose where to look.
    if(mood&&look&&!mood.aim){
      mood.yaw=.35*mood.yaw+near(look[4]-p[4],1)
      mood.nod+=near((look[2]-p[2])/p[6]-.931,.08)*-1.6
    }
-   if(mood){
+   if(duet)body=pose(body,mood)
+   else if(mood){
      if(walk){
        // Weight settles on one leg, then the other, every few seconds.
        walk.lean=ease(.1,.7,abs(sin(.34*t+p[1])))*(sin(.34*t+p[1])<0?-1:1)
@@ -506,7 +519,17 @@ export function dressCast(list,geo,eyes,t,scale=0,lively=false){
      }else if(name==='watchBadge'&&watch){
        // Its chevrons are built into the cap of the close model.
      }else if(name==='boot'&&feet<2){
-       step(out,q,feet++?1:-1,prefix,walk)
+       const side=feet++?1:-1
+       const j=out.length
+       if(duet?.bend){
+         const bend=duet.bend+side*duet.stride*.19
+         leg(out,q,side,null,{r:bend,bend:2*bend,foot:-1.36*duet.approach})
+       }else step(out,q,side,prefix,walk)
+       if(p.evening){
+         out[j][0]='npcEveningThigh'
+         out[j+1][0]='npcEveningShin'
+         out[j+2][0]='npcEveningShoe'
+       }
      }else if(name===(kit?.arm??'upperArm')&&list[i+2]?.[0]===(kit?.cuff??'forearm')&&list[i+3]?.[0]==='grip'){
        const hand=list[i+3]
        arm(out,body,hand.hold&&mood?Object.assign(worn(hand,body,true),{side:hand.side}):hand,hand.side??(hands?1:-1),cloth,tone,prefix,walk)
