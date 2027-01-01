@@ -2811,7 +2811,7 @@ function portrait(){
  if(!document.createElement||!document.documentElement)return
  const small=document.createElement('canvas')
  small.width=small.height=192
- const thumbnails=[['minh','farmer',123,-2.527,.126],['kettle','kettle',91,-.52,.426],['miso','miso',192,.015,.21],['novel','novel',211,.398,.911],['supper','dish18',385,.348,.741]]
+ const thumbnails=[['kettle','kettle',91,-.52,.426],['miso','miso',192,.015,.21],['novel','novel',211,.398,.911],['supper','dish18',385,.348,.741]]
  // Use the same geometry and colours as the garden and dining table.
  for(const id of [...meatSource.keys(),152,154,155,156])thumbnails.push(['item'+id,'produce'+id,355,.24,.32])
  for(const i of fishIds)thumbnails.push(['item'+i,'fish'+i,182,.39,.14])
@@ -2827,14 +2827,7 @@ function portrait(){
    if(small.width!==edge)small.width=small.height=edge
    let buf=eng.camera(edge,edge,size*edge/192,.27,pitch,0,0)
    eng.begin(0);eng.begin(3)
-   if(id==='minh'){
-     // Match the portrait framing without a second copy of the full mesh.
-     const face=1.98/1.45,coat=[0,1.98/1.23,1.98/1.01,1.98/1.32,0]
-     const y=offset+1.98*(.667-.46/1.01)
-     vector(['minhPack',0,y,0,...coat],3)
-     vector(['torso',0,y,0,...coat],3)
-     vector([model,0,offset+1.98*1.3,0,0,face,face,face,0],3)
-   }else if(id.startsWith('itemPet')){
+   if(id.startsWith('itemPet')){
      const h=herds[Number(id.slice(7))],bird=!!h.hatch
      const angle=-.82,dx=bird?.178:.409
      vector([model,0,offset,0,angle,1,1,1,0],3)

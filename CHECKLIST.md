@@ -2,6 +2,9 @@
 
 ## Minh 3D
 
+- [x] **01/01/2027 · Chân dung** Dùng ảnh 480×544 kết xuất từ Minh.blend cho HUD, thanh dưới và hồ sơ. Chụp lại màn hình dọc nhỏ, dọc thường và ngang. Bản ngoại tuyến có cả ảnh và nền núi.
+- [ ] **Tạo hình** So khớp dáng đứng, mặt và quần áo của Minh trong game với bản Blender. Kiểm tra riêng tay áo, bàn tay ở góc nhìn thứ nhất và dáng đi qua drone.
+
 **Kế hoạch tích hợp trên điện thoại · 01/01/2027**
 
 Mục tiêu là nhận ra cùng một Minh ở ảnh hồ sơ, qua camera drone và khi nhìn xuống tay áo, giày hoặc bộ đàm. Giữ cách chơi bằng mắt Minh. [Mẫu ba góc](tools/characters/minh/Minh-views.png) · [Ảnh cận cảnh](tools/characters/minh/Minh.png) · [Nguồn Blender và GLB](tools/characters/minh/) · [Điểm tiếp tục](CHECKPOINT.md#minh-3d).

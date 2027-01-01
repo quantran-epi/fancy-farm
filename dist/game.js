@@ -1777,7 +1777,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
  }else if(name==='guard'){
    display('Phòng thủ','🛡️',guardMenu())
  }else if(name==='profile'){
-   display('Minh · Lão đại',0,note('Ngày '+dayOf(g.life)+' · '+modes[g.mode])+
+   display('Minh',0,
     needs()+'<p>Tâm lo trang trại, Mai lo bữa ăn. Minh hồi sức khi rảnh. Chỉ bạn mới có thể đánh thức Minh.</p>'+
     row('🔥','Lò sưởi · '+g.life.wood+' củi',warm(g.life)?'Ấm đến '+clockText(g.life.fire):'Đã tắt',btn('Xem lò','hearth')))
  }else if(name==='install'){
@@ -1916,12 +1916,22 @@ function show(name,keep=false,from=keep?null:currentPage()){
  // Shared data and navigation stay mounted when only the list changes.
  mountSection($('sheetTop'),common)
  mountSection($('sheetTabs'),tabs)
- if(keep&&panel===name&&body===show.previous&&$('title').textContent===title)return
+ const subtitle=name==='profile'?'Ngày '+dayOf(g.life)+' · '+modes[g.mode]:''
+ if(keep&&panel===name&&body===show.previous&&title===show.previousTitle&&subtitle===show.previousSubtitle)return
  $('searchBox').hidden=name!=='cookbook'
  if(name==='cookbook')syncKeyboard()
  $('back').hidden=!trail.length
  show.previous=body
+ show.previousTitle=title
+ show.previousSubtitle=subtitle
  panel=name;$('veil').dataset.panel=name;$('title').textContent=title;$('headingIcon').innerHTML=icon(ico);content.innerHTML=body;$('veil').hidden=false;$('hud').inert=true;content.scrollTop=scroll
+ if(name==='profile'){
+   const role=document.createElement('small'),home=document.createElement('span')
+   role.textContent='Lão đại'
+   home.textContent=subtitle
+   $('title').prepend(role)
+   $('title').append(home)
+ }
  trackMapTruck(g.rescue.job)
  document.querySelector('.close').hidden=false
  World.markPlot(name==='plot'?selected:-1)

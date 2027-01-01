@@ -172,7 +172,8 @@ h2{font-size:17px;margin:15px 3px 8px;font-weight:950}
 .progressbar{background:#d0aa71;box-shadow:inset 0 2px 2px #76432455;border-radius:9px;overflow:hidden;height:9px;margin:6px 0 0}
 .progressbar div{background:linear-gradient(#abe748,#63ac21);border-radius:9px;height:100%}
 .pin:active{scale:1;filter:brightness(.91)}
-.art.i0,.art.i16,.art.i17,.art.i18,.art.i19{background-image:var(--minh);background-size:contain;background-position:center}
+.art.i16,.art.i17,.art.i18,.art.i19{background-size:contain;background-position:center}
+.art.i0{background-image:url(minh.webp);background-size:153%;background-position:50% 8%;border-radius:50%}
 .art.i16{background-image:var(--kettle)}.art.i17{background-image:var(--supper)}.art.i18{background-image:var(--miso)}.art.i19{background-image:var(--novel)}
 body{background:radial-gradient(ellipse at 53% 43%,#75879e,#484b66)}
 body.inside{background:radial-gradient(ellipse at 50% 44%,#437376,#263f4b 57%,#182a37 96%)}
@@ -1304,3 +1305,32 @@ body.first:has(#outing:is([data-kind=salon],[data-kind=terrace]):not([hidden])) 
 .teamPicks button[aria-pressed=true]:before{content:'✓ ' }
 .teamMode button:disabled,.teamPicks button:disabled{color:#706044;background:#e6d8bf;box-shadow:none;opacity:1}
 .mapTools:has(button[data-a^="followRelief-"] + button[data-a^="followRelief-"]) .btn[data-a^="followRelief-"]{flex:1 0 46%}
+
+
+/* Use the original Blender portrait in the sheet. Keep the controls above it. */
+#veil[data-panel=profile] .sheet{padding-inline:0}
+#veil[data-panel=profile] #content{padding-inline:12px}
+#veil[data-panel=profile] header{
+  isolation:isolate;overflow:hidden;height:clamp(128px,20dvh,180px);
+  border-radius:22px 22px 0 0;background:#213f40 url(ridge.svg) center/100% 100%;
+  border-bottom:3px solid #dfa75a;margin-bottom:10px;padding:0 0 0 46%;
+}
+#veil[data-panel=profile] header:before{background:#ffe5af99}
+#veil[data-panel=profile] header button{position:absolute;top:8px;z-index:1}
+#veil[data-panel=profile] .close{right:8px}
+#veil[data-panel=profile] #back{left:8px}
+#veil[data-panel=profile] header:after{
+  content:"";position:absolute;inset:0 55% 0 0;z-index:-1;pointer-events:none;
+  background:url(minh.webp) no-repeat 50% 12%/auto 127%;
+}
+#veil[data-panel=profile] #headingIcon{display:none}
+#veil[data-panel=profile] #title{color:#fff7dd;font-size:clamp(30px,10vw,42px);text-shadow:0 2px 4px #123232;letter-spacing:-1px}
+#veil[data-panel=profile] #title small{display:block;color:#ffdc85;font-size:13px;text-transform:uppercase;letter-spacing:1.4px;margin-bottom:5px}
+#veil[data-panel=profile] #title span{display:block;font-size:clamp(12px,3.4vw,15px);font-weight:800;letter-spacing:0;margin-top:8px}
+@media(max-height:510px){
+ #veil[data-panel=profile] header{height:92px;padding-left:38%}
+ #veil[data-panel=profile] header:after{right:62%;background-size:auto 150%}
+ #veil[data-panel=profile] #title{font-size:26px}
+ #veil[data-panel=profile] #title small{font-size:11px;margin-bottom:2px}
+ #veil[data-panel=profile] #title span{font-size:13px;margin-top:4px}
+}

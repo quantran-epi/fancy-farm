@@ -2,6 +2,12 @@
 
 ## Minh 3D
 
+**01/01/2027 · Chân dung theo mẫu Blender**
+
+- [x] Sau `f581a65`, người chơi chọn [Minh.blend](tools/characters/minh/Minh.blend) làm mẫu đối chiếu. Hồ sơ dùng chân dung Cycles nền trong, có gân mũ, tóc, râu, quai đeo và bàn tay. HUD và thanh dưới dùng chung ảnh. Bỏ lượt dựng ảnh Minh bằng lưới giảm chi tiết khi vào game.
+- [x] Dựng lại bằng `blender --background --factory-startup --python-exit-code 1 -P tools/characters/minh/portrait.py -- dist` với Blender 4.3.2. Giữ nguyên tệp nguồn. Hồ sơ hiển thị ngày và chế độ trên nền núi, giữ nút đóng và các thanh nhu cầu. Kiểm tra Chromium ở 390×844, 320×568 và 740×380. PWA `2522a2d2e31ef2ddfccd`, 441 bài kiểm thử đạt, hướng dẫn và khoảng trắng đạt.
+- [ ] Tiếp theo chỉnh tỷ lệ đầu, chân, tay nắm quai và chất liệu của mô hình chuyển động, chụp cùng góc với bản cũ. M1.1 và M5.2 vẫn chờ thiết bị thật. Hoàn tác riêng phần chân dung bằng cách hoàn nguyên commit này và tạo lại PWA.
+
 **01/01/2027 · Đã ghép Minh 3D vào bản chơi. Tiếp theo đo trên điện thoại**
 
 - [x] **M2–M3** Đã so drone bốn hướng, trên cao, lúc bước và dừng. Đi qua cửa, mở bản đồ, leo và xuống tháp, dùng ống nhòm, xem giờ, nghe bộ đàm, ăn, uống, đọc sách, rửa bát, ngủ và câu cá. Khôi phục bàn tay bị ẩn khi Minh đến tay quay tời. Kiểm tra vị trí cầm và đường ngắm bằng bộ thử, giữ lệnh giao hàng tự động và chế độ quan sát. Không thêm nút điều khiển cũ.
