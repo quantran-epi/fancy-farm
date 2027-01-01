@@ -2,7 +2,7 @@
 // copied into the room. Even the dishes come from the actual meal order.
 import {chefId,chefName,diningRound,privateRoom,privateActor,suite,serveActor} from './chef.js'
 import {minhParts} from './minh-view.js'
-import {worker,houseWork,smooth} from './rig.js'
+import {worker,houseWork,smooth,keyed,leafing} from './rig.js'
 import {crewNames,onWatch,partner,uniform,roleOf} from './watch.js'
 import {offDuty} from './crew.js'
 import {stewardPose} from './steward.js'
@@ -52,21 +52,22 @@ export function roomSpace(w,h){
 }
 function seatActor(out,p,t,key){
  const {object,hold}=worker(out,p.x,p.z,p.a,.246,.859,t,true,p.body)
- const wave=sin(t*2.7)
  if(key==='read'||key==='standby'){
-   const turn=.198+smooth(((t%4)-2.704)/.963)*(PI-.396)
+   const {turn,hand}=leafing(t,.69,.546)
    object('novel',[0,.623,.554],1)
    object('page',[0,.69,.546],.96,0,turn)
-   hold(1,[.262*cos(turn),.694+.246*sin(turn),.463])
+   hold(1,hand)
    hold(-1,[-.295,.677,.478])
  }else if(key==='play'){
-   const u=smooth(.52-.56*cos(1.27*t)),x=.378-.303*u,y=.639+.179*sin(PI*u),z=.484+.214*u
-   object('checker0',[x,y,z])
-   hold(1,[x,y+.087,z-.031])
+   // Think with a hand at the chin, then take a piece across the board.
+   const [x,y,z,held]=keyed(t,6.4,[[0,.30,.70,.42,0],[.5,.36,.70,.50,0],[.9,.34,.84,.56,1],[1.5,.10,.84,.68,1],[1.9,.08,.72,.70,1],[2.2,.10,.86,.62,0],[2.9,.13,1.02,.34,0],[5.6,.14,1.03,.33,0]])
+   if(held>.5)object('checker0',[x,y-.087,z+.031])
+   hold(1,[x,y,z])
    hold(-1,[-.303,.666,.507])
  }else{
-   hold(1,[.342,.749+.083*wave,.493+.032*wave])
-   hold(-1,[-.237,.756,.576])
+   // Talking with open hands, one point at a time.
+   hold(1,keyed(t,4.6,[[0,.26,.70,.44],[.5,.34,.92,.46],[.9,.36,.84,.50],[1.3,.34,.95,.44],[2.1,.24,.70,.44]]))
+   hold(-1,keyed(t,4.6,[[0,-.24,.70,.46],[2.3,-.24,.70,.46],[2.8,-.32,.86,.48],[3.3,-.30,.78,.50],[3.8,-.24,.70,.46]]))
  }
 }
 // Keep the end of the table and the strip between bunks and seats free.

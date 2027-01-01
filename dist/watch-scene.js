@@ -47,7 +47,7 @@ function handlerHands(p){
  }else if(action==='fan'||action==='release'||action==='alert'){
    target=[.54,1.06+.09*wave,.29];lamp=[-.38,.92,.36];angle=-sign*.47
  }else if(action==='whistle'||action==='return'){
-   target=[.07,1.40,.36];lamp=[-.37,.74,.22]
+   target=[.05,1.33,.38];lamp=[-.37,.74,.22]
  }else if(action==='gather'){
    target=[.20,.62+.07*wave,.36];lamp=[-.22,.62+.07*wave,.34]
  }

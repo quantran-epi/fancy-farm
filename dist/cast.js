@@ -177,7 +177,7 @@ function stoop(mood,seat,stand){
  const {hands,bow,twist}=mood
  delete mood.hands
  if(!hands.length)return
- const low=ease(.86,.42,min(...hands.map(q=>q[1]))),more=.10+.62*low,sunk=.28*low*stand
+ const low=ease(.86,.42,min(...hands.map(q=>q[1]))),more=.10+.14*ease(1.25,1,min(...hands.map(q=>q[1])))+.48*low,sunk=.28*low*stand
  const far=k=>{
    const b=bow+more*k,ahead=.388*sin(b),up=.7-seat-sunk*k+.388*cos(b)
    return max(...hands.map(([u,v,w,side])=>hypot(u-.212*side*cos(twist)-ahead*sin(twist),v-up,

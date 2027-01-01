@@ -161,6 +161,12 @@ export function crankArm(out,hero,y,s,handle,weight){
  reach(out,hero,y,s,-1,mix(rest,handle,weight),0,0,.338)
 }
 
+// A reader turns a leaf every few seconds and goes back to the edge of the page.
+export function leafing(t,y,z){
+ const f=(t%5.6+5.6)%5.6,turn=.2+smooth((f-4)/.75)*(PI-.4),k=smooth((f-3.4)/.5)*(1-smooth((f-4.8)/.6))
+ return {turn,hand:mix([.28,y-.02,z-.05],[.262*cos(turn),y+.246*sin(turn),z-.08],k)}
+}
+
 // Work in local lateral, vertical and forward coordinates. Each prop shares
 // the animated hand target, so camera rotation never separates them.
 export function worker(out,x,z,a,y,s,t,sit=false,body=null,stride=0){
@@ -216,7 +222,9 @@ export function houseWork(out,action,t,seat=null,mealAge=0){
    const pickup=cup&&action.poured?smooth((mealAge-.24)/.8):1
    const age=action.poured?Math.max(0,mealAge-1.04):mealAge
    const left=1-smooth(age/23)
-   const lift=smooth(.53-.75*cos(2.31*(seat?t:action.poured?age:mealAge||t)))*smooth(left*10),bite=lift*sin(11*t)
+   // Minh eats to the camera. Everyone else scoops, lifts, chews and looks up.
+   const lift=(seat?keyed(t,4.2,[[0,0],[.5,0],[1.3,1],[1.9,1],[2.7,0]])[0]:smooth(.53-.75*cos(2.31*(action.poured?age:mealAge||t))))*smooth(left*10)
+   const bite=seat?0:lift*sin(11*t)
    const {object,hold}=seat?worker(out,seat.x,seat.z,seat.a,.267+.014*bite,.859,t,true,seat.body):
      worker(out,3.121,-.704,0,.407+.022*bite,.903,t,true)
    const food=cup?'coffee':'dish'+id
@@ -224,11 +232,12 @@ export function houseWork(out,action,t,seat=null,mealAge=0){
      for(const side of [-1,1])hold(side,[side*.246,.562,.394])
      return
    }
-   const u=.005+.159*pickup-.133*lift,z=.789-.001*pickup-.199*lift
-   const y=.651+(drink?.103:.214)*lift+.016*bite
+   const u=.005+.159*pickup-.133*lift,z=.789-.001*pickup-(seat?.33:.199)*lift
+   const y=.651+(seat?.30:drink?.103:.214)*lift+.016*bite
    if(bowl){
      object(food,[0,.716,.783],.914,0,0,.914*(.62+.38*left))
-     const spoon=[.222+.015*sin(t*3),.991+.012*bite,.747-.211*lift]
+     const stir=seat?smooth(1-3*lift):0
+     const spoon=seat?[.212+.03*stir*sin(t*7),.945+.085*lift-.02*stir,.72-.33*lift+.02*stir*cos(t*7)]:[.222+.015*sin(t*3),.991+.012*bite,.747-.211*lift]
      hold(1,spoon)
      object('spoon',spoon,1,0,.39-.293*lift)
      if(left>.05)object('of1b36a',[spoon[0]-.198,spoon[1]-.052+.054*lift,spoon[2]+.021],.064,0,0,.038)

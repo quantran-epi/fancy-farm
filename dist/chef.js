@@ -2,7 +2,7 @@
 import {meeting} from './watch.js'
 import {minuteOf} from './climate.js'
 import {items,machines} from './farm.js'
-import {worker,smooth,houseWork} from './rig.js'
+import {worker,smooth,houseWork,keyed,leafing} from './rig.js'
 import {serviceTime} from './kitchen.js'
 export const chefId=14
 export const chefName='Mai'
@@ -71,17 +71,18 @@ export function privateActor(out,t,now){
    return
  }
  if(shift==='private'){
-   const {hold}=worker(out,suite.x+.126,-.61,Math.PI,.221,.8,t,true,'chef')
-   hold(-1,[-.411,.981+.085*Math.sin(t*2.2),.119])
-   hold(1,[.221,.751,.443])
+   const {hold}=worker(out,suite.x+.126,-.61,Math.PI,.15,standing,t,true,'chef')
+   // Smooth the hair down one side, stroke after stroke.
+   hold(-1,keyed(t,2.6,[[0,-.24,1.20,.20],[1,-.28,.88,.18],[1.4,-.36,.86,.26],[2,-.31,1.16,.28]]))
+   hold(1,[.221,.82,.42])
    return
  }
- const {object,hold}=worker(out,suite.x+.386,1.208,-.63,.243,.86,t,true,'chef')
- const a=.22+.16*Math.sin(t*2.14)
- object('novel',[0,.68,.51],.96)
- object('page',[0,.758,.51],.92,0,a)
- hold(1,[.23,.738+.052*Math.sin(t*2.14),.521])
- hold(-1,[-.255,.74,.52])
+ const {object,hold}=worker(out,suite.x+.386,1.208,-.63,.2,standing,t,true,'chef')
+ const {turn,hand}=leafing(t,.79,.50)
+ object('novel',[0,.72,.50],.96)
+ object('page',[0,.79,.50],.92,0,turn)
+ hold(1,hand)
+ hold(-1,[-.255,.77,.47])
 }
 // A short service round at the end of the shared table. An overnight
 // portion is set aside in advance and does not wake Mai.
@@ -196,18 +197,26 @@ export function kitchenActor(out,g,t,now){
    return
  }
  const {object,hold}=worker(out,dx,-2.14,PI,.02,standing,t,false,'chef')
- const cooking=p&&!p.ready&&!g.power.cut,beat=cooking?3.82:1.72
- const sway=.14*sin(beat*t),lift=.081*cos(beat*t)
+ const cooking=p&&!p.ready&&!g.power.cut,time=cooking?t:.62*t
  const bowl=p?.id??13
  if(p?.machine===1){
    // Slide the baking tray in and bring it back for a check.
-   const w=.57+.15*sin(beat*t)
+   const [w]=keyed(time,7,[[0,.70],[1.1,.47],[3.2,.45],[4.4,.72],[6.2,.72]])
    object('dish'+bowl,[0,.94,w],.96)
    for(const side of [-1,1])hold(side,[side*.21,.978,w-.087])
  }else{
    object('dish'+bowl,[0,.97,.59],1.05)
-   const spoon=[.149+sway,1.23+lift*.46,.56+lift]
-   object('spoon',spoon,1.08,0,.68)
-   hold(-1,[-.24,1,.56]);hold(1,spoon)
+   // Stir, knock the spoon on the rim, taste, then season with the other hand.
+   const [u,v,w,roll,round]=keyed(time,10,[[0,.12,1.18,.50,.68,1],[4,.12,1.18,.50,.68,1],[4.4,.17,1.30,.48,.5,0],[4.6,.17,1.23,.48,.5,0],[4.8,.17,1.29,.48,.5,0],[5,.17,1.23,.48,.5,0],
+     [5.7,.19,1.32,.37,.1,0],[6.6,.19,1.33,.36,.1,0],[7.4,.12,1.18,.50,.68,1]])
+   const spoon=[u+.085*round*sin(5.2*t),v+.01*round*sin(10.4*t),w+.05*round*cos(5.2*t)]
+   object('spoon',spoon,1.08,0,roll);hold(1,spoon)
+   const pinch=keyed(time,10,[[0,-.24,1,.53],[6.9,-.24,1,.53],[7.4,-.33,.92,.30],[8,-.10,1.27,.47],[9,-.07,1.25,.49],[9.5,-.24,1,.53]])
+   hold(-1,pinch)
+   const since=(time%10+10)%10-8
+   if(since>0&&since<1.2)for(let i=0;i<9;i++){
+     const f=(t*2.6+i/9)%1
+     object('offffff',[pinch[0]+.05*sin(i*5),pinch[1]-.04-.24*f*f,pinch[2]+.05+.03*cos(i*3)],.008)
+   }
  }
 }
