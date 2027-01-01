@@ -95,7 +95,11 @@ export function directVisit(q,depth,side,now,quiet=false){
        const work=.32*hit+.07*max(0,depth-previous)-.075*max(0,previous-depth)
        q.heat=max(0,state.level+work)
        q.heatAt=now
-       if(q.heat>=1){q.climaxAt=now;q.heat=0}
+       if(q.heat>=1){
+         q.climaxAt=now;q.heat=0
+         const frame=!quiet&&q.enter!=null&&visitPose(q,now).pair
+         q.burst=frame?{contact:frame.contact,axis:frame.axis}:null
+       }
      }
    }
    const {depth:d=0,side:x=0,soft=d}=controls(q,now)
@@ -181,6 +185,8 @@ export function visitPose(q,now,quiet=false,aspect=.5,frameMs=0){
  const p=sample(q,now,quiet,frameMs)
  if(q.enter!=null&&now>=q.enter){
    const pair=duetFrame(p,aspect,gaze(q,now))
+   const age=(now-q.climaxAt)/1000
+   if(!quiet&&q.burst&&age>=0&&age<.86)pair.burst={...q.burst,age}
    return {p,pair,eye:pair.eye}
  }
  // The camera remains at Minh's eye. Track the head joint through a turn,

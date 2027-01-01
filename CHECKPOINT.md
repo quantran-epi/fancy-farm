@@ -3,8 +3,10 @@
 ## Mẫu Mai theo GLB có xương · 02/01/2027
 
 - Dựng `evening.bin.gz` bằng `tools/characters/cast/rig_mai.py` và `duet.bin.gz` bằng `duet.py` vào **cùng thư mục trung gian**, không ghi thẳng vào `dist`. Sau đó chạy `python3 -I tools/characters/cast/mai_skin.py mai-specs/mai_rigged.glb <thư-mục-trung-gian> dist`. Không đưa hai GLB lên Git.
-- Khi bước vào, chờ và đổi tư thế, Mai dùng chung `npcPairMai` (10.101 đỉnh), 17 xương, cùng bộ giải vai, khuỷu, cổ tay, đầu và mắt. `npcCoatEvening` chỉ chứa trang phục. GLB thiếu da dưới găng và đai nên nối cổ tay, bổ sung eo trong lưới chung. Bàn chân trần là chi tiết riêng thay giày. Tà váy và tua lưng vẫn theo hông.
+- Khi bước vào, chờ và đổi tư thế, Mai dùng chung `npcPairMai` (10.433 đỉnh sau khi chia nhỏ vùng ngực), 17 xương, cùng bộ giải vai, khuỷu, cổ tay, đầu và mắt. `npcCoatEvening` chỉ chứa trang phục. GLB thiếu da dưới găng và đai nên nối cổ tay, bổ sung eo trong lưới chung. Bàn chân trần là chi tiết riêng thay giày. Tà váy và tua lưng vẫn theo hông.
 - Phản lực theo độ nén: thân tắt sau 560 ms, mô mềm sau 850 ms. Không mô phỏng va chạm từng tam giác. Giảm chuyển động tắt cả hai dao động, vẫn nhận điều khiển. Thêm Tựa tay và Quỳ cao. Thanh trạng thái giảm khi ngừng hoặc rút, hồi phục trong 6 giây, không lưu vào bản chơi.
+
+- Môi khép dùng đường môi GLB; lưới phụ mở theo hàm. Hông dưới đai là phần bổ sung từ Blender, không phải hình học có sẵn trong GLB. `skinPose` tạo khối và sắc độ cho hông, ngực trên lưới chung; `skinDress` khôi phục nguyên màu gốc. `q.climaxAt` kích hoạt một đợt 12 hạt, kết thúc trong 860 ms, tắt khi giảm chuyển động. Không lưu hiệu ứng.
 
 ## Trọng lực và phản lực trong phiên riêng · 02/01/2027
 

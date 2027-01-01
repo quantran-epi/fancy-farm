@@ -160,9 +160,16 @@ def rim(name,rings,colors):
             a=i*tau/72
             x,y=-w*sin(a),h*cos(a)
             if name=='Lips':
-                y-=.003*max(0,cos(a))**3*exp(-(x/.008)**2)
-                x*=1+.058*cos(a)
-                z=d-.009*(x/.038)**2-.003*min(0,cos(a))
+                # Cupid's bow, fuller lower lip and tapered corners. The
+                # outer edge follows the GLB cheeks, not a flat ellipse.
+                arch=cos(a)
+                y*=1-.27*sin(a)**2
+                if arch>0:
+                    y-=.0023*arch**2*exp(-(x/.005)**2)
+                else:
+                    y*=1.18
+                y+=.0015*sin(a)**2
+                z=d-.014*(x/.026)**2-.003*max(0,-arch)
                 row.append(Vector((x,y,z)))
             else:
                 # The outside settles back into the curvature of the pelvis.
@@ -191,19 +198,22 @@ def rim(name,rings,colors):
         ring=[]
         for x,y,z in row:
             if name=='Lips':
-                ring.append(Vector((x*(.89+.16*falloff),
-                    y*(.47-.435*falloff)+.005*(x/.037)**2,z*.84)))
+                # At rest the original lips are visible, not a second rim.
+                # Blend into the existing lower lip just below the seam.
+                v=y*(.66-.57*falloff)
+                depth=.006-.013*(x/.022)**2-.006*((v+.006)/.006)**2
+                ring.append(Vector((x*.91,v,min(depth,z+.004))))
             else:
                 ring.append(Vector((x*(.95-.84*falloff),y-.0015*falloff,
                                     .018+(z-.018)*(1-.22*falloff))))
         rest.append(ring)
-    surface(rest,tint,closed=False)
+    surface(rest,'bd6060' if name=='Lips' else tint,closed=False)
     end('Rest'+name,.012)
 
-rim('Lips',[(.040,.031,-.016),(.035,.028,-.004),(.031,.026,.003),
-            (.026,.023,.006),(.022,.021,.003),(.020,.019,-.001),
-            (.018,.018,-.009),(.001,.001,-.010)],
-    ['efa581','d76068','f38a82','a4324a','692636'])
+rim('Lips',[(.033,.019,-.022),(.030,.017,-.015),(.027,.015,-.005),
+            (.025,.013,.004),(.022,.010,.004),(.020,.008,-.001),
+            (.017,.007,-.004),(.0001,.0001,-.005)],
+    ['daa083','cf806d','bc5c5a','d56a65','943d44','602834','412129'])
 rim('Contour',[(.052,.076,.101),(.047,.071,.111),(.041,.065,.118),
                (.036,.060,.123),(.032,.055,.122),(.029,.048,.118),
                (.027,.043,.120),(.025,.039,.125),(.023,.033,.126),
@@ -311,4 +321,6 @@ for r,y,shade in [(1,0,'e49179'),(.938,.009,'ffcf88')]:
     line=border(r,y)
     curl(line+line[:1],.0013,shade,7)
 end('Cushion')
+S(0,0,0,.004,.004,.009,'fff6e3',10)
+end('Drop',.01)
 export(dest,'duet')

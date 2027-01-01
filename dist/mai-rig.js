@@ -106,11 +106,32 @@ export function skinPose(mesh,pair,targets){
    const i=j*6,k=j*4,x=rest[i],y=rest[i+1],z=rest[i+2]
    const link=joints[k],next=joints[k+1],weight=joints[k+2]/255
    if(joints[k+3]){
+     // Shape the back of the existing pelvic patch in the hip frame.
+     if(z<0){
+       const fullness=Math.max(0,1-((y+90)/105)**2)**2*Math.min(1,-z/78)
+       const cleft=Math.exp(-(x*x)/225)*fullness
+       const round=fullness*Math.max(0,1-((Math.abs(x)-73)/102)**2)
+       const depth=19*cleft-28*round
+       dst[i]+=Math.round(.085*x*fullness)
+       dst[i+1]-=Math.round(t*depth);dst[i+2]+=Math.round(r*depth)
+       for(let h=12*j+9;h<12*j+12;h++)data[h]=Math.round(src[h]*(1-.19*cleft))
+     }
      const squash=load*Math.min(1,Math.max(0,(-y-108)/68))
      dst[i]+=Math.round(.032*x*squash);dst[i+1]+=Math.round(6*r*squash);dst[i+2]+=Math.round(6*t*squash)
    }else if(link<3&&next<3){
      const ribs=Math.max(0,1-((y-285)/136)**2)*Math.min(1,Math.max(0,z/110))
      const soft=ribs*Math.max(0,(z-88)/95)
+     // Colour and relief travel with the same skinned vertices. Dress
+     // rendering uses the unmodified bind colours and positions.
+     if(z>167){
+       const dx=Math.abs(x)-75,dy=y-293,d2=dx*dx+dy*dy
+       const rim=Math.max(0,1-d2/225),tip=Math.max(0,1-d2/36)
+       const shade=rim*(2-rim)+.34*tip
+       dst[i+2]+=Math.round(1.5*rim+4*tip)
+       data[12*j+9]=src[12*j+9]-Math.round(47*shade)
+       data[12*j+10]=src[12*j+10]-Math.round(77*shade)
+       data[12*j+11]=src[12*j+11]-Math.round(48*shade)
+     }
      const bounce=spring+Math.sign(x)*.13*lag
      dst[i]+=Math.round(x*(.016*ribs*breath+soft*(.19*back-.04*Math.max(0,v)+.045*bounce)))
      dst[i+1]+=Math.round(3*ribs*breath-soft*(11*u+17*bounce+6*lag))
@@ -133,6 +154,7 @@ function deform(mesh,transforms){
  const norm=new Int8Array(src.buffer,src.byteOffset,12*mesh[1]),out=new Int8Array(data.buffer,0,12*mesh[1])
  for(let j=0;j<mesh[1];j++){
    const h=j*4,p=j*6,n=j*12+6,A=transforms[joints[h]],B=transforms[joints[h+1]],t=joints[h+2]/255
+   data[n+3]=src[n+3];data[n+4]=src[n+4];data[n+5]=src[n+5]
    for(let row=0;row<3;row++){
      const q=3*row,u=A[q]+t*(B[q]-A[q]),v=A[q+1]+t*(B[q+1]-A[q+1]),w=A[q+2]+t*(B[q+2]-A[q+2])
      dst[p+row]=Math.round(u*pos[p]+v*pos[p+1]+w*pos[p+2]+A[9+row]+t*(B[9+row]-A[9+row]))

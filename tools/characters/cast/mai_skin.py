@@ -149,6 +149,34 @@ for sign,joint in [(-1,5),(1,11)]:
             if edges[a,b]==1 and a in extended and b in extended:
                 body.extend([(a,b,extended[b]),(a,extended[b],extended[a])])
 
+# Subdivide only near the two original chest peaks. Both triangles on a
+# shared edge use the same midpoint so walking and private poses stay welded.
+occupied = {p[:3] for p in points}
+for _ in range(2):
+    nearby={i for i,(x,y,z,*_) in enumerate(points) if z>167 and (abs(x)-75)**2+(y-293)**2<17**2}
+    midpoints={}
+    for tri in body:
+        if nearby.isdisjoint(tri): continue
+        for a,b in zip(tri,tri[1:]+tri[:1]):
+            if a>=b or math.dist(points[a][:3],points[b][:3])<5: continue
+            mid=tuple(round((u+v)/2) for u,v in zip(points[a],points[b]))
+            if mid[:3] in occupied: continue
+            assert weights[a][:2]==weights[b][:2]==(0,1)
+            occupied.add(mid[:3])
+            midpoints[a,b]=len(points)
+            points.append(mid)
+            weights.append((0,1,round((weights[a][2]+weights[b][2])/2),0))
+    pending,body=body,[]
+    while pending:
+        a,b,c=pending.pop()
+        for _edge in range(3):
+            m=midpoints.get(tuple(sorted((a,b))))
+            if m is not None:
+                pending.extend([(a,m,c),(m,b,c)])
+                break
+            a,b,c=b,c,a
+        else: body.append((a,b,c))
+
 def pack(tris):
     ix = {i:j for j,i in enumerate(sorted({i for t in tris for i in t}))}
     block = b''.join(vertex.pack(*points[i]) for i in ix)

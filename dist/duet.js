@@ -15,7 +15,7 @@ const at=(p,yaw,pitch,u,v,w,roll=0)=>{
  const x=u*cos(roll)-y*sin(roll)
  return add(p,x*cos(yaw)+h*sin(yaw),u*sin(roll)+y*cos(roll),h*cos(yaw)-x*sin(yaw))
 }
-export const pairMeshes=['Mai','FootA','Minh','Contour','RestContour','Lips','RestLips','Tongue','Anatomy','Cushion',
+export const pairMeshes=['Mai','FootA','Minh','Contour','RestContour','Lips','RestLips','Tongue','Anatomy','Cushion','Drop',
  'ArmB','ForeB','ElbowB','ThighB','ShinB','KneeB','PalmBL','PalmBR','FootB']
 function part(out,id,[x,y,z],yaw=0,bow=0,roll=0,w=1,h=w,d=w){
  const p=['npc'+id,x+x0,y+y0,z+z0,yaw,w,h,d,roll]
@@ -121,7 +121,7 @@ function expression(block,closed,open,purse,feel,smile){
  const m=bind(block,(i,x,y,z)=>{
    if(y>55||z<36||x>80)return
    const jaw=smooth((-40-y)/57)*smooth((76-x)/42)*smooth((z-36)/35)
-   const lips=smooth((46-x)/25)*smooth((z-83)/16)*smooth((29-Math.abs(y+65))/14)
+   const lips=smooth((26-x)/11)*smooth((z-79)/16)*smooth((16-Math.abs(y+65))/9)
    const cheek=smooth(1-((x-50)/34)**2-((y+27)/27)**2)
    const brow=smooth((y-11)/10)*smooth((55-y)/21)*smooth((69-x)/49)*smooth(x/16)
    const corner=smooth(1-((x-28)/23)**2-((y+62)/17)**2)
@@ -130,15 +130,15 @@ function expression(block,closed,open,purse,feel,smile){
    // around the eyeball rather than squashing the iris inside an open hole.
    const lid=smooth((27-Math.abs(y))/17)*smooth((27-Math.abs(x-32))/10)*smooth((z-55)/17)
    const blink=lid*(-3+4*((x-32)/18)**2-y)
-   return {i,jaw,lips,cheek,brow,corner,blink,lower:lips*smooth((1-seam)/3),line:lips*smooth(1-Math.abs(seam)/2)}
+   return {i,jaw,lips,cheek,brow,corner,blink,lower:lips*smooth((2-seam)/5),line:lips*smooth(1-Math.abs(seam)/2)}
  })
  if(m.closed===closed&&m.open===open&&m.purse===purse&&m.feel===feel&&m.smile===smile)return m.data
  const {data,weights,rest,src,dst}=m
  for(const {i,jaw,lips,cheek,brow,corner,blink,lower,line} of weights){
    const lift=cheek*feel,part=lower*smile,k=i*2+9
    dst[i]=Math.round(rest[i]*(1-.045*jaw*purse-.105*brow*feel+.06*corner*smile))
-   dst[i+1]=Math.round(rest[i+1]+blink*closed+8*brow*feel+3*lift+3*corner*smile-jaw*open*10-9*part-3*jaw*smile)
-   dst[i+2]=Math.round(rest[i+2]-lips*smooth(open*2)*19+jaw*purse*4+2*lift-2*part)
+   dst[i+1]=Math.round(rest[i+1]+blink*closed+8*brow*feel+3*lift+4*corner*smile-jaw*open*12-4*part-2*jaw*smile)
+   dst[i+2]=Math.round(rest[i+2]-lips*smooth(open*1.6)*17+lips*purse*2+2*lift-2*part)
    data[k]=Math.round(src[k]*(1-.39*line*smile))
    data[k+1]=Math.round(src[k+1]*(1-.145*lift-.52*line*smile))
    data[k+2]=Math.round(src[k+2]*(1-.06*lift-.36*line*smile))
@@ -245,7 +245,9 @@ export function duetFrame(p,aspect,focus=0){
  const aperture=min(1,visible*open+.51*lick*(1-open))
  const mouthY=mai.head*(.065+.006*open+.002*lick)+.002*aperture*(1-load)
  const mouthZ=mai.head*(.103+.006*open+.003*purse-.003*load)-.003*(1-aperture)
- const mouth=at(head,headYaw,headPitch,0,-mouthY,mouthZ,tilt)
+ const lipCenter=at(head,headYaw,headPitch,0,-mouthY,mouthZ,tilt)
+ // Pressure settles on the lower jaw, not the middle of the upper lip.
+ const mouth=at(lipCenter,headYaw,headPitch,0,-n*(.009*aperture+.008*press),0,tilt)
  const lower=at(hip,a,pelvic,0,-.121+.006*load,.018)
  const contact=blend(lower,mouth,n)
  // A common surface constraint solves both roots. Slide along the
@@ -271,7 +273,7 @@ export function duetFrame(p,aspect,focus=0){
  const aim=dir(gaze,blend(contact,pivot,.18))
  const look=mix(pitch,atan2(-aim[1],-aim[2])-.045,close)
  return {hip,a,bow,spine,pelvic,head,headYaw,headPitch,tilt,body,bend,turn,grip,load,
-   mouth,contact,pivot,axis,close,eyePoint:eye,depth,lick,purse,open,feel,breath,lag,recoil,follow,visible,aperture,
+   lipCenter,mouth,contact,pivot,axis,close,eyePoint:eye,depth,lick,purse,open,feel,breath,lag,recoil,follow,visible,aperture,
    touch:[...add(contact,x0,y0,z0),touch*(.55+.45*load)],
    eye:[x0+gaze[0],z0+gaze[2],mix(yaw,PI,close),y0+gaze[1],look]}
 }
@@ -287,8 +289,9 @@ export function drawPartner(out,{pair,p},t,geo){
  if(geo)lower.deformed=shape(geo,'Contour',open*(1-n),load*(1-n),side*cos(a))
  const face=part(out,'HeadEvening',head,headYaw,headPitch,tilt,mai.head)
  if(visible>.001){
-   const lip=at(mouth,headYaw,headPitch,0,0,-.014*(1-visible),tilt)
-   const rim=part(out,'PairLips',lip,headYaw,headPitch,tilt,visible*(.70+.16*aperture+.10*load))
+   const lip=at(pair.lipCenter,headYaw,headPitch,0,0,-.014*(1-visible)+.005*(1-aperture)-.003*aperture,tilt)
+   const scale=visible*(.75+.13*aperture+.04*load)
+   const rim=part(out,'PairLips',lip,headYaw,headPitch,tilt,scale*(1+.04*aperture),scale,scale)
    if(geo)rim.deformed=shape(geo,'Lips',aperture,purse,side)
    if(lick>.001){
      const sweep=sin(PI*(depth+.025)/.054)*lick
@@ -345,6 +348,19 @@ export function drawFirstPerson(out,{pair,p}){
  const c=p.recline,n=p.approach-p.fold-c
  part(out,'PairMinh',body,PI,bend)
  part(out,'PairAnatomy',pivot,atan2(axis[0],axis[2]),-atan2(axis[1],hypot(axis[0],axis[2])))
+ // One short ballistic spray, sampled from the threshold crossing rather
+ // than the meter. Its origin stays put if the player changes pose.
+ if(pair.burst){
+   const {contact,axis,age}=pair.burst
+   for(let i=0;i<12;i++){
+     const u=age-.021*i
+     if(u<0||u>=.62)continue
+     const dx=.65*sin(2.4*i)+.14*axis[0],dy=1.3+.25*cos(1.8*i),dz=.09*axis[2]
+     const point=add(contact,dx*u,dy*u-2.7*u*u,dz*u)
+     if(point[1]<0)continue
+     part(out,'PairDrop',point,atan2(dx,dz),atan2(5.4*u-dy,hypot(dx,dz)),0,1.2*(1-smooth(u/.62)))
+   }
+ }
  for(const k of [-1,1]){
    const top=at(body,PI,bend,-k*.084,-.037,0)
    const knee=add(body,k*(.186+.104*c),max(.063-body[1],-.335-.021*n+.15*c),-.114-.047*c)

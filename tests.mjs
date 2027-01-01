@@ -12090,6 +12090,31 @@ test('arousal builds with work, not with pointer events, and needs a rest before
  for(let i=0;i<20;i++)directVisit(fast,i%2?1:0,0,t+6001+i*120)
  assert.ok(fast.climaxAt>t+6000)
 })
+test('one transient burst per crossing, not per render or held input',async()=>{
+ const {visitPose,visitHands,positions,directVisit,climaxState}=await import('./dist/visit.js')
+ for(const [mode] of positions){
+   const q={mode,inbound:{end:0},enter:0,since:0}
+   const drops=(time,quiet=false)=>{
+     const out=[]
+     visitHands(out,visitPose(q,time,quiet))
+     return out.filter(o=>o[0]==='npcPairDrop')
+   }
+   assert.equal(drops(2900).length,0)
+   for(let i=0;i<30&&!q.climaxAt;i++)directVisit(q,i%2?1:0,0,3000+i*115)
+   const t=q.climaxAt,first=drops(t+260)
+   assert.equal(first.length,12)
+   assert.ok(first.every(o=>o.slice(1).every(Number.isFinite)&&Number.isFinite(o.pitch)))
+   assert.deepEqual(first,drops(t+260))
+   assert.notDeepEqual(first,drops(t+310))
+   assert.equal(drops(t+260,true).length,0)
+   directVisit(q,-1,0,t+325);directVisit(q,1,0,t+400)
+   assert.equal(climaxState(q,t+400).level,1)
+   assert.equal(q.climaxAt,t)
+   assert.equal(drops(t+870).length,0)
+   assert.equal(drops(t+5900).length,0)
+   assert.equal(visitPose({mode,inbound:{end:0},enter:0,since:0},t+300).pair.burst,undefined)
+ }
+})
 test('visit input settles at its exact endpoint, survives reversals and does not move when held',async()=>{
  const {choose,directVisit,lookDown,visitPose}=await import('./dist/visit.js')
  const q={mode:'wait',inbound:{end:0},since:0}
@@ -12355,6 +12380,39 @@ test('Mai reacts to contact, breathes above the waist and recovers her exact res
    if(inhale[i+1]>=526)assert.equal(inhale[i+2],exhale[i+2])
  }
  assert.ok(expansion>=6)
+})
+test('Mai keeps a tapered lip outline and restores the exact dressed skin after a visit',async()=>{
+ const {visitMai,visitPose}=await import('./dist/visit.js')
+ const {installCast,dressCast}=await import('./dist/cast.js')
+ const geo={}
+ for(const id of ['duet','evening'])installCast(gunzipSync(fs.readFileSync(`dist/${id}.bin.gz`)),geo)
+ const render=mode=>{
+   const raw=[],frame=visitPose({mode,inbound:{end:0},since:0,enter:mode==='wait'?null:0,depth:1},3000,true)
+   visitMai(raw,frame,0,geo)
+   return dressCast(raw,geo,null,0,90,true)
+ }
+ const body=mode=>render(mode).find(o=>o[0]==='npcPairMai').deformed.slice()
+ const dressed=body('wait'),active=body('turn'),mesh=geo.npcPairMai
+ const bind=new Int16Array(mesh[3].buffer,mesh[3].byteOffset,6*mesh[1])
+ const tips=[0,0],back=[0,0],xyz=new Int16Array(active.buffer)
+ for(let j=0;j<mesh[1];j++){
+   const i=j*6,x=bind[i],y=bind[i+1],z=bind[i+2],h=12*j+10
+   if(z>170&&Math.hypot(Math.abs(x)-75,y-293)<9&&active[h]<dressed[h]-48)tips[+(x>0)]++
+   if(z< -110&&Math.abs(y+90)<10){
+     const k=Math.abs(x)<4?0:Math.abs(Math.abs(x)-72)<12?1:-1
+     if(k>=0)back[k]=Math.max(back[k],-xyz[i+2])
+   }
+ }
+ assert.ok(tips.every(n=>n>10))
+ assert.ok(back[0]>0&&back[1]-back[0]>45)
+ const rim=render('near').find(o=>o[0]==='npcPairLips')
+ const points=new Int16Array(rim.deformed.buffer,0,geo.npcPairLips[1]*6)
+ const span=d=>{
+   const values=points.filter((_,i)=>i%6===d)
+   return (Math.max(...values)-Math.min(...values))*rim[5+d]
+ }
+ assert.ok(span(0)>1.5*span(1)&&span(0)<68)
+ assert.deepEqual(body('wait'),dressed)
 })
 test('gravity redistributes the chest; contact recoil is bounded, damped and independent of render cadence',async()=>{
  const {visitPose,visitMai,directVisit,positions}=await import('./dist/visit.js')

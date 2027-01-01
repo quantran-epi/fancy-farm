@@ -164,6 +164,16 @@ for i,mesh in enumerate(doc['meshes']):
             local[:,2]+=tail*56
             head.append((local,norm,rgb,tri,bind))
         else:
+            # Keep the original crease. Warm the vermilion without tinting
+            # the teeth, chin or skin above the two peaks of the upper lip.
+            x,y,z=local.T
+            u=np.abs(x)/23
+            seam=y+65-2*u*u
+            height=np.where(seam>0,9-2*np.exp(-(x/4)**2),10)
+            lip=ramp(1,.58,u*u+(seam/height)**2)*ramp(97,103,z+11*u*u)
+            rgb[:,1]-=lip*22
+            rgb[:,2]-=lip*5
+            local[:,2]+=lip*ramp(-1,-5,seam)*1.5
             # Eyeballs occupy two separate islands in the supplied head.
             eye=(np.arange(len(pos))>=2537)&(np.arange(len(pos))<3565)
             assert np.all(eye[tri].all(1)==eye[tri].any(1))

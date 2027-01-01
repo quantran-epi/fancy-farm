@@ -6,6 +6,7 @@
 - [x] Mắt, mí, miệng và tóc dùng chung cho cảnh mặc đồ; kiểm tra bốn khung hình, kéo, nhìn xuống/ lên và Dừng.
 - [x] Dùng chung lưới thân và tay chân với lớp trang phục tách riêng. Kiểm tra đường nối vai tới bàn tay, chiều dài xương và đỉnh đùi không đi theo đai váy.
 - [x] Kiểm tra phản lực trên đỉnh lưới, năm tư thế, thanh trạng thái theo nhịp kéo, giảm khi dừng và chu kỳ hồi phục. `npm test` đạt 499/499.
+- [x] Chỉnh môi khép và mở, kiểm tra ba góc cận mặt. Kiểm tra khối hông, màu trên lưới chung, khôi phục khi mặc đồ, hiệu ứng không lặp và không chuyển sang phiên mới. `npm test` đạt 501/501.
 - [ ] Nếu cần tà váy và tua lưng chuyển động độc lập với hông, thêm xương riêng.
 
 ## Trọng lực và phản lực trong phiên riêng · 02/01/2027
