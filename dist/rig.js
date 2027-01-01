@@ -50,10 +50,10 @@ export const slung=[-.12,.73,-.235,0,1.01]
 export function guardArms(out,p,y,s,xyz,part,action,t,armed=true){
  if(action==='track')action='scan'
  const {a,step=0}=p
- const lift=p.lift??1,breath=.012*sin(t*3),beat=sin(t*4)
- const ready=armed&&action==='alert'
+ const lift=p.lift??1,breath=.008*sin(t*2)
+ const ready=armed&&action==='alert',kick=p.kick??0
  if(armed){
-   if(ready)part('rifle',-.105,1.09+breath,.405,-PI/2,-.05)
+   if(ready)part('rifle',-.115,1.10+breath,.31-.05*kick,-PI/2,-.05+.09*kick)
    // On an errand the supplies take up the back.
    else if(p.stage)part('rifle',.10,.90,.25,PI,-.8)
    else part('rifle',...slung)
@@ -61,29 +61,58 @@ export function guardArms(out,p,y,s,xyz,part,action,t,armed=true){
  // Raise and lower props along with their grips. The rest of the walk
  // leaves both hands free and the barrel pointed up behind the shoulder.
  // Binoculars come all the way up to the eyes, a hand to the ear or brow.
- const lens=.72+.70*lift+breath,forward=.438+.03*lift
- const page=.53+.276*lift+breath
+ const lens=.72+.70*lift+breath,forward=.408+.03*lift
+ const page=.53+.33*lift+breath
  if(action==='scan'&&lift>.025)part('binoculars',0,lens,forward,0,0,.62*smooth(lift*3))
- if(action==='notes'&&lift>.025)part('page',-.190,page,.523,0,-.08,smooth(lift*3))
+ if(action==='notes'&&lift>.025)part('page',-.150,page,.42,0,-.08,smooth(lift*3))
+ // Nobody starts a gesture on the same beat as the next post.
+ const act=gestures[action]?.(t+p.x*.7+p.z*.3)
  for(const side of [-1,1]){
-   const hang=[side*.405,.376+breath,.063+side*step*.275]
+   const hang=[side*.33,.62+breath,.063+side*step*.2]
    let hand=hang
-   if(ready)hand=side<0?[-.105,1.03+breath,.398]:[-.090,1.07+breath,.585]
+   // Stock in the shoulder, the far hand under the barrel, chest turned away.
+   if(ready)hand=side<0?[-.110,1.04+breath,.305-.05*kick]:[-.105,1.085+breath,.49-.05*kick]
    else if(action==='climb')hand=[side*.334,1.03+side*step*.39,.392]
    else if(action==='scan')hand=[side*.172,lens-.065,forward-.075]
-   else if(action==='listen')hand=side<0?[-.345,1.375+.5*breath,.085]:[.34,.538,.209]
-   else if(action==='notes')hand=side<0?[-.153,page+.012,.488]:[.050+.045*beat,page+.112,.524]
-   else if(action==='shade')hand=side>0?[.215,1.505,.30]:[-.31,.543,.216]
-   else if(action==='signal')hand=side>0?[.50+.13*sin(t*4.7),1.50+.05*beat,.17]:[-.337,.558,.286]
-   else if(action==='time')hand=side<0?[-.061,.747,.43]:[.103,.814+.032*beat,.444]
-   else if(action==='ear')hand=side>0?[.35,1.37,.05]:[-.324,.594,.256]
-   else if(action==='belt')hand=[side*(.22+.038*beat),.54+.034*side*beat,.258]
-   else if(action==='stretch')hand=[side*(.64+.069*beat),.968+.135*beat,.077]
-   else if(action==='inspect')hand=[side*.207,.511+.082*side*beat,.526]
+   else if(action==='notes'&&side<0)hand=[-.113,page+.012,.385]
+   else if(act)hand=act[side]
    if(lift<1&&hand!==hang&&!ready)hand=hand.map((v,i)=>hang[i]+(v-hang[i])*lift)
    reach(out,p,y,s,side,xyz(...hand),a,0,s*.372)
    if(hand===hang)out.at(-1).swing=step
+   if(ready)out.at(-1).turn=-.62
  }
+ // The handset goes up to the ear in the fist.
+ if(action==='listen'&&lift>.05){
+   const q=out.findLast(q=>q[0]==='grip'&&q.side<0),k=.8*s*smooth(lift*3)
+   out.push(['minhRadio',q[1],q[2]+.05*s,q[3],a+2.2,k,k,k,0])
+ }
+}
+// Hands of a guard between two looks at the valley, [right, left] by side.
+const gestures={
+ notes:t=>{
+   // Two lines, then the pencil goes to the chin for a thought.
+   const [u,v,w]=keyed(t,5.2,[[0,-.06,.98,.42],[1.3,.09,.975,.42],[1.5,-.05,.955,.42],[2.9,.10,.95,.42],[3.3,.10,1.24,.36],[4.5,.11,1.25,.36],[4.9,-.05,.99,.42]])
+   const ink=w>.415?.006*sin(t*26):0
+   return {1:[u+ink,v+ink,w]}
+ },
+ listen:t=>({[-1]:[-.30,1.43+.008*sin(t*3),.13],1:keyed(t,4.4,[[0,.28,.74,.24],[1.6,.30,.76,.22],[2.0,.16,1.02,.34],[2.5,.20,.98,.38],[3.0,.15,1.03,.33],[3.5,.28,.75,.24]])}),
+ shade:t=>({[-1]:[-.30,.74,.10],1:keyed(t,3.6,[[0,.16,1.52,.33],[1.6,.19,1.51,.32],[2.6,.14,1.53,.33]])}),
+ signal:t=>({[-1]:[-.31,.70,.14],1:[.43+.11*sin(t*6.2),1.45-.05*sin(t*6.2)**2,.20+.02*sin(t*3.1)]}),
+ time:t=>({[-1]:keyed(t,3.2,[[0,-.03,1.02,.35],[1.4,-.02,1.05,.33],[2.4,-.04,1.01,.35]]),
+   1:keyed(t,3.2,[[0,.13,1.00,.36],[.5,.07,1.05,.38],[.7,.10,1.03,.39],[.9,.07,1.05,.38],[2.3,.15,.98,.35]])}),
+ ear:t=>({[-1]:[-.30,.72,.12],1:[.29,1.44+.008*sin(t*3),.12]}),
+ belt:t=>{
+   // Hitch it up twice, then pat the pouches.
+   const [u,v,w]=keyed(t,3.8,[[0,.20,.70,.25],[.35,.20,.77,.25],[.7,.20,.70,.25],[1.05,.20,.78,.25],[1.5,.25,.69,.22],[1.9,.28,.74,.24],[2.1,.27,.70,.20],[2.3,.28,.74,.24],[2.5,.27,.70,.20],[3.2,.24,.72,.24]])
+   return {[-1]:[-u,v,w],1:[u,v,w]}
+ },
+ stretch:t=>{
+   // Out to the sides, all the way up, hold, then let them drop.
+   const [u,v,w]=keyed(t,4.6,[[0,.34,.66,.06],[.9,.62,1.14,.05],[1.7,.22,1.52,.06],[2.7,.19,1.55,.02],[3.4,.60,1.10,.04],[4.0,.36,.68,.02]])
+   return {[-1]:[-u,v,w],1:[u,v,w]}
+ },
+ inspect:t=>({[-1]:keyed(t,2.8,[[0,-.20,.52,.42],[.5,-.10,.40,.50],[.9,-.22,.44,.46],[1.4,-.06,.38,.52],[2.1,-.16,.66,.38]]),
+   1:keyed(t,2.8,[[0,.16,.44,.46],[.6,.22,.50,.40],[1.3,.10,.40,.50],[2.1,.08,.68,.38]])})
 }
 export const fishingYaw=PI+.047
 export function angler(out,hero,seat,phase,age,t){

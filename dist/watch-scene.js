@@ -36,20 +36,20 @@ export function walkRing(d,side=0){
 // even during a hand signal. The light pass uses these exact offsets.
 function handlerHands(p){
  const {action,lift:k,step,wave,sign}=p
- const lead=[.39,.73+.03*step,.356+.047*step],torch=[-.39,.814-.025*step,.327-.058*step]
+ const lead=[.35,.76+.02*step,.25+.03*step],torch=[-.36,.84-.02*step,.30-.04*step]
  let target=lead,lamp=torch,angle=0
  if(action==='survey'){
-   target=[.31,.568,.26];lamp=[-.452,1.075,.478];angle=.48*wave
+   target=[.30,.72,.20];lamp=[-.34,1.07,.42];angle=.48*wave
  }else if(action==='scent'){
    target=[.408,.51,.649];lamp=[-.375,.46,.492];angle=.19*wave
  }else if(action==='sit'){
-   target=[.51,1.393,.259];lamp=[-.457,.606,.298]
+   target=[.40,1.42+.02*wave,.22];lamp=[-.37,.74,.26]
  }else if(action==='fan'||action==='release'||action==='alert'){
-   target=[.75,.982+.103*wave,.473];lamp=[-.462,.856,.573];angle=-sign*.47
+   target=[.54,1.06+.09*wave,.29];lamp=[-.38,.92,.36];angle=-sign*.47
  }else if(action==='whistle'||action==='return'){
-   target=[.124,1.105,.576];lamp=[-.42,.545,.325]
+   target=[.07,1.40,.36];lamp=[-.37,.74,.22]
  }else if(action==='gather'){
-   target=[.127,.811,.412+.087*wave];lamp=[-.163,.785,.408+.087*wave]
+   target=[.20,.62+.07*wave,.36];lamp=[-.22,.62+.07*wave,.34]
  }
  const move=(hand,to)=>hand.map((v,i)=>v+(to[i]-v)*k)
  return {lead:move(lead,target),torch:move(torch,lamp),angle:angle*k}
@@ -83,8 +83,8 @@ export function teamMember(out,i,p,base,step,t,visitor=false){
  return grip
 }
 function hound(out,p,t,moving,grip,alert){
- const {x,z,a,sit=0,scent=0,look=0,wag=0}=p,c=cos(a),d=sin(a),stride=sin(t*11)*(moving?1:.51*(p.adjust??0))
- const s=.736,y=alert?.025+.024*Math.abs(stride):-.139+.005*sin(t*2.6)
+ const {x,z,a,sit=0,scent=0,look=0,wag=0}=p,c=cos(a),d=sin(a),trot=moving?.75:.51*(p.adjust??0),stride=sin(t*11)*trot
+ const s=.736,y=alert?.025-.27*(1-cos(.625*stride)):-.139+.005*sin(t*2.6)
  const xyz=(u,v,w)=>[x+s*(c*u+d*w),y+s*v,z+s*(c*w-d*u)]
  const part=(name,u,v,w,yaw=0,r=0)=>out.push([name,...xyz(u,v,w),a+yaw,s,s,s,r])
  // Hips descend while the front paws stay planted. All joints, including
@@ -100,7 +100,9 @@ function hound(out,p,t,moving,grip,alert){
  part('houndTail',0,...joint(.534,-.347),(.15+(moving?.295:0)+.62*wag)*sin(t*(moving?7:wag?13:2)))
  for(const side of [-1,1])for(const end of [-1,1]){
    const tilt=!alert?end*1.264:end<0&&sit?1.29*sit:side*end*stride*.625
-   part('houndLeg',side*.132,...joint(.372,end*.26),-PI/2,tilt)
+   // Diagonal pairs trot. The pair in the air comes forward off the ground.
+   const up=alert&&!(end<0&&sit)?.09*trot*max(0,side*end*cos(t*11)):0
+   part('houndLeg',side*.132,...joint(.372,end*.26).map((v,i)=>i?v:v+up),-PI/2,tilt)
  }
  if(!grip)return
  const collar=xyz(0,...joint(.6,.28).map((v,i)=>(v+nape[i])/2)),mid=collar.map((v,i)=>(v+grip[i])/2-(i===1?(moving?.119:.046):0))
@@ -300,7 +302,8 @@ export function watchParty(out,g,t,now,cutaway=-1,greet=null,guests=[]){
    const id=onWatch(b,sentries[i],now),state=stationDuty(b,sentries[i],now),sweep=bearing(b,i,t,now)
    const pose=towerPose(b,i,now,state)
    if(state.active){
-     const guard={...p,...pose,a:sweep}
+     const shot=raid?.raiders.find(r=>r.result==='tower'&&postFor(raid.sector)===i&&now>=r.hit&&now-r.hit<400)
+     const guard={...p,...pose,a:sweep,kick:shot?Math.exp((shot.hit-now)/90):0}
      if(pose.drill){
        const order=activeOrder(b,id,now),age=(now-order.begin)*.001
        const face=atan2(-p.x,-p.z),turn=smooth(min(age-7.6,14.6-age)/1.33)

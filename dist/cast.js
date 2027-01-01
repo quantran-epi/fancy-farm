@@ -134,11 +134,12 @@ const near=(v,k)=>min(k,max(-k,v))
 function posture(list,i,p,eyes,t,walk){
  const [,x,y,z,a,s,h]=p,c=cos(a),d=sin(a),u=t+x*.9+z*.4
  const hands=[]
- let step=0
+ let step=0,turn=0
  for(let j=i+1;j<min(list.length,i+24)&&!leads(list[j]);j++){
    const q=list[j]
    if(q[0]==='boot'&&!step)step=(walk?swing(walk,q[8],-1):q[8])/.6
    if(q[0]!=='grip'||q.swing!=null)continue
+   if(q.turn)turn=q.turn
    const dx=q[1]-x,dz=q[3]-z
    hands.push([(c*dx-d*dz)/s,(q[2]-y)/h,(d*dx+c*dz)/s,q.side??(hands.length?1:-1)])
  }
@@ -153,9 +154,11 @@ function posture(list,i,p,eyes,t,walk){
    const reach=max(.22,mid[2])
    nod=near(.55*atan2(1.34-mid[1],reach),.44)-.5*bow
    yaw+=near(.65*atan2(mid[0],reach),.5)
-   bow=max(-.05,bow-.14)
+   bow=max(-.05,bow-.14)-.12*ease(1.25,1.5,min(...hands.map(q=>q[1])))
+   // A rifleman stands side on and looks along the barrel.
+   if(turn){twist=turn;yaw=.06-turn;nod=.02;tilt=-.13;bow=.10}
  }
- if(eyes){
+ if(eyes&&!turn){
    const dx=eyes.x-x,dz=eyes.z-z,far=hypot(dx,dz)
    const side=atan2(sin(atan2(dx,dz)-a),cos(atan2(dx,dz)-a))
    // Busy people glance up now and then. Idle ones keep looking.
