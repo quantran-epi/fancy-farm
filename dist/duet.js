@@ -1,5 +1,6 @@
 // Adult-only rig. Coordinates relative to the top of the mattress in Minh's
 // room. A joint, the hand it supports and the camera all sample the same frame.
+import {mai,femur,tibia} from './mai-rig.js'
 import {smooth} from './rig.js'
 const {cos,sin,atan2,hypot,min,max,sqrt,PI}=Math
 const x0=-4.121,z0=-1.45,y0=1.003
@@ -38,13 +39,14 @@ function hinge(a,b,pole,l1,l2){
  return a.map((v,i)=>v+d[i]*along+n[i]*side)
 }
 function limb(out,who,k,shoulder,wrist,tip,pole,twist){
- const big=who==='B',span=big?.306:.254
+ const big=who==='B',span=big?.306:mai.arm,fore=big?span*.94:mai.forearm
  const [x,y,z]=dir(wrist,tip)
  const length=hypot(...dir(shoulder,wrist))
  // Constrain the moving target during transitions, never disconnect
  // the shoulder. Planted targets lie inside the reach of both links.
- if(length>span*1.91)wrist=blend(shoulder,wrist,span*1.91/length)
- const elbow=hinge(shoulder,wrist,pole,span,span*.94)
+ const limit=(span+fore)*.99
+ if(length>limit)wrist=blend(shoulder,wrist,limit/length)
+ const elbow=hinge(shoulder,wrist,pole,span,fore)
  segment(out,'Arm'+who,shoulder,elbow)
  segment(out,'Fore'+who,elbow,wrist)
  part(out,'PairPalm'+who+((big?-k:k)>0?'R':'L'),wrist,atan2(-z,x),twist,
@@ -58,7 +60,7 @@ function leg(out,who,k,hip,knee,ankle,yaw,tip){
 // Only the lower part of the continuous torso flexes. Always bend from the
 // original millimetre coordinates, never from last frame's rounded result.
 // The packed index buffer, paint and rest pose are shared across sessions.
-const waist=.128
+const waist=mai.waist-mai.hip
 const skins=new WeakMap()
 function skin([,count,,src],angle,load){
  let mesh=skins.get(src)
@@ -67,7 +69,7 @@ function skin([,count,,src],angle,load){
    const pos=new Int16Array(src.buffer,src.byteOffset,6*count)
    for(let i=0;i<count;i++){
      const y=pos[i*6+1]
-     if(y>=232)continue
+     if(y>=292)continue
      const prev=rows.at(-1)
      if(prev?.y===y&&prev.end===i)prev.end++
      else rows.push({y,start:i,end:i+1})
@@ -79,7 +81,7 @@ function skin([,count,,src],angle,load){
  if(mesh.angle===angle&&mesh.load===load)return mesh.data
  const {rows,data,pos,n,dst,norm}=mesh
  for(const {y,start,end} of rows){
-   const t=min(1,max(0,(232-y)/208)),a=angle*smooth(t),d=-angle*6*t*(1-t)/208
+   const t=min(1,max(0,(292-y)/212)),a=angle*smooth(t),d=-angle*6*t*(1-t)/212
    const c=cos(a),s=sin(a),h=y-waist*1000
    const squash=load*smooth((-y-48)/68)
    for(let j=start;j<end;j++){
@@ -155,14 +157,17 @@ function jaw([,count,,src],open,purse){
 // loads the rim first. It settles onto the narrower section behind it.
 // The jaw follows the stroke, never a looping playback timer.
 function response(g,n,grip){
- const travel=.205-(.145-.020*n)*(.5+.5*g+.065*(1-g*g))
+ // Use the entire unscaled length. Land with zero speed at the root
+ // and never drive the two surfaces past that point.
+ const u=max(0,min(1,(g+1)*.5))
+ const travel=.205*(1-u)*(1-u*u*u)
  const depth=.165-travel
- const load=grip*smooth(depth/.087)
+ const load=grip*smooth(depth/.165)
  const touch=grip*smooth(depth/.018)
  const roll=smooth((depth+.040)/.017)*(1-smooth((depth-.001)/.046))
  const lick=n*grip*roll
  const purse=n*touch*smooth((depth-.012)/.026)*(1-smooth((depth-.05)/.03))
- const open=min(1,touch*(1-.16*smooth((depth-.025)/.021)+.10*load)-.10*purse)
+ const open=min(1,touch*(1-.14*smooth((depth-.025)/.021)+.14*load)-.09*purse)
  return {travel,depth,load,touch,lick,purse,open}
 }
 export function duetFrame(p,aspect,focus=0){
@@ -177,34 +182,35 @@ export function duetFrame(p,aspect,focus=0){
  const soft=p.soft==null||p.soft===g?now:response(p.soft,n,grip)
  const load=mix(now.load,soft.load,.38)
  const open=now.open+.35*max(0,soft.open-now.open)
+ const press=grip*smooth((.052-travel)/.052)
  const a=p.yaw
  const turn=sin(a)**2,away=.25*turn+.21*base+.14*(1-grip)
- const y=value(.37,.328,.378,.168)+.013*g+.046*turn-.008*load
- const z=-value(.70,.530,.355,.346)-away+.043*g-.029*load
+ const y=value(.37,.344,.415,.164)+.013*g+.046*turn-.008*load-.008*press*b
+ const z=-value(.70,.530,.355,.346)-away+.043*g-.029*load-.018*press
  const hip=[lean,y,z]
  const bow=value(.04,.268,1.354,-1.493)*(1-.87*turn)+.053*g+.009*w
  const pelvic=bow+(.19*b-.105*n-.106*c+.064*load)*(1-turn)
  const spine=at(at(hip,a,pelvic,0,waist,0),a,bow,0,-waist,0)
  const tilt=p.tilt*.53
- const root=at(spine,a,bow,0,.676+.004*w,.019)
+ const root=at(spine,a,bow,0,mai.eyes-mai.hip+.004*w,.019+.015*c)
  const headYaw=a+p.glance*.64,headPitch=bow+value(-.12,-1.182,-.725,.491)-.064*g+.040*purse-.065*lick
  const head=add(root,-.009*tilt,0,.01*cos(a))
- const mouthY=.067+.005*open+.002*lick
- const mouth=at(head,headYaw,headPitch,mouthY*sin(tilt),-mouthY,.110+.004*open+.003*purse-.003*load)
+ const mouthY=mai.head*(.065+.006*open+.002*lick)
+ const mouth=at(head,headYaw,headPitch,mouthY*sin(tilt),-mouthY*cos(tilt),mai.head*(.103+.006*open+.003*purse-.003*load))
  const lower=at(hip,a,pelvic,0,-.121+.006*load,.018)
  const contact=blend(lower,mouth,n)
  // A common surface constraint solves both roots. Slide along the
  // contact normal, progressively yielding less near the end of travel.
- const bend=-.075-.025*b+.22*c
- const normal=[-1.38*lean,.105+.56*n+.055*b-.09*c-.22*lick,1]
+ const bend=-.075-.025*b+.22*c-press*(.095+.22*n)
+ const normal=[-1.38*lean,.105+.56*n+.055*b-.09*c-.22*lick+.24*press*n,1]
  const reach=travel/hypot(...normal)
  const locked=add(contact,...normal.map(v=>v*reach))
- const offset=at([0,0,0],PI,bend,0,-.057,.095)
+ const offset=at([0,0,0],PI,bend,0,-.055,.095+(.009-.031*n)*press)
  const free=[0,value(.492,.917,.423,.268),value(.035,.006,-.06,-.166)+.125]
  const body=blend(free,dir(offset,locked),grip)
  const pivot=add(body,...offset)
  const axis=blend([0,-.24,-1],normal.map(v=>-v),grip)
- const eye=[.012*lean,value(1.184,1.532,1.066,.887)+.13*turn-.028*g,value(-.042,-.128,-.207,-.420)+.110*turn]
+ const eye=[.012*lean,value(1.184,1.542,1.066,.887)+.13*turn-.028*g,value(-.042,-.166,-.207,-.420)+.110*turn]
  const gap=dir(eye,head),far=max(.105,-gap[2])
  const yaw=PI-atan2(gap[0],far)*.78
  const margin=mix(.416,.236,smooth((aspect-.56)/1.28))
@@ -228,12 +234,12 @@ export function drawPartner(out,{pair,p},t,geo){
  const {depth,lick,purse,open}=pair
  const lower=part(out,'PairContour',hip,a,pelvic,0,1,1-.05*load*(1-n),1)
  if(geo)lower.deformed=shape(geo,'Contour',open*(1-n))
- const face=part(out,'HeadEvening',head,headYaw,headPitch,tilt,1.045)
+ const face=part(out,'HeadEvening',head,headYaw,headPitch,tilt,mai.head)
  const visible=smooth((n-.74)/.23)
  if(visible>.001){
    const aperture=min(1,visible*open+.51*lick*(1-open))
    const lip=at(mouth,headYaw,headPitch,0,0,-.014*(1-visible))
-   const rim=part(out,'PairLips',lip,headYaw,headPitch,tilt,visible)
+   const rim=part(out,'PairLips',lip,headYaw,headPitch,tilt,visible*(mai.head+.11*aperture))
    if(geo){
      face.deformed=jaw(geo.npcHeadEvening,aperture,purse)
      rim.deformed=shape(geo,'Lips',aperture)
@@ -247,17 +253,26 @@ export function drawPartner(out,{pair,p},t,geo){
  const phase=t%7.9
  const blink=1-.96*max(smooth((phase-1.6)/.09)*smooth((1.9-phase)/.19),
    smooth((phase-5.8)/.09)*smooth((6.12-phase)/.20))
- part(out,'EveningEyes',head,headYaw,headPitch,tilt,1.045,1.045*blink,1.045)
+ part(out,'EveningEyes',head,headYaw,headPitch,tilt,mai.head,mai.head*blink,mai.head)
  if(c>.36){
    const k=smooth((c-.36)/.64)
    part(out,'PairCushion',[0,.058*k,-1.095],0,0,0,4.37*k,4*k,4.55*k)
  }
  for(const k of [-1,1]){
-   const top=at(hip,a,pelvic,k*.072,-.019,.018)
-   const knee=at(hip,a,0,k*(.158+.055*b+.135*c),.068-hip[1]+.066*n+.294*c+.035*k*p.stride,.095+.148*n+.068*c)
-   const ankle=at(hip,a,0,k*(.19+.17*c),.058-hip[1],-.231+.159*n+.703*c)
+   const top=at(hip,a,pelvic,k*mai.halfHip,-.014,.014)
+   // Keep each bone at its standing length. Slide the knee and foot
+   // along the bed as weight shifts instead of scaling a shin to fit.
+   const step=(from,side,height,length,angle)=>{
+     const dx=side*k,bound=sqrt(length*length-dx*dx)
+     const dy=max(-bound,min(bound,height-from[1]))
+     const forward=sqrt(max(0,bound*bound-dy*dy))
+     // Swing out through a turn instead of shortening a straight link.
+     return at(from,a,0,k*(side*cos(angle)+forward*sin(angle)),dy,forward*cos(angle)-side*sin(angle))
+   }
+   const knee=step(top,.079+.025*b+.125*c,.069+.088*n+.286*c+.035*k*p.stride,femur,0)
+   const ankle=step(knee,.032+.039*c,.061,tibia,(1-c)*PI)
    leg(out,'A',k,top,knee,ankle,a+PI*(1-c)+k*.24,.13-.64*c)
-   const shoulder=at(spine,a,bow,k*.163,.414,.004)
+   const shoulder=at(spine,a,bow,k*mai.halfShoulder,mai.shoulder-mai.hip,.004)
    const loose=at(hip,a,0,k*.204,.143,.25+.087*n)
    const reach=[-k*.226,.032,-.977]
    const raised=at(hip,a,0,k*.282,.252,-.119)
@@ -279,9 +294,9 @@ export function drawFirstPerson(out,{pair,p}){
    leg(out,'B',k,top,knee,ankle,0,.22)
    const shoulder=add(eyePoint,k*.218,-.245,.062)
    // Contact is on the pad of the palm, 6 cm beyond its wrist.
-   const temple=at(head,pair.headYaw,pair.headPitch,k*.115,-.022,.006)
+   const temple=at(head,pair.headYaw,pair.headPitch,k*.091,-.018,.005)
    const flank=at(hip,a,pelvic,-k*(.166+.002*load),-.009,.002)
-   const ribs=at(spine,a,bow,k*.131,.237,.012)
+   const ribs=at(spine,a,bow,k*.127,.286,.012)
    const pad=blend(blend(flank,temple,n),ribs,c)
    const target=add(pad,k*(.025-.004*load),.012-.026*n,.063)
    const rest=add(shoulder,k*.078,-.374,-.257)

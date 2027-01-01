@@ -1,6 +1,7 @@
 // Each detail mesh has its own source outside the fixed WASM frame buffers.
 // WebGL uploads it once. The CPU streams one block at a time into the same
 // temporary tail used by valleyCPU, after all projected vertices.
+import {mai,femur,tibia} from './mai-rig.js'
 import {distanceBase} from './detail.js'
 import {reach} from './rig.js'
 import {leg,sink,knee,squat} from './minh-view.js'
@@ -65,6 +66,19 @@ function detailed([,x,y,z,,s],eyes,scale){
 function rig(geo,cloth,face,close){
  const first=close?'npc':'npcLite',second=close?'npcLite':'npc'
  return ready(geo,cloth,face,first)?first:ready(geo,cloth,face,second)?second:null
+}
+function eveningLeg(out,[,x,y,z,a,s],side,{r,bend,foot}){
+ y+=(mai.hip-.464)*s
+ const link=(id,length,angle)=>{
+   out.push([id,x,y,z,a,s,s,s,angle])
+   const along=length*s*sin(angle)
+   x+=cos(a)*along
+   z-=sin(a)*along
+   y-=length*s*cos(angle)
+ }
+ link('npcEveningThigh',femur,r)
+ link('npcEveningShin',tibia,r-bend)
+ out.push(['npcEveningShoe',x,y,z,a+.055*side,s,s,s,foot])
 }
 function step(out,pose,side,prefix,walk=null){
  const start=out.length
@@ -217,7 +231,7 @@ function follow(key,mood,[,x,,z],t){
  habits.set(key,{t,x,z,mood:{...mood}})
 }
 function pose(body,{bow,twist,roll,breath}){
- const [id,x,y,z,a,s,h,d,r]=body,hip=.7*h
+ const [id,x,y,z,a,s,h,d,r]=body,hip=(id==='npcCoatEvening'?mai.hip:.7)*h
  const out=[id,x-sin(a+twist)*hip*sin(bow),y+hip*(1-cos(bow)),z-cos(a+twist)*hip*sin(bow),a+twist,
    s*(1-.5*breath),h*(1+breath),d*(1+.8*breath),r+roll]
  out.pitch=bow
@@ -239,7 +253,8 @@ function worn(q,body,held=false){
 }
 function arm(out,body,hand,k,cloth,tone,prefix,walk=null){
  const [,x,y,z,a,s,h]=body.stance??body
- const shoulder=joint(body,k*.212*s,1.088*h)
+ const evening=cloth==='Evening'
+ const shoulder=joint(body,k*(evening?mai.halfShoulder:.212)*s,(evening?mai.shoulder:1.088)*h)
  const target=hand.slice(1,4)
  // Only retarget a free arm. Every carried prop already owns a wrist target.
  if(hand.swing!=null){
@@ -250,11 +265,20 @@ function arm(out,body,hand,k,cloth,tone,prefix,walk=null){
    target[2]=z+w*cos(a)-u*sin(a)
  }
  const j=out.length
- reach(out,{x,z,a},y,s,k,target,hand[4],hand[8],s*.236,shoulder)
+ const pole=evening?[.22*k*cos(a)-sin(a),-.54,-.22*k*sin(a)-cos(a)]:null
+ reach(out,{x,z,a},y,s,k,target,hand[4],hand[8],s*(evening?(mai.arm+mai.forearm)/2:.236),shoulder,pole)
  out[j][0]=prefix+'Arm'+cloth
  out[j+1][0]=prefix+'Wrist'+cloth
- out[j+2][0]=prefix+(k<0?'PalmR':'PalmL')+tone
- out[j+2][5]=out[j+2][6]=out[j+2][7]=s*(cloth==='Evening'?.54:.7)
+ const palm=out[j+2]
+ if(evening){
+   palm[0]=k<0?'npcEveningPalmL':'npcEveningPalmR'
+   const wrist=out[j+1],dx=palm[1]-wrist[1],dz=palm[3]-wrist[3]
+   palm.pitch=-.57*atan2(dx*sin(a)+dz*cos(a),wrist[2]-palm[2])
+   palm[8]=k*.055
+ }else{
+   palm[0]=prefix+(k<0?'PalmR':'PalmL')+tone
+   palm[5]=palm[6]=palm[7]=s*.7
+ }
 }
 function ready(geo,cloth,face,prefix){
  return geo[prefix+'Eyes']&&geo[prefix+'Coat'+cloth]&&geo[prefix+'Head'+face]&&
@@ -263,7 +287,8 @@ function ready(geo,cloth,face,prefix){
 function head(out,body,face,t,prefix,look=null,mood=null){
  const [,x,y,z,a,s,h,,r]=body
  const u=t+face.charCodeAt(0)*.27+x*.08
- const at=[...joint(body,0,1.408*h+.004*s*sin(2.6*u)),a+(face==='Evening'?0:.071*sin(1.15*u))]
+ const height=face==='Evening'?mai.eyes:1.408,scale=face==='Evening'?mai.head*s:s
+ const at=[...joint(body,0,height*h+.004*s*sin(2.6*u)),a+(face==='Evening'?0:.071*sin(1.15*u))]
  // Necks lean forward a little, nobody stands like a tin soldier.
  if(mood){at[0]+=.028*s*sin(a);at[2]+=.028*s*cos(a)}
  if(mood)at[3]+=mood.yaw
@@ -279,8 +304,8 @@ function head(out,body,face,t,prefix,look=null,mood=null){
  const blink=face==='Evening'?1-.956*max(ease(1.6,1.69,phase)*ease(1.89,1.71,phase),
    ease(5.85,5.94,phase)*ease(6.10,5.97,phase)):min(1,.08+abs((u%4.7+4.7)%4.7-2.2)*12)
  const roll=mood?.5*r+mood.tilt:r,from=out.length
- out.push([prefix+'Head'+face,...at,s,s,s,roll])
- if(face[0]!=='Z')out.push([face==='Evening'?'npcEveningEyes':prefix+'Eyes',...at,s,s*blink,s,roll])
+ out.push([prefix+'Head'+face,...at,scale,scale,scale,roll])
+ if(face[0]!=='Z')out.push([face==='Evening'?'npcEveningEyes':prefix+'Eyes',...at,scale,scale*blink,scale,roll])
  if(mood)for(let i=from;i<out.length;i++)out[i].pitch=body.pitch+mood.nod
 }
 // The next person in the draw list. A job can insert a prop between its own parts.
@@ -481,7 +506,7 @@ export function dressCast(list,geo,eyes,t,scale=0,lively=false){
      }
    }
    const duet=p.duet
-   const mood=duet?{bow:duet.bow,twist:0,roll:duet.tilt*.32,breath:.006*duet.sway,
+   const mood=duet?{bow:duet.bow,twist:duet.twist??0,roll:duet.tilt*.32,breath:.006*duet.sway,
      nod:duet.nod,yaw:duet.glance,tilt:duet.tilt}:lively?posture(list,i,dip?body:p,eyes,t,walk):null
    // Lookouts, readers and riflemen already choose where to look.
    if(mood&&look&&!mood.aim){
@@ -523,16 +548,10 @@ export function dressCast(list,geo,eyes,t,scale=0,lively=false){
        // Its chevrons are built into the cap of the close model.
      }else if(name==='boot'&&feet<2){
        const side=feet++?1:-1
-       const j=out.length
-       if(duet?.bend){
-         const bend=duet.bend+side*duet.stride*.19
-         leg(out,q,side,null,{r:bend,bend:2*bend,foot:-1.36*duet.approach})
-       }else step(out,q,side,prefix,walk)
        if(p.evening){
-         out[j][0]='npcEveningThigh'
-         out[j+1][0]='npcEveningShin'
-         out[j+2][0]='npcEveningShoe'
-       }
+         const bend=(duet.bend??0)+side*(duet.stride??0)*.19
+         eveningLeg(out,q,side,duet.feet?.[feet-1]??{r:bend,bend:2*bend,foot:-1.36*(duet.approach??0)})
+       }else step(out,q,side,prefix,walk)
      }else if(name===(kit?.arm??'upperArm')&&list[i+2]?.[0]===(kit?.cuff??'forearm')&&list[i+3]?.[0]==='grip'){
        const hand=list[i+3]
        arm(out,body,hand.hold&&mood?Object.assign(worn(hand,body,true),{side:hand.side}):hand,hand.side??(hands?1:-1),cloth,tone,prefix,walk)

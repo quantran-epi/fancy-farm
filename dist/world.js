@@ -933,9 +933,8 @@ export async function prepareVisit(){
      installCast(await decode(await file.arrayBuffer()),pack)
    }))
    for(const name of pairMeshes)if(!pack['npcPair'+name])throw Error('Thiếu khớp')
-   for(const name of ['HeadEvening','EveningEyes','CoatEvening','ArmEvening','WristEvening','EveningThigh','EveningShin','EveningShoe'])
+   for(const name of ['HeadEvening','EveningEyes','CoatEvening','ArmEvening','WristEvening','EveningPalmL','EveningPalmR','EveningThigh','EveningShin','EveningShoe'])
      if(!pack['npc'+name])throw Error('Thiếu khớp')
-   if(!geo.npcPalmL0)castHands(geo,eng.memory.buffer)
    Object.assign(geo,pack)
  })().finally(()=>{visitAsset=null})
  return visitAsset

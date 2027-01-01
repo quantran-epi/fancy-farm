@@ -21,8 +21,8 @@ def torso(m):
            (-.106,.092,.067,-.009),(-.090,.124,.087,-.010),
            (-.069,.147,.101,-.010),(-.042,.162,.111,-.008),
            (-.010,.166,.115,-.006),(.024,.158,.107,-.003),
-           (.062,.140,.091,0),(.109,.116,.080,0),(.151,.106,.077,0),
-           (.19,.110,.081,0),(.236,.128,.093,0),(.292,.147,.101,0),
+           (.062,.140,.091,0),(.109,.117,.081,0),(.151,.109,.079,0),
+           (.19,.114,.083,0),(.236,.127,.093,0),(.292,.147,.101,0),
            (.34,.155,.100,0),(.399,.168,.090,0),(.420,.170,.083,0),
            (.437,.157,.080,0),(.458,.117,.066,0),(.485,.067,.055,0),
            (.516,.046,.048,0),(.573,.047,.048,0),(.622,.056,.055,0)]
@@ -30,7 +30,7 @@ def torso(m):
         rings=rings[:9]+[(.13,.119,.08,0),(.183,.118,.084,0),(.259,.13,.097,0),
                         (.326,.144,.104,0),(.416,.158,.116,0),(.53,.159,.114,0)]
     grid=[]
-    steps=56 if m else 88
+    steps=60 if m else 108
     for y,w,d,mid in spline(rings,3 if m else 4):
         row=[]
         for k in range(steps):
@@ -43,8 +43,11 @@ def torso(m):
             if front>0:
                 # Gradual falloff on the sides, a soft collarbone and a
                 # continuous contour from the ribcage to the abdomen.
-                chest=exp(-((y-(.337 if m else .310))/.074)**2)
-                z+=front**.62*(.023 if m else .088)*chest*exp(-((u-.077)/.074)**2)
+                chest=exp(-((y-(.337 if m else .313))/(.074 if m else .065))**2)
+                z+=front**.76*(.023 if m else .092)*chest*exp(-((u-.075)/.070)**2)
+                if not m:
+                    z+=.005*exp(-((y-.306)/.008)**2-((u-.077)/.008)**2)
+                    z-=.003*exp(-((y-.244)/.009)**2-((u-.084)/.064)**2)
                 z-=.008*exp(-((y-.107)/.012)**2-(u/.012)**2)
                 z+=.007*exp(-((y-.422-.12*u)/.015)**2-((u-.067)/.074)**2)
                 z+=.004*front**2*exp(-((y-.045)/.064)**2)
@@ -52,10 +55,10 @@ def torso(m):
                 # One broad convex contour. The centre crease tapers out
                 # under the sacrum and never changes the topology.
                 fullness=exp(-((y+.036)/.076)**2)
-                z-=(-front)**1.3*fullness*(.015 if m else .030)*(1+1.38*sin(a)**2)
+                z-=(-front)**1.25*fullness*(.015 if m else .034)*(1+1.72*sin(a)**2)
                 crease=front**2*fullness*exp(-(x/.018)**2)
-                z+=.031*crease
-                yy+=.012*crease*exp(-((y+.077)/.046)**2)
+                z+=.035*crease
+                yy+=.015*crease*exp(-((y+.077)/.046)**2)
                 z+=.008*exp(-(x/.020)**2-((y-.235)/.18)**2)
                 z-=.013*exp(-((u-.084)/.05)**2-((y-.361)/.074)**2)
             if m:
@@ -70,16 +73,31 @@ def torso(m):
             shade+=.31*exp(-(x/.016)**2-((y+.040)/.069)**2)
         else:
             shade+=.13*exp(-((x-.076)/.065)**2-((y-.244)/.033)**2)
-        return blend(col(color),col('ae5253'),shade)
+        base=blend(col(color),col('ae5253'),shade)
+        if not m and z>.126:
+            r=((x-.077)/.016)**2+((y-.306)/.014)**2
+            base=blend(base,col('ce7366'),.62*exp(-r*r)+.22*exp(-r*4))
+        return base
     surface(grid,paint,closed=not m)
     if m:
         for k in (-1,1):
             S(k*.017,-.094,.076,.029,.041,.031,'c08063',24,(.19,k*.18,0))
-    else:
-        for k in (-1,1):
-            S(k*.077,.306,.168,.017,.016,.006,'d87b6e',22,(0,k*.36,0))
-            S(k*.078,.306,.173,.005,.006,.005,'c86b5c',16)
     S(0,.107,.074,.005,.007,.004,'aa5644',14)
+    if not m:
+        # Match the same waist, shoulder and neckline as the clothed rig.
+        for point,normal,_ in v:
+            y=point.y
+            if y<=0:
+                continue
+            if y<.414:
+                gain=1.18+.090*(y/.414)
+                scale=gain+.090*y/.414
+                point.y=y*gain
+            else:
+                scale=.56
+                point.y=.526+(y-.414)*scale
+            normal.y/=scale
+            normal.normalize()
     end('Minh' if m else 'Mai',.022)
 
 torso(False)
@@ -91,18 +109,24 @@ def rim(name,rings,colors):
     grid=[]
     for w,h,d in spline(rings,3):
         row=[]
-        for i in range(56):
-            a=i*tau/56
+        for i in range(72):
+            a=i*tau/72
             x,y=-w*sin(a),h*cos(a)
             if name=='Lips':
                 y-=.003*max(0,cos(a))**3*exp(-(x/.008)**2)
+                x*=1+.058*cos(a)
                 z=d-.009*(x/.038)**2-.003*min(0,cos(a))
                 row.append(Vector((x,y,z)))
             else:
                 # The outside settles back into the curvature of the pelvis.
                 v=.018+y
                 depth=d-1.22*x*x-4.1*v*v-.003*sin(a)**2
-                depth+=.0025*cos(2*a)*exp(-((w-.027)/.006)**2)
+                # Taper the outer and inner folds separately. Both use
+                # the same angular samples in the compressed shape.
+                fold=exp(-((w-.025)/.007)**2)
+                x*=1-.17*cos(a)**2+.034*sin(2*a)*fold
+                depth+=.003*cos(2*a)*fold+.0025*cos(a)*exp(-((w-.032)/.006)**2)
+                depth+=.002*exp(-(x/.009)**2-((v-.064)/.011)**2)
                 row.append(Vector((x,-depth,v)))
         grid.append(row)
     def tint(p,i,j):
@@ -133,10 +157,11 @@ rim('Lips',[(.040,.031,-.016),(.035,.028,-.004),(.031,.026,.003),
             (.026,.023,.006),(.022,.021,.003),(.020,.019,-.001),
             (.018,.018,-.009),(.001,.001,-.010)],
     ['efa581','d76068','f38a82','a4324a','692636'])
-rim('Contour',[(.049,.074,.100),(.042,.064,.115),(.035,.057,.121),
-               (.029,.048,.117),(.024,.036,.125),(.020,.028,.121),
-               (.018,.022,.114),(.004,.005,.110)],
-    ['efa581','eda482','cd6a60','e18474','a64851','833646'])
+rim('Contour',[(.052,.076,.101),(.047,.071,.111),(.041,.065,.118),
+               (.036,.060,.123),(.032,.055,.122),(.029,.048,.118),
+               (.027,.043,.120),(.025,.039,.125),(.023,.033,.126),
+               (.021,.028,.122),(.019,.025,.118),(.016,.019,.112),(.003,.004,.109)],
+    ['efa581','eba182','e38f75','bc615a','e38576','bd5457','89384a'])
 
 # A tapered, cupped surface resting behind the lower lip. The root stays
 # inside the jaw while the tip rolls forward and to the side.
@@ -154,16 +179,35 @@ for z,w,h,bend in spline([(-.014,.012,.005,0),(-.003,.016,.007,0),
 surface(tongue,lambda p,i,j: blend(col('a7374b'),col('ee8988'),j/(len(tongue)-1)))
 end('Tongue',.009)
 
-# A single smooth profile with a rounded tip, aligned along local +Z.
-profile=spline([(-.024,.021,.021),(0,.027,.025),(.026,.026,.024),
-                (.065,.024,.023),(.106,.022,.021),(.120,.021,.020),
-                (.126,.022,.021),(.131,.025,.024),(.136,.026,.024),
-                (.147,.023,.022),(.157,.017,.017),(.163,.010,.010),(.165,.003,.003)],3)
+# Smooth longitudinal sections. Let each ring vary around its axis,
+# including the underside, rather than revolving a constant circle.
+profile=spline([(-.024,.023,.021,.002),(0,.027,.025,.001),(.014,.026,.024,0),
+                (.038,.025,.024,-.001),(.069,.024,.023,-.001),
+                (.096,.023,.022,.001),(.111,.022,.021,.001),
+                (.120,.021,.020,.001),(.124,.021,.020,0),
+                (.128,.024,.022,0),(.132,.026,.024,0),
+                (.137,.026,.024,0),(.144,.024,.023,0),
+                (.152,.021,.020,0),(.159,.015,.015,0),
+                (.163,.009,.010,0),(.165,.002,.003,0)],3)
+grid=[]
+for y,w,d,mid in profile:
+    row=[]
+    for k in range(52):
+        a=tau*k/52
+        arc=cos(a)
+        ridge=exp(-((y-.130)/.012)**2)
+        axial=y-.005*arc*ridge
+        x=w*sin(a)*(1+.025*cos(2*a)-.016*arc)
+        z=mid+d*arc+.0017*exp(-(x/.006)**2)*max(0,arc)**3
+        row.append(Vector((x,axial,z)))
+    grid.append(row)
 def tint(p,i,j):
-    t=min(1,max(0,(p.y-.119)/.015))
-    base=blend(col(bronze),col('c57666'),t*t*(3-2*t))
-    return blend(base,col('944745'),.28*exp(-((p.y-.124)/.005)**2))
-shape(profile,tint,40)
+    t=min(1,max(0,(profile[j][0]-.118)/.016))
+    base=blend(col(bronze),col('c97668'),t*t*(3-2*t))
+    crease=.36*exp(-((profile[j][0]-.124)/.004)**2)
+    shade=.11*(1+cos(tau*i/52))
+    return blend(base,col('984948'),crease+shade)
+surface(grid,tint)
 spin(0,pi/2,axis='X')
 end('Anatomy',.012)
 # The length of each link is set by the rig. Cross sections are in metres.
@@ -173,7 +217,7 @@ for label,c,m in [('A',warm,False),('B',bronze,True)]:
         ('Fore',[(-.14,.018),(0,.038),(.17,.042),(.32,.043),(.62,.032),(.92,.024),(1.06,.022)]),
         ('Thigh',[(-.18,.037),(-.060,.062),(.075,.076),(.24,.084),(.42,.079),(.70,.060),(.94,.049),(1.03,.044),(1.12,.02)]),
         ('Shin',[(-.14,.015),(-.04,.047),(.09,.048),(.22,.054),(.36,.053),(.72,.032),(.90,.027),(1.06,.025)])):
-        scale=1.19 if m else 1
+        scale=1.19 if m else (.88 if key in ('Arm','Fore') else 1)
         shape([(y,r*scale,r*scale*.94) for y,r in spline(rows,3)],c,32)
         spin(0,-pi/2,axis='Z')
         end(key+label)

@@ -1,5 +1,14 @@
 # Last Survival · Tiến độ ngày 01/01/2027
 
+## Tỉ lệ và dáng đi của Mai trong buổi hẹn · 01/01/2027
+
+- [x] Chọn Mai cao 1,67 m. Căn độ cao vai, eo, hông và gối theo tỉ lệ cơ thể nữ trưởng thành. Dùng chung chiều dài đùi và cẳng chân khi đi tới, chờ và đổi tư thế trong phiên riêng.
+- [x] Đồng bộ nhịp tay với chân đối diện, thả lỏng bàn tay, hạ trọng tâm khi bước dài và giữ chân trụ trên sàn. Chỉ thay tốc độ đi trong nhà của Mai khi tới buổi hẹn.
+- [x] Dựng lại má, cằm, mí mắt, lông mày và môi. Sửa vai áo, vạt áo, đai eo, ống quần và giày cho vừa dáng mới. Giữ nguyên mẫu khi nấu ăn và sinh hoạt thường ngày.
+- [x] Căn hai đầu hành trình và chuyển động khi tiếp xúc cho cả ba tư thế. Kiểm tra đổi tư thế giữa chừng, chuyển góc, kéo ngược chiều và dừng.
+- [x] Đã kiểm tra hình ở nhiều góc bằng WASM và chạy lại 496/496 bài kiểm thử sau khi dựng gói cuối.
+- [ ] Đo trên Safari iOS và Chrome Android. Xem lại bàn chân lúc qua cửa và dừng, khuỷu tay khi xoay người, độ mượt khi kéo và khả năng khóa lại khi rời ứng dụng.
+
 ## Mô hình Mai và tiếp xúc trong phiên riêng · 01/01/2027
 
 - [x] Dựng liền lưng, eo và hông Mai. Chỉnh đường hàm, mắt, môi và dáng người cho mẫu riêng. Giữ các mẫu làm việc, đi lại và ngủ.

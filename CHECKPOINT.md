@@ -1,5 +1,14 @@
 # Last Survival · Điểm tiếp tục ngày 01/01/2027
 
+## Tỉ lệ và dáng đi của Mai trong buổi hẹn · 01/01/2027
+
+- Sau `2c9f180`, chỉ sửa Mai khi tới buổi hẹn, đứng chờ và trong phiên riêng giữa hai người trưởng thành. Giữ nguyên phần sinh hoạt, quy trình mở khóa và xác nhận 18+, dữ liệu lưu và điều khiển bằng mắt Minh.
+- `dist/mai-rig.js` dùng mét. Chọn chiều cao 1,67 m, quy đổi theo trung vị nữ 18–64 tuổi ở [bảng iMOVE 6-002, trang 23](https://imoveaustralia.com/wp-content/uploads/2023/09/Australian-Size-Variation-for-Design-Detailed-anthropometry-dataset-iMOVE-project.pdf#page=23). Vai cao 1,37 m, eo 1,03 m, gối 0,452 m. Đặt tâm xoay hông ở 0,844 m, cao hơn điểm rộng nhất của hông, và cổ chân ở 0,082 m. Đây là các mốc dựng nhân vật hư cấu.
+- `dist/visit.js` tính pha bước theo quãng đường ở tốc độ 1,12 m/s trong nhà. `dist/cast.js` dùng góc khớp gối từ điểm đặt chân, hướng khuỷu tay và hai bàn tay riêng của Mai. `dist/duet.js` giữ chiều dài chân qua các lần đổi tư thế. Đã khép khoảng hở 6–8 cm ở cuối hành trình của ba tư thế bằng cách căn vị trí tiếp xúc. Bề mặt vẫn nội suy giữa các hình dạng đặt trước, chưa mô phỏng lực toàn thân.
+- Dựng lại bằng `blender -b --factory-startup --python-exit-code 1 -P tools/characters/cast/evening.py -- dist`, sau đó chạy cùng lệnh với `duet.py`. Hai gói lần lượt có 10 và 23 khối. Ảnh kiểm tra và video xem trước nằm ngoài kho mã.
+- Đã chạy `node tools/pwa.mjs`, `npm test` (496/496), `node tools/guide.mjs --check` và `git diff --check`. Đã kiểm tra các khung hình WASM, so khớp tọa độ hai đường dựng và thử thao tác trong Node. Chromium thiếu tệp thực thi, chưa đo trên trình duyệt di động hoặc máy thật.
+- Tiếp theo, kiểm tra lúc vào cửa, đặt chân, dừng, đổi tư thế liên tiếp và chuyển ứng dụng trên iOS và Android. Kiểm tra bộ đệm cũ tải đúng mẫu có hai bàn tay mới. Khóa cục bộ bảo vệ giao diện, tài nguyên tĩnh trên Pages vẫn truy cập được bằng đường dẫn.
+
 ## Mô hình Mai và tiếp xúc trong phiên riêng · 01/01/2027
 
 - [x] Chỉ cập nhật phiên riêng của hai nhân vật trưởng thành sau `e3c2965`. Mở khóa, xác nhận 18+, chọn tư thế rồi bấm **Nhìn xuống** để xem gần bằng mắt Minh. **Nhìn lên** trở về góc cũ. Kéo dọc để điều khiển khoảng cách, kéo ngang để nghiêng, thả để giữ, bấm **Dừng** để thoát. Không thêm dữ liệu vào bản lưu, không đưa ảnh riêng vào kho mã.

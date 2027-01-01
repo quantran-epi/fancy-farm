@@ -11922,7 +11922,8 @@ test('three first-person poses are steered by input, switch continuously and hol
  const {minhParts}=await import('./dist/minh-view.js')
  const geo={}
  installCast(gunzipSync(fs.readFileSync('dist/evening.bin.gz')),geo)
- assert.equal(Object.keys(geo).length,8)
+ assert.equal(Object.keys(geo).length,10)
+ assert.ok(geo.npcEveningPalmL&&geo.npcEveningPalmR)
  const g=f.start(0,noonVN)
  enlist(g,noonVN)
  const q=appointment(g,noonVN,(_x,_z,u,v)=>[[u,v]])
@@ -12075,6 +12076,8 @@ test('the continuous waist bends from immutable rest vertices and both shoulders
  const geo={}
  installCast(gunzipSync(fs.readFileSync('dist/duet.bin.gz')),geo)
  installCast(gunzipSync(fs.readFileSync('dist/evening.bin.gz')),geo)
+ const {mai}=await import('./dist/mai-rig.js')
+ const h=mai.shoulder-mai.hip,half=mai.halfShoulder
  const [,n,faces,src]=geo.npcPairMai,copy=new Uint8Array(src)
  // A connected path from the lower contour to the shoulders, with
  // no disconnected islands on the back or at the waist.
@@ -12103,8 +12106,8 @@ test('the continuous waist bends from immutable rest vertices and both shoulders
      visitHands(out,f)
      const {spine,a,bow,eyePoint}=f.pair
      for(const k of [-1,1]){
-       const front=.414*sin(bow)+.004*cos(bow)
-       const ma=[spine[0]+k*.163*cos(a)+front*sin(a),spine[1]+.414*cos(bow)-.004*sin(bow),spine[2]+front*cos(a)-k*.163*sin(a)]
+       const front=h*sin(bow)+.004*cos(bow)
+       const ma=[spine[0]+k*half*cos(a)+front*sin(a),spine[1]+h*cos(bow)-.004*sin(bow),spine[2]+front*cos(a)-k*half*sin(a)]
        for(const [who,point] of [['A',ma],['B',[eyePoint[0]+k*.218,eyePoint[1]-.245,eyePoint[2]+.062]]]){
          const arm=out.filter(o=>o[0]==='npcPairArm'+who)[k<0?0:1]
          assert.ok(hypot(arm[1]+4.121-point[0],arm[2]-1.003-point[1],arm[3]+1.45-point[2])<1e-6)
@@ -12120,7 +12123,7 @@ test('the continuous waist bends from immutable rest vertices and both shoulders
  }
  assert.deepEqual(new Uint8Array(src),copy)
 })
-test('lowered gaze frames the same physical contact on narrow and wide phones, with both meshes visible',async()=>{
+test('lowered gaze keeps the contact framed through the full travel, including complete occlusion',async()=>{
  const {choose,visitPose,visitMai,visitHands,directVisit,visitZoom,lookDown,positions}=await import('./dist/visit.js')
  const {installCast,castSource}=await import('./dist/cast.js')
  const geo={}
@@ -12143,7 +12146,10 @@ test('lowered gaze frames the same physical contact on narrow and wide phones, w
        const [cx,cy,cz]=f.pair.touch,[u,v]=cam.project(cx,cy,cz)
        assert.ok(u>.35*w&&u<.65*w&&v>.35*h&&v<.65*h)
        const yaw=link[4],tilt=link.pitch,d=Math.hypot(cx-link[1],cy-link[2],cz-link[3])
-       assert.ok(d<last&&d>.05&&d<.21)
+       assert.ok(d<last&&d<.21)
+       assert.deepEqual(link.slice(5,8),[1,1,1])
+       if(depth===1)assert.ok(d<1e-6&&Math.abs(f.pair.depth-.165)<1e-6)
+       else assert.ok(d>.05)
        last=d
        assert.ok(Math.hypot(link[1]+d*Math.sin(yaw)*Math.cos(tilt)-cx,link[2]-d*Math.sin(tilt)-cy,
          link[3]+d*Math.cos(yaw)*Math.cos(tilt)-cz)<1e-6)
@@ -12169,7 +12175,12 @@ test('lowered gaze frames the same physical contact on narrow and wide phones, w
          if(pixels[i]!==after[i])visible++
          else if(pixels[i]!==background[i])edge++
        }
-       assert.ok(visible>50&&edge>8,[mode,w,h,depth,side,visible,edge].join(' '))
+       const info=[mode,w,h,depth,side,visible,edge].join(' ')
+       if(depth===1){
+         // At the root the opposing surfaces meet. Only sub-pixel
+         // rasterisation differences along their seam may remain.
+         assert.ok(visible<12&&edge>0,info)
+       }else assert.ok(visible>50&&edge>8,info)
      }
    }
  }
@@ -12224,5 +12235,83 @@ test('the relaxed and loaded shapes follow the mesh profile, then recover on wit
    assert.equal(visitPose(q,4160,true).pair.open,0)
    assert.deepEqual(sample(-1,5000).data,rest.data)
    assert.deepEqual(new Uint8Array(head),copy)
+ }
+})
+test('Mai walks on alternating planted feet with a matching arm swing on both renderers',async()=>{
+ const {visitPose,visitMai,appointment}=await import('./dist/visit.js')
+ const {installCast,dressCast}=await import('./dist/cast.js')
+ const {mai,femur,tibia}=await import('./dist/mai-rig.js')
+ const g=f.start(0,noonVN)
+ enlist(g,noonVN)
+ const visit=appointment(g,noonVN,(_x,_z,u,v)=>[[u,v]])
+ const legs=visit.inbound.list
+ for(let j=1;j<legs.length;j++)if(legs[j-1].p[3]&&legs[j].p[3]){
+   const [x,z]=legs[j-1].p
+   const delta=Math.hypot(legs[j].p[0]-x,legs[j].p[1]-z)
+   assert.ok(delta*1000/(legs[j].t-legs[j-1].t)<=1.121)
+ }
+ const q={mode:'wait',inbound:{start:0,end:4000,list:[
+   {t:0,p:[.25,-5.23,0,1]},{t:4000,p:[.25,-.75,0,1]}]},since:0}
+ const geo={}
+ installCast(gunzipSync(fs.readFileSync('dist/evening.bin.gz')),geo)
+ const legsAt=(t,gpu)=>{
+   const raw=[]
+   visitMai(raw,visitPose(q,t,true),t/1000)
+   return dressCast(raw,geo,null,t/1000,90,gpu)
+ }
+ const close=(x,y)=>assert.ok(Math.abs(x-y)<1e-6,x+' vs '+y)
+ const height=legsAt(4000,true)
+ const level=id=>height.find(k=>k[0]===id)[2]-.02
+ close(level('npcEveningThigh'),.844)
+ close(level('npcEveningShin'),.452)
+ close(level('npcEveningShoe'),.082)
+ assert.ok(Math.abs(level('npcHeadEvening')-mai.eyes)<.01)
+ const length=(p,q)=>Math.hypot(...p.slice(1,4).map((v,i)=>v-q[i+1]))
+ for(const gpu of [false,true]){
+   const last=[null,null],plants=[0,0],lifts=[0,0]
+   for(let t=400;t<=3400;t+=20){
+     const pose=legsAt(t,gpu)
+     const part=(id,i)=>pose.filter(item=>item[0]==='npcEvening'+id)[i]
+     const feet=[part('Shoe',0),part('Shoe',1)]
+     close(Math.min(feet[0][2],feet[1][2]),mai.ankle+.02)
+     for(const [i,foot] of feet.entries()){
+       const top=part('Thigh',i),knee=part('Shin',i)
+       close(length(top,knee),femur)
+       close(length(knee,foot),tibia)
+       if(foot[2]>mai.ankle+.020001){
+         lifts[i]++
+         last[i]=null
+       }else{
+         if(last[i]){close(last[i][3],foot[3]);plants[i]++}
+         last[i]=foot
+       }
+       const palm=part(i?'PalmR':'PalmL',0)
+       if(foot[3]-top[3]>.13)assert.ok(palm[3]<top[3])
+     }
+   }
+   assert.ok(plants.every(n=>n>55)&&lifts.every(n=>n>45))
+   assert.deepEqual(legsAt(1234,gpu),legsAt(1234,!gpu))
+ }
+})
+test('Mai keeps both leg lengths through all three poses and interrupted turns',async()=>{
+ const {visitPose,visitMai,choose,directVisit}=await import('./dist/visit.js')
+ const {femur,tibia}=await import('./dist/mai-rig.js')
+ const q={mode:'wait',inbound:{end:0},since:0}
+ let now=0
+ for(const [key,duration] of [['turn',2500],['face',2500],['near',850],['turn',900],['near',2800]]){
+   choose(q,key,now,true)
+   for(let t=0;t<duration;t+=25){
+     directVisit(q,Math.sin(t/140),Math.cos(t/170))
+     const pose=visitPose(q,now+t,true)
+     if(!pose.pair)continue
+     const out=[]
+     visitMai(out,pose,0)
+     for(const [id,length] of [['Thigh',femur],['Shin',tibia]]){
+       const parts=out.filter(o=>o[0]==='npcPair'+id+'A')
+       assert.equal(parts.length,2)
+       for(const part of parts)assert.ok(Math.abs(part[5]-length)<1e-6)
+     }
+   }
+   now+=duration
  }
 })
