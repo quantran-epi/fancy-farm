@@ -11,6 +11,9 @@ import {openKitchen,syncKitchen,supplyGarden,balanceStores,chefAway,mealAfter,se
 import {ingredients,flexibleFish} from './catalog.js'
 import {fishCount} from './lake.js'
 import {syncPower} from './power.js'
+import {syncGuard} from './defense.js'
+import {syncRescue} from './rescue.js'
+import {settleErrand,supplyShift} from './errands.js'
 import {finishRound} from './mess.js'
 
 export const homeSpot=[lodge.x,lodge.door+.099]
@@ -258,6 +261,9 @@ export function enlist(g,t=Date.now()){
 export function syncSteward(g,t=Date.now()){
  const e=g.estate
  if(!e)return false
+ // Never replay new deliveries over the lifetime of a pre-automation save.
+ const replay=g.guard.supplyHour!=null
+ g.guard.supplyHour??=Math.floor(t/HOUR)
  let changed=openKitchen(g,t)
  // A hand delivery, cancelled order or newly vacated bed can unblock
  // a sleeping steward between hourly rounds.
@@ -272,7 +278,7 @@ export function syncSteward(g,t=Date.now()){
      e.next=end
    }
    if(e.next>t)break
-   if(syncMeals(g,e.next))changed=true
+   if(syncMeals(g,e.next,replay))changed=true
    if(e.priority){
      const order=e.priority
      e.priority=null
@@ -297,7 +303,7 @@ export function syncSteward(g,t=Date.now()){
    for(const p of g.plots)if(p)deadlines.push(p.wetUntil,p.last+p.duration-p.grown)
    e.next=Math.min(round,(Math.floor(e.next/HOUR)+1)*HOUR,...deadlines.filter(d=>d>e.next))
  }
- return syncMeals(g,t)||changed
+ return syncMeals(g,t,replay)||changed
 }
 export function setAutomatic(g,on,t=Date.now()){
  syncSteward(g,t)
@@ -410,7 +416,7 @@ export function bringDish(g,at,t){
  p.bring=t
  return true
 }
-function syncMeals(g,t){
+function syncMeals(g,t,replay){
  const k=g.estate.kitchen,p=k.plate
  let changed=false
  if(p?.bring!=null&&t>=p.bring){
@@ -423,6 +429,19 @@ function syncMeals(g,t){
      if(eat(g,p.id,items[p.id][0],false,p.at,true))k.lastService={id:p.id,at:end}
      changed=true
    }
+ }
+ // Replay the same hour boundaries between kitchen/field events on reload.
+ // Only supplies already returned by this hour may fund this shift.
+ const b=g.guard
+ while(replay&&b.supplyHour<Math.floor(t/HOUR)){
+   const at=(b.supplyHour+1)*HOUR
+   syncKitchen(g,at)
+   syncGuard(g,at);syncPower(g,at)
+   if(b.errand?.end<=at)settleErrand(g,at)
+   if(g.rescue?.job?.end<=at)syncRescue(g,at)
+   supplyShift(g,at)
+   b.supplyHour++
+   changed=true
  }
  if(syncKitchen(g,t))changed=true
  return cookWaiting(g,t)||changed

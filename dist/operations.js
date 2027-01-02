@@ -4,9 +4,6 @@ import {raidOrder,canRaid,beginSortie,advanceSortie} from './sortie.js'
 import {approach,shiftLength} from './field-duty.js'
 import {teamName,totalCrew,depart,recallTeams} from './teams.js'
 import {stationRoute} from './station-roads.js'
-import {tripTime} from './errands.js'
-import {timeLeft} from './decision-time.js'
-import {stationChoices} from './sheets.js'
 import {decision} from './valley-memory.js'
 // Campaigns reserve the same four seats, supplies and vehicle as relief.
 import {districts,reserveFood} from './frontier.js'
@@ -17,7 +14,7 @@ import {syncOutposts,minimumWatch,supplyBlock} from './outposts.js'
 import {airPosition,flyTo} from './flight.js'
 
 export const operations=['Hộ tống','Bảo kê','Giải cứu','Lấy lại lương thực','Giải vây','Chiếm căn cứ','Cướp trại']
-const {min,max,ceil,hypot}=Math
+const {min,max,hypot}=Math
 export const resting=(s,t)=>s.wounded?.until>t
 export function choicesAt(g,i){
  const w=g.frontier,s=w.groups[i]
@@ -193,41 +190,4 @@ export function medevac(g,source,until,t){
  report(g,t,'Quân y đã điều trị cho '+s.wounded.name+' của M'+(source+1)+'.')
  s.wounded.until=t
  return true
-}
-export function commandPanel(g,t,i,kind,btn,fold,expected,picked){
- const crew=picked?8:4
- const s=g.frontier.groups[i],j=g.rescue.job,choices=choicesAt(g,i)
- const watch=j?.road?btn('Theo xe '+teamName(j),'followRelief-'+j.start):btn('Xem trại','frontLook-'+i,'alt')+btn('Trinh sát','reconSite-'+i,'alt',!!g.life.activity||!!g.fleet.flight?.dockAt)
- const deadline=operationDeadline(g.frontier,i,kind)
- const stale=expected!=null&&expected!==deadline||deadline>0&&t>=deadline
- const mission=choices.includes(kind)&&!j&&!stale
- const routes=mission?bases.map((_,k)=>planOperation(g,i,kind,k,t)):[]
- const p=routes[0],tooLate=p&&routes.every(r=>r.late)
- const timer=end=>tripTime(max(0,ceil((end-t)/1000)))
- const progress=j&&(!j.operation?'Đang cứu viện · Về sau '+timer(j.end):t<j.arrival?'Đang tới '+districts[j.via?.site??j.target].name+' · Đến sau '+timer(j.arrival):
-    t<j.back?j.work+' · Xong sau '+timer(j.back):(j.aborted?'Đã rút quân':'Đang về trạm')+' · Còn '+timer(j.end))
- const info=j?teamName(j)+' · '+progress+(j.outcome?'. '+j.outcome:''):
-    stale?'Cơ hội này đã khép lại. Chọn lệnh khác hoặc xem bản đồ.':
-    tooLate?'Không còn trạm nào kịp hoàn thành nhiệm vụ.':
-    p&&kind===1?(s.meds?crew+' lính sẽ bảo vệ trại trong 3 phút. Cuối ca, trại trả 1 túi thuốc nếu còn. Rút sớm sẽ mất tiền công.':'Trại đã hết thuốc để trả công.'):
-    p&&kind===raidOrder?(!s.ammo&&!s.meds?'Kho trại đang trống.':
-      crew+' lính sẽ vào trại lấy '+[s.meds?'thuốc':'',s.ammo?'đạn':''].filter(Boolean).join(' và ')+'. '+
-      (districts[i].hostile&&s.ammo?(picked?'Một tổ vào kho, một tổ yểm trợ. Quân ta chắc thắng.':'Quân ta chắc thắng. Lính vẫn có thể bị thương.'):'Người trong trại sẽ mất lòng tin ở Minh.')):
-    p&&kind===5?crew+' lính sẽ chiếm cổng, giải thoát người bị giữ và ngăn băng này đi cướp trong 12 phút.':
-    p?.via&&kind===2?'Đến '+districts[p.via.site].name+' cứu người rồi đưa về '+districts[i].name+'.':
-    p?.via&&kind===3?'Đến '+districts[p.via.site].name+' lấy lại lương thực rồi chở về '+districts[i].name+'.':
-    p&&kind===2?(picked?'Một tổ đưa người bị bắt về trại, một tổ bảo vệ đường về.':'Đưa người bị bắt về trại. Đội cứu người có thể bị thương.'):
-    p&&kind===3?(s.lootTrail?'Không còn hàng ở trại cướp.':'Tìm số lương thực thất lạc gần cổng và trả cho trại.'):
-    p&&kind===4?'Đẩy lui kẻ tấn công, mở đường cho người trong trại.':
-    p?(picked?6:3)+' lính mang 2 suất ăn vào trại và bảo vệ lối vào trong 3 phút. Mỗi trạm cấp 18 viên đạn.':'Hiện chưa cần điều quân.'
- const left=mission&&deadline?' Còn '+(deadline-t<=120000?timer(deadline):timeLeft(deadline-t))+'.':''
- const send=({source:k,travel,finish,blocked},n,other)=>btn((blocked?'':kind===raidOrder?'Cướp trại · ':'Cử ')+'M'+(k+1)+(other!=null?' + M'+(other+1):'')+(blocked||n?' · ':'<br>')+(blocked||
-   (deadline?'Xong sau '+timer(finish):'Đến sau '+timer(t+travel))),
-   'deployUnit-'+k+'-'+i+'-'+s.cycle+'-'+kind+'-'+deadline+(other!=null?'-'+other:''),n===0?'wide':'alt',!!blocked)
- const tabs=!j&&choices.length>1?'<div class="choices">'+choices.map(n=>btn(operations[n],'opKind-'+n,n===kind&&!stale?'':'alt')).join('')+'</div>':
-   mission&&!deadline?'<strong>'+operations[kind]+'</strong>':''
- if(j)return '<p>'+info+'</p><div class="choices">'+watch+
-   (j.operation&&!j.aborted&&t<j.back&&!(t>=j.collectAt)?btn('Rút quân','retreat-'+j.start,'alt'):'')+'</div>'
- return tabs+'<p>'+info+left+'</p>'+(mission&&!tooLate&&!(kind===1&&!s.meds||kind===raidOrder&&!s.meds&&!s.ammo)?stationChoices(routes,send,fold,'unit'+i,picked):'')+
-   '<div class="choices">'+watch+btn('Bản đồ','valleyMap','alt')+'</div>'
 }

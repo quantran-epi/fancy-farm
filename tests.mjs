@@ -9463,9 +9463,7 @@ test('One clear decision shows the fastest available response and keeps every al
  assert.ok(!html.includes('Thưa lão đại'))
  s.toggle('help'+q.id)
  assert.equal((show().match(/data-a="rescueGuest-/g)||[]).length,7)
- const op=ops.commandPanel(g,t,0,0,rescueBtn,s.fold)
- assert.equal((op.match(/data-a="deployUnit-/g)||[]).length,1)
- assert.ok(op.includes('suất ăn')&&op.includes('viên đạn'))
+ assert.doesNotMatch(frontPanel(g,t,{btn:rescueBtn}),/deployUnit-|operation-/)
 })
 
 import {observedTask} from './dist/camp-cast.js'
@@ -9615,8 +9613,8 @@ test('Two real hours for intervention after combat survive reloads and independe
  assert.equal(q.until-q.end,2*HOUR)
  syncConflict(g,q.end,true)
  const html=frontPanel(g,q.end,{btn:rescueBtn})
- assert.match(html,/Hộ tống.*2 giờ/)
- assert.match(ops.commandPanel(g,q.end,q.site,0,rescueBtn),/Còn 2 giờ/)
+ assert.doesNotMatch(html,/Hộ tống|operation-/)
+ assert.equal(ops.operationDeadline(w,q.site,0),q.end+2*HOUR)
  const old=structuredClone(g)
  old.frontier.thread.until=q.end+135000
  const h=f.migrate(old,q.end+100000)
@@ -9665,27 +9663,22 @@ test('Order deadlines use completion on site, reject stale buttons and accept a 
    else assert.ok(saved.frontier.groups[i].trust>=10)
  }
 })
-test('Map prioritizes live interventions and does not silently turn an expired escort into a new order',()=>{
+test('Map hides campaigns and an expired escort cannot silently turn into a new order',()=>{
  const g=chapterGame(),w=g.frontier,q=w.thread
  syncConflict(g,q.end,false)
  const s=w.groups[8]
  s.captive={by:5,until:q.end+HOUR}
  s.owner=5;s.until=q.end+HOUR-1000
  const html=frontPanel(g,q.end,{btn:rescueBtn})
- const ids=[[8,4,s.until],[8,2,s.captive.until],[q.site,0,q.until]].map(parts=>html.indexOf('operation-'+parts.join('-')))
- assert.ok(ids[0]>=0&&ids[0]<ids[1]&&ids[1]<ids[2])
- assert.match(ops.commandPanel(g,q.end,q.site,0,rescueBtn),/Xong sau/)
+ assert.doesNotMatch(html,/operation-|deployUnit-|opKind-/)
  const remaining=q.until-15000
  assert.doesNotMatch(frontPanel(g,remaining,{btn:rescueBtn}),/operation-/)
- const panel=ops.commandPanel(g,remaining,q.site,0,rescueBtn)
- assert.match(panel,/Không còn trạm nào kịp/)
- assert.doesNotMatch(panel,/deployUnit-/)
+ assert.ok(bases.every((_,i)=>ops.planOperation(g,q.site,0,i,remaining).late))
  syncConflict(g,q.until,false)
  assert.equal(w.thread,undefined)
- assert.doesNotMatch(ops.commandPanel(g,q.until,q.site,0,rescueBtn,null,q.until),/deployUnit-/)
  assert.equal(ops.deploy(g,q.site,0,0,1,q.until,q.until),false)
  assert.ok(!g.rescue.job)
- assert.match(ops.commandPanel(g,q.until,q.site,0,rescueBtn),/deployUnit-/)
+ assert.doesNotMatch(frontPanel(g,q.until,{btn:rescueBtn}),/operation-|deployUnit-/)
 })
 test('Legacy rescue and blockade trucks arriving too late grant no credit after offline catch-up',()=>{
  for(const kind of [2,4]){
@@ -10197,15 +10190,12 @@ test('A second team guards the same gate and escorts the same visitor without pa
  assert.equal(h.rescue.last.size,2*q.size)
 })
 
-test('One or two posts can be selected on the same command or visitor sheet, and both vehicles can be followed',()=>{
- const g=f.start(0,t),view=picked=>ops.commandPanel(g,t,2,6,rescueBtn,null,0,picked)
- assert.match(view(),/1 trạm.*2 trạm/s)
- assert.match(view([0,3]),/8 lính/)
- assert.match(view([0,3]),/deployUnit-0-2-0-6-0-3/)
- for(const selection of [[0],[0,0],[]])assert.doesNotMatch(view(selection),/deployUnit-/)
+test('Visitor sheet still selects two posts and both vehicles stay visible for an existing campaign',()=>{
+ const g=f.start(0,t)
+ assert.equal(ops.commandPanel,undefined)
  const ammo=g.outposts[3].ammo
  g.outposts[3].ammo=0
- assert.doesNotMatch(view([0,3]),/deployUnit-/)
+ assert.ok(!ops.deploy(g,2,0,6,0,t,0,3))
  g.outposts[3].ammo=ammo
  assert.ok(ops.deploy(g,2,0,6,0,t,0,3))
  const j=g.rescue.job,w=j.support
@@ -10776,11 +10766,11 @@ test('Parked local trucks stay out of the four approach and fallback paths at th
  }
 })
 
-test('An active attack offers relief on the map while a station can still reach the gate in time',()=>{
+test('An active attack no longer offers campaign orders on the map, even within the relief window',()=>{
  const g=f.start(0,t),w=g.frontier
  w.battle={at:t,from:2,target:0,size:4,kind:0,clash:t+55000,end:t+95000}
  const map=at=>frontPanel(g,at,{btn:rescueBtn})
- assert.match(map(t),new RegExp('operation-0-4-'+w.battle.end))
+ assert.doesNotMatch(map(t),/operation-|deployUnit-/)
  assert.doesNotMatch(map(w.battle.end-15000),/operation-0-4-/)
  w.battle.repelled=true
  assert.doesNotMatch(map(t),/operation-0-4-/)
@@ -13082,4 +13072,75 @@ test('Viewing the map is read-only and all destinations remain drone targets',()
  assert.doesNotMatch(game,/World\.(observe|observeOutpost|districtView|followTraveler|inspectMember|trailView|overlook|screening|scope|inspectGun|inspectRim|vista|followSteward|viewSuite|hydroView)\(/)
  assert.match(game,/World\.lookout\(raised\)/)
  assert.match(game,/World\.pilotView\(\)/)
+})
+
+test('Offline crew logistics use existing stores and repair once per hour',async()=>{
+ const HOUR=3600000
+ const {rearm}=await import('./dist/armory.js')
+ const {supplyShift}=await import('./dist/errands.js')
+ const at=Date.UTC(2026,0,1,13,30),g=f.start(0,at),b=g.guard
+ b.armory.expanded=true;b.materials={metal:7,cloth:5,broken:5,medicine:0};b.armory.rounds=198;b.armory.watch=178
+ const ammo=b.ammo,guns=b.guns
+ supplyShift(g,at);supplyShift(g,at+HOUR)
+ assert.deepEqual(b.materials,{metal:3,cloth:3,broken:3,medicine:0,kit:0})
+ assert.equal(b.guns,guns+2);assert.equal(b.armory.rounds,196);assert.equal(b.armory.watch,180)
+ assert.equal(b.ammo,ammo)
+ assert.equal(rearm(b,'watch'),false)
+ supplyShift(g,Date.UTC(2026,0,2,17,0))
+ assert.deepEqual(b.materials,{metal:4,cloth:4,broken:2,medicine:1,kit:0})
+ assert.equal(b.armory.rounds,220);assert.equal(b.guns,guns+3)
+})
+test('Crew logistics replay hourly once on reload without backdating old saves',async()=>{
+ const HOUR=3600000,at=Date.UTC(2026,0,1,12,17)
+ const {enlist}=await import('./dist/steward.js')
+ const g=f.start(0,at)
+ enlist(g,at)
+ const old=JSON.parse(JSON.stringify(g)),oldTime=at+7*HOUR
+ delete old.guard.supplyHour
+ const migrated=f.migrate(old,oldTime)
+ assert.equal(migrated.guard.supplyHour,Math.floor(oldTime/HOUR))
+ assert.equal(migrated.guard.materials,undefined)
+ const saved=JSON.parse(JSON.stringify(g))
+ saved.guard.materials={metal:2,cloth:1,broken:1}
+ saved.guard.armory.watch=130;saved.guard.armory.rounds=0
+ const live=JSON.parse(JSON.stringify(saved))
+ live.guard.supplyHour=Math.floor(at/HOUR)
+ for(let i=1;i<=30;i++)enlist(live,at+i*HOUR)
+ const offline=JSON.parse(JSON.stringify(saved))
+ const loaded=f.migrate(offline,at+30*HOUR)
+ assert.equal(loaded.guard.supplyHour,live.guard.supplyHour)
+ assert.equal(loaded.guard.materials.kit,live.guard.materials.kit)
+ assert.equal(loaded.guard.materials.metal,live.guard.materials.metal)
+ assert.equal(loaded.guard.materials.medicine,2)
+ assert.ok(live.guard.guns>=1)
+ assert.ok(live.guard.armory.watch>=158&&live.guard.armory.watch<=180)
+ assert.ok(loaded.guard.armory.rounds>=0)
+ const g0=loaded.guard.guns,m0=loaded.guard.materials.metal,k0=loaded.guard.materials.kit
+ f.migrate(loaded,at+30*HOUR)
+ assert.equal(loaded.guard.guns,g0);assert.equal(loaded.guard.materials.metal,m0);assert.equal(loaded.guard.materials.kit,k0)
+})
+
+test('A legacy Kiên return funds logistics only from its actual return time, once',async()=>{
+ const HOUR=3600000,base=Date.UTC(2026,0,1,17,30),probe=f.start(0,base)
+ const {enlist}=await import('./dist/steward.js')
+ const {sendKien,previewOrder}=await import('./dist/errands.js')
+ const dur=previewOrder(probe,'salvage',base).end-base
+ const at=Math.floor(base/HOUR)*HOUR+HOUR-Math.floor(dur/2),g=f.start(0,at)
+ g.guard.next=at+5*86400000
+ enlist(g,at)
+ assert.ok(sendKien(g,'salvage',Math.floor((at+7*HOUR)/86400000),at))
+ const j=g.guard.errand,guns=g.guard.guns
+ const boundary=Math.floor(j.end/HOUR)*HOUR
+ assert.ok(boundary>at&&j.end>boundary)
+ const before=f.migrate(JSON.parse(JSON.stringify(g)),boundary+1)
+ assert.ok(before.guard.errand)
+ assert.equal(before.guard.materials,undefined)
+ assert.equal(before.guard.guns,guns)
+ const returned=f.migrate(JSON.parse(JSON.stringify(g)),j.end)
+ assert.equal(returned.guard.errand,null)
+ assert.deepEqual(returned.guard.materials,{metal:3,cloth:2,broken:1})
+ assert.equal(returned.guard.guns,guns)
+ const later=f.migrate(JSON.parse(JSON.stringify(returned)),j.end+1)
+ assert.deepEqual(later.guard.materials,returned.guard.materials)
+ assert.equal(later.guard.guns,guns)
 })

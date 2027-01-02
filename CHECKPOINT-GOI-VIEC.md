@@ -13,7 +13,7 @@ Hai gói này **chưa xong và chưa được duyệt hình**. Yêu cầu và c�
 | E1. Đồi trên mỏm đá | Đã lên `main` theo lệnh "được cái nào thì push main luôn". Người chơi xem trên game rồi mới làm E2 | `main` | phiên cũ |
 | D. Trạm M4, M7 | Đang làm mẫu, chờ duyệt ảnh rồi mới ghép | worktree trên máy người chơi, sẽ đẩy nhánh `goi/tram-m4-m7` | **phiên cũ nhận từ 14:10 ngày 02/01/2027**, phiên khác đừng làm |
 | E2, E3. Sân, vườn, vật nuôi, nhà cửa | Chờ người chơi duyệt E1 | chưa có | phiên mới |
-| F. Rút gọn tính năng | Chặng 1 đã lên `main`. Chặng 2 (F3 thị sát, F7 tự động, F8 dọn mã, F9 test) đang làm | `main` | phiên cũ giữ |
+| F. Rút gọn tính năng | Chặng 1 đã lên `main`. F7 tự động đã lên `main`. Còn F3 thị sát (Haiku đang làm), F8 dọn mã, F9 test | `main` | phiên cũ giữ |
 
 Phiên cũ có Chrome trên máy, đang chụp ảnh và đo khung hình cho gói A, B và E1. Kết quả sẽ ghi vào mục từng gói. Phiên khác không cần cài Chromium để làm phần này.
 
