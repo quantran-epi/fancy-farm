@@ -2986,6 +2986,28 @@ test('diverse outer forests and boulders stay outside Minh’s playable valley a
  const clouds=world.sampleClouds(12.5)
  assert.ok(clouds.length>=20&&clouds.every(c=>c[0]==='outerCloud'&&c.slice(1).every(Number.isFinite)))
 })
+test('leaf cards stay on their sheet cell, and tall grass keeps off roads, camps and water',async()=>{
+ const {foliage,meadow}=await import('./dist/foliage.js'),land=createLandscape()
+ for(const m of foliage()){
+  assert.ok(m.name==='outerGrass'||land.props[m.name],m.name+' replaces nothing')
+  assert.ok(m.positions.every(Number.isFinite)&&m.normals.every(Number.isFinite)&&Math.max(...m.indices)<m.positions.length/3)
+  let leaves=0
+  for(let i=0;i<m.colors.length;i+=3)if(m.colors[i]>1.5){
+   leaves++
+   const [u,v,k]=[m.colors[i]-2,m.colors[i+1],m.colors[i+2]]
+   assert.ok(u>=0&&u<=1&&v>=0&&v<=1&&k>=0&&k<6,m.name)
+  }
+  assert.ok(leaves>=12,m.name)
+ }
+ const grass=meadow()
+ assert.ok(grass.length>2000&&grass.length<9000)
+ for(const [,x,y,z] of grass)assert.ok(!roadAt(x,z)&&shore(x,z)>1.5&&Math.abs(y-outerHeight(x,z))<1e-6)
+ // One strip of seven square layers, as the shader indexes them.
+ const b=fs.readFileSync('dist/nature.webp')
+ assert.equal(b.toString('latin1',0,4)+b.toString('latin1',8,12),'RIFFWEBP')
+ const at=b.indexOf('VP8 ')+14
+ assert.deepEqual([b.readUInt16LE(at)&16383,b.readUInt16LE(at+2)&16383],[1024,7168])
+})
 test('living wildlife ecosystem renders valid meshes and animates grounded herds, birds, eagles and fish',()=>{
  const wild=createWildlife()
  const expected=['wildStag','wildDoe','wildFawn','wildGoat','wildBoar','wildFox','eagleBody','eagleWing','birdBody','birdWing','riverFish']

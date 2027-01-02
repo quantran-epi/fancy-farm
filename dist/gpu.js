@@ -1,4 +1,5 @@
 import {maxLamps} from './local-light.js'
+import {foliage,meadow} from './foliage.js'
 import {storm,snow,frost,rainLevel} from './climate.js'
 // Same Blender vertex and transform formats as the offline renderer.
 // Reuse the shadow texture until geometry or the minute's sun direction changes.
@@ -7,6 +8,9 @@ const lighting=`
 uniform vec4 sunlight;
 uniform vec2 water; // seconds, rain intensity
 uniform float iceCover;
+uniform vec4 orbit;
+uniform float eyeY;
+uniform vec4 lens;
 uniform float nightTint;
 uniform int beamCount;
 uniform vec4 beams[6]; // start x, y, z, then shaft x, y, z, four towers in each
@@ -40,40 +44,56 @@ vec3 coat(vec3 base,vec2 xz,float up){
   float mask=smoothstep(.28,.89,up)*coverage*iceCover;
   return mix(base,vec3(.82,.916,.98)+.04*base,mask);
 }
-// Ground detail drawn per pixel: layered rock where it is steep, tufts and a
-// few flowers where it is green. It fades out long before it could shimmer.
-vec3 terrain(vec3 c,vec3 p,float up,vec2 eye){
-  float away=length(p.xz-eye),warp=.17*sin(p.x*.9+p.z*.7)+.07*sin(p.x*2.3-p.z*1.9);
-  float steep=smoothstep(.74,.60,up+.05*sin(p.x*3.1)*sin(p.z*2.7));
-  if(steep>0.){
-    // Uneven beds of stone, split here and there by slanted joints.
-    float y=p.y*.72+2.1*warp+.10*sin(p.x*.31-p.z*.27);
-    y+=.30*sin(y*2.3);
-    float id=floor(y),band=y-id,tone=fract(sin(id*12.99)*437.5);
-    vec3 rock=mix(vec3(.47,.42,.49),vec3(.64,.54,.44),tone*.8);
-    rock*=.84+.20*smoothstep(0.,.10,band)-.08*smoothstep(.86,1.,band);
-    rock*=1.-.07*smoothstep(.0,.05,abs(fract(y*2.6+.4*sin(p.x*1.7+p.z*1.3))-.5)-.44);
-    float run=(p.x*.8-p.z*.6)*(.12+.16*tone)+id*.37+.16*band+.05*sin(band*9.),block=floor(run);
-    float h=fract(sin(block*41.3+id*17.7)*437.5);
-    rock*=.93+.14*h;
-    float crack=min(fract(run),1.-fract(run))/(.12+.16*tone);
-    rock*=1.-.26*step(.45,h)*smoothstep(.11,.02,crack)*smoothstep(80.,30.,away);
-    c=mix(c,rock*(.72+.55*dot(c,vec3(.33))),steep*.9);
+// Photographed ground. Vertex colour says what grows here and how shaded it is,
+// the photographs supply the surface. Layers: turf, meadow, earth, cliff, sand.
+uniform sampler2DArray nature;
+uniform float natureOn;
+const vec3 weigh=vec3(.3,.59,.11);
+vec3 cliff(vec3 p,vec3 N,vec3 dx,vec3 dy){
+  vec3 c=vec3(0.);
+  float side=smoothstep(.35,.65,abs(N.x)/(abs(N.x)+abs(N.z)+.001));
+  vec2 bend=vec2(0.,.35*sin(p.x*.21+p.z*.17));
+  if(side<1.)c+=(1.-side)*textureGrad(nature,vec3(p.xy*.145+bend,3.),dx.xy*.145,dy.xy*.145).rgb;
+  if(side>0.)c+=side*textureGrad(nature,vec3(p.zy*.145+bend+.37,3.),dx.zy*.145,dy.zy*.145).rgb;
+  // The same beds at a larger scale, so a tall face does not repeat.
+  vec2 wide=vec2(p.x+p.z,p.y)*.031;
+  float broad=dot(textureGrad(nature,vec3(wide,3.),(dx.xy+vec2(dx.z,0.))*.031,(dy.xy+vec2(dy.z,0.))*.031).rgb,weigh);
+  return c*(.45+1.12*broad);
+}
+vec3 terrain(vec3 c,vec3 p,vec3 N){
+  if(natureOn<.5)return c;
+  vec3 dx=dFdx(p),dy=dFdy(p);
+  float lum=dot(c,weigh);
+  vec3 hue=c*(.5/max(.05,lum));
+  float n=sin(p.x*.37+1.7*sin(p.z*.23))*sin(p.z*.31+1.5*sin(p.x*.19));
+  float fine=sin(p.x*2.9+p.z*1.3)*sin(p.z*3.3-p.x*.8);
+  float warm=hue.r-hue.b,green=smoothstep(-.03,.05,hue.g-max(hue.r,hue.b)+.012*fine);
+  float rocky=max(smoothstep(.82,.64,abs(N.y)+.05*fine+.03*n),(1.-green)*smoothstep(.10,.02,warm));
+  vec3 soil=vec3(0.),stone=vec3(0.);
+  if(rocky<1.){
+    vec2 q=p.xz,u=dx.xz,v=dy.xz;
+    if(green>0.){
+      float patchy=smoothstep(-.35,.55,n+.25*fine);
+      vec3 turf=textureGrad(nature,vec3(q*.27,0.),u*.27,v*.27).rgb;
+      mat2 r=mat2(.8,.6,-.6,.8);
+      turf=mix(turf,textureGrad(nature,vec3(r*q*.16,1.),r*u*.16,r*v*.16).rgb,.25+.6*patchy);
+      float broad=dot(textureGrad(nature,vec3(r*q*.037,1.),r*u*.037,r*v*.037).rgb,weigh);
+      soil+=green*turf*(.5+1.15*broad)*mix(vec3(1.),c/max(.05,lum)*vec3(.54,.54,.54),.3);
+    }
+    if(green<1.){
+      float sandy=smoothstep(.66,.74,lum);
+      vec3 bare=textureGrad(nature,vec3(q*.23,2.),u*.23,v*.23).rgb;
+      if(sandy>0.)bare=mix(bare,textureGrad(nature,vec3(q*.21,4.),u*.21,v*.21).rgb*.92,sandy);
+      soil+=(1.-green)*bare*(1.+.12*n);
+    }
+    soil*=clamp(lum/mix(.55,.56,green),.3,1.25);
   }
-  float green=smoothstep(.0,.10,c.g-max(c.r,c.b))*(1.-steep);
-  float n=sin(p.x*1.3+1.7*sin(p.z*.9))*sin(p.z*1.1+1.5*sin(p.x*.7));
-  c*=1.+(.07*smoothstep(.1,.5,n)-.07*smoothstep(.1,.5,-n))*(1.-steep);
-  float near=smoothstep(34.,14.,away)*(1.-steep);
-  if(near>0.){
-    vec2 q=p.xz*2.3,cell=floor(q),f=q-cell-.5;
-    float h=fract(sin(dot(cell,vec2(127.1,311.7)))*43758.5453),k=fract(h*57.3);
-    f+=vec2(h-.5,k-.5)*.5;
-    float blade=smoothstep(.075,.03,abs(abs(f.x)-.10-.28*f.y))*smoothstep(.26,.16,abs(f.y));
-    c*=1.+near*green*step(.42,h)*blade*(k>.5?.20:-.17);
-    if(h>.955)c=mix(c,k>.6?vec3(1.,.97,.88):k>.3?vec3(1.,.83,.30):vec3(.98,.55,.60),near*green*smoothstep(.13,.09,length(f)));
-    if(h<.10)c*=1.-near*(1.-green)*.16*smoothstep(.17,.10,length(f));
+  if(rocky>0.){
+    stone=cliff(p,N,dx,dy)*clamp(.35+lum*1.5,.4,1.25);
+    // Snow lies where the survey painted a pale blue summit.
+    stone=mix(stone,vec3(.87,.91,.96),smoothstep(.60,.72,lum)*smoothstep(.0,.06,c.b-c.r)*smoothstep(.35,.7,N.y));
   }
-  return c;
+  return mix(soil,stone,rocky);
 }
 vec3 sunDirection(){return normalize(vec3(sunlight.x,1.,sunlight.y));}
 // Rich daylight for the whole scene: an S-curve for depth, fuller pigment,
@@ -87,27 +107,39 @@ vec3 grade(vec3 c){
   return mix(c,clamp(g,0.,1.),1.-.8*nightTint);
 }
 vec3 sunColor(){return mix(vec3(1.),vec3(1.24,.94,.71),sunlight.w);}
-vec3 surface(vec3 base,vec2 p,float stream,float bank,float exposure){
+// Water is what it mirrors: open sky at a low angle, its own depth from above.
+// The painted base only tells deep from shallow and where it breaks into foam.
+vec3 surface(vec3 base,vec3 at,float stream,float bank,float exposure){
   float t=water.x;
-  vec2 q=p-vec2(t*(.085+.42*stream),.026*t);
-  float a=sin(6.*q.x+2.2*q.y+sin(q.y*4.+t));
-  float b=sin(18.*q.y+1.7*q.x+t*1.2+a*.72);
-  float wave=a*b;
-  vec3 tint=mix(vec3(.65,.89,.99),vec3(1.,.79,.51),sunlight.w);
-  float glint=smoothstep(.68,.99,wave)*(.18+.32*sunlight.z);
-  float foam=smoothstep(.65,1.,bank)*smoothstep(.33,.93,b)*(.08+.16*stream);
+  vec2 p=at.xz-vec2(.9*stream*t,.1*t),g=vec2(0.);
+  vec3 view=eyeY!=0.?normalize(vec3(lens.x,eyeY,lens.y)-at):vec3(orbit.w*orbit.x,orbit.z,orbit.w*orbit.y);
+  float reach=length(at.xz-lens.xy),calm=1./(1.+reach*.035);
+  p+=.35*vec2(sin(p.y*.9+t*.4),cos(p.x*.8-t*.3));
+  float k=.9,size=.085;
+  for(int i=0;i<6;i++){
+    float a=float(i)*2.4+.6;vec2 d=vec2(cos(a),sin(a));
+    g+=d*cos(dot(p,d)*k+t*(.7+.5*float(i)))*size;
+    k*=1.73;size*=i<3?1.:calm;
+  }
   if(water.y>0.){
     // One ring per wet cell. Stagger both the impact point and its age.
-    vec2 coord=p*2.35;
-    vec2 cell=floor(coord);
-    float seed=fract(sin(dot(cell,vec2(12.71,31.43)))*4375.3);
-    float age=fract(t*1.32+seed);
-    vec2 center=.35+.3*fract(vec2(seed*13.,seed*37.));
-    float d=abs(length(fract(coord)-center)-.34*age);
-    foam+=(1.-smoothstep(.014,.058,d))*(1.-age)*.54*water.y;
+    vec2 coord=at.xz*2.35,cell=floor(coord);
+    float seed=fract(sin(dot(cell,vec2(12.71,31.43)))*4375.3),age=fract(t*1.32+seed);
+    vec2 off=fract(coord)-.35-.3*fract(vec2(seed*13.,seed*37.));
+    float d=length(off);
+    g+=off/max(d,.02)*(1.-smoothstep(.0,.07,abs(d-.34*age)))*(1.-age)*.5*water.y;
   }
-  vec3 c=base*(.97+.049*b+.032*a);
-  return mix(c,tint,clamp((glint+foam+.05)*exposure,0.,.85));
+  vec3 N=normalize(vec3(-g.x,1.,-g.y)),R=reflect(-view,N);
+  float l=dot(base,vec3(.3,.59,.11)),shoal=smoothstep(.34,.78,l);
+  vec3 body=mix(vec3(.10,.315,.345),vec3(.30,.56,.50),shoal)*(.45+.55*sunlight.z);
+  body*=.86+.9*dot(N.xz,vec2(-.4,.5));
+  vec3 sky=mix(vec3(.74,.84,.90),vec3(.27,.49,.72),clamp(R.y*1.25,0.,1.))*(.42+.58*sunlight.z)*mix(vec3(1.),vec3(1.12,.86,.72),sunlight.w);
+  float facing=clamp(dot(N,view),0.,1.);
+  vec3 c=mix(body,sky,.14+.74*pow(1.-facing,4.));
+  c+=vec3(1.,.93,.78)*pow(max(0.,dot(R,normalize(sunDirection()+vec3(0.,.25,0.)))),140.)*.8*sunlight.z*exposure;
+  float froth=smoothstep(.72,.9,l)+smoothstep(.72,1.,bank)*.6;
+  froth*=.35+.65*smoothstep(-.1,.5,sin(p.x*5.+3.*g.x*9.)*sin(p.y*6.+g.y*20.)+.35);
+  return mix(c,vec3(.86,.92,.93)*(.5+.5*sunlight.z),clamp(froth,0.,.8))*(.72+.28*exposure);
 }
 `
 export const vertexSource=`#version 300 es
@@ -161,6 +193,7 @@ export const fragmentSource=`#version 300 es
 precision highp float;
 precision highp int;
 precision highp sampler2DShadow;
+precision highp sampler2DArray;
 in vec3 color;
 in vec3 lightPos;
 in vec3 norm;
@@ -266,11 +299,10 @@ void main(){
   vec3 c=color;
   if(pass==2){
     float a=(1.-visibility(lightPos,.0018))*sunlight.z;
-    if(norm.x>.5)c=surface(c,groundPos,norm.y,norm.z,1.-a*.8);
+    if(norm.x>.5)c=surface(c,fixturePos,norm.y,norm.z,1.-a*.8);
     else{
       vec3 face=normalize(cross(dFdx(fixturePos),dFdy(fixturePos)));
-      // The yard has its own lawn. Detail starts below the rim of the hill.
-      if(fixturePos.y<-1.)c=terrain(c,fixturePos,abs(face.y),observer.xz);
+      c=terrain(c,fixturePos,face);
       c=coat(c,groundPos,1.);
     }
     c=c*(1.-a*vec3(.46,.37,.25))+vec3(0.,0.,.031)*a;
@@ -308,6 +340,7 @@ void main(){
   if(beamCount>0)c+=searchlights(fixturePos);
   outputColor=vec4(c,1.);
 }`
+const wildKin={fir:['outerPine',.55],oak:['outerOak',.55],tree:['outerOak',.5],cherry:['outerOak',.5],apple:['outerOak',.5],bush:['outerShrub',.5],grass:['outerGrass',1]}
 function makeProgram(gl,vs,fs){
   const p=gl.createProgram()
   for(const [type,src] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
@@ -336,6 +369,7 @@ uniform int uKind;
 out vec3 color;
 out vec3 norm;
 out vec3 worldPos;
+out float vary;
 vec3 transformAxis(vec3 p){
   float x=p.x*turn.w-p.y*turn.z;
   return vec3(x*turn.y+p.z*turn.x,p.x*turn.z+p.y*turn.w,p.z*turn.y-x*turn.x);
@@ -350,6 +384,7 @@ void main(){
   }
   vec3 p=origin+transformAxis(local);
   worldPos=p;
+  vary=fract(sin(dot(origin.xz,vec2(12.9898,78.233)))*43758.5453);
   norm=transformAxis(normal);
   // Mist carries its density here: full at the heart, nothing at the rim.
   color=uKind==3?vec3(1.-smoothstep(.05,.9,length(position.xz/vec2(6.1,3.)))):paint;
@@ -366,47 +401,64 @@ void main(){
 const outerFragmentSource=`#version 300 es
 precision highp float;
 precision highp int;
+precision highp sampler2DArray;
+in float vary;
 in vec3 color;
 in vec3 norm;
 in vec3 worldPos;
 uniform int uKind;
 uniform float uTime;
 uniform vec3 uFogColor;
-uniform vec4 lens;
 uniform vec2 uFogRange;
 ${lighting}
 out vec4 outputColor;
 void main(){
   vec3 N=normalize(norm);
-  vec3 paint=uKind==4?terrain(color,worldPos,N.y,lens.xy):color;
+  vec3 paint=color,slope=dFdx(worldPos),rise=dFdy(worldPos);
+  bool leaf=color.r>1.5,wild=uKind==4||uKind==5||uKind==2;
+  if(leaf){
+    // Cut out of a photograph: red and green carry its place on the sheet,
+    // blue the species and how deep the spray sits in the crown.
+    vec2 at=vec2(color.r-2.,color.g),u=dFdx(at),v=dFdy(at);
+    if(natureOn<.5)discard;
+    float mask=textureGrad(nature,vec3(at,6.),u,v).g;
+    // Distant mips average the gaps away. Widen the cut so a far wood stays full.
+    float mip=max(0.,.5*log2(max(dot(u,u),dot(v,v))*1048576.));
+    if(mask*(1.+.22*mip)<.48)discard;
+    int kind=int(color.b);
+    vec3 dye=kind==0?vec3(.80,.95,.78):kind==1?mix(vec3(.84,1.16,.92),vec3(1.16,1.20,.92),vary):
+      kind==2?vec3(.88,.98,.62):kind==3?mix(vec3(.72,.80,.56),vec3(1.02,.94,.62),vary):vec3(1.);
+    paint=textureGrad(nature,vec3(at,5.),u,v).rgb;
+    if(kind==4)paint=mix(vec3(.93,.66,.73),vec3(1.,.86,.89),vary)*(.35+1.5*dot(paint,weigh));
+    else if(kind==5)paint=mix(paint*vec3(.8,.95,.9),vec3(.84,.89,.94),smoothstep(.1,.8,N.y));
+    else paint*=dye;
+    paint*=(.50+.80*fract(color.b))*(.88+.24*vary);
+  }else if(uKind==4)paint=terrain(color,worldPos,N);
+  else if(uKind==5&&natureOn>.5)paint=cliff(worldPos,N,slope,rise)*clamp(.3+1.6*dot(color,weigh),.5,1.2)*mix(vec3(1.),vec3(.62,.78,.42),.75*smoothstep(.03,.12,color.g-max(color.r,color.b)));
   float lit=max(0.,dot(N,sunDirection()));
   float s=mix(.26,lit,sunlight.z);
   float b=.72+.09*N.y+.40*s;
   vec3 c=paint*(b+vec3(.032*s,0.,.055-.085*s))+vec3(0.,0.,.022)*(1.-s);
+  // Open country: cool light from the sky, strong warm light from the sun.
+  if(wild)c=paint*(vec3(.56,.60,.68)*(.80+.20*N.y)+vec3(.98,.90,.74)*(leaf?.38+.62*s:s)*.95);
   c*=mix(vec3(1.),sunColor(),s);
   float alpha=1.;
   if(uKind==1){
-    // Animated water shimmer, flowing rapids foam and waterfall sheen
-    float flow=sin(worldPos.x*1.15+worldPos.z*.85-uTime*2.4)*sin(worldPos.z*1.75-worldPos.x*.65+uTime*1.7);
     float steepWater=1.-smoothstep(.3,.8,abs(N.y));
-    float ripple=smoothstep(.58,.96,flow);
-    c=mix(c,vec3(.88,.97,1.),ripple*.24+steepWater*(.22+.18*sin(worldPos.y*2.4+uTime*6.2)));
-    float sheen=pow(max(0.,dot(N,normalize(vec3(-.32,.83,.54)))),22.);
-    c+=.16*sheen*sunlight.z;
-    if(steepWater<.3)c=surface(c,worldPos.xz,.29,.0,.72);
-    else {
-      float strands=sin((worldPos.x+worldPos.z)*15.+sin(worldPos.y*2.+uTime*5.));
-      c+=vec3(.1,.08,.06)*strands*steepWater;
-    }
-    alpha=.91;
+    vec3 pool=surface(color,worldPos,.25,0.,1.);
+    // Falling water: torn white strands over a darker sheet.
+    float strand=.5+.5*sin((worldPos.x+worldPos.z)*11.+2.*sin(worldPos.y*1.3+uTime*4.));
+    strand*=.5+.5*sin((worldPos.x-worldPos.z)*23.+worldPos.y*2.1+uTime*9.);
+    c=mix(pool,mix(vec3(.72,.84,.88),vec3(1.),.35+.65*strand)*(.45+.55*sunlight.z),steepWater);
+    alpha=.94;
   }else if(uKind==3){
     // Soft valley and mountain clouds
     c=mix(vec3(.93,.96,1.),uFogColor,.35);
     alpha=.24*color.r;
   }else{
     float sheen=pow(max(0.,dot(N,normalize(vec3(-.32,.83,.54)))),16.);
-    c+=.028*sheen*s;
-    if(uKind==0||uKind==2||uKind==4)c=coat(c,worldPos.xz,N.y);
+    if(!wild)c+=.028*sheen*s;
+    if(uKind!=1&&uKind!=3)c=coat(c,worldPos.xz,N.y);
   }
   // Gentle atmospheric perspective beyond the inner farm valley
   float dist=length(worldPos.xz-lens.xy);
@@ -415,7 +467,7 @@ void main(){
   if(uKind==3)fogT*=.45;
   c=grade(c);
   // Each ridge settles into one flatter, bluer tone than the ridge before it.
-  if(uKind!=1&&uKind!=3)c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,(uKind==2?.74:.84)-.3*fogT);
+  if(uKind!=1&&uKind!=3)c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,(wild?1.:.84)-.3*fogT);
   c=mix(c,uFogColor,fogT*.74);
   c=nightColor(c);
   if(beamCount>0&&uKind!=3)c+=searchlights(worldPos);
@@ -622,6 +674,26 @@ export function gpuRenderer(canvas,geo,memory){
     gl.drawElementsInstanced(gl.TRIANGLES,batch.count,gl.UNSIGNED_SHORT,0,batch.n)
     if(dense||pair)gl.uniform1f(clayLoc,0)
   }
+  // The ground and foliage photographs, one array on unit 1. Flat colour until they arrive.
+  let natural=0
+  const sheet=gl.createTexture()
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D_ARRAY,sheet)
+  gl.texImage3D(gl.TEXTURE_2D_ARRAY,0,gl.RGBA8,1,1,7,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
+  gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.NEAREST)
+  gl.activeTexture(gl.TEXTURE0)
+  const natureLoc=gl.getUniformLocation(p,'natureOn')
+  gl.uniform1i(gl.getUniformLocation(p,'nature'),1)
+  function setNature(image){
+    const size=image.width
+    gl.activeTexture(gl.TEXTURE1)
+    gl.texImage3D(gl.TEXTURE_2D_ARRAY,0,gl.RGBA8,size,size,7,0,gl.RGBA,gl.UNSIGNED_BYTE,image)
+    gl.generateMipmap(gl.TEXTURE_2D_ARRAY)
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+    const sharp=gl.getExtension('EXT_texture_filter_anisotropic')
+    if(sharp)gl.texParameterf(gl.TEXTURE_2D_ARRAY,sharp.TEXTURE_MAX_ANISOTROPY_EXT,4)
+    gl.activeTexture(gl.TEXTURE0)
+    natural=1;gl.uniform1f(natureLoc,1)
+  }
   const shadow=gl.createFramebuffer()
   const dummy=gl.createTexture()
   gl.bindTexture(gl.TEXTURE_2D,dummy)
@@ -725,7 +797,8 @@ export function gpuRenderer(canvas,geo,memory){
       outerProg=makeProgram(gl,outerVertexSource,outerFragmentSource)
       gl.useProgram(outerProg)
       const ul=n=>gl.getUniformLocation(outerProg,n)
-      outerU={beams:beamUniforms(ul),night:ul('nightTint'),eye:ul('eyeY'),orbit:ul('orbit'),lens:ul('lens'),time:ul('uTime'),kind:ul('uKind'),fog:ul('uFogColor'),range:ul('uFogRange'),sun:ul('sunlight'),water:ul('water'),ice:ul('iceCover')}
+      outerU={beams:beamUniforms(ul),nature:ul('natureOn'),night:ul('nightTint'),eye:ul('eyeY'),orbit:ul('orbit'),lens:ul('lens'),time:ul('uTime'),kind:ul('uKind'),fog:ul('uFogColor'),range:ul('uFogRange'),sun:ul('sunlight'),water:ul('water'),ice:ul('iceCover')}
+      gl.uniform1i(ul('nature'),1)
     }
     function stationary(ch){
       const g=makeOuterGroup(ch,1)
@@ -737,11 +810,12 @@ export function gpuRenderer(canvas,geo,memory){
     seaTiles=landscape.seaTiles.map(stationary)
     outerPropGroups=new Map()
     const grouped=new Map()
-    for(const item of landscape.items){
+    const plants=Object.fromEntries(foliage().map(m=>[m.name,m]))
+    for(const item of landscape.items.concat(meadow())){
       if(!grouped.has(item[0]))grouped.set(item[0],[])
       grouped.get(item[0]).push(item)
     }
-    for(const [name,mesh] of Object.entries(landscape.props)){
+    for(const [name,mesh] of Object.entries({...landscape.props,...plants})){
       const list=grouped.get(name)||[]
       const g=makeOuterGroup(mesh,Math.max(list.length,name==='outerCloud'?24:8))
       g.items=list
@@ -758,6 +832,15 @@ export function gpuRenderer(canvas,geo,memory){
     gl.useProgram(p)
   }
   function setScene(all,feet,original,refreshShadow){
+    if(outerActive){
+      // The near banks grow the same plants as the hills. The yard keeps its own.
+      for(const g of outerPropGroups.values())g.near=[]
+      all=all.filter(o=>{
+        const [name,scale]=o[2]< -1&&wildKin[o[0].replace('far_','')]||[],g=name&&outerPropGroups.get(name)
+        if(!g)return true
+        g.near.push([name,o[1],o[2],o[3],o[4],o[5]*scale,o[6]*scale,o[7]*scale,0])
+      })
+    }
     staticList=assign(all,0)
     if(refreshShadow){
       shadows=assign(original.concat(feet),1)
@@ -809,12 +892,13 @@ export function gpuRenderer(canvas,geo,memory){
     for(const b of staticList)upload(b,cam.indoor?null:cam)
     if(outerActive&&!cam.indoor){
       for(const [name,g] of outerPropGroups){
-        if(name==='outerCloud'||!g.items.length)continue
-        uploadOuter(g,g.items,cam)
+        if(name==='outerCloud'||!g.items.length&&!g.near?.length)continue
+        uploadOuter(g,g.near?.length?g.items.concat(g.near):g.items,cam)
       }
     }
   }
   const rigidProps=new Set(['outerIslet','outerArch','outerBoulder','outerPeakCrag','outerRiverRock','outerWaterfallLedge','outerLily'])
+  const stones=new Set(['outerIslet','outerArch','outerBoulder','outerPeakCrag','outerRiverRock','outerWaterfallLedge'])
   const rigid=name=>name.startsWith('camp_')||rigidProps.has(name)
   // Solid ground first, then its water and clouds over everything.
   function renderOuter(t,herds,sky,beams){
@@ -823,6 +907,7 @@ export function gpuRenderer(canvas,geo,memory){
     gl.useProgram(outerProg)
     setBeams(outerU.beams,beams)
     gl.uniform1f(outerU.night,darkness(cam))
+    gl.uniform1f(outerU.nature,natural)
     gl.uniform1f(outerU.eye,cam.eye||0)
     gl.uniform4f(outerU.orbit,cam.sy,cam.cy,cam.sp,cam.cp)
     gl.uniform4f(outerU.lens,cam.x,cam.z,1/cam.hw,1/cam.hh)
@@ -839,6 +924,7 @@ export function gpuRenderer(canvas,geo,memory){
     // 2) Rigid landmarks & rocks (no breeze sway)
     for(const [name,g] of outerPropGroups){
       if(name==='outerCloud'||!rigid(name))continue
+      gl.uniform1i(outerU.kind,name.startsWith('camp_route')?4:stones.has(name)?5:0)
       draw(g)
     }
     // 3) Swaying outer forests, willows, bamboo, shrubs & ferns
@@ -920,5 +1006,5 @@ export function gpuRenderer(canvas,geo,memory){
     if(!drawEffects)drawEffects=effectPass(gl,p)
     drawEffects(data,w,h,flat)
   }
-  return {setScene,camera,render,quality,setOuter,setAtmosphere,effects}
+  return {setScene,camera,render,quality,setOuter,setNature,setAtmosphere,effects}
 }

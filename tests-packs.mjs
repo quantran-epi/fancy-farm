@@ -17,6 +17,7 @@ test('With every sculpted pack loaded, the overview draws people, walkers and la
    requestAnimationFrame:cb=>{loop=cb},
    fetch:async url=>{if(url.endsWith('-cast.bin.gz'))packs++;return new Response(fs.readFileSync('dist/'+url))},
    document:{hidden:false,querySelector:q=>q==='#world'?canvas:{...canvas},getElementById:()=>({hidden:true,style:{}})},
+   createImageBitmap:async b=>{assert.ok(b.size>1e5);return {width:1024,close:noop}},
    Date:class extends Date{static now(){return night}}}
  for(const [k,v] of Object.entries(api)){previous.set(k,globalThis[k]);globalThis[k]=v}
  const warn=console.warn,complaints=[];console.warn=(...v)=>complaints.push(v.join(' '))

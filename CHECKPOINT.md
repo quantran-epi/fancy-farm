@@ -3,6 +3,11 @@
 ## Thế giới bên ngoài (02/01/2027)
 
 - Bỏ đường nhựa, vạch sơn, lan can thép, trụ bê tông. `withRoads` trong `dist/road-scene.js` dựng đường mòn có hai vệt bánh, lề lấy màu từ `terrainColor` nên tan vào cỏ. Khe sâu từ 1,5 m trở lên dùng cầu gỗ. Khúc cua cắt vát hai đầu để vệt bánh chạy liền. Tọa độ trong `dist/station-roads.js`, giờ đi và chi phí giữ nguyên.
+- **Bề mặt chụp thật:** `dist/nature.webp` gồm bảy lớp 1024 px: cỏ, đất cỏ, đất khô, vách đá, cát, cành lá, mặt nạ lá. Dựng lại bằng `tools/nature.html`, nguồn CC0 từ ambientCG và Poly Haven. Hàm `terrain` và `cliff` trong `dist/gpu.js` lấy màu đỉnh để chọn lớp và độ tối. Ảnh tải sau khung hình đầu, thiếu ảnh thì dùng màu phẳng.
+- `dist/foliage.js` dựng cây bằng thẻ lá cắt từ ảnh, chỉ dùng cho WebGL. Màu đỉnh lớn hơn 1,5 là tọa độ trên tờ lá. Cây ở bờ trong đổi sang cùng mẫu qua `wildKin`. Bản vẽ bằng CPU giữ mẫu cũ.
+- Nước phản chiếu trời theo góc nhìn (`surface`). Nền đất tối dưới tán cây (`shade` trong `buildOuterTerrain`).
+- Thời gian mỗi khung trên Apple M1, 1920×1200, trước và sau: mắt Minh 10,7 và 9,3 ms; toàn cảnh 0,26: 24 và 20,4 ms.
+- [ ] Trại, tường thành, cầu ván, người và thú vẫn là mẫu đơn giản, chưa có ảnh bề mặt.
 - Cây mọc theo vùng (`scatterWorld` trong `dist/landscape.js`): thông phía bắc và trên cao, sồi trong thung lũng, tre phía đông, liễu ven hồ. Anh đào chỉ có ở `orchardHill`, làm điểm mốc.
 - Nền trong và nền ngoài cùng một màu cỏ. Sọc chỉ còn ở ruộng thật. Cảnh xa nhạt và xanh dần trong `dist/gpu.js`, mây tan ở rìa.
 - 174 zombie tụ thành đàn sau khi lấy mẫu, giữ nguyên mã số từng con. Trên 120 hạt giống, số vụ cướp bị zombie chặn đổi từ 3 còn 2.

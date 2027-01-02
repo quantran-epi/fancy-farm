@@ -1,0 +1,100 @@
+<!doctype html><meta charset=utf-8>
+<!-- Bakes dist/nature.webp: seven 1024 px layers in one strip. Serve this page beside
+the CC0 sources named below (ambientCG, Poly Haven) and call bake(). -->
+<script>
+const S=1024,load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error(src));i.src=src})
+const sheet=(w=S,h=S)=>Object.assign(document.createElement('canvas'),{width:w,height:h}).getContext('2d',{willReadFrequently:true})
+let seed=7;const rnd=(a=0,b=1)=>a+(b-a)*((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+// Relief is baked into the photograph, so the game needs no normal maps.
+async function ground(color,normal,{gain=1,gray=0,tint=[1,1,1],relief=.8,mean}){
+ const a=sheet(),b=sheet();a.drawImage(await load(color),0,0,S,S);b.drawImage(await load(normal),0,0,S,S)
+ const p=a.getImageData(0,0,S,S),q=b.getImageData(0,0,S,S).data,d=p.data
+ for(let i=0;i<d.length;i+=4){
+  const nx=q[i]/127.5-1,ny=q[i+1]/127.5-1,nz=q[i+2]/127.5-1
+  const k=gain*(1+relief*(-.55*nx+.62*ny+.56*(nz-1))),l=.3*d[i]+.59*d[i+1]+.11*d[i+2]
+  for(let c=0;c<3;c++)d[i+c]=(d[i+c]+(l-d[i+c])*gray)*k*tint[c]
+ }
+ // Even out broad light and dark areas, or the repeat shows from the air.
+ a.putImageData(p,0,0)
+ const t=sheet(8,8);t.imageSmoothingQuality='high';t.drawImage(a.canvas,0,0,8,8)
+ const g=t.getImageData(0,0,8,8).data,avg=[0,1,2].map(c=>{let s=0;for(let i=c;i<256;i+=4)s+=g[i]/64;return s})
+ const at=(x,y,c)=>g[4*((y&7)*8+(x&7))+c]
+ const o=a.getImageData(0,0,S,S),e=o.data
+ for(let y=0;y<S;y++)for(let x=0;x<S;x++){
+  const u=x/128-.5+8,v=y/128-.5+8,X=u|0,Y=v|0,f=u-X,h=v-Y
+  for(let c=0;c<3;c++){
+   const m=(at(X,Y,c)*(1-f)+at(X+1,Y,c)*f)*(1-h)+(at(X,Y+1,c)*(1-f)+at(X+1,Y+1,c)*f)*h
+   e[4*(y*S+x)+c]*=(1-.75*(1-avg[c]/m))*(mean?mean[c]/avg[c]:1)
+  }
+ }
+ a.putImageData(o,0,0);return a.canvas
+}
+async function cutout(color,mask){
+ const a=sheet(),b=sheet();a.drawImage(await load(color),0,0,S,S);b.drawImage(await load(mask),0,0,S,S)
+ const p=a.getImageData(0,0,S,S),q=b.getImageData(0,0,S,S).data
+ for(let i=0;i<q.length;i+=4)p.data[i+3]=q[i]
+ a.putImageData(p,0,0);return a.canvas
+}
+async function foliage(){
+ const c=sheet(),H=S/2
+ const cell=(x,y,draw)=>{c.save();c.beginPath();c.rect(x*H,y*H,H,H);c.clip();c.translate(x*H,y*H);draw();c.restore()}
+ const stamp=(img,[x,y,w,h],u,v,len,a,light)=>{
+  c.save();c.translate(u,v);c.rotate(a);c.filter=`brightness(${light})`
+  const k=len/h;c.drawImage(img,x,y,w,h,-w*k/2,-len,w*k,len);c.restore()
+ }
+ const fir=await cutout('t_fir_tree_01_twig_diff.jpg','t_fir_tree_01_twig_alpha.jpg')
+ const twigs=[[318,413,330,380],[648,467,332,380],[660,45,294,327]]
+ cell(0,0,()=>{ // One flat conifer bough, its foot at the bottom edge.
+  for(let pass=0;pass<2;pass++)for(let i=0;i<15;i++){
+   const t=i/15,y=500-t*330,l=(1-t*.62)*215
+   for(const s of [-1,1])stamp(fir,twigs[i%3],256+s*4,y,l*rnd(.85,1.08),s*rnd(.72,1.15),(pass?1.25:.8)*rnd(.85,1.15))
+  }
+  stamp(fir,twigs[0],256,215,205,0,1.3)
+ })
+ const leaf=await cutout('t_island_tree_01_leaves_diff.jpg','t_island_tree_01_leaves_alpha.jpg')
+ const leaves=[[16,20,140,400],[170,20,175,395],[365,20,135,360],[525,20,145,370]]
+ cell(1,0,()=>{
+  for(let i=0;i<330;i++){
+   const r=178*Math.sqrt(i<120?rnd():rnd(0,.95)),a=rnd(0,6.283),d=i/330
+   stamp(leaf,leaves[i%4],256+r*Math.cos(a),256+r*Math.sin(a),rnd(52,82),r<70?rnd(0,6.283):a+1.57+rnd(-.9,.9),.55+.85*d*rnd(.8,1.2))
+  }
+ })
+ const lance=await cutout('t_shrub_02_Diffuse.jpg','t_shrub_02_Alpha.jpg')
+ const blades=[[174,290,146,470],[526,320,117,420],[684,400,121,350],[842,395,128,350]]
+ cell(0,1,()=>{
+  for(let i=0;i<95;i++){
+   const x=rnd(95,417),y=rnd(40,300)
+   stamp(lance,blades[i%4],x,y,rnd(120,175),Math.PI+(256-x)*.0032+rnd(-.5,.5),.6+.8*i/95)
+  }
+  c.globalCompositeOperation='source-atop';c.fillStyle='rgb(86 112 34 / .55)';c.fillRect(0,0,H,H)
+ })
+ cell(1,1,()=>{
+  for(let i=0;i<150;i++){
+   const x=256+rnd(-120,120),lean=(x-256)*.75+rnd(-70,70),h=rnd(190,440)*(1-Math.abs(x-256)/420),w=rnd(3.5,7)
+   const l=40+40*i/150+rnd(-8,8);c.fillStyle=`hsl(${rnd(68,92)} ${rnd(32,48)}% ${l*.62}%)`
+   c.beginPath();c.moveTo(x-w,512);c.quadraticCurveTo(x+lean*.25-w*.7,512-h*.6,x+lean,512-h)
+   c.quadraticCurveTo(x+lean*.25+w*.7,512-h*.6,x+w,512);c.fill()
+  }
+ })
+ // Colour without a hard edge: spread the leaf tones into the gaps, then keep the mask apart.
+ const src=c.getImageData(0,0,S,S),mask=sheet(),m=mask.createImageData(S,S)
+ for(let i=0;i<src.data.length;i+=4){m.data[i]=m.data[i+1]=m.data[i+2]=src.data[i+3];m.data[i+3]=255}
+ mask.putImageData(m,0,0)
+ const color=sheet();color.fillStyle='#4c5a2a';color.fillRect(0,0,S,S)
+ for(const b of [24,10,4,1.5]){color.filter=`blur(${b}px)`;for(let k=0;k<3;k++)color.drawImage(c.canvas,0,0)}
+ color.filter='none';color.drawImage(c.canvas,0,0)
+ return [color.canvas,mask.canvas]
+}
+async function bake(quality=.72){
+ const layers=[
+  await ground('a_Grass004/Grass004_1K-JPG_Color.jpg','a_Grass004/Grass004_1K-JPG_NormalGL.jpg',{mean:[98,112,58],relief:.5}),
+  await ground('a_Ground037/Ground037_1K-JPG_Color.jpg','a_Ground037/Ground037_1K-JPG_NormalGL.jpg',{mean:[122,120,72],relief:.8}),
+  await ground('dry_ground_rocks.jpg','n_dry_ground_rocks.jpg',{mean:[142,116,84],relief:.9}),
+  await ground('cliff_side.jpg','n_cliff_side.jpg',{gray:.72,mean:[132,124,114],relief:.9}),
+  await ground('a_Ground054/Ground054_1K-JPG_Color.jpg','a_Ground054/Ground054_1K-JPG_NormalGL.jpg',{mean:[196,176,140],relief:.8}),
+  ...await foliage()]
+ const out=sheet(S,S*layers.length);layers.forEach((l,i)=>out.drawImage(l,0,i*S))
+ const blob=await new Promise(r=>out.canvas.toBlob(r,'image/webp',quality))
+ return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(blob)})
+}
+</script>

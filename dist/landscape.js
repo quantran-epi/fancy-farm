@@ -454,6 +454,17 @@ export class MeshBuilder{
 // --- Build seamless chunked outer terrain ---
 function buildOuterTerrain(){
  const chunks=[]
+ // Trees darken the ground they stand on. Buckets of 8 m keep the lookup short.
+ const under=new Map(),key=(x,z)=>fl(x/8)+','+fl(z/8)
+ for(const [name,x,,z,,s] of scenery().items){
+  const r=/Pine|Cedar|Oak|Blossom|Bamboo|Willow/.test(name)?1.9*s:/Shrub|Boulder/.test(name)?.9*s:0
+  if(r)for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){
+   const k=key(x+i*8,z+j*8)
+   if(!under.has(k))under.set(k,[])
+   under.get(k).push([x,z,r])
+  }
+ }
+ const shade=(x,z)=>(under.get(key(x,z))??[]).reduce((k,[u,v,r])=>k*(1-.42*Math.exp(-((x-u)**2+(z-v)**2)/(r*r))),1)
  const tileSize=34,segs=24
  const xs=[-136,-102,-68,-34,0,34,68,102]
  const zs=[-76,-42,-8,26,60,94,128]
@@ -484,8 +495,8 @@ function buildOuterTerrain(){
    let nx=hL-hR,ny=stepX,nzv=(hD-hU)*stepX/stepZ
    const len=hypot(nx,ny,nzv)||1
    nx/=len;ny/=len;nzv/=len
-   const slope=1-ny
-   const [r,g,b]=terrainColor(x,z,y,slope)
+   const slope=1-ny,dim=shade(x,z)
+   const [r,g,b]=terrainColor(x,z,y,slope).map(v=>v*dim)
    pos.push(x,y,z)
    norm.push(nx,ny,nzv)
    col.push(r/255,g/255,b/255)

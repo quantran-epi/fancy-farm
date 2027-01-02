@@ -3064,6 +3064,17 @@ const decode=async src=>{
   const bytes=new Uint8Array(src)
   return bytes[0]===31&&bytes[1]===139?new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()):bytes
 }
+// The ground photographs follow the first frame. Without them the land keeps flat colour.
+async function groundPhotos(){
+ const target=gpu
+ try{
+   const r=await fetch('nature.webp')
+   if(!r.ok)throw Error(r.status)
+   const image=await createImageBitmap(await r.blob(),{colorSpaceConversion:'none'})
+   if(target===gpu)target.setNature(image)
+   image.close();changed=true
+ }catch(error){console.warn('Chưa tải được ảnh bề mặt',error.message)}
+}
 export async function init(state,onTap,tick){
  onFrame=tick
  game=state;tap=onTap;radii.clear()
@@ -3106,7 +3117,7 @@ export async function init(state,onTap,tick){
  installFurnishings(eng.memory,geo,packScenery)
  reduced=distantSet(geo)
  terrain()
- try{gpu=gpuRenderer(canvas,geo,eng.memory);gpu?.quality(qualityLevel);gpu?.setOuter(outerWorld,wildWorld)}
+ try{gpu=gpuRenderer(canvas,geo,eng.memory);gpu?.quality(qualityLevel);gpu?.setOuter(outerWorld,wildWorld);groundPhotos()}
  catch(error){
    console.warn('GPU fallback',error.message)
    const fresh=canvas.cloneNode(false);canvas.replaceWith(fresh);canvas=fresh;gpu=null
@@ -3117,7 +3128,7 @@ export async function init(state,onTap,tick){
  }
  else {
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false})
-  canvas.addEventListener('webglcontextrestored',()=>{gpu=gpuRenderer(canvas,geo,eng.memory);gpu.quality(qualityLevel);gpu.setOuter(outerWorld,wildWorld);weather(lightLevel,sky,sunset);shadowDirty=changed=ready=true;resize();requestAnimationFrame(render)})
+  canvas.addEventListener('webglcontextrestored',()=>{gpu=gpuRenderer(canvas,geo,eng.memory);gpu.quality(qualityLevel);gpu.setOuter(outerWorld,wildWorld);groundPhotos();weather(lightLevel,sky,sunset);shadowDirty=changed=ready=true;resize();requestAnimationFrame(render)})
  }
  portrait();enter(false,true);controls();resize()
  ready=true;render(1)
