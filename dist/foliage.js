@@ -87,6 +87,19 @@ function tuft(name,{kind=3,n,high,wide,lean,seed}){
  return m.build(name)
 }
 const oak=[[0,3.25,0,1.15],[1.02,2.85,.45,.85],[-.95,2.95,-.42,.9],[.1,2.8,-1.02,.8],[-.25,2.75,1,.82],[.2,4.05,-.1,.8]]
+// Notched floating leaves of mixed size and age, a few lapping over others.
+function pads(name){
+ const m=new MeshBuilder(),r=dice(61),dull=[[62,92,44],[78,104,48],[54,84,46],[104,104,50]]
+ for(let i=0;i<13;i++){
+   const a=i*2.4,d=.27*sqrt(i),x=d*cos(a),z=d*sin(a),R=r(.11,.24),y=.035+.004*i,open=r(0,6.3),c=dull[i%4]
+   const at=(k,s)=>[x+R*s*cos(open+.22+k*.53),y+(s>.9?.012*(k%2):0),z+R*s*sin(open+.22+k*.53)]
+   for(let k=0;k<11;k++){
+     m.tri([x,y,z],at(k+1,.6),at(k,.6),c.map(v=>v*1.12))
+     m.quad(at(k,.6),at(k+1,.6),at(k+1,1),at(k,1),c.map(v=>v*(k%2?.96:1.04)))
+   }
+ }
+ return m.build(name)
+}
 export function foliage(){
  return [
   conifer('outerPine',{tall:6.6,wide:1.75,rings:12,seed:11}),
@@ -98,7 +111,8 @@ export function foliage(){
   lances('outerBamboo',{stalks:[[-.5,-.2,5.3,-.9,-.2],[.4,.3,5.8,.8,.5],[0,0,6.2,.2,-.7],[-.2,.5,4.9,-.4,1],[.5,-.4,5.1,1,-.5],[-.1,-.55,5.5,-.5,-.9],[.15,.1,5.9,.5,.6]],drop:.55,size:1.05,seed:31}),
   lances('outerWillow',{stalks:Array.from({length:9},(_,i)=>[0,0,3.3+.25*(i%3),1.5*cos(i*2.4),1.5*sin(i*2.4)]),drop:1.7,size:1.1,seed:32,culm:bark}),
   tuft('outerFern',{n:5,high:1.05,wide:1.15,lean:.45,seed:41}),
-  tuft('outerGrass',{n:3,high:.46,wide:.72,lean:.16,seed:42})
+  tuft('outerGrass',{n:3,high:.46,wide:.72,lean:.16,seed:42}),
+  pads('outerLily')
  ]
 }
 // Tall grass on open ground, thick in places and bare in others.

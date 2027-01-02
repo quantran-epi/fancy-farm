@@ -549,3 +549,18 @@ Chỉnh hình học trong `tools/garden.py`. Chạy `blender --factory-startup -
 ## Kiểm tra mô phỏng thung lũng
 
 Chạy `node tools/check-valley.mjs` để kiểm tra ba lượt 7 ngày hoặc thêm `--trails` để chạy 24 giờ có cả tuyến kiếm ăn. Mỗi lượt tự mở lại bản lưu sau mỗi 6 giờ. Lệnh `node tools/bench-residents.mjs` so sánh số lệnh dựng các bộ phận nhân vật và thời gian CPU trong cùng góc nhìn gần. Đây là phép đo riêng của cảnh cư dân, chưa bao gồm thời gian hiển thị toàn khung hình.
+
+## Mẫu thú và cá
+
+`dist/fauna.bin.gz` dựng từ các mẫu trên Sketchfab theo giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Đã giảm số đa giác, đổi cỡ, chuyển màu ảnh sang màu đỉnh; hươu cái và hươu con sửa từ hươu đực.
+
+- Hươu: [jelonek](https://sketchfab.com/3d-models/c7088245fe4e49a6b3a3bbe01c479b2d), lunea
+- Dê: [Goat](https://sketchfab.com/3d-models/2624ac2ce2364930ba2d5f70eb7aa1ea), hendrikReyneke
+- Lợn rừng: [Boar](https://sketchfab.com/3d-models/fdd9a3b960994ee3938f3ae45c2bcb37), polynudj
+- Cáo: [Fox](https://sketchfab.com/3d-models/215b317cabfa42c48fad08d8b9a8fb8d), Yapoco
+- Đại bàng: [Free Eagle](https://sketchfab.com/3d-models/9f25e7c83840435396225970ba47b75e), filip.hans.nyberg
+- Hải âu: [Seagull](https://sketchfab.com/3d-models/dc42ffc81c86480e9e7f7752fa134174), Dayvable
+- Cá chép: [コイ 鯉 Carp, Cyprinus carpio](https://sketchfab.com/3d-models/744c5a1c3a4d4a73aeed6c19fa94c4a0), ffishAsia-and-floraZia
+- Cá heo: [Model 61A - Bottlenose Dolphin](https://sketchfab.com/3d-models/2ec20f15b08c4c2fb16e4df5d837b893), DigitalLife3D
+- Cá voi: [Humpback Whale (Swimming)](https://sketchfab.com/3d-models/f4912be9163a4f45b2480df8ccb8b2c6), Connlan_Immure
+- Rùa biển: [Model 53A - Flatback sea turtle](https://sketchfab.com/3d-models/442372b7f02b4730882d41d959726156), DigitalLife3D

@@ -8,6 +8,10 @@
 - Nước phản chiếu trời theo góc nhìn (`surface`). Nền đất tối dưới tán cây (`shade` trong `buildOuterTerrain`).
 - Thời gian mỗi khung trên Apple M1, 1920×1200, trước và sau: mắt Minh 10,7 và 12,3 ms; toàn cảnh 0,8: 14,9 và 15 ms; toàn cảnh 0,26: 24 và 22,4 ms.
 - **Vật liệu:** `dist/crafts.webp` gồm năm lớp 512 px: gỗ, bê tông, sơn gỉ, vải, lông. `crafted` trong `dist/gpu.js` đoán vật liệu theo màu đỉnh (nâu là gỗ, xám là bê tông, màu đậm là thép sơn). `materialOf` xếp loại theo tên mẫu: xe luôn là thép sơn, người là vải, thú là lông, cây trồng và đèn giữ màu phẳng. Thêm mẫu mới thì kiểm tên trong hàm này.
+- **Thú, cá:** `dist/fauna.bin.gz` (506 KB) do `tools/fauna.py` nướng từ mẫu quét và mẫu điêu khắc giấy phép mở: màu lông lấy từ ảnh, đặt vào đỉnh. Bước chân, cúi gặm cỏ, quẫy đuôi, vỗ cánh tính trong vertex shader theo bảng `flex` ở `dist/wildlife.js`. Máy không có WebGL thấy thú đứng yên dáng. Mỗi vùng giữ vài con đầu (`keep`), vẫn rút đủ số ngẫu nhiên để chỗ đứng của zombie không đổi.
+- **Nước:** hồ và suối trong núi nhìn thẳng xuống thấy đáy và cá, sông và biển giữ màu sẫm. Lá súng nằm trong `dist/foliage.js`, đá sông dùng ảnh vách đá (loại 5 trong `materialOf`).
+- [ ] Người và zombie vẫn là mẫu đất sét đầu to, giờ lệch hẳn với thú và cảnh.
+- [ ] Trại dân: sân 6 đến 14 m, `stops` trong `dist/territories.js` dồn cả trại vào ô 1,5 m cạnh cổng.
 - Cây mọc theo vùng (`scatterWorld` trong `dist/landscape.js`): thông phía bắc và trên cao, sồi trong thung lũng, tre phía đông, liễu ven hồ. Anh đào chỉ có ở `orchardHill`, làm điểm mốc.
 - Nền trong và nền ngoài cùng một màu cỏ. Sọc chỉ còn ở ruộng thật. Cảnh xa nhạt và xanh dần trong `dist/gpu.js`, mây tan ở rìa.
 - 174 zombie tụ thành đàn sau khi lấy mẫu, giữ nguyên mã số từng con. Trên 120 hạt giống, số vụ cướp bị zombie chặn đổi từ 3 còn 2.

@@ -3086,15 +3086,18 @@ export async function init(state,onTap,tick){
  // the existing recovery path for a slow network or an older offline cache.
  const range=fetch('range-cast.bin.gz',{cache:'no-cache',signal:globalThis.AbortSignal?.timeout?.(6000)})
    .then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)
- const [wasm,spec,bin,store,hydro,far,garden,cache,watch,raidModels,staffModels,scoutModels,roomModels,houseModels,outfits,wildRaw]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer()),asset('warehouse.bin.gz').then(r=>r.arrayBuffer()),asset('hydro.bin.gz').then(r=>r.arrayBuffer()),asset('distance.bin.gz').then(r=>r.arrayBuffer()),asset('garden.bin.gz').then(r=>r.arrayBuffer()),asset('armory.bin.gz').then(r=>r.arrayBuffer()),asset('watch.bin.gz').then(r=>r.arrayBuffer()),asset('raiders.bin.gz').then(r=>r.arrayBuffer()),asset('household.bin.gz').then(r=>r.arrayBuffer()),asset('scouts.bin.gz').then(r=>r.arrayBuffer()),asset('quarters.bin.gz').then(r=>r.arrayBuffer()),asset('bunkhouse.bin.gz').then(r=>r.arrayBuffer()),asset('outsiders.bin.gz').then(r=>r.arrayBuffer()),asset('wilds.bin.gz').then(r=>r.arrayBuffer()).catch(()=>null)])
+ const [wasm,spec,bin,store,hydro,far,garden,cache,watch,raidModels,staffModels,scoutModels,roomModels,houseModels,outfits,wildRaw,faunaRaw]=await Promise.all([asset('engine.wasm').then(r=>r.arrayBuffer()),asset('models.json').then(r=>r.json()),asset('village.bin.gz').then(r=>r.arrayBuffer()),asset('warehouse.bin.gz').then(r=>r.arrayBuffer()),asset('hydro.bin.gz').then(r=>r.arrayBuffer()),asset('distance.bin.gz').then(r=>r.arrayBuffer()),asset('garden.bin.gz').then(r=>r.arrayBuffer()),asset('armory.bin.gz').then(r=>r.arrayBuffer()),asset('watch.bin.gz').then(r=>r.arrayBuffer()),asset('raiders.bin.gz').then(r=>r.arrayBuffer()),asset('household.bin.gz').then(r=>r.arrayBuffer()),asset('scouts.bin.gz').then(r=>r.arrayBuffer()),asset('quarters.bin.gz').then(r=>r.arrayBuffer()),asset('bunkhouse.bin.gz').then(r=>r.arrayBuffer()),asset('outsiders.bin.gz').then(r=>r.arrayBuffer()),asset('wilds.bin.gz').then(r=>r.arrayBuffer()).catch(()=>null),asset('fauna.bin.gz').then(r=>r.arrayBuffer()).catch(()=>null)])
  eng=(await WebAssembly.instantiate(wasm,{env:{abort(){throw Error('Bộ nhớ 3D')}}})).instance.exports
  const [data,shop,plant,lod,art,cacheData,watchData,raidData,staffData,scoutData,roomData,houseData,outfitData]=await Promise.all([decode(bin),decode(store),decode(hydro),decode(far),decode(garden),decode(cache),decode(watch),decode(raidModels),decode(staffModels),decode(scoutModels),decode(roomModels),decode(houseModels),decode(outfits)])
  // Procedural meshes remain usable if an older offline copy lacks the pack.
  let wilds=null
+ let fauna=null
  if(wildRaw)try{wilds=unpackWilds(await decode(wildRaw))}
  catch(error){console.warn('Dùng mô hình dự phòng',error.message)}
+ if(faunaRaw)try{fauna=unpackWilds(await decode(faunaRaw))}
+ catch(error){console.warn('Chưa có mô hình thú',error.message)}
  outerWorld=withFrontier(withOutposts(withSettlements(createLandscape(wilds))))
- wildWorld=createWildlife(wilds)
+ wildWorld=createWildlife({...wilds,...fauna})
  for(const [bytes,base] of [[shop,storeBase],[plant,hydroBase],[lod,distanceBase],[art,gardenBase],[cacheData,armoryBase],[watchData,watchBase],[raidData,raiderBase],[staffData,householdBase],[scoutData,scoutBase],[roomData,lodgeBase],[houseData,houseBase],[outfitData,outfitBase]]){
    const pack=unpackStore(bytes,base)
    new Uint8Array(eng.memory.buffer,base,pack.data.length).set(pack.data)

@@ -6,6 +6,8 @@
 - [x] Chia vùng cây, một đồi anh đào, nền cỏ liền màu, cảnh xa nhạt dần, zombie tụ đàn.
 - [x] Ảnh bề mặt thật cho cỏ, đất, đá, cát; cây bằng cành lá cắt từ ảnh; nước phản chiếu trời.
 - [x] Ảnh gỗ, bê tông, sơn gỉ, vải, lông cho trại, tường thành, cầu, xe, người, thú.
+- [x] Giảm thú rừng, thay bằng mẫu thật cho hươu, dê, lợn rừng, cáo, đại bàng, hải âu, cá chép, cá heo, cá voi, rùa. Nước hồ trong, lá súng và đá sông tự nhiên.
+- [ ] Dựng lại trại dân cho giống nơi có người sống.
 - [x] Nhà bếp riêng, nhà Minh một tầng, Nhà chung hai tầng, bỏ bàn bi-a. `npm test` đạt 509/509.
 - [ ] Xem trên điện thoại thật.
 

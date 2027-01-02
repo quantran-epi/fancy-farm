@@ -34,6 +34,7 @@ export function valleyCPU(eng,land,life){
   const groups=new Map()
   for(const item of items){
    const [name,x,y,z,,sx,sy,sz]=item
+   if(!meshes[name])continue
    const r=Math.max(sx,sy,sz)*(name==='outerArch'||name==='outerPeakCrag'?12:name.startsWith('camp_')?meshes[name].radius:name.startsWith('outer')?4:name==='whale'?3.3:2)
    if(!camera.sees(x,y,z,r))continue
    if(!groups.has(name))groups.set(name,[])

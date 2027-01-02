@@ -531,19 +531,13 @@ function buildOuterWater(){
 
  // Highland lakes & plunge pool with shallow turquoise rings & shoreline foam
  for(const l of lakes){
-  const segs=32
-  const cCol=l.id==='hoVuc'?waterDeep:waterMid
-  for(let i=0;i<segs;i++){
-   const a0=i/segs*PI*2,a1=(i+1)/segs*PI*2
-   const p0=[l.x+cos(a0)*l.rx*1.06,l.y,l.z+sin(a0)*l.rz*1.06]
-   const p1=[l.x+cos(a1)*l.rx*1.06,l.y,l.z+sin(a1)*l.rz*1.06]
-   const rim0=[l.x+cos(a0)*l.rx*.93,l.y+.01,l.z+sin(a0)*l.rz*.93]
-   const rim1=[l.x+cos(a1)*l.rx*.93,l.y+.01,l.z+sin(a1)*l.rz*.93]
-   const inner0=[l.x+cos(a0)*l.rx*.56,l.y,l.z+sin(a0)*l.rz*.56]
-   const inner1=[l.x+cos(a1)*l.rx*.56,l.y,l.z+sin(a1)*l.rz*.56]
-   m.tri([l.x,l.y,l.z],inner1,inner0,cCol)
-   m.quad(inner0,inner1,rim1,rim0,waterShallow)
-   m.quad(rim0,rim1,p1,p0,[111,202,198])
+  // Dark in the middle, paler a little at a time up to the bank.
+  const segs=40,rings=[0,.3,.5,.64,.75,.84,.92,1,1.06],deep=l.id==='hoVuc'?[20,84,104]:[26,98,116]
+  for(let i=0;i<segs;i++)for(let k=1;k<rings.length;k++){
+   const at=(r,n)=>[l.x+cos(n/segs*PI*2)*l.rx*r,l.y,l.z+sin(n/segs*PI*2)*l.rz*r]
+   const a=rings[k-1],b=rings[k],c=deep.map((v,j)=>v+([92,150,138][j]-v)*(b*.94)**3)
+   if(k===1)m.tri(at(0,0),at(b,i+1),at(b,i),c)
+   else m.quad(at(a,i),at(a,i+1),at(b,i+1),at(b,i),c)
   }
  }
 

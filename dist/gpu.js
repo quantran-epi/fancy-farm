@@ -62,7 +62,7 @@ vec3 cliff(vec3 p,vec3 N,vec3 dx,vec3 dy){
 }
 // What people build and wear. 1 reads the material off the paint: brown is wood, grey is
 // concrete, a strong colour is paint over rusting steel. 2 is cloth, 3 is hair or plumage,
-// 4 a vehicle, all painted steel.
+// 4 a vehicle, all painted steel, 5 a loose stone.
 uniform sampler2DArray craft;
 uniform int material;
 vec3 crafted(vec3 c,vec3 q,vec3 n){
@@ -72,6 +72,7 @@ vec3 crafted(vec3 c,vec3 q,vec3 n){
   if(a.y>a.x&&a.y>a.z){uv=q.xz;u=dx.xz;v=dy.xz;}
   else if(a.x>a.z){uv=q.zy;u=dx.zy;v=dy.zy;}
   float l=dot(c,weigh);
+  if(material==5)return c*(.35+2.1*cliff(q*2.6,n,dx*2.6,dy*2.6));
   if(material==2||material==3){
     float fine=material==2?5.5:2.6;
     // Faces and hands stay smooth.
@@ -389,11 +390,13 @@ void main(){
 }`
 // Food, flowers and small lights keep their plain colour.
 const edible=/^(far_)?(o[0-9a-f]{6}|apple|berry|border|bush|cabbage|carrot|cherry|daisy|grain|grass|hay|hedge|pumpkin|rose|tomato|river(Plant|Fish)|sprout|tater|sweetcorn|produce|buns|eggs|plate|page|fire|cookfire|lamp|lantern|butterfly|fish|sea|dolphin|whale|ripple|fir|oak|tree)/
+// Grey and sand coloured lumps are river stones.
+const pebble=/^(far_)?o(878e81|a5a48a|4c5367)$/
 const coats=/^(far_)?(wild|eagle|bird|dairy|duck|pullet|npcClayPet)/
 const materials=new Map()
 export function materialOf(name){
   if(!materials.has(name))materials.set(name,/Evening|Pair/.test(name)?0:name.startsWith('wildZombie')?2:coats.test(name)?3:
-    /^(far_)?npc(?!Gear)/.test(name)?2:/^(far_)?(lostBus|pickup|air|base|hill)/.test(name)?4:edible.test(name)?0:1)
+    /^(far_)?npc(?!Gear)/.test(name)?2:/^(far_)?(lostBus|pickup|air|base|hill)/.test(name)?4:pebble.test(name)?5:edible.test(name)?0:1)
   return materials.get(name)
 }
 const wildKin={fir:['outerPine',.55],oak:['outerOak',.55],tree:['outerOak',.5],cherry:['outerOak',.5],apple:['outerOak',.5],bush:['outerShrub',.5],grass:['outerGrass',1]}
@@ -417,6 +420,9 @@ layout(location=2) in vec3 paint;
 layout(location=3) in vec3 origin;
 layout(location=4) in vec3 size;
 layout(location=5) in vec4 turn;
+layout(location=6) in vec3 beat;
+uniform vec4 flex;
+uniform vec3 neck;
 uniform vec4 orbit;
 uniform float eyeY;
 uniform vec4 lens;
@@ -432,8 +438,34 @@ vec3 transformAxis(vec3 p){
   float x=p.x*turn.w-p.y*turn.z;
   return vec3(x*turn.y+p.z*turn.x,p.x*turn.z+p.y*turn.w,p.z*turn.y-x*turn.x);
 }
+// Legs, necks, tails and wings of the animals. beat is phase, strength, hold.
+vec3 alive(vec3 p){
+  if(flex.x<1.5){
+    vec2 head=p.yz-neck.xy;
+    float leg=p.z>flex.z&&p.z<neck.y?clamp(1.-p.y/flex.y,0.,1.):0.;
+    // Hind before fore on each side, then the other side.
+    float step=beat.x+(p.x>0.?3.1416:0.)+(p.z>0.?1.5708:0.);
+    p.z+=leg*beat.y*flex.y*flex.w*sin(step);
+    p.y+=leg*beat.y*flex.y*.24*max(cos(step),0.);
+    float bend=beat.z*max(smoothstep(0.,neck.z,head.y+.9*head.x),smoothstep(.8,1.1,head.x/neck.z));
+    p.yz+=mat2(cos(bend),sin(bend),-sin(bend),cos(bend))*head-head;
+  }else if(flex.x<3.5){
+    float along=flex.x<2.5?p.z:p.x,tail=max((flex.y-along)/flex.z,0.);
+    float sweep=flex.w*beat.y*tail*tail*sin(beat.x+along*2.6/flex.z);
+    if(flex.x<2.5)p.x+=sweep;else p.y+=sweep;
+  }else{
+    float across=flex.z>.5?p.z:p.x,reach=abs(across)-flex.y;
+    if(reach>0.){
+      float lift=beat.z+beat.y*sin(beat.x-reach*.9);
+      p.y+=reach*sin(lift);
+      across=sign(across)*(flex.y+reach*cos(lift));
+      if(flex.z>.5)p.z=across;else p.x=across;
+    }
+  }
+  return p;
+}
 void main(){
-  vec3 local=position*size;
+  vec3 local=(flex.x>.5?alive(position):position)*size;
   if(uKind==2&&local.y>1.2){
     // Subtle natural breeze sway on treetops, bamboo crowns and lakeside reeds
     float sway=sin(uTime*1.35+origin.x*.17+origin.z*.13)*.06*(local.y-1.2);
@@ -513,7 +545,9 @@ void main(){
     float strand=.5+.5*sin((worldPos.x+worldPos.z)*11.+2.*sin(worldPos.y*1.3+uTime*4.));
     strand*=.5+.5*sin((worldPos.x-worldPos.z)*23.+worldPos.y*2.1+uTime*9.);
     c=mix(pool,mix(vec3(.72,.84,.88),vec3(1.),.35+.65*strand)*(.45+.55*sunlight.z),steepWater);
-    alpha=.94;
+    // Looking down into a lake shows the bed and the fish. Lakes lie below the river.
+    float down=eyeY!=0.?normalize(vec3(lens.x,eyeY,lens.y)-worldPos).y:orbit.z;
+    alpha=mix(.94,.6,smoothstep(.15,.75,down)*(1.-steepWater)*step(worldPos.y,-9.8));
   }else if(uKind==3){
     // Soft valley and mountain clouds
     c=mix(vec3(.93,.96,1.),uFogColor,.35);
@@ -838,16 +872,16 @@ export function gpuRenderer(canvas,geo,memory){
     attach(gl.ARRAY_BUFFER,mesh.normals);field(1,3,12,0)
     attach(gl.ARRAY_BUFFER,mesh.colors);field(2,3,12,0)
     attach(gl.ELEMENT_ARRAY_BUFFER,mesh.indices)
-    const data=new Float32Array(10*Math.max(initialCap,4))
+    const data=new Float32Array(13*Math.max(initialCap,4))
     const buffer=attach(gl.ARRAY_BUFFER,data.byteLength,gl.DYNAMIC_DRAW)
-    field(3,3,40,0);field(4,3,40,12);field(5,4,40,24)
+    field(3,3,52,0);field(4,3,52,12);field(5,4,52,24);field(6,3,52,40)
     gl.bindVertexArray(null)
-    return {name:mesh.name,vao,buffer,count:mesh.indices.length,data,n:0,ball:ball(mesh.positions,3),items:[]}
+    return {name:mesh.name,flex:mesh.flex,vao,buffer,count:mesh.indices.length,data,n:0,ball:ball(mesh.positions,3),items:[]}
   }
   function uploadOuter(group,list,cam){
     gl.bindBuffer(gl.ARRAY_BUFFER,group.buffer)
-    if(list.length*10>group.data.length){
-      group.data=new Float32Array(list.length*10)
+    if(list.length*13>group.data.length){
+      group.data=new Float32Array(list.length*13)
       gl.bufferData(gl.ARRAY_BUFFER,group.data.byteLength,gl.DYNAMIC_DRAW)
     }
     const d=group.data
@@ -855,9 +889,9 @@ export function gpuRenderer(canvas,geo,memory){
     for(const o of list){
       const x=o[1],y=o[2],z=o[3],a=o[4],sx=o[5],sy=o[6],sz=o[7],q=o[8]
       if(cam&&!inView(cam,group.ball,x,y,z,a,sx,sy,sz,q))continue
-      d[i++]=x;d[i++]=y;d[i++]=z;d[i++]=sx;d[i++]=sy;d[i++]=sz;d[i++]=Math.sin(a);d[i++]=Math.cos(a);d[i++]=Math.sin(q);d[i++]=Math.cos(q)
+      d[i++]=x;d[i++]=y;d[i++]=z;d[i++]=sx;d[i++]=sy;d[i++]=sz;d[i++]=Math.sin(a);d[i++]=Math.cos(a);d[i++]=Math.sin(q);d[i++]=Math.cos(q);d[i++]=(o[9]||0)%(2*Math.PI);d[i++]=o[10]||0;d[i++]=o[11]||0
     }
-    group.n=i/10
+    group.n=i/13
     if(i)gl.bufferSubData(gl.ARRAY_BUFFER,0,d,0,i)
   }
   function setOuter(landscape,wildlife){
@@ -866,7 +900,7 @@ export function gpuRenderer(canvas,geo,memory){
       outerProg=makeProgram(gl,outerVertexSource,outerFragmentSource)
       gl.useProgram(outerProg)
       const ul=n=>gl.getUniformLocation(outerProg,n)
-      outerU={beams:beamUniforms(ul),nature:ul('natureOn'),material:ul('material'),night:ul('nightTint'),eye:ul('eyeY'),orbit:ul('orbit'),lens:ul('lens'),time:ul('uTime'),kind:ul('uKind'),fog:ul('uFogColor'),range:ul('uFogRange'),sun:ul('sunlight'),water:ul('water'),ice:ul('iceCover')}
+      outerU={beams:beamUniforms(ul),nature:ul('natureOn'),material:ul('material'),flex:ul('flex'),neck:ul('neck'),night:ul('nightTint'),eye:ul('eyeY'),orbit:ul('orbit'),lens:ul('lens'),time:ul('uTime'),kind:ul('uKind'),fog:ul('uFogColor'),range:ul('uFogRange'),sun:ul('sunlight'),water:ul('water'),ice:ul('iceCover')}
       gl.uniform1i(ul('nature'),1);gl.uniform1i(ul('craft'),2)
     }
     function stationary(ch){
@@ -1005,7 +1039,13 @@ export function gpuRenderer(canvas,geo,memory){
     }
     // 3) Living wildlife (deer herds, goats, boars, foxes, eagles, birds, fish)
     gl.uniform1i(outerU.kind,0)
-    for(const g of herds){gl.uniform1i(outerU.material,materialOf(g.name));draw(g)}
+    for(const g of herds){
+      const [mode=0,a=0,b=0,c=0,...neck]=g.flex??[]
+      gl.uniform4f(outerU.flex,mode,a,b,c)
+      gl.uniform3f(outerU.neck,neck[0]??0,neck[1]??0,neck[2]??0)
+      gl.uniform1i(outerU.material,materialOf(g.name));draw(g)
+    }
+    gl.uniform4f(outerU.flex,0,0,0,0)
     // 4) Animated outer rivers, highland lakes & cascading waterfalls
     gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
     gl.uniform1i(outerU.kind,1)

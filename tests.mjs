@@ -2929,6 +2929,8 @@ test('a waiting release only reloads a running game on request',async()=>{
 import {withRoads} from './dist/road-scene.js'
 import {createLandscape,orchardHill,outerHeight,lakes,peaks,waterfalls,scenicOverlooks,stoneArch,unpackWilds} from './dist/landscape.js'
 import {createWildlife} from './dist/wildlife.js'
+const fauna=unpackWilds(gunzipSync(fs.readFileSync('dist/fauna.bin.gz')))
+createWildlife({...unpackWilds(gunzipSync(fs.readFileSync('dist/wilds.bin.gz'))),...fauna})
 test('vast outer landscape stitches cleanly around the core, has deep chasms, alpine peaks, lakes, waterfalls and valid indices',()=>{
  const world=createLandscape()
  assert.ok(world.terrainChunks.length>=25)
@@ -2997,7 +2999,7 @@ test('leaf cards stay on their sheet cell, and tall grass keeps off roads, camps
    const [u,v,k]=[m.colors[i]-2,m.colors[i+1],m.colors[i+2]]
    assert.ok(u>=0&&u<=1&&v>=0&&v<=1&&k>=0&&k<6,m.name)
   }
-  assert.ok(leaves>=12,m.name)
+  assert.ok(leaves>=12||m.name==='outerLily',m.name)
  }
  const grass=meadow()
  assert.ok(grass.length>2000&&grass.length<9000)
@@ -3015,7 +3017,7 @@ test('leaf cards stay on their sheet cell, and tall grass keeps off roads, camps
 })
 test('living wildlife ecosystem renders valid meshes and animates grounded herds, birds, eagles and fish',()=>{
  const wild=createWildlife()
- const expected=['wildStag','wildDoe','wildFawn','wildGoat','wildBoar','wildFox','eagleBody','eagleWing','birdBody','birdWing','riverFish']
+ const expected=['wildStag','wildDoe','wildFawn','wildGoat','wildBoar','wildFox','eagleBody','birdBody','riverFish']
  for(const name of expected){
   const m=wild.meshes[name]
   assert.ok(m,name)
@@ -3029,6 +3031,17 @@ test('living wildlife ecosystem renders valid meshes and animates grounded herds
   for(const name of expected)assert.ok(species.has(name),'missing active '+name)
   for(const a of frame)assert.ok(a.slice(1).every(Number.isFinite),'non-finite wildlife pose '+a[0])
  }
+ // A quiet valley: a few small groups, never a herd on every slope.
+ assert.ok(wild.pops.groundCritters.length<=16)
+ // Legs cycle only while the animal covers ground, and heads stay up on the move.
+ let walked=0,grazed=0
+ for(let t=0;t<90;t+=.5)for(const a of wild.sample(t).filter(a=>wild.meshes[a[0]].flex?.[0]===1)){
+  const [,,,,,,,,tilt,,going,dip]=a
+  assert.equal(tilt,0)
+  assert.ok(going>=0&&going<=1&&dip>=0&&dip<=1.5)
+  if(going===1){walked++;assert.ok(Math.abs(dip)<1e-9)}else if(dip>.3)grazed++
+ }
+ assert.ok(walked&&grazed)
  // Wildlife never touches Minh's power grid or farm state
  const g=f.start()
  const powerBefore=structuredClone(g.power)
@@ -3038,7 +3051,7 @@ test('living wildlife ecosystem renders valid meshes and animates grounded herds
 test('sculpted wilds.bin.gz unpacks all 34 Blender-compatible models and swaps cleanly into landscape and wildlife',()=>{
  const wilds=unpackWilds(gunzipSync(fs.readFileSync('dist/wilds.bin.gz')))
  const props=['outerPine','outerFrostPine','outerOak','outerMaple','outerBlossom','outerBamboo','outerBoulder','outerFern','outerArch','outerCloud','outerPeakCrag','outerRiverRock','outerWaterfallLedge','outerCedar','outerAppleWild','outerWillow','outerShrub','outerLily']
- const animals=['wildStag','wildDoe','wildFawn','wildGoat','wildBoar','wildFox','eagleBody','eagleWing','birdBody','birdWing','riverFish','wildZombie0','wildZombie1','wildZombie2','wildZombieFeed','wildCarcass']
+ const animals=['wildZombie0','wildZombie1','wildZombie2','wildZombieFeed']
  for(const name of [...props,...animals]){
   const m=wilds[name]
   assert.ok(m,'missing wilds model '+name)
@@ -3054,16 +3067,17 @@ test('sculpted wilds.bin.gz unpacks all 34 Blender-compatible models and swaps c
  }
  const world=createLandscape(wilds)
  for(const name of props)assert.deepEqual(world.props[name].indices,wilds[name].indices,'landscape did not use packed '+name)
- const wild=createWildlife(wilds)
+ const wild=createWildlife()
  for(const name of animals)assert.deepEqual(wild.meshes[name].indices,wilds[name].indices,'wildlife did not use packed '+name)
- // Paired left/right eagle & bird wings flap with identical roll sign so both rise together
- const frame=wild.sample(3.7)
- const eagleWings=frame.filter(a=>a[0]==='eagleWing')
- assert.ok(eagleWings.length>=2&&eagleWings.length%2===0)
- for(let i=0;i<eagleWings.length;i+=2)assert.equal(eagleWings[i][8],eagleWings[i+1][8])
- const birdWings=frame.filter(a=>a[0]==='birdWing')
- assert.ok(birdWings.length>=2&&birdWings.length%2===0)
- for(let i=0;i<birdWings.length;i+=2)assert.equal(birdWings[i][8],birdWings[i+1][8])
+ // Scanned animals: real proportions, standing on the ground, detailed hides.
+ for(const name of ['wildStag','wildDoe','wildFawn','wildGoat','wildBoar','wildFox','eagleBody','birdBody','riverFish','dolphin','whale','seaTurtle','wildCarcass']){
+  const m=fauna[name],paint=new Set()
+  assert.deepEqual(wild.meshes[name].indices,m.indices)
+  for(let i=0;i<m.colors.length;i+=3)paint.add(m.colors.slice(i,i+3).join())
+  assert.ok(paint.size>200,name+' has a flat hide')
+  assert.equal(Boolean(wild.meshes[name].flex),name!=='wildCarcass')
+  if(name.startsWith('wild')&&name!=='wildCarcass')assert.ok(Math.abs(m.positions.reduce((a,v,i)=>i%3===1?Math.min(a,v):a,9))<.01,name)
+ }
 })
 test('outer wild zombies cluster unevenly across the map, exhibit diverse behaviors, feed on wildlife carcasses and never enter Minh’s farm',()=>{
  const wild=createWildlife()
@@ -5646,7 +5660,7 @@ test('dolphins breach and land, whales breathe and dive, turtles paddle and subm
   const poses=[]
   sampleSea(poses,frame/10)
   const swimmers=[]
-  for(const [name,x,y,z,a,w,h,d,tilt] of poses){
+  for(const [name,x,y,z,a,w,h,d,tilt,,beat] of poses){
    assert.ok(meshes[name]&&[x,y,z,a,w,h,d,tilt].every(Number.isFinite),name)
    assert.ok(w>0&&h>0&&d>0)
    assert.ok(shore(x,z)<0,name+' '+x+','+z)
@@ -5660,7 +5674,7 @@ test('dolphins breach and land, whales breathe and dive, turtles paddle and subm
    if(name==='seaDrop'&&x>70&&y>sea+2.2)events.add('spout')
    if(name==='whale'&&x>70&&tilt<-.74&&y<sea)events.add('tail')
    if(name==='seaTurtle'&&y>sea)events.add('breath')
-   if(name==='leftPaddle'&&tilt>.21)events.add('stroke')
+   if(name==='seaTurtle'&&beat>0)events.add('stroke')
   }
   if(!poses.some(([name])=>name==='seaTurtle'))events.add('dive')
  }
