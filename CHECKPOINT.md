@@ -2,6 +2,10 @@
 
 Các gói đang làm dở (trại mẫu, nước, đồi, rút gọn tính năng): xem `CHECKPOINT-GOI-VIEC.md` và `PLAN.md`.
 
+## Pháo đài trên mỏm đá · 02/01/2027
+
+Mã thử E1 và kiểm thử nằm trên [goi/doi-e1-0201](https://github.com/quantran-epi/fancy-farm/tree/goi/doi-e1-0201), tách từ `78f9d4f`. Bản thử đạt 514/514. Trên `main` chỉ ghi lại tiến độ E1. Đọc `CHECKPOINT-GOI-VIEC.md` và kiểm tra duyệt ảnh trước khi ghép. Chưa chuyển sang sân vườn, vật nuôi hoặc nhà.
+
 ## Hình ảnh trại 0 và 2 · 02/01/2027
 
 - Sau `498e8fa` đã sửa vật liệu, xe, bạt, đèn và hoạt ảnh dùng dụng cụ. Bản CPU không tải ảnh chỉ dùng cho GPU. Kiểm thử đạt 513/513. Xem phần A7 trong `CHECKPOINT-GOI-VIEC.md`. Chờ duyệt hai trại mẫu và đo trên Chrome. Giữ nguyên tám nhóm còn lại.

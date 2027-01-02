@@ -11,50 +11,84 @@ ROOT=Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(ROOT/'tools'))
 from meshlib import *
 plan=json.loads(subprocess.check_output(['node','--input-type=module','-e',f"""
-const d='{ROOT}/dist/',D=await import(d+'defense.js'),Y=await import(d+'yard-plan.js'),H=await import(d+'highlands.js')
-console.log(JSON.stringify({{bands:[.61,.77,2.01,2.17,-1.16,.48].map(D.inward),outer:D.segments(D.lowerRim),lip:D.lowerRim,low:D.lowerY,bays:[...D.gunBays,...D.northBays],links:D.links,rim:D.perimeter,road:D.segments(D.track),track:D.track,paving:Y.paving,rail:D.inward(2.06),floor:H.floor,penGate:Y.penGate}}))"""],text=True,
+const d='{ROOT}/dist/',D=await import(d+'defense.js'),Y=await import(d+'yard-plan.js'),H=await import(d+'highlands.js'),C=await import(d+'coast.js')
+console.log(JSON.stringify({{sea:C.sea,grid:D.gridY,climb:D.lanes.flat().map(p=>p.index),bands:[.61,.77,2.01,2.17,-1.16,.48].map(D.inward),outer:D.segments(D.lowerRim),lip:D.lowerRim,low:D.lowerY,bays:[...D.gunBays,...D.northBays],links:D.links,rim:D.perimeter,road:D.segments(D.track),track:D.track,paving:Y.paving,rail:D.inward(2.06),floor:H.floor,penGate:Y.penGate}}))"""],text=True,
  env={**os.environ,'PATH':os.environ.get('PATH','')+':/opt/homebrew/bin:/usr/local/bin'}))
 FLOOR=plan['floor'];BED=FLOOR-1.9
-stone=['728c9c','8099aa','8ca4b3','7796aa'];base=['47677d','52728a','486379'];steel='233849';dusk='192c3d';plate='37576b';lit='ffe6a8';water='6d7f78'
+stone=['728c9c','8099aa','8ca4b3','7796aa'];steel='233849';dusk='192c3d';plate='37576b';lit='ffe6a8'
 def place(k,x,z,a,y=0):spin(k,a);shift(k,x,y,z)
 def rows(a,b,n):return [(a+(b-a)*i/n,a+(b-a)*(i+1)/n) for i in range(n)]
 LOW=plan['low']
+# Palette used only for the outer works. The yard shares the original mesh library.
+ash=['827d71','726f68','8c887d','79766d'];iron='393a38';zinc='555550';rust='80513a'
+sand=['878065','797456','948968','6d694d']
+finishRng=random.Random(708)
+def bags(x,y,z,w,count,side=False):
+ step=w/count
+ for j in range(count):
+  d=w*-.5+step*(j+.5)
+  B(x if side else x+d,y+finishRng.uniform(-.012,.012),z+d if side else z,
+    .25 if side else step-.006,.179,step-.006 if side else .25,finishRng.choice(sand),.068,(0,finishRng.uniform(-.104,.104),0))
 def ward(l,i):
- """One straight length of curtain wall. Local +x runs along it, +z faces the moat."""
- k=len(v);L=l['length']
- # Courses of cast panels over a dark wet base. Short tiles carry the shading.
+ """Local +x runs along the wall, +z faces the moat."""
+ k=len(v);L=l['length'];moss=l['z']<-11
+ # Recessed mortar backs the dressed blocks. Cast panels stay flush above.
+ B(0,(LOW-.42)/2,-.785,L+.08,-.42-LOW,.57,'433e38',0)
+ split=finishRng.choice([1,2,2,3,4])
  for r,(lo,hi) in enumerate(rows(LOW-.05,-.42,3)):
-  for (p,q) in rows(-L/2,L/2,2):
-   B((p+q)/2,(lo+hi)/2,-.74+R(-.012,.012),q-p-.02,hi-lo-.025,.56,pick(stone),.035)
- B(0,-.235,-.63,L+.1,.30,.64,steel,.03)
- B(0,-.235,-.305,L*.72,.085,.05,'d69243',.015)
- # Steel buttress halfway between two climbing lanes, with a wall light.
- B(0,-1.69,-.46,.24,2.8,.12,plate,.02)
- if i%3==0:B(0,-.62,-.33,.30,.22,.13,dusk,.02);B(0,-.63,-.23,.20,.12,.03,lit,.01)
- crest(L);place(k,l['x'],l['z'],l['a'])
-def crest(L):
- """Slim parapet on the outer lip. Everything above the wall walk stays within
- .70 of the rim, so the handlers and their dogs have a clear lane behind it."""
- w=L*.30
- B(0,.30,-.47,L+.06,.64,.24,pick(stone),.03)
+  for p,q in rows(-L/2,L/2,2):
+   depth=R(-.012,.012);tone=pick(ash)
+   if r==0:
+    for j,(u,w) in enumerate(rows(lo,hi,3)):
+     n=max(1,round((q-p)/.57)+j%2)
+     for left,right in rows(p,q,n):
+      B((left+right)/2,(u+w)/2,-.514+finishRng.uniform(-.016,.014),right-left-.017,w-u-.02,.15,
+        finishRng.choice(['554f47','5e594d',tone,'5d5f44' if moss else '655d51']),finishRng.uniform(.021,.048))
+   else:
+    B((p+q)/2,(lo+hi)/2,-.549+depth,q-p-.015,hi-lo-.015,.18,tone,.018)
+    for j in range(1,split+1):B((p+q)/2,lo+j*(hi-lo)/(split+1),-.458+depth,q-p-.022,.012,.008,'5a554d',0)
+ B(0,-.235,-.63,L+.1,.30,.64,'68645b',.03)
+ if i%3==0:
+  B(0,-.62,-.36,.30,.22,.13,iron,.02);B(0,-.63,-.28,.20,.12,.03,lit,.01)
+ elif split==2:
+  B(0,-1.76,-.421,.66,.53,.048,zinc,.017,(0,0,.052))
+  for x in (-.246,.246):
+   for y in (-1.93,-1.59):B(x,y,-.387,.05,.05,.028,rust,.006)
+ else:
+  B(0,-.249,-.31,.26,.094,.19,'312e29',.018)
+  for x in (-.063,.027,.086):
+   h=finishRng.uniform(.4,1.64)
+   B(x,-.385-h*.5,-.44,.051,h,.022,'524d39' if moss else '5d5347',.008)
+ crest(L,i);place(k,l['x'],l['z'],l['a'])
+def crest(L,i):
+ # Keep all parapet details outside the patrol lane.
+ w=L*finishRng.uniform(.23,.34)
+ B(0,.30,-.47,L+.06,.64,.24,pick(ash),.03)
  for s in (-1,1):
-  B(s*(L/2-w/2),.78,-.47,w+.03,.36,.24,pick(stone),.03);B(s*(L/2-w/2),.975,-.47,w+.07,.055,.32,steel,.015)
- B(0,.635,-.47,L-2*w-.02,.05,.32,steel,.015)
- n=max(3,round(L/.30))
- for j in range(n):
-  x=-L/2+(j+.5)*L/n;y=.64 if abs(x)<L/2-w else .98
-  line((x,y-.08,-.40),(x,y+.13,-.20),.030,plate,b=0)
+  x=s*(L/2-w/2);tone=pick(ash)
+  if finishRng.random()<.34:
+   for y in (.704,.867):bags(x,y,-.47,w,1 if w<.75 else 2)
+  else:
+   B(x,.78,-.47,w+.03,.36,.24,tone,.038)
+   B(x,.975,-.47,w+.07,.055,.32,iron,.015)
+ B(0,.635,-.47,L-2*w-.02,.05,.32,iron,.015)
+ if i%7==4:
+  B(0,.37,-.322,.69,.46,.04,zinc,.008)
+  for x in (-.24,.24):B(x,.376,-.29,.052,.51,.052,rust,.007)
+ elif i%5==1:
+  for j in range(-4,5):
+   x=j*.095;h=.43+.22*cos(j*.74)
+   B(x,.64-h/2,-.284,.086,h,.03,sand[j%4],.008,(.14,0,.025*j))
 def column(p):
- # Keep the lower passage clear behind the gunners.
  k=len(v)
- C(0,(LOW-.2)/2,-.74,.313,-.2-LOW,stone[2],1,0,12)
- for y in (LOW+.10,-.235):C(0,y,-.66,.375,.20,steel,1,.02,12)
- C(0,.45,-.49,.175,1.10,stone[2],1,0,12);C(0,1.01,-.49,.205,.09,steel,1,.02,12);C(0,1.09,-.49,.12,.08,plate,.7,0,10)
+ for y,h in ((LOW+.16,.34),((LOW-.25)/2,-.25-LOW),(-.24,.19)):
+  B(0,y,-.704,.49 if h<1 else .39,h,.62,'605b50' if h<1 else '756f64',.043)
+ B(0,.45,-.49,.32,1.10,.32,ash[1],.025);B(0,1.01,-.49,.39,.09,.38,iron,.016)
  place(k,p['x'],p['z'],p['a'])
 def wall(name,ids):
  for i in ids:
   ward(plan['links'][i],i)
-  column(plan['rim'][i])
+  if i in (0,23,27,41) or i in plan['bays'] or (i-1)%N in plan['bays']:column(plan['rim'][i])
  finish(name,0)
 N=len(plan['links'])
 def strip(i,j,y,n,colors):
@@ -70,82 +104,147 @@ def strip(i,j,y,n,colors):
 def deck():
  for i,l in enumerate(plan['road']):
   L=l['length'];k=len(v)
-  B(0,-.09,0,L+.03,.18,1.54,steel,.01)
+  B(0,-.09,0,L+.03,.18,1.54,iron,.01)
   place(k,l['x'],l['z'],l['a'])
-  strip(i,0,.045,1,[plate]);strip(i,1,.045,max(1,round(L/.95)),['bdbbb1','c8c5ba','c4c2b8']);strip(i,2,.045,1,[plate])
+  strip(i,0,.045,1,[zinc]);strip(i,1,.045,max(1,round(L/.95)),['7b796e','838076','7d7c70']);strip(i,2,.045,1,[zinc])
  finish('fortDeck',0)
+def crag():
+ # Profile at each station of the mitred ring. Positive depths recede into the hill.
+ rng=random.Random(147)
+ face=plan['lip'];inner=plan['bands'][5];rim=[]
+ sea=plan['sea']
+ for i,seg in enumerate(plan['outer']):
+  j=(i+1)%N
+  n=round(seg['length']/.42)
+  for k in range(n):
+   t=(k+rng.uniform(-.19,.19))/n if k else 0
+   point=lambda r: Vector([(1-t)*r[i][a]+t*r[j][a] for a in ('x','z')])
+   p=point(face);back=(point(inner)-p)/1.84
+   s=seg['start']+t*seg['length']
+   # Keep the climbing faces, sockets and lifting gear inside the old outline.
+   safe=i in plan['bays'] or i in (11,12,13) or i in plan['climb'] or j in plan['climb']
+   row=[]
+   for h in range(19):
+    # A shallow shelf at the old dry landing separates the toe from the cliff.
+    if h==0:y=BED
+    elif h==1:y=sea-.38
+    elif h==2:y=sea
+    elif h==3:y=FLOOR
+    elif h==4:y=FLOOR+.016
+    elif h==18:y=LOW-.056
+    else:y=FLOOR+(LOW-.056-FLOOR)*(h-4+.32*sin(.95*s)+rng.uniform(-.18,.18))/14
+    fold=sin(.91*s+.84*y)+.46*cos(2.35*s-1.9*y)
+    fault=abs(sin(1.55*s+.52*y+.7*sin(s)))
+    bed=sin(5.1*y-.94*s+.57*cos(1.6*s))
+    cut=max(0,1-fault*4)
+    if h<=1:d=-.58-.30*cos(s)-.12*fold
+    elif h<=3:d=-.54-.12*sin(2*s)-.09*fold
+    elif h==4:d=.359 if safe else .14+.18*fold
+    elif h==18:d=.38
+    else:
+     d=.34+.22*fold+.13*bed+.21*cut+rng.uniform(-.087,.087)
+     if abs(y-plan['grid'])<.51:d=max(d,.41+.05*bed)
+     if y>LOW-.6:d=min(.55,d)
+     if safe:d=min(.49,d)
+     d=max(.36+.022*bed+.027*cut if safe else -.24,d)
+    x,z=p+back*d
+    wet=max(0,min(1,(sea+.60-y)*2))
+    moss=max(0,1-abs(y-sea-.79+.18*fold)*2.8)*min(1,max(0,.65+.6*cos(s*2.4)))
+    tone=(.84+.077*bed+.068*fold-.25*cut+rng.uniform(-.053,.053))*(1-.48*wet)
+    c=tuple(round(tone*(base+moss*change)) for base,change in zip((145,136,121),(-49,-23,-58)))
+    row.append((Vector((x,y,z)),c))
+   rim.append(row)
+ def triangle(a,b,c):
+  normal=(b[0]-a[0]).cross(c[0]-a[0]).normalized()
+  k=len(v);v.extend((p,normal,rgb) for p,rgb in (a,b,c));f.append((k,k+1,k+2))
+ top=(Vector((0,LOW-.056,0)),col('514d46'))
+ bottom=(Vector((0,BED,0)),col('373938'))
+ for i,b in enumerate(rim):
+  a=rim[i-1]
+  triangle(b[0],a[0],bottom);triangle(a[-1],b[-1],top)
+  for j in range(1,len(a)):
+   if rng.random()<.5:
+    triangle(a[j-1],b[j-1],a[j]);triangle(a[j],b[j-1],b[j])
+   else:
+    triangle(a[j-1],b[j-1],b[j]);triangle(a[j-1],b[j],a[j])
+ # Broken blocks below the wet line. Keep the landing and tender channels open.
+ for i in (0,1,2,3,20,21,22,27,28,32,34,36,39,40,41):
+  l=plan['outer'][i];k=len(v);r=rng.uniform(.29,.68)
+  S(0,sea-.08,.46,r*1.39,r,r*.75,'635e50',7,(.29,rng.random(),rng.uniform(-.6,.6)))
+  place(k,l['x'],l['z'],l['a'])
+ finish('fortRock',0)
 def quay():
- # Outer wall, continuous lower walk, dry footing and six cantilevered gun bays.
+ # Continuous lower walk and six cantilevered gun bays.
  for i,l in enumerate(plan['outer']):
-  strip(i,4,LOW,3,['b9b6a8','c7c4b5','c0bdb3'])
+  strip(i,4,LOW,3,['797769','858073','78756e'])
   k=len(v);L=l['length']
-  B(0,(BED+LOW-.04)/2,-.64,L+.09,LOW-BED-.04,.58,plate,.03)
-  for r,(lo,hi) in enumerate(rows(FLOOR,LOW-.12,3)):
-   B(0,(lo+hi)/2,-.52,L-.024,hi-lo-.025,.40,pick(base),.022)
-  B(0,LOW-.18,-1.04,L+.06,.28,1.57,steel,.02)
-  B(0,LOW-.15,-.33,L+.04,.07,.035,'d69243',0)
+  B(0,LOW-.18,-1.04,L+.06,.28,1.57,iron,.02)
+  for a,b in rows(-L/2,L/2,3):
+   B((a+b)/2,LOW-.165,-.31,b-a-.014,.28,.22,pick(['534f48','656051','605951']),.018)
   if i in plan['bays']:
-   B(0,LOW-.116,.04,1.76,.22,1.91,steel,.04)
+   B(0,LOW-.116,.04,1.76,.22,1.91,iron,.04)
    B(0,LOW-.011,.04,1.66,.034,1.81,'899295',.015)
    for d in (-1,1):
-    line((d*.59,LOW-1.20,-.35),(d*.59,LOW-.21,.74),.132,steel)
-    B(d*.83,LOW+.16,.34,.1,.36,1.22,plate,.025)
-   C(0,LOW+.24,.59,.344,.56,steel,1,.02,12)
+    line((d*.59,LOW-1.20,-.35),(d*.59,LOW-.21,.74),.132,iron)
+    B(d*.83,LOW+.16,.34,.1,.36,1.22,zinc,.025)
+   C(0,LOW+.24,.59,.344,.56,iron,1,.02,12)
   else:
-   B(0,LOW+.267,-.39,L+.04,.54,.24,pick(stone),.02);B(0,LOW+.56,-.39,L+.06,.08,.29,steel,.012)
-   for d in (-1,1):B(d*L*.35,LOW+.675,-.39,L*.30,.17,.24,plate,.018)
-  for a,b in rows(-L/2,L/2,2):
-   B((a+b)/2,FLOOR-.069-.005*(i%2),.24,b-a-.016,.18,1.39,pick(base),.02)
-   B((a+b)/2,FLOOR-.95,.24,b-a-.016,1.62,1.31,water,.02)
-  B(0,FLOOR+.035,.86,L+.05,.07,.12,steel,.01)
+   B(0,LOW+.267,-.39,L+.04,.54,.24,pick(ash),.02);B(0,LOW+.56,-.39,L+.06,.08,.29,iron,.012)
+   for d in (-1,1):B(d*L*.35,LOW+.675,-.39,L*.30,.17,.24,zinc,.018)
+  for d in (-1,1):B(d*L*.36,LOW-.38,-.51,.22,.31,.52,pick(['534f48','656051','605951']),.033)
   place(k,l['x'],l['z'],l['a'])
   p=plan['lip'][i];k=len(v)
-  C(0,FLOOR-.915,.08,.85,1.82,water,1,0,12);C(0,FLOOR-.068,.08,.85,.114,base[0],1,0,12)
-  C(0,LOW+.38,-.4,.14,.8,plate,1,0,10)
+  C(0,LOW+.38,-.4,.14,.8,zinc,1,0,10)
   place(k,p['x'],p['z'],p['a'])
  finish('fortQuay',0)
 def bunker():
  # Open rear access, armour on both flanks, clear barrel traverse over the low sill.
  for side in (-1,1):
   x=side*.86
-  for z in (-1.05,.29):B(x,1.06,z,.105,2.16,.105,steel,.014)
-  B(x,.354,-.43,.136,.71,1.47,plate,.018)
-  B(x,.74,-.43,.16,.07,1.48,'d69243',.008)
-  B(x,1.94,-.40,.13,.28,1.51,plate,.018)
-  line((x,1.49,-1.05),(x,1.89,-.64),.077,steel)
- B(0,2.12,-.39,2.13,.17,1.99,steel,.038)
- B(0,2.244,-.39,2.04,.11,1.9,'296962',.028)
- for i in range(-3,4):B(i*.286,2.31,-.39,.036,.033,1.86,'3e8076',.006)
- B(0,2.094,.612,1.99,.046,.032,'e7ad54',.005)
+  for z in (-1.05,.29):B(x,1.06,z,.105,2.16,.105,iron,.014)
+  B(x,.354,-.43,.136,.71,1.47,zinc,.018)
+  for h in (.44,.604,.764):bags(x,h,-.43,1.58,3,True)
+  B(x,1.94,-.40,.13,.28,1.51,zinc,.018)
+  line((x,1.49,-1.05),(x,1.89,-.64),.077,iron)
+ B(0,2.12,-.39,2.13,.17,1.99,iron,.038)
+ for i in range(-7,8):B(i*.134,2.22,-.39,.042,.054,1.95,zinc,.009)
+ for z in (-1.03,.29):bags(0,2.304,z,1.99,4)
+ for i in range(-5,6):
+  x=i*.177
+  line((x,2.43,-1.14),(x,2.24,-.38),.041,sand[i%4],b=0)
+  line((x,2.24,-.38),(x,2.43,.39),.041,sand[(i+1)%4],b=0)
+ for z in (-.98,-.72,-.46,-.20,.06,.32):B(0,2.27+abs(z+.38)*.226,z,1.93,.036,.045,'56573d',0)
  B(0,2.015,-.25,.82,.036,.09,lit,.007)
  finish('fortBunker',.21)
 def turret():
  """Local +z faces the river. The patrol passes between the legs along x."""
  for sx in (-1,1):
   for sz in (-1,1):
-   B(sx*1.02,1.0,sz*.98,.22,2.02,.22,steel,.03);B(sx*1.02,.16,sz*.98,.40,.34,.40,stone[1],.05)
-   line((sx*1.02,1.25,sz*.98),(sx*.52,1.92,sz*.98),.10,plate)
-   B(sx*1.02,3.0,sz*.98,.12,1.80,.12,steel,.02)
-  line((-.98,.45,sx*.98),(.98,1.85,sx*.98),.07,plate)
- B(0,2.015,0,2.46,.20,2.38,steel,.04);B(0,2.10,0,2.34,.035,2.26,'8c8f8c',.01)
- B(0,1.985,1.215,2.50,.13,.05,'d69243',.015);B(0,1.86,0,1.7,.10,1.6,dusk,.02)
- # Armoured breastwork: cast panels below, glass above, open at the ladder.
+   B(sx*1.02,1.0,sz*.98,.22,2.02,.22,iron,.03);B(sx*1.02,.16,sz*.98,.40,.34,.40,ash[1],.05)
+   line((sx*1.02,1.25,sz*.98),(sx*.52,1.92,sz*.98),.10,zinc)
+   B(sx*1.02,3.0,sz*.98,.175,1.80,.175,'5d4935',.02)
+  line((-.98,.45,sx*.98),(.98,1.85,sx*.98),.07,zinc)
+ B(0,2.015,0,2.46,.20,2.38,iron,.04);B(0,2.10,0,2.34,.035,2.26,'8c8f8c',.01)
+ B(0,1.985,1.215,2.50,.13,.05,rust,.015);B(0,1.86,0,1.7,.10,1.6,'262725',.02)
+ # Armoured breastwork: cast panels below, sandbags above, open at the ladder.
  for s in (-1,1):
-  for (p,q) in rows(-1.0,1.0,2):B(s*1.14,2.48,(p+q)/2,.13,.70,q-p-.02,pick(stone),.03)
-  B(s*1.14,2.86,0,.17,.06,2.14,steel,.015);B(s*1.14,3.06,0,.035,.34,1.84,'86c3c8',.01)
- for (p,q) in rows(-1.14,1.14,3):B((p+q)/2,2.40,1.13,q-p-.02,.54,.13,pick(stone),.03)
- B(0,2.70,1.13,2.40,.06,.17,steel,.015)
- for s in (-1,1):B(s*.80,2.48,-1.12,.58,.70,.11,pick(stone),.03);B(s*.80,2.86,-1.12,.62,.06,.15,steel,.015)
- for s in (-1,1):line((s*.27,.0,-.92),(s*.27,2.75,-1.20),.065,plate)
- for j in range(8):B(0,.25+.25*j,-.945-.025*j,.50,.05,.07,plate,.01)
+  for (p,q) in rows(-1.0,1.0,2):B(s*1.14,2.48,(p+q)/2,.13,.70,q-p-.02,pick(ash),.03)
+  B(s*1.14,2.86,0,.17,.06,2.14,iron,.015);bags(s*1.14,2.97,0,2.18,4,True)
+ for (p,q) in rows(-1.14,1.14,3):B((p+q)/2,2.40,1.13,q-p-.02,.54,.13,pick(ash),.03)
+ B(0,2.70,1.13,2.40,.06,.17,iron,.015);bags(0,2.813,1.13,2.41,5)
+ for s in (-1,1):B(s*.80,2.48,-1.12,.58,.70,.11,pick(ash),.03);B(s*.80,2.86,-1.12,.62,.06,.15,iron,.015)
+ for s in (-1,1):line((s*.27,.0,-.92),(s*.27,2.75,-1.20),.065,zinc)
+ for j in range(8):B(0,.25+.25*j,-.945-.025*j,.50,.05,.07,zinc,.01)
  B(.82,2.27,-.74,.36,.30,.42,'5a6b43',.03);B(.82,2.44,-.74,.38,.05,.44,'76875a',.01)
  finish('fortFrame',.6)
  # The roof hangs at 3.889 over the same posts and can be cut away alone.
- B(0,.075,.06,2.92,.15,2.86,steel,.04);B(0,.175,.06,2.74,.07,2.68,'246460',.02)
- for j in range(-3,4):B(j*.39,.225,.06,.045,.045,2.64,'3a979c',.01)
- B(0,.04,1.50,2.90,.10,.05,'d69243',.015);B(0,-.012,.95,1.6,.03,.07,lit,0);B(0,-.012,-.75,1.6,.03,.07,lit,0)
- B(-.72,.34,-.55,.62,.24,.72,plate,.04);C(-.72,.47,-.55,.22,.04,dusk,1,.01,14)
- C(.95,1.05,-.95,.035,1.70,steel,.6,0,8);B(.95,1.35,-.95,.62,.035,.035,plate,0);B(.95,1.60,-.95,.40,.035,.035,plate,0);S(.95,1.93,-.95,.055,.055,.055,'e8503a',8)
+ for x in (-1.02,1.02):B(x,.032,.06,.175,.162,3.12,'634d37',.019)
+ for z in (-1.05,1.05):B(0,.024,z,3.06,.13,.145,iron,.012)
+ B(0,.222,.06,3.02,.074,2.96,iron,.015,(.072,0,0))
+ for j in range(-10,11):B(j*.142,.278,.06,.043,.05,3.01,zinc,.007,(.072,0,0))
+ B(0,-.012,.95,1.6,.03,.07,lit,0);B(0,-.012,-.75,1.6,.03,.07,lit,0)
+ B(-.72,.382,-.55,.62,.24,.72,zinc,.04);C(-.72,.51,-.55,.22,.04,'262725',1,.01,14)
+ C(.95,1.05,-.95,.035,1.70,iron,.6,0,8);B(.95,1.35,-.95,.62,.035,.035,zinc,0);B(.95,1.60,-.95,.40,.035,.035,zinc,0);S(.95,1.93,-.95,.055,.055,.055,'e8503a',8)
  finish('fortRoof',.5)
 def paving():
  cell=.48;rail=[(p['x'],p['z']) for p in plan['rail']]
@@ -361,7 +460,7 @@ def lookout():
  finish('fortLook',.12)
 half=[i for i in range(N) if i>=38 or i<=5],[i for i in range(6,18)],[i for i in range(18,38)]
 for name,ids in zip(('fortWest','fortSouth','fortEast'),half):wall(name,ids)
-deck();quay();bunker();turret();paving();gate()
+deck();crag();quay();bunker();turret();paving();gate()
 villa();barn();cabin();kitchen();depot();turbine();blades();rails();lantern();lookout()
 head=json.dumps(models,separators=(',',':')).encode();head+=b' '*((-len(head))%4)
 out=Path(sys.argv[sys.argv.index('--')+1])/'fort-cast.bin.gz'

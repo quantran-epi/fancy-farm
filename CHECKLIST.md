@@ -15,7 +15,8 @@
 - [ ] Dựng lại trại dân cho giống nơi có người sống.
 - [ ] Trại mẫu 0 và 2, gửi ảnh để duyệt trước khi làm 8 nhóm còn lại.
 - [ ] Trạm M4 và M7 làm mẫu, rồi 5 trạm còn lại.
-- [ ] Đồi đợt 1: mỏm đá và tường. Đợt 2: sân, vườn, chó, mèo, vật nuôi mẫu thật. Đợt 3: nhà cửa.
+- [x] Bản thử E1 trên nhánh `goi/doi-e1-0201`. Dựng mỏm đá, tường và chòi, kiểm tra 10 góc cả lúc giao tranh.
+- [ ] Duyệt hình E1, đo trên Chrome và ghép vào `main`. Sau khi duyệt mới làm sân, vườn, vật nuôi ở E2 và nhà cửa ở E3.
 - [ ] Rút gọn tính năng, mọi việc vận hành qua Kiên, chỉ xem nơi xa bằng drone hoặc đi thị sát.
 - [x] Nhà bếp riêng, nhà Minh một tầng, Nhà chung hai tầng, bỏ bàn bi-a. `npm test` đạt 509/509.
 - [ ] Xem trên điện thoại thật.

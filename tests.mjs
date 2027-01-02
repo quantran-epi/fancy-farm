@@ -11984,6 +11984,45 @@ test('the two north shelters face the road, sweep on house power and never chang
  assert.equal(JSON.stringify(g),saved)
  assert.equal(g.power.turrets.length,4)
 })
+test('the wet rock ring closes below the patrol floor and keeps the climbing lanes and guns clear',async()=>{
+ const {lowerRim}=await import('./dist/defense.js')
+ const {materialOf}=await import('./dist/gpu.js')
+ const {fortParts}=await import('./dist/watch-scene.js')
+ assert.ok(fortParts.includes('fortRock'))
+ assert.equal(materialOf('fortRock'),5)
+ const pack=fs.readFileSync('dist/fort-cast.bin.gz'),raw=gunzipSync(pack),start=4+raw.readUInt32LE(0)
+ assert.ok(pack.length<=1449857+600000)
+ const [,offset,n,m]=JSON.parse(raw.subarray(4,start)).find(([id])=>id==='fortRock')
+ const points=[],edges=new Map(),outer=segments(lowerRim)
+ const slots=lanes.flat().concat([...gunBays,...northBays].map(i=>outer[i]))
+ let high=-Infinity,low=Infinity
+ for(let i=0;i<n;i++){
+   const p=start+offset+12*i
+   const x=raw.readInt16LE(p)/1000,y=raw.readInt16LE(p+2)/1000,z=raw.readInt16LE(p+4)/1000
+   points.push(x+','+y+','+z)
+   high=Math.max(high,y);low=Math.min(low,y)
+   assert.ok(y<lowerY&&insideBend(x,z)&&quay(x,z)>-1,'rock outside the island '+points[i])
+   if(y<=floor)continue
+   for(const q of slots){
+     const dx=x-q.x,dz=z-q.z
+     if(Math.abs(dx*Math.cos(q.a)-dz*Math.sin(q.a))>.62)continue
+     const d=dx*Math.sin(q.a)+dz*Math.cos(q.a)
+     assert.ok(d<=-.319,'rock in front of the wall '+points[i]+' at '+q.x+','+q.z)
+   }
+ }
+ assert.ok(high>lowerY-.1&&low<sea-1)
+ // Weld the flat-shaded faces by their millimetre coordinates, including the seam.
+ for(let i=0;i<m;i++){
+   const face=[0,2,4].map(k=>points[raw.readUInt16LE(start+offset+n*12+i*6+k)])
+   assert.equal(new Set(face).size,3)
+   for(const [j,a] of face.entries()){
+     const b=face[(j+1)%3],key=a<b?a+'/'+b:b+'/'+a
+     const edge=edges.get(key)??{count:0,sum:0}
+     edge.count++;edge.sum+=a<b?1:-1;edges.set(key,edge)
+   }
+ }
+ for(const [key,e] of edges)assert.ok(e.count===2&&!e.sum,key)
+})
 test('both patrol floors have exactly one upward surface across the full ring',async()=>{
  const {inward}=await import('./dist/defense.js')
  const raw=gunzipSync(fs.readFileSync('dist/fort-cast.bin.gz')),start=4+raw.readUInt32LE(0)

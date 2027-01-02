@@ -549,7 +549,13 @@ function world(){
  ramparts(put,fort)
  if(fort){
    put('fortPosts',-4.35+west,penGate[1])
-   // Every third buttress of the wall carries a yard light.
+   // Root clumps on exposed seams below the wire, clear of the climbing lanes.
+   for(const [x,y,z] of [[-14.34,-7.2,.89],[-13.36,-7.23,4.47],[12.9,-7.29,3.89],[14.13,-7.45,.06],
+     [-1.01,-7.35,-13.78],[-10.84,-7.47,-14.37],[12.12,-7.39,-13.7],[-14.52,-7.22,-12.09],[9.14,-7.15,-14.05],[14.11,-7.24,-12.16]]){
+     put('bush',x,z,.49,x,y-.08,.47,.57)
+     put('grass',x+.17,z,1.48,z,y-.09,1.5,1.23)
+   }
+   // Every third panel of the wall carries a yard light.
    links.forEach(({x,z,a},i)=>{if(i%3===0)lamps.push([x-.19*sin(a),-.63,z-.19*cos(a),1])})
    // The strip under each gun shelter roof.
    for(const {x,z,a} of [...gunMounts,...northMounts])lamps.push([x-.25*sin(a),lowerY+1.97,z-.25*cos(a),1,1.6])

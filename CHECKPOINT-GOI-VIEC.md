@@ -10,7 +10,7 @@ Hai gói này **chưa xong và chưa được duyệt hình**. Yêu cầu và c�
 | --- | --- | --- | --- |
 | A. 2 trại mẫu | Đã sửa hai trại, chờ duyệt ảnh và đo trên Chrome | `main` | phiên mới |
 | B. Nước | Đã nối dòng chảy, thác và sương. Chờ duyệt ảnh và đo trên Chrome | `main` | phiên mới |
-| E1. Đồi trên mỏm đá | Mới chụp ảnh gốc, chưa sửa mã | không có mã cần giữ | phiên mới |
+| E1. Đồi trên mỏm đá | Bản thử xong, chờ duyệt ảnh và đo trên Chrome | [goi/doi-e1-0201](https://github.com/quantran-epi/fancy-farm/tree/goi/doi-e1-0201) | phiên mới |
 | D. Trạm M4, M7 | Chờ bộ đồ vật của gói A | chưa có | phiên mới |
 | E2, E3. Sân, vườn, vật nuôi, nhà cửa | Chờ người chơi duyệt E1 | chưa có | phiên mới |
 | F. Rút gọn tính năng | Agent Haiku đang chạy chặng 1, chưa ghép, chưa có gì để ghép lúc ghi | worktree `agent-a6e15508001c8fa30` | phiên cũ giữ |
@@ -100,9 +100,13 @@ Nếu một gói cần tệp của bên kia, dừng phần đó và ghi vào đ�
 
 ## Gói E1: đồi trên mỏm đá
 
-- Mới chụp 9 ảnh gốc ở `/tmp/ff/fortwork/before/`, tải vài ảnh tham khảo, và xuất thử gói tường khi chưa sửa.
-- Gói xuất thử không trùng gói trong kho sau khi giải nén. Chưa rõ vì sao. So từng lưới trước khi thay gói, vì cùng tệp chứa cả nhà, chuồng và bếp.
-- Chưa sửa `tools/fort.py`. Bắt đầu từ E1.0 và E1.1 trong `PLAN.md`.
+**Bản thử ngày 02/01/2027 trên nhánh `goi/doi-e1-0201`, tách từ `78f9d4f`. Chưa ghép mã E1 vào `main`.**
+
+- Xuất lại bản gốc với Blender 4.3.2. Trong 21 lưới, 17 lưới trùng từng byte. 4 lưới còn lại có cùng đỉnh, pháp tuyến, màu và tam giác có hướng, khác thứ tự ghi chỉ số. So theo tên lưới và bộ ba chỉ số xoay vòng khi kiểm tra lần sau.
+- Tạo vòng đá `fortRock` từ `lowerRim`, gồm 15 tảng đá chân vách, thớ đá, rêu, đường nước và cây bám khe. Bổ sung chiếu vân đá trên mặt ngang trong vật liệu 5. Tường trên xây đá và bê tông, trụ vuông, thép vá. Sàn tuần trầm màu, công sự có bao cát, chòi lợp tôn một mái. Không đổi sân, nhà, vật nuôi, vị trí súng, đường thuyền hoặc logic phòng thủ.
+- Gói `fort-cast.bin.gz` từ 1.449.857 lên 1.485.736 byte, tăng 35.879 byte. Kiểm tra vòng đá kín theo cạnh, độ cao, hào nước, dải leo và vị trí súng. Giữ nguyên hai phép kiểm tra mặt sàn. `node tools/pwa.mjs`, `node tools/guide.mjs --check`, `git diff --check`, `npm test` đạt 514/514 trên nhánh thử. Trên `main` có 513 bài.
+- 10 cặp ảnh trước và sau ở 1920 × 1080, gồm bốn mặt, sát nước, nhìn chéo, lối tuần dưới, mép sân, 21 giờ và lúc súng khai hỏa. Dựng lớp 3D ngoại tuyến với dữ liệu thử bằng OpenGL ES 3.2. Đã chạy 10 khung bằng WASM khi không có WebGL. Tệp xem nhanh `Phao-dai-E1.jpg` và bộ ảnh `Phao-dai-E1.zip` gửi riêng cho người chơi.
+- Tiếp theo, xem phản hồi về E1, đối chiếu ảnh tham khảo và đo trên Chrome headless từ trong sân và bờ nam so với `78f9d4f` (tăng tối đa 0,8 ms). Chỉ sau khi duyệt mới ghép nhánh thử, tạo lại `dist/offline.js` và chạy lại toàn bộ test. Chưa làm E2 và E3.
 
 ## Gói F: rút gọn tính năng
 
