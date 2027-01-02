@@ -1,5 +1,31 @@
 # Điểm dừng các gói việc · 02/01/2027
 
+## Bàn giao mới nhất · 02/01/2027 · đọc mục này trước
+
+Mục này thay các bảng trạng thái cũ. Bắt đầu từ `origin/main`, không ghép lại nhà thuyền hoặc hai trạm. Đã push theo yêu cầu người chơi. Không còn phiên phụ hay khóa tệp. Không phụ thuộc vào worktree, ảnh, script hay thư mục tạm trên máy cũ.
+
+### Đã có trên main
+
+- **d60906f** nhà thuyền chân đồi hai lính. Đèn Sân vườn của Minh điều khiển đèn bến. Đã xem cùng góc qua Chrome lúc trưa và ban đêm bật/tắt. 525/525, Pages khớp 10/10 tệp. Đã kiểm tra hình học các hướng đột nhập 1, 6 và tuyến thuyền 0. Ảnh thử hai đợt đột nhập chưa bắt được người đang bơi, cần chụp lại lúc vừa áp sát trước khi gác bắn hạ. Không nới ngưỡng khoảng cách hay đổi lịch bắn.
+- **7dd7e7b** yêu cầu F3 nguyên văn và 5 tiêu chí bắt buộc ở mục dưới. Người chơi muốn chứng kiến trọn hành trình qua mắt Minh.
+- **4999f5f** ghép `goi/tram-m4-m7` 2bfc1d8 vào main theo lệnh “cứ ghép 2 trạm vào main, sẽ duyệt trên app deploy”. Đã chạy 526/526 test trên cây mã và bộ test y hệt bản ghép. Đã đối chiếu GitHub Pages, 6/6 tệp thay đổi khớp từng byte với 4999f5f. Người chơi xem hai mẫu bằng drone trên https://quantran-epi.github.io/fancy-farm/dist/ . Trạm M4 tựa vách đá, M7 ven sông. Đã gửi ảnh và đã ghép để duyệt trên app, **chưa có kết luận duyệt hình**. Giữ nguyên 5 trạm khác.
+- Nhánh `goi/nha-thuyen` cũ không chứa các sửa sau kiểm thử. **Không** lấy đè mã bến trong main. `dist/offline.js` luôn tạo lại.
+
+### Làm tiếp ngay F3 · chưa có nút đi thị sát trên main
+
+Nhánh **`goi/thi-sat` 17a5303** đã lưu phần logic. Dựa trên 7dd7e7b cùng bản nháp c3f03a6. **527/527** khi chưa có hai trạm mẫu. Không cộng dồn số test giữa các nhánh. Mã 3D và giao diện F3 chưa hoàn thành. Chưa xác nhận một chuyến chơi được trên app.
+
+1. Kéo main, lấy nhánh trên. Tạo worktree mới từ main, ghép thử bằng `git merge --no-commit --no-ff origin/goi/thi-sat`. Khi xung đột, giữ bản bàn giao mới của main, giữ test M4/M7 và hai test Inspection cuối tests.mjs. Chạy `node tools/pwa.mjs` và stage lại offline.js. Không sửa tay hash. Chạy `node --test --test-name-pattern=Inspection tests.mjs` rồi cả `npm test`. Nếu không có thay đổi khác dự kiến 528 test trước khi thêm test giao diện.
+2. `dist/errands.js` dùng `g.guard.inspection`, `inspectionBlock`, `startInspection`, `inspectionPose`, `inspectionTruck`, `cabPoint`, `inStation`, `inspectionAction`, `settleInspection`. Có 10 chặng yard → lower → rope → boat → trail → wait → board → truck → gate → station. Mốc giờ tuyệt đối tính bằng mili giây. Hạ thang 3,6 giây trước đoạn leo và lên thuyền 14,8 giây. Đợi xe 5,2 giây để nhìn thấy xe tới. Xe chạy theo stationRoute, tài xế lấy từ bases[source].squad[0]. Hai người đi cùng Kiên lấy từ ca nghỉ đủ dài, không lấy người trực. Xe bận cứu viện phải hiện giờ về. Đã chặn điều trùng xe trong rescue.js và operations.js, giữ người đi cùng qua watch.js, xử lý bù khi đóng game qua steward.js và settleErrand. Hai test mới kiểm 7 tuyến cả hai chiều, nạp lại, liên tục vị trí ở ranh giới, xe chính và hỗ trợ, không bỏ qua, cộng số chuyến đúng một lần khi xe về đỗ.
+3. `dist/game.js` thêm nút Đi thị sát vào kienMenu. Bảng riêng chọn M1–M7, báo lý do khi bận, qua travel(false) để ra sân nếu ở trong nhà, kiểm tra lại khi bắt đầu. Truyền tọa độ thật từ hero và pathAcross đảo chiều, không dùng đường mặc định khi chơi. Hiện thanh hành trình, giữ góc nhìn khi đóng bảng, khôi phục khi vào app. Nút Về nhà chỉ bắt đầu lượt về, **không có nút nhảy chặng**. Chặn Escape, thao tác khác và tab cũ phá hành trình. Mốc tự về hiện là 180 giây sau khi đến theo nháp, cần phân biệt đóng lâu với chơi chủ động. Lưu vị trí sân và hướng nhìn khi rời app.
+4. `dist/world.js`, `minh-view.js`, `eyes.js` dùng mắt Minh từ cùng một mẫu thời gian với mô hình, quay đầu tự do, tay nắm từng bậc qua reach. Thêm trạng thái lower trong privateBoat ở boats.js, **không** để thang mở khi không sử dụng. Kiên chèo, hai lính di chuyển cùng đoàn. Không để trùng người ở nhà, thuyền hay xe. Đừng dùng camera ngoài hoặc thay cảnh bằng chữ. Kiểm tra độ cao mắt khi đổi phương tiện. Tránh trễ hình do placeCrowd và afar.step khi chụp ảnh hoặc chuyển hướng.
+5. `dist/pickup.js` cabin hiện có khối kín và kính đục. Cần cabin nhìn xuyên từ ghế, vô lăng và người lái thật trong xe từ lúc tới đón, đủ chỗ cho đoàn. `dist/outpost-scene.js` dùng duy nhất một xe đúng trạm, bỏ bản sao tài xế tại readyUnit, mở cổng theo đoàn, đưa trạm trưởng ra đón, báo cáo dựa trên dữ liệu trạm. Giữ fromWork của M4/M7. Cho đi trong sân, kiểm soát va chạm, joystick và WASD. Không nối xe hay cho người ngoài lên đồi. Trên đồi vẫn tự phòng thủ, đoàn an toàn.
+6. Kiểm tra lưu, tải lại từng chặng, đổi ca, offline lâu, xe đang cứu viện và khi trạm có đột nhập. Ảnh cần chụp từ góc nhìn thật qua mắt Minh gồm lúc thả thang, tay bám thang, bến, trên sông, xe tới, trong cabin, qua cổng, gặp trạm trưởng và về nhà. Chrome headless một phiên, dữ liệu giả, không mở mục riêng tư hay bản lưu thật. Cập nhật checkpoint và push ngay từng phần. Đối chiếu Pages với byte tệp đã push.
+
+### Thứ tự sau F3
+
+F8 dọn mã cũ và F9 kiểm thử, cập nhật luật và hướng dẫn theo PLAN. Trại 0 và 2 đã được duyệt, còn tám nhóm khác. E1 đã được duyệt nên E2 sân vườn và vật nuôi, E3 nhà cửa được phép triển khai. M1, M2, M3, M5, M6 chờ nhận xét hai mẫu trên app. Xem PLAN và AGENTS, không sửa .claude, patch cũ hoặc dữ liệu cá nhân.
+
 ## M4 và M7 lên main để duyệt trong game · 02/01/2027
 
 - Người chơi yêu cầu “cứ ghép 2 trạm vào main, sẽ duyệt trên app deploy”. Đã ghép `goi/tram-m4-m7` 2bfc1d8, giữ yêu cầu F3 ngay bên dưới. Chưa nhân ra năm trạm còn lại. Dùng drone của Minh bay đến M4 và M7 để kiểm tra.

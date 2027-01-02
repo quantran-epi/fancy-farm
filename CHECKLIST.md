@@ -1,5 +1,13 @@
 # Last Survival · Tiến độ ngày 02/01/2027
 
+## Thị sát M1–M7 · 02/01/2027
+
+- [x] Ghi yêu cầu đầy đủ vào CHECKPOINT-GOI-VIEC.md.
+- [x] Lưu logic 7 tuyến và kiểm tra cả lượt đi và về trên `goi/thi-sat` 17a5303.
+- [ ] Ghép với main 4999f5f, giữ hai mẫu M4/M7.
+- [ ] Nối Kiên, mắt Minh, thang, thuyền, xe đón có tài xế, trạm trưởng, đi bộ và về nhà.
+- [ ] Kiểm tra ảnh toàn bộ hành trình trong app, lưu và mở lại, đổi ca, sự cố xe bận và ngoại tuyến.
+
 ## Thế giới bên ngoài và khuôn viên · 02/01/2027
 
 - [x] Thay đường nhựa và cầu bê tông bằng đường mòn đất, cầu gỗ. Giữ nguyên tọa độ, giờ đi và chi phí.

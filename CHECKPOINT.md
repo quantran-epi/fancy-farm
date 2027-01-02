@@ -1,5 +1,9 @@
 # Last Survival · Điểm tiếp tục ngày 02/01/2027
 
+## Bàn giao · 02/01/2027
+
+Mã chơi trên main ở 4999f5f có nhà thuyền hai lính và hai trạm M4/M7. Đã đối chiếu GitHub Pages, 6/6 tệp thay đổi khớp từng byte với 4999f5f. Phần thị sát đã lưu riêng trên `goi/thi-sat` 17a5303, mới có logic, chưa có giao diện. Đọc mục đầu của CHECKPOINT-GOI-VIEC.md để ghép nhánh và nối đủ hành trình góc nhìn thứ nhất. Người chơi sẽ duyệt hai mẫu trạm trực tiếp trên app.
+
 ## M4 và M7 · 02/01/2027
 
 Đã ghép để người chơi duyệt trên app. Chờ nhận xét trước khi làm 5 trạm còn lại. Luật thị sát cần đọc trong `CHECKPOINT-GOI-VIEC.md`.
