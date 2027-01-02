@@ -10,13 +10,21 @@ Người chơi lệnh dừng, sẽ làm tiếp ở phiên khác. Mục này mớ
 
 Mã game trên `main` và bản deploy: `a6517c8`, test 523/523, Pages khớp 12/12 tệp. Các commit sau đó trên `main` chỉ sửa checkpoint.
 
-Ba nhánh dở, **chỉ có trên máy này, chưa push, chưa ghép**:
+Ba nhánh dở, **đã push lên GitHub theo lệnh người chơi, chưa ghép `main`**. Lấy về ở máy nào cũng được:
+
+```
+git fetch origin
+git switch goi/nha-thuyen   # hoặc goi/thi-sat, goi/tram-m4-m7
+```
+
+Nhánh chưa đạt đủ test thì chưa được ghép `main`. `dist/offline.js` không ghép tay, chạy lại `node tools/pwa.mjs`.
+
 
 | Việc | Nhánh | Commit | Tình trạng |
 | --- | --- | --- | --- |
-| Nhà thuyền, hai lính | `work/boathouse-0201` | `ef6a499` | 522/524 test đạt, 2 hỏng |
-| Thị sát M1–M7 (F3), lát 1 | `worktree-agent-a6e15508001c8fa30` | `c3f03a6` | Chỉ có trạng thái và vị trí chuyến đi trong `errands.js`. Chưa có nút, chưa nối mắt Minh. Phiên chính chưa duyệt, chưa tự chạy test |
-| Trạm mẫu M4, M7 | `goi/tram-m4-m7` | `fd17623` | Mã đã commit. Phiên chính chưa duyệt, chưa tự chạy test sau lần ghép main. Lời cuối của phiên phụ: đá M4 còn lộ mặt tam giác phẳng, rọ đá M7 nhạt như giấy kẻ ô. Ảnh ở `/tmp/ff/stationwork/v9` |
+| Nhà thuyền, hai lính | `goi/nha-thuyen` | `ef6a499` | 522/524 test đạt, 2 hỏng |
+| Thị sát M1–M7 (F3), lát 1 | `goi/thi-sat` | `c3f03a6` | Chỉ có trạng thái và vị trí chuyến đi trong `errands.js`. Chưa có nút, chưa nối mắt Minh. Phiên chính chưa duyệt, chưa tự chạy test |
+| Trạm mẫu M4, M7 | `goi/tram-m4-m7` | `fd17623` | Mã đã commit. Phiên chính chưa duyệt, chưa tự chạy test sau lần ghép main. Lời cuối của phiên phụ: đá M4 còn lộ mặt tam giác phẳng, rọ đá M7 nhạt như giấy kẻ ô. Ảnh ở `/tmp/ff/stationwork/v9`, chỉ có trên máy cũ |
 
 Nhà thuyền còn phải làm:
 
@@ -30,7 +38,7 @@ Nhà thuyền còn phải làm:
 
 Thang dây: trên bản deploy chưa có cách nào làm nó thả xuống, vì nút cử Kiên đã bỏ. F3 xong mới thấy.
 
-Thứ tự đang làm dở: nhà thuyền, M4/M7, thị sát, tám trại còn lại, rồi sân vườn và vật nuôi mẫu thật. Ba việc cuối trừ thị sát chưa bắt đầu.
+Thứ tự đang làm dở: nhà thuyền, M4/M7, thị sát, tám trại còn lại, rồi sân vườn và vật nuôi mẫu thật. Tám trại, sân vườn và vật nuôi chưa bắt đầu.
 
 ## Người chơi đã duyệt (02/01/2027, chiều)
 
