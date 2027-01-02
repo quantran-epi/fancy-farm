@@ -578,17 +578,20 @@ vec3 rampart(vec3 c,vec3 q,vec3 n,vec3 dx,vec3 dy){
     if(kind==1)paint=mix(paint,texture(nature,vec3(worldPos.xz*.31,0.)).rgb*.72,moss*step(1.2,q.y));
   }else if(kind==2){
     float t=texture(craft,vec3(uv*.5,1.)).g,broad=texture(craft,vec3(uv*.11+.3,1.)).g;
-    float seam=a.y<.5?smoothstep(.016,.004,abs(fract(q.y/.24)-.5)*.24):0.;
+    float seam=a.y<.5?smoothstep(.014,.003,abs(fract(q.y/.31+.03*dirt)-.5)*.31)*smoothstep(.34,.6,t):0.;
     float run=a.y<.5?smoothstep(.5,.72,texture(craft,vec3(uv*vec2(.9,.06),1.)).g):0.;
-    paint=c*vec3(1.02,1.,.95)*(.2+.78*t+.42*broad)*(1.-.22*seam)*(1.-.3*run);
+    paint=c*vec3(1.02,1.,.95)*(.2+.78*t+.42*broad)*(1.-.15*seam)*(1.-.3*run);
   }else if(kind==3){
     float weave=texture(craft,vec3(uv*1.9,3.)).g;
     paint=c*(.28+.72*weave+.34*dirt);
     vec2 w=abs(fract(uv/.115)-.5)*.115,px=fwidth(uv)*.7+.004;
     float wire=max(smoothstep(px.x,px.x*.4,.0575-w.x),smoothstep(px.y,px.y*.4,.0575-w.y));
     paint*=1.-.3*wire*clamp(.014/max(px.x,px.y),0.,1.);
-  }else if(kind==4)paint=mix(texture(yard,vec3(uv.yx*.54,2.)).rgb,vec3(dot(texture(yard,vec3(uv.yx*.54,2.)).rgb,weigh)),.45)*(.35+2.1*c);
-  else if(kind==5){
+  }else if(kind==4||kind>11){
+    bool lying=kind==12&&a.x<max(a.y,a.z)||kind==13&&a.x>max(a.y,a.z);
+    vec3 plank=texture(yard,vec3((lying?uv:uv.yx)*.54,2.)).rgb;
+    paint=mix(plank,vec3(dot(plank,weigh)),.45)*(.35+2.1*c);
+  }else if(kind==5){
     float weave=texture(craft,vec3(uv*2.3,3.)).g;
     paint=c*(.3+.85*weave+.28*dirt);
   }else if(kind==6)paint=mix(texture(yard,vec3(uv*vec2(.52,-.52),0.)).rgb,vec3(.33,.32,.29),.38)*(.5+.9*c);

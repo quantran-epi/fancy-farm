@@ -4,9 +4,9 @@ import {MeshBuilder} from './landscape.js'
 import {bases,deck,watchX,watchZ,gunX,gunZ,mountHeight,gateLampX,gateLampY,gateLampZ,cropRows,wheelStop} from './outpost-sites.js'
 import {floor,bayZ} from './highlands.js'
 import {groundY} from './valley.js'
-const {sin,cos,PI,abs,min,max,hypot,ceil,round,sign}=Math
+const {sin,cos,PI,abs,min,max,hypot,round,sign}=Math
 // The fourth number is the surface in gpu.js. Flat renderers read the colour only.
-const steel=[96,101,100,0],dark=[54,58,57,0],drab=[84,89,66,0],panel=[38,46,58,0]
+const steel=[150,155,151,0],dark=[54,58,57,0],drab=[84,89,66,0],panel=[38,46,58,0]
 const rock=[152,146,136,1],stone=[146,139,126,10],concrete=[186,181,168,2],basket=[186,170,136,3]
 const wood=[124,101,76,4],old=[96,80,62,4],crate=[92,91,64,4],canvas=[121,120,91,5],sack=[156,141,110,5]
 const rust=[122,97,82,6],soil=[150,128,100,7],lamp=[250,224,164,8],net=[112,112,80,9],white=[222,219,204,11]
@@ -42,8 +42,10 @@ function kit(m,d,props){
    if(fine)for(let k=from+2;k<m.col.length;k+=3)m.col[k]=min(.99,m.col[k])+c[3]
  }
  const at=([u,y,z])=>[d*u,y,z]
+ // Timber shows its grain lengthwise: 4 upright, 12 along x, 13 along z.
+ const laid=(c,w,h,l)=>c[3]!==4||h>max(w,l)?c:[c[0],c[1],c[2],w>l?12:13]
  const s={fine,
-   box(u,y,z,w,h,l,c,rx=0,ry=0,rz=0){ink(c,()=>m.box(d*u,y,z,w,h,l,c,rx,d*ry,d*rz))},
+   box(u,y,z,w,h,l,c,rx=0,ry=0,rz=0){ink(laid(c,w,h,l),()=>m.box(d*u,y,z,w,h,l,c,rx,d*ry,d*rz))},
    cone(u,y,z,r,R,h,n,c){ink(c,()=>m.cone(d*u,y,z,r,R,h,n,c))},
    prop(name,u,y,z,a=0,k=1){props?.push([name,d*u,y,z,d*a,k]);return fine},
    // A round timber or pipe between two points.
@@ -53,7 +55,7 @@ function kit(m,d,props){
      const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
      const g=cross(e,t),k=hypot(...g),x=g.map(n=>n/k),y=cross(t,x)
      const rim=(o,i)=>{const h=(i+.5)/n*2*PI;return o.map((n,j)=>n+r*(x[j]*cos(h)+y[j]*sin(h)))}
-     ink(c,()=>{for(let i=0;i<n;i++){
+     ink(laid(c,...v.map(abs)),()=>{for(let i=0;i<n;i++){
        m.quad(rim(p,i),rim(p,i+1),rim(q,i+1),rim(q,i),tint(c,.9+.1*cos(i)))
        m.tri(q,rim(q,i),rim(q,i+1),c);m.tri(p,rim(p,i+1),rim(p,i),c)
      }})
@@ -162,7 +164,7 @@ function garden(s,rocky){
    s.box(-2.31,.128,z,2.06,.239,.77,soil)
    if(rocky&&s.fine)for(let k=0;k<22;k++){
      const t=k<16?(k>>1)/7-.5:0,e=k%2?1:-1,end=k>=16,r=dice(k*7+z)
-     s.stamp(cobble,end?-2.31+e*1.03:-2.31+t*2.04,.1,end?z+((k-16>>1)-1)*.27:z+e*.39,end?.13:.29,.23+.05*r,end?.27:.12,0,tint(stone,.75+.4*r),.25,k)
+     s.stamp(cobble,end?-2.31+e*1.03:-2.31+t*2.04,.1,end?z+((k-16>>1)-1)*.27:z+e*.39,end?.13:.29,.23+.05*r,end?.27:.12,0,tint(stone,.6+.3*r),.09,k)
    }else{
      for(const e of [-1,1]){s.box(-2.31,.135,z+e*.405,2.18,.22,.05,wood);s.box(-2.31+e*1.07,.135,z,.05,.22,.8,wood)}
    }
@@ -217,7 +219,7 @@ function lookout(s,metal){
  s.bags(x-1,z-1.1,x+1,z-1.1,deck,3)
  for(const v of [-1,1])s.pole([x-1.4,deck+(v>0?2.18:2),z+v*1.17],[x+1.4,deck+(v>0?2.18:2),z+v*1.17],.05,c)
  const n=s.fine?28:7,slope=.18/2.34
- s.sheet(n,1,(i,j)=>[x-1.48+i*2.96/n,deck+2.16+(j?.11:-.11)+(s.fine?.028*(i%2):0),z+(j?1:-1)*1.42].with(1,deck+2.15+(j?1:-1)*1.42*slope+(s.fine?.03*(i%2):0)),rust,true)
+ s.sheet(n,1,(i,j)=>[x-1.48+i*2.96/n,deck+2.15+(j?1:-1)*1.42*slope+(s.fine?.03*(i%2):0),z+(j?1:-1)*1.42],rust,true)
  s.pole([x,deck+2,z-.15],[x,deck+2.72,z-.15],.05,dark)
 }
 // Rungs stay close to the wall, outside the patrol lane.
@@ -248,10 +250,10 @@ function cliffPost(s,d,b){
    return h+(soilY-.35-h)*max(edge,rear)
  }
  const warp=([u,y,z])=>{
-   const inside=abs(u)<3.7&&y<3.4&&z>-3.6,seat=abs(abs(u)-gunX)<1&&abs(z+gunZ)<1||u>.3&&u<3.7&&y>4.5&&z>-3.4
+   const inside=caves.some(([a,b,h])=>u>a-.12&&u<b+.12&&y<h+.12)&&z>-3.6,brow=u<.3?.34*ramp((y-2.3)/1.5)*ramp((u+4)/.6)*ramp((.3-u)/.7)*(z>-1?1:0):0,seat=abs(abs(u)-gunX)<1&&abs(z+gunZ)<1||u>.3&&u<3.7&&y>4.5&&z>-3.4
    const k=inside?.07:seat?.1:.34,f=.95
    const crack=.16*abs(noise(u*1.9,y*2.3+z,z*1.7))
-   return [u+k*noise(u*f+4,y*f,z*f),y+(y>.01?.55*k*noise(u*f,y*f+9,z*f):-.05),z+k*noise(u*f,y*f,z*f+17)-(inside?0:crack)]
+   return [u+k*noise(u*f+4,y*f,z*f),y+(y>.01?.55*k*noise(u*f,y*f+9,z*f):-.05),z+k*noise(u*f,y*f,z*f+17)+brow-(inside?0:crack)]
  }
  const shade=(u,y,z)=>{
    // Years of lamp and stove smoke above the quarters.
@@ -260,14 +262,14 @@ function cliffPost(s,d,b){
    return tint(rock,(.86+.22*noise(u*.7,y*1.9,z*.7))*deep*(1-.68*smoke))
  }
  const open=(i,j)=>caves.some(([a,b,h])=>us[i]>=a&&us[i+1]<=b&&ys[j+1]<=h)
- const lift=(u,y)=>y*(abs(u)<3.6?height(u,face)/4.72*(y>3.25?1:0)+(y>3.25?0:1):height(u,face)/4.72)
+ const lift=(u,y)=>abs(u)<3.6&&y<=3.25?y:y*height(u,face)/4.72
  s.sheet(us.length-1,ys.length-1,(i,j)=>warp([us[i],lift(us[i],ys[j]),face]),(i,j)=>shade(us[i],ys[j],face),false,open)
  s.sheet(us.length-1,zs.length-1,(i,j)=>warp([us[i],height(us[i],zs[j]),zs[j]]),(i,j)=>shade(us[i],5,zs[j]))
  for(const [a,b,h,end] of caves){
    const U=us.filter(u=>u>=a&&u<=b),Y=ys.filter(y=>y<=h),n=s.fine?6:3,z=j=>face+(end-face)*j/n
    s.sheet(n,Y.length-1,(i,j)=>warp([a,Y[j],z(i)]),(i,j)=>shade(a,Y[j],z(i)))
    s.sheet(n,Y.length-1,(i,j)=>warp([b,Y[j],z(n-i)]),(i,j)=>shade(b,Y[j],z(n-i)))
-   s.sheet(U.length-1,n,(i,j)=>warp([U[i],h,z(j)]),(i,j)=>shade(U[i],h,z(j)))
+   s.sheet(U.length-1,n,(i,j)=>warp([U[i],h,z(n-j)]),(i,j)=>shade(U[i],h,z(n-j)))
    s.sheet(U.length-1,Y.length-1,(i,j)=>warp([U[i],Y[j],end]),(i,j)=>shade(U[i],Y[j],end))
  }
  // Timber sets hold the brow of the quarters and the store.
@@ -297,7 +299,7 @@ function cliffPost(s,d,b){
    for(let k=0;k<4;k++){
      const r=dice(k*9+e*3)
      if(s.fine)s.stamp(cobble,e*(5.35+.5*r),.12,-1.6+k*.34-r,.5+.5*r,.4+.3*r,.5,k,tint(stone,.72),.16,k)
-     if(s.fine)s.stamp(cobble,e*(1.7+k*.95+.3*r),.1,7.75+.25*r,.6+.4*r,.35+.35*r,.55,k*2,tint(stone,.66+.16*r),.16,k+20)
+     if(s.fine)s.stamp(cobble,e*(1.7+k*.95+.3*r),.13,7.75+.25*r,.5+.3*r,.4+.2*r,.48,k*2,tint(stone,.56+.14*r),.1,k+20)
    }
    s.pole([e*wheelStop,.13,bayZ-.95],[e*wheelStop,.13,bayZ+.95],.1,old)
  }
@@ -307,7 +309,7 @@ function cliffPost(s,d,b){
  s.net([1.3,4.2,-.72],[4.5,3.1,-.72],[4.6,2.7,2.95],[1.5,2.75,2.95],.28)
  s.pole([1.5,0,3],[1.5,2.75,2.95],.045,old)
  s.net([-4.6,3.7,-1],[-.1,4.3,-.85],[-.3,3,.15],[-4.5,2.7,.1],.22)
- s.pole([-.3,3.02,.15],[-.02,3.3,-.8],.035,old)
+ s.pole([-.3,2.1,-.72],[-.3,3.02,.15],.04,old)
  s.net([-4.1,2.75,4.03],[-2.4,2.7,4.05],[-2.5,1.1,4.17],[-4,.9,4.19],-.05,5)
  for(const [u,y,z,a] of [[2.9,.03,.84,0],[3.28,.03,.84,0],[2.9,.03,1.56,0],[3.28,.03,1.56,0],[3.28,.29,.86,0],[2.93,.29,1.55,0],[3.28,.29,1.57,.05],[3.28,.55,1.5,.1]])s.ammo(u,y,z,a)
  s.prop('metal_toolbox',2.9,.29,.86,PI/2-.2,.9)

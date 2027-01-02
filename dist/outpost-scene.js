@@ -457,9 +457,8 @@ export function drawOutposts(game,frustum,now,pose){
    for(const a of [-1,1]){
      const u=x+a*(.57+1.12*open)
      if(detailed(i)){
-       const [leaf,strap]=i===3?['loft_walnut','loft_iron']:['loft_sage','loft_iron']
-       pose(leaf,u,z+3.7,0,.13,y+1.62,0,3.16,1.115)
-       for(const h of [.4,1.62,2.84])for(const e of [-1,1])pose(strap,u,z+3.7+e*.075,0,.03,y+h,0,.13,1.1)
+       pose(i===3?'loft_walnut':'loft_sage',u,z+3.7,0,.13,y+1.62,0,3.16,1.115)
+       for(const h of [.4,1.62,2.84])for(const e of [-1,1])pose('loft_iron',u,z+3.7+e*.075,0,.03,y+h,0,.13,1.1)
        continue
      }
      pose('loft_iron',u,z+3.7,0,.21,y+1.59,0,3.18,1.115)
