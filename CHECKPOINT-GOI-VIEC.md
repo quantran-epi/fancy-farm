@@ -1,6 +1,17 @@
 # Điểm dừng các gói việc · 02/01/2027
 
-## Bàn giao mới nhất · 02/01/2027 · đọc mục này trước
+## Năm trạm còn lại · 02/01/2027 · đọc trước
+
+Người chơi đã duyệt M4 và M7 trong game và yêu cầu làm các trạm còn lại trước. Tiếp tục từ `main` sau `b6e9c33`. Không ghép lại các nhánh trạm mẫu, đồi hoặc bến thuyền. Mỗi mốc chạy `node tools/pwa.mjs`, `node tools/guide.mjs --check`, `npm test` và `git diff --check`. Bài kiểm tra hình học dùng cả lưới dự phòng và lưới đủ vật dụng, gồm chỗ đứng, đường ra xe, cổng, hai ô đỗ, nòng súng và mặt nền.
+
+Các mốc đã đẩy
+- **M1**. Tường đập, ba cửa van, sàn kỹ thuật, đường ống và thước mực nước phía hồ. Dùng biển số cho cả bảy trạm. Mỗi cặp lưới trạm và đồ vật có lớp bóng riêng, đèn bàn theo đúng phía phòng trực. Chỉ M7 có vệt phù sa. Kiểm thử 526/526.
+
+Còn lại trong gói D. M2, M3, M5, M6.
+
+Giữ nhánh thị sát `goi/thi-sat` riêng. Khi tiếp tục F3, giữ `fromWork` và các vị trí làm việc mới ở tất cả trạm. Trước khi xác nhận hình trên điện thoại, dùng drone kiểm tra ban ngày và đêm. Máy làm trạm lần này không có tệp thực thi Chromium.
+
+## Bàn giao trước khi duyệt · 02/01/2027
 
 Mục này thay các bảng trạng thái cũ. Bắt đầu từ `origin/main`, không ghép lại nhà thuyền hoặc hai trạm. Đã push theo yêu cầu người chơi. Không còn phiên phụ hay khóa tệp. Không phụ thuộc vào worktree, ảnh, script hay thư mục tạm trên máy cũ.
 
@@ -8,10 +19,10 @@ Mục này thay các bảng trạng thái cũ. Bắt đầu từ `origin/main`, 
 
 - **d60906f** nhà thuyền chân đồi hai lính. Đèn Sân vườn của Minh điều khiển đèn bến. Đã xem cùng góc qua Chrome lúc trưa và ban đêm bật/tắt. 525/525, Pages khớp 10/10 tệp. Đã kiểm tra hình học các hướng đột nhập 1, 6 và tuyến thuyền 0. Ảnh thử hai đợt đột nhập chưa bắt được người đang bơi, cần chụp lại lúc vừa áp sát trước khi gác bắn hạ. Không nới ngưỡng khoảng cách hay đổi lịch bắn.
 - **7dd7e7b** yêu cầu F3 nguyên văn và 5 tiêu chí bắt buộc ở mục dưới. Người chơi muốn chứng kiến trọn hành trình qua mắt Minh.
-- **4999f5f** ghép `goi/tram-m4-m7` 2bfc1d8 vào main theo lệnh “cứ ghép 2 trạm vào main, sẽ duyệt trên app deploy”. Đã chạy 526/526 test trên cây mã và bộ test y hệt bản ghép. Đã đối chiếu GitHub Pages, 6/6 tệp thay đổi khớp từng byte với 4999f5f. Người chơi xem hai mẫu bằng drone trên https://quantran-epi.github.io/fancy-farm/dist/ . Trạm M4 tựa vách đá, M7 ven sông. Đã gửi ảnh và đã ghép để duyệt trên app, **chưa có kết luận duyệt hình**. Giữ nguyên 5 trạm khác.
+- **4999f5f** ghép `goi/tram-m4-m7` 2bfc1d8 vào main theo lệnh “cứ ghép 2 trạm vào main, sẽ duyệt trên app deploy”. Đã chạy 526/526 test trên cây mã và bộ test y hệt bản ghép. Đã đối chiếu GitHub Pages, 6/6 tệp thay đổi khớp từng byte với 4999f5f. Người chơi xem hai mẫu bằng drone trên https://quantran-epi.github.io/fancy-farm/dist/ . Trạm M4 tựa vách đá, M7 ven sông. Đã gửi ảnh và đã ghép để duyệt trên app, đã được duyệt sau đó.
 - Nhánh `goi/nha-thuyen` cũ không chứa các sửa sau kiểm thử. **Không** lấy đè mã bến trong main. `dist/offline.js` luôn tạo lại.
 
-### Làm tiếp ngay F3 · chưa có nút đi thị sát trên main
+### Tiếp tục F3 sau các trạm · chưa có nút đi thị sát trên main
 
 Nhánh **`goi/thi-sat` 17a5303** đã lưu phần logic. Dựa trên 7dd7e7b cùng bản nháp c3f03a6. **527/527** khi chưa có hai trạm mẫu. Không cộng dồn số test giữa các nhánh. Mã 3D và giao diện F3 chưa hoàn thành. Chưa xác nhận một chuyến chơi được trên app.
 
@@ -24,7 +35,7 @@ Nhánh **`goi/thi-sat` 17a5303** đã lưu phần logic. Dựa trên 7dd7e7b cù
 
 ### Thứ tự sau F3
 
-F8 dọn mã cũ và F9 kiểm thử, cập nhật luật và hướng dẫn theo PLAN. Trại 0 và 2 đã được duyệt, còn tám nhóm khác. E1 đã được duyệt nên E2 sân vườn và vật nuôi, E3 nhà cửa được phép triển khai. M1, M2, M3, M5, M6 chờ nhận xét hai mẫu trên app. Xem PLAN và AGENTS, không sửa .claude, patch cũ hoặc dữ liệu cá nhân.
+F8 dọn mã cũ và F9 kiểm thử, cập nhật luật và hướng dẫn theo PLAN. Trại 0 và 2 đã được duyệt, còn tám nhóm khác. E1 đã được duyệt nên E2 sân vườn và vật nuôi, E3 nhà cửa được phép triển khai. Tiến độ các trạm xem mục đầu. Xem PLAN và AGENTS, không sửa .claude, patch cũ hoặc dữ liệu cá nhân.
 
 ## M4 và M7 lên main để duyệt trong game · 02/01/2027
 

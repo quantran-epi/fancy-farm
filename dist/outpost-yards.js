@@ -1,5 +1,5 @@
-// M4 is dug into the foot of a cliff. M7 is an earth and concrete base near the river.
-// Local metres: +z faces the gate, u runs toward the watch post, so both sites share one plan.
+// Build each perimeter from local materials around the same gate and patrol lanes.
+// Local metres: +z faces the gate, u runs toward the watch post, independent of the drive side.
 import {MeshBuilder} from './landscape.js'
 import {bases,deck,watchX,watchZ,gunX,gunZ,mountHeight,gateLampX,gateLampY,gateLampZ,cropRows,wheelStop} from './outpost-sites.js'
 import {floor,bayZ} from './highlands.js'
@@ -10,7 +10,8 @@ const steel=[150,155,151,0],dark=[54,58,57,0],drab=[84,89,66,0],panel=[38,46,58,
 const rock=[152,146,136,1],stone=[146,139,126,10],concrete=[186,181,168,2],basket=[139,125,95,3]
 const wood=[124,101,76,4],old=[96,80,62,4],crate=[92,91,64,4],canvas=[121,120,91,5],sack=[156,141,110,5]
 const rust=[122,97,82,6],soil=[134,114,89,7],lamp=[250,224,164,8],net=[112,112,80,9],white=[222,219,204,11]
-export const detailed=i=>i===3||i===6
+const designs=[dam,null,null,cliffPost,null,null,riverBase]
+export const detailed=i=>!!designs[i]
 const ramp=n=>{const t=min(1,max(0,n));return t*t*(3-2*t)}
 const dice=n=>{const s=sin(n*12.9898)*43758.5453;return s-Math.floor(s)}
 const tint=(c,k)=>[c[0]*k,c[1]*k,c[2]*k,c[3]]
@@ -181,8 +182,8 @@ function plate(s,d,n,y,z){
  const put=(x,h,w,l,rz=0)=>s.box(d*x,y+h,z+.045,w,l,.014,white,0,0,d*rz)
  s.box(0,y,z,1.1,.54,.06,drab)
  for(const e of [-1,1]){put(-.24+e*.15,0,.07,.34);put(-.24+e*.07,.06,.06,.22,-e*.62)}
- for(const [k,x,h] of [['a',0,1],['b',1,.5],['c',1,-.5],['f',-1,.5],['g',0,0]])
-   if((n===4?'bcfg':'abc').includes(k))put(.25+x*.1,h*.145,x?.07:.25,x?.19:.07)
+ for(const [k,x,h] of [['a',0,1],['b',1,.5],['c',1,-.5],['d',0,-1],['e',-1,-.5],['f',-1,.5],['g',0,0]])
+   if(['bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc'][n-1].includes(k))put(.25+x*.1,h*.145,x?.07:.25,x?.19:.07)
 }
 function gateLamps(s){
  for(const e of [-1,1]){
@@ -426,6 +427,106 @@ function riverBase(s,d,b){
  for(const [u,z,a,l] of [[5.45,-2.6,.3,1.9],[5.75,-3.1,.75,1.4],[-5.5,-2.2,-.4,1.6],[1.2,-6.5,1.3,2.2]])
    s.pole([u-l/2*sin(a),.06,z-l/2*cos(a)],[u+l/2*sin(a),.16,z+l/2*cos(a)],.09,tint(wood,1.2))
 }
+// A common footprint keeps the moving crew, drone and truck on their saved routes.
+function garrison(s,d,n,frame,wall,foot,rocky=false){
+ const timber=frame===old
+ quarters(s);garden(s,rocky);rack(s);lookout(s,!timber)
+ for(const e of [-1,1]){
+   for(const end of [-1,1]){
+     const u=e*gunX,z=end*gunZ,h=mountHeight(end)-.75
+     s.box(u,foot/2-.06,z,1,foot+.12,1,wall)
+     s.box(u,foot,z,1.12,.12,1.12,frame)
+     gunSeat(s,e,end,foot,!timber)
+     for(const a of [-1,1])s.pole([u+.39*a,foot,z-.38],[u+.54*a,h-.12,z+.5],.043,frame)
+   }
+   s.box(e*wheelStop,.135,bayZ,.2,.19,1.88,frame)
+   s.box(e*1.47,1.7,3.7,.56,3.4,.66,wall)
+   s.box(e*1.47,3.32,3.7,.66,.16,.76,frame)
+   s.box(e*2.89,foot/2,3.72,2.32,foot,.48,wall)
+   s.bags(e*1.82,3.72,e*3.92,3.72,foot,2)
+   const u=watchX+1.22*e
+   for(const z of [-2.95,-.69]){
+     s.box(u,2.5,z,.19,5,.19,frame)
+     s.box(u,.19,z,.31,.38,.31,wall)
+   }
+   s.pole([u,.52,-2.95],[u,4.95,-.69],.068,frame)
+   s.pole([u,.52,-.69],[u,4.95,-2.95],.068,frame)
+   s.box(watchX,4.91,watchZ+e,2.87,.2,.17,frame)
+   s.pole([watchX+e*1.21,2.57,-.69],[watchX-e*1.21,4.9,-.69],.057,frame)
+ }
+ ladder(s,3.48,-.68,deck-.36,.26)
+ s.box(0,3.59,3.72,3.6,.38,.56,frame)
+ plate(s,d,n,3.6,4.04)
+ // Radio room with a service window. The door lines up with the operator's aisle.
+ s.box(-1.97,1.08,-3.42,3.68,2.16,.17,wall)
+ for(const u of [-3.74,-.21])s.box(u,1.08,-2.14,.16,2.16,2.55,wall)
+ s.box(-2.7,.48,-.94,2.02,.96,.18,wall)
+ for(const u of [-3.57,-1.84,-.47])s.box(u,1.07,-.94,u===-.47?.45:.29,2.14,.19,frame)
+ s.box(-1.98,2.03,-.94,3.62,.26,.21,wall)
+ s.box(-2.7,1,-.94,1.9,.085,.37,frame)
+ s.box(-2.7,1.76,-.94,1.88,.32,.19,wall)
+ s.box(-2.7,1.23,-.98,.05,.63,.06,frame)
+ // A field kit beside the medic. Preserve the path to the truck on the gate side.
+ s.box(3,.61,1.47,.72,.09,1.31,wood)
+ for(const u of [2.73,3.27])for(const z of [.96,1.97])s.box(u,.315,z,.07,.63,.07,frame)
+ s.box(2.95,.82,1.21,.47,.33,.46,drab)
+ for(const [h,l] of [[.19,.055],[.055,.19]])s.box(2.709,.82,1.21,.017,h,l,white)
+ s.prop('metal_toolbox',3,.66,1.78,PI/2,.75)
+ s.prop('wooden_bucket_01',-3.45,.03,-.35,.42,.8)
+ for(const u of [1.64,2.35])s.ammo(u,.04,3.11,PI/2)
+ s.ammo(1.99,.29,3.11,PI/2)
+}
+function handrail(s,u1,z1,u2,z2,y,c){
+ const count=Math.ceil(hypot(u2-u1,z2-z1)/1.42)
+ for(let j=0;j<=count;j++){
+   const x=u1+(u2-u1)*j/count,z=z1+(z2-z1)*j/count
+   s.pole([x,y,z],[x,y+.86,z],.032,c)
+ }
+ for(const h of [.4,.86])s.pole([u1,y+h,z1],[u2,y+h,z2],.027,c)
+}
+// M1. A pair of sluice drives and return pipes face the lake to the east.
+function dam(s,d){
+ garrison(s,d,1,dark,concrete,3.03)
+ const oxide=[72,116,112,0]
+ for(const e of [-1,1]){
+   s.box(e*4.53,1.48,0,.56,3.12,6.27,concrete)
+   s.box(e*4.55,3.13,0,.68,.18,6.24,tint(concrete,.8))
+   for(let j=-2;j<=2;j++){
+     s.box(e*4.9,1.45,j*1.17,.46,3.26,.33,tint(concrete,.85),0,0,e*.09)
+     s.box(e*4.99,.25,j*1.17,.53,.65,.54,tint(concrete,.72))
+   }
+   for(const u of [2,2.5,3,3.5])s.box(e*u,1.4,3.98,.16,2.84,.16,tint(concrete,.82))
+   s.box(e*3,3.52,3.7,2.02,.11,.66,dark)
+   s.pole([e*1.49,3.88,3.69],[e*1.49,4.58,3.69],.04,steel)
+   s.cone(e*1.49,4.58,3.69,.09,.09,.17,7,lamp)
+ }
+ s.box(0,1.49,-3.9,8.14,3.18,.6,concrete)
+ s.box(0,3.16,-4.11,8.17,.21,1.3,dark)
+ handrail(s,-3.61,-4.67,3.61,-4.67,3.26,steel)
+ for(const u of [-2.51,0,2.51]){
+   s.box(u,1.43,-4.24,2.12,2.88,.24,oxide)
+   for(let k=0;k<6;k++)s.box(u,.2+k*.49,-4.39,2.12,.094,.12,dark)
+   for(const e of [-1,1])s.box(u+e*1.12,1.69,-4.26,.26,3.56,.88,concrete)
+   s.box(u,3.58,-4.15,1,.58,.62,oxide)
+   s.pole([u,3.73,-4.13],[u,4.82,-4.13],.049,steel)
+   s.cone(u,4.76,-4.13,.144,.144,.13,8,dark)
+ }
+ s.box(-1.98,2.25,-2.16,4.1,.19,2.98,concrete)
+ handrail(s,-3.92,-.78,-.18,-.78,2.34,dark)
+ for(const z of [-1.89,.13]){
+   s.pole([5.58,-.17,z],[5.58,2.03,z],.405,oxide)
+   s.pole([5.58,2.03,z],[5.14,2.54,z],.403,oxide)
+   s.pole([5.14,2.54,z],[4.52,2.54,z],.4,oxide)
+   for(const y of [.34,1.26,1.86])s.cone(5.58,y,z,.46,.46,.1,12,dark)
+   for(const x of [5.08,5.41])s.box(x,.32,z+.55,.15,.74,.19,concrete)
+ }
+ // Pump controls and the water-level gauge.
+ s.box(-3.45,2.76,-2.16,.6,.85,.86,oxide)
+ for(let j=0;j<7;j++)s.box(-3.45,2.48+j*.09,-1.72,.44,.032,.045,dark)
+ s.box(-5.1,1.35,.58,.09,2.7,.28,white)
+ for(let k=0;k<13;k++)s.box(-5.152,.15+.2*k,.58,.026,.052,k%5?.14:.28,dark)
+ for(const u of [-3.65,-2.95])s.prop('barrel_03',u,0,-5.02,.13,.73)
+}
 // Where the radio operator, the medic and a casualty stand, in u and z.
 // Other posts keep their old places, which the boarding walk starts from.
 const places=[{u:-1.25,z:-1.6,turn:-PI/2},{u:2.15,z:1.5,turn:PI/2},{u:2.15,z:-.2,turn:.14}]
@@ -448,13 +549,13 @@ export function fromWork(i,k,p){
 }
 export function stationMesh(i,props){
  const m=new MeshBuilder(),b=bases[i],s=kit(m,b.driveSide,props)
- ground(s);gateLamps(s);(i===3?cliffPost:riverBase)(s,b.driveSide,b)
+ ground(s);gateLamps(s);designs[i](s,b.driveSide,b)
  if(m.pos.length/3>65535)throw Error('Quá nhiều đỉnh trong trạm')
- return {...m.build('camp_base'+i),radius:13.5}
+ return {...m.build('camp_base'+i),radius:13.5,station:i+1,deskX:-1.9*b.driveSide}
 }
 // Same packing as the two camps: two UVs and a photograph number in the paint.
 export function detailedStations(models){
- return [3,6].map(i=>{
+ return bases.map((_,i)=>i).filter(detailed).map(i=>{
    const props=[],base=stationMesh(i,props),m=new MeshBuilder()
    for(const [name,x,y,z,a,k] of props){
      const {positions:p,normals:n,colors:c,indices}=models[name],start=m.pos.length/3,s=sin(a),r=cos(a)

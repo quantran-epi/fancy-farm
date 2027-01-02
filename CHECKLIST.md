@@ -24,7 +24,12 @@
 - [x] Người chơi duyệt trại mẫu 0 và 2.
 - [x] Nhà thuyền chân đồi, hai lính, lối vào tời, bản lưu cũ.
 - [x] Đưa hai mẫu M4 và M7 lên main để duyệt trong game.
-- [ ] Chờ người chơi duyệt trước khi làm M1, M2, M3, M5 và M6.
+- [x] Người chơi đã duyệt M4 và M7 trong game.
+- [x] M1 bên đập hồ.
+- [ ] M2 trong rừng.
+- [ ] M3 ở mỏ đá.
+- [ ] M5 tại đầu cầu gỗ.
+- [ ] M6 trên đỉnh cao.
 - [x] Bản thử E1 trên nhánh `goi/doi-e1-0201`. Dựng mỏm đá, tường và chòi, kiểm tra 10 góc cả lúc giao tranh.
 - [ ] E1 đã ghép và được duyệt. Còn đo trên Chrome, làm sân, vườn, vật nuôi ở E2 và nhà cửa ở E3.
 - [ ] Rút gọn tính năng, mọi việc vận hành qua Kiên, chỉ xem nơi xa bằng drone hoặc đi thị sát.

@@ -1,12 +1,18 @@
 # Last Survival · Điểm tiếp tục ngày 02/01/2027
 
+## Trạm M1–M7 · 02/01/2027
+
+- M1 đạt 526/526. Tường đập, ba cửa van, sàn kỹ thuật, đường ống và thước mực nước phía hồ. Dùng biển số cho cả bảy trạm. Mỗi cặp lưới trạm và đồ vật có lớp bóng riêng, đèn bàn theo đúng phía phòng trực. Chỉ M7 có vệt phù sa.
+
+Đã duyệt M4 và M7. Xem tiến độ và thứ tự mới ở đầu CHECKPOINT-GOI-VIEC.md.
+
 ## Bàn giao · 02/01/2027
 
-Mã chơi trên main ở 4999f5f có nhà thuyền hai lính và hai trạm M4/M7. Đã đối chiếu GitHub Pages, 6/6 tệp thay đổi khớp từng byte với 4999f5f. Phần thị sát đã lưu riêng trên `goi/thi-sat` 17a5303, mới có logic, chưa có giao diện. Đọc mục đầu của CHECKPOINT-GOI-VIEC.md để ghép nhánh và nối đủ hành trình góc nhìn thứ nhất. Người chơi sẽ duyệt hai mẫu trạm trực tiếp trên app.
+Mã chơi trên main ở 4999f5f có nhà thuyền hai lính và hai trạm M4/M7. Đã đối chiếu GitHub Pages, 6/6 tệp thay đổi khớp từng byte với 4999f5f. Phần thị sát đã lưu riêng trên `goi/thi-sat` 17a5303, mới có logic, chưa có giao diện. Đọc mục đầu của CHECKPOINT-GOI-VIEC.md để ghép nhánh và nối đủ hành trình góc nhìn thứ nhất. Người chơi đã duyệt hai mẫu trong game.
 
 ## M4 và M7 · 02/01/2027
 
-Đã ghép để người chơi duyệt trên app. Chờ nhận xét trước khi làm 5 trạm còn lại. Luật thị sát cần đọc trong `CHECKPOINT-GOI-VIEC.md`.
+Đã ghép để người chơi duyệt trên app. Đã duyệt. Luật thị sát cần đọc trong `CHECKPOINT-GOI-VIEC.md`.
 
 ## Nhà thuyền chân đồi · 02/01/2027
 

@@ -573,11 +573,12 @@ uniform vec2 uFogRange;
 ${lighting}
 out vec4 outputColor;
 uniform sampler2DArray yard;
+uniform vec3 yardInfo; // Shadow layer, radio desk x, flood stain.
 // The whole part of blue names the surface at M4 and M7. Their rock continues the cliff.
 float grain(vec3 q){return texture(yard,vec3(q.xz*.21+q.y*vec2(.13,.19),4.)).g;}
 vec3 rampart(vec3 c,vec3 q,vec3 n,vec3 dx,vec3 dy){
   int kind=int(c.b);c.b=fract(c.b);
-  bool river=uKind==10;
+  bool river=yardInfo.z>.5;
   vec3 a=abs(n);
   vec2 uv=a.y>max(a.x,a.z)?q.xz:a.x>a.z?q.zy:q.xy;
   float l=dot(c,weigh),dirt=grain(q);
@@ -706,7 +707,7 @@ void main(){
   else if(uKind==0)paint=crafted(color,body,bodyNorm);
   else if(uKind>=7){
     paint=uKind>=11?texture(yard,color).rgb:uKind>=9?rampart(color,body,N,slope,rise):salvage(color,body,N);
-    vec3 shade=texture(yard,vec3(body.xz/16.+.5,float(textureSize(yard,0).z-4+(uKind-7)%4))).rgb;
+    vec3 shade=texture(yard,vec3(body.xz/16.+.5,yardInfo.x)).rgb;
     paint*=mix(.32+.68*shade.r,1.,smoothstep(.02,.35,body.y));
     paint*=mix(.57+.43*shade.g,1.,smoothstep(.05,1.35,body.y));
   }
@@ -750,7 +751,7 @@ void main(){
   c=nightColor(c);
   if(uKind>=7&&(uKind-7)%4>1){
     // Their own lanterns: one indoors, two at the gate.
-    vec3 desk=vec3((uKind-7)%4==2?1.9:-1.9,1.2,-1.75)-body,gate=vec3(1.31-abs(body.x),3.15-body.y,4.35-body.z);
+    vec3 desk=vec3(yardInfo.y,1.2,-1.75)-body,gate=vec3(1.31-abs(body.x),3.15-body.y,4.35-body.z);
     float glow=2.4*max(0.,dot(N,normalize(desk)))/(1.+1.1*dot(desk,desk))+1.5*(.25+.75*max(0.,dot(N,normalize(gate))))/(1.+.7*dot(gate,gate));
     c+=nightTint*paint*vec3(1.9,1.28,.66)*glow;
     if(uKind<11&&int(color.b)==8)c=mix(c,vec3(1.,.82,.5),nightTint);
@@ -1110,7 +1111,11 @@ export function gpuRenderer(canvas,geo,memory){
       gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,d+i,w,w,1,gl.RGBA,gl.UNSIGNED_BYTE,campShade(pair,w))
       for(const [j,mesh] of pair.entries()){
         const g=makeOuterGroup(mesh,1)
-        g.items=items;g.kind=7+i+j*4
+        g.items=items
+        // Share one station shader. Each pair samples its own shadows, including the tools.
+        const {station,deskX}=pair[0]
+        g.kind=7+(station?2:i)+j*4
+        g.yardInfo=[d+i,deskX??0,station===7?1:0]
         uploadOuter(g,items,lastCam);groups.push(g)
       }
     }
@@ -1125,7 +1130,7 @@ export function gpuRenderer(canvas,geo,memory){
       outerProg=makeProgram(gl,outerVertexSource,outerFragmentSource)
       gl.useProgram(outerProg)
       const ul=n=>gl.getUniformLocation(outerProg,n)
-      outerU={beams:beamUniforms(ul),nature:ul('natureOn'),material:ul('material'),flex:ul('flex'),neck:ul('neck'),night:ul('nightTint'),eye:ul('eyeY'),orbit:ul('orbit'),lens:ul('lens'),time:ul('uTime'),kind:ul('uKind'),fog:ul('uFogColor'),range:ul('uFogRange'),sun:ul('sunlight'),water:ul('water'),ice:ul('iceCover')}
+      outerU={yardInfo:ul('yardInfo'),beams:beamUniforms(ul),nature:ul('natureOn'),material:ul('material'),flex:ul('flex'),neck:ul('neck'),night:ul('nightTint'),eye:ul('eyeY'),orbit:ul('orbit'),lens:ul('lens'),time:ul('uTime'),kind:ul('uKind'),fog:ul('uFogColor'),range:ul('uFogRange'),sun:ul('sunlight'),water:ul('water'),ice:ul('iceCover')}
       gl.uniform1i(ul('ripples'),4)
       gl.uniform1i(ul('nature'),1);gl.uniform1i(ul('craft'),2);gl.uniform1i(ul('yard'),3)
     }
@@ -1254,6 +1259,7 @@ export function gpuRenderer(canvas,geo,memory){
     // 2) Rigid landmarks & rocks (no breeze sway)
     for(const [name,g] of outerPropGroups){
       if(name==='outerCloud'||!rigid(name))continue
+      if(g.yardInfo&&g.n)gl.uniform3f(outerU.yardInfo,...g.yardInfo)
       gl.uniform1i(outerU.kind,g.kind??(name.startsWith('camp_route')?4:stones.has(name)?5:0))
       draw(g)
     }

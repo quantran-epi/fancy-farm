@@ -6881,7 +6881,7 @@ test('All seven stations have four elevated corner mounts, an animated radar and
 })
 import {stationMesh,detailedStations,fromWork} from './dist/outpost-yards.js'
 import {gunX,gunZ,mountHeight} from './dist/outpost-sites.js'
-test('M4 and M7 keep crew, gate lane, truck bays and gun arcs clear of their walls and props',async()=>{
+test('Detailed stations keep crew, gate lane, truck bays and gun arcs clear of their walls and props',async()=>{
  const {boardingPose}=await import('./dist/relief-scene.js')
  const packs=detailedStations(unpackWilds(gunzipSync(fs.readFileSync('dist/camp.bin.gz'))))
  // Shortest distance from an upright line to the part of a mesh between two heights.
@@ -6904,7 +6904,12 @@ test('M4 and M7 keep crew, gate lane, truck bays and gun arcs clear of their wal
    }
    return best
  }
- for(const [n,i] of [3,6].entries())for(const meshes of [[stationMesh(i)],packs[n]]){
+ assert.deepEqual(packs.map(([base])=>base.station),[1,4,7])
+ for(const pack of packs)for(const meshes of [[stationMesh(pack[0].station-1)],pack]){
+   const i=pack[0].station-1
+   assert.equal(pack[0].name,'camp_base'+i)
+   assert.equal(pack[0].deskX,-1.9*bases[i].driveSide)
+   assert.ok(pack.every(m=>m.indices.length&&m.positions.every(Number.isFinite)&&m.normals.every(Number.isFinite)))
    const b=bases[i],tris=meshes.flatMap(({positions:p,indices})=>{
      const out=[]
      assert.ok(p.length/3<=65535)
