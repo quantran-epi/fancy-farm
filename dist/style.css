@@ -395,10 +395,6 @@ body.cinema #fps,#hud[hidden]~#fps{display:none}
 /* Quick switches stay reachable while Minh sleeps. */
 #electric{position:absolute;top:calc(var(--top) + 71px);right:var(--gap);display:flex;align-items:center;padding:0 3px 2px;gap:2px;font-size:16px}
 #energy{height:38px;min-width:75px;padding-inline:3px;gap:2px;font-variant-numeric:tabular-nums}
-#master{width:40px;height:37px;color:#8b5931}
-#master:before{content:"";position:absolute;left:0;background:#e4b268;width:2px;height:22px}
-#master.lit svg{color:#924313;filter:drop-shadow(0 0 4px #ffb400)}
-#master.lit path:first-child{fill:#ffe533}
 #flow{font-size:16px;color:#34803c}
 #energy.flat,#energy.flat #flow{color:#b33420}
 body.outing:not(.cinema,.survey,.crossing):has(#outing [data-a="leave"]):not(:has(#scopeStock:not([hidden]))) #hud #electric{display:flex;top:var(--top)}
@@ -432,7 +428,6 @@ body:not(.outing) #fps{top:calc(var(--top) + 80px);right:calc(var(--gap) + 148px
 @media(max-width:810px){
  #electric{top:calc(var(--top) + 104px);font-size:14px;border-width:2px}
  #energy{height:34px;min-width:64px}
- #master{width:36px;height:34px}
  body:not(.outing) #fps{top:calc(var(--top) + 110px);right:calc(var(--gap) + 125px)}
  #incoming{top:calc(var(--top) + 151px)}
 }
@@ -678,7 +673,7 @@ body:not(.outing) #fps{top:calc(var(--top) + 80px);right:calc(var(--gap) + 148px
 }
 #veil .stockHint{font-size:14px}
 #veil[data-panel=craft] .machineState span{font-size:13px}
-#energy,#master,#hud :is(.clock,.meter,.setting){min-width:44px;min-height:44px}
+#energy,#hud :is(.clock,.meter,.setting){min-width:44px;min-height:44px}
 @media(pointer:coarse){
  body:not(.outing) .camctrl{grid-template-columns:1fr}
  body:not(.outing) .camctrl button:not(.compass){display:none}
@@ -879,8 +874,8 @@ body:has(#outing:is([data-kind=lenses],[data-kind=glass]):not([hidden])) #tint::
 
 /* Compact trip card and a full-width call target on narrow screens. */
 .proposal progress{display:block;accent-color:#277659;width:100%;height:10px;margin:10px 0}
-#veil:is([data-panel=intercom],[data-panel=stations]) .radioEntry{width:100%;min-height:56px;gap:7px}
-#veil:is([data-panel=intercom],[data-panel=stations]) .radioEntry strong{overflow-wrap:anywhere}
+#veil:is([data-panel=crew],[data-panel=stations]) .radioEntry{width:100%;min-height:56px;gap:7px}
+#veil:is([data-panel=crew],[data-panel=stations]) .radioEntry strong{overflow-wrap:anywhere}
 
 /* The two marked camps are a live pair. Keep answers within thumb reach. */
 .signalCard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;text-align:left;gap:9px;width:100%;margin:1px 0 10px;padding:10px 12px;background:linear-gradient(115deg,#115d58,#20796c);border:2px solid #114b42;border-radius:18px;box-shadow:inset 0 1px #80d5ad,0 2px #78482933;color:#fffbde}
@@ -1407,3 +1402,18 @@ body.visitLocked #privateRoom::backdrop{background:#10191b}
 #privateRoom.liveVisit.options button:hover{background-color:#ffffff12}
 #privateRoom.liveVisit.options button[aria-pressed=true]{background:#fce1b0;color:#3b2718}
 #privateRoom.liveVisit.options button.alt{background:#863f46;color:#fff6e9;border-color:#ce7a75}
+
+#veil[data-panel=map] #airDot{display:none}
+#tools svg{width:32px;height:32px;stroke:#563d26;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+#energy{min-width:62px}
+#veil:not([data-panel=settings]) .sheet{max-width:540px}
+#veil .sheet button{min-height:44px}
+#veil .sheet :is(.close,#back){min-width:44px}
+#veil[data-panel=crew] .radioEntry{grid-template-columns:auto minmax(0,1fr) auto;margin-bottom:6px}
+#veil[data-panel=crew] .radioEntry small{display:block}
+#veil[data-panel=kien] .choices{flex-wrap:wrap}
+#veil[data-panel=kien] .choices .btn{flex:1 1 auto;white-space:normal}
+#veil[data-panel=kien] .note{overflow-wrap:anywhere;line-height:1.48}
+#outing:is([data-kind=deck],[data-kind=glass]) .choices{grid-template-columns:1fr 1fr}
+#veil[data-panel=map] .atlas svg{overflow:hidden}
+#veil[data-panel=map] .atlas{margin-inline:6px}

@@ -13,7 +13,7 @@ Hai gói này **chưa xong và chưa được duyệt hình**. Yêu cầu và c�
 | E1. Đồi trên mỏm đá | Bản thử xong, chờ duyệt ảnh và đo trên Chrome | [goi/doi-e1-0201](https://github.com/quantran-epi/fancy-farm/tree/goi/doi-e1-0201) | phiên mới |
 | D. Trạm M4, M7 | Đang làm mẫu, chờ duyệt ảnh rồi mới ghép | worktree trên máy người chơi, sẽ đẩy nhánh `goi/tram-m4-m7` | **phiên cũ nhận từ 14:10 ngày 02/01/2027**, phiên khác đừng làm |
 | E2, E3. Sân, vườn, vật nuôi, nhà cửa | Chờ người chơi duyệt E1 | chưa có | phiên mới |
-| F. Rút gọn tính năng | Agent Haiku đang chạy chặng 1, chưa ghép, chưa có gì để ghép lúc ghi | worktree `agent-a6e15508001c8fa30` | phiên cũ giữ |
+| F. Rút gọn tính năng | Chặng 1 đã lên `main`. Chặng 2 (F3 thị sát, F7 tự động, F8 dọn mã, F9 test) đang làm | `main` | phiên cũ giữ |
 
 Phiên cũ có Chrome trên máy, đang chụp ảnh và đo khung hình cho gói A, B và E1. Kết quả sẽ ghi vào mục từng gói. Phiên khác không cần cài Chromium để làm phần này.
 
@@ -100,6 +100,13 @@ Nếu một gói cần tệp của bên kia, dừng phần đó và ghi vào đ�
 - Đã xem khung hình dựng lại bằng OpenGL ES 3.2 với dữ liệu giả, kiểm tra năm thác, hai hồ, sông và biển, hai khung cách 0,5 giây, chiều và đêm. Đây là lớp 3D, thiếu nền trời và các lớp giao diện của trình duyệt.
 - Còn B4–B5. Xin duyệt ảnh và đo mốc tăng tối đa 1 ms trên Chrome headless cùng máy với bản đối chiếu. Máy hiện tại thiếu chương trình Chromium. Chưa xác nhận trên thiết bị di động. Làm tiếp hai trại, chưa mở rộng sang nhóm khác.
 
+**Sửa thêm ngày 02/01/2027, sau khi xem trên Chrome headless**
+
+- Nước mới trong hơn nên lộ ba lỗi cũ: lòng sông quanh đồi mang màu cỏ và vân vách đá, bóng đổ của đồi dừng ở một đường thẳng tại mép bản đồ bóng, chân tường có dải nhạt như bãi cạn dù hào sâu. Đã đổi đáy sang sỏi sẫm ở cả lưới trong và lưới ngoài, làm mờ 14% mép bản đồ bóng, bỏ bóng dưới đáy, bỏ bãi cạn sát tường.
+- Mây hết viền vỏ trứng xanh: độ trong giảm dần theo góc nhìn.
+- Bộ ảnh so sánh ở `/tmp/ff/do/out`. Bản dựng để đo phải qua `tools/bench/stage.py`, `dist` thô không nhận `__cam`.
+- Còn: vài đường chấm mảnh ở mép ô nước khi nhìn từ trên cao. Chưa làm.
+
 ## Gói E1: đồi trên mỏm đá
 
 **Bản thử ngày 02/01/2027 trên nhánh `goi/doi-e1-0201`, tách từ `78f9d4f`. Chưa ghép mã E1 vào `main`.**
@@ -112,7 +119,8 @@ Nếu một gói cần tệp của bên kia, dừng phần đó và ghi vào đ�
 
 ## Gói F: rút gọn tính năng
 
-- Chặng 1: F4, F5, F2 (chưa có thị sát), F6, F1. Chặng 2: F3, F7, F8, F9, chỉ giao sau khi duyệt diff và ảnh chặng 1.
+- **Chặng 1 xong, đã lên `main` ngày 02/01/2027.** Bốn nút Kiên, Đàn em, Mai, Drone. Kiên báo cáo địa bàn và nhận lệnh đèn, lưới điện, ụ súng, lệnh trạm, khách dưới tời. Mai báo thiếu đúng số, Tâm chỉ làm thịt sau xác nhận, món chờ nằm trong bản lưu (`kitchen.waiting`), bưng món qua `plate.bring`. Gỡ camera từ xa, chạm bản đồ chỉ gợi ý gửi drone. Đã soát diff, lối vào việc riêng còn nguyên, xóa một test của lệnh cá nhân đã bỏ.
+- Chặng 2: F3, F7, F8, F9.
 - Khi duyệt, soát kỹ: bản lưu cũ vẫn mở, chuyến đang chạy vẫn hoàn tất, làm thịt chỉ sau xác nhận và đúng một con, lối vào việc riêng của Minh còn nguyên.
 
 ## Tệp tạm
