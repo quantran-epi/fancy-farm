@@ -29,3 +29,11 @@ for(const [i,b] of bases.entries()){
 }
 
 export const baseAt=(x,z,pad=0)=>bases.find(b=>Math.abs(x-b.x)<4.45+pad&&Math.abs(z-b.z)<3.78+pad)
+
+// Anchors shared by the walls, guns, crew and lights. Elevations are relative
+// to the plateau, x and z to its centre. The watch post is on the drive side.
+export const deck=5.08,watchX=1.93,watchZ=-1.79
+export const gunX=4.48,gunZ=3.58
+export const mountHeight=end=>end>0?5.02:5.73
+export const gateLampX=1.31,gateLampY=3.19,gateLampZ=4.11
+export const cropRows=[.38,1.46,2.54],wheelStop=1.249

@@ -1,0 +1,472 @@
+// M4 is dug into the foot of a cliff. M7 is an earth and concrete base near the river.
+// Local metres: +z faces the gate, u runs toward the watch post, so both sites share one plan.
+import {MeshBuilder} from './landscape.js'
+import {bases,deck,watchX,watchZ,gunX,gunZ,mountHeight,gateLampX,gateLampY,gateLampZ,cropRows,wheelStop} from './outpost-sites.js'
+import {floor,bayZ} from './highlands.js'
+import {groundY} from './valley.js'
+const {sin,cos,PI,abs,min,max,hypot,round,sign}=Math
+// The fourth number is the surface in gpu.js. Flat renderers read the colour only.
+const steel=[150,155,151,0],dark=[54,58,57,0],drab=[84,89,66,0],panel=[38,46,58,0]
+const rock=[152,146,136,1],stone=[146,139,126,10],concrete=[186,181,168,2],basket=[139,125,95,3]
+const wood=[124,101,76,4],old=[96,80,62,4],crate=[92,91,64,4],canvas=[121,120,91,5],sack=[156,141,110,5]
+const rust=[122,97,82,6],soil=[134,114,89,7],lamp=[250,224,164,8],net=[112,112,80,9],white=[222,219,204,11]
+export const detailed=i=>i===3||i===6
+const ramp=n=>{const t=min(1,max(0,n));return t*t*(3-2*t)}
+const dice=n=>{const s=sin(n*12.9898)*43758.5453;return s-Math.floor(s)}
+const tint=(c,k)=>[c[0]*k,c[1]*k,c[2]*k,c[3]]
+function noise(x,y,z){
+ const a=Math.floor(x),b=Math.floor(y),c=Math.floor(z),u=ramp(x-a),v=ramp(y-b),w=ramp(z-c)
+ let s=0
+ for(let k=0;k<8;k++){
+   const i=k&1,j=k>>1&1,l=k>>2
+   s+=(i?u:1-u)*(j?v:1-v)*(l?w:1-w)*dice((a+i)*7.1+(b+j)*31.7+(c+l)*113.5)
+ }
+ return 2*s-1
+}
+// One rounded block serves as a full sandbag or a field stone.
+function block(segs,rings,e){
+ const pow=(v,k)=>sign(v)*abs(v)**k,p=[],n=[],f=[]
+ for(let j=0;j<=rings;j++)for(let i=0;i<segs;i++){
+   const b=(j/rings-.5)*PI,a=i/segs*2*PI
+   p.push([pow(cos(b),e)*pow(cos(a),e),pow(sin(b),e),pow(cos(b),e)*pow(sin(a),e)])
+   n.push([pow(cos(b),2-e)*pow(cos(a),2-e),pow(sin(b),2-e),pow(cos(b),2-e)*pow(sin(a),2-e)])
+   if(j<rings){const q=j*segs+i,r=j*segs+(i+1)%segs;f.push(q,q+segs,r,r,q+segs,r+segs)}
+ }
+ return {p,n,f}
+}
+const bag=block(8,3,.62),cobble=block(7,3,.5)
+function kit(m,d,props){
+ const fine=!!props
+ const ink=(c,draw)=>{
+   const from=m.col.length;draw()
+   if(fine)for(let k=from+2;k<m.col.length;k+=3)m.col[k]=min(.99,m.col[k])+c[3]
+ }
+ const at=([u,y,z])=>[d*u,y,z]
+ // Timber shows its grain lengthwise: 4 upright, 12 along x, 13 along z.
+ const laid=(c,w,h,l)=>c[3]!==4||h>max(w,l)?c:[c[0],c[1],c[2],w>l?12:13]
+ const s={raw:m,fine,
+   box(u,y,z,w,h,l,c,rx=0,ry=0,rz=0){ink(laid(c,w,h,l),()=>m.box(d*u,y,z,w,h,l,c,rx,d*ry,d*rz))},
+   cone(u,y,z,r,R,h,n,c){ink(c,()=>m.cone(d*u,y,z,r,R,h,n,c))},
+   prop(name,u,y,z,a=0,k=1){props?.push([name,d*u,y,z,d*a,k]);return fine},
+   // A round timber or pipe between two points.
+   pole(a,b,r,c){
+     const p=at(a),q=at(b),v=q.map((n,i)=>n-p[i]),l=hypot(...v),n=fine&&r>.03?7:4
+     const t=v.map(k=>k/l),e=abs(t[1])>.9?[1,0,0]:[0,1,0]
+     const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
+     const g=cross(e,t),k=hypot(...g),x=g.map(n=>n/k),y=cross(t,x)
+     const rim=(o,i)=>{const h=(i+.5)/n*2*PI;return o.map((n,j)=>n+r*(x[j]*cos(h)+y[j]*sin(h)))}
+     ink(laid(c,...v.map(abs)),()=>{for(let i=0;i<n;i++){
+       m.quad(rim(p,i),rim(p,i+1),rim(q,i+1),rim(q,i),tint(c,.9+.1*cos(i)))
+       m.tri(q,rim(q,i),rim(q,i+1),c);m.tri(p,rim(p,i+1),rim(p,i),c)
+     }})
+   },
+   // A bent surface. Paint may depend on the place.
+   sheet(ni,nj,f,c,both=false,skip){
+     const g=Array.from({length:ni+1},(_,i)=>Array.from({length:nj+1},(_,j)=>at(f(i,j))))
+     for(let i=0;i<ni;i++)for(let j=0;j<nj;j++)if(!skip?.(i,j)){
+       const q=[g[i][j],g[i+1][j],g[i+1][j+1],g[i][j+1]],col=typeof c==='function'?c(i,j):c
+       ink(col,()=>{
+         if(d>0||both)m.quad(...q,col)
+         if(d<0||both)m.quad(...q.toReversed(),col)
+       })
+     }
+   },
+   stamp(t,u,y,z,w,h,l,a,c,rough=0,seed=0){
+     const from=m.pos.length/3,r=cos(d*a),k=sin(d*a),W=w/2,H=h/2,L=l/2
+     ink(c,()=>{
+       t.p.forEach((p,i)=>{
+         const j=1+rough*(dice(seed+i*3.7)-.5),x=p[0]*W*j,Z=p[2]*L*j
+         const n=[t.n[i][0]/W,t.n[i][1]/H,t.n[i][2]/L],q=hypot(...n)||1
+         m.pos.push(d*u+x*r+Z*k,y+p[1]*H*j,z+Z*r-x*k)
+         m.norm.push((n[0]*r+n[2]*k)/q,n[1]/q,(n[2]*r-n[0]*k)/q)
+         m.col.push(c[0]/255,c[1]/255,c[2]/255)
+       })
+       for(const i of t.f)m.idx.push(from+i)
+     })
+   },
+   // Sandbags laid in bond. Without the photographs each run is a plain block.
+   bags(u1,z1,u2,z2,y,rows){
+     const l=hypot(u2-u1,z2-z1),a=-Math.atan2(z2-z1,u2-u1),n=max(1,round(l/.44))
+     if(!fine){s.box((u1+u2)/2,y+rows*.065,(z1+z2)/2,l,rows*.13,.27,sack,0,a);return}
+     for(let j=0;j<rows;j++)for(let k=j%2?-.5:0;k<n-.4;k++){
+       const t=max(.25,min(n-.25,k+.5))/n,h=dice(u1*9+z1*5+j*17+k*3),half=k<0||k+1>n
+       s.stamp(bag,u1+(u2-u1)*t,y+.066+j*.13,z1+(z2-z1)*t+.03*(h-.5),(half?.5:1)*l/n*1.05,.155,.29,a+.16*(h-.5),tint(sack,.78+.3*h))
+     }
+   },
+   // Dry stone: a dark core with a laid face on both sides.
+   dry(u1,z1,u2,z2,thick,h,foot=0){
+     const along=abs(u2-u1)>abs(z2-z1),l=along?abs(u2-u1):abs(z2-z1),u=(u1+u2)/2,z=(z1+z2)/2,w=thick-(fine?.16:0)
+     s.box(u,(h+foot)/2,z,along?l:w,h-foot,along?w:l,fine?tint(stone,.33):stone)
+     if(!fine)return
+     for(let y=foot,j=0;y<h-.05;j++){
+       const r=min(h-y,.24+.12*dice(j*3+u*7))
+       for(let t=0,k=0;t<l-.05;k++){
+         const q=dice(j*31+k*7+u*3+z),step=min(l-t,.32+.38*q)
+         for(const e of [-1,1]){
+           const p=(along?u:z)-l/2+t+step/2,o=e*(thick/2-.09-.03*dice(k*5+j*3+e))
+           s.stamp(cobble,along?p:u+o,y+r/2,along?z+o:p,along?step*1.05:.2,r*1.1,along?.2:step*1.05,0,tint(stone,.7+.42*dice(q*91+e)),.24,k*13+j)
+         }
+         t+=step
+       }
+       y+=r
+     }
+   },
+   // A wire basket lined with cloth and filled with earth.
+   basket(u,y,z,w,h,l,top=true){
+     h*=1+.07*max(0,sin(u*5.3+z*3.1+y*2));if(y>0){y-=.13;h+=.13;w-=.015*y;l-=.015*y}
+     if(!fine){s.box(u,y+h/2,z,w,h,l,basket);return}
+     const k=.84+.2*dice(u*5+z*3+y),n=3
+     for(const [a,b] of [[0,1],[1,0],[0,-1],[-1,0]])s.sheet(n,n,(i,j)=>{
+       const t=(i/n-.5)*(b||-a||1),v=j/n,swell=.065*sin(PI*i/n)*sin(PI*(.1+.8*v))*(.7+.6*dice(u+z*3+a+2*b+i))
+       return a?[u+a*(w/2+swell),y+v*h,z+(i/n-.5)*-a*l]:[u+(i/n-.5)*b*w,y+v*h,z+b*(l/2+swell)]
+     },tint(basket,k))
+     for(const a of [-1,1])for(const b of [-1,1])s.box(u+a*w/2,y+h/2,z+b*l/2,.028,h+.03,.028,dark)
+     if(top)s.stamp(cobble,u,y+h-.02,z,w*1.02,.26,l*1.02,0,tint(soil,.94),.22,u*7)
+   },
+   // Strips of cloth on a net, hung between two rails.
+   net(a,b,c,e,sag=.3,n=8){
+     const p=(i,j)=>{
+       const u=i/n,v=j/n,low=sag*4*u*(1-u)*(.4+.6*sin(PI*v))+.07*noise(i*1.7,j*1.3,a[0])
+       return [0,1,2].map(k=>(a[k]*(1-u)+b[k]*u)*(1-v)+(e[k]*(1-u)+c[k]*u)*v-(k===1?low:0))
+     }
+     if(fine)s.sheet(n,n,p,net,true)
+   },
+   // Painted ammunition boxes with battens and rope.
+   ammo(u,y,z,a=0){
+     const r=cos(a),k=sin(a),p=(x,h,v,w,H,l,c)=>s.box(u+x*r+v*k,y+h,z+v*r-x*k,w,H,l,c,0,a)
+     p(0,.12,0,.34,.22,.68,tint(crate,.86+.24*dice(u*9+y*7+z)))
+     for(const v of [-.24,.24])p(0,.121,v,.37,.25,.055,old)
+     p(0,.135,.348,.15,.035,.025,sack);p(0,.135,-.348,.15,.035,.025,sack)
+   }
+ }
+ return s
+}
+// What every post in this army has indoors: radio desk, bunks, rations.
+function quarters(s){
+ s.box(-1.95,.6,-1.62,.52,.05,1.1,wood)
+ for(const a of [-.2,.2])for(const b of [-.48,.48])s.box(-1.95+a,.3,-1.62+b,.05,.6,.05,old)
+ s.box(-2.02,.76,-1.42,.27,.27,.46,drab)
+ s.box(-1.878,.79,-1.5,.02,.12,.16,dark)
+ for(const z of [-1.34,-1.26])s.cone(-1.88,.72,z,.022,.022,.03,6,white)
+ s.pole([-2.1,.89,-1.24],[-2.14,1.52,-1.2],.008,dark)
+ s.box(-1.9,.632,-1.9,.34,.012,.36,white,0,.2)
+ s.cone(-2.05,.625,-2.08,.06,.05,.05,8,dark);s.cone(-2.05,.675,-2.08,.045,.05,.12,8,lamp);s.cone(-2.05,.795,-2.08,.06,.02,.05,8,dark)
+ for(const y of [.34,1.06]){
+   s.box(-2.86,y,-2.94,1.34,.05,.56,wood)
+   if(s.fine){s.stamp(bag,-2.8,y+.08,-2.94,1.2,.13,.52,0,canvas);s.stamp(bag,-3.34,y+.13,-2.94,.26,.12,.4,0,tint(sack,1.1))}
+   else s.box(-2.8,y+.07,-2.94,1.2,.09,.5,canvas)
+ }
+ for(const u of [-3.5,-2.2])for(const z of [-3.2,-2.68])s.box(u,.75,z,.06,1.5,.06,old)
+ for(const [y,u] of [[.03,-1.55],[.03,-.95],[.29,-1.5],[.29,-.98],[.55,-1.2]])s.ammo(u,y,-3.04,PI/2)
+}
+// The same beds on every site. The edging follows what the ground offers.
+function garden(s,rocky){
+ for(const z of cropRows){
+   s.box(-2.31,.128,z,2.06,.239,.77,soil)
+   if(rocky&&s.fine)for(let k=0;k<22;k++){
+     const t=k<16?(k>>1)/7-.5:0,e=k%2?1:-1,end=k>=16,r=dice(k*7+z)
+     s.stamp(cobble,end?-2.31+e*1.03:-2.31+t*2.04,.1,end?z+((k-16>>1)-1)*.27:z+e*.39,end?.13:.29,.23+.05*r,end?.27:.12,0,tint(stone,.6+.3*r),.09,k)
+   }else{
+     for(const e of [-1,1]){s.box(-2.31,.135,z+e*.405,2.18,.22,.05,wood);s.box(-2.31+e*1.07,.135,z,.05,.22,.8,wood)}
+   }
+ }
+}
+function rack(s){
+ for(const e of [-1,1])s.box(watchX+e*.86,.62,-1.5,.07,1.24,.07,old)
+ for(const y of [.4,1.02])s.box(watchX,y,-1.47,1.74,.07,.06,wood)
+ s.box(watchX,.08,-1.43,1.74,.08,.24,old)
+ for(let k=0;k<5;k++)s.box(watchX-.58+k*.29,.06,-2.34,.27,.06,1.42,tint(old,.85+.3*dice(k)))
+}
+function plate(s,d,n,y,z){
+ const put=(x,h,w,l,rz=0)=>s.box(d*x,y+h,z+.045,w,l,.014,white,0,0,d*rz)
+ s.box(0,y,z,1.1,.54,.06,drab)
+ for(const e of [-1,1]){put(-.24+e*.15,0,.07,.34);put(-.24+e*.07,.06,.06,.22,-e*.62)}
+ for(const [k,x,h] of [['a',0,1],['b',1,.5],['c',1,-.5],['f',-1,.5],['g',0,0]])
+   if((n===4?'bcfg':'abc').includes(k))put(.25+x*.1,h*.145,x?.07:.25,x?.19:.07)
+}
+function gateLamps(s){
+ for(const e of [-1,1]){
+   s.box(e*1.17,1.62,3.57,.12,3.24,.06,old) // Stops the gap beside the leaf.
+   s.box(e*gateLampX,gateLampY+.17,gateLampZ-.06,.24,.05,.24,dark)
+   s.cone(e*gateLampX,gateLampY-.1,gateLampZ,.065,.065,.22,8,lamp)
+   for(let k=0;k<4;k++)s.pole([e*gateLampX+.085*cos(k*PI/2+.8),gateLampY-.13,gateLampZ+.085*sin(k*PI/2+.8)],[e*gateLampX+.085*cos(k*PI/2+.8),gateLampY+.15,gateLampZ+.085*sin(k*PI/2+.8)],.01,dark)
+ }
+}
+// Platform under one remote gun. The barrels swing above the rim.
+function gunSeat(s,e,end,from,metal){
+ const u=e*gunX,z=end*gunZ,h=mountHeight(end),top=h-.75,c=metal?steel:old
+ if(top-from>.3){
+   for(const a of [-1,1])for(const b of [-1,1])s.pole([u+a*.34,from-.1,z+b*.34],[u+a*.58,top-.1,z+b*.58],metal?.045:.075,c)
+   for(const a of [-1,1]){
+     s.pole([u+a*.36,from,z-.36],[u+a*.57,top-.15,z+.55],.032,c)
+     s.pole([u-.36,from,z+a*.36],[u+.55,top-.15,z+a*.57],.032,c)
+   }
+ }
+ for(const a of [-1,1])s.box(u+a*.48,top-.14,z,.12,.14,1.5,c)
+ for(let k=0;k<5;k++)s.box(u,top-.035,z-.6+k*.3,1.5,.07,.28,metal?tint(steel,.9):tint(wood,.8+.3*dice(k+u)))
+ const r=.65
+ s.bags(u-r,z-r,u+r,z-r,top,1);s.bags(u-r,z+r,u+r,z+r,top,1)
+ s.bags(u-r,z-.45,u-r,z+.45,top,1);s.bags(u+r,z-.45,u+r,z+.45,top,1)
+ s.cone(u,top,z,.36,.27,.5,10,dark)
+}
+// A roofed lookout. Same floor, rail height and radar mast at every post.
+function lookout(s,metal){
+ const c=metal?steel:old,x=watchX,z=watchZ
+ for(let k=0;k<8;k++)s.box(x-1.19+k*.34,deck-.035,z-.02,.325,.07,2.56,tint(wood,.72+.3*dice(k*3)))
+ for(const e of [-1,1]){
+   s.bags(x+e*1.2,z-1.1,x+e*1.2,z+1,deck,5)
+   for(const v of [-1,1])s.pole([x+e*1.24,deck-.1,z+v*1.17],[x+e*1.24,deck+(v>0?2.2:2.02),z+v*1.17],.055,c)
+ }
+ s.bags(x-1.02,z+1.08,x+1.02,z+1.08,deck,5)
+ s.bags(x-1,z-1.1,x+1,z-1.1,deck,3)
+ for(const v of [-1,1])s.pole([x-1.4,deck+(v>0?2.18:2),z+v*1.17],[x+1.4,deck+(v>0?2.18:2),z+v*1.17],.05,c)
+ const n=s.fine?28:7,slope=.18/2.34
+ s.sheet(n,1,(i,j)=>[x-1.48+i*2.96/n,deck+2.15+(j?1:-1)*1.42*slope+(s.fine?.03*(i%2):0),z+(j?1:-1)*1.42],rust,true)
+ s.pole([x,deck+2,z-.15],[x,deck+2.72,z-.15],.05,dark)
+}
+// Rungs stay close to the wall, outside the patrol lane.
+function ladder(s,u,z,y,lean){
+ for(const e of [-.19,.19])s.pole([u+e,0,z+lean],[u+e,y+.5,z],.035,old)
+ for(let k=1;k<15;k++){const t=k/15;s.pole([u-.19,t*(y+.5),z+lean*(1-t)],[u+.19,t*(y+.5),z+lean*(1-t)],.022,wood)}
+}
+function ground(s){
+ const flat=(u,z,w,l)=>s.sheet(1,1,(i,j)=>[u+(i-.5)*w,.03,z+(.5-j)*l],soil)
+ flat(0,.2,9,7.6);flat(0,6.2,11.4,4.4)
+}
+
+// Plain distances into the cliff. The face, the roof and the caves share
+// every edge point, and one warp moves them all, so the shell stays closed.
+const caves=[[-3.55,-.45,2.1,-3.5],[.6,3.2,3.25,-3.55]]
+function cliffPost(s,d,b){
+ const m=s.raw
+ const cut=a=>s.fine?a.flatMap((v,k)=>k<a.length-1?[v,(v+a[k+1])/2]:[v]):a
+ const us=cut([-7,-6.5,-6,-5.5,-5.05,-4.6,-4.1,-3.55,-3.05,-2.5,-2,-1.5,-1,-.45,.1,.6,1.1,1.6,2.15,2.7,3.2,3.65,4.1,4.6,5.05,5.5,6,6.5,7])
+ const ys=cut([0,.55,1.05,1.6,2.1,2.65,3.25,4,4.72]),face=-.85
+ const zs=cut([face,-1.3,-1.8,-2.3,-2.85,-3.4,-4,-4.6,-5.2,-5.8,-6.4,-7,-7.7,-8.5])
+ const land=(u,z)=>groundY(b.x+d*u,b.z+z)-floor-b.h
+ const height=(u,z)=>{
+   const a=abs(u),back=ramp((-3.35-z)/1.5)
+   const mid=u>.2?4.68+3.5*back:4.5+.45*min(2.4,face-z)+2.5*back+.3*noise(u*.9,3,z*.9)
+   const side=min(4.05,2.15+(face-z)*.9)
+   const h=mid+(side-mid)*ramp((a-3.35)/.65),soilY=land(u,z)
+   const edge=ramp((a-5.15)/1.75),rear=ramp((-6.2-z)/2.1)
+   return h+(soilY-.35-h)*max(edge,rear)
+ }
+ const warp=([u,y,z])=>{
+   const inside=caves.some(([a,b,h])=>u>a-.12&&u<b+.12&&y<h+.12)&&z>-3.6,brow=u<.3?.8*ramp((y-2.3)/1.6)*ramp((u+4.1)/.7)*ramp((.3-u)/.8)*(z>-1?1:0):0,bend=2.9*ramp((abs(u)-4.95)/1.9)*min(1,max(0,(z+8.5)/7.65)),seat=abs(abs(u)-gunX)<1&&abs(z+gunZ)<1||u>.3&&u<3.7&&y>4.5&&z>-3.4
+   const k=inside?.07:seat?.1:.34,f=.95
+   const crack=.16*abs(noise(u*1.9,y*2.3+z,z*1.7))
+   return [u+k*noise(u*f+4,y*f,z*f),y+(y>.01?.55*k*noise(u*f,y*f+9,z*f):-.05),z+k*noise(u*f,y*f,z*f+17)+brow-bend-(inside?0:crack)]
+ }
+ const shade=(u,y,z)=>{
+   // Years of lamp and stove smoke above the quarters.
+   const smoke=u<0&&z>-1.6?ramp(1-hypot((u+2.3)*.62,max(0,y-2.1)*.72))*ramp((y-1.5)/.6):0
+   const deep=z<-1&&y<3.3&&abs(u)<3.6?.62:1
+   return tint(rock,(.86+.22*noise(u*.7,y*1.9,z*.7))*deep*(1-.68*smoke))
+ }
+ const lift=(u,y)=>abs(u)<3.6&&y<=3.25?y:y*height(u,face)/4.72
+ const open=(i,j)=>caves.some(([a,b,h])=>us[i]>=a&&us[i+1]<=b&&ys[j+1]<=h)
+ // Paint runs from corner to corner. Normals stay close to
+ // the curve, so the rock is broken stone, neither paper folds nor clay.
+ const grid=(nu,nv,f,paint,out,skip)=>{
+   const sub=(a,b)=>a.map((v,k)=>v-b[k]),unit=n=>{const l=hypot(...n)||1;return n.map(v=>v/l)}
+   const cross=(u,v)=>unit([u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]])
+   const face=(n)=>n[0]*out[0]*d+n[1]*out[1]+n[2]*out[2]<0?n.map(v=>-v):n
+   const G=Array.from({length:nu+1},(_,i)=>Array.from({length:nv+1},(_,j)=>{const [u,y,z]=warp(f(i,j));return [d*u,y,z]}))
+   const N=G.map((row,i)=>row.map((_,j)=>face(cross(sub(G[min(nu,i+1)][j],G[max(0,i-1)][j]),sub(row[min(nv,j+1)],row[max(0,j-1)])))))
+   for(let i=0;i<nu;i++)for(let j=0;j<nv;j++)if(!skip?.(i,j))for(const t of (i+j)%2?[[0,0,1,0,1,1],[0,0,1,1,0,1]]:[[0,0,1,0,0,1],[1,0,1,1,0,1]]){
+     const c=[0,2,4].map(k=>[i+t[k],j+t[k+1]]),q=c.map(([a,b])=>G[a][b]),raw=cross(sub(q[1],q[0]),sub(q[2],q[0])),n=face(raw),from=m.pos.length/3
+     c.forEach(([a,b],k)=>{
+       const tone=paint(a,b)
+       m.pos.push(...q[k]);m.norm.push(...unit(n.map((v,e)=>.13*v+.87*N[a][b][e])))
+       m.col.push(tone[0]/255,tone[1]/255,tone[2]/255+(s.fine?1:0))
+     })
+     m.idx.push(from,...(n[0]*raw[0]+n[1]*raw[1]+n[2]*raw[2]>0?[from+1,from+2]:[from+2,from+1]))
+   }
+ }
+ grid(us.length-1,ys.length-1,(i,j)=>[us[i],lift(us[i],ys[j]),face],(i,j)=>shade(us[i],ys[j],face),[0,0,1],open)
+ grid(us.length-1,zs.length-1,(i,j)=>[us[i],height(us[i],zs[j]),zs[j]],(i,j)=>shade(us[i],5,zs[j]),[0,1,0])
+ for(const [a,b,h,end] of caves){
+   const U=us.filter(u=>u>=a&&u<=b),Y=ys.filter(y=>y<=h),n=s.fine?6:3,z=j=>face+(end-face)*j/n
+   grid(n,Y.length-1,(i,j)=>[a,Y[j],z(i)],(i,j)=>shade(a,Y[j],z(i)),[1,0,0])
+   grid(n,Y.length-1,(i,j)=>[b,Y[j],z(n-i)],(i,j)=>shade(b,Y[j],z(n-i)),[-1,0,0])
+   grid(U.length-1,n,(i,j)=>[U[i],h,z(n-j)],(i,j)=>shade(U[i],h,z(n-j)),[0,-1,0])
+   grid(U.length-1,Y.length-1,(i,j)=>[U[i],Y[j],end],(i,j)=>shade(U[i],Y[j],end),[0,0,1])
+ }
+ // Timber sets hold the brow of the quarters and the store.
+ for(const [z,posts] of [[-.72,[-3.4,-1.86,-.5]],[-2.3,[-3.36,-.56]]]){
+   for(const u of posts)s.pole([u,0,z],[u,2,z],.1,old)
+   s.pole([-3.72,2.05,z],[-.2,2.07,z],.12,wood)
+ }
+ for(let k=0;k<9;k++)s.box(-3.3+k*.35,2.18,-1.5,.3,.05,1.8,tint(old,.8+.35*dice(k)))
+ for(const u of [.72,3.1])s.pole([u,0,-.72],[u,3.1,-.72],.11,old)
+ s.pole([.4,3.18,-.72],[3.42,3.16,-.72],.13,wood)
+ for(const e of [-1,1])s.pole([watchX+e*1.19,2.45,-.68],[watchX+e*.62,3.1,-.7],.06,old)
+ s.bags(-3.28,-.66,-2,-.66,0,5)
+ quarters(s);rack(s);lookout(s,false)
+ for(const u of [.75,1.93,3.1])s.pole([u,deck-.16,-3],[u,deck-.16,-.5],.09,old)
+ // Stovepipe along the blackened face.
+ s.pole([-2.72,.6,-1.15],[-2.72,2.3,-1.02],.05,dark);s.pole([-2.72,2.3,-1.02],[-2.72,2.42,-.3],.05,dark);s.pole([-2.72,2.4,-.3],[-2.72,3.5,.16],.055,rust);s.cone(-2.72,3.5,.16,.11,.03,.09,8,rust)
+ if(!s.prop('barrel_03',-2.72,.02,-1.15,0,.66))s.cone(-2.72,.02,-1.15,.2,.2,.6,9,dark)
+ ladder(s,3.55,-.66,deck-.35,.34)
+ // Stone walls run out from the rock, with sandbags where they were raised.
+ for(const e of [-1,1]){
+   s.dry(e*4.47,-1.15,e*4.47,3.1,.78,2.02);s.bags(e*4.62,-.9,e*4.62,3.05,2,4);s.bags(e*4.34,-.7,e*4.34,3.05,2,3)
+   s.dry(e*2.3,3.73,e*4.05,3.73,.6,2.02);s.bags(e*2.4,3.84,e*4,3.84,2,4);s.bags(e*2.4,3.6,e*4,3.6,2,3)
+   s.dry(e*1.18,3.73,e*2.32,3.73,.62,3.28)
+   s.dry(e*4.05,3.58,e*4.95,3.58,1,3.05)
+   gunSeat(s,e,1,3,false);gunSeat(s,e,-1,3.95,false)
+   s.pole([e*1.5,3.2,4],[e*1.5,0,4.02],.085,old)
+   for(let k=0;k<4;k++){
+     const r=dice(k*9+e*3)
+     if(s.fine)s.stamp(cobble,e*(5.35+.5*r),.12,-1.6+k*.34-r,.5+.5*r,.4+.3*r,.5,k,tint(stone,.72),.16,k)
+     if(s.fine)s.stamp(cobble,e*(1.7+k*.95+.3*r),.13,7.75+.25*r,.5+.3*r,.4+.2*r,.48,k*2,tint(stone,.56+.14*r),.1,k+20)
+   }
+   if(s.fine)for(const [u,z,w,h] of [[5.75,-1.3,1.5,.95],[6.05,-2.6,1.25,.7],[5.6,-4.1,1.7,1.05],[6,-5.4,1.3,.75],[5.55,-6.6,1.5,.9]])
+     s.stamp(cobble,e*(u+.2*sin(z*3+e)),.1+h*.22,z,w,h,w*.85,0,tint(stone,.62+.16*dice(z*7+u)),.2,u+z)
+   s.pole([e*wheelStop,.13,bayZ-.95],[e*wheelStop,.13,bayZ+.95],.1,old)
+ }
+ s.pole([-2,3.36,3.73],[2,3.36,3.73],.14,wood);s.pole([-1.8,3.6,3.7],[1.8,3.6,3.7],.1,old)
+ plate(s,d,4,3.62,3.95)
+ // Nets tie the walls back to the rock.
+ s.net([1.3,4.2,-.72],[4.5,3.1,-.72],[4.6,2.7,2.95],[1.5,2.75,2.95],.28)
+ s.pole([1.5,0,3],[1.5,2.75,2.95],.045,old)
+ s.net([-4.5,3.5,-.6],[-.2,3.7,-.3],[-.35,2.95,1],[-4.45,2.7,1],.16);s.pole([-.35,2.95,1],[-.35,3.34,3.66],.012,sack)
+ s.net([-4.1,2.75,4.03],[-2.4,2.7,4.05],[-2.5,1.1,4.17],[-4,.9,4.19],-.05,5)
+ for(const [u,y,z,a] of [[2.9,.03,.84,0],[3.28,.03,.84,0],[2.9,.03,1.56,0],[3.28,.03,1.56,0],[3.28,.29,.86,0],[2.93,.29,1.55,0],[3.28,.29,1.57,.05],[3.28,.55,1.5,.1]])s.ammo(u,y,z,a)
+ s.prop('metal_toolbox',2.9,.29,.86,PI/2-.2,.9)
+ if(!s.prop('stone_fire_pit',2.35,.02,3.04,.4,.46))s.cone(2.35,.03,3.04,.33,.3,.16,9,stone)
+ s.prop('pot_enamel_01',2.35,.22,3.04,.6,1.2)
+ if(!s.prop('barrel_03',-3.66,.02,-.2,1,.84))s.cone(-3.66,.02,-.2,.26,.26,.78,10,steel)
+ s.prop('wooden_bucket_01',-3.62,.02,.26,.3,.6)
+ s.prop('compost_bag_02',-1.72,.02,3.17,.1,.72);s.prop('compost_bag_02',-2.2,.02,3.2,1.5,.7)
+ garden(s,true)
+}
+
+function riverBase(s,d,b){
+ // Two tiers of baskets on every side, a third where the guns stand.
+ for(const e of [-1,1]){
+   for(let k=0;k<6;k++){
+     const z=-2.56+k*1.03
+     s.basket(e*4.52,-.05,z,.8,1.25,1);s.basket(e*4.52,1.25,z,.76,1.1,.98)
+   }
+   s.bags(e*4.66,-2.9,e*4.66,2.95,2.4,2)
+   for(const u of [2.78,3.63]){s.basket(e*u,-.05,3.74,.83,1.25,.5);s.basket(e*u,1.25,3.74,.82,1.1,.48)}
+   s.bags(e*2.4,3.74,e*3.95,3.74,2.4,2)
+   for(const end of [-1,1]){
+     for(let y=-.05;y<(end<0?4:3);y+=1.2)s.basket(e*4.53,y,end*3.63,.84,1.18,.84,y>2)
+     gunSeat(s,e,end,end<0?4.72:3.5,true)
+   }
+   // Gate posts from an older flood wall, chipped along the edge.
+   s.box(e*1.76,1.68,3.73,1.16,3.36,.62,concrete);s.box(e*1.76,.3,3.73,1.2,.7,.68,tint(concrete,.9))
+   s.box(e*1.76,3.4,3.73,1.24,.12,.7,tint(concrete,.94))
+   for(let k=0;k<3;k++)s.box(e*(1.35+k*.3),3.5+.12*dice(k),3.73+.1*dice(k+3),.018,.3,.018,rust,.2,0,.3*(k-1))
+   // Revetments keep blast off the parked truck.
+   for(let k=0;k<3;k++)s.basket(e*(2.3+k*1.08),-.06,7.72,1.04,.95,.66)
+   s.box(e*wheelStop,.14,bayZ,.2,.2,1.9,concrete)
+ }
+ for(let k=0;k<8;k++){
+   const u=-3.55+k*1.014
+   s.basket(u,-.05,-3.84,1,1.25,.7);s.basket(u,1.25,-3.84,.98,1.1,.68)
+   if(k>0&&k<7)s.basket(u,2.4,-3.86,.96,1,.62)
+ }
+ s.box(0,3.52,3.73,2.7,.44,.5,concrete);s.box(0,3.8,3.73,2.8,.1,.58,tint(concrete,.9));plate(s,d,7,3.6,4.03)
+ // Command hut in board-marked concrete, one bay open to the yard.
+ const h=2.12
+ s.box(-1.97,h/2,-3.24,3.75,h,.2,concrete)
+ for(const u of [-3.75,-.2])s.box(u,h/2,-2.02,.2,h,2.4,concrete)
+ s.box(-2.68,.5,-.9,1.95,1,.2,concrete);s.box(-2.68,1.79,-.9,1.95,.66,.2,concrete)
+ for(const u of [-3.48,-1.88])s.box(u,1.23,-.9,.35,.48,.2,concrete)
+ s.box(-.47,h/2,-.9,.44,h,.2,concrete);s.box(-1.2,2,-.9,1.06,.26,.2,concrete)
+ s.box(-2.68,1.5,-.74,1.28,.03,.34,rust,.5);for(const u of [-3.1,-2.68,-2.26])s.pole([u,.98,-.9],[u,1.48,-.9],.012,dark)
+ s.box(-1.97,h+.12,-2.06,4.02,.24,2.72,concrete)
+ s.bags(-3.85,-.84,-.15,-.84,h+.24,2);s.bags(-3.85,-3.2,-.15,-3.2,h+.24,2);s.bags(-3.84,-2.9,-3.84,-1.1,h+.24,2)
+ s.bags(-3.5,-.66,-2.05,-.66,0,5)
+ for(const e of [-.5,.5]){s.box(-1.3+e,h+.54,-2,.94,.05,1.3,panel,.32);s.box(-1.3+e,h+.38,-2.5,.05,.34,.05,steel)}
+ for(const [u,z,y] of [[-3.3,-2.7,3],[-2.7,-2.9,2.3]])s.pole([u,h+.2,z],[u+.1,h+y,z-.05],.014,dark)
+ s.pole([-2.95,h+.2,-1.5],[-2.95,h+.9,-1.5],.04,steel)
+ if(s.fine)s.sheet(10,3,(i,j)=>{const a=i/10*2*PI,r=.14*j;return [-2.95+r*cos(a),h+1+r*sin(a)*.86+.2*r,-1.42+1.6*r*r-.3*r*sin(a)]},tint(steel,1.5),true)
+ quarters(s);rack(s);lookout(s,true)
+ // Watch post: a concrete back wall, two columns and braced steel.
+ s.box(watchX,2.38,-3.22,2.72,4.76,.2,concrete)
+ for(const u of [.68,3.18])s.box(u,2.38,-2.66,.2,4.76,.92,concrete)
+ for(const u of [1.28,2.98]){s.box(u,2.38,-.72,.24,4.76,.24,concrete);s.box(u,.14,-.72,.36,.28,.36,tint(concrete,.85))}
+ s.box(watchX,4.87,watchZ-.04,2.78,.24,2.68,concrete)
+ s.pole([1.28,2.6,-.72],[2.98,4.7,-.72],.035,steel);s.pole([2.98,2.6,-.72],[1.28,4.7,-.72],.035,steel);s.pole([1.28,2.55,-.72],[2.98,2.55,-.72],.035,steel)
+ ladder(s,3.5,-.62,deck-.35,.3)
+ s.net([.5,deck+2.3,-.3],[3.4,deck+2.3,-.3],[3.62,deck+1.5,.12],[.3,deck+1.45,.14],.1,6)
+ // Generator with its service side toward the mechanic.
+ const g=(u,y,z,w,H,l,c,rx=0)=>s.box(3+u,y,1.5+z,w,H,l,c,rx)
+ g(0,.1,0,.72,.12,1.3,dark);g(0,.5,-.08,.58,.66,.94,drab);g(0,.86,-.08,.62,.05,1,tint(drab,.8));g(0,.48,.5,.5,.58,.2,dark)
+ for(let k=0;k<6;k++)g(-.3,.3+k*.055,-.3,.02,.025,.38,dark)
+ g(-.3,.58,.18,.03,.26,.3,steel);for(const z of [.1,.19,.28])g(-.32,.62,z,.02,.055,.055,white)
+ s.pole([3.15,.86,1.2],[3.15,1.34,1.2],.035,rust);s.pole([3.15,1.32,1.2],[3.24,1.44,1.14],.035,rust)
+ s.pole([2.72,.1,.95],[2.5,.045,-.5],.018,dark);s.pole([2.5,.045,-.5],[1.3,.045,-1.05],.018,dark)
+ const drum=(u,y,z,a=0,k=.84)=>{if(!s.prop('barrel_03',u,y,z,a,k))s.cone(u,y,z,.27*k/.84,.27*k/.84,.93*k,10,steel)}
+ drum(-3.6,.02,-.3,2);drum(3.1,.02,.42,1,.8)
+ for(let k=0;k<2;k++)s.prop('metal_jerrycan',2.68,.02,.46+k*.21,.2+k*.2,.85)
+ for(const [u,y] of [[1.62,.03],[2.36,.03],[2.36,.29],[1.68,.29],[2.02,.55]])s.ammo(u,y,3.13,PI/2)
+ s.prop('metal_toolbox',2.44,.02,.86,.5,.9)
+ s.prop('wooden_bucket_01',-3.62,.02,.22,.3,.6);s.prop('compost_bag_02',-1.72,.02,3.15,.1,.72)
+ garden(s,false)
+ // Fuel and stores behind the rear wall, and the radio mast.
+ for(const u of [-2.9,-2.3])for(const z of [-4.75,-5.35])drum(u+.06*z,-.02,z,u*z)
+ if(s.prop('wooden_crate_02',1.7,-.02,-4.85,PI/2+.1)){s.prop('wooden_crate_02',1.75,.44,-4.9,PI/2);s.prop('wooden_crate_02',2.75,-.02,-5,.2)}
+ for(const k of [0,1,2])s.prop('old_tyre',3.9,-.02+.17*k,-5.1,0,1)
+ for(let k=0;k<4;k++)s.basket(-3.9+k*1.05,-.2,-6.25,1,1.15,.72)
+ const foot=[[-.35,-4.7],[.35,-4.7],[0,-5.3]],mast=(k,y)=>{const [u,z]=foot[k%3],t=1-.72*max(0,y)/10;return [u*t,y,-4.9+(z+4.9)*t]}
+ for(let k=0;k<3;k++){
+   s.pole(mast(k,-.3),mast(k,10),.03,steel)
+   for(let y=0;y<10;y+=1)s.pole(mast(k,y),mast(k+1,y+1),.013,steel)
+   s.pole(mast(k,7.5),[[-3.6,2.6,-4],[3.6,2.6,-4],[0,0,-7.2]][k],.008,dark)
+ }
+ s.pole([0,10,-4.95],[0,11.6,-4.95],.018,dark)
+ for(const y of [8.2,9.2]){s.pole([-.75,y,-4.9],[.75,y,-4.9],.014,steel);for(let k=0;k<5;k++)s.pole([-.7+k*.35,y-.3,-4.9],[-.7+k*.35,y+.3,-4.9],.01,steel)}
+ // Driftwood from the last high water.
+ for(const [u,z,a,l] of [[5.45,-2.6,.3,1.9],[5.75,-3.1,.75,1.4],[-5.5,-2.2,-.4,1.6],[1.2,-6.5,1.3,2.2]])
+   s.pole([u-l/2*sin(a),.06,z-l/2*cos(a)],[u+l/2*sin(a),.16,z+l/2*cos(a)],.09,tint(wood,1.2))
+}
+// Where the radio operator, the medic and a casualty stand, in u and z.
+// Other posts keep their old places, which the boarding walk starts from.
+const places=[{u:-1.25,z:-1.6,turn:-PI/2},{u:2.15,z:1.5,turn:PI/2},{u:2.15,z:-.2,turn:.14}]
+const common=[{u:2.105,z:.53},{u:2.97,z:.44}]
+export const workplace=(i,k)=>detailed(i)?places[k]:null
+// Blend the first leg of the boarding walk, from the new place to the gate lane.
+export function fromWork(i,k,p){
+ const w=workplace(i,k),b=bases[i],q=common[k],turn=2.43
+ // The patrol on the store side walks round the stacks, not through them.
+ if(w&&k===2){
+   const u=(p.x-b.x)*b.driveSide,z=p.z-b.z,f=(3.79-u)/4.08
+   if(z>2.8||f<=0||f>.999)return p
+   const from=(z-turn*f)/(1-f),rise=turn-from,s=f*(abs(rise)+4.08),along=s<abs(rise)
+   const old=Math.atan2(-4.08*b.driveSide,rise),now=along?(rise<0?PI:0):-PI/2*b.driveSide
+   return {...p,x:b.x+b.driveSide*(along?3.79:3.79+abs(rise)-s),z:b.z+(along?from+sign(rise)*s:turn),yaw:p.yaw+now-old}
+ }
+ if(!w||!q||k>1)return p
+ const f=min(1,max(0,(p.z-b.z-q.z)/(turn-q.z)))
+ return {...p,x:p.x+b.driveSide*(w.u-q.u)*(1-f),z:p.z+(w.z-q.z)*(1-f)}
+}
+export function stationMesh(i,props){
+ const m=new MeshBuilder(),b=bases[i],s=kit(m,b.driveSide,props)
+ ground(s);gateLamps(s);(i===3?cliffPost:riverBase)(s,b.driveSide,b)
+ if(m.pos.length/3>65535)throw Error('Quá nhiều đỉnh trong trạm')
+ return {...m.build('camp_base'+i),radius:13.5}
+}
+// Same packing as the two camps: two UVs and a photograph number in the paint.
+export function detailedStations(models){
+ return [3,6].map(i=>{
+   const props=[],base=stationMesh(i,props),m=new MeshBuilder()
+   for(const [name,x,y,z,a,k] of props){
+     const {positions:p,normals:n,colors:c,indices}=models[name],start=m.pos.length/3,s=sin(a),r=cos(a)
+     for(let j=0;j<p.length;j+=3){
+       m.pos.push(x+k*(r*p[j]+s*p[j+2]),y+k*p[j+1],z+k*(r*p[j+2]-s*p[j]))
+       m.norm.push(r*n[j]+s*n[j+2],n[j+1],r*n[j+2]-s*n[j])
+       const bits=round(c[j+2]*255)
+       m.col.push((c[j]*255+(bits&1)*256)/511,1-(c[j+1]*255+(bits&2)*128)/511,bits>>2)
+     }
+     for(const j of indices)m.idx.push(start+j)
+   }
+   if(m.pos.length/3>65535)throw Error(`Trạm quá nhiều đỉnh: ${m.pos.length/3}`)
+   return [base,m.build(base.name+'_tools')]
+ })
+}

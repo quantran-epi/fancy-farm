@@ -1,5 +1,11 @@
 # Điểm dừng các gói việc · 02/01/2027
 
+## M4 và M7 lên main để duyệt trong game · 02/01/2027
+
+- Người chơi yêu cầu “cứ ghép 2 trạm vào main, sẽ duyệt trên app deploy”. Đã ghép `goi/tram-m4-m7` 2bfc1d8, giữ yêu cầu F3 ngay bên dưới. Chưa nhân ra năm trạm còn lại. Dùng drone của Minh bay đến M4 và M7 để kiểm tra.
+- M4 dưới vách hang có tường đá, M7 ven sông có cổng bê tông và rọ đá. Cả hai có sân, vật dụng, rào chắn, luống rau và chỗ làm mới. Giữ đường xe, kho, quân số, ca trực, góc bắn và cổng. Đã kiểm tra ảnh Chrome mô phỏng đủ lính, súng, xe. Kiểm tra khoảng trống dùng lưới ô 1 m để rút thời gian, không đổi ngưỡng.
+- 526/526 kiểm thử trên chính cây mã của hai mẫu cộng nhà thuyền. Đối chiếu `dist/` và test với nhánh trước khi đẩy. PWA tạo lại bằng công cụ. Trên nhánh F3 riêng, thử logic đi về 527/527 trước khi ghép trạm. Khi đưa F3 vào main cần giữ `fromWork` và các điểm làm việc riêng của M4/M7.
+
 ## F3 · Yêu cầu mới nhất của người chơi ngày 02/01/2027 · bắt buộc giữ nguyên
 
 > phần thị sát phải đúng theo quy trình user nhìn thấy được là thả thang dây và leo thang xuống bến thuyền, đi thuyền sang bờ bên kia, Minh đến thị sát trại nào thì trại đó cử người đưa xe đến đón, trên đường đi Minh vẫn phải góc nhìn thứ nhất, toàn bộ hành trình Minh phải trải nghiệm đủ, góc nhìn thứ nhất

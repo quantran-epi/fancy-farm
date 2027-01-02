@@ -6879,6 +6879,91 @@ test('All seven stations have four elevated corner mounts, an animated radar and
    assert.ok(lights.every(([,y,z,zone])=>zone==='camp'&&y>floor+b.h+3&&z>b.z+4))
  }
 })
+import {stationMesh,detailedStations,fromWork} from './dist/outpost-yards.js'
+import {gunX,gunZ,mountHeight} from './dist/outpost-sites.js'
+test('M4 and M7 keep crew, gate lane, truck bays and gun arcs clear of their walls and props',async()=>{
+ const {boardingPose}=await import('./dist/relief-scene.js')
+ const packs=detailedStations(unpackWilds(gunzipSync(fs.readFileSync('dist/camp.bin.gz'))))
+ // Shortest distance from an upright line to the part of a mesh between two heights.
+ const clip=(poly,y,keep)=>poly.flatMap((p,i)=>{
+   const q=poly[(i+1)%poly.length],a=keep*(p[1]-y)>=0,b=keep*(q[1]-y)>=0,t=(y-p[1])/(q[1]-p[1])
+   return [...(a?[p]:[]),...(a!==b?[p.map((v,k)=>v+(q[k]-v)*t)]:[])]
+ })
+ const gap=(tris,x,z,low,high,reach=.6)=>{
+   let best=reach
+   for(const t of tris){
+     if(t.a>x+best||t.b<x-best||t.c>z+best||t.d<z-best||t.low>high||t.high<low)continue
+     const poly=clip(clip(t.p,low,1),high,-1)
+     let inside=0
+     poly.forEach((p,i)=>{
+       const q=poly[(i+1)%poly.length],u=q[0]-p[0],v=q[2]-p[2],k=Math.max(0,Math.min(1,((x-p[0])*u+(z-p[2])*v)/(u*u+v*v||1)))
+       best=Math.min(best,Math.hypot(p[0]+u*k-x,p[2]+v*k-z))
+       if((p[2]>z)!==(q[2]>z)&&x<p[0]+u*(z-p[2])/v)inside^=1
+     })
+     if(inside)return 0
+   }
+   return best
+ }
+ for(const [n,i] of [3,6].entries())for(const meshes of [[stationMesh(i)],packs[n]]){
+   const b=bases[i],tris=meshes.flatMap(({positions:p,indices})=>{
+     const out=[]
+     assert.ok(p.length/3<=65535)
+     for(let k=0;k<indices.length;k+=3){
+       const q=[0,1,2].map(j=>[...p.subarray(3*indices[k+j],3*indices[k+j]+3)]),[x,y,z]=[0,1,2].map(j=>q.map(v=>v[j]))
+       out.push({p:q,a:Math.min(...x),b:Math.max(...x),c:Math.min(...z),d:Math.max(...z),low:Math.min(...y),high:Math.max(...y)})
+     }
+     return out
+   })
+   // Index full bounding boxes. A clearance disc only touches triangles
+   // from these cells, even across the origin and shared cell boundaries.
+   const cells=new Map()
+   function eachCell(a,b,c,d,fn){
+     for(let u=Math.floor(a);u<=b;u++)for(let v=Math.floor(c);v<=d;v++)fn(u+','+v)
+   }
+   for(const q of tris)if(q.high>.105)eachCell(q.a,q.b,q.c,q.d,id=>{
+     if(!cells.has(id))cells.set(id,[])
+     cells.get(id).push(q)
+   })
+   const clear=(x,z,want,what,low=.3,high=1.35)=>{
+     const r=want+.01
+     let d=r
+     eachCell(x-r,x+r,z-r,z+r,id=>{if(cells.has(id))d=gap(cells.get(id),x,z,low,high,d)})
+     assert.ok(d>=want,`${b.name} ${what} tại ${x.toFixed(2)}, ${z.toFixed(2)} cách ${d.toFixed(2)}`)
+   }
+   const g=f.start(0,t)
+   const floors=tris.filter(q=>q.low<.14)
+   for(let s=0;s<90;s+=1.5){
+     g.outposts[i].wounded=s<45?{name:b.squad[2],until:t+1e9}:null
+     const crew=[]
+     drawOutposts(g,{sees:x=>x===b.x},t+s*1000,(name,x,z,a,k,y)=>{if(name.startsWith('coat'))crew.push([x-b.x,z-b.z,y-floor-b.h])})
+     assert.equal(crew.length,8)
+     const yard=crew.filter(p=>p[2]<2)
+     assert.equal(yard.length,7)
+     for(const [k,[x,z]] of yard.entries()){
+       clear(x,z,.17,'người đứng')
+       for(const [u,v] of yard.slice(k+1))assert.ok(Math.hypot(u-x,v-z)>.75,`${b.name} hai người sát nhau ${[x,z,u,v].map(n=>n.toFixed(2))}`)
+     }
+   }
+   const j={source:i,start:t,board:5600,back:t+60000,end:t+65600}
+   for(let k=0;k<4;k++)for(let ms=0;ms<5600;ms+=100){
+     const p=boardingPose(j,k,t+ms)
+     if(p){const q=fromWork(i,k,p);clear(q.x-b.x,q.z-b.z,.13,'đường lên xe '+k)}
+   }
+   for(let z=3.1;z<8;z+=.3)clear(0,z,1,'lối cổng',.2,3.1)
+   for(const e of [-1,1])for(let x=1.71;x<11;x+=.3)for(const z of [5.5,6.12,6.74])clear(e*x,z,.25,'ô đỗ xe',.13,1.9)
+   // Sweep both barrels through the whole idle arc, then follow the sight line.
+   for(const side of [-1,1])for(const end of [-1,1])for(let a=-.49;a<=.49;a+=.07)for(const off of [-.25,.25])for(let r=.7;r<(end>0?6:2.4);r+=.15){
+     const yaw=side*((end>0?.73:Math.PI-.73)+a),y=mountHeight(end)-r*.09
+     clear(side*gunX+r*Math.sin(yaw)+off*Math.cos(yaw),end*gunZ+r*Math.cos(yaw)-off*Math.sin(yaw),.06,'nòng súng',y-.08,y+.08)
+   }
+   // Two level surfaces on one spot must differ enough to never flicker.
+   const flat=floors.filter(({p:[u,v,w],low,high})=>high<.14&&high-low<.002&&(v[2]-u[2])*(w[0]-u[0])-(v[0]-u[0])*(w[2]-u[2])>.01)
+   for(let x=-5.43;x<5.5;x+=.21)for(let z=-3.37;z<8;z+=.19){
+     const at=flat.filter(s=>s.a<=x&&s.b>=x&&s.c<=z&&s.d>=z&&gap([s],x,z,-1,1,.01)===0).map(s=>s.high).sort((a,b)=>a-b)
+     for(let k=1;k<at.length;k++)assert.ok(at[k]-at[k-1]>.004,`${b.name} nền trùng ở ${x.toFixed(2)}, ${z.toFixed(2)}`)
+   }
+ }
+})
 test('Outpost gunners, workers, rotating turret and drone use live station and raid state on screen',()=>{
  const game=f.start(0,t),b=game.guard
  const draws=at=>{

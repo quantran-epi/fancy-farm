@@ -1,5 +1,9 @@
 # Last Survival · Điểm tiếp tục ngày 02/01/2027
 
+## M4 và M7 · 02/01/2027
+
+Đã ghép để người chơi duyệt trên app. Chờ nhận xét trước khi làm 5 trạm còn lại. Luật thị sát cần đọc trong `CHECKPOINT-GOI-VIEC.md`.
+
 ## Nhà thuyền chân đồi · 02/01/2027
 
 Đã ghép nhà thuyền hai lính, sửa đường thuyền và nạp lại chuyến cũ. Đạt 525/525 kiểm thử. Xem mục mới nhất ở `CHECKPOINT-GOI-VIEC.md` trước khi làm tiếp.
