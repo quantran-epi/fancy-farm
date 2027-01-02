@@ -360,14 +360,15 @@ function terrain(){
         const c=rock?[126,112,99]:algae?[62,146,146]:[231,197,133]
         return [x,floor+rise,z,c[0]+dust,c[1]+noise,c[2]+dust]
       }
-      if(side<1.858){
+      const mouth=stream<1.022&&coast<4 // level water across the old gully, into the moat
+      if(side<1.858&&!mouth){
         if(side<.703)return [x,floor-4.797,z,21+dust*.39,71+noise,96+noise*.83]
         const cut=clamp((side-.703)/1.155,0,1),light=24+cut*54+9*cos(31*cut)+noise*.43
         return [x,floor-4.797*(1-cut**3),z,light,light+11,light+23]
       }
       if(stream<1.022){
         const foam=stream**3*34+14*cos(x*2.77-z*10)
-        const fall=clamp((2.315-side)/.49,0,1)
+        const fall=mouth?0:clamp((2.315-side)/.49,0,1)
         return [x,floor-.313-fall*2.9,z,31+foam+dust,151+foam,176+foam+noise*.726,127,127,round(127*clamp(stream,0,1))]
       }
       if(stream<1.389||side<2.22)return [x,floor-.292*clamp(1-(stream-1.022)/.367,0,1),z,182+noise,154+dust,108+noise]
@@ -856,7 +857,7 @@ function highLights(now){
 function lightSources(){
  if(!indoor)return [...lamps,...sculptedFort()?
    // Porch strip and the lit windows of the new house, then the lodge.
-   [[house.x+.43,2.17,house.z+2.44],[house.x-1.9,1.35,house.z+2.1],[house.x+1.72,1.42,house.z+2.1],[lodge.x+1.35,1.29,lodge.z+1.08,1],[lodge.x-1.35,1.29,lodge.z+1.08,1],[cookhouse.x+.95,1.36,cookhouse.z+1.1]]:
+   [[jetty.x,jetty.deck+1.8,jetty.waterZ,1,2.6],[-3.38,jetty.deck+1.3,13.1,1,2.3],[house.x+.43,2.17,house.z+2.44],[house.x-1.9,1.35,house.z+2.1],[house.x+1.72,1.42,house.z+2.1],[lodge.x+1.35,1.29,lodge.z+1.08,1],[lodge.x-1.35,1.29,lodge.z+1.08,1],[cookhouse.x+.95,1.36,cookhouse.z+1.1]]:
    [[-6.36+home,1.47,-2.583],[-3.67+home,1.47,-2.827],[lodge.x+.27,1.25,-3.798,1]]]
  return !view&&indoor===1&&warm(game.life)?[...lamps,[-4.621,.697,0,'fire']]:lamps
 }
@@ -2110,7 +2111,7 @@ function animate(t){
   }
   drawDrones(game,now,pose,piloting())
   lowerWatch(liveActors,game,t,now)
-  if(frustum.sees(jetty.x,jetty.deck+.8,10.7,1.5))pierGuard(liveActors,game,t,now)
+  if(frustum.sees(-1.3,jetty.deck+.8,11.9,2.3))pierGuard(liveActors,game,t,now)
   watchParty(liveActors,game,t,now,cutaway,(id,p)=>greet('post'+id,p,hero,now,game.guard.raid,3.75),guests,sculptedFort(),kien)
   gardenLife(pose,now,t,sky,lightLevel,reducedMotion?.matches)
   runHydro(pose,now)

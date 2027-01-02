@@ -357,10 +357,11 @@ export function lowerWatch(out,g,t,now){
    teamMember(out,id,{x:x-.76*s,z:z-.76*c,a:yaw,lower:true,grips},lowerY,0,t)
  }
 }
-// One man of the resting tower shift keeps the pier, whoever is out with the boat.
+// Two men of the resting tower shift keep the boathouse, whoever is out with the
+// boat: one on the porch over the river, one by the slip and the ladder.
 export function pierGuard(out,g,t,now){
- const look=.55*sin(now*.00013)
- teamMember(out,sentries[0]+8-8*lowerShift(g.guard,now),{x:jetty.x-.95,z:10.72,a:look,lower:true,step:0},jetty.deck,0,t)
+ for(const [i,x,z,a] of [[0,-1.62,13.2,.15],[1,-.95,10.52,.55]])
+   teamMember(out,sentries[i]+8-8*lowerShift(g.guard,now),{x,z,a:a+.55*sin(now*.00013+2*i),lower:true,step:0},jetty.deck,0,t)
 }
 export function watchParty(out,g,t,now,cutaway=-1,greet=null,guests=[],fort=false,kien=null){
  const gate=rail[gateIndex]

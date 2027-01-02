@@ -591,16 +591,22 @@ vec3 rampart(vec3 c,vec3 q,vec3 n,vec3 dx,vec3 dy){
     if(kind==1)paint=mix(paint,texture(nature,vec3(worldPos.xz*.31,0.)).rgb*.72,moss*step(1.2,q.y));
   }else if(kind==2){
     float t=texture(craft,vec3(uv*.5,1.)).g,broad=texture(craft,vec3(uv*.11+.3,1.)).g;
-    float seam=a.y<.5?smoothstep(.014,.003,abs(fract(q.y/.31+.03*dirt)-.5)*.31)*smoothstep(.34,.6,t):0.;
+    float seam=a.y<.5?(1.-smoothstep(.003,.014,abs(fract(q.y/.31+.03*dirt)-.5)*.31))*smoothstep(.34,.6,t):0.;
     float run=a.y<.5?smoothstep(.5,.72,texture(craft,vec3(uv*vec2(.9,.06),1.)).g):0.;
     paint=c*vec3(1.02,1.,.95)*(.2+.78*t+.42*broad)*(1.-.15*seam)*(1.-.3*run);
   }else if(kind==3){
-    float weave=texture(craft,vec3(uv*2.1,3.)).g,panel=texture(craft,vec3(uv*.36+.4,3.)).g;
-    paint=c*(.2+.64*weave+.35*panel+.25*dirt);
-    // Wire falls on a square mesh, sagging a little, and the earth bulges over it.
-    vec2 g=abs(fract(uv/.125+.03*texture(craft,vec3(uv*1.3,5.)).rg)-.5)*.125,px=fwidth(uv)*.7+.002;
-    vec2 line=1.-smoothstep(px*.5,px*1.6,.0625-g);
-    paint*=1.-.46*max(line.x,line.y)*clamp(.018/max(px.x,px.y),0.,1.);
+    // Gravel behind a weathered wire cage. Filter the wire at distance
+    // without fading out the fill or the darker foot of each row.
+    vec2 bend=texture(craft,vec3(uv*.57,1.)).rg-.5;
+    vec2 st=uv+.09*bend;
+    vec3 gravel=texture(nature,vec3(st*.58,3.)).rgb;
+    float dust=texture(yard,vec3(st*.35,4.)).g;
+    paint=mix(c,gravel*vec3(.93,.84,.72),.67)*(.55+.44*dust+.48*dirt);
+    paint*=.66+.34*smoothstep(.0,.65,q.y+.14*bend.x);
+    vec2 g=abs(fract((uv+.017*bend)/vec2(.115,.158))-.5);
+    vec2 px=max(fwidth(uv)/vec2(.115,.158),vec2(.012));
+    vec2 wire=(1.-smoothstep(vec2(.019),vec2(.02)+.75*px,.5-g))*(1.-smoothstep(.12,.46,px));
+    paint=mix(paint,vec3(.15,.14,.12)+.09*dust,.73*max(wire.x,wire.y));
   }else if(kind==4||kind>11){
     bool lying=kind==12&&a.x<max(a.y,a.z)||kind==13&&a.x>max(a.y,a.z);
     vec3 plank=texture(yard,vec3((lying?uv:uv.yx)*.54,2.)).rgb;

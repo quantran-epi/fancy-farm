@@ -7,7 +7,7 @@ import {groundY} from './valley.js'
 const {sin,cos,PI,abs,min,max,hypot,round,sign}=Math
 // The fourth number is the surface in gpu.js. Flat renderers read the colour only.
 const steel=[150,155,151,0],dark=[54,58,57,0],drab=[84,89,66,0],panel=[38,46,58,0]
-const rock=[152,146,136,1],stone=[146,139,126,10],concrete=[186,181,168,2],basket=[154,143,113,3]
+const rock=[152,146,136,1],stone=[146,139,126,10],concrete=[186,181,168,2],basket=[139,125,95,3]
 const wood=[124,101,76,4],old=[96,80,62,4],crate=[92,91,64,4],canvas=[121,120,91,5],sack=[156,141,110,5]
 const rust=[122,97,82,6],soil=[134,114,89,7],lamp=[250,224,164,8],net=[112,112,80,9],white=[222,219,204,11]
 export const detailed=i=>i===3||i===6
@@ -266,7 +266,7 @@ function cliffPost(s,d,b){
  }
  const lift=(u,y)=>abs(u)<3.6&&y<=3.25?y:y*height(u,face)/4.72
  const open=(i,j)=>caves.some(([a,b,h])=>us[i]>=a&&us[i+1]<=b&&ys[j+1]<=h)
- // Paint runs from corner to corner. Normals sit halfway between the facet and
+ // Paint runs from corner to corner. Normals stay close to
  // the curve, so the rock is broken stone, neither paper folds nor clay.
  const grid=(nu,nv,f,paint,out,skip)=>{
    const sub=(a,b)=>a.map((v,k)=>v-b[k]),unit=n=>{const l=hypot(...n)||1;return n.map(v=>v/l)}
@@ -278,7 +278,7 @@ function cliffPost(s,d,b){
      const c=[0,2,4].map(k=>[i+t[k],j+t[k+1]]),q=c.map(([a,b])=>G[a][b]),raw=cross(sub(q[1],q[0]),sub(q[2],q[0])),n=face(raw),from=m.pos.length/3
      c.forEach(([a,b],k)=>{
        const tone=paint(a,b)
-       m.pos.push(...q[k]);m.norm.push(...unit(n.map((v,e)=>v+N[a][b][e])))
+       m.pos.push(...q[k]);m.norm.push(...unit(n.map((v,e)=>.13*v+.87*N[a][b][e])))
        m.col.push(tone[0]/255,tone[1]/255,tone[2]/255+(s.fine?1:0))
      })
      m.idx.push(from,...(n[0]*raw[0]+n[1]*raw[1]+n[2]*raw[2]>0?[from+1,from+2]:[from+2,from+1]))

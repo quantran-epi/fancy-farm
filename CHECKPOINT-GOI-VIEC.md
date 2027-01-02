@@ -1,8 +1,63 @@
 # Điểm dừng các gói việc · 02/01/2027
 
+## M4 và M7 · chỉ ở nhánh mẫu, chưa duyệt ghép vào main
+
+Đã ghép mốc nhà thuyền d60906f vào nhánh mẫu. Làm mềm pháp tuyến vách hang M4, thêm bề mặt đá dăm và giảm độ tương phản lưới thép theo khoảng cách ở M7. Đổi phép tìm tam giác ở bài kiểm tra khoảng trống sang lưới ô 1 m, giữ các điểm đo, ngưỡng và bước quét cũ. Tại máy thử, bài này từ 44 giây xuống 1,68 giây. Đã chạy PWA, kiểm tra hướng dẫn, diff và 526/526 test. Chưa thay năm trạm còn lại. Chờ người chơi duyệt ảnh trước khi ghép. Khi ghép phải lấy lại mục F3 mới nhất từ main (7dd7e7b trở đi) và giữ cả luồng đón Minh trong outpost-scene.js, tạo lại offline.js.
+
+## Nhà thuyền đã ghép · 02/01/2027 · thay phần bàn giao cũ bên dưới
+
+- Từ `main` 716c30e, lấy thay đổi của `goi/nha-thuyen` ef6a499, giữ PWA tạo từ mã ghép. Không ghép nhánh này lần nữa. Hai lính riêng ở hiên và chân thang, một khoang thuyền có mái. Đèn chạy theo khu Sân vườn của Minh. README và luật đã cập nhật.
+- Đã đếm đủ 34 cổ tay của 17 người. Rẽ thuyền trại 0 xa góc hiên hơn, giữ nguyên ngưỡng kiểm tra khoảng cách. Hai hướng đột nhập 1 và 6 vòng ra hai bên. `alignMooring` đổi quãng đường trên nước một lần cho hàng và khách đang đi. Chuyến Kiên cũ tính lại chiều dài, giữ mốc giờ và phần thưởng. Đã thử nạp lại giữa đường và đúng lúc nhận ở tời.
+- Đã chạy `node tools/pwa.mjs`, `npm test` **525/525**, `node tools/guide.mjs --check`, `git diff --check`. Kiểm tra hình bằng hồ sơ Chrome tạm.
+- Tiếp theo kiểm tra M4/M7 trên nhánh riêng và chờ duyệt ảnh trước khi ghép. F3 lấy từ `goi/thi-sat` c3f03a6, nối chuyến đi với Kiên, cảnh và mắt Minh. Giữ xử lý `j.length` khi ghép errands.js. F8/F9, tám nhóm còn lại, E2/E3 vẫn chờ. Người chơi đã duyệt trại 0, 2 và E1.
+
 **Mã dở của gói A và B đã ghép vào `main` theo lệnh người chơi** ("merge hết vào main đi, và checkpoint đầy đủ để session khác làm tiếp được là được"). `npm test` đạt 510/510. Phiên mới làm tiếp thẳng từ `main`, không cần nhánh `wip/`. Bản trước khi ghép là `be54e89`, dùng để so ảnh và lùi lại khi cần.
 
 Hai gói này **chưa xong và chưa được duyệt hình**. Yêu cầu và các bước chi tiết từng gói nằm ở `PLAN.md`. Đọc cả hai tệp và `AGENTS.md` trước khi làm.
+
+## BÀN GIAO (02/01/2027, tối): phiên cũ đã dừng hẳn
+
+Người chơi lệnh dừng, sẽ làm tiếp ở phiên khác. Mục này mới hơn mọi bảng phân công bên dưới: **không còn phiên phụ nào chạy, không còn ai giữ tệp nào**. Người chơi cũng dặn: nếu phiên phụ quá chậm thì tự làm từng việc, xong việc nào cập nhật checkpoint và push việc đó.
+
+Mã game trên `main` và bản deploy: `a6517c8`, test 523/523, Pages khớp 12/12 tệp. Các commit sau đó trên `main` chỉ sửa checkpoint.
+
+Ba nhánh dở, **đã push lên GitHub theo lệnh người chơi, chưa ghép `main`**. Lấy về ở máy nào cũng được:
+
+```
+git fetch origin
+git switch goi/nha-thuyen   # hoặc goi/thi-sat, goi/tram-m4-m7
+```
+
+Nhánh chưa đạt đủ test thì chưa được ghép `main`. `dist/offline.js` không ghép tay, chạy lại `node tools/pwa.mjs`.
+
+
+| Việc | Nhánh | Commit | Tình trạng |
+| --- | --- | --- | --- |
+| Nhà thuyền, hai lính | `goi/nha-thuyen` | `ef6a499` | 522/524 test đạt, 2 hỏng |
+| Thị sát M1–M7 (F3), lát 1 | `goi/thi-sat` | `c3f03a6` | Chỉ có trạng thái và vị trí chuyến đi trong `errands.js`. Chưa có nút, chưa nối mắt Minh. Phiên chính chưa duyệt, chưa tự chạy test |
+| Trạm mẫu M4, M7 | `goi/tram-m4-m7` | `fd17623` | Mã đã commit. Phiên chính chưa duyệt, chưa tự chạy test sau lần ghép main. Lời cuối của phiên phụ: đá M4 còn lộ mặt tam giác phẳng, rọ đá M7 nhạt như giấy kẻ ô. Ảnh ở `/tmp/ff/stationwork/v9`, chỉ có trên máy cũ |
+
+Nhà thuyền còn phải làm:
+
+1. `tests.mjs:475`, `allHands()` hỏng trong test camera WebGL. Nhiều khả năng vì số lính tăng từ 16 lên 17, chưa xác minh.
+2. Test mới "two distinct boathouse guards" báo thuyền chạm hiên tại đúng một điểm (-6,09; 14,40) trên tuyến trại 0. Mép hiên ở x=-5,62, z=13,5. Xem lại ngưỡng của test hay tuyến thuyền, đừng chỉ nới cho qua.
+3. Đã đổi điểm rẽ của thuyền trong `valley.js`, nên độ dài tuyến đổi. Chưa kiểm bản lưu cũ có chuyến đang đi dở.
+4. Đã dời đường leo của hai hướng tấn công (`sectors` trong `defense.js`, góc trong `river-raid.js`). Chưa xem cảnh đột nhập bằng hình.
+5. Cửa kính ban ngày vẫn trắng, ban đêm nhà chưa thấy sáng đèn. Đã thêm hai nguồn sáng vào `lightSources()` ở nhóm "Sân vườn".
+6. `AGENTS.md` và `README.md` vẫn ghi một lính gác, sửa thành hai.
+7. Xong thì chạy `node tools/pwa.mjs`, `npm test`, ghép `main`, push, đối chiếu Pages.
+
+Thang dây: trên bản deploy chưa có cách nào làm nó thả xuống, vì nút cử Kiên đã bỏ. F3 xong mới thấy.
+
+Thứ tự đang làm dở: nhà thuyền, M4/M7, thị sát, tám trại còn lại, rồi sân vườn và vật nuôi mẫu thật. Tám trại, sân vườn và vật nuôi chưa bắt đầu.
+
+## Người chơi đã duyệt (02/01/2027, chiều)
+
+Nguyên văn: "mục 3: ưng, làm tiếp đi, 2 trại ok, làm nốt đi. và bến thuyền làm hẳn thành nhà nhé, sao có mỗi cái cầu nhỏ thế. 2 lính canh".
+
+- E1 đồi trên mỏm đá: **đã duyệt**. Được làm E2, E3: sân, vườn, nhà cửa, chó mèo và đàn vật nuôi mẫu thật.
+- Trại 0 và 2: **đã duyệt**. Làm nốt tám trại còn lại theo cùng chất lượng, mỗi trại một kiểu khác hẳn.
+- Bến thuyền: dựng hẳn thành nhà thuyền, **hai** lính canh. Phiên chính làm.
 
 ## Ai làm gì
 

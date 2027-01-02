@@ -52,7 +52,7 @@ export function settleErrand(g,t){
  if(!j)return false
  if(t<j.end){
    // Keep the promised ETA, trade debit and reward for an old mission.
-   if(!j.byBoat){
+   if(!j.byBoat||j.length!==privateRoutes[j.i].at(-1).length){
      Object.assign(j,itinerary(j.i,j.cargo),{byBoat:true})
      Object.assign(j.approach.at(-1),anchor)
    }

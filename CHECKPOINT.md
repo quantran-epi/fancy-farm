@@ -1,5 +1,9 @@
 # Last Survival · Điểm tiếp tục ngày 02/01/2027
 
+## Nhà thuyền chân đồi · 02/01/2027
+
+Đã ghép nhà thuyền hai lính, sửa đường thuyền và nạp lại chuyến cũ. Đạt 525/525 kiểm thử. Xem mục mới nhất ở `CHECKPOINT-GOI-VIEC.md` trước khi làm tiếp.
+
 Các gói đang làm dở (trại mẫu, nước, đồi, rút gọn tính năng): xem `CHECKPOINT-GOI-VIEC.md` và `PLAN.md`.
 
 ## Pháo đài trên mỏm đá · 02/01/2027

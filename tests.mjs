@@ -309,8 +309,8 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   // Change the destination before Minh has stepped off the dock.
   const drawn=(name,count)=>commands.some(([mesh,n])=>mesh===name&&n===count)
   const instances=pattern=>commands.reduce((sum,[mesh,n])=>sum+(pattern.test(mesh)?n:0),0)
-  const crewHands=()=>instances(/^npc(?:Lite)?Wrist(?:Watch[0-3]|Kien)$/)===32&&instances(/^npcPalm$/)>=32
-  const someHands=()=>{const n=instances(/^npc(?:Lite)?Wrist(?:Watch[0-3]|Kien)$/);return n>0&&n<=32&&instances(/^npcPalm$/)>0}
+  const crewHands=()=>instances(/^npc(?:Lite)?Wrist(?:Watch[0-3]|Kien)$/)===34&&instances(/^npcPalm$/)>=34
+  const someHands=()=>{const n=instances(/^npc(?:Lite)?Wrist(?:Watch[0-3]|Kien)$/);return n>0&&n<=34&&instances(/^npcPalm$/)>0}
   function checkCast(){
     assert.equal(instances(/^(?:ranger[0-3]|steward|chef|bodyguard|(?:far_)?walker[0-2]|intruder[0-5]|raider|coat[A-Z].*)$/),0)
     assert.ok(instances(/^npc(?:Lite)?Head/)>0)
@@ -472,7 +472,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   // Switching modes resets the outdoor pose, then restores a pending descent.
   const saved=JSON.stringify(state)
   f.restoreMode(state,1,null);world.enter(false,true);await step()
-  assert.ok(await allHands()) // Sixteen guards with the one on the pier. Tâm waits inside the lodge.
+  assert.ok(await allHands()) // Seventeen with both boathouse guards. Tâm waits inside the lodge.
   f.restoreMode(state,0,JSON.parse(saved));world.enter(false,true);await step()
   assert.ok(await allHands()) // Restoring a moving winch no longer puts Minh at the handle.
   assert.equal(state.inv[1],3)
@@ -4297,6 +4297,15 @@ test('the boat waits at the pier, the ladder drops only for its climber and both
  const saved=f.migrate(structuredClone(g),mid)
  assert.deepEqual(fieldPose(saved.guard.errand,mid),lower.p)
  const legacy=structuredClone(g)
+ const onWater=structuredClone(g)
+ const oldLength=[82.87376852212134,89.37631236041149,73.49113537929541,72.52165647708553,120.20175140370041][j.i]
+ onWater.guard.errand.distance+=oldLength-j.length
+ onWater.guard.errand.length=oldLength
+ const at=j.footAt+2500,reloaded=f.migrate(onWater,at).guard.errand
+ assert.equal(reloaded.end,j.end)
+ assert.equal(reloaded.arrival,j.arrival)
+ assert.deepEqual(reloaded.reward,j.reward)
+ assert.deepEqual(fieldPose(reloaded,at),fieldPose(j,at))
  delete legacy.guard.errand.byBoat
  legacy.guard.errand.length=79.79744776848787
  legacy.guard.errand.approach.at(-1).z=winch[1]+.25
@@ -6905,12 +6914,23 @@ test('M4 and M7 keep crew, gate lane, truck bays and gun arcs clear of their wal
      }
      return out
    })
+   // Index full bounding boxes. A clearance disc only touches triangles
+   // from these cells, even across the origin and shared cell boundaries.
+   const cells=new Map()
+   function eachCell(a,b,c,d,fn){
+     for(let u=Math.floor(a);u<=b;u++)for(let v=Math.floor(c);v<=d;v++)fn(u+','+v)
+   }
+   for(const q of tris)if(q.high>.105)eachCell(q.a,q.b,q.c,q.d,id=>{
+     if(!cells.has(id))cells.set(id,[])
+     cells.get(id).push(q)
+   })
    const clear=(x,z,want,what,low=.3,high=1.35)=>{
-     const d=gap(obstacles,x,z,low,high,want+.01)
+     const r=want+.01
+     let d=r
+     eachCell(x-r,x+r,z-r,z+r,id=>{if(cells.has(id))d=gap(cells.get(id),x,z,low,high,d)})
      assert.ok(d>=want,`${b.name} ${what} tại ${x.toFixed(2)}, ${z.toFixed(2)} cách ${d.toFixed(2)}`)
    }
    const g=f.start(0,t)
-   const obstacles=tris.filter(q=>q.high>.105)
    const floors=tris.filter(q=>q.low<.14)
    for(let s=0;s<90;s+=1.5){
      g.outposts[i].wounded=s<45?{name:b.squad[2],until:t+1e9}:null
@@ -11986,7 +12006,7 @@ test('the sculpted base pack holds the whole wall and every modern building insi
  }
 })
 import {lowerY,gridY,gunBays,northBays} from './dist/defense.js'
-import {lowerWatch,lowerPatrol,rail,ramparts} from './dist/watch-scene.js'
+import {lowerWatch,pierGuard,lowerPatrol,rail,ramparts} from './dist/watch-scene.js'
 test('the hydro wheel turns over the pond without a single paving stone or kerb in its sweep',()=>{
  const raw=gunzipSync(fs.readFileSync('dist/fort-cast.bin.gz')),start=4+raw.readUInt32LE(0)
  const [,o,n]=JSON.parse(raw.subarray(4,start)).find(([id])=>id==='fortPave')
@@ -12016,6 +12036,40 @@ test('both patrol levels stay clear of parapets and the outside mesh, including 
   }
   const low=lowerPatrol(ms/1000,i)
   assert.ok(gap(mesh,low.p.x,low.p.z)>.7&&gap(mesh,low.dog.x,low.dog.z)>.25)
+ }
+})
+test('old moorings keep time, the winch and the return trip on reload',async()=>{
+ const {alignMooring}=await import('./dist/valley.js')
+ const oldEnd=80.04113999776455,start=docks[0].length,end=routes[0].at(-1).length
+ const v={order:{i:0},phase:'approach',runners:[{d:(oldEnd+start)/2,boatSpeed:2}]}
+ alignMooring(v)
+ const {d,boatSpeed}=v.runners[0]
+ assert.ok(Math.abs(d-(end+start)/2)<1e-8)
+ assert.ok(Math.abs((end-d)/boatSpeed-(oldEnd-start)/4)<1e-8)
+ alignMooring(v);assert.equal(v.runners[0].d,d)
+ const g=f.start(0,noonVN)
+ syncOutside(g,noonVN,false);g.outside.visit={order:{i:0},phase:'pickup',age:0,runners:[{d:oldEnd}],until:noonVN+HOUR}
+ const loaded=f.migrate(structuredClone(g),noonVN)
+ assert.equal(loaded.outside.visit.runners[0].d,end)
+ assert.equal(loaded.outside.visit.until,noonVN+HOUR)
+})
+test('two distinct boathouse guards cover the slip and porch, with no boat or raider crossing the deck',()=>{
+ const g=f.start(0,t)
+ for(const now of [t,t+4*HOUR]){
+   const out=[]
+   pierGuard(out,g,1,now)
+   const posts=out.filter(p=>p.lower!=null)
+   assert.equal(posts.length,2)
+   assert.ok(posts.every(p=>p[2]===jetty.deck))
+   assert.ok(posts.some(p=>p[3]>13)&&posts.some(p=>p[3]<11))
+   lowerWatch(out,g,1,now)
+   assert.equal(new Set(out.map(p=>p.lower).filter(id=>id!=null)).size,10)
+ }
+ for(const path of [...routes,...privateRoutes])for(const p of path)if(p.boat&&p.z<14.45&&p.z>10)
+   assert.ok(p.x< -6.2||p.x>-.62,'hull overlaps porch')
+ for(const r of routesToCliff.flat())for(let d=r.bank;d<=r.start;d+=.1){
+   const x=r.x+r.dx*d,z=r.z+r.dz*d
+   assert.ok(z<9.8||z>14||x< -5.95||x>1,'landing crosses boathouse: '+[x,z])
  }
 })
 test('lower watch has two leashed dogs and six gunners holding the moving breeches',()=>{

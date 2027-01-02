@@ -8,7 +8,7 @@ import {newOutposts,syncOutposts} from './outposts.js'
 import {mill} from './yard-plan.js'
 import {settleErrand} from './errands.js'
 import {syncSteward} from './steward.js'
-import {migrateTrails,pursuit} from './valley.js'
+import {migrateTrails,alignMooring,pursuit} from './valley.js'
 import {newPower,syncPower} from './power.js'
 import {herds,breed,upgradeSeasons,restoreFlocks,newFlocks,syncFlocks} from './herds.js'
 import {species,fishIds,chooseFish} from './lake.js'
@@ -214,6 +214,7 @@ export function migrate(g,t=Date.now()){
  grow(g,t)
  g.drop??=null
  migrateTrails(g.drop,true)
+ alignMooring(g.outside?.visit)
  pursuit.restore(g.outside)
  if(!g.queues){
    g.queues=[[],[],[],[]]

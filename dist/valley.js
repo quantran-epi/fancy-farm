@@ -57,7 +57,7 @@ export const groundY=(x,z)=>floor+elevation(x,z)
 // From each outer landing the last leg is strictly afloat. Locate the
 // waterline on the real terrain instead of hard-coding a beach height.
 const channelsIn=[
- [[-21,5],[-18,6.8],[-15.5,10.2],[-10.7,13.2],[-4,14.45],[-1.45,14.13]],
+ [[-21,5],[-18,6.8],[-15.5,10.2],[-10.7,13.2],[-6.7,14.86],[-4,15.32],[-1.45,15.25]],
  [[22,5],[21.8,9.4],[19,12.35],[15.4,13.35],[9.54,13.4],[4.27,14]],
  [[-6,16.9],[-4.28,15.8],[-1.48,15.18]],
  [[7,16.9],[5.76,15.75],[3.77,15.16]],
@@ -98,6 +98,9 @@ function buildRoute(trail,i,personal=false,outer=null){
  }
  join(shoreline([path.at(-1).x,path.at(-1).z],water[0]),false)
  for(const point of water)join(point,true)
+ // Leave the covered slip straight before turning. Guests approach the winch independently.
+ if(personal)join([jetty.x,14.75],true)
+ else if(!outer&&i!==4)join([pickup[0],14.75],true)
  if(!outer)join(personal?[jetty.x,jetty.waterZ]:pickup,true)
  return path
 }
@@ -222,7 +225,7 @@ function reserve(g,cargo,t,deal='gift'){
  if(deal!=='gift'&&!reward)return false
  for(const k of keys)g.inv[k]-=cargo[k]
  const delivery=g.life.deliveries||0
- g.drop={wideValley:true,coastal:true,riverBend:true,byBoat:true,last:t,reward,cargo:{...cargo},phase:'loading',age:0,winner:-1,runners:camps.map((c,i)=>{
+ g.drop={boathouse:true,wideValley:true,coastal:true,riverBend:true,byBoat:true,last:t,reward,cargo:{...cargo},phase:'loading',age:0,winner:-1,runners:camps.map((c,i)=>{
    const needs=keys.some(k=>c.likes.includes(+k))
    // A long-distance runner sets a faster pace. Keep all five groups
    // competitive on a general drop, including the far bank of Sông Mây.
@@ -255,6 +258,21 @@ export function dispatch(g,i,kind,day,t=Date.now(),id){
 const oldLengths=[19.281622,20.11394,24.717901,23.581101,30.45436]
 const coastalLengths=[78.32265622595452,80.68272080365556,82.15340133531748,74.52586274586196,127.72929777596887]
 const bridgeLengths=[77.56695864370886,79.44856176971228,79.79744776848787,75.79393964998512,122.5703775675524]
+// Pre-boathouse routes share the land leg. Remap the distance and
+// speed on water only, retaining the ETA and the winch handoff.
+const oldWinch=[80.04113999776455,83.72287680153272,72.9883031966631,69.4912898571388,117.87293477333029]
+export function alignMooring(d){
+ if(!d||d.boathouse)return
+ for(const [i,r] of d.runners.entries()){
+   const end=routes[i].at(-1).length,start=docks[i].length
+   if(end===oldWinch[i])continue
+   const ratio=(end-start)/(oldWinch[i]-start)
+   if(r.d>start)r.d=start+Math.min(1,(r.d-start)/(oldWinch[i]-start))*(end-start)
+   if(r.boatSpeed!=null)r.boatSpeed*=ratio
+   if((i===d.winner||i===d.order?.i)&&['pickup','raising'].includes(d.phase))r.d=end
+ }
+ d.boathouse=true
+}
 export function migrateTrails(d,restore=false){
  if(!d)return
  // Reject stale chase positions on reload before they can be targeted or
@@ -266,7 +284,7 @@ export function migrateTrails(d,restore=false){
   for(const r of d.runners)delete r.pressure
   d.coastal=true
  }
- if(d.wideValley&&d.riverBend&&d.byBoat)return
+ if(d.wideValley&&d.riverBend&&d.byBoat)return alignMooring(d)
  const lengths=!d.wideValley?oldLengths:d.riverBend?bridgeLengths:coastalLengths
  for(const [i,r] of d.runners.entries()){
   const length=routes[i].at(-1).length
@@ -276,7 +294,7 @@ export function migrateTrails(d,restore=false){
   delete r.pressure
  }
  if(d.pursuit)d.pursuit.actors={}
- d.wideValley=true;d.riverBend=true;d.byBoat=true
+ d.wideValley=true;d.riverBend=true;d.byBoat=true;d.boathouse=true
 }
 export const loweringSeconds=2.95
 export function release(g,t=Date.now()){
