@@ -4,6 +4,34 @@
 
 Hai gói này **chưa xong và chưa được duyệt hình**. Yêu cầu và các bước chi tiết từng gói nằm ở `PLAN.md`. Đọc cả hai tệp và `AGENTS.md` trước khi làm.
 
+## BÀN GIAO (02/01/2027, tối): phiên cũ đã dừng hẳn
+
+Người chơi lệnh dừng, sẽ làm tiếp ở phiên khác. Mục này mới hơn mọi bảng phân công bên dưới: **không còn phiên phụ nào chạy, không còn ai giữ tệp nào**. Người chơi cũng dặn: nếu phiên phụ quá chậm thì tự làm từng việc, xong việc nào cập nhật checkpoint và push việc đó.
+
+Mã game trên `main` và bản deploy: `a6517c8`, test 523/523, Pages khớp 12/12 tệp. Các commit sau đó trên `main` chỉ sửa checkpoint.
+
+Ba nhánh dở, **chỉ có trên máy này, chưa push, chưa ghép**:
+
+| Việc | Nhánh | Commit | Tình trạng |
+| --- | --- | --- | --- |
+| Nhà thuyền, hai lính | `work/boathouse-0201` | `ef6a499` | 522/524 test đạt, 2 hỏng |
+| Thị sát M1–M7 (F3), lát 1 | `worktree-agent-a6e15508001c8fa30` | `c3f03a6` | Chỉ có trạng thái và vị trí chuyến đi trong `errands.js`. Chưa có nút, chưa nối mắt Minh. Phiên chính chưa duyệt, chưa tự chạy test |
+| Trạm mẫu M4, M7 | `goi/tram-m4-m7` | `fd17623` | Mã đã commit. Phiên chính chưa duyệt, chưa tự chạy test sau lần ghép main. Lời cuối của phiên phụ: đá M4 còn lộ mặt tam giác phẳng, rọ đá M7 nhạt như giấy kẻ ô. Ảnh ở `/tmp/ff/stationwork/v9` |
+
+Nhà thuyền còn phải làm:
+
+1. `tests.mjs:475`, `allHands()` hỏng trong test camera WebGL. Nhiều khả năng vì số lính tăng từ 16 lên 17, chưa xác minh.
+2. Test mới "two distinct boathouse guards" báo thuyền chạm hiên tại đúng một điểm (-6,09; 14,40) trên tuyến trại 0. Mép hiên ở x=-5,62, z=13,5. Xem lại ngưỡng của test hay tuyến thuyền, đừng chỉ nới cho qua.
+3. Đã đổi điểm rẽ của thuyền trong `valley.js`, nên độ dài tuyến đổi. Chưa kiểm bản lưu cũ có chuyến đang đi dở.
+4. Đã dời đường leo của hai hướng tấn công (`sectors` trong `defense.js`, góc trong `river-raid.js`). Chưa xem cảnh đột nhập bằng hình.
+5. Cửa kính ban ngày vẫn trắng, ban đêm nhà chưa thấy sáng đèn. Đã thêm hai nguồn sáng vào `lightSources()` ở nhóm "Sân vườn".
+6. `AGENTS.md` và `README.md` vẫn ghi một lính gác, sửa thành hai.
+7. Xong thì chạy `node tools/pwa.mjs`, `npm test`, ghép `main`, push, đối chiếu Pages.
+
+Thang dây: trên bản deploy chưa có cách nào làm nó thả xuống, vì nút cử Kiên đã bỏ. F3 xong mới thấy.
+
+Thứ tự đang làm dở: nhà thuyền, M4/M7, thị sát, tám trại còn lại, rồi sân vườn và vật nuôi mẫu thật. Ba việc cuối trừ thị sát chưa bắt đầu.
+
 ## Người chơi đã duyệt (02/01/2027, chiều)
 
 Nguyên văn: "mục 3: ưng, làm tiếp đi, 2 trại ok, làm nốt đi. và bến thuyền làm hẳn thành nhà nhé, sao có mỗi cái cầu nhỏ thế. 2 lính canh".
