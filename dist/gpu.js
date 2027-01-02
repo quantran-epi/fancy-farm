@@ -279,7 +279,7 @@ void main(){
   bodyNorm=normal;
   fixturePos=p;
   groundPos=p.xz;
-  vec3 sun=vec3((p.x-2.8-sunlight.x*p.y)/19.75,(-p.z+sunlight.y*p.y)/17.,.092-p.y*.121);
+  vec3 sun=vec3((p.x-2.8-sunlight.x*p.y)/19.75,(-p.z+sunlight.y*p.y)/17.,-.071-p.y*.102); // Depth spans the river bed to the mast tops.
   lightPos=sun*.5+.5;
   if(pass==1){gl_Position=vec4(sun,1.);return;}
   vec2 rel=p.xz-lens.xy;
@@ -343,7 +343,7 @@ out vec4 outputColor;
 float visibility(vec3 v, float bias){
   if(min(v.x,v.y)<0.||max(v.x,v.y)>1.)return 1.;
   float t=texel*1.25;
-  v.z-=bias;
+  v.z=min(v.z,1.)-bias;
   // Fade out before the map ends, or a long shadow stops at a ruled line.
   vec2 rim=smoothstep(0.,.14,min(v.xy,1.-v.xy));
   return mix(1.,.25*(texture(sunDepth,v+vec3(-t, .4*t,0.))+
@@ -414,10 +414,7 @@ void main(){
       // distant bed next to it takes no shadow, so this one loses its own.
       vec2 q=fixturePos.xz*.23;
       float deep=smoothstep(-9.16,-9.75,fixturePos.y);
-      // The steep lip at the waterline is wet rock, not blue shade.
-      float lip=smoothstep(-8.7,-8.9,fixturePos.y)*smoothstep(.8,.5,abs(face.y));
-      a*=(1.-deep)*(1.-.85*lip);
-      c*=mix(vec3(1.),vec3(.52,.45,.40),lip);
+      a*=1.-deep;
       if(natureOn>.5)c=mix(c,textureGrad(nature,vec3(q,2.),dFdx(q),dFdy(q)).rgb*vec3(.50,.56,.48),deep);
       c=coat(c,groundPos,1.);
     }

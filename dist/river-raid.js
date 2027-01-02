@@ -2,7 +2,7 @@
 // Distances run outwards from the foot of a rope. Bend the eastern
 // approaches round the rocks in the inlet and at the falls.
 import {shore,sea} from './coast.js'
-import {groundY} from './valley.js'
+import {floor} from './highlands.js'
 const {sin,cos,PI,min,max,round}=Math
 const clamp=t=>min(1,max(0,t))
 const smooth=t=>clamp(t)**2*(3-2*clamp(t))
@@ -31,6 +31,10 @@ export function embark(route,start,via){
 }
 export const hitInWater=r=>r.hit!=null&&r.hit<r.ashore
 export const sinkTime=2800
+// The crag flares from just under the wire down to its toe. Height of the rock
+// d metres out from the wall, where the water starts at `bank`.
+export const flare={top:-6.75,inset:.36,power:1.6}
+export const scarp=(d,bank)=>floor+(flare.top-floor)*(1-((d+flare.inset)/(bank+flare.inset))**(1/flare.power))
 export function approach(route,r,t,size){
  const {x,z,dx,dz,heading,bank,start}=route
  const at=min(t,r.hit??t),elapsed=(at-r.start)/1000,boat=r.via==='boat'
@@ -54,11 +58,10 @@ export function approach(route,r,t,size){
    return {x:px,z:pz,y,a,stage:r.via,phase,active,age,sink,off,emerge,
      hullX:x+hull*dx,hullZ:z+hull*dz,aimY:y+size*(boat?.97:1.26),ground:-1}
  }
- // Reach the rock before the rope pays out. Stand on the local beach
- // surface even where the bank ramps up along the eastern inlet.
+ // Scramble up the sloping rock before the rope pays out.
  const walk=clamp((at-r.ashore)/(r.climb-r.ashore-610))
  const d=bank*(1-walk),px=x+d*dx,pz=z+d*dz
- const y=groundY(px,pz)
+ const y=sea+(scarp(d,bank)-sea)*smooth(min(1,walk*8))
  return {x:px,z:pz,y,a,stage:'bank',phase,step:active?sin(PI*walk*6)*.9:0,active,ground:-1,
    rope:smooth((at-r.climb+610)/610),aimY:y+.86*size}
 }

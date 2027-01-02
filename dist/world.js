@@ -1913,7 +1913,7 @@ function nearestWalker(cam){
 
 function playTime(now){return max(0,now-(game.life.activity?.workingAt??now))/1000}
 function animate(t){
- liveActors=[]
+ liveActors=[];afar.from=-1
  const dt=clamp(t-lastFrame,0,gpu?.234:.479);lastFrame=t
  if(view==='salon'){
    playSalon(liveActors,game,game.life.activity,t,Date.now())
@@ -2111,7 +2111,7 @@ function animate(t){
   watchParty(liveActors,game,t,now,cutaway,(id,p)=>greet('post'+id,p,hero,now,game.guard.raid,3.75),guests,sculptedFort(),kien)
   gardenLife(pose,now,t,sky,lightLevel,reducedMotion?.matches)
   runHydro(pose,now)
-  valley(t,pose,person,lift,now)
+  placeCrowd(()=>valley(t,pose,person,lift,now))
   waterfowl(t,pose)
   fishing(t,pose)
   const slide=trip?.kind==='warehouse'?smooth(trip.age/.4):smooth((2.56-hypot(hero.x-storeX,hero.z-storeZ))/.89)
@@ -2166,17 +2166,45 @@ function wildWalker(p){
  const body=Object.assign(['walker'+who%3,x,y,z,a,s,s,s,0],{who,mode:p.mode})
  return [body,...(p.mode==='feed'?[]:[-1,1].map(k=>['shoe',x+.136*k*cos(a)*s,y+.396*s,z-.136*k*sin(a)*s,a-PI/2,s,s,s,k*going]))]
 }
+// Posing some 250 people across the river costs more than drawing them. When it
+// takes over 3 ms, place them on one frame and dress them on the next. Minh's
+// hands, the camera and everyone on the hill still move on every frame.
+const afar={from:-1,raw:[],parts:[],shown:[],beasts:null,step:0,cost:0,build:0}
+const spreading=()=>!!gpu&&!!eyes&&!view&&!film&&afar.cost>3
+function placeCrowd(build){
+ afar.from=liveActors.length
+ if(spreading()&&afar.step)return liveActors.push(...afar.raw)
+ const start=performance.now()
+ build()
+ afar.raw=liveActors.slice(afar.from)
+ afar.build=performance.now()-start
+}
 function drawLive(t){
  beams=towerBeams(liveActors,eyes??(indoor?null:highEye()))
  const field={now:Date.now(),rescue:game.rescue,outposts:game.outposts}
- // The dead beyond the valley wear the same clay as the ones at the river.
- const wilds=gpu&&!indoor&&outerWorld?wildWorld.sample(reducedMotion?.matches?0:t,frustum,field):null
- const clay=wilds&&geo.npcLiteCoatZ0,beasts=clay?wilds.filter(p=>p.who==null):wilds
- const crowd=clay?[...liveActors,...wilds.flatMap(wildWalker)]:liveActors
- let displayActors=dressCast(crowd,geo,eyes,reducedMotion?.matches?0:t,scale,!!gpu)
- touchActors=eyes&&!view?displayActors:[]
+ const still=reducedMotion?.matches?0:t,counts=new Map(),split=!!gpu&&afar.from>=0
+ const near=split?liveActors.filter((_,i)=>i<afar.from||i>=afar.from+afar.raw.length):liveActors
  // Clay first: most far walkers exist only as clay, and one unknown mesh stops the whole frame.
- if(gpu)displayActors=clayCast(sculptMinh(displayActors,geo))
+ const dress=list=>{
+   const parts=dressCast(list,geo,eyes,still,scale,!!gpu,counts)
+   return {parts,shown:gpu?clayCast(sculptMinh(parts,geo)):parts}
+ }
+ const close=dress(near)
+ let displayActors=close.shown,touchable=close.parts
+ if(!split)Object.assign(afar,{parts:[],shown:[],beasts:null,step:0,cost:0})
+ else{
+   if(!spreading()||afar.step){
+     const start=performance.now()
+     // The dead beyond the valley wear the same clay as the ones at the river.
+     const wilds=outerWorld?wildWorld.sample(still,frustum,field):null,clay=wilds&&geo.npcLiteCoatZ0
+     afar.beasts=clay?wilds.filter(p=>p.who==null):wilds
+     Object.assign(afar,dress(clay?[...afar.raw,...wilds.flatMap(wildWalker)]:afar.raw))
+     afar.cost=afar.build+performance.now()-start
+   }
+   afar.step=spreading()?1-afar.step:0
+   displayActors=displayActors.concat(afar.shown);touchable=touchable.concat(afar.parts)
+ }
+ touchActors=eyes&&!view?touchable:[]
  if(distant)for(const actor of displayActors){
    const name=reduced.get(actor[0])
    if(name)actor[0]=name
@@ -2184,7 +2212,7 @@ function drawLive(t){
  if(gpu){
   const outside=!indoor&&outerWorld
   const waterTime=reducedMotion?.matches?0:t
-  gpu.render(displayActors,waterTime,beasts,outside?outerWorld.sampleClouds(waterTime):null,beams,visitFrame?.pair?.touch)
+  gpu.render(displayActors,waterTime,afar.beasts,outside?outerWorld.sampleClouds(waterTime):null,beams,visitFrame?.pair?.touch)
   return
  }
  if(crop.cache.pad&&(view==='patrol'||view==='member'||view==='traveler'))eng.liveCrop(crop.left,crop.top,canvas.width,canvas.height)

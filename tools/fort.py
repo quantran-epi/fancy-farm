@@ -11,8 +11,8 @@ ROOT=Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(ROOT/'tools'))
 from meshlib import *
 plan=json.loads(subprocess.check_output(['node','--input-type=module','-e',f"""
-const d='{ROOT}/dist/',D=await import(d+'defense.js'),Y=await import(d+'yard-plan.js'),H=await import(d+'highlands.js'),C=await import(d+'coast.js')
-console.log(JSON.stringify({{sea:C.sea,grid:D.gridY,climb:D.lanes.flat().map(p=>p.index),bands:[.61,.77,2.01,2.17,-1.16,.48].map(D.inward),outer:D.segments(D.lowerRim),lip:D.lowerRim,low:D.lowerY,bays:[...D.gunBays,...D.northBays],links:D.links,rim:D.perimeter,road:D.segments(D.track),track:D.track,paving:Y.paving,rail:D.inward(2.06),floor:H.floor,penGate:Y.penGate}}))"""],text=True,
+const d='{ROOT}/dist/',D=await import(d+'defense.js'),Y=await import(d+'yard-plan.js'),H=await import(d+'highlands.js'),C=await import(d+'coast.js'),V=await import(d+'river-raid.js'),R=await import(d+'river.js')
+console.log(JSON.stringify({{sea:C.sea,grid:D.gridY,climb:D.lanes.flat().map(p=>p.index),bands:[.61,.77,2.01,2.17,-1.16,.48].map(D.inward),outer:D.segments(D.lowerRim),lip:D.lowerRim,low:D.lowerY,bays:[...D.gunBays,...D.northBays],links:D.links,rim:D.perimeter,road:D.segments(D.track),track:D.track,paving:Y.paving,rail:D.inward(2.06),floor:H.floor,penGate:Y.penGate,flare:V.flare,toe:D.lowerRim.map(p=>{{let d=.4;while(d<6&&Y.quay(p.x+d*Math.sin(p.a),p.z+d*Math.cos(p.a))>0)d+=.01;return d}}),mid:D.lowerRim.map(p=>{{let d=1;while(d<9&&R.insideBend(p.x+d*Math.sin(p.a),p.z+d*Math.cos(p.a)))d+=.05;return d}})}}))"""],text=True,
  env={**os.environ,'PATH':os.environ.get('PATH','')+':/opt/homebrew/bin:/usr/local/bin'}))
 FLOOR=plan['floor'];BED=FLOOR-1.9
 stone=['728c9c','8099aa','8ca4b3','7796aa'];steel='233849';dusk='192c3d';plate='37576b';lit='ffe6a8'
@@ -112,7 +112,7 @@ def crag():
  # Profile at each station of the mitred ring. Positive depths recede into the hill.
  rng=random.Random(147)
  face=plan['lip'];inner=plan['bands'][5];rim=[]
- sea=plan['sea']
+ sea=plan['sea'];flare=plan['flare']
  for i,seg in enumerate(plan['outer']):
   j=(i+1)%N
   n=round(seg['length']/.42)
@@ -123,24 +123,31 @@ def crag():
    s=seg['start']+t*seg['length']
    # Keep the climbing faces, sockets and lifting gear inside the old outline.
    safe=i in plan['bays'] or i in (11,12,13) or i in plan['climb'] or j in plan['climb']
+   # Buttresses wade into the river wherever no boat, rope or gun needs the room.
+   busy=lambda q:q%N in plan['bays'] or q%N in (11,12,13) or q%N in plan['climb']
+   room=1 if not(busy(i) or busy(j)) else 0
+   room*=min(1,(t if busy(i-1) else 1)*2,((1-t) if busy(j+1) else 1)*2)
    row=[]
    for h in range(19):
-    # A shallow shelf at the old dry landing separates the toe from the cliff.
     if h==0:y=BED
-    elif h==1:y=sea-.38
-    elif h==2:y=sea
-    elif h==3:y=FLOOR
-    elif h==4:y=FLOOR+.016
+    elif h==1:y=sea-.5
     elif h==18:y=LOW-.056
-    else:y=FLOOR+(LOW-.056-FLOOR)*(h-4+.32*sin(.95*s)+rng.uniform(-.18,.18))/14
+    else:y=sea+(LOW-.056-sea)*(h-2+.32*sin(.95*s)+rng.uniform(-.18,.18))/16
     fold=sin(.91*s+.84*y)+.46*cos(2.35*s-1.9*y)
     fault=abs(sin(1.55*s+.52*y+.7*sin(s)))
     bed=sin(5.1*y-.94*s+.57*cos(1.6*s))
     cut=max(0,1-fault*4)
-    if h<=1:d=-.58-.30*cos(s)-.12*fold
-    elif h<=3:d=-.54-.12*sin(2*s)-.09*fold
-    elif h==4:d=.359 if safe else .14+.18*fold
-    elif h==18:d=.38
+    if h==18:d=.38
+    elif y<flare['top']:
+     # Broad at the water, easing into the cliff. Raiders walk on this curve, and
+     # it always buries the flat ledge, so the two never fight for the same pixel.
+     toe=(1-t)*plan['toe'][i]+t*plan['toe'][j]
+     u=(flare['top']-y)/(flare['top']-FLOOR)
+     spur=0 if safe else min(max(0,min(plan['mid'][i],plan['mid'][j])-toe-1.9),room*(.45+.95*max(0,sin(.83*s)+.35*sin(2.1*s+1))))
+     d=flare['inset']-(toe+.16+flare['inset'])*min(1,u)**flare['power']-max(0,FLOOR-y)*.5-spur*min(1,u)**1.25
+     d+=(.05 if safe else .15*min(1,u+.3))*(fold+.6*bed)+.12*cut
+     if y<FLOOR+.2:d=min(d,-toe-.05)
+     d=max(d,-toe-(.88 if safe else min(2,.88+spur)))
     else:
      d=.34+.22*fold+.13*bed+.21*cut+rng.uniform(-.087,.087)
      if abs(y-plan['grid'])<.51:d=max(d,.41+.05*bed)
@@ -170,7 +177,7 @@ def crag():
  # Broken blocks below the wet line. Keep the landing and tender channels open.
  for i in (0,1,2,3,20,21,22,27,28,32,34,36,39,40,41):
   l=plan['outer'][i];k=len(v);r=rng.uniform(.29,.68)
-  S(0,sea-.08,.46,r*1.39,r,r*.75,'635e50',7,(.29,rng.random(),rng.uniform(-.6,.6)))
+  S(0,sea-.08,plan['toe'][i]+.1,r*1.39,r,r*.75,'635e50',7,(.29,rng.random(),rng.uniform(-.6,.6)))
   place(k,l['x'],l['z'],l['a'])
  finish('fortRock',0)
 def quay():

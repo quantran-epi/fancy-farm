@@ -463,9 +463,9 @@ function hazard(out,list,i,key,t,prefix,lively,counts){
 }
 // Dress the final visible pose only. Game logic, order IDs and hand targets
 // remain owned by the actor routines. The two detail levels share every joint.
-export function dressCast(list,geo,eyes,t,scale=0,lively=false){
+export function dressCast(list,geo,eyes,t,scale=0,lively=false,counts=new Map()){
  if(!geo.npcLiteEyes&&!geo.npcEyes&&!geo.npcHeadEvening)return list
- const out=[],counts=new Map()
+ const out=[]
  for(let i=0;i<list.length;i++){
    const p=list[i],id=p[0]
    if(p.patient||id==='maiAsleep'||id==='dozing'){

@@ -1093,6 +1093,7 @@ test('the entire rim forms one closed chain including the rear wall, both slopes
  assert.equal(sectors.length,7)
  for(const face of lanes)assert.equal(new Set(face).size,3)
 })
+import {flare,scarp} from './dist/river-raid.js'
 test('every approach crosses water, walks the inner bank and only then reaches a rope',()=>{
  for(const [sector,face] of routesToCliff.entries())for(const [lane,route] of face.entries()){
    for(const via of ['swim','boat']){
@@ -1116,13 +1117,13 @@ test('every approach crosses water, walks the inner bank and only then reaches a
      for(let at=r.ashore;at<r.climb;at+=60){
        const p=climber(raid,r,at)
        assert.equal(p.stage,'bank')
-       assert.equal(p.y,p.boat?sea:groundY(p.x,p.z))
+       assert.ok(p.y>=sea&&p.y<flare.top)
        assert.ok(shore(p.x,p.z)>-.0001)
        if(p.rope>0)assert.ok(Math.hypot(p.x-route.x,p.z-route.z)<.001)
      }
      const foot=climber(raid,r,r.climb)
      assert.equal(raidStatus(raid,r.climb),'climbing')
-     assert.deepEqual([foot.x,foot.z,foot.y],[route.x,route.z,floor])
+     assert.deepEqual([foot.x,foot.z,foot.y],[route.x,route.z,scarp(0,route.bank)])
      assert.ok(climber(raid,r,(r.climb+r.stop)/2).y>foot.y)
      r.hit=r.ashore
      assert.ok(!hitInWater(r))
@@ -1206,7 +1207,7 @@ test('all seven slopes finish after a brief impact with no follow-up encounter',
      assert.equal(raidStatus(raid,land),'landed')
      assert.equal(raidEnd(r),land+impactTime)
      const p=climber(raid,r,land)
-     assert.ok(!p.active&&p.ground===0&&p.y===floor)
+     assert.ok(!p.active&&p.ground===0&&p.y>=floor&&p.y<flare.top)
      assert.ok(insideBend(p.x,p.z)&&shore(p.x,p.z)>0)
      assert.equal(climber(raid,r,land+impactTime-1).active,false)
      assert.equal(climber(raid,r,raidEnd(r)),null)
@@ -2911,9 +2912,26 @@ test('standalone detection and manual instructions cover iPhone, iPad, Android a
  assert.equal(setupPwa({navigator:{},matchMedia:()=>({}),addEventListener(){}},()=>{}).offline,'unsupported')
 })
 
+test('an untouched page moves to the waiting release by itself',async()=>{
+ const {win,sw,reg}=appEnvironment()
+ let reloads=0,asked=0
+ win.location={reload(){reloads++}}
+ reg.active={state:'activated'}
+ const next=reg.installing=new EventTarget()
+ await Promise.resolve()
+ assert.equal(asked,0)
+ // The download finishes before the first tap.
+ next.postMessage=()=>asked++
+ next.state='installed';reg.waiting=next;reg.installing=null
+ next.dispatchEvent(new Event('statechange'))
+ sw.dispatchEvent(new Event('controllerchange'))
+ assert.deepEqual([asked,reloads],[1,1])
+})
 test('a waiting release only reloads a running game on request',async()=>{
  const {win,sw,app,reg}=appEnvironment()
  let reloads=0
+ // The player has already tapped, so nothing may interrupt them.
+ win.dispatchEvent(new Event('pointerdown'))
  win.location={reload(){reloads++}}
  reg.active={state:'activated'}
  reg.waiting=new EventTarget()
@@ -11972,19 +11990,25 @@ test('the wet rock ring closes below the patrol floor and keeps the climbing lan
  const [,offset,n,m]=JSON.parse(raw.subarray(4,start)).find(([id])=>id==='fortRock')
  const points=[],edges=new Map(),outer=segments(lowerRim)
  const slots=lanes.flat().concat([...gunBays,...northBays].map(i=>outer[i]))
+ const banks=new Map(slots.map(q=>{let d=.4;while(quay(q.x+d*Math.sin(q.a),q.z+d*Math.cos(q.a))>0)d+=.01;return [q,d]}))
+ const outAt=(y,bank)=>y>flare.top?-1:(bank+flare.inset)*((flare.top-y)/(flare.top-floor))**flare.power-flare.inset
+ // Hulls are about a metre across, so no buttress may come near a boat's line.
+ const moorings=[...routes,...privateRoutes].flatMap(path=>path.filter(p=>p.boat).flatMap((p,i,all)=>i?Array.from({length:9},(_,k)=>[all[i-1].x+(p.x-all[i-1].x)*k/8,all[i-1].z+(p.z-all[i-1].z)*k/8]):[]))
  let high=-Infinity,low=Infinity
  for(let i=0;i<n;i++){
    const p=start+offset+12*i
    const x=raw.readInt16LE(p)/1000,y=raw.readInt16LE(p+2)/1000,z=raw.readInt16LE(p+4)/1000
    points.push(x+','+y+','+z)
    high=Math.max(high,y);low=Math.min(low,y)
-   assert.ok(y<lowerY&&insideBend(x,z)&&quay(x,z)>-1,'rock outside the island '+points[i])
+   assert.ok(y<lowerY&&(y<sea-.6||insideBend(x,z))&&quay(x,z)>-2.6,'rock outside the island '+points[i])
+   if(y>sea-.6&&y<-7)for(const [u,v] of moorings)assert.ok(Math.hypot(u-x,v-z)>.85,'rock in a boat lane '+points[i]+' near '+u+','+v)
    if(y<=floor)continue
    for(const q of slots){
      const dx=x-q.x,dz=z-q.z
      if(Math.abs(dx*Math.cos(q.a)-dz*Math.sin(q.a))>.62)continue
      const d=dx*Math.sin(q.a)+dz*Math.cos(q.a)
-     assert.ok(d<=-.319,'rock in front of the wall '+points[i]+' at '+q.x+','+q.z)
+     const bank=banks.get(q)
+     assert.ok(d<=-.319||d<=.3+outAt(y,bank),'rock in front of the climber '+points[i]+' at '+q.x+','+q.z)
    }
  }
  assert.ok(high>lowerY-.1&&low<sea-1)
