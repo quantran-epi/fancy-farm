@@ -7,7 +7,8 @@
 - [x] Ảnh bề mặt thật cho cỏ, đất, đá, cát; cây bằng cành lá cắt từ ảnh; nước phản chiếu trời.
 - [x] Ảnh gỗ, bê tông, sơn gỉ, vải, lông cho trại, tường thành, cầu, xe, người, thú.
 - [x] Giảm thú rừng, thay bằng mẫu thật cho hươu, dê, lợn rừng, cáo, đại bàng, hải âu, cá chép, cá heo, cá voi, rùa. Nước hồ trong, lá súng và đá sông tự nhiên.
-- [ ] Làm lại nước sông, hồ và thác: dòng chảy, bọt, độ trong, màn nước thác. Người chơi chê nước hiện tại giả.
+- [x] Gói B2–B3. Dùng dòng chảy riêng của sông, hồ và biển. Làm lại bọt, màu nước nông sâu, màn nước và sương chân thác.
+- [ ] Gói B4–B5. Duyệt ảnh và kiểm tra mức tăng thời gian khung hình tối đa 1 ms trên Chrome headless.
 - [ ] Dựng lại trại dân cho giống nơi có người sống.
 - [ ] Trại mẫu 0 và 2, gửi ảnh để duyệt trước khi làm 8 nhóm còn lại.
 - [ ] Trạm M4 và M7 làm mẫu, rồi 5 trạm còn lại.

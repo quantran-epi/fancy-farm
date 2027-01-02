@@ -9,7 +9,7 @@ Hai gói này **chưa xong và chưa được duyệt hình**. Yêu cầu và c�
 | Gói | Trạng thái | Nơi lưu | Người làm tiếp |
 | --- | --- | --- | --- |
 | A. 2 trại mẫu | Dở. Cả hai đã hiện trong game, chưa đạt mức "thật như ảnh" | `main` | phiên mới |
-| B. Nước | Dở. Hình nước mới đã vào, hiệu ứng vẫn như cũ | `main` | phiên mới |
+| B. Nước | Đã nối dòng chảy, thác và sương. Chờ duyệt ảnh và đo trên Chrome | `main` | phiên mới |
 | E1. Đồi trên mỏm đá | Mới chụp ảnh gốc, chưa sửa mã | không có mã cần giữ | phiên mới |
 | D. Trạm M4, M7 | Chờ bộ đồ vật của gói A | chưa có | phiên mới |
 | E2, E3. Sân, vườn, vật nuôi, nhà cửa | Chờ người chơi duyệt E1 | chưa có | phiên mới |
@@ -87,13 +87,13 @@ Nếu một gói cần tệp của bên kia, dừng phần đó và ghi vào đ�
 - Mỗi đỉnh nước mang vận tốc ngang và độ gần bờ (`flow`) thay cho pháp tuyến phẳng. Giá trị bờ âm đánh dấu màn thác.
 - Sông chia 13 điểm ngang, chậm ở bờ, rẽ quanh đá. Hồ có độ sâu liền mạch. Hàm mới `tidalWater`, `waterColor`.
 
-**Còn lại**
-1. Shader trong `dist/gpu.js` chưa đọc `flow`, nên sông, hồ và thác trông gần như cũ. Làm B2 và B3 trong kế hoạch. Cần thêm `flow` vào dữ liệu đỉnh của nước (`makeOuterGroup` hiện gửi `positions` và `normals`).
-2. Khi ghép, màn thác được đảo đúng mặt ngoài và gắn pháp tuyến hướng ra để shader hiện tại nhận ra nước rơi. Khi shader đã dùng `flow`, bỏ dòng `m.norm.splice` và chú thích đi kèm trong `dist/landscape.js`.
-3. Sương chân thác trong `dist/world.js`, màu cho bản CPU, đo khung hình.
-4. Ảnh gốc ngày, hoàng hôn, đêm: `/tmp/ff/waterwork/before*.jpg`.
+**B2–B3 · 02/01/2027, sau `f2d4b32`**
 
-Gói A và B cùng sửa `dist/gpu.js`: A thêm `uKind` từ 7 và mảng ảnh, B chỉ nên sửa nhánh `uKind==1` và dữ liệu đỉnh của nước. Cả hai đã ở trên `main`, làm tiếp thì tách hai worktree và đưa về `main` lần lượt.
+- `dist/gpu.js` dùng `flow` ở vị trí pháp tuyến trên GPU, giữ pháp tuyến riêng cho CPU. Gợn chạy theo hai pha lệch nhau. Bản đồ gợn 128 × 128 tạo một lần, dùng chung cho hồ, sông và ao. Đồng hồ nước lặp sau 256 giây, không thêm lượt vẽ. Giảm chói, hạ màu nước sâu, làm tối bờ ướt và giữ bọt quanh đá.
+- Màn thác dùng bề ngang và căn bậc hai độ rơi. Sương đặt trong lòng vực nước. Loại phần suối thừa cắt qua thác phía tây. Giữ nguyên địa hình, cao độ sông và vị trí thác.
+- `node tools/pwa.mjs`, `npm test` (511/511), `node tools/guide.mjs --check`, `git diff --check`. Đã kiểm tra lưới và tọa độ dòng tại biên, hồ lặng, đầu và cuối màn thác, đồng hồ dài hạn.
+- Đã xem khung hình dựng lại bằng OpenGL ES 3.2 với dữ liệu giả, kiểm tra năm thác, hai hồ, sông và biển, hai khung cách 0,5 giây, chiều và đêm. Đây là lớp 3D, thiếu nền trời và các lớp giao diện của trình duyệt.
+- Còn B4–B5. Xin duyệt ảnh và đo mốc tăng tối đa 1 ms trên Chrome headless cùng máy với bản đối chiếu. Máy hiện tại thiếu chương trình Chromium. Chưa xác nhận trên thiết bị di động. Làm tiếp hai trại, chưa mở rộng sang nhóm khác.
 
 ## Gói E1: đồi trên mỏm đá
 

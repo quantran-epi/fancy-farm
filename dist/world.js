@@ -2447,6 +2447,8 @@ function drawBadges(){
  const rect=bar&&!bar.hidden?bar.getBoundingClientRect?.():null
  eyeBadges=eyeLabels(pen,eyes,W,H,items,rect)
 }
+// Centre the spray in the impact basin, in front of the falling sheet.
+const spray=waterfalls.map(({x,z,botY,yaw})=>({x:x+1.82*sin(yaw),z:z+1.82*cos(yaw),botY}))
 const motes=particles()
 function eyeEffects(t){
  const now=Date.now(),reduced=reducedMotion?.matches
@@ -2455,7 +2457,7 @@ function eyeEffects(t){
    if(!view)cabinEffects(motes,eyes,game,t,sky,now,reduced)
  }else{
    outdoorEffects(motes,eyes,game,t,sky,lightLevel,reduced,{
-     waves:gpu?null:waves,insects:wildWorld.pops.insects,waterfalls,ground:outerHeight
+     waves:gpu?null:waves,insects:wildWorld.pops.insects,waterfalls:spray,ground:outerHeight
    })
    guardEffects(motes,eyes,game,now,liveActors)
    if(!view){
@@ -2652,14 +2654,16 @@ function effects(t){
    pen.fillStyle='#fff6d3';pen.fillText(text,x,y-5);pen.restore()
  }
  if(!indoor&&wildWorld&&!reducedMotion?.matches&&(view==null||typeof view==='number'||view==='patrol')){
-  // Gentle mist puffs rising at the base of each outer waterfall
-  for(const wf of waterfalls){
-   for(let j=0;j<3;j++){
-    const f=(t*.38+j*.333)%1
-    const [u,v]=project(wf.x+sin(t+j*2)*.9,wf.botY+.4+f*2.9,wf.z+cos(t*.8+j)*.9)
-    if(u< -60||v< -60||u>W+60||v>H+60)continue
-    const r=max(4,scale*(.85+f*1.45))
-    oval(u,v,r*1.15,r*.78,'rgba(232,248,255,'+((1-f)*.24)+')')
+  for(const wf of spray){
+   for(let j=0;j<5;j++){
+     const f=(t*.38+j/5)%1
+     const [u,v]=project(wf.x+sin(t+j*2)*1.12,wf.botY+.26+f*2.46,wf.z+cos(t*.8+j)*.76)
+     const r=max(4,scale*(1.16+f*1.3))
+     if(u< -r||v< -r||u>W+r||v>H+r)continue
+     const haze=pen.createRadialGradient(u,v,0,u,v,r)
+     haze.addColorStop(0,'rgba(224,238,244,'+(.38*(1-f)*(1-lightLevel*.68)*min(1,f*10))+')')
+     haze.addColorStop(1,'rgba(224,238,244,0)')
+     oval(u,v,r,r,haze)
    }
   }
   // Butterflies flit across sunlit meadows by day. No night firefly dots.

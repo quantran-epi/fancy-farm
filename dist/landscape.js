@@ -525,8 +525,10 @@ function buildOuterTerrain(){
 // --- Build continuous rivers, canyon rapids, lakes & twin waterfalls ---
 // Keep CPU colours. WebGL reads horizontal velocity and bank proximity
 // instead of a flat normal; negative bank values mark the falling sheets.
+// Red encodes a linear combination so the shader can recover the
+// strength of broken water after interpolation, without a fourth buffer.
 function waterColor(bank,foam){
- return [(.13+.18*bank+.58*foam),.34+.17*bank+.39*foam,.37+.09*bank+.45*foam]
+ return [.093+.267*bank+.64*foam,.265+.205*bank+.52*foam,.25+.11*bank+.57*foam]
 }
 function tidalWater(){
  const paths=[mainChannel,northChannel,eastChannel].flatMap(path=>path.slice(1).map(([u,v],i)=>{
@@ -589,7 +591,7 @@ function buildOuterWater(){
     let u=dx/len*speed*(1-.84*bank),v=dz/len*speed*(1-.84*bank),foam=0
     for(const [,rx,ry,rz] of rocks){
      if(abs(rx-px)>3||abs(ry-y)>1||abs(rz-pz)>3)continue
-     const ax=px-rx,az=pz-rz,w=1-smooth(.6,2.55,hypot(ax,az))
+     const ax=px-rx,az=pz-rz,w=1-smooth(1.15,2.92,hypot(ax,az))
      u-=az*w*.48;v+=ax*w*.48;foam=max(foam,w)
     }
     row.push(vertex(px,y,pz,u,v,bank,foam))
@@ -620,7 +622,8 @@ function buildOuterWater(){
   const pts=[]
   for(let d=0;d<=68;d++){
    const x=-(28+d)
-   if(d===4){ribbon(pts,1.33,1.05);pts.length=0;continue}
+   if(d===4){ribbon(pts,1.33,1.05);pts.length=0}
+   if(d===4||d===5)continue // the falling sheet spans this gap
    pts.push([x,streamLevel(x),mainRiverZ(x)])
   }
   ribbon(pts,1.8,.74)
@@ -644,7 +647,7 @@ function buildOuterWater(){
    const row=[]
    for(let i=0;i<=36;i++){
     const a=i*PI/18,dx=cos(a),dz=sin(a)
-    row.push(vertex(wf.x+s*1.8+dx*r,wf.botY,wf.z+c*1.8+dz*r,dx*.64,dz*.64,(r/3.6)**3,1-smooth(.5,2.65,r)))
+    row.push(vertex(wf.x+s*1.8+dx*r,wf.botY,wf.z+c*1.8+dz*r,dx*.64,dz*.64,(r/3.6)**3,1-smooth(1.12,3.15,r)))
    }
    if(prev)join(prev,row)
    prev=row
@@ -654,11 +657,9 @@ function buildOuterWater(){
    const row=[],t=max(0,j/14),drop=t*t
    for(let i=-12;i<=12;i++){
     const f=i/12,u=f*hw*(1+.18*drop),out=j<0?-.85:1.18*t+(.04+.18*t)*sin(i*2.31)*t
-    const id=vertex(wf.x+u*c+out*s,wf.topY-h*drop,wf.z-u*s+out*c,0,0,0)
-    flow.splice(id*3,3,f,drop,-1)
-    // Until the shader reads the flow, it tells falling water by the normal.
-    m.norm.splice(id*3,3,s,0,c)
-    m.col.splice(id*3,3,.57,.72,.74)
+    const id=vertex(wf.x+u*c+out*s,wf.topY-h*drop,wf.z-u*s+out*c,f,drop,-1)
+    const shade=.49+.19*t+.08*sin(i*2.1+j*.32)
+    m.col.splice(id*3,3,shade,shade+.11,shade+.13)
     row.push(id)
    }
    if(prev)join(row,prev)

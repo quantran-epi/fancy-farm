@@ -5,6 +5,33 @@ import {storm,snow,frost,rainLevel} from './climate.js'
 // Same Blender vertex and transform formats as the offline renderer.
 // Reuse the shadow texture until geometry or the minute's sun direction changes.
 // Both the farm and extended valley shade the same world-space water surface.
+// A small tile holds the gradient of a height field, choppy crests and a
+// second, independent noise field. Bake once and let mipmaps filter distance.
+function waterTile(n){
+ let seed=71513
+ const noise=Float32Array.from({length:n*n},()=>((seed=Math.imul(seed,1664525)+1013904223|0)/2147483648))
+ const height=new Float32Array(n*n),tile=new Uint8Array(n*n*4)
+ const idx=(x,y)=>(y&(n-1))*n+(x&(n-1))
+ const fade=t=>t*t*(3-2*t)
+ for(let y=0,i=0;y<n;y++)for(let x=0;x<n;x++,i++){
+   for(let m=2;m<=32;m*=2){
+     const u=x-x%m,v=y-y%m,a=fade((x-u)/m),b=fade((y-v)/m)
+     const p=noise[idx(u,v)]*(1-a)+noise[idx(u+m,v)]*a
+     const q=noise[idx(u,v+m)]*(1-a)+noise[idx(u+m,v+m)]*a
+     height[i]+=(p+(q-p)*b)*Math.sqrt(m)
+   }
+ }
+ const byte=v=>Math.round(Math.max(0,Math.min(255,127.5+v)))
+ for(let y=0,i=0;y<n;y++)for(let x=0;x<n;x++,i++){
+   const dx=height[idx(x+1,y)]-height[idx(x-1,y)]
+   const dy=height[idx(x,y+1)]-height[idx(x,y-1)]
+   tile[4*i]=byte(dx*29)
+   tile[4*i+1]=byte(dy*29)
+   tile[4*i+2]=byte(height[i]*14)
+   tile[4*i+3]=byte(height[idx(y+37,x+63)]*16)
+ }
+ return tile
+}
 const lighting=`
 uniform vec4 sunlight;
 uniform vec2 water; // seconds, rain intensity
@@ -135,7 +162,8 @@ vec3 terrain(vec3 c,vec3 p,vec3 N){
     // Snow lies where the survey painted a pale blue summit.
     stone=mix(stone,vec3(.87,.91,.96),smoothstep(.60,.72,lum)*smoothstep(.0,.06,c.b-c.r)*smoothstep(.35,.7,N.y));
   }
-  return mix(soil,stone,rocky);
+  float wet=1.-smoothstep(.0,.29,abs(p.y+9.168)+.035*fine);
+  return mix(soil,stone,rocky)*(1.-.31*wet*smoothstep(.53,.72,lum));
 }
 vec3 sunDirection(){return normalize(vec3(sunlight.x,1.,sunlight.y));}
 // Rich daylight for the whole scene: an S-curve for depth, fuller pigment,
@@ -149,39 +177,63 @@ vec3 grade(vec3 c){
   return mix(c,clamp(g,0.,1.),1.-.8*nightTint);
 }
 vec3 sunColor(){return mix(vec3(1.),vec3(1.24,.94,.71),sunlight.w);}
-// Water is what it mirrors: open sky at a low angle, its own depth from above.
-// The painted base only tells deep from shallow and where it breaks into foam.
-vec3 surface(vec3 base,vec3 at,float stream,float bank,float exposure){
-  float t=water.x;
-  vec2 p=at.xz-vec2(.9*stream*t,.1*t),g=vec2(0.);
+uniform sampler2D ripples;
+// Crossfade two advected fields half a cycle apart. Reset a field only
+// when invisible. Drift one full tile per 32 seconds even on still lakes.
+vec4 current(vec2 p,vec2 velocity){
+  float phase=water.x*.5;
+  vec2 q=p/5.6-vec2(water.x/32.,0.);
+  vec2 offset=velocity*(2./5.6);
+  vec4 a=texture(ripples,q-offset*fract(phase));
+  vec4 b=texture(ripples,q+.37-offset*fract(phase+.5));
+  float w=abs(fract(phase)*2.-1.);
+  return mix(a,b,w*w*(3.-2.*w));
+}
+vec4 surface(vec3 at,vec3 flow,float rapids,float exposure){
   vec3 view=eyeY!=0.?normalize(vec3(lens.x,eyeY,lens.y)-at):vec3(orbit.w*orbit.x,orbit.z,orbit.w*orbit.y);
-  float reach=length(at.xz-lens.xy),calm=1./(1.+reach*.035);
-  p+=.35*vec2(sin(p.y*.9+t*.4),cos(p.x*.8-t*.3));
-  float k=.9,size=.085;
-  for(int i=0;i<6;i++){
-    float a=float(i)*2.4+.6;vec2 d=vec2(cos(a),sin(a));
-    g+=d*cos(dot(p,d)*k+t*(.7+.5*float(i)))*size;
-    k*=1.73;size*=i<3?1.:calm;
-  }
+  float t=water.x,bank=flow.z,speed=min(length(flow.xy),1.);
+  vec4 swell=current(at.xz,flow.xy);
+  mat2 spin=mat2(.8,.6,-.6,.8);
+  vec4 chop=texture(ripples,spin*at.xz*.43+vec2(-t,t*.5)/32.+.08*swell.rg);
+  vec2 g=(swell.rg-.5+.54*(chop.rg-.5)*spin)*(.105+.23*speed+.13*rapids);
   if(water.y>0.){
-    // One ring per wet cell. Stagger both the impact point and its age.
     vec2 coord=at.xz*2.35,cell=floor(coord);
-    float seed=fract(sin(dot(cell,vec2(12.71,31.43)))*4375.3),age=fract(t*1.32+seed);
+    float seed=fract(sin(dot(cell,vec2(12.71,31.43)))*4375.3),age=fract(t*1.3125+seed);
     vec2 off=fract(coord)-.35-.3*fract(vec2(seed*13.,seed*37.));
     float d=length(off);
     g+=off/max(d,.02)*(1.-smoothstep(.0,.07,abs(d-.34*age)))*(1.-age)*.5*water.y;
   }
   vec3 N=normalize(vec3(-g.x,1.,-g.y)),R=reflect(-view,N);
-  float l=dot(base,vec3(.3,.59,.11)),shoal=smoothstep(.34,.78,l);
-  vec3 body=mix(vec3(.10,.315,.345),vec3(.30,.56,.50),shoal)*(.45+.55*sunlight.z);
-  body*=.86+.9*dot(N.xz,vec2(-.4,.5));
-  vec3 sky=mix(vec3(.74,.84,.90),vec3(.27,.49,.72),clamp(R.y*1.25,0.,1.))*(.42+.58*sunlight.z)*mix(vec3(1.),vec3(1.12,.86,.72),sunlight.w);
-  float facing=clamp(dot(N,view),0.,1.);
-  vec3 c=mix(body,sky,.14+.74*pow(1.-facing,4.));
-  c+=vec3(1.,.93,.78)*pow(max(0.,dot(R,normalize(sunDirection()+vec3(0.,.25,0.)))),140.)*.8*sunlight.z*exposure;
-  float froth=smoothstep(.72,.9,l)+smoothstep(.72,1.,bank)*.6;
-  froth*=.35+.65*smoothstep(-.1,.5,sin(p.x*5.+3.*g.x*9.)*sin(p.y*6.+g.y*20.)+.35);
-  return mix(c,vec3(.86,.92,.93)*(.5+.5*sunlight.z),clamp(froth,0.,.8))*(.72+.28*exposure);
+  float facing=clamp(dot(N,view),0.,1.),fresnel=.065+.86*pow(1.-facing,4.);
+  float shoal=smoothstep(.08,.96,bank+.13*(swell.b-.5));
+  float light=.46+.54*sunlight.z;
+  vec3 body=mix(vec3(.093,.265,.25),vec3(.36,.47,.36),shoal);
+  body*=light*(.95+.8*dot(N.xz,vec2(-.4,.5))+.13*swell.a);
+  vec3 sky=mix(vec3(.69,.78,.85),vec3(.28,.5,.73),clamp(R.y*1.35,0.,1.))*light*sunColor();
+  float shadow=smoothstep(.3,.98,bank+.28*swell.a-.35*R.y);
+  sky=mix(sky,vec3(.14,.205,.15)*light,shadow*.84);
+  vec3 c=mix(body,sky,fresnel);
+  float shine=max(0.,dot(R,normalize(sunDirection()+vec3(0.,.25,0.))));
+  c+=vec3(1.,.91,.74)*pow(shine,420.)*.48*sunlight.z*exposure*(1.-shadow)*chop.b;
+  float edge=smoothstep(.89,1.,bank+.1*(swell.a-.52));
+  float froth=smoothstep(.42,.775,.57*swell.b+.43*chop.a+.29*rapids)*max(rapids,.34*edge*speed);
+  c=mix(c*(1.-.19*edge),vec3(.81,.875,.86)*light,froth);
+  float clear=smoothstep(.06,.74,view.y)*(1.-froth)*(.14+.34*shoal+.2*(1.-speed));
+  return vec4(c*(.72+.28*exposure),.97-clear);
+}
+// The mesh carries signed width and vertical drop. Time of flight is
+// proportional to sqrt(drop), so streaks lengthen towards the base.
+vec4 cascade(vec2 sheet){
+  float d=sheet.y,t=water.x,f=sqrt(max(0.,d));
+  vec4 broad=texture(ripples,vec2(sheet.x*.97,f*.96-t*.6875));
+  vec4 silk=texture(ripples,vec2(sheet.x*2.85+(.045+.16*d)*broad.b,f*1.45-t*1.0625));
+  float fibre=.42*broad.a+.38*silk.b+.2*silk.a;
+  float edge=1.-smoothstep(.78,.995,abs(sheet.x)+.20*(silk.a-.5)*f);
+  float veil=smoothstep(.055+.1*d,.735,fibre)*edge;
+  float splash=smoothstep(.76,1.,d+.09*broad.g);
+  float air=smoothstep(0.,.25,f)*(.29+.72*fibre);
+  vec3 c=mix(vec3(.19,.38,.39),vec3(.94,.97,.96),min(1.,air+.22*splash));
+  return vec4(c*sunColor()*(.46+.54*sunlight.z),min(1.,mix(.62*edge,veil,.88*f)+.21*splash*edge));
 }
 `
 export const vertexSource=`#version 300 es
@@ -347,7 +399,7 @@ void main(){
   vec3 c=color;
   if(pass==2){
     float a=(1.-visibility(lightPos,.0018))*sunlight.z;
-    if(norm.x>.5)c=surface(c,fixturePos,norm.y,norm.z,1.-a*.8);
+    if(norm.x>.5)c=surface(fixturePos,vec3(-norm.y,0.,norm.z),0.,1.-a*.8).rgb;
     else{
       vec3 face=normalize(cross(dFdx(fixturePos),dFdy(fixturePos)));
       c=terrain(c,fixturePos,face);
@@ -527,7 +579,7 @@ vec3 salvage(vec3 c,vec3 q,vec3 n){
   return c*(.37+1.18*texture(yard,vec3(uv*.73,6.)).r);
 }
 void main(){
-  vec3 N=normalize(norm);
+  vec3 N=uKind==1?vec3(0.,1.,0.):normalize(norm);
   vec3 paint=color,slope=dFdx(worldPos),rise=dFdy(worldPos);
   bool leaf=color.r>1.5,wild=uKind!=1&&uKind!=3;
   if(leaf){
@@ -565,15 +617,11 @@ void main(){
   c*=mix(vec3(1.),sunColor(),s);
   float alpha=1.;
   if(uKind==1){
-    float steepWater=1.-smoothstep(.3,.8,abs(N.y));
-    vec3 pool=surface(color,worldPos,.25,0.,1.);
-    // Falling water: torn white strands over a darker sheet.
-    float strand=.5+.5*sin((worldPos.x+worldPos.z)*11.+2.*sin(worldPos.y*1.3+uTime*4.));
-    strand*=.5+.5*sin((worldPos.x-worldPos.z)*23.+worldPos.y*2.1+uTime*9.);
-    c=mix(pool,mix(vec3(.72,.84,.88),vec3(1.),.35+.65*strand)*(.45+.55*sunlight.z),steepWater);
-    // Looking down into a lake shows the bed and the fish. Lakes lie below the river.
-    float down=eyeY!=0.?normalize(vec3(lens.x,eyeY,lens.y)-worldPos).y:orbit.z;
-    alpha=mix(.94,.6,smoothstep(.15,.75,down)*(1.-steepWater)*step(worldPos.y,-9.8));
+    // On water the spare normal slot holds either velocity and bank
+    // proximity or sheet coordinates. Keep the CPU normals untouched.
+    float foam=clamp((color.r-.093-.267*bodyNorm.z)/.64,0.,1.);
+    vec4 wet=bodyNorm.z<0.?cascade(bodyNorm.xy):surface(worldPos,bodyNorm,foam,1.);
+    c=wet.rgb;alpha=wet.a;
   }else if(uKind==3){
     // Soft valley and mountain clouds
     c=mix(vec3(.93,.96,1.),uFogColor,.35);
@@ -815,6 +863,11 @@ export function gpuRenderer(canvas,geo,memory){
     gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.NEAREST)
     gl.uniform1i(gl.getUniformLocation(p,name),i)
   }
+  gl.activeTexture(gl.TEXTURE4)
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture())
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,128,128,0,gl.RGBA,gl.UNSIGNED_BYTE,waterTile(128))
+  gl.generateMipmap(gl.TEXTURE_2D)
+  gl.uniform1i(loc('ripples'),4)
   gl.activeTexture(gl.TEXTURE0)
   function setNature(...images){
     for(const [i,image] of images.entries()){
@@ -901,7 +954,7 @@ export function gpuRenderer(canvas,geo,memory){
       if(id>=3)gl.vertexAttribDivisor(id,1)
     }
     attach(gl.ARRAY_BUFFER,mesh.positions);field(0,3,12,0)
-    attach(gl.ARRAY_BUFFER,mesh.normals);field(1,3,12,0)
+    attach(gl.ARRAY_BUFFER,mesh.flow??mesh.normals);field(1,3,12,0)
     attach(gl.ARRAY_BUFFER,mesh.colors);field(2,3,12,0)
     attach(gl.ELEMENT_ARRAY_BUFFER,mesh.indices)
     const data=new Float32Array(13*Math.max(initialCap,4))
@@ -954,6 +1007,7 @@ export function gpuRenderer(canvas,geo,memory){
       gl.useProgram(outerProg)
       const ul=n=>gl.getUniformLocation(outerProg,n)
       outerU={beams:beamUniforms(ul),nature:ul('natureOn'),material:ul('material'),flex:ul('flex'),neck:ul('neck'),night:ul('nightTint'),eye:ul('eyeY'),orbit:ul('orbit'),lens:ul('lens'),time:ul('uTime'),kind:ul('uKind'),fog:ul('uFogColor'),range:ul('uFogRange'),sun:ul('sunlight'),water:ul('water'),ice:ul('iceCover')}
+      gl.uniform1i(ul('ripples'),4)
       gl.uniform1i(ul('nature'),1);gl.uniform1i(ul('craft'),2);gl.uniform1i(ul('yard'),3)
     }
     function stationary(ch){
@@ -1071,7 +1125,7 @@ export function gpuRenderer(canvas,geo,memory){
     gl.uniform3f(outerU.fog,atmo.fog[0],atmo.fog[1],atmo.fog[2])
     gl.uniform2f(outerU.range,atmo.range[0],atmo.range[1])
     gl.uniform4f(outerU.sun,...daylight)
-    gl.uniform2f(outerU.water,t,rainLevel(atmo.sky))
+    gl.uniform2f(outerU.water,t%256,rainLevel(atmo.sky))
     gl.uniform1f(outerU.ice,atmo.ice)
     // 1) Outer chunked terrain (culled per chunk for high FPS)
     gl.uniform1i(outerU.kind,4)
@@ -1144,7 +1198,7 @@ export function gpuRenderer(canvas,geo,memory){
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT)
     gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.ALWAYS,1,1);gl.stencilOp(gl.KEEP,gl.KEEP,gl.REPLACE)
     setBeams(beamLoc,beams)
-    gl.uniform2f(waterLoc,t,rainLevel(atmo.sky))
+    gl.uniform2f(waterLoc,t%256,rainLevel(atmo.sky))
     gl.uniform1f(iceLoc,lastCam?.indoor?0:atmo.ice)
     gl.uniform1i(pass,3)
     if(touch){

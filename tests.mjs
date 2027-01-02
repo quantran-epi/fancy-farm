@@ -2931,6 +2931,44 @@ import {createLandscape,orchardHill,outerHeight,lakes,peaks,waterfalls,scenicOve
 import {createWildlife} from './dist/wildlife.js'
 const fauna=unpackWilds(gunzipSync(fs.readFileSync('dist/fauna.bin.gz')))
 createWildlife({...unpackWilds(gunzipSync(fs.readFileSync('dist/wilds.bin.gz'))),...fauna})
+test('water carries continuous bank velocity, still lake centres and falling sheet coordinates',()=>{
+ const {waterMesh,seaTiles}=createLandscape()
+ const seam=new Map(),sheets=new Set(),pools=new Set()
+ let still=0,rapid=0,joins=0
+ for(const mesh of [waterMesh,...seaTiles]){
+   const {positions:p,flow,colors}=mesh
+   assert.equal(flow.length,p.length)
+   assert.ok(flow.every(Number.isFinite))
+   for(let i=0;i<p.length;i+=3){
+     const x=p[i],y=p[i+1],z=p[i+2],u=flow[i],v=flow[i+1],bank=flow[i+2]
+     if(bank<0){
+       assert.ok(bank===-1&&Math.abs(u)<=1&&v>=0&&v<=1)
+       const w=waterfalls.find(w=>Math.hypot(w.x-x,w.z-z)<3.5)
+       assert.ok(w&&Math.abs(y-(w.topY+(w.botY-w.topY)*v))<.00001)
+       if(v===0)sheets.add(w)
+       if(v===1)pools.add(w)
+     }else{
+       assert.ok(bank<=1)
+       const foam=(colors[i]-.093-.267*bank)/.64
+       assert.ok(foam>=-1e-6&&foam<=1.000001)
+       if(foam>.7)rapid++
+       if(mesh!==waterMesh){
+         const key=x+','+z
+         if(seam.has(key)){assert.deepEqual([u,v,bank],seam.get(key));joins++}
+         else seam.set(key,[u,v,bank])
+         if(x<8)assert.ok(Math.abs(Math.hypot(u,v)-.69*(1-.84*bank))<1e-6)
+       }else if(lakes.some(l=>Math.hypot(x-l.x,z-l.z)<.001)){
+         assert.equal(Math.hypot(u,v,bank),0)
+         still++
+       }
+     }
+   }
+ }
+ assert.ok(rapid>30&&still>=lakes.length&&joins>50)
+ assert.equal(sheets.size,waterfalls.length)
+ assert.equal(pools.size,waterfalls.length)
+})
+
 test('vast outer landscape stitches cleanly around the core, has deep chasms, alpine peaks, lakes, waterfalls and valid indices',()=>{
  const world=createLandscape()
  assert.ok(world.terrainChunks.length>=25)
@@ -3179,11 +3217,13 @@ test('changing the sun refreshes shadow depth once and the water shader follows 
  },{get:(obj,key)=>obj[key]??(()=>{})})
  const renderer=gpuRenderer({width:640,height:480,getContext:()=>gl},{valley:[0,3,1]},{buffer:new ArrayBuffer(48)})
  const cam={indoor:false,x:0,z:1,sy:0,cy:1,sp:.6,cp:.8,hw:10,hh:8}
- const frame=(t,sky)=>{
+ const frame=(t,sky,seconds=12)=>{
   renderer.setAtmosphere(0,sky,0,sunlight(t,0,sky,0))
   renderer.camera(cam)
-  renderer.render([],12,null,null)
+  renderer.render([],seconds,null,null)
  }
+ frame(noonVN,0,256*121000+.375)
+ assert.deepEqual(uniforms.get('water'),[.375,0])
  frame(noonVN,0)
  assert.deepEqual(uniforms.get('water'),[12,0])
  frame(noonVN+30000,2)

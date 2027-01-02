@@ -2,6 +2,10 @@
 
 Các gói đang làm dở (trại mẫu, nước, đồi, rút gọn tính năng): xem `CHECKPOINT-GOI-VIEC.md` và `PLAN.md`.
 
+## Nước sông, hồ và thác · 02/01/2027
+
+- Sau `f2d4b32` đã hoàn tất mã B2–B3. Kiểm thử đạt 511/511. Đã đối chiếu ảnh dựng ngoại tuyến từ bộ đệm và shader của game. Đọc phần B trong `CHECKPOINT-GOI-VIEC.md` để đo trên Chrome và duyệt ảnh. Tiếp theo là trại 0 và 2.
+
 ## Thế giới bên ngoài (02/01/2027)
 
 - Bỏ đường nhựa, vạch sơn, lan can thép, trụ bê tông. `withRoads` trong `dist/road-scene.js` dựng đường mòn có hai vệt bánh, lề lấy màu từ `terrainColor` nên tan vào cỏ. Khe sâu từ 1,5 m trở lên dùng cầu gỗ. Khúc cua cắt vát hai đầu để vệt bánh chạy liền. Tọa độ trong `dist/station-roads.js`, giờ đi và chi phí giữ nguyên.
