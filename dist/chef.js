@@ -98,7 +98,9 @@ export function diningRound(g,now){
 // The chef and dish change hands once, including after a reload mid-walk.
 export function serving(g,now){
  const p=g.estate?.kitchen?.plate
- return !chefAway(g)&&p?.serving!=null&&now>=p.serving&&!g.life.activity&&chefShift(now)==='kitchen'?p:null
+ if(chefAway(g)||g.life.activity||chefShift(now)!=='kitchen')return null
+ if(p?.bring!=null&&now>=p.bring)return {...p,serving:p.bring}
+ return p?.serving!=null&&now>=p.serving?p:null
 }
 export function serveActor(out,g,t,now,place,hero,firstPerson=false){
  const p=serving(g,now)

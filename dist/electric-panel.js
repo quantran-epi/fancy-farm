@@ -1,7 +1,9 @@
 import {sentries,posts} from './watch.js'
 // One readout for the whole panel. Keep the four switches available even
 // while inspecting the breakdown or recovering from a flat battery.
-import {beamWatts,turretWatts,securityLoad,capacityWh,hydroWatts,restartWh,lighting,powerSummary,nextLightsOff} from './power.js'
+import {switchTurret,syncGuard} from './defense.js'
+import {issueOrder,orders} from './outposts.js'
+import {syncPower,switchBeam,cycleLight,switchAll,useRadio,beamWatts,turretWatts,securityLoad,capacityWh,hydroWatts,restartWh,lighting,powerSummary,nextLightsOff} from './power.js'
 import {climate,remaining} from './climate.js'
 
 export const percent=wh=>Math.floor(100*wh/capacityWh)
@@ -79,4 +81,30 @@ export function powerControls(m,devices,sheets){
      '<p>W là công suất. Khi nhà dùng nhiều hơn guồng phát, pin sẽ bù phần thiếu.</p>'+
      '<p>Wh là lượng điện. Tủ lạnh chạy ở 30 W trong 2 giờ dùng 60 Wh. Tổng điện hôm nay tính từ 0 giờ Việt Nam.</p>'+
      '<p>Khi pin cạn, các máy tạm dừng. Máy tự chạy lại khi pin đạt '+restartWh+' Wh.</p></div>')
+}
+
+export function kienOrder(g,code,t){
+ const [key,n,k]=code.split('-'),i=Number(n),p=g.power
+ if(key==='postOrder'){
+   if(!useRadio(g,true,t))return 'Bộ đàm mất điện, thưa lão đại.'
+   syncGuard(g,t)
+   return issueOrder(g,i,Number(k),t)?'Rõ, lão đại. M'+(i+1)+' nhận lệnh '+orders[Number(k)][0].toLowerCase()+'.':'Lệnh trạm không đổi, thưa lão đại.'
+ }
+ let ok,on,label
+ if(key==='defense'){
+   syncGuard(g,t);syncPower(g,t)
+   on=!p.defense;ok=!on||!p.cut
+   if(ok)p.defense=on
+   label='lưới điện'
+ }else if(key==='light'){
+   ok=cycleLight(g,i,t);on=p.lights[i];label='đèn '+lighting[i]?.[0].toLowerCase()
+ }else if(key==='allOn'||key==='allOff'){
+   on=key==='allOn';ok=switchAll(g,on,t);label='tất cả đèn trong khuôn viên'
+ }else if(['beam','beamsOn','beamsOff','turret','turretsOn','turretsOff'].includes(key)){
+   const beam=key.startsWith('beam'),one=key==='beam'||key==='turret'
+   on=one?!(beam?p.spotlights:p.turrets)[i]:key.endsWith('On')
+   ok=(beam?switchBeam:switchTurret)(g,one?i:null,on,t)
+   label=(one?'':'cả bốn ')+(beam?'đèn rọi':'ụ súng')+(one?' ở '+posts[sentries[i]]:'')
+ }else return
+ return ok?'Rõ, lão đại. Đã '+(on?'bật ':'tắt ')+label+'.':'Chưa làm được, lão đại. Xin chờ pin sạc lại.'
 }

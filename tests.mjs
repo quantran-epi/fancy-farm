@@ -5927,7 +5927,7 @@ test('Automatic storage waits for the machine and never collects a chef pot or d
 test('The same management and leisure toolbar stays available indoors and outdoors',()=>{
  const html=fs.readFileSync('dist/index.html','utf8')
  const tools=html.split('<nav id="tools"')[1].split('</nav>')[0]
- assert.deepEqual(Array.from(tools.matchAll(/data-a="([^"]+)"/g),m=>m[1]),['activities','territory','map','bag'])
+ assert.deepEqual(Array.from(tools.matchAll(/data-a="([^"]+)"/g),m=>m[1]),['kien','crew','chef','drones'])
  assert.doesNotMatch(html,/data-a="(first|briefing|diary)"/i)
  assert.doesNotMatch(html,/data-a="(sow|seed|harvest|water|reap|plant|feed)(-|")/)
  const world=fs.readFileSync('dist/world.js','utf8')
@@ -11149,34 +11149,11 @@ test('Tapping a Blender guard identifies the person on duty across a handover, i
    }
  }
 })
-test('Personal orders preserve post coverage, patrol continuity and decisions across reloads',async()=>{
- const {personalOrders,focusWatch}=await import('./dist/crew-orders.js')
- const {walked,onWatch,coverage}=await import('./dist/watch.js')
- const {towerPose}=await import('./dist/watch-scene.js')
- const g=f.start(0,t),b=g.guard,old=structuredClone(g)
- for(let i=0;i<15;i++)assert.ok(personalOrders(g,i,t,true).state)
- assert.equal(personalOrders(g,15,t,true),undefined)
- assert.deepEqual(g,old)
- const chief=onWatch(b,0,t),handler=onWatch(b,3,t)
- assert.ok(!focusWatch(g,(chief+8)%16,t,true))
- assert.ok(focusWatch(g,chief,t,true))
- assert.equal(towerPose(b,0,t+3000).action,'scan')
- assert.ok(focusWatch(g,handler,t,true))
- assert.equal(walked(b,t+1000,3)-walked(b,t,3),1320)
- const copy=JSON.parse(JSON.stringify(g))
- assert.equal(walked(copy.guard,t+200000,3),walked(b,t+200000,3))
- const was=walked(b,t+5300,3)
- assert.ok(focusWatch(g,handler,t+5300,false))
- assert.equal(was,walked(b,t+5300,3))
- assert.deepEqual(coverage(b,t+6000),coverage(old.guard,t+6000))
-})
-
 test('radio meetings hand over at the platform or moving patrol and keep six slots covered through reload',async()=>{
  const {summon,visitors,dismiss,rallyState,walkingPose}=await import('./dist/rally.js')
  const {coverage,onWatch,partner,slotOf}=await import('./dist/watch.js')
  const {patrolPose}=await import('./dist/watch-scene.js')
  const {teaBreak}=await import('./dist/crew.js')
- const {personalOrders,focusWatch}=await import('./dist/crew-orders.js')
  const path=(_a,_b,x,z)=>[[x,z]]
  for(const id of [0,3,5]){
    const g=f.start(0,t),goal={x:.31,z:2.1,yaw:0,indoor:false}
@@ -11188,9 +11165,7 @@ test('radio meetings hand over at the platform or moving patrol and keep six slo
    assert.equal(onWatch(g.guard,slotOf(id),q.swap),q.peer)
    assert.ok(!summon(g,6,t+4000,goal,path))
    assert.ok(!teaBreak(g,id,q.swap+3000))
-   assert.ok(!focusWatch(g,q.peer,q.swap+2500,true))
    assert.equal(q.leave-q.inbound.end,45000)
-   assert.equal(personalOrders(g,id,q.inbound.end,true).actions.length,0)
    const old=q.until,arrive=q.inbound.end
    const restored=f.migrate(JSON.parse(JSON.stringify(g)),arrive)
    assert.deepEqual(visitors(restored.guard,arrive,goal),visitors(g.guard,arrive,goal))
@@ -11342,15 +11317,16 @@ test('Kiên starts following on foot at the meeting point, without returning to 
 })
 
 test('dog training holds a continuous position through five cues, cancellation, reload and a raid',async()=>{
- const {personalOrders,focusWatch}=await import('./dist/crew-orders.js')
  const {activeOrder,walked,coverage}=await import('./dist/watch.js')
  const {patrolPose,dogPose,watchParty}=await import('./dist/watch-scene.js')
  const {tickGuard}=await import('./dist/defense.js')
  const {callBlock}=await import('./dist/rally.js')
  for(const slot of [3,5]){
    const g=f.start(0,t),b=g.guard
-   assert.ok(personalOrders(g,slot,t,true).actions.some(([,k])=>k==='drill'))
-   assert.ok(focusWatch(g,slot,t,true,true))
+   // Replay a saved drill rather than issuing a new personal order.
+   let startAt=t
+   while(!patrolPose(b,startAt,slot).walking)startAt+=100
+   b.focus={[slot]:{start:t,begin:startAt,until:startAt+15000,drill:true}}
    const {begin,until}=activeOrder(b,slot,t)
    assert.ok(callBlock(g,slot,begin))
    assert.equal(until-begin,15000)
@@ -11370,7 +11346,8 @@ test('dog training holds a continuous position through five cues, cancellation, 
      assert.equal(coverage(copy.guard,at).patrols.length,2)
    }
    assert.equal(walked(b,until+123,slot),walked(b,begin,slot)+123)
-   assert.ok(focusWatch(g,slot,until+234,true))
+   b.routes[slot]-=15000
+   b.focus[slot]={start:until+234,until:until+180234}
    assert.equal(walked(b,until+1234,slot),walked(copy.guard,until+234,slot)+1320)
    const raid=structuredClone(copy)
    raid.guard.next=begin+5000
@@ -11379,16 +11356,16 @@ test('dog training holds a continuous position through five cues, cancellation, 
    assert.equal(activeOrder(raid.guard,slot,begin+5001),null)
    assert.equal(walked(raid.guard,begin+5200,slot),walked(copy.guard,begin,slot)+200)
    const pausedAt=walked(copy.guard,begin+3980,slot)
-   assert.ok(focusWatch(copy,slot,begin+3980,false))
+   const {stopDrill}=await import('./dist/watch.js')
+   stopDrill(copy.guard,slot,begin+3980)
    assert.equal(walked(copy.guard,begin+4700,slot),pausedAt+720)
  }
 })
 test('tower check uses binoculars, writes, turns and signals without firing or taking the post offline',async()=>{
- const {focusWatch}=await import('./dist/crew-orders.js')
  const {towerPose,watchParty}=await import('./dist/watch-scene.js')
  const {coverage}=await import('./dist/watch.js')
  const g=f.start(0,t),before=g.guard.armory.watch
- assert.ok(focusWatch(g,0,t,true,true))
+ g.guard.focus={0:{start:t,begin:t,until:t+15000,drill:true}}
  for(const [i,action] of ['listen','scan','notes','signal','watch'].entries()){
    const at=t+1250+3000*i
    assert.equal(towerPose(g.guard,0,at).action,action)
@@ -12808,4 +12785,107 @@ test('Mai cooks in her own building: she leaves it by its door, and every stove 
    }
    assert.equal(walkingPose(q.inbound,q.inbound.end).indoor,+indoor)
  }
+})
+
+test('Crew groups cover each radio ID once and reports leave sleeping staff and saved shifts unchanged',async()=>{
+ const {crewGroups}=await import('./dist/crew-orders.js')
+ const {reportText}=await import('./dist/intercom.js')
+ const g=f.start(0,t),before=structuredClone(g)
+ for(const at of [t,t+3600000,t+28800000]){
+   const groups=crewGroups(g,at)
+   assert.deepEqual(groups[0][1],[6,7,14])
+   const ids=groups.flatMap(([,list])=>list)
+   assert.deepEqual(ids.sort((a,b)=>a-b),Array.from({length:15},(_,i)=>i))
+   for(const i of ids)assert.ok(reportText(g,i,at,true))
+ }
+ assert.deepEqual(g,before)
+})
+
+test('Mai reports exact gaps, waits for one confirmed adult across reload, then brings the paid plate once',async()=>{
+ const {askMai,missingDish,cancelDish,bringDish,orderSteward}=await import('./dist/steward.js')
+ const now=Date.UTC(2026,1,5,2),g=f.start(0,now)
+ enlist(g,now);setService(g,false,now)
+ const k=g.estate.kitchen
+ g.inv[60]=g.inv[151]=g.inv[52]=0
+ assert.deepEqual(missingDish(g,172),{52:1,60:1,151:1})
+ assert.ok(askMai(g,172,now))
+ assert.ok(cancelDish(g,172,now))
+ assert.ok(!orderSteward(g,{key:'butcher',id:0,forDish:172},now))
+ k.stores[52]=1;g.inv[60]=1
+ assert.ok(askMai(g,172,now))
+ const order={key:'butcher',id:0,confirmed:true,forDish:172}
+ assert.ok(!orderSteward(g,{...order,id:1},now))
+ assert.equal(g.flocks[0].adults,4)
+ assert.ok(orderSteward(g,order,now))
+ assert.ok(!orderSteward(g,order,now))
+ const copy=f.migrate(JSON.parse(JSON.stringify(g)),now+1000)
+ assert.equal(copy.estate.kitchen.waiting,172)
+ enlist(copy,now+90000)
+ const kitchen=copy.estate.kitchen
+ assert.equal(copy.flocks[0].adults,3)
+ assert.equal(kitchen.pot.id,172)
+ assert.equal(kitchen.stores[151],1)
+ assert.equal(copy.inv[151],0)
+ assert.ok(!orderSteward(copy,order,now+90000))
+ const done=now+1200000
+ enlist(copy,done)
+ assert.equal(kitchen.plate.id,172)
+ assert.ok(bringDish(copy,kitchen.plate.at,done))
+ assert.ok(!bringDish(copy,kitchen.plate.at,done))
+ enlist(copy,done+serviceTime)
+ assert.equal(kitchen.plate,null)
+ assert.deepEqual(kitchen.lastService,{id:172,at:done+serviceTime})
+ assert.equal(kitchen.stores[151],1)
+ assert.equal(copy.flocks[0].adults,3)
+})
+
+test('Kiên changes only the requested home circuits and station orders, never outside stores',async()=>{
+ const {kienOrder}=await import('./dist/electric-panel.js')
+ const g=f.start(0,t),p=g.power,groups=structuredClone(g.frontier.groups),inv=g.inv.slice()
+ for(const [single,all,values] of [['light','all',p.lights],['beam','beams',p.spotlights],['turret','turrets',p.turrets]]){
+   for(const on of [false,true]){
+     assert.match(kienOrder(g,all+(on?'On':'Off'),t),/lão đại/)
+     assert.ok(values.every(v=>!!v===on))
+   }
+   for(let i=0;i<values.length;i++){
+     kienOrder(g,single+'-'+i,t)
+     assert.deepEqual(values.map(Boolean),values.map((_,j)=>j>i))
+   }
+ }
+ const before=p.defense
+ kienOrder(g,'defense',t);assert.equal(p.defense,!before)
+ for(let i=0;i<7;i++){
+   const order=(g.outposts[i].order+1)%3
+   assert.match(kienOrder(g,'postOrder-'+i+'-'+order,t),/lão đại/)
+   assert.equal(g.outposts[i].order,order)
+ }
+ assert.deepEqual(g.frontier.groups,groups);assert.deepEqual(g.inv,inv)
+ p.cut=true;p.charge=0;p.defense=false
+ for(const code of ['defense','beamsOn','turretsOn','allOn'])assert.match(kienOrder(g,code,t),/sạc/)
+ assert.equal(p.defense,false)
+})
+
+test('Saved watch orders still run after reload without personal order controls',async()=>{
+ const {walked,coverage}=await import('./dist/watch.js')
+ const {towerPose}=await import('./dist/watch-scene.js')
+ const g=f.start(0,t),b=g.guard,old=structuredClone(g)
+ b.focus={0:{start:t,until:t+180000},3:{start:t,until:t+180000}}
+ assert.equal(towerPose(b,0,t+3000).action,'scan')
+ assert.equal(walked(b,t+1000,3)-walked(b,t,3),1320)
+ const copy=f.migrate(JSON.parse(JSON.stringify(g)),t+5300)
+ assert.equal(walked(copy.guard,t+200000,3),walked(b,t+200000,3))
+ assert.deepEqual(coverage(copy.guard,t+6000),coverage(old.guard,t+6000))
+})
+
+test('Viewing the map is read-only and all destinations remain drone targets',()=>{
+ const g=f.start(0,t),before=structuredClone(g)
+ const html=frontPanel(g,t,{viewOnly:true})
+ for(let i=0;i<7;i++)assert.ok(html.includes('data-a="lookBase-'+i+'"'))
+ for(let i=0;i<10;i++)assert.ok(html.includes('data-a="'+(i<5?'camp-':'frontLook-')+i+'"'))
+ assert.doesNotMatch(html,/operation-|followRelief-|riverFair|convoy-/)
+ assert.deepEqual(g,before)
+ const game=fs.readFileSync('dist/game.js','utf8')
+ assert.doesNotMatch(game,/World\.(observe|observeOutpost|districtView|followTraveler|inspectMember|trailView|overlook|screening|scope|inspectGun|inspectRim|vista|followSteward|viewSuite|hydroView)\(/)
+ assert.match(game,/World\.lookout\(raised\)/)
+ assert.match(game,/World\.pilotView\(\)/)
 })
