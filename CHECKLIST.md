@@ -7,7 +7,12 @@
 - [x] Ảnh bề mặt thật cho cỏ, đất, đá, cát; cây bằng cành lá cắt từ ảnh; nước phản chiếu trời.
 - [x] Ảnh gỗ, bê tông, sơn gỉ, vải, lông cho trại, tường thành, cầu, xe, người, thú.
 - [x] Giảm thú rừng, thay bằng mẫu thật cho hươu, dê, lợn rừng, cáo, đại bàng, hải âu, cá chép, cá heo, cá voi, rùa. Nước hồ trong, lá súng và đá sông tự nhiên.
+- [ ] Làm lại nước sông, hồ và thác: dòng chảy, bọt, độ trong, màn nước thác. Người chơi chê nước hiện tại giả.
 - [ ] Dựng lại trại dân cho giống nơi có người sống.
+- [ ] Trại mẫu 0 và 2, gửi ảnh để duyệt trước khi làm 8 nhóm còn lại.
+- [ ] Trạm M4 và M7 làm mẫu, rồi 5 trạm còn lại.
+- [ ] Đồi đợt 1: mỏm đá và tường. Đợt 2: sân, vườn, chó, mèo, vật nuôi mẫu thật. Đợt 3: nhà cửa.
+- [ ] Rút gọn tính năng, mọi việc vận hành qua Kiên, chỉ xem nơi xa bằng drone hoặc đi thị sát.
 - [x] Nhà bếp riêng, nhà Minh một tầng, Nhà chung hai tầng, bỏ bàn bi-a. `npm test` đạt 509/509.
 - [ ] Xem trên điện thoại thật.
 

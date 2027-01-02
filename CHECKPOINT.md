@@ -1,5 +1,7 @@
 # Last Survival · Điểm tiếp tục ngày 02/01/2027
 
+Các gói đang làm dở (trại mẫu, nước, đồi, rút gọn tính năng): xem `CHECKPOINT-GOI-VIEC.md` và `PLAN.md`.
+
 ## Thế giới bên ngoài (02/01/2027)
 
 - Bỏ đường nhựa, vạch sơn, lan can thép, trụ bê tông. `withRoads` trong `dist/road-scene.js` dựng đường mòn có hai vệt bánh, lề lấy màu từ `terrainColor` nên tan vào cỏ. Khe sâu từ 1,5 m trở lên dùng cầu gỗ. Khúc cua cắt vát hai đầu để vệt bánh chạy liền. Tọa độ trong `dist/station-roads.js`, giờ đi và chi phí giữ nguyên.
