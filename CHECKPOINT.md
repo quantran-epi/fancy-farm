@@ -1,5 +1,9 @@
 # Last Survival · Điểm tiếp tục ngày 02/01/2027
 
+## Đồi chính theo phong cách M4/M7 · 02/01/2027
+
+Đã ghi kế hoạch ở đầu PLAN.md sau khi M3 lên main. Phiên sau đọc mục đầu CHECKPOINT-GOI-VIEC.md để chọn đúng bước đang làm. Gói đồi được ưu tiên trước M5, M6 và F3.
+
 ## Trạm M1–M7 · 02/01/2027
 
 - M3 đạt 526/526. Tường đá khối, cần trục giàn có đối trọng, cáp và móc treo trên bãi đá. Nhà trực có mái tôn trên dầm thép.

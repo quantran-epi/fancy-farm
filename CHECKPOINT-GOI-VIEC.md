@@ -1,6 +1,14 @@
 # Điểm dừng các gói việc · 02/01/2027
 
-## Năm trạm còn lại · 02/01/2027 · đọc trước
+## Ưu tiên đồi chính · 02/01/2027 · đọc trước
+
+Người chơi duyệt hướng quân đội như M4/M7 và muốn đẩy ngay sau mỗi mốc. Phối cảnh là tham khảo, không phải ảnh trong app. Đã đẩy M1 `98de4f6`, M2 `e883cd4`, M3 `323a282`. M4 và M7 có sẵn. M5 và M6 làm sau đồi. Thị sát F3 giữ riêng, chưa ghép.
+
+Đã viết kế hoạch ở đầu [PLAN.md](PLAN.md). Giữ sân trên mỏm đá, phối vật liệu M4 và M7, không tạo trạm mới. Mỗi bước cập nhật ba tệp tiến độ và đẩy lên `main`.
+
+**Bước kế tiếp** Đồi 1. Làm hiên chỉ huy, sân thượng và lối đi, xuất lại gói Blender rồi kiểm tra cửa và thang. Xem các lệnh ở đầu PLAN.md.
+
+## Năm trạm còn lại · 02/01/2027
 
 Người chơi đã duyệt M4 và M7 trong game và yêu cầu làm các trạm còn lại trước. Tiếp tục từ `main` sau `b6e9c33`. Không ghép lại các nhánh trạm mẫu, đồi hoặc bến thuyền. Mỗi mốc chạy `node tools/pwa.mjs`, `node tools/guide.mjs --check`, `npm test` và `git diff --check`. Bài kiểm tra hình học dùng cả lưới dự phòng và lưới đủ vật dụng, gồm chỗ đứng, đường ra xe, cổng, hai ô đỗ, nòng súng và mặt nền.
 

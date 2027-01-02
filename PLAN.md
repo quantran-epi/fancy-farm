@@ -1,5 +1,31 @@
 # Kế hoạch: trại có người sống và nước chân thực
 
+## Ưu tiên hiện tại · Đồi Minh theo phong cách M4 và M7 · 02/01/2027
+
+Người chơi đã duyệt hai trạm mẫu và hướng phối cảnh doanh trại cho đồi chính. Làm đồi trước, sau đó hoàn thiện M5 và M6. Giữ nguyên đồi Minh, không tạo trạm M0. Các chỉ dẫn cũ về chờ E1, chờ hai trạm mẫu và không đẩy mã đã được thay thế. Đọc `CHECKPOINT-GOI-VIEC.md` để biết mốc kế tiếp. Đây là kế hoạch triển khai, không phải danh sách đã hoàn tất.
+
+### Mặt bằng và cảm giác trong game
+
+Từ sông nhìn lên là khối đá và công sự hai tầng đã có. Từ sân nhìn ngang, người chơi nhận ra nhà chỉ huy bằng hiên bạt ô liu và bàn bản đồ, nhận ra kho qua lưới ngụy trang, thùng quân nhu và ba drone trên mái. Dùng đá xám ấm của M4 ở chân tường và lối đi, bê tông đổ, thép tối cùng bao cát, rọ đá và vải dã chiến như M7 ở nơi cần che chắn. Cửa sổ, đèn lồng bọc thép và bếp có sắc ấm, mái tôn bạc màu. Không tô xanh đồng loạt. Giữ đường tuần thông thoáng, đồ dùng tập trung theo công việc.
+
+Bản đồ nhìn từ nam lên bắc. Nhà Minh và chòi quan sát ở tây bắc, bếp kế bên, nhà chung và kho ở đông bắc. Chuồng ngoài ở tây, 12 luống giữa hai lối đi, ao và thủy điện ở đông, nhà thuyền ở chân đồi phía nam. Giữ lối lên sân thượng, cửa nhà, cửa chuồng, vị trí máy móc, mặt nước, góc nhìn Minh, kho, lịch trực và bản lưu. Không cấp thêm vũ khí hay vật tư từ các chi tiết trang trí. Không nối đảo vào bờ.
+
+### Các mốc có thể bàn giao riêng
+
+1. **Đồi 1 · Hiên chỉ huy và lối đi.** Trong `tools/fort.py` sửa `villa`, `paving`, `gate`, `rails`, `lantern`. Đường lát đá có mạch hở, viền sẫm, đèn ấm. Mặt tiền nhà Minh ốp đá, khung thép, hiên có bản đồ và bộ đàm. Trong `dist/terrace.js` đổi mái sọc thành bạt dã chiến, giữ toàn bộ tương tác. Không để bàn hay chân cột chặn cửa và thang. Kiểm tra `fortHouse` dưới sàn cao 2,79 m, lối leo, cửa, bóng, chỗ đứng và tầm nhìn từ sân thượng.
+2. **Đồi 2 · Khu sinh hoạt và hậu cần.** Cập nhật `cabin`, `kitchen`, `depot`, `barn` trong `tools/fort.py`. Mái tôn tối, gỗ phong hóa, đồ lính cất sát vách, bếp có dụng cụ và chỗ chia suất, kho có hiên lưới võng và thùng buộc đai. Dành đủ chỗ cho cửa kho trượt, cánh quạt drone, cửa bếp, đường tới nhà chung và đồng hồ nhà kho nông cụ. Kiểm tra tách lưới, kích thước cửa và khoảng hở dưới mái.
+3. **Đồi 3 · Sân tăng gia.** Đọc `dist/yard-plan.js`, `garden.js`, `world.js`, `tools/fort.py` và các điểm chạm trước khi đặt đồ. Viền luống, cọc đỡ, máng nước, dụng cụ, đèn và bờ ao đi theo vật liệu trên. Giữ 12 ô, lối thu hoạch, đường cho ăn, vùng quét guồng nước và hoạt động ban đêm. Tách đổi mẫu động vật thành mốc riêng sau khi kiểm tra đường đi.
+4. **Đồi 4 · Sinh hoạt và nghiệm thu.** Kiểm tra lính đổi ca, đội tuần chó, người làm vườn, Tâm mang đồ và Mai phục vụ đúng công việc. Đồ vật, người và hàng phải khớp mô phỏng. Không sinh bản sao để làm đông sân. Kiểm tra drone từ phía nam, mắt Minh ở hiên và lối giữa, mép ao, bếp, kho lúc trưa và 21 giờ. So sánh cùng góc, kiểm tra máy yếu, bản không WebGL, lưu và nạp lại. Ghi rõ điều gì chưa quan sát được.
+5. **Quay lại gói D và F3.** M5 đầu cầu gỗ có giằng và điểm kiểm soát, M6 đài quan sát có chân đế bám sườn và thiết bị quan trắc. Giữ `stationMesh`, `detailedStations`, `fromWork` cùng bài kiểm tra hình học. Sau đó lấy nhánh `goi/thi-sat` và làm theo phần F3 trong checkpoint. Không lấy đè `outpost-scene.js` hoặc `offline.js`.
+
+### Bàn giao sau từng mốc
+
+- Đồng bộ `origin/main` và kiểm tra `git status`, đọc `AGENTS.md`, `CHECKPOINT-GOI-VIEC.md`, `CHECKPOINT.md`, `CHECKLIST.md`. Kiểm tra lại `git log` nếu phiên bị ngắt lúc đẩy. Không phụ thuộc vào ảnh, nhánh thử hay script tạm của phiên trước.
+- Khi sửa mô hình, xuất bằng `blender -b --factory-startup --python-exit-code 1 -P tools/fort.py -- dist`. Giữ mỗi lưới dưới 65.535 đỉnh. So với bản trước theo từng lưới, tránh vô tình thay đổi địa hình, nhà thuyền và công sự đã duyệt. Blender có thể đổi thứ tự chỉ số tam giác.
+- Chạy `node tools/pwa.mjs`, `node tools/guide.mjs --check`, `npm test`, `git diff --check`. Chỉ dùng dữ liệu giả, không mở cảnh riêng tư. Dùng Chrome headless nếu có, ghi rõ nếu chỉ kiểm tra lưới hoặc dựng ngoại tuyến.
+- Cập nhật ba tệp checkpoint cùng mã và tài nguyên mới, đẩy từng mốc lên `main` không ghi đè, kiểm tra SHA và GitHub Pages. Mã mốc hiện tại lấy bằng `git log -1`, không chép SHA dự đoán vào tài liệu.
+
+
 Trạng thái từng gói, ranh giới tệp và cách làm tiếp: `CHECKPOINT-GOI-VIEC.md`. Khi hai tệp khác nhau về nơi lưu mã, theo tệp đó.
 
 Yêu cầu của người chơi, nguyên văn:
@@ -14,7 +40,7 @@ Chuẩn đánh giá là mắt người chơi: thực tế, tông màu trầm, kh
 
 - Đọc `AGENTS.md` trước. Các quy tắc ở đó bắt buộc.
 - Chỉ Chrome headless, hồ sơ tạm, dữ liệu giả. Không mở menu hay cảnh "Riêng tư".
-- Không commit, không push. Không đụng `.claude/`, `feat-vast-valley-landscape.patch`, bản lưu hay dữ liệu thật.
+- Đẩy từng mốc theo chỉ dẫn mới. Không đụng `.claude/`, `feat-vast-valley-landscape.patch`, bản lưu hay dữ liệu thật.
 - Ít mã nhất có thể, không thêm thư viện. Giữ cách viết của tệp xung quanh, chú thích tiếng Anh ngắn.
 - Không sửa test chỉ để qua. Chỉ đổi test khi nó mô tả bố cục cũ, và nói rõ trong báo cáo.
 - Công cụ chụp: `/tmp/ff/cdp.mjs <url> <script.mjs>` (xem `/tmp/ff/camp.mjs`, `/tmp/ff/v5.mjs`), `/tmp/ff/cdpn.mjs` (biến `SHIFT` ms để đổi giờ), `/tmp/ff/cdpc.mjs` (không WebGL), `/tmp/ff/perf.mjs`, `/tmp/ff/grid.sh out cols /ảnh...`. Không sửa các tệp này, chép ra thư mục riêng rồi sửa bản chép.
@@ -130,7 +156,7 @@ Người chơi yêu cầu đề xuất sau gói trại: các trạm lệch với
 Hướng: cùng một quân đội, bảy địa hình. M1 đập hồ, M2 đồn rừng, M3 mỏ đá, M4 hang dưới vách, M5 đầu cầu gỗ, M6 đài quan sát đỉnh cao, M7 tiền đồn chính gần sông. Giữ 8 người, lệnh, súng, drone, xe, kho, thời gian chuyến đi. Làm mẫu M4 và M7 trước, sau khi 2 trại mẫu được duyệt.
 Người chơi duyệt ngày 2027-01-02: "duyệt bảng trên, làm mẫu 2 trạm trước, đồi cũng cần nghiên cứu chỉnh". Bắt đầu khi bộ đồ vật của 2 trại mẫu xong. Năm trạm còn lại chờ duyệt ảnh M4 và M7.
 
-## Gói E: đồi của Minh (đã duyệt hướng, chỉ được làm đợt E1)
+## Gói E · Đề bài ban đầu, E1 đã được duyệt
 Người chơi duyệt ngày 2027-01-02: "ok duyệt hướng pháo đài trên mỏm đá, làm mẫu đợt 1 trước, giao subagent làm, bạn viết implementation chi tiết., xong đợt 1 tôi duyệt thì tiếp tục". E2 và E3 chưa được làm. Chó, mèo và đàn vật nuôi: đã duyệt đổi sang mẫu thật ("chó mèo và đàn vật nuôi cũng đổi mẫu thật nhé", "nhưng sẽ làm sau khi tôi duyệt đợt 1"), thuộc E2, không làm trong E1. Ảnh hiện trạng: `/tmp/ff/minh/h2.jpg` (từ trên), `/tmp/ff/minh/yard.jpg` (trong sân).
 - E1 vỏ ngoài: tầng dưới thành mỏm đá tự nhiên, tường bê tông cũ và đá, chòi bớt giống mái đình. `tools/fort.py`.
 - E2 sân vườn: lát đá xám, lối sỏi, rau và cây ăn quả thật, bò, gà, vịt, chó, mèo mẫu thật.
