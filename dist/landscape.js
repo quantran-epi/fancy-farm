@@ -5,7 +5,7 @@ import {baseAt} from './outpost-sites.js'
 // deep misty chasms, winding rivers, twin waterfalls, highland lakes, a natural
 // stone arch, alpine peaks, drifting valley clouds and diverse multi-species forests.
 import {shore,sea,beachRise,seaTiles} from './coast.js'
-import {mainChannel,northChannel,eastChannel} from './river.js'
+import {mainChannel,northChannel,eastChannel,insideBend} from './river.js'
 import {territories} from './territories.js'
 import {floor,sites,riverZ,gully,innerRise as elevation,gradePass,shelter,trailAt,drivewayAt} from './highlands.js'
 
@@ -288,7 +288,9 @@ function landHeight(x,z){
 
 // Compute biome vertex color matching the warm, vibrant Blender palette of Village.blend.
 export function terrainColor(x,z,y,slope){
- if(shore(x,z)<1.1)return slope>.57?[149,136,115]:[230,196,133]
+ const bank=shore(x,z)
+ // River gravel under the channel, pale sand again out in the bay.
+ if(bank<1.1)return mix3(slope>.57?[149,136,115]:[230,196,133],[76,72,60],smooth(.2,-.6,bank)*(1-smooth(26,38,x)))
  const n=noise2(x*.13+7,z*.13-5)-.5
  const macro=fbm(x*.032-3,z*.032+9,3)
  const distFromCenter=hypot(x,z-12)
@@ -539,7 +541,7 @@ function tidalWater(){
  for(const tile of tiles){
   const p=tile.positions,flow=tile.flow=new Float32Array(p.length)
   for(let i=0;i<p.length;i+=3){
-   const x=p[i],z=p[i+2],bank=1-smooth(0,4.6,-shore(x,z))
+   const x=p[i],z=p[i+2],bank=(1-smooth(0,4.6,-shore(x,z)))*(insideBend(x,z)?.3:1) // no shelf under the wall
    let u=0,v=0
    if(x<26)for(const seg of paths){
     const a=x-seg.x,b=z-seg.z,d=clamp(a*seg.dx+b*seg.dz,0,seg.len)

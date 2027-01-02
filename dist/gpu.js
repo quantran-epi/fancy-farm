@@ -339,10 +339,12 @@ float visibility(vec3 v, float bias){
   if(min(v.x,v.y)<0.||max(v.x,v.y)>1.)return 1.;
   float t=texel*1.25;
   v.z-=bias;
-  return .25*(texture(sunDepth,v+vec3(-t, .4*t,0.))+
+  // Fade out before the map ends, or a long shadow stops at a ruled line.
+  vec2 rim=smoothstep(0.,.14,min(v.xy,1.-v.xy));
+  return mix(1.,.25*(texture(sunDepth,v+vec3(-t, .4*t,0.))+
   texture(sunDepth,v+vec3(t,-.4*t,0.))+
   texture(sunDepth,v+vec3(-.4*t,-t,0.))+
-  texture(sunDepth,v+vec3(.4*t,t,0.)));
+  texture(sunDepth,v+vec3(.4*t,t,0.))),rim.x*rim.y);
 }
 float grain(vec3 p){
   vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -403,6 +405,12 @@ void main(){
     else{
       vec3 face=normalize(cross(dFdx(fixturePos),dFdy(fixturePos)));
       c=terrain(c,fixturePos,face);
+      // Below the waterline lies dark river gravel, not turf or cliff. The
+      // distant bed next to it takes no shadow, so this one loses its own.
+      vec2 q=fixturePos.xz*.23;
+      float deep=smoothstep(-9.16,-9.75,fixturePos.y);
+      a*=1.-deep;
+      if(natureOn>.5)c=mix(c,textureGrad(nature,vec3(q,2.),dFdx(q),dFdy(q)).rgb*vec3(.50,.56,.48),deep);
       c=coat(c,groundPos,1.);
     }
     c=c*(1.-a*vec3(.46,.37,.25))+vec3(0.,0.,.031)*a;
@@ -640,7 +648,10 @@ void main(){
   }else if(uKind==3){
     // Soft valley and mountain clouds
     c=mix(vec3(.93,.96,1.),uFogColor,.35);
-    alpha=.24*color.r;
+    // Thin towards the outline, so a puff has no visible shell.
+    vec3 view=eyeY!=0.?normalize(vec3(lens.x,eyeY,lens.y)-worldPos):vec3(orbit.w*orbit.x,orbit.z,orbit.w*orbit.y);
+    float face=abs(dot(N,view));
+    alpha=.34*color.r*face*face;
   }else{
     float sheen=pow(max(0.,dot(N,normalize(vec3(-.32,.83,.54)))),16.);
     if(!wild)c+=.028*sheen*s;
