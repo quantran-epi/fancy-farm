@@ -1,5 +1,17 @@
 # Điểm dừng các gói việc · 02/01/2027
 
+## F3 · Yêu cầu mới nhất của người chơi ngày 02/01/2027 · bắt buộc giữ nguyên
+
+> phần thị sát phải đúng theo quy trình user nhìn thấy được là thả thang dây và leo thang xuống bến thuyền, đi thuyền sang bờ bên kia, Minh đến thị sát trại nào thì trại đó cử người đưa xe đến đón, trên đường đi Minh vẫn phải góc nhìn thứ nhất, toàn bộ hành trình Minh phải trải nghiệm đủ, góc nhìn thứ nhất
+
+1. Qua Kiên, Minh chọn chính xác trạm M1–M7. Kiên và hai lính đang nghỉ đi cùng, không bỏ vị trí gác. Người lái xe là quân của **chính trạm được chọn**. Xe rời trạm đi đón, có người cầm lái. Nếu xe đang đi cứu viện phải báo giờ về.
+2. Minh đi bộ đến mép đồi, **nhìn thấy thang dây được thả dần xuống nhà thuyền** trước khi đặt tay lên thang. Tự trải nghiệm leo từng bậc, bước xuống sàn bến, lên thuyền riêng, qua sông, cập bến bên kia, xuống thuyền và tới chỗ xe đón. Không tạo cầu hay lối tắt.
+3. Lên ghế hành khách, nhìn được tài xế, vô lăng, mui xe và đường qua kính trước. Xe chạy thật theo tuyến đường có sẵn. Đến cổng mở, xuống xe, đi bộ vào trong, gặp trạm trưởng báo cáo tại chỗ. Minh tự đi lại trong sân. Lệnh Về nhà bắt đầu hành trình ngược lại qua xe, thuyền và thang.
+4. **Mọi chặng kể cả các bước chuyển tiếp đều nhìn qua mắt Minh**, xoay đầu được. Không cắt sang camera khác, không thay bằng lời kể, không dịch chuyển thẳng tới đích. Yêu cầu trải nghiệm đủ hành trình này được ưu tiên hơn nút “Tới nơi luôn” trong PLAN cũ. Đồng hồ thực và lưu giữa chặng vẫn hoạt động, đóng lâu đoàn về nhà an toàn. Không nhân đôi tài xế, xe, lính hoặc số chuyến. Giữ nguyên luật không ai ngoài đội Minh được lên đồi.
+5. Trước khi đánh dấu hoàn thành cần thử cả lượt đi và về trên 7 tuyến, khi xe bận, khi tải lại và qua mốc đổi ca. Chụp từ chính mắt Minh khi thả thang, leo, đi thuyền, nhìn xe tới, trên xe và gặp trạm trưởng.
+
+**Tiến độ tại lúc ghi yêu cầu** · Nhà thuyền đã lên `main` d60906f, Pages khớp 10/10 tệp. F3 chưa có nút trên bản này. Đã lấy mã trạng thái nháp c3f03a6 về worktree riêng, chưa ghép. Hai mẫu M4/M7 đang kiểm tra ở nhánh riêng. Các mục dưới là lịch sử, đọc tiến độ mới nhất trước.
+
 ## Nhà thuyền đã ghép · 02/01/2027 · thay phần bàn giao cũ bên dưới
 
 - Từ `main` 716c30e, lấy thay đổi của `goi/nha-thuyen` ef6a499, giữ PWA tạo từ mã ghép. Không ghép nhánh này lần nữa. Hai lính riêng ở hiên và chân thang, một khoang thuyền có mái. Đèn chạy theo khu Sân vườn của Minh. README và luật đã cập nhật.
