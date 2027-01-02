@@ -14,7 +14,7 @@ import {visiting} from './rescue.js'
 // draw per compound, with crew, crops and weapon joints animated separately.
 import {MeshBuilder,outerHeight} from './landscape.js'
 import {bases,deck,watchX,watchZ,gunX,gunZ,mountHeight,gateLampX,gateLampY,gateLampZ,cropRows as rows} from './outpost-sites.js'
-import {detailed,stationMesh} from './outpost-yards.js'
+import {detailed,stationMesh,workplace,fromWork} from './outpost-yards.js'
 import {floor,bayZ} from './highlands.js'
 import {groundY,camps} from './valley.js'
 import {fieldState,deployed} from './outposts.js'
@@ -313,13 +313,17 @@ const squads=bases.map((_,i)=>[
 function readyUnit(i,away,t,pose,recovering,now,q){
  const {x,z,h}=bases[i],d=side(i),y=floor+h
  const team=squads[i]
- if(away<1)drawScout({x:x+2.105*d,y:y+.08,z:z+.53,yaw:d*(1.1+.28*sin(t)),s:t,
+ const at=k=>{
+   const w=workplace(i,k)
+   return w&&{x:x+w.u*d,z:z+w.z,yaw:d*w.turn+.1*sin(t*.6)}
+ }
+ if(away<1)drawScout({x:x+2.105*d,y:y+.08,z:z+.53,yaw:d*(1.1+.28*sin(t)),...at(0),s:t,
    member:team[0],phase:'work',prop:'trailRadio'},pose)
- if(away<2)drawScout({x:x+2.97*d,y:y+.08,z:z+.44,yaw:-d*1.16,s:t+.84,
-   member:team[1],phase:'work',type:'kit',prop:'medkit'},pose)
+ if(away<2)drawScout({x:x+2.97*d,y:y+.08,z:z+.44,yaw:-d*1.16,...at(1),s:t+.84,
+   member:team[1],phase:'work',...(i===6?{prop:'hammer'}:{type:'kit',prop:'medkit'})},pose)
  for(let k=max(away,2);k<team.length;k++){
    if(k===2&&recovering){
-     drawScout({x:x+2.15*d,z:z-1.04,y:y+.08,s:t,member:team[k],yaw:.14,wounded:true},pose)
+     drawScout({x:x+2.15*d,z:z-1.04,y:y+.08,s:t,member:team[k],yaw:.14,wounded:true,...at(2)},pose)
      continue
    }
    const pinned=q?.target===i&&q.contact?.slot===k&&now<releaseAt(q)+5500
@@ -453,8 +457,9 @@ export function drawOutposts(game,frustum,now,pose){
    for(const a of [-1,1]){
      const u=x+a*(.57+1.12*open)
      if(detailed(i)){
-       pose('loft_iron',u,z+3.26,0,.13,y+1.68,0,3.21,1.116)
-       for(const h of [.29,1.62,3.06])pose('loft_shade',u,z+3.34,0,.06,y+h,0,.12,1.09)
+       const [leaf,strap]=i===3?['loft_walnut','loft_iron']:['loft_sage','loft_iron']
+       pose(leaf,u,z+3.7,0,.13,y+1.62,0,3.16,1.115)
+       for(const h of [.4,1.62,2.84])for(const e of [-1,1])pose(strap,u,z+3.7+e*.075,0,.03,y+h,0,.13,1.1)
        continue
      }
      pose('loft_iron',u,z+3.7,0,.21,y+1.59,0,3.18,1.115)
@@ -463,7 +468,7 @@ export function drawOutposts(game,frustum,now,pose){
    }
    if(age>=0&&age<team.board&&now<team.end)for(let k=0;k<team.size;k++){
      const p=boardingPose(team,k,now)
-     if(p)drawScout({...p,member:squads[i][k]},pose)
+     if(p)drawScout({...fromWork(i,k,p),member:squads[i][k]},pose)
    }
    readyUnit(i,deployed(j,i,now),t,pose,s.wounded?.until>now,now,j?.contact&&j.target===i?j:s.sweep)
    if(visiting(j,i,now))onSite(game,j,b,now,pose)
@@ -471,7 +476,7 @@ export function drawOutposts(game,frustum,now,pose){
    drawScout({x:x+watchX*d,z:z+watchZ+.21,y:y+deck,yaw:-.27*d+.69*sin(t*.54),s:t,member:leaders[i],
      phase:'work',prop:radio?'trailRadio':'binoculars'},pose)
    // A continuous oval leaves the worker's aisle, gate and gun platform clear.
-   const cycle=t*.568,px=x+d*(.633+.385*sin(cycle)),pz=z+.24+1.14*cos(cycle)
+   const cycle=t*.568,px=x+d*(.633+.385*sin(cycle)),pz=z+(detailed(i)?.91+.99*cos(cycle):.24+1.14*cos(cycle))
    drawScout({x:px,y:y+.08,z:pz,yaw:threat?atan2(threat.u-px,threat.v-pz):atan2(d*.385*cos(cycle),-1.14*sin(cycle)),
      member:soldier,s:t,step:sin(t*8),phase:'move',aim:threat?1:0},pose)
    const gx=x+.72*d,gz=z+2.88

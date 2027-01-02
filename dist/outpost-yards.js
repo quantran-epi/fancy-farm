@@ -7,9 +7,9 @@ import {groundY} from './valley.js'
 const {sin,cos,PI,abs,min,max,hypot,ceil,round,sign}=Math
 // The fourth number is the surface in gpu.js. Flat renderers read the colour only.
 const steel=[96,101,100,0],dark=[54,58,57,0],drab=[84,89,66,0],panel=[38,46,58,0]
-const rock=[152,146,136,1],stone=[146,139,126,10],concrete=[146,143,134,2],basket=[150,138,110,3]
-const wood=[124,101,76,4],old=[96,80,62,4],crate=[92,91,64,4],canvas=[100,101,72,5],sack=[156,141,110,5]
-const rust=[122,97,82,6],soil=[116,97,75,7],lamp=[250,224,164,8],net=[90,95,64,9],white=[198,196,182,0]
+const rock=[152,146,136,1],stone=[146,139,126,10],concrete=[186,181,168,2],basket=[186,170,136,3]
+const wood=[124,101,76,4],old=[96,80,62,4],crate=[92,91,64,4],canvas=[121,120,91,5],sack=[156,141,110,5]
+const rust=[122,97,82,6],soil=[150,128,100,7],lamp=[250,224,164,8],net=[112,112,80,9],white=[222,219,204,11]
 export const detailed=i=>i===3||i===6
 const ramp=n=>{const t=min(1,max(0,n));return t*t*(3-2*t)}
 const dice=n=>{const s=sin(n*12.9898)*43758.5453;return s-Math.floor(s)}
@@ -175,11 +175,11 @@ function rack(s){
  for(let k=0;k<5;k++)s.box(watchX-.58+k*.29,.06,-2.34,.27,.06,1.42,tint(old,.85+.3*dice(k)))
 }
 function plate(s,d,n,y,z){
- const put=(x,h,w,l,rz=0)=>s.box(d*x,y+h,z+.045,w,l,.012,white,0,0,d*rz)
- s.box(0,y,z,1.02,.5,.06,drab)
- for(const e of [-1,1]){put(-.24+e*.13,0,.045,.3);put(-.24+e*.06,.05,.04,.19,-e*.62)}
+ const put=(x,h,w,l,rz=0)=>s.box(d*x,y+h,z+.045,w,l,.014,white,0,0,d*rz)
+ s.box(0,y,z,1.1,.54,.06,drab)
+ for(const e of [-1,1]){put(-.24+e*.15,0,.07,.34);put(-.24+e*.07,.06,.06,.22,-e*.62)}
  for(const [k,x,h] of [['a',0,1],['b',1,.5],['c',1,-.5],['f',-1,.5],['g',0,0]])
-   if((n===4?'bcfg':'abc').includes(k))put(.25+x*.09,h*.135,x?.045:.2,x?.15:.045)
+   if((n===4?'bcfg':'abc').includes(k))put(.25+x*.1,h*.145,x?.07:.25,x?.19:.07)
 }
 function gateLamps(s){
  for(const e of [-1,1]){
@@ -242,7 +242,7 @@ function cliffPost(s,d,b){
  const height=(u,z)=>{
    const a=abs(u),back=ramp((-3.35-z)/1.5)
    const mid=u>.2?4.68+1.9*back:4.05+.28*(face-z)+1.5*back+.25*noise(u*.9,3,z*.9)
-   const side=min(4.84,2.15+(face-z)*1.16)+1.1*ramp((-4.9-z)/1.2)
+   const side=min(4.84,2.15+(face-z)*1.16)
    const h=mid+(side-mid)*ramp((a-3.35)/.65),soilY=land(u,z)
    const edge=ramp((a-5.15)/1.75),rear=ramp((-6.2-z)/2.1)
    return h+(soilY-.35-h)*max(edge,rear)
@@ -296,23 +296,23 @@ function cliffPost(s,d,b){
    s.pole([e*1.5,3.2,4],[e*1.5,0,4.02],.085,old)
    for(let k=0;k<4;k++){
      const r=dice(k*9+e*3)
-     if(s.fine)s.stamp(cobble,e*(5.35+.5*r),.12,-1.6+k*.34-r,.5+.5*r,.4+.3*r,.5,k,tint(stone,.9),.4,k)
-     if(s.fine)s.stamp(cobble,e*(1.7+k*.95+.3*r),.1,7.75+.25*r,.6+.4*r,.35+.35*r,.55,k*2,tint(stone,.85+.2*r),.45,k+20)
+     if(s.fine)s.stamp(cobble,e*(5.35+.5*r),.12,-1.6+k*.34-r,.5+.5*r,.4+.3*r,.5,k,tint(stone,.72),.16,k)
+     if(s.fine)s.stamp(cobble,e*(1.7+k*.95+.3*r),.1,7.75+.25*r,.6+.4*r,.35+.35*r,.55,k*2,tint(stone,.66+.16*r),.16,k+20)
    }
    s.pole([e*wheelStop,.13,bayZ-.95],[e*wheelStop,.13,bayZ+.95],.1,old)
  }
  s.pole([-2,3.36,3.73],[2,3.36,3.73],.14,wood);s.pole([-1.8,3.6,3.7],[1.8,3.6,3.7],.1,old)
  plate(s,d,4,3.62,3.95)
  // Nets tie the walls back to the rock.
- s.net([1.3,4.2,-.72],[4.5,3.1,-.72],[4.6,2.7,2.5],[1.75,2.75,2.5],.28)
- s.pole([1.75,0,2.55],[1.75,2.75,2.5],.045,old)
+ s.net([1.3,4.2,-.72],[4.5,3.1,-.72],[4.6,2.7,2.95],[1.5,2.75,2.95],.28)
+ s.pole([1.5,0,3],[1.5,2.75,2.95],.045,old)
  s.net([-4.6,3.7,-1],[-.1,4.3,-.85],[-.3,3,.15],[-4.5,2.7,.1],.22)
  s.pole([-.3,3.02,.15],[-.02,3.3,-.8],.035,old)
- s.net([-4.1,2.55,4.02],[-2.4,2.5,4.04],[-2.5,.7,4.16],[-4,.5,4.18],-.05,5)
- for(const [u,y,z,a] of [[2.9,.03,.84,0],[3.28,.03,.84,0],[2.9,.03,1.56,0],[3.28,.03,1.56,0],[3.28,.29,.86,0],[2.93,.29,1.55,0],[3.28,.29,1.57,.05],[3.28,.55,1.5,.1],[2.9,.03,2.27,0]])s.ammo(u,y,z,a)
+ s.net([-4.1,2.75,4.03],[-2.4,2.7,4.05],[-2.5,1.1,4.17],[-4,.9,4.19],-.05,5)
+ for(const [u,y,z,a] of [[2.9,.03,.84,0],[3.28,.03,.84,0],[2.9,.03,1.56,0],[3.28,.03,1.56,0],[3.28,.29,.86,0],[2.93,.29,1.55,0],[3.28,.29,1.57,.05],[3.28,.55,1.5,.1]])s.ammo(u,y,z,a)
  s.prop('metal_toolbox',2.9,.29,.86,PI/2-.2,.9)
- if(!s.prop('stone_fire_pit',2.35,.02,2.98,.4,.52))s.cone(2.35,.03,2.98,.36,.3,.16,9,stone)
- s.prop('pot_enamel_01',2.35,.25,2.98,.6,1.25)
+ if(!s.prop('stone_fire_pit',2.35,.02,3.04,.4,.46))s.cone(2.35,.03,3.04,.33,.3,.16,9,stone)
+ s.prop('pot_enamel_01',2.35,.22,3.04,.6,1.2)
  if(!s.prop('barrel_03',-3.66,.02,-.2,1,.84))s.cone(-3.66,.02,-.2,.26,.26,.78,10,steel)
  s.prop('wooden_bucket_01',-3.62,.02,.26,.3,.6)
  s.prop('compost_bag_02',-1.72,.02,3.17,.1,.72);s.prop('compost_bag_02',-2.2,.02,3.2,1.5,.7)
@@ -379,10 +379,10 @@ function riverBase(s,d,b){
  s.pole([3.15,.86,1.2],[3.15,1.34,1.2],.035,rust);s.pole([3.15,1.32,1.2],[3.24,1.44,1.14],.035,rust)
  s.pole([2.72,.1,.95],[2.5,.045,-.5],.018,dark);s.pole([2.5,.045,-.5],[1.3,.045,-1.05],.018,dark)
  const drum=(u,y,z,a=0,k=.84)=>{if(!s.prop('barrel_03',u,y,z,a,k))s.cone(u,y,z,.27*k/.84,.27*k/.84,.93*k,10,steel)}
- drum(3.15,.02,2.62);drum(-3.6,.02,-.3,2);drum(3.1,.02,.42,1,.8)
+ drum(-3.6,.02,-.3,2);drum(3.1,.02,.42,1,.8)
  for(let k=0;k<2;k++)s.prop('metal_jerrycan',2.68,.02,.46+k*.21,.2+k*.2,.85)
  for(const [u,y] of [[1.62,.03],[2.36,.03],[2.36,.29],[1.68,.29],[2.02,.55]])s.ammo(u,y,3.13,PI/2)
- s.prop('metal_toolbox',2.56,.02,2.2,.5,.9)
+ s.prop('metal_toolbox',2.44,.02,.86,.5,.9)
  s.prop('wooden_bucket_01',-3.62,.02,.22,.3,.6);s.prop('compost_bag_02',-1.72,.02,3.15,.1,.72)
  garden(s,false)
  // Fuel and stores behind the rear wall, and the radio mast.
@@ -401,6 +401,26 @@ function riverBase(s,d,b){
  // Driftwood from the last high water.
  for(const [u,z,a,l] of [[5.45,-2.6,.3,1.9],[5.75,-3.1,.75,1.4],[-5.5,-2.2,-.4,1.6],[1.2,-6.5,1.3,2.2]])
    s.pole([u-l/2*sin(a),.06,z-l/2*cos(a)],[u+l/2*sin(a),.16,z+l/2*cos(a)],.09,tint(wood,1.2))
+}
+// Where the radio operator, the medic and a casualty stand, in u and z.
+// Other posts keep their old places, which the boarding walk starts from.
+const places=[{u:-1.25,z:-1.6,turn:-PI/2},{u:2.15,z:1.5,turn:PI/2},{u:2.15,z:-.2,turn:.14}]
+const common=[{u:2.105,z:.53},{u:2.97,z:.44}]
+export const workplace=(i,k)=>detailed(i)?places[k]:null
+// Blend the first leg of the boarding walk, from the new place to the gate lane.
+export function fromWork(i,k,p){
+ const w=workplace(i,k),b=bases[i],q=common[k],turn=2.43
+ // The patrol on the store side walks round the stacks, not through them.
+ if(w&&k===2){
+   const u=(p.x-b.x)*b.driveSide,z=p.z-b.z,f=(3.79-u)/4.08
+   if(z>2.8||f<=0||f>.999)return p
+   const from=(z-turn*f)/(1-f),rise=turn-from,s=f*(abs(rise)+4.08),along=s<abs(rise)
+   const old=Math.atan2(-4.08*b.driveSide,rise),now=along?(rise<0?PI:0):-PI/2*b.driveSide
+   return {...p,x:b.x+b.driveSide*(along?3.79:3.79+abs(rise)-s),z:b.z+(along?from+sign(rise)*s:turn),yaw:p.yaw+now-old}
+ }
+ if(!w||!q||k>1)return p
+ const f=min(1,max(0,(p.z-b.z-q.z)/(turn-q.z)))
+ return {...p,x:p.x+b.driveSide*(w.u-q.u)*(1-f),z:p.z+(w.z-q.z)*(1-f)}
 }
 export function stationMesh(i,props){
  const m=new MeshBuilder(),b=bases[i],s=kit(m,b.driveSide,props)

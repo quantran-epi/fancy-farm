@@ -586,7 +586,7 @@ vec3 rampart(vec3 c,vec3 q,vec3 n,vec3 dx,vec3 dy){
     paint=c*(.28+.72*weave+.34*dirt);
     vec2 w=abs(fract(uv/.115)-.5)*.115,px=fwidth(uv)*.7+.004;
     float wire=max(smoothstep(px.x,px.x*.4,.0575-w.x),smoothstep(px.y,px.y*.4,.0575-w.y));
-    paint*=1.-.5*wire*clamp(.014/max(px.x,px.y),0.,1.);
+    paint*=1.-.3*wire*clamp(.014/max(px.x,px.y),0.,1.);
   }else if(kind==4)paint=mix(texture(yard,vec3(uv.yx*.54,2.)).rgb,vec3(dot(texture(yard,vec3(uv.yx*.54,2.)).rgb,weigh)),.45)*(.35+2.1*c);
   else if(kind==5){
     float weave=texture(craft,vec3(uv*2.3,3.)).g;
@@ -602,15 +602,16 @@ vec3 rampart(vec3 c,vec3 q,vec3 n,vec3 dx,vec3 dy){
         rut=(1.-smoothstep(.1,.24,abs(abs(q.z-6.12+.05*sin(q.x*1.7))-.72)))*smoothstep(1.1,1.7,abs(q.x));
       }else worn=max(worn,1.-smoothstep(.3,.9,abs(q.z+.42)+.3*(dirt-.5)));
     }
-    vec3 earth=mix(dust,mud,max(.25,rut));
-    paint=mix(vec3(dot(earth,weigh))*vec3(1.07,1.,.89),earth,.35)*(.5+.85*l)*(.84+.18*worn-.34*rut);
+    vec3 earth=mix(dust,mud,.25+.3*rut);
+    paint=mix(vec3(dot(earth,weigh))*vec3(1.07,1.,.89),earth,.35)*(.5+.85*l)*(.84+.18*worn-.24*rut);
   }else if(kind==8)paint=c*.8;
+  else if(kind==11)paint=c*(.75+.35*dirt); // Brushed-on numbers.
   else if(kind==9){
     // Garnish strips tied into a net. The gaps are cut out.
-    vec2 g=q.xz*9.+q.y*vec2(3.1,4.3);
+    vec2 g=q.xz*19.+q.y*vec2(9.1,13.3);
     float leaf=sin(g.x+1.9*sin(g.y*.73))*sin(g.y*1.13+1.7*sin(g.x*.61));
-    if(leaf<-.16)discard;
-    paint=mix(c,vec3(.36,.32,.22),smoothstep(.45,.58,dirt))*(.5+.5*leaf+.3*dirt);
+    if(leaf<-.05)discard;
+    paint=mix(c,vec3(.36,.32,.22),smoothstep(.45,.58,dirt))*(.7+.4*leaf+.35*dirt);
   }else{
     vec3 chipped=texture(yard,vec3(uv*.73,6.)).rgb;
     float worn=smoothstep(.16,.32,chipped.r-chipped.b);
