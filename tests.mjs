@@ -11988,6 +11988,30 @@ test('the walled base keeps every building off the lanes and the lanes off the w
  // The moat hugs the wall: dry under it, deep water a stride past the quay.
  for(const p of perimeter){assert.ok(quay(p.x,p.z)>.5);if(p.z>plateau.z)assert.ok(shore(p.x+4*Math.sin(p.a),p.z+4*Math.cos(p.a))<-1)}
 })
+test('the command porch leaves the roof ladder and the walk to the door unobstructed',async()=>{
+ const {home}=await import('./dist/yard-plan.js'),{foot,upper,veranda}=await import('./dist/terrace.js')
+ const raw=gunzipSync(fs.readFileSync('dist/fort-cast.bin.gz')),start=4+raw.readUInt32LE(0)
+ const [,o,n,m]=JSON.parse(raw.subarray(4,start)).find(([id])=>id==='fortHouse')
+ const ladder=foot[0]-home+5.32
+ let shade=0
+ for(let i=0;i<m;i++){
+   const a=[0,1,2].map(j=>start+o+12*raw.readUInt16LE(start+o+12*n+6*i+2*j))
+   const coords=k=>a.map(p=>raw.readInt16LE(p+k)/1000)
+   const x=coords(0),y=coords(2),z=coords(4)
+   if(Math.max(...z)<2.17||Math.max(...y)<.21)continue
+   assert.ok(Math.max(...x)<ladder-.405||Math.min(...x)>ladder+.405,'roof ladder')
+   if(Math.min(...x)<.92&&Math.max(...x)>-.16){
+     assert.ok(Math.min(...y)>2,'front door')
+     if(Math.max(...z)>2.7)shade++
+   }
+ }
+ assert.ok(shade>0)
+ const parts=[]
+ veranda((...a)=>parts.push(a))
+ const canvas=parts.filter(([id,x,z,w,a,y])=>id==='loft_sage'&&y>upper+2)
+ assert.ok(canvas.length>0)
+ for(const [,x,z,w,a,y,d] of canvas)assert.ok(z+d/2<foot[1]-.65&&y>upper+2.1)
+})
 test('the sculpted base pack holds the whole wall and every modern building inside the old footprints',()=>{
  const raw=gunzipSync(fs.readFileSync('dist/fort-cast.bin.gz')),start=4+raw.readUInt32LE(0)
  const pack=new Map(JSON.parse(raw.subarray(4,start)).map(([id,o,n])=>[id,[o,n]]))

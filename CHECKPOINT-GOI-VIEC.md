@@ -6,7 +6,9 @@ Người chơi duyệt hướng quân đội như M4/M7 và muốn đẩy ngay s
 
 Đã viết kế hoạch ở đầu [PLAN.md](PLAN.md). Giữ sân trên mỏm đá, phối vật liệu M4 và M7, không tạo trạm mới. Mỗi bước cập nhật ba tệp tiến độ và đẩy lên `main`.
 
-**Bước kế tiếp** Đồi 1. Làm hiên chỉ huy, sân thượng và lối đi, xuất lại gói Blender rồi kiểm tra cửa và thang. Xem các lệnh ở đầu PLAN.md.
+- **Đồi 1** sau `6c182f7`. Hiên nhà Minh đã có tường ốp đá, bàn bản đồ, bộ đàm và thùng dã chiến. Mái có khoảng hở cho thang. Sân thượng bỏ bạt sọc. Đường lát đá xám, đèn bọc thép, hàng rào gỗ và cổng chuồng cùng tông. Thêm test cửa và thang. Đạt 527/527 bài kiểm thử. Gói Blender 1,656,377 byte.
+
+**Bước kế tiếp** Đồi 2. Làm nhà lính, bếp, kho và nhà nông cụ. Không thay vị trí cửa, đồng hồ và ba drone. Xem các lệnh ở đầu PLAN.md.
 
 ## Năm trạm còn lại · 02/01/2027
 

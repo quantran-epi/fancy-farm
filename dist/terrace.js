@@ -43,7 +43,7 @@ export function installFurnishings(memory,geo,pack){
 }
 export const upper=2.79,climbTime=4.91
 // The original chimney ended below the deck. Continue the flue behind
-// the bath, clear of both the ladder and the striped awning.
+// the bath, clear of both the ladder and the field canopy.
 export const chimney=[-4.205+home,upper+1.99,-5.454]
 const rungX=-6.28+home,rungZ=-1.97
 export const foot=[rungX,-1.46]
@@ -54,15 +54,15 @@ export function veranda(put){
  for(const x of [-7.65,-2.99])for(const z of [-6.48,-2.39]){
    block('iron',x,-upper/2,z,.18,upper+.08,.18)
    block('teak',x,.44,z,.12,.92,.12)
-   block('brass',x,.93,z,.17,.09,.17)
+   block('iron',x,.93,z,.17,.09,.17)
  }
  block('iron',-5.32,-.18,-4.44,4.96,.23,4.29)
- for(let i=0;i<17;i++)block(i%3?'oak':'honey',-5.32,-.041,-6.44+i*.249,4.87,.084,.241)
+ for(let i=0;i<17;i++)block(i%3?'teak':'walnut',-5.32,-.041,-6.44+i*.249,4.87,.084,.241)
  for(const y of [.16,.83]){
-   for(const x of [-7.65,-2.99])block('pine',x,y,-4.44,.093,.089,4.11)
-   block('pine',-5.32,y,-6.48,4.71,.09,.09)
-   block('pine',-7.18,y,-2.39,.96,.09,.09)
-   block('pine',-4.43,y,-2.39,2.88,.09,.09)
+   for(const x of [-7.65,-2.99])block('iron',x,y,-4.44,.093,.089,4.11)
+   block('iron',-5.32,y,-6.48,4.71,.09,.09)
+   block('iron',-7.18,y,-2.39,.96,.09,.09)
+   block('iron',-4.43,y,-2.39,2.88,.09,.09)
  }
  for(const x of [-6.71,-5.85]){
    block('teak',x,.42,-2.39,.108,.89,.11)
@@ -74,16 +74,19 @@ export function veranda(put){
  for(const y of [.11,1.69])block('linen',cx,y,cz,.516,.122,.528)
  block('walnut',cx,1.89,cz,.48,.154,.48)
  block('ink',cx,1.971,cz,.34,.018,.34)
- // Awning with a scalloped, striped valance above the sofa.
- for(const x of [-7.56,-4.69])block('teak',x,1.14,-5.93,.127,2.32,.13)
- for(let i=0;i<12;i++){
-   const x=-7.54+.265*i,k=i%2?'linen':'clay'
-   block(k,x,2.32,-4.79,.266,.077,2.53)
-   block(k,x,2.21,-3.54,.258,.197,.052)
+ // Tensioned canvas, side seams and a rolled front edge. Keep the ladder clear.
+ for(const x of [-7.56,-4.69]){
+   block('iron',x,1.14,-5.93,.127,2.32,.13)
+   block('iron',x,2.252,-4.79,.067,.071,2.52)
+ }
+ for(let i=0;i<9;i++){
+   const x=-7.49+.342*i,y=2.34-.095*sin(PI*i/8)
+   block('sage',x,y,-4.79,.343,.055,2.53)
+   block('iron',x,y-.045,-3.54,.343,.087,.073)
  }
  const x=sofa[0]-home,z=sofa[1]
  block('pine',x,.286,z,.96,.39,.82)
- block('lagoon',x,.525,z,.87,.12,.71)
+ block('sage',x,.525,z,.87,.12,.71)
  block('pine',x,.82,z-.38,1.02,.86,.18)
  for(const side of [-1,1])block('pine',x+side*.49,.557,z,.15,.378,.86)
  block('linen',x,.86,z-.232,.68,.52,.19)

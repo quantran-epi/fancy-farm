@@ -2,6 +2,8 @@
 
 ## Đồi chính theo phong cách M4/M7 · 02/01/2027
 
+- **Đồi 1** sau `6c182f7`. Hiên nhà Minh đã có tường ốp đá, bàn bản đồ, bộ đàm và thùng dã chiến. Mái có khoảng hở cho thang. Sân thượng bỏ bạt sọc. Đường lát đá xám, đèn bọc thép, hàng rào gỗ và cổng chuồng cùng tông. Thêm test cửa và thang. Đạt 527/527 bài kiểm thử. Gói Blender 1,656,377 byte.
+
 Đã ghi kế hoạch ở đầu PLAN.md sau khi M3 lên main. Phiên sau đọc mục đầu CHECKPOINT-GOI-VIEC.md để chọn đúng bước đang làm. Gói đồi được ưu tiên trước M5, M6 và F3.
 
 ## Trạm M1–M7 · 02/01/2027

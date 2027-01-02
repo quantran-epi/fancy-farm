@@ -337,26 +337,29 @@ def paving():
  def walk(x,z):return not all((c-a)*(z-b)-(d-b)*(x-a)<0 for (a,b),(c,d) in zip(rail,rail[1:]+rail[:1]))
  inside=lambda x,z:any(l<x<r and b<z<f for l,b,r,f in plan['paving']) and not walk(x,z)
  nx=range(-26,28);nz=range(-15,15);on={(i,j) for i in nx for j in nz if inside((i+.5)*cell,(j+.5)*cell)}
- tones=['d8c9a8','cfc0a0','dfd1b2','c9bb9d','d5c6a6']
+ tones=['88877a','79796e','949387','727366','818074']
  for i,j in sorted(on):
   if (i,j) in used:continue
   w=2 if (i+1,j) in on and (i+1,j) not in used and (i+2*j)%3 else 1
   for q in range(w):used.add((i+q,j))
-  B((i+w/2)*cell,-.012,(j+.5)*cell,w*cell-.022,.062+R(-.004,.004),cell-.022,pick(tones),.012)
+  B((i+w/2)*cell,-.012,(j+.5)*cell,w*cell-.016,.062+R(-.004,.004),cell-.016,pick(tones),.017)
  for i,j in sorted(on):
   for di,dj in ((1,0),(-1,0),(0,1),(0,-1)):
    if (i+di,j+dj) in on or walk((i+.5+di)*cell,(j+.5+dj)*cell):continue
    x=(i+.5+di*.54)*cell;z=(j+.5+dj*.54)*cell;glow=(i*3+j*5)%7==0
-   B(x,.012,z,.065 if di else cell+.05,.085,.065 if dj else cell+.05,'6f7a80',.012)
-   if glow:B(x,.057,z,.035 if di else .17,.014,.035 if dj else .17,lit,0)
+   B(x,.012,z,.065 if di else cell+.05,.085,.065 if dj else cell+.05,'535348',.012)
+   if glow and (i+j)%2:B(x,.057,z,.035 if di else .17,.014,.035 if dj else .17,lit,0)
  finish('fortPave',.16)
 used=set()
+# The yard shares fieldstone, stained timber and olive cloth with the outer posts.
+olive='555b40';web='797656';slate='494941'
+oak=['755a42','69533e','836749']
 def gate():
  """Posts and a sliding steel gate for the herd pen."""
- for s in (-1,1):B(0,.62,s*.96,.17,1.24,.17,steel,.03);B(0,1.26,s*.96,.21,.06,.21,'d69243',.02)
+ for s in (-1,1):B(0,.62,s*.96,.17,1.24,.17,iron,.03);B(0,1.26,s*.96,.21,.06,.21,slate,.02)
  finish('fortPosts',.4)
- for y in (.22,.52,.82,1.06):B(0,y,0,.055,.055,1.78,plate,.012)
- for s in (-1,0,1):B(0,.64,s*.86,.075,.96,.065,steel,.015)
+ for y in (.22,.52,.82,1.06):B(0,y,0,.055,.055,1.78,oak[0],.012)
+ for s in (-1,0,1):B(0,.64,s*.86,.075,.96,.065,iron,.015)
  finish('fortGate',.3)
 cedar=['c8854a','b9763f','d4935a'];cream='f0ead9';sea='246460';glass='9fd0d4';red=['c4452f','b93d29','cf5138']
 def shell(x0,x1,y0,y1,z0,z1,nx,ny,nz,tones=stone,skip=()):
@@ -384,16 +387,58 @@ def roof(x0,x1,z0,z1,y0,y1,c,n,th=.10):
  B(0,0,0,x1-x0,th,L,steel,.02);B(0,th*.55,0,x1-x0-.05,.035,L-.05,c if type(c)==str else c[0],.01)
  for i in range(n+1):B(-(x1-x0)/2+.04+(x1-x0-.08)*i/n,th*.55+.035,0,.038,.05,L-.05,c if type(c)==str else c[1],.008)
  spin(k,a,axis='X');shift(k,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2)
+def fieldCase(x,y,z,w,h,d):
+ # Handles and clasps sit on the side facing the path.
+ B(x,y+h*.5,z,w,h,d,olive,.018)
+ B(x,y+h-.018,z,w+.014,.048,d+.014,slate,.007)
+ for side in (-1,1):
+  u=x+side*w*.326
+  B(u,y+h*.5,z,.042,h+.018,d+.032,web,.004)
+  B(u,y+h*.77,z+d/2+.022,.059,.062,.018,zinc,.003)
+ B(x,y+h*.55,z+d/2+.011,w*.21,.047,.024,iron,.004)
+def sconce(x,y,z):
+ B(x,y,z,.142,.33,.05,iron,.01)
+ C(x,y,z+.084,.064,.224,lit,1,0,8)
+ for d in (-1,1):
+  C(x,y+.121*d,z+.084,.091,.032,iron,1,0,8)
+  B(x+.043*d,y,z+.144,.012,.23,.012,iron,0)
+def chartDesk():
+ # Leave the ladder to the west of the desk and the swinging door to its east.
+ x=-1.82;z=2.29
+ for u in (-.302,.302):
+  for w in (-.187,.187):B(x+u,.39,z+w,.052,.76,.054,iron,.008)
+ B(x,.733,z,.802,.063,.52,oak[1],.012)
+ B(x+.02,.772,z+.074,.48,.01,.26,'cab890',.003,(0,.067,0))
+ for i in range(5):B(x-.18+i*.072,.779,z+.074+.046*sin(i*2),.092,.004,.021,'5d7574',0,(0,cos(i*2)*.48,0))
+ for k in (-1,1):C(x+k*.17,.784,z+.074+.086*k,.016,.012,rust,1,0,8)
+ B(x-.18,.866,z-.145,.38,.189,.155,olive,.012)
+ B(x-.23,.884,z-.065,.171,.073,.012,'283332',0)
+ for t in (-.09,-.034):C(x+t,.858,z-.052,.018,.027,zinc,1,0,8,(pi/2,0,0))
+ line((x-.325,.944,z-.15),(x-.362,1.36,z-.15),.013,iron,b=0)
+ fieldCase(x,.04,z,.49,.268,.31)
 def villa():
  """Minh's house under the roof terrace. Origin below the deck's centre."""
- B(0,.08,0,4.86,.24,4.2,'b9b3a6',.03)
- shell(-2.3,2.3,.2,2.38,-2.05,1.98,8,3,6,skip={(4,0),(4,1),(4,2),(5,0),(5,1),(5,2)})
- B(0,2.44,0,4.78,.13,4.22,steel,.02);B(.4,2.44,2.09,3.6,.05,.05,lit,.01)
+ B(0,.08,0,4.86,.24,4.2,ash[0],.03)
+ shell(-2.3,2.3,.2,2.38,-2.05,1.98,8,3,6,tones=ash,skip={(4,0),(4,1),(4,2),(5,0),(5,1),(5,2)})
+ B(0,2.44,0,4.78,.13,4.22,iron,.02);B(.4,2.44,2.09,3.6,.05,.05,lit,.01)
  pane(-1.9,1.35,2.0,.5,.9);pane(1.72,1.42,2.0,.86,.92,2)
  # Recess behind the swinging door, warm light inside.
- B(.375,1.12,1.96,1.38,2.02,.10,steel,.02);B(.375,1.11,1.99,1.22,1.88,.06,'3a2a25',.01);B(.375,1.95,2.01,1.1,.05,.05,lit,.01)
- B(.43,2.28,2.42,1.78,.09,.86,steel,.02);B(.43,2.225,2.42,1.5,.02,.6,lit,0)
- B(.375,.10,2.42,1.75,.17,.80,'cfc8b8',.025);B(.375,.045,2.95,1.95,.09,.36,'bdb6a6',.02)
+ B(.375,1.12,1.96,1.38,2.02,.10,iron,.02);B(.375,1.11,1.99,1.22,1.88,.06,'3a2a25',.01);B(.375,1.95,2.01,1.1,.05,.05,lit,.01)
+ # Split canopy leaves a metre for the roof ladder.
+ for a,b in ((-2.22,-1.477),(-.443,2.22)):
+  roof(a,b,2.06,2.835,2.418,2.21,olive,round((b-a)*3),.052)
+  B((a+b)/2,2.156,2.834,b-a,.125,.037,olive,.009)
+ for u in (-2.1,2.1):
+  line((u,1.81,2.08),(u,2.17,2.782),.048,iron)
+  B(u,2.16,2.861,.04,.12,.018,web,.003)
+ for u in (-.393,1.13):sconce(u,1.78,2.041)
+ for row in range(3):
+  for a,b in ((-2.28,-.335),(1.047,2.275)):
+   for j,(p,q) in enumerate(rows(a,b,round((b-a)/.49)+row%2)):
+    B((p+q)/2,.296+row*.201,2.014,q-p-.011,.197,.114,ash[(j+row*2)%4],.024)
+ chartDesk()
+ for h in (.05,.213):bags(1.69,h+.089,2.267,.94,2)
+ B(.375,.10,2.42,1.75,.17,.80,ash[2],.025);B(.375,.045,2.95,1.95,.09,.36,ash[1],.02)
  for s in (-1,1):
   k=len(v);pane(0,1.35,0,1.3,.8,2);spin(k,s*pi/2);shift(k,s*2.3,0,-.4)
  finish('fortHouse',.3)
@@ -518,15 +563,16 @@ def blades():
   spin(k,i*pi/2,axis='Z')
  finish('fortBlades',.1)
 def rails():
- for s in (-1,1):B(s*.9015,.47,0,.10,.98,.10,steel,.018);B(s*.9015,.975,0,.13,.045,.13,sea,.012)
- for i,y in enumerate((.24,.48,.72)):B(0,y,0,1.78,.15,.05,cedar[i],.014)
- B(0,.86,0,1.78,.035,.075,steel,.008)
+ for s in (-1,1):B(s*.9015,.47,0,.10,.98,.10,iron,.018);B(s*.9015,.975,0,.13,.045,.13,olive,.012)
+ for i,y in enumerate((.24,.48,.72)):B(0,y,0,1.78,.15,.05,oak[i],.014)
+ B(0,.86,0,1.78,.035,.075,iron,.008)
  finish('fortFence',.14)
 def lantern():
- B(0,.10,0,.26,.20,.26,stone[1],.03);B(0,.90,0,.075,1.5,.075,steel,.012)
- B(0,1.62,0,.27,.05,.27,steel,.012);B(0,1.80,0,.20,.30,.20,'fff1c9',.02);B(0,1.98,0,.31,.06,.31,steel,.015);B(0,2.02,0,.2,.04,.2,sea,.01)
+ B(0,.10,0,.26,.20,.26,ash[1],.03);B(0,.90,0,.075,1.5,.075,iron,.012)
+ B(0,1.62,0,.27,.05,.27,iron,.012);B(0,1.80,0,.20,.30,.20,lit,.02);B(0,1.98,0,.31,.06,.31,iron,.015);B(0,2.02,0,.2,.04,.2,olive,.01)
  for a in (-1,1):
-  for b in (-1,1):B(a*.115,1.80,b*.115,.022,.32,.022,steel,.004)
+  for b in (-1,1):B(a*.115,1.80,b*.115,.022,.32,.022,iron,.004)
+ for h in (1.73,1.87):B(0,h,0,.244,.016,.244,iron,.003)
  finish('fortLamp',.12)
 def lookout():
  """Minh's platform: deck top 3.72, gate and twelve rungs at z .815."""
