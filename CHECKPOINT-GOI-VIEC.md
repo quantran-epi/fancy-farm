@@ -4,6 +4,14 @@
 
 Hai gói này **chưa xong và chưa được duyệt hình**. Yêu cầu và các bước chi tiết từng gói nằm ở `PLAN.md`. Đọc cả hai tệp và `AGENTS.md` trước khi làm.
 
+## Người chơi đã duyệt (02/01/2027, chiều)
+
+Nguyên văn: "mục 3: ưng, làm tiếp đi, 2 trại ok, làm nốt đi. và bến thuyền làm hẳn thành nhà nhé, sao có mỗi cái cầu nhỏ thế. 2 lính canh".
+
+- E1 đồi trên mỏm đá: **đã duyệt**. Được làm E2, E3: sân, vườn, nhà cửa, chó mèo và đàn vật nuôi mẫu thật.
+- Trại 0 và 2: **đã duyệt**. Làm nốt tám trại còn lại theo cùng chất lượng, mỗi trại một kiểu khác hẳn.
+- Bến thuyền: dựng hẳn thành nhà thuyền, **hai** lính canh. Phiên chính làm.
+
 ## Ai làm gì
 
 | Gói | Trạng thái | Nơi lưu | Người làm tiếp |
