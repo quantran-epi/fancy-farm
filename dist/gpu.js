@@ -595,11 +595,12 @@ vec3 rampart(vec3 c,vec3 q,vec3 n,vec3 dx,vec3 dy){
     float run=a.y<.5?smoothstep(.5,.72,texture(craft,vec3(uv*vec2(.9,.06),1.)).g):0.;
     paint=c*vec3(1.02,1.,.95)*(.2+.78*t+.42*broad)*(1.-.15*seam)*(1.-.3*run);
   }else if(kind==3){
-    float weave=texture(craft,vec3(uv*1.9,3.)).g;
-    paint=c*(.28+.72*weave+.34*dirt);
-    vec2 w=abs(fract(uv/.115)-.5)*.115,px=fwidth(uv)*.7+.004;
-    float wire=max(smoothstep(px.x,px.x*.4,.0575-w.x),smoothstep(px.y,px.y*.4,.0575-w.y));
-    paint*=1.-.3*wire*clamp(.014/max(px.x,px.y),0.,1.);
+    float weave=texture(craft,vec3(uv*2.1,3.)).g,panel=texture(craft,vec3(uv*.36+.4,3.)).g;
+    paint=c*(.2+.64*weave+.35*panel+.25*dirt);
+    // Wire falls on a square mesh, sagging a little, and the earth bulges over it.
+    vec2 g=abs(fract(uv/.125+.03*texture(craft,vec3(uv*1.3,5.)).rg)-.5)*.125,px=fwidth(uv)*.7+.002;
+    vec2 line=1.-smoothstep(px*.5,px*1.6,.0625-g);
+    paint*=1.-.46*max(line.x,line.y)*clamp(.018/max(px.x,px.y),0.,1.);
   }else if(kind==4||kind>11){
     bool lying=kind==12&&a.x<max(a.y,a.z)||kind==13&&a.x>max(a.y,a.z);
     vec3 plank=texture(yard,vec3((lying?uv:uv.yx)*.54,2.)).rgb;
