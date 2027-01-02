@@ -44,8 +44,7 @@ export const parties=[
 // The two original raiders retain their slots when the yard expands.
 for(const [k,name] of ['Đen','Dần','Vện','Chín','Dế','Lụa','Bình Xám','Mười','Trác','Gấu','Năm'].entries()){
  const outfit=parties[2][(k*3)%7]
- const [x,z]=[[-5.65,1.86],[-4.76,.37],[-3.7,1.23],[-2.54,2.36],[-1.6,1.49],[.32,1.05],[1.69,1.95],[2.96,1.55],[4.47,.25],[5.38,1.69],[3.51,-1.24]][k]
- parties[2].push({...outfit,name,role:k%2?'Trông xe':'Tuần vành ngoài',post:[x,z,.18]})
+ parties[2].push({...outfit,name,role:k%2?'Trông xe':'Tuần vành ngoài'})
 }
 export const gang=2
 export const raidingPair=[5,6]

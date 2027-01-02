@@ -60,7 +60,7 @@ export function tendPatient(actors,c){
  const medic=actors.find(p=>p.duty===6&&available(p))
  const patient=actors.find(p=>p.duty===9&&available(p))
  if(!medic||!patient)return
- const side=patient.x>c.x?-1:1
+ const side=patient.i===0||patient.i===2?1:patient.x>c.x?-1:1
  medic.x=patient.x+side*.81;medic.z=patient.z
  medic.yaw=-side*PI/2;patient.yaw=side*PI/2
  medic.step=patient.step=0
@@ -81,7 +81,7 @@ export function drawScout(p,pose){
  const working=work&&(prop==='hammer'||prop==='wateringCan'||prop==='medkit'||prop==='buns'||prop==='pail')
  const bend=working?(prop==='hammer'?.086*(1-tap):.046*(1+cos(t*1.63))):0
  const stoop=work&&['track','water','seed','medic','cache','herb','mend','latch','kit','brace'].includes(type)
- const resting=p.duty===1||p.duty===9
+ const resting=p.sit&&!p.underFire||p.phase!=='move'&&(p.duty===1||p.duty===9)
  const crouch=p.lower&&p.prop ? .216*p.lower : p.duck??(p.tending?.21:resting?.279+.008*beat:stoop?.137*(.75+.25*swing):0)
  const base=y-crouch-scale*bend
  const at=(r,h,f)=>[x+scale*(r*dz+f*dx),base+scale*h,z+scale*(f*dz-r*dx)]
@@ -133,8 +133,8 @@ export function drawScout(p,pose){
    const up=p.signal
    right=[.36+(.07+.10*sin(t*6.2))*up,.55+.9*up,.1+.1*up]
    left=[-.38,.44+.13*up,.21]
- }else if(resting){
-   item('box',0,crouch/scale,-.2,.57)
+ }else if(resting&&p.duty!==2){
+   if(!p.sit)item('box',0,crouch/scale,-.2,.57)
    const breath=.011*swing
    left=[-.18,.74+breath,.36];right=[.17,.75+breath,.355]
    if(p.wounded){

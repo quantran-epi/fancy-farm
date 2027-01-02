@@ -3,6 +3,8 @@
 import {districts} from './frontier.js'
 import {receiverPose,rejoin} from './handoff.js'
 import {payAtGate,reactToSortie} from './field-scene.js'
+import {campDay,defaultDuty} from './camp-life.js'
+import {tradeKit} from './work-kit.js'
 import {task} from './residents.js'
 import {projectRole} from './valley-days.js'
 import {raidActors,alarm,gateScene} from './raids.js'
@@ -52,17 +54,30 @@ export function cast(g,i,now,outside=g.outside,event=incident(g,now)){
    scout.wounded=r?.hurt>now
    scout.yaw=.12+.31*Math.sin(t*.61)
  }
+ const town=g.frontier?.towns?.[i]
+ const day=(i===0||i===gang)&&campDay(g,i,party.map((_,k)=>{
+   const r=town?.list[k]
+   if(k<2||k===2&&w.type!=='shift')return null
+   return i===gang&&r?.action===7&&!tradeKit(r)[1]?5:r?.action??defaultDuty(k)
+ }),now)
+ function place(p,k){
+   const q=day.at(k)
+   if(!q)return
+   Object.assign(p,{x:x+q.x,y:y+q.h,z:z+q.z,yaw:q.yaw+q.look,step:q.step,walking:q.walking,sit:q.sit})
+   if(q.hidden&&!alert){p.sleeping=true;p.absent=true}
+ }
  const carrying=scout.type==='rescue'&&(scout.phase==='work'||scout.phase==='back'&&scout.d>.42)
  for(let k=3;k<party.length;k++){
+   if(day){
+     const p={s:t+k*3,ready:!!party[k].gun,phase:'stand'}
+     place(p,k);actors.push(p);continue
+   }
    const [u,v,a,prop]=party[k].post
    const hide=party[k].scale<.6?alert:0
    const wave=Math.sin(t*(.51+k*.019)+k),ready=!!party[k].gun
    if(i===3&&k===3&&carrying){
      const x=scout.x+1.268*Math.sin(scout.yaw),z=scout.z+1.268*Math.cos(scout.yaw)
      actors.push({x,z,y:groundY(x,z),yaw:scout.yaw,helper:true,away:true})
-   }else if(i===gang&&k>=7){
-     const px=x+u+.32*Math.sin(t+k),pz=z+v
-     actors.push({x:px,z:pz,y:groundY(px,pz),yaw:1.39*Math.cos(t+k),s:t+k,step:.69*Math.sin(t*8)*Math.cos(t+k),ready:true})
    }else actors.push({x:x+u,z:z+v-1.02*hide,y,yaw:a+Math.PI*hide+wave*(ready?.45:.146),s:t+k*3,prop,
      ready,phase:prop?'work':'stand',step:.032*wave})
  }
@@ -74,11 +89,11 @@ export function cast(g,i,now,outside=g.outside,event=incident(g,now)){
    }
    raidingPair.forEach((slot,j)=>actors[slot]=pair[j])
  }
- const town=g.frontier?.towns?.[i]
  for(const [k,p] of actors.entries()){
    p.member=party[k];p.i=i
    const resident=town?.list[k]
    if(alert&&k>=3&&!p.away&&!p.raiding){
+     if(day)p.sit=false
      p.prop=null;p.phase='move';p.duck=alert*(p.ready?.12:.22)
      p.yaw=Math.atan2(x-p.x,z+3.5-p.z)
      if(p.ready)p.aim=alert
@@ -97,11 +112,14 @@ export function cast(g,i,now,outside=g.outside,event=incident(g,now)){
    if(k===2&&w.type!=='shift'&&![1,6,9].includes(resident.action))continue
    if(k===0&&p.phase!=='home'&&!p.wounded)continue
    if(k===2&&resident.action===7)continue
-   if(k===2&&p.type==='shift'&&![1,5,9,12].includes(resident.action)){
+   if(day&&k===2&&p.type==='shift')place(p,k)
+   else if(k===2&&p.type==='shift'&&![1,5,9,12].includes(resident.action)){
      // Work on the spot. A handoff or treatment must not drift with the shift route.
      p.x=x+.97;p.z=z+.34;p.yaw=-.207
    }
+   const stride=p.step
    residentPose(p,resident,g.frontier.groups[i].handoff?.key)
+   if(day&&k>=2&&p.walking){p.step=stride;p.phase='move';p.prop=null}
    if(k===2&&p.type!=='medic'&&p.type!=='seed')p.type='shift'
  }
  const fighting=Math.max(underAttack(g.frontier?.battle,i,now),breachAlert(g.rescue?.job,i,now))
@@ -116,6 +134,7 @@ export function cast(g,i,now,outside=g.outside,event=incident(g,now)){
 // which interrupt a scheduled job. Leave stores, rolls and history private.
 export function observedTask(g,i,k,t){
  const p=cast(g,i,t)[k],resident=g.frontier.towns[i].list[k]
+ if(p?.sleeping)return 'Đang ngủ'
  if(!p||!resident||p.absent)return 'Đã rời trại'
  if(k===1&&g.outside.visit?.order.i===i){
    const v=g.outside.visit
@@ -142,6 +161,6 @@ export function observedTask(g,i,k,t){
 export function census(g,i,now){
  const n=g.frontier?.groups[i].people??parties[i].length
  if(!n)return 'Không còn người ở'
- const away=cast(g,i,now).filter(p=>p.away||p.absent).length
+ const away=cast(g,i,now).filter(p=>p.away||p.absent&&!p.sleeping).length
  return n+' người · '+(n-away)+' ở trại'+(away?' · '+away+' bên ngoài':'')
 }
