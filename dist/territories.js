@@ -16,7 +16,7 @@ function plan(name,ground,ink,walls,stops,trees){
 export const territories=[
  // A fenced vegetable patch wraps the western side of the kitchen.
  plan('Sân bếp và vườn rau',[114,91,68],'#f2ae45',
-   [[4.6,gateZ],[6.8,1.2],[6.8,-4.6],[-6.6,-4.6],[-7.6,-1.5],[-6.4,gateZ]],
+   [[4.6,gateZ],[6.8,.9],[6.8,-4.6],[-6.6,-4.6],[-7.6,-1.5],[-6.4,gateZ]],
    [[-3.85,.4],[-1.65,1.14],[.68,.83],[3.48,.48],[-.4,1.48]],
    [[-8.19,-3.59,'apple'],[-3.81,-6.05,'oak'],[5.92,-6.14,'cherry']]),
  // The trail opens into a wedge screened by tall pines.

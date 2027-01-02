@@ -1,19 +1,21 @@
 # Điểm dừng các gói việc · 02/01/2027
 
-Bản game đang chạy trên Pages là `be54e89`. Chưa gói nào dưới đây lên `main`. Yêu cầu và các bước chi tiết từng gói nằm ở `PLAN.md`. Đọc cả hai tệp và `AGENTS.md` trước khi làm.
+**Mã dở của gói A và B đã ghép vào `main` theo lệnh người chơi** ("merge hết vào main đi, và checkpoint đầy đủ để session khác làm tiếp được là được"). `npm test` đạt 510/510. Phiên mới làm tiếp thẳng từ `main`, không cần nhánh `wip/`. Bản trước khi ghép là `be54e89`, dùng để so ảnh và lùi lại khi cần.
+
+Hai gói này **chưa xong và chưa được duyệt hình**. Yêu cầu và các bước chi tiết từng gói nằm ở `PLAN.md`. Đọc cả hai tệp và `AGENTS.md` trước khi làm.
 
 ## Ai làm gì
 
 | Gói | Trạng thái | Nơi lưu | Người làm tiếp |
 | --- | --- | --- | --- |
-| A. 2 trại mẫu | Dở. Trại 2 đã có hình, trại 0 chưa xem lại | nhánh `wip/trai-mau` (752e9d8) | phiên mới |
-| B. Nước | Dở. Có hình và dòng chảy, chưa có hiệu ứng | nhánh `wip/nuoc` (d1c9063) | phiên mới |
+| A. 2 trại mẫu | Dở. Cả hai đã hiện trong game, chưa đạt mức "thật như ảnh" | `main` | phiên mới |
+| B. Nước | Dở. Hình nước mới đã vào, hiệu ứng vẫn như cũ | `main` | phiên mới |
 | E1. Đồi trên mỏm đá | Mới chụp ảnh gốc, chưa sửa mã | không có mã cần giữ | phiên mới |
 | D. Trạm M4, M7 | Chờ bộ đồ vật của gói A | chưa có | phiên mới |
 | E2, E3. Sân, vườn, vật nuôi, nhà cửa | Chờ người chơi duyệt E1 | chưa có | phiên mới |
-| F. Rút gọn tính năng | Agent Haiku đang chạy chặng 1, chưa sửa tệp nào lúc ghi | worktree `agent-a6e15508001c8fa30` | phiên cũ giữ |
+| F. Rút gọn tính năng | Agent Haiku đang chạy chặng 1, chưa ghép, chưa có gì để ghép lúc ghi | worktree `agent-a6e15508001c8fa30` | phiên cũ giữ |
 
-Hai nhánh `wip/` chỉ nằm trong kho git trên máy này, chưa đẩy lên GitHub. Ba agent Sonnet (A, B, E1) đã dừng theo lệnh người chơi.
+Ba agent Sonnet (A, B, E1) đã dừng theo lệnh người chơi. Agent Haiku được phiên cũ trông và ghép sau.
 
 ## Ranh giới tệp để không đụng gói F
 
@@ -40,13 +42,10 @@ Nếu một gói cần tệp của bên kia, dừng phần đó và ghi vào đ�
 
 ## Cách làm việc của phiên mới
 
-1. Không làm trực tiếp trên cây chính: ở đó đang còn bản chưa commit của gói A, nội dung giống `wip/trai-mau`. Mỗi gói một worktree:
-   - Trại: `git worktree add ../ff-trai wip/trai-mau`
-   - Nước: worktree `.claude/worktrees/agent-af3ff614dec91b961`, `git switch wip/nuoc`
-   - Đồi: `git worktree add ../ff-doi -b wip/doi main`
-2. Cổng: 8791 trại, 8792 nước, 8794 đồi, 8796 trạm. Gói F dùng 8795. Cổng 8793 phục vụ bản cũ, đừng dùng. Máy chủ cũ có thể vẫn chạy, kiểm tra thư mục nó phục vụ trước khi chụp.
+1. Mỗi gói một worktree tách từ `origin/main` mới nhất, ví dụ `git worktree add ../ff-trai -b goi/trai origin/main`. Không dùng lại các worktree trong `.claude/worktrees/`.
+2. Cổng: 8791 trại, 8792 nước, 8794 đồi, 8796 trạm. Gói F dùng 8795, bản ghép thử dùng 8797. Cổng 8793 phục vụ bản cũ, đừng dùng. Máy chủ cũ có thể vẫn chạy, kiểm tra thư mục nó phục vụ trước khi chụp.
 3. Trước khi lên `main`: `git fetch`, đưa nhánh lên `origin/main` mới nhất, chạy `node tools/pwa.mjs`, `npm test`, `git diff --check`. Không đẩy đè.
-4. Trại mẫu, trạm mẫu và đồi phải được người chơi duyệt ảnh trước khi lên `main`.
+4. Trạm mẫu và đồi phải được người chơi duyệt ảnh trước khi lên `main`. Với trại và nước đã ở trên `main`, gửi ảnh để duyệt khi hoàn tất, và chưa nhân ra 8 nhóm còn lại trước khi 2 trại mẫu được duyệt.
 5. Chỉ kiểm tra bằng Chrome headless, hồ sơ tạm, dữ liệu giả. Không mở phần riêng tư trong trình duyệt. Không đụng bản lưu thật, `.claude/` hay `feat-vast-valley-landscape.patch`.
 
 ## Quyết định của người chơi
@@ -72,10 +71,8 @@ Nếu một gói cần tệp của bên kia, dừng phần đó và ghi vào đ�
 - Chưa đạt: nền đất đỏ cam quá đậm. Xe hỏng và mái bạt còn khối phẳng xanh xám. Đèn lồng xanh vàng kiểu đồ chơi. Khoảng 7 người vẫn dồn quanh bàn thợ, nhiều người cùng cầm một kiểu thùng gỗ. Cột thép quá xanh.
 
 **Còn lại**
-1. `npm test` có 2 test hỏng:
-   - "camp boundaries, terrain, gates, jobs and map agree on five different footprints": báo `Bếp Lửa on sloped ground`, một điểm trên viền trại 0 nằm trên đất dốc. Kiểm tra viền mới trong `dist/territories.js`.
-   - "With every sculpted pack loaded, the overview draws people, walkers and lamps at each zoom": chưa tìm nguyên nhân.
-2. Sửa các điểm chưa đạt ở trên, chụp và xem trại 0.
+1. Đã sửa khi ghép: góc phải trước của trại 0 lùi từ z 1,2 về 0,9 để không lấn đất dốc. `tests-packs.mjs` giờ đọc kích thước ảnh thật từ tệp WebP.
+2. Sửa các điểm chưa đạt ở trên. Trại 0 mới chỉ xem từ trên cao (`/tmp/ff/ghep/v0.jpg`): tường ván, nhà gạch, mái bạt đã hiện đúng. Chưa xem ngang tầm mắt và ban đêm.
 3. Chụp đủ 5 ảnh mỗi trại theo mục A0, kể cả 21 giờ, kèm ảnh trước và sau.
 4. Thêm test ở mục A6 cho hai trại, ghi nguồn mẫu vào README, đo khung hình, kiểm tra bản không WebGL.
 5. Gửi ảnh để người chơi duyệt.
@@ -91,12 +88,12 @@ Nếu một gói cần tệp của bên kia, dừng phần đó và ghi vào đ�
 - Sông chia 13 điểm ngang, chậm ở bờ, rẽ quanh đá. Hồ có độ sâu liền mạch. Hàm mới `tidalWater`, `waterColor`.
 
 **Còn lại**
-1. Chưa sửa `dist/gpu.js`: shader chưa đọc `flow`, nên nhánh này chưa dùng được một mình. Làm B2 và B3 trong kế hoạch.
-2. Sương chân thác trong `dist/world.js`, màu cho bản CPU, đo khung hình.
-3. `npm test` đạt 509 trên 510. Test hỏng là danh sách tệp ngoại tuyến, vì chưa chạy `node tools/pwa.mjs`.
+1. Shader trong `dist/gpu.js` chưa đọc `flow`, nên sông, hồ và thác trông gần như cũ. Làm B2 và B3 trong kế hoạch. Cần thêm `flow` vào dữ liệu đỉnh của nước (`makeOuterGroup` hiện gửi `positions` và `normals`).
+2. Khi ghép, màn thác được đảo đúng mặt ngoài và gắn pháp tuyến hướng ra để shader hiện tại nhận ra nước rơi. Khi shader đã dùng `flow`, bỏ dòng `m.norm.splice` và chú thích đi kèm trong `dist/landscape.js`.
+3. Sương chân thác trong `dist/world.js`, màu cho bản CPU, đo khung hình.
 4. Ảnh gốc ngày, hoàng hôn, đêm: `/tmp/ff/waterwork/before*.jpg`.
 
-Gói A và B cùng sửa `dist/gpu.js`: A thêm `uKind` từ 7 và mảng ảnh, B chỉ nên sửa nhánh `uKind==1` và dữ liệu đỉnh của nước. Ghép B trước, A sau.
+Gói A và B cùng sửa `dist/gpu.js`: A thêm `uKind` từ 7 và mảng ảnh, B chỉ nên sửa nhánh `uKind==1` và dữ liệu đỉnh của nước. Cả hai đã ở trên `main`, làm tiếp thì tách hai worktree và đưa về `main` lần lượt.
 
 ## Gói E1: đồi trên mỏm đá
 

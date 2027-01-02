@@ -656,10 +656,12 @@ function buildOuterWater(){
     const f=i/12,u=f*hw*(1+.18*drop),out=j<0?-.85:1.18*t+(.04+.18*t)*sin(i*2.31)*t
     const id=vertex(wf.x+u*c+out*s,wf.topY-h*drop,wf.z-u*s+out*c,0,0,0)
     flow.splice(id*3,3,f,drop,-1)
+    // Until the shader reads the flow, it tells falling water by the normal.
+    m.norm.splice(id*3,3,s,0,c)
     m.col.splice(id*3,3,.57,.72,.74)
     row.push(id)
    }
-   if(prev)join(prev,row)
+   if(prev)join(row,prev)
    prev=row
   }
  }

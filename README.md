@@ -564,3 +564,7 @@ Chạy `node tools/check-valley.mjs` để kiểm tra ba lượt 7 ngày hoặc 
 - Cá heo: [Model 61A - Bottlenose Dolphin](https://sketchfab.com/3d-models/2ec20f15b08c4c2fb16e4df5d837b893), DigitalLife3D
 - Cá voi: [Humpback Whale (Swimming)](https://sketchfab.com/3d-models/f4912be9163a4f45b2480df8ccb8b2c6), Connlan_Immure
 - Rùa biển: [Model 53A - Flatback sea turtle](https://sketchfab.com/3d-models/442372b7f02b4730882d41d959726156), DigitalLife3D
+
+## Mẫu đồ vật và bề mặt ở hai trại
+
+Đồ vật trong `dist/camp.bin.gz` và ảnh bề mặt trong `dist/camp.webp` lấy từ [Poly Haven](https://polyhaven.com), giấy phép CC0. Danh sách mẫu nằm trong `tools/camp.py`.

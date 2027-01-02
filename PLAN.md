@@ -1,5 +1,7 @@
 # Kế hoạch: trại có người sống và nước chân thực
 
+Trạng thái từng gói, ranh giới tệp và cách làm tiếp: `CHECKPOINT-GOI-VIEC.md`. Khi hai tệp khác nhau về nơi lưu mã, theo tệp đó.
+
 Yêu cầu của người chơi, nguyên văn:
 
 - "các trại hiện tại quá đơn giản và thô sơ đến ngờ nghệch, chỉ là 1 cái hàng rào bên trong là 1 đám nhân vật túm tụm vô tri"
