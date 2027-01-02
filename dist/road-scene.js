@@ -33,8 +33,8 @@ export function withRoads(land){
      const [x,z,y]=points[i-1],[u,v,h]=points[i]
      const dx=u-x,dz=v-z,dy=h-y,length=hypot(dx,dz,dy)
      const yaw=atan2(dx,dz),pitch=-Math.asin(dy/length),c=cos(yaw),s=sin(yaw)
-     const m=new MeshBuilder()
-     const box=(k,side,up,w,ht,d,color,flat=false)=>m.box(k*dx+side*c,k*dy+up,
+     const m=new MeshBuilder(),timber=new MeshBuilder()
+     const box=(k,side,up,w,ht,d,color,flat=false)=>timber.box(k*dx+side*c,k*dy+up,
        k*dz-side*s,w,ht,d,color,flat?0:pitch,yaw)
      const bay=index>=trunks-loadingBays.length&&index<trunks&&i>=points.length-2
      const trim=index>=trunks&&i===1?1.96:0
@@ -82,8 +82,8 @@ export function withRoads(land){
          for(const side of [-1,1])box((t0+t1)/2,side*1.05,-.24,.24,.28,(t1-t0)*length+.02,log)
          const depth=drop+.9
          box(k,0,-.5,3.1,.26,.3,log,true)
-         for(const side of [-1,1])m.box(k*dx+side*1.28*c,k*dy-.5-depth/2,k*dz-side*1.28*s,.26,depth,.26,log,0,yaw,side*.05)
-         for(let d=1.6;d<depth-1;d+=3.1)for(const side of [-1,1])m.box(k*dx,k*dy-.5-d,k*dz,3.3,.13,.13,wood,0,yaw,side*.62)
+         for(const side of [-1,1])timber.box(k*dx+side*1.28*c,k*dy-.5-depth/2,k*dz-side*1.28*s,.26,depth,.26,log,0,yaw,side*.05)
+         for(let d=1.6;d<depth-1;d+=3.1)for(const side of [-1,1])timber.box(k*dx,k*dy-.5-d,k*dz,3.3,.13,.13,wood,0,yaw,side*.62)
        }
        if(drop<1.5||bay||along<open||along>length-shut)continue
        for(const side of [-1,1]){
@@ -100,13 +100,16 @@ export function withRoads(land){
        const px=k*dx,py=k*dy,pz=k*dz,up=deck?-.02:.02
        const spot=(a,d)=>{const u=px+d*cos(a),v=pz+d*sin(a);return [u,deck?py+up:max(py+up,outerHeight(x+u,z+v)-y+.05),v]}
        const tone=deck?plank:mix(ground([px,py,pz]),rut,.88)
-       for(let j=0;j<20;j++)m.tri(spot(0,0),spot((j+1)*PI/10,deck?half:1.3),spot(j*PI/10,deck?half:1.3),tone)
-       if(deck)m.cone(px,py-.3,pz,half,half,.24,14,log)
+       for(let j=0;j<20;j++)(deck?timber:m).tri(spot(0,0),spot((j+1)*PI/10,deck?half:1.3),spot(j*PI/10,deck?half:1.3),tone)
+       if(deck)timber.cone(px,py-.3,pz,half,half,.24,14,log)
      }
-     const mesh=m.build('camp_route'+serial++)
-     mesh.radius=length+5
-     props[mesh.name]=mesh
-     items.push([mesh.name,x,y,z,0,1,1,1,0])
+     for(const [name,part] of [['camp_route',m],['camp_trestle',timber]])if(part.idx.length){
+       const mesh=part.build(name+serial)
+       mesh.radius=length+5
+       props[mesh.name]=mesh
+       items.push([mesh.name,x,y,z,0,1,1,1,0])
+     }
+     serial++
    }
  }
  return {...land,props,items}

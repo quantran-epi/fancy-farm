@@ -6,8 +6,8 @@
 - **Bề mặt chụp thật:** `dist/nature.webp` gồm bảy lớp 1024 px: cỏ, đất cỏ, đất khô, vách đá, cát, cành lá, mặt nạ lá. Dựng lại bằng `tools/nature.html`, nguồn CC0 từ ambientCG và Poly Haven. Hàm `terrain` và `cliff` trong `dist/gpu.js` lấy màu đỉnh để chọn lớp và độ tối. Ảnh tải sau khung hình đầu, thiếu ảnh thì dùng màu phẳng.
 - `dist/foliage.js` dựng cây bằng thẻ lá cắt từ ảnh, chỉ dùng cho WebGL. Màu đỉnh lớn hơn 1,5 là tọa độ trên tờ lá. Cây ở bờ trong đổi sang cùng mẫu qua `wildKin`. Bản vẽ bằng CPU giữ mẫu cũ.
 - Nước phản chiếu trời theo góc nhìn (`surface`). Nền đất tối dưới tán cây (`shade` trong `buildOuterTerrain`).
-- Thời gian mỗi khung trên Apple M1, 1920×1200, trước và sau: mắt Minh 10,7 và 9,3 ms; toàn cảnh 0,26: 24 và 20,4 ms.
-- [ ] Trại, tường thành, cầu ván, người và thú vẫn là mẫu đơn giản, chưa có ảnh bề mặt.
+- Thời gian mỗi khung trên Apple M1, 1920×1200, trước và sau: mắt Minh 10,7 và 12,3 ms; toàn cảnh 0,8: 14,9 và 15 ms; toàn cảnh 0,26: 24 và 22,4 ms.
+- **Vật liệu:** `dist/crafts.webp` gồm năm lớp 512 px: gỗ, bê tông, sơn gỉ, vải, lông. `crafted` trong `dist/gpu.js` đoán vật liệu theo màu đỉnh (nâu là gỗ, xám là bê tông, màu đậm là thép sơn). `materialOf` xếp loại theo tên mẫu: xe luôn là thép sơn, người là vải, thú là lông, cây trồng và đèn giữ màu phẳng. Thêm mẫu mới thì kiểm tên trong hàm này.
 - Cây mọc theo vùng (`scatterWorld` trong `dist/landscape.js`): thông phía bắc và trên cao, sồi trong thung lũng, tre phía đông, liễu ven hồ. Anh đào chỉ có ở `orchardHill`, làm điểm mốc.
 - Nền trong và nền ngoài cùng một màu cỏ. Sọc chỉ còn ở ruộng thật. Cảnh xa nhạt và xanh dần trong `dist/gpu.js`, mây tan ở rìa.
 - 174 zombie tụ thành đàn sau khi lấy mẫu, giữ nguyên mã số từng con. Trên 120 hạt giống, số vụ cướp bị zombie chặn đổi từ 3 còn 2.

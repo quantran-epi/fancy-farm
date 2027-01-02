@@ -3002,11 +3002,16 @@ test('leaf cards stay on their sheet cell, and tall grass keeps off roads, camps
  const grass=meadow()
  assert.ok(grass.length>2000&&grass.length<9000)
  for(const [,x,y,z] of grass)assert.ok(!roadAt(x,z)&&shore(x,z)>1.5&&Math.abs(y-outerHeight(x,z))<1e-6)
- // One strip of seven square layers, as the shader indexes them.
- const b=fs.readFileSync('dist/nature.webp')
- assert.equal(b.toString('latin1',0,4)+b.toString('latin1',8,12),'RIFFWEBP')
- const at=b.indexOf('VP8 ')+14
- assert.deepEqual([b.readUInt16LE(at)&16383,b.readUInt16LE(at+2)&16383],[1024,7168])
+ // Each sheet is one strip of square layers, as the shader indexes them.
+ for(const [name,size,layers] of [['nature',1024,7],['crafts',512,5]]){
+  const b=fs.readFileSync('dist/'+name+'.webp'),at=b.indexOf('VP8 ')+14
+  assert.equal(b.toString('latin1',0,4)+b.toString('latin1',8,12),'RIFFWEBP')
+  assert.deepEqual([b.readUInt16LE(at)&16383,b.readUInt16LE(at+2)&16383],[size,size*layers])
+ }
+ const {materialOf}=await import('./dist/gpu.js')
+ for(const [name,kind] of Object.entries({tomato:0,lamp:0,npcPairMai:0,fortHouse:1,footbridge:1,camp_base3:1,npcGearRifle:1,
+  npcClayCoatZ7:2,npcLiteShin:2,wildZombie1:2,wildStag:3,npcClayPetHound:3,dairyBody:3,lostBus:4,far_lostBus:4,pickupPaint3:4}))
+  assert.equal(materialOf(name),kind,name)
 })
 test('living wildlife ecosystem renders valid meshes and animates grounded herds, birds, eagles and fish',()=>{
  const wild=createWildlife()

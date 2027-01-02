@@ -60,6 +60,46 @@ vec3 cliff(vec3 p,vec3 N,vec3 dx,vec3 dy){
   float broad=dot(textureGrad(nature,vec3(wide,3.),(dx.xy+vec2(dx.z,0.))*.031,(dy.xy+vec2(dy.z,0.))*.031).rgb,weigh);
   return c*(.45+1.12*broad);
 }
+// What people build and wear. 1 reads the material off the paint: brown is wood, grey is
+// concrete, a strong colour is paint over rusting steel. 2 is cloth, 3 is hair or plumage,
+// 4 a vehicle, all painted steel.
+uniform sampler2DArray craft;
+uniform int material;
+vec3 crafted(vec3 c,vec3 q,vec3 n){
+  if(material==0||natureOn<1.5)return c;
+  vec3 dx=dFdx(q),dy=dFdy(q),a=abs(n);
+  vec2 uv=q.xy,u=dx.xy,v=dy.xy;
+  if(a.y>a.x&&a.y>a.z){uv=q.xz;u=dx.xz;v=dy.xz;}
+  else if(a.x>a.z){uv=q.zy;u=dx.zy;v=dy.zy;}
+  float l=dot(c,weigh);
+  if(material==2||material==3){
+    float fine=material==2?5.5:2.6;
+    // Faces and hands stay smooth.
+    float skin=material==2?smoothstep(.38,.52,c.g)*smoothstep(.12,.24,c.r-c.b)*smoothstep(1.3,1.,(c.g-c.b)/max(.01,c.r-c.g)):0.;
+    float t=textureGrad(craft,vec3(uv*fine,material==2?3.:4.),u*fine,v*fine).g;
+    return mix(mix(vec3(l),c,.82)*(.42+1.16*t),c,skin);
+  }
+  float top=max(c.r,max(c.g,c.b)),s=(top-min(c.r,min(c.g,c.b)))/(top+.001),tan=c.g/(c.r+.001);
+  if(c.g>c.r*1.06&&c.g>c.b*1.25)return mix(vec3(l),c,.85); // leaves and lawns
+  float wood=smoothstep(.40,.48,tan)*(1.-smoothstep(.74,.82,tan))*smoothstep(.26,.38,s)*step(c.b,c.g);
+  if(material==4)wood=0.;
+  float stone=(1.-wood)*(1.-smoothstep(.34,.50,c.b>c.r?s*.82:s));
+  vec3 o=vec3(0.);
+  if(wood>0.){
+    float t=textureGrad(craft,vec3(uv*.9,0.),u*.9,v*.9).g;
+    o+=wood*mix(l*vec3(1.20,.97,.72),c,.35)*(.28+1.40*t);
+  }
+  if(stone>0.){
+    float t=textureGrad(craft,vec3(uv*.42,1.),u*.42,v*.42).g,w=textureGrad(craft,vec3(uv*.09+.3,1.),u*.09,v*.09).g;
+    o+=stone*mix(l*vec3(1.06,1.01,.92),c,.20)*(.28+.95*t+.55*w);
+  }
+  if(wood+stone<1.){
+    vec3 t=textureGrad(craft,vec3(uv*.55,2.),u*.55,v*.55).rgb;
+    float rust=smoothstep(.17,.36,t.r-t.b);
+    o+=(1.-wood-stone)*mix(mix(vec3(l),c,.80)*(.66+1.05*dot(t,weigh)),t*1.1,rust*.38);
+  }
+  return o;
+}
 vec3 terrain(vec3 c,vec3 p,vec3 N){
   if(natureOn<.5)return c;
   vec3 dx=dFdx(p),dy=dFdy(p);
@@ -163,6 +203,8 @@ out vec3 color;
 out vec3 lightPos;
 out vec3 norm;
 out vec3 clayPos;
+out vec3 body;
+out vec3 bodyNorm;
 vec3 transformAxis(vec3 p){
   float bow=sin(pitch),hold=cos(pitch);
   p=vec3(p.x,p.y*hold-p.z*bow,p.y*bow+p.z*hold);
@@ -174,6 +216,8 @@ void main(){
   norm=transformAxis(normal);
   color=paint;
   clayPos=position*.001;
+  body=position*.001*size;
+  bodyNorm=normal;
   fixturePos=p;
   groundPos=p.xz;
   vec3 sun=vec3((p.x-2.8-sunlight.x*p.y)/19.75,(-p.z+sunlight.y*p.y)/17.,.092-p.y*.121);
@@ -201,6 +245,8 @@ uniform int pass;
 uniform float clay;
 uniform vec4 touchPoint;
 in vec3 clayPos;
+in vec3 body;
+in vec3 bodyNorm;
 uniform sampler2DShadow sunDepth;
 uniform float texel;
 in vec2 groundPos;
@@ -309,6 +355,7 @@ void main(){
     c*=mix(vec3(1.),sunColor(),.36*(1.-a));
   }else{
     vec3 N=normalize(norm);
+    c=crafted(c,body,bodyNorm);
     if(pass==0)c=coat(c,groundPos,N.y);
     float lit=max(0.,dot(N,sunDirection()));
     float vis=pass==3?1.:visibility(lightPos,.0026+.003*(1.-lit));
@@ -340,6 +387,15 @@ void main(){
   if(beamCount>0)c+=searchlights(fixturePos);
   outputColor=vec4(c,1.);
 }`
+// Food, flowers and small lights keep their plain colour.
+const edible=/^(far_)?(o[0-9a-f]{6}|apple|berry|border|bush|cabbage|carrot|cherry|daisy|grain|grass|hay|hedge|pumpkin|rose|tomato|river(Plant|Fish)|sprout|tater|sweetcorn|produce|buns|eggs|plate|page|fire|cookfire|lamp|lantern|butterfly|fish|sea|dolphin|whale|ripple|fir|oak|tree)/
+const coats=/^(far_)?(wild|eagle|bird|dairy|duck|pullet|npcClayPet)/
+const materials=new Map()
+export function materialOf(name){
+  if(!materials.has(name))materials.set(name,/Evening|Pair/.test(name)?0:name.startsWith('wildZombie')?2:coats.test(name)?3:
+    /^(far_)?npc(?!Gear)/.test(name)?2:/^(far_)?(lostBus|pickup|air|base|hill)/.test(name)?4:edible.test(name)?0:1)
+  return materials.get(name)
+}
 const wildKin={fir:['outerPine',.55],oak:['outerOak',.55],tree:['outerOak',.5],cherry:['outerOak',.5],apple:['outerOak',.5],bush:['outerShrub',.5],grass:['outerGrass',1]}
 function makeProgram(gl,vs,fs){
   const p=gl.createProgram()
@@ -369,6 +425,8 @@ uniform int uKind;
 out vec3 color;
 out vec3 norm;
 out vec3 worldPos;
+out vec3 body;
+out vec3 bodyNorm;
 out float vary;
 vec3 transformAxis(vec3 p){
   float x=p.x*turn.w-p.y*turn.z;
@@ -384,6 +442,8 @@ void main(){
   }
   vec3 p=origin+transformAxis(local);
   worldPos=p;
+  body=local;
+  bodyNorm=normal;
   vary=fract(sin(dot(origin.xz,vec2(12.9898,78.233)))*43758.5453);
   norm=transformAxis(normal);
   // Mist carries its density here: full at the heart, nothing at the rim.
@@ -403,6 +463,8 @@ precision highp float;
 precision highp int;
 precision highp sampler2DArray;
 in float vary;
+in vec3 body;
+in vec3 bodyNorm;
 in vec3 color;
 in vec3 norm;
 in vec3 worldPos;
@@ -415,7 +477,7 @@ out vec4 outputColor;
 void main(){
   vec3 N=normalize(norm);
   vec3 paint=color,slope=dFdx(worldPos),rise=dFdy(worldPos);
-  bool leaf=color.r>1.5,wild=uKind==4||uKind==5||uKind==2;
+  bool leaf=color.r>1.5,wild=uKind!=1&&uKind!=3;
   if(leaf){
     // Cut out of a photograph: red and green carry its place on the sheet,
     // blue the species and how deep the spray sits in the crown.
@@ -434,6 +496,7 @@ void main(){
     else paint*=dye;
     paint*=(.50+.80*fract(color.b))*(.88+.24*vary);
   }else if(uKind==4)paint=terrain(color,worldPos,N);
+  else if(uKind==0)paint=crafted(color,body,bodyNorm);
   else if(uKind==5&&natureOn>.5)paint=cliff(worldPos,N,slope,rise)*clamp(.3+1.6*dot(color,weigh),.5,1.2)*mix(vec3(1.),vec3(.62,.78,.42),.75*smoothstep(.03,.12,color.g-max(color.r,color.b)));
   float lit=max(0.,dot(N,sunDirection()));
   float s=mix(.26,lit,sunlight.z);
@@ -665,34 +728,40 @@ export function gpuRenderer(canvas,geo,memory){
     batch.n=i/11
     if(i)gl.bufferSubData(gl.ARRAY_BUFFER,0,d,0,i)
   }
+  let worn=0
   function draw(batch,close=false){
     if(!batch.n)return
     const dense=batch.source?.startsWith('npcMinh')||batch.source?.startsWith('npcClay')
     const pair=close&&(batch.source.startsWith('npcPair')||batch.source==='npcHeadEvening'||batch.source==='npcEveningEyes')
     if(dense||pair)gl.uniform1f(clayLoc,pair?2:1)
+    if(batch.source){const k=pair?0:materialOf(batch.source);if(k!==worn)gl.uniform1i(materialLoc,worn=k)}
     gl.bindVertexArray(batch.vao)
     gl.drawElementsInstanced(gl.TRIANGLES,batch.count,gl.UNSIGNED_SHORT,0,batch.n)
     if(dense||pair)gl.uniform1f(clayLoc,0)
   }
-  // The ground and foliage photographs, one array on unit 1. Flat colour until they arrive.
+  // Ground and foliage photographs on unit 1, building materials on unit 2.
+  // Flat colour until they arrive.
   let natural=0
-  const sheet=gl.createTexture()
-  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D_ARRAY,sheet)
-  gl.texImage3D(gl.TEXTURE_2D_ARRAY,0,gl.RGBA8,1,1,7,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
-  gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.NEAREST)
+  const natureLoc=gl.getUniformLocation(p,'natureOn'),materialLoc=gl.getUniformLocation(p,'material')
+  for(const [i,name] of [[1,'nature'],[2,'craft']]){
+    gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D_ARRAY,gl.createTexture())
+    gl.texImage3D(gl.TEXTURE_2D_ARRAY,0,gl.RGBA8,1,1,7,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.NEAREST)
+    gl.uniform1i(gl.getUniformLocation(p,name),i)
+  }
   gl.activeTexture(gl.TEXTURE0)
-  const natureLoc=gl.getUniformLocation(p,'natureOn')
-  gl.uniform1i(gl.getUniformLocation(p,'nature'),1)
-  function setNature(image){
-    const size=image.width
-    gl.activeTexture(gl.TEXTURE1)
-    gl.texImage3D(gl.TEXTURE_2D_ARRAY,0,gl.RGBA8,size,size,7,0,gl.RGBA,gl.UNSIGNED_BYTE,image)
-    gl.generateMipmap(gl.TEXTURE_2D_ARRAY)
-    gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
-    const sharp=gl.getExtension('EXT_texture_filter_anisotropic')
-    if(sharp)gl.texParameterf(gl.TEXTURE_2D_ARRAY,sharp.TEXTURE_MAX_ANISOTROPY_EXT,4)
+  function setNature(...images){
+    for(const [i,image] of images.entries()){
+      const size=image.width
+      gl.activeTexture(gl.TEXTURE1+i)
+      gl.texImage3D(gl.TEXTURE_2D_ARRAY,0,gl.RGBA8,size,size,image.height/size,0,gl.RGBA,gl.UNSIGNED_BYTE,image)
+      gl.generateMipmap(gl.TEXTURE_2D_ARRAY)
+      gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+      const sharp=gl.getExtension('EXT_texture_filter_anisotropic')
+      if(sharp)gl.texParameterf(gl.TEXTURE_2D_ARRAY,sharp.TEXTURE_MAX_ANISOTROPY_EXT,4)
+    }
     gl.activeTexture(gl.TEXTURE0)
-    natural=1;gl.uniform1f(natureLoc,1)
+    natural=images.length;gl.uniform1f(natureLoc,natural)
   }
   const shadow=gl.createFramebuffer()
   const dummy=gl.createTexture()
@@ -797,8 +866,8 @@ export function gpuRenderer(canvas,geo,memory){
       outerProg=makeProgram(gl,outerVertexSource,outerFragmentSource)
       gl.useProgram(outerProg)
       const ul=n=>gl.getUniformLocation(outerProg,n)
-      outerU={beams:beamUniforms(ul),nature:ul('natureOn'),night:ul('nightTint'),eye:ul('eyeY'),orbit:ul('orbit'),lens:ul('lens'),time:ul('uTime'),kind:ul('uKind'),fog:ul('uFogColor'),range:ul('uFogRange'),sun:ul('sunlight'),water:ul('water'),ice:ul('iceCover')}
-      gl.uniform1i(ul('nature'),1)
+      outerU={beams:beamUniforms(ul),nature:ul('natureOn'),material:ul('material'),night:ul('nightTint'),eye:ul('eyeY'),orbit:ul('orbit'),lens:ul('lens'),time:ul('uTime'),kind:ul('uKind'),fog:ul('uFogColor'),range:ul('uFogRange'),sun:ul('sunlight'),water:ul('water'),ice:ul('iceCover')}
+      gl.uniform1i(ul('nature'),1);gl.uniform1i(ul('craft'),2)
     }
     function stationary(ch){
       const g=makeOuterGroup(ch,1)
@@ -921,6 +990,7 @@ export function gpuRenderer(canvas,geo,memory){
     gl.uniform1i(outerU.kind,4)
     for(const ch of outerChunks)if(inView(cam,ch.ball,0,0,0))draw(ch)
     gl.uniform1i(outerU.kind,0)
+    gl.uniform1i(outerU.material,1)
     // 2) Rigid landmarks & rocks (no breeze sway)
     for(const [name,g] of outerPropGroups){
       if(name==='outerCloud'||!rigid(name))continue
@@ -935,7 +1005,7 @@ export function gpuRenderer(canvas,geo,memory){
     }
     // 3) Living wildlife (deer herds, goats, boars, foxes, eagles, birds, fish)
     gl.uniform1i(outerU.kind,0)
-    for(const g of herds)draw(g)
+    for(const g of herds){gl.uniform1i(outerU.material,materialOf(g.name));draw(g)}
     // 4) Animated outer rivers, highland lakes & cascading waterfalls
     gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
     gl.uniform1i(outerU.kind,1)

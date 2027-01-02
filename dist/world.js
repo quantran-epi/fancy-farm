@@ -3068,11 +3068,14 @@ const decode=async src=>{
 async function groundPhotos(){
  const target=gpu
  try{
-   const r=await fetch('nature.webp')
-   if(!r.ok)throw Error(r.status)
-   const image=await createImageBitmap(await r.blob(),{colorSpaceConversion:'none'})
-   if(target===gpu)target.setNature(image)
-   image.close();changed=true
+   const images=await Promise.all(['nature.webp','crafts.webp'].map(async name=>{
+     const r=await fetch(name)
+     if(!r.ok)throw Error(name+' '+r.status)
+     return createImageBitmap(await r.blob(),{colorSpaceConversion:'none'})
+   }))
+   if(target===gpu)target.setNature(...images)
+   for(const image of images)image.close()
+   changed=true
  }catch(error){console.warn('Chưa tải được ảnh bề mặt',error.message)}
 }
 export async function init(state,onTap,tick){

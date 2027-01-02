@@ -5,7 +5,7 @@
 - [x] Thay đường nhựa và cầu bê tông bằng đường mòn đất, cầu gỗ. Giữ nguyên tọa độ, giờ đi và chi phí.
 - [x] Chia vùng cây, một đồi anh đào, nền cỏ liền màu, cảnh xa nhạt dần, zombie tụ đàn.
 - [x] Ảnh bề mặt thật cho cỏ, đất, đá, cát; cây bằng cành lá cắt từ ảnh; nước phản chiếu trời.
-- [ ] Ảnh bề mặt cho trại, tường thành, cầu ván.
+- [x] Ảnh gỗ, bê tông, sơn gỉ, vải, lông cho trại, tường thành, cầu, xe, người, thú.
 - [x] Nhà bếp riêng, nhà Minh một tầng, Nhà chung hai tầng, bỏ bàn bi-a. `npm test` đạt 509/509.
 - [ ] Xem trên điện thoại thật.
 
