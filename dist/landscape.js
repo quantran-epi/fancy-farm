@@ -290,7 +290,7 @@ function landHeight(x,z){
 export function terrainColor(x,z,y,slope){
  const bank=shore(x,z)
  // River gravel under the channel, pale sand again out in the bay.
- if(bank<1.1)return mix3(slope>.57?[149,136,115]:[230,196,133],[76,72,60],smooth(.2,-.6,bank)*(1-smooth(26,38,x)))
+ if(bank<1.1)return mix3(slope>.57?[149,136,115]:[230,196,133],[76,72,60],smooth(.2,-.6,bank)*(1-smooth(30,50,x+14*(noise2(x*.17,z*.17)-.5))))
  const n=noise2(x*.13+7,z*.13-5)-.5
  const macro=fbm(x*.032-3,z*.032+9,3)
  const distFromCenter=hypot(x,z-12)

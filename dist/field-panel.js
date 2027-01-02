@@ -30,7 +30,7 @@ export function fieldPanels({note,row,link,wide,btn,reqText}){
    if(pause)return note('Kiên · '+pause.label)+wide('Nhà chung','crew')
    return (t>=g.guard.staff[0].fed?note('Kiên đang đói. Khi xác nhận, Kiên sẽ ưu tiên lệnh của lão đại.'):'')+note(j.place+' · Khoảng '+tripTime(Math.ceil((j.end-j.start)/1000)))+
      row('🎒','Khi Kiên về',supplies(j.reward))+
-     '<p>Kiên sẽ hạ thuyền riêng bằng ròng rọc, chèo qua sông rồi đi bộ. Khi về, Kiên kéo thuyền lên vách. Minh có thể gọi bộ đàm suốt chuyến đi.</p>'+
+     '<p>Kiên sẽ thả thang dây xuống bến, chèo thuyền riêng qua sông rồi đi bộ. Khi về, Kiên leo lên và kéo thang lên. Minh có thể gọi bộ đàm suốt chuyến đi.</p>'+
      btn('Xác nhận cử Kiên đi','sendKien','wide')
  }
  function cabinet(g){

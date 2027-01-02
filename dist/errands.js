@@ -1,10 +1,11 @@
 // Kiên searches independently. Finish already paid legacy trades on load.
 import {sea} from './coast.js'
-import {localDay} from './climate.js'
+import {localDay,HOUR} from './climate.js'
+import {rearm} from './armory.js'
 import {duty} from './watch.js'
 import {log} from './life.js'
 import {toGate} from './household.js'
-import {camps,privateRoutes,privateDocks,trailPoint,davit} from './valley.js'
+import {camps,privateRoutes,privateDocks,trailPoint,jetty} from './valley.js'
 
 const searches={
  medicine:{i:3,title:'Tìm thuốc men',place:'Tủ cứu thương cũ',work:'Kiểm tra túi thuốc',reward:{medicine:2,cloth:1}},
@@ -16,7 +17,7 @@ export const supplies=stock=>Object.entries(stock).filter(([,n])=>n>0).map(([k,n
 export function orders(g,t){
  return Object.entries(searches).map(([key,s])=>({...s,key,day:localDay(t)}))
 }
-const anchor={x:davit.x,z:davit.z}
+const anchor={x:jetty.x,z:jetty.z}
 const climb=7200,wait=12000
 function itinerary(i,cargo){
  const length=privateRoutes[i].at(-1).length
@@ -82,6 +83,23 @@ export function useSupplies(g,key,t){
  log(g.life,text,t)
  return text
 }
+// The seven posts pool a separate salvage run at Vietnamese midnight.
+// It never draws from their defensive magazines or outside settlements.
+export function supplyShift(g,at){
+ const b=g.guard
+ if(localDay(at)!==localDay(at-HOUR)){
+   const stock=b.materials??={}
+   stock.metal=(stock.metal||0)+3
+   stock.cloth=(stock.cloth||0)+2
+   stock.medicine=(stock.medicine||0)+1
+   b.armory.rounds+=24
+   log(g.life,'M1–M7 gửi về 3 mảnh sắt, 2 tấm vải, 1 túi thuốc và 24 viên đạn.',at)
+ }
+ const issued=rearm(b,'watch')
+ if(issued)log(g.life,issued,at)
+ useSupplies(g,'kit',at)
+ useSupplies(g,'repair',at)
+}
 const clamp=k=>Math.max(0,Math.min(1,k))
 export function missionState(j,t){
  const returning=t>=j.back,work=t>=j.arrival&&!returning
@@ -89,13 +107,22 @@ export function missionState(j,t){
  const progress=clamp((at-j.footAt)/(j.arrival-j.footAt))
  const sailing=j.length-progress*j.distance>privateDocks[j.i].length
  const stage=work?'work':at<j.gateAt?'yard':at<j.footAt?'rope':sailing?'boat':'trail'
- const state=work?j.work:stage==='yard'?returning?'Về tới sân':'Ra chỗ treo thuyền':
-   stage==='rope'?returning?'Kéo thuyền lên vách':'Hạ thuyền xuống vách':
+ const state=work?j.work:stage==='yard'?returning?'Về tới sân':'Ra chỗ thang dây':
+   stage==='rope'?returning?'Leo thang dây lên sân':'Xuống thang dây ra bến':
    stage==='boat'?returning?'Chèo thuyền mang hàng về':'Chèo thuyền qua sông':
    returning?'Đang mang hàng về':'Đang đi tới '+j.place
- const detail=stage==='trail'||stage==='boat'?'Còn '+Math.ceil(j.distance*(returning?progress:1-progress))+' m tới '+(returning?'tời thuyền':j.place)+'.':
-   work?'Tôi đã tới '+j.place+'.':stage==='rope'?'Tôi đang giữ dây ròng rọc.':returning?'Tôi sắp về tới sân.':'Tôi đang tới '+j.place+'.'
+ const detail=stage==='trail'||stage==='boat'?'Còn '+Math.ceil(j.distance*(returning?progress:1-progress))+' m tới '+(returning?'bến thuyền':j.place)+'.':
+   work?'Tôi đã tới '+j.place+'.':stage==='rope'?'Tôi đang ở thang dây.':returning?'Tôi sắp về tới sân.':'Tôi đang tới '+j.place+'.'
  return {state,stage,at,returning,work,progress,detail,eta:Math.max(0,Math.ceil((j.end-t)/1000))}
+}
+// From the plank to the boat and back, f from 0 to 1. The climber faces the rock
+// on the river side of the rungs, then crosses the pier and steps aboard.
+export function ladderWalk(f,returning=false){
+ const out=clamp(f/.18),down=clamp((f-.2)/.58),aboard=clamp((f-.8)/.2)
+ const grip=jetty.ladderZ+.3,climbing=down>0&&down<1,walking=out<1||aboard>0
+ return {x:jetty.x,z:anchor.z+(grip-anchor.z)*out+(jetty.waterZ-grip)*aboard,
+   y:jetty.deck*down+(sea-jetty.deck)*aboard+.16*Math.sin(Math.PI*aboard),
+   a:walking&&!returning?0:Math.PI,step:walking?Math.sin(f*60):0,ladder:out,climbing,boat:aboard>.6}
 }
 // Reverse exactly the same paths and use terrain heights on both legs.
 // Audio reports and avatar positions agree even after offline catch-up.
@@ -111,9 +138,7 @@ export function fieldPose(j,t){
  }
  if(stage==='rope'){
    const f=clamp((at-j.gateAt)/(j.footAt-j.gateAt))
-   const extend=clamp(f/.32),descent=clamp((f-.32)/.68)
-   return {x:anchor.x,z:anchor.z+(davit.waterZ-anchor.z)*extend,y:sea*descent,
-     a:0,step:0,stage,returning,boat:true}
+   return {...ladderWalk(f,returning),stage,returning}
  }
  const distance=j.length-progress*j.distance
  const pos=trailPoint(j.i,distance,!returning,true)

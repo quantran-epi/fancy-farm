@@ -13,7 +13,9 @@ export {bus,nearBus,floor,riverZ,gully,terraces,spans,shelter}
 export const winch=[1.183,8.338]
 // Separate winches. Outsiders pick up at water level and never set foot on the hill.
 export const pickup=[winch[0],12.18]
-export const davit={x:-.277,z:9.29,waterZ:12.18,top:2.15}
+// Minh's own way out: a plank over the wall, a rope ladder that is only let down
+// while someone uses it, and a guarded pier with his boat. Guests stop at the winch.
+export const jetty={x:-.277,z:9.29,ladderZ:10.35,waterZ:12.18,deck:-8.82}
 export {radius}
 export function edge(a,d=0){
  const x=sin(a),z=cos(a),r=1/radius(x-.192,z-1.835)+d
@@ -96,7 +98,7 @@ function buildRoute(trail,i,personal=false,outer=null){
  }
  join(shoreline([path.at(-1).x,path.at(-1).z],water[0]),false)
  for(const point of water)join(point,true)
- if(!outer)join(personal?[davit.x,davit.waterZ]:pickup,true)
+ if(!outer)join(personal?[jetty.x,jetty.waterZ]:pickup,true)
  return path
 }
 // Separate outer moorings. These trails end on open water and do not

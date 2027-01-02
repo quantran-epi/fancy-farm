@@ -13,7 +13,7 @@ Hai gói này **chưa xong và chưa được duyệt hình**. Yêu cầu và c�
 | E1. Đồi trên mỏm đá | Đã lên `main` theo lệnh "được cái nào thì push main luôn". Người chơi xem trên game rồi mới làm E2 | `main` | phiên cũ |
 | D. Trạm M4, M7 | Đang làm mẫu, chờ duyệt ảnh rồi mới ghép | worktree trên máy người chơi, sẽ đẩy nhánh `goi/tram-m4-m7` | **phiên cũ nhận từ 14:10 ngày 02/01/2027**, phiên khác đừng làm |
 | E2, E3. Sân, vườn, vật nuôi, nhà cửa | Chờ người chơi duyệt E1 | chưa có | phiên mới |
-| F. Rút gọn tính năng | Chặng 1 đã lên `main`. Chặng 2 (F3 thị sát, F7 tự động, F8 dọn mã, F9 test) đang làm | `main` | phiên cũ giữ |
+| F. Rút gọn tính năng | Chặng 1 đã lên `main`. F7 tự động đã lên `main`. Còn F3 thị sát (Haiku đang làm), F8 dọn mã, F9 test | `main` | phiên cũ giữ |
 
 Phiên cũ có Chrome trên máy, đang chụp ảnh và đo khung hình cho gói A, B và E1. Kết quả sẽ ghi vào mục từng gói. Phiên khác không cần cài Chromium để làm phần này.
 
@@ -140,7 +140,8 @@ Nguyên văn: "làm 1 bến thuyền có người gác ở dưới chân đồi,
 - Bến gỗ nhỏ ở chân đá, thuyền của Minh buộc sẵn, có lính gác của đội Minh đứng bến.
 - Minh ra ngoài: thả thang dây, leo xuống, lên thuyền, kéo thang lên. Về thì ngược lại. Bình thường thang cuộn trên cao để kẻ đột nhập không dùng được.
 - Khách và thuyền năm trại vẫn dừng dưới tời hàng, không được vào bến này.
-- Xong thì sửa AGENTS.md: thuyền của Minh buộc ở bến, không còn treo trên ròng rọc.
+- **Đã xong và lên `main`**: bến, lính gác, thang dây, thuyền buộc sẵn, Kiên đi về qua bến. Thông số ở `jetty` (`valley.js`), đường leo ở `ladderWalk` (`errands.js`), hình ở `privateBoat` (`boats.js`), `climbLadder` (`household.js`), `pierGuard` (`watch-scene.js`), `dock()` (`tools/fort.py`). Thời gian mọi chuyến giữ nguyên.
+- **Còn lại**: Minh tự đi qua bến. Chờ F3 (thị sát trạm) của Haiku, rồi nối mắt Minh vào `ladderWalk`.
 
 ## Lag, bản cũ kẹt lại và chân đồi (xong ngày 02/01/2027)
 
@@ -150,4 +151,5 @@ Nguyên văn: "làm 1 bến thuyền có người gác ở dưới chân đồi,
 - Tải lại trang trước đây không đổi sang bản mới (`pwa.js`). Giờ trang chưa ai chạm vào sẽ tự chuyển.
 - Bản đồ bóng chỉ phủ tới độ cao -7,5 nên chân đồi luôn tối trên Chrome Mac. Đã nới tới đáy sông.
 - Chân đá xòe theo `flare` và `scarp` trong `river-raid.js`, `tools/fort.py` dùng chung. Chờ người chơi duyệt.
-- Còn sót: đáy sông hở một ô ở bờ nam (thấy từ trên cao), đường chấm ở mép ô nước.
+- Đã vá trên `main`: mảng tối dưới hào phía tây nam do lòng suối cũ còn khoét dưới mặt sông (`world.js`, điều kiện `coast<0`), nét chấm trắng giữa sông do mép tam giác nội suy lọt vào nhánh thác (`gpu.js`, ngưỡng `-.5`), vệt màu thẳng ở cửa vịnh đông (`terrainColor`).
+- Từ chặng 1 gói F, giao diện không còn nút cử Kiên đi (`field-panel.js` không nơi nào gọi). Thang dây vì thế chưa thả lần nào trên bản deploy, chỉ thấy khi F3 xong.

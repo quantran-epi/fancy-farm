@@ -266,6 +266,8 @@ function time(){
    arrival=q.at
    toast(callName(q.id)+' đã đến '+(q.goal.indoor?'trong nhà.':'điểm hẹn.'))
  }
+ const oldPlate=g.estate?.kitchen?.plate?.at,table=g.life.plate+'|'+g.life.cup
+ const changed=enlist(g,t)
  if(syncRescue(g,t,!document.hidden))save()
  syncOutside(g,t,!document.hidden)
  const prior=g.frontier.battle,chapter=g.frontier.thread,serial=g.frontier.society?.serial
@@ -275,8 +277,6 @@ function time(){
  const lit=warm(l)
  if(settleSignal(g,t))save()
  if(settleErrand(g,t))save()
- const oldPlate=g.estate?.kitchen?.plate?.at,table=g.life.plate+'|'+g.life.cup
- const changed=enlist(g,t)
  const stocked=storeBatches(g,t)
  syncLife(g,t)
  const kitchen=g.estate.kitchen
