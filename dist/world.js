@@ -8,6 +8,7 @@ import {aimCamera} from './flight.js'
 import {droneMeshes,drawDrones,flightCamera} from './drone-scene.js'
 import {bases} from './outpost-sites.js'
 import {defenseMeshes,drawOutposts,riverDrone,withOutposts,stationLamps} from './outpost-scene.js'
+import {detailedStations} from './outpost-yards.js'
 import {gang,raidingPair} from './camp-people.js'
 import {receivingGate} from './handoff.js'
 import {raidGate} from './field-scene.js'
@@ -3086,7 +3087,7 @@ async function campPhotos(target){
    }))
    strip=await createImageBitmap(image,{colorSpaceConversion:'none'})
    const models=unpackWilds(await decode(await data.arrayBuffer()))
-   if(target===gpu)target.setCamps(detailedCamps(models),strip)
+   if(target===gpu)target.setCamps([...detailedCamps(models),...detailedStations(models)],strip)
    changed=true
  }catch(error){console.warn('Dùng trại dự phòng',error.message)}
  finally{strip?.close()}

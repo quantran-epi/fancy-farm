@@ -560,6 +560,70 @@ uniform vec2 uFogRange;
 ${lighting}
 out vec4 outputColor;
 uniform sampler2DArray yard;
+// The whole part of blue names the surface at M4 and M7. Their rock continues the cliff.
+float grain(vec3 q){return texture(yard,vec3(q.xz*.21+q.y*vec2(.13,.19),4.)).g;}
+vec3 rampart(vec3 c,vec3 q,vec3 n,vec3 dx,vec3 dy){
+  int kind=int(c.b);c.b=fract(c.b);
+  bool river=uKind==10;
+  vec3 a=abs(n);
+  vec2 uv=a.y>max(a.x,a.z)?q.xz:a.x>a.z?q.zy:q.xy;
+  float l=dot(c,weigh),dirt=grain(q);
+  vec3 paint;
+  if(kind==1||kind==10){
+    float k=kind==1?1.:2.3;
+    paint=cliff(kind==1?worldPos:q*k,n,dx*k,dy*k);
+    if(kind==1)paint=mix(paint,texture(nature,vec3(worldPos.xz*.145,3.)).rgb*.78,smoothstep(.72,.9,n.y));
+    paint*=clamp(.25+1.7*l,.12,1.35);
+    float moss=smoothstep(.8,.95,n.y)*smoothstep(.42,.56,dirt);
+    if(kind==1)paint=mix(paint,texture(nature,vec3(worldPos.xz*.31,0.)).rgb*.72,moss*step(1.2,q.y));
+  }else if(kind==2){
+    float t=texture(craft,vec3(uv*.5,1.)).g,broad=texture(craft,vec3(uv*.11+.3,1.)).g;
+    float seam=a.y<.5?smoothstep(.016,.004,abs(fract(q.y/.24)-.5)*.24):0.;
+    float run=a.y<.5?smoothstep(.5,.72,texture(craft,vec3(uv*vec2(.9,.06),1.)).g):0.;
+    paint=c*vec3(1.02,1.,.95)*(.2+.78*t+.42*broad)*(1.-.22*seam)*(1.-.3*run);
+  }else if(kind==3){
+    float weave=texture(craft,vec3(uv*1.9,3.)).g;
+    paint=c*(.28+.72*weave+.34*dirt);
+    vec2 w=abs(fract(uv/.115)-.5)*.115,px=fwidth(uv)*.7+.004;
+    float wire=max(smoothstep(px.x,px.x*.4,.0575-w.x),smoothstep(px.y,px.y*.4,.0575-w.y));
+    paint*=1.-.5*wire*clamp(.014/max(px.x,px.y),0.,1.);
+  }else if(kind==4)paint=mix(texture(yard,vec3(uv.yx*.54,2.)).rgb,vec3(dot(texture(yard,vec3(uv.yx*.54,2.)).rgb,weigh)),.45)*(.35+2.1*c);
+  else if(kind==5){
+    float weave=texture(craft,vec3(uv*2.3,3.)).g;
+    paint=c*(.3+.85*weave+.28*dirt);
+  }else if(kind==6)paint=mix(texture(yard,vec3(uv*vec2(.52,-.52),0.)).rgb,vec3(.33,.32,.29),.38)*(.5+.9*c);
+  else if(kind==7){
+    vec3 dust=texture(yard,vec3(q.xz*.29,4.)).rgb,mud=texture(yard,vec3(q.zx*vec2(.21,.17),3.)).rgb;
+    float worn=1.-smoothstep(.5,1.25,abs(q.x)+.5*(dirt-.5)),rut=0.;
+    if(abs(q.y-.03)<.002){
+      if(q.z>3.9){
+        float edge=min(min(5.55-abs(q.x),8.25-q.z),abs(q.x)>4.6?q.z-4.1:1.);
+        if(edge<1.1*dirt+.25*sin(q.x*2.1+q.z*1.3)-.1)discard;
+        rut=(1.-smoothstep(.1,.24,abs(abs(q.z-6.12+.05*sin(q.x*1.7))-.72)))*smoothstep(1.1,1.7,abs(q.x));
+      }else worn=max(worn,1.-smoothstep(.3,.9,abs(q.z+.42)+.3*(dirt-.5)));
+    }
+    vec3 earth=mix(dust,mud,max(.25,rut));
+    paint=mix(vec3(dot(earth,weigh))*vec3(1.07,1.,.89),earth,.35)*(.5+.85*l)*(.84+.18*worn-.34*rut);
+  }else if(kind==8)paint=c*.8;
+  else if(kind==9){
+    // Garnish strips tied into a net. The gaps are cut out.
+    vec2 g=q.xz*9.+q.y*vec2(3.1,4.3);
+    float leaf=sin(g.x+1.9*sin(g.y*.73))*sin(g.y*1.13+1.7*sin(g.x*.61));
+    if(leaf<-.16)discard;
+    paint=mix(c,vec3(.36,.32,.22),smoothstep(.45,.58,dirt))*(.5+.5*leaf+.3*dirt);
+  }else{
+    vec3 chipped=texture(yard,vec3(uv*.73,6.)).rgb;
+    float worn=smoothstep(.16,.32,chipped.r-chipped.b);
+    paint=mix(c*(.42+1.05*dot(chipped,weigh)),chipped*.6,.5*worn);
+  }
+  // High water left silt over the lower courses at M7.
+  if(river&&kind!=7&&kind!=8){
+    float line=.92+.16*(dirt-.5)+.05*sin(q.x*.9+q.z*.7)-q.y;
+    vec3 silt=vec3(.43,.37,.28)*(.55+.75*dirt);
+    paint=mix(paint,silt,.52*smoothstep(-.02,.05,line)*smoothstep(1.4,.0,line)+.3*smoothstep(.045,.0,abs(line-.02)));
+  }
+  return paint;
+}
 vec3 salvage(vec3 c,vec3 q,vec3 n){
   vec3 a=abs(n);
   vec2 uv=a.y>max(a.x,a.z)?q.xz:a.x>a.z?q.zy:q.xy;
@@ -617,8 +681,8 @@ void main(){
   }else if(uKind==4)paint=terrain(color,worldPos,N);
   else if(uKind==0)paint=crafted(color,body,bodyNorm);
   else if(uKind>=7){
-    paint=uKind>=9?texture(yard,color).rgb:salvage(color,body,N);
-    vec3 shade=texture(yard,vec3(body.xz/16.+.5,float(textureSize(yard,0).z-2+(uKind&1^1)))).rgb;
+    paint=uKind>=11?texture(yard,color).rgb:uKind>=9?rampart(color,body,N,slope,rise):salvage(color,body,N);
+    vec3 shade=texture(yard,vec3(body.xz/16.+.5,float(textureSize(yard,0).z-4+(uKind-7)%4))).rgb;
     paint*=mix(.32+.68*shade.r,1.,smoothstep(.02,.35,body.y));
     paint*=mix(.57+.43*shade.g,1.,smoothstep(.05,1.35,body.y));
   }
@@ -656,7 +720,13 @@ void main(){
   if(uKind!=1&&uKind!=3)c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,(wild?1.:.84)-.3*fogT);
   c=mix(c,uFogColor,fogT*.74);
   c=nightColor(c);
-  if(uKind>=7){
+  if(uKind>=7&&(uKind-7)%4>1){
+    // Their own lanterns: one indoors, two at the gate.
+    vec3 desk=vec3((uKind-7)%4==2?1.9:-1.9,1.2,-1.75)-body,gate=vec3(1.31-abs(body.x),3.15-body.y,4.35-body.z);
+    float glow=2.4*max(0.,dot(N,normalize(desk)))/(1.+1.1*dot(desk,desk))+1.5*(.25+.75*max(0.,dot(N,normalize(gate))))/(1.+.7*dot(gate,gate));
+    c+=nightTint*paint*vec3(1.9,1.28,.66)*glow;
+    if(uKind<11&&int(color.b)==8)c=mix(c,vec3(1.,.82,.5),nightTint);
+  }else if(uKind>=7){
     vec3 fire=(uKind&1)==1?vec3(-2.65,.64,-2.61):vec3(-3.87,1.29,-.28);
     vec3 ray=fire-body;
     vec3 bench=(uKind&1)==1?vec3(1.25,1.491,-2.43):vec3(-.73,1.491,-2.42);
@@ -1005,14 +1075,14 @@ export function gpuRenderer(canvas,geo,memory){
     if(w!==512||!Number.isInteger(d)||d<23)throw Error('Ảnh trại không hợp lệ')
     const groups=[]
     gl.activeTexture(gl.TEXTURE3)
-    gl.texImage3D(gl.TEXTURE_2D_ARRAY,0,gl.RGBA8,w,w,d+2,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
+    gl.texImage3D(gl.TEXTURE_2D_ARRAY,0,gl.RGBA8,w,w,d+pairs.length,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
     gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,0,w,w,d,gl.RGBA,gl.UNSIGNED_BYTE,image)
     for(const [i,pair] of pairs.entries()){
       const {items}=outerPropGroups.get(pair[0].name)
       gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,d+i,w,w,1,gl.RGBA,gl.UNSIGNED_BYTE,campShade(pair,w))
       for(const [j,mesh] of pair.entries()){
         const g=makeOuterGroup(mesh,1)
-        g.items=items;g.kind=7+i+j*2
+        g.items=items;g.kind=7+i+j*4
         uploadOuter(g,items,lastCam);groups.push(g)
       }
     }

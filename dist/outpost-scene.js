@@ -13,7 +13,8 @@ import {visiting} from './rescue.js'
 // Station coordinates are local metres, Z+ toward the gate. A single rigid
 // draw per compound, with crew, crops and weapon joints animated separately.
 import {MeshBuilder,outerHeight} from './landscape.js'
-import {bases} from './outpost-sites.js'
+import {bases,deck,watchX,watchZ,gunX,gunZ,mountHeight,gateLampX,gateLampY,gateLampZ,cropRows as rows} from './outpost-sites.js'
+import {detailed,stationMesh} from './outpost-yards.js'
 import {floor,bayZ} from './highlands.js'
 import {groundY,camps} from './valley.js'
 import {fieldState,deployed} from './outposts.js'
@@ -23,7 +24,6 @@ import {cropMeshes} from './farm.js'
 const {sin,cos,PI,abs,min,max,atan2}=Math
 const dark=[39,53,62],iron=[76,94,98],trim=[198,217,209],gold=[255,191,44],glass=[88,192,218]
 const khaki=[169,160,106],plank=[146,93,53],wood=[206,146,75],sand=[211,180,119],pine=[52,93,80]
-const rows=[.38,1.46,2.54]
 const side=i=>i%2?-1:1
 function sign(m,x,y,z,n,color){
  m.box(x,y,z,.74,.88,.08,dark)
@@ -82,11 +82,8 @@ function marksman(m,x,z){
 }
 // All elevations are relative to the plateau. Guard and guns use these
 // same anchors, including on the mirrored sites.
-const deck=5.08,watchX=1.93,watchZ=-1.79
-const gunX=4.48,gunZ=3.58,wall=3.65
-const mountHeight=end=>end>0?5.02:5.73
+const wall=3.65
 const steel=[42,57,71],concrete=[158,169,165],plate=[86,108,121],ivory=[255,246,202]
-const gateLampX=1.31,gateLampY=3.19,gateLampZ=4.11
 export function stationLamps(b){
  return [-1,1].map(a=>[b.x+a*gateLampX,floor+b.h+gateLampY,b.z+gateLampZ,'camp'])
 }
@@ -203,6 +200,7 @@ function fortress(m,i,color){
  sign(m,.482,3.85,4.17,i+1,color)
 }
 export function baseMesh(i){
+ if(detailed(i))return stationMesh(i)
  const m=new MeshBuilder(),d=side(i),color=bases[i].color.map(c=>Math.round(c*255))
  m.box(0,-.107,0,8.96,.29,7.66,[126,128,88])
  m.box(.05,.049,-1,1.17,.052,5.28,[175,152,106])
@@ -454,6 +452,11 @@ export function drawOutposts(game,frustum,now,pose){
    const open=age>0?ramp(age/690)*ramp((team.board-age)/800):0
    for(const a of [-1,1]){
      const u=x+a*(.57+1.12*open)
+     if(detailed(i)){
+       pose('loft_iron',u,z+3.26,0,.13,y+1.68,0,3.21,1.116)
+       for(const h of [.29,1.62,3.06])pose('loft_shade',u,z+3.34,0,.06,y+h,0,.12,1.09)
+       continue
+     }
      pose('loft_iron',u,z+3.7,0,.21,y+1.59,0,3.18,1.115)
      for(const h of [.46,1.19,1.92,2.65])pose('loft_shade',u,z+3.84,0,.11,y+h,0,.57,.965)
      for(const h of [1.29,1.87])pose('loft_brass',u-a*.09,z+3.921,0,.065,y+h,-a*.46,.21,1.026)
