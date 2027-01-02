@@ -2,7 +2,7 @@
 
 ## Ưu tiên đồi chính · 02/01/2027 · đọc trước
 
-Chỉ có một đồi của Minh. Các số trong tên commit cũ là thứ tự đợt sửa, không phải địa điểm. Người chơi duyệt hướng quân đội như M4/M7 và muốn đẩy ngay sau mỗi mốc. Phối cảnh là tham khảo, không phải ảnh trong app. Đã đẩy M1 `98de4f6`, M2 `e883cd4`, M3 `323a282`. M4 và M7 có sẵn. M5 đã xong, tiếp tục M6. Thị sát F3 giữ riêng, chưa ghép.
+Chỉ có một đồi của Minh. Các số trong tên commit cũ là thứ tự đợt sửa, không phải địa điểm. Người chơi duyệt hướng quân đội như M4/M7 và muốn đẩy ngay sau mỗi mốc. Phối cảnh là tham khảo, không phải ảnh trong app. Đã đẩy M1 `98de4f6`, M2 `e883cd4`, M3 `323a282`. M4 và M7 có sẵn. M5 `2ded766` và M6 đã xong trên main. Thị sát F3 giữ riêng, chưa ghép.
 
 Đã viết kế hoạch ở đầu [PLAN.md](PLAN.md). Giữ sân trên mỏm đá, phối vật liệu M4 và M7, không tạo trạm mới. Mỗi bước cập nhật ba tệp tiến độ và đẩy lên `main`.
 
@@ -12,9 +12,9 @@ Chỉ có một đồi của Minh. Các số trong tên commit cũ là thứ t�
 
 - **Sân tăng gia và bờ ao** `8769728`. Sân tăng gia đã có 12 giàn quay về mép sau, viền gỗ và đá, bàn dụng cụ và bờ ao. Thêm kiểm tra đất trồng, chỗ đứng khi thu hoạch, lối câu và vùng của guồng nước. Không thay đổi logic sinh hoạt hoặc vật nuôi. Đạt 529/529 bài kiểm thử. Gói Blender 1.784.120 byte.
 
-**Bước kế tiếp** Kiểm tra sinh hoạt và góc nhìn ngay trên đồi này. Bản máy hiện tại thiếu Chrome. Đã dựng riêng các mô hình trên OpenGL ES, chưa nghiệm thu trong trình duyệt. Nếu chưa có máy phù hợp, giữ mục này mở và tiếp tục M6. Xem các lệnh ở đầu PLAN.md.
+**Bước kế tiếp** Kiểm tra sinh hoạt và góc nhìn ngay trên đồi này. Bản máy hiện tại thiếu Chrome. Đã dựng riêng các mô hình đồi và bảy trạm bằng OpenGL ES. Còn kiểm tra ngày, đêm, chuyển động, chạm trên điện thoại và đo thời gian khung hình. Mẫu vật nuôi giữ nguyên. Nếu chưa có máy phù hợp, giữ mục này mở và tiếp tục F3 theo chỉ dẫn bên dưới. Xem các lệnh ở đầu PLAN.md.
 
-## Năm trạm còn lại · 02/01/2027
+## Năm trạm sau hai mẫu đã duyệt · 02/01/2027
 
 Người chơi đã duyệt M4 và M7 trong game và yêu cầu làm các trạm còn lại trước. Tiếp tục từ `main` sau `b6e9c33`. Không ghép lại các nhánh trạm mẫu, đồi hoặc bến thuyền. Mỗi mốc chạy `node tools/pwa.mjs`, `node tools/guide.mjs --check`, `npm test` và `git diff --check`. Bài kiểm tra hình học dùng cả lưới dự phòng và lưới đủ vật dụng, gồm chỗ đứng, đường ra xe, cổng, hai ô đỗ, nòng súng và mặt nền.
 
@@ -23,8 +23,9 @@ Các mốc đã đẩy
 - **M2**. Đồn rừng có tường gỗ chồng trên chân đá, mái dốc, lưới ngụy trang, gỗ dự trữ và kho phía sau. Dời thanh chống lưới để giữ lối cổng rộng 2 m. Kiểm thử 526/526.
 - **M3**. Tường đá khối, cần trục giàn có đối trọng, cáp và móc treo trên bãi đá. Nhà trực có mái tôn trên dầm thép. Kiểm thử 526/526.
 - **M5**. Đầu cầu gỗ có khung giằng chéo, cổng liên kết bằng dầm, máy tời và gỗ thay mặt cầu. Nâng dây giằng khỏi lối lính gác. Không thêm cầu hoặc đổi tuyến đường. Kiểm thử 529/529.
+- **M6**. Đài quan sát có ăng-ten parabol, cột đo gió và bệ đá. Cả bảy trạm dùng chung cách dựng lưới dự phòng và lưới chi tiết, giữ lối ra xe và góc bắn. Kiểm thử 529/529.
 
-Còn lại trong gói D. M6.
+Còn kiểm tra hình trong game. Giữ đường đi `fromWork` khi ghép F3, không đưa lại các hàm dựng trạm cũ. Các bàn giao cũ bên dưới chỉ dùng để tra cứu lịch sử và chỉ dẫn ghép F3.
 
 Giữ nhánh thị sát `goi/thi-sat` riêng. Khi tiếp tục F3, giữ `fromWork` và các vị trí làm việc mới ở tất cả trạm. Trước khi xác nhận hình trên điện thoại, dùng drone kiểm tra ban ngày và đêm. Máy làm trạm lần này không có tệp thực thi Chromium.
 

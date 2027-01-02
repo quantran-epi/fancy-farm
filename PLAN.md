@@ -2,7 +2,7 @@
 
 ## Ưu tiên hiện tại · Đồi Minh theo phong cách M4 và M7 · 02/01/2027
 
-Người chơi đã duyệt hai trạm mẫu và hướng phối cảnh doanh trại cho đồi chính. Làm đồi trước, sau đó hoàn thiện M5 và M6. Giữ nguyên đồi Minh, không tạo trạm M0. Các chỉ dẫn cũ về chờ E1, chờ hai trạm mẫu và không đẩy mã đã được thay thế. Đọc `CHECKPOINT-GOI-VIEC.md` để biết mốc kế tiếp. Đây là kế hoạch triển khai, không phải danh sách đã hoàn tất.
+Người chơi đã duyệt hai trạm mẫu và hướng phối cảnh doanh trại cho đồi chính. Đã làm các khu vực trên đồi và hoàn thiện M5, M6. Còn kiểm tra hình trong game và hiệu năng. Giữ nguyên đồi Minh, không tạo trạm M0. Các chỉ dẫn cũ về chờ E1, chờ hai trạm mẫu và không đẩy mã đã được thay thế. Đọc `CHECKPOINT-GOI-VIEC.md` để biết mốc kế tiếp. Tiến độ từng khu vực nằm ở đầu CHECKLIST.md.
 
 ### Mặt bằng và cảm giác trong game
 
@@ -151,10 +151,11 @@ Sông quanh đồi Minh (tầm mắt Minh và sát mặt nước), sông ngoài,
 3. Kiểm tra giao diện ở 360, 390, 768, 1280 px. Đo khung hình.
 4. Cập nhật `CHECKPOINT.md`, `CHECKLIST.md`, xóa `PLAN.md`, commit, đẩy `main`, so mã băm trên Pages.
 
-## Gói D: trạm M1 đến M7 của Minh (ĐÃ DUYỆT HƯỚNG, làm mẫu M4 và M7 trước)
-Người chơi yêu cầu đề xuất sau gói trại: các trạm lệch với cảnh và gặp lỗi tương tự. Ảnh hiện trạng: `/tmp/ff/minh/now2.jpg`. Mã: `dist/outpost-scene.js` (`fortress`, `tower`, `bastion`, `drawOutposts`), `dist/outpost-sites.js`.
-Hướng: cùng một quân đội, bảy địa hình. M1 đập hồ, M2 đồn rừng, M3 mỏ đá, M4 hang dưới vách, M5 đầu cầu gỗ, M6 đài quan sát đỉnh cao, M7 tiền đồn chính gần sông. Giữ 8 người, lệnh, súng, drone, xe, kho, thời gian chuyến đi. Làm mẫu M4 và M7 trước, sau khi 2 trại mẫu được duyệt.
-Người chơi duyệt ngày 2027-01-02: "duyệt bảng trên, làm mẫu 2 trạm trước, đồi cũng cần nghiên cứu chỉnh". Bắt đầu khi bộ đồ vật của 2 trại mẫu xong. Năm trạm còn lại chờ duyệt ảnh M4 và M7.
+## Gói D · Bảy trạm của Minh
+
+Người chơi đã duyệt M4 và M7 trong game ngày 02/01/2027. Cả bảy mô hình đã có trên main. Mã dựng hình trong `dist/outpost-yards.js`, cổng và lính trong `dist/outpost-scene.js`, tọa độ trong `dist/outpost-sites.js`.
+
+Hướng: cùng một quân đội, bảy địa hình. M1 đập hồ, M2 đồn rừng, M3 mỏ đá, M4 hang dưới vách, M5 đầu cầu gỗ, M6 đài quan sát đỉnh cao, M7 tiền đồn chính gần sông. Giữ 8 người, lệnh, súng, drone, xe, kho, thời gian chuyến đi. Kiểm tra lại từ drone, khi xuất phát và khi trở về từng trạm.
 
 ## Gói E · Đề bài ban đầu, E1 đã được duyệt
 Người chơi duyệt ngày 2027-01-02: "ok duyệt hướng pháo đài trên mỏm đá, làm mẫu đợt 1 trước, giao subagent làm, bạn viết implementation chi tiết., xong đợt 1 tôi duyệt thì tiếp tục". E2 và E3 chưa được làm. Chó, mèo và đàn vật nuôi: đã duyệt đổi sang mẫu thật ("chó mèo và đàn vật nuôi cũng đổi mẫu thật nhé", "nhưng sẽ làm sau khi tôi duyệt đợt 1"), thuộc E2, không làm trong E1. Ảnh hiện trạng: `/tmp/ff/minh/h2.jpg` (từ trên), `/tmp/ff/minh/yard.jpg` (trong sân).

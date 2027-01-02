@@ -6904,7 +6904,7 @@ test('Detailed stations keep crew, gate lane, truck bays and gun arcs clear of t
    }
    return best
  }
- assert.deepEqual(packs.map(([base])=>base.station),[1,2,3,4,5,7])
+ assert.deepEqual(packs.map(([base])=>base.station),[1,2,3,4,5,6,7])
  for(const pack of packs)for(const meshes of [[stationMesh(pack[0].station-1)],pack]){
    const i=pack[0].station-1
    assert.equal(pack[0].name,'camp_base'+i)

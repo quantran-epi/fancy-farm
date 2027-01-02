@@ -574,7 +574,7 @@ ${lighting}
 out vec4 outputColor;
 uniform sampler2DArray yard;
 uniform vec3 yardInfo; // Shadow layer, radio desk x, flood stain.
-// The whole part of blue names the surface at M4 and M7. Their rock continues the cliff.
+// The integer part of blue selects a surface for all seven stations.
 float grain(vec3 q){return texture(yard,vec3(q.xz*.21+q.y*vec2(.13,.19),4.)).g;}
 vec3 rampart(vec3 c,vec3 q,vec3 n,vec3 dx,vec3 dy){
   int kind=int(c.b);c.b=fract(c.b);

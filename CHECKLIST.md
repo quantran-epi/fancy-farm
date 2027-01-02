@@ -37,9 +37,10 @@
 - [x] M2 trong rừng.
 - [x] M3 ở mỏ đá.
 - [x] M5 tại đầu cầu gỗ.
-- [ ] M6 trên đỉnh cao.
+- [x] M6 trên đỉnh cao.
 - [x] Bản thử E1 trên nhánh `goi/doi-e1-0201`. Dựng mỏm đá, tường và chòi, kiểm tra 10 góc cả lúc giao tranh.
-- [ ] E1 đã ghép và được duyệt. Còn đo trên Chrome, làm sân, vườn, vật nuôi ở E2 và nhà cửa ở E3.
+- [x] E1 đã ghép và được duyệt. Đã sửa sân, vườn và nhà cửa trên đồi.
+- [ ] Đo trên Chrome, kiểm tra các trạm khi vào game và thay mẫu vật nuôi theo kế hoạch.
 - [ ] Rút gọn tính năng, mọi việc vận hành qua Kiên, chỉ xem nơi xa bằng drone hoặc đi thị sát.
 - [x] Nhà bếp riêng, nhà Minh một tầng, Nhà chung hai tầng, bỏ bàn bi-a. `npm test` đạt 509/509.
 - [ ] Xem trên điện thoại thật.

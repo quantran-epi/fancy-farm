@@ -12,6 +12,8 @@
 
 ## Trạm M1–M7 · 02/01/2027
 
+- M6 đạt 529/529. Đài quan sát có ăng-ten parabol, cột đo gió và bệ đá. Cả bảy trạm dùng chung cách dựng lưới dự phòng và lưới chi tiết, giữ lối ra xe và góc bắn.
+
 - M5 đạt 529/529. Đầu cầu gỗ có khung giằng chéo, cổng liên kết bằng dầm, máy tời và gỗ thay mặt cầu. Nâng dây giằng khỏi lối lính gác. Không thêm cầu hoặc đổi tuyến đường.
 
 - M3 đạt 526/526. Tường đá khối, cần trục giàn có đối trọng, cáp và móc treo trên bãi đá. Nhà trực có mái tôn trên dầm thép.

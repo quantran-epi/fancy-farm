@@ -10,7 +10,7 @@ const steel=[150,155,151,0],dark=[54,58,57,0],drab=[84,89,66,0],panel=[38,46,58,
 const rock=[152,146,136,1],stone=[146,139,126,10],concrete=[186,181,168,2],basket=[139,125,95,3]
 const wood=[124,101,76,4],old=[96,80,62,4],crate=[92,91,64,4],canvas=[121,120,91,5],sack=[156,141,110,5]
 const rust=[122,97,82,6],soil=[134,114,89,7],lamp=[250,224,164,8],net=[112,112,80,9],white=[222,219,204,11]
-const designs=[dam,forest,quarry,cliffPost,bridgehead,null,riverBase]
+const designs=[dam,forest,quarry,cliffPost,bridgehead,summit,riverBase]
 export const detailed=i=>!!designs[i]
 const ramp=n=>{const t=min(1,max(0,n));return t*t*(3-2*t)}
 const dice=n=>{const s=sin(n*12.9898)*43758.5453;return s-Math.floor(s)}
@@ -679,8 +679,64 @@ function bridgehead(s,d){
  s.prop('metal_jerrycan',-3.33,.04,3.17,.09,.91)
 }
 
+// M6. Wind-scoured ridge, cold-weather hut, parabolic receiver and anemometer.
+function summit(s,d,b){
+ const armour=[105,115,110,0]
+ garrison(s,d,6,steel,concrete,2.91,true)
+ for(const e of [-1,1]){
+   s.box(e*4.54,1.26,0,.76,2.72,6.31,tint(concrete,.84))
+   s.box(e*4.55,2.72,0,.87,.22,6.25,dark)
+   for(let j=-3;j<=3;j++){
+     const z=j*.893,u=5.21*e,h=2.58+.33*cos(1.77*j)
+     const y=min(-.12,groundY(b.x+d*u,b.z+z)-floor-b.h-.63)
+     s.stamp(cobble,u,(h+y)/2,z,1.48,h-y,1.42,.31*sin(j),tint(rock,.76+.18*dice(j+e)),.31,3*j)
+     s.box(e*4.54,3.04,z,.154,.58,.82,armour,0,.05*j,e*.21)
+   }
+   for(let j=0;j<4;j++){
+     const u=e*(2.016+j*.572)
+     s.box(u,1.65,4,.51,2.65,.139,armour)
+     for(const y of [.58,2.53])s.box(u,y,4.09,.37,.079,.081,dark)
+   }
+   s.box(e*2.86,3.24,3.92,2.32,.17,.79,dark)
+   s.pole([e*1.43,3.45,3.7],[e*2.28,3.97,3.46],.073,steel)
+   s.box(e*1.5,3.96,3.68,1.73,.11,.94,armour,.145)
+   s.prop('metal_jerrycan',e*3.16,.03,3.13,e*.14,.82)
+ }
+ s.box(0,1.47,-3.92,8.14,3.21,.67,concrete)
+ for(const y of [.42,1.63,2.81])s.box(0,y,-4.31,8.48,.17,.17,dark)
+ s.box(-1.99,2.28,-2.1,4.05,.246,2.92,dark)
+ for(let k=0;k<9;k++)s.box(-3.89+k*.47,2.434,-2.1,.068,.079,2.93,steel)
+ // The receiver is supported above the roof, behind both gate turrets.
+ const x=-2.12,z=-2.41
+ s.cone(x,2.39,z,.66,.41,.39,10,concrete)
+ s.cone(x,2.78,z,.18,.15,1.84,9,dark)
+ for(const e of [-1,1])s.pole([x+e*.78,2.41,z],[x,4.13,z],.059,steel)
+ const rim=(k,r)=>{
+   const a=PI*k/12,h=r*sin(a),v=.328*r*r
+   return [x+r*cos(a),4.63+.77*h+.638*v,z-.638*h+.77*v]
+ }
+ s.sheet(24,5,(k,j)=>rim(k,.044+j*.266),(i,j)=>tint(concrete,.94+.05*((i+j)%2)),true)
+ for(let k=0;k<24;k++){
+   s.pole(rim(k,1.374),rim(k+1,1.374),.035,steel)
+   if(k%3===0)for(let m=0;m<3;m++)s.pole(rim(k,.46*m),rim(k,.46*(m+1)),.027,dark)
+   if(k%8===0)s.pole(rim(k,1.21),[x,5.36,z+.883],.021,dark)
+ }
+ s.pole([x,5.318,z+.83],[x,5.427,z+.966],.115,armour)
+ // Survey mast with directional vanes on the back wall.
+ s.pole([.22,-.16,-4.48],[.22,8.82,-4.48],.075,steel)
+ for(const y of [4.95,6.84])s.pole([-.47,y,-4.48],[.91,y,-4.48],.028,dark)
+ for(const u of [-.46,.91])s.pole([u,6.28,-4.48],[u,7.37,-4.48],.022,dark)
+ for(let j=0;j<3;j++){
+   const a=j*2*PI/3,u=.22+.43*sin(a),v=-4.48+.43*cos(a)
+   s.pole([.22,8.47,-4.48],[u,8.47,v],.023,steel)
+   s.cone(u,8.38,v,.085,.124,.145,7,armour)
+ }
+ s.cone(.22,8.8,-4.48,.085,.074,.156,7,lamp)
+ s.prop('wooden_crate_02',1.63,.02,-4.94,.26,.76)
+}
+
 // Where the radio operator, the medic and a casualty stand, in u and z.
-// Other posts keep their old places, which the boarding walk starts from.
+// The first leg of boardingPose still starts from the common positions.
 const places=[{u:-1.25,z:-1.6,turn:-PI/2},{u:2.15,z:1.5,turn:PI/2},{u:2.15,z:-.2,turn:.14}]
 const common=[{u:2.105,z:.53},{u:2.97,z:.44}]
 export const workplace=(i,k)=>detailed(i)?places[k]:null
@@ -707,7 +763,7 @@ export function stationMesh(i,props){
 }
 // Same packing as the two camps: two UVs and a photograph number in the paint.
 export function detailedStations(models){
- return bases.map((_,i)=>i).filter(detailed).map(i=>{
+ return bases.map((_,i)=>{
    const props=[],base=stationMesh(i,props),m=new MeshBuilder()
    for(const [name,x,y,z,a,k] of props){
      const {positions:p,normals:n,colors:c,indices}=models[name],start=m.pos.length/3,s=sin(a),r=cos(a)
