@@ -88,7 +88,7 @@ export function directVisit(q,depth,side,now,quiet=false){
  depth=min(1,max(-1,depth))
  if(Number.isFinite(now)){
    const previous=q.depth??0
-   const hit=max(0,compression(depth)-compression(previous))
+   const change=compression(depth)-compression(previous),hit=max(0,change)
    if(depth!==previous){
      const state=climaxState(q,now)
      if(!state.spent){
@@ -105,7 +105,10 @@ export function directVisit(q,depth,side,now,quiet=false){
    const {depth:d=0,side:x=0,soft=d}=controls(q,now)
    const [bounce,v]=spring(q.input,now),[follow,speed]=spring(q.input,now,true)
    const kick=min(Math.sqrt(max(0,4-bounce*bounce)),v+1.6*hit)
-   const impulse=min(Math.sqrt(max(0,3-follow*follow)),speed+1.55*hit)
+   // Keep velocity through reversal. Releasing pressure gives a smaller,
+   // opposite impulse, bounded by the same energy budget as compression.
+   const bound=Math.sqrt(max(0,3-follow*follow))
+   const impulse=max(-bound,min(bound,speed+1.7*hit+.58*min(0,change)))
    q.input=quiet?null:{time:now,depth:d,side:x,soft,bounce,kick,follow,impulse}
  }else q.input=null
  q.depth=depth
@@ -159,7 +162,7 @@ function sample(q,t,quiet,frameMs=0){
  // A slow frame can skip the entire first lobe. Display the missed crest
  // once, without retiming the gesture, the camera or the next impulse.
  const age=t-q.input?.time
- const missed=age>90&&age<420&&age-frameMs<45&&q.input.impulse>0
+ const missed=age>90&&age<420&&age-frameMs<45&&Math.abs(q.input.impulse)>.08
  const impact=missed?q.input.time+60:t
  p.bounce=quiet?0:spring(q.input,impact)[0]
  p.follow=quiet?0:spring(q.input,impact,true)[0]

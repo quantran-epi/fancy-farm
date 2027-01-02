@@ -257,8 +257,10 @@ export function duetFrame(p,aspect,focus=0){
  const mouthY=mai.head*(.065+.006*open+.002*lick)+.002*aperture*(1-load)
  const mouthZ=mai.head*(.103+.006*open+.003*purse-.003*load)-.003*(1-aperture)
  const lipCenter=at(head,headYaw,headPitch,0,-mouthY,mouthZ,tilt)
- // Pressure settles on the lower jaw, not the middle of the upper lip.
- const mouth=at(lipCenter,headYaw,headPitch,0,-n*(.009*aperture+.008*press),0,tilt)
+ // Seat the contact on the lower jaw. At a head-on view the upper
+ // vermilion otherwise disappears entirely behind the foreground mesh.
+ const seat=visible*touch
+ const mouth=at(lipCenter,headYaw,headPitch,0,-n*(.009*aperture+.008*press+(.011-.004*press)*seat),0,tilt)
  const lower=at(hip,a,pelvic,0,-.121+.006*load,.018)
  const contact=blend(lower,mouth,n)
  // A common surface constraint solves both roots. Slide along the
@@ -284,7 +286,7 @@ export function duetFrame(p,aspect,focus=0){
  const aim=dir(gaze,blend(contact,pivot,.18))
  const look=mix(pitch,atan2(-aim[1],-aim[2])-.045,close)
  return {hip,a,bow,spine,pelvic,head,headYaw,headPitch,tilt,body,bend,turn,grip,load,
-   lipCenter,mouth,contact,pivot,axis,close,eyePoint:eye,depth,lick,purse,open,feel,breath,lag,recoil,follow,visible,aperture,seal,
+   lipCenter,mouth,contact,pivot,axis,close,eyePoint:eye,depth,lick,purse,open,feel,breath,lag,recoil,follow,visible,aperture,seal,seat,
    touch:[...add(contact,x0,y0,z0),touch*(.55+.45*load)],
    eye:[x0+gaze[0],z0+gaze[2],mix(yaw,PI,close),y0+gaze[1],look]}
 }
@@ -302,7 +304,7 @@ export function drawPartner(out,{pair,p},t,geo){
  if(visible>.001){
    const lip=at(pair.lipCenter,headYaw,headPitch,0,0,-.014*(1-visible)+.005*(1-aperture)-.0015*aperture,tilt)
    const scale=visible*(.75+.13*aperture+.04*load)
-   const rim=part(out,'PairLips',lip,headYaw,headPitch,tilt,scale*(1+.04*aperture),scale,scale)
+   const rim=part(out,'PairLips',lip,headYaw,headPitch,tilt,scale*(1+.04*aperture+.08*pair.seat),scale,scale)
    if(geo)rim.deformed=shape(geo,'Lips',aperture,min(1,purse+.35*pair.seal),side)
    if(lick>.001){
      const sweep=sin(PI*(depth+.025)/.054)*lick

@@ -12276,6 +12276,45 @@ test('lowered gaze keeps the contact framed through the full travel, including c
    }
  }
 })
+test('the lip rim stays visible from both player cameras through a stroke and pose changes',async()=>{
+ const {choose,visitPose,visitMai,visitHands,directVisit,visitZoom}=await import('./dist/visit.js')
+ const {installCast,castSource}=await import('./dist/cast.js')
+ const geo={}
+ for(const id of ['duet','evening'])installCast(gunzipSync(fs.readFileSync(`dist/${id}.bin.gz`)),geo)
+ const eng=(await WebAssembly.instantiate(fs.readFileSync('dist/engine.wasm'),{env:{abort:assert.fail}})).instance.exports
+ const w=240,h=460
+ for(const down of [false,true]){
+   const q={mode:'turn',since:0,inbound:{end:0},enter:0,depth:-1,look:{down,time:0,from:+down}}
+   const visible=time=>{
+     const f=visitPose(q,time,false,w/h),[x,z,a,eye,pitch]=f.eye,out=[]
+     visitHands(out,f);visitMai(out,f,0,geo)
+     const rim=out.find(o=>o[0]==='npcPairLips')
+     if(!rim)return 0
+     const cam=eyeCamera({x,z,eye},{yaw:a-Math.PI,pitch,zoom:visitZoom(w,h,f)},w,h,true)
+     const buf=eng.camera(w,h,cam.focal,cam.yaw,cam.pitch,x,z)
+     eng.perspective(eye);eng.begin(0);eng.begin(3)
+     const draw=o=>{
+       const [,size,faces,block]=geo[o[0]]
+       eng.draw(castSource(eng.memory,o.deformed||block,o.pitch,size),size,faces,3,...o.slice(1))
+     }
+     for(const o of out)if(o!==rim)draw(o)
+     const pixels=new Uint32Array(eng.memory.buffer,buf,w*h),before=pixels.slice()
+     draw(rim)
+     return pixels.reduce((n,p,i)=>n+(p!==before[i]),0)
+   }
+   choose(q,'near',3000)
+   assert.equal(visible(3100),0);assert.ok(visible(5100)>0)
+   let t=5400
+   for(const d of [-1,-.72,-.5,-.25,0,.25,.5,.75,1,.5,0,-.25,-1]){
+     directVisit(q,d,0,t)
+     const pixels=visible(t+145)
+     assert.ok(pixels>=(d===-1?1:15),`${down} depth ${d}: ${pixels} lip pixels`)
+     t+=170
+   }
+   choose(q,'face',t)
+   assert.ok(visible(t+100)>0);assert.equal(visible(t+2400),0)
+ }
+})
 test('the relaxed and loaded shapes follow the mesh profile, then recover on withdrawal',async()=>{
  const {choose,directVisit,visitPose,visitMai,positions}=await import('./dist/visit.js')
  const {installCast}=await import('./dist/cast.js')
@@ -12414,6 +12453,62 @@ test('Mai keeps a tapered lip outline and restores the exact dressed skin after 
  assert.ok(span(0)>1.5*span(1)&&span(0)<68)
  assert.deepEqual(body('wait'),dressed)
 })
+test('pelvis follows the hip across seven poses without modifying the dress or sinking through the mattress',async()=>{
+ const {positions,visitPose,visitMai,choose,directVisit}=await import('./dist/visit.js')
+ const {installCast,dressCast}=await import('./dist/cast.js')
+ const geo={}
+ for(const id of ['duet','evening'])installCast(gunzipSync(fs.readFileSync(`dist/${id}.bin.gz`)),geo)
+ const mesh=geo.npcPairMai,src=mesh[3],copy=new Uint8Array(src)
+ const dressed=()=>{
+   const raw=[]
+   visitMai(raw,visitPose({mode:'wait',inbound:{end:0},since:0},3000,true),0,geo)
+   return dressCast(raw,geo,null,0,90,true).filter(o=>o.deformed).map(o=>[o[0],o.deformed.slice()])
+ }
+ const before=dressed(),q={mode:'wait',inbound:{end:0},since:0}
+ const rear=[],rest=new Int16Array(src.buffer,src.byteOffset,mesh[1]*6)
+ for(let j=0;j<mesh[1];j++)if(mesh.skin.joints[j*4+3]&&rest[6*j+2]<0)rear.push(j)
+ let now=0,bind
+ for(const [mode] of positions){
+   choose(q,mode,now,true)
+   for(const ms of [360,900,1500,2100,2300,2500,2700]){
+     directVisit(q,ms===2300?-1:ms===2500?0:1,Math.sin(ms))
+     const frame=visitPose(q,now+ms,true),out=[]
+     visitMai(out,frame,0,geo)
+     bind??=mesh.skin.poseBind
+     assert.equal(mesh.skin.poseBind,bind)
+     const {spine,bow}=frame.pair,xyz=new Int16Array(mesh.skin.data.buffer)
+     for(const j of rear){
+       const h=spine[1]*1000+Math.cos(bow)*xyz[j*6+1]-Math.sin(bow)*xyz[j*6+2]
+       assert.ok(h>=-1,mode+' '+ms+' height '+h)
+     }
+   }
+   now+=2800
+ }
+ const normals=new Int8Array(bind.buffer),base=new Int8Array(src.buffer,src.byteOffset,12*mesh[1])
+ let changed=0
+ for(const j of rear){
+   const k=12*j+6
+   assert.ok(normals[k]*base[k]+normals[k+1]*base[k+1]+normals[k+2]*base[k+2]>=0)
+   if(normals[k]!==base[k])changed++
+ }
+ assert.ok(changed>1000)
+ // Millimetre rounding at the lower seam must not invert or collapse a face.
+ const indices=new Uint16Array(src.buffer,src.byteOffset+12*mesh[1],mesh[2]*3)
+ const sculpt=new Int16Array(bind.buffer)
+ const cross=(v,a,b,c)=>{
+   const x=v[b]-v[a],y=v[b+1]-v[a+1],z=v[b+2]-v[a+2]
+   const u=v[c]-v[a],w=v[c+1]-v[a+1],t=v[c+2]-v[a+2]
+   return [y*t-z*w,z*u-x*t,x*w-y*u]
+ }
+ for(let k=0;k<indices.length;k+=3){
+   const a=indices[k],b=indices[k+1],c=indices[k+2]
+   if(!mesh.skin.joints[4*a+3]||rest[a*6+2]>=0)continue
+   const old=cross(rest,a*6,b*6,c*6),next=cross(sculpt,a*6,b*6,c*6)
+   if(old.some(Boolean))assert.ok(next.some(Boolean)&&old.reduce((dot,x,i)=>dot+x*next[i],0)>=0)
+ }
+ assert.deepEqual(dressed(),before)
+ assert.deepEqual(new Uint8Array(src),copy)
+})
 test('gravity redistributes the chest; contact recoil is bounded, damped and independent of render cadence',async()=>{
  const {visitPose,visitMai,directVisit,positions}=await import('./dist/visit.js')
  const {installCast}=await import('./dist/cast.js')
@@ -12478,6 +12573,39 @@ test('gravity redistributes the chest; contact recoil is bounded, damped and ind
    }
    assert.equal(sample(1200).recoil,0)
  }
+})
+test('release reverses tissue velocity without moving the camera, restarting at rest or crossing the bed',async()=>{
+ const {visitPose,visitMai,choose,directVisit}=await import('./dist/visit.js')
+ const {installCast}=await import('./dist/cast.js')
+ const geo={}
+ for(const id of ['duet','evening'])installCast(gunzipSync(fs.readFileSync(`dist/${id}.bin.gz`)),geo)
+ const q={mode:'turn',inbound:{end:0},since:0,enter:0,depth:-1}
+ directVisit(q,1,0,3000)
+ const before=visitPose(q,3110)
+ directVisit(q,-1,0,3110)
+ assert.deepEqual(visitPose(q,3110),before)
+ assert.ok(q.input.impulse<0)
+ const still=structuredClone(q)
+ Object.assign(still.input,{follow:0,impulse:0})
+ for(const [t,ms] of [[3170,16],[3390,280]]){
+   const moving=visitPose(q,t,false,.5,ms),ref=visitPose(still,t,false,.5,ms)
+   assert.deepEqual(moving.eye,ref.eye)
+   assert.equal(visitPose(q,t,true,.5,ms).pair.follow,0)
+   const draw=f=>{
+     const out=[];visitMai(out,f,0,geo)
+     return new Int16Array(geo.npcPairMai.skin.data.slice().buffer,0,geo.npcPairMai[1]*6)
+   }
+   const a=draw(moving),b=draw(ref)
+   let peak=0
+   geo.npcPairMai.skin.hipFlex.forEach((w,j)=>{
+     if(w>.8)peak=Math.max(peak,Math.abs(a[6*j+2]-b[6*j+2]))
+   })
+   assert.ok(peak>=2&&peak<18)
+ }
+ const transition=visitPose(q,3440)
+ choose(q,'hug',3440)
+ assert.deepEqual(visitPose(q,3440),transition)
+ assert.equal(visitPose(q,3960).pair.follow,0)
 })
 test('Mai walks on alternating planted feet with a matching arm swing on both renderers',async()=>{
  const {visitPose,visitMai,appointment}=await import('./dist/visit.js')
