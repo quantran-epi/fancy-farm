@@ -6,8 +6,9 @@ Người chơi đã duyệt M4 và M7 trong game và yêu cầu làm các trạm
 
 Các mốc đã đẩy
 - **M1**. Tường đập, ba cửa van, sàn kỹ thuật, đường ống và thước mực nước phía hồ. Dùng biển số cho cả bảy trạm. Mỗi cặp lưới trạm và đồ vật có lớp bóng riêng, đèn bàn theo đúng phía phòng trực. Chỉ M7 có vệt phù sa. Kiểm thử 526/526.
+- **M2**. Đồn rừng có tường gỗ chồng trên chân đá, mái dốc, lưới ngụy trang, gỗ dự trữ và kho phía sau. Dời thanh chống lưới để giữ lối cổng rộng 2 m. Kiểm thử 526/526.
 
-Còn lại trong gói D. M2, M3, M5, M6.
+Còn lại trong gói D. M3, M5, M6.
 
 Giữ nhánh thị sát `goi/thi-sat` riêng. Khi tiếp tục F3, giữ `fromWork` và các vị trí làm việc mới ở tất cả trạm. Trước khi xác nhận hình trên điện thoại, dùng drone kiểm tra ban ngày và đêm. Máy làm trạm lần này không có tệp thực thi Chromium.
 

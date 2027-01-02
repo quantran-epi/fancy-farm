@@ -10,7 +10,7 @@ const steel=[150,155,151,0],dark=[54,58,57,0],drab=[84,89,66,0],panel=[38,46,58,
 const rock=[152,146,136,1],stone=[146,139,126,10],concrete=[186,181,168,2],basket=[139,125,95,3]
 const wood=[124,101,76,4],old=[96,80,62,4],crate=[92,91,64,4],canvas=[121,120,91,5],sack=[156,141,110,5]
 const rust=[122,97,82,6],soil=[134,114,89,7],lamp=[250,224,164,8],net=[112,112,80,9],white=[222,219,204,11]
-const designs=[dam,null,null,cliffPost,null,null,riverBase]
+const designs=[dam,forest,null,cliffPost,null,null,riverBase]
 export const detailed=i=>!!designs[i]
 const ramp=n=>{const t=min(1,max(0,n));return t*t*(3-2*t)}
 const dice=n=>{const s=sin(n*12.9898)*43758.5453;return s-Math.floor(s)}
@@ -526,6 +526,50 @@ function dam(s,d){
  s.box(-5.1,1.35,.58,.09,2.7,.28,white)
  for(let k=0;k<13;k++)s.box(-5.152,.15+.2*k,.58,.026,.052,k%5?.14:.28,dark)
  for(const u of [-3.65,-2.95])s.prop('barrel_03',u,0,-5.02,.13,.73)
+}
+// M2. Squared logs on a dry plinth, pitched roof and a net over the workbench.
+function forest(s,d){
+ garrison(s,d,2,old,wood,2.64,true)
+ for(const e of [-1,1]){
+   const u=e*4.51
+   s.box(u,.29,0,.61,.74,6.39,stone)
+   for(let k=0;k<10;k++){
+     const c=tint(old,.78+.42*dice(k+u))
+     s.pole([u,.77+k*.227,-3.25],[u,.77+k*.227,3.23],.155,c)
+     s.pole([1.73*e,.36+k*.222,3.98],[4.2*e,.36+k*.222,3.98],.127,c)
+   }
+   for(const z of [-2.58,-1.28,0,1.28,2.58]){
+     s.pole([u+e*.19,-.16,z],[u+e*.19,3.18,z],.113,wood)
+     s.pole([u+e*.89,-.15,z],[u+e*.21,2.35,z],.093,old)
+     for(const y of [.78,2.48])s.cone(u+e*.19,y,z,.126,.126,.11,6,dark)
+   }
+   for(const h of [1.4,2.2])s.pole([e*1.46,h,4.02],[e*(4.36-h),3.56,4.02],.097,old)
+   s.box(e*.84,3.97,3.71,1.97,.12,1.05,tint(drab,.7),0,0,-e*.25)
+   s.net([e*1.79,3.38,3.97],[e*4.13,3.38,3.97],[e*4.37,2.39,4.48],[e*1.83,2.03,4.26],.38)
+ }
+ for(let k=0;k<12;k++)s.pole([-4.13,.03+.24*k,-3.91],[4.13,.03+.24*k,-3.91],.164,tint(wood,.65+.25*dice(k)))
+ for(const u of [-3.72,-1.83,0,1.83,3.72])s.pole([u,-.1,-4.06],[u,3.04,-4.06],.13,old)
+ for(const e of [-1,1]){
+   const roof=(u,t)=>[-1.99+e*t*2.15,3.31-t*1.15,u]
+   s.sheet(1,1,(i,j)=>roof(-3.77+i*3.29,j),tint(drab,.76),true)
+   for(let j=0;j<11;j++)s.pole(roof(-3.74+j*.32,0),roof(-3.74+j*.32,1),.043,old)
+   for(const z of [-3.72,-.53])s.pole(roof(z,0),roof(z,1),.109,wood)
+ }
+ s.pole([-1.99,3.31,-3.86],[-1.99,3.31,-.41],.12,old)
+ s.box(-1.98,2.19,-.95,3.78,.18,.2,old)
+ for(let j=0;j<7;j++)s.box(-1.99,2.31+.14*j,-.95,3.41-.5*j,.145,.12,tint(wood,.74+.28*dice(j)))
+ s.pole([-3.36,2.11,-2.68],[-3.36,3.58,-2.68],.092,dark)
+ s.cone(-3.36,3.57,-2.68,.16,.045,.12,7,rust)
+ s.net([1.2,4.86,-.53],[3.67,4.86,-.53],[3.67,2.48,2.95],[1.2,2.48,2.95],.38,10)
+ for(const x of [1.2,3.67])s.pole([x,2.48,2.95],[x,3.2,3.66],.045,old)
+ // Bark still on the reserve logs. Cut ends face the access road.
+ for(let r=0;r<3;r++)for(let j=0;j<5-r;j++){
+   const u=5.27+j*.34+r*.17,y=.19+r*.273,z=1.88+.21*dice(j*5+r)
+   s.pole([u,y,-1.54],[u,y,z],.176,tint(old,.66+.24*dice(j)))
+   s.pole([u,y,z],[u,y,z+.019],.14,tint(wood,1.44))
+ }
+ for(const x of [-3.39,-2.65,-1.91])s.prop('wooden_crate_02',x,.02,-4.91,dice(x)*.26,.81)
+ s.prop('wooden_ladder_02',-4.96,.04,2.94,1.33,.62)
 }
 // Where the radio operator, the medic and a casualty stand, in u and z.
 // Other posts keep their old places, which the boarding walk starts from.

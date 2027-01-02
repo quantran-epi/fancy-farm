@@ -26,7 +26,7 @@
 - [x] Đưa hai mẫu M4 và M7 lên main để duyệt trong game.
 - [x] Người chơi đã duyệt M4 và M7 trong game.
 - [x] M1 bên đập hồ.
-- [ ] M2 trong rừng.
+- [x] M2 trong rừng.
 - [ ] M3 ở mỏ đá.
 - [ ] M5 tại đầu cầu gỗ.
 - [ ] M6 trên đỉnh cao.
