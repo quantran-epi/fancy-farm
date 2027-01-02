@@ -140,7 +140,8 @@ Nguyên văn: "làm 1 bến thuyền có người gác ở dưới chân đồi,
 - Bến gỗ nhỏ ở chân đá, thuyền của Minh buộc sẵn, có lính gác của đội Minh đứng bến.
 - Minh ra ngoài: thả thang dây, leo xuống, lên thuyền, kéo thang lên. Về thì ngược lại. Bình thường thang cuộn trên cao để kẻ đột nhập không dùng được.
 - Khách và thuyền năm trại vẫn dừng dưới tời hàng, không được vào bến này.
-- Xong thì sửa AGENTS.md: thuyền của Minh buộc ở bến, không còn treo trên ròng rọc.
+- **Đã xong và lên `main`**: bến, lính gác, thang dây, thuyền buộc sẵn, Kiên đi về qua bến. Thông số ở `jetty` (`valley.js`), đường leo ở `ladderWalk` (`errands.js`), hình ở `privateBoat` (`boats.js`), `climbLadder` (`household.js`), `pierGuard` (`watch-scene.js`), `dock()` (`tools/fort.py`). Thời gian mọi chuyến giữ nguyên.
+- **Còn lại**: Minh tự đi qua bến. Chờ F3 (thị sát trạm) của Haiku, rồi nối mắt Minh vào `ladderWalk`.
 
 ## Lag, bản cũ kẹt lại và chân đồi (xong ngày 02/01/2027)
 

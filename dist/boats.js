@@ -1,9 +1,8 @@
 import {stature} from './household.js'
 import {skiffPose} from './raids.js'
 import {parties,outfitArms} from './camp-people.js'
-// Cargo stops over the river. Minh's private tender travels on its own
-// retractable davit. Both winches can operate at the same time.
-import {davit,winch,docks,privateDocks,trailPoint,privateRoutes,routes} from './valley.js'
+// Cargo stops over the river at the winch. Minh's own boat is tied up at his pier.
+import {jetty,winch,docks,privateDocks,trailPoint,privateRoutes,routes} from './valley.js'
 import {sea} from './coast.js'
 import {reach,smooth,slung} from './rig.js'
 const {sin,cos,max,hypot,atan2,PI}=Math
@@ -51,35 +50,25 @@ function launch(out,i,d,returning,personal,now){
  }
  return {a,y}
 }
-// Keep the four slings aligned with the gunwales through lowering and
-// retrieval. When away, only the retracted tackle remains above the water.
+// The ladder stays rolled up on the plank unless someone is on it, so nobody
+// who swims across can use it. It follows its last passenger up again.
 export function privateBoat(out,job,p,now){
- const suspended=!job||p.stage==='yard'||p.stage==='rope'
- const {x,top}=davit
- const y=p.stage==='rope'?p.y:0,z=p.stage==='rope'?p.z:davit.z
- const detached=p.stage==='boat'?smooth((job.length-p.distance)/3.4):1
- const extension=suspended?z:davit.waterZ+(davit.z-davit.waterZ)*detached
- // Braced twin posts sit on the high ledge, behind the outboard cradle.
- for(const side of [-1,1]){
-   const u=x+.54*side
-   out.push(['davitPost',u,0,5.96,0,1,top,1,0])
-   out.push(['trailPulley',u,.07,5.96,0,.59,.59,.59,0])
+ const {x,ladderZ:z,waterZ}=jetty,top=.1
+ const moored=!job||p.stage==='yard'||p.stage==='rope'
+ const down=p.stage==='rope'?p.ladder:p.stage==='boat'?1-smooth((job.length-p.distance)/3.4):0
+ const length=.12+down*(top-.16-jetty.deck)
+ for(const side of [-1,1])out.push(['rope',x+.2*side,top,z,0,1.3,length,1.3,0])
+ for(let y=.3;y<length;y+=.3)out.push(['boom',x-.22,top-y,z,PI/2,.5,.5,.44,0])
+ // The rungs that are not hanging lie coiled at the end of the plank.
+ const coil=.05+.11*(1-down)
+ for(let i=0;i<8;i++){
+   const a=i*PI/4-down*9
+   out.push(['boom',x-.22,top+.02+coil*(1+sin(a)),z-.24+coil*cos(a),PI/2,.5,.5,.44,0])
  }
- out.push(['boom',x-.65,top,5.96,PI/2,1.35,1.35,1.3,0])
- arm(out,x,extension,5.96,top,-y*2.3)
- const floating=!suspended&&launch(out,job.i,p.distance,p.returning,true,now)
- if(suspended)hull(out,x,y,z,0,true)
- const hook=suspended?y:sea+(top-.96-sea)*detached
- for(const end of [-1,1]){
-   const u=extension+.81*end
-   out.push(['sheave',x,top,u,PI/2,1,1,1,-y*2.3])
-   out.push(['boom',x,top,end===1?extension:u,0,1,1,.81,0])
-   out.push(['rope',x,top,u,0,1.25,top-hook-.91,1.25,0])
-   for(const side of [-1,1]){
-     out.push(['rope',x,hook+.91,u,0,1.24,hypot(.61,.49)*(suspended?1:1-detached*.9),1.24,side*atan2(.49,.61)])
-   }
- }
- return floating||{a:0,y}
+ if(!moored)return launch(out,job.i,p.distance,p.returning,true,now)
+ const y=sea+.021*sin(now*.003)
+ hull(out,x,y,waterZ,0,true)
+ return {a:0,y}
 }
 export function campBoat(out,i,d,now){
  return launch(out,i,d?.runners[i].d??0,d?.phase==='return',false,now)

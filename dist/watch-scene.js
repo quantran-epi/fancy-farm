@@ -1,6 +1,7 @@
 import {links,track,wire,gridY,lowerY,lowerShift,lowerRim,gunBays,northBays,inward,towers,segments,lanes,threat,postFor,climber,lockMs,burstRounds} from './defense.js'
 import {activeOrder,stationDuty,walked,sentries,handlers,isHandler,onWatch,uniform} from './watch.js'
 import {lookout} from './patrol.js'
+import {jetty} from './valley.js'
 import {afterDark,securityLoad} from './power.js'
 import {reach,guardArms,smooth} from './rig.js'
 const {sin,cos,atan2,PI,hypot,min,max}=Math
@@ -12,7 +13,7 @@ export const offWalk=(x,z)=>Math.min(...rail.map(l=>(l.x-x)*sin(l.a)+(l.z-z)*cos
 const circuit=road.at(-1).start+road.at(-1).length
 // `fort` is set once the sculpted wall has arrived. Its parts share one
 // origin. Until then, and without WebGL, the timber rampart stands in.
-export const fortParts=['fortWest','fortSouth','fortEast','fortDeck','fortRock','fortQuay','fortPave']
+export const fortParts=['fortWest','fortSouth','fortEast','fortDeck','fortRock','fortQuay','fortDock','fortPave']
 export function ramparts(put,fort=false){
  if(fort)for(const id of fortParts)put(id,0,0)
  else{
@@ -355,6 +356,11 @@ export function lowerWatch(out,g,t,now){
    const grips=side=>[x-u*s+side*.243*c,y-d*sin(pitch),z-u*c-side*.243*s]
    teamMember(out,id,{x:x-.76*s,z:z-.76*c,a:yaw,lower:true,grips},lowerY,0,t)
  }
+}
+// One man of the resting tower shift keeps the pier, whoever is out with the boat.
+export function pierGuard(out,g,t,now){
+ const look=.55*sin(now*.00013)
+ teamMember(out,sentries[0]+8-8*lowerShift(g.guard,now),{x:jetty.x-.95,z:10.72,a:look,lower:true,step:0},jetty.deck,0,t)
 }
 export function watchParty(out,g,t,now,cutaway=-1,greet=null,guests=[],fort=false,kien=null){
  const gate=rail[gateIndex]

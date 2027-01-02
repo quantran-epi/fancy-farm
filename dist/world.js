@@ -40,7 +40,7 @@ import {summit,ladder,ascent,onLadder,summitOptics} from './summit.js'
 import {assignHere,summon,dismiss,visitors,meetingSpot} from './rally.js'
 import {pairMeshes} from './duet.js'
 import {appointment,choose,directVisit,lookDown,visitPose,visitZoom,visitHands,visitMai,climaxState} from './visit.js'
-import {offWalk,teamMember,gunMounts,northMounts,ramparts,watchParty,lowerWatch,walkRing,patrolPose,patrolCamera} from './watch-scene.js'
+import {offWalk,teamMember,gunMounts,northMounts,ramparts,watchParty,lowerWatch,pierGuard,walkRing,patrolPose,patrolCamera} from './watch-scene.js'
 import {cabinetScene,cabinet,atCabinet,rackPlan,rackScene} from './armory.js'
 import {plantingView} from './planting.js'
 import {gateZ} from './territories.js'
@@ -59,7 +59,7 @@ import {herds,barnIds,stall,pondId,herdJob,atBarn,meatSource} from './herds.js'
 import {fishIds} from './lake.js'
 import {precipitation} from './precipitation.js'
 import {remaining,sunlight,storm,frost,snow,isRain} from './climate.js'
-import {bus,nearBus,groundY,riverZ,spans,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,pickup,davit,docks,horde,walkerPose,chaseSpace,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
+import {bus,nearBus,groundY,riverZ,spans,gully,bank,grove,shelter,floor,radius,edge,camps,campNear,winch,pickup,jetty,docks,horde,walkerPose,chaseSpace,roadNear,valleyPoint,runnerPosition,leading,loweringSeconds} from './valley.js'
 import {crossingPose,beachedSkiff,hitInWater} from './river-raid.js'
 import {escortTarget,impactTime,raidStatus,climber,raiderLook,lanes,lowerY,perimeter,links,towers,routesToCliff} from './defense.js'
 import {reach,livestock,barnWork,marksman,smooth,fieldWork,companions,petSpot,playSpot,houseWork,stableWork,angler,fishingYaw,hoist,operator,hoistPose,crankArm} from './rig.js'
@@ -937,7 +937,7 @@ function clearPath(x,z,inside=indoor){
  if(abs(x-summit.x)<.89&&abs(z-summit.z)<.98)return false
  if(atLodge(x,z)||atKitchen(x,z)||atMill(x,z)||inPlant(x,z)||z<=-10.54||radius(x,z)>.976||abs(x-storeX)<1.622&&abs(z-storeZ)<1.623)return false
  // The crank housing and the twin posts of the boat hoist.
- if(z>5.872&&(abs(x-hoist.x)<.32||abs(x-davit.x)<.72))return false
+ if(z>5.872&&abs(x-hoist.x)<.32)return false
  const beds=z>-.982&&z<5.42&&x> -4.5&&x<5.18&&(x<avenue[0]-.253||x>avenue[2]+.111)
  const herd=z>-.3&&z<5.689&&x> -10.6&&x< -6.12
  return pond(x,z)>.43&&!beds&&!herd&&!(x< -5.82&&z< -1.991&&z> -7.1)&&!(abs(x+.315)<2.238&&z< -3.671)&&!trees.some(([a,b,s])=>hypot(x-a,z-b)<s*.627)
@@ -2092,13 +2092,14 @@ function animate(t){
   if(job||offDuty(game,6,now))endEscort(game.guard)
   const escort=job?kienPosition(now):escortStep(game.guard,hero,now,dt,(p,q)=>pathAcross(p.x,p.z,q.x,q.z))
   const kien=greet(6,giveWay(escort,piloting()?null:eyes),hero,now,game.guard.raid||job)
-  const boat=(job||frustum.sees(davit.x,1,8,3.24))&&privateBoat(liveActors,job,kien,now)
+  const boat=(job||frustum.sees(jetty.x,-4,10.5,6.5))&&privateBoat(liveActors,job,kien,now)
   if(kien.stage==='boat')rowBoat(liveActors,kien,boat,now)
   else if(!offDuty(game,6,now))walkingStaff(liveActors,kien,true,t)
   if(job){
     const {x,y,z,a,stage,returning}=kien
     if(job.cargo||returning){
-      if(kien.boat)pose('supply',x-.68*sin(boat.a),z-.68*cos(boat.a),boat.a,.55,y+.26)
+      if(kien.climbing)pose('supply',x,z+.34,a,.4,y+.5)
+      else if(kien.boat)pose('supply',x-.68*sin(boat.a),z-.68*cos(boat.a),boat.a,.55,y+.26)
       else pose('supply',x-.34*sin(a),z-.34*cos(a),a,.53,y+.62)
     }
     if(stage==='work'){
@@ -2108,6 +2109,7 @@ function animate(t){
   }
   drawDrones(game,now,pose,piloting())
   lowerWatch(liveActors,game,t,now)
+  if(frustum.sees(jetty.x,jetty.deck+.8,10.7,1.5))pierGuard(liveActors,game,t,now)
   watchParty(liveActors,game,t,now,cutaway,(id,p)=>greet('post'+id,p,hero,now,game.guard.raid,3.75),guests,sculptedFort(),kien)
   gardenLife(pose,now,t,sky,lightLevel,reducedMotion?.matches)
   runHydro(pose,now)
@@ -2896,7 +2898,7 @@ function hit(u,v){
  if(!offDuty(game,6,Date.now())&&y>(guard.y??0)+.13&&near(guard.x,guard.z,.472))return tap('bodyguard',-1,u,v)
  if(y>=0&&near(summit.x,summit.z,1.104))return tap('summit',-1,u,v)
  if(swimming.some(([a,b])=>near(a,b,.392)))return tap('duck',pondId,u,v)
- if(near(davit.x,davit.z,1))return tap('bodyguard',-1,u,v)
+ if(near(jetty.x,jetty.z,1))return tap('bodyguard',-1,u,v)
  if(near(...winch,1)||near(hoist.x,hoist.z,.759))return tap('drop',-1,u,v)
  if(y> -1.5&&(towers.some(p=>near(p.x,p.z,1.18))||perimeter.some(p=>near(p.x,p.z,1.24))))return tap('guard',-1,u,v)
 

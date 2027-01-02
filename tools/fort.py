@@ -11,8 +11,8 @@ ROOT=Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(ROOT/'tools'))
 from meshlib import *
 plan=json.loads(subprocess.check_output(['node','--input-type=module','-e',f"""
-const d='{ROOT}/dist/',D=await import(d+'defense.js'),Y=await import(d+'yard-plan.js'),H=await import(d+'highlands.js'),C=await import(d+'coast.js'),V=await import(d+'river-raid.js'),R=await import(d+'river.js')
-console.log(JSON.stringify({{sea:C.sea,grid:D.gridY,climb:D.lanes.flat().map(p=>p.index),bands:[.61,.77,2.01,2.17,-1.16,.48].map(D.inward),outer:D.segments(D.lowerRim),lip:D.lowerRim,low:D.lowerY,bays:[...D.gunBays,...D.northBays],links:D.links,rim:D.perimeter,road:D.segments(D.track),track:D.track,paving:Y.paving,rail:D.inward(2.06),floor:H.floor,penGate:Y.penGate,flare:V.flare,toe:D.lowerRim.map(p=>{{let d=.4;while(d<6&&Y.quay(p.x+d*Math.sin(p.a),p.z+d*Math.cos(p.a))>0)d+=.01;return d}}),mid:D.lowerRim.map(p=>{{let d=1;while(d<9&&R.insideBend(p.x+d*Math.sin(p.a),p.z+d*Math.cos(p.a)))d+=.05;return d}})}}))"""],text=True,
+const d='{ROOT}/dist/',D=await import(d+'defense.js'),Y=await import(d+'yard-plan.js'),H=await import(d+'highlands.js'),C=await import(d+'coast.js'),V=await import(d+'river-raid.js'),R=await import(d+'river.js'),J=await import(d+'valley.js')
+console.log(JSON.stringify({{sea:C.sea,grid:D.gridY,climb:D.lanes.flat().map(p=>p.index),bands:[.61,.77,2.01,2.17,-1.16,.48].map(D.inward),outer:D.segments(D.lowerRim),lip:D.lowerRim,low:D.lowerY,bays:[...D.gunBays,...D.northBays],links:D.links,rim:D.perimeter,road:D.segments(D.track),track:D.track,paving:Y.paving,rail:D.inward(2.06),floor:H.floor,penGate:Y.penGate,flare:V.flare,jetty:J.jetty,toe:D.lowerRim.map(p=>{{let d=.4;while(d<6&&Y.quay(p.x+d*Math.sin(p.a),p.z+d*Math.cos(p.a))>0)d+=.01;return d}}),mid:D.lowerRim.map(p=>{{let d=1;while(d<9&&R.insideBend(p.x+d*Math.sin(p.a),p.z+d*Math.cos(p.a)))d+=.05;return d}})}}))"""],text=True,
  env={**os.environ,'PATH':os.environ.get('PATH','')+':/opt/homebrew/bin:/usr/local/bin'}))
 FLOOR=plan['floor'];BED=FLOOR-1.9
 stone=['728c9c','8099aa','8ca4b3','7796aa'];steel='233849';dusk='192c3d';plate='37576b';lit='ffe6a8'
@@ -180,6 +180,32 @@ def crag():
   S(0,sea-.08,plan['toe'][i]+.1,r*1.39,r,r*.75,'635e50',7,(.29,rng.random(),rng.uniform(-.6,.6)))
   place(k,l['x'],l['z'],l['a'])
  finish('fortRock',0)
+def dock():
+ """Minh's pier at the foot of the south wall, and the plank his ladder hangs from."""
+ j=plan['jetty'];x=j['x'];top=j['deck'];rng=random.Random(91)
+ left,right,back,front=x-1.45,x+.66,9.95,11.12
+ for i in range(8):
+  z=back+(i+.5)*(front-back)/8
+  B((left+right)/2+rng.uniform(-.03,.03),top-.035+rng.uniform(-.006,.006),z,right-left,.07,(front-back)/8-.014,cedar[i%3],.012,(0,rng.uniform(-.012,.012),0))
+ for u in (left+.14,right-.14):
+  B(u,top-.14,(back+front)/2,.12,.14,front-back,'5a4634',.015)
+  for z in (10.5,front-.07):C(u,top-.72,z,.075,1.7,'5a4634',1,.01,9)
+  C(u,top+.28,front-.07,.062,.60,'6b5440',1,.01,9);C(u,top+.55,front-.07,.07,.05,iron,1,.005,9)
+ # A mooring line, wound on the post and slack down to the bow.
+ for y in (.34,.385,.43):C(right-.14,top+y,front-.07,.084,.04,sand[1],1,.008,10)
+ line((right-.14,top+.38,front-.07),(x+.12,top-.02,front+.22),.022,sand[1])
+ # The sentry's corner: sandbags, a crate and a folded tarpaulin.
+ for k,(y,n) in enumerate(((.09,4),(.26,3))):
+  for i in range(n):B(left+.13,top+y,back+.22+.25*(i+.5*k),.23,.17,.245,sand[(i+k)%len(sand)],.06,(0,rng.uniform(-.1,.1),0))
+ B(right-.27,top+.17,back+.30,.44,.34,.38,cedar[1],.02);B(right-.27,top+.355,back+.30,.47,.03,.41,'3f5a4c',.012)
+ # The plank over the parapet, carried by two braced beams.
+ for i in range(12):B(x,-.03+rng.uniform(-.004,.004),7.85+i*.205,.94,.06,.19,cedar[(i+1)%3],.01)
+ for s in (-1,1):
+  B(x+s*.38,-.12,8.95,.10,.13,2.45,iron,.015);line((x+s*.38,-.16,10.02),(x+s*.38,-1.5,8.66),.055,iron)
+  for z in (9.3,10.08):C(x+s*.44,.42,z,.028,.86,zinc,1,.005,8)
+  line((x+s*.44,.84,9.28),(x+s*.44,.84,10.10),.026,zinc)
+ C(x,.10,10.15,.045,.86,iron,1,.006,10,(0,pi/2,0))
+ finish('fortDock',0)
 def quay():
  # Continuous lower walk and six cantilevered gun bays.
  for i,l in enumerate(plan['outer']):
@@ -467,7 +493,7 @@ def lookout():
  finish('fortLook',.12)
 half=[i for i in range(N) if i>=38 or i<=5],[i for i in range(6,18)],[i for i in range(18,38)]
 for name,ids in zip(('fortWest','fortSouth','fortEast'),half):wall(name,ids)
-deck();crag();quay();bunker();turret();paving();gate()
+deck();crag();quay();dock();bunker();turret();paving();gate()
 villa();barn();cabin();kitchen();depot();turbine();blades();rails();lantern();lookout()
 head=json.dumps(models,separators=(',',':')).encode();head+=b' '*((-len(head))%4)
 out=Path(sys.argv[sys.argv.index('--')+1])/'fort-cast.bin.gz'

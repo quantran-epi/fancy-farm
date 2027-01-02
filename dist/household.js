@@ -4,7 +4,7 @@ import {lanes} from './defense.js'
 import {lookout} from './patrol.js'
 import {reach,smooth,slung,guardArms} from './rig.js'
 import {labor} from './labor.js'
-const {sin,cos,atan2,PI,hypot}=Math
+const {sin,cos,atan2,PI,hypot,max}=Math
 export const bodyguardPost=6
 export {staffNames as household} from './watch.js'
 export const salute=text=>'Thưa lão đại, '+text
@@ -65,20 +65,20 @@ export function toGate(b,t){
 }
 // Kiên stands a little over Minh's 1.07, Tâm a little under. Mai is petite.
 export const stature={Kien:1.09,Tam:1.03,Mai:.95}
-// Kiên rides the suspended tender. He braces against its front sling.
-function holdSling(out,p){
- const {x,y,z,a}=p,s=stature.Kien
- out.push(['bodyguard',x,y,z,a,s,s,s,0])
- const [u,v,w,,roll]=slung
- out.push(['rifle',x+s*u,y+s*v,z+s*w,0,s,s,s,roll])
+// Hand over hand: opposite hand and foot move up one rung together.
+function climbLadder(out,p,armed){
+ const {x,y,z,a}=p,s=armed?stature.Kien:stature.Tam,beat=y/.6*PI*2
+ out.push([armed?'bodyguard':'steward',x,y,z,a,s,s,s,0])
+ if(armed)out.push(['rifle',x-s*slung[0],y+s*slung[1],z-s*slung[2],a,s,s,s,slung[4]])
  for(const side of [-1,1]){
-   out.push(['boot',x+side*.15,y+.485,z,a-PI/2,s,s,s,0])
-   reach(out,p,y,s,side,[x+side*.12,y+.79,z+.81],a,0,.43)
+   const lift=.15*sin(beat)*side
+   out.push(['boot',x-side*.13,y+.5+max(0,-lift),z-.08,a-PI/2,s,s,s,0])
+   reach(out,p,y,s,side,[x-side*.17,y+1.22+lift,z-.3],a,0,.43)
  }
 }
 // Boots, shoulders, hands and the carried object use the same basis.
 export function walkingStaff(out,p,armed,t,chef=false){
- if(armed&&p.stage==='rope')return holdSling(out,p)
+ if(p.climbing)return climbLadder(out,p,armed)
  const {x,z,a,step}=p,s=chef?stature.Mai:armed?stature.Kien:stature.Tam,c=cos(a),d=sin(a)
  const y=(p.y??0)+.02
  const xyz=(u,v,w)=>[x+s*(c*u+d*w),y+s*v,z+s*(c*w-d*u)]

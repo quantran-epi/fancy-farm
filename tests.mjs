@@ -309,8 +309,8 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   // Change the destination before Minh has stepped off the dock.
   const drawn=(name,count)=>commands.some(([mesh,n])=>mesh===name&&n===count)
   const instances=pattern=>commands.reduce((sum,[mesh,n])=>sum+(pattern.test(mesh)?n:0),0)
-  const crewHands=()=>instances(/^npc(?:Lite)?Wrist(?:Watch[0-3]|Kien)$/)===30&&instances(/^npcPalm$/)>=30
-  const someHands=()=>{const n=instances(/^npc(?:Lite)?Wrist(?:Watch[0-3]|Kien)$/);return n>0&&n<=30&&instances(/^npcPalm$/)>0}
+  const crewHands=()=>instances(/^npc(?:Lite)?Wrist(?:Watch[0-3]|Kien)$/)===32&&instances(/^npcPalm$/)>=32
+  const someHands=()=>{const n=instances(/^npc(?:Lite)?Wrist(?:Watch[0-3]|Kien)$/);return n>0&&n<=32&&instances(/^npcPalm$/)>0}
   function checkCast(){
     assert.equal(instances(/^(?:ranger[0-3]|steward|chef|bodyguard|(?:far_)?walker[0-2]|intruder[0-5]|raider|coat[A-Z].*)$/),0)
     assert.ok(instances(/^npc(?:Lite)?Head/)>0)
@@ -472,7 +472,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   // Switching modes resets the outdoor pose, then restores a pending descent.
   const saved=JSON.stringify(state)
   f.restoreMode(state,1,null);world.enter(false,true);await step()
-  assert.ok(await allHands()) // Fifteen guards. Tâm waits inside the lodge.
+  assert.ok(await allHands()) // Sixteen guards with the one on the pier. Tâm waits inside the lodge.
   f.restoreMode(state,0,JSON.parse(saved));world.enter(false,true);await step()
   assert.ok(await allHands()) // Restoring a moving winch no longer puts Minh at the handle.
   assert.equal(state.inv[1],3)
@@ -649,7 +649,7 @@ test('a meal stays active offline without charging again or reapplying its benef
  assert.equal(loaded.life.plate,null)
 })
 
-import {camps,pack,release,advance,runnerPosition,routes,winch,pickup,davit,privateRoutes,docks,privateDocks,trailPoint,horde,radius,wander,loweringSeconds,floor} from './dist/valley.js'
+import {camps,pack,release,advance,runnerPosition,routes,winch,pickup,jetty,privateRoutes,docks,privateDocks,trailPoint,horde,radius,wander,loweringSeconds,floor} from './dist/valley.js'
 import {angler,crankArm,hoistPose,operator,fishingYaw} from './dist/rig.js'
 test('a crate requires real stock and is paid for once, no automatic supplies on a new day',()=>{
  const g=f.start(),inv=g.inv.slice()
@@ -4204,7 +4204,7 @@ test('field positions track the yard, cliff, route and meeting on both legs with
        p=q
      }
      assert.deepEqual([...stages],['yard','rope','boat','trail','work'])
-     assert.match(reportFrom(g,6,j.gateAt+1).state,/xuống vách/)
+     assert.match(reportFrom(g,6,j.gateAt+1).state,/xuống bến|ra bến/)
      assert.equal(reportFrom(g,6,j.arrival+1000).state,o.work)
      assert.match(reportFrom(g,6,j.back+1000).voice,/mang về/)
      assert.match(reportFrom(g,6,j.back+1000).extra,/sẽ về sau/)
@@ -4254,7 +4254,8 @@ test('every assigned climbing lane is covered by its tower sweep',()=>{
 })
 
 import {privateBoat,campBoat,cargoLift,rowBoat} from './dist/boats.js'
-test('the private boat lowers, rows, waits and returns on its own slings during a cargo delivery',()=>{
+const outAt=y=>y>flare.top?0:(.9+flare.inset)*((flare.top-y)/(flare.top-floor))**flare.power-flare.inset
+test('the boat waits at the pier, the ladder drops only for its climber and both ways match during a cargo delivery',()=>{
  const g=f.start(0,t)
  assert.ok(sendKien(g,'salvage',orders(g,t)[1].day,t))
  const j=g.guard.errand
@@ -4271,12 +4272,20 @@ test('the private boat lowers, rows, waits and returns on its own slings during 
    return {p,actors,tender}
  }
  const rest=scene(t)
- assert.deepEqual(rest.tender.slice(1,4),[davit.x,0,davit.z])
+ assert.deepEqual([rest.tender[1],rest.tender[3]],[jetty.x,jetty.waterZ])
+ const hangs=s=>Math.min(...s.actors.filter(a=>a[0]==='rope').map(a=>a[2]-a[6]))
+ assert.ok(hangs(rest)>-.1,'nobody can reach the ladder at rest')
  const mid=(j.gateAt+j.footAt)/2
  const lower=scene(mid),raised=scene(j.end-(mid-t))
- assert.deepEqual(lower.tender,raised.tender)
- assert.ok(lower.tender[2]<0&&lower.tender[2]>sea)
- assert.equal(lower.actors.filter(a=>a[0]==='rope').length,6)
+ assert.deepEqual([lower.p.x,lower.p.y,lower.p.z],[raised.p.x,raised.p.y,raised.p.z])
+ assert.ok(lower.p.climbing&&lower.p.y<0&&lower.p.y>jetty.deck)
+ assert.ok(Math.abs(hangs(lower)-jetty.deck-.04)<.05,'the ladder reaches the pier')
+ assert.ok(hangs(scene(j.arrival))>-.1,'the ladder is up again once the boat has left')
+ // The climber stays clear of the rock, the wire and the lower parapet.
+ for(let f=0;f<=1;f+=.02){
+   const q=fieldPose(j,j.gateAt+f*(j.footAt-j.gateAt-1))
+   if(q.y<-.4&&q.y>jetty.deck)assert.ok(q.z-9.4>Math.max(0,outAt(q.y)) +.3,'too close to the crag at '+q.y)
+ }
  assert.equal(lower.actors.filter(a=>a[0]==='grip').length,2)
  const water=scene(j.footAt+2500)
  assert.ok(water.p.boat&&water.p.stage==='boat')
@@ -4301,7 +4310,9 @@ test('the private boat lowers, rows, waits and returns on its own slings during 
  campBoat(out,2,g.drop,mid)
  assert.equal(out.filter(a=>a[0]==='campHull').length,1)
  assert.ok(out.some(a=>a[0]==='supply'&&a[3]===pickup[1]))
- assert.deepEqual(scene(j.end).tender,rest.tender)
+ const home=scene(j.end)
+ assert.deepEqual([home.tender[1],home.tender[3]],[rest.tender[1],rest.tender[3]])
+ assert.ok(hangs(home)>-.1)
 })
 
 test('Kiên carries the rifle muzzle down for six idle actions and raises it only for a live intrusion',()=>{
