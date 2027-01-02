@@ -359,14 +359,15 @@ function terrain(){
         const c=rock?[126,112,99]:algae?[62,146,146]:[231,197,133]
         return [x,floor+rise,z,c[0]+dust,c[1]+noise,c[2]+dust]
       }
-      if(side<1.858){
+      const mouth=stream<1.022&&coast<4 // level water across the old gully, into the moat
+      if(side<1.858&&!mouth){
         if(side<.703)return [x,floor-4.797,z,21+dust*.39,71+noise,96+noise*.83]
         const cut=clamp((side-.703)/1.155,0,1),light=24+cut*54+9*cos(31*cut)+noise*.43
         return [x,floor-4.797*(1-cut**3),z,light,light+11,light+23]
       }
       if(stream<1.022){
         const foam=stream**3*34+14*cos(x*2.77-z*10)
-        const fall=clamp((2.315-side)/.49,0,1)
+        const fall=mouth?0:clamp((2.315-side)/.49,0,1)
         return [x,floor-.313-fall*2.9,z,31+foam+dust,151+foam,176+foam+noise*.726,127,127,round(127*clamp(stream,0,1))]
       }
       if(stream<1.389||side<2.22)return [x,floor-.292*clamp(1-(stream-1.022)/.367,0,1),z,182+noise,154+dust,108+noise]
