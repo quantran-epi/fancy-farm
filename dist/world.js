@@ -856,7 +856,7 @@ function highLights(now){
 function lightSources(){
  if(!indoor)return [...lamps,...sculptedFort()?
    // Porch strip and the lit windows of the new house, then the lodge.
-   [[house.x+.43,2.17,house.z+2.44],[house.x-1.9,1.35,house.z+2.1],[house.x+1.72,1.42,house.z+2.1],[lodge.x+1.35,1.29,lodge.z+1.08,1],[lodge.x-1.35,1.29,lodge.z+1.08,1],[cookhouse.x+.95,1.36,cookhouse.z+1.1]]:
+   [[jetty.x,jetty.deck+1.8,jetty.waterZ,1,2.6],[-3.38,jetty.deck+1.3,13.1,1,2.3],[house.x+.43,2.17,house.z+2.44],[house.x-1.9,1.35,house.z+2.1],[house.x+1.72,1.42,house.z+2.1],[lodge.x+1.35,1.29,lodge.z+1.08,1],[lodge.x-1.35,1.29,lodge.z+1.08,1],[cookhouse.x+.95,1.36,cookhouse.z+1.1]]:
    [[-6.36+home,1.47,-2.583],[-3.67+home,1.47,-2.827],[lodge.x+.27,1.25,-3.798,1]]]
  return !view&&indoor===1&&warm(game.life)?[...lamps,[-4.621,.697,0,'fire']]:lamps
 }
@@ -2110,7 +2110,7 @@ function animate(t){
   }
   drawDrones(game,now,pose,piloting())
   lowerWatch(liveActors,game,t,now)
-  if(frustum.sees(jetty.x,jetty.deck+.8,10.7,1.5))pierGuard(liveActors,game,t,now)
+  if(frustum.sees(-1.3,jetty.deck+.8,11.9,2.3))pierGuard(liveActors,game,t,now)
   watchParty(liveActors,game,t,now,cutaway,(id,p)=>greet('post'+id,p,hero,now,game.guard.raid,3.75),guests,sculptedFort(),kien)
   gardenLife(pose,now,t,sky,lightLevel,reducedMotion?.matches)
   runHydro(pose,now)

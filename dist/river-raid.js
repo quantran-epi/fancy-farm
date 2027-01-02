@@ -1,13 +1,14 @@
 // The same shoreline drives the terrain, swimming, landing and damage.
 // Distances run outwards from the foot of a rope. Bend the eastern
-// approaches round the rocks in the inlet and at the falls.
+// approaches round the rocks in the inlet and at the falls, and the southern
+// one clear of Minh's boathouse.
 import {shore,sea} from './coast.js'
 import {floor} from './highlands.js'
 const {sin,cos,PI,min,max,round}=Math
 const clamp=t=>min(1,max(0,t))
 const smooth=t=>clamp(t)**2*(3-2*clamp(t))
 export function riverRoute({x,z,a},sector,lane){
- const heading=sector===2?[.53,.676,.697][lane]:
+ const heading=sector===1?-.68:sector===2?[.53,.676,.697][lane]:
    sector===4?.731:sector===3?[-1.155,-1.27,-1.31][lane]:a
  const dx=sin(heading),dz=cos(heading)
  const depth=d=>-shore(x+d*dx,z+d*dz)

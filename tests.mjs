@@ -11912,7 +11912,7 @@ test('the sculpted base pack holds the whole wall and every modern building insi
  }
 })
 import {lowerY,gridY,gunBays,northBays} from './dist/defense.js'
-import {lowerWatch,lowerPatrol,rail,ramparts} from './dist/watch-scene.js'
+import {lowerWatch,pierGuard,lowerPatrol,rail,ramparts} from './dist/watch-scene.js'
 test('the hydro wheel turns over the pond without a single paving stone or kerb in its sweep',()=>{
  const raw=gunzipSync(fs.readFileSync('dist/fort-cast.bin.gz')),start=4+raw.readUInt32LE(0)
  const [,o,n]=JSON.parse(raw.subarray(4,start)).find(([id])=>id==='fortPave')
@@ -11942,6 +11942,25 @@ test('both patrol levels stay clear of parapets and the outside mesh, including 
   }
   const low=lowerPatrol(ms/1000,i)
   assert.ok(gap(mesh,low.p.x,low.p.z)>.7&&gap(mesh,low.dog.x,low.dog.z)>.25)
+ }
+})
+test('two distinct boathouse guards cover the slip and porch, with no boat or raider crossing the deck',()=>{
+ const g=f.start(0,t)
+ for(const now of [t,t+4*HOUR]){
+   const out=[]
+   pierGuard(out,g,1,now)
+   const posts=out.filter(p=>p.lower!=null)
+   assert.equal(posts.length,2)
+   assert.ok(posts.every(p=>p[2]===jetty.deck))
+   assert.ok(posts.some(p=>p[3]>13)&&posts.some(p=>p[3]<11))
+   lowerWatch(out,g,1,now)
+   assert.equal(new Set(out.map(p=>p.lower).filter(id=>id!=null)).size,10)
+ }
+ for(const path of [...routes,...privateRoutes])for(const p of path)if(p.boat&&p.z<14.45&&p.z>10)
+   assert.ok(p.x< -6.2||p.x>-.62,'hull overlaps porch')
+ for(const r of routesToCliff.flat())for(let d=r.bank;d<=r.start;d+=.1){
+   const x=r.x+r.dx*d,z=r.z+r.dz*d
+   assert.ok(z<9.8||z>14||x< -5.95||x>1,'landing crosses boathouse: '+[x,z])
  }
 })
 test('lower watch has two leashed dogs and six gunners holding the moving breeches',()=>{

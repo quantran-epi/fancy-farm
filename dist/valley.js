@@ -57,7 +57,7 @@ export const groundY=(x,z)=>floor+elevation(x,z)
 // From each outer landing the last leg is strictly afloat. Locate the
 // waterline on the real terrain instead of hard-coding a beach height.
 const channelsIn=[
- [[-21,5],[-18,6.8],[-15.5,10.2],[-10.7,13.2],[-4,14.45],[-1.45,14.13]],
+ [[-21,5],[-18,6.8],[-15.5,10.2],[-10.7,13.2],[-4,14.95],[-1.45,15.25]],
  [[22,5],[21.8,9.4],[19,12.35],[15.4,13.35],[9.54,13.4],[4.27,14]],
  [[-6,16.9],[-4.28,15.8],[-1.48,15.18]],
  [[7,16.9],[5.76,15.75],[3.77,15.16]],
@@ -98,6 +98,9 @@ function buildRoute(trail,i,personal=false,outer=null){
  }
  join(shoreline([path.at(-1).x,path.at(-1).z],water[0]),false)
  for(const point of water)join(point,true)
+ // Leave the covered slip straight before turning. Guests approach the winch independently.
+ if(personal)join([jetty.x,14.75],true)
+ else if(!outer&&i!==4)join([pickup[0],14.75],true)
  if(!outer)join(personal?[jetty.x,jetty.waterZ]:pickup,true)
  return path
 }
