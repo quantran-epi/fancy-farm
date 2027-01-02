@@ -72,6 +72,7 @@ export function drawScout(p,pose){
  const {x,y,z,yaw:a,step=0,s:t,prop,type,i}=p
  const member=p.member??parties[i][0],scale=member.scale,work=p.phase==='work'
  const dx=sin(a),dz=cos(a),beat=sin(t*4.1),swing=sin(t*2.37)
+ const workshop=i===2&&p.trade===2
  const cycle=phase(t,1.46)
  const tap=hold(cycle,0,.26,.31,.42)+.74*hold(cycle,.53,.73,.75,.84)
  const bite=p.duty===2?hold(phase(t,4.82),.05,.28,.41,.62):0
@@ -230,20 +231,23 @@ export function drawScout(p,pose){
    if(u>.41&&u<.93)item('o49c8cf',0,h-.029,f,.112)
    left=[-.13,h,f];right=[.13,h,f]
  }else if(prop==='hammer'&&work){
-   if(p.duty!=null||type==='shift'){
+   if(!workshop&&(p.duty!=null||type==='shift')){
      const bench=p.duty===16||p.trade===5
      item(bench?'logs':'box',.11,0,.688,bench?.51:.89)
      item(bench?'kindling':'gear',.16,bench?.26:.4,.674,.49)
    }
    const hit=hold(cycle,.39,.417,.43,.49)+hold(cycle,.81,.837,.85,.914)
-   right=[.226,.592+.66*tap-.036*hit,.52-.24*tap]
+   // Work against the existing bench or body panel in the motor yard.
+   const raise=workshop?.83/scale-.5:0
+   right=[.226,.592+raise+(.66-raise*.47)*tap-.036*hit,.52-.24*tap]
    item(prop,...right,.964,-.37+.77*tap,-PI/2)
-   left=[-.213,.474+.066*tap,.548]
+   left=[-.213,.474+raise+.066*tap,.548]
    if(hit&&p.trade===9)item('offd939',.182,.512+.058*hit,.719,.069*hit)
  }else if(prop==='lantern'){
    const h=work?.673+.491*raise:.625+.061*step
    right=[.487,h,.336]
-   item(prop,.487,h-.413,.336,.91,.056*beat)
+   if(workshop)item('handTorch',...right,.94,.23*beat)
+   else item(prop,.487,h-.413,.336,.91,.056*beat)
    if(work)left=[-.482,.866,.397]
  }else if(prop==='trailRadio'){
    const u=phase(t,7.32),talk=work?hold(u,.36,.45,.59,.67):0
@@ -307,7 +311,7 @@ export function drawScout(p,pose){
  }else if(prop==='box'&&p.trade!=null){
    const lower=smooth((.5-.5*cos(t*2.13)-.25)/.62)
    const h=.742-.247*lower,f=.43+.182*lower
-   item('box',0,0,.61,.74)
+   if(!workshop)item('box',0,0,.61,.74)
    item('box',0,h-.125,f,.54)
    left=[-.231,h,f];right=[.231,h,f]
  }else if(prop){

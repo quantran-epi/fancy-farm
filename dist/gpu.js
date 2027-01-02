@@ -566,17 +566,32 @@ vec3 salvage(vec3 c,vec3 q,vec3 n){
   if(abs(q.y-.014)<.0001&&n.y>.99){
     vec3 dust=texture(yard,vec3(q.xz*.29,4.)).rgb;
     vec3 tracks=texture(yard,vec3(q.xz*vec2(.21,.15),3.)).rgb;
-    return mix(dust,tracks,uKind==7?.13:.78)*vec3(.94,.88,.79);
+    // The gate is a footpath at the school, a pair of ruts at the workshop.
+    float path=q.x-(uKind==7?-.35:1.8)*(1.-smoothstep(-1.4,2.65,q.z));
+    float wear=abs(path)+.12*(dust.g-.5);
+    float rut=1.-smoothstep(.07,.22,abs(wear-.66));
+    float worn=uKind==7?1.-smoothstep(.35,1.12,wear):rut;
+    vec3 earth=mix(dust,tracks,uKind==7?.32:.57);
+    float grain=dot(earth,weigh);
+    vec3 mud=mix(grain*vec3(1.09,1.,.86),earth,.27);
+    return mud*(uKind==7?.71:.81)*(.96-.22*worn+.18*(tracks.g-.5));
   }
   float l=dot(c,weigh);
   if(length(c-vec3(.631,.522,.447))<.048||length(c-vec3(.58,.48,.41))<.025)
     return mix(texture(yard,vec3(uv*vec2(.42,-.42),1.)).rgb,texture(yard,vec3(uv*vec2(.23,-.23),5.)).rgb,.62);
-  if(c.r>c.g*1.62&&c.g>c.b*1.18||uKind==8&&l>.31&&abs(c.r-c.g)<.045)
+  if(c.r>c.g*1.62&&c.g>c.b*1.18||uKind==8&&l>.31&&abs(c.r-c.g)<.045&&abs(q.x)>6.3)
     return texture(yard,vec3(uv*vec2(.52,-.52),0.)).rgb*(.47+1.12*c);
   if(c.r>c.g*1.17&&c.g>c.b*1.11)
     return texture(yard,vec3(uv.yx*.54,2.)).rgb*(.39+1.23*c);
-  if(c.b>c.r*1.16||c.g>c.r&&c.r>c.b)return c*(.36+1.14*texture(craft,vec3(uv*2.4,3.)).g);
-  return c*(.37+1.18*texture(yard,vec3(uv*.73,6.)).r);
+  if(c.g>c.r*1.1&&c.r>c.b||abs(c.r-.494)<.012&&abs(c.b-.345)<.012){
+    float thread=texture(craft,vec3(uv*1.8,3.)).g;
+    float stain=texture(yard,vec3(q.xz*.36,4.)).g;
+    return c*(.23+.93*thread+.55*stain);
+  }
+  vec3 chipped=texture(yard,vec3(uv*.73,6.)).rgb;
+  float rust=smoothstep(.12,.28,chipped.r-chipped.b);
+  vec3 metal=mix(c,l*vec3(1.,.97,.92),.52);
+  return mix(metal*(.36+1.25*dot(chipped,weigh)),chipped*.73,.62*rust);
 }
 void main(){
   vec3 N=uKind==1?vec3(0.,1.,0.):normalize(norm);
@@ -644,6 +659,12 @@ void main(){
   if(uKind>=7){
     vec3 fire=(uKind&1)==1?vec3(-2.65,.64,-2.61):vec3(-3.87,1.29,-.28);
     vec3 ray=fire-body;
+    vec3 bench=(uKind&1)==1?vec3(1.25,1.491,-2.43):vec3(-.73,1.491,-2.42);
+    vec3 fromLamp=bench-body,gate=vec3(1.119-abs(body.x),1.285-body.y,2.69-body.z);
+    float glow=1./(1.+dot(fromLamp,fromLamp))+.7/(1.+dot(gate,gate));
+    c+=nightTint*paint*vec3(1.7,1.19,.62)*glow;
+    if(uKind<=8&&color.r>.8&&color.g>.65&&color.b<.61)
+      c=mix(c,vec3(1.,.79,.43),nightTint);
     float flame=.94+.06*sin(uTime*12.);
     c+=nightTint*paint*vec3(2.7,1.32,.46)*flame*(.31+.69*max(0.,dot(N,normalize(ray))))/(1.+.48*dot(ray,ray));
   }

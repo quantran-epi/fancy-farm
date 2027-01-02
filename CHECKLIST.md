@@ -8,7 +8,8 @@
 - [x] Ảnh gỗ, bê tông, sơn gỉ, vải, lông cho trại, tường thành, cầu, xe, người, thú.
 - [x] Giảm thú rừng, thay bằng mẫu thật cho hươu, dê, lợn rừng, cáo, đại bàng, hải âu, cá chép, cá heo, cá voi, rùa. Nước hồ trong, lá súng và đá sông tự nhiên.
 - [x] Gói A5–A6. Chia thợ theo việc ở xưởng xe, sửa đường đi quanh vật cản, thử 10 phút ở trại 0 và 2.
-- [ ] Hoàn thiện vật liệu và chi tiết hai trại mẫu, gửi ảnh trước khi nhân rộng.
+- [x] Cập nhật vật liệu, xe tháo máy, đèn và cử chỉ làm việc. Kiểm tra năm góc ở mỗi trại mẫu, gồm cảnh 21 giờ.
+- [ ] Người chơi duyệt hai mẫu trước khi áp dụng cho các nhóm còn lại. Đo trên Chrome headless.
 - [x] Gói B2–B3. Dùng dòng chảy riêng của sông, hồ và biển. Làm lại bọt, màu nước nông sâu, màn nước và sương chân thác.
 - [ ] Gói B4–B5. Duyệt ảnh và kiểm tra mức tăng thời gian khung hình tối đa 1 ms trên Chrome headless.
 - [ ] Dựng lại trại dân cho giống nơi có người sống.

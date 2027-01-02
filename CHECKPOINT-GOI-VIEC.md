@@ -8,7 +8,7 @@ Hai gói này **chưa xong và chưa được duyệt hình**. Yêu cầu và c�
 
 | Gói | Trạng thái | Nơi lưu | Người làm tiếp |
 | --- | --- | --- | --- |
-| A. 2 trại mẫu | Đã chia lại chỗ làm và kiểm tra lối đi. Còn vật liệu và ảnh duyệt | `main` | phiên mới |
+| A. 2 trại mẫu | Đã sửa hai trại, chờ duyệt ảnh và đo trên Chrome | `main` | phiên mới |
 | B. Nước | Đã nối dòng chảy, thác và sương. Chờ duyệt ảnh và đo trên Chrome | `main` | phiên mới |
 | E1. Đồi trên mỏm đá | Mới chụp ảnh gốc, chưa sửa mã | không có mã cần giữ | phiên mới |
 | D. Trạm M4, M7 | Chờ bộ đồ vật của gói A | chưa có | phiên mới |
@@ -71,18 +71,14 @@ Nếu một gói cần tệp của bên kia, dừng phần đó và ghi vào đ�
 - Tách người sửa máy, xếp hàng và kiểm tra đèn. Người làm ca ở vị trí thứ ba dùng chỗ dành cho nghề của mình. Luân phiên kiểm hàng và bốc hàng. Người đi việc phụ cầm dụng cụ tương ứng. Giữ quyền ưu tiên cho sự kiện, giao nhận, cứu viện, báo động và đột kích.
 - Dời hai chỗ gác có đường đi vướng xe và thùng. Dời chỗ lấy nước, làm vườn và gom củi. Tính cả máy phát và chuông trường trong vật cản. Giờ ngủ lấy từ `minuteOf` như lịch cư dân.
 - Thử cả lưới có và không có gói vật thể. Kiểm tra từng chỗ trong hàng rào, lối cổng rộng 2 m, khoảng cách tối thiểu 0,15 m tới vật cản và 0,55 m giữa chỗ đứng. Đã kiểm tra 10 phút mỗi trại, bước tối đa 0,30 m trong 250 ms khi chuyển chỗ. Khoảng cách 0,55 m áp dụng cho chỗ đứng, chưa có tránh nhau giữa đường.
-- `node tools/pwa.mjs`, `npm test` đạt 513/513, `git diff --check`, `node tools/guide.mjs --check`. Bước kế tiếp là sửa vật liệu, xe và đèn, chụp lại hai trại.
+- `node tools/pwa.mjs`, `npm test` đạt 513/513, `git diff --check`, `node tools/guide.mjs --check`. Bước làm hình được ghi bên dưới.
 
-**Nhìn từ ảnh mới nhất của trại 2** (`/tmp/ff/campwork/v12.png`)
-- Đạt: tường tôn gỉ cao quá đầu, dây thép gai, hai chòi có lính, xe buýt bọc gỗ, mái bạt.
-- Chưa đạt: nền đất đỏ cam quá đậm. Xe hỏng và mái bạt còn khối phẳng xanh xám. Đèn lồng xanh vàng kiểu đồ chơi. Khoảng 7 người vẫn dồn quanh bàn thợ, nhiều người cùng cầm một kiểu thùng gỗ. Cột thép quá xanh.
+**A0–A3, A7 · 02/01/2027, sau `498e8fa`**
 
-**Còn lại**
-1. Đã sửa khi ghép: góc phải trước của trại 0 lùi từ z 1,2 về 0,9 để không lấn đất dốc. `tests-packs.mjs` giờ đọc kích thước ảnh thật từ tệp WebP.
-2. Sửa các điểm chưa đạt ở trên. Trại 0 mới chỉ xem từ trên cao (`/tmp/ff/ghep/v0.jpg`): tường ván, nhà gạch, mái bạt đã hiện đúng. Chưa xem ngang tầm mắt và ban đêm.
-3. Chụp đủ 5 ảnh mỗi trại theo mục A0, kể cả 21 giờ, kèm ảnh trước và sau.
-4. Thêm test ở mục A6 cho hai trại, ghi nguồn mẫu vào README, đo khung hình, kiểm tra bản không WebGL.
-5. Gửi ảnh để người chơi duyệt.
+- Đất sân trường có lối đi bộ, sân xưởng có vệt bánh xe. Bớt sắc cam và xanh trên tôn, thêm mép may và đường nối bạt. Dựng lại xe dỡ máy, nắp ca-pô, cửa, ghế, dầm, lưới tản nhiệt và hai vè. Đèn bọc khung thép tại cổng và bàn làm việc, có ánh sáng ban đêm. Dùng lại gói Poly Haven, không tải thêm tệp.
+- `dist/scouts.js` cho thợ ở trại 2 sửa ngay tại bàn hoặc trên xe, không sinh thêm thùng làm bệ và không tạo chồng thùng dưới tay người bốc hàng. Kiểm tra đèn bằng đèn pin có sẵn. Không đổi lưới người.
+- Bản CPU không tải ba ảnh WebP của GPU và gói vật dụng chi tiết. Đã chạy ngoại tuyến 12 khung ở trại, 22 khung nước bằng WASM. Kiểm tra hai trại bằng OpenGL ES 3.2 ở 1920 × 1080, gồm cổng, sân, nhìn chéo, cận cảnh và 21 giờ. Ảnh của lớp 3D không gồm bầu trời động và giao diện. Đã chạy `node tools/pwa.mjs`, `npm test` (513/513), `node tools/guide.mjs --check` và `git diff --check`.
+- Còn duyệt ảnh và đo thời gian khung hình trên Chrome headless. Chưa sửa tám nhóm còn lại, M4, M7 hoặc phần F. Trước khi tiếp tục, đối chiếu trạng thái duyệt. E1 có thể làm riêng, chưa đưa vào `main` khi chưa duyệt.
 
 ## Gói B: nước
 

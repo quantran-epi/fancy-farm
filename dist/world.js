@@ -622,7 +622,7 @@ function world(){
    const {x,z}=c,floor=groundY(x,z)
    const {post:[px,pz],station:[sx,sz]}=settlements[i]
    for(const side of [-1,1]){
-     put('lamp',x+side*1.119,z+2.69,.701,.42,floor)
+     if(!yards[i])put('lamp',x+side*1.119,z+2.69,.701,.42,floor)
      lamps.push([x+side*1.119,floor+1.285,z+2.69,'camp'])
    }
    for(const [u,v,tree] of c.plot.trees){
@@ -638,8 +638,9 @@ function world(){
      put('lantern',x+sx-.268,z+sz+.151,.455,.461,floor+(i===1?0:.588))
      lamps.push([x+sx-.268,floor+(i===1?.446:.934),z+sz+.151,'camp'])
    }
-   put('lamp',x+px,z+pz,.846,0,floor)
-   lamps.push([x+px,floor+1.491,z+pz,'camp'])
+   if(!yards[i])put('lamp',x+px,z+pz,.846,0,floor)
+   const [lx,lz]=yards[i]?.light??[px,pz]
+   lamps.push([x+lx,floor+1.491,z+lz,'camp'])
  }
  for(let i=0;i<94;i++){
    let a=i*2.399,x=lake.x+1.836*sin(a),z=lake.z+2.616*cos(a)
@@ -3091,6 +3092,7 @@ async function campPhotos(target){
  finally{strip?.close()}
 }
 async function groundPhotos(){
+ if(!gpu)return
  const target=gpu
  try{
    const images=await Promise.all(['nature.webp','crafts.webp'].map(async name=>{

@@ -2242,11 +2242,12 @@ test('CPU renderer reuses the padded frame on pan, resamples after a turn and ke
  const ctx=new Proxy({createLinearGradient:()=>({addColorStop:noop}),createRadialGradient:()=>({addColorStop:noop}),putImageData:(...args)=>draws.push(args)},{get:(o,k)=>o[k]??noop})
  const canvas={style:{},setPointerCapture:noop,getContext:k=>k==='2d'?ctx:null,addEventListener:noop}
  let loop,deliver
- const delayed=new Promise(resolve=>{deliver=resolve}),requested=[]
+ const delayed=new Promise(resolve=>{deliver=resolve}),requested=[],photos=[]
  const api={window:globalThis,addEventListener:noop,innerWidth:390,innerHeight:816,devicePixelRatio:1,
    ImageData:class{constructor(data,w,h){this.data=data;this.width=w;this.height=h}},
    requestAnimationFrame:cb=>{loop=cb},fetch:async url=>{
      if(url.endsWith('-cast.bin.gz'))requested.push(url)
+     if(url.endsWith('.webp')||url==='camp.bin.gz')photos.push(url)
      if(url==='hazards-cast.bin.gz')await delayed
      return new Response(fs.readFileSync('dist/'+url))
    },
@@ -2257,6 +2258,7 @@ test('CPU renderer reuses the padded frame on pan, resamples after a turn and ke
    const clicks=[]
    await world.init(f.start(),(kind,i)=>clicks.push([kind,i]))
    assert.ok(draws.length,'the first playable frame precedes the delayed horde pack')
+   assert.deepEqual(photos,[],'CPU renderer needs no surface textures')
    assert.equal(requested.length,5)
    assert.ok(requested.includes('range-cast.bin.gz'))
    assert.ok(requested.includes('hazards-cast.bin.gz'))
@@ -6650,6 +6652,12 @@ test('garage mechanics split between the workbench and both ends of the wreck',(
  assert.ok(repair.length>=2)
  assert.ok(repair.some(p=>p.x<camp.x)&&repair.some(p=>p.x>camp.x))
  assert.ok(crew.filter(p=>p.prop==='box').length<=1)
+ for(const p of crew){
+   const props=[]
+   drawScout(p,name=>props.push(name))
+   assert.equal(props.filter(x=>x==='box').length,+(p.prop==='box'))
+   if(p.prop==='lantern')assert.ok(props.includes('handTorch'))
+ }
 })
 
 test('camp boundaries, terrain, gates, jobs and map agree on five different footprints',()=>{

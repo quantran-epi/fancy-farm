@@ -41,6 +41,16 @@ function tarp(o,w,d,h,col,drop=.35){
    const u=-w/2+a*w/n,v=-d/2+b*d/n,U=u+w/n,V=v+d/n
    o.quad([u,y(u,v),v],[U,y(U,v),v],[U,y(U,V),V],[u,y(u,V),V],col)
  }
+ // Double hems, tension lines and stitched panels.
+ for(const side of [-1,1]){
+   const v=side*d/2
+   o.pole([-w/2,y(-w/2,v),v],[w/2,y(w/2,v),v],.036,old)
+   o.pole([side*w/2,y(side*w/2,-d/2),-d/2],[side*w/2,y(side*w/2,d/2),d/2],.03,bark)
+   for(let j=0;j<6;j++){
+     const z=-d/2+d*j/6,Z=z+d/6,u=side*w/6
+     o.pole([u,y(u,z),z],[u,y(u,Z),Z],.018,old)
+   }
+ }
  for(const a of [-1,1])for(const b of [-1,1])o.pole([a*w/2,0,b*d/2],[a*w/2,y(a*w/2,b*d/2)+.05,b*d/2],.07,bark)
 }
 function wheel(o,u,v,r=.36){
@@ -62,11 +72,35 @@ function bus(o,l,col){
 function car(o,col,stripped=false){
  o.solid(0,0,3.3,1.5)
  if(!stripped&&o.prop('covered_car',0,.02,0,PI/2,.75))return
- o.box(0,.62,0,3.3,.42,1.44,col);o.box(0,.38,0,3.1,.12,1.3,iron)
- o.box(-.2,1.08,0,1.7,.08,1.26,col);for(const u of [-1,.62])for(const s of [-1,1])o.box(u,.94,s*.6,.07,.34,.07,col)
- o.box(-.2,.95,0,1.5,.2,1.12,stripped?ash:pane)
- if(stripped){o.box(1.03,1.18,0,.9,.05,1.3,col,0,0,.94);o.box(1.15,.85,0,.6,.2,.7,iron)}
- for(const u of [-1.05,1.08])for(const s of [-1,1])stripped&&u>0?o.box(u,.18,s*.55,.34,.36,.3,concrete):wheel(o,u,s*.66,.32)
+ // Crash beams, footwell, rear shelf and the bare engine bay.
+ o.box(0,.38,0,3.16,.13,1.32,iron)
+ o.box(-.52,.61,0,2.18,.43,1.32,col)
+ o.box(-1.31,.86,0,.66,.105,1.37,col,0,0,.08)
+ o.box(-.36,1.33,0,1.38,.08,1.18,col)
+ for(const s of [-1,1]){
+   const side=s*.717
+   for(const [a,b] of [[-1.32,-.98],[-.32,-.32],[.77,.26]])
+     o.pole([a,.82,side],[b,1.32,s*.56],.063,col)
+   o.box(-.22,.86,side,2.19,.075,.08,col)
+   o.box(-.67,.63,side,.68,.38,.043,[96,93,79])
+   o.box(.25,.63,side,.94,.38,.043,col)
+   o.box(1.2,.63,side,.89,.38,.082,col,0,0,-.06)
+   for(const u of [-.89,-.04])o.box(u,.776,s*.75,.136,.036,.043,tin)
+   o.box(.62,.94,s*.79,.185,.09,.13,iron,0,s*.31)
+   o.box(-1.628,.7,s*.51,.055,.134,.28,faded)
+   o.box(-.5,.91,s*.31,.184,.55,.42,old,0,0,.11)
+   o.box(-.51,1.22,s*.31,.14,.134,.31,ash)
+   if(stripped)o.box(1.15,.18,s*.55,.34,.36,.3,concrete)
+   else wheel(o,1.1,s*.66,.32)
+   wheel(o,-1.05,s*.66,.32)
+ }
+ if(stripped){
+   // The hood pivots at the windscreen, leaving room to work on the belts.
+   o.box(1.02,1.21,0,.95,.055,1.36,col,0,0,.96)
+   o.box(.994,1.234,0,.79,.039,1.04,iron,0,0,.96)
+   o.pole([1.4,.74,.51],[1.17,1.43,.51],.019,steel)
+   o.box(1.15,.64,0,.68,.36,.91,iron)
+ }else o.box(1.17,.81,0,.92,.1,1.38,col)
 }
 function woodpile(o,w,h=.9){
  o.solid(0,0,w,.6)
@@ -198,15 +232,16 @@ function garage(f){
  c.box(0,1.03,0,3.51,2.06,1.6,rust)
  for(let j=0;j<22;j++)c.box(-1.66+j*.157,1,.82,.056,1.93,.06,j%3?rust:old)
  for(const y of [.1,2])c.box(0,y,.83,3.58,.1,.1,iron)
- tarp(f(2.71,-2.07),3.8,2.18,2.81,blueTarp,.46)
- const wreck=f(2.67,-2.04);car(wreck,[76,94,100],true)
+ tarp(f(2.71,-2.07),3.8,2.18,2.81,[84,97,79],.46)
+ const wreck=f(2.67,-2.04);car(wreck,[106,128,122],true)
  for(const s of [-1,1]){
    wreck.box(0,.44,.72*s,3.28,.085,.076,iron)
-   wreck.box(-.25,.77,.73*s,.24,.04,.05,tin)
+   wreck.box(1.61,.44,s*.61,.17,.12,.27,steel)
    wreck.box(1.65,.63,s*.53,.07,.16,.24,white)
  }
  wreck.box(1.65,.62,0,.05,.22,.73,iron)
- for(let j=0;j<6;j++)wreck.box(1.26,.95,-.31+j*.12,.37,.1,.06,steel)
+ for(let j=0;j<6;j++)wreck.box(1.24,.856,-.31+j*.12,.37,.106,.06,steel)
+ for(let j=0;j<5;j++)wreck.box(1.686,.525+j*.052,0,.026,.018,.71,steel)
  const t=f(-.75,-1.96);table(t,2.24,.75,.79,wood)
  t.prop('old_drill_press',-.68,.83,0,.32,.94);t.prop('metal_toolbox',.69,.83,.04,.2,1.2)
  const cart=f(-2.64,-1.96,-.14);cart.solid(0,0,1.29,.76);cart.prop('tool_cart')
@@ -222,7 +257,7 @@ function garage(f){
 }
 // [x, z, heading, platform height, seated].
 export const yards={
- 0:{build:kitchen,hearth:[-2.65,-2.61],beds:5,
+ 0:{build:kitchen,light:[1.25,-2.43],hearth:[-2.65,-2.61],beds:5,
    lane:[[-1.66,-2.72],[-1.96,-1.64],[-2.35,.51],[0,.74],[3.35,.44],[4.21,-.69]],
    work:[[-2.65,-1.72,PI],[-1.79,-2.56,-PI/2],[-4.24,-1.7,PI]],
    eat:[[-1,-.29,PI,0,true],[0,-.29,PI,0,true],[1,-.29,PI,0,true],[-.71,-1.97,0,0,true],[.71,-1.97,0,0,true]],
@@ -230,7 +265,7 @@ export const yards={
    grow:[[-4.36,.5,-PI/2],[-4.36,1.63,-1.95]],water:[[-5.48,-2.02,PI]],
    home:[[4.51,1.55,-.5],[-3.81,1.51,.1]],rest:[[2.21,-1.54,.3],[-3.55,-1.58,.54]],
    guard:[[-1.57,2.18,0],[1.45,2.24,0]],ward:[[3.47,-1.43,0],[4.28,-1.43,0]],store:[[.2,-2.64,PI]]},
- 2:{build:garage,hearth:[-3.87,-.28],beds:10,
+ 2:{build:garage,light:[-.73,-2.42],hearth:[-3.87,-.28],beds:10,
    lane:[[-4.9,-1.63],[-5.14,.4],[-4.08,1.14],[-2.65,.66],[0,.44],[2.73,.16],[5.12,.17]],
    eat:[[-4.83,-.31,1.55],[-4.26,.59,2.72],[-3.43,.58,-2.67],[-2.95,-.24,-1.61]],
    learn:[[.62,-.81,-2.62]],
@@ -243,10 +278,22 @@ export const yards={
    guard:[[-5.8,-3.32,0,2.64],[5.03,-3.54,0,2.64],[-1.57,2.61,0],[1.57,2.58,0],[-1.85,1.35,.72],[-5.45,2.19,-.68],[-4.28,-2.13,1.94]],
    ward:[[-3.94,1.51,0],[-3.13,1.51,0]],store:[[-5.71,1.06,-1.43],[1.18,-.74,PI]]}
 }
+// Steel cages over amber glass, mounted above the gate and work tables.
+function fixture(o,height){
+ o.box(0,height/2,0,.08,height,.08,iron)
+ o.box(0,height,.072,.148,.21,.135,[246,207,138])
+ for(const y of [-.128,.12])o.box(0,height+y,.077,.22,.04,.213,iron)
+ for(const x of [-.085,.085])o.box(x,height,.144,.02,.25,.023,steel)
+ o.box(0,height,.152,.186,.019,.015,iron)
+ o.box(0,height+.169,.071,.29,.045,.28,old,.13)
+}
 export function layYard(m,i,props){
  // The story bell and generator are placed separately in world.js.
  const y=yards[i],solid=[[1.982,1.397,.47,i?.35:.075,-.453]]
- y.build((x,z,a=0)=>frame(m,x,z,a,solid,props))
+ const f=(x,z,a=0)=>frame(m,x,z,a,solid,props)
+ y.build(f)
+ for(const side of [-1,1])fixture(f(side*1.119,2.69),1.285)
+ fixture(f(...y.light),1.491)
  y.solid=solid
 }
 

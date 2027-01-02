@@ -568,3 +568,7 @@ Chạy `node tools/check-valley.mjs` để kiểm tra ba lượt 7 ngày hoặc 
 ## Mẫu đồ vật và bề mặt ở hai trại
 
 Đồ vật trong `dist/camp.bin.gz` và ảnh bề mặt trong `dist/camp.webp` lấy từ [Poly Haven](https://polyhaven.com), giấy phép CC0. Danh sách mẫu nằm trong `tools/camp.py`.
+
+- Sân bếp dùng [bàn dã ngoại](https://polyhaven.com/a/wooden_picnic_table), [bếp đá](https://polyhaven.com/a/stone_fire_pit), [nồi tráng men](https://polyhaven.com/a/pot_enamel_01) và [giỏ đan](https://polyhaven.com/a/wicker_basket_01).
+- Xưởng xe dùng [máy khoan bàn](https://polyhaven.com/a/old_drill_press), [xe đẩy dụng cụ](https://polyhaven.com/a/tool_cart), [lốp cũ](https://polyhaven.com/a/old_tyre), [xe phủ bạt](https://polyhaven.com/a/covered_car) và [bộ dụng cụ](https://polyhaven.com/a/metal_toolbox). Xe đang tháo máy, xe buýt và đèn bảo vệ được dựng trực tiếp bằng mã trong `dist/camp-yards.js`.
+- Bề mặt gồm [tôn gỉ](https://polyhaven.com/a/rusty_corrugated_iron), [gạch](https://polyhaven.com/a/factory_brick), [gỗ cũ](https://polyhaven.com/a/weathered_brown_planks), [đất](https://polyhaven.com/a/dirt_floor), [vệt bánh xe](https://polyhaven.com/a/muddy_tracks), [vữa tróc](https://polyhaven.com/a/rough_plaster_brick_02) và [sơn kim loại](https://polyhaven.com/a/rusty_painted_metal).

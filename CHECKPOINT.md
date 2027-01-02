@@ -2,6 +2,10 @@
 
 Các gói đang làm dở (trại mẫu, nước, đồi, rút gọn tính năng): xem `CHECKPOINT-GOI-VIEC.md` và `PLAN.md`.
 
+## Hình ảnh trại 0 và 2 · 02/01/2027
+
+- Sau `498e8fa` đã sửa vật liệu, xe, bạt, đèn và hoạt ảnh dùng dụng cụ. Bản CPU không tải ảnh chỉ dùng cho GPU. Kiểm thử đạt 513/513. Xem phần A7 trong `CHECKPOINT-GOI-VIEC.md`. Chờ duyệt hai trại mẫu và đo trên Chrome. Giữ nguyên tám nhóm còn lại.
+
 ## Sinh hoạt ở trại 0 và 2 · 02/01/2027
 
 - Sau `c89e2fc`, đã tách chỗ theo công việc ở xưởng xe, sửa lối đi và đồng bộ giờ nghỉ. Kiểm thử đạt 513/513. Xem A5–A6 trong `CHECKPOINT-GOI-VIEC.md`. Tiếp theo là vật liệu, xe và ánh sáng ở hai mẫu. Chưa nhân rộng.
