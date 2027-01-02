@@ -65,12 +65,12 @@ export const towers=[track[42],track[18],track[5],track[26]]
 // faces only, away from tents, the occupied lift and the solid north wall.
 export const sectors=[
  {name:'Vách Tây',first:5},
- {name:'Vách Nam',first:8},
+ {name:'Vách Nam',first:6},
  {name:'Vách Đông',first:17},
  {name:'Sườn Tây',first:43},
  {name:'Sườn Đông',first:24},
  {name:'Vách bên hồ',first:14},
- {name:'Vách cạnh tời',first:9}
+ {name:'Vách cạnh tời',first:15}
 ]
 // The outer rampart, walk and live mesh form a second closed circuit.
 export const lowerY=-4.36,gridY=lowerY-1.86

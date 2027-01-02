@@ -41,7 +41,7 @@ function launch(g,o,t){
  }
  if(i<0)return
  const r=o.runners[i]
- o.visit={id:t,cycle:g.frontier?.groups[i].cycle,order:{i},phase:'approach',age:0,winner:-1,guest:true,
+ o.visit={boathouse:true,id:t,cycle:g.frontier?.groups[i].cycle,order:{i},phase:'approach',age:0,winner:-1,guest:true,
    blockedRoute:r.hurt<=t&&r.food>2,
    reason:r.hurt>t?'Có người bị thương khi kiếm ăn':r.food<=0?'Đã hết lương thực':r.food<=2?'Sắp hết lương thực':'Zombie chặn đường tiếp tế',
    runners:camps.map(()=>({d:0,wait:0,step:0}))}

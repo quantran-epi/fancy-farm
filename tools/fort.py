@@ -181,23 +181,75 @@ def crag():
   place(k,l['x'],l['z'],l['a'])
  finish('fortRock',0)
 def dock():
- """Minh's pier at the foot of the south wall, and the plank his ladder hangs from."""
- j=plan['jetty'];x=j['x'];top=j['deck'];rng=random.Random(91)
- left,right,back,front=x-1.45,x+.66,9.95,11.12
- for i in range(8):
-  z=back+(i+.5)*(front-back)/8
-  B((left+right)/2+rng.uniform(-.03,.03),top-.035+rng.uniform(-.006,.006),z,right-left,.07,(front-back)/8-.014,cedar[i%3],.012,(0,rng.uniform(-.012,.012),0))
- for u in (left+.14,right-.14):
-  B(u,top-.14,(back+front)/2,.12,.14,front-back,'5a4634',.015)
-  for z in (10.5,front-.07):C(u,top-.72,z,.075,1.7,'5a4634',1,.01,9)
-  C(u,top+.28,front-.07,.062,.60,'6b5440',1,.01,9);C(u,top+.55,front-.07,.07,.05,iron,1,.005,9)
- # A mooring line, wound on the post and slack down to the bow.
- for y in (.34,.385,.43):C(right-.14,top+y,front-.07,.084,.04,sand[1],1,.008,10)
- line((right-.14,top+.38,front-.07),(x+.12,top-.02,front+.22),.022,sand[1])
- # The sentry's corner: sandbags, a crate and a folded tarpaulin.
- for k,(y,n) in enumerate(((.09,4),(.26,3))):
-  for i in range(n):B(left+.13,top+y,back+.22+.25*(i+.5*k),.23,.17,.245,sand[(i+k)%len(sand)],.06,(0,rng.uniform(-.1,.1),0))
- B(right-.27,top+.17,back+.30,.44,.34,.38,cedar[1],.02);B(right-.27,top+.355,back+.30,.47,.03,.41,'3f5a4c',.012)
+ """Minh's boathouse at the foot of the south wall: a guard room on piles, a roofed
+ slip for his boat, and the plank above that his ladder hangs from."""
+ j=plan['jetty'];x=j['x'];top=j['deck'];rng=random.Random(91);old='5a4634';wood=['7a5a3e','84644a','6f5239']
+ W,D,E=-5.2,-1.34,.48              # guard room from W to D, slip from D to E
+ back,rear,front,porch=9.95,11.02,12.98,13.5
+ eave,ridge,mid=top+2.08,top+3.16,(rear+front)/2
+ def planks(a,b,c,d,n):
+  for p,q in rows(c,d,n):B((a+b)/2+rng.uniform(-.02,.02),top-.035+rng.uniform(-.006,.006),(p+q)/2,b-a,.07,q-p-.014,cedar[rng.randrange(3)],.012)
+ planks(W-.42,E-.1,back,rear,7);planks(W-.42,W,rear,porch,15);planks(W,-1.02,front,porch,4);planks(D,-1.02,rear,front,12)
+ for a,b,z in ((W-.42,E-.1,back+.12),(W-.42,E-.1,rear-.1),(W-.42,-1.02,front),(W-.42,-1.02,porch-.1)):B((a+b)/2,top-.14,z,b-a,.15,.12,old,.015)
+ for u in (W-.34,-3.9,-2.5,-1.1,E-.16):
+  for z in (10.55,rear-.1,front,porch-.1):
+   if u>0 and z>rear:continue
+   C(u,top-.95,z,.085,1.8,old,1,.01,9)
+ # Guard room: weatherboard between dark posts, over a plinth.
+ B((W+D)/2,top+.06,mid,D-W,.12,front-rear,'5d5f5a',.02)
+ B((W+D)/2,(top+eave)/2+.06,mid,D-W-.14,eave-top-.12,front-rear-.14,'3a2d24',.01)
+ for y0,y1 in rows(top+.14,eave,10):
+  h=y1-y0-.012;y=(y0+y1)/2
+  for z,t in ((front-.03,1),(rear+.03,-1)):B((W+D)/2,y,z,D-W-.1,h,.06,wood[rng.randrange(3)],.008,(-t*.06,0,0))
+  B(W+.03,y,mid,.06,h,front-rear-.1,wood[rng.randrange(3)],.008)
+  for p,q in ((rear+.05,11.32),(12.14,front-.05)):B(D-.03,y,(p+q)/2,.06,h,q-p,wood[rng.randrange(3)],.008)
+ for u in (W+.04,D-.04):
+  for z in (rear+.04,front-.04):B(u,(top+eave)/2,z,.15,eave-top,.15,old,.015)
+ # An open door towards the boat, a lamp lit inside, windows on the river.
+ B(D-.05,top+1.02,11.73,.04,1.86,.78,'33261f',.005);B(D-.035,top+1.5,11.73,.03,.34,.5,lit,.01)
+ for z in (11.33,12.13):B(D,top+1.02,z,.11,1.98,.09,old,.01)
+ B(D,top+2.0,11.73,.11,.10,.92,old,.01)
+ k=len(v);B(0,0,0,.72,1.84,.055,'3f5a4c',.012)
+ for y in (-.6,.6):B(0,y,.035,.66,.09,.03,old,.005)
+ C(.28,0,.05,.03,.05,iron,1,.005,8,(pi/2,0,0));spin(k,pi/2-.35);shift(k,D+.12,top+1.0,12.48)
+ for u in (-4.45,-3.38,-2.05):
+  pane(u,top+1.28,front+.01,.74,.66,2);B(u,top+1.28,front+.080,.66,.58,.014,'2f4147',0);B(u,top+1.28,front+.084,.04,.60,.02,steel,0)
+  for t in (-1,1):B(u+t*.49,top+1.28,front+.04,.13,.80,.045,'3f5a4c',.01)
+ k=len(v);pane(0,top+1.28,0,.7,.62,2);B(0,top+1.28,.070,.62,.54,.014,'2f4147',0);B(0,top+1.28,.074,.04,.56,.02,steel,0);spin(k,-pi/2);shift(k,W-.01,0,mid)
+ # One gabled roof carries on over the slip, where only the back row of posts stands.
+ roof(W-.28,E,mid,mid+1.26,ridge,eave-.08,'5b4a3d',22)
+ roof(W-.28,E,mid-1.06,mid,eave+.09,ridge,'5b4a3d',22)
+ B((W-.28+E)/2,ridge+.07,mid,E-W+.34,.09,.20,iron,.02)
+ for u in (W+.02,D-.02):
+  k=len(v);prism([(-.98,eave-.02),(.98,eave-.02),(0,ridge-.06)],0,.07,wood[1]);spin(k,-pi/2);shift(k,u,0,mid)
+ B(W-.04,eave+.42,mid,.05,.36,.36,lit,.02);B(W-.06,eave+.42,mid,.03,.44,.05,old,.005);B(W-.06,eave+.42,mid,.03,.05,.44,old,.005)
+ for z,y in ((rear+.06,eave),(mid,ridge-.12),(front-.02,eave-.02)):B((D+E)/2,y,z,E-D,.13,.12,old,.015)
+ for u in (-.55,E-.1):
+  B(u,eave+.02,mid,.10,.12,front-rear,old,.012);line((u,eave,mid),(u,ridge-.15,mid),.08,old)
+ B(E-.1,(top+eave)/2,rear+.06,.14,eave-top,.14,old,.015)
+ line((E-.1,eave-.75,rear+.08),(E-.1,eave-.05,rear+.85),.08,old);line((D+.06,eave-.62,front-.05),(D+.72,eave-.06,front-.05),.07,old)
+ # Oars, a coil and a ring buoy by the door; a hanging lamp over the boat.
+ for i in range(2):
+  line((D+.05,top+.12,12.72+.1*i),(D+.05,top+1.92,12.72+.1*i),.035,sand[1])
+ C(x,eave-.10,mid,.10,.16,iron,.6,.01,12);C(x,eave-.20,mid,.075,.06,lit,1,.01,12)
+ for a in range(12):
+  t=a*pi/6;B(-2.72+.19*sin(t),top+1.30+.19*cos(t),front+.06,.11,.075,.07,'e8e1cf' if a%3 else 'c4452f',.02,(0,0,-t))
+ for y in (.05,.095,.14):C(-1.2,top+y,rear-.28,.13,.045,sand[1],1,.01,12)
+ C(W+.55,ridge+.18,mid-.42,.075,1.0,iron,1,.006,12);C(W+.55,ridge+.72,mid-.42,.13,.06,iron,.5,.006,12)
+ # The sentries' posts: sandbags on the porch, crates and a barrel behind.
+ for k,(y,n) in enumerate(((.09,4),(.25,3),(.41,2))):
+  for i in range(n):B(W+.05+.43*(i+.5*k),top+y,porch-.15,.44,.175,.25,sand[(i+k)%len(sand)],.06,(0,rng.uniform(-.1,.1),0))
+ for k,(y,n) in enumerate(((.09,2),(.25,1))):
+  for i in range(n):B(W-.28,top+y,porch-.48-.43*(i+.5*k),.25,.175,.44,sand[(i+k)%len(sand)],.06,(0,rng.uniform(-.1,.1),0))
+ B(-3.1,top+.17,rear-.24,.46,.34,.38,cedar[1],.02);B(-3.1,top+.355,rear-.24,.49,.03,.41,'3f5a4c',.012);B(-2.58,top+.14,rear-.26,.36,.28,.32,cedar[0],.02)
+ C(-3.62,top+.27,rear-.27,.19,.54,'4f6a70',1,.02,16)
+ for y in (.12,.42):C(-3.62,top+y,rear-.27,.2,.03,iron,1,.005,16)
+ # Posts and a rope rail along the open west side, a mooring line to the bow.
+ for z in (10.1,11.5,12.5):C(W-.36,top+.35,z,.045,.72,old,1,.008,9)
+ for a,b in ((10.1,11.5),(11.5,12.5)):line((W-.36,top+.62,a),(W-.36,top+.62,b),.024,sand[1])
+ C(-1.1,top+.22,rear+.14,.062,.5,old,1,.01,9)
+ for y in (.24,.285,.33):C(-1.1,top+y,rear+.14,.084,.04,sand[1],1,.008,10)
+ line((-1.1,top+.28,rear+.14),(x-.3,top-.02,rear+.55),.022,sand[1])
  # The plank over the parapet, carried by two braced beams.
  for i in range(12):B(x,-.03+rng.uniform(-.004,.004),7.85+i*.205,.94,.06,.19,cedar[(i+1)%3],.01)
  for s in (-1,1):

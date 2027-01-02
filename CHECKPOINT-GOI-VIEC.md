@@ -1,5 +1,12 @@
 # Điểm dừng các gói việc · 02/01/2027
 
+## Nhà thuyền đã ghép · 02/01/2027 · thay phần bàn giao cũ bên dưới
+
+- Từ `main` 716c30e, lấy thay đổi của `goi/nha-thuyen` ef6a499, giữ PWA tạo từ mã ghép. Không ghép nhánh này lần nữa. Hai lính riêng ở hiên và chân thang, một khoang thuyền có mái. Đèn chạy theo khu Sân vườn của Minh. README và luật đã cập nhật.
+- Đã đếm đủ 34 cổ tay của 17 người. Rẽ thuyền trại 0 xa góc hiên hơn, giữ nguyên ngưỡng kiểm tra khoảng cách. Hai hướng đột nhập 1 và 6 vòng ra hai bên. `alignMooring` đổi quãng đường trên nước một lần cho hàng và khách đang đi. Chuyến Kiên cũ tính lại chiều dài, giữ mốc giờ và phần thưởng. Đã thử nạp lại giữa đường và đúng lúc nhận ở tời.
+- Đã chạy `node tools/pwa.mjs`, `npm test` **525/525**, `node tools/guide.mjs --check`, `git diff --check`. Kiểm tra hình bằng hồ sơ Chrome tạm.
+- Tiếp theo kiểm tra M4/M7 trên nhánh riêng và chờ duyệt ảnh trước khi ghép. F3 lấy từ `goi/thi-sat` c3f03a6, nối chuyến đi với Kiên, cảnh và mắt Minh. Giữ xử lý `j.length` khi ghép errands.js. F8/F9, tám nhóm còn lại, E2/E3 vẫn chờ. Người chơi đã duyệt trại 0, 2 và E1.
+
 **Mã dở của gói A và B đã ghép vào `main` theo lệnh người chơi** ("merge hết vào main đi, và checkpoint đầy đủ để session khác làm tiếp được là được"). `npm test` đạt 510/510. Phiên mới làm tiếp thẳng từ `main`, không cần nhánh `wip/`. Bản trước khi ghép là `be54e89`, dùng để so ảnh và lùi lại khi cần.
 
 Hai gói này **chưa xong và chưa được duyệt hình**. Yêu cầu và các bước chi tiết từng gói nằm ở `PLAN.md`. Đọc cả hai tệp và `AGENTS.md` trước khi làm.
