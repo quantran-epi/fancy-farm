@@ -27,7 +27,7 @@
 - [x] Người chơi đã duyệt M4 và M7 trong game.
 - [x] M1 bên đập hồ.
 - [x] M2 trong rừng.
-- [ ] M3 ở mỏ đá.
+- [x] M3 ở mỏ đá.
 - [ ] M5 tại đầu cầu gỗ.
 - [ ] M6 trên đỉnh cao.
 - [x] Bản thử E1 trên nhánh `goi/doi-e1-0201`. Dựng mỏm đá, tường và chòi, kiểm tra 10 góc cả lúc giao tranh.

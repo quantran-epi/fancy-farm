@@ -2,6 +2,8 @@
 
 ## Trạm M1–M7 · 02/01/2027
 
+- M3 đạt 526/526. Tường đá khối, cần trục giàn có đối trọng, cáp và móc treo trên bãi đá. Nhà trực có mái tôn trên dầm thép.
+
 - M2 đạt 526/526. Đồn rừng có tường gỗ chồng trên chân đá, mái dốc, lưới ngụy trang, gỗ dự trữ và kho phía sau. Dời thanh chống lưới để giữ lối cổng rộng 2 m.
 
 - M1 đạt 526/526. Tường đập, ba cửa van, sàn kỹ thuật, đường ống và thước mực nước phía hồ. Dùng biển số cho cả bảy trạm. Mỗi cặp lưới trạm và đồ vật có lớp bóng riêng, đèn bàn theo đúng phía phòng trực. Chỉ M7 có vệt phù sa.

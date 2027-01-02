@@ -10,7 +10,7 @@ const steel=[150,155,151,0],dark=[54,58,57,0],drab=[84,89,66,0],panel=[38,46,58,
 const rock=[152,146,136,1],stone=[146,139,126,10],concrete=[186,181,168,2],basket=[139,125,95,3]
 const wood=[124,101,76,4],old=[96,80,62,4],crate=[92,91,64,4],canvas=[121,120,91,5],sack=[156,141,110,5]
 const rust=[122,97,82,6],soil=[134,114,89,7],lamp=[250,224,164,8],net=[112,112,80,9],white=[222,219,204,11]
-const designs=[dam,forest,null,cliffPost,null,null,riverBase]
+const designs=[dam,forest,quarry,cliffPost,null,null,riverBase]
 export const detailed=i=>!!designs[i]
 const ramp=n=>{const t=min(1,max(0,n));return t*t*(3-2*t)}
 const dice=n=>{const s=sin(n*12.9898)*43758.5453;return s-Math.floor(s)}
@@ -570,6 +570,59 @@ function forest(s,d){
  }
  for(const x of [-3.39,-2.65,-1.91])s.prop('wooden_crate_02',x,.02,-4.91,dice(x)*.26,.81)
  s.prop('wooden_ladder_02',-4.96,.04,2.94,1.33,.62)
+}
+// M3. A quarry crane, cut blocks and a shed built from the old rail stock.
+function quarry(s,d){
+ garrison(s,d,3,dark,stone,2.88,true)
+ const ochre=[171,123,56,0]
+ for(const e of [-1,1]){
+   for(let j=0;j<5;j++)for(let k=0;k<5;k++){
+     const z=-2.52+k*1.26,h=.58+.04*dice(j+k)
+     s.stamp(cobble,e*4.59,j*.57+.22,z,.98,h*1.17,1.46,.05*sin(7*j+k),tint(stone,.68+.36*dice(e+4*k+5*j)),.14,j*5+k)
+   }
+   for(const z of [-2.89,0,2.89])s.box(e*4.13,1.56,z,.19,3.26,.18,dark)
+   for(const h of [.41,2.72])s.box(e*4.98,h,0,.19,.15,6.63,rust)
+   for(let j=0;j<4;j++)for(let k=0;k<3;k++)
+     s.stamp(cobble,e*(2.1+k*.75),.35+j*.712,3.96,.87,.79,.39,0,tint(stone,.69+.32*dice(j+k*6)),.14,12*j+k)
+   s.box(e*1.62,1.71,4.05,.16,3.52,.16,ochre)
+   s.box(e*2.3,3.52,3.82,1.7,.19,.26,dark)
+ }
+ s.box(0,1.46,-3.87,8.08,3.15,.56,stone)
+ // The old cut face steps down at the ends, clear of the corner mounts.
+ for(let k=-5;k<=5;k++){
+   const u=.74*k,h=3+1.16*cos(k*.64)+dice(k)*.51
+   s.stamp(cobble,u,h*.45-.2,-4.63,1.36,h*1.38,1.38,.14*k,tint(rock,.8+.24*dice(k)),.33,5*k)
+ }
+ for(let k=0;k<6;k++)s.box(-3.7+.68*k,2.28,-2.03,.66,.12,3.1,rust,.1)
+ for(const u of [-3.65,-2.28,-.28])s.box(u,2.14,-2.06,.13,.14,3.16,dark,.1)
+ // Lattice boom over the stockpile, with counterweight, winch and lifting tackle.
+ const x=-2.37,z=-2.91
+ s.box(x,2.41,z,1.34,.27,1.06,dark)
+ s.cone(x,2.5,z,.53,.48,.46,10,ochre)
+ for(const e of [-1,1]){
+   const v=z+e*.22
+   s.pole([x-.36,2.85,v],[x,6,v],.068,ochre)
+   s.pole([x+.36,2.85,v],[x,6,v],.068,ochre)
+   for(let j=0;j<6;j++){
+     const h=2.98+j*.48,w=.35-.049*j
+     s.pole([x-e*w,h,v],[x+e*(w-.049),h+.48,v],.033,dark)
+   }
+   s.box(x-.62,5.55,v,5.64,.17,.135,ochre)
+   s.pole([x-3.36,5.59,v],[x,6.53,v],.026,dark)
+   s.pole([x,6.53,v],[x+2.09,5.58,v],.026,dark)
+   s.pole([x,5.62,v],[x,6.58,v],.051,ochre)
+   s.pole([x-3.05,5.39,v],[x-3.05,2.52,v],.019,dark)
+ }
+ s.box(x+1.63,5.23,z,.95,.62,.69,concrete)
+ s.box(x-3.05,5.49,z,.42,.34,.72,dark)
+ s.box(x-3.05,2.44,z,.42,.26,.58,ochre)
+ for(const e of [-1,1])s.pole([x-3.05,2.37,z],[x-3.05+e*.35,1.75,z+e*.34],.024,steel)
+ for(const e of [-1,1])for(let j=0;j<4;j++){
+   const u=e*5.68,v=-2.96+j*1.46,y=groundY(bases[2].x+d*u,bases[2].z+v)-floor-bases[2].h
+   for(let k=0;k<(j%2?1:2);k++)s.box(u,y+.4+k*.8,v,1.02,.79,1.26,tint(stone,1-.15*dice(j+k)),0,.06*sin(k))
+ }
+ s.prop('old_tyre',5.66,.04,2.59,1,.97)
+ s.prop('metal_jerrycan',2.98,.03,-.18,-.3,.98)
 }
 // Where the radio operator, the medic and a casualty stand, in u and z.
 // Other posts keep their old places, which the boarding walk starts from.
