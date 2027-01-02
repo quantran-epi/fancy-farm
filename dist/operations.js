@@ -44,7 +44,8 @@ export function planOperation(g,i,kind,source,t){
  const deadline=operationDeadline(w,i,kind),finish=t+travel+duration
  const late=deadline>0&&finish>=deadline
  const blocked=kind===2&&!via?'Người bị bắt đã rời đi':kind===3&&!via&&w.groups[i].lootTrail?'Bọn cướp đã dùng hết đồ':kind===raidOrder&&!w.groups[i].meds&&!w.groups[i].ammo?'Kho trống':kind===1&&!w.groups[i].meds?'Trại hết thuốc':late?'Không kịp':g.rescue.job?'Xe đang làm nhiệm vụ':g.power.cut?'Mất điện bộ đàm':
-  g.guard.raid?.sector===source?'Đang giao tranh':
+  g.guard.inspection?.source===source&&!g.guard.inspection.parked?'Xe đang đón lão đại':
+     g.guard.raid?.sector===source?'Đang giao tranh':
   resting(s,t)?'Đang chữa thương':s.crew-size<minimumWatch?'Thiếu quân trực':
   supplyBlock(s,{food,water,ammo})
  return {source,travel,duration,food,water,ammo,size,blocked,deadline,finish,late,via}

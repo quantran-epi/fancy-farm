@@ -196,7 +196,8 @@ function reserve(b,i,t,length){
  m.eatingUntil=start+length
  m.beforeMeal=m.fed
 }
-export const committed=(g,i)=>i===6?!!g.guard.errand:i===7?!!(g.steward||g.estate?.priority):false
+export const inspecting=(b,i)=>!!b.inspection&&(i===6||b.inspection.crew.includes(i))
+export const committed=(g,i)=>inspecting(g.guard,i)|| (i===6?!!g.guard.errand:i===7?!!(g.steward||g.estate?.priority):false)
 export function rationPlan(g,t,house=false){
  const needs=(house?crewNames.map((_,i)=>i):guards).filter(i=>{
    const m=member(g.guard,i)

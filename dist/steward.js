@@ -437,7 +437,7 @@ function syncMeals(g,t,replay){
    const at=(b.supplyHour+1)*HOUR
    syncKitchen(g,at)
    syncGuard(g,at);syncPower(g,at)
-   if(b.errand?.end<=at)settleErrand(g,at)
+   if(b.errand?.end<=at||b.inspection?.end<=at)settleErrand(g,at)
    if(g.rescue?.job?.end<=at)syncRescue(g,at)
    supplyShift(g,at)
    b.supplyHour++

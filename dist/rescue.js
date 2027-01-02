@@ -36,7 +36,8 @@ export function rescuers(g,q){
  const to=camps[q.target],load=missionLoad(q)
  return bases.map(({x,z},source)=>{
    const s=g.outposts[source]
-   const blocked=g.guard.raid?.sector===source?'Đang giao tranh':
+   const blocked=g.guard.inspection?.source===source&&!g.guard.inspection.parked?'Xe đang đón lão đại':
+     g.guard.raid?.sector===source?'Đang giao tranh':
      resting(s,g.frontier?.last??q.at)?'Đang chữa thương':
      s.crew-load.size<minimumWatch?'Thiếu người trực':
      supplyBlock(s,load)

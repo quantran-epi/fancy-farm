@@ -1,5 +1,11 @@
 # Điểm dừng các gói việc · 02/01/2027
 
+## Nhánh goi/thi-sat · F3 phần 1 · 02/01/2027
+
+Dựa trên main 7dd7e7b và bản dở c3f03a6. Đã thay nút bỏ qua bằng hành trình đủ chặng, hạ thang 3,6 giây rồi đi xuống 14,8 giây, chờ xe 5,2 giây. Có thời gian và vị trí cho 7 tuyến, người lái là thành viên đầu tổ cơ động đúng trạm. Chặn dùng xe hai việc, giữ 2 người nghỉ ca, nạp lại giữa đường, bấm về nhà đi ngược lại, tự về sau 3 phút ở trạm, cộng chuyến một lần khi xe đỗ lại. Đã chạy 527/527, PWA, hướng dẫn và diff. Đây là logic, chưa có nút hay hình trong app.
+
+Khi ghép với main 4999f5f đã có M4/M7, giữ CHECKPOINT-GOI-VIEC.md mới trên main và tạo lại dist/offline.js. Đọc yêu cầu F3 bên dưới. Tiếp theo nối giao diện Kiên, camera, thuyền, xe có tài xế, hai lính và Kiên, trạm trưởng, báo cáo, đi bộ trong sân và nút Về nhà. Kiểm tra ảnh và test trước khi ghép.
+
 ## F3 · Yêu cầu mới nhất của người chơi ngày 02/01/2027 · bắt buộc giữ nguyên
 
 > phần thị sát phải đúng theo quy trình user nhìn thấy được là thả thang dây và leo thang xuống bến thuyền, đi thuyền sang bờ bên kia, Minh đến thị sát trại nào thì trại đó cử người đưa xe đến đón, trên đường đi Minh vẫn phải góc nhìn thứ nhất, toàn bộ hành trình Minh phải trải nghiệm đủ, góc nhìn thứ nhất
