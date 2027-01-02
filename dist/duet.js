@@ -1,6 +1,6 @@
 // Adult-only rig. Coordinates relative to the top of the mattress in Minh's
 // room. A joint, the hand it supports and the camera all sample the same frame.
-import {mai,femur,tibia,skinPose,armJoints} from './mai-rig.js'
+import {mai,femur,tibia,skinPose,armJoints,torsoDrop} from './mai-rig.js'
 import {smooth} from './rig.js'
 const {cos,sin,atan2,hypot,min,max,sqrt,PI}=Math
 const x0=-4.121,z0=-1.45,y0=1.003
@@ -83,6 +83,9 @@ function shape(geo,id,amount,pressure,side){
    // while a sideways pull loads the leading side before the trailing one.
    const inner=smooth(1-(x*x+v*v)/(lips?1350:2600))
    const pull=side*inner*amount*(1-pressure),flex=inner*pressure*(lips?1:4*(1-pressure))
+   // Let the centre yield first. Keep the corners attached to the face
+   // while the lower edge follows the jaw a little later.
+   const corner=lips?smooth((Math.abs(x)-11)/17):0
    const t=amount+pull*(1-amount)*x/24
    for(let d=0;d<3;d++){
      data[k+9+d]=Math.round(mix(base[k+9+d],src[k+9+d],t))
@@ -90,6 +93,12 @@ function shape(geo,id,amount,pressure,side){
    pos[i]=Math.round(mix(start[i],x,t)+pull*4-x*flex*(lips?.15:.05))
    pos[i+1]=Math.round(mix(start[i+1],end[i+1],t)+(lips?-.09*v:1.5)*flex)
    pos[i+2]=Math.round(mix(start[i+2],end[i+2],t)+(lips?4:-.14*v)*flex)
+   if(lips&&amount){
+     const seal=pressure*amount
+     pos[i]-=Math.round(corner*x*.035*amount)
+     pos[i+1]+=Math.round(corner*amount*(1-.19*v)-seal*v*.09)
+     pos[i+2]-=Math.round(corner*amount*.4+seal*inner*.8)
+   }
    const nx=mix(a[k+6],b[k+6],t),ny=mix(a[k+7],b[k+7],t),nz=mix(a[k+8],b[k+8],t)
    const scale=t===0||t===1?1:127/max(1,sqrt(nx*nx+ny*ny+nz*nz))
    norm[k+6]=Math.round(nx*scale);norm[k+7]=Math.round(ny*scale);norm[k+8]=Math.round(nz*scale)
@@ -207,6 +216,7 @@ export function duetFrame(p,aspect,focus=0){
  const b=p.fold,c=p.recline,n=p.approach-b-c,base=1-p.approach
  const value=(standing,front,back,rest)=>standing*base+front*n+back*b+rest*c
  const g=p.pulse,lean=p.x,w=p.sway,lift=p.prop-p.kneel
+ const {bridge,hug}=p
  // Release before a change of support, including a switch interrupted
  // halfway through. A sideways gesture by itself never releases a grasp.
  const grip=smooth((max(b,c,n)-.72)/.28)
@@ -223,26 +233,27 @@ export function duetFrame(p,aspect,focus=0){
  const breath=w*(.55+.45*feel)
  const a=p.yaw
  const turn=sin(a)**2,away=.25*turn+.21*base+.14*(1-grip)
- const y=value(.37,.344,.415,.164)+.013*g+.046*turn+.046*p.kneel-.008*load-.008*press*b
- const z=-value(.70,.530,.355,.346)-away+.043*g-.029*load-.018*press
+ const y=value(.37,.344,.415,.164)+.013*g+.046*turn+.046*p.kneel+.119*bridge+.092*hug-.008*load-.008*press*b
+ const z=-value(.70,.530,.355,.346)-away+.043*g-.029*load-.018*press-.13*hug
  const hip=[lean,y,z]
  const recoil=(p.bounce??0)*touch*(1-.6*n)
  const follow=(p.follow??0)*grip*(1-.38*n)
  const baseBow=value(.04,.268,1.354,-1.493)*(1-.87*turn)+.053*g+.016*breath-.082*lag
- const restBow=baseBow+.46*lift*(1-turn)
- const pelvic=baseBow+(.19*b-.105*n-.106*c+.064*load+.12*lag)*(1-turn)
+ const restBow=baseBow+(.46*lift+1.36*hug-.27*bridge)*(1-turn)
+ const pelvic=baseBow+(.19*b-.105*n-.106*c+.36*hug+.064*load+.12*lag)*(1-turn)
  // Counter-rotate around the waist. The neck absorbs the small displacement
  // instead of feeding the spring back into the camera or contact point.
  const pivotWaist=at(hip,a,pelvic,0,waist,0)
  const bow=restBow-.024*recoil
  const spine=at(pivotWaist,a,bow,0,-waist,0)
  const tilt=p.tilt*.53+.078*feel*(c-b)+.045*lag
- const root=at(pivotWaist,a,restBow,0,mai.eyes-mai.waist+.004*w,.019+.015*c)
+ const root=at(pivotWaist,a,restBow,0,mai.eyes-mai.waist-torsoDrop+.004*w,.019+.015*c)
  const headYaw=a+p.glance*.64-b*(.42+.37*feel)
  const headPitch=restBow+value(-.12,-1.182,-.725,.491)-.064*g+.040*purse-.065*lick-.13*feel*(1-n)+.08*lag
  const head=add(root,-.009*tilt,0,.01*cos(a))
  const visible=smooth((n-.74)/.23)
  const aperture=min(1,visible*open+.51*lick*(1-open))
+ const seal=visible*open*min(1,max(0,.65*load+.33*press+.15*lag))
  const mouthY=mai.head*(.065+.006*open+.002*lick)+.002*aperture*(1-load)
  const mouthZ=mai.head*(.103+.006*open+.003*purse-.003*load)-.003*(1-aperture)
  const lipCenter=at(head,headYaw,headPitch,0,-mouthY,mouthZ,tilt)
@@ -261,7 +272,7 @@ export function duetFrame(p,aspect,focus=0){
  const body=blend(free,dir(offset,locked),grip)
  const pivot=add(body,...offset)
  const axis=blend([0,-.24,-1],normal.map(v=>-v),grip)
- const eye=[.012*lean,value(1.184,1.542,1.066,.887)+.13*turn+.17*(p.kneel+p.prop)-.028*g,value(-.042,-.166,-.207,-.420)+.110*turn]
+ const eye=[.012*lean,value(1.184,1.542,1.066,.887)+.13*turn+.17*(p.kneel+p.prop)+.39*hug-.028*g,value(-.042,-.166,-.207,-.420)+.110*turn+.39*hug]
  const gap=dir(eye,head),far=max(.105,-gap[2])
  const yaw=PI-atan2(gap[0],far)*.78
  const margin=mix(.416,.236,smooth((aspect-.56)/1.28))
@@ -273,7 +284,7 @@ export function duetFrame(p,aspect,focus=0){
  const aim=dir(gaze,blend(contact,pivot,.18))
  const look=mix(pitch,atan2(-aim[1],-aim[2])-.045,close)
  return {hip,a,bow,spine,pelvic,head,headYaw,headPitch,tilt,body,bend,turn,grip,load,
-   lipCenter,mouth,contact,pivot,axis,close,eyePoint:eye,depth,lick,purse,open,feel,breath,lag,recoil,follow,visible,aperture,
+   lipCenter,mouth,contact,pivot,axis,close,eyePoint:eye,depth,lick,purse,open,feel,breath,lag,recoil,follow,visible,aperture,seal,
    touch:[...add(contact,x0,y0,z0),touch*(.55+.45*load)],
    eye:[x0+gaze[0],z0+gaze[2],mix(yaw,PI,close),y0+gaze[1],look]}
 }
@@ -289,10 +300,10 @@ export function drawPartner(out,{pair,p},t,geo){
  if(geo)lower.deformed=shape(geo,'Contour',open*(1-n),load*(1-n),side*cos(a))
  const face=part(out,'HeadEvening',head,headYaw,headPitch,tilt,mai.head)
  if(visible>.001){
-   const lip=at(pair.lipCenter,headYaw,headPitch,0,0,-.014*(1-visible)+.005*(1-aperture)-.003*aperture,tilt)
+   const lip=at(pair.lipCenter,headYaw,headPitch,0,0,-.014*(1-visible)+.005*(1-aperture)-.0015*aperture,tilt)
    const scale=visible*(.75+.13*aperture+.04*load)
    const rim=part(out,'PairLips',lip,headYaw,headPitch,tilt,scale*(1+.04*aperture),scale,scale)
-   if(geo)rim.deformed=shape(geo,'Lips',aperture,purse,side)
+   if(geo)rim.deformed=shape(geo,'Lips',aperture,min(1,purse+.35*pair.seal),side)
    if(lick>.001){
      const sweep=sin(PI*(depth+.025)/.054)*lick
      const root=at(mouth,headYaw,headPitch,0,-.004-.012*open,-.044+.045*lick,tilt)
@@ -306,8 +317,8 @@ export function drawPartner(out,{pair,p},t,geo){
  const closed=mix(.97*smooth(feel),1,blink)
  const eyes=part(out,'EveningEyes',head,headYaw,headPitch,tilt,mai.head)
  if(geo)animateFace(geo,face,eyes,closed,aperture,purse,feel,feel*(1-visible))
- if(c-p.prop>.36){
-   const k=smooth((c-p.prop-.36)/.64)
+ if(c-p.prop-p.hug>.36){
+   const k=smooth((c-p.prop-p.hug-.36)/.64)
    part(out,'PairCushion',[0,.058*k,-1.095],0,0,0,4.37*k,4*k,4.55*k)
  }
  for(const k of [-1,1]){
@@ -321,21 +332,25 @@ export function drawPartner(out,{pair,p},t,geo){
      // Swing out through a turn instead of shortening a straight link.
      return at(from,a,0,k*(side*cos(angle)+forward*sin(angle)),dy,forward*cos(angle)-side*sin(angle))
    }
-   const knee=step(top,.079+.025*b+.125*c,.069+.088*n+.286*c-.13*p.prop+.035*k*p.stride,femur,0)
-   const ankle=step(knee,.032+.039*c,.061,tibia,(1-c)*PI)
+   const knee=step(top,.079+.025*b+.125*c-.115*p.bridge+.035*p.hug,
+     .069+.088*n+.286*c-.13*p.prop+.105*p.bridge-.17*p.hug+.035*k*p.stride,femur,0)
+   const ankle=step(knee,.032+.039*c,.061,tibia,(1-c+.84*p.hug)*PI)
    bones.push(top,knee,ankle)
    const footYaw=a+PI*(1-c)+k*.24,footPitch=.13-.64*c
    bones.tips[bones.length-1]=at(ankle,footYaw,footPitch,0,-.1,0)
    part(out,'PairFootA',ankle,footYaw,footPitch)
  }
  for(const k of [-1,1]){
-   const shoulder=at(spine,a,bow,k*mai.halfShoulder,mai.shoulder-mai.hip,.004)
+   const shoulder=at(spine,a,bow,k*mai.halfShoulder,mai.shoulder-mai.hip-torsoDrop,.004)
    const loose=at(hip,a,0,k*.204,.143,.25+.087*n)
    const reach=[-k*.226,.032,-.977]
    const raised=at(hip,a,0,k*.282,.252,-.119)
    const planted=(b-p.kneel)*grip
    const support=at(hip,a,0,k*.268,.035-hip[1],-.388)
-   const wrist=blend(blend(blend(loose,reach,planted),raised,c*grip),support,p.prop*grip)
+   const rest=blend(blend(loose,reach,planted),raised,c*grip)
+   const plantedHand=at(hip,a,0,k*.255,.045-hip[1],-.21)
+   const embrace=add(pair.eyePoint,k*.185,-.23,.032)
+   const wrist=blend(blend(blend(rest,support,p.prop*grip),plantedHand,p.bridge*grip),embrace,p.hug*grip)
    const tip=at(wrist,a,0,-k*(.042+.061*c),-.08+.08*planted+.11*c-.05*p.prop,.13)
    limb(bones,'A',k,shoulder,wrist,tip,[k*cos(a),-.54,-k*sin(a)-.21*cos(a)])
  }

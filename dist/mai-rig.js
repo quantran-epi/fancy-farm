@@ -5,6 +5,8 @@ export const mai={
  hip:.844,knee:.452,ankle:.082,waist:1.03,shoulder:1.37,eyes:1.547,
  head:.83,halfShoulder:.164,halfHip:.082,arm:.296,forearm:.242
 }
+// Seated poses compress the waist, not the neck or the limbs.
+export const torsoDrop=.028
 export const femur=mai.hip-mai.knee,tibia=mai.knee-mai.ankle
 // Solve the forward knee from the ankle target in the sagittal plane.
 // This same pair of lengths is used to place the packed leg meshes.
@@ -96,7 +98,7 @@ export function skinPose(mesh,pair,targets){
    return [1000*(x*c-z*s),1000*(y*u+h*v),1000*(h*u-y*v)]
  }
  const hip=local(pair.hip),r=Math.cos(pelvic-bow),t=Math.sin(pelvic-bow)
- const upper=[1,0,0,0,1,0,0,0,1,0,105,10]
+ const upper=[1,0,0,0,1,0,0,0,1,0,105-torsoDrop*1000,10]
  const transforms=[[1,0,0,0,r,-t,0,t,r,hip[0],hip[1]+60*r,hip[2]+60*t],upper,upper]
  limbs(mesh.skin.pivots,transforms,targets.map(local),targets.tips.map(local))
  const data=deform(mesh,transforms),dst=new Int16Array(data.buffer,0,mesh[1]*6)
@@ -105,15 +107,21 @@ export function skinPose(mesh,pair,targets){
  for(let j=0;j<mesh[1];j++){
    const i=j*6,k=j*4,x=rest[i],y=rest[i+1],z=rest[i+2]
    const link=joints[k],next=joints[k+1],weight=joints[k+2]/255
+   if(link<3&&next<3){
+     const fill=.035*Math.max(0,1-((y-160)/235)**2)
+     dst[i]+=Math.round(fill*x);dst[i+2]+=Math.round(fill*z)
+   }
    if(joints[k+3]){
      // Shape the back of the existing pelvic patch in the hip frame.
      if(z<0){
-       const fullness=Math.max(0,1-((y+90)/105)**2)**2*Math.min(1,-z/78)
-       const cleft=Math.exp(-(x*x)/225)*fullness
-       const round=fullness*Math.max(0,1-((Math.abs(x)-73)/102)**2)
-       const depth=19*cleft-28*round
-       dst[i]+=Math.round(.085*x*fullness)
-       dst[i+1]-=Math.round(t*depth);dst[i+2]+=Math.round(r*depth)
+       const fullness=Math.max(0,1-((y+98)/118)**2)**2*Math.min(1,-z/72)
+       const under=Math.max(0,Math.min(1,(-y-120)/58))
+       const cleft=Math.exp(-(x*x)/169)*Math.max(fullness,under)*Math.min(1,-z/30)
+       const round=fullness*Math.max(0,1-((Math.abs(x)-71)/92)**2)**2
+       const depth=(31-12*under)*cleft-53*round
+       const lift=9*under*cleft-5*round
+       dst[i]+=Math.round(.108*x*fullness)
+       dst[i+1]+=Math.round(r*lift-t*depth);dst[i+2]+=Math.round(t*lift+r*depth)
        for(let h=12*j+9;h<12*j+12;h++)data[h]=Math.round(src[h]*(1-.19*cleft))
      }
      const squash=load*Math.min(1,Math.max(0,(-y-108)/68))

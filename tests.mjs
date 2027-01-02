@@ -11916,7 +11916,7 @@ test('Mai leaves a paid pot and a served plate intact and can finish the same or
  assert.equal(k.plate.id,id)
  resumeChef(g,due+60000)
 })
-test('five first-person poses are steered by input, switch continuously and hold after release',async()=>{
+test('seven first-person poses are steered by input, switch continuously and hold after release',async()=>{
  const {appointment,positions,choose,directVisit,visitPose,visitMai,visitHands}=await import('./dist/visit.js')
  const {installCast,dressCast}=await import('./dist/cast.js')
  const {minhParts}=await import('./dist/minh-view.js')
@@ -11933,7 +11933,7 @@ test('five first-person poses are steered by input, switch continuously and hold
  enlist(g,noonVN)
  const q=appointment(g,noonVN,(_x,_z,u,v)=>[[u,v]])
  const modes=positions.map(([id])=>id)
- assert.equal(new Set(modes).size,5)
+ assert.equal(new Set(modes).size,7)
  let at=q.inbound.end+100
  assert.equal(choose(q,'invalid',at),false)
  for(const mode of modes){
@@ -12151,8 +12151,8 @@ test('the continuous waist bends from immutable rest vertices and both shoulders
  const geo={}
  installCast(gunzipSync(fs.readFileSync('dist/duet.bin.gz')),geo)
  installCast(gunzipSync(fs.readFileSync('dist/evening.bin.gz')),geo)
- const {mai}=await import('./dist/mai-rig.js')
- const h=mai.shoulder-mai.hip,half=mai.halfShoulder
+ const {mai,torsoDrop}=await import('./dist/mai-rig.js')
+ const h=mai.shoulder-mai.hip-torsoDrop,half=mai.halfShoulder
  const [,n,faces,src]=geo.npcPairMai,copy=new Uint8Array(src)
  // A connected path from the lower contour to the shoulders, with
  // no disconnected islands on the back or at the waist.
@@ -12177,7 +12177,7 @@ test('the continuous waist bends from immutable rest vertices and both shoulders
  const {sin,cos,hypot}=Math
  const q={mode:'wait',inbound:{end:0},since:0}
  let time=0,first
- for(const key of ['face','near','turn','kneel','prop','near','face','turn','face']){
+ for(const key of ['face','near','turn','kneel','prop','bridge','hug','near','face','turn','face']){
    choose(q,key,time,true)
    for(let dt=0;dt<=2400;dt+=40){
      directVisit(q,cos(dt/125),sin(dt/96))
@@ -12377,7 +12377,7 @@ test('Mai reacts to contact, breathes above the waist and recovers her exact res
    const k=i/6*4,joints=geo.npcPairMai.skin.joints
    if(joints[k]>2||joints[k+1]>2||joints[k+3])continue
    if(inhale[i+1]>320)expansion=Math.max(expansion,inhale[i+2]-exhale[i+2])
-   if(inhale[i+1]>=526)assert.equal(inhale[i+2],exhale[i+2])
+   if(inhale[i+1]>=498)assert.equal(inhale[i+2],exhale[i+2])
  }
  assert.ok(expansion>=6)
 })
@@ -12542,12 +12542,12 @@ test('Mai walks on alternating planted feet with a matching arm swing on both re
    assert.deepEqual(legsAt(1234,gpu),legsAt(1234,!gpu))
  }
 })
-test('Mai keeps both leg lengths through all five poses and interrupted turns',async()=>{
+test('Mai keeps both leg lengths through all seven poses and interrupted turns',async()=>{
  const {visitPose,visitMai,choose,directVisit}=await import('./dist/visit.js')
  const {femur,tibia}=await import('./dist/mai-rig.js')
  const q={mode:'wait',inbound:{end:0},since:0}
  let now=0
- for(const [key,duration] of [['turn',2500],['kneel',2500],['face',2500],['prop',2500],['near',850],['turn',900],['near',2800]]){
+ for(const [key,duration] of [['turn',2500],['kneel',2500],['face',2500],['prop',2500],['bridge',2500],['hug',2500],['near',850],['turn',900],['near',2800]]){
    choose(q,key,now,true)
    for(let t=0;t<duration;t+=25){
      directVisit(q,Math.sin(t/140),Math.cos(t/170))

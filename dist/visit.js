@@ -8,7 +8,7 @@ const {sin,cos,atan2,PI,max,min}=Math
 const mix=(a,b,k)=>a+(b-a)*k
 const size=1
 const lower=p=>.5*(1-cos(p.bend))+.121*p.approach+.081*p.recline
-export const positions=[['near','Blowjob'],['turn','Doggy'],['face','Truyền thống'],['prop','Tựa tay'],['kneel','Quỳ cao']]
+export const positions=[['near','Blowjob'],['turn','Doggy'],['face','Truyền thống'],['prop','Tựa tay'],['kneel','Quỳ cao'],['bridge','Nâng hông'],['hug','Ngồi ôm']]
 export function appointment(g,t,path){
  const inbound=chefArrival(g,t,path)
  // Give the indoor walk its own pace. Keep the outdoor leg and door
@@ -136,7 +136,8 @@ export function lookDown(q,down,t,quiet=false){
 }
 function stance({mode,depth=0,side=0,soft=depth},h,quiet){
  const prop=+(mode==='prop'),kneel=+(mode==='kneel')
- const turn=+(mode==='turn')+kneel,face=+(mode==='face')+prop,near=+(mode==='near')
+ const bridge=+(mode==='bridge'),hug=+(mode==='hug')
+ const turn=+(mode==='turn')+kneel,face=+(mode==='face')+prop+bridge+hug,near=+(mode==='near')
  const active=face+turn+near
  const wave=depth*active
  const breath=quiet?0:sin(1.72*h)
@@ -146,7 +147,7 @@ function stance({mode,depth=0,side=0,soft=depth},h,quiet){
    bend:1.14*active+.025*wave, bow:turn*(1.124+.067*wave)+near*(.205+.109*wave)-face*(1.315+.038*wave),
    nod:-.106-.58*near-.398*turn+.516*face+.092*wave-.31*near*max(0,wave),
    tilt:.018*breath+.06*side+.055*near*wave,glance:-.49*turn+.02*breath-.15*side,
-   prop,kneel,stride:0,approach:active,fold:turn,recline:face,pulse:wave,soft:soft*active,sway:breath,
+   prop,kneel,bridge,hug,stride:0,approach:active,fold:turn,recline:face,pulse:wave,soft:soft*active,sway:breath,
    pitch:.167+.722*near+.665*turn+.915*face+.047*wave,
    eye:1.495-.103*near-.343*turn-.53*face-.032*wave,
    lean:.52*face+.061*turn-.01*wave
