@@ -53,6 +53,6 @@ export function activityAt(g,i,t=Date.now()){
 }
 export function drawResident(c,y,worker,pose){
  const {x:dx,z:dz,type}=worker,x=worker.member?dx:c.x+dx,z=worker.member?dz:c.z+dz
- drawScout({...worker,member:parties[worker.i][2],x,y,z},pose)
+ drawScout({...worker,member:parties[worker.i][2],x,y:worker.y??y,z},pose)
  if(worker.duty==null&&type!=='shift')drawEvidence({...worker,x,y,z,type:worker.site??type},pose)
 }

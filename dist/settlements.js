@@ -10,17 +10,7 @@ const shadow=[43,47,56],iron=[78,93,103],steel=[166,188,190],glass=[94,181,202]
 const sun=[255,190,45],brick=[193,66,40],leaf=[65,127,75],jade=[32,132,128]
 const white=[244,248,235],berry=[222,65,75],night=[56,80,109],lilac=[132,120,187]
 
-// Cylinders perpendicular to the facade, for the wheels, clock and dish.
-function wheel(m,x,y,z,r,depth,color,n=12,tip=r){
- const point=(a,d,R)=>[x+R*cos(a),y+R*sin(a),z+d]
- for(let i=0;i<n;i++){
-   const a=i*2*PI/n,b=(i+1)*2*PI/n,p=point(a,0,r),q=point(b,0,r)
-   const u=point(a,depth,tip),v=point(b,depth,tip)
-   m.quad(p,q,v,u,color)
-   m.tri([x,y,z+depth],u,v,color)
-   m.tri([x,y,z],q,p,color)
- }
-}
+import {yards,layYard} from './camp-yards.js'
 function roof(m,x,y,z,width,depth,rise,paint,trim){
  const pitch=Math.atan2(rise,depth/2),run=hypot(depth/2,rise)
  for(const s of [-1,1]){
@@ -54,48 +44,6 @@ function line(m,x1,y1,x2,y2,z,size,color){
  m.box((x1+x2)*.5,(y1+y2)*.5,z,hypot(x2-x1,y2-y1),size,size,color,0,0,Math.atan2(y2-y1,x2-x1))
 }
 
-// School kitchen. The sheltered serving hatch faces the children’s benches.
-function mess(m){
- const x=-.64
- m.box(x,.19,-1.92,3.72,.51,2.29,iron)
- m.box(x,1.16,-2.04,3.57,1.67,1.94,[243,173,62])
- m.box(x,1.31,-1.025,3.15,1.25,.12,cocoa)
- m.box(x,1.24,-.93,2.94,1.08,.12,[81,53,34])
- for(let i=0;i<5;i++){
-   m.box(x-.96+i*.463,1.52,-.826,.055,.24,.055,pine)
-   m.blob(x-.96+i*.463,1.336,-.826,.097,.15,.079,6,3,i%2?brick:sun)
- }
- m.box(x,.674,-.83,3.52,.18,.64,pine)
- for(let i=0;i<7;i++){
-   const u=x-1.34+i*.45
-   m.cone(u,.77,-.706,.09,.176,.138,8,white)
-   m.blob(u,.907,-.706,.137,.058,.137,6,3,cream)
- }
- roof(m,x,2,-1.94,3.98,2.62,.824,brick,[245,126,47])
- for(let i=0;i<9;i++){
-   m.box(x-1.77+.441*i,2.16,-.95,.43,.084,.83,i%2?cream:sun,.556)
-   m.box(x-1.77+.441*i,1.846,-.603,.43,.22,.093,i%2?cream:brick)
- }
- m.box(-1.84,2.888,-2.19,.47,1.19,.49,[154,69,48])
- for(const y of [3.06,3.39])m.box(-1.84,y,-2.19,.57,.14,.57,cream)
- m.box(-1.84,3.48,-2.19,.34,.04,.34,shadow)
- // Little schoolhouse wing and a working clock above the blackboard.
- m.box(2.087,1.14,-2.04,1.38,2.32,1.95,cream)
- m.box(2.087,1.32,-1,1.3,1.08,.14,[37,93,72])
- for(let i=0;i<3;i++)m.box(1.97,1.57-i*.2,-.917,.78-i*.16,.036,.04,white)
- m.box(2.087,.765,-.94,1.41,.078,.32,pine)
- roof(m,2.087,2.44,-2,1.734,2.34,.786,brick,sun)
- wheel(m,2.087,2.106,-.937,.42,.125,cocoa)
- wheel(m,2.087,2.106,-.805,.336,.052,cream)
- line(m,2.087,2.106,2.087,2.32,-.732,.049,cocoa)
- line(m,2.087,2.106,2.263,2.02,-.732,.049,cocoa)
- for(const z of [.46,1.21]){
-   m.box(-2.21,.389,z,.88,.113,.33,pine)
-   for(const x of [-2.54,-1.88])m.box(x,.2,z,.12,.4,.25,cocoa)
- }
-}
-
-// Rangers reuse tree trunks as legs. The drinking-water tank is uphill.
 function ranger(m){
  const moss=[53,127,86],bark=[113,64,36]
  for(const x of [-2.36,-.1])for(const z of [-2.89,-.96]){
@@ -127,45 +75,6 @@ function ranger(m){
  for(const h of [.93,1.45])m.box(-2.37,h,-.963,.37,.139,.371,[80,201,149])
 }
 
-// An open repair bay salvaged from the stranded convoy at the west lake.
-function workshop(m){
- const rust=[164,63,35],paint=[45,133,175]
- m.box(0,.019,-1.923,5.631,.124,2.61,[113,108,97])
- m.box(.907,1.036,-2.875,3.561,2.005,.193,rust)
- for(const x of [-.809,2.535])for(const z of [-2.8,-.646]){
-   m.box(x,1.117,z,.165,2.244,.165,iron)
-   for(let j=0;j<4;j++)m.box(x,.259+.178*j,z,.198,.17,.198,j%2?shadow:sun)
- }
- for(let j=0;j<14;j++)m.box(-.887+j*.281,2.27,-2.006,.284,.112,2.318,j%3?rust:brick,.13)
- m.box(.943,2.137,-.799,3.97,.162,.115,steel)
- // A cut-down recovery truck, parked side-on.
- m.box(.812,.504,-1.553,3.09,.328,1.065,shadow)
- m.box(.185,.814,-1.583,1.933,.439,1.073,paint)
- m.box(1.687,1.101,-1.577,.935,1.084,1.047,paint)
- m.box(1.674,1.373,-1.033,.682,.431,.042,glass)
- m.box(1.694,1.684,-1.553,1.05,.135,1.157,cream)
- for(const x of [-.114,1.832]){
-   wheel(m,x,.463,-1.284,.396,.409,shadow)
-   wheel(m,x,.463,-.851,.183,.055,steel)
- }
- m.box(.242,1.11,-1.624,1.67,.105,.914,pine)
- // Braced hoist, suspended pulley and a striped safety stop.
- for(const z of [-2.43,-1.11]){
-   line(m,-2.72,.07,-2.065,3.54,z,.163,sun)
-   line(m,-1.413,.07,-2.065,3.54,z,.163,sun)
-   m.box(-2.065,1.121,z,1,.121,.169,iron)
- }
- m.box(-2.06,3.547,-1.489,.327,.318,2.851,sun)
- line(m,-2.11,3.397,-2.11,1.901,-.224,.045,shadow)
- wheel(m,-2.11,1.891,-.24,.199,.211,shadow)
- wheel(m,-2.11,1.891,-.022,.109,.045,sun)
- m.box(-2.11,1.624,-.112,.08,.235,.113,iron)
- m.box(-2.208,1.504,-.112,.241,.082,.113,iron)
- barrel(m,-2.561,.589,.282,.709,brick)
- barrel(m,-2.366,1.313,.324,.843,iron)
-}
-
-// Arched canvas ward, raised floor and divided triage bay on the damp shore.
 function infirmary(m){
  const mint=[94,194,177],deep=[29,112,113]
  for(const x of [-2.61,.2,2.423])for(const z of [-2.84,-.766])m.box(x,.17,z,.23,.548,.23,cocoa)
@@ -242,9 +151,9 @@ function relay(m){
 }
 
 export const settlements=[
- {id:'school',title:'Bếp trường bỏ hoang',sign:'🍲',build:mess,angle:.113,pitch:.766,post:[-2.64,-.34],station:[-.78,.49],tool:'spoon',role:'Chia cơm cho hai con'},
+ {id:'school',title:'Bếp trường bỏ hoang',sign:'🍲',build:yards[0].build,angle:.113,pitch:.766,post:[1.21,-2.45],station:yards[0].hearth,tool:'spoon',role:'Chia cơm cho hai con'},
  {id:'spring',title:'Chòi kiểm lâm',sign:'🌲',build:ranger,angle:.319,pitch:.986,post:[2.61,.08],station:[-2.32,.96],tool:'binoculars',role:'Canh mạch nước đầu nguồn'},
- {id:'garage',title:'Sào huyệt Dốc Đỏ',sign:'♠',build:workshop,angle:.184,pitch:.764,post:[2.59,-.05],station:[-1.575,.472],tool:'hammer',role:'Canh xưởng và kho đạn'},
+ {id:'garage',title:'Sào huyệt Dốc Đỏ',sign:'♠',build:yards[2].build,angle:.184,pitch:.764,post:[.51,-2.73],station:[-.73,-1.95],tool:'hammer',role:'Canh xưởng và kho đạn'},
  {id:'clinic',title:'Trạm xá nhà sàn',sign:'🩺',build:infirmary,angle:-.132,pitch:.824,post:[-2.529,-.273],station:[-2.448,.638],tool:'medkit',role:'Soạn túi thuốc cho đội cáng'},
  {id:'uplink',title:'Tháp cứu hộ',sign:'📡',build:relay,angle:.194,pitch:.907,post:[-2.586,-.112],station:[-.91,-.034],tool:'page',role:'Ghi dấu người mất tích'}
 ]
@@ -258,16 +167,35 @@ function fence(m,i,x,z,u,v,gate=false){
  const high=gate?.86:front?.59:[.99,1.25,1.59,.96,.92][i]
  const bar=(d,y,w,h,depth,col,roll=0,f=0)=>m.box(x+d*c+f*s,y,z-d*s+f*c,w,h,depth,col,0,a,roll)
  const rail=(y,h,d,col)=>bar(len/2,y,len+.018,h,d,col)
- if(i===0){
-   rail(.156,.28,.195,[153,107,72])
-   const n=Math.ceil(len/.337)
-   for(let k=0;k<n;k++){
-     const d=len*(k+.5)/n
-     bar(d,high*.55,len/n*.79,high,.101,gate?pine:cream)
-     bar(d,high*1.04,.165,.165,.105,gate?pine:cream,PI/4)
+ if(i===0||i===2){
+   const school=i===0,n=Math.ceil(len/(school?.21:.76)),w=len/n
+   const boards=[[123,96,71],[98,80,68],[136,103,74],[112,89,63],[98,102,88]]
+   const panels=[[132,66,44],[112,60,43],[94,99,95],[115,68,51],[88,93,94]]
+   for(let j=0;j<n;j++){
+     const d=(j+.5)*w,t=sin(x*4+z+j*4.3),h=school?1.7+.18*t:1.98+.066*t
+     const door=school&&j%13===5&&j+3<n
+     if(door){
+       bar(d+w, .89,w*2.96,1.78,.064,[96,107,100])
+       for(const y of [.52,1.32])bar(d+w,y,w*2.44,.61,.085,[79,85,72])
+       bar(d+.04,.84,.05,.07,.16,steel);j+=2
+     }else{
+       bar(d,h*.5,w*(school?.926:1.01),h,school?.064:.045,(school?boards:panels)[j%5],school?t*.013:0,t*.019)
+       if(!school){
+         for(const side of [-1,1])bar(d+side*w*.43,h/2,.032,h,.084,iron)
+         if(j%5===2)for(let k=0;k<4;k++)bar(d,1.29+.062*k,.45,.033,.094,shadow)
+       }
+     }
    }
-   rail(high*.57,.117,.157,timber)
- }else if(i===1){
+   for(const y of [.32,1.38])bar(len/2,y,len,.101,.056,school?boards[1]:iron,0,-.064)
+   const count=Math.ceil(len/1.68)
+   for(let j=0;j<count;j++)bar((j+.04)*len/count,school?.92:1.15,.115,school?1.84:2.3,.141,school?boards[1]:iron)
+   if(!school){
+     for(const y of [2.12,2.24])rail(y,.019,.019,iron)
+     for(let j=0;j<n;j++)for(const s of [-1,1])bar((j+.46)*w,2.23,.14,.019,.02,iron,s*.86)
+   }
+   return
+ }
+ if(i===1){
    const n=Math.ceil(len/.315)
    for(let k=0;k<n;k++){
      const d=len*(k+.5)/n,h=high+.174*sin(k*1.74)**2
@@ -275,17 +203,6 @@ function fence(m,i,x,z,u,v,gate=false){
      m.cone(x+d*c,h-.04,z-d*s,.149,.002,.239,6,pine)
    }
    rail(high*.45,.105,.35,[208,167,91])
- }else if(i===2){
-   const n=Math.ceil(len/.61)
-   rail(.13,.26,.39,[77,75,75])
-   for(let k=0;k<n;k++){
-     const d=(k+.5)*len/n
-     bar(d,high*.54,len/n+.006,high,.178,k%4?iron:[141,55,41])
-     bar(d,high*.57,.048,high*.87,.24,steel)
-     if(front)bar(d,high*.53,.145,high*.9,.265,sun,-.48)
-   }
-   rail(high+.053,.145,.29,shadow)
-   if(!front)rail(high+.35,.044,.046,steel)
  }else if(i===3){
    rail(.122,.235,.242,pine)
    for(const y of [.48,.98])rail(high*y,.126,.14,gate?jade:white)
@@ -314,9 +231,22 @@ function perimeter(m,i){
  for(const e of p.edges){
    // The origin is in the kernel of all five plots. A triangle fan gives
    // the coarse terrain a crisp edge and a walkable, level surface.
+   if(yards[i]&&e!==p.edges.at(-1)){
+     const n=Math.floor(e.len*3)
+     for(let j=0;j<n;j++){
+       const t=(j+.5)/n,r=.17+.16*sin(j*17+e.x),x=e.x+e.dx*t+e.dz*r/e.len,z=e.z+e.dz*t-e.dx*r/e.len
+       if(Math.abs(x)<1.16)continue
+       for(let k=0;k<6;k++){
+         const a=k*2.4+x,h=.1+.16*sin(j*7+k)**2
+         m.tri([x-.019,.01,z],[x+.017,.01,z+.025],[x+.126*sin(a),h,z+.13*cos(a)],k%2?[86,91,49]:[99,107,65])
+       }
+       if(j%3===2)m.box(x,.04,z,.083,.038,.15,j%2?[123,116,98]:[78,65,48],.12,t*27)
+     }
+   }
    m.tri([0,.014,0],[e.x,.014,e.z],[e.u,.014,e.v],p.ground)
    if(e!==p.edges.at(-1))fence(m,i,e.x,e.z,e.u,e.v)
  }
+ if(yards[i])return
  for(const x of [-1.05,1.05])m.box(x,.467,gateZ,.151,.95,.16,[timber,cocoa,iron,timber,night][i])
  for(let k=0;k<5;k++)m.box(.025*sin(k*3),.032,2.481-k*.429,1.29,.055,.395,[pine,timber,steel,pine,iron][i],0,.029*sin(k*7))
 }
@@ -341,22 +271,6 @@ function laundry(m,x,z){
    m.box(u,1.029,z+.029,.43,.055,.08,white)
  }
 }
-function allotment(m){
- planters(m,-4.85,-.07,2)
- barrel(m,-3.29,.93,.283,.646,[92,147,166])
- laundry(m,-4.17,-2.03)
- for(let j=0;j<5;j++)m.box(-3.21,.03,-1.68+j*.64,.356,.056,.513,[221,184,128])
- for(const x of [1.44,2.9]){
-   m.box(x,.165,2.456,.733,.31,.317,timber)
-   for(let j=-1;j<=1;j++){
-     const u=x+.221*j
-     m.box(u,.394,2.456,.042,.29,.049,leaf)
-     m.blob(u,.565+.049*j,2.456,.12,.107,.12,5,3,j?berry:sun)
-   }
- }
-}
-// Orange bivouac tucked into the point uphill, with a log walk to the
-// lookout and a second flight of steps along the rock face.
 function bivouac(m){
  const x=.81,z=-4.702,w=2.249,h=1.91
  for(let j=-3;j<=3;j++)m.box(x+j*.323,.076,z+.24,.311,.103,1.876,timber)
@@ -372,45 +286,6 @@ function bivouac(m){
    const u=3.075-j*.213,v=-2.17+j*1.031
    m.blob(u,.124,v,.467,.473,.537,6,3,[94,105,92])
  }
-}
-function watchBox(m,x,z){
- for(const side of [-1,1])for(const back of [-1,1]){
-   const u=x+side*.754,v=z+back*.754
-   m.box(u,2.14,v,.153,4.32,.153,iron)
-   m.box(u,.31,v,.29,.62,.29,shadow)
- }
- for(const side of [-1,1])line(m,x+.735*side,.358,x-.735*side,2.467,z+.752,.132,[176,78,45])
- m.box(x,2.543,z,2.071,.181,1.978,shadow)
- m.box(x,2.992,z,1.859,.749,1.831,brick)
- m.box(x,3.7,z,1.45,.68,1.42,[40,54,61])
- for(let k=-1;k<=1;k++)m.box(x+k*.499,3.713,z+.726,.394,.423,.062,glass)
- m.box(x,4.18,z,2.247,.248,2.048,shadow)
- m.box(x,5.013,z,.078,1.491,.078,steel)
- m.box(x+.55,5.398,z,1.099,.632,.07,brick)
- m.box(x+.55,5.398,z+.05,.261,.261,.062,shadow,0,0,.785)
-}
-function motorPool(m){
- watchBox(m,-5.323,-2.131)
- // Corrugated freight container used as a locked store.
- const x=4.509,z=-2.086
- m.box(x,1.135,z,2.921,2.217,3.717,[151,49,35])
- for(let k=0;k<=10;k++)m.box(x,2.28,z-1.8+k*.36,3.007,.095,.111,brick)
- for(const side of [-1,1]){
-   const u=x+.727*side
-   m.box(u,1.13,z+1.86,1.361,1.992,.09,brick)
-   for(const dir of [-1,1])m.box(u+.474*dir,1.11,z+1.94,.073,1.931,.065,steel)
-   m.box(u,1.087,z+1.983,.971,.081,.079,shadow)
- }
- for(let k=0;k<6;k++){
-   const u=-5.09+.77*(k%3)
-   barrel(m,u,.014+.781*Math.floor(k/3),.337,.846,k%2?brick:iron)
- }
- for(const side of [-1,1]){
-   for(let j=0;j<5;j++)m.box(side*(1.3+j*.934),.036,1.88,.493,.03,.095,sun)
-   m.box(side*1.051,.036,1.023,.099,.03,2.685,cream)
-   for(let k=0;k<3;k++)m.box(side*(2.739+k*1.076),.33,3.26,.964,.569,.361,k%2?iron:shadow)
- }
- for(let j=0;j<7;j++)m.box(-2.67+.89*j,1.03,-4.51,.84,2.034,.72,[112,70,52])
 }
 function cottage(m,x,z,paint,trim){
  for(const a of [-1,1])for(const b of [-1,1])m.box(x+1.068*a,.312,z+.793*b,.16,.686,.16,cocoa)
@@ -458,15 +333,19 @@ function ridge(m){
  for(const dir of [-1,1])m.box(x+dir*.24,.076,z,.143,.029,.832,cream)
  m.box(x,.078,z,.476,.033,.16,cream)
 }
-export function campMesh(i){
+export function campMesh(i,props){
  const s=settlements[i],m=new MeshBuilder()
  perimeter(m,i)
+ if(yards[i]){
+   layYard(m,i,props)
+   return {...m.build('camp_'+s.id),radius:sites[i].plot.radius}
+ }
  s.build(m)
- const yards=[allotment,bivouac,motorPool,hamlet,ridge]
- yards[i](m)
+ const extras=[null,bivouac,null,hamlet,ridge]
+ extras[i](m)
  // Different worktables share nothing with the farm's stock or power grid.
  const [x,z]=s.station
- if(i===2||i===3||i===4){
+ if(i===3||i===4){
    m.box(x,.519,z,.87,.114,.64,i===3?white:pine)
    for(const side of [-1,1])m.box(x+side*.34,.252,z,.084,.51,.543,iron)
    if(i===4){
@@ -494,14 +373,34 @@ export function withSettlements(land){
 // when a worker moves away, instead of spawning another worker here.
 export function drawLocal(i,c,y,t,pose){
  const {station:[x,z],tool}=settlements[i],u=c.x+x,v=c.z+z
- if(i===0)pose('fire',u,v,0,.764,y+.242,.114*cos(t*9),.806+.151*sin(t*11))
- if(i===2){
-   pose('armoryBox',c.x+1.68,c.z+.47,.27,.79,y)
-   pose('gear',u-.119,v,.33*t,.65,y+.661)
+ if(yards[i]){
+   const [a,b]=yards[i].hearth
+   pose('fire',c.x+a,c.z+b,0,i?.66:.51,y+(i?.87:.16),.09*cos(t*9),.68+.118*sin(t*11))
+   pose(tool,u,v,.17+.08*sin(t),.61,y+(i?.86:.72),.14)
+   return
  }
  if(i===4){
    pose('stretcher',c.x+1.81,c.z+1.66,1.39,.71,y+.136)
    pose('medkit',c.x+1.86,c.z+1.66,1.39,.53,y+.32)
  }
- pose(tool,u,v,.19+.053*sin(t*.82),.61,y+(i===0?.54:.418),.14)
+ pose(tool,u,v,.19+.053*sin(t*.82),.61,y+.418,.14)
+}
+// Keep photo props in one batch per yard. Paint bytes carry two UVs and a layer.
+export function detailedCamps(models){
+ return [0,2].map(i=>{
+   const props=[],base=campMesh(i,props),m=new MeshBuilder()
+   for(const [name,x,y,z,a,k] of props){
+     const {positions:p,normals:n,colors:c,indices}=models[name]
+     const start=m.pos.length/3,s=sin(a),r=cos(a)
+     if(start+p.length/3>65535)throw Error('Quá nhiều đỉnh trong trại')
+     for(let j=0;j<p.length;j+=3){
+       m.pos.push(x+k*(r*p[j]+s*p[j+2]),y+k*p[j+1],z+k*(r*p[j+2]-s*p[j]))
+       m.norm.push(r*n[j]+s*n[j+2],n[j+1],r*n[j+2]-s*n[j])
+       const bits=Math.round(c[j+2]*255)
+       m.col.push((c[j]*255+(bits&1)*256)/511,1-(c[j+1]*255+(bits&2)*128)/511,bits>>2)
+     }
+     for(const j of indices)m.idx.push(start+j)
+   }
+   return [base,m.build(base.name+'_tools')]
+ })
 }

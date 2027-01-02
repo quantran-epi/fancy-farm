@@ -1,3 +1,4 @@
+import {campShade} from './camp-yards.js'
 import {maxLamps} from './local-light.js'
 import {foliage,meadow} from './foliage.js'
 import {storm,snow,frost,rainLevel} from './climate.js'
@@ -506,6 +507,25 @@ uniform vec3 uFogColor;
 uniform vec2 uFogRange;
 ${lighting}
 out vec4 outputColor;
+uniform sampler2DArray yard;
+vec3 salvage(vec3 c,vec3 q,vec3 n){
+  vec3 a=abs(n);
+  vec2 uv=a.y>max(a.x,a.z)?q.xz:a.x>a.z?q.zy:q.xy;
+  if(abs(q.y-.014)<.0001&&n.y>.99){
+    vec3 dust=texture(yard,vec3(q.xz*.29,4.)).rgb;
+    vec3 tracks=texture(yard,vec3(q.xz*vec2(.21,.15),3.)).rgb;
+    return mix(dust,tracks,uKind==7?.13:.78)*vec3(.94,.88,.79);
+  }
+  float l=dot(c,weigh);
+  if(length(c-vec3(.631,.522,.447))<.048||length(c-vec3(.58,.48,.41))<.025)
+    return mix(texture(yard,vec3(uv*vec2(.42,-.42),1.)).rgb,texture(yard,vec3(uv*vec2(.23,-.23),5.)).rgb,.62);
+  if(c.r>c.g*1.62&&c.g>c.b*1.18||uKind==8&&l>.31&&abs(c.r-c.g)<.045)
+    return texture(yard,vec3(uv*vec2(.52,-.52),0.)).rgb*(.47+1.12*c);
+  if(c.r>c.g*1.17&&c.g>c.b*1.11)
+    return texture(yard,vec3(uv.yx*.54,2.)).rgb*(.39+1.23*c);
+  if(c.b>c.r*1.16||c.g>c.r&&c.r>c.b)return c*(.36+1.14*texture(craft,vec3(uv*2.4,3.)).g);
+  return c*(.37+1.18*texture(yard,vec3(uv*.73,6.)).r);
+}
 void main(){
   vec3 N=normalize(norm);
   vec3 paint=color,slope=dFdx(worldPos),rise=dFdy(worldPos);
@@ -529,6 +549,12 @@ void main(){
     paint*=(.50+.80*fract(color.b))*(.88+.24*vary);
   }else if(uKind==4)paint=terrain(color,worldPos,N);
   else if(uKind==0)paint=crafted(color,body,bodyNorm);
+  else if(uKind>=7){
+    paint=uKind>=9?texture(yard,color).rgb:salvage(color,body,N);
+    vec3 shade=texture(yard,vec3(body.xz/16.+.5,float(textureSize(yard,0).z-2+(uKind&1^1)))).rgb;
+    paint*=mix(.32+.68*shade.r,1.,smoothstep(.02,.35,body.y));
+    paint*=mix(.57+.43*shade.g,1.,smoothstep(.05,1.35,body.y));
+  }
   else if(uKind==5&&natureOn>.5)paint=cliff(worldPos,N,slope,rise)*clamp(.3+1.6*dot(color,weigh),.5,1.2)*mix(vec3(1.),vec3(.62,.78,.42),.75*smoothstep(.03,.12,color.g-max(color.r,color.b)));
   float lit=max(0.,dot(N,sunDirection()));
   float s=mix(.26,lit,sunlight.z);
@@ -567,6 +593,12 @@ void main(){
   if(uKind!=1&&uKind!=3)c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,(wild?1.:.84)-.3*fogT);
   c=mix(c,uFogColor,fogT*.74);
   c=nightColor(c);
+  if(uKind>=7){
+    vec3 fire=(uKind&1)==1?vec3(-2.65,.64,-2.61):vec3(-3.87,1.29,-.28);
+    vec3 ray=fire-body;
+    float flame=.94+.06*sin(uTime*12.);
+    c+=nightTint*paint*vec3(2.7,1.32,.46)*flame*(.31+.69*max(0.,dot(N,normalize(ray))))/(1.+.48*dot(ray,ray));
+  }
   if(beamCount>0&&uKind!=3)c+=searchlights(worldPos);
   outputColor=vec4(c,alpha);
 }`
@@ -777,7 +809,7 @@ export function gpuRenderer(canvas,geo,memory){
   // Flat colour until they arrive.
   let natural=0
   const natureLoc=gl.getUniformLocation(p,'natureOn'),materialLoc=gl.getUniformLocation(p,'material')
-  for(const [i,name] of [[1,'nature'],[2,'craft']]){
+  for(const [i,name] of [[1,'nature'],[2,'craft'],[3,'yard']]){
     gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D_ARRAY,gl.createTexture())
     gl.texImage3D(gl.TEXTURE_2D_ARRAY,0,gl.RGBA8,1,1,7,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
     gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.NEAREST)
@@ -894,6 +926,27 @@ export function gpuRenderer(canvas,geo,memory){
     group.n=i/13
     if(i)gl.bufferSubData(gl.ARRAY_BUFFER,0,d,0,i)
   }
+  function setCamps(pairs,image){
+    const w=image.width,d=image.height/w
+    if(w!==512||!Number.isInteger(d)||d<23)throw Error('Ảnh trại không hợp lệ')
+    const groups=[]
+    gl.activeTexture(gl.TEXTURE3)
+    gl.texImage3D(gl.TEXTURE_2D_ARRAY,0,gl.RGBA8,w,w,d+2,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
+    gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,0,w,w,d,gl.RGBA,gl.UNSIGNED_BYTE,image)
+    for(const [i,pair] of pairs.entries()){
+      const {items}=outerPropGroups.get(pair[0].name)
+      gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,d+i,w,w,1,gl.RGBA,gl.UNSIGNED_BYTE,campShade(pair,w))
+      for(const [j,mesh] of pair.entries()){
+        const g=makeOuterGroup(mesh,1)
+        g.items=items;g.kind=7+i+j*2
+        uploadOuter(g,items,lastCam);groups.push(g)
+      }
+    }
+    gl.generateMipmap(gl.TEXTURE_2D_ARRAY)
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+    gl.activeTexture(gl.TEXTURE0)
+    for(const g of groups)outerPropGroups.set(g.name,g)
+  }
   function setOuter(landscape,wildlife){
     if(!landscape)return
     if(!outerProg){
@@ -901,7 +954,7 @@ export function gpuRenderer(canvas,geo,memory){
       gl.useProgram(outerProg)
       const ul=n=>gl.getUniformLocation(outerProg,n)
       outerU={beams:beamUniforms(ul),nature:ul('natureOn'),material:ul('material'),flex:ul('flex'),neck:ul('neck'),night:ul('nightTint'),eye:ul('eyeY'),orbit:ul('orbit'),lens:ul('lens'),time:ul('uTime'),kind:ul('uKind'),fog:ul('uFogColor'),range:ul('uFogRange'),sun:ul('sunlight'),water:ul('water'),ice:ul('iceCover')}
-      gl.uniform1i(ul('nature'),1);gl.uniform1i(ul('craft'),2)
+      gl.uniform1i(ul('nature'),1);gl.uniform1i(ul('craft'),2);gl.uniform1i(ul('yard'),3)
     }
     function stationary(ch){
       const g=makeOuterGroup(ch,1)
@@ -1028,7 +1081,7 @@ export function gpuRenderer(canvas,geo,memory){
     // 2) Rigid landmarks & rocks (no breeze sway)
     for(const [name,g] of outerPropGroups){
       if(name==='outerCloud'||!rigid(name))continue
-      gl.uniform1i(outerU.kind,name.startsWith('camp_route')?4:stones.has(name)?5:0)
+      gl.uniform1i(outerU.kind,g.kind??(name.startsWith('camp_route')?4:stones.has(name)?5:0))
       draw(g)
     }
     // 3) Swaying outer forests, willows, bamboo, shrubs & ferns
@@ -1116,5 +1169,5 @@ export function gpuRenderer(canvas,geo,memory){
     if(!drawEffects)drawEffects=effectPass(gl,p)
     drawEffects(data,w,h,flat)
   }
-  return {setScene,camera,render,quality,setOuter,setNature,setAtmosphere,effects}
+  return {setScene,camera,render,quality,setOuter,setCamps,setNature,setAtmosphere,effects}
 }

@@ -44,7 +44,8 @@ import {offWalk,teamMember,gunMounts,northMounts,ramparts,watchParty,lowerWatch,
 import {cabinetScene,cabinet,atCabinet,rackPlan,rackScene} from './armory.js'
 import {plantingView} from './planting.js'
 import {gateZ} from './territories.js'
-import {gateMesh,withSettlements,settlements,drawLocal} from './settlements.js'
+import {yards} from './camp-yards.js'
+import {detailedCamps,gateMesh,withSettlements,settlements,drawLocal} from './settlements.js'
 import {yard,duckNeck,hensAt} from './yard.js'
 import {gardenScene,gardenLife,groundLight} from './garden.js'
 import {gardenBase,distanceBase,distantSet,distantObject,farView} from './detail.js'
@@ -630,9 +631,13 @@ function world(){
    }
    if(i===1)put('logs',x-1.792,z+1.832,.56,-.23,floor)
    put(campProps[i],x+1.982,z+1.397,i===4?.917:.844,-.453,floor)
-   if(i===0)put('cookfire',x+sx,z+sz,.924,.07,floor)
-   else put('lantern',x+sx-.268,z+sz+.151,.455,.461,floor+(i===1?0:.588))
-   lamps.push([x+sx-.268,floor+(i<2?.446:.934),z+sz+.151,i===0?'fire':'camp'])
+   if(yards[i]){
+     const [a,b]=yards[i].hearth
+     lamps.push([x+a,floor+(i?1.29:.64),z+b,'fire',4])
+   }else{
+     put('lantern',x+sx-.268,z+sz+.151,.455,.461,floor+(i===1?0:.588))
+     lamps.push([x+sx-.268,floor+(i===1?.446:.934),z+sz+.151,'camp'])
+   }
    put('lamp',x+px,z+pz,.846,0,floor)
    lamps.push([x+px,floor+1.491,z+pz,'camp'])
  }
@@ -3065,6 +3070,22 @@ const decode=async src=>{
   return bytes[0]===31&&bytes[1]===139?new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()):bytes
 }
 // The ground photographs follow the first frame. Without them the land keeps flat colour.
+async function campPhotos(target){
+ if(!target)return
+ let strip
+ try{
+   const [data,image]=await Promise.all(['camp.bin.gz','camp.webp'].map(async url=>{
+     const r=await fetch(url)
+     if(!r.ok)throw Error(url+' '+r.status)
+     return r.blob()
+   }))
+   strip=await createImageBitmap(image,{colorSpaceConversion:'none'})
+   const models=unpackWilds(await decode(await data.arrayBuffer()))
+   if(target===gpu)target.setCamps(detailedCamps(models),strip)
+   changed=true
+ }catch(error){console.warn('Dùng trại dự phòng',error.message)}
+ finally{strip?.close()}
+}
 async function groundPhotos(){
  const target=gpu
  try{
@@ -3134,10 +3155,11 @@ export async function init(state,onTap,tick){
  }
  else {
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false})
-  canvas.addEventListener('webglcontextrestored',()=>{gpu=gpuRenderer(canvas,geo,eng.memory);gpu.quality(qualityLevel);gpu.setOuter(outerWorld,wildWorld);groundPhotos();weather(lightLevel,sky,sunset);shadowDirty=changed=ready=true;resize();requestAnimationFrame(render)})
+  canvas.addEventListener('webglcontextrestored',()=>{gpu=gpuRenderer(canvas,geo,eng.memory);gpu.quality(qualityLevel);gpu.setOuter(outerWorld,wildWorld);groundPhotos();campPhotos(gpu);weather(lightLevel,sky,sunset);shadowDirty=changed=ready=true;resize();requestAnimationFrame(render)})
  }
  portrait();enter(false,true);controls();resize()
  ready=true;render(1)
+ campPhotos(gpu)
  // Paint the playable base world first. A slow or broken optional pack
  // must neither hold the loading screen nor delay the other characters.
  const loadCast=async (name,after)=>{
