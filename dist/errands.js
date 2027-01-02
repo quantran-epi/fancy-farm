@@ -2,7 +2,12 @@
 import {sea} from './coast.js'
 import {localDay,HOUR} from './climate.js'
 import {rearm} from './armory.js'
-import {duty} from './watch.js'
+import {duty,guards,meeting,partner,member} from './watch.js'
+import {teamAt} from './teams.js'
+import {bases} from './outpost-sites.js'
+import {floor,bayZ} from './highlands.js'
+import {loadingBays} from './camp-docks.js'
+import {stationRoute,boardingTime,roadPose} from './station-roads.js'
 import {log} from './life.js'
 import {toGate} from './household.js'
 import {camps,privateRoutes,privateDocks,trailPoint,jetty} from './valley.js'
@@ -40,7 +45,7 @@ export function previewOrder(g,key,t){
 export function sendKien(g,key,day,t){
  const b=g.guard
  const shift=duty(b,6,t)
- if(b.errand||shift.resting||shift.eating||shift.visiting)return false
+ if(b.inspection||b.errand||shift.resting||shift.eating||shift.visiting)return false
  const j=previewOrder(g,key,t)
  if(!j||day!==j.day)return false
  b.errand=j
@@ -49,7 +54,7 @@ export function sendKien(g,key,day,t){
 }
 export function settleErrand(g,t){
  const b=g.guard,j=b.errand
- if(!j)return false
+ if(!j)return settleInspection(g,t)
  if(t<j.end){
    // Keep the promised ETA, trade debit and reward for an old mission.
    if(!j.byBoat){
@@ -150,4 +155,115 @@ export function traderPose(j,t){
  const offset=Math.max(0,j.arrival-t,t-j.back)
  const p=trailPoint(j.i,j.length-j.distance-1.55-offset*.0015,t>j.back,true)
  return {...p,step:Math.sin(offset*.009),coat:camps[j.i].coat}
+}
+
+// Each landing shares its existing footpath with the corresponding roadside bay.
+// The pickup makes one round of escort duty: collect, wait at base, drop, park.
+const landings=[2,2,3,0,1,3,4],walkIn=4600,board=3100,stop=3.5
+export function inspectionBlock(g,source,t){
+ const b=g.guard,team=teamAt(g.rescue?.job,source)
+ if(!Number.isInteger(source)||!bases[source]||!g.outposts?.[source])return 'không có trạm này.'
+ if(b.inspection||b.errand)return 'thuyền đang bận.'
+ if(team?.truck===source&&team.end>t&&!team.returned)return 'xe '+bases[source].name+' đang đi cứu viện, về lúc '+new Date(team.end).toLocaleTimeString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})+'.'
+ if(g.life.activity||g.fleet?.flight||meeting(b,6,t)||g.drop?.phase==='loading')return 'xin đợi xong việc hiện tại.'
+ return ''
+}
+export function startInspection(g,source,t,path=[[.31,2.1],[-.25,5.52]]){
+ const b=g.guard
+ if(inspectionBlock(g,source,t))return false
+ const i=landings[source],length=privateRoutes[i].at(-1).length,dock=privateDocks[i].length
+ const approach=[]
+ for(const [x,z] of [...path,[jetty.x,jetty.z]]){
+   const prev=approach.at(-1),d=prev?prev.d+Math.hypot(x-prev.x,z-prev.z):0
+   if(!prev||d>prev.d)approach.push({x,z,d})
+ }
+ const gateAt=t+Math.ceil(approach.at(-1).d*480),footAt=gateAt+climb
+ const shoreAt=footAt+Math.ceil((length-dock)*490),bayAt=shoreAt+Math.ceil((dock-stop)*480)
+ const travel=stationRoute(source,i,true).travel-boardingTime
+ const driveAt=bayAt+board,parkAt=driveAt+travel,arrival=parkAt+walkIn
+ const back=arrival+180000,end=back+arrival-t
+ // Leave the on-duty partner at home through the whole trip, including meals.
+ const crew=guards.filter(id=>{
+   const s=duty(b,id,t),peer=member(b,partner(id))
+   return s.resting&&!s.eating&&!s.visiting&&!s.queued&&s.next>end&&!meeting(b,id,t)&&
+     !(peer.mealAt<end&&peer.eatingUntil>t)&&!(peer.visitUntil>t)
+ }).sort((a,c)=>duty(b,a,t).next-duty(b,c,t).next).slice(0,2)
+ if(crew.length<2)return false
+ b.inspection={source,i,length,approach,crew,start:t,gateAt,footAt,shoreAt,bayAt,driveAt,travel,parkAt,arrival,back,end,
+   yard:{x:bases[source].x,z:bases[source].z+2.72}}
+ return true
+}
+export function settleInspection(g,t){
+ const j=g.guard.inspection
+ if(!j)return false
+ let changed=false
+ if(!j.parked&&t>=j.back+walkIn+2*j.travel+board){
+   const post=g.outposts[j.source]
+   post.trips=(post.trips||0)+1
+   j.parked=changed=true
+ }
+ if(t>=j.end){g.guard.inspection=null;return true}
+ return changed
+}
+export function inspectionAction(g,key,t){
+ const j=g.guard.inspection
+ if(!j||t<j.start||t>=j.end)return false
+ if(key==='skip'&&t<j.arrival){
+   const shift=j.arrival-t
+   for(const k of ['start','gateAt','footAt','shoreAt','bayAt','driveAt','parkAt','arrival','back','end'])j[k]-=shift
+ }else if(key==='home'&&t>=j.arrival&&t<j.back){
+   j.end-=j.back-t;j.back=t
+ }else if(key==='skip'&&t>=j.back){
+   j.back-=j.end-t;j.end=t;settleInspection(g,t)
+ }else return false
+ return true
+}
+// Both empty runs happen while the party is still walking the outer trail.
+export function inspectionTruck(j,t){
+ const {source,i:target,travel}=j,returning=t>=j.back
+ const at=returning?j.back+walkIn:j.driveAt
+ const start=returning?at:at-board-travel,arrival=start+travel,back=arrival+board
+ const p=roadPose({source,target,guest:true,start,arrival,travel,back,end:back+travel},t)
+ return {...p,cargo:false,active:t>=start&&t<back+travel}
+}
+export function cabPoint(p,u,v,w){
+ const {cos,sin}=Math,dx=u*cos(p.pitch)-v*sin(p.pitch)
+ return {x:p.x+dx*cos(p.a)+w*sin(p.a),z:p.z-dx*sin(p.a)+w*cos(p.a),
+   y:p.y+u*sin(p.pitch)+v*cos(p.pitch),a:p.a+Math.PI/2}
+}
+export function inStation(source,x,z){
+ const b=bases[source],u=(x-b.x)*b.driveSide,v=z-b.z
+ return u>-.94&&u<3.64&&v>.05&&v<3.08&&!(u>1.56&&v<1.06)
+}
+export function inspectionPose(j,t){
+ const {source,i,gateAt,footAt,shoreAt,bayAt,driveAt,parkAt,arrival}=j,b=bases[source]
+ const returning=t>=j.back,at=Math.max(j.start,returning?j.start+(j.end-t):t)
+ const turn=returning?Math.PI:0,step=Math.sin((at-j.start)*.009)
+ const pose=(stage,p)=>({stage,returning,step,distance:0,...p})
+ const between=(a,b,k)=>({x:a.x+(b.x-a.x)*k,z:a.z+(b.z-a.z)*k,y:(a.y??0)+((b.y??0)-(a.y??0))*k,
+   a:Math.atan2(b.x-a.x,b.z-a.z)+turn})
+ if(at<gateAt){
+   const d=(at-j.start)/(gateAt-j.start)*j.approach.at(-1).d
+   const n=j.approach.findIndex(p=>p.d>d),a=j.approach[n-1],c=j.approach[n],k=(d-a.d)/(c.d-a.d)
+   return pose('yard',{...between(a,c,k),y:n===j.approach.length-1?.69*Math.sin(Math.PI*k):0})
+ }
+ if(at<footAt)return pose('rope',ladderWalk((at-gateAt)/(footAt-gateAt),returning))
+ if(at<bayAt){
+   const boat=at<shoreAt,dock=privateDocks[i].length
+   const distance=boat?j.length-(j.length-dock)*(at-footAt)/(shoreAt-footAt):dock-(dock-stop)*(at-shoreAt)/(bayAt-shoreAt)
+   const p=trailPoint(i,distance,!returning,true)
+   return pose(boat?'boat':'trail',{...p,distance,a:p.yaw,step:boat?0:step})
+ }
+ const y=floor+b.h+.08
+ if(at>=arrival&&!returning)return pose('station',{...j.yard,y,a:Math.PI,step:0})
+ const truck=inspectionTruck(j,t),seat=cabPoint(truck,.46,0,.32)
+ if(at<driveAt){
+   const [x,z,h]=loadingBays[i],f=(at-bayAt)/board
+   const path=[trailPoint(i,stop,true,true),{x,y:h,z:z-1.03},seat]
+   return pose('board',f<.76?between(path[0],path[1],f/.76):between(path[1],seat,(f-.76)/.24))
+ }
+ if(at<parkAt)return pose('truck',{...seat,truck,step:0})
+ const path=[seat,{x:seat.x,z:b.z+bayZ-1.11,y},{x:b.x,z:b.z+4.68,y},{x:b.x,z:b.z+2.72,y},{...j.yard,y}]
+ const progress=Math.min(4,(at-parkAt)/walkIn*4),n=Math.min(3,Math.floor(progress))
+ return pose('gate',between(path[n],path[n+1],progress-n))
 }

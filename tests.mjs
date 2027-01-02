@@ -13152,3 +13152,62 @@ test('only the falling sheets carry a negative bank, so the shader can tell them
  assert.ok(bank.includes(-1))
  assert.ok(bank.every(v=>v===-1||v>=0))
 })
+
+import {startInspection,inspectionPose,inspectionTruck,inspectionAction,inspectionBlock,settleInspection,ladderWalk} from './dist/errands.js'
+test('Inspection of M1–M7 follows the pier, existing trails and roads, with offline return',()=>{
+ for(const [source,b] of bases.entries()){
+   const g=f.start(0,t),before=structuredClone(g)
+   assert.ok(startInspection(g,source,t))
+   const j=g.guard.inspection
+   assert.equal(new Set(j.crew).size,2)
+   assert.ok(!sendKien(g,'medicine',orders(g,t)[0].day,t))
+   assert.ok(!startInspection(g,source,t))
+   const legs=[j.start,j.gateAt,j.footAt,j.shoreAt,j.bayAt,j.driveAt,j.parkAt,j.arrival]
+   const stages=['yard','rope','boat','trail','board','truck','gate','station']
+   for(const [n,from] of legs.entries()){
+     const mid=(from+(legs[n+1]??j.back))/2
+     for(const at of n===7?[mid]:[mid,j.end-(mid-t)]){
+       const p=inspectionPose(j,at),copy=f.migrate(JSON.parse(JSON.stringify(g)),at)
+       assert.equal(p.stage,stages[n]);assert.equal(p.returning,at>=j.back)
+       assert.ok([p.x,p.y,p.z,p.a].every(Number.isFinite))
+       assert.deepEqual(inspectionPose(copy.guard.inspection,at),p)
+       assert.deepEqual(coverage(g.guard,at),coverage(before.guard,at))
+       for(const id of j.crew)assert.ok(duty(g.guard,id,at).resting)
+       if(n===1)assert.deepEqual([p.x,p.y,p.z],[jetty.x,ladderWalk(.5).y,jetty.ladderZ+.3])
+       if(n===2)assert.equal(p.boat,true)
+       if(n===5)assert.ok(roadAt(p.truck.x,p.truck.z).distance<1.7)
+     }
+   }
+   const here=inspectionPose(j,j.arrival),home=inspectionPose(j,j.end)
+   assert.equal(here.x,b.x);assert.ok(Math.abs(here.z-b.z)<3)
+   assert.deepEqual([home.x,home.z],[.31,2.1])
+   const park=j.back+(j.arrival-j.bayAt)+j.travel
+   assert.ok(inspectionTruck(j,park-1).active)
+   assert.equal(inspectionTruck(j,park).x,truckPose(source,null,park).x)
+   assert.ok(!settleInspection(g,park-1));assert.equal(g.outposts[source].trips,undefined)
+   const offline=f.migrate(JSON.parse(JSON.stringify(g)),j.end+DAY)
+   assert.equal(offline.guard.inspection,null);assert.equal(offline.outposts[source].trips,1)
+   assert.ok(settleInspection(g,park));assert.ok(!settleInspection(g,park))
+   assert.ok(settleInspection(g,j.end));assert.ok(!settleInspection(g,j.end))
+   before.outposts[source].trips=1;before.guard.inspection=null
+   assert.deepEqual(g,before)
+ }
+})
+test('Inspection respects the only boat, both rescue trucks, and explicit skip and return',()=>{
+ const g=f.start(0,t)
+ assert.ok(sendKien(g,'salvage',orders(g,t)[1].day,t))
+ assert.ok(!startInspection(g,0,t));settleErrand(g,g.guard.errand.end)
+ const at=t+120000
+ g.rescue.job={source:1,truck:1,end:at+12000,support:{source:3,truck:3,end:at+9900}}
+ for(const id of [1,3]){
+   assert.match(inspectionBlock(g,id,at),/cứu viện, về lúc .*:/)
+   assert.ok(!startInspection(g,id,at))
+ }
+ assert.ok(startInspection(g,0,at))
+ const j=g.guard.inspection
+ assert.ok(inspectionAction(g,'skip',at+100));assert.equal(j.arrival,at+100)
+ assert.ok(inspectionAction(g,'home',at+200));assert.equal(j.back,at+200)
+ assert.ok(!inspectionAction(g,'home',at+210));assert.ok(!g.outposts[0].trips)
+ assert.ok(inspectionAction(g,'skip',at+300));assert.equal(g.outposts[0].trips,1)
+ assert.equal(g.guard.inspection,null)
+})
