@@ -36,7 +36,7 @@
 - [x] M1 bên đập hồ.
 - [x] M2 trong rừng.
 - [x] M3 ở mỏ đá.
-- [ ] M5 tại đầu cầu gỗ.
+- [x] M5 tại đầu cầu gỗ.
 - [ ] M6 trên đỉnh cao.
 - [x] Bản thử E1 trên nhánh `goi/doi-e1-0201`. Dựng mỏm đá, tường và chòi, kiểm tra 10 góc cả lúc giao tranh.
 - [ ] E1 đã ghép và được duyệt. Còn đo trên Chrome, làm sân, vườn, vật nuôi ở E2 và nhà cửa ở E3.

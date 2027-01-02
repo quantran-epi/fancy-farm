@@ -10,7 +10,7 @@ const steel=[150,155,151,0],dark=[54,58,57,0],drab=[84,89,66,0],panel=[38,46,58,
 const rock=[152,146,136,1],stone=[146,139,126,10],concrete=[186,181,168,2],basket=[139,125,95,3]
 const wood=[124,101,76,4],old=[96,80,62,4],crate=[92,91,64,4],canvas=[121,120,91,5],sack=[156,141,110,5]
 const rust=[122,97,82,6],soil=[134,114,89,7],lamp=[250,224,164,8],net=[112,112,80,9],white=[222,219,204,11]
-const designs=[dam,forest,quarry,cliffPost,null,null,riverBase]
+const designs=[dam,forest,quarry,cliffPost,bridgehead,null,riverBase]
 export const detailed=i=>!!designs[i]
 const ramp=n=>{const t=min(1,max(0,n));return t*t*(3-2*t)}
 const dice=n=>{const s=sin(n*12.9898)*43758.5453;return s-Math.floor(s)}
@@ -624,6 +624,61 @@ function quarry(s,d){
  s.prop('old_tyre',5.66,.04,2.59,1,.97)
  s.prop('metal_jerrycan',2.98,.03,-.18,-.3,.98)
 }
+// M5. Carry the timber bridge truss through the gate, square-pinned to stone piers.
+function bridgehead(s,d){
+ garrison(s,d,5,old,stone,2.76)
+ for(const e of [-1,1]){
+   s.box(e*4.6,1.27,0,.69,2.72,6.24,old)
+   for(let j=0;j<5;j++){
+     const z=-3.08+j*1.22
+     s.box(e*4.6,.426,z,.95,1.14,.51,tint(stone,.84))
+     s.box(e*4.96,1.92,z,.24,2.47,.28,wood)
+     s.pole([e*4.99,.99,z],[e*4.99,2.63,z+1.22],.104,wood)
+     s.pole([e*4.98,2.63,z],[e*4.98,.99,z+1.22],.087,old)
+     for(const y of [1.09,2.64])s.box(e*5.09,y,z,.066,.25,.26,dark)
+   }
+   for(const y of [.92,2.76])s.box(e*4.89,y,0,.37,.23,6.33,wood)
+   handrail(s,e*4.43,-2.92,e*4.43,2.91,2.61,old)
+   for(const y of [.68,1.46,2.24]){
+     s.box(e*2.92,y,4.04,2.39,.13,.14,old)
+     for(const k of [-1,1])s.pole([e*2.84,y-.31,4.054],[e*(2.84+k*.89),y+.32,4.054],.067,wood)
+   }
+   s.box(e*1.55,2.43,3.74,.31,4.98,.46,wood)
+   for(const y of [.45,2.98,4.26])s.box(e*1.55,y,3.74,.36,.148,.52,dark)
+   s.pole([e*1.59,4.61,3.78],[e*3.91,3.21,3.73],.103,old)
+   s.pole([e*1.55,4.53,3.76],[e*4.56,2.71,1.94],.035,dark)
+   s.cone(e*1.55,4.92,3.74,.085,.09,.27,8,lamp)
+   s.cone(e*1.55,5.19,3.74,.17,.044,.118,7,old)
+   s.box(e*2.6,.154,7.76,2.86,.32,.33,old)
+   for(const u of [1.31,3.86]){
+     s.cone(e*u,.01,7.76,.178,.129,.92,8,wood)
+     s.cone(e*u,.76,7.76,.166,.165,.12,8,rust)
+   }
+ }
+ s.box(0,4.57,3.74,3.36,.164,.39,old)
+ for(let j=-2;j<=2;j++){
+   s.box(j*.581,4.228,3.73,.105,.68,.27,wood)
+   s.pole([j*.581-.26,3.87,3.78],[j*.581+.26,4.51,3.78],.055,old)
+ }
+ s.box(0,1.41,-3.85,8.14,3,.57,wood)
+ for(let j=-5;j<=5;j++)s.box(j*.73,1.46,-4.145,.161,3.07,.19,old)
+ for(const e of [-1,1]){
+   s.box(-1.95+e*1.036,2.54,-2.09,2.222,.13,3.17,tint(wood,.74),0,0,-e*.355)
+   for(let j=0;j<=8;j++)s.box(-1.95+e*.252*j,2.996-j*.094,-2.09,.079,.075,3.23,old)
+ }
+ for(let j=0;j<5;j++)s.box(-1.95,2.192+j*.145,-.938,3.53-j*.662,.15,.12,tint(old,.77+.2*dice(j)))
+ // Replacement deck beams and a hand winch are stocked on the landward side.
+ for(let j=0;j<6;j++)s.box(-2.17,.11+j*.178,-4.81,3.32+.11*sin(j),.167,.58,j%2?wood:old)
+ for(const x of [-3.31,-1.02])s.box(x,.55,-4.81,.066,1.092,.618,dark)
+ s.pole([1.3,.52,-4.81],[2.62,.52,-4.81],.32,sack)
+ for(const u of [1.4,2.52]){
+   s.pole([u-.037,.52,-4.81],[u+.037,.52,-4.81],.538,old)
+   s.box(u,.29,-4.81,.16,.65,.17,dark)
+ }
+ s.prop('wooden_crate_02',3.49,.01,-4.85,PI/2,.84)
+ s.prop('metal_jerrycan',-3.33,.04,3.17,.09,.91)
+}
+
 // Where the radio operator, the medic and a casualty stand, in u and z.
 // Other posts keep their old places, which the boarding walk starts from.
 const places=[{u:-1.25,z:-1.6,turn:-PI/2},{u:2.15,z:1.5,turn:PI/2},{u:2.15,z:-.2,turn:.14}]

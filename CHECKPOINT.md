@@ -12,6 +12,8 @@
 
 ## Trạm M1–M7 · 02/01/2027
 
+- M5 đạt 529/529. Đầu cầu gỗ có khung giằng chéo, cổng liên kết bằng dầm, máy tời và gỗ thay mặt cầu. Nâng dây giằng khỏi lối lính gác. Không thêm cầu hoặc đổi tuyến đường.
+
 - M3 đạt 526/526. Tường đá khối, cần trục giàn có đối trọng, cáp và móc treo trên bãi đá. Nhà trực có mái tôn trên dầm thép.
 
 - M2 đạt 526/526. Đồn rừng có tường gỗ chồng trên chân đá, mái dốc, lưới ngụy trang, gỗ dự trữ và kho phía sau. Dời thanh chống lưới để giữ lối cổng rộng 2 m.

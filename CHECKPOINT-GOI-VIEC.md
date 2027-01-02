@@ -2,17 +2,17 @@
 
 ## Ưu tiên đồi chính · 02/01/2027 · đọc trước
 
-Chỉ có một đồi của Minh. Các số trong tên commit cũ là thứ tự đợt sửa, không phải địa điểm. Người chơi duyệt hướng quân đội như M4/M7 và muốn đẩy ngay sau mỗi mốc. Phối cảnh là tham khảo, không phải ảnh trong app. Đã đẩy M1 `98de4f6`, M2 `e883cd4`, M3 `323a282`. M4 và M7 có sẵn. M5 và M6 làm sau đồi. Thị sát F3 giữ riêng, chưa ghép.
+Chỉ có một đồi của Minh. Các số trong tên commit cũ là thứ tự đợt sửa, không phải địa điểm. Người chơi duyệt hướng quân đội như M4/M7 và muốn đẩy ngay sau mỗi mốc. Phối cảnh là tham khảo, không phải ảnh trong app. Đã đẩy M1 `98de4f6`, M2 `e883cd4`, M3 `323a282`. M4 và M7 có sẵn. M5 đã xong, tiếp tục M6. Thị sát F3 giữ riêng, chưa ghép.
 
 Đã viết kế hoạch ở đầu [PLAN.md](PLAN.md). Giữ sân trên mỏm đá, phối vật liệu M4 và M7, không tạo trạm mới. Mỗi bước cập nhật ba tệp tiến độ và đẩy lên `main`.
 
-- **Hiên nhà Minh và đường lát đá** sau `6c182f7`. Hiên nhà Minh đã có tường ốp đá, bàn bản đồ, bộ đàm và thùng dã chiến. Mái có khoảng hở cho thang. Sân thượng bỏ bạt sọc. Đường lát đá xám, đèn bọc thép, hàng rào gỗ và cổng chuồng cùng tông. Thêm test cửa và thang. Đạt 527/527 bài kiểm thử. Gói Blender 1.656.377 byte.
+- **Hiên nhà Minh và đường lát đá** `a571efa`. Hiên nhà Minh đã có tường ốp đá, bàn bản đồ, bộ đàm và thùng dã chiến. Mái có khoảng hở cho thang. Sân thượng bỏ bạt sọc. Đường lát đá xám, đèn bọc thép, hàng rào gỗ và cổng chuồng cùng tông. Thêm test cửa và thang. Đạt 527/527 bài kiểm thử. Gói Blender 1.656.377 byte.
 
-- **Nhà chung, bếp và kho** sau `a571efa`. Nhà chung có ba lô, giá đồ và mái tôn tối. Bếp có quầy chia suất. Kho có màn ngụy trang, thùng quân nhu và lối trượt cửa thông thoáng. Nhà nông cụ giữ đồng hồ và thay mái. Thêm kiểm tra khoảng hở cửa. Đạt 528/528 bài kiểm thử. Gói Blender 1.734.015 byte.
+- **Nhà chung, bếp và kho** `2dade26`. Nhà chung có ba lô, giá đồ và mái tôn tối. Bếp có quầy chia suất. Kho có màn ngụy trang, thùng quân nhu và lối trượt cửa thông thoáng. Nhà nông cụ giữ đồng hồ và thay mái. Thêm kiểm tra khoảng hở cửa. Đạt 528/528 bài kiểm thử. Gói Blender 1.734.015 byte.
 
-- **Sân tăng gia và bờ ao** sau `2dade26`. Sân tăng gia đã có 12 giàn quay về mép sau, viền gỗ và đá, bàn dụng cụ và bờ ao. Thêm kiểm tra đất trồng, chỗ đứng khi thu hoạch, lối câu và vùng của guồng nước. Không thay đổi logic sinh hoạt hoặc vật nuôi. Đạt 529/529 bài kiểm thử. Gói Blender 1,784,120 byte.
+- **Sân tăng gia và bờ ao** `8769728`. Sân tăng gia đã có 12 giàn quay về mép sau, viền gỗ và đá, bàn dụng cụ và bờ ao. Thêm kiểm tra đất trồng, chỗ đứng khi thu hoạch, lối câu và vùng của guồng nước. Không thay đổi logic sinh hoạt hoặc vật nuôi. Đạt 529/529 bài kiểm thử. Gói Blender 1.784.120 byte.
 
-**Bước kế tiếp** Kiểm tra sinh hoạt và góc nhìn ngay trên đồi này. Bản máy hiện tại thiếu Chrome. Đã dựng riêng các mô hình trên OpenGL ES, chưa nghiệm thu trong trình duyệt. Nếu chưa có máy phù hợp, giữ mục này mở và tiếp tục M5, M6. Xem các lệnh ở đầu PLAN.md.
+**Bước kế tiếp** Kiểm tra sinh hoạt và góc nhìn ngay trên đồi này. Bản máy hiện tại thiếu Chrome. Đã dựng riêng các mô hình trên OpenGL ES, chưa nghiệm thu trong trình duyệt. Nếu chưa có máy phù hợp, giữ mục này mở và tiếp tục M6. Xem các lệnh ở đầu PLAN.md.
 
 ## Năm trạm còn lại · 02/01/2027
 
@@ -22,8 +22,9 @@ Các mốc đã đẩy
 - **M1**. Tường đập, ba cửa van, sàn kỹ thuật, đường ống và thước mực nước phía hồ. Dùng biển số cho cả bảy trạm. Mỗi cặp lưới trạm và đồ vật có lớp bóng riêng, đèn bàn theo đúng phía phòng trực. Chỉ M7 có vệt phù sa. Kiểm thử 526/526.
 - **M2**. Đồn rừng có tường gỗ chồng trên chân đá, mái dốc, lưới ngụy trang, gỗ dự trữ và kho phía sau. Dời thanh chống lưới để giữ lối cổng rộng 2 m. Kiểm thử 526/526.
 - **M3**. Tường đá khối, cần trục giàn có đối trọng, cáp và móc treo trên bãi đá. Nhà trực có mái tôn trên dầm thép. Kiểm thử 526/526.
+- **M5**. Đầu cầu gỗ có khung giằng chéo, cổng liên kết bằng dầm, máy tời và gỗ thay mặt cầu. Nâng dây giằng khỏi lối lính gác. Không thêm cầu hoặc đổi tuyến đường. Kiểm thử 529/529.
 
-Còn lại trong gói D. M5, M6.
+Còn lại trong gói D. M6.
 
 Giữ nhánh thị sát `goi/thi-sat` riêng. Khi tiếp tục F3, giữ `fromWork` và các vị trí làm việc mới ở tất cả trạm. Trước khi xác nhận hình trên điện thoại, dùng drone kiểm tra ban ngày và đêm. Máy làm trạm lần này không có tệp thực thi Chromium.
 
