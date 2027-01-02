@@ -10,7 +10,7 @@ Hai gói này **chưa xong và chưa được duyệt hình**. Yêu cầu và c�
 | --- | --- | --- | --- |
 | A. 2 trại mẫu | Đã sửa hai trại, chờ duyệt ảnh và đo trên Chrome | `main` | phiên mới |
 | B. Nước | Đã nối dòng chảy, thác và sương. Chờ duyệt ảnh và đo trên Chrome | `main` | phiên mới |
-| E1. Đồi trên mỏm đá | Bản thử xong, chờ duyệt ảnh và đo trên Chrome | [goi/doi-e1-0201](https://github.com/quantran-epi/fancy-farm/tree/goi/doi-e1-0201) | phiên mới |
+| E1. Đồi trên mỏm đá | Đã lên `main` theo lệnh "được cái nào thì push main luôn". Người chơi xem trên game rồi mới làm E2 | `main` | phiên cũ |
 | D. Trạm M4, M7 | Đang làm mẫu, chờ duyệt ảnh rồi mới ghép | worktree trên máy người chơi, sẽ đẩy nhánh `goi/tram-m4-m7` | **phiên cũ nhận từ 14:10 ngày 02/01/2027**, phiên khác đừng làm |
 | E2, E3. Sân, vườn, vật nuôi, nhà cửa | Chờ người chơi duyệt E1 | chưa có | phiên mới |
 | F. Rút gọn tính năng | Chặng 1 đã lên `main`. Chặng 2 (F3 thị sát, F7 tự động, F8 dọn mã, F9 test) đang làm | `main` | phiên cũ giữ |

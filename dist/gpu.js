@@ -100,7 +100,12 @@ vec3 crafted(vec3 c,vec3 q,vec3 n){
   if(a.y>a.x&&a.y>a.z){uv=q.xz;u=dx.xz;v=dy.xz;}
   else if(a.x>a.z){uv=q.zy;u=dx.zy;v=dy.zy;}
   float l=dot(c,weigh);
-  if(material==5)return c*(.35+2.1*cliff(q*2.6,n,dx*2.6,dy*2.6));
+  if(material==5){
+    // Project onto the ledge instead of stretching the wall texture across its top.
+    bool top=a.y>max(a.x,a.z);
+    if(top){q=q.xzy;n=n.xzy;dx=dx.xzy;dy=dy.xzy;}
+    return c*(.35+(top?1.47:2.1)*cliff(q*2.6,n,dx*2.6,dy*2.6));
+  }
   if(material==2||material==3){
     float fine=material==2?5.5:2.6;
     // Faces and hands stay smooth.
@@ -409,7 +414,10 @@ void main(){
       // distant bed next to it takes no shadow, so this one loses its own.
       vec2 q=fixturePos.xz*.23;
       float deep=smoothstep(-9.16,-9.75,fixturePos.y);
-      a*=1.-deep;
+      // The steep lip at the waterline is wet rock, not blue shade.
+      float lip=smoothstep(-8.7,-8.9,fixturePos.y)*smoothstep(.8,.5,abs(face.y));
+      a*=(1.-deep)*(1.-.85*lip);
+      c*=mix(vec3(1.),vec3(.52,.45,.40),lip);
       if(natureOn>.5)c=mix(c,textureGrad(nature,vec3(q,2.),dFdx(q),dFdy(q)).rgb*vec3(.50,.56,.48),deep);
       c=coat(c,groundPos,1.);
     }
@@ -457,7 +465,7 @@ const coats=/^(far_)?(wild|eagle|bird|dairy|duck|pullet|npcClayPet)/
 const materials=new Map()
 export function materialOf(name){
   if(!materials.has(name))materials.set(name,/Evening|Pair/.test(name)?0:name.startsWith('wildZombie')?2:coats.test(name)?3:
-    /^(far_)?npc(?!Gear)/.test(name)?2:/^(far_)?(lostBus|pickup|air|base|hill)/.test(name)?4:pebble.test(name)?5:edible.test(name)?0:1)
+    /^(far_)?npc(?!Gear)/.test(name)?2:/^(far_)?(lostBus|pickup|air|base|hill)/.test(name)?4:(name==='fortRock'||pebble.test(name))?5:edible.test(name)?0:1)
   return materials.get(name)
 }
 const wildKin={fir:['outerPine',.55],oak:['outerOak',.55],tree:['outerOak',.5],cherry:['outerOak',.5],apple:['outerOak',.5],bush:['outerShrub',.5],grass:['outerGrass',1]}
