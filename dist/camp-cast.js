@@ -55,15 +55,20 @@ export function cast(g,i,now,outside=g.outside,event=incident(g,now)){
    scout.yaw=.12+.31*Math.sin(t*.61)
  }
  const town=g.frontier?.towns?.[i]
+ const tools=[]
  const day=(i===0||i===gang)&&campDay(g,i,party.map((_,k)=>{
    const r=town?.list[k]
    if(k<2||k===2&&w.type!=='shift')return null
-   return i===gang&&r?.action===7&&!tradeKit(r)[1]?5:r?.action??defaultDuty(k)
- }),now)
+   if(i===gang&&r?.action===7){
+     tools[k]=tradeKit(r)[1]
+     if(!tools[k])return 5
+   }
+   return r?.action??defaultDuty(k)
+ }),now,tools)
  function place(p,k){
    const q=day.at(k)
    if(!q)return
-   Object.assign(p,{x:x+q.x,y:y+q.h,z:z+q.z,yaw:q.yaw+q.look,step:q.step,walking:q.walking,sit:q.sit})
+   Object.assign(p,{x:x+q.x,y:y+q.h,z:z+q.z,yaw:q.yaw+q.look,step:q.step,walking:q.walking,sit:q.sit,errand:q.errand})
    if(q.hidden&&!alert){p.sleeping=true;p.absent=true}
  }
  const carrying=scout.type==='rescue'&&(scout.phase==='work'||scout.phase==='back'&&scout.d>.42)
@@ -111,7 +116,7 @@ export function cast(g,i,now,outside=g.outside,event=incident(g,now)){
    if(!resident||alert||p.boat||p.away||p.raiding||p.helper)continue
    if(k===2&&w.type!=='shift'&&![1,6,9].includes(resident.action))continue
    if(k===0&&p.phase!=='home'&&!p.wounded)continue
-   if(k===2&&resident.action===7)continue
+   if(k===2&&resident.action===7&&!day)continue
    if(day&&k===2&&p.type==='shift')place(p,k)
    else if(k===2&&p.type==='shift'&&![1,5,9,12].includes(resident.action)){
      // Work on the spot. A handoff or treatment must not drift with the shift route.
@@ -119,7 +124,17 @@ export function cast(g,i,now,outside=g.outside,event=incident(g,now)){
    }
    const stride=p.step
    residentPose(p,resident,g.frontier.groups[i].handoff?.key)
-   if(day&&k>=2&&p.walking){p.step=stride;p.phase='move';p.prop=null}
+   if(day&&k>=2){
+     if(p.walking){p.step=stride;p.phase='move';p.prop=null}
+     else if(p.errand){
+       p.prop=errandTools[p.errand][0]
+       p.phase='work'
+     }else if(i===gang&&p.trade===2&&p.prop==='box'){
+       // Alternate carrying, checking the manifest and waiting for a load.
+       const part=Math.floor(t/9+k/5)%3
+       if(part!==0)p.prop=part===1?'page':null
+     }
+   }
    if(k===2&&p.type!=='medic'&&p.type!=='seed')p.type='shift'
  }
  const fighting=Math.max(underAttack(g.frontier?.battle,i,now),breachAlert(g.rescue?.job,i,now))
@@ -130,6 +145,7 @@ export function cast(g,i,now,outside=g.outside,event=incident(g,now)){
  if(g.rescue?.job?.fight)actors.forEach((p,k)=>reactToSortie(g,districts[i],p,k,now))
  return actors
 }
+const errandTools={water:['pail','Đang lấy nước'],store:['page','Đang kiểm hàng'],grow:['wateringCan','Đang tưới rau'],home:['kindling','Đang gom củi']}
 // Match the short camera caption to the rendered person, including duties
 // which interrupt a scheduled job. Leave stores, rolls and history private.
 export function observedTask(g,i,k,t){
@@ -150,6 +166,7 @@ export function observedTask(g,i,k,t){
  if(p.brace)return 'Giữ cổng'
  if(p.shooting)return 'Đang đẩy lùi zombie'
  if(p.wounded)return 'Đang hồi phục'
+ if(p.errand)return errandTools[p.errand][1]
  if(p.duty===4)return 'Đang tưới rau'
  if(p.duty!=null)return task(resident)
  if(p.duck)return p.aim?'Đang canh cổng':'Đang tìm chỗ nấp'

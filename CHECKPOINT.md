@@ -2,6 +2,10 @@
 
 Các gói đang làm dở (trại mẫu, nước, đồi, rút gọn tính năng): xem `CHECKPOINT-GOI-VIEC.md` và `PLAN.md`.
 
+## Sinh hoạt ở trại 0 và 2 · 02/01/2027
+
+- Sau `c89e2fc`, đã tách chỗ theo công việc ở xưởng xe, sửa lối đi và đồng bộ giờ nghỉ. Kiểm thử đạt 513/513. Xem A5–A6 trong `CHECKPOINT-GOI-VIEC.md`. Tiếp theo là vật liệu, xe và ánh sáng ở hai mẫu. Chưa nhân rộng.
+
 ## Nước sông, hồ và thác · 02/01/2027
 
 - Sau `f2d4b32` đã hoàn tất mã B2–B3. Kiểm thử đạt 511/511. Đã đối chiếu ảnh dựng ngoại tuyến từ bộ đệm và shader của game. Đọc phần B trong `CHECKPOINT-GOI-VIEC.md` để đo trên Chrome và duyệt ảnh. Tiếp theo là trại 0 và 2.

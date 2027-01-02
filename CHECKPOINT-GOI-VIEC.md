@@ -8,7 +8,7 @@ Hai gói này **chưa xong và chưa được duyệt hình**. Yêu cầu và c�
 
 | Gói | Trạng thái | Nơi lưu | Người làm tiếp |
 | --- | --- | --- | --- |
-| A. 2 trại mẫu | Dở. Cả hai đã hiện trong game, chưa đạt mức "thật như ảnh" | `main` | phiên mới |
+| A. 2 trại mẫu | Đã chia lại chỗ làm và kiểm tra lối đi. Còn vật liệu và ảnh duyệt | `main` | phiên mới |
 | B. Nước | Đã nối dòng chảy, thác và sương. Chờ duyệt ảnh và đo trên Chrome | `main` | phiên mới |
 | E1. Đồi trên mỏm đá | Mới chụp ảnh gốc, chưa sửa mã | không có mã cần giữ | phiên mới |
 | D. Trạm M4, M7 | Chờ bộ đồ vật của gói A | chưa có | phiên mới |
@@ -65,6 +65,13 @@ Nếu một gói cần tệp của bên kia, dừng phần đó và ghi vào đ�
 - `tools/camp.py` xuất `dist/camp.bin.gz` (492 KB) và `dist/camp.webp` (918 KB), tổng 1,41 MB, dưới mức 3 MB. Mẫu và ảnh bề mặt tải từ Poly Haven (CC0), bản 1k. Tên từng mẫu nằm trong `tools/camp.py`, tệp gốc ở `/tmp/ff/campwork/downloads`.
 - `dist/gpu.js`: mảng ảnh thứ ba `yard`, hàm `salvage` chọn bề mặt, `setCamps`, `uKind` từ 7 trở lên dành cho hai trại, ánh lửa ban đêm.
 - Đã nối vào `camp-cast.js`, `settlements.js`, `territories.js`, `scouts.js`, `world.js`.
+
+**A5–A6 · 02/01/2027, sau `c89e2fc`**
+
+- Tách người sửa máy, xếp hàng và kiểm tra đèn. Người làm ca ở vị trí thứ ba dùng chỗ dành cho nghề của mình. Luân phiên kiểm hàng và bốc hàng. Người đi việc phụ cầm dụng cụ tương ứng. Giữ quyền ưu tiên cho sự kiện, giao nhận, cứu viện, báo động và đột kích.
+- Dời hai chỗ gác có đường đi vướng xe và thùng. Dời chỗ lấy nước, làm vườn và gom củi. Tính cả máy phát và chuông trường trong vật cản. Giờ ngủ lấy từ `minuteOf` như lịch cư dân.
+- Thử cả lưới có và không có gói vật thể. Kiểm tra từng chỗ trong hàng rào, lối cổng rộng 2 m, khoảng cách tối thiểu 0,15 m tới vật cản và 0,55 m giữa chỗ đứng. Đã kiểm tra 10 phút mỗi trại, bước tối đa 0,30 m trong 250 ms khi chuyển chỗ. Khoảng cách 0,55 m áp dụng cho chỗ đứng, chưa có tránh nhau giữa đường.
+- `node tools/pwa.mjs`, `npm test` đạt 513/513, `git diff --check`, `node tools/guide.mjs --check`. Bước kế tiếp là sửa vật liệu, xe và đèn, chụp lại hai trại.
 
 **Nhìn từ ảnh mới nhất của trại 2** (`/tmp/ff/campwork/v12.png`)
 - Đạt: tường tôn gỉ cao quá đầu, dây thép gai, hai chòi có lính, xe buýt bọc gỗ, mái bạt.

@@ -6580,6 +6580,78 @@ test('software follow reuses only the static overlap and keeps fresh colour, dep
 })
 
 import {territories,insidePlot,gateZ} from './dist/territories.js'
+test('school and garage routes leave the gate clear, avoid equipment and give every resident room',async()=>{
+ const {campMesh}=await import('./dist/settlements.js')
+ const {yards}=await import('./dist/camp-yards.js')
+ const {spots,assign,campDay}=await import('./dist/camp-life.js')
+ // Clip a segment against each rotated footprint in the object's own axes.
+ function clear([x,z],[u,v],[cx,cz,w,d,a]){
+   const c=Math.cos(a),s=Math.sin(a)
+   let low=0,high=1
+   for(const [start,delta,half] of [
+     [(x-cx)*c-(z-cz)*s,(u-x)*c-(v-z)*s,w],
+     [(x-cx)*s+(z-cz)*c,(u-x)*s+(v-z)*c,d]
+   ]){
+     if(!delta){if(Math.abs(start)>half)return true;continue}
+     const t=(-half-start)/delta,q=(half-start)/delta
+     low=Math.max(low,Math.min(t,q));high=Math.min(high,Math.max(t,q))
+   }
+   return low>high
+ }
+ for(const i of [0,2]){
+   for(const packed of [false,true]){
+     campMesh(i,packed?[]:null)
+     const {solid,lane}=yards[i]
+     for(const obstacle of solid){
+       const [u,v,w,d,a]=obstacle,c=Math.cos(a),s=Math.sin(a)
+       for(let k=1;k<lane.length;k++)assert.ok(clear(lane[k-1],lane[k],obstacle))
+       const gate=[[-1,0],[1,0],[1,gateZ],[-1,gateZ]]
+       gate.forEach((corner,j)=>assert.ok(clear(corner,gate[(j+1)%4],obstacle)))
+       assert.ok(Math.abs(u)>1||v<0||v>gateZ)
+       for(const {x,z,h} of spots[i]){
+         assert.ok(insidePlot(territories[i],x,z))
+         if(h>0&&x===u&&z===v)continue // ladder inside a lookout
+         const dx=Math.abs((x-u)*c-(z-v)*s)-w,dz=Math.abs((x-u)*s+(z-v)*c)-d
+         assert.ok(Math.hypot(Math.max(0,dx),Math.max(0,dz))>=.15)
+         const distance=([a,b])=>Math.hypot(a-x,b-z)
+         const near=lane.reduce((a,b)=>distance(a)<distance(b)?a:b)
+         assert.ok(clear([x,z],near,obstacle),i+' route from '+[x,z]+' crosses '+obstacle)
+       }
+     }
+   }
+   const jobs=parties[i].map(()=>7),key={}
+   const {out,taken}=assign(i,jobs)
+   assert.equal(taken.size,jobs.length)
+   for(const [j,a] of spots[i].entries())for(const b of spots[i].slice(j+1))assert.ok(Math.hypot(a.x-b.x,a.z-b.z)>=.55)
+   let last=[],steps=0
+   for(let ms=0;ms<=600000;ms+=250){
+     if(ms===187500)jobs[2]=5
+     if(ms===290000)jobs[2]=7
+     const day=campDay(key,i,jobs,noonVN+ms)
+     last=out.map((_,k)=>{
+       const p=day.at(k),q=last[k]
+       if(q)assert.ok(Math.hypot(p.x-q.x,p.z-q.z,p.h-q.h)<=.3)
+       if(p.walking)steps++
+       return p
+     })
+   }
+   assert.ok(steps>0)
+   const asleep=parties[i].map(()=>1)
+   for(const [hour,hidden] of [[20,false],[21,true],[5,true],[6,false]]){
+     const at=Date.UTC(2027,0,2,hour-7)
+     assert.equal(campDay({},i,asleep,at).at(2).hidden,hidden)
+   }
+ }
+})
+test('garage mechanics split between the workbench and both ends of the wreck',()=>{
+ const g=f.start(0,noonVN),camp=camps[2]
+ const crew=cast(g,2,noonVN).filter(p=>p.trade===2)
+ const repair=crew.filter(p=>p.prop==='hammer')
+ assert.ok(repair.length>=2)
+ assert.ok(repair.some(p=>p.x<camp.x)&&repair.some(p=>p.x>camp.x))
+ assert.ok(crew.filter(p=>p.prop==='box').length<=1)
+})
+
 test('camp boundaries, terrain, gates, jobs and map agree on five different footprints',()=>{
  const areas=new Set(),g=f.start(0,t),o=syncOutside(g,t)
  assert.equal(territories.length,camps.length)

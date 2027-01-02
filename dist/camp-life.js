@@ -1,6 +1,7 @@
 // Where each resident is and why. Duties pick a place, one person per place.
 // Between places people walk the yard's trodden lane, then stay and work.
 import {yards} from './camp-yards.js'
+import {minuteOf} from './climate.js'
 const {hypot,atan2,sin,cos,min,max,floor,sign}=Math
 // Indexed by the resident's action in residents.js.
 const placeOf=['learn','rest','eat','water','grow','guard','ward','work','home','ward','ward','store','rest','learn','learn','rest','work']
@@ -9,21 +10,25 @@ const kinds=['work','home','learn','rest','eat','grow','store','water','guard','
 export const spots=[yards[0],null,yards[2]].map(y=>{
  if(!y)return []
  const all=[]
- for(const kind of kinds)for(const [x,z,yaw,h=0,sit=false] of y[kind])all.push({kind,x,z,yaw,h,sit,id:all.length})
+ for(const kind of kinds)y[kind].forEach(([x,z,yaw,h=0,sit=false],j)=>{
+   all.push({kind,x,z,yaw,h,sit,id:all.length,tool:kind==='work'?y.stations?.[j]:null})
+ })
  return all
 })
-const hourAt=t=>new Date(t).getHours()
-const asleep=(action,t)=>action===1&&(hourAt(t)>=21||hourAt(t)<6)
+const asleep=(action,t)=>action===1&&(minuteOf(t)%1440>=1260||minuteOf(t)%1440<330)
 // Claims a place for everybody. A full kind spills into its neighbours.
-export function assign(i,actions){
+export function assign(i,actions,tools=[]){
  const all=spots[i],taken=new Set(),out=[]
- const claim=(k,kind)=>{
-   const some=all.filter(s=>(kind?s.kind===kind:!['ward','guard'].includes(s.kind))&&!taken.has(s.id))
+ const claim=(k,kind,tool)=>{
+   const some=all.filter(s=>(!tool||s.tool===tool)&&(kind?s.kind===kind:!['ward','guard'].includes(s.kind))&&!taken.has(s.id))
    if(!some.length)return null
    const s=some[kind==='ward'||kind==='guard'?0:k%some.length];taken.add(s.id);return s
  }
  // The ward goes to patients before anyone rests there.
  for(const duty of [9,6])actions.forEach((a,k)=>{if(a===duty)out[k]=claim(k,'ward')})
+ if(yards[i].stations)actions.forEach((a,k)=>{
+   if(a===7&&tools[k])out[k]=claim(k,'work',tools[k])
+ })
  actions.forEach((a,k)=>{if(a!=null)out[k]??=claim(k,placeOf[a])})
  actions.forEach((a,k)=>{if(a!=null)out[k]??=claim(k,null)??claim(k,'guard')??claim(k,'ward')??all[k%all.length]})
  return {out,taken}
@@ -42,13 +47,13 @@ function route(i,a,b){
 }
 const memory=new WeakMap(),pace=.95,bucket=32000
 // `key` is the save being played, so two games never share footsteps.
-export function campDay(key,i,actions,now){
+export function campDay(key,i,actions,now,tools=[]){
  let camps=memory.get(key)
  if(!camps)memory.set(key,camps=[])
  const c=camps[i]??={signature:null,plan:null,walk:[]}
  if(!actions.length)actions=Array.from({length:i?18:5},(_,k)=>defaultDuty(k))
- const signature=actions.join()
- if(c.signature!==signature)Object.assign(c,{signature,plan:assign(i,actions)})
+ const signature=actions.join()+'|'+tools.join()
+ if(c.signature!==signature)Object.assign(c,{signature,plan:assign(i,actions,tools)})
  const {out,taken}=c.plan,turn=floor(now/bucket),n=actions.length
  // A few people at a time fetch water, carry stores or tend the rows.
  const runs=new Map(),free=spots[i].filter(s=>errands.includes(s.kind)&&!taken.has(s.id))
@@ -80,7 +85,7 @@ export function campDay(key,i,actions,now){
        w.yaw+=turn*min(1,dt*5)
      }
      const walking=w.path.length>0||w.h<s.h
-     return {x:w.x,z:w.z,h:w.h,yaw:w.yaw,walking,hidden:hidden&&!walking,kind:s.kind,sit:s.sit&&!walking,
+     return {x:w.x,z:w.z,h:w.h,yaw:w.yaw,walking,hidden:hidden&&!walking,errand:runs.get(k)?.kind,kind:s.kind,sit:s.sit&&!walking,
        step:walking?.62*sin(w.gone*7.5):0,
        // Small shifts of weight, not pacing.
        look:walking?0:(s.kind==='guard'?.55*sin(now/5200+k*2.1):.07*sin(now/3100+k))}
