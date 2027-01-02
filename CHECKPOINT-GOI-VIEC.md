@@ -151,4 +151,5 @@ Nguyên văn: "làm 1 bến thuyền có người gác ở dưới chân đồi,
 - Tải lại trang trước đây không đổi sang bản mới (`pwa.js`). Giờ trang chưa ai chạm vào sẽ tự chuyển.
 - Bản đồ bóng chỉ phủ tới độ cao -7,5 nên chân đồi luôn tối trên Chrome Mac. Đã nới tới đáy sông.
 - Chân đá xòe theo `flare` và `scarp` trong `river-raid.js`, `tools/fort.py` dùng chung. Chờ người chơi duyệt.
-- Còn sót: đáy sông hở một ô ở bờ nam (thấy từ trên cao), đường chấm ở mép ô nước.
+- Đã vá trên `main`: mảng tối dưới hào phía tây nam do lòng suối cũ còn khoét dưới mặt sông (`world.js`, điều kiện `coast<0`), nét chấm trắng giữa sông do mép tam giác nội suy lọt vào nhánh thác (`gpu.js`, ngưỡng `-.5`), vệt màu thẳng ở cửa vịnh đông (`terrainColor`).
+- Từ chặng 1 gói F, giao diện không còn nút cử Kiên đi (`field-panel.js` không nơi nào gọi). Thang dây vì thế chưa thả lần nào trên bản deploy, chỉ thấy khi F3 xong.
