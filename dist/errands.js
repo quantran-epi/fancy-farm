@@ -1,6 +1,7 @@
 // Kiên searches independently. Finish already paid legacy trades on load.
 import {sea} from './coast.js'
-import {localDay} from './climate.js'
+import {localDay,HOUR} from './climate.js'
+import {rearm} from './armory.js'
 import {duty} from './watch.js'
 import {log} from './life.js'
 import {toGate} from './household.js'
@@ -81,6 +82,23 @@ export function useSupplies(g,key,t){
  }else return false
  log(g.life,text,t)
  return text
+}
+// The seven posts pool a separate salvage run at Vietnamese midnight.
+// It never draws from their defensive magazines or outside settlements.
+export function supplyShift(g,at){
+ const b=g.guard
+ if(localDay(at)!==localDay(at-HOUR)){
+   const stock=b.materials??={}
+   stock.metal=(stock.metal||0)+3
+   stock.cloth=(stock.cloth||0)+2
+   stock.medicine=(stock.medicine||0)+1
+   b.armory.rounds+=24
+   log(g.life,'M1–M7 gửi về 3 mảnh sắt, 2 tấm vải, 1 túi thuốc và 24 viên đạn.',at)
+ }
+ const issued=rearm(b,'watch')
+ if(issued)log(g.life,issued,at)
+ useSupplies(g,'kit',at)
+ useSupplies(g,'repair',at)
 }
 const clamp=k=>Math.max(0,Math.min(1,k))
 export function missionState(j,t){
