@@ -1,4 +1,4 @@
-import {links,track,wire,gridY,lowerY,lowerShift,lowerRim,gunBays,inward,towers,segments,lanes,threat,postFor,climber,lockMs,burstRounds} from './defense.js'
+import {links,track,wire,gridY,lowerY,lowerShift,lowerRim,gunBays,northBays,inward,towers,segments,lanes,threat,postFor,climber,lockMs,burstRounds} from './defense.js'
 import {activeOrder,stationDuty,walked,sentries,handlers,isHandler,onWatch,uniform} from './watch.js'
 import {lookout} from './patrol.js'
 import {afterDark,securityLoad} from './power.js'
@@ -27,12 +27,12 @@ export function ramparts(put,fort=false){
    if(i%4===2)put('voltSign',l.x+.05*sin(l.a),l.z+.05*cos(l.a),.74,l.a,gridY+.487)
    if(!fort){
      put('rampartDeck',l.x-.85*sin(l.a),l.z-.85*cos(l.a),l.length,l.a,lowerY,1,1)
-     if(gunBays.includes(wire[i].index))put('rampartDeck',l.x+.45*sin(l.a),l.z+.45*cos(l.a),1.55,l.a,lowerY,1,1)
+     if(gunBays.includes(wire[i].index)||northBays.includes(wire[i].index))put('rampartDeck',l.x+.45*sin(l.a),l.z+.45*cos(l.a),1.55,l.a,lowerY,1,1)
      else put('stakeRow',l.x,l.z,l.length,l.a,lowerY,1,.64)
    }
  }
  for(const p of wire)put('insulator',p.x,p.z,1,p.a,gridY)
- if(fort)for(const {x,z,a} of gunMounts)put('fortBunker',x,z,1,a,lowerY)
+ if(fort)for(const {x,z,a} of [...gunMounts,...northMounts])put('fortBunker',x,z,1,a,lowerY)
  for(const {x,z,a} of towers){
    put(fort?'fortFrame':'watchFrame',x,z,1,a)
    put(fort?'fortRoof':'watchRoof',x,z,1,a,3.889)
@@ -295,10 +295,11 @@ export function lowerPatrol(t,i){
  return {p,dog,step:sin(distance*9.6)*smooth(age/.4)*smooth((32-age)/.4)}
 }
 const outer=segments(lowerRim)
-export const gunMounts=gunBays.map(i=>{
+const mount=i=>{
  const {x,z,a}=outer[i]
  return {x:x+.59*sin(a),z:z+.59*cos(a),y:lowerY+.99,a}
-})
+}
+export const gunMounts=gunBays.map(mount),northMounts=northBays.map(mount)
 export function gunPose(g,i,now){
  const {x,y,z,a}=gunMounts[i],p=g.power,b=g.guard
  const run=p.turretRun,live=run?.index===i&&securityLoad(p,now).turret
@@ -318,8 +319,13 @@ export function gunPose(g,i,now){
  const kick=age>=0&&age<burstRounds*145?(.5+.5*cos(2*PI*age/145))**2:0
  return {x,y,z,yaw,pitch,kick,q,ready}
 }
-function machineGun(out,g,i,now){
- const {x,y,z,yaw,pitch,kick,ready}=gunPose(g,i,now),a=gunMounts[i].a
+// The north pair sweeps the far bank on the house supply, or rests with the others.
+export function northPose(g,i,now){
+ const {x,y,z,a}=northMounts[i],p=g.power
+ const ready=!!p.turrets?.some(Boolean)&&!p.cut&&g.guard.armory.rounds>=burstRounds
+ return {x,y,z,a,yaw:a+(ready?.52*sin(now*.00021+2.4*i):0),pitch:ready?-.096:-.489,kick:0,ready}
+}
+function machineGun(out,{x,y,z,yaw,pitch,kick,ready},a){
  out.push(['hillMount',x,y,z,a,.78,.78,.78,0])
  const dx=sin(yaw)*cos(pitch),dy=sin(pitch),dz=cos(yaw)*cos(pitch)
  const recoil=.104*kick
@@ -338,12 +344,14 @@ export function lowerWatch(out,g,t,now){
    const lead=teamMember(out,handlers[i]+relief,{...p,lower:true,lift:0,step,lit:afterDark(now)},lowerY,step,t)
    hound(out,dog,t+i,true,lead,true,lowerY)
  }
- for(const [i,id] of sentries.entries()){
+ // The off-duty handlers' shift mans the two northern guns.
+ const gunners=[...sentries.map((id,i)=>[id+relief,gunPose(g,i,now)]),...handlers.map((id,i)=>[id+8-relief,northPose(g,i,now)])]
+ for(const [id,{x,y,z,yaw,pitch,kick}] of gunners){
    // Target the back corners of the breech, after both depression and recoil.
-   const {x,y,z,yaw,pitch,kick}=gunPose(g,i,now),c=cos(yaw),s=sin(yaw)
+   const c=cos(yaw),s=sin(yaw)
    const d=.38+.104*kick,u=d*cos(pitch)
    const grips=side=>[x-u*s+side*.243*c,y-d*sin(pitch),z-u*c-side*.243*s]
-   teamMember(out,id+relief,{x:x-.76*s,z:z-.76*c,a:yaw,lower:true,grips},lowerY,0,t)
+   teamMember(out,id,{x:x-.76*s,z:z-.76*c,a:yaw,lower:true,grips},lowerY,0,t)
  }
 }
 export function watchParty(out,g,t,now,cutaway=-1,greet=null,guests=[],fort=false,kien=null){
@@ -354,7 +362,7 @@ export function watchParty(out,g,t,now,cutaway=-1,greet=null,guests=[],fort=fals
  out.push([fort?'fortFence':'fence',gate.x-offset*cos(gate.a),0,gate.z+offset*sin(gate.a)-.10,gate.a,gate.length/1.803,.72,.82,0])
  const b=g.guard,raid=b.raid,{lamps}=securityLoad(g.power,now)
  for(const [i,p] of towers.entries()){
-   machineGun(out,g,i,now)
+   machineGun(out,gunPose(g,i,now),gunMounts[i].a)
    if(i===cutaway)continue
    const id=onWatch(b,sentries[i],now),state=stationDuty(b,sentries[i],now),sweep=bearing(b,i,t,now)
    const pose=towerPose(b,i,now,state)
@@ -372,6 +380,7 @@ export function watchParty(out,g,t,now,cutaway=-1,greet=null,guests=[],fort=fals
    out.push(['sweepLamp',...lamp])
    if(lamps[i])out.push(['beamLens',...lamp])
  }
+ for(const i of northMounts.keys())machineGun(out,northPose(g,i,now),northMounts[i].a)
  for(const id of handlers){
    const p=patrolPose(b,now,id),s=stationDuty(b,id,now)
    const lead=onWatch(b,id,now)

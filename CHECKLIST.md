@@ -1,5 +1,12 @@
 # Last Survival · Tiến độ ngày 02/01/2027
 
+## Mặt bắc, tường thành và tốc độ vẽ · 02/01/2027
+
+- [x] Xoay, kéo và phóng toàn cảnh không còn mất tường thành.
+- [x] Hai chòi súng mặt bắc có xạ thủ và đèn, không chặn lối tuần của lính dắt chó.
+- [x] Giảm thời gian vẽ ban đêm 10–29% tùy góc, tự hạ độ nét khi máy chậm. `npm test` đạt 507/507.
+- [ ] Đo trên điện thoại thật.
+
 ## Mẫu Mai theo GLB có xương · 02/01/2027
 
 - [x] Gắn 17 xương, khớp chiều dài tay chân, giữ nguyên file GLB gốc bằng SHA-256.

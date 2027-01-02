@@ -12,7 +12,7 @@ sys.path.insert(0,str(ROOT/'tools'))
 from meshlib import *
 plan=json.loads(subprocess.check_output(['node','--input-type=module','-e',f"""
 const d='{ROOT}/dist/',D=await import(d+'defense.js'),Y=await import(d+'yard-plan.js'),H=await import(d+'highlands.js')
-console.log(JSON.stringify({{bands:[.61,.77,2.01,2.17,-1.16,.48].map(D.inward),outer:D.segments(D.lowerRim),lip:D.lowerRim,low:D.lowerY,bays:D.gunBays,links:D.links,rim:D.perimeter,road:D.segments(D.track),track:D.track,paving:Y.paving,floor:H.floor,penGate:Y.penGate}}))"""],text=True,
+console.log(JSON.stringify({{bands:[.61,.77,2.01,2.17,-1.16,.48].map(D.inward),outer:D.segments(D.lowerRim),lip:D.lowerRim,low:D.lowerY,bays:[...D.gunBays,...D.northBays],links:D.links,rim:D.perimeter,road:D.segments(D.track),track:D.track,paving:Y.paving,floor:H.floor,penGate:Y.penGate}}))"""],text=True,
  env={**os.environ,'PATH':os.environ.get('PATH','')+':/opt/homebrew/bin:/usr/local/bin'}))
 FLOOR=plan['floor'];BED=FLOOR-1.9
 stone=['728c9c','8099aa','8ca4b3','7796aa'];base=['47677d','52728a','486379'];steel='233849';dusk='192c3d';plate='37576b';lit='ffe6a8';water='6d7f78'
@@ -75,7 +75,7 @@ def deck():
   strip(i,0,.045,1,[plate]);strip(i,1,.045,max(1,round(L/.95)),['bdbbb1','c8c5ba','c4c2b8']);strip(i,2,.045,1,[plate])
  finish('fortDeck',0)
 def quay():
- # Outer wall, continuous lower walk, dry footing and four cantilevered gun bays.
+ # Outer wall, continuous lower walk, dry footing and six cantilevered gun bays.
  for i,l in enumerate(plan['outer']):
   strip(i,4,LOW,3,['b9b6a8','c7c4b5','c0bdb3'])
   k=len(v);L=l['length']

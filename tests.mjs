@@ -302,8 +302,8 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   // Change the destination before Minh has stepped off the dock.
   const drawn=(name,count)=>commands.some(([mesh,n])=>mesh===name&&n===count)
   const instances=pattern=>commands.reduce((sum,[mesh,n])=>sum+(pattern.test(mesh)?n:0),0)
-  const crewHands=()=>instances(/^npc(?:Lite)?Wrist(?:Watch[0-3]|Kien)$/)===26&&instances(/^npcPalm$/)>=26
-  const someHands=()=>{const n=instances(/^npc(?:Lite)?Wrist(?:Watch[0-3]|Kien)$/);return n>0&&n<=26&&instances(/^npcPalm$/)>=n}
+  const crewHands=()=>instances(/^npc(?:Lite)?Wrist(?:Watch[0-3]|Kien)$/)===30&&instances(/^npcPalm$/)>=30
+  const someHands=()=>{const n=instances(/^npc(?:Lite)?Wrist(?:Watch[0-3]|Kien)$/);return n>0&&n<=30&&instances(/^npcPalm$/)>=n}
   function checkCast(){
     assert.equal(instances(/^(?:ranger[0-3]|steward|chef|bodyguard|(?:far_)?walker[0-2]|intruder[0-5]|raider|coat[A-Z].*)$/),0)
     assert.ok(instances(/^npc(?:Lite)?Head/)>0)
@@ -465,14 +465,14 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   // Switching modes resets the outdoor pose, then restores a pending descent.
   const saved=JSON.stringify(state)
   f.restoreMode(state,1,null);world.enter(false,true);await step()
-  assert.ok(await allHands()) // Thirteen guards. Tâm waits inside the lodge.
+  assert.ok(await allHands()) // Fifteen guards. Tâm waits inside the lodge.
   f.restoreMode(state,0,JSON.parse(saved));world.enter(false,true);await step()
   assert.ok(await allHands()) // Restoring a moving winch no longer puts Minh at the handle.
   assert.equal(state.inv[1],3)
   world.inspectRim()
   for(let i=0;i<30;i++)await step()
   assert.ok(drawn('insulator',wire.length))
-  assert.equal(instances(/^stakeRow$/),perimeter.length+wire.length-gunBays.length)
+  assert.equal(instances(/^stakeRow$/),perimeter.length+wire.length-gunBays.length-northBays.length)
   assert.equal(instances(/^razorWire$/),wire.length)
   for(const mesh of ['watchFrame','watchRoof','sweepLamp'])assert.ok(drawn(mesh,4),mesh)
   checkCast()
@@ -480,7 +480,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   assert.equal(instances(/^npc(?:Lite)?HeadTam$/),0)
   assert.ok(drawn('hound',8))
   assert.equal(instances(/^npc(?:Lite)?HeadG[45]$/),4)
-  for(let j=0;j<4;j++)assert.equal(instances(new RegExp('^npc(?:Lite)?CoatWatch'+j+'$')),[2,4,4,2][j])
+  for(let j=0;j<4;j++)assert.equal(instances(new RegExp('^npc(?:Lite)?CoatWatch'+j+'$')),[2,5,4,3][j])
   assert.ok(drawn('lead',16))
   assert.ok(!commands.some(([name])=>['net','ram','stopBar','rimGear','rimLink'].includes(name)))
   assert.ok(drawn('crewHouse',1)&&drawn('crewDoor',1))
@@ -7133,7 +7133,7 @@ test('Pickup lanes at all seven stations and five guest camps stay dry, level an
 })
 
 import {switchTurret,burstRounds,driveMs,lockMs} from './dist/defense.js'
-import {gunPose,gunMounts} from './dist/watch-scene.js'
+import {gunPose,gunMounts,northPose,northMounts} from './dist/watch-scene.js'
 import {turretWatts} from './dist/power.js'
 function gunWave(sector=0){
  const g=f.start(0,noonVN)
@@ -7164,7 +7164,7 @@ test('Hill turrets use the correct mount for each face, spend only home rounds a
    assert.equal(b.ammo,12)
    const scene=[]
    watchParty(scene,g,1,hit)
-   for(const [key,count] of [['hillTwin',4],['hillMount',4],['offd939',2]])
+   for(const [key,count] of [['hillTwin',6],['hillMount',6],['offd939',2]])
      assert.equal(scene.filter(o=>o[0]===key).length,count)
    const pose=gunPose(g,k,hit),q=climber(raid,target,hit)
    assert.equal(pose.kick,1)
@@ -11729,7 +11729,7 @@ test('the sculpted base pack holds the whole wall and every modern building insi
   assert.ok(-lo[0]<w&&hi[0]<w&&hi[2]<front&&lo[1]>-.1,id+' '+lo+' '+hi)
  }
 })
-import {lowerY,gridY,gunBays} from './dist/defense.js'
+import {lowerY,gridY,gunBays,northBays} from './dist/defense.js'
 import {lowerWatch,lowerPatrol,rail,ramparts} from './dist/watch-scene.js'
 test('the hydro wheel turns over the pond without a single paving stone or kerb in its sweep',()=>{
  const raw=gunzipSync(fs.readFileSync('dist/fort-cast.bin.gz')),start=4+raw.readUInt32LE(0)
@@ -11762,22 +11762,42 @@ test('both patrol levels stay clear of parapets and the outside mesh, including 
   assert.ok(gap(mesh,low.p.x,low.p.z)>.7&&gap(mesh,low.dog.x,low.dog.z)>.25)
  }
 })
-test('lower watch has two leashed dogs and four gunners holding the moving breeches',()=>{
+test('lower watch has two leashed dogs and six gunners holding the moving breeches',()=>{
  for(const i of sectors.keys()){
    const g=gunWave(i),now=noonVN+4000+lockMs,out=[]
    tickGuard(g,now);lowerWatch(out,g,1,now)
    assert.equal(out.filter(p=>p[0]==='hound').length,2)
    assert.equal(out.filter(p=>p[0]==='lead').length,4)
-   assert.equal(out.filter(p=>p.lower!=null&&p[2]===lowerY).length,6)
+   assert.equal(out.filter(p=>p.lower!=null&&p[2]===lowerY).length,8)
+   assert.equal(new Set(out.filter(p=>p.lower!=null).map(p=>p.lower)).size,8,'nobody stands in two places')
    const hands=out.filter(p=>p[0]==='grip').slice(4)
-   assert.equal(hands.length,8)
+   assert.equal(hands.length,12)
    for(const [k,h] of hands.entries()){
-     const gun=gunPose(g,k>>1,now)
+     const gun=k<8?gunPose(g,k>>1,now):northPose(g,(k>>1)-4,now)
      assert.ok(Math.abs(Math.hypot(h[1]-gun.x,h[2]-gun.y,h[3]-gun.z)-Math.hypot(.38+.104*gun.kick,.243))<1e-6)
    }
  }
 })
 
+test('the two north shelters face the road, sweep on house power and never change the saved switches',()=>{
+ const g=gunWave(0),now=noonVN,saved=JSON.stringify(g)
+ for(const [i,m] of northMounts.entries()){
+   assert.ok(Math.abs(Math.sin(m.a))<.15&&Math.cos(m.a)<-.98&&m.z< -14.5,'outward is north')
+   const yaws=[...Array(40)].map((_,k)=>northPose(g,i,now+k*1000).yaw-m.a)
+   assert.ok(Math.max(...yaws)-Math.min(...yaws)>.5&&yaws.every(v=>Math.abs(v)<=.52))
+   const off=structuredClone(g);off.power.turrets.fill(false)
+   assert.equal(northPose(off,i,now).ready,false);assert.equal(northPose(off,i,now).yaw,m.a)
+   const dark=structuredClone(g);dark.power.cut=true
+   assert.equal(northPose(dark,i,now).ready,false)
+   // The patrol passes behind the gunner with room for a dog.
+   for(let t=0;t<72;t+=.25)for(const j of [0,1]){
+     const {p,dog}=lowerPatrol(t,j)
+     for(const q of [p,dog])assert.ok(Math.hypot(q.x-(m.x-.76*Math.sin(m.a)),q.z-(m.z-.76*Math.cos(m.a)))>.45)
+   }
+ }
+ assert.equal(JSON.stringify(g),saved)
+ assert.equal(g.power.turrets.length,4)
+})
 test('both patrol floors have exactly one upward surface across the full ring',async()=>{
  const {inward}=await import('./dist/defense.js')
  const raw=gunzipSync(fs.readFileSync('dist/fort-cast.bin.gz')),start=4+raw.readUInt32LE(0)
@@ -11818,7 +11838,7 @@ test('the raised island has a clear north moat and separate warehouse and lookou
  }
  for(const p of towers)assert.ok(Math.abs(p.x-storePlan.x)>3.45||Math.abs(p.z-storePlan.z)>3.45)
  const parts=[];ramparts((...v)=>parts.push(v),true)
- assert.equal(parts.filter(([name])=>name==='fortBunker').length,4)
+ assert.equal(parts.filter(([name])=>name==='fortBunker').length,6)
 })
 test('private screen lock rejects wrong passwords and never stores clear text',async()=>{
  const {unlock}=await import('./dist/private.js')

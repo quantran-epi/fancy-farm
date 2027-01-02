@@ -1,5 +1,15 @@
 # Last Survival · Điểm tiếp tục ngày 02/01/2027
 
+## Mặt bắc, tường thành và tốc độ vẽ · 02/01/2027
+
+- Đã ghép nhánh `perf-north` vào `main`, không cần dùng nhánh đó nữa.
+- **Mất tường khi xoay:** các khối thành dùng chung gốc tọa độ (0, 0), bộ lọc khung nhìn lại đo theo gốc này. Nay `ball` và `inView` trong `dist/gpu.js` đo hình cầu bao thật của từng lưới, dùng cho thành, nền, thung lũng, thú và nhân vật. Kiểm thử trong `tests-packs.mjs` quét hai cỡ màn hình, ba mức phóng, mọi hướng xoay. Nhân vật ngoài khung không còn gửi lên GPU, nên bài kiểm thử đếm người phải lùi camera đủ rộng.
+- **Mặt bắc:** `northBays` trong `dist/defense.js` thêm hai chòi súng có xạ thủ, đèn dưới mái, quét bờ bắc. Không có hướng đột nhập phía bắc nên hai ụ này không giữ `sector`, không có công tắc riêng: còn điện, còn đạn và có ít nhất một ụ bật thì quét. Bản lưu không đổi. Đổi vị trí thì dựng lại bằng `tools/fort.py`.
+- **Tốc độ:** nghẽn ở điểm ảnh, không phải số tam giác (khung 8×8 px chỉ tốn 1–2,4 ms). Lưới nhẹ tự sinh đã thử, không nhanh hơn nên bỏ. Đèn và tia rọi tính bốn cái một lượt (`localLight`, `searchlights`), bỏ hạt đất sét khi nhìn xa, thung lũng vẽ sau trại. Mây dùng stencil để không phủ lên trại.
+- `pacer` trong `dist/camera.js` hạ độ nét tối đa còn 60% khi khung hình giữa dài hơn 21 ms. Hạ mà không nhanh hơn thì trả lại độ nét.
+- Đo lúc 21 giờ, Apple M1, 1280×800 mật độ 2, thời gian vẽ WebGL mỗi khung trước và sau: mắt Minh 15,5 và 11,2 ms; toàn cảnh 0,8: 10,5 và 9,4 ms; 0,478: 14,9 và 13,3 ms; 1,6: 10,3 và 7,3 ms. Công cụ đo ở `tools/bench`.
+- [ ] Chưa đo trên điện thoại thật. Khử răng cưa và tia rọi vẫn là hai phần nặng nhất ở toàn cảnh ban đêm.
+
 ## Mẫu Mai theo GLB có xương · 02/01/2027
 
 - Dựng `evening.bin.gz` bằng `tools/characters/cast/rig_mai.py` và `duet.bin.gz` bằng `duet.py` vào **cùng thư mục trung gian**, không ghi thẳng vào `dist`. Sau đó chạy `python3 -I tools/characters/cast/mai_skin.py mai-specs/mai_rigged.glb <thư-mục-trung-gian> dist`. Không đưa hai GLB lên Git.

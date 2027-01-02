@@ -40,7 +40,7 @@ import {summit,ladder,ascent,onLadder,summitOptics} from './summit.js'
 import {assignHere,summon,dismiss,visitors,meetingSpot} from './rally.js'
 import {pairMeshes} from './duet.js'
 import {appointment,choose,directVisit,lookDown,visitPose,visitZoom,visitHands,visitMai,climaxState} from './visit.js'
-import {teamMember,gunMounts,ramparts,watchParty,lowerWatch,walkRing,patrolPose,patrolCamera} from './watch-scene.js'
+import {teamMember,gunMounts,northMounts,ramparts,watchParty,lowerWatch,walkRing,patrolPose,patrolCamera} from './watch-scene.js'
 import {cabinetScene,cabinet,atCabinet,rackPlan,rackScene} from './armory.js'
 import {plantingView} from './planting.js'
 import {gateZ} from './territories.js'
@@ -517,7 +517,7 @@ function world(){
    // Every third buttress of the wall carries a yard light.
    links.forEach(({x,z,a},i)=>{if(i%3===0)lamps.push([x-.19*sin(a),-.63,z-.19*cos(a),1])})
    // The strip under each gun shelter roof.
-   for(const {x,z,a} of gunMounts)lamps.push([x-.25*sin(a),lowerY+1.97,z-.25*cos(a),1,1.6])
+   for(const {x,z,a} of [...gunMounts,...northMounts])lamps.push([x-.25*sin(a),lowerY+1.97,z-.25*cos(a),1,1.6])
  }
  build('summitDeck',summit.x,summit.z)
  put('winch',hoist.x,hoist.z,hoist.scale,0,0,1.783)

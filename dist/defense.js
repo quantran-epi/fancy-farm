@@ -77,6 +77,9 @@ export const lowerY=-4.36,gridY=lowerY-1.86
 export const lowerRim=inward(-1.36)
 export const wire=inward(-1.11)
 export const gunBays=[43,16,7,24]
+// Two more shelters watch the road behind the north wall. No lane climbs there, so
+// they hold no sector and no switch of their own.
+export const northBays=[30,37]
 export const lanes=sectors.map(({first})=>[0,1,2].map(i=>lowerRim[(first+i)%lowerRim.length]))
 export const routesToCliff=lanes.map((face,i)=>face.map((p,j)=>riverRoute(p,i,j)))
 // Select the closest post to the middle lane, retaining saved tower IDs.
