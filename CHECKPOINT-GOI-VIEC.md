@@ -11,9 +11,11 @@ Hai gói này **chưa xong và chưa được duyệt hình**. Yêu cầu và c�
 | A. 2 trại mẫu | Đã sửa hai trại, chờ duyệt ảnh và đo trên Chrome | `main` | phiên mới |
 | B. Nước | Đã nối dòng chảy, thác và sương. Chờ duyệt ảnh và đo trên Chrome | `main` | phiên mới |
 | E1. Đồi trên mỏm đá | Bản thử xong, chờ duyệt ảnh và đo trên Chrome | [goi/doi-e1-0201](https://github.com/quantran-epi/fancy-farm/tree/goi/doi-e1-0201) | phiên mới |
-| D. Trạm M4, M7 | Chờ bộ đồ vật của gói A | chưa có | phiên mới |
+| D. Trạm M4, M7 | Đang làm mẫu, chờ duyệt ảnh rồi mới ghép | worktree trên máy người chơi, sẽ đẩy nhánh `goi/tram-m4-m7` | **phiên cũ nhận từ 14:10 ngày 02/01/2027**, phiên khác đừng làm |
 | E2, E3. Sân, vườn, vật nuôi, nhà cửa | Chờ người chơi duyệt E1 | chưa có | phiên mới |
 | F. Rút gọn tính năng | Agent Haiku đang chạy chặng 1, chưa ghép, chưa có gì để ghép lúc ghi | worktree `agent-a6e15508001c8fa30` | phiên cũ giữ |
+
+Phiên cũ có Chrome trên máy, đang chụp ảnh và đo khung hình cho gói A, B và E1. Kết quả sẽ ghi vào mục từng gói. Phiên khác không cần cài Chromium để làm phần này.
 
 Ba agent Sonnet (A, B, E1) đã dừng theo lệnh người chơi. Agent Haiku được phiên cũ trông và ghép sau.
 
