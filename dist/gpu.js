@@ -648,7 +648,8 @@ void main(){
     // On water the spare normal slot holds either velocity and bank
     // proximity or sheet coordinates. Keep the CPU normals untouched.
     float foam=clamp((color.r-.093-.267*bodyNorm.z)/.64,0.,1.);
-    vec4 wet=bodyNorm.z<0.?cascade(bodyNorm.xy):surface(worldPos,bodyNorm,foam,1.);
+    // Sheets carry -1. Edge samples of still water may dip just below zero.
+    vec4 wet=bodyNorm.z<-.5?cascade(bodyNorm.xy):surface(worldPos,bodyNorm,foam,1.);
     c=wet.rgb;alpha=wet.a;
   }else if(uKind==3){
     // Soft valley and mountain clouds

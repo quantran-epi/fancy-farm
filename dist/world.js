@@ -353,7 +353,7 @@ function terrain(){
       const coast=shore(x,z)
       // Wet stone behind the wall and under the quay, then a sheer drop into the moat.
       if(insideBend(x,z))return [x,floor*clamp((dist-.979)*28,0,1)-(coast<.45?1.968:0),z,84+dust*.4,98+noise*.6,100+dust*.4]
-      if(coast<1.5&&stream>=1.022){
+      if(coast<0||coast<1.5&&stream>=1.022){ // the old stream ends where the moat begins
         const rise=beachRise(coast,innerRise(x,z),x,z)
         const rock=rise>.56,algae=coast<0
         const c=rock?[126,112,99]:algae?[62,146,146]:[231,197,133]

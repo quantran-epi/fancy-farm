@@ -13144,3 +13144,11 @@ test('A legacy Kiên return funds logistics only from its actual return time, on
  assert.deepEqual(later.guard.materials,returned.guard.materials)
  assert.equal(later.guard.guns,guns)
 })
+
+test('only the falling sheets carry a negative bank, so the shader can tell them from still water',async()=>{
+ const {createLandscape}=await import('./dist/landscape.js')
+ const {waterMesh,seaTiles}=createLandscape()
+ const bank=[waterMesh,...seaTiles].flatMap(m=>Array.from(m.flow).filter((_,i)=>i%3===2))
+ assert.ok(bank.includes(-1))
+ assert.ok(bank.every(v=>v===-1||v>=0))
+})
