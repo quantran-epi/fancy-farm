@@ -8,7 +8,9 @@ Người chơi duyệt hướng quân đội như M4/M7 và muốn đẩy ngay s
 
 - **Đồi 1** sau `6c182f7`. Hiên nhà Minh đã có tường ốp đá, bàn bản đồ, bộ đàm và thùng dã chiến. Mái có khoảng hở cho thang. Sân thượng bỏ bạt sọc. Đường lát đá xám, đèn bọc thép, hàng rào gỗ và cổng chuồng cùng tông. Thêm test cửa và thang. Đạt 527/527 bài kiểm thử. Gói Blender 1,656,377 byte.
 
-**Bước kế tiếp** Đồi 2. Làm nhà lính, bếp, kho và nhà nông cụ. Không thay vị trí cửa, đồng hồ và ba drone. Xem các lệnh ở đầu PLAN.md.
+- **Đồi 2** sau `a571efa`. Nhà chung có ba lô, giá đồ và mái tôn tối. Bếp có quầy chia suất. Kho có màn ngụy trang, thùng quân nhu và lối trượt cửa thông thoáng. Nhà nông cụ giữ đồng hồ và thay mái. Thêm kiểm tra khoảng hở cửa. Đạt 528/528 bài kiểm thử. Gói Blender 1,734,015 byte.
+
+**Bước kế tiếp** Đồi 3. Làm sân tăng gia và bờ ao. Giữ nguyên sản lượng, lối đi và mặt nước. Xem các lệnh ở đầu PLAN.md.
 
 ## Năm trạm còn lại · 02/01/2027
 

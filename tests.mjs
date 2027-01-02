@@ -12012,6 +12012,27 @@ test('the command porch leaves the roof ladder and the walk to the door unobstru
  assert.ok(canvas.length>0)
  for(const [,x,z,w,a,y,d] of canvas)assert.ok(z+d/2<foot[1]-.65&&y>upper+2.1)
 })
+test('field kitchens, quarters and supply store preserve their entrances and loading apron',()=>{
+ const raw=gunzipSync(fs.readFileSync('dist/fort-cast.bin.gz')),start=4+raw.readUInt32LE(0)
+ const pack=JSON.parse(raw.subarray(4,start))
+ for(const [name,half,front] of [['fortLodge',.42,1.18],['fortKitchen',.42,1.18],['fortStore',.66,1.206]]){
+   const [,off,n,m]=pack.find(([id])=>id===name)
+   let shelter=0
+   for(let i=0;i<m;i++){
+     const face=[0,2,4].map(k=>start+off+12*raw.readUInt16LE(start+off+n*12+i*6+k))
+     const coords=k=>face.map(p=>raw.readInt16LE(p+k)/1000)
+     const x=coords(0),y=coords(2),z=coords(4)
+     if(Math.max(...z)<=front||Math.max(...y)<=.22)continue
+     if(Math.min(...x)<half&&Math.max(...x)>-half){
+       assert.ok(Math.min(...y)>1.88,name+' doorway')
+       if(Math.max(...z)>front+.32)shelter++
+     }
+     if(name==='fortStore'&&Math.min(...y)<1.81&&Math.min(...x)<1.25&&Math.max(...x)>-1.25)
+       assert.ok(Math.min(...z)>1.35,'sliding panels')
+   }
+   assert.ok(shelter>0,name)
+ }
+})
 test('the sculpted base pack holds the whole wall and every modern building inside the old footprints',()=>{
  const raw=gunzipSync(fs.readFileSync('dist/fort-cast.bin.gz')),start=4+raw.readUInt32LE(0)
  const pack=new Map(JSON.parse(raw.subarray(4,start)).map(([id,o,n])=>[id,[o,n]]))

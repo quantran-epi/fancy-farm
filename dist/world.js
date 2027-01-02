@@ -503,7 +503,8 @@ function world(){
  }else put('cottage',house.x,house.z,1.096,slant.house,0,1.096,.64)
  gardenScene(build,lamps)
  build('warehouse',storeX,storeZ)
- lamps.push([storeX-.95,1.46,storeZ+1.4,3],[storeX+.95,1.46,storeZ+1.4,3])
+ const jamb=sculptedFort()?1.4:.95
+ lamps.push([storeX-jamb,1.46,storeZ+1.4,3],[storeX+jamb,1.46,storeZ+1.4,3])
  build('mill',mill.x,mill.z,1.045,slant.mill)
  build('crewHouse',lodge.x,lodge.z,lodge.scale)
  if(sculptedFort())put('fortKitchen',cookhouse.x,cookhouse.z,cookhouse.scale)
