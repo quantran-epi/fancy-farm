@@ -20,11 +20,11 @@ import {gangBoat,campBoat,privateBoat,cargoLift,rowBoat} from './boats.js'
 import {riverBank,insideBend} from './river.js'
 import {shore,sea,beachRise} from './coast.js'
 import {nightSky,starAim,starlight} from './stars.js'
-import {validateVillage,minhParts,sculptMinh,minhWalk,actionEye,climbEye,eyeRig,footfall,firstBody,sightedStation} from "./minh-view.js"
+import {validateVillage,minhParts,sculptMinh,minhWalk,actionEye,climbEye,eyeRig,footfall,firstBody} from "./minh-view.js"
 import {fingerTarget} from './touch.js'
 import {eyeCamera,walker,stand,nearby,giveWay} from './eyes.js'
 import {gesture as carryGesture,doorGrip,ceramic} from './gestures.js'
-import {salon,salonEye,playSalon,salonTap} from './salon.js'
+import {salon,salonEye,playSalon} from './salon.js'
 import {chimney,foot,climbTime,installFurnishings,veranda,roofPose,rooftop} from './terrace.js'
 import {cabinInterior} from './cabin-view.js'
 import {lodge,kitchen as cookhouse,mill,atLodge,atKitchen,atMill,orchard,home,west,east,house,slant,lake,rearWall,pen as fold,grainTub,inPen,penGate,aisle,onPaving,avenue} from './yard-plan.js'
@@ -54,7 +54,7 @@ import {turbineX,turbineZ,turbineScale,inPlant,runHydro} from './hydro.js'
 import {machineRunning,lightOn} from './power.js'
 import {outfitBase,houseBase,lodgeBase,scoutBase,storeBase,hydroBase,armoryBase,watchBase,raiderBase,householdBase,unpackStore,storeX,storeZ,shelves,arrangeStore,shelfStock} from './warehouse.js'
 import {anchoredMove,frameMeter,frameStats,viewport,houseView,pacer} from './camera.js'
-import {stage,filmSite,answers,finale} from './nightbus.js'
+import {stage,answers,finale} from './nightbus.js'
 import {campProps,expedition,drawExpedition,patrolLight} from './expeditions.js'
 import {herds,barnIds,stall,pondId,herdJob,atBarn,meatSource} from './herds.js'
 import {fishIds} from './lake.js'
@@ -123,10 +123,6 @@ function bodyView(frameMs){
  if(k)return [k,[x,z,a,base,.12],true]
  if(view==='suite')return [view,[suite.doorX+.38,suite.doorZ,-1.22,1.46,.21]]
  if(view==='lodge')return [view+nearTable,nearTable?[-2.63,1.53,PI/2,1.3,.44]:[-2.63,1.53,PI/2,1.38,.16]]
- if(watchingSteward&&view==null){
-   const p=stewardPose(game,Date.now())
-   return ['steward',[x,z,atan(p.x-x,p.z-z),base,.13],true]
- }
  if(view==='warehouse')return [view,[x,z,PI,1.5,.2]]
  if(activity==='coffee'&&game.life.activity?.poured&&!reducedMotion?.matches){
    const pose=[...actionEye(activity,hero,indoor)]
@@ -140,10 +136,6 @@ function bodyView(frameMs){
  if(activity)return [activity,actionEye(activity,hero,indoor,workTarget,barn?stall(game.life.activity.id).side:0)]
  if(barn)return [view,[x,z,PI,1.48,.22]]
  if(view==='hydro')return [view,[turbineX,turbineZ+2.68,PI,1.59,.16]]
- if(view==='gun'){
-   const gun=gunMounts[selectedGun]
-   return [view+selectedGun,[gun.x-1.78*sin(gun.a)+.77*cos(gun.a),gun.z-1.78*cos(gun.a)-.77*sin(gun.a),gun.a-.41,gun.y+.59,.27]]
- }
  if(view==='zombie'||view==='raider')return [view+watchYaw,[x,z,watchYaw,1.53,.34]]
  if(serving(game,Date.now()))return ['served',[x,z,atan((indoor?1.66:.31)-x,(indoor?-.82:-1.53)-z),base,.43]]
 }
@@ -205,11 +197,6 @@ export function walkKey(key,down){
  return eyes&&walk.key(key,down)
 }
 export function useNearby(u=W/2,v=H/2){
- if(eyes&&view==='salon'){
-   const i=salonTap(eyes,game.life.activity,u,v)
-   if(i>=0)tap('feed',i,u,v)
-   return
- }
  if(!eyes||!wanted||throughDoor||onDeck()||piloting()||trip||activity)return
  const finger=arguments.length&&!view?fingerTarget(eyes,u,v,[touchActors,visible],geo,eng.memory.buffer,meshRadius,game.guard,Date.now()):null
  const point=finger?.point??nearby(eyes,game,trees,u-W/2,v-H/2,liveActors,finger?.depth)
@@ -550,7 +537,13 @@ function world(){
  ramparts(put,fort)
  if(fort){
    put('fortPosts',-4.35+west,penGate[1])
-   // Every third buttress of the wall carries a yard light.
+   // Root clumps on exposed seams below the wire, clear of the climbing lanes.
+   for(const [x,y,z] of [[-14.34,-7.2,.89],[-13.36,-7.23,4.47],[12.9,-7.29,3.89],[14.13,-7.45,.06],
+     [-1.01,-7.35,-13.78],[-10.84,-7.47,-14.37],[12.12,-7.39,-13.7],[-14.52,-7.22,-12.09],[9.14,-7.15,-14.05],[14.11,-7.24,-12.16]]){
+     put('bush',x,z,.49,x,y-.08,.47,.57)
+     put('grass',x+.17,z,1.48,z,y-.09,1.5,1.23)
+   }
+   // Every third panel of the wall carries a yard light.
    links.forEach(({x,z,a},i)=>{if(i%3===0)lamps.push([x-.19*sin(a),-.63,z-.19*cos(a),1])})
    // The strip under each gun shelter roof.
    for(const {x,z,a} of [...gunMounts,...northMounts])lamps.push([x-.25*sin(a),lowerY+1.97,z-.25*cos(a),1,1.6])
@@ -729,9 +722,7 @@ function resize(){
  const refit=home&&Object.entries(base()).every(([k,v])=>home[k]===v)
  W=innerWidth;H=innerHeight
  if(refit)Object.assign(home,base())
- if(film)composeShot()
  if(typeof view==='number')observe(view,closeCamp)
- if(view==='outpost')observeOutpost(visibleBase)
  if(view==='hydro')hydroView()
  if(barn)barnCamera()
  if(view==='warehouse')storeCamera()
@@ -739,7 +730,6 @@ function resize(){
  if(view==='armory')visitArmory(chosenRack)
  if(view==='lodge')roomCamera()
  if(view==='rim')inspectRim(selectedPost)
- if(view==='gun')inspectGun(selectedGun)
  if(!onDeck()&&view!=='lenses'&&!route.length&&['summit','descend'].includes(trip?.kind))summitView(trip.settled)
  density()
  F=min(max(devicePixelRatio,1.25),3)
@@ -1159,16 +1149,11 @@ function storeCamera(){
  const fit=max(1,min((W-16)/9.18,(H-(W>H?94:162))/7.96))
  focus(0,-.68+(W>H?34:56)/fit,fit/unit,0,.807)
 }
-export function clubCamera(channel=-1){
+export function clubCamera(){
  releaseWalk()
- if(channel>=0){
-   if(indoor)enter(false,true)
-   observeOutpost(channel);cutToView=true
- }else{
-   indoor=1;view='salon';barn=false;trip=null;route=[]
-   head.reset();previousRoom=true
-   world();changed=shadowDirty=true
- }
+ indoor=1;view='salon';barn=false;trip=null;route=[]
+ head.reset();previousRoom=true
+ world();changed=shadowDirty=true
 }
 export function visitStore(){
  indoor=1;barn=false;view='warehouse';trip=null;activity=''
@@ -1287,86 +1272,8 @@ export function overlook(x,z,zoom,yaw=.055,pitch=zoom<.5?.72:.842,height){
  target.x=x+lift*sin(target.yaw);target.z=z+lift*cos(target.yaw)
 }
 let film=null
-export function screening(i,cut,choice){
- view='film'
- film={i,cut,choice,start:Date.now(),site:filmSite(i,cut)}
- composeShot()
-}
-function composeShot(){
- const {x,z,yaw,zoom}=film.site
- const pitch=film.cut===0?.889:.658
- const px=max(W/48,min(H/(H<560?23.91:21.551),W/(W/H<.76?18.97:23.142)))*zoom
- const lift=(.4-groundY(x,z)-.79)/Math.tan(pitch)+min(78,H*.116)/(px*sin(pitch))
- focus(x+lift*sin(yaw),z+lift*cos(yaw),zoom,yaw,pitch)
-}
-let patrolCamp=0,visibleOutside,trackedScout,selectedMember=0
-function trackScout(now){
- const actors=cast(game,patrolCamp,now,visibleOutside)
- const courier=visibleOutside?.visit?.order.i===patrolCamp
- const p=actors[view==='member'?selectedMember:courier?1:0]
- trackedScout={actors,target:p}
- // Keep both hands and the people behind the gate in frame as the pair separates.
- const raid=p.raiding&&visibleOutside?.raid
- if(raid){
-   const blend=alarm(raid,raid.target),c=camps[raid.target]
-   if(blend)return valleyFocus(p.x+(c.x+.31-p.x)*blend,p.z+(c.z+2.95-p.z)*blend,p.y)
- }
- valleyFocus(p.x,p.z,p.y)
-}
-export function inspectMember(i,k){
- patrolCamp=i;selectedMember=k;view='member'
- const pair=i===gang&&raidingPair.includes(k)&&game.outside?.raid
- if(pair)focus(0,0,clamp(min(W/5.73,H/6.07)/baseScale(),2.2,3.67),-1.22,.811)
- else focus(0,0,clamp(min(W/4.18,H/4.74)/baseScale(),2.41,4.17),.119,.53)
- trackScout(Date.now())
-}
-export function trailView(i){
- patrolCamp=i;view='patrol'
- const p=expedition(game,i)
- focus(p.x,p.z,W<600?2.37:2.28,.315,.876)
- valleyFocus(p.x,p.z)
-}
-let travelerPosition,trackedTraveler,travelerRoom
-function trackTraveler(t){
- const p=travelerPosition?.(t)
- if(p){
-   // Apply just the change in tilt, preserving the player's camera gestures.
-   const delta=(p.tilt??0)-(trackedTraveler?.tilt??0)
-   if(delta)target.pitch=clamp(target.pitch+delta,.43,1.159)
-   valleyFocus(p.x,p.z,p.y)
- }
- trackedTraveler=p
-}
-export function followTraveler(position,width=1,yaw=.23){
- // A radio order from the house must show boarding immediately. Keep
- // Minh's position and gaze while the outside scene hosts the camera.
- if(indoor){
-   travelerRoom={room:indoor,hero:{...hero},camera:{...target},look:{...walk.look}}
-   enter(false)
- }
- view='traveler';travelerPosition=position;trackedTraveler=null
- focus(0,0,clamp(min(W/6.9,H/7.2)/baseScale(),1.8,3.52)/width,yaw,.77)
- trackTraveler(Date.now())
- cutToView=true
-}
-export function districtView(d){
- view='front'
- const fit=Math.min(W/14,H/15)/baseScale()
- overlook(d.x,d.z+1.07,clamp(fit,.59,2.5),.233,.895,d.y)
-}
-let visibleBase=0
-export function observeOutpost(i){
- const b=bases[i]
- if(!b)return
- view='outpost';visibleBase=i
- // Frame the mast, four towers and both parking bays between the HUD
- // and the call strip. The road by M7 lies behind a higher foreground.
- const yaw=.315*b.driveSide,pitch=i===6?.79:.615,unit=baseScale()
- const top=W>H?12:72,bottom=W>H?86:160
- const zoom=clamp(min(W/14.8,(H-top-bottom)/15.9)/unit,.46,3.22)
- const lift=(.4-floor-b.h-3.12)/Math.tan(pitch)+(bottom-top)*.5/(unit*zoom*sin(pitch))
- focus(b.x+lift*sin(yaw),b.z+1.26+lift*cos(yaw),zoom,yaw,pitch)
-}
+let patrolCamp=0,visibleOutside,trackedScout
+let trackedTraveler
 let closeCamp=false
 export function observe(i,close=false){
  view=i;closeCamp=close
@@ -1572,16 +1479,6 @@ function followKien(){
  target.zoom=stage&&stage!=='yard'?2.68:W<600?3.93:3.52
 }
 let selectedPost=-1,cutaway=-1,raidCut=-1
-let selectedGun=0
-export function inspectGun(index){
- const gun=gunMounts[index]
- if(!gun)return
- view='gun';selectedGun=index
- const yaw=gun.a+(index===3?-.68:.676),pitch=.51,reserve=min(H*.28,146)
- const zoom=clamp(min(W/5.35,(H-reserve)/4.96)/baseScale(),.68,4.12)
- const shift=(.4-gun.y)/Math.tan(pitch)+reserve*.437/(baseScale()*zoom*sin(pitch))
- focus(gun.x+shift*sin(yaw),gun.z+shift*cos(yaw),zoom,yaw,pitch)
-}
 export function inspectRim(index=-1){
  view='rim';selectedPost=index
  if(index<0){
@@ -1608,7 +1505,6 @@ function summitView(top){
  const lift=(.4-(top?summit.height+.58:2.19))/Math.tan(pitch)+min(61,H*.107)/(zoom*baseScale()*sin(pitch))
  focus(summit.x+lift*sin(yaw),summit.z+lift*cos(yaw),zoom,yaw,pitch)
 }
-export function glassTarget(){return view==='glass'?sightedStation(eyes,bases,floor):-1}
 export function lookout(raised=false){
  if(trip?.kind!=='summit'||!trip.settled)return
  releaseWalk()
@@ -1648,27 +1544,7 @@ export function descend(ready){
  trip={kind:'descend',age:0,yaw:trip.yaw,ready}
  summitView(false)
 }
-let watchingSteward=false
-export function followSteward(){
- watchingSteward=true
- const p=stewardPose(game,Date.now())
- if(p.room)return visitLodge(p.key==='supper')
- if(p.barn){barnScene();return}
- focus(p.x,p.z,W<600?3.57:2.98,.134,.934)
-}
-function followChores(){
- const p=stewardPose(game,Date.now())
- if(p.room){
-   if(view!=='lodge')visitLodge(p.key==='supper')
-   return
- }
- if(view==='lodge'){enter(false,true);followSteward();return}
- if(!!p.barn!==barn){
-   if(p.barn)barnScene()
-   else{enter(false,true);followSteward()}
- }
- if(!p.barn){target.x=p.x;target.z=p.z}
-}
+const watchingSteward=false
 export function depart(){
  if(view==='salon'){
    enter(true,true)
@@ -1677,19 +1553,8 @@ export function depart(){
    head.reset()
    return
  }
- travelerPosition=trackedTraveler=null
  observing=false
  throughDoor=false
- if(travelerRoom){
-   enter(travelerRoom.room,true)
-   Object.assign(hero,travelerRoom.hero)
-   Object.assign(target,travelerRoom.camera)
-   Object.assign(cam,target)
-   Object.assign(walk.look,travelerRoom.look)
-   previousRoom=true
-   travelerRoom=null
-   return
- }
  if(view==='armory'){
    view=null
    Object.assign(target,rackOrigin);Object.assign(cam,target)
@@ -1711,7 +1576,6 @@ export function depart(){
    changed=true
    return
  }
- watchingSteward=false
  cover=false;film=null
  if(view==='lodge'){
    enter(false,true)
@@ -1785,7 +1649,6 @@ export function fishingPhase(phase,id=9){
  if(trip?.kind==='fish'){trip.fish=phase;trip.fishAge=0;trip.catchId=id}
 }
 function direct(dt){
- if(watchingSteward)followChores()
  if(view==='visitor')valleyFocus(...pickup,sea)
  if(view==='raider'&&game.guard.raid){
    const raid=game.guard.raid,now=Date.now(),state=raidStatus(raid,now)
@@ -2051,7 +1914,7 @@ function nearestWalker(cam){
 
 function playTime(now){return max(0,now-(game.life.activity?.workingAt??now))/1000}
 function animate(t){
- liveActors=[]
+ liveActors=[];afar.from=-1
  const dt=clamp(t-lastFrame,0,gpu?.234:.479);lastFrame=t
  if(view==='salon'){
    playSalon(liveActors,game,game.life.activity,t,Date.now())
@@ -2249,7 +2112,7 @@ function animate(t){
   watchParty(liveActors,game,t,now,cutaway,(id,p)=>greet('post'+id,p,hero,now,game.guard.raid,3.75),guests,sculptedFort(),kien)
   gardenLife(pose,now,t,sky,lightLevel,reducedMotion?.matches)
   runHydro(pose,now)
-  valley(t,pose,person,lift,now)
+  placeCrowd(()=>valley(t,pose,person,lift,now))
   waterfowl(t,pose)
   fishing(t,pose)
   const slide=trip?.kind==='warehouse'?smooth(trip.age/.4):smooth((2.56-hypot(hero.x-storeX,hero.z-storeZ))/.89)
@@ -2304,17 +2167,45 @@ function wildWalker(p){
  const body=Object.assign(['walker'+who%3,x,y,z,a,s,s,s,0],{who,mode:p.mode})
  return [body,...(p.mode==='feed'?[]:[-1,1].map(k=>['shoe',x+.136*k*cos(a)*s,y+.396*s,z-.136*k*sin(a)*s,a-PI/2,s,s,s,k*going]))]
 }
+// Posing some 250 people across the river costs more than drawing them. When it
+// takes over 3 ms, place them on one frame and dress them on the next. Minh's
+// hands, the camera and everyone on the hill still move on every frame.
+const afar={from:-1,raw:[],parts:[],shown:[],beasts:null,step:0,cost:0,build:0}
+const spreading=()=>!!gpu&&!!eyes&&!view&&!film&&afar.cost>3
+function placeCrowd(build){
+ afar.from=liveActors.length
+ if(spreading()&&afar.step)return liveActors.push(...afar.raw)
+ const start=performance.now()
+ build()
+ afar.raw=liveActors.slice(afar.from)
+ afar.build=performance.now()-start
+}
 function drawLive(t){
  beams=towerBeams(liveActors,eyes??(indoor?null:highEye()))
  const field={now:Date.now(),rescue:game.rescue,outposts:game.outposts}
- // The dead beyond the valley wear the same clay as the ones at the river.
- const wilds=gpu&&!indoor&&outerWorld?wildWorld.sample(reducedMotion?.matches?0:t,frustum,field):null
- const clay=wilds&&geo.npcLiteCoatZ0,beasts=clay?wilds.filter(p=>p.who==null):wilds
- const crowd=clay?[...liveActors,...wilds.flatMap(wildWalker)]:liveActors
- let displayActors=dressCast(crowd,geo,eyes,reducedMotion?.matches?0:t,scale,!!gpu)
- touchActors=eyes&&!view?displayActors:[]
+ const still=reducedMotion?.matches?0:t,counts=new Map(),split=!!gpu&&afar.from>=0
+ const near=split?liveActors.filter((_,i)=>i<afar.from||i>=afar.from+afar.raw.length):liveActors
  // Clay first: most far walkers exist only as clay, and one unknown mesh stops the whole frame.
- if(gpu)displayActors=clayCast(sculptMinh(displayActors,geo))
+ const dress=list=>{
+   const parts=dressCast(list,geo,eyes,still,scale,!!gpu,counts)
+   return {parts,shown:gpu?clayCast(sculptMinh(parts,geo)):parts}
+ }
+ const close=dress(near)
+ let displayActors=close.shown,touchable=close.parts
+ if(!split)Object.assign(afar,{parts:[],shown:[],beasts:null,step:0,cost:0})
+ else{
+   if(!spreading()||afar.step){
+     const start=performance.now()
+     // The dead beyond the valley wear the same clay as the ones at the river.
+     const wilds=outerWorld?wildWorld.sample(still,frustum,field):null,clay=wilds&&geo.npcLiteCoatZ0
+     afar.beasts=clay?wilds.filter(p=>p.who==null):wilds
+     Object.assign(afar,dress(clay?[...afar.raw,...wilds.flatMap(wildWalker)]:afar.raw))
+     afar.cost=afar.build+performance.now()-start
+   }
+   afar.step=spreading()?1-afar.step:0
+   displayActors=displayActors.concat(afar.shown);touchable=touchable.concat(afar.parts)
+ }
+ touchActors=eyes&&!view?touchable:[]
  if(distant)for(const actor of displayActors){
    const name=reduced.get(actor[0])
    if(name)actor[0]=name
@@ -2322,7 +2213,7 @@ function drawLive(t){
  if(gpu){
   const outside=!indoor&&outerWorld
   const waterTime=reducedMotion?.matches?0:t
-  gpu.render(displayActors,waterTime,beasts,outside?outerWorld.sampleClouds(waterTime):null,beams,visitFrame?.pair?.touch)
+  gpu.render(displayActors,waterTime,afar.beasts,outside?outerWorld.sampleClouds(waterTime):null,beams,visitFrame?.pair?.touch)
   return
  }
  if(crop.cache.pad&&(view==='patrol'||view==='member'||view==='traveler'))eng.liveCrop(crop.left,crop.top,canvas.width,canvas.height)
@@ -2725,8 +2616,6 @@ function render(ms){
  onFrame?.(clamp(ms*.001-lastFrame,0,gpu?.234:.479))
  const outsideTime=Date.now()
  visibleOutside=indoor?null:outsideFrame(game.outside,outsideTime)
- if(view==='patrol'||view==='member')trackScout(outsideTime)
- if(view==='traveler')trackTraveler(outsideTime)
  // Sample before easing. At low frame rates the old one-frame lag could
  // leave the dogs off screen even when their handler was centred.
  const following=view==='rim'&&isHandler(selectedPost)
@@ -2962,16 +2851,6 @@ function hit(u,v){
      }
    }
    if(id>=0)tap('rim',id,u,v)
-   return
- }
- if(view==='outpost'){
-   // Contact the station being viewed, including when its crew is moving.
-   const b=bases[visibleBase]
-   for(const p of liveActors){
-     if(!p.kit||hypot(p[1]-b.x,p[3]-b.z)>5)continue
-     const [x,y]=project(p[1],p[2]+.8*p[5],p[3])
-     if(abs(u-x)<max(20,.48*scale)&&abs(v-y)<max(24,.87*scale))return tap('baseCall',visibleBase,u,v)
-   }
    return
  }
  if(view==='hydro')return tap('hydro',-1,u,v)

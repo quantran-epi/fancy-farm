@@ -49,9 +49,15 @@ export function setupPwa(win,changed){
    finally{busy=false;changed()}
  }
 
+ // Reloading alone keeps the old release, so a page nobody has touched yet
+ // moves to the new one by itself. Once play starts, only the button does.
+ let touched=false
+ for(const type of ['pointerdown','keydown'])win.addEventListener(type,()=>touched=true,{once:true,capture:true})
+ const refresh=()=>{if(!touched&&registration.active)update()}
  function watch(worker){
    if(!worker)return
    worker.addEventListener('statechange',()=>{
+     if(worker.state==='installed')refresh()
      if(worker.state==='activated')offline='ready'
      if(worker.state==='redundant'&&!registration.active)offline='failed'
      changed()
@@ -65,6 +71,7 @@ export function setupPwa(win,changed){
      registration.addEventListener('updatefound',()=>watch(registration.installing))
      watch(registration.installing)
      watch(registration.waiting)
+     refresh()
      if(registration.active?.state==='activated')offline='ready'
      else if(registration.active)watch(registration.active)
      else if(!registration.installing&&!registration.waiting)offline='failed'
@@ -76,8 +83,7 @@ export function setupPwa(win,changed){
    if(applying){applying=false;win.location.reload()}
    else changed()
  })
- // Never interrupt a session for a new version. A waiting worker will
- // otherwise activate normally when the previous game's last window closes.
+ // Never interrupt a session for a new version.
  function update(){
    if(!registration?.waiting||applying)return
    applying=true

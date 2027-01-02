@@ -100,7 +100,12 @@ vec3 crafted(vec3 c,vec3 q,vec3 n){
   if(a.y>a.x&&a.y>a.z){uv=q.xz;u=dx.xz;v=dy.xz;}
   else if(a.x>a.z){uv=q.zy;u=dx.zy;v=dy.zy;}
   float l=dot(c,weigh);
-  if(material==5)return c*(.35+2.1*cliff(q*2.6,n,dx*2.6,dy*2.6));
+  if(material==5){
+    // Project onto the ledge instead of stretching the wall texture across its top.
+    bool top=a.y>max(a.x,a.z);
+    if(top){q=q.xzy;n=n.xzy;dx=dx.xzy;dy=dy.xzy;}
+    return c*(.35+(top?1.47:2.1)*cliff(q*2.6,n,dx*2.6,dy*2.6));
+  }
   if(material==2||material==3){
     float fine=material==2?5.5:2.6;
     // Faces and hands stay smooth.
@@ -274,7 +279,7 @@ void main(){
   bodyNorm=normal;
   fixturePos=p;
   groundPos=p.xz;
-  vec3 sun=vec3((p.x-2.8-sunlight.x*p.y)/19.75,(-p.z+sunlight.y*p.y)/17.,.092-p.y*.121);
+  vec3 sun=vec3((p.x-2.8-sunlight.x*p.y)/19.75,(-p.z+sunlight.y*p.y)/17.,-.071-p.y*.102); // Depth spans the river bed to the mast tops.
   lightPos=sun*.5+.5;
   if(pass==1){gl_Position=vec4(sun,1.);return;}
   vec2 rel=p.xz-lens.xy;
@@ -338,11 +343,13 @@ out vec4 outputColor;
 float visibility(vec3 v, float bias){
   if(min(v.x,v.y)<0.||max(v.x,v.y)>1.)return 1.;
   float t=texel*1.25;
-  v.z-=bias;
-  return .25*(texture(sunDepth,v+vec3(-t, .4*t,0.))+
+  v.z=min(v.z,1.)-bias;
+  // Fade out before the map ends, or a long shadow stops at a ruled line.
+  vec2 rim=smoothstep(0.,.14,min(v.xy,1.-v.xy));
+  return mix(1.,.25*(texture(sunDepth,v+vec3(-t, .4*t,0.))+
   texture(sunDepth,v+vec3(t,-.4*t,0.))+
   texture(sunDepth,v+vec3(-.4*t,-t,0.))+
-  texture(sunDepth,v+vec3(.4*t,t,0.)));
+  texture(sunDepth,v+vec3(.4*t,t,0.))),rim.x*rim.y);
 }
 float grain(vec3 p){
   vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -403,6 +410,12 @@ void main(){
     else{
       vec3 face=normalize(cross(dFdx(fixturePos),dFdy(fixturePos)));
       c=terrain(c,fixturePos,face);
+      // Below the waterline lies dark river gravel, not turf or cliff. The
+      // distant bed next to it takes no shadow, so this one loses its own.
+      vec2 q=fixturePos.xz*.23;
+      float deep=smoothstep(-9.16,-9.75,fixturePos.y);
+      a*=1.-deep;
+      if(natureOn>.5)c=mix(c,textureGrad(nature,vec3(q,2.),dFdx(q),dFdy(q)).rgb*vec3(.50,.56,.48),deep);
       c=coat(c,groundPos,1.);
     }
     c=c*(1.-a*vec3(.46,.37,.25))+vec3(0.,0.,.031)*a;
@@ -449,7 +462,7 @@ const coats=/^(far_)?(wild|eagle|bird|dairy|duck|pullet|npcClayPet)/
 const materials=new Map()
 export function materialOf(name){
   if(!materials.has(name))materials.set(name,/Evening|Pair/.test(name)?0:name.startsWith('wildZombie')?2:coats.test(name)?3:
-    /^(far_)?npc(?!Gear)/.test(name)?2:/^(far_)?(lostBus|pickup|air|base|hill)/.test(name)?4:pebble.test(name)?5:edible.test(name)?0:1)
+    /^(far_)?npc(?!Gear)/.test(name)?2:/^(far_)?(lostBus|pickup|air|base|hill)/.test(name)?4:(name==='fortRock'||pebble.test(name))?5:edible.test(name)?0:1)
   return materials.get(name)
 }
 const wildKin={fir:['outerPine',.55],oak:['outerOak',.55],tree:['outerOak',.5],cherry:['outerOak',.5],apple:['outerOak',.5],bush:['outerShrub',.5],grass:['outerGrass',1]}
@@ -708,7 +721,10 @@ void main(){
   }else if(uKind==3){
     // Soft valley and mountain clouds
     c=mix(vec3(.93,.96,1.),uFogColor,.35);
-    alpha=.24*color.r;
+    // Thin towards the outline, so a puff has no visible shell.
+    vec3 view=eyeY!=0.?normalize(vec3(lens.x,eyeY,lens.y)-worldPos):vec3(orbit.w*orbit.x,orbit.z,orbit.w*orbit.y);
+    float face=abs(dot(N,view));
+    alpha=.34*color.r*face*face;
   }else{
     float sheen=pow(max(0.,dot(N,normalize(vec3(-.32,.83,.54)))),16.);
     if(!wild)c+=.028*sheen*s;

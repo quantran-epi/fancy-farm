@@ -10,10 +10,10 @@ Hai gói này **chưa xong và chưa được duyệt hình**. Yêu cầu và c�
 | --- | --- | --- | --- |
 | A. 2 trại mẫu | Đã sửa hai trại, chờ duyệt ảnh và đo trên Chrome | `main` | phiên mới |
 | B. Nước | Đã nối dòng chảy, thác và sương. Chờ duyệt ảnh và đo trên Chrome | `main` | phiên mới |
-| E1. Đồi trên mỏm đá | Bản thử xong, chờ duyệt ảnh và đo trên Chrome | [goi/doi-e1-0201](https://github.com/quantran-epi/fancy-farm/tree/goi/doi-e1-0201) | phiên mới |
+| E1. Đồi trên mỏm đá | Đã lên `main` theo lệnh "được cái nào thì push main luôn". Người chơi xem trên game rồi mới làm E2 | `main` | phiên cũ |
 | D. Trạm M4, M7 | Đang làm mẫu, chờ duyệt ảnh rồi mới ghép | worktree trên máy người chơi, sẽ đẩy nhánh `goi/tram-m4-m7` | **phiên cũ nhận từ 14:10 ngày 02/01/2027**, phiên khác đừng làm |
 | E2, E3. Sân, vườn, vật nuôi, nhà cửa | Chờ người chơi duyệt E1 | chưa có | phiên mới |
-| F. Rút gọn tính năng | Agent Haiku đang chạy chặng 1, chưa ghép, chưa có gì để ghép lúc ghi | worktree `agent-a6e15508001c8fa30` | phiên cũ giữ |
+| F. Rút gọn tính năng | Chặng 1 đã lên `main`. Chặng 2 (F3 thị sát, F7 tự động, F8 dọn mã, F9 test) đang làm | `main` | phiên cũ giữ |
 
 Phiên cũ có Chrome trên máy, đang chụp ảnh và đo khung hình cho gói A, B và E1. Kết quả sẽ ghi vào mục từng gói. Phiên khác không cần cài Chromium để làm phần này.
 
@@ -100,6 +100,13 @@ Nếu một gói cần tệp của bên kia, dừng phần đó và ghi vào đ�
 - Đã xem khung hình dựng lại bằng OpenGL ES 3.2 với dữ liệu giả, kiểm tra năm thác, hai hồ, sông và biển, hai khung cách 0,5 giây, chiều và đêm. Đây là lớp 3D, thiếu nền trời và các lớp giao diện của trình duyệt.
 - Còn B4–B5. Xin duyệt ảnh và đo mốc tăng tối đa 1 ms trên Chrome headless cùng máy với bản đối chiếu. Máy hiện tại thiếu chương trình Chromium. Chưa xác nhận trên thiết bị di động. Làm tiếp hai trại, chưa mở rộng sang nhóm khác.
 
+**Sửa thêm ngày 02/01/2027, sau khi xem trên Chrome headless**
+
+- Nước mới trong hơn nên lộ ba lỗi cũ: lòng sông quanh đồi mang màu cỏ và vân vách đá, bóng đổ của đồi dừng ở một đường thẳng tại mép bản đồ bóng, chân tường có dải nhạt như bãi cạn dù hào sâu. Đã đổi đáy sang sỏi sẫm ở cả lưới trong và lưới ngoài, làm mờ 14% mép bản đồ bóng, bỏ bóng dưới đáy, bỏ bãi cạn sát tường.
+- Mây hết viền vỏ trứng xanh: độ trong giảm dần theo góc nhìn.
+- Bộ ảnh so sánh ở `/tmp/ff/do/out`. Bản dựng để đo phải qua `tools/bench/stage.py`, `dist` thô không nhận `__cam`.
+- Còn: vài đường chấm mảnh ở mép ô nước khi nhìn từ trên cao. Chưa làm.
+
 ## Gói E1: đồi trên mỏm đá
 
 **Bản thử ngày 02/01/2027 trên nhánh `goi/doi-e1-0201`, tách từ `78f9d4f`. Chưa ghép mã E1 vào `main`.**
@@ -110,11 +117,37 @@ Nếu một gói cần tệp của bên kia, dừng phần đó và ghi vào đ�
 - 10 cặp ảnh trước và sau ở 1920 × 1080, gồm bốn mặt, sát nước, nhìn chéo, lối tuần dưới, mép sân, 21 giờ và lúc súng khai hỏa. Dựng lớp 3D ngoại tuyến với dữ liệu thử bằng OpenGL ES 3.2. Đã chạy 10 khung bằng WASM khi không có WebGL. Tệp xem nhanh `Phao-dai-E1.jpg` và bộ ảnh `Phao-dai-E1.zip` gửi riêng cho người chơi.
 - Tiếp theo, xem phản hồi về E1, đối chiếu ảnh tham khảo và đo trên Chrome headless từ trong sân và bờ nam so với `78f9d4f` (tăng tối đa 0,8 ms). Chỉ sau khi duyệt mới ghép nhánh thử, tạo lại `dist/offline.js` và chạy lại toàn bộ test. Chưa làm E2 và E3.
 
+**E1 sửa lần 2, đang làm (phiên cũ), từ góp ý "chưa tốt lắm, có vùng bị nhấp nháy, tại sao không làm mỏm đá to ở dưới, nhỏ dần và thoai thoải ở trên"**
+
+- Nhấp nháy: bậc đá ở `FLOOR` và `FLOOR+.016` trùng mặt đất cũ. Bỏ bậc, cho đá phủ kín gờ đất (gờ rộng 0,9 đến 1,3 m tính từ `lowerRim`).
+- Dáng: dưới lưới điện (y -6,75) đá xòe dần ra 1,5 đến 2,6 m tùy bề rộng sông. `slope(i,y)` trong `dist/defense.js` là đường dốc chung cho `tools/fort.py`, điểm cập bờ và đường trèo.
+- Cách làm: nới `quay()` trong `dist/yard-plan.js` thêm tối đa 1,7 m ở phía nam (`z` từ -1 đến 4) để bờ, nước, điểm cập thuyền tự dời theo. Kẻ trèo đi lên theo độ cao của mặt đá, giữ nguyên các mốc giờ đã lưu. Trên -6,75 giữ nguyên. Xong thì xuất lại bằng Blender, chạy test, chụp `/tmp/ff/do/shots.mjs` (ONLY=doi), đẩy `main`.
+
 ## Gói F: rút gọn tính năng
 
-- Chặng 1: F4, F5, F2 (chưa có thị sát), F6, F1. Chặng 2: F3, F7, F8, F9, chỉ giao sau khi duyệt diff và ảnh chặng 1.
+- **Chặng 1 xong, đã lên `main` ngày 02/01/2027.** Bốn nút Kiên, Đàn em, Mai, Drone. Kiên báo cáo địa bàn và nhận lệnh đèn, lưới điện, ụ súng, lệnh trạm, khách dưới tời. Mai báo thiếu đúng số, Tâm chỉ làm thịt sau xác nhận, món chờ nằm trong bản lưu (`kitchen.waiting`), bưng món qua `plate.bring`. Gỡ camera từ xa, chạm bản đồ chỉ gợi ý gửi drone. Đã soát diff, lối vào việc riêng còn nguyên, xóa một test của lệnh cá nhân đã bỏ.
+- Chặng 2: F3, F7, F8, F9.
 - Khi duyệt, soát kỹ: bản lưu cũ vẫn mở, chuyến đang chạy vẫn hoàn tất, làm thịt chỉ sau xác nhận và đúng một con, lối vào việc riêng của Minh còn nguyên.
 
 ## Tệp tạm
 
 Công cụ chụp, ảnh và mẫu tải về nằm trong `/tmp/ff`, sẽ mất khi máy dọn thư mục tạm. Bản sao tệp dở lúc 12:39 ở `/tmp/ff/backup-1239`.
+
+## Bến thuyền chân đồi (người chơi yêu cầu ngày 02/01/2027, phiên cũ làm ngay sau E1 sửa lần 2)
+
+Nguyên văn: "làm 1 bến thuyền có người gác ở dưới chân đồi, Minh nếu muốn ra ngoài thế giới sẽ dùng bến thuyền đó. thang dây từ trên xuống, khi dùng thì thả, xong thì kéo lên".
+
+- Bến gỗ nhỏ ở chân đá, thuyền của Minh buộc sẵn, có lính gác của đội Minh đứng bến.
+- Minh ra ngoài: thả thang dây, leo xuống, lên thuyền, kéo thang lên. Về thì ngược lại. Bình thường thang cuộn trên cao để kẻ đột nhập không dùng được.
+- Khách và thuyền năm trại vẫn dừng dưới tời hàng, không được vào bến này.
+- Xong thì sửa AGENTS.md: thuyền của Minh buộc ở bến, không còn treo trên ròng rọc.
+
+## Lag, bản cũ kẹt lại và chân đồi (xong ngày 02/01/2027)
+
+- Nguyên nhân lag đo được: (1) Chrome headless của các phiên chạy cùng GPU với máy người chơi. Kèm 2 bản game chạy ngầm, góc nhìn ra ngoài tụt từ 60 còn 31 đến 39 FPS. (2) Tính dáng đám đông bên kia sông mỗi khung. CPU chậm 4 lần chỉ còn 33 FPS ở góc bắc, nay 44 đến 45. Đám đông giờ xếp chỗ một khung, mặc đồ khung kế tiếp (`placeCrowd`, `drawLive` trong `world.js`).
+- Giảm đa giác ở xa đã thử: bớt 15% tam giác, thời gian khung không đổi, nên bỏ.
+- **Luật cho mọi phiên: mỗi lúc chỉ một Chrome headless trên cả máy, xong phải tắt, không để chạy quá 3 phút.** Kiểm bằng `ps -Ao pid,etime,command | grep -- --headless`.
+- Tải lại trang trước đây không đổi sang bản mới (`pwa.js`). Giờ trang chưa ai chạm vào sẽ tự chuyển.
+- Bản đồ bóng chỉ phủ tới độ cao -7,5 nên chân đồi luôn tối trên Chrome Mac. Đã nới tới đáy sông.
+- Chân đá xòe theo `flare` và `scarp` trong `river-raid.js`, `tools/fort.py` dùng chung. Chờ người chơi duyệt.
+- Còn sót: đáy sông hở một ô ở bờ nam (thấy từ trên cao), đường chấm ở mép ô nước.

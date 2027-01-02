@@ -12,7 +12,7 @@ export const offWalk=(x,z)=>Math.min(...rail.map(l=>(l.x-x)*sin(l.a)+(l.z-z)*cos
 const circuit=road.at(-1).start+road.at(-1).length
 // `fort` is set once the sculpted wall has arrived. Its parts share one
 // origin. Until then, and without WebGL, the timber rampart stands in.
-export const fortParts=['fortWest','fortSouth','fortEast','fortDeck','fortQuay','fortPave']
+export const fortParts=['fortWest','fortSouth','fortEast','fortDeck','fortRock','fortQuay','fortPave']
 export function ramparts(put,fort=false){
  if(fort)for(const id of fortParts)put(id,0,0)
  else{

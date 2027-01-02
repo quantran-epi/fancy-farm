@@ -4,7 +4,7 @@ import {bases} from './outpost-sites.js'
 // The shelf follows a curved southern edge, two straight flanks and the
 // north embankment. List vertices clockwise, including both rear
 // corners once. Combat, picking and the overview share these coordinates.
-import {riverRoute,embark,approach,hitInWater,sinkTime} from './river-raid.js'
+import {riverRoute,embark,approach,scarp,hitInWater,sinkTime} from './river-raid.js'
 import {rearWall} from './yard-plan.js'
 import {HOUR} from './climate.js'
 import {stopDrill,initWatch,stationDuty,posts,sentries,handlers} from './watch.js'
@@ -141,12 +141,13 @@ export function climber(raid,r,t){
    }
    return p
  }
+ const {bank}=routesToCliff[raid.sector][r.lane],foot=scarp(0,bank)
  const up=clamp((min(t,r.hit??r.stop)-climb)/(r.stop-climb))
  const ms=t-r.stop,ground=(t-landedAt(r))/1000
  const fall=clamp((t-dropAt(r))/flight)
  // Hand over hand: each pull lifts the body, then it hangs while one hand moves.
  const pull=up*49,step=sin(pull),risen=up+.0055*sin(2*pull)
- let y=max(floor,floor+(ledge-floor)*min(1,risen))
+ let y=max(foot,foot+(ledge-foot)*min(1,risen))
  let gait=step,turn=0
  const contact=r.result==='wire'&&r.hit!=null&&t>=r.hit&&t<dropAt(r)
  if(contact)y+=.05*sin(t*.064)
@@ -157,7 +158,7 @@ export function climber(raid,r,t){
    gait=sin(ms*.014)*.84
  }
  return {climb:contact||ms<0&&r.hit==null?pull:null,x:x+sin(a)*fall*.61,z:z+cos(a)*fall*.61,a,turn,contact,
-   y:y+(floor-y)*fall*fall,step:gait,fall,ground,active:t<(r.hit??r.stop)}
+   y:y+(scarp(.61,bank)-y)*fall*fall,step:gait,fall,ground,active:t<(r.hit??r.stop)}
 }
 export const stopLabel={recon:'Drone của Minh',turret:'Súng máy',outpost:'Trạm gác',tower:'Chòi gác',stakes:'Chông nhọn',dogs:'Đội tuần chó',wire:'Lưới điện ngoài thành',cut:'Cắt dây leo',breach:'Chặn ở mép vách',legacy:'Vách núi'}
 export function threat(b,i,t){

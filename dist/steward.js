@@ -1,13 +1,16 @@
 // Commands are durable, finite jobs. Tâm never borrows Minh's activity
 // slot. Walking, work and the trip back all use the same real clock.
-import {appleSeason,items,seeds,animalState,grow,feed,milk,plant,water,harvest} from './farm.js'
+import {recipeIndex,recipeNeeds,station,duration,appleSeason,items,seeds,animalState,grow,feed,milk,plant,water,harvest} from './farm.js'
 import {herds,syncFlocks,incubate,butcher,atBarn,stall,pondId} from './herds.js'
-import {HOUR} from './climate.js'
+import {HOUR,minuteOf} from './climate.js'
 import {pickSeed,freeStock,nextFeed,stockKey} from './provisions.js'
-import {duty,member} from './watch.js'
-import {log} from './life.js'
+import {duty,member,meeting} from './watch.js'
+import {log,eat,syncLife} from './life.js'
 import {lodge,pen,penGate,aisle,orchard,east} from './yard-plan.js'
-import {openKitchen,syncKitchen,supplyGarden,balanceStores} from './kitchen.js'
+import {openKitchen,syncKitchen,supplyGarden,balanceStores,chefAway,mealAfter,serviceTime} from './kitchen.js'
+import {ingredients,flexibleFish} from './catalog.js'
+import {fishCount} from './lake.js'
+import {syncPower} from './power.js'
 import {finishRound} from './mess.js'
 
 export const homeSpot=[lodge.x,lodge.door+.099]
@@ -56,7 +59,7 @@ function work(job,at,a,key,extra={}){
  job.steps.push({x:at[0],z:at[1],a,start,end:job.end,key,...extra})
  job.total++
 }
-function giveOrder(g,{key,id,food,confirmed=false,auto=false},t=Date.now()){
+function giveOrder(g,{key,id,food,confirmed=false,auto=false,forDish},t=Date.now()){
  if(g.steward||!Object.hasOwn(names,key))return false
  const job={key,id,food,auto,steps:[],end:t,total:0,done:0,skipped:0,index:0}
  if(garden.includes(key)){
@@ -69,7 +72,7 @@ function giveOrder(g,{key,id,food,confirmed=false,auto=false},t=Date.now()){
      const [x,z]=bedCenter(field),a=Math.sign(x)*Math.PI/2
      const at=[x-Math.sign(x)*.702,z]
      walk(job,[pos,[pos[0],z],at])
-     const crop=key==='sow'?(auto?pickSeed(g,t,job.steps):id):g.plots[field].id
+     const crop=key==='sow'?(auto?requestedSeed(g,job.steps)??pickSeed(g,t,job.steps):id):g.plots[field].id
      work(job,at,a,key,{field,crop})
      if(key==='sow')work(job,at,a,'water',{field,crop})
      pos=at
@@ -84,6 +87,7 @@ function giveOrder(g,{key,id,food,confirmed=false,auto=false},t=Date.now()){
    if(!Number.isInteger(id)||!eligible(g,key,id,food,t)||key==='butcher'&&confirmed!==true)return false
    const h=herds[id]
    job.confirmed=confirmed===true&&!auto
+   if(forDish!=null)job.forDish=forDish
    job.title=(key==='collect'?h.verb:names[key])+' · '+h.name
    const [yard,barn,yaw]=positions(key,id)
    walk(job,yard)
@@ -153,8 +157,16 @@ function advanceJob(g,t){
  while(job.index<job.steps.length&&job.steps[job.index].end<=t){
    const step=job.steps[job.index++]
    if(!step.key)continue
-   syncKitchen(g,step.end)
-   if(complete(g,job,step))job.done++
+   syncMeals(g,step.end)
+   if(complete(g,job,step)){
+     job.done++
+     if(step.key==='butcher'&&job.forDish!=null){
+       const {meat,portions}=herds[job.id],k=g.estate.kitchen
+       g.inv[meat]-=portions
+       k.stores[meat]=(k.stores[meat]||0)+portions
+     }
+     cookWaiting(g,step.end)
+   }
    else job.skipped++
    changed=true
  }
@@ -260,7 +272,7 @@ export function syncSteward(g,t=Date.now()){
      e.next=end
    }
    if(e.next>t)break
-   if(syncKitchen(g,e.next))changed=true
+   if(syncMeals(g,e.next))changed=true
    if(e.priority){
      const order=e.priority
      e.priority=null
@@ -285,7 +297,7 @@ export function syncSteward(g,t=Date.now()){
    for(const p of g.plots)if(p)deadlines.push(p.wetUntil,p.last+p.duration-p.grown)
    e.next=Math.min(round,(Math.floor(e.next/HOUR)+1)*HOUR,...deadlines.filter(d=>d>e.next))
  }
- return syncKitchen(g,t)||changed
+ return syncMeals(g,t)||changed
 }
 export function setAutomatic(g,on,t=Date.now()){
  syncSteward(g,t)
@@ -301,7 +313,7 @@ export function cancelOrder(g,t=Date.now()){
 }
 // Manual requests take priority. Only a separately confirmed order can
 // remove one adult. The herd and food are checked once more at the pen.
-export function orderSteward(g,{key,id,food,confirmed=false},t=Date.now()){
+export function orderSteward(g,{key,id,food,confirmed=false,forDish},t=Date.now()){
  syncSteward(g,t)
  const e=g.estate
  if((g.guard.rally?.id===7&&t<g.guard.rally.until)||duty(g.guard,7,t).eating||!e||e.priority||g.steward&&!g.steward.auto||!Object.hasOwn(names,key))return false
@@ -310,9 +322,108 @@ export function orderSteward(g,{key,id,food,confirmed=false},t=Date.now()){
    if(!availableBeds(g,key).length||key==='sow'&&!seeds.includes(id))return false
  }else if(key==='fruit'?g.fruit>t:!Number.isInteger(id)||!eligible(g,key,id,food,t))return false
  const order={key,id,food,confirmed:confirmed===true}
+ if(forDish!=null){
+   if(key!=='butcher'||e.kitchen.waiting!==forDish||!missingDish(g,forDish)[herds[id].meat])return false
+   order.forDish=forDish
+ }
  if(g.steward){
    dismiss(g,t)
    if(g.steward){e.priority=order;return true}
  }
  return giveOrder(g,order,t)
+}
+
+// A family pot costs the recipe plus one rice crate. Prep batches go to stock.
+function dishBill(g,id){
+ const stock=freeStock(g),k=g.estate.kitchen,req={...recipeNeeds({inv:stock},recipeIndex.get(id))}
+ if(!ingredients.has(id))req[52]=(req[52]||0)+1
+ const missing={},bill=[]
+ for(const [key,n] of Object.entries(req)){
+   const part=+key,take=Math.min(n,k.stores[part]||0),rest=n-take
+   const have=part===9&&flexibleFish.has(id)?fishCount({inv:stock}):stock[part]
+   if(rest>have)missing[part]=rest-have
+   bill.push({part,take,rest})
+ }
+ return {bill,missing}
+}
+export function missingDish(g,id){return dishBill(g,id).missing}
+function requestedSeed(g,steps){
+ const id=g.estate.kitchen.waiting
+ if(id==null)return
+ return Object.keys(missingDish(g,id)).map(Number).find(n=>seeds.includes(n)&&
+   !g.plots.some(p=>p?.id===n)&&!steps.some(s=>s.crop===n))
+}
+function cookWaiting(g,t){
+ const k=g.estate.kitchen,id=k.waiting,i=recipeIndex.get(id)
+ if(i==null||k.pot||chefAway(g)||meeting(g.guard,14,t))return false
+ const m=minuteOf(t)%1440,machine=station(i),prep=ingredients.has(id),a=g.life.activity
+ if(m<320||m>=1270||!prep&&k.plate||g.queues[machine].length||
+    a?.pending&&a.key==='cook'&&station(a.recipe)===machine)return false
+ const {bill,missing}=dishBill(g,id)
+ if(Object.keys(missing).length||syncPower(g,t).cut)return false
+ for(const {part,take,rest} of bill){
+   if(take)k.stores[part]-=take
+   if(rest){g.inv[part]-=rest;k.spent[part]=(k.spent[part]||0)+rest}
+ }
+ const end=t+duration(g,i)
+ g.queues[machine].push({id,start:t,end,chef:!prep})
+ if(!prep){
+   k.pot={id,machine,due:t}
+   k.recent=[...k.recent.filter(n=>n!==id),id]
+   if(t>=k.due-1200000)k.due=mealAfter(t+1200000)
+   k.next=Math.min(k.next,end)
+ }
+ delete k.waiting
+ return true
+}
+export function askMai(g,id,t){
+ if(!recipeIndex.has(id))return false
+ syncSteward(g,t)
+ const k=g.estate.kitchen
+ if(k.pot||k.plate&&!ingredients.has(id))return false
+ if(k.waiting!=null){
+   if(!ingredients.has(id)||!missingDish(g,k.waiting)[id])return false
+   const waiting=k.waiting
+   k.waiting=id
+   const ok=cookWaiting(g,t)
+   k.waiting=waiting
+   return ok
+ }
+ k.waiting=id
+ cookWaiting(g,t)
+ return true
+}
+export function cancelDish(g,id,t){
+ syncSteward(g,t)
+ const e=g.estate,k=e.kitchen
+ if(id==null||k.waiting!==id)return false
+ delete k.waiting
+ if(e.priority?.forDish===id)e.priority=null
+ if(g.steward?.forDish===id&&!g.steward.done)dismiss(g,t)
+ return true
+}
+export function bringDish(g,at,t){
+ syncSteward(g,t)
+ const k=g.estate.kitchen,p=k.plate,m=minuteOf(t)%1440
+ if(!p||p.at!==at||p.bring!=null||p.serving!=null||g.life.activity||g.life.table?.until>t||
+    m<320||m>=1289||chefAway(g)||meeting(g.guard,14,t)||g.life.hunger>=99.5)return false
+ p.bring=t
+ return true
+}
+function syncMeals(g,t){
+ const k=g.estate.kitchen,p=k.plate
+ let changed=false
+ if(p?.bring!=null&&t>=p.bring){
+   const end=p.bring+serviceTime
+   if(g.life.activity||g.life.table?.until>t||chefAway(g)||meeting(g.guard,14,t)){
+     delete p.bring;changed=true
+   }else if(t>=end){
+     syncLife(g,end)
+     delete p.bring
+     if(eat(g,p.id,items[p.id][0],false,p.at,true))k.lastService={id:p.id,at:end}
+     changed=true
+   }
+ }
+ if(syncKitchen(g,t))changed=true
+ return cookWaiting(g,t)||changed
 }
