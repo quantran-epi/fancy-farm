@@ -144,24 +144,24 @@ prism([(.183,.455),(.291,.47),(.195,.51)],0,.058,'ff7e17')
 for s in (-1,1):S(.159,.491,.064*s,.017,.017,.014,dark,6)
 finish('weatherCock',.127)
 
-# Two open beds with oiled boards, end caps and a damp edge after watering.
+# Weathered sleepers, steel caps and darker furrows after watering.
 for wet in (0,1):
-    B(0,.105,0,1.744,.193,1.744,['824327','503125'][wet],.066)
+    B(0,.105,0,1.744,.193,1.744,['68513c','43372b'][wet],.066)
     for j in range(3):
-        B(0,.179,(j-1)*.54,1.645,.095,.475,['aa5c31','6a3d29'][wet],.043)
+        B(0,.179,(j-1)*.54,1.645,.095,.475,['866347','543e31'][wet],.043)
     for side in (-1,1):
-        B(.854*side,.105,0,.091,.209,1.739,cedar,.022)
-        B(0,.117,.854*side,1.74,.214,.086,'d88d4e',.021)
+        B(.854*side,.105,0,.091,.209,1.739,'685542',.022)
+        B(0,.117,.854*side,1.74,.214,.086,'80674c',.021)
         for corner in (-1,1):
-            B(.84*side,.135,.84*corner,.142,.269,.142,wood,.022)
-            B(.84*side,.272,.84*corner,.128,.036,.128,'ffcc7a',.016)
-            B(.84*side,.297,.84*corner,.046,.017,.046,blue,.007)
+            B(.84*side,.135,.84*corner,.142,.269,.142,'514937',.022)
+            B(.84*side,.272,.84*corner,.128,.036,.128,'66675c',.016)
+            B(.84*side,.297,.84*corner,.046,.017,.046,'393b38',.007)
         for j in range(3):
             x=(j-1)*.55
-            B(x,.149,.899*side,.414,.017,.008,'b26a41',0,(0,0,.027*side))
+            B(x,.149,.899*side,.414,.017,.008,'594837',0,(0,0,.027*side))
     for i in range(16):
         x,z=R(-.774,.774),R(-.754,.754)
-        B(x,.226,z,R(.039,.093),.022,.036,pick(['814128','d67e42'] if not wet else ['915934','543127']),0,(0,R(0,pi),0))
+        B(x,.226,z,R(.039,.093),.022,.036,pick(['674933','977352'] if not wet else ['674933','48372b']),0,(0,R(0,pi),0))
     finish('rainBed' if wet else 'cedarBed',.124)
 
 # Margin planting, with space behind each stem for the fence.

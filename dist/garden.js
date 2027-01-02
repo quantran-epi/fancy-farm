@@ -1,10 +1,16 @@
-import {lodge,kitchen,mill,house,store,barnYard,slant,west} from './yard-plan.js'
+import {lodge,kitchen,mill,house,store,barnYard,slant,west,lake} from './yard-plan.js'
 import {minuteOf,storm} from './climate.js'
 const {PI,sin,cos,abs,max,min}=Math
 const {x:rootX,z:rootZ}=barnYard,size=1.071
 function joint(x,z){
  const yaw=slant.barn
  return [rootX+size*(x*cos(yaw)+z*sin(yaw)),rootZ+size*(z*cos(yaw)-x*sin(yaw))]
+}
+export function fortGarden(put,fields,scale){
+ // The high supports face away from the harvesting side of each bed.
+ for(const [x,z] of fields)put('fortBed',x,z,scale,PI/2,0,scale,1)
+ put('fortFieldKit',2.992,5.19)
+ put('fortBank',lake.x,lake.z)
 }
 export function gardenScene(put,lamps){
  put('redBarn',rootX,rootZ,size,slant.barn)

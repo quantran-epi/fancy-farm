@@ -621,6 +621,50 @@ def blades():
    B(.16*(w/.34),(a+b)/2,.07,w,b-a,.04,cream if a<1 else sea,.015,(0,.30,0))
   spin(k,i*pi/2,axis='Z')
  finish('fortBlades',.1)
+def growing():
+ # Trellises follow the outer sleepers, away from the central harvesting aisle.
+ x=.797
+ for z in (-.786,.786):
+  C(x,.196,z,.036,1.14,oak[1],.81,.004,7)
+  C(x,.653,z,.04,.064,iron,1,.004,7)
+  C(x,.766,z,.047,.036,web,1,.004,7)
+ for h in (.385,.666):
+  line((x,h,-.789),(x,h,.789),.024,oak[2],b=.004)
+ for j in range(6):
+  z=-.78+j*.26
+  line((x,.378,z),(x,.671,z+.26),.009,web,b=0)
+  line((x,.378,z+.26),(x,.671,z),.009,web,b=0)
+ # Short facing blocks with a small reveal for the soil.
+ for k in range(5):
+  z=-.68+k*.34
+  B(.862,.091,z,.104,.184,.33,ash[k%4],.024)
+ finish('fortBed',.09)
+ # Low bench and tools live in the strip between plots and border, not on a footpath.
+ for x in (-.475,.475):
+  B(x,.307,0,.069,.62,.197,iron,.01)
+  B(x,.24,0,.121,.084,.226,oak[0],.01)
+ B(0,.578,0,1.109,.065,.291,oak[2],.012)
+ for j in range(4):
+  x=-.378+j*.151
+  C(x,.647,.012,.065,.102,olive,.88,.008,8)
+  C(x,.708,.012,.029,.048,slate,1,.005,8)
+  B(x,.684,.077,.083,.058,.01,web,.002)
+ for i in range(2):
+  x=.259+i*.132
+  C(x,.735,0,.026,.18,oak[i],1,.003,7)
+  B(x,.622,0,.084,.083,.057,zinc,.016)
+ fieldCase(0,.089,0,.641,.315,.21)
+ finish('fortFieldKit',.16)
+ # Rough stone edging in pond-local coordinates. Leave the spillway and dock open.
+ for i in range(44):
+  a=i*tau/44
+  x=1.69*sin(a);z=2.50*cos(a)
+  if z< -1.26 or z>1.79 and abs(x)<1.15:continue
+  h=.11+.035*cos(13*a)
+  B(x,.012,z,.399 if abs(x)>1.12 else .305,h+.112,.229,ash[i%4],.053,(.08*sin(4*a),atan2(2.50*sin(a),1.69*cos(a)),.046*cos(a*6)))
+  if i%4==0:C(x,.144,z,.057,.425,oak[i%3],.9,.007,8);C(x,.36,z,.057,.054,iron,1,.006,8)
+ finish('fortBank',.09)
+
 def rails():
  for s in (-1,1):B(s*.9015,.47,0,.10,.98,.10,iron,.018);B(s*.9015,.975,0,.13,.045,.13,olive,.012)
  for i,y in enumerate((.24,.48,.72)):B(0,y,0,1.78,.15,.05,oak[i],.014)
@@ -651,7 +695,7 @@ def lookout():
 half=[i for i in range(N) if i>=38 or i<=5],[i for i in range(6,18)],[i for i in range(18,38)]
 for name,ids in zip(('fortWest','fortSouth','fortEast'),half):wall(name,ids)
 deck();crag();quay();dock();bunker();turret();paving();gate()
-villa();barn();cabin();kitchen();depot();turbine();blades();rails();lantern();lookout()
+villa();barn();cabin();kitchen();depot();turbine();blades();rails();lantern();lookout();growing()
 head=json.dumps(models,separators=(',',':')).encode();head+=b' '*((-len(head))%4)
 out=Path(sys.argv[sys.argv.index('--')+1])/'fort-cast.bin.gz'
 out.write_bytes(gzip.compress(struct.pack('<I',len(head))+head+bytes(buf),9,mtime=0));print('bytes',out.stat().st_size)

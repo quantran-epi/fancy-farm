@@ -2,15 +2,17 @@
 
 ## Ưu tiên đồi chính · 02/01/2027 · đọc trước
 
-Người chơi duyệt hướng quân đội như M4/M7 và muốn đẩy ngay sau mỗi mốc. Phối cảnh là tham khảo, không phải ảnh trong app. Đã đẩy M1 `98de4f6`, M2 `e883cd4`, M3 `323a282`. M4 và M7 có sẵn. M5 và M6 làm sau đồi. Thị sát F3 giữ riêng, chưa ghép.
+Chỉ có một đồi của Minh. Các số trong tên commit cũ là thứ tự đợt sửa, không phải địa điểm. Người chơi duyệt hướng quân đội như M4/M7 và muốn đẩy ngay sau mỗi mốc. Phối cảnh là tham khảo, không phải ảnh trong app. Đã đẩy M1 `98de4f6`, M2 `e883cd4`, M3 `323a282`. M4 và M7 có sẵn. M5 và M6 làm sau đồi. Thị sát F3 giữ riêng, chưa ghép.
 
 Đã viết kế hoạch ở đầu [PLAN.md](PLAN.md). Giữ sân trên mỏm đá, phối vật liệu M4 và M7, không tạo trạm mới. Mỗi bước cập nhật ba tệp tiến độ và đẩy lên `main`.
 
-- **Đồi 1** sau `6c182f7`. Hiên nhà Minh đã có tường ốp đá, bàn bản đồ, bộ đàm và thùng dã chiến. Mái có khoảng hở cho thang. Sân thượng bỏ bạt sọc. Đường lát đá xám, đèn bọc thép, hàng rào gỗ và cổng chuồng cùng tông. Thêm test cửa và thang. Đạt 527/527 bài kiểm thử. Gói Blender 1,656,377 byte.
+- **Hiên nhà Minh và đường lát đá** sau `6c182f7`. Hiên nhà Minh đã có tường ốp đá, bàn bản đồ, bộ đàm và thùng dã chiến. Mái có khoảng hở cho thang. Sân thượng bỏ bạt sọc. Đường lát đá xám, đèn bọc thép, hàng rào gỗ và cổng chuồng cùng tông. Thêm test cửa và thang. Đạt 527/527 bài kiểm thử. Gói Blender 1.656.377 byte.
 
-- **Đồi 2** sau `a571efa`. Nhà chung có ba lô, giá đồ và mái tôn tối. Bếp có quầy chia suất. Kho có màn ngụy trang, thùng quân nhu và lối trượt cửa thông thoáng. Nhà nông cụ giữ đồng hồ và thay mái. Thêm kiểm tra khoảng hở cửa. Đạt 528/528 bài kiểm thử. Gói Blender 1,734,015 byte.
+- **Nhà chung, bếp và kho** sau `a571efa`. Nhà chung có ba lô, giá đồ và mái tôn tối. Bếp có quầy chia suất. Kho có màn ngụy trang, thùng quân nhu và lối trượt cửa thông thoáng. Nhà nông cụ giữ đồng hồ và thay mái. Thêm kiểm tra khoảng hở cửa. Đạt 528/528 bài kiểm thử. Gói Blender 1.734.015 byte.
 
-**Bước kế tiếp** Đồi 3. Làm sân tăng gia và bờ ao. Giữ nguyên sản lượng, lối đi và mặt nước. Xem các lệnh ở đầu PLAN.md.
+- **Sân tăng gia và bờ ao** sau `2dade26`. Sân tăng gia đã có 12 giàn quay về mép sau, viền gỗ và đá, bàn dụng cụ và bờ ao. Thêm kiểm tra đất trồng, chỗ đứng khi thu hoạch, lối câu và vùng của guồng nước. Không thay đổi logic sinh hoạt hoặc vật nuôi. Đạt 529/529 bài kiểm thử. Gói Blender 1,784,120 byte.
+
+**Bước kế tiếp** Kiểm tra sinh hoạt và góc nhìn ngay trên đồi này. Bản máy hiện tại thiếu Chrome. Đã dựng riêng các mô hình trên OpenGL ES, chưa nghiệm thu trong trình duyệt. Nếu chưa có máy phù hợp, giữ mục này mở và tiếp tục M5, M6. Xem các lệnh ở đầu PLAN.md.
 
 ## Năm trạm còn lại · 02/01/2027
 

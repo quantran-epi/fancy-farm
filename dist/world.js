@@ -48,7 +48,7 @@ import {gateZ} from './territories.js'
 import {yards} from './camp-yards.js'
 import {detailedCamps,gateMesh,withSettlements,settlements,drawLocal} from './settlements.js'
 import {yard,duckNeck,hensAt} from './yard.js'
-import {gardenScene,gardenLife,groundLight} from './garden.js'
+import {gardenScene,gardenLife,groundLight,fortGarden} from './garden.js'
 import {gardenBase,distanceBase,distantSet,distantObject,farView} from './detail.js'
 import {turbineX,turbineZ,turbineScale,inPlant,runHydro} from './hydro.js'
 import {machineRunning,lightOn} from './power.js'
@@ -539,6 +539,7 @@ function world(){
  ramparts(put,fort)
  if(fort){
    put('fortPosts',-4.35+west,penGate[1])
+   fortGarden(put,fields,plotScale)
    // Root clumps on exposed seams below the wire, clear of the climbing lanes.
    for(const [x,y,z] of [[-14.34,-7.2,.89],[-13.36,-7.23,4.47],[12.9,-7.29,3.89],[14.13,-7.45,.06],
      [-1.01,-7.35,-13.78],[-10.84,-7.47,-14.37],[12.12,-7.39,-13.7],[-14.52,-7.22,-12.09],[9.14,-7.15,-14.05],[14.11,-7.24,-12.16]]){
@@ -643,7 +644,10 @@ function world(){
    if(z>2.472&&abs(x-lake.x)<.963||inPlant(x,z))continue
    if(offWalk(x,z)<.3)continue
    if(i%4===0&&offWalk(x,z)>.7)bush(x,z,between(.487,.741))
-   else peb(choice(['a5a48a','878e81']),x,-.072,z,.217,.231,.316,a,true)
+   else{
+     const c=choice(['a5a48a','878e81'])
+     if(!fort||z<lake.z-1.26)peb(c,x,-.072,z,.217,.231,.316,a,true)
+   }
  }
  for(let i=0;i<86;i++){
    let x=between(5.3,8.435)+east,z=between(-1.58,2.63)

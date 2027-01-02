@@ -2,9 +2,11 @@
 
 ## Đồi chính theo phong cách M4/M7 · 02/01/2027
 
-- **Đồi 2** sau `a571efa`. Nhà chung có ba lô, giá đồ và mái tôn tối. Bếp có quầy chia suất. Kho có màn ngụy trang, thùng quân nhu và lối trượt cửa thông thoáng. Nhà nông cụ giữ đồng hồ và thay mái. Thêm kiểm tra khoảng hở cửa. Đạt 528/528 bài kiểm thử. Gói Blender 1,734,015 byte.
+- **Sân tăng gia và bờ ao** sau `2dade26`. Sân tăng gia đã có 12 giàn quay về mép sau, viền gỗ và đá, bàn dụng cụ và bờ ao. Thêm kiểm tra đất trồng, chỗ đứng khi thu hoạch, lối câu và vùng của guồng nước. Không thay đổi logic sinh hoạt hoặc vật nuôi. Đạt 529/529 bài kiểm thử. Gói Blender 1,784,120 byte.
 
-- **Đồi 1** sau `6c182f7`. Hiên nhà Minh đã có tường ốp đá, bàn bản đồ, bộ đàm và thùng dã chiến. Mái có khoảng hở cho thang. Sân thượng bỏ bạt sọc. Đường lát đá xám, đèn bọc thép, hàng rào gỗ và cổng chuồng cùng tông. Thêm test cửa và thang. Đạt 527/527 bài kiểm thử. Gói Blender 1,656,377 byte.
+- **Nhà chung, bếp và kho** sau `a571efa`. Nhà chung có ba lô, giá đồ và mái tôn tối. Bếp có quầy chia suất. Kho có màn ngụy trang, thùng quân nhu và lối trượt cửa thông thoáng. Nhà nông cụ giữ đồng hồ và thay mái. Thêm kiểm tra khoảng hở cửa. Đạt 528/528 bài kiểm thử. Gói Blender 1,734,015 byte.
+
+- **Hiên nhà Minh và đường lát đá** sau `6c182f7`. Hiên nhà Minh đã có tường ốp đá, bàn bản đồ, bộ đàm và thùng dã chiến. Mái có khoảng hở cho thang. Sân thượng bỏ bạt sọc. Đường lát đá xám, đèn bọc thép, hàng rào gỗ và cổng chuồng cùng tông. Thêm test cửa và thang. Đạt 527/527 bài kiểm thử. Gói Blender 1,656,377 byte.
 
 Đã ghi kế hoạch ở đầu PLAN.md sau khi M3 lên main. Phiên sau đọc mục đầu CHECKPOINT-GOI-VIEC.md để chọn đúng bước đang làm. Gói đồi được ưu tiên trước M5, M6 và F3.
 

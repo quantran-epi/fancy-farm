@@ -12033,6 +12033,30 @@ test('field kitchens, quarters and supply store preserve their entrances and loa
    assert.ok(shelter>0,name)
  }
 })
+test('all 12 trellises face away from the harvest step, and the stone bank leaves the wheel and jetty clear',async()=>{
+ const {lake}=await import('./dist/yard-plan.js'),{bedCenter}=await import('./dist/steward.js')
+ const {fortGarden}=await import('./dist/garden.js')
+ const raw=gunzipSync(fs.readFileSync('dist/fort-cast.bin.gz')),start=4+raw.readUInt32LE(0)
+ const pack=JSON.parse(raw.subarray(4,start)),fields=Array.from({length:12},(_,i)=>bedCenter(i)),placed=[]
+ fortGarden((...p)=>placed.push(p),fields,.945)
+ assert.equal(placed.filter(([id])=>id==='fortBed').length,12)
+ for(const [id,x,z,w=1,a=0,y=0,d=w,h=w] of placed){
+   const [,off,n]=pack.find(([name])=>id===name)
+   for(let i=0;i<n;i++){
+     const k=start+off+12*i,dx=raw.readInt16LE(k)/1000*w,dz=raw.readInt16LE(k+4)/1000*d
+     const u=x+dx*Math.cos(a)+dz*Math.sin(a),v=z+dz*Math.cos(a)-dx*Math.sin(a)
+     if(id==='fortBed'){
+       assert.ok(z-v>.65&&Math.abs(u-x)<.87)
+       for(const [bx,bz] of fields)assert.ok(Math.hypot(u-bx+Math.sign(bx)*.702,v-bz)>.35)
+     }
+     if(id==='fortFieldKit')assert.ok(onPaving(u,v)>0&&v>5&&v<5.42)
+     if(id==='fortBank'){
+       assert.ok(!inPlant(u,v))
+       if(v>2.47)assert.ok(Math.abs(u-lake.x)>.96)
+     }
+   }
+ }
+})
 test('the sculpted base pack holds the whole wall and every modern building inside the old footprints',()=>{
  const raw=gunzipSync(fs.readFileSync('dist/fort-cast.bin.gz')),start=4+raw.readUInt32LE(0)
  const pack=new Map(JSON.parse(raw.subarray(4,start)).map(([id,o,n])=>[id,[o,n]]))

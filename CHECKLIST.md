@@ -3,10 +3,10 @@
 ## Đồi Minh theo phong cách M4/M7 · 02/01/2027
 
 - [x] Người chơi duyệt phong cách và yêu cầu kế hoạch triển khai, cập nhật từng mốc.
-- [x] Đồi 1 · Hiên chỉ huy, mái bạt sân thượng, đường lát đá.
-- [x] Đồi 2 · Nhà lính, bếp, nhà nông cụ, kho và mái drone.
-- [ ] Đồi 3 · Sân tăng gia và bờ ao.
-- [ ] Đồi 4 · Kiểm tra sinh hoạt, góc nhìn, ban đêm và máy yếu.
+- [x] Hiên chỉ huy, mái bạt sân thượng, đường lát đá.
+- [x] Nhà lính, bếp, nhà nông cụ, kho và mái drone.
+- [x] Sân tăng gia và bờ ao.
+- [ ] Kiểm tra sinh hoạt, góc nhìn, ban đêm và máy yếu.
 
 ## Thị sát M1–M7 · 02/01/2027
 
