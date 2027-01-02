@@ -26,7 +26,7 @@ import {gesture as carryGesture,doorGrip,ceramic} from './gestures.js'
 import {salon,salonEye,playSalon,salonTap} from './salon.js'
 import {chimney,foot,climbTime,installFurnishings,veranda,roofPose,rooftop} from './terrace.js'
 import {cabinInterior} from './cabin-view.js'
-import {lodge,mill,atLodge,atMill,west,east,house,slant,lake,rearWall,pen as fold,grainTub,inPen,penGate,aisle,onPaving,avenue} from './yard-plan.js'
+import {lodge,kitchen as cookhouse,mill,atLodge,atKitchen,atMill,orchard,home,west,east,house,slant,lake,rearWall,pen as fold,grainTub,inPen,penGate,aisle,onPaving,avenue} from './yard-plan.js'
 import {chefName,chefId,serving,kitchenActor,inSuite,suite,serveActor} from './chef.js'
 import {windowX,furnish,roomActors,roomLabels,roomSpace,tagAt} from './quarters.js'
 import {drawResident} from './camp-scene.js'
@@ -86,7 +86,8 @@ function layout(){
  for(let i=0;i<12;i++)fields.push(bedCenter(i))
 }
 let trip=null,view=null,onFrame,workTarget=null
-let barn=false,indoor=false,hero,route=[],walkPhase=0,lastFrame=0,activity='',appleReady=true
+// Rooms: 0 outdoors, 1 in Minh's house, 2 in the kitchen. Both share one door frame.
+let barn=false,indoor=0,leftRoom=1,hero,route=[],walkPhase=0,lastFrame=0,activity='',appleReady=true
 const base=()=>indoor?houseView(W,H,baseScale()):{x:-.25,z:1.0,yaw:.111,pitch:.643,zoom:1}
 const cam=base(),target={...cam}
 const greet=greetings()
@@ -154,7 +155,9 @@ function walkable(x,z){
    hypot(x-a,z-b)<hypot(hero.x-a,hero.z-b))
 }
 export function firstPerson(enabled){
+ const rebuild=indoor&&!barn&&wanted!==enabled
  wanted=enabled;throughDoor=false
+ if(rebuild){world();shadowDirty=true}
  if(enabled){
    if(!trip&&!activity)route=[]
    previousRoom=indoor
@@ -402,6 +405,28 @@ function terrain(){
 function put(id,x,z,s=1,a=0,y=0,dz=s,dy=s,casts=true){
  let obj=[id,x,y,z,a,s,dy,dz,0,casts];scene.push(obj);return obj
 }
+// One wall splits the long cabin. Minh keeps the bed and the hearth, Mai the stoves.
+function partition(put,cooking){
+ const x=cooking?-.78:1.74,side=cooking?1:-1
+ const box=(k,y,z,w,h,d,out=0)=>put('loft_'+k,x+side*out,z,w,0,y,d,h)
+ for(let i=0;i<12;i++)box(i%3?'honey':'linen',.157+i*.31,0,.16,.308,8.6)
+ for(const z of [-3.6,-1.2,1.2,3.6])box('walnut',1.86,z,.1,3.72,.16,.09)
+ for(const y of [.16,3.6])box('walnut',y,0,.12,.24,8.6,.08)
+ if(cooking){
+   // A storage bench by the door, then plates and jars on two open shelves.
+   box('teak',.21,1.66,.56,.42,4.1,.34);box('honey',.445,1.66,.6,.05,4.14,.34)
+   for(const y of [1.35,1.85]){
+     box('teak',y,-.05,.3,.05,2.1,.2)
+     for(let i=0;i<7;i++)box(['cream','lagoon','clay','sage'][(i+y*2|0)%4],y+.13,-.85+i*.27,.15,.2,.15,.2)
+   }
+ }else{
+   // A low sideboard under a framed chart of the valley.
+   box('teak',.26,.17,.36,.52,3.05,.25);box('honey',.54,.17,.4,.05,3.1,.25)
+   for(const z of [-.85,.17,1.19])box('brass',.34,z,.02,.04,.2,.44)
+   box('walnut',1.9,-1.9+1.9,.06,1.12,1.72,.1);box('linen',1.9,0,.03,.98,1.58,.13)
+   box('lagoon',1.72,0,.02,.14,1.5,.15);box('sage',2.1,-.32,.02,.34,.6,.15);box('brass',1.98,.42,.03,.09,.09,.15)
+ }
+}
 const peb=(c,x,y,z,w,h,d,a=0,casts=false)=>put('o'+c,x,z,w,a,y,d,h,casts)
 function fence(x,z,num,angle=0){
  for(let i=0;i<num;i++)build('fence',x+1.803*i*cos(angle),z-1.803*i*sin(angle),1,angle)
@@ -459,33 +484,41 @@ function world(){
    return
  }
  if(indoor){
-   cabinetScene(put,game.guard.armory)
-   for(const name of ['cabin','kitchen','lounge'])put(name,0,0)
-   for(let i=1;i<4;i++){
+   const cooking=indoor===2
+   // Dark joists under the boards. The lawn used to shine through the gaps.
+   put('loft_walnut',0,0,11.8,0,-.035,8.6,.05)
+   put('cabin',0,0);put(cooking?'kitchen':'lounge',0,0)
+   // From above the same wall would hide the gun cabinet.
+   if(wanted)partition(put,cooking)
+   if(!cooking)cabinetScene(put,game.guard.armory)
+   else for(let i=1;i<4;i++){
      const [,,,x,z]=machines[i]
      put(['','oven','mixer','kettle'][i],x,z,.86)
    }
    const doing=game.life.activity?.pending?null:game.life.activity?.key
-   if(game.life.cup&&doing!=='coffee')put('coffee',2.552,.019,1.193,.276,1.019)
-   if(game.life.book!=null&&doing!=='novel')put('novel',-2.738,1.449,.958,-.18,.841)
-   if(game.life.plate!=null&&!game.estate?.kitchen?.plate){
+   if(cooking&&game.life.cup&&doing!=='coffee')put('coffee',2.552,.019,1.193,.276,1.019)
+   if(!cooking&&game.life.book!=null&&doing!=='novel')put('novel',-2.738,1.449,.958,-.18,.841)
+   if(cooking&&game.life.plate!=null&&!game.estate?.kitchen?.plate){
      put('serving',3.126,.085,1,0,1.033)
      if(doing!=='eat')for(let i=0;i<4;i++)peb('f6c983',3.126+.138*sin(5*i),1.137,.085+.165*cos(4*i),.025,.018,.024,i)
    }
-   if(game.life.wood)put('logs',-4.992,-1.221,.854,1.156)
-   lamps.push([-2.544,1.55,-3.452],...[...Array(11)].map((_,i)=>[-5.425+(2*i+1)*.521,3.414-.421*abs(sin((2*i+1)*PI/7)),-3.973]))
+   if(!cooking&&game.life.wood)put('logs',-4.992,-1.221,.854,1.156)
+   lamps.push(...[[-2.544,1.55,-3.452],...[...Array(11)].map((_,i)=>[-5.425+(2*i+1)*.521,3.414-.421*abs(sin((2*i+1)*PI/7)),-3.973])].filter(([x])=>cooking?x>-.6:x<1.6))
    return
  }
  veranda(put)
  if(sculptedFort()){
    slant.house=slant.barn=slant.mill=0
-   put('fortHouse',-5.32+west,-4.44)
- }else put('cottage',house.x,house.z,1.096,slant.house)
+   put('fortHouse',-5.32+home,-4.44)
+ }else put('cottage',house.x,house.z,1.096,slant.house,0,1.096,.64)
  gardenScene(build,lamps)
  build('warehouse',storeX,storeZ)
  lamps.push([storeX-.95,1.46,storeZ+1.4,3],[storeX+.95,1.46,storeZ+1.4,3])
  build('mill',mill.x,mill.z,1.045,slant.mill)
  build('crewHouse',lodge.x,lodge.z,lodge.scale)
+ if(sculptedFort())put('fortKitchen',cookhouse.x,cookhouse.z,cookhouse.scale)
+ else build('crewHouse',cookhouse.x,cookhouse.z,.8)
+ for(const sign of [-1,1])lamps.push([cookhouse.x+.45*sign,1.892,cookhouse.door+.45,0])
  for(const sign of [-1,1]){
    lamps.push([lodge.x+.45*sign,1.892,lodge.door+(sculptedFort()?.45:.105),0])
    if(!sculptedFort())put('daisy',lodge.x+sign*1.07,lodge.door+.258,.616)
@@ -495,10 +528,10 @@ function world(){
  put('crate',-5.883+west,-.548,.87,.09)
  put('hay',-2.26,-5.9,.9,0);put('hay',-2.26,-4.96,.9,0);put('hay',-2.26,-5.43,.78,.05,.63)
  // Group the orchard along the back instead of filling the side aisles.
- tree(-10.24,-4.92,.8,'apple');tree(-3.48,-6.62,.77,'apple')
- tree(-10.35,-1.35,.62,'apple')
+ tree(-3.48,-6.62,.77,'apple')
+ tree(-10.35,-.85,.62,'apple')
  for(const [x,id] of [[-8.15,'cherry'],[-5.32,'apple'],[-2.48,'apple'],[.36,'cherry'],[8.45,'apple']])tree(x,-9.26,.82,id)
- for(let [x,z] of [[-4.36,4.85],[5.05,4.85],[-9.2,-.62],[6.83,2.9],[6.35,-2.52],[-2.3,-2.52],[-4.36,-.84],[5.05,-.84]])lamp(x,z)
+ for(let [x,z] of [[-4.36,4.85],[5.05,4.85],[-8.75,-.5],[6.83,2.9],[6.35,-2.52],[-2.3,-2.52],[-4.36,-.84],[5.05,-.84]])lamp(x,z)
  fence(-3.241,5.04,2);fence(2.139,5.04,2)
  fence(-4.324,.297,3,-PI/2);fence(4.951,.28,3,-PI/2)
  fence(-3.187,-.669,2);fence(2.037,-.669,2)
@@ -511,7 +544,6 @@ function world(){
  fence(-4.35+west,.859,1,-PI/2);build('fence',-4.35+west,4.031,.52,-PI/2,0,1,1)
  put('hay',-5.284+west,.536,.683,.13)
 
- for(let [x,z] of [[-10.16,-2.62],[-3.47,-3.07]])bush(x,z,between(.87,1.51))
  const fort=sculptedFort(),rock=fort?()=>{}:put
  ramparts(put,fort)
  if(fort){
@@ -616,7 +648,7 @@ function world(){
    let x=between(-11.9,11.4),z=between(-9.5,6.2)
    // Nothing grows or drifts onto the dogs' wall walk.
    if(offWalk(x,z)<.3||pond(x,z)<.36||fields.some(([a,b])=>abs(x-a)<.933*plotScale&&abs(z-b)<.933*plotScale))continue
-   if(abs(x-storeX)<1.46&&z< -2.631||atLodge(x,z)||atMill(x,z))continue
+   if(abs(x-storeX)<1.46&&z< -2.631||atLodge(x,z)||atKitchen(x,z)||atMill(x,z))continue
    if(onRoad(x,z)<.12){
      if(onRoad(x,z)<-.054&&rand()<.27){let s=between(.043,.161);peb(choice(['f6c983','f7da98','f1b36a']),x,.003,z,s,.014,s*.717,rand()*6)}
      continue
@@ -822,9 +854,9 @@ function highLights(now){
 function lightSources(){
  if(!indoor)return [...lamps,...sculptedFort()?
    // Porch strip and the lit windows of the new house, then the lodge.
-   [[house.x+1.02,3.45,house.z+2.14],[house.x+.43,2.17,house.z+2.44],[house.x-1.9,1.35,house.z+2.1],[house.x+1.72,1.42,house.z+2.1],[lodge.x+1.108,1.29,lodge.z+1.08,1],[lodge.x-1.108,1.29,lodge.z+1.08,1]]:
-   [[-4.94+west,3.032,-2.524],[-6.36+west,1.47,-2.583],[-3.67+west,1.47,-2.827],[lodge.x+.27,1.25,-3.798,1]]]
- return !view&&warm(game.life)?[...lamps,[-4.621,.697,0,'fire']]:lamps
+   [[house.x+.43,2.17,house.z+2.44],[house.x-1.9,1.35,house.z+2.1],[house.x+1.72,1.42,house.z+2.1],[lodge.x+1.35,1.29,lodge.z+1.08,1],[lodge.x-1.35,1.29,lodge.z+1.08,1],[cookhouse.x+.95,1.36,cookhouse.z+1.1]]:
+   [[-6.36+home,1.47,-2.583],[-3.67+home,1.47,-2.827],[lodge.x+.27,1.25,-3.798,1]]]
+ return !view&&indoor===1&&warm(game.life)?[...lamps,[-4.621,.697,0,'fire']]:lamps
 }
 function fixed(){
  litFixtures=eyes?visibleLamps(lightSources(),game,eyes,lightLevel):null
@@ -900,14 +932,14 @@ function fixed(){
  changed=false
 }
 function clearPath(x,z,inside=indoor){
- if(inside)return !atCabinet(x,z)&&abs(x)<5.21&&z>-2.21&&z<3.57&&!(x<-2.44&&z<-.364)&&!(x<-4.145&&z<1.349)&&!(abs(x+2.674)<1.568&&abs(z-1.131)<.997)&&!(x<-.552&&z>2.024)&&!(abs(x-3.198)<1.497&&z>-1.619&&z<2.839)&&!(x>4.338&&z<1.061)
+ if(inside)return (inside===2?x>-.1:x<1.3&&!atCabinet(x,z))&&abs(x)<5.21&&z>-2.21&&z<3.57&&!(x<-2.44&&z<-.364)&&!(x<-4.145&&z<1.349)&&!(abs(x+2.674)<1.568&&abs(z-1.131)<.997)&&!(x<-.552&&z>2.024)&&!(abs(x-3.198)<1.497&&z>-1.619&&z<2.839)&&!(x>4.338&&z<1.061)
  if(abs(x-summit.x)<.89&&abs(z-summit.z)<.98)return false
- if(atLodge(x,z)||atMill(x,z)||inPlant(x,z)||z<=-10.54||radius(x,z)>.976||abs(x-storeX)<1.622&&abs(z-storeZ)<1.623)return false
+ if(atLodge(x,z)||atKitchen(x,z)||atMill(x,z)||inPlant(x,z)||z<=-10.54||radius(x,z)>.976||abs(x-storeX)<1.622&&abs(z-storeZ)<1.623)return false
  // The crank housing and the twin posts of the boat hoist.
  if(z>5.872&&(abs(x-hoist.x)<.32||abs(x-davit.x)<.72))return false
  const beds=z>-.982&&z<5.42&&x> -4.5&&x<5.18&&(x<avenue[0]-.253||x>avenue[2]+.111)
  const herd=z>-.3&&z<5.689&&x> -10.6&&x< -6.12
- return pond(x,z)>.43&&!beds&&!herd&&!(x> -10.02&&x< -4.62&&z< -1.991)&&!(abs(x+.315)<2.238&&z< -3.671)&&!trees.some(([a,b,s])=>hypot(x-a,z-b)<s*.627)
+ return pond(x,z)>.43&&!beds&&!herd&&!(x< -5.82&&z< -1.991&&z> -7.1)&&!(abs(x+.315)<2.238&&z< -3.671)&&!trees.some(([a,b,s])=>hypot(x-a,z-b)<s*.627)
 }
 // A map selection now walks to a reachable approach, then turns towards
 // the subject. No inventory action is dispatched by the navigation.
@@ -1015,7 +1047,9 @@ function pathAcross(startX,startZ,x,z,inside=indoor){
  return path
 }
 export function enter(value,restore=false){
+ value=+value
  if(!restore&&indoor===value&&hero)return
+ leftRoom=indoor||1
  held=null
  if(value||restore)endEscort(game.guard)
  arriveAt=null;film=null;barn=false;indoor=value
@@ -1036,7 +1070,7 @@ function barnCamera(){
  }
 }
 function barnScene(key='',resume=false){
- barn=indoor=true;view='stable';activity=key;trip=null
+ barn=true;indoor=1;view='stable';activity=key;trip=null
  hero={x:0,z:4.52,a:PI};route=[]
  if(key){
    const {side,z}=stall(game.life.activity.id)
@@ -1077,7 +1111,7 @@ let suiteOrigin
 export function viewSuite(){
  if(view==='suite')return
  suiteOrigin={lodge:view==='lodge',indoor,hero:{...hero},camera:{...target}}
- indoor=true
+ indoor=1
  view='suite'
  if(!suiteOrigin.lodge){
    world();shadowDirty=true
@@ -1098,7 +1132,7 @@ function roomCamera(){
    (nearTable?1.139:-.873)-dx*sin(yaw)+dz*cos(yaw),fit/baseScale(),yaw,pitch)
 }
 export function visitLodge(closeUp=false){
- indoor=true;barn=false;view='lodge';trip=null;activity=''
+ indoor=1;barn=false;view='lodge';trip=null;activity=''
  route=[];nearTable=closeUp;roomSeats=[];roomBadges=[]
  for(const el of mapPins.values())el.hidden=true
  world();roomCamera();Object.assign(cam,target);shadowDirty=changed=true
@@ -1119,13 +1153,13 @@ export function clubCamera(channel=-1){
    if(indoor)enter(false,true)
    observeOutpost(channel);cutToView=true
  }else{
-   indoor=true;view='salon';barn=false;trip=null;route=[]
+   indoor=1;view='salon';barn=false;trip=null;route=[]
    head.reset();previousRoom=true
    world();changed=shadowDirty=true
  }
 }
 export function visitStore(){
- indoor=true;barn=false;view='warehouse';trip=null;activity=''
+ indoor=1;barn=false;view='warehouse';trip=null;activity=''
  hero={x:0,z:3.32,a:PI};route=[[0,.717]]
  world();shadowDirty=changed=true
  storeCamera();Object.assign(cam,target)
@@ -1150,7 +1184,7 @@ export function interact(key,resume=false,nextBed=false){
  const table=station&&['cook','collect'].includes(key)
  const point=garden?[bed[0]-Math.sign(bed[0])*.743*plotScale,bed[1],Math.sign(bed[0])*PI/2]:
    table?[station[3],indoor?-2.182:mill.work,PI]:
-   {wood:[-6.647+west,-1.675,-1.358],fruit:[-7.064+west,-1.069,-.916],repair:[mill.x,mill.work,PI]}[key]
+   {wood:[-9.2,-1.55,-1.02],fruit:orchard,repair:[mill.x,mill.work,PI]}[key]
  if(point){
    const [x,z,yaw]=point
    if(nextBed){
@@ -1295,7 +1329,7 @@ export function followTraveler(position,width=1,yaw=.23){
  // A radio order from the house must show boarding immediately. Keep
  // Minh's position and gaze while the outside scene hosts the camera.
  if(indoor){
-   travelerRoom={hero:{...hero},camera:{...target},look:{...walk.look}}
+   travelerRoom={room:indoor,hero:{...hero},camera:{...target},look:{...walk.look}}
    enter(false)
  }
  view='traveler';travelerPosition=position;trackedTraveler=null
@@ -1635,7 +1669,7 @@ export function depart(){
  observing=false
  throughDoor=false
  if(travelerRoom){
-   enter(true,true)
+   enter(travelerRoom.room,true)
    Object.assign(hero,travelerRoom.hero)
    Object.assign(target,travelerRoom.camera)
    Object.assign(cam,target)
@@ -1712,7 +1746,7 @@ export function journey(kind,ready,resume=false){
    ready()
    return
  }
- const dest={salon:[-1.47,-1.78],summit:ladder,lodge:[lodge.x,lodge.step],warehouse:[storeX,storeZ+2.32],barn:[-.31,-3.52],inside:[-4.941+west,-1.491],outside:[.051,3.45],fish:[6.75+east,3.75],guard:[-.25,6],drop:[operator.x,operator.z]}[kind]
+ const dest={salon:[-1.47,-1.78],summit:ladder,lodge:[lodge.x,lodge.step],cookhouse:[cookhouse.x,cookhouse.step],warehouse:[storeX,storeZ+2.32],barn:[-.31,-3.52],inside:[-4.941+home,-1.491],outside:[.051,3.45],fish:[6.75+east,3.75],guard:[-.25,6],drop:[operator.x,operator.z]}[kind]
  walkTo(...dest)
  // A stopped walk can already round to the operator's grid cell. Finish
  // the last few centimetres too so the arm always reaches the handle.
@@ -1722,15 +1756,17 @@ export function journey(kind,ready,resume=false){
  trip={kind,ready,age:0,settled:false}
  if(kind==='summit')focus(-1,-1.7,1.54,.19,.695)
  else if(kind==='lodge')focus(lodge.x-.807,-1.994,1.865,.132,.586)
+ else if(kind==='cookhouse')focus(cookhouse.x+.3,-1.994,1.865,.132,.586)
  else if(kind==='warehouse')focus(storeX-.42,storeZ+1.406,2.174,-.18,.596)
  else if(kind==='barn')focus(-.31,-3.82,1.84,.13,.633)
- else if(kind==='inside')focus(-3.289+west,-2.087,1.423,.167,.543)
+ else if(kind==='inside')focus(-3.289+home,-2.087,1.423,.167,.543)
  else if(kind==='outside')focus(-.11,.669,1.157,.158,.646)
  else go(kind==='fish'?3:0,3.478,1.315)
 }
 export function arrival(inside,ready){
- Object.assign(hero,inside?{x:.1,z:3.72,a:PI}:{x:-4.945+west,z:-2.49,a:.115})
- route=inside?[[.1,.65]]:[[-4.86+west,-1.275]]
+ const cook=leftRoom===2
+ Object.assign(hero,inside?{x:.1,z:3.72,a:PI}:cook?{x:cookhouse.x,z:cookhouse.door+.098,a:0}:{x:-4.945+home,z:-2.49,a:.115})
+ route=inside?[[.1,.65]]:cook?[[cookhouse.x,-1.62]]:[[-4.86+home,-1.275]]
  trip={kind:inside?'entered':'exited',age:0,settled:false,ready}
 }
 export function fishingPhase(phase,id=9){
@@ -1790,17 +1826,18 @@ function direct(dt){
    if(k==='fish')focus(6.79+east,.03,3.325,2.081,.582)
 
    if(k==='lodge')focus(lodge.x,lodge.z+.778,2.55,.172,.518)
-   if(k==='inside')focus(-4.99+west,-2.624,2.368,.178,.473)
+   if(k==='cookhouse')focus(cookhouse.x,cookhouse.z+.778,2.55,.172,.518)
+   if(k==='inside')focus(-4.99+home,-2.624,2.368,.178,.473)
    if(k==='drop')focusHoist()
    if(k==='guard')focus(0,5.44,3.57,-.64,.52)
  }
  m.age+=dt
- const aim={lodge:PI,warehouse:PI,inside:PI+.115,guard:.1,fish:fishingYaw,drop:operator.a,outside:0}[k]
+ const aim={lodge:PI,cookhouse:PI,warehouse:PI,inside:PI+.115,guard:.1,fish:fishingYaw,drop:operator.a,outside:0}[k]
  if(aim!==undefined)hero.a+=atan(sin(aim-hero.a),cos(aim-hero.a))*(1-Math.exp(-dt*6.6))
- const wait={salon:.38,terrace:climbTime,downstairs:climbTime,lodge:1.113,summit:ascent,descend:ascent,warehouse:.88,barn:.32,inside:1.447,outside:.53,entered:.01,exited:.53,fish:.819,guard:1.25,drop:.957}[k]
- if(k==='lodge'){
-   const p=smooth((m.age-.357)/.756)
-   hero.x=m.x+(lodge.x-m.x)*p;hero.z=m.z+(lodge.door+.098-m.z)*p
+ const wait={salon:.38,terrace:climbTime,downstairs:climbTime,lodge:1.113,cookhouse:1.113,summit:ascent,descend:ascent,warehouse:.88,barn:.32,inside:1.447,outside:.53,entered:.01,exited:.53,fish:.819,guard:1.25,drop:.957}[k]
+ if(k==='lodge'||k==='cookhouse'){
+   const p=smooth((m.age-.357)/.756),to=k==='lodge'?lodge:cookhouse
+   hero.x=m.x+(to.x-m.x)*p;hero.z=m.z+(to.door+.098-m.z)*p
    walkPhase+=dt*7.2
  }
  if(k==='warehouse'){
@@ -1810,7 +1847,7 @@ function direct(dt){
  }
  if(k==='inside'){
    const p=smooth((m.age-.457)/.928)
-   hero.x=m.x+(-4.96+west-m.x)*p;hero.z=m.z+(-2.497-m.z)*p
+   hero.x=m.x+(-4.96+home-m.x)*p;hero.z=m.z+(-2.497-m.z)*p
    walkPhase+=dt*7.2
  }
  if(m.age>=wait){
@@ -2097,9 +2134,9 @@ function animate(t){
  const approach=staff&&!staff.room&&!staff.barn?smooth((.84-hypot(staff.x-lodge.x,staff.z-lodge.door))/.62):0
  const entry=trip?.kind==='lodge'?smooth(trip.age/.461):smooth((.797-hypot(hero.x-lodge.x,hero.z-lodge.door))/.592)
  const hs=indoor?.94:1.073-.289*door-.269*entry
- if(!indoor)pose('frontDoor',-5.554+west,-2.39,slant.house+1.42*door,1.096)
+ if(!indoor)pose('frontDoor',-5.554+home,-2.39,slant.house+1.42*door,1.096)
  const dock=!indoor&&abs(hero.x-lake.x)<.824&&hero.z<3&&hero.z>1?.186:0
- const steps=indoor?0:abs(hero.x-west+4.98)<.736?.204*smooth((-hero.z-1.56)/.812):abs(hero.x-lodge.x)<.588?.198*smooth((-hero.z-2.383)/.363):0
+ const steps=indoor?0:abs(hero.x-home+4.98)<.736?.204*smooth((-hero.z-1.56)/.812):abs(hero.x-lodge.x)<.588||abs(hero.x-cookhouse.x)<.588?.198*smooth((-hero.z-2.383)/.363):0
  const playerStart=liveActors.length
  const ritual=atWork()?activity:'',now=Date.now(),meal=game.life.activity
  if(held&&(trip||view||route.length||activity||performance.now()-held.since>(held.kind==='radio'?4700:3500)))held=null
@@ -2141,7 +2178,7 @@ function animate(t){
  }else if(eyes&&!piloting()){
    // The crank trip stays active while Minh holds the handle. An automatic
    // delivery or a remote observer must never move him there.
-   if(!trip&&!route.length)serveActor(liveActors,game,t,Date.now(),indoor?'house':'yard',hero)
+   if(!trip&&!route.length)serveActor(liveActors,game,t,Date.now(),['yard','house','kitchen'][indoor],hero)
    if(grip&&(!trip||trip.kind==='drop')&&!serving(game,Date.now()))
      crankArm(liveActors,hero,0,hs,lift.handle,grip)
    if(!route.length&&['inside','outside'].includes(trip?.kind)&&trip.age<.538)
@@ -2156,16 +2193,17 @@ function animate(t){
    const onRug=indoor&&((abs(hero.x+2.618)<2.326&&abs(hero.z-1.667)<1.98)||(abs(hero.x-3.367)<1.879&&abs(hero.z-.73)<2.02))
    const y=onRug?.086:.013+dock+steps
    pose('o7f5c42',hero.x,hero.z,0,.389,y+.009,0,.012)
-   if(trip||route.length||!serveActor(liveActors,game,t,Date.now(),indoor?'house':'yard',hero))
+   if(trip||route.length||!serveActor(liveActors,game,t,Date.now(),['yard','house','kitchen'][indoor],hero))
      person(hero.x,hero.z,y,hero.a,hs,door>.1?sin(walkPhase)*.517:stride,'torso','boot')
  }
  const petTime=withPet(ritual)?playTime(now):t
- if(!visit)companions(liveActors,indoor,ritual,t,petTime,game.life.activity?.treatId,!view&&!trip&&!activity?hero:null)
+ // Bắp and Miso stay out of the kitchen.
+ if(!visit&&indoor!==2)companions(liveActors,indoor,ritual,t,petTime,game.life.activity?.treatId,!view&&!trip&&!activity?hero:null)
  minhParts(liveActors,playerStart,!!eyes&&!piloting())
  if(visit)visitMai(liveActors,route.length?visitPose(visit,now):visitFrame,t,geo)
  const guests=visit?[]:visitors(game.guard,now,hero)
  for(const p of guests){
-   if(p.indoor!==indoor)continue
+   if(+p.indoor!==indoor)continue
    if(p.id===6||p.id===7||p.id===chefId)walkingStaff(liveActors,p,p.id===6,t,p.id===chefId)
    else teamMember(liveActors,p.id,p,p.y+.035,p.step,t,true)
  }
@@ -2208,6 +2246,9 @@ function animate(t){
   if(machineRunning(game,0,Date.now()))millAngle-=dt*.65
   const visitorDoor=guests.some(p=>!p.indoor&&hypot(p.x-lodge.x,p.z-lodge.door)<.92)?1:0
   pose('crewDoor',lodge.x-.456*lodge.scale,lodge.door,-max(entry,approach,visitorDoor)*1.427,lodge.scale,.197)
+  const cook=max(smooth((.84-hypot(hero.x-cookhouse.x,hero.z-cookhouse.door))/.62),
+    guests.some(p=>!p.indoor&&hypot(p.x-cookhouse.x,p.z-cookhouse.door)<.92)?1:0)
+  pose('crewDoor',cookhouse.x-.456*cookhouse.scale,cookhouse.door,-cook*1.427,cookhouse.scale,.197)
   pose(sculptedFort()?'fortBlades':'blades',mill.x-.066,mill.z+1.421,slant.mill,1.045,3.254,millAngle)
   yard(pose,t,game.flocks,hens,cows,ritual==='milk',reducedMotion?.matches)
   if(sculptedFort()){
@@ -2216,9 +2257,10 @@ function animate(t){
     pose('fortGate',-4.47+west,penGate[1]-1.72*smooth((1.9-near)/.8),0,1,0)
   }
 
+ }else if(indoor===1){
+   if(warm(game.life))pose('fire',-4.742,.02,PI/2,1.46,.472,.067*sin(6*t),1.239+.248*sin(t*12))
  }else{
    kitchenActor(liveActors,game,t,now)
-   if(warm(game.life))pose('fire',-4.742,.02,PI/2,1.46,.472,.067*sin(6*t),1.239+.248*sin(t*12))
    for(let i=1;i<4;i++){
      const [,,,x,z]=machines[i],q=game.queues[i]
      const running=machineRunning(game,i,now)
@@ -2284,7 +2326,7 @@ function updatePins(t,hens,cows){
  if(!layer||!layer.append)return
  const portrait=W<=630&&H>W,overview=(portrait&&scale<.084*W)||(H<=500&&scale<H/15)
  let taken=[]
- for(const [id,el] of mapPins)if(indoor!==(typeof id==='string'&&id!=='m0'&&id!=='lift'&&id!=='warehouse'&&id!=='lodge'&&id!=='hydro'))el.hidden=true
+ for(const [id,el] of mapPins)if(indoor!==(id==='armory'?1:2)*(typeof id==='string'&&id!=='m0'&&id!=='lift'&&id!=='warehouse'&&id!=='lodge'&&id!=='hydro'))el.hidden=true
  function pin(key,x,y,z,txt,action,title,kind,below=0){
   let el=mapPins.get(key)
   if(!el){
@@ -2313,7 +2355,7 @@ function updatePins(t,hens,cows){
   }
  }
  if(indoor&&!barn&&view!=='warehouse'){
-   pin('armory',cabinet.x,0,cabinet.z+.78,'Kho súng','armory','Kho súng và đạn','station',-1)
+   if(indoor===1)pin('armory',cabinet.x,0,cabinet.z+.78,'Kho súng','armory','Kho súng và đạn','station',-1)
  }
  if(!indoor)[hens,cows].forEach((s,i)=>{
     let food=i?'🥕':'🌾',prod=i?'🥛':'🥚',busy=s.status==='eating'||s.status==='working'
@@ -2331,7 +2373,7 @@ function updatePins(t,hens,cows){
     pin('lift',winch[0],1.563,winch[1],game.drop?'📦 Theo dõi':overview?'📦':'📦 Tiếp tế','drop',game.drop?'Theo dõi tiếp tế':'Duyệt tiếp tế','ready')
  }
  for(let i=0;i<4;i++){
-   if(indoor!==(i>0))continue
+   if(indoor!==(i?2:0))continue
    let q=game.queues[i],job=q[0],ready=job&&job.end<=t,[machine,,,x,z]=machines[i]
    let txt=job?(ready?items[job.id][1]+' ✓':game.power.cut?'⚡ Chờ điện':'⏱ '+remaining(job.end-t)):''
    pin('m'+i,x,i?1.82:5.473,z,txt,'station-'+i,machine+' · Xem tiến độ',ready?'ready':job?'progress':'station')
@@ -2498,7 +2540,7 @@ function effects(t){
   let [x,y,d]=project(chimney[0]-.574*f*f,chimney[1]+1.812*f,chimney[2])
   if(!obscured(x,y,d+.259))oval(x,y,(.122+f*.22)*scale,(.126+f*.213)*scale,'rgba(255,255,246,'+(1-f)*.69+')')
  }
- if(indoor)for(let i=1;i<=3;i+=2){
+ if(indoor===2)for(let i=1;i<=3;i+=2){
   if(!machineRunning(game,i,Date.now()))continue
   const [,,,mx,mz]=machines[i]
   for(let j=0;j<5;j++){
@@ -2702,7 +2744,7 @@ function render(ms){
  }
  // New rooms, automatic dawn shutoff and battery changes may not
  // coincide with a weather update or a camera move.
- const state=(indoor&&warm(game.life)?128:0)+(indoor?16:0)+(barn?32:view==='warehouse'?64:0)+
+ const state=(indoor===1&&warm(game.life)?128:0)+(indoor?16:0)+(indoor===2?256:0)+(barn?32:view==='warehouse'?64:0)+
    (game.power.cut?0:game.power.lights.reduce((v,on,i)=>v|(on<<i),0))
  if(state!==lightState){lightState=state;applyTint();changed=true}
  updateWalk(delta*.001,paused)
@@ -2938,20 +2980,20 @@ function hit(u,v){
    if(shore(sx,sz)<-.08)return tap(riverBank(sx,sz)<0&&sx<14?'river':'coast',-1,u,v)
  }
  if(y< -12)return
- if(near(...petSpot(indoor,true),.645))return tap('dog',-1,u,v)
- if(near(...petSpot(indoor,false),.598))return tap('pet',-1,u,v)
+ if(indoor!==2&&near(...petSpot(indoor,true),.645))return tap('dog',-1,u,v)
+ if(indoor!==2&&near(...petSpot(indoor,false),.598))return tap('pet',-1,u,v)
  if(near(hero.x,hero.z,.633)&&y>.27&&!activity)return tap('profile',-1,u,v)
  if(indoor){
-   if(atCabinet(x,z))return tap('armory',-1,u,v)
+   if(indoor===1&&atCabinet(x,z))return tap('armory',-1,u,v)
    const machineIndex=machines.findIndex((m,i)=>i&&abs(x-m[3])<.81&&abs(z-m[4])<1.04)
-   const a=machineIndex>0?'station-'+machineIndex:
+   const a=(x>0)!==(indoor===2)?null:machineIndex>0?'station-'+machineIndex:
     x>4.39&&z<-2.41?'fridge':x>4.37&&z<.79?'wash':
     x< -4.49&&z> -1.62&&z<1.19?'hearth':x<-2.21&&z<-.62?'bed':
     x<-.23&&z<-2.67?'book':x<-.83&&z>2.22?'sofa':
     near(-2.454,1.08,.715)?'radio':near(-2.65,1.15,1.25)?'book':
     abs(x-3.16)<1.39&&abs(z-.59)<1.967?'meal':null
    if(a)return tap(a,-1,u,v)
-   if(abs(x)<5.9&&abs(z)<4.34)walkTo(x,z)
+   if(abs(z)<4.34&&(indoor===2?x>-.6&&x<5.9:x<1.6&&x>-5.9))walkTo(x,z)
    return
  }
  const worker=stewardPose(game,Date.now())
@@ -2965,6 +3007,7 @@ function hit(u,v){
  if(y> -1.5&&(towers.some(p=>near(p.x,p.z,1.18))||perimeter.some(p=>near(p.x,p.z,1.24))))return tap('guard',-1,u,v)
 
  if(atLodge(x,z))return tap('lodge',-1,u,v)
+ if(atKitchen(x,z))return tap('cookhouse',-1,u,v)
  if(inPlant(x,z))return tap('hydro',-1,u,v)
  if(y<-.68||radius(x,z)>1.12){
    const j=campNear(x,z)

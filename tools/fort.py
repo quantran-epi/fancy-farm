@@ -205,15 +205,12 @@ def villa():
  B(0,.08,0,4.86,.24,4.2,'b9b3a6',.03)
  shell(-2.3,2.3,.2,2.38,-2.05,1.98,8,3,6,skip={(4,0),(4,1),(4,2),(5,0),(5,1),(5,2)})
  B(0,2.44,0,4.78,.13,4.22,steel,.02);B(.4,2.44,2.09,3.6,.05,.05,lit,.01)
- shell(-2.36,2.36,2.5,4.62,-2.07,2.0,4,2,5,[cream,'e8e1cf','f4efe1'])
- slats(-2.36,-.32,2.52,4.60,2.0);pane(1.02,3.45,2.03,2.3,1.15,3);pane(-1.9,1.35,2.0,.5,.9);pane(1.72,1.42,2.0,.86,.92,2)
+ pane(-1.9,1.35,2.0,.5,.9);pane(1.72,1.42,2.0,.86,.92,2)
  # Recess behind the swinging door, warm light inside.
  B(.375,1.12,1.96,1.38,2.02,.10,steel,.02);B(.375,1.11,1.99,1.22,1.88,.06,'3a2a25',.01);B(.375,1.95,2.01,1.1,.05,.05,lit,.01)
  B(.43,2.28,2.42,1.78,.09,.86,steel,.02);B(.43,2.225,2.42,1.5,.02,.6,lit,0)
  B(.375,.10,2.42,1.75,.17,.80,'cfc8b8',.025);B(.375,.045,2.95,1.95,.09,.36,'bdb6a6',.02)
  for s in (-1,1):
-  for z in (-1.1,.5):
-   k=len(v);pane(0,3.45,0,1.05,1.0,2);spin(k,s*pi/2);shift(k,s*2.36,0,z)
   k=len(v);pane(0,1.35,0,1.3,.8,2);spin(k,s*pi/2);shift(k,s*2.3,0,-.4)
  finish('fortHouse',.3)
 def barn():
@@ -249,24 +246,56 @@ def barn():
  for i in range(10):
   a=i*tau/10;B(.345*sin(a),4.55,-.33+.345*cos(a),.09,.24,.02,dusk,.005,(0,a,0))
  finish('fortBarn',.28)
+def gable(X,Z,y,back,front):
+ """Close the wedge between level walls and a pitched roof."""
+ for s in (-1,1):k=len(v);prism([(Z,y),(.94,y),(.94,front),(Z,back)],0,.07,plate);spin(k,-pi/2);shift(k,s*(X-.05),0,0)
+ B(0,(y+front)/2,.92,2*X-.1,front-y,.06,plate,.01)
 def cabin():
- """Nhà chung. The crew door hinges at x -.43, z 1.02."""
- B(0,.09,.08,3.64,.2,2.86,'b9b3a6',.03)
- shell(-1.72,1.72,.18,2.24,-1.28,.98,7,3,4,skip={(3,0),(3,1),(3,2)})
- B(0,2.28,-.13,3.52,.08,2.36,steel,.015)
- for p,q in rows(-1.68,1.68,4):pane((p+q)/2,2.56,.90,q-p-.14,.36,1,False)
+ """Nhà chung: bunks for the whole watch on two floors. The crew door hinges at x -.43, z 1.02."""
+ X=2.2;Z=-2.24
+ B(0,.09,(Z+1.1)/2-.02,2*X+.2,.2,1.5-Z,'b9b3a6',.03)
+ shell(-X,X,.18,2.24,Z,.98,9,3,6,skip={(4,0),(4,1),(4,2)})
+ B(0,2.28,(Z+.98)/2,2*X+.12,.1,1.06-Z,steel,.015)
+ shell(-X+.04,X-.04,2.33,3.95,Z+.04,.94,8,2,6,[cream,'e8e1cf','f4efe1'])
+ B(0,3.98,(Z+.98)/2,2*X+.1,.08,1.04-Z,steel,.015)
+ slats(-X+.02,-1.66,2.36,3.93,.96);slats(1.66,X-.02,2.36,3.93,.96)
+ for p,q in rows(-1.6,1.6,4):pane((p+q)/2,3.16,1.0,q-p-.16,.84,2)
+ gable(X,Z,4.0,4.12,4.58)
+ roof(-X-.3,X+.3,Z-.27,1.55,4.14,4.78,sea,15)
+ roof(-X-.1,X+.1,.98,1.62,2.56,2.34,sea,13,.07)
+ slats(-X+.02,-.62,.22,2.2,1.0);slats(.62,X-.02,.22,2.2,1.0)
  for s in (-1,1):
-  prism([(-1.26,2.3),(.94,2.3),(.94,2.78),(-1.26,2.42)],0,.01,steel);k=len(v)-4*6;
- roof(-2.02,2.02,-1.55,1.55,2.44,3.06,sea,12)
- slats(-1.72,-.62,.22,2.2,1.0);slats(.62,1.72,.22,2.2,1.0)
- for s in (-1,1):
-  pane(s*1.17,1.36,1.06,.72,.86,2);B(s*.50,1.0,1.03,.09,1.80,.12,steel,.015);B(s*.45,1.892,1.09,.12,.20,.10,dusk,.015);B(s*.45,1.875,1.145,.08,.13,.02,lit,.005)
-  B(s*1.9,1.55,1.40,.085,2.86,.085,steel,.015);B(s*1.9,.14,1.40,.2,.16,.2,stone[1],.02)
-  k=len(v);pane(0,1.4,0,1.2,.8,2);spin(k,s*pi/2);shift(k,s*1.72,0,-.2)
+  pane(s*1.42,1.36,1.06,.92,.86,2);B(s*.50,1.0,1.03,.09,1.80,.12,steel,.015);B(s*.45,1.892,1.09,.12,.20,.10,dusk,.015);B(s*.45,1.875,1.145,.08,.13,.02,lit,.005)
+  B(s*2.12,1.2,1.52,.085,2.3,.085,steel,.015);B(s*2.12,.14,1.52,.2,.16,.2,stone[1],.02)
+  for z in (-1.5,-.1):
+   for y,h in ((1.4,.8),(3.16,.8)):
+    k=len(v);pane(0,y,0,.9,h,2);spin(k,s*pi/2);shift(k,s*(X if y<2 else X-.04),0,z)
  B(0,1.0,.97,.90,1.74,.05,'3a2a25',.01);B(0,1.86,1.03,1.06,.09,.12,steel,.015)
- B(0,.10,1.38,1.5,.19,.62,'cfc8b8',.025);B(0,.05,1.78,1.7,.1,.24,'bdb6a6',.02)
- C(0,2.13,1.07,.13,.05,sea,1,.01,20,(pi/2,0,0));C(0,2.13,1.10,.07,.03,'f1b943',1,0,5,(pi/2,0,0))
+ B(0,.10,1.30,1.9,.16,.62,'cfc8b8',.025)
  finish('fortLodge',.3)
+def kitchen():
+ """Nhà bếp: one floor with a brick flue over the oven and two roof vents."""
+ X=1.4;Z=-1.5
+ B(0,.09,(Z+1.1)/2-.02,2*X+.2,.2,1.5-Z,'b9b3a6',.03)
+ shell(-X,X,.18,2.1,Z,.98,6,3,5,[cream,'e8e1cf','f4efe1'])
+ B(0,2.14,(Z+.98)/2,2*X+.12,.08,1.06-Z,steel,.015)
+ gable(X,Z,2.16,2.25,2.58)
+ roof(-X-.25,X+.25,Z-.2,1.45,2.24,2.72,'b5573c',10)
+ slats(-X+.02,-.62,.22,2.06,1.0);slats(.62,X-.02,.22,2.06,1.0)
+ pane(.98,1.38,1.06,.62,.82,2);pane(-.98,1.38,1.06,.62,.82,2)
+ for s in (-1,1):
+  B(s*.50,1.0,1.03,.09,1.80,.12,steel,.015);B(s*.45,1.892,1.09,.12,.20,.10,dusk,.015);B(s*.45,1.875,1.145,.08,.13,.02,lit,.005)
+  k=len(v);pane(0,1.4,0,1.1,.8,2);spin(k,s*pi/2);shift(k,s*X,0,-.3)
+ B(0,1.0,.97,.90,1.74,.05,'3a2a25',.01);B(0,1.86,1.03,1.06,.09,.12,steel,.015)
+ B(0,.10,1.30,1.9,.16,.62,'cfc8b8',.025)
+ # Brick flue, with soot at the mouth.
+ for i in range(8):B(-.82,2.2+i*.17,-.72,.46+.02*(i%2),.16,.46+.02*(i%2),['9c5138','a85a3f','8f4932'][i%3],.012)
+ B(-.82,3.58,-.72,.58,.09,.58,steel,.015);B(-.82,3.64,-.72,.30,.05,.30,dusk,.01)
+ for x in (.25,.95):C(x,2.55,-.7,.13,.55,plate,1,.01,16);C(x,2.86,-.7,.21,.10,steel,.55,.01,16)
+ # Firewood under the side window.
+ for i in range(5):
+  for j in range(3-i%2):C(1.52,.28+i*.14,-1.1+j*.15+.07*(i%2),.07,.34,['a9713f','94592f','bb8148'][(i+j)%3],1,.006,10,(0,0,pi/2))
+ finish('fortKitchen',.3)
 def depot():
  """Flat-roofed store below the drone pads. Doors slide along z 1.255."""
  B(0,.05,0,3.66,.16,3.3,'b9b3a6',.03)
@@ -333,7 +362,7 @@ def lookout():
 half=[i for i in range(N) if i>=38 or i<=5],[i for i in range(6,18)],[i for i in range(18,38)]
 for name,ids in zip(('fortWest','fortSouth','fortEast'),half):wall(name,ids)
 deck();quay();bunker();turret();paving();gate()
-villa();barn();cabin();depot();turbine();blades();rails();lantern();lookout()
+villa();barn();cabin();kitchen();depot();turbine();blades();rails();lantern();lookout()
 head=json.dumps(models,separators=(',',':')).encode();head+=b' '*((-len(head))%4)
 out=Path(sys.argv[sys.argv.index('--')+1])/'fort-cast.bin.gz'
 out.write_bytes(gzip.compress(struct.pack('<I',len(head))+head+bytes(buf),9,mtime=0));print('bytes',out.stat().st_size)

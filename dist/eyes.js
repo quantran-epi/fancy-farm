@@ -2,7 +2,7 @@
 import {crewNames,guards} from './watch.js'
 import {bedCenter} from './steward.js'
 import {petSpot,hoist} from './rig.js'
-import {lodge,mill,lake,west} from './yard-plan.js'
+import {lodge,kitchen,mill,lake,west,home} from './yard-plan.js'
 import {storeX,storeZ} from './warehouse.js'
 import {hangar} from './flight.js'
 import {gunMounts} from './watch-scene.js'
@@ -121,34 +121,36 @@ export function nearby(cam,game,trees,u=0,v=0,actors=[],depth=null){
  }
  const person=crewTarget(cam,actors,cam.hw*cam.focal+u,cam.hh*cam.focal+v,depth)
  if(person)return person
- for(const dog of [true,false]){
+ if(cam.indoor!==2)for(const dog of [true,false]){
    const [x,z]=petSpot(cam.indoor,dog)
    add(dog?'dog':'pet',dog?'Chơi với Bắp':'Chơi với Miso',x,.37,z,2.65,.53)
  }
- if(cam.indoor){
-   add('door','Ra vườn',.05,1.25,4.1,3.7,.98)
-   add('armory','Tủ súng',cabinet.x,1.25,cabinet.z,2.8,1)
-   add('bed','Đi ngủ',-4.12,1.07,-2.34,3.6,1.36)
-   add('sofa','Chợp mắt trên ghế',-2.54,.84,2.87,3.4,1.19)
-   add('hearth','Lò sưởi',-4.77,.98,.02,3.4,1)
+ if(cam.indoor)add('door','Ra vườn',.05,1.25,4.1,3.7,.98)
+ if(cam.indoor===2){
    add('meal','Bàn ăn',3.16,1,.56,3.5,1.24)
-   add('book','Đọc sách',-1.3,1.51,-3.8,3.3,.93)
-   add('radio','Bộ đàm',-2.46,1.12,1.08,3.3,.72)
    add('wash','Bồn rửa',5.04,1.18,-.72,3.2,1)
    add('fridge','Tủ lạnh',5.05,1.22,-3.22,2.8,.83)
    for(let i=1;i<4;i++){
      const [name,,,x,z]=machines[i]
      add('station-'+i,name,x,1.06,z,3.35,.81)
    }
+ }else if(cam.indoor){
+   add('armory','Tủ súng',cabinet.x,1.25,cabinet.z,2.8,1)
+   add('bed','Đi ngủ',-4.12,1.07,-2.34,3.6,1.36)
+   add('sofa','Chợp mắt trên ghế',-2.54,.84,2.87,3.4,1.19)
+   add('hearth','Lò sưởi',-4.77,.98,.02,3.4,1)
+   add('book','Đọc sách',-1.3,1.51,-3.8,3.3,.93)
+   add('radio','Bộ đàm',-2.46,1.12,1.08,3.3,.72)
  }else{
    for(let i=0;i<game.plots.length;i++){
      const [x,z]=bedCenter(i),p=game.plots[i]
      const title=p?items[p.id][0]:'Đất trống'
      add('plot',title+' · Ô '+(i+1),x,p ? .49 : .22,z,4.1,.87,i)
    }
-   add('terrace','Lên sân thượng',-6.28+west,1.48,-1.97,2.64,.425)
-   add('home','Vào nhà',-4.97+west,1.19,-2.41,4.3,1.42)
+   add('terrace','Lên sân thượng',-6.28+home,1.48,-1.97,2.64,.425)
+   add('home','Vào nhà',-4.97+home,1.19,-2.41,4.3,1.42)
    add('visitBarn','Chuồng mái đỏ',-.11,1.36,-4.53,4.6,1.72)
+   add('cookhouse','Nhà bếp',kitchen.x,1.18,kitchen.door,3.8,1.1)
    add('lodge','Nhà chung',lodge.x,1.18,lodge.door,3.8,1.39)
    for(const d of hangar)add('drones','Điều khiển drone',d.x,d.y+.14,d.z,5.4,.57)
    for(const [i,g] of gunMounts.entries())add('gunControl','Xem ụ súng',g.x,g.y+.49,g.z,6,.9,i)

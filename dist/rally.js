@@ -5,14 +5,15 @@ import {track,segments,towers} from './defense.js'
 import {gateIndex,patrolPose,walkRing} from './watch-scene.js'
 import {offDuty} from './crew.js'
 import {chefId,chefShift,diningRound,serving} from './chef.js'
-import {lodge,west} from './yard-plan.js'
+import {lodge,kitchen,home as plot} from './yard-plan.js'
 import {escortPose,accompanying,accompany} from './household.js'
 import {machines} from './farm.js'
 
 const {sin,cos,PI,hypot,atan2,min,max}=Math
 const ring=segments(track),length=ring.at(-1).start+ring.at(-1).length
 const entry=ring[gateIndex].start+ring[gateIndex].length/2
-const threshold=[.05,3.49,0,1],porch=[-4.98+west,-1.71],yard=[.05,5.91]
+// Indexed by room: Minh's house, then the kitchen. Both doors look alike from inside.
+const threshold=[,[.05,3.49,0,1],[.05,3.49,0,2]],porch=[,[-4.98+plot,-1.71],[kitchen.x,kitchen.step]],yard=[.05,5.91]
 const home=[lodge.x,lodge.step],door=[lodge.x,lodge.door+.11,.14]
 const crossing=[ring[gateIndex].x,ring[gateIndex].z]
 const pace=1.86
@@ -89,15 +90,21 @@ export function rallyState(b,id,t){
 }
 function connect(route,path,to){
  const a=route.at(-1)
- const inside=!!to[3]
- for(const [x,z] of path(a[0],a[1],to[0],to[1],inside).slice().reverse())route.push([x,z,0,+inside])
+ const inside=+(to[3]||0)
+ for(const [x,z] of path(a[0],a[1],to[0],to[1],inside).slice().reverse())route.push([x,z,0,inside])
  const p=route.at(-1)
  if(hypot(p[0]-to[0],p[1]-to[1])<.37)route.push(to)
  return route
 }
 function toYard(route,path,to){
- if(route.at(-1)[3]){connect(route,path,threshold);route.push(porch)}
+ enterRoom(route,path,0)
  return connect(route,path,to)
+}
+function enterRoom(route,path,room){
+ const from=route.at(-1)[3]||0
+ if(from===room)return
+ if(from){connect(route,path,threshold[from]);route.push(porch[from])}
+ if(room){connect(route,path,porch[room]);route.push(threshold[room])}
 }
 function planReturn(b,q,path,leave){
  const back=q.inbound.list.map(o=>o.p).reverse()
@@ -121,10 +128,9 @@ export function chefArrival(g,t,path){
  const visitor=visitors(g.guard,t,meetingSpot).find(p=>p.id===chefId)
  const lodgeStart=shift!=='kitchen'||diningRound(g,t)
  const route=visitor?[[visitor.x,visitor.z,visitor.y,+visitor.indoor]]:
-   lodgeStart?[door,home]:[[machines[k.pot?.machine??3][3],-2.14,0,1]]
- if(!route[0][3]){
-   connect(route,path,porch)
-   route.push(threshold)
+   lodgeStart?[door,home]:[[machines[k.pot?.machine??3][3],-2.14,0,2]]
+ if(route[0][3]!==1){
+   enterRoom(route,path,1)
    // Walk around Minh when coming in from the lodge.
    connect(route,path,[1.25,1.5,0,1])
    connect(route,path,[1.25,-.75,0,1])
@@ -154,20 +160,16 @@ export function summon(g,id,t,goal,path){
    q.patrol=true
    const p=escortPose(b,q.swap)
    route=[[p.x,p.z]]
- }else if(id===chefId)route=[[machines[3][3],-2.14,0,1]]
+ }else if(id===chefId)route=[[machines[3][3],-2.14,0,2]]
  else route=[door,home]
- const inside=!!goal.indoor
- if(inside&&!route.at(-1)[3]){
-   connect(route,path,porch);route.push(threshold)
- }else if(!inside&&route.at(-1)[3]){
-   connect(route,path,threshold);route.push(porch)
- }
+ const inside=+goal.indoor
+ enterRoom(route,path,inside)
  // Stop an arm's length in front of Minh, even if he has since moved.
  const base=route.at(-1)
  let target,score=Infinity
  for(const turn of [0,.79,-.79,1.57,-1.57,PI]){
    const x=goal.x-1.47*sin(goal.yaw+turn),z=goal.z-1.47*cos(goal.yaw+turn)
-   const leg=connect([base],path,[x,z,0,+inside])
+   const leg=connect([base],path,[x,z,0,inside])
    const p=leg.at(-1),range=hypot(p[0]-goal.x,p[1]-goal.z)
    const cost=hypot(x-p[0],z-p[1])+Math.abs(turn)*.45
    if(range>=.94&&range<2.35&&cost<score){target=leg;score=cost}
@@ -240,7 +242,7 @@ export function walkingPose(route,t){
  const lerp=k=>jump?(f<.5?a.p[k]:b.p[k])||0:(a.p[k]||0)*(1-f)+(b.p[k]||0)*f
  const up=(b.p[2]||0)-(a.p[2]||0)
  const phase=(t-route.start)*.011
- return {x:lerp(0),z:lerp(1),y:lerp(2),indoor:!!lerp(3),
+ return {x:lerp(0),z:lerp(1),y:lerp(2),indoor:jump?(f<.5?room:b.p[3]||0):room,
    a:atan2(b.p[0]-a.p[0],b.p[1]-a.p[1]),step:jump?0:.78*sin(phase),
    action:Math.abs(up)>1?'climb':'walk',lift:Math.abs(up)>1?1:0}
 }

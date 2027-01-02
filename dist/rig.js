@@ -306,7 +306,7 @@ export function houseWork(out,action,t,seat=null,mealAge=0){
  }
 }
 
-export const petSpot=(inside,dog)=>dog?(inside?[1.25,1.61]:[-.241,3.036]):(inside?[.442,2.815]:[.796,3.817])
+export const petSpot=(inside,dog)=>dog?(inside?[.95,1.61]:[-.241,3.036]):(inside?[.442,2.815]:[.796,3.817])
 // Give the throw room along the path between the beds.
 export function playSpot(inside,key){
  const dog=key.startsWith('dog'),sign=dog&&!inside?-1:1

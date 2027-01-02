@@ -6,7 +6,7 @@ import {HOUR} from './climate.js'
 import {pickSeed,freeStock,nextFeed,stockKey} from './provisions.js'
 import {duty,member} from './watch.js'
 import {log} from './life.js'
-import {lodge,pen,penGate,aisle,west,east} from './yard-plan.js'
+import {lodge,pen,penGate,aisle,orchard,east} from './yard-plan.js'
 import {openKitchen,syncKitchen,supplyGarden,balanceStores} from './kitchen.js'
 import {finishRound} from './mess.js'
 
@@ -77,9 +77,9 @@ function giveOrder(g,{key,id,food,confirmed=false,auto=false},t=Date.now()){
    walk(job,[pos,[gate[0],pos[1]],gate,...pathOut.slice().reverse()])
  }else if(key==='fruit'){
    if(g.fruit>t)return false
-   const route=[...pathOut,gate,[-5.3,-1.42],[-7.064+west,-1.069]]
+   const route=[...pathOut,gate,[-5.3,-1.42],orchard.slice(0,2)]
    job.title=names.fruit
-   walk(job,route);work(job,route.at(-1),-.916,key);walk(job,route.reverse())
+   walk(job,route);work(job,route.at(-1),orchard[2],key);walk(job,route.reverse())
  }else{
    if(!Number.isInteger(id)||!eligible(g,key,id,food,t)||key==='butcher'&&confirmed!==true)return false
    const h=herds[id]

@@ -8,7 +8,7 @@ export const activities=[
  ['Thư giãn',[[18,'Miso','pet'],['🐕','Bắp','dog'],[13,'Câu cá','fish'],['📚','Đọc sách','book']]],
  ['Góc riêng',[['🌅','Sân thượng','terrace'],['♨️','Tắm nóng','spa'],['📺','Giải trí','tv'],['📡','Chỉ huy','desk']]],
  ['Ngắm cảnh',[['🔭','Lên tháp','summit'],['🏞️','Sông','river'],['🐬','Vịnh biển','coast'],['🦆','Hồ vịt','watchDuck']]],
- ['Ghé thăm',[[12,'Nhà chung','lodge'],[14,'Chuồng','visitBarn'],['🔥','Lò sưởi','hearth'],[13,'Sổ câu cá','fishbook']]]
+ ['Ghé thăm',[[12,'Nhà chung','lodge'],[16,'Nhà bếp','cookhouse'],[14,'Chuồng','visitBarn'],['🔥','Lò sưởi','hearth'],[13,'Sổ câu cá','fishbook']]]
 ]
 
 // Sections, storage drawers and machine selectors are siblings. Only

@@ -1,5 +1,13 @@
 # Last Survival · Điểm tiếp tục ngày 02/01/2027
 
+## Khuôn viên nhà Minh (02/01/2027)
+
+- Bỏ bàn bi-a. Bản lưu đang đứng ở bàn bi-a chuyển sang ghế xem TV.
+- Nhà Minh một tầng, sân thượng trên nóc (`upper=2.79` trong `dist/terrace.js`). Tầng hai cũ chỉ là vỏ rỗng. Bên trong còn giường, lò sưởi, sofa và tủ súng.
+- Nhà bếp là tòa riêng (`kitchen` trong `dist/yard-plan.js`, `fortKitchen` trong `tools/fort.py`). Biến `indoor` của `dist/world.js` có ba giá trị: 0 ngoài trời, 1 nhà Minh, 2 nhà bếp. `roomFor` trong `dist/life.js` chọn phòng cho từng việc. Hai phòng dùng chung tọa độ và khung cửa, ngăn bằng `partition`.
+- Nhà chung hai tầng, lớn nhất khu ở. Tháp quan sát đứng sau Nhà bếp.
+- `offWalk(x,z)` trong `dist/watch-scene.js` là khoảng cách tới lan can đường tuần chó. Cây, cỏ và chuồng phải giữ giá trị dương.
+
 ## Mặt bắc, tường thành và tốc độ vẽ · 02/01/2027
 
 - Đã ghép nhánh `perf-north` vào `main`, không cần dùng nhánh đó nữa.

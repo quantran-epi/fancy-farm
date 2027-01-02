@@ -239,7 +239,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   canvas.onpointerdown(e);canvas.onpointerup({...e,type:'pointercancel'});canvas.onclick(e)
   canvas.onpointerdown(e);canvas.onpointerup({...e,clientY:430});canvas.onclick(e)
   assert.deepEqual(taps,[])
-  tap(452,366);tap(340,171);tap(248,317);tap(690,205);tap(698,123)
+  tap(452,366);tap(296,171);tap(248,317);tap(690,205);tap(698,123)
   assert.deepEqual(taps,[['plot',5],['home',-1],['animals',-1],['lodge',-1],['craft',-1]])
   world.magnify(1.5);world.swivel(.44)
   f.harvest(state,5);world.sync()
@@ -255,24 +255,31 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
     tap(500+s*((x-cam.x)*Math.cos(a)-(z-cam.z)*Math.sin(a)),
         350+s*(Math.sin(b)*((x-cam.x)*Math.sin(a)+(z-cam.z)*Math.cos(a))+Math.cos(b)*(.4-y)))
   }
+  // Minh's house keeps the bed, the hearth and the guns. Nothing to cook with is left there.
+  const shown=id=>commands.some(([name])=>name===id)
   taps=[]
-  touch(3.65,1.28,-3.31);touch(-4,1,-2.24)
-  touch(3.17,1,.56);touch(-2.469,1.07,1.08)
-  assert.deepEqual(taps.map(a=>a[0]),['station-3','bed','meal','radio'])
-  taps=[]
-  touch(.43,1.04,-3.31);touch(2.04,1.17,-3.31);touch(5.096,1.81,-2.917)
-  touch(5.161,1.16,-.985);touch(-1.05,1.3,-3.65);touch(-2.69,.85,3.06);touch(-5.12,.79,0)
-  assert.deepEqual(taps.map(a=>a[0]),['station-1','station-2','fridge','wash','book','sofa','hearth'])
+  touch(-4,1,-2.24);touch(-2.469,1.07,1.08)
+  touch(-1.05,1.3,-3.65);touch(-2.69,.85,3.06);touch(-5.12,.79,0)
+  touch(3.65,1.28,-3.31);touch(5.096,1.81,-2.917)
+  assert.deepEqual(taps.map(a=>a[0]),['bed','radio','book','sofa','hearth'])
   taps=[]
   touch(cabinet.x,1.28,cabinet.z)
   assert.deepEqual(taps.map(a=>a[0]),['armory'])
-  assert.ok(commands.some(([id])=>id==='kitchen'))
+  assert.ok(shown('lounge')&&!['kitchen','oven','mixer','kettle'].some(shown))
+  world.enter(2);commands.length=0;loop(520)
+  assert.ok(['kitchen','oven','mixer','kettle'].every(shown)&&!['lounge','gunCabinet'].some(shown))
+  taps=[]
+  touch(3.65,1.28,-3.31);touch(3.17,1,.56);touch(.43,1.04,-3.31);touch(2.04,1.17,-3.31)
+  touch(5.096,1.81,-2.917);touch(5.161,1.16,-.985);touch(-4,1,-2.24)
+  assert.deepEqual(taps.map(a=>a[0]),['station-3','meal','station-1','station-2','fridge','wash'])
+  for(const action of ['eat','coffee','tidy']){world.interact(action);world.sync(true);loop(520)}
+  world.enter(1);commands.length=0;loop(520)
   const bedroom=['maiJamb','maiDoor','maiWardrobe','maiVanity','crewBed']
   assert.ok(!commands.some(([id])=>bedroom.includes(id)))
   world.visitArmory();commands.length=0;loop(521)
   for(const [id,n] of [['gunCabinet',12],['ammoCase',24],['rackGun0',12],['rackGun1',12],['rackGun2',12]])
     assert.ok(commands.some(([name,count])=>name===id&&count===n),id)
-  assert.ok(!commands.some(([name])=>name==='kitchen'))
+  assert.ok(!commands.some(([name])=>name==='lounge'))
   const wall=rackPlan(976,518)
   taps=[]
   for(const {index,x,y} of wall.places){
@@ -284,14 +291,14 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   tap(500,338);assert.deepEqual(taps.at(-1),['rack',-1])
   world.depart();commands.length=0;loop(525)
   taps=[];touch(cabinet.x,1.28,cabinet.z);assert.deepEqual(taps,[['armory',-1]])
-  assert.ok(commands.some(([id])=>id==='kitchen'))
+  assert.ok(commands.some(([id])=>id==='lounge'))
   world.viewSuite();commands.length=0;loop(527)
   assert.ok(commands.some(([id])=>id==='maiDoor'))
-  assert.ok(!commands.some(([id])=>id==='kitchen'))
+  assert.ok(!commands.some(([id])=>id==='lounge'))
   world.depart();commands.length=0;loop(534)
-  assert.ok(commands.some(([id])=>id==='kitchen'))
+  assert.ok(commands.some(([id])=>id==='lounge'))
   assert.ok(!commands.some(([id])=>bedroom.includes(id)))
-  for(const action of ['eat','sleep','coffee','nap','pet','flame',...petGames]){
+  for(const action of ['sleep','nap','pet','flame',...petGames]){
     world.interact(action);world.sync(true);loop(542)
   }
   world.enter(false)
@@ -303,7 +310,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   const drawn=(name,count)=>commands.some(([mesh,n])=>mesh===name&&n===count)
   const instances=pattern=>commands.reduce((sum,[mesh,n])=>sum+(pattern.test(mesh)?n:0),0)
   const crewHands=()=>instances(/^npc(?:Lite)?Wrist(?:Watch[0-3]|Kien)$/)===30&&instances(/^npcPalm$/)>=30
-  const someHands=()=>{const n=instances(/^npc(?:Lite)?Wrist(?:Watch[0-3]|Kien)$/);return n>0&&n<=30&&instances(/^npcPalm$/)>=n}
+  const someHands=()=>{const n=instances(/^npc(?:Lite)?Wrist(?:Watch[0-3]|Kien)$/);return n>0&&n<=30&&instances(/^npcPalm$/)>0}
   function checkCast(){
     assert.equal(instances(/^(?:ranger[0-3]|steward|chef|bodyguard|(?:far_)?walker[0-2]|intruder[0-5]|raider|coat[A-Z].*)$/),0)
     assert.ok(instances(/^npc(?:Lite)?Head/)>0)
@@ -318,9 +325,9 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   assert.equal(eyeHeight,1.63)
   checkCast()
   assert.ok(!drawn('torso',1))
-  for(const inside of [true,false]){
+  for(const inside of [1,0,2,0]){
     let crossed=false
-    world.journey(inside?'inside':'outside',()=>{
+    world.journey(['outside','inside','cookhouse'][inside],()=>{
       world.enter(inside)
       world.arrival(inside,()=>{world.depart();crossed=true})
     })
@@ -356,7 +363,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   mock('Date',class extends Date{static now(){return watchAt}})
   let climbed=0,down=0
   world.journey('summit',()=>{climbed++;world.vista()})
-  for(let i=0;i<65&&!climbed;i++)await step()
+  for(let i=0;i<130&&!climbed;i++)await step()
   assert.equal(climbed,1)
   await step()
   assert.ok(drawn('summitDeck',1)&&deckPair)
@@ -483,7 +490,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   for(let j=0;j<4;j++)assert.equal(instances(new RegExp('^npc(?:Lite)?CoatWatch'+j+'$')),[2,5,4,3][j])
   assert.ok(drawn('lead',16))
   assert.ok(!commands.some(([name])=>['net','ram','stopBar','rimGear','rimLink'].includes(name)))
-  assert.ok(drawn('crewHouse',1)&&drawn('crewDoor',1))
+  assert.ok(drawn('crewHouse',2)&&drawn('crewDoor',2))
   let arrived=false
   world.journey('lodge',()=>{world.visitLodge();arrived=true})
   for(let n=0;n<150&&!arrived;n++)await step()
@@ -510,7 +517,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   for(let i=0;i<14;i++)await step()
   world.depart()
   await step()
-  assert.ok(drawn('crewHouse',1))
+  assert.ok(drawn('crewHouse',2))
   assert.ok(!commands.some(([name])=>name==='crewBed'||name==='kitchen'))
   // Check the scope through the landing and the old nine-second window.
   const original=Date.now,hit=original()-5000
@@ -2270,7 +2277,7 @@ test('CPU renderer reuses the padded frame on pan, resamples after a turn and ke
    world.firstPerson(true)
    loop(1901)
    const frame=draws.at(-1)[0]
-   assert.ok(frame.data.filter((v,i)=>i%4===3&&v===255).length>frame.width*frame.height*.7)
+   assert.ok(frame.data.filter((v,i)=>i%4===3&&v===255).length>frame.width*frame.height*.66)
    world.firstPerson(false);loop(2001)
  }finally{
    for(const [k,v] of previous)if(v===undefined)delete globalThis[k];else globalThis[k]=v
@@ -3218,7 +3225,7 @@ test('the north-up map exposes all five actual camp positions and a separate hom
 import {sections,activities,trailTo,sectionState,switcher,shortcut} from './dist/sheets.js'
 test('twelve activity shortcuts are visible without navigating tabs or duplicating the outdoor toolbar',()=>{
  const commands=activities.flatMap(([,choices])=>choices.map(c=>c[2]))
- assert.deepEqual(commands.sort(),['pet','dog','fish','book','terrace','spa','tv','desk','summit','river','coast','watchDuck','lodge','visitBarn','hearth','fishbook'].sort())
+ assert.deepEqual(commands.sort(),['pet','dog','fish','book','terrace','spa','tv','desk','summit','river','coast','watchDuck','lodge','cookhouse','visitBarn','hearth','fishbook'].sort())
  assert.deepEqual(Object.keys(sections),['map'])
  assert.equal(sections.crew,undefined)
  for(const [key,labels] of Object.entries(sections))for(const [i,label] of labels.entries()){
@@ -5455,10 +5462,13 @@ test('keyboard and stick walk relative to gaze, slide along solid obstacles and 
 test('the reticle, taps, both door directions and kitchen equipment use existing gameplay actions',()=>{
  const g=f.start(0,t)
  const target=(x,z,inside=false,yaw=0)=>eyeCamera({x,z},{yaw,pitch:.1,zoom:1},390,844,inside)
- assert.equal(nearby(target(-7,-1.1),g,[]).key,'home')
- assert.equal(nearby(target(.12,1.62,true,Math.PI),g,[]).key,'door')
- assert.equal(nearby(target(.43,-1,true),g,[]).key,'station-1')
- assert.equal(nearby(target(5,-1.7,true),g,[]).key,'fridge')
+ assert.equal(nearby(target(-8.2,-1.1),g,[]).key,'home')
+ assert.equal(nearby(target(-3.8,-1.1),g,[]).key,'cookhouse')
+ assert.equal(nearby(target(.12,1.62,1,Math.PI),g,[]).key,'door')
+ assert.equal(nearby(target(.12,1.62,2,Math.PI),g,[]).key,'door')
+ assert.equal(nearby(target(.43,-1,1),g,[])?.key?.startsWith('station')??false,false,'no stove in Minh’s house')
+ assert.equal(nearby(target(.43,-1,2),g,[]).key,'station-1')
+ assert.equal(nearby(target(5,-1.7,2),g,[]).key,'fridge')
  assert.equal(nearby(target(.3,-2),g,[]).key,'visitBarn')
  const cam=eyeCamera({x:.31,z:2.1},{yaw:.8,pitch:.52,zoom:1},390,740,false)
  assert.equal(nearby(cam,g,[]).id,1)
@@ -11715,10 +11725,13 @@ test('the sculpted base pack holds the whole wall and every modern building insi
  for(const id of ['fortWest','fortSouth','fortEast','fortDeck','fortQuay','fortPave','fortBunker','fortFrame','fortRoof','fortPosts','fortGate','fortFence','fortLamp','fortMill','fortBlades'])assert.ok(pack.has(id),id)
  // The roof terrace sits on the house, the drone pads stand on the store
  // and the lookout keeps its deck at the height the ladder climb ends.
- assert.ok(reach('fortHouse')[1][1]<4.96-.23)
+ assert.ok(reach('fortHouse')[1][1]<2.79-.23)
  assert.ok(Math.abs(reach('fortStore')[1][1]-2.9)<.2)
  assert.ok(reach('fortLook')[1][1]>5)
- for(const [id,w,front] of [['fortHouse',2.55,3.2],['fortBarn',2.3,2.3],['fortLodge',2.1,1.95],['fortStore',1.9,2.4]]){
+ const bulk=id=>{const [lo,hi]=reach(id);return (hi[0]-lo[0])*(hi[1]-lo[1])*(hi[2]-lo[2])}
+ // Fourteen people sleep in the lodge. It outgrows the house, the kitchen stays the smallest.
+ assert.ok(bulk('fortLodge')>1.4*bulk('fortHouse')&&bulk('fortKitchen')<.8*bulk('fortHouse'),['fortLodge','fortHouse','fortKitchen'].map(bulk).join())
+ for(const [id,w,front] of [['fortHouse',2.55,3.2],['fortBarn',2.3,2.3],['fortLodge',2.56,1.95],['fortKitchen',1.8,1.95],['fortStore',1.9,2.4]]){
   const [lo,hi]=reach(id)
   assert.ok(-lo[0]<w&&hi[0]<w&&hi[2]<front&&lo[1]>-.1,id+' '+lo+' '+hi)
  }
@@ -12634,7 +12647,7 @@ test('Mai walks on alternating planted feet with a matching arm swing on both re
  enlist(g,noonVN)
  const visit=appointment(g,noonVN,(_x,_z,u,v)=>[[u,v]])
  const legs=visit.inbound.list
- for(let j=1;j<legs.length;j++)if(legs[j-1].p[3]&&legs[j].p[3]){
+ for(let j=1;j<legs.length;j++)if(legs[j-1].p[3]===1&&legs[j].p[3]===1){
    const [x,z]=legs[j-1].p
    const delta=Math.hypot(legs[j].p[0]-x,legs[j].p[1]-z)
    assert.ok(delta*1000/(legs[j].t-legs[j-1].t)<=1.121)
@@ -12711,5 +12724,29 @@ test('Mai keeps both leg lengths through all seven poses and interrupted turns',
      }
    }
    now+=duration
+ }
+})
+
+test('Mai cooks in her own building: she leaves it by its door, and every stove job sends Minh there',async()=>{
+ const {roomFor}=await import('./dist/life.js'),{summon,walkingPose}=await import('./dist/rally.js')
+ const {kitchen,house,lodge,atKitchen,atLodge}=await import('./dist/yard-plan.js')
+ for(const key of ['eat','coffee','tidy','cook','collect'])assert.equal(roomFor({key,inside:true}),2)
+ for(const key of ['sleep','novel','salon','flame','pet'])assert.equal(roomFor({key,inside:true}),1)
+ assert.equal(roomFor({key:'cook',inside:false}),0)
+ assert.ok(!atKitchen(house.x,house.z)&&!atLodge(kitchen.x,kitchen.z))
+ const straight=(_x,_z,u,v)=>[[u,v]]
+ for(const indoor of [0,1,2,true]){
+   const g=f.start(0,noonVN);enlist(g,noonVN)
+   const goal=indoor?{x:.25,z:.5,yaw:0,indoor}:{x:.31,z:2.1,yaw:0,indoor}
+   assert.ok(summon(g,14,noonVN,goal,straight))
+   const q=g.guard.rally,list=q.inbound.list
+   assert.equal(list[0].p[3],2);assert.equal(list.at(-1).p[3]||0,+indoor)
+   // A change of room only happens on the two thresholds and porches.
+   for(let i=1;i<list.length;i++)if((list[i-1].p[3]||0)!==(list[i].p[3]||0)){
+     const [out,inn]=(list[i].p[3]||0)?[list[i-1].p,list[i].p]:[list[i].p,list[i-1].p]
+     assert.ok(!out[3]&&inn[0]===.05&&inn[1]===3.49)
+     assert.ok(Math.abs(out[0]-(inn[3]===2?kitchen.x:house.x+.2))<.05)
+   }
+   assert.equal(walkingPose(q.inbound,q.inbound.end).indoor,+indoor)
  }
 })

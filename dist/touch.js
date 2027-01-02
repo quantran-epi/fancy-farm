@@ -45,13 +45,13 @@ export function intersection(cam,ray,o,mesh,buffer,limit){
 }
 const action={
  cottage:'home',redBarn:'visitBarn',barnHour:'visitBarn',barnMinute:'visitBarn',weatherCock:'weather',
- crewHouse:'lodge',crewDoor:'lodge',warehouse:'warehouse',storeLeft:'warehouse',storeRight:'warehouse',
+ crewHouse:'lodge',warehouse:'warehouse',storeLeft:'warehouse',storeRight:'warehouse',
  mill:'station-0',blades:'station-0',oven:'station-1',mixer:'station-2',kettle:'station-3',
  gunCabinet:'armory',ammoCase:'armory',logs:'hearth',novel:'book',coffee:'meal',serving:'meal',
  dock:'fish',winch:'drop',riverPlant:'hydro',summitDeck:'summit',lamp:'lights',
  airDeck:'drones',baseDrone:'drones',baseRotor:'drones',apple:'fruit',cherry:'wood',tree:'wood',oak:'wood',fir:'wood',
  razorWire:'guard',stakeRow:'guard',fortWest:'guard',fortSouth:'guard',fortEast:'guard',fortDeck:'guard',fortQuay:'guard',
- fortHouse:'home',fortBarn:'visitBarn',fortLodge:'lodge',fortStore:'warehouse',fortMill:'station-0',fortBlades:'station-0',fortLook:'summit',fortLamp:'lights',
+ fortHouse:'home',fortBarn:'visitBarn',fortLodge:'lodge',fortKitchen:'cookhouse',fortStore:'warehouse',fortMill:'station-0',fortBlades:'station-0',fortLook:'summit',fortLamp:'lights',
  fortPosts:'animals',fortGate:'animals',insulator:'guard',voltSign:'power',
  bodyguard:'bodyguard',steward:'steward',chef:'chef'
 }
@@ -87,6 +87,7 @@ export function touched(part,hit,b,now){
  if(name.startsWith('cat'))return point('pet')
  if(name.startsWith('dairy')||name==='fodder')return point('herd',1)
  if(name.startsWith('pullet')||name==='cornmeal'||name==='eggs')return point('herd',0)
+ if(name==='crewDoor')return point(x<0?'cookhouse':'lodge')
  if(name==='trough')return point('herd',z>3.4?0:1)
  if(name==='duck'||name==='duckHead')return point('herd',pondId)
  if(name.startsWith('rackGun'))return point('armory')

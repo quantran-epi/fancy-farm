@@ -15,7 +15,7 @@ export function appointment(g,t,path){
  // crossing on the original route and leave all other NPCs untouched.
  const list=inbound.list
  let start=list.length-1
- while(start>0&&list[start-1].p[3])start--
+ while(start>0&&list[start-1].p[3]===1)start--
  const origin=list[start].t
  for(let i=start+1;i<list.length;i++){
    const [x,z]=list[i-1].p
@@ -183,7 +183,7 @@ export const visitZoom=(w,h,frame)=>min(1,1.72*h/w)*(1+(frame?.pair?.close||0)*1
 export function visitPose(q,now,quiet=false,aspect=.5,frameMs=0){
  const {x,z}=meetingSpot
  if(now<q.inbound.end){
-   const p=walkingPose(q.inbound,now),seen=p.indoor&&now>=q.inbound.start
+   const p=walkingPose(q.inbound,now),seen=p.indoor===1&&now>=q.inbound.start
    return {walk:seen?arrival(q.inbound,now,p):null,eye:[x,z,seen?atan2(p.x-x,p.z-z):0,1.48,.16]}
  }
  const p=sample(q,now,quiet,frameMs)

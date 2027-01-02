@@ -35,6 +35,8 @@ const clamp=n=>Math.min(100,Math.max(0,n))
 function soothe(l,food,rest,joy){
  l.hunger=clamp(l.hunger+food);l.rest=clamp(l.rest+rest);l.joy=clamp(l.joy+joy)
 }
+// 0 outdoors, 1 in Minh's house, 2 in the kitchen next door.
+export const roomFor=a=>!a.inside?0:['eat','coffee','tidy','cook','collect'].includes(a.key)?2:1
 export function log(l,text,at){
  l.journal.unshift([Math.floor(at==null?l.minutes:minuteOf(at)),text]);l.journal.length=Math.min(l.journal.length,48)
 }
@@ -71,7 +73,7 @@ export function eat(g,id,name,inLodge=false,plateAt=null,served=false,onRoof=fal
    return true
  }
  l.plate=id
- log(l,'Minh '+(isDrink(id)?'uống ':'ăn ')+name.toLowerCase()+(onRoof?' trên sân thượng.':inLodge?' ở bàn ăn nhà chung.':warm(l)?' bên lò sưởi.':' trong căn bếp nhỏ.'))
+ log(l,'Minh '+(isDrink(id)?'uống ':'ăn ')+name.toLowerCase()+(onRoof?' trên sân thượng.':inLodge?' ở bàn ăn nhà chung.':' trong nhà bếp.'))
  return true
 }
 export const petGames=['yarn','feather','dogBall','dogPaw','dogSpin']

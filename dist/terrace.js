@@ -2,7 +2,7 @@ import {MeshBuilder} from './landscape.js'
 import {smooth,reach} from './rig.js'
 import {eat,enjoy,syncLife} from './life.js'
 
-import {west,east} from './yard-plan.js'
+import {home,east} from './yard-plan.js'
 const {PI,sin,cos}=Math
 const palette={
  teak:0x955439,oak:0xd08a4f,honey:0xf3bf75,walnut:0x542e2c,iron:0x283b46,brass:0xf1b943,
@@ -41,18 +41,18 @@ export function installFurnishings(memory,geo,pack){
  }
  return ptr
 }
-export const upper=4.96,climbTime=6.8
+export const upper=2.79,climbTime=4.91
 // The original chimney ended below the deck. Continue the flue behind
 // the bath, clear of both the ladder and the striped awning.
-export const chimney=[-4.205+west,upper+1.99,-5.454]
-const rungX=-6.28+west,rungZ=-1.97
+export const chimney=[-4.205+home,upper+1.99,-5.454]
+const rungX=-6.28+home,rungZ=-1.97
 export const foot=[rungX,-1.46]
-const sofa=[-5.23+west,-4.08],bath=[-3.65+west,-4.28]
+const sofa=[-5.23+home,-4.08],bath=[-3.65+home,-4.28]
 export function veranda(put){
- const block=(name,x,y,z,w,h,d,a=0)=>put('loft_'+name,x+west,z,w,a,upper+y,d,h)
+ const block=(name,x,y,z,w,h,d,a=0)=>put('loft_'+name,x+home,z,w,a,upper+y,d,h)
  // Support the platform on the four outside corner posts of the cottage.
  for(const x of [-7.65,-2.99])for(const z of [-6.48,-2.39]){
-   block('iron',x,-2.42,z,.18,5,.18)
+   block('iron',x,-upper/2,z,.18,upper+.08,.18)
    block('teak',x,.44,z,.12,.92,.12)
    block('brass',x,.93,z,.17,.09,.17)
  }
@@ -66,10 +66,10 @@ export function veranda(put){
  }
  for(const x of [-6.71,-5.85]){
    block('teak',x,.42,-2.39,.108,.89,.11)
-   block('iron',x,-2.05,rungZ,.103,5.9,.123)
+   block('iron',x,.45-upper/2,rungZ,.103,upper+.9,.123)
  }
- for(let i=1;i<=16;i++)block(i%2?'honey':'oak',rungX-west,.31*i-upper,rungZ,.85,.069,.125)
- const cx=chimney[0]-west,cz=chimney[2]
+ for(let i=1;i<=9;i++)block(i%2?'honey':'oak',rungX-home,.31*i-upper,rungZ,.85,.069,.125)
+ const cx=chimney[0]-home,cz=chimney[2]
  block('clay',cx,.89,cz,.416,1.93,.436)
  for(const y of [.11,1.69])block('linen',cx,y,cz,.516,.122,.528)
  block('walnut',cx,1.89,cz,.48,.154,.48)
@@ -81,7 +81,7 @@ export function veranda(put){
    block(k,x,2.32,-4.79,.266,.077,2.53)
    block(k,x,2.21,-3.54,.258,.197,.052)
  }
- const x=sofa[0]-west,z=sofa[1]
+ const x=sofa[0]-home,z=sofa[1]
  block('pine',x,.286,z,.96,.39,.82)
  block('lagoon',x,.525,z,.87,.12,.71)
  block('pine',x,.82,z-.38,1.02,.86,.18)
@@ -91,7 +91,7 @@ export function veranda(put){
  block('honey',x,.648,z+.824,.96,.085,.53)
  block('clay',x,.697,z+.824,.68,.018,.387)
  // Cedar bath with separate water, rim, bands and a step.
- const u=bath[0]-west,v=bath[1]
+ const u=bath[0]-home,v=bath[1]
  for(const [key,y,d,h] of [['timber',0,1.44,.59],['lip',.58,1.49,.051],['water',.63,1.315,.006]])
    block(key,u,y,v,d,h,d)
  for(let j=0;j<20;j++){
@@ -110,7 +110,7 @@ export function veranda(put){
  block('brass',-6.76,.617,-3.385,.78,.04,.049)
  for(const x of [-7.22,-3.53]){
    block('clay',x,.201,-6.12,.521,.399,.492)
-   put('bush',x+west,-6.12,.79,.71,upper+.35)
+   put('bush',x+home,-6.12,.79,.71,upper+.35)
  }
  // Fishing shelter. Keep the middle of the pier and the casting arc open.
  for(const x of [6.13,7.74])for(const z of [1.12,2.52])put('loft_teak',x+east,z,.091,0,1.27,.091,2.53)
@@ -127,17 +127,17 @@ export function terraceOrder(g,id,at){
  return true
 }
 export function roofPose(age,spa=0){
- const climb=smooth((age-.32)/4.32),landing=smooth((age-4.64)/.91)
- const step=smooth((age-5.35)/1.14),sit=smooth((age-6.16)/.64)
+ const climb=smooth((age-.32)/2.43),landing=smooth((age-2.75)/.91)
+ const step=smooth((age-3.46)/1.14),sit=smooth((age-4.27)/.64)
  const x=rungX+(sofa[0]-rungX)*step+(bath[0]-sofa[0])*spa
  const z=foot[1]-1.51*landing+(sofa[1]-foot[1]+1.51)*step+(bath[1]-sofa[1])*spa
  const y=upper*climb+.093*sin(landing*PI)
- return [x,z,PI*(1-smooth((age-5.46)/1.21)),y+1.38+.16*step-.236*sit-.392*spa+.42*sin(spa*PI),-.178+.538*step+.165*spa,y]
+ return [x,z,PI*(1-smooth((age-3.57)/1.21)),y+1.38+.16*step-.236*sit-.392*spa+.42*sin(spa*PI),-.178+.538*step+.165*spa,y]
 }
 export function rooftop(out,age,spa,a,now,t){
  const [x,z,angle,eye,,y]=roofPose(age,spa)
  const hand=(side,u,h,w)=>reach(out,{x,z,a:angle},eye-1.25,1,side,[x+u,h,z+w],angle,0,.36)
- if(age<4.85){
+ if(age<2.96){
    for(const side of [-1,1]){
      const step=y/.31+3.11-(side===1?1:0),phase=step/2%1
      const h=.31*(Math.floor(step/2)*2+2*smooth((phase-.55)/.45)+(side===1?1:0))
@@ -145,7 +145,7 @@ export function rooftop(out,age,spa,a,now,t){
    }
    return
  }
- if(age<6.44||spa>0&&spa<1)return
+ if(age<4.55||spa>0&&spa<1)return
  const bathTime=spa===1
  const elapsed=Math.max(0,(now-a?.poured)/1000)||0
  const drink=a?.served===7,fish=a?.served===14

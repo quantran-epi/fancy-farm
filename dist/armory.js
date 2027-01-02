@@ -27,7 +27,7 @@ export function rearm(b,who){
  return (mine?'Minh nhận ':'Đội gác nhận ')+n+' viên'
 }
 // Leave the passage between the kitchen sink and Mai's room clear.
-export const cabinet={x:5.49,z:3.32,a:-1.406}
+export const cabinet={x:1.36,z:2.75,a:-1.5708}
 function furnishRack(put,{x,y=0,z=0,a=0},stock,index){
  const part=(id,u,v,w,s)=>put(id,x+u*Math.cos(a)+w*Math.sin(a),z-u*Math.sin(a)+w*Math.cos(a),s,a,y+v)
  part('gunCabinet',0,0,0,1)

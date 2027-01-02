@@ -61,7 +61,7 @@ import {atmosphere} from './ambience.js'
 import {channels,request} from './radio.js'
 import {raidStatus,patrolTick,sectors,syncGuard,postFor,burstRounds,switchTurret} from './defense.js'
 import {runnerPosition,leading,bus,camps,count,capacity,quote,receipt,dispatch,pack,release,syncDelivery} from './valley.js'
-import {syncLife,log,dayOf,warm,fresh,revisit,petGames,withPet,meals,isDrink,rituals,can,clockText,stopActivity,sleeping,elapsed} from './life.js'
+import {syncLife,log,roomFor,dayOf,warm,fresh,revisit,petGames,withPet,meals,isDrink,rituals,can,clockText,stopActivity,sleeping,elapsed} from './life.js'
 import {brief,planWork,advanceWork} from './work.js'
 import * as World from './world.js'
 import {coastViews,riverView} from './coast.js'
@@ -92,7 +92,7 @@ const previous=read(pref.mode,null)
 delete pref.record;delete pref.clock;delete pref.weather
 const g=migrate(previous??start(pref.mode))
 pref.quality??=1;World.quality(pref.quality)
-let focusMachine=0,indoors=false,ambient
+let focusMachine=0,indoors=0,ambient
 pref.ambient??=true
 pref.calm??=true
 // A sensor session starts only from a button press, including on iOS.
@@ -496,11 +496,12 @@ function corner(name){
  return [title,ic,note(intro)+keys.map(ritual).join('')+after]
 }
 function scene(inside,reset=true,restore=false){
+ inside=+inside
  close()
  if(restore||inside!==indoors){
    document.body.classList.remove('asleep')
    indoors=inside;weatherKey='';selected=-1
-   document.body.classList.toggle('inside',inside)
+   document.body.classList.toggle('inside',!!inside)
    World.enter(inside,restore)
  }
  if(reset)World.go()
@@ -1241,9 +1242,11 @@ function leave(){
 }
 function travel(inside,done=()=>{}){
  close()
+ inside=+inside
  if(inside===indoors)return done()
- strip('walk',inside?'Minh đang về nhà':'Minh đang ra vườn',inside?'Đi qua lối nhỏ bên ruộng':'Bước qua hiên nhà')
- World.journey(inside?'inside':'outside',()=>{
+ if(inside&&indoors)return travel(0,()=>travel(inside,done))
+ strip('walk',inside===2?'Minh đang đến nhà bếp':inside?'Minh đang về nhà':'Minh đang ra vườn',inside===2?'Căn nhà mái gạch cạnh nhà Minh':inside?'Đi qua lối nhỏ bên ruộng':'Bước qua hiên nhà')
+ World.journey(['outside','inside','cookhouse'][inside],()=>{
    if(outing!=='walk')return
    document.body.classList.add('crossing')
    setTimeout(()=>{
@@ -1360,12 +1363,12 @@ function routine(key,inside,options={}){
  // closes the browser on the very next frame. Scene changes rebuild props.
  if(!planWork(g,key,{...options,inside}))return toast('Hiện chưa thể thực hiện.')
  save()
- if(!stale)travel(inside,()=>playRoutine())
+ if(!stale)travel(roomFor(g.life.activity),()=>playRoutine())
 }
 function resumeActivity(){
  const a=g.life.activity
  if(!a)return
- scene(Boolean(a.inside),true,true)
+ scene(roomFor(a),true,true)
  if(a.key==='salon')goSalon(a)
  else if(a.key==='terrace')openRoof()
  else if(a.key==='watch')ascend()
@@ -1709,7 +1712,7 @@ function openArea(a){
  const history=trailTo(trail,currentPage(),a.startsWith('station-')?'craft':a)
  const open=()=>{trail=history;show(a)}
  if(a==='armory')return travel(true,openRacks)
- if(a.startsWith('station-')&&a!=='station-0')return travel(true,open)
+ if(a.startsWith('station-')&&a!=='station-0')return travel(2,open)
  if(['wood','fish','fruit','station-0'].includes(a))return travel(false,open)
  show(a)
 }
@@ -2084,7 +2087,7 @@ function show(name,keep=false,from=keep?null:currentPage()){
  World.markPlot(name==='plot'?selected:-1)
  if(name==='plot')placeCard(true)
 }
-const locations=[['Vườn rau',.31,2.14,1.64,4,'Xem các luống rau'],['Nhà của Minh',0,0,1,12,'Vào trong nhà'],['Chuồng trại',-5.98+west,2.41,2.11,14,'Gà và bò sữa'],['Cối xay',mill.x,mill.z,1.89,'🌾','Xay bột mì'],['Hồ trên núi',6.67+east,.87,1.98,13,'Câu cá'],['Chuồng mái đỏ',-.31,-6.438,1.86,8,'Heo, cừu, ngỗng, cút'],['Vườn cây',-7.47+west,-1.52,1.874,'🍎','Xem vườn táo'],['Góc bếp',2.152,-2.433,1.653,16,'Lò, máy trộn, nồi'],riverView,['Vực đá',-20,5.38,1.469,'⛰️','Vách núi phía tây'],['Rừng thông',33,24,1.18,'🌲','Sườn núi phía đông'],
+const locations=[['Vườn rau',.31,2.14,1.64,4,'Xem các luống rau'],['Nhà của Minh',0,0,1,12,'Vào trong nhà'],['Chuồng trại',-5.98+west,2.41,2.11,14,'Gà và bò sữa'],['Cối xay',mill.x,mill.z,1.89,'🌾','Xay bột mì'],['Hồ trên núi',6.67+east,.87,1.98,13,'Câu cá'],['Chuồng mái đỏ',-.31,-6.438,1.86,8,'Heo, cừu, ngỗng, cút'],['Vườn cây',-7.47+west,-1.52,1.874,'🍎','Xem vườn táo'],['Nhà bếp',2.152,-1.2,1.653,16,'Lò, máy trộn, nồi'],riverView,['Vực đá',-20,5.38,1.469,'⛰️','Vách núi phía tây'],['Rừng thông',33,24,1.18,'🌲','Sườn núi phía đông'],
  ['Thềm đất đỏ',-12.3,18.9,1.037,'🪨','Đường đèo phía tây'],['Đồng lau',12.5,19.3,1.067,'🌾','Lối lên Hồ Sương'],
  ['Đồi cỏ',.4,22.49,1.12,'🌿','Lối mòn đi về phía nam'],['Xe khách bỏ lại',...bus,1.971,'🚌','Bên đèo đất đỏ'],['Nhà kho',storeX,storeZ,2,8,'Sau hồ, cạnh cối xay'],
  ['Nhà chung',lodge.x,lodge.z,2,'🏠','Mái xanh bên chuồng đỏ']]
@@ -2193,11 +2196,12 @@ function tap(a,i,x,y){
  if(a==='sofa')return routine('nap',true)
  if(a==='gunControl')return sentries[i]!=null?viewGun(i):show('guard')
  if(a==='herd'&&herds[i])return openHerd(i)
- if(a==='pet'||a==='dog')return routine(a,indoors)
+ if(a==='pet'||a==='dog')return routine(a,!!indoors)
  if(a==='wash')return can(g,'tidy')?routine('tidy',true):toast('Bát đĩa đã sạch.')
  if(a==='lights'||a==='weather')return show(a)
  if(a==='plot')clickPlot(i)
- else if(a==='home')travel(true)
+ else if(a==='home')travel(1)
+ else if(a==='cookhouse')travel(2)
  else if(a==='door')travel(false)
  else if(a){if(a==='craft')focusMachine=0;openArea(a)}
 
@@ -2904,12 +2908,13 @@ function act(code,el){
  })
  if(a==='pillage'&&panel==='map')return travel(false,watchGang)
  if(a==='camp')return openArea(code)
+ if(a==='cookhouse')return travel(2)
  if(a==='door'||a==='home')return travel(!indoors)
  if(a==='photo'){close();$('hud').hidden=true;$('unhide').hidden=false;return}
  if(a==='unhide'){$('hud').hidden=false;$('unhide').hidden=true;return}
  if(a==='eat')return routine('eat',true,{id:i,name:items[i][0]})
  if(a==='do'&&['sleep','nap','novel','coffee','tidy','pet','dog','treat','dogTreat',...petGames].includes(num)){
-   const inside=withPet(num)?indoors:true
+   const inside=withPet(num)?!!indoors:true
    return routine(num,inside,num==='treat'?{treatId:+Object.keys(chooseFish(g,1)??{})[0]}:{})
  }
  if(a==='stockItem'&&items[i]){stockId=i;return show('stockItem')}
@@ -2931,7 +2936,7 @@ function act(code,el){
  if(a==='quality'){pref.quality=i;save();World.quality(i);show('settings',true);return}
  if(a==='station')return ['craft','detail','bag','fridge','activities'].includes(panel)?show(code):openArea(code)
  if(a==='see'){
-   return travel(i>0,()=>World.approach(machines[i][3],machines[i][4]))
+   return travel(i?2:0,()=>World.approach(machines[i][3],machines[i][4]))
  }
  if(a==='calm'){pref.calm=!pref.calm;save();return show('settings',true)}
  if(a==='tilt')return toggleTilt()
@@ -2948,7 +2953,7 @@ function act(code,el){
   if(!spot)return
   if(i>=8)return climb(spot)
   const [,x,z]=spot
-  return travel(i===1||i===7,()=>{if(i!==1)World.approach(x,z)})
+  return travel(i===7?2:i===1,()=>{if(i!==1)World.approach(x,z)})
  }
  if(a==='warmHouse'&&panel==='hearth'){
    if(!can(g,'flame'))return
