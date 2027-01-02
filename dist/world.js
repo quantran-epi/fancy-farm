@@ -51,7 +51,7 @@ import {gardenBase,distanceBase,distantSet,distantObject,farView} from './detail
 import {turbineX,turbineZ,turbineScale,inPlant,runHydro} from './hydro.js'
 import {machineRunning,lightOn} from './power.js'
 import {outfitBase,houseBase,lodgeBase,scoutBase,storeBase,hydroBase,armoryBase,watchBase,raiderBase,householdBase,unpackStore,storeX,storeZ,shelves,arrangeStore,shelfStock} from './warehouse.js'
-import {anchoredMove,frameMeter,frameStats,viewport,houseView} from './camera.js'
+import {anchoredMove,frameMeter,frameStats,viewport,houseView,pacer} from './camera.js'
 import {stage,filmSite,answers,finale} from './nightbus.js'
 import {campProps,expedition,drawExpedition,patrolLight} from './expeditions.js'
 import {herds,barnIds,stall,pondId,herdJob,atBarn,meatSource} from './herds.js'
@@ -664,10 +664,11 @@ function updatePlots(){
  if(diff){shadowDirty=changed=true}
 }
 export function quality(q){
- qualityLevel=q
+ qualityLevel=q;share=1;pace=pacer()
  if(ready){gpu?.quality(q);resize()}
 }
 export function hardware(){return Boolean(gpu)}
+let share=1,pace=pacer()
 let highDensity=1,preview=false,slowFrame=false,lastMotion=0,cutToView=false
 let crop=null,overscan=0
 function depthAt(x,y){
@@ -692,12 +693,15 @@ function resize(){
  if(view==='rim')inspectRim(selectedPost)
  if(view==='gun')inspectGun(selectedGun)
  if(!onDeck()&&view!=='lenses'&&!route.length&&['summit','descend'].includes(trip?.kind))summitView(trip.settled)
- let budget=(gpu?[2350000,5400000,8600000]:[1350000,2850000,4260000])[qualityLevel]
- D=min((gpu?[max(1,devicePixelRatio*.76),max(1.5,devicePixelRatio),max(2,devicePixelRatio*1.25)]:[1,max(1.35,devicePixelRatio),max(1.6,devicePixelRatio)])[qualityLevel],sqrt(budget/W/H))
- highDensity=D;preview=false
- canvas.width=round(W*D);canvas.height=round(H*D)
+ density()
  F=min(max(devicePixelRatio,1.25),3)
  if(fx.width!=round(W*F)||fx.height!=round(H*F)){fx.width=round(W*F);fx.height=round(H*F);pen.setTransform(F,0,0,F,0,0)}
+}
+function density(){
+ let budget=(gpu?[2350000,5400000,8600000]:[1350000,2850000,4260000])[qualityLevel]
+ D=min((gpu?[max(1,devicePixelRatio*.76),max(1.5,devicePixelRatio),max(2,devicePixelRatio*1.25)]:[1,max(1.35,devicePixelRatio),max(1.6,devicePixelRatio)])[qualityLevel],sqrt(budget/W/H))*(gpu?share:1)
+ highDensity=D;preview=false
+ canvas.width=round(W*D);canvas.height=round(H*D)
  changed=true
 }
 function project(x,y,z){
@@ -2703,6 +2707,10 @@ function render(ms){
  if(state!==lightState){lightState=state;applyTint();changed=true}
  updateWalk(delta*.001,paused)
  paintSky(eyes,lightLevel,sky,Date.now(),reducedMotion?.matches,F)
+ if(gpu){
+   const next=pace(paused?Infinity:delta)
+   if(next!==share){share=next;density()}
+ }
  if(!gpu&&slowFrame){
    // Do not bounce between two framebuffers on a short pause between
    // touch samples or when a plot is rebuilt during a camera move.

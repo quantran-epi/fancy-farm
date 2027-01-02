@@ -74,3 +74,21 @@ export function frameStats(){
    if(report&&times.length)return Math.round(times.slice().sort((a,b)=>a-b)[Math.ceil(times.length*.95)-1])
  }
 }
+
+// Trade a little sharpness for smooth frames on a busy GPU. Returns the share of
+// the full pixel density to draw at. If a smaller image does not help, the
+// limit is elsewhere (a 30 Hz battery saver, for one), so give the pixels back.
+export function pacer(){
+ let share=1,before=null,settled=false,times=[]
+ return ms=>{
+   // A pause, a background tab or a loading hitch says nothing about the GPU.
+   if(settled||!(ms<140)){times.length=0;return share}
+   if(times.push(ms)<75)return share
+   const middle=times.sort((a,b)=>a-b)[37]
+   times=[]
+   if(before&&middle>before.middle*.93){share=before.share;settled=true}
+   else if(middle>21&&share>.6){before={middle,share};share=Math.max(.6,share*.84)}
+   else before=null
+   return share
+ }
+}

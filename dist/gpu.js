@@ -9,27 +9,27 @@ uniform vec2 water; // seconds, rain intensity
 uniform float iceCover;
 uniform float nightTint;
 uniform int beamCount;
-uniform vec3 beams[8];
+uniform vec4 beams[6]; // start x, y, z, then shaft x, y, z, four towers in each
 uniform vec3 beamEye;
 // Find the closest point of the sweeping shaft to the visible ray
 // segment. Clip at the surface instead of drawing over foreground walls.
+// All four towers share one pass. A loop here cost a third of an overview frame.
 vec3 searchlights(vec3 point){
   vec3 ray=point-beamEye;
   float inv=1./max(.001,dot(ray,ray));
-  float glow=0.;
-  for(int i=0;i<beamCount;i++){
-    vec3 start=beams[i*2]-beamEye,axis=beams[i*2+1];
-    vec3 crossAxis=axis-ray*(dot(axis,ray)*inv);
-    float t=clamp(-dot(start,crossAxis)/max(.001,dot(crossAxis,crossAxis)),0.,1.);
-    vec3 shaft=start+axis*t;
-    vec3 gap=shaft-ray*clamp(dot(shaft,ray)*inv,0.,1.);
-    float width=.23+.91*t;
-    float core=max(0.,1.-dot(gap,gap)/(width*width));
-    glow+=core*core*(.54-.36*t);
-    vec3 hit=ray-start-axis;
-    glow+=.37*max(0.,1.-dot(hit,hit)*.72);
-  }
-  return glow*vec3(1.,.92,.53);
+  vec4 sx=beams[0]-beamEye.x,sy=beams[1]-beamEye.y,sz=beams[2]-beamEye.z;
+  vec4 ax=beams[3],ay=beams[4],az=beams[5];
+  vec4 along=(ax*ray.x+ay*ray.y+az*ray.z)*inv;
+  vec4 cx=ax-ray.x*along,cy=ay-ray.y*along,cz=az-ray.z*along;
+  vec4 t=clamp(-(sx*cx+sy*cy+sz*cz)/max(vec4(.001),cx*cx+cy*cy+cz*cz),0.,1.);
+  vec4 px=sx+ax*t,py=sy+ay*t,pz=sz+az*t;
+  vec4 k=clamp((px*ray.x+py*ray.y+pz*ray.z)*inv,0.,1.);
+  vec4 gx=px-ray.x*k,gy=py-ray.y*k,gz=pz-ray.z*k;
+  vec4 width=.23+.91*t;
+  vec4 core=max(vec4(0.),1.-(gx*gx+gy*gy+gz*gz)/(width*width));
+  vec4 hx=ray.x-sx-ax,hy=ray.y-sy-ay,hz=ray.z-sz-az;
+  vec4 glow=core*core*(.54-.36*t)+.37*max(vec4(0.),1.-(hx*hx+hy*hy+hz*hz)*.72);
+  return dot(glow,vec4(1.))*vec3(1.,.92,.53);
 }
 vec3 nightColor(vec3 c){
   return mix(c,vec3(27.,33.,104.)/255.,nightTint);
@@ -172,8 +172,8 @@ uniform sampler2DShadow sunDepth;
 uniform float texel;
 in vec2 groundPos;
 in vec3 fixturePos;
-uniform vec4 fixtures[${maxLamps}];
-uniform int fixtureCount;
+uniform vec4 fixtures[${maxLamps/4*5}]; // x, y, z, falloff and halo, four lamps in each
+uniform int fixtureCount; // in groups of four
 uniform vec4 observer; // eye position and light gain
 vec3 localLight(){
   vec3 ray=fixturePos-observer.xyz;
@@ -184,17 +184,18 @@ vec3 localLight(){
   vec3 face=cross(dFdx(fixturePos),dFdy(fixturePos));
   face*=(dot(face,ray)>0.?-1.:1.)/max(1e-9,length(face));
   for(int i=0;i<fixtureCount;i++){
-    vec4 lamp=fixtures[i];
-    vec3 offset=lamp.xyz-fixturePos;
-    float dd=dot(offset,offset);
-    float fall=max(0.,1.-dd*lamp.w);
-    float open=smoothstep(-.28,-.1,dot(offset,face));
-    pool+=open*fall*fall/(1.+dd*1.1);
+    vec4 x=fixtures[i*5]-fixturePos.x,y=fixtures[i*5+1]-fixturePos.y,z=fixtures[i*5+2]-fixturePos.z;
+    vec4 dd=x*x+y*y+z*z;
+    vec4 fall=max(vec4(0.),1.-dd*fixtures[i*5+3]);
+    vec4 open=smoothstep(-.28,-.1,x*face.x+y*face.y+z*face.z);
+    pool+=dot(open*fall*fall/(1.+dd*1.1),vec4(1.));
     // Clamp to the visible part of this ray. A lamp behind the wall
     // should not bloom through it when the camera turns.
-    vec3 edge=offset-ray*clamp(dot(offset,ray)/denom,-1.,0.);
-    float core=max(0.,1.-dot(edge,edge)*1.6);
-    halo=max(halo,open*core*core*core*smoothstep(.12,.5,length(lamp.xyz-observer.xyz)));
+    vec4 k=clamp((x*ray.x+y*ray.y+z*ray.z)/denom,-1.,0.);
+    vec4 ex=x-ray.x*k,ey=y-ray.y*k,ez=z-ray.z*k;
+    vec4 core=max(vec4(0.),1.-(ex*ex+ey*ey+ez*ez)*1.6);
+    core*=open*core*core*fixtures[i*5+4];
+    halo=max(halo,max(max(core.x,core.y),max(core.z,core.w)));
   }
   pool=1.2*(1.-exp(-pool/1.1)); // Overlapping lamps stay amber instead of clipping to lime.
   return observer.w*(pool*vec3(.64,.34,.07)+halo*vec3(.58,.30,.066));
@@ -224,9 +225,12 @@ vec3 sculpted(vec3 c,vec3 N,float vis){
   // Straw and mustard are bright too, but fall off towards blue instead.
   float skin=smoothstep(.38,.52,c.g)*smoothstep(.12,.24,c.r-c.b)*smoothstep(1.3,1.,(c.g-c.b)/max(.01,c.r-c.g));
   float fine=clamp(1.6-length(fwidth(clayPos))*330.,0.,1.)*(1.-.9*skin);
-  vec3 q=clayPos*210.;float g=grain(q);
-  vec3 tilt=vec3(grain(q+vec3(.6,0.,0.)),grain(q+vec3(0.,.6,0.)),grain(q+vec3(0.,0.,.6)))-g;
-  N=normalize(N-tilt*.22*fine);
+  float g=.5;
+  if(fine>0.){ // The grain is far below one pixel from a distance.
+    vec3 q=clayPos*210.;g=grain(q);
+    vec3 tilt=vec3(grain(q+vec3(.6,0.,0.)),grain(q+vec3(0.,.6,0.)),grain(q+vec3(0.,0.,.6)))-g;
+    N=normalize(N-tilt*.22*fine);
+  }
   vec3 eye=normalize(observer.xyz-fixturePos);
   float sun=dot(N,sunDirection()),key=smoothstep(-.35,1.,sun)*mix(1.,vis,.75);
   key=mix(.34,key,sunlight.z);
@@ -485,8 +489,32 @@ function effectPass(gl,main){
    gl.bindVertexArray(null);gl.useProgram(main)
  }
 }
+// Bounding sphere of a packed mesh, measured around its own middle. Parts of the
+// fortress share the world origin, so the origin says nothing about where they are.
+export function ball(v,stride,unit=1){
+  const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity]
+  for(let i=0;i<v.length;i+=stride)for(let k=0;k<3;k++){
+    if(v[i+k]<lo[k])lo[k]=v[i+k]
+    if(v[i+k]>hi[k])hi[k]=v[i+k]
+  }
+  const c=lo.map((a,k)=>(a+hi[k])/2)
+  let r=0
+  for(let i=0;i<v.length;i+=stride)r=Math.max(r,(v[i]-c[0])**2+(v[i+1]-c[1])**2+(v[i+2]-c[2])**2)
+  return [...c.map(a=>a*unit),Math.sqrt(r)*unit]
+}
+// The same placement as transformAxis in the shaders, for that one sphere.
+export function inView(cam,[bx,by,bz,br],x,y,z,a=0,sx=1,sy=1,sz=1,q=0,pitch=0){
+  bx*=sx;by*=sy;bz*=sz
+  if(pitch){const s=Math.sin(pitch),c=Math.cos(pitch);[by,bz]=[by*c-bz*s,by*s+bz*c]}
+  if(q){const s=Math.sin(q),c=Math.cos(q);[bx,by]=[bx*c-by*s,bx*s+by*c]}
+  const s=Math.sin(a),c=Math.cos(a),r=br*Math.max(Math.abs(sx),Math.abs(sy),Math.abs(sz))
+  x+=bx*c+bz*s;y+=by;z+=bz*c-bx*s
+  if(cam.eye)return cam.sees(x,y,z,r)
+  const dx=x-cam.x,dz=z-cam.z
+  return Math.abs(cam.cy*dx-cam.sy*dz)<=cam.hw+r&&Math.abs((dx*cam.sy+dz*cam.cy)*cam.sp+(.4-y)*cam.cp)<=cam.hh+r
+}
 export function gpuRenderer(canvas,geo,memory){
-  const gl=canvas.getContext('webgl2',{antialias:true,alpha:true,depth:true,stencil:false,powerPreference:'high-performance',preserveDrawingBuffer:false})
+  const gl=canvas.getContext('webgl2',{antialias:true,alpha:true,depth:true,stencil:true,powerPreference:'high-performance',preserveDrawingBuffer:false})
   if(!gl)return null
   const p=makeProgram(gl,vertexSource,fragmentSource)
   gl.useProgram(p)
@@ -498,7 +526,10 @@ export function gpuRenderer(canvas,geo,memory){
     if(!beams.length)return
     const c=lastCam,far=c.eye?0:200 // overhead rays are parallel
     gl.uniform3f(loc.eye,c.x+far*c.cp*c.sy,c.eye??.4+far*c.sp,c.z+far*c.cp*c.cy)
-    gl.uniform3fv(loc.data,beams)
+    // An empty slot points away from the valley.
+    const rows=new Float32Array(24).fill(1e4)
+    for(let i=0;i<beams.length;i++)rows[i%6*4+(i/6|0)]=beams[i]
+    gl.uniform4fv(loc.data,rows)
   }
   const nightLoc=loc('nightTint'),emitters=loc('fixtures[0]'),countLoc=loc('fixtureCount'),eyeLight=loc('observer')
   const pass=loc('pass'),orbit=loc('orbit'),lens=loc('lens'),eyeLoc=loc('eyeY'),clayLoc=loc('clay')
@@ -522,7 +553,7 @@ export function gpuRenderer(canvas,geo,memory){
     if(!mesh){
       const vertices=attach(gl.ARRAY_BUFFER,new Uint8Array(block?.buffer??memory.buffer,ptr,size*12))
       const indices=attach(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(block?.buffer??memory.buffer,ptr+size*12,count*3))
-      meshes.set(name,{vertices,indices})
+      meshes.set(name,mesh={vertices,indices,ball:ball(new Int16Array(block?.buffer??memory.buffer,ptr,size*6),6,.001)})
     }else{
       gl.bindBuffer(gl.ARRAY_BUFFER,mesh.vertices)
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.indices)
@@ -531,7 +562,7 @@ export function gpuRenderer(canvas,geo,memory){
     let data=new Float32Array(11*Math.max(n,8)),buffer=attach(gl.ARRAY_BUFFER,data.byteLength,gl.DYNAMIC_DRAW)
     field(3,3,gl.FLOAT,false,44,0);field(4,3,gl.FLOAT,false,44,12);field(5,4,gl.FLOAT,false,44,24);field(6,1,gl.FLOAT,false,44,40)
     gl.bindVertexArray(null)
-    return {vao,buffer,count:count*3,data,n:0,source:name.replace(/^far_/,'')}
+    return {vao,buffer,count:count*3,data,n:0,ball:mesh.ball,source:name.replace(/^far_/,'')}
   }
   function assign(list,flag){
     const result=new Map()
@@ -572,14 +603,7 @@ export function gpuRenderer(canvas,geo,memory){
     for(const o of items){
       let x=o[1],y=o[2],z=o[3],a=o[4],s=o[5],q=o[8]
       if(shadow&&(!o[9]||Math.abs(x)>20||Math.abs(z)>20))continue
-      if(cam?.eye){
-        if(!cam.sees(x,y,z,Math.max(s,o[6],o[7])*(name.startsWith('crag')?13:name.startsWith('fort')?22:6)))continue
-      }else if(cam){
-        if(name.startsWith('crag')&&cam.cy<-.06)continue
-        let dx=x-cam.x,dz=z-cam.z
-        let m=s*(name.startsWith('crag')?5.1:batch.name==='cottage'?3.39:batch.name==='bridge'?2.8:name==='redBarn'?2.63:1.96)
-        if(Math.abs(cam.cy*dx-cam.sy*dz)>cam.hw+m||Math.abs((dx*cam.sy+dz*cam.cy)*cam.sp+(.4-y)*cam.cp)>cam.hh+m*2.95)continue
-      }
+      if(cam&&!morph&&!inView(cam,batch.ball,x,y,z,a,s,o[6],o[7],q,o.pitch))continue
       d[i++]=x;d[i++]=y;d[i++]=z;d[i++]=s;d[i++]=o[6];d[i++]=o[7];d[i++]=Math.sin(a);d[i++]=Math.cos(a);d[i++]=Math.sin(q);d[i++]=Math.cos(q);d[i++]=o.pitch||0
     }
     batch.n=i/11
@@ -673,9 +697,9 @@ export function gpuRenderer(canvas,geo,memory){
     const buffer=attach(gl.ARRAY_BUFFER,data.byteLength,gl.DYNAMIC_DRAW)
     field(3,3,40,0);field(4,3,40,12);field(5,4,40,24)
     gl.bindVertexArray(null)
-    return {name:mesh.name,vao,buffer,count:mesh.indices.length,data,n:0,cx:mesh.cx??0,cz:mesh.cz??0,radius:mesh.radius??999,items:[]}
+    return {name:mesh.name,vao,buffer,count:mesh.indices.length,data,n:0,ball:ball(mesh.positions,3),items:[]}
   }
-  function uploadOuter(group,list,cam,pad=4){
+  function uploadOuter(group,list,cam){
     gl.bindBuffer(gl.ARRAY_BUFFER,group.buffer)
     if(list.length*10>group.data.length){
       group.data=new Float32Array(list.length*10)
@@ -685,12 +709,7 @@ export function gpuRenderer(canvas,geo,memory){
     let i=0
     for(const o of list){
       const x=o[1],y=o[2],z=o[3],a=o[4],sx=o[5],sy=o[6],sz=o[7],q=o[8]
-      if(cam?.eye){
-        if(!cam.sees(x,y,z,Math.max(sx,sy,sz)*pad*2))continue
-      }else if(cam){
-        const dx=x-cam.x,dz=z-cam.z,m=Math.max(sx,sy,sz)*pad
-        if(Math.abs(cam.cy*dx-cam.sy*dz)>cam.hw+m||Math.abs((dx*cam.sy+dz*cam.cy)*cam.sp+(.4-y)*cam.cp)>cam.hh+m*3.1)continue
-      }
+      if(cam&&!inView(cam,group.ball,x,y,z,a,sx,sy,sz,q))continue
       d[i++]=x;d[i++]=y;d[i++]=z;d[i++]=sx;d[i++]=sy;d[i++]=sz;d[i++]=Math.sin(a);d[i++]=Math.cos(a);d[i++]=Math.sin(q);d[i++]=Math.cos(q)
     }
     group.n=i/10
@@ -707,7 +726,6 @@ export function gpuRenderer(canvas,geo,memory){
     function stationary(ch){
       const g=makeOuterGroup(ch,1)
       uploadOuter(g,[['',0,0,0,0,1,1,1,0]],null)
-      g.cy=ch.cy
       return g
     }
     outerChunks=landscape.terrainChunks.map(stationary)
@@ -747,9 +765,17 @@ export function gpuRenderer(canvas,geo,memory){
   function camera(cam,fixtures){
     gl.uniform1f(nightLoc,darkness(cam))
     const n=cam.eye&&fixtures?fixtures.length/4:0
-    gl.uniform1i(countLoc,n)
+    gl.uniform1i(countLoc,Math.ceil(n/4))
     if(n){
-      gl.uniform4fv(emitters,fixtures)
+      const rows=new Float32Array(maxLamps*5).fill(1e4)
+      for(let i=0;i<n;i++){
+        const at=(i>>2)*20+i%4
+        for(let k=0;k<4;k++)rows[at+k*4]=fixtures[i*4+k]
+        // No bloom from a lamp right at the eye.
+        const far=Math.min(1,Math.max(0,(Math.hypot(fixtures[i*4]-cam.x,fixtures[i*4+1]-cam.eye,fixtures[i*4+2]-cam.z)-.12)/.38))
+        rows[at+16]=far*far*(3-2*far)
+      }
+      gl.uniform4fv(emitters,rows)
       gl.uniform4f(eyeLight,cam.x,cam.eye,cam.z,.38+.62*atmo.night)
     }
     lastCam=cam
@@ -774,21 +800,20 @@ export function gpuRenderer(canvas,geo,memory){
     gl.clearColor(0,0,0,0)
     liveList=cam.indoor?[]:ground.filter(g=>{
       if(g.name==='valley')return !outerActive
-      if(cam.eye)return true
-      const k=g.items[0][0].slice(6),dx=+k[0]*14-21-cam.x,dz=+k[1]*14-21-cam.z
-      return Math.abs(dx*cam.cy-dz*cam.sy)<cam.hw+10.15&&Math.abs((dx*cam.sy+dz*cam.cy)*cam.sp)<cam.hh+11.2
+      return inView(cam,g.ball,0,0,0)
     })
     for(const b of staticList)upload(b,cam.indoor?null:cam)
     if(outerActive&&!cam.indoor){
       for(const [name,g] of outerPropGroups){
         if(name==='outerCloud'||!g.items.length)continue
-        uploadOuter(g,g.items,cam,name.startsWith('camp_')?g.radius:name==='outerArch'||name==='outerPeakCrag'?16:name==='outerWaterfallLedge'?10:6)
+        uploadOuter(g,g.items,cam)
       }
     }
   }
   const rigidProps=new Set(['outerIslet','outerArch','outerBoulder','outerPeakCrag','outerRiverRock','outerWaterfallLedge','outerLily'])
   const rigid=name=>name.startsWith('camp_')||rigidProps.has(name)
-  function renderOuter(t,wildActors,clouds,beams){
+  // Solid ground first, then its water and clouds over everything.
+  function renderOuter(t,herds,sky,beams){
     if(!outerActive||!lastCam||lastCam.indoor||!outerProg)return
     const cam=lastCam
     gl.useProgram(outerProg)
@@ -805,12 +830,7 @@ export function gpuRenderer(canvas,geo,memory){
     gl.uniform1f(outerU.ice,atmo.ice)
     // 1) Outer chunked terrain (culled per chunk for high FPS)
     gl.uniform1i(outerU.kind,4)
-    for(const ch of outerChunks){
-      const dx=ch.cx-cam.x,dz=ch.cz-cam.z
-      if(cam.eye?!cam.sees(ch.cx,0,ch.cz,ch.radius):
-        Math.abs(cam.cy*dx-cam.sy*dz)>cam.hw+ch.radius||Math.abs((dx*cam.sy+dz*cam.cy)*cam.sp)>cam.hh+ch.radius*1.85)continue
-      draw(ch)
-    }
+    for(const ch of outerChunks)if(inView(cam,ch.ball,0,0,0))draw(ch)
     gl.uniform1i(outerU.kind,0)
     // 2) Rigid landmarks & rocks (no breeze sway)
     for(const [name,g] of outerPropGroups){
@@ -824,59 +844,70 @@ export function gpuRenderer(canvas,geo,memory){
       draw(g)
     }
     // 3) Living wildlife (deer herds, goats, boars, foxes, eagles, birds, fish)
-    if(wildActors&&wildActors.length){
-      gl.uniform1i(outerU.kind,0)
-      const byName=new Map()
-      for(const a of wildActors){
-        if(!byName.has(a[0]))byName.set(a[0],[])
-        byName.get(a[0]).push(a)
-      }
-      for(const [name,list] of byName){
-        const g=outerWildlifeGroups.get(name)
-        if(!g)continue
-        uploadOuter(g,list,cam,3.2)
-        draw(g)
-      }
-    }
+    gl.uniform1i(outerU.kind,0)
+    for(const g of herds)draw(g)
     // 4) Animated outer rivers, highland lakes & cascading waterfalls
     gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
     gl.uniform1i(outerU.kind,1)
     draw(outerWater)
-    for(const tile of seaTiles)if(cam.sees(tile.cx,tile.cy,tile.cz,tile.radius))draw(tile)
+    for(const tile of seaTiles)if(inView(cam,tile.ball,0,0,0))draw(tile)
     // 5) Drifting translucent valley & mountain clouds
-    if(clouds&&clouds.length&&(cam.eye||Math.max(cam.hw,cam.hh)>20)){
-      const cg=outerPropGroups.get('outerCloud')
-      if(cg){
-        gl.depthMask(false)
-        gl.uniform1i(outerU.kind,3)
-        uploadOuter(cg,clouds,cam,11)
-        draw(cg)
-        gl.depthMask(true)
-      }
+    if(sky){
+      gl.depthMask(false)
+      gl.uniform1i(outerU.kind,3)
+      // Clouds veil the valley only. The stencil keeps them off Minh's base.
+      gl.stencilFunc(gl.EQUAL,0,1)
+      draw(sky)
+      gl.depthMask(true)
     }
     gl.disable(gl.BLEND)
     gl.useProgram(p)
   }
+  // Fill every moving buffer before the first draw. A tile-based GPU would
+  // otherwise store and reload the whole frame at each transfer between draws.
+  function wildlife(actors){
+    const byName=new Map()
+    for(const a of actors??[]){
+      if(!byName.has(a[0]))byName.set(a[0],[])
+      byName.get(a[0]).push(a)
+    }
+    const found=[]
+    for(const [name,list] of byName){
+      const g=outerWildlifeGroups.get(name)
+      if(g){uploadOuter(g,list,lastCam);found.push(g)}
+    }
+    return found
+  }
   function render(actors,t,wildActors,clouds,beams=[],touch=null){
+    const live=assign(actors,3),open=outerActive&&lastCam&&!lastCam.indoor
+    for(const b of live)upload(b,lastCam?.indoor?null:lastCam)
+    const herds=open?wildlife(wildActors):[]
+    const sky=open&&clouds?.length&&(lastCam.eye||Math.max(lastCam.hw,lastCam.hh)>20)?outerPropGroups.get('outerCloud'):null
+    if(sky)uploadOuter(sky,clouds,lastCam)
     if(outerActive&&lastCam&&!lastCam.indoor&&!lastCam.eye){
       const k=darkness(lastCam),night=[27/255,33/255,104/255]
       gl.clearColor(...atmo.fog.map((v,i)=>v+(night[i]-v)*k),1.)
     }else gl.clearColor(0,0,0,0)
-    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
-    renderOuter(t,wildActors,clouds,beams)
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT)
+    gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.ALWAYS,1,1);gl.stencilOp(gl.KEEP,gl.KEEP,gl.REPLACE)
     setBeams(beamLoc,beams)
     gl.uniform2f(waterLoc,t,rainLevel(atmo.sky))
     gl.uniform1f(iceLoc,lastCam?.indoor?0:atmo.ice)
-    gl.uniform1i(pass,2)
-    for(const b of liveList)draw(b)
-    gl.uniform1i(pass,0)
-    for(const b of staticList)draw(b)
     gl.uniform1i(pass,3)
     if(touch){
       gl.uniform4fv(touchLoc,touch)
       gl.uniform4f(eyeLight,lastCam.x,lastCam.eye,lastCam.z,.38+.62*atmo.night)
     }
-    for(const b of assign(actors,3)){upload(b);draw(b,!!touch)}
+    for(const b of live)draw(b,!!touch)
+    gl.uniform1i(pass,0)
+    for(const b of staticList)draw(b)
+    gl.uniform1i(pass,2)
+    for(const b of liveList)draw(b)
+    // Most of the valley is hidden behind the camp. Draw it last, so the depth
+    // test skips those pixels before their costly rock and light shading.
+    gl.stencilFunc(gl.ALWAYS,0,1)
+    renderOuter(t,herds,sky,beams)
+    gl.disable(gl.STENCIL_TEST)
     gl.bindVertexArray(null)
   }
   let drawEffects

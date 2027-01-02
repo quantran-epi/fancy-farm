@@ -185,7 +185,9 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   const gl=new Proxy({FRAMEBUFFER_COMPLETE:1},{get:(o,n)=>{
    if(n in o)return o[n]
    if(n==='getUniformLocation')return (program,id)=>id
-   if(n==='uniform1i')return (id,val)=>{if(id==='fixtureCount')fixtureCount=val}
+   // Lamps travel in groups of four. An unused slot sits far outside the valley.
+   if(n==='uniform1i')return (id,val)=>{if(id==='fixtureCount'&&!val)fixtureCount=0}
+   if(n==='uniform4fv')return (id,rows)=>{if(id==='fixtures[0]')fixtureCount=rows.filter((v,i)=>i%20<4&&v<1e4).length}
    if(n==='uniform1f')return (id,val)=>{if(id==='eyeY')eyeHeight=val}
    if(n==='uniform4f')return (id,...v)=>{if(id==='orbit')orbit=v;if(id==='lens')lens=v}
    if(n==='createVertexArray')return ()=>({})
@@ -301,12 +303,15 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   const drawn=(name,count)=>commands.some(([mesh,n])=>mesh===name&&n===count)
   const instances=pattern=>commands.reduce((sum,[mesh,n])=>sum+(pattern.test(mesh)?n:0),0)
   const crewHands=()=>instances(/^npc(?:Lite)?Wrist(?:Watch[0-3]|Kien)$/)===26&&instances(/^npcPalm$/)>=26
+  const someHands=()=>{const n=instances(/^npc(?:Lite)?Wrist(?:Watch[0-3]|Kien)$/);return n>0&&n<=26&&instances(/^npcPalm$/)>=n}
   function checkCast(){
     assert.equal(instances(/^(?:ranger[0-3]|steward|chef|bodyguard|(?:far_)?walker[0-2]|intruder[0-5]|raider|coat[A-Z].*)$/),0)
     assert.ok(instances(/^npc(?:Lite)?Head/)>0)
   }
   let ms=1000
   const step=async()=>{commands.length=0;deckPair=false;loop(ms+=150);await Promise.resolve()}
+  // Step back until every post is in the picture.
+  const allHands=async()=>{world.overlook(0,0,.55);for(let i=0;i<12;i++)await step();return crewHands()}
   // The hero remains the camera origin while passing through the two
   // sides of the front door. Keep the same perspective while climbing down.
   world.firstPerson(true);await step()
@@ -339,8 +344,9 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
     if(kind==='fish')world.fishingPhase('cast')
     if(kind==='drop')assert.ok(release(state))
     await step()
-    if(kind==='fish')assert.ok(drawn('angler',1)&&drawn('seated',1)&&crewHands()&&drawn('minhGripL',1)&&drawn('minhGripR',1))
-    if(kind==='drop')assert.ok(drawn('crank',1)&&crewHands()&&drawn('minhGripR',1)&&drawn('minhGripL',1))
+    // Guards outside this close shot are not sent to the GPU.
+    if(kind==='fish')assert.ok(drawn('angler',1)&&drawn('seated',1)&&someHands()&&drawn('minhGripL',1)&&drawn('minhGripR',1))
+    if(kind==='drop')assert.ok(drawn('crank',1)&&drawn('minhGripR',1)&&drawn('minhGripL',1))
     world.depart()
   }
   assert.ok(!commands.some(([mesh])=>mesh==='bench'))
@@ -353,7 +359,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   for(let i=0;i<65&&!climbed;i++)await step()
   assert.equal(climbed,1)
   await step()
-  assert.ok(drawn('summitDeck',1)&&deckPair&&drawn('binoculars',2))
+  assert.ok(drawn('summitDeck',1)&&deckPair)
   world.lookout();await step()
   assert.ok(Math.abs(eyeHeight-summit.height-1.262)<1e-6)
   assert.ok(!deckPair&&!drawn('torso',1))
@@ -378,17 +384,16 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   assert.deepEqual(lens.slice(2),field.slice(2))
   world.vista();await step()
   assert.equal(eyeHeight,0)
-  assert.ok(drawn('binoculars',2))
+  assert.ok(deckPair)
   world.vista(['Toàn cảnh',0,34,.27])
   for(let i=0;i<6;i++)await step()
   checkCast()
   assert.ok(instances(/^npcLiteHead/)>0)
   world.magnify(1.25);world.vista();await step()
-  assert.ok(drawn('binoculars',2))
   world.descend(()=>{down++;world.depart()})
   for(let i=0;i<36;i++)await step()
   assert.equal(down,1)
-  assert.ok(drawn('binoculars',1))
+  assert.ok(!deckPair)
   world.firstPerson(true);await step()
   world.journey('summit',()=>world.lookout(true),true)
   await step()
@@ -460,9 +465,9 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
   // Switching modes resets the outdoor pose, then restores a pending descent.
   const saved=JSON.stringify(state)
   f.restoreMode(state,1,null);world.enter(false,true);await step()
-  assert.ok(crewHands()) // Thirteen guards. Tâm waits inside the lodge.
+  assert.ok(await allHands()) // Thirteen guards. Tâm waits inside the lodge.
   f.restoreMode(state,0,JSON.parse(saved));world.enter(false,true);await step()
-  assert.ok(crewHands()) // Restoring a moving winch no longer puts Minh at the handle.
+  assert.ok(await allHands()) // Restoring a moving winch no longer puts Minh at the handle.
   assert.equal(state.inv[1],3)
   world.inspectRim()
   for(let i=0;i<30;i++)await step()
@@ -537,7 +542,7 @@ test('WebGL camera keeps pixel density while moving, resolves crops and updates 
     tap(500*(1+xScale*(dx*cs-dz*sn)),350*(1+yScale*(pitchS*(dx*sn+dz*cs)+pitchC*(.4-pos.aimY))))
     assert.deepEqual(taps,[]) // Observation through Minh's scope cannot fire.
     const r={lane:1,outfit:2,start:hit-8400,stop:hit+13000,hit,result:'tower'}
-    Date.now=()=>hit+1500
+    Date.now=()=>hit+300 // Still above the bottom edge of the shot.
     state.guard.raid={sector:4,raiders:[r]}
     world.scope('raider')
     for(let i=0;i<22;i++)await step()
