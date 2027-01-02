@@ -1,5 +1,13 @@
 # Last Survival · Điểm tiếp tục ngày 02/01/2027
 
+## Thế giới bên ngoài (02/01/2027)
+
+- Bỏ đường nhựa, vạch sơn, lan can thép, trụ bê tông. `withRoads` trong `dist/road-scene.js` dựng đường mòn có hai vệt bánh, lề lấy màu từ `terrainColor` nên tan vào cỏ. Khe sâu từ 1,5 m trở lên dùng cầu gỗ. Khúc cua cắt vát hai đầu để vệt bánh chạy liền. Tọa độ trong `dist/station-roads.js`, giờ đi và chi phí giữ nguyên.
+- Cây mọc theo vùng (`scatterWorld` trong `dist/landscape.js`): thông phía bắc và trên cao, sồi trong thung lũng, tre phía đông, liễu ven hồ. Anh đào chỉ có ở `orchardHill`, làm điểm mốc.
+- Nền trong và nền ngoài cùng một màu cỏ. Sọc chỉ còn ở ruộng thật. Cảnh xa nhạt và xanh dần trong `dist/gpu.js`, mây tan ở rìa.
+- 174 zombie tụ thành đàn sau khi lấy mẫu, giữ nguyên mã số từng con. Trên 120 hạt giống, số vụ cướp bị zombie chặn đổi từ 3 còn 2.
+- Tham khảo: Firewatch (ít màu, lớp núi), Breath of the Wild (cụm cây, khoảng trống, điểm mốc), The Last of Us Part II (cỏ quanh xe hỏng).
+
 ## Khuôn viên nhà Minh (02/01/2027)
 
 - Bỏ bàn bi-a. Bản lưu đang đứng ở bàn bi-a chuyển sang ghế xem TV.
@@ -97,7 +105,7 @@ Lão đại đã duyệt cho tự quyết, với điều kiện: thực tế, ch
 - [x] Nhìn xa phải qua `clayCast` trước khi thay lưới `far_`: zombie Z3–Z8 chỉ có lưới đất sét, thiếu một lưới là mất toàn bộ người, thú và đèn. `tests-packs.mjs` nạp đủ 13 gói và vẽ ở bốn mức zoom.
 - [x] Thành trên nới hành lang tuần, giữ rào gỗ phía sân và cổng trượt. Thành dưới ở cao độ −4,36 m, hai lính dắt chó và bốn xạ thủ vận hành bốn ụ, dùng điện và đạn nhà. Lưới điện treo ngoài mặt thành dưới, tính chạm khi còn trên dây. `dist/defense.js`, `dist/watch-scene.js`, `tools/fort.py` và `tools/watch.py` dùng chung vị trí trong game. Khi đổi lưới chạy thêm `blender -b --factory-startup --python-exit-code 1 -P tools/watch.py`.
 - [x] Ngắt gạch trước guồng thủy điện; dời máng ăn và đàn gà vào trong góc vát chuồng. Có kiểm thử đỉnh lưới 6 gà lớn, 4 gà con.
-- [x] Đường ngoài nối khúc, cầu cạn có trụ và lan can (`withRoads`), vách đá và cỏ có chi tiết bề mặt (`terrain` trong `gpu.js`).
+- [x] Đường ngoài nối khúc, cầu qua khe (`withRoads`), vách đá và cỏ có chi tiết bề mặt (`terrain` trong `gpu.js`).
 - [ ] Thế giới bên ngoài: rà cầu gỗ cắt ngang mặt đường, cọc cầu và va chạm của thú, chuyển màu bờ.
 - [ ] Thế giới tự vận hành: kẻ tấn công có lai lịch, khách nhớ Minh, tiếng súng và ánh đèn kéo zombie, thời tiết có hậu quả, người nhà phản ứng, quyết định có giá nhẹ.
 

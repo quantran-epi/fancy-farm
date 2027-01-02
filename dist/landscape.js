@@ -286,7 +286,7 @@ function landHeight(x,z){
 }
 
 // Compute biome vertex color matching the warm, vibrant Blender palette of Village.blend.
-function terrainColor(x,z,y,slope){
+export function terrainColor(x,z,y,slope){
  if(shore(x,z)<1.1)return slope>.57?[149,136,115]:[230,196,133]
  const n=noise2(x*.13+7,z*.13-5)-.5
  const macro=fbm(x*.032-3,z*.032+9,3)
@@ -295,12 +295,10 @@ function terrainColor(x,z,y,slope){
  const gd=outerGorgeDist(x,z)
 
  // Base palette harmonizing with Village.blend ("Sun orchard")
- const lushGrass=[104,170,74]
- const sunlitMeadow=[160,198,84]
- const autumnSlope=[194,148,74]
- const pineFloor=[58,114,82]
- const terraceEmerald=[88,176,88]
- const terraceGold=[212,188,92]
+ const lushGrass=[106,142,78]
+ const sunlitMeadow=[156,172,94]
+ const autumnSlope=[182,158,92]
+ const pineFloor=[74,106,80]
  const cliffRock=[120,108,126]
  const cliffStrata=[176,142,102]
  const darkAbyss=[46,52,72]
@@ -317,17 +315,10 @@ function terrainColor(x,z,y,slope){
  // Deep cool forest floor under high eastern/northern slopes
  col=mix3(col,pineFloor,smooth(floor+2.2,floor+7.5,y)*smooth(.3,.7,1-macro))
 
- // Terraced rice paddies: alternating golden-green risers & emerald flats
- const terraceZone=smooth(28,44,hypot(x*.85,z-24))*(1-smooth(74,108,hypot(x,z-24)))
- if(terraceZone>.08&&y>floor+.5&&y<floor+7.6&&z>-4&&slope<.45){
-  const band=abs(sin((y-floor)/1.18*PI))
-  const tCol=mix3(terraceGold,terraceEmerald,band)
-  col=mix3(col,tCol,terraceZone*.62)
- }
-
+ // Only the worked paddies below carry bands. Wild slopes stay one tone.
  if(x>-46&&x<-26&&z>24&&z<52){
   const {v,amount}=paddy(x,z)
-  const band=fl(v)%2?[174,196,75]:[125,182,69]
+  const band=fl(v)%2?[172,178,88]:[132,160,82]
   col=mix3(col,mix3(band,[124,95,52],smooth(.63,.96,v-fl(v))),amount)
  }
 
@@ -360,7 +351,7 @@ function terrainColor(x,z,y,slope){
  // Subtle seamless fade into Village's edge tint near ±28m
  if(distFromCenter<36){
   const seamT=smooth(28,36,distFromCenter)
-  const edgeTint=z<-9?[103,116,139]:x<-6?[138,142,88]:x>6?[92,138,98]:[118,142,102]
+  const edgeTint=z<-9?[103,116,139]:[122,154,100]
   col=mix3(edgeTint,col,seamT)
  }
 
@@ -809,6 +800,8 @@ export function scenery(){
  }
  return scattered
 }
+// The one place in the valley where the cherries grow. It reads as a landmark from the wall.
+export const orchardHill={x:-58,z:30,r:15}
 function scatterWorld(){
  const rng=makeRng(771883)
  const between=(a,b)=>a+(b-a)*rng()
@@ -841,7 +834,9 @@ function scatterWorld(){
    // From the deck, the lower faces used to overhang the narrow ridges.
    // Sink the shoulders into the slope and keep the peak's silhouette.
    const width=sx*.68
-   items.push(['outerPeakCrag',px,py-4.3*sy,pz,rng()*PI*2,width,sy,width*between(.9,1.15),0])
+   // Seat it on its lowest side, or a narrow summit wears it like a mushroom cap.
+   const seat=min(py,3+min(...[0,1,2,3].map(k=>outerHeight(px+cos(k*PI/2)*4*width,pz+sin(k*PI/2)*4*width))))
+   items.push(['outerPeakCrag',px,seat-4.3*sy,pz,rng()*PI*2,width,sy,width*between(.9,1.15),0])
   }
  }
  // Flanking broad granite outcrops along the northern mountain wall
@@ -907,7 +902,7 @@ function scatterWorld(){
 
   // Shoreline willows, bamboo, reeds & flowering shrubs
   if(ld.d>=.9&&ld.d<6.5){
-   const model=ld.d<2.5&&rng()<.48?'outerFern':ld.d<3.4&&rng()<.28?'outerWillow':x>10&&rng()<.68?'outerBamboo':rng()<.32?'outerBlossom':rng()<.5?'outerShrub':'outerOak'
+   const model=ld.d<2.5&&rng()<.48?'outerFern':ld.d<3.4&&rng()<.28?'outerWillow':x>10&&rng()<.68?'outerBamboo':rng()<.6?'outerShrub':'outerWillow'
    const s=model==='outerFern'?between(1.0,1.65):model==='outerShrub'?between(.9,1.4):model==='outerBamboo'?between(.9,1.45):between(.78,1.28)
    items.push([model,x,y-.08,z,rng()*PI*2,s,s*between(.9,1.18),s,0])
    continue
@@ -930,18 +925,24 @@ function scatterWorld(){
    continue
   }
 
-  // Mid-elevation forests: rich mix of pines, cedars, oaks, wild apples, maples, blossoms, bamboo & shrubs
-  if(density<.38&&rng()<.68)continue
-  let model='outerPine'
+  // Stands and glades: a wood is dense or absent, and each keeps to its own kind.
+  const cherry=hypot(x-orchardHill.x,z-orchardHill.z)<orchardHill.r
+  if(!cherry&&density<.47&&rng()<.95)continue
   const roll=rng()
-  if(x>28&&z>24&&z<76&&roll<.32)model='outerBamboo'
-  else if(z<-10)model=roll<.56?'outerPine':roll<.78?'outerFrostPine':'outerCedar'
-  else if(x>34&&z<24)model=roll<.42?'outerPine':roll<.60?'outerCedar':roll<.76?'outerMaple':roll<.90?'outerOak':'outerShrub'
-  else if(x<-28&&z>20)model=roll<.26?'outerOak':roll<.44?'outerAppleWild':roll<.60?'outerBlossom':roll<.76?'outerMaple':roll<.90?'outerShrub':'outerPine'
-  else model=roll<.22?'outerPine':roll<.38?'outerCedar':roll<.54?'outerOak':roll<.68?'outerAppleWild':roll<.80?'outerMaple':roll<.91?'outerBlossom':'outerShrub'
+  let model
+  if(cherry)model=roll<.8?'outerBlossom':'outerShrub'
+  else if(z<-10)model=roll<.74?'outerPine':'outerCedar'
+  else if(x>28&&z>24&&z<76)model=roll<.72?'outerBamboo':'outerShrub'
+  else if(y>floor+5||x>34)model=roll<.66?'outerPine':roll<.9?'outerCedar':'outerShrub'
+  else model=roll<.78?'outerOak':roll<.93?'outerShrub':'outerPine'
 
   const s=model==='outerShrub'?between(.9,1.45):between(.82,1.52)
   items.push([model,x,y-.12,z,rng()*PI*2,s,s*between(.88,1.18),s,0])
+ }
+
+ for(let i=0;i<26;i++){
+  const a=i*2.4,r=orchardHill.r*Math.sqrt((i+.5)/26),x=orchardHill.x+cos(a)*r,z=orchardHill.z+sin(a)*r,s=between(.8,1.25)
+  if(lakeDist(x,z).d>1.2&&outerGorgeDist(x,z)>2)items.push(['outerBlossom',x,outerHeight(x,z)-.12,z,a,s,s,s,0])
  }
 
  // Extra dedicated lakeside willows, boulders, blossoms & ferns for postcard framing
@@ -952,7 +953,7 @@ function scatterWorld(){
    if(abs(bx)<29.2&&bz>-14.5&&bz<29.2)continue
    const by=outerHeight(bx,bz)
    if(i%4===0)items.push(['outerWillow',bx,by-.1,bz,rng()*PI*2,between(.88,1.22),between(.9,1.15),between(.88,1.22),0])
-   else if(i%4===1)items.push(['outerBlossom',bx,by-.1,bz,rng()*PI*2,between(.82,1.15),between(.85,1.1),between(.82,1.15),0])
+   else if(i%4===1)items.push(['outerShrub',bx,by-.1,bz,rng()*PI*2,between(.82,1.15),between(.85,1.1),between(.82,1.15),0])
    else if(i%4===2)items.push(['outerBoulder',bx,by-.24,bz,rng()*PI*2,between(.65,1.35),between(.5,1.0),between(.65,1.25),0])
    else items.push(['outerFern',bx,by-.05,bz,rng()*PI*2,between(.9,1.4),between(.9,1.35),between(.9,1.4),0])
   }

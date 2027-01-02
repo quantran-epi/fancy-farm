@@ -127,8 +127,20 @@ function scatter(){
  // Saved walker IDs depend on rejection order. Shift the bank strip only after sampling.
  for(const p of out){
    p.x-=westExpansion(p.x,p.z)
-   p.y=groundY(p.x,p.z)
  }
+ // The dead drift together. Each closes on the nearest pack as far as open ground allows.
+ const packs=[]
+ for(const p of out)if(packs.every(q=>hypot(p.x-q.x,p.z-q.z)>11))packs.push(p)
+ const free=(p,x,z)=>outerBank(x,z,.954)&&!nearBus(x,z)&&(valleyPoint(x,z)||beyond(x,z))&&shelter(x,z,1.55)<0&&
+   gap(x,z)>=2.68&&!roadNear(x,z,2)&&out.every(o=>o===p||hypot(x-o.x,z-o.z)>1.454)
+ for(let n=0;n<3;n++)for(const p of out){
+   const q=packs.reduce((a,b)=>hypot(p.x-b.x,p.z-b.z)<hypot(p.x-a.x,p.z-a.z)?b:a)
+   for(const k of [.7,.45,.25]){
+     const x=p.x+(q.x-p.x)*k,z=p.z+(q.z-p.z)*k
+     if(p!==q&&free(p,x,z)){p.x=x;p.z=z;break}
+   }
+ }
+ for(const p of out)p.y=groundY(p.x,p.z)
  // Keep the original total of 174. A small patrol on each approach
  // makes escort possible before the runners reach the central valley.
  for(const path of passes){

@@ -17,6 +17,7 @@
 - Khi sửa mô phỏng, giao diện, cảnh 3D, tính bù thời gian hoặc chuyển bản lưu cũ, kiểm thử tính độc lập ở cả hai chiều. Thay đổi trạng thái trại không làm đổi lượng điện của Minh. Mất điện hay tắt đèn ở nhà không làm tối các trại.
 - Giữ lòng sông rộng quanh đồi Minh. Không bắc cầu đi bộ hoặc tạo đường trên mặt nước nối bờ ngoài vào chân đồi. Các cầu xa qua vực và sông Mây chỉ phục vụ đường đi bên ngoài.
 - Vùng an toàn của Minh bao gồm toàn bộ bờ trong và chân vách. Zombie chỉ được xuất hiện, di chuyển và truy đuổi ở bờ ngoài. Không sinh zombie khi kẻ đột nhập ngã.
+- Đường bên ngoài là đường mòn đất và cầu gỗ. Không dùng nhựa đường, vạch sơn hay cầu bê tông.
 - Năm trại dùng thuyền của họ để nhận hàng dưới tời, rồi trở về bờ ngoài. Người của Minh ra ngoài bằng thuyền riêng treo trên ròng rọc, hạ xuống khi đi và kéo lên khi về. Tời hàng và tời thuyền vận hành độc lập. Kẻ đột nhập phải bơi hoặc chèo thuyền tới bờ rồi mới leo dây.
 - Không người ngoài nào được lên sân nhà Minh. Khách ở trên thuyền dưới chân đồi. Đội gác nổ súng ngay khi nhận diện kẻ xâm nhập. Nếu hết đạn, chặn chúng ở vành đai, cắt dây leo khi cần.
 

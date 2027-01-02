@@ -351,7 +351,8 @@ void main(){
   vec3 p=origin+transformAxis(local);
   worldPos=p;
   norm=transformAxis(normal);
-  color=paint;
+  // Mist carries its density here: full at the heart, nothing at the rim.
+  color=uKind==3?vec3(1.-smoothstep(.05,.9,length(position.xz/vec2(6.1,3.)))):paint;
   vec2 rel=p.xz-lens.xy;
   float dz=dot(rel,orbit.xy);
   float vx=dot(rel,vec2(orbit.y,-orbit.x));
@@ -401,7 +402,7 @@ void main(){
   }else if(uKind==3){
     // Soft valley and mountain clouds
     c=mix(vec3(.93,.96,1.),uFogColor,.35);
-    alpha=.22;
+    alpha=.24*color.r;
   }else{
     float sheen=pow(max(0.,dot(N,normalize(vec3(-.32,.83,.54)))),16.);
     c+=.028*sheen*s;
@@ -412,7 +413,10 @@ void main(){
   float fogT=clamp((dist-uFogRange.x)/(uFogRange.y-uFogRange.x),0.,1.);
   fogT=fogT*fogT*(3.-2.*fogT);
   if(uKind==3)fogT*=.45;
-  c=mix(grade(c),uFogColor,fogT*.58);
+  c=grade(c);
+  // Each ridge settles into one flatter, bluer tone than the ridge before it.
+  if(uKind!=1&&uKind!=3)c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,(uKind==2?.74:.84)-.3*fogT);
+  c=mix(c,uFogColor,fogT*.74);
   c=nightColor(c);
   if(beamCount>0&&uKind!=3)c+=searchlights(worldPos);
   outputColor=vec4(c,alpha);
@@ -656,7 +660,7 @@ export function gpuRenderer(canvas,geo,memory){
   let atmo={ice:0,night:0,sky:0,dusk:0,fog:[.70,.84,.96],range:[38,158]}
   function computeFog(){
     const {night,sky,dusk}=atmo
-    let fog=[.70,.84,.96],start=40,end=162
+    let fog=[.68,.81,.91],start=30,end=150
     if(sky===storm){fog=[.33,.42,.54];start=16;end=84}
     else if(sky===snow){fog=[.78,.87,.94];start=13;end=79}
     else if(sky===frost){fog=[.69,.81,.92];start=25;end=122}

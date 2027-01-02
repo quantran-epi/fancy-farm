@@ -1,5 +1,12 @@
 # Last Survival · Tiến độ ngày 02/01/2027
 
+## Thế giới bên ngoài và khuôn viên · 02/01/2027
+
+- [x] Thay đường nhựa và cầu bê tông bằng đường mòn đất, cầu gỗ. Giữ nguyên tọa độ, giờ đi và chi phí.
+- [x] Chia vùng cây, một đồi anh đào, nền cỏ liền màu, cảnh xa nhạt dần, zombie tụ đàn.
+- [x] Nhà bếp riêng, nhà Minh một tầng, Nhà chung hai tầng, bỏ bàn bi-a. `npm test` đạt 509/509.
+- [ ] Xem trên điện thoại thật.
+
 ## Mặt bắc, tường thành và tốc độ vẽ · 02/01/2027
 
 - [x] Xoay, kéo và phóng toàn cảnh không còn mất tường thành.

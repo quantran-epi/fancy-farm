@@ -384,9 +384,9 @@ function terrain(){
       if(stream<1.389||side<2.22)return [x,floor-.292*clamp(1-(stream-1.022)/.367,0,1),z,182+noise,154+dust,108+noise]
       const pine=grove(x,z),trail=roadNear(x,z,.54),yard=shelter(x,z,.06)>=0
       const hill=innerRise(x,z)
-      const meadow=z<riverZ(x)?(x<0?[128,163,76]:[67,125,97]):
-        x< -4?[170,108,73]:x>6?[173,164,90]:[104,137,106]
-      const grass=meadow.map((v,i)=>v+[-9,-6,6][i]*pine+hill*5)
+      // One meadow on both banks, as on the hills beyond. Only dry patches vary it.
+      const dry=clamp(.34-.16*pine+.1*wave,0,1)
+      const grass=[112,148,80].map((v,i)=>v+[44,24,10][i]*dry+hill*5)
       const steep=hill>.1&&abs(hill-innerRise(x+.23,z+.2))>.17
       const rgb=yard?[177,143,92]:trail?[199,164,110]:steep?[113,98,86]:grass
       return [x,(floor+hill)*clamp((dist-.979)*28,0,1),z,12+.87*(rgb[0]+dust),18+.87*(rgb[1]+noise),28+.87*(rgb[2]+dust*.783)]
@@ -583,6 +583,11 @@ function world(){
    }
  }
  put('lostBus',...bus,.866,-1.262,groundY(...bus)-.08)
+ // Years without traffic: tall grass up to the windows, and it only thins at the kerb.
+ for(let i=0;i<46;i++){
+   const a=i*2.4,r=1.05+.9*((i*.618)%1),x=bus[0]+cos(a)*r*1.5,z=bus[1]+sin(a)*r
+   if(bank(x,z)>.3&&!roadNear(x,z,.9))put(i%6?'grass':'bush',x,z,i%6?2.3-.7*(r-1):.9,i,groundY(x,z)-.03)
+ }
  // Pocket beaches and tidal rocks beneath the east headland. Keep the
  // stones in the shallows, away from the swimmers and boats.
  for(const [x,z,r] of [[17.37,2,.44],
@@ -606,7 +611,7 @@ function world(){
      put('grain',x,z,.66,i,groundY(x,z)-.037,.62,.84)
    }else if(forest||far||i%11===0){
      if(margin<.62||chaseSpace(x,z)||horde.some(o=>hypot(x-o.x,z-o.z)<1.341))continue
-     put(x>10&&z<11?'fir':choice(['fir','fir','oak','fir','cherry','tree']),x,z,between(.6,forest?1.148:.908),rand()*6,groundY(x,z)-.099)
+     put(x>10&&z<11?'fir':choice(['fir','fir','oak','fir','fir','tree']),x,z,between(.6,forest?1.148:.908),rand()*6,groundY(x,z)-.099)
    }else if(margin<.66){
      peb(choice(['4c5367','878e81','a5a48a']),x,groundY(x,z),z,between(.163,.451),between(.117,.342),.353,i)
    }else if(i%3===0)put(choice(['grass','grass','bush','daisy']),x,z,between(.377,.729),rand()*6,groundY(x,z))

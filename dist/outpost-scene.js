@@ -211,19 +211,12 @@ export function baseMesh(i){
    m.box(-2.31*d,.131,z,2.19,.166,.882,wood)
    m.box(-2.31*d,.206,z,2.06,.083,.773,[98,62,43])
  }
- // Two marked bays. Keep the centre path open for the gate sentry.
+ // Two bays of packed earth with a log for a wheel stop. Keep the centre path open for the gate sentry.
  for(const a of [-1,1]){
    const u=3.225*a
-   m.box(u,.018,bayZ,4.38,.06,2.17,a===d?[145,136,105]:[115,134,113])
-   if(a!==d){
-     m.box(u,.057,bayZ,1.096,.016,.342,trim)
-     m.box(u,.058,bayZ,.342,.016,1.096,trim)
-   }
-   for(const k of [-1,1]){
-     m.box(u,.057,bayZ+k*.986,4.14,.016,.065,trim)
-     m.box(u-2.044*a,.059,bayZ+k*.739,.085,.018,.532,trim)
-   }
-   for(const k of [-1,0,1])m.box(u-1.976*a,.115,bayZ+k*.286,.125,.14,.283,k?gold:iron)
+   m.box(u,.018,bayZ,4.38,.06,2.17,[150,120,82])
+   for(const k of [-1,1])m.box(u,.052,bayZ+k*.56,4.2,.016,.36,[126,97,64])
+   m.box(u-1.976*a,.115,bayZ,.16,.15,1.9,wood)
  }
  cabin(m,i,d,color)
  tower(m,i,d,color)

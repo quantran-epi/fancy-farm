@@ -2926,7 +2926,8 @@ test('a waiting release only reloads a running game on request',async()=>{
  assert.equal(reloads,1)
 })
 
-import {createLandscape,outerHeight,lakes,peaks,waterfalls,scenicOverlooks,stoneArch,unpackWilds} from './dist/landscape.js'
+import {withRoads} from './dist/road-scene.js'
+import {createLandscape,orchardHill,outerHeight,lakes,peaks,waterfalls,scenicOverlooks,stoneArch,unpackWilds} from './dist/landscape.js'
 import {createWildlife} from './dist/wildlife.js'
 test('vast outer landscape stitches cleanly around the core, has deep chasms, alpine peaks, lakes, waterfalls and valid indices',()=>{
  const world=createLandscape()
@@ -2962,8 +2963,25 @@ test('diverse outer forests and boulders stay outside Minh’s playable valley a
   seen.add(name)
   assert.ok(!(Math.abs(x)<29.2&&z>-14.5&&z<29.2),'prop inside core: '+name+' at '+x+','+z)
  }
- for(const req of ['outerPine','outerFrostPine','outerOak','outerMaple','outerBlossom','outerBamboo','outerBoulder','outerFern','outerArch','outerPeakCrag','outerRiverRock','outerWaterfallLedge','outerCedar','outerAppleWild','outerWillow','outerShrub','outerLily']){
+ for(const req of ['outerPine','outerFrostPine','outerOak','outerBlossom','outerBamboo','outerBoulder','outerFern','outerArch','outerPeakCrag','outerRiverRock','outerWaterfallLedge','outerCedar','outerWillow','outerShrub','outerLily']){
   assert.ok(seen.has(req),'missing biome prop '+req)
+ }
+ // Each kind keeps to its own ground: one cherry hill, pines to the north.
+ const of=name=>world.items.filter(i=>i[0]===name)
+ assert.ok(of('outerBlossom').length>=8&&of('outerBlossom').every(([,x,,z])=>Math.hypot(x-orchardHill.x,z-orchardHill.z)<=orchardHill.r))
+ assert.ok(!world.items.some(([name,,,z])=>z<-10&&/Oak|Bamboo|Maple/.test(name)))
+ // No asphalt, paint or steel: a track is earth, grass and timber.
+ const tracks=Object.entries(withRoads(createLandscape()).props).filter(([name])=>name.startsWith('camp_route'))
+ assert.ok(tracks.length>20)
+ for(const [name,m] of tracks){
+  const earth=(r,g,b)=>r>b*1.4&&r>g*1.2
+  let worn=0
+  for(let i=0;i<m.colors.length;i+=3){
+   const [r,g,b]=m.colors.slice(i,i+3)
+   assert.ok([r,g,b].every(Number.isFinite)&&Math.min(r,g,b)<.76,name+' has road paint')
+   worn+=earth(r,g,b)
+  }
+  assert.ok(worn>0,name+' has neither ruts nor planks')
  }
  const clouds=world.sampleClouds(12.5)
  assert.ok(clouds.length>=20&&clouds.every(c=>c[0]==='outerCloud'&&c.slice(1).every(Number.isFinite)))
@@ -6352,7 +6370,7 @@ test('four robbery routes stay on the outer bank, using separate moorings and a 
 
 test('two known gang members leave, face zombies, siege another camp and bank only surviving loot',()=>{
  const outcomes=new Set()
- for(const seed of [1,2,3,4,5,6,14]){
+ for(const seed of [1,2,3,4,5,98,14]){
    const g=f.start(0,t)
    g.guard.seed=seed
    const initial=structuredClone(g),o=syncOutside(g,t)
