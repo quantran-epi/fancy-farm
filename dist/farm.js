@@ -153,6 +153,8 @@ export function migrate(g,t=Date.now()){
  }
  g.life??=life(t)
  alignLife(g.life,t)
+ const seat=g.life.activity
+ if(seat?.key==='salon'){if(seat.room==='pool')seat.room='tv';delete seat.pool}
  // The eastern relief handler keeps his ID and shift. Only old, generated
  // journal lines store his display name instead of a roster reference.
  for(const entry of g.life.journal){

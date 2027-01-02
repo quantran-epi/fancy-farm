@@ -23,10 +23,10 @@ import {validateVillage,minhParts,sculptMinh,minhWalk,actionEye,climbEye,eyeRig,
 import {fingerTarget} from './touch.js'
 import {eyeCamera,walker,stand,nearby,giveWay} from './eyes.js'
 import {gesture as carryGesture,doorGrip,ceramic} from './gestures.js'
-import {salon,salonEye,playSalon,strike,salonTap} from './salon.js'
+import {salon,salonEye,playSalon,salonTap} from './salon.js'
 import {chimney,foot,climbTime,installFurnishings,veranda,roofPose,rooftop} from './terrace.js'
 import {cabinInterior} from './cabin-view.js'
-import {lodge,mill,atLodge,atMill,west,east,house,slant,lake,rearWall,pen as fold,grainTub,penGate,aisle,onPaving,avenue} from './yard-plan.js'
+import {lodge,mill,atLodge,atMill,west,east,house,slant,lake,rearWall,pen as fold,grainTub,inPen,penGate,aisle,onPaving,avenue} from './yard-plan.js'
 import {chefName,chefId,serving,kitchenActor,inSuite,suite,serveActor} from './chef.js'
 import {windowX,furnish,roomActors,roomLabels,roomSpace,tagAt} from './quarters.js'
 import {drawResident} from './camp-scene.js'
@@ -40,7 +40,7 @@ import {summit,ladder,ascent,onLadder,summitOptics} from './summit.js'
 import {assignHere,summon,dismiss,visitors,meetingSpot} from './rally.js'
 import {pairMeshes} from './duet.js'
 import {appointment,choose,directVisit,lookDown,visitPose,visitZoom,visitHands,visitMai,climaxState} from './visit.js'
-import {teamMember,gunMounts,northMounts,ramparts,watchParty,lowerWatch,walkRing,patrolPose,patrolCamera} from './watch-scene.js'
+import {offWalk,teamMember,gunMounts,northMounts,ramparts,watchParty,lowerWatch,walkRing,patrolPose,patrolCamera} from './watch-scene.js'
 import {cabinetScene,cabinet,atCabinet,rackPlan,rackScene} from './armory.js'
 import {plantingView} from './planting.js'
 import {gateZ} from './territories.js'
@@ -495,16 +495,18 @@ function world(){
  put('crate',-5.883+west,-.548,.87,.09)
  put('hay',-2.26,-5.9,.9,0);put('hay',-2.26,-4.96,.9,0);put('hay',-2.26,-5.43,.78,.05,.63)
  // Group the orchard along the back instead of filling the side aisles.
- tree(-10.24,-4.92,.9,'apple');tree(-3.48,-6.62,.77,'apple')
- tree(-10.24,-.56,.79,'apple');tree(-10.43,1.48,.48,'oak')
+ tree(-10.24,-4.92,.8,'apple');tree(-3.48,-6.62,.77,'apple')
+ tree(-10.35,-1.35,.62,'apple')
  for(const [x,id] of [[-8.15,'cherry'],[-5.32,'apple'],[-2.48,'apple'],[.36,'cherry'],[8.45,'apple']])tree(x,-9.26,.82,id)
- for(let [x,z] of [[-4.36,4.85],[5.05,4.85],[-9.95,-1.05],[6.83,2.9],[6.35,-2.52],[-2.3,-2.52],[-4.36,-.84],[5.05,-.84]])lamp(x,z)
+ for(let [x,z] of [[-4.36,4.85],[5.05,4.85],[-9.2,-.62],[6.83,2.9],[6.35,-2.52],[-2.3,-2.52],[-4.36,-.84],[5.05,-.84]])lamp(x,z)
  fence(-3.241,5.04,2);fence(2.139,5.04,2)
  fence(-4.324,.297,3,-PI/2);fence(4.951,.28,3,-PI/2)
  fence(-3.187,-.669,2);fence(2.037,-.669,2)
  // The pen's outer corner is cut off so its rails clear the wall walk.
- fence(-7.95+west,.859,2,-PI/2);fence(-7.05+west,-.065,2);fence(-7.185+west,4.03,1,-.551)
- for(const x of [-5.9025,-4.8675])build('fence',x+west,4.5,.574,0,0,1,1)
+ build('fence',-10.5,.9175,1.09,-PI/2,0,1,1)
+ for(const x of [-9.4625,-7.3875])build('fence',x,-.065,1.151,0,0,1,1)
+ for(const x of [-9.85,-8.55])build('fence',x,x+12.4,1.02,-PI/4,0,1,1)
+ build('fence',-7.125,4.5,.86,0,0,1,1)
  // The middle panel on the lane side is the gateway.
  fence(-4.35+west,.859,1,-PI/2);build('fence',-4.35+west,4.031,.52,-PI/2,0,1,1)
  put('hay',-5.284+west,.536,.683,.13)
@@ -600,7 +602,8 @@ function world(){
  for(let i=0;i<94;i++){
    let a=i*2.399,x=lake.x+1.836*sin(a),z=lake.z+2.616*cos(a)
    if(z>2.472&&abs(x-lake.x)<.963||inPlant(x,z))continue
-   if(i%4===0)bush(x,z,between(.487,.741))
+   if(offWalk(x,z)<.3)continue
+   if(i%4===0&&offWalk(x,z)>.7)bush(x,z,between(.487,.741))
    else peb(choice(['a5a48a','878e81']),x,-.072,z,.217,.231,.316,a,true)
  }
  for(let i=0;i<86;i++){
@@ -611,7 +614,8 @@ function world(){
  }
  for(let i=0;i<2060;i++){
    let x=between(-11.9,11.4),z=between(-9.5,6.2)
-   if(radius(x,z)>.994||pond(x,z)<.36||fields.some(([a,b])=>abs(x-a)<.933*plotScale&&abs(z-b)<.933*plotScale))continue
+   // Nothing grows or drifts onto the dogs' wall walk.
+   if(offWalk(x,z)<.3||pond(x,z)<.36||fields.some(([a,b])=>abs(x-a)<.933*plotScale&&abs(z-b)<.933*plotScale))continue
    if(abs(x-storeX)<1.46&&z< -2.631||atLodge(x,z)||atMill(x,z))continue
    if(onRoad(x,z)<.12){
      if(onRoad(x,z)<-.054&&rand()<.27){let s=between(.043,.161);peb(choice(['f6c983','f7da98','f1b36a']),x,.003,z,s,.014,s*.717,rand()*6)}
@@ -902,7 +906,7 @@ function clearPath(x,z,inside=indoor){
  // The crank housing and the twin posts of the boat hoist.
  if(z>5.872&&(abs(x-hoist.x)<.32||abs(x-davit.x)<.72))return false
  const beds=z>-.982&&z<5.42&&x> -4.5&&x<5.18&&(x<avenue[0]-.253||x>avenue[2]+.111)
- const herd=z>-.3&&z<5.689&&x> -10.04&&x< -6.12
+ const herd=z>-.3&&z<5.689&&x> -10.6&&x< -6.12
  return pond(x,z)>.43&&!beds&&!herd&&!(x> -10.02&&x< -4.62&&z< -1.991)&&!(abs(x+.315)<2.238&&z< -3.671)&&!trees.some(([a,b,s])=>hypot(x-a,z-b)<s*.627)
 }
 // A map selection now walks to a reachable approach, then turns towards
@@ -1119,10 +1123,6 @@ export function clubCamera(channel=-1){
    head.reset();previousRoom=true
    world();changed=shadowDirty=true
  }
-}
-export function shootPool(){
- const a=game.life.activity
- return view==='salon'&&a?.room==='pool'&&strike(a.pool,a.pool.aim??walk.look.yaw)
 }
 export function visitStore(){
  indoor=true;barn=false;view='warehouse';trip=null;activity=''
@@ -2005,7 +2005,7 @@ function animate(t){
  liveActors=[]
  const dt=clamp(t-lastFrame,0,gpu?.234:.479);lastFrame=t
  if(view==='salon'){
-   playSalon(liveActors,game,game.life.activity,t,Date.now(),walk.look,dt)
+   playSalon(liveActors,game,game.life.activity,t,Date.now())
    return drawLive(t)
  }
  if(view==='armory')return drawLive(t)
@@ -2818,8 +2818,7 @@ function controls(){
      if(eyes){
        const k=2.55/max(330,min(W,H))
        if(piloting())aimCamera(game.fleet.flight,-dx*k,dy*k*.82)
-       else {if(view==='salon'&&game.life.activity.room==='pool')delete game.life.activity.pool.aim
-         head.glance();walk.turn(dx*k,dy*k*.82,onDeck()?trip.optics.look:walk.look)}
+       else {head.glance();walk.turn(dx*k,dy*k*.82,onDeck()?trip.optics.look:walk.look)}
        changed=true
      }else if(drag.pan||view==='lenses')gesture(p.x,p.y,x,y)
      else {target.yaw-=dx*.0051;target.pitch=clamp(target.pitch+dy*.0028,.43,1.159)}
@@ -2977,7 +2976,7 @@ function hit(u,v){
  const apple=trees.some(t=>t[3]==='apple'&&near(t[0],t[1],t[2]*1.497))
  if(abs(x-storeX)<1.622&&abs(z-storeZ)<1.688)return tap('warehouse',-1,u,v)
  let action=pos>=0?'plot':near(house.x,house.z,2.613)?'home':near(-.31,-6.438,2.337)?'visitBarn':
- x< -4.32+west&&x> -7.95+west&&z>-.111&&z<4.5&&z<3.56+(x+9.95)*.615?'animals':
+ inPen(x,z)?'animals':
  near(mill.x,mill.z,2.34)?'craft':pond(x,z)<.369||near(6.915+east,2.197,1.121)?'fish':apple?'fruit':
  trees.some(([a,b,s])=>near(a,b,1.29*s))?'wood':null
  if(action)tap(action,pos,u,v)

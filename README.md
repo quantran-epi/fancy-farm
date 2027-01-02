@@ -16,7 +16,7 @@ Minh sống cùng Miso và Bắp trên đồi. Tâm chăm trại, Mai lo bữa �
 Vuốt để nhìn quanh khi Minh đang đi. Nếu điện thoại hỗ trợ, vào **Cài đặt** và bật **Nghiêng máy để nhìn quanh**. Khi ngồi nghỉ, các nút tự ẩn sau vài giây. Chạm màn hình để hiện lại. Khi cá cắn, nút giật cần tự hiện.
 
 - Mở **Minh**, tìm mục **Góc riêng**. Chọn **Sân thượng** để ngồi ngắm sông hoặc **Tắm nóng** để vào bồn. Mỗi lượt lên sân, Minh có thể gọi một ly cà phê sữa nếu còn sữa hoặc ăn một phần cá nướng có sẵn trong tủ lạnh khi đói.
-- Vào **Giải trí** để xem TV hoặc chơi bi-a. Chạm mặt bàn để ngắm rồi đánh. Vào **Chỉ huy** để chọn camera M1–M7 và gọi trạm. Màn hình cần điện trong nhà.
+- Vào **Giải trí** để xem TV. Vào **Chỉ huy** để chọn camera M1–M7 và gọi trạm. Màn hình cần điện trong nhà.
 - Chạm đồng hồ ở góc màn hình, chọn **Xem đồng hồ đeo tay**. Để nghe báo cáo khi đang rảnh, chạm **bộ đàm** bên phải, chọn người rồi bấm **Nghe báo cáo**. Giọng đọc tùy thuộc vào giọng tiếng Việt có sẵn trên máy.
 - Vào **Minh → Ăn uống** để uống cà phê sữa. Khi rảnh trong ca bếp, Mai sẽ mang cốc đến tận bàn. Đến gần Kiên trong sân để rủ đi cùng. Khi lên tháp, hướng ống nhòm về một trạm để gọi thẳng đến đó.
 

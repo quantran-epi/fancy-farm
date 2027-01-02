@@ -7,6 +7,8 @@ const {sin,cos,atan2,PI,hypot,min,max}=Math
 const road=segments(track),fence=segments(wire)
 // Ordinary timber rail on the garden side. Only the outer mesh draws power.
 export const rail=segments(inward(2.06)),gateIndex=11
+// Metres from the garden rail. Negative on the upper wall walk. The rim is convex.
+export const offWalk=(x,z)=>Math.min(...rail.map(l=>(l.x-x)*sin(l.a)+(l.z-z)*cos(l.a)))
 const circuit=road.at(-1).start+road.at(-1).length
 // `fort` is set once the sculpted wall has arrived. Its parts share one
 // origin. Until then, and without WebGL, the timber rampart stands in.

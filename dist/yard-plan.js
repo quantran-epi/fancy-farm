@@ -22,8 +22,10 @@ export const lake={x:6.91+east,z:.52}
 export const lodge={x:4.412,z:-4.047,door:-3.028,scale:.947,step:-2.25}
 // The lane to the left of the lodge serves the mill behind it.
 export const mill={x:4.412,z:-8.87,work:-6.85}
+// Inside the herd pen. Its outer corner is cut at 45 degrees to stay clear of the wall walk.
+export const inPen=(x,z,gap=0)=>x>-10.5+gap&&x<-6.35-gap&&z>-.065+gap&&z<4.5-gap&&z-x<12.4-gap*Math.SQRT2
 // Work marks inside the herd pen: x, z, facing.
-export const grainTub={x:-6.57,z:3.49}
+export const grainTub={x:-6.45,z:3.3}
 export const pen={milk:[-5.14+west,1.19,-.81],eggs:[-4.94+west,3.39,3.065],
  feedCow:[-4.74+west,2.49,-.84],feedHen:[-5+west,3.47,-1.19]}
 // Through the gate from the west lane, then along the aisle by the troughs.

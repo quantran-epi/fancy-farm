@@ -55,7 +55,6 @@ import {categories,findRecipes,sourceFor} from './cookbook.js'
 import {species,fishIds,fishCount,chooseFish,landFish,rarity,period,weightText} from './lake.js'
 import {flexibleFish,ingredients} from './catalog.js'
 import {appointment,countdown,climate,skyForecast,isRain,seasons,dateText,OFFSET,remaining,minuteOf,HOUR,DAY} from './climate.js'
-import {newGame,rolling} from './salon.js'
 import {terraceOrder} from './terrace.js'
 import {gyroTurn,quietView} from './minh-view.js'
 import {atmosphere} from './ambience.js'
@@ -1374,7 +1373,7 @@ function resumeActivity(){
  else playRoutine(true)
 }
 function enterSalon(room){
- if(!planWork(g,'salon',{inside:true,room,channel:0,pool:newGame()}))return
+ if(!planWork(g,'salon',{inside:true,room,channel:0}))return
  save()
  const a=g.life.activity
  if(!stale)travel(true,()=>goSalon(a))
@@ -1397,9 +1396,7 @@ function salonBar(){
  if(a.room==='desk'){
    strip('salon','Bàn chỉ huy','<span id="salonInfo"></span>',
      btn('Xem M'+(i+1),'feed')+btn('Gọi M'+(i+1),'baseCall-'+i,'alt')+btn('Trạm tiếp','channelNext','alt')+quit)
- }else if(a.room==='pool'){
-   strip('salon','Bi-a','<span id="salonInfo"></span>',btn('Đánh','strike')+btn('Xếp lại','rackBalls','alt')+btn('Về ghế','tv','alt'))
- }else strip('salon','Phòng giải trí','<span id="salonInfo"></span>',btn('Chơi bi-a','pool')+quit)
+ }else strip('salon','Phòng giải trí','<span id="salonInfo"></span>',quit)
 }
 function salonStatus(){
  const a=g.life.activity
@@ -1407,10 +1404,7 @@ function salonStatus(){
  if(outing==='feed'&&g.power.cut){World.clubCamera();salonBar()}
  const info=$('salonInfo')
  if(!info)return
- const meter=a.pool
- const label=a.room==='pool'?(meter.potted===6?'Đã vào cả 6 bi sau '+meter.shots+' cú đánh.':
-   meter.shot||rolling(meter)?'Đã vào '+meter.potted+'/6 bi':'Chạm bàn để ngắm · '+meter.potted+'/6 bi'):
-   g.power.cut?'Nhà đang mất điện.':a.room==='desk'?baseDuty(a.channel,now()):''
+ const label=g.power.cut?'Nhà đang mất điện.':a.room==='desk'?baseDuty(a.channel,now()):''
  if(salonBadge!==label)info.textContent=salonBadge=label
 }
 function monitor(){
@@ -2694,9 +2688,7 @@ function act(code,el){
        save();if(!stale)return outing==='feed'?monitor():salonBar()
      }
      if(a==='feed')return monitor()
-     if(a==='strike'){World.shootPool();return}
-     if(a==='rackBalls'){state.pool=newGame();save();return}
-     if(['tv','pool','desk'].includes(a)){
+     if(['tv','desk'].includes(a)){
        state.room=a
        if(outing==='feed')World.clubCamera()
        save();if(!stale)salonBar()

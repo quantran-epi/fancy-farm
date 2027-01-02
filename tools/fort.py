@@ -12,7 +12,7 @@ sys.path.insert(0,str(ROOT/'tools'))
 from meshlib import *
 plan=json.loads(subprocess.check_output(['node','--input-type=module','-e',f"""
 const d='{ROOT}/dist/',D=await import(d+'defense.js'),Y=await import(d+'yard-plan.js'),H=await import(d+'highlands.js')
-console.log(JSON.stringify({{bands:[.61,.77,2.01,2.17,-1.16,.48].map(D.inward),outer:D.segments(D.lowerRim),lip:D.lowerRim,low:D.lowerY,bays:[...D.gunBays,...D.northBays],links:D.links,rim:D.perimeter,road:D.segments(D.track),track:D.track,paving:Y.paving,floor:H.floor,penGate:Y.penGate}}))"""],text=True,
+console.log(JSON.stringify({{bands:[.61,.77,2.01,2.17,-1.16,.48].map(D.inward),outer:D.segments(D.lowerRim),lip:D.lowerRim,low:D.lowerY,bays:[...D.gunBays,...D.northBays],links:D.links,rim:D.perimeter,road:D.segments(D.track),track:D.track,paving:Y.paving,rail:D.inward(2.06),floor:H.floor,penGate:Y.penGate}}))"""],text=True,
  env={**os.environ,'PATH':os.environ.get('PATH','')+':/opt/homebrew/bin:/usr/local/bin'}))
 FLOOR=plan['floor'];BED=FLOOR-1.9
 stone=['728c9c','8099aa','8ca4b3','7796aa'];base=['47677d','52728a','486379'];steel='233849';dusk='192c3d';plate='37576b';lit='ffe6a8';water='6d7f78'
@@ -148,7 +148,10 @@ def turret():
  C(.95,1.05,-.95,.035,1.70,steel,.6,0,8);B(.95,1.35,-.95,.62,.035,.035,plate,0);B(.95,1.60,-.95,.40,.035,.035,plate,0);S(.95,1.93,-.95,.055,.055,.055,'e8503a',8)
  finish('fortRoof',.5)
 def paving():
- cell=.48;inside=lambda x,z:any(l<x<r and b<z<f for l,b,r,f in plan['paving'])
+ cell=.48;rail=[(p['x'],p['z']) for p in plan['rail']]
+ # The lanes stop at the garden rail. No kerb runs across the wall walk.
+ def walk(x,z):return not all((c-a)*(z-b)-(d-b)*(x-a)<0 for (a,b),(c,d) in zip(rail,rail[1:]+rail[:1]))
+ inside=lambda x,z:any(l<x<r and b<z<f for l,b,r,f in plan['paving']) and not walk(x,z)
  nx=range(-26,28);nz=range(-15,15);on={(i,j) for i in nx for j in nz if inside((i+.5)*cell,(j+.5)*cell)}
  tones=['d8c9a8','cfc0a0','dfd1b2','c9bb9d','d5c6a6']
  for i,j in sorted(on):
@@ -158,7 +161,7 @@ def paving():
   B((i+w/2)*cell,-.012,(j+.5)*cell,w*cell-.022,.062+R(-.004,.004),cell-.022,pick(tones),.012)
  for i,j in sorted(on):
   for di,dj in ((1,0),(-1,0),(0,1),(0,-1)):
-   if (i+di,j+dj) in on:continue
+   if (i+di,j+dj) in on or walk((i+.5+di)*cell,(j+.5+dj)*cell):continue
    x=(i+.5+di*.54)*cell;z=(j+.5+dj*.54)*cell;glow=(i*3+j*5)%7==0
    B(x,.012,z,.065 if di else cell+.05,.085,.065 if dj else cell+.05,'6f7a80',.012)
    if glow:B(x,.057,z,.035 if di else .17,.014,.035 if dj else .17,lit,0)

@@ -1,12 +1,11 @@
 // West desk overlooks a relief map, east sofa faces the small cinema.
-// Furniture, eye poses and the billiard cushions use the same world units.
+// Furniture and eye poses use the same world units.
 import {bases} from './outpost-sites.js'
 import {reach} from './rig.js'
-const {abs,hypot,min,max,cos,sin,PI}=Math
-const cx=1.65,cz=.21,W=.61,L=1.21,R=.047
-const poses={desk:[-2.36,-1.14,PI,1.43,.28],tv:[cx,2.59,PI,1.32,.014],pool:[cx,1.915,PI,2.065,.65]}
+const {hypot,cos,sin,PI}=Math
+const cx=1.65
+const poses={desk:[-2.36,-1.14,PI,1.43,.28],tv:[cx,2.59,PI,1.32,.014]}
 export const salonEye=key=>poses[key]||poses.tv
-const pockets=[[-W,-L],[W,-L],[-W,0],[W,0],[-W,L],[W,L]]
 
 export function salon(put){
  const box=(k,x,y,z,w,h,d,a=0)=>put('loft_'+k,x,z,w,a,y,d,h)
@@ -52,15 +51,9 @@ export function salon(put){
    box('pine',cx+side*1.32,.591,2.572,.315,.937,1.213)
    box('linen',cx+side*.835,.899,2.806,.497,.562,.226,side*.32)
  }
- // Six-pocket table and four rails.
- box('walnut',cx,.826,cz,1.459,.312,2.661)
- box('sage',cx,.998,cz,2*W,.069,2*L)
- for(const a of [-1,1]){
-   box('teak',cx+a*.663,1.042,cz,.105,.154,2.599)
-   box('teak',cx,1.042,cz+a*1.27,1.247,.154,.12)
-   for(const b of [-1,1])box('walnut',cx+a*.561,.398,cz+b*1.065,.165,.717,.165)
- }
- for(const [x,z] of pockets)put('o4c5367',cx+x,cz+z,.103,0,1.115,.103,.018)
+ // Low tea table between the sofa and the screen.
+ box('walnut',cx,.4,1.25,1.5,.08,.72)
+ for(const a of [-1,1])box('teak',cx+a*.62,.2,1.25,.09,.34,.6)
  // Command desk and paper map.
  box('walnut',-2.36,.463,-2.059,2.826,.867,.988)
  box('honey',-2.36,.943,-2.059,2.99,.119,1.139)
@@ -77,65 +70,6 @@ export function salon(put){
  for(let n=0;n<5;n++)box(n%2?'pine':'clay',-1.39+.064*n,1.206,-2.124,.054,.387+.05*cos(n),.306)
 }
 
-export function newGame(){
- const balls=[]
- for(const [x,z] of [[0,.694],[0,-.388],[-.059,-.488],[.059,-.488],[-.117,-.589],[0,-.589],[.117,-.589]])
-   balls.push({x,z,u:0,v:0})
- return {balls,shots:0,potted:0}
-}
-export const rolling=s=>s.balls.some(b=>b&&(b.u||b.v))
-export function strike(s,yaw){
- if(s.shot||rolling(s)||s.potted===6)return false
- s.shot={yaw,age:0}
- return true
-}
-export function billiards(s,delta){
- const balls=s.balls
- // Split long frames to avoid tunnelling at contact and compensate only
- // for elapsed visible time. No simulated catch-up for closed tabs.
- for(let left=min(.24,delta);left>0;){
-   const dt=min(1/180,left)
-   left-=dt
-   if(s.shot){
-     s.shot.age+=dt
-     if(s.shot.age<.238)continue
-     balls[0].u=-3.7*sin(s.shot.yaw);balls[0].v=-3.7*cos(s.shot.yaw)
-     s.shots++;delete s.shot
-   }
-   for(let i=0;i<balls.length;i++){
-     const b=balls[i]
-     if(!b)continue
-     b.x+=dt*b.u;b.z+=dt*b.v
-     if(pockets.some(([x,z])=>hypot(x-b.x,z-b.z)<.101)){
-       balls[i]=null
-       if(i)s.potted++
-       continue
-     }
-     if(abs(b.x)>W-R){b.u=-Math.sign(b.x)*abs(b.u)*.81;b.x=Math.sign(b.x)*(W-R)}
-     if(abs(b.z)>L-R){b.v=-Math.sign(b.z)*abs(b.v)*.81;b.z=Math.sign(b.z)*(L-R)}
-     const damp=max(0,1-dt*(.61+.43/max(.001,hypot(b.u,b.v))))
-     b.u*=damp;b.v*=damp
-     for(let j=0;j<i;j++){
-       const a=balls[j]
-       if(!a)continue
-       const dx=b.x-a.x,dz=b.z-a.z,d=hypot(dx,dz)
-       if(d>=R*2||d<1e-8)continue
-       const nx=dx/d,nz=dz/d,move=(R*2-d)*.5,impulse=max(0,(a.u-b.u)*nx+(a.v-b.v)*nz)*.973
-       b.x+=move*nx;b.z+=move*nz;a.x-=move*nx;a.z-=move*nz
-       b.u+=impulse*nx;b.v+=impulse*nz;a.u-=impulse*nx;a.v-=impulse*nz
-     }
-   }
-   if(!balls[0]&&!rolling(s)){
-     for(let j=0;j<=8;j++){
-       const x=(j-4)*.12,z=.73
-       if(balls.every(b=>!b||hypot(b.x-x,b.z-z)>.105)){
-         balls[0]={x,z,u:0,v:0};break
-       }
-     }
-   }
- }
-}
-const colors=['offffff','off7680','offd939','o49c8cf','o4c5367','o87c935','offae21']
 export function panelPin(b){
  return [-2.36+b.x/138*1.83,1.87-(b.z-42)/135*1.48,-3.451]
 }
@@ -148,20 +82,9 @@ export function salonTap(cam,a,u,v){
    }
    return index
  }
- const s=a.pool,cue=s.balls[0]
- if(a.room!=='pool'||!cue||s.shot||rolling(s))return -1
- // Intersect the actual baize plane, independent of aspect, zoom and pitch.
- const aX=u/cam.focal-cam.hw,aY=v/cam.focal-cam.hh
- const down=cam.sp+aY*cam.cp
- if(down<=0)return -1
- const depth=(cam.eye-1.032)/down,along=aY*cam.sp-cam.cp
- const x=cam.x+(cam.cy*aX+cam.sy*along)*depth-cx
- const z=cam.z+(cam.cy*along-cam.sy*aX)*depth-cz
- if(abs(x)<W+.16&&abs(z)<L+.16&&hypot(cue.x-x,cue.z-z)>.015)
-   s.aim=Math.atan2(cue.x-x,cue.z-z)
  return -1
 }
-export function playSalon(out,g,a,t,now,look,dt){
+export function playSalon(out,g,a,t,now){
  const powered=!g.power.cut
  const part=(id,x,y,z,w,h,d,yaw=0)=>out.push([id,x,y,z,yaw,w,h,d,0])
  const box=(id,...args)=>part('loft_'+id,...args)
@@ -189,21 +112,6 @@ export function playSalon(out,g,a,t,now,look,dt){
    box('teak',boat,1.756+.023*sin(t*2),-3.382,.31,.081,.05)
    box('cream',boat,1.941+.023*sin(t*2),-3.374,.061,.254,.052)
    box('linen',boat+.079,1.947+.023*sin(t*2),-3.372,.146,.176,.055)
- }
- const game=a.pool
- if(!game)return
- if(a.room==='pool')billiards(game,dt)
- game.balls.forEach((b,i)=>{if(b)part(colors[i],cx+b.x,1.032+R,cz+b.z,R,R,R)})
- if(a.room==='pool'&&!rolling(game)&&game.potted<6){
-   const {x,z}=game.balls[0],yaw=game.shot?.yaw??game.aim??look.yaw,back=game.shot?.age??0
-   const distance=.53+.205*sin(back*PI/.238)
-   const dx=sin(yaw),dz=cos(yaw)
-   box('honey',cx+x+dx*distance,1.092,cz+z+dz*distance,.027,.028,.93,yaw)
-   for(let n=1;n<12;n++){
-     const px=x-dx*n*.079,pz=z-dz*n*.079
-     if(abs(px)>W||abs(pz)>L)break
-     part('offf7ca',cx+px,1.037,cz+pz,.012,.009,.012)
-   }
  }
  if(a.room==='desk'||a.room==='tv'){
    const [x,z,heading,eye]=salonEye(a.room)

@@ -2718,6 +2718,7 @@ test('a plot card leaves room for the plant and stays within the portrait and la
 })
 
 import {yard,duckNeck} from './dist/yard.js'
+import {inPen} from './dist/yard-plan.js'
 test('all six hens and four chicks stay inside the clipped pen, including beaks and tails',()=>{
  const {data,spec}=gardenPack,flocks=[{adults:6,young:Array(4)},{adults:0,young:[]}]
  for(const status of ['hungry','eating'])for(let t=0;t<9;t+=.13){
@@ -2729,11 +2730,18 @@ test('all six hens and four chicks stay inside the clipped pen, including beaks 
      for(let i=0;i<n;i++){
        const k=start+12*i,u=(data.readInt16LE(k)*Math.cos(r)-data.readInt16LE(k+2)*Math.sin(r))*s/1000,w=data.readInt16LE(k+4)*s/1000
        const px=x+u*Math.cos(a)+w*Math.sin(a),pz=z-u*Math.sin(a)+w*Math.cos(a)
-       assert.ok(px> -9.90&&px< -6.40&&pz<4.45&&pz<3.50+(px+9.95)*Math.tan(.551),id+' '+px+','+pz)
+       assert.ok(inPen(px,pz,.05),id+' '+px+','+pz)
      }
    },t,flocks,{status,mealSeconds:2},{},false,false)
    assert.equal(birds,10)
  }
+})
+test('The herd pen keeps clear of the wall walk, and no plant takes root on it',async()=>{
+ const {offWalk}=await import('./dist/watch-scene.js'),{track}=await import('./dist/defense.js')
+ for(const p of track)assert.ok(offWalk(p.x,p.z)<-.5)
+ for(let x=-12;x<-5;x+=.05)for(let z=-1;z<6;z+=.05)if(inPen(x,z))assert.ok(offWalk(x,z)>.4,x+','+z)
+ const source=fs.readFileSync('dist/world.js','utf8')
+ assert.match(source,/i<2060[\s\S]{0,160}if\(offWalk\(x,z\)<\.3/)
 })
 test('feeding moves heads and jaw with fixed feet, portions shrink and eggs only appear when ready',()=>{
  const g=f.start(0,t)
@@ -9610,32 +9618,18 @@ test('Terrace fits the engine page, uses the same rungs both ways and never char
  }
 })
 
-test('Desk detects each live camera and a tap on the felt aims the shot regardless of phone orientation',async()=>{
- const {newGame,salonEye,salonTap,panelPin,strike,billiards,rolling}=await import('./dist/salon.js')
+test('Desk detects each live camera regardless of phone orientation. A save left at the old billiard table sits down by the TV',async()=>{
+ const {salonEye,salonTap,panelPin}=await import('./dist/salon.js')
  const {eyeCamera}=await import('./dist/eyes.js'),{bases}=await import('./dist/outpost-sites.js')
  for(const [w,h] of [[320,568],[740,380],[1400,900]]){
-   const camera=room=>{
-     const [x,z,a,eye,pitch]=salonEye(room)
-     return eyeCamera({x,z,eye},{yaw:a-Math.PI,pitch,zoom:1},w,h,true)
-   }
-   const screen=camera('desk')
+   const [x,z,a,eye,pitch]=salonEye('desk')
+   const screen=eyeCamera({x,z,eye},{yaw:a-Math.PI,pitch,zoom:1},w,h,true)
    for(const [i,b] of bases.entries())assert.equal(salonTap(screen,{room:'desk'},...screen.project(...panelPin(b))),i)
-   const cam=camera('pool'),pool=newGame()
-   salonTap(cam,{room:'pool',pool},...cam.project(1.65,1.032,-.38))
-   assert.ok(Math.abs(pool.aim)<1e-6)
-   assert.ok(strike(pool,pool.aim))
-   assert.ok(!strike(pool,pool.aim))
-   for(let i=0;i<250;i++)billiards(pool,.02)
-   assert.ok(!rolling(pool))
-   assert.ok(pool.balls[1]===null||pool.balls[1].z!==-.388)
-   assert.equal(pool.shots,1)
-   pool.balls[3].x=.59;pool.balls[3].z=.006
-   const score=pool.potted
-   billiards(pool,.05);assert.equal(pool.potted,score+1)
-   pool.balls[0].x=.59;pool.balls[0].z=.006
-   billiards(pool,.05)
-   assert.ok(pool.balls[0])
  }
+ const g=f.start(0,t)
+ g.life.activity={key:'salon',inside:true,room:'pool',channel:2,pool:{balls:[],shots:3,potted:1}}
+ f.migrate(g,t)
+ assert.equal(g.life.activity.room,'tv');assert.equal(g.life.activity.channel,2);assert.ok(!('pool' in g.life.activity))
 })
 
 test('Watch, portable radio, umbrella and front knob follow the hand. A long coffee visibly empties',async()=>{
