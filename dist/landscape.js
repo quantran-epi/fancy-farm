@@ -5,6 +5,7 @@ import {baseAt} from './outpost-sites.js'
 // deep misty chasms, winding rivers, twin waterfalls, highland lakes, a natural
 // stone arch, alpine peaks, drifting valley clouds and diverse multi-species forests.
 import {shore,sea,beachRise,seaTiles} from './coast.js'
+import {mainChannel,northChannel,eastChannel} from './river.js'
 import {territories} from './territories.js'
 import {floor,sites,riverZ,gully,innerRise as elevation,gradePass,shelter,trailAt,drivewayAt} from './highlands.js'
 
@@ -522,47 +523,86 @@ function buildOuterTerrain(){
 }
 
 // --- Build continuous rivers, canyon rapids, lakes & twin waterfalls ---
+// Keep CPU colours. WebGL reads horizontal velocity and bank proximity
+// instead of a flat normal; negative bank values mark the falling sheets.
+function waterColor(bank,foam){
+ return [(.13+.18*bank+.58*foam),.34+.17*bank+.39*foam,.37+.09*bank+.45*foam]
+}
+function tidalWater(){
+ const paths=[mainChannel,northChannel,eastChannel].flatMap(path=>path.slice(1).map(([u,v],i)=>{
+  const [x,z]=path[i],dx=u-x,dz=v-z,len=hypot(dx,dz)
+  return {x,z,dx:dx/len,dz:dz/len,len}
+ }))
+ const tiles=seaTiles(MeshBuilder)
+ for(const tile of tiles){
+  const p=tile.positions,flow=tile.flow=new Float32Array(p.length)
+  for(let i=0;i<p.length;i+=3){
+   const x=p[i],z=p[i+2],bank=1-smooth(0,4.6,-shore(x,z))
+   let u=0,v=0
+   if(x<26)for(const seg of paths){
+    const a=x-seg.x,b=z-seg.z,d=clamp(a*seg.dx+b*seg.dz,0,seg.len)
+    const weight=1/(3+(a-d*seg.dx)**2+(b-d*seg.dz)**2)**2
+    u+=weight*seg.dx;v+=weight*seg.dz
+   }
+   const bay=smooth(15,26,x),speed=.69*(1-.84*bank)/(hypot(u,v)||1)
+   flow[i]=mix(u*speed,.23,bay);flow[i+1]=mix(v*speed,.045,bay);flow[i+2]=bank
+   tile.colors.set(waterColor(bank,0),i)
+  }
+ }
+ return tiles
+}
 function buildOuterWater(){
- const m=new MeshBuilder()
- const waterDeep=[30,118,154]
- const waterMid=[48,158,186]
- const waterShallow=[78,192,208]
- const foam=[182,231,238]
-
- // Highland lakes & plunge pool with shallow turquoise rings & shoreline foam
+ const m=new MeshBuilder(),flow=[]
+ const rocks=scenery().items.filter(a=>a[0]==='outerRiverRock')
+ function vertex(x,y,z,u,v,bank,foam=0){
+  const id=m.pos.length/3
+  m.pos.push(x,y,z);m.norm.push(0,1,0)
+  m.col.push(...waterColor(bank,foam));flow.push(u,v,bank)
+  return id
+ }
+ function join(a,b){
+  for(let i=1;i<a.length;i++)m.idx.push(a[i-1],a[i],b[i],a[i-1],b[i],b[i-1])
+ }
+ // Continuous depth from the still centre to the littoral shelf.
  for(const l of lakes){
-  // Dark in the middle, paler a little at a time up to the bank.
-  const segs=40,rings=[0,.3,.5,.64,.75,.84,.92,1,1.06],deep=l.id==='hoVuc'?[20,84,104]:[26,98,116]
-  for(let i=0;i<segs;i++)for(let k=1;k<rings.length;k++){
-   const at=(r,n)=>[l.x+cos(n/segs*PI*2)*l.rx*r,l.y,l.z+sin(n/segs*PI*2)*l.rz*r]
-   const a=rings[k-1],b=rings[k],c=deep.map((v,j)=>v+([92,150,138][j]-v)*(b*.94)**3)
-   if(k===1)m.tri(at(0,0),at(b,i+1),at(b,i),c)
-   else m.quad(at(a,i),at(a,i+1),at(b,i+1),at(b,i),c)
+  let prev
+  for(const r of [0,.3,.5,.64,.75,.84,.92,1,1.06]){
+   const row=[]
+   for(let i=0;i<=40;i++){
+    const a=i*PI/20
+    row.push(vertex(l.x+cos(a)*l.rx*r,l.y,l.z+sin(a)*l.rz*r,0,0,min(1,r**4)))
+   }
+   if(prev)join(prev,row)
+   prev=row
   }
  }
 
- // Ribbon helper for winding streams & grand canyon river
- function ribbon(points,halfWidth,colL,colR){
-  // Share both banks at each bend. Independent segment normals left
-  // triangular gaps and alternating white panels across the whole river.
+ function ribbon(points,halfWidth,speed){
   let previous
   for(let i=0;i<points.length;i++){
    const a=points[max(0,i-1)],b=points[min(points.length-1,i+1)]
    const dx=b[0]-a[0],dz=b[2]-a[2],len=hypot(dx,dz)||1
-   const [x,y,z]=points[i]
-   const row=[-1,0,1].map(k=>[x-k*dz/len*halfWidth,y,z+k*dx/len*halfWidth])
-   if(previous)for(let k=0;k<2;k++){
-    const shade=mix3(colL,colR,.06+.08*(1+sin(i*.67+k)))
-    m.quad(previous[k],previous[k+1],row[k+1],row[k],shade)
+   const [x,y,z]=points[i],row=[]
+   for(let k=-6;k<=6;k++){
+    const offset=k/6*halfWidth,bank=(k/6)**2
+    const px=x-offset*dz/len,pz=z+offset*dx/len
+    let u=dx/len*speed*(1-.84*bank),v=dz/len*speed*(1-.84*bank),foam=0
+    for(const [,rx,ry,rz] of rocks){
+     if(abs(rx-px)>3||abs(ry-y)>1||abs(rz-pz)>3)continue
+     const ax=px-rx,az=pz-rz,w=1-smooth(.6,2.55,hypot(ax,az))
+     u-=az*w*.48;v+=ax*w*.48;foam=max(foam,w)
+    }
+    row.push(vertex(px,y,pz,u,v,bank,foam))
    }
+   if(previous)join(previous,row)
    previous=row
   }
  }
 
  // Grand southern river (Sông Mây) winding across the deep canyon bottom
  const southPts=[]
- for(let x=-126;x<=126;x+=3)southPts.push([x,floor-10.2,southRiverZ(x)])
- ribbon(southPts,4.8,waterDeep,waterMid)
+ for(let x=-126;x<=126;x+=1)southPts.push([x,floor-10.2,southRiverZ(x)])
+ ribbon(southPts,4.8,.92)
 
  // Western & eastern chasm floor rivers joining the grand southern river
  for(const sign of [-1,1]){
@@ -572,7 +612,7 @@ function buildOuterWater(){
    const cx=sign*(22.059+curve*.35+1.02*sin(z*.414+sign*1.93)+.506*cos(z*.613))
    pts.push([cx,floor-10.1,z])
   }
-  ribbon(pts,2.2,waterDeep,foam)
+  ribbon(pts,2.2,.72)
  }
 
  // Only the west branch continues as a narrow stream.
@@ -580,10 +620,10 @@ function buildOuterWater(){
   const pts=[]
   for(let d=0;d<=68;d++){
    const x=-(28+d)
-   if(d===4){ribbon(pts,1.33,waterMid,waterShallow);pts.length=0;continue}
+   if(d===4){ribbon(pts,1.33,1.05);pts.length=0;continue}
    pts.push([x,streamLevel(x),mainRiverZ(x)])
   }
-  ribbon(pts,1.8,waterMid,waterShallow)
+  ribbon(pts,1.8,.74)
  }
 
  // Tributaries from lakes into southern river
@@ -593,34 +633,37 @@ function buildOuterWater(){
   eastTrib.push([eastStreamX(z),mix(floor-1.45,floor-10.0,t),z])
   westTrib.push([westStreamX(z),mix(floor-1.65,floor-10.0,t),z])
  }
- ribbon(eastTrib,1.65,waterMid,foam)
- ribbon(westTrib,1.6,waterMid,foam)
+ ribbon(eastTrib,1.65,.68)
+ ribbon(westTrib,1.6,.68)
 
- // Layered cascading waterfall curtains + crest whitewater + plunge foam rings
+ // The crest rolls over the ledge; the sheet fans out as it drops.
  for(const wf of waterfalls){
-  const c=cos(wf.yaw),s=sin(wf.yaw),hw=wf.width*.5
-  const h=wf.topY-wf.botY
-  const segs=6
-  for(let i=0;i<segs;i++){
-   const y0=wf.botY+h*i/segs,y1=wf.botY+h*(i+1)/segs
-   const out0=sin((1-i/segs)*PI*.5)*1.18,out1=sin((1-(i+1)/segs)*PI*.5)*1.18
-   const p=(u,y,o)=>[wf.x+u*c+o*s,y,wf.z-u*s+o*c]
-   const shade=mix3(waterShallow,foam,abs(i-2.5)/4)
-   m.quad(p(-hw,y0,out0),p(hw,y0,out0),p(hw,y1,out1),p(-hw,y1,out1),shade)
-   // Inner brighter rushing streak
-   m.quad(p(-hw*.45,y0,out0+.08),p(hw*.45,y0,out0+.08),p(hw*.45,y1,out1+.08),p(-hw*.45,y1,out1+.08),foam)
+  const c=cos(wf.yaw),s=sin(wf.yaw),hw=wf.width*.5,h=wf.topY-wf.botY
+  let prev
+  for(const r of [0,.55,1,1.65,2.45,3.6]){
+   const row=[]
+   for(let i=0;i<=36;i++){
+    const a=i*PI/18,dx=cos(a),dz=sin(a)
+    row.push(vertex(wf.x+s*1.8+dx*r,wf.botY,wf.z+c*1.8+dz*r,dx*.64,dz*.64,(r/3.6)**3,1-smooth(.5,2.65,r)))
+   }
+   if(prev)join(prev,row)
+   prev=row
   }
-  // Pool under the curtain, surrounded by foam only near the impact.
-  const pool=a=>[wf.x+s*1.8+cos(a)*3.6,wf.botY,wf.z+c*1.8+sin(a)*3.6]
-  for(let i=0;i<20;i++)m.tri([wf.x+s*1.8,wf.botY,wf.z+c*1.8],pool((i+1)*PI/10),pool(i*PI/10),waterMid)
-  // Multi-puff plunge foam collar
-  for(let i=0;i<10;i++){
-   const a=i/10*PI*2,r=wf.width*.66
-   m.blob(wf.x+s*1.3+cos(a)*r,wf.botY+.18,wf.z+c*1.3+sin(a)*r,.92,.48,.92,6,4,foam,.15)
+  prev=null
+  for(let j=-1;j<=14;j++){
+   const row=[],t=max(0,j/14),drop=t*t
+   for(let i=-12;i<=12;i++){
+    const f=i/12,u=f*hw*(1+.18*drop),out=j<0?-.85:1.18*t+(.04+.18*t)*sin(i*2.31)*t
+    const id=vertex(wf.x+u*c+out*s,wf.topY-h*drop,wf.z-u*s+out*c,0,0,0)
+    flow.splice(id*3,3,f,drop,-1)
+    m.col.splice(id*3,3,.57,.72,.74)
+    row.push(id)
+   }
+   if(prev)join(prev,row)
+   prev=row
   }
  }
-
- return m.build('outerWater')
+ return {...m.build('outerWater'),flow:new Float32Array(flow)}
 }
 
 // --- Handcrafted low-poly natural flora & landmark meshes ---
@@ -1056,7 +1099,7 @@ export function createLandscape(packed=null){
   }
  }
  const {items,clouds}=scenery()
- cached={terrainChunks,waterMesh,seaTiles:seaTiles(MeshBuilder),props,items,clouds,
+ cached={terrainChunks,waterMesh,seaTiles:tidalWater(),props,items,clouds,
   sampleClouds(t){
    return clouds.map(c=>{
     const x=((c.x+t*c.speed+136)%272)-136
